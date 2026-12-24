@@ -1,15 +1,15 @@
 import pathlib,subprocess,os,json,time,hashlib,traceback
-root=pathlib.Path('/home/qian-qi/work/hia-seven-ndu-20261104')
-out=pathlib.Path('/home/qian-qi/work/hia-seven-raw-native-20261104-r1')
-upstream=pathlib.Path('/home/qian-qi/work/hia-ndu-native-20261103')
-python='/home/qian-qi/work/hia-tools-20261103/venv/bin/python'
-cargo='/home/qian-qi/.cargo/bin/cargo'
+root=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-ndu-20261104'))
+out=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-raw-native-20261104-r1'))
+upstream=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-ndu-native-20261103'))
+python=os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-tools-20261103/venv/bin/python')
+cargo=os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), '.cargo/bin/cargo')
 expected='99d4cb5942755ba12e1d3006558bb53d435734d8'
 started=time.monotonic_ns(); out.mkdir(exist_ok=False)
 def write(name,value): (out/name).write_text(json.dumps(value,sort_keys=True,indent=2)+'\n')
 def git(path,*args):return subprocess.check_output(['git',*args],cwd=path,text=True).strip()
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
-env=dict(os.environ);env.update(RUSTUP_TOOLCHAIN='1.95.0',RUSTC='/home/qian-qi/.cargo/bin/rustc',CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(out/'target'),CARGO_BUILD_JOBS='2',PYTHONDONTWRITEBYTECODE='1')
+env=dict(os.environ);env.update(RUSTUP_TOOLCHAIN='1.95.0',RUSTC=os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), '.cargo/bin/rustc'),CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(out/'target'),CARGO_BUILD_JOBS='2',PYTHONDONTWRITEBYTECODE='1')
 rows=[]; failure=None
 try:
  assert git(root,'rev-parse','HEAD')==expected

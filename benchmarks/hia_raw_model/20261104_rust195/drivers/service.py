@@ -1,10 +1,10 @@
 import pathlib,subprocess,os,json,time,hashlib,traceback,signal
-root=pathlib.Path('/home/qian-qi/work/hia-seven-ndu-20261104')
-output=pathlib.Path('/home/qian-qi/work/hia-seven-raw-service-cost-20261104-r1')
-driver=pathlib.Path('/home/qian-qi/work/hia-seven-raw-service-cost-driver-20261104-r1')
-buildroot=pathlib.Path('/home/qian-qi/work/hia-seven-raw-native-20261104-r2')
+root=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-ndu-20261104'))
+output=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-raw-service-cost-20261104-r1'))
+driver=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-raw-service-cost-driver-20261104-r1'))
+buildroot=pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-raw-native-20261104-r2'))
 expected='99d4cb5942755ba12e1d3006558bb53d435734d8'
-python='/home/qian-qi/work/hia-tools-20261103/venv/bin/python'
+python=os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-tools-20261103/venv/bin/python')
 started=time.monotonic_ns();driver.mkdir(exist_ok=False)
 def write(name,value):(driver/name).write_text(json.dumps(value,sort_keys=True,indent=2)+'\n')
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -15,7 +15,7 @@ try:
  assert git('rev-parse','HEAD')==expected and git('status','--porcelain=v1')==''
  binary=buildroot/'target/release/hia-ndu-bridge';receipt=buildroot/'build/build-receipt.json';manifest=json.loads(receipt.read_bytes())
  assert manifest['rustc_version'].startswith('rustc 1.95.0 ') and manifest['binary_sha256']==sha(binary)=='b44d1b2e83858cf379e3485f453c472e6d86d749b31d0f21e8921d5b53682198'
- invocation={'schema':'hepta.hia.raw-model.service-cost-outer-invocation.v1','source_head':expected,'source_tree':git('rev-parse','HEAD^{tree}'),'binary':str(binary),'binary_sha256':sha(binary),'build_receipt':str(receipt),'build_receipt_sha256':sha(receipt),'output':str(output),'protocol':'fixed four-arm v1: 24 models,31 rounds,2976 calls,744 quartets','attempt_policy':'single registered campaign; no retries or sample selection','host_context':'shared desktop host; root reports no concurrent performance benchmark or model inference, but small source tests/integration work and independent proof profiling may overlap; no exclusive-host, CPU pin, machine-cold or population inference claimed','prior_failed_build':str(pathlib.Path('/home/qian-qi/work/hia-seven-raw-native-20261104-r1')),'scope':'service comparison only; prior failed source extraction and preparation are separately retained and not erased or treated as zero'}
+ invocation={'schema':'hepta.hia.raw-model.service-cost-outer-invocation.v1','source_head':expected,'source_tree':git('rev-parse','HEAD^{tree}'),'binary':str(binary),'binary_sha256':sha(binary),'build_receipt':str(receipt),'build_receipt_sha256':sha(receipt),'output':str(output),'protocol':'fixed four-arm v1: 24 models,31 rounds,2976 calls,744 quartets','attempt_policy':'single registered campaign; no retries or sample selection','host_context':'shared desktop host; root reports no concurrent performance benchmark or model inference, but small source tests/integration work and independent proof profiling may overlap; no exclusive-host, CPU pin, machine-cold or population inference claimed','prior_failed_build':str(pathlib.Path(os.path.join(os.environ.get('HEPTA_BENCHMARK_HOME', str(pathlib.Path.home())), 'work/hia-seven-raw-native-20261104-r1'))),'scope':'service comparison only; prior failed source extraction and preparation are separately retained and not erased or treated as zero'}
  write('INVOCATION.json',invocation)
  def command(name,args,timeout):
   before=time.monotonic_ns();exc=None;process=None
