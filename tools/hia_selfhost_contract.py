@@ -4484,6 +4484,37 @@ SOURCE_FILES = (*SOURCE_FILES,
     'experiments/hia-native-raw-dfa-optimized-tail-refusal-20261224/relay_plan.hepta',
 )
 
+# Explicit detached comparative-language benchmark and native layout source inventory.
+SOURCE_FILES = (*SOURCE_FILES,
+    'experiments/hia-native-raw-parser-language-frontier-20261224/README.md',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/PROTOCOL.json',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/author_refs.py',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/bench3.c',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/check.py',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/diamond/reference.cpp',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/diamond/reference.rs',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/loop/reference.cpp',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/baselines/loop/reference.rs',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/BENCH_PROTOCOL.json',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/author.py',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/bench.c',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/diamond/PLAN.json',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/diamond/step_plan.hepta',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/loop/PLAN.json',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/loop/step_plan.hepta',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/prove_decoded.py',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/qualify.py',
+    'experiments/hia-native-raw-parser-language-frontier-20261224/layout/reference.S',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/README.md',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/bench.c',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/compare.py',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/output/reference.cpp',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/output/reference.rs',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/pack.py',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/readback.py',
+    'experiments/hia_native_sysv_spill_cpp_rust_perf_20261224/signed-compare-source-equivalence.smt2',
+)
+
 def _source_glob(root, pattern, *, recursive, relative_to=None):
     """Keep the selected source paths while propagating scan and stat failures.
 
