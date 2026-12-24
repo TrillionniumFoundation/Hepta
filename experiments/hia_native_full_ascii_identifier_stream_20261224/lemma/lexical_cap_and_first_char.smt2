@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun left_byte () Int)
+(declare-fun left_count () Int)
+(assert
+ (let (($x49 (<= left_byte 57)))
+(let (($x47 (>= left_byte 48)))
+(let (($x32 (= left_count 0)))
+(let (($x121 (and $x32 $x47 $x49)))
+(let (($x120 (> (+ left_count 1) 128)))
+(let (($x44 (= left_byte 95)))
+(let (($x42 (and (>= left_byte 97) (<= left_byte 122))))
+(let (($x37 (and (>= left_byte 65) (<= left_byte 90))))
+(let (($x51 (or $x37 $x42 $x44 (and (not $x32) $x47 $x49))))
+(let (($x31 (< left_count 128)))
+(let (($x13 (>= left_count 0)))
+(and $x13 $x31 $x51 (or $x120 $x121))))))))))))))
+(check-sat)
