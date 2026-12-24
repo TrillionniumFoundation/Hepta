@@ -104,8 +104,13 @@ def _validate_frame_parameters(image, source, capacity, workspace_size, workspac
 
 def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
     _validate_frame_parameters(image, source, capacity, workspace_size, workspace_fill, output_fd)
-    return b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
-        (1<<64)-1 if output_fd is None else output_fd)+image+source
+    header = b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
+        (1<<64)-1 if output_fd is None else output_fd)
+    # Ordinary bytes need one allocation rather than successively copying
+    # header+image and then adding source. Preserve subclass concatenation.
+    if type(image) is bytes and type(source) is bytes:
+        return b''.join((header, image, source))
+    return header + image + source
 
 
 _transport_profile = ContextVar("hia_native_transport_profile", default=None)
@@ -276,7 +281,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                         returned, elapsed = struct.unpack_from('<2Q',raw,8)
                         actual_source = raw[24:24+len(source)]
                         output = raw[24+len(source):24+len(source)+capacity]
-                        workspace = raw[24+len(source)+capacity:]
+                        workspace_offset = 24+len(source)+capacity
                         output_path.write_bytes(output)
                         if actual_source != source:
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)
@@ -285,13 +290,20 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                             'source_sha256':request['source_sha256'],'image_sha256':request['image_sha256'],
                             'output_sha256':digest(output),'source_unchanged':actual_source==source,
                             'output_unchanged':output==initial,
-                            'workspace_header':{str(at):int.from_bytes(workspace[at:at+8],'little')
+                            # Response length was validated above. Observe the same
+                            # exact little-endian header words directly in the
+                            # captured raw response, without copying an entire
+                            # workspace merely to read its finite header.
+                            'workspace_header':{str(at):struct.unpack_from('<Q',raw,workspace_offset+at)[0]
                                 for at in WORKSPACE_FIELDS if workspace_size>=at+8},
                             'native_elapsed_ns':elapsed,'forbidden_compiler_modules_loaded':[],
                             'loader_operations':'HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call',
                             'limits':{'cpu_seconds':10,'address_bytes':256<<20,'core_dumpable':False,
                                 'stack_bytes':8<<20,'output_capacity':capacity,'workspace_bytes':workspace_size}}
                         if compiler_observation is not None:
+                            # Compiler-observation requests still retain every
+                            # actual workspace byte and the entire raw response.
+                            workspace = raw[workspace_offset:]
                             workspace_path = directory/(label+'.compiler-workspace.bin')
                             response_path = directory/(label+'.compiler-response.bin')
                             with workspace_path.open('xb') as stream:
