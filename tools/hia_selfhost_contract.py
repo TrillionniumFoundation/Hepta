@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
@@ -908,6 +909,7 @@ SOURCE_FILES = (
     'setup.py',
     'tests/test_hia_agent_identity_native.py',
     'tests/test_hia_agent_installed_resources.py',
+    'tests/test_hia_installed_source_inventory.py',
     'tools/build_hia_agent_identity.py',
     'tools/generate_hia_agent_identity.py',
     'tests/test_hia_returned_loan_interfaces.py',
@@ -1212,6 +1214,33 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+def _source_glob(root, pattern, *, recursive):
+    """Keep the selected source paths while propagating scan and stat failures.
+
+    An absent optional source root has the original empty-glob meaning. Once a
+    root exists, failures while opening it, walking its children or classifying
+    an entry are errors. Matching leaf links and directory names retain the
+    original selection; directory symlinks are not traversed.
+    """
+    root = Path(root)
+    try:
+        root.lstat()
+    except FileNotFoundError:
+        return []
+    paths, pending = [], [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                path = parent / entry.name
+                directory = entry.is_dir(follow_symlinks=False) if recursive else False
+                if Path(entry.name).match(pattern):
+                    paths.append(path)
+                if directory:
+                    pending.append(path)
+    return paths
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1220,11 +1249,11 @@ def bootstrap_source_files(root=ROOT):
     shadow = root / "rust/hia-core-shadow"
     # Cargo may create dependency-generated .rs under target/ during CI.
     # Only source roots and root build scripts belong to source identity.
-    rust_sources = [*shadow.glob("*.rs")]
+    rust_sources = _source_glob(shadow, "*.rs", recursive=False)
     for directory in ("src", "tests", "benches", "examples"):
-        rust_sources.extend((shadow / directory).rglob("*.rs"))
+        rust_sources.extend(_source_glob(shadow / directory, "*.rs", recursive=True))
     current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
+        for name in CURRENT_MODULE_DIRECTORIES for path in _source_glob(root / name, "*.py", recursive=True)}
     return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
@@ -1237,7 +1266,7 @@ def _source_paths(root):
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
     return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
+        p.relative_to(root).as_posix() for p in _source_glob(root / "hepta", "*.py", recursive=True)
     })
 
 
