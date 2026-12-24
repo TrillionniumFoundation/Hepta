@@ -1,0 +1,230 @@
+{
+  "all_actual_native_match_vm": true,
+  "authority": "DENY_ALL",
+  "cases": [
+    {
+      "adapter_receipt_sha256": "251df7e282dbe836e071099780ef63888712320b57e97bfbca3be5af4c31a403",
+      "core_sha256": "ab8a30c9cf7364f52f4123aeedac2ff5c5489f0cae3dfb2417adfecb2f83580e",
+      "counts": {
+        "calls": 41090,
+        "finite": 36570,
+        "nonfinite": 4520
+      },
+      "fresh_proof": {
+        "all_bitpattern_inputs_under_modeled_semantics": true,
+        "assumptions": [
+          "x86-64 SysV caller valid private writable 16-byte frame below return address; input GPRs are exact bitpatterns; caller-clobbered XMM/GPRs may change.",
+          "SSE2 ADDSD modeled IEEE binary64 RNE with all exception masks and gradual underflow; only finite inputs execute it.",
+          "Incoming MXCSR must be hardware-valid (including any supported extension bits); all 32 saved bits restored symbolically, internal exception flags unconstrained.",
+          "No signals, hardware faults, external concurrent FP environment mutation, side-channel or other ISA paths modeled; independent decoder and exact pinned Z3 trusted."
+        ],
+        "authority": "DENY_ALL",
+        "instruction_count": 25,
+        "ordinary_typed_core_accepted": false,
+        "paths": [
+          {
+            "adds": 1,
+            "query_sha256": "e62c556639636aeaf073b61e070d9a4e9ebebe616045489e87b1b73e3f53056e",
+            "ret_offset": 96,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "b8308dd02e7aa6923628a0c0d4abe431a9d776b28cdd4e6ccbf8a9114878600f",
+            "ret_offset": 104,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "33c4b3b2a9b48f549ccc08782e6a6e52b1c09d795ec82e57e2ea64d09164a95f",
+            "ret_offset": 104,
+            "solver": "unsat"
+          }
+        ],
+        "return_partition": {
+          "query_sha256": "488de5a4950f2220a54d9b3dcaa0dc81c8180d51e3173f45f314c88bdfad1be5",
+          "solver": "unsat"
+        },
+        "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.proof",
+        "solver_version": "4.15.4",
+        "text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "whole_isa_or_program_safety_proved": false
+      },
+      "native_binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 0,
+        "entry_symbol": "binary64_add_bits_v1",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+        "relocations": []
+      },
+      "physical_abi": "u64/u64 to RAX/RDX bitpattern status/result; not standard FP XMM ABI",
+      "proof_queries_sha256": "181050047be8fb98d0acc8d24c7c43d901c071017a7cb1ac9f63cc4c1a5039e7",
+      "source_map_exact_spans": 21,
+      "source_map_sha256": "4e366393c26261c39dd73103fe78a85a7b2e0579a4c784fa00a247279d27c710",
+      "source_sha256": "db7200d23a0fe621abe1f6113b70459e7a63f622664359f3f1f1ff3dc6ae4d3f",
+      "typed_export": "add_binary64"
+    },
+    {
+      "adapter_receipt_sha256": "788344259ff1f3f54f55c6ddd9f28d2fb8b60689220c34b3c308f2e5644a009a",
+      "core_sha256": "388185f318f18ec793e8bd6ab863fa6d619ea7b260c3aac5f6a1a8987fa57c2c",
+      "counts": {
+        "calls": 41090,
+        "finite": 36570,
+        "nonfinite": 4520
+      },
+      "fresh_proof": {
+        "all_bitpattern_inputs_under_modeled_semantics": true,
+        "assumptions": [
+          "x86-64 SysV caller valid private writable 16-byte frame below return address; input GPRs are exact bitpatterns; caller-clobbered XMM/GPRs may change.",
+          "SSE2 ADDSD modeled IEEE binary64 RNE with all exception masks and gradual underflow; only finite inputs execute it.",
+          "Incoming MXCSR must be hardware-valid (including any supported extension bits); all 32 saved bits restored symbolically, internal exception flags unconstrained.",
+          "No signals, hardware faults, external concurrent FP environment mutation, side-channel or other ISA paths modeled; independent decoder and exact pinned Z3 trusted."
+        ],
+        "authority": "DENY_ALL",
+        "instruction_count": 25,
+        "ordinary_typed_core_accepted": false,
+        "paths": [
+          {
+            "adds": 1,
+            "query_sha256": "f8c7fdd2dd3f52a0ec8181ef0f4b01e44014f15ed26049e7a4ef105bd92ba708",
+            "ret_offset": 96,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "af18d64fc37389ce5ef67cde3da66f2d7dd7caa5f67785c50d1db7132ca1f0d5",
+            "ret_offset": 104,
+            "solver": "unsat"
+          },
+          {
+            "adds": 0,
+            "query_sha256": "2bf40b1e6bde86f1ac5a31f0b4b6f5f547354df325430a2cbc3ca3bd6fd05737",
+            "ret_offset": 104,
+            "solver": "unsat"
+          }
+        ],
+        "return_partition": {
+          "query_sha256": "a74e10082b3d4c36cff4115f5973e2e86a5da7959d2d1e42276e7029a5a3d913",
+          "solver": "unsat"
+        },
+        "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.proof",
+        "solver_version": "4.15.4",
+        "text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "whole_isa_or_program_safety_proved": false
+      },
+      "native_binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 0,
+        "entry_symbol": "binary64_add_bits_v1",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+        "relocations": []
+      },
+      "physical_abi": "u64/u64 to RAX/RDX bitpattern status/result; not standard FP XMM ABI",
+      "proof_queries_sha256": "dc487857a6866cd505f896518555f15aa6bcadb391cf14d8b2739f9bf44d5d8c",
+      "source_map_exact_spans": 21,
+      "source_map_sha256": "2f2d0b9d9869a630cfb35eca187177acc4e63e0a0ec7468e12d5c22553353cb1",
+      "source_sha256": "35d3f1375396e7bc560af7adab61670277f1e54f49e64a2c7fe4f8464195f545",
+      "typed_export": "checked_plus"
+    }
+  ],
+  "controls": {
+    "bare_cr": "E_HIA_EXPERIMENTAL_FP: bare carriage return rejected",
+    "duplicate_json_key": "E_HIA_EXPERIMENTAL_FP: duplicate JSON key",
+    "duplicate_ssa": "E_HIA_EXPERIMENTAL_FP: distinct SSA argument/result names required",
+    "extra_operation": "E_HIA_EXPERIMENTAL_FP: single explicit typed function with one block/op/ret required",
+    "fabricated_proof_scope": "E_HIA_EXPERIMENTAL_FP: retained machine proof scope disagrees with fresh actual proof",
+    "forged_core_digest": "E_HIA_EXPERIMENTAL_FP: typed Core identity mismatch",
+    "invalid_argument_bits": "E_HIA_EXPERIMENTAL_FP: f64 VM transports exact unsigned binary64 encodings",
+    "json_nonfinite_input": "E_HIA_EXPERIMENTAL_FP: only exact single-block, single finite-RNE f64.add.status operation with typed return admitted",
+    "json_overflow": "E_HIA_EXPERIMENTAL_FP: only exact single-block, single finite-RNE f64.add.status operation with typed return admitted",
+    "json_rounding": "E_HIA_EXPERIMENTAL_FP: only exact single-block, single finite-RNE f64.add.status operation with typed return admitted",
+    "missing_explicit_profile": "E_HIA_EXPERIMENTAL_FP: explicit experimental typed parser selection required",
+    "missing_physical_adapter": "E_HIA_EXPERIMENTAL_FP: explicit reviewed physical bitpattern adapter required",
+    "mutated_actual_smt_query": "E_HIA_EXPERIMENTAL_FP: retained actual proof query digest differs",
+    "standard_asm_refuses_experimental_profile": "E_HIA_ASSEMBLY: line 1: expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module",
+    "standard_core_refuses_experimental_schema": "E_HIA_FORMAT: program: expected exactly exports, functions, module, schema",
+    "unexpected_effects": "E_HIA_EXPERIMENTAL_FP: line 3 outside closed typed HIA syntax",
+    "wrong_logical_receipt_same_physical_bytes": "E_HIA_EXPERIMENTAL_FP: exact typed source/receipt/physical adapter binding differs",
+    "wrong_operand_binding": "E_HIA_EXPERIMENTAL_FP: export/entry/SSA/return binding differs",
+    "wrong_operation": "E_HIA_EXPERIMENTAL_FP: line 5 outside closed typed HIA syntax",
+    "wrong_return_order": "E_HIA_EXPERIMENTAL_FP: export/entry/SSA/return binding differs",
+    "wrong_type": "E_HIA_EXPERIMENTAL_FP: line 3 outside closed typed HIA syntax",
+    "wrong_typed_source_same_physical_bytes": "E_HIA_EXPERIMENTAL_FP: typed source/Core/map custody mismatch"
+  },
+  "descriptor": {
+    "attrs": {
+      "fp_environment": "private-masked-exceptions-restore-caller",
+      "nonfinite_input": "status-1-zero-bits",
+      "overflow": "ieee-infinity",
+      "rounding": "rne"
+    },
+    "authority": "DENY_ALL",
+    "map_schema": "hepta.hia.experimental.fp-scalar-source-map.v1",
+    "operations": [
+      "f64.add.rne.finite.status"
+    ],
+    "physical_adapter": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1",
+    "schema": "hepta.hia.experimental.fp-scalar-program.v1",
+    "selection": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+    "standard_registry_promoted": false,
+    "standard_typed_native_abi": false,
+    "surface": "hia-asm.v2 (dedicated experimental parser only)",
+    "types": [
+      "f64",
+      "u64"
+    ]
+  },
+  "distinct_sealed_descriptors": true,
+  "independent_rational_vm_equals_integer_oracle": true,
+  "mode_canaries": [
+    "0x1f80",
+    "0x3f80",
+    "0x5f80",
+    "0x7f80",
+    "0x9fc0",
+    "0x1f9f",
+    "0xdfff",
+    "0x0",
+    "0x6000",
+    "0x21f80"
+  ],
+  "mxcsr_all_restored": true,
+  "native_calls": 82180,
+  "native_observation_sha256": "82366462a2eeeda7cf4a979fd4921e696b5ac033b12f3a26291a94ebbb119223",
+  "pairs": 4109,
+  "schema": "hepta.hia.experimental.fp-scalar-program.v1.qualification.v1",
+  "source": {
+    "experiment_files": {
+      "qualify_typed.py": "4f9f7a3b9ff19b0624ef30dddda7a064a297c0adf5a52056cda9bb481163fe2f",
+      "typed.py": "99e3dd579c34f602e5d2da52c1ae6b480863053c3427f8658258391b6bd22579"
+    },
+    "head": "50fa70272c8f5528172b644b21d3d5630890e451",
+    "tree": "7525e5bbc2edd81efe5c127950244954aa06df04"
+  },
+  "standard_fp_abi_or_core_admitted": false,
+  "standard_registry_promoted": false,
+  "status": "completed",
+  "wall_ns": 1682439319
+}
