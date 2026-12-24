@@ -7,11 +7,14 @@ responsibility. Only the record protocol and its original UTF-8 spans are read.
 from __future__ import annotations
 
 from array import array
+from contextvars import ContextVar
 import json
 import struct
 
 MAX_SOURCE_BYTES = 1 << 20
 POSITION_RECORD_SCHEMA = 'hepta.hia.assembly-position-record.v2'
+# Explicit local opt-in only; ordinary calls keep the original implementation.
+_POSITION_PROJECTION = ContextVar('hia_assembly_position_projection', default=None)
 _MISSING = (1 << 64) - 1
 _RECORD = struct.Struct('<16Q')
 _KINDS = {
@@ -87,6 +90,9 @@ def decode_positions(raw: bytes, records: bytes) -> list[dict]:
     node/path is removed. Returned null origins omit ``value`` as the existing
     source-map shape does; JSON strings retain their actual native item index.
     """
+    selected = _POSITION_PROJECTION.get()
+    if selected is not None:
+        return selected.decode_positions(raw, records)
     if type(raw) is not bytes or type(records) is not bytes:
         raise ValueError('native assembly source and position records must be bytes')
     if len(raw) > MAX_SOURCE_BYTES:
