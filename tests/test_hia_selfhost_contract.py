@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from contextlib import ExitStack, contextmanager
 import errno
+import io
 from hashlib import sha256
 import json
 import os
@@ -345,19 +346,103 @@ class SelfhostContractTests(unittest.TestCase):
             with self.assertRaises(IsADirectoryError):
                 contract.file_digests(root)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX pathname fast path")
+    def test_source_io_paths_and_actual_digests_match_original_path_operations(self):
+        from tools import hia_selfhost_contract as contract
+        with _snapshot_source_fixture() as (_, root, _):
+            for name in ("ordinary.py", ".hidden.py", "λ.py", "back\\slash.py", "a/../b.py",
+                         "./hepta/seed.py", "hepta//seed.py", "hepta/./seed.py",
+                         "hepta/.", "hepta/", "", ".", "/", "//example//path"):
+                with self.subTest(name=name):
+                    self.assertEqual(os.fspath(contract._source_io_path(root, os.fspath(root), name)),
+                                     os.fspath(root / name))
+            (root / "hepta/λ.py").write_bytes(b"\x00\xff")
+            (root / "hepta/linked.py").symlink_to(root / "hepta/λ.py")
+            for actual_root in (root, Path(os.path.relpath(root))):
+                paths = contract._source_paths(actual_root)
+                expected_data = {name: sha256((actual_root / name).read_bytes()).hexdigest()
+                                 for name in paths}
+                expected_metadata = {}
+                for name in paths:
+                    stat = (actual_root / name).stat()
+                    expected_metadata[name] = (stat.st_dev, stat.st_ino, stat.st_mode, stat.st_size,
+                                               stat.st_mtime_ns, stat.st_ctime_ns)
+                self.assertEqual(contract.file_digests(actual_root), expected_data)
+                self.assertEqual(contract._source_metadata(actual_root), expected_metadata)
+            broken = root / "hepta/broken.py"
+            broken.symlink_to(root / "missing")
+            for reader, legacy in ((contract.file_digests, lambda: broken.read_bytes()),
+                                   (contract._source_metadata, lambda: broken.stat())):
+                with self.assertRaises(FileNotFoundError) as original:
+                    legacy()
+                with self.assertRaises(FileNotFoundError) as candidate:
+                    reader(root)
+                self.assertEqual((candidate.exception.errno, candidate.exception.filename),
+                                 (original.exception.errno, original.exception.filename))
+
+    @unittest.skipUnless(os.name == "posix" and hasattr(os, "mkfifo"), "POSIX FIFO")
+    def test_source_io_keeps_actual_fifo_read_and_stat_semantics(self):
+        import threading
+        import time
+        from tools import hia_selfhost_contract as contract
+        with _snapshot_source_fixture() as (_, root, _):
+            fifo = root / "hepta/pipe.py"
+            os.mkfifo(fifo)
+            payload = b"actual FIFO source bytes"
+            failures = []
+
+            def obtain(reader):
+                def writer():
+                    deadline = time.monotonic() + 5
+                    while True:
+                        try:
+                            fd = os.open(fifo, os.O_WRONLY | os.O_NONBLOCK)
+                        except OSError as error:
+                            if error.errno != errno.ENXIO or time.monotonic() >= deadline:
+                                failures.append(error)
+                                return
+                            time.sleep(0.005)
+                            continue
+                        try:
+                            os.write(fd, payload)
+                        finally:
+                            os.close(fd)
+                        return
+                thread = threading.Thread(target=writer, daemon=True)
+                thread.start()
+                actual = reader()
+                thread.join(timeout=5)
+                self.assertFalse(thread.is_alive())
+                self.assertEqual(failures, [])
+                return actual
+
+            before = fifo.stat()
+            self.assertEqual(contract._source_metadata(root)["hepta/pipe.py"],
+                             (before.st_dev, before.st_ino, before.st_mode, before.st_size,
+                              before.st_mtime_ns, before.st_ctime_ns))
+            original = obtain(lambda: sha256(fifo.read_bytes()).hexdigest())
+            actual = obtain(lambda: contract.file_digests(root)["hepta/pipe.py"])
+            self.assertEqual(original, sha256(payload).hexdigest())
+            self.assertEqual(actual, original)
+
     def test_validated_snapshot_reads_actual_members_once_and_binds_original_contract_bytes(self):
         from tools.hia_selfhost_contract import validated_snapshot
         expected = validate_contract()
         raw_contract = (ROOT / CONTRACT_PATH).read_bytes()
         reads = Counter()
-        original = Path.read_bytes
+        original = io.open
 
-        def observed(path):
-            data = original(path)
-            reads[path.relative_to(ROOT).as_posix()] += 1
-            return data
+        @contextmanager
+        def observed(path, *args, **kwargs):
+            with original(path, *args, **kwargs) as stream:
+                class CountedRead:
+                    def read(self, *read_args, **read_kwargs):
+                        data = stream.read(*read_args, **read_kwargs)
+                        reads[Path(path).relative_to(ROOT).as_posix()] += 1
+                        return data
+                yield CountedRead()
 
-        with patch.object(Path, "read_bytes", observed):
+        with patch.object(io, "open", observed):
             declared, snapshot = validated_snapshot()
         self.assertEqual(declared, expected)
         self.assertEqual(snapshot, {**expected["source_identity"]["files"],
