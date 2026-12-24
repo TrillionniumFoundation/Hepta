@@ -1,0 +1,30 @@
+hia-asm.v1 hepta.hia.program.v8 general_direct_v5_comparison
+exports(sum_8,edge_swap)
+fn sum_8(p0:u64,p1:u64,p2:u64,p3:u64,p4:u64,p5:u64,p6:u64,p7:u64) -> (u64) effects() entry(start)
+block start(p0:u64,p1:u64,p2:u64,p3:u64,p4:u64,p5:u64,p6:u64,p7:u64)
+  sum1:u64 = int.add.wrap(p0,p1)
+  sum2:u64 = int.add.wrap(sum1,p2)
+  sum3:u64 = int.add.wrap(sum2,p3)
+  sum4:u64 = int.add.wrap(sum3,p4)
+  sum5:u64 = int.add.wrap(sum4,p5)
+  sum6:u64 = int.add.wrap(sum5,p6)
+  sum7:u64 = int.add.wrap(sum6,p7)
+  ret(sum7)
+end
+fn edge_swap(a:u64,b:u64,n:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64,n:u64)
+  jump loop(a,b,n)
+block loop(x:u64,y:u64,left:u64)
+  zero:u64 = const() {"value":0}
+  more:bool = compare.ne(left,zero)
+  branch more body(x,y,left) done(x,y)
+block body(bx:u64,by:u64,count:u64)
+  one:u64 = const() {"value":1}
+  next:u64 = int.sub.wrap(count,one)
+  jump loop(by,bx,next)
+block done(dx:u64,dy:u64)
+  factor:u64 = const() {"value":1000}
+  hi:u64 = int.mul.wrap(dx,factor)
+  answer:u64 = int.add.wrap(hi,dy)
+  ret(answer)
+end
