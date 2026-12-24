@@ -1,0 +1,13 @@
+{
+  "schema": "hepta.audit.detached-contextual-parser-policy.v1",
+  "status": "fixed before heldout case creation and timings",
+  "seed": 202612242118,
+  "profiles": ["diamond", "loop"],
+  "heldout_diamond": "120 novel valid recurrence/compare descriptors disjoint from prior 240 cases, canonical source names cfg_136..255",
+  "heldout_loop": "all 36 existing supported recurrence/mask combinations with different names loop_200..235; only naming/lexical holdout, not disjoint semantics",
+  "variants": {"branchy": "prior fused direct object", "select": "new compact direct object"},
+  "size_bounded_context": {"object_byte_cap": 163840, "policy": "select compact if within cap; reject any candidate above cap without changing compiler or verifier"},
+  "latency_context": {"policy": "select branchy based on two completed calibration runs; no universal speed claim"},
+  "measurement": "two C paired CPU campaigns, balanced alternating order, 64 corpus repetitions per timed arm, every descriptor compared against independent expected and stock verified source",
+  "interpretation": "report all paired outcomes including losses; contextual selection experiment only, not an NDU optimizer or G3/native deployment qualification"
+}
