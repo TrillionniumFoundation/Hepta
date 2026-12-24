@@ -143,9 +143,8 @@ def window(words, i, begin, trap, ins, slots):
     return "buffer.store.u64."+("be" if reverse else "le")
 
 
-def inspect_word_windows(raw, checked):
-    """Check each original source word op in every complete function span."""
-    text, funcs, calls = elf_rows(raw)
+def inspect_word_rows(text, funcs, calls, checked):
+    """Check each original source word op in independently decoded actual rows."""
     originals=checked.as_dict()["functions"]
     observed=Counter()
     for num, fn in enumerate(originals):
@@ -168,6 +167,11 @@ def inspect_word_windows(raw, checked):
             raise ValueError("word windows differ from original Core function: "+fn["name"])
         observed.update(decoded)
     return observed
+
+
+def inspect_word_windows(raw, checked):
+    """Linux/Android ELF source gate. Mac supplies actual Mach-O rows separately."""
+    return inspect_word_rows(*elf_rows(raw),checked)
 
 
 def micro_source():
