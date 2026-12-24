@@ -1,0 +1,112 @@
+--- tools/generate_hia_selfhost.py
++++ optional/tools/generate_hia_selfhost.py
+@@ -1808,9 +1808,14 @@
+ '''
+ 
+ 
+-def source_program(*, byte_word_io=False):
++LOOKUP_SINGLE_LOOP_SOURCE = 'def same_identifier(s:readbuf, w:mutbuf, base:u64) -> u64:\n    size = byte(w, 464)\n    if size != byte(w, base + 8):\n        return 0\n    begin = state_get32(w, 456)\n    other = state_get32(w, base)\n    # Preserve the exact original left/right read order, including early\n    # mismatch, malformed offsets and zero length. No speculative reads.\n    if size == 0:\n        return 1\n    if byte(s, begin) != byte(s, other):\n        return 0\n    if size == 1:\n        return 1\n    if byte(s, begin + 1) != byte(s, other + 1):\n        return 0\n    if size == 2:\n        return 1\n    if byte(s, begin + 2) != byte(s, other + 2):\n        return 0\n    if size == 3:\n        return 1\n    if byte(s, begin + 3) != byte(s, other + 3):\n        return 0\n    i = 4\n    while i < size:\n        if byte(s, begin + i) != byte(s, other + i):\n            return 0\n        i = i + 1\n    return 1\n\ndef lookup_identifier(s:readbuf, w:mutbuf, base:u64, stride:u64, count:u64) -> u64:\n    i = 0\n    record = base\n    if count == 0:\n        return 0\n    target_hash = state_get32(w, 472)\n    # One loop and one original complete hash read site. Only guard-certified\n    # complete hash spans can use the short-circuit low-byte prefilter.\n    n = length(w)\n    fast = 0\n    if n >= 20 and n <= 1048576 and count <= 128:\n        if base <= n - 20 and stride <= n:\n            if base + (count - 1) * stride <= n - 20:\n                fast = 1\n    target_low = target_hash & 255\n    while i < count:\n        if fast == 0 or byte(w, record + 16) == target_low:\n            if state_get32(w, record + 16) == target_hash:\n                if same_identifier(s, w, record) == 1:\n                    return i\n        # Unsigned modular identity: rolling record equals base+i*stride\n        # also on the arbitrary fallback domain. The extra final unused\n        # arithmetic has no effect/trap.\n        record = record + stride\n        i = i + 1\n    return count\n\n'
++
++
++def source_program(*, byte_word_io=False, lookup_single_loop=False):
+     if type(byte_word_io) is not bool:
+         raise ValueError('byte-word authoring selection must be explicit bool')
++    if type(lookup_single_loop) is not bool:
++        raise ValueError('lookup authoring selection must be explicit bool')
+     # The scanner shortcut excludes only these exact first two ASCII bytes.
+     # Fail authoring if future keywords would make that exclusion unsound.
+     for word in W:
+@@ -1861,6 +1866,13 @@
+                   rf'byte(w, {VBASE} + \1 * 16)', text)
+     text = re.sub(rf'get\(w, {CAPBASE} \+ ([A-Za-z_][A-Za-z_0-9]*) \* 24 \+ 16\)',
+                   rf'byte(w, {CAPBASE} + \1 * 24 + 16)', text)
++    if lookup_single_loop:
++        for node in ast.parse(LOOKUP_SINGLE_LOOP_SOURCE).body:
++            replacement = ast.get_source_segment(LOOKUP_SINGLE_LOOP_SOURCE, node) + '\n\n'
++            text, count = re.subn(rf'(?ms)^def {node.name}\(.*?(?=^def |\Z)',
++                                 lambda _: replacement, text, count=1)
++            if count != 1:
++                raise ValueError('missing explicit lookup authoring helper: ' + node.name)
+     return text
+ 
+ 
+@@ -2306,8 +2318,64 @@
+     return _source_function_names(ast.parse(source_program()).body)
+ 
+ 
+-def document(*, compact=True):
+-    nodes=ast.parse(source_program()).body
++
++def _compact_lookup_terminal_returns(document, names):
++    """Explicit restricted pure return merge of the candidate's two author functions."""
++    from copy import deepcopy
++    from hepta.hia_program import verify_program
++    verify_program(document)
++    result = deepcopy(document)
++    reports = {}
++    wanted = {names['same_identifier'], names['lookup_identifier']}
++    for function in result['functions']:
++        if function['name'] not in wanted:
++            continue
++        representatives, redirected = {}, {}
++        for block in function['blocks']:
++            if block['id'] == function['entry'] or block['term']['op'] != 'ret':
++                continue
++            values = block['term']['values']
++            if len(values) != 1:
++                continue
++            types = tuple(p['type'] for p in block['params'])
++            ops = block['ops']
++            key = None
++            if not ops:
++                slots = [i for i,p in enumerate(block['params'])
++                         if p['name'] == values[0] and p['type'] == 'u64']
++                if len(slots) == 1:
++                    key = (types, 'parameter', slots[0])
++            elif len(ops) == 1:
++                op = ops[0]
++                outs = op['out']
++                if (op['op'] == 'const' and not op['args'] and len(outs) == 1
++                        and outs[0]['type'] == 'u64' and outs[0]['name'] == values[0]
++                        and set(op['attrs']) == {'value'} and op['attrs']['value'] in (0,1)):
++                    key = (types, 'constant', op['attrs']['value'])
++            if key is None:
++                continue
++            if key in representatives:
++                redirected[block['id']] = representatives[key]
++            else:
++                representatives[key] = block['id']
++        seen = set()
++        for block in function['blocks']:
++            term = block['term']
++            edges = [term] if term['op']=='jump' else [term['then'],term['else']] if term['op']=='branch' else []
++            for edge in edges:
++                old = edge['target']
++                if old in redirected:
++                    edge['target'] = redirected[old]
++                    seen.add(old)
++        if seen != set(redirected):
++            raise ValueError('optional terminal compaction requires actual incoming redirects')
++        function['blocks'] = [b for b in function['blocks'] if b['id'] not in redirected]
++        reports[function['name']] = redirected
++    verify_program(result)
++    return result, reports
++
++def document(*, compact=True, lookup_single_loop=False):
++    nodes=ast.parse(source_program(lookup_single_loop=lookup_single_loop)).body
+     # Source order deliberately contains backward direct calls. The HIA
+     # compiler's call-graph checker, not author-time topological numbering,
+     # admits its non-self DAG and checked direct tail self calls. General
+@@ -2322,7 +2390,11 @@
+         b.statements(n.body)
+         functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns], 'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
+     doc = {'schema':AUTHORING_SCHEMA,'module':'selfhost','functions':functions}
+-    return (fold_authoring_constants(compact_authoring_cfg(doc)) if compact else doc), names
++    if compact:
++        doc = fold_authoring_constants(compact_authoring_cfg(doc))
++        if lookup_single_loop:
++            doc, _ = _compact_lookup_terminal_returns(doc, names)
++    return doc, names
+ 
+ 
+ def main():

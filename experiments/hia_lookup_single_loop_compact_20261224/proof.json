@@ -1,0 +1,59 @@
+{
+  "authority": "DENY_ALL",
+  "default_changed": false,
+  "f112_composition": "The actual authored/compacted f112 body equals previously proved #1814 f112 exactly. Pure terminal dedup redirects only identical ordered type/vector and constant/parameter return semantics. This does not add new effects, traps or reads. Independent complete Core delta and actual fixture/recurrence gates remain separate.",
+  "first_event_induction": "Candidate count=0 returns before any workspace read, otherwise performs the unchanged target state_get32 first. length is pure. The single loop rolls record for the whole domain; the exact modular distributivity lemma and induction imply record=base+i*stride mod 2^64 at every reached index, including arbitrary malformed fallback and wrap. Index increment cannot wrap while i<count. If fast is false, short-circuit fast==0 or ... performs no low-byte read and reaches the one original full-hash site; complete load trap and earliest exact-match order are identical. The extra final record increment is wrapping total arithmetic with no caller-visible effect. If fast is true, all four original hash bytes of every reached record are proven valid, so skipping upper three on a low-byte mismatch cannot hide any trap and the packed equality lemma ensures original full hash also differs. On low-byte equality candidate uses original full hash and original same_identifier, in unchanged order, including any source or metadata trap and exact collision check. Both helper bodies only read, so immutable reads remain equal even if admitted source and workspace views overlap; no concurrent modifications are in the borrowed-buffer contract. At i=0 no record checked; each skipped/nonmatching record is equal miss and advance preserves earliest-match invariant. At first exact hit or trap both stop at same record; if none, both return count. This is a source-level effect/result argument, not a claim about arbitrary racy raw foreign callers or native timing.",
+  "lemmas": [
+    {
+      "lemma": "low-byte-mismatch-excludes-full-u32-match",
+      "sha256": "1afe25eaf4f2e293c9501e68c9e612ce7213b9b4672f88555c7e0a32d25b4b3b",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n\n(declare-const a0 (_ BitVec 8))\n(declare-const a1 (_ BitVec 8))\n(declare-const a2 (_ BitVec 8))\n(declare-const a3 (_ BitVec 8))\n(declare-const target (_ BitVec 32))\n(define-fun hash () (_ BitVec 32) (concat a3 (concat a2 (concat a1 a0))))\n\n(assert (and (not (= a0 ((_ extract 7 0) target))) (= hash target)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "exact-little-endian-low-byte-projection",
+      "sha256": "63578a5a0b7f18ed844f313179670026cf2fadaf7c1c2691d6dc65253a640172",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n\n(declare-const a0 (_ BitVec 8))\n(declare-const a1 (_ BitVec 8))\n(declare-const a2 (_ BitVec 8))\n(declare-const a3 (_ BitVec 8))\n(declare-const target (_ BitVec 32))\n(define-fun hash () (_ BitVec 32) (concat a3 (concat a2 (concat a1 a0))))\n\n(assert (not (= ((_ extract 7 0) hash) a0)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "fast-record-full-four-byte-hash-bounds",
+      "sha256": "ebcccdaca0656be9db9088221e5b54caf2c05dff30f67a04d0c43b996967c416",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const base Int)\n(declare-const stride Int)\n(declare-const count Int)\n(declare-const i Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-const r Int)\n(assert (<= 20 n 1048576))\n(assert (<= 0 base (- n 20)))\n(assert (<= 0 stride n))\n(assert (<= 1 count 128))\n(assert (<= 0 i (- count 1)))\n(assert (<= 0 p 133169152))\n(assert (<= 0 q 133169152))\n(assert (<= 0 r))\n(assert (= q (+ p r)))\n(assert (<= (+ base q) (- n 20)))\n\n(assert (or (< (+ base p 16) 0) (>= (+ base p 19) n)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "fast-guard-max-address-no-u64-wrap",
+      "sha256": "28d6e4fbb22257686ca5f605f5620b0cc812e35c5de97174f89957b0ec8c2fb2",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const base Int)\n(declare-const stride Int)\n(declare-const count Int)\n(declare-const i Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-const r Int)\n(assert (<= 20 n 1048576))\n(assert (<= 0 base (- n 20)))\n(assert (<= 0 stride n))\n(assert (<= 1 count 128))\n(assert (<= 0 i (- count 1)))\n(assert (<= 0 p 133169152))\n(assert (<= 0 q 133169152))\n(assert (<= 0 r))\n(assert (= q (+ p r)))\n(assert (<= (+ base q) (- n 20)))\n\n(assert (or (< (+ base q) 0) (>= (+ base q 20) 18446744073709551616)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "fast-rolling-next-address-no-u64-wrap-even-last-increment",
+      "sha256": "bd79c2a5796a28d930ec3f3ffef2c5ed1594a86c2a2f818ef117a35bf8bf1e45",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const base Int)\n(declare-const stride Int)\n(declare-const count Int)\n(declare-const i Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-const r Int)\n(assert (<= 20 n 1048576))\n(assert (<= 0 base (- n 20)))\n(assert (<= 0 stride n))\n(assert (<= 1 count 128))\n(assert (<= 0 i (- count 1)))\n(assert (<= 0 p 133169152))\n(assert (<= 0 q 133169152))\n(assert (<= 0 r))\n(assert (= q (+ p r)))\n(assert (<= (+ base q) (- n 20)))\n\n(assert (or (< (+ base p stride) 0) (>= (+ base p stride) 18446744073709551616)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "rolling-record-modular-distributivity",
+      "sha256": "c5ff2ab2c02433c4fb42b11d0d5ffa7c4823557c79dec4bea2778e4389538154",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n\n(declare-const b (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const stride (_ BitVec 64))\n\n(assert (not (= (bvadd (bvadd b (bvmul i stride)) stride) (bvadd b (bvmul (bvadd i (_ bv1 64)) stride)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "fallback-rolling-loop-counter-does-not-wrap",
+      "sha256": "3daf5d0f9f23f048c26bf808a5a7a31736155558f6eea08e1e22b2a46caeca2c",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const i (_ BitVec 64))\n(declare-const count (_ BitVec 64))\n(assert (and (bvult i count) (= (bvadd i (_ bv1 64)) (_ bv0 64))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "outer-guard-sum-safe-even-final-complete-span-guard-false",
+      "sha256": "3e00496eced5aa713c5ed1a333db392368cbe8426f9bd6fe651228f3b88affe4",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const b Int)\n(declare-const q Int)\n(assert (<= 20 n 1048576))\n(assert (<= 0 b (- n 20)))\n(assert (<= 0 q 133169152))\n\n(assert (or (< (+ b q) 0) (>= (+ b q) 18446744073709551616)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    }
+  ],
+  "range_proof": "After count=0 original early return and original target hash read, the optional fast guard establishes 20<=n<=2^20, 1<=count<=128, base<=n-20 and stride<=n. All are unsigned, hence nonnegative. For every i<count, i<=count-1<=127. Therefore p=i*stride, q=(count-1)*stride are in [0,127*2^20] and r=(count-1-i)*stride>=0; distributivity gives q=p+r. The products and sum with base fit <2^28, so the evaluated u64 guard has the same mathematical value. Its final inequality base+q<=n-20 implies record+16..19 inside w for all i. The independent LIA lemmas check resulting exact address bounds and even final unused rolling increment. Rolling record starts base and the modular identity proves it equals the original base+i*stride at every iteration. No index/record/hash capacity is widened.",
+  "solver": "libz3 independent QF_BV and QF_LIA",
+  "status": "PASS"
+}
