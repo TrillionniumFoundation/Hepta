@@ -23,6 +23,16 @@ def source_map_document(raw, source_name, core_sha256, locations):
 
 def locate_diagnostic(error, locations, source_name):
     """Use checker-provided structural context; never guess from error text."""
+    import os
+    selector = "HEPTA_HIA_SOURCE_DIAGNOSTIC_SELECTION_MANIFEST"
+    if selector in os.environ:
+        from .hia_source_diagnostic_selection_native import locate_selected
+        return locate_selected(error, locations, source_name, os.environ[selector])
+    return _locate_diagnostic_reference(error, locations, source_name)
+
+
+def _locate_diagnostic_reference(error, locations, source_name):
+    """Original ordinary structural decision, independent native comparison."""
     context = getattr(error, "location", None)
     if not context:
         return {}
