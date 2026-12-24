@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun matched () Int)
+(declare-fun pair_result () Int)
+(declare-fun count () Int)
+(declare-fun progress () Int)
+(assert
+ (let (($x82 (or (= pair_result 2) (and (= pair_result 1) (= matched 0)))))
+(let (($x71 (>= matched 0)))
+(let (($x69 (>= progress 0)))
+(let (($x68 (<= count 10)))
+(let (($x66 (>= count 0)))
+(let (($x73 (and $x66 $x68 $x69 (<= progress count) $x71 (<= matched progress))))
+(let (($x75 (and $x73 (< progress count))))
+(let (($x83 (and $x75 $x82)))
+(let (($x79 (= pair_result 1)))
+(and $x75 (> matched 0) $x79 $x83)))))))))))
+(check-sat)

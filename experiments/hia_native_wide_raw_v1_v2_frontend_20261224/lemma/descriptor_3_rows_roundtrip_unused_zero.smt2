@@ -1,0 +1,16 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun r3_2 () (_ BitVec 64))
+(declare-fun r3_1 () (_ BitVec 64))
+(declare-fun r3_0 () (_ BitVec 64))
+(declare-fun ret3 () (_ BitVec 64))
+(assert
+ (let (($x184 (and (distinct (bvlshr (_ bv0 64) (_ bv0 64)) (_ bv0 64)) true)))
+(let ((?x280 (bvor (bvor (bvor (_ bv3 64) (bvshl ret3 (_ bv4 64))) (bvshl r3_0 (_ bv8 64))) (bvshl r3_1 (_ bv19 64)))))
+(let ((?x282 (bvor ?x280 (bvshl r3_2 (_ bv30 64)))))
+(let (($x300 (or (and (distinct (bvand ?x282 (_ bv15 64)) (_ bv3 64)) true) (and (distinct (bvand (bvlshr ?x282 (_ bv4 64)) (_ bv15 64)) ret3) true) (and (distinct (bvand (bvlshr ?x282 (_ bv8 64)) (_ bv2047 64)) r3_0) true) (and (distinct (bvand (bvlshr ?x282 (_ bv19 64)) (_ bv2047 64)) r3_1) true) (and (distinct (bvand (bvlshr ?x282 (_ bv30 64)) (_ bv2047 64)) r3_2) true) (and (distinct (bvlshr ?x282 (_ bv41 64)) (_ bv0 64)) true) $x184)))
+(let (($x273 (and (bvuge (bvand r3_2 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r3_2 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r3_2 (_ bv3 64)) (_ bv15 64)) (_ bv4 64)) (bvult (bvand (bvlshr r3_2 (_ bv7 64)) (_ bv15 64)) (_ bv4 64)) (bvule r3_2 (_ bv2047 64)))))
+(let (($x262 (and (bvuge (bvand r3_1 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r3_1 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r3_1 (_ bv3 64)) (_ bv15 64)) (_ bv3 64)) (bvult (bvand (bvlshr r3_1 (_ bv7 64)) (_ bv15 64)) (_ bv3 64)) (bvule r3_1 (_ bv2047 64)))))
+(let (($x251 (and (bvuge (bvand r3_0 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r3_0 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r3_0 (_ bv3 64)) (_ bv15 64)) (_ bv2 64)) (bvult (bvand (bvlshr r3_0 (_ bv7 64)) (_ bv15 64)) (_ bv2 64)) (bvule r3_0 (_ bv2047 64)))))
+(and (and (bvule ret3 (_ bv4 64)) $x251 $x262 $x273) $x300)))))))))
+(check-sat)
