@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun r4_3 () (_ BitVec 64))
+(declare-fun r4_2 () (_ BitVec 64))
+(declare-fun r4_1 () (_ BitVec 64))
+(declare-fun r4_0 () (_ BitVec 64))
+(declare-fun ret4 () (_ BitVec 64))
+(assert
+ (let (($x184 (and (distinct (bvlshr (_ bv0 64) (_ bv0 64)) (_ bv0 64)) true)))
+(let ((?x359 (bvor (bvor (bvor (_ bv4 64) (bvshl ret4 (_ bv4 64))) (bvshl r4_0 (_ bv8 64))) (bvshl r4_1 (_ bv19 64)))))
+(let ((?x363 (bvor (bvor ?x359 (bvshl r4_2 (_ bv30 64))) (bvshl r4_3 (_ bv41 64)))))
+(let (($x384 (or (and (distinct (bvand ?x363 (_ bv15 64)) (_ bv4 64)) true) (and (distinct (bvand (bvlshr ?x363 (_ bv4 64)) (_ bv15 64)) ret4) true) (and (distinct (bvand (bvlshr ?x363 (_ bv8 64)) (_ bv2047 64)) r4_0) true) (and (distinct (bvand (bvlshr ?x363 (_ bv19 64)) (_ bv2047 64)) r4_1) true) (and (distinct (bvand (bvlshr ?x363 (_ bv30 64)) (_ bv2047 64)) r4_2) true) (and (distinct (bvand (bvlshr ?x363 (_ bv41 64)) (_ bv2047 64)) r4_3) true) (and (distinct (bvlshr ?x363 (_ bv52 64)) (_ bv0 64)) true) $x184)))
+(let (($x352 (and (bvuge (bvand r4_3 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r4_3 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r4_3 (_ bv3 64)) (_ bv15 64)) (_ bv5 64)) (bvult (bvand (bvlshr r4_3 (_ bv7 64)) (_ bv15 64)) (_ bv5 64)) (bvule r4_3 (_ bv2047 64)))))
+(let (($x341 (and (bvuge (bvand r4_2 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r4_2 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r4_2 (_ bv3 64)) (_ bv15 64)) (_ bv4 64)) (bvult (bvand (bvlshr r4_2 (_ bv7 64)) (_ bv15 64)) (_ bv4 64)) (bvule r4_2 (_ bv2047 64)))))
+(let (($x330 (and (bvuge (bvand r4_1 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r4_1 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r4_1 (_ bv3 64)) (_ bv15 64)) (_ bv3 64)) (bvult (bvand (bvlshr r4_1 (_ bv7 64)) (_ bv15 64)) (_ bv3 64)) (bvule r4_1 (_ bv2047 64)))))
+(let (($x319 (and (bvuge (bvand r4_0 (_ bv7 64)) (_ bv1 64)) (bvule (bvand r4_0 (_ bv7 64)) (_ bv6 64)) (bvult (bvand (bvlshr r4_0 (_ bv3 64)) (_ bv15 64)) (_ bv2 64)) (bvult (bvand (bvlshr r4_0 (_ bv7 64)) (_ bv15 64)) (_ bv2 64)) (bvule r4_0 (_ bv2047 64)))))
+(and (and (bvule ret4 (_ bv5 64)) $x319 $x330 $x341 $x352) $x384))))))))))
+(check-sat)

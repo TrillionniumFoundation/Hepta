@@ -1,0 +1,112 @@
+def str_step(limit:u64,off:u64,len:u64) -> u64:
+    if limit<3 or limit>2065 or off==0 or off>=limit or len==0 or len>128 or len+1>limit-off:
+        return 18446744073709551615
+    return off+len+1
+
+def symbol_byte(ctrl:u64,total:u64,off:u64,size:u64,nameoff:u64,i:u64) -> u64:
+    n=ctrl&255
+    index=(ctrl>>8)&255
+    strsize=(ctrl>>16)&65535
+    if (ctrl>>32)!=0 or valid(total,n,strsize,16)==0 or index>=n or i>=24 or nameoff==0 or nameoff>=strsize:
+        return 18446744073709551615
+    if offset_step(total,off,size)==18446744073709551615:
+        return 18446744073709551615
+    if i<4:
+        return u64byte(nameoff,i)
+    if i==4:
+        return 18
+    if i==6:
+        return 1
+    if i<8:
+        return 0
+    if i<16:
+        return u64byte(off,i-8)
+    return u64byte(size,i-16)
+
+def letter(c:u64) -> u64:
+    if (c>=65 and c<=90) or (c>=97 and c<=122) or c==95:
+        return 1
+    return 0
+
+def namechar(c:u64,index:u64) -> u64:
+    if letter(c)==1:
+        return 1
+    if index!=0 and c>=48 and c<=57:
+        return 1
+    return 0
+
+def name_emit(len:u64,index:u64,raw:u64) -> u64:
+    if len==0 or len>128 or index>len:
+        return 18446744073709551615
+    if index==len:
+        if raw==256:
+            return 0
+        return 18446744073709551615
+    if namechar(raw,index)==0:
+        return 18446744073709551615
+    return raw
+
+def lex_next(state:u64,a:u64,b:u64) -> u64:
+    if (state>>20)!=0 or a>256 or b>256:
+        return 18446744073709551615
+    na=state&255
+    nb=(state>>8)&255
+    ea=(state>>16)&1
+    eb=(state>>17)&1
+    order=(state>>18)&3
+    if na>128 or nb>128 or order>2 or (ea==1 and na==0) or (eb==1 and nb==0) or (ea==1 and eb==1):
+        return 18446744073709551615
+    if ea==1:
+        if a!=256:
+            return 18446744073709551615
+    else:
+        if a==256:
+            if na==0:
+                return 18446744073709551615
+            ea=1
+        else:
+            if na>=128 or namechar(a,na)==0:
+                return 18446744073709551615
+            na=na+1
+    if eb==1:
+        if b!=256:
+            return 18446744073709551615
+    else:
+        if b==256:
+            if nb==0:
+                return 18446744073709551615
+            eb=1
+        else:
+            if nb>=128 or namechar(b,nb)==0:
+                return 18446744073709551615
+            nb=nb+1
+    if order==0 and a!=b:
+        if a==256 or (b!=256 and a<b):
+            order=1
+        else:
+            order=2
+    return na|(nb<<8)|(ea<<16)|(eb<<17)|(order<<18)
+
+def lex_finish(state:u64) -> u64:
+    if (state>>20)!=0:
+        return 18446744073709551615
+    na=state&255
+    nb=(state>>8)&255
+    order=(state>>18)&3
+    if na==0 or nb==0 or na>128 or nb>128 or order>2 or ((state>>16)&3)!=3:
+        return 18446744073709551615
+    return order
+
+def rank_step(n:u64,rank:u64,order:u64,side:u64) -> u64:
+    if n==0 or n>16 or rank>=n or order==0 or order>2 or side>1:
+        return 18446744073709551615
+    if (side==0 and order==2) or (side==1 and order==1):
+        if rank+1>=n:
+            return 18446744073709551615
+        return rank+1
+    return rank
+
+def rank_mask(n:u64,mask:u64,rank:u64) -> u64:
+    if n==0 or n>16 or rank>=n or (mask>>n)!=0 or ((mask>>rank)&1)!=0:
+        return 18446744073709551615
+    return mask|(1<<rank)
