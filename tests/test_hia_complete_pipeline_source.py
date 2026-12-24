@@ -401,6 +401,33 @@ class CompletePipelineSourceTests(unittest.TestCase):
             source._frame_core(duplicate, ROOT, deadline)
         self.process_guard.assert_not_called()
 
+    def test_v9_word_memory_core_is_framed_without_changing_agent_scope(self):
+        from tools.hia_word_memory_cases import acyclic_program
+        from hepta import hia_complete_pipeline_producer as producer
+        document = acyclic_program()
+        checked = verify_program(document)
+        wire, context = source._frame_core(checked, ROOT, time.monotonic() + 20)
+        self.assertEqual(json.loads(context)["core_schema"], document["schema"])
+        self.assertEqual(json.loads(wire)["modules"][0]["core"]["functions"],
+                         document["functions"])
+        # The Agent's current immutable source-profile declaration remains v8.
+        with patch.object(producer, "_ACTIVE", __import__("contextvars").ContextVar(
+                "selected_v8_agent", default=object())):
+            with self.assertRaises(ValueError):
+                source._frame_core(checked, ROOT, time.monotonic() + 20)
+        self.process_guard.assert_not_called()
+
+    def test_context_v9_declaration_cannot_relabel_v8_workspace(self):
+        with patch.object(time, "monotonic", return_value=100.0), \
+                tempfile.TemporaryDirectory() as folder:
+            fixture = _fixture(folder)
+            context = json.loads(fixture.context)
+            context["core_schema"] = "hepta.hia.program.v9"
+            altered = source.bounded_json_wire(context, source.MAX_CONTEXT_BYTES)
+            with self.assertRaisesRegex(ValueError, "Core schema differs"):
+                source._admit_context(altered, fixture.wire, fixture.sources, fixture.deadline)
+        self.process_guard.assert_not_called()
+
     def test_real_core_refusals_precede_native_edge_and_framing_budget(self):
         invalid = []
         old = _program()
@@ -790,6 +817,34 @@ class CompletePipelineNativeTests(unittest.TestCase):
                     "receipt_sha256": sha256(ordinary_receipt_raw).hexdigest(),
                     "capture": ordinary_receipt["capture"],
                 }
+            # v9 word-memory uses the genuine same qualified pipeline. The
+            # direct API and ordinary CLI must preserve identical native bytes.
+            from tools.hia_word_memory_cases import acyclic_program
+            word = acyclic_program()
+            word_path = evidence / "word-v9.json"
+            word_path.write_bytes(verify_program(word).canonical_bytes)
+            word_api = api.build_core_pipeline_object(
+                word, evidence / "v9-api", source_root=ROOT,
+                manifest=manifest, manifest_sha256=manifest_pin)
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                code = cli.hia_main(["build", str(word_path),
+                    "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                    "--output", str(evidence / "v9-cli"),
+                    "--selfhost-manifest", str(manifest),
+                    "--selfhost-manifest-sha256", manifest_pin])
+            self.assertEqual(code, 0, errors.getvalue() + output.getvalue())
+            word_cli = json.loads(output.getvalue())
+            self.assertEqual(word_api.read_bytes(), Path(word_cli["output"]).read_bytes())
+            word_receipt = json.loads((word_api.parent / "workspace.receipt.json").read_bytes())
+            self.assertEqual(word_receipt["source_export"]["context"]["core_schema"], word["schema"])
+            self.assertEqual(word_receipt["binary_inventory"]["defined"], ["probe"])
+            self.assertEqual(word_receipt["capture"]["returncode"], 0)
+            result["v9_word_memory"] = {
+                "object_sha256": sha256(word_api.read_bytes()).hexdigest(),
+                "capture": word_receipt["capture"], "ordinary_cli_byte_identical": True,
+            }
+
             self.assertEqual(manifest.read_bytes(), manifest_raw)
             self.assertEqual(executable.read_bytes(), executable_raw)
             self.assertEqual(cold.read_bytes(), cold_raw)

@@ -81,7 +81,7 @@ hia build input.core.json \
 ```
 
 Both ordinary entries bind the source root to the exact export containing the
-loaded Hepta package. They keep the independent manifest pin, primitive-v8
+loaded Hepta package. They keep the independent manifest pin, primitive-v8/v9
 admission, source/loaded-module checks and complete two-file publication.
 A source export and a newly qualified matching-source complete pipeline bundle
 are required; selecting this backend never repairs or builds that bundle.
@@ -90,7 +90,7 @@ are required; selecting this backend never repairs or builds that bundle.
 Only Linux x86-64 ELF64 relocatable objects are admitted. A different target,
 shared output, linker, machine plan, foreign-buffer export or another observed
 producer/helper selection refuses. The ordinary hosted verifier checks
-primitive Core v8. Composite/structured inputs do not become a new native
+primitive Core v8/v9. The separately selected Agent profile remains v8-only. Composite/structured inputs do not become a new native
 language profile. The unchanged compiler retains its own operation, function,
 block, byte and arena limits; hosted admission does not imply native acceptance.
 
