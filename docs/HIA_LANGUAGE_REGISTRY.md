@@ -86,8 +86,10 @@ The public assembly API above remains hosted. The explicit native stdio build pu
 | Backend | Target | Core schemas | Output | Compiler owner |
 | --- | --- | --- | --- | --- |
 | aarch64-direct | aarch64-unknown-linux-gnu | v1, v2, v3, v4, v5, v6, v7, v8 | object | hosted-python |
+| android-arm64-scalar-module-object-hosted | aarch64-linux-android | v8 | object | hosted-python |
 | android-arm64-scalar-object-hosted | aarch64-linux-android | v8 | object | hosted-python |
 | complete-pipeline-source-object | x86_64-unknown-linux-gnu | v8 | object | hia-native-complete-pipeline |
+| macos-arm64-scalar-module-object-hosted | arm64-apple-macos13 | v8 | object | hosted-python |
 | macos-arm64-scalar-object-hosted | arm64-apple-macos13 | v8 | object | hosted-python |
 | native | x86_64-unknown-linux-gnu | v1, v2, v3, v4, v5, v6, v7, v8, v9 | object, shared | hosted-python |
 | selfhost | x86_64-unknown-linux-gnu | v8, v9 | object | hia-native |

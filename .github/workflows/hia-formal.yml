@@ -157,7 +157,7 @@ jobs:
         run: |
           set -eu
           mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation tests.test_hia_arm64_pie_validation.Arm64PieSmtTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation tests.test_hia_arm64_scalar_module tests.test_hia_arm64_pie_validation.Arm64PieSmtTests
       - name: Explicit Agent ARM64 proof through the actual bounded public CLI
         env:
           HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof

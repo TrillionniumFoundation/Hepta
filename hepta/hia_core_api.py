@@ -30,12 +30,14 @@ def verify_core_with_map(raw, *, source_name="<memory>"):
     return checked, mapping_for_admitted_core(checked, raw, source_name)
 
 COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
+ARM64_SCALAR_MODULE_BACKENDS = ("macos-arm64-scalar-module-object-hosted",
+                                "android-arm64-scalar-module-object-hosted")
 PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
 
 BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-    COMPLETE_PIPELINE_BACKEND,
+    COMPLETE_PIPELINE_BACKEND, *ARM64_SCALAR_MODULE_BACKENDS,
 )
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
@@ -51,6 +53,8 @@ _BUILD_TARGET_BY_BACKEND = {
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
+    ARM64_SCALAR_MODULE_BACKENDS[0]: BUILD_TARGETS[2],
+    ARM64_SCALAR_MODULE_BACKENDS[1]: BUILD_TARGETS[3],
 }
 
 
@@ -181,6 +185,12 @@ def build_profiles():
         "mcp_producer_available": False, "installed_worker_qualified": False,
         "generated_object_executed": False,
     }
+    from .hia_arm64_scalar_module import module_profile
+    for backend in ARM64_SCALAR_MODULE_BACKENDS:
+        declared = module_profile(_BUILD_TARGET_BY_BACKEND[backend])
+        profiles[backend] = {**declared, "isa": "AArch64", "composite_schemas": [],
+                             "kinds": ["object"], "self_hosted_compiler": False,
+                             "native_helper_selection": "rejected", "external_linker_kinds": []}
     for backend in BUILD_BACKENDS:
         row = profiles[backend]
         # A stale metadata mapping must never silently advertise another target.
@@ -221,7 +231,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
                          "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "or complete-pipeline-source-object backend required")
+                         "or complete-pipeline-source-object or explicit ARM64 scalar module backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
     if backend == COMPLETE_PIPELINE_BACKEND:
         if manifest is None or manifest_sha256 is None:
@@ -272,14 +282,18 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
         _reject_native_helper_selections()
-    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
+    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+                     *ARM64_SCALAR_MODULE_BACKENDS}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
         unsupported = set(options) - {"target"}
         if unsupported:
             raise ValueError("hosted ARM scalar targets do not accept build options: "
                              + ", ".join(sorted(unsupported)))
-        if backend == "macos-arm64-scalar-object-hosted":
+        if backend in ARM64_SCALAR_MODULE_BACKENDS:
+            from .hia_arm64_scalar_module import require_hosted_module_selection
+            require_hosted_module_selection()
+        elif backend == "macos-arm64-scalar-object-hosted":
             from .hia_arm64_scalar import _require_hosted_selection
             _require_hosted_selection()
         else:
@@ -327,9 +341,12 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
             "Agent_MCP_integrated": False, "installed_worker_qualified": False,
             "backend_refinement_proved": False, "whole_native_delivery_qualified": False,
         }
-    _validate_build_selection(backend=backend, kind=kind, linker=linker,
-                              manifest=manifest, manifest_sha256=manifest_sha256,
-                              **options)
+    target = _validate_build_selection(backend=backend, kind=kind, linker=linker,
+                                       manifest=manifest, manifest_sha256=manifest_sha256,
+                                       **options)
+    if backend in ARM64_SCALAR_MODULE_BACKENDS:
+        from .hia_arm64_scalar_module import build_arm64_scalar_module_object
+        return build_arm64_scalar_module_object(program, output, target=target)
     if backend == "selfhost":
         from .hia_program_selfhost import build_program_selfhost
         return build_program_selfhost(program, output, manifest=manifest,
