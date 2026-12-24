@@ -50,7 +50,7 @@ The service campaign fixes 24 models, 31 rounds and 2,976 calls before execution
 
 The four service arms are one-shot/session crossed with exact DP/original NDU. Each receives the same raw inputs and release image. Outer clocks cover complete API calls, startup and close; the common observed build is charged once to each standalone alternative. The protocol retains failures and gives no complete totals for an incomplete campaign. It runs no selected application, and it excludes imports, caller audit/logging, and preparation outside the recorded build. Record those separately in the enclosing composition instead of inventing zero costs.
 
-The existing independent historical campaign is retained at `/home/qian-qi/work/hia-raw-session-cost-20261103-r1/RESULT.json`, SHA-256 `eff63812abea381a821e699b3a171fe4e8b44968bd1654a276f0a3d359bd1666`. It used the original Rust 1.96.0 release image, SHA-256 `94dbc97fecc8c40d5dd4732ea847ce3cbd9d3a042920be7d0f1be53ef811e2ef`, and is not evidence of a new Rust 1.95.0 run.
+The existing independent historical campaign is retained at `/home/REDACTED_OPERATOR/work/hia-raw-session-cost-20261103-r1/RESULT.json`, SHA-256 `eff63812abea381a821e699b3a171fe4e8b44968bd1654a276f0a3d359bd1666`. It used the original Rust 1.96.0 release image, SHA-256 `94dbc97fecc8c40d5dd4732ea847ce3cbd9d3a042920be7d0f1be53ef811e2ef`, and is not evidence of a new Rust 1.95.0 run.
 
 | Historical arm | Complete service seconds, excluding common build |
 | --- | ---: |
