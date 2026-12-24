@@ -1,0 +1,55 @@
+def symbol_rank(n:u64,flags:u64,rank:u64,q:u64) -> u64:
+    if n==0 or n>16 or rank>=n or (flags>>n)!=0 or q>1:
+        return 18446744073709551615
+    locals=0
+    same=0
+    bit=(flags>>rank)&1
+    i=0
+    while i<n:
+        other=(flags>>i)&1
+        if other==0:
+            locals=locals+1
+        if i<rank and bit==other:
+            same=same+1
+        i=i+1
+    if q==1:
+        return locals
+    if bit==1:
+        return locals+same
+    return same
+
+def call_check(total:u64,pc:u64,word:u64,opcode:u64,target:u64) -> u64:
+    if total==0 or total>16384 or pc>=total or total-pc<5 or target>=total or opcode!=232 or word>4294967295:
+        return 0
+    if ((target-pc-5)&4294967295)!=word:
+        return 0
+    return 1
+
+def patch_byte(total:u64,pos:u64,raw:u64,pc0:u64,pc1:u64,count:u64) -> u64:
+    if total==0 or total>16384 or pos>=total or raw>255 or count>2:
+        return 18446744073709551615
+    if count==0:
+        if pc0!=0 or pc1!=0:
+            return 18446744073709551615
+        return raw
+    if pc0>=total or total-pc0<5:
+        return 18446744073709551615
+    if count==1 and pc1!=0:
+        return 18446744073709551615
+    if count==2:
+        if pc1>=total or total-pc1<5 or pc1<pc0+5:
+            return 18446744073709551615
+    if pos>pc0 and pos<=pc0+4:
+        return 0
+    if count==2 and pos>pc1 and pos<=pc1+4:
+        return 0
+    return raw
+
+def rela_byte(n:u64,total:u64,off:u64,symidx:u64,i:u64) -> u64:
+    if n==0 or n>16 or total==0 or total>16384 or off==0 or off>=total or total-off<4 or symidx<2 or symidx>n+1 or i>=24:
+        return 18446744073709551615
+    if i<8:
+        return u64byte(off,i)
+    if i<16:
+        return u64byte((symidx<<32)|4,i-8)
+    return u64byte(18446744073709551612,i-16)
