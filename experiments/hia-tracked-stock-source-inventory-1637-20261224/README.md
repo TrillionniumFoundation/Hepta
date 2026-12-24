@@ -1,0 +1,7 @@
+# Exact new integrated source stock audit
+
+Exact Hepta source #1637 1b22cb008535be36461c43a21dec92100635ed11 tree7f713e07fcaa79042de3845d2e23c660de72ff90. Actual complete tracked source attempts for 491 .hepta paths, all stock verified by original hosted intake, 12,581 function /181,684 block /1,047,618 operation occurrences. Distinct categories include 316 current bootstrap sources and 104 experimental/historical sources. 19 bounded pure ordinary examples/test fixtures emitted exact x64 objects and 19 AArch64 objects in memory only; no execution claim. Documented semantic negative source admission remains explicitly not equivalence. No owner/install/native authority probes.
+
+Original derived source refresh independently replayed all 260 generated outputs, CURRENT, source aggregate2638 including support2632; no changed output. Original make source and 14 target source tests passed before source publication. Initial independent inventory preflight rejected the stale prior exact count458 and bytes57485743; only exact current Git tree count491 and bytes59473949 were updated after separate tree/index equality verification; no stock admission, output or gate changed.
+
+These are exact current source-level/memory-only emission observations. Hosted toolchain and around 351 Python package files remain, full native program/release/installed MCP delivery and complete cross-platform support cannot be inferred. Previous #1616 physical cold, builder and CLI PASS; original HCL2 preflight HOLD remains. The new source has no inherited physical qualification.
