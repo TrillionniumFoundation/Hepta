@@ -390,6 +390,84 @@ class JournalNativeTests(unittest.TestCase):
                                        side_effect=AssertionError('retained journal owner entered')))
         return stack
 
+    def test_discovery_identifier_native_pre_admission_grammar(self):
+        # This calls the selected executable directly: no hosted binding or
+        # schema predicate can supply the grammar decision.
+        from hepta.hia_agent_store import AgentRejected
+        invalid = (None, False, 0, {}, [], "", "a" * 193, "-prefix", "_prefix",
+                   "a b", "a\n", "a\r", "a\x00", "a\x7f", "雪", "é", "a💡")
+        for key in invalid:
+            with self.subTest(key=key):
+                session = self.image.session()
+                raw = independent_wire({"tool": "hia_describe", "arguments": {
+                    "observation_key": key, "request_key": "not-authority"}})
+                self.assertEqual(session.prepare(raw).action, REFUSE)
+                self.assertIsNone(session.key)
+                self.assertIsNone(session.request_id)
+                with self.assertRaises(AgentRejected) as caught:
+                    session.raise_refusal()
+                self.assertEqual(caught.exception.code, "E_HIA_OBSERVATION_KEY")
+        for key in ("a", "A", "0", "z" * 192, "Z9_.:/-"):
+            with self.subTest(key=key):
+                binding = {"tool": "hia_describe", "arguments": {"observation_key": key}}
+                session = self.image.session()
+                self.assertEqual(session.prepare(independent_wire(binding)).action, LOOKUP)
+                self.assertEqual(session.request_digest, sha256(independent_wire(binding)).hexdigest())
+                expected = sha256(independent_wire({"tool": "hia_describe",
+                                                     "observation_key": key})).hexdigest()
+                self.assertEqual(session.key, expected)
+
+    def test_discovery_native_handoff_owns_refusal_and_REAL_SQLite_reservation(self):
+        invalid = (None, False, 0, "", "a" * 193, "-prefix", "a b",
+                   "a\n", "a\r", "雪", "a💡")
+        hosted = HIAAgentService(self.case / "hosted-discovery")
+        try:
+            expected = [hosted.call("hia_describe", {"section": "manifest",
+                        "observation_key": key})["error"] for key in invalid]
+            self.assertEqual(len(rows(hosted)["requests"]), 0)
+        finally:
+            hosted.close()
+        with self.selected(), patch.object(HIAAgentService, "_check_reference_observation_key",
+                side_effect=AssertionError("hosted observation grammar entered")):
+            service = HIAAgentService(self.case / "native-discovery")
+            try:
+                with patch.object(service, "_hia_describe",
+                                  side_effect=AssertionError("invalid observation executed")):
+                    for key, error in zip(invalid, expected):
+                        response = service.call("hia_describe", {"section": "manifest",
+                                            "observation_key": key})
+                        self.assertEqual(response["status"], "rejected")
+                        self.assertRegex(response["request_id"], r"^unadmitted-[0-9a-f]{32}$")
+                        self.assertEqual(response["error"], error)
+                self.assertEqual(len(rows(service)["requests"]), 0)
+                self.assertEqual(len(rows(service)["costs"]), len(invalid))
+                args = {"section": "manifest", "observation_key": "native:Owner-1"}
+                first = service.call("hia_describe", args)
+                self.assertEqual(first["status"], "completed", first)
+                self.assertEqual(first["result"]["observation_key"], args["observation_key"])
+                self.assertEqual(len(rows(service)["requests"]), 1)
+                self.assertEqual(rows(service)["requests"][0][0],
+                    sha256(independent_wire({"tool": "hia_describe",
+                                            "observation_key": args["observation_key"]})).hexdigest())
+                with patch.object(service, "_hia_describe",
+                                  side_effect=AssertionError("retained result executed again")):
+                    self.assertEqual(service.call("hia_describe", args), first)
+                    conflict = service.call("hia_describe", {**args, "section": "backend"})
+                    self.assertEqual(conflict["error"]["code"], "E_HIA_REQUEST_CONFLICT")
+                    self.assertEqual(service.call("hia_describe", args), first)
+                self.assertEqual(len(rows(service)["requests"]), 1)
+                self.assertEqual(len(rows(service)["costs"]), len(invalid) + 2)
+            finally:
+                service.close()
+            restarted = HIAAgentService(self.case / "native-discovery")
+            try:
+                with patch.object(restarted, "_hia_describe",
+                                  side_effect=AssertionError("restarted replay executed again")):
+                    self.assertEqual(restarted.call("hia_describe", args), first)
+                self.assertEqual(len(rows(restarted)["requests"]), 1)
+            finally:
+                restarted.close()
+
     def test_request_identity_keys_unicode_binary64_and_unknown_tool_order(self):
         keys = ['', 'a', '雪' * 192, '🧪' * 193, 7, None]
         numbers = [0, -0.0, 1.25, 1e15, 1e-300, 5e-324, 1.7976931348623157e308, 10 ** 300]
