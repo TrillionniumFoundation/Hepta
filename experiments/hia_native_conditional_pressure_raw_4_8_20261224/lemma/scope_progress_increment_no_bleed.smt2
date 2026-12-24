@@ -1,0 +1,17 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun mode () (_ BitVec 64))
+(declare-fun match () (_ BitVec 64))
+(declare-fun progress () (_ BitVec 64))
+(declare-fun scope () (_ BitVec 64))
+(declare-fun name_length () (_ BitVec 64))
+(assert
+ (let ((?x103 (bvor (bvor name_length (bvshl scope (_ bv8 64))) (bvshl progress (_ bv14 64)))))
+(let ((?x109 (bvor (bvor ?x103 (bvshl match (_ bv20 64))) (bvshl mode (_ bv26 64)))))
+(let ((?x255 (bvlshr ?x109 (_ bv20 64))))
+(let (($x267 (and (distinct (bvand (bvlshr (bvadd ?x109 (_ bv16384 64)) (_ bv14 64)) (_ bv63 64)) (bvadd progress (_ bv1 64))) true)))
+(let (($x95 (bvule match progress)))
+(let (($x94 (bvule progress scope)))
+(let (($x99 (and (bvule scope (_ bv36 64)) $x94 $x95 (bvuge name_length (_ bv1 64)) (bvule name_length (_ bv128 64)) (bvule mode (_ bv1 64)))))
+(and $x99 (bvult progress scope) (or $x267 (and (distinct (bvlshr (bvadd ?x109 (_ bv16384 64)) (_ bv20 64)) ?x255) true)))))))))))
+(check-sat)

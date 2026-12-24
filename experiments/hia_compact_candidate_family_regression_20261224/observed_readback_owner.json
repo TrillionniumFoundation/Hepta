@@ -1,0 +1,80 @@
+{
+  "authority": "DENY_ALL",
+  "default_changed": false,
+  "matching_cold_qualified": false,
+  "owner": {
+    "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 1012770,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 7057313439897
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 702365
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 7023654373193,
+        "pid": 6
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 7023654487030,
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 702365
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 7057313434393,
+        "pid": 6,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 7057314202679,
+        "pid": 6,
+        "returncode": 0,
+        "start_ticks": 702365
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 6,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "944ca2c113f405ff47dfb6853293348ce62b15c2834d1c843c4625fa61ecaf6c",
+    "request_sha256": "59ef518a26b3d868782ed5f9d3caa61ceaf9f7e9ddc0d2059e9db02759eb04ab",
+    "returncode": 0,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 5,
+    "supervisor_returncode": 0,
+    "timed_out": false
+  },
+  "report_sha256": "07f481c8f8225bf2264d6af7016a38789e37953e5e7bc1271f6e125d0cfa623e",
+  "status": "SCOPED_CANDIDATE_SAME_INPUT_FAMILY_REGRESSION_PASS"
+}
