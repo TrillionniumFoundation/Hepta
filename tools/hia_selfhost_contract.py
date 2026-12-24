@@ -23,6 +23,11 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'experiments/hia_native_position_package_route_20261224/README.md',
+    'experiments/hia_native_position_package_route_20261224/build.py',
+    'experiments/hia_native_position_package_route_20261224/qualify.py',
+    'examples/hia_bootstrap/assembly_position_record.hepta',
+    'examples/hia_bootstrap/assembly_position_record_labels.json',
     'experiments/hia_native_position_record_protocol_20261224/README.md',
     'experiments/hia_native_position_record_protocol_20261224/SEMANTICS.md',
     'experiments/hia_native_position_record_protocol_20261224/author.py',
