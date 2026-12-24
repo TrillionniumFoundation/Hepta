@@ -295,6 +295,7 @@ class JournalSession:
             7: ('E_HIA_JOURNAL_NATIVE', 'native journal catalog identity mismatch'),
             8: ('E_HIA_REJECTED', "unhashable type: 'list'"),
             9: ('E_HIA_REJECTED', "unhashable type: 'dict'"),
+            10: ('E_HIA_OBSERVATION_KEY', 'observation_key must be a complete ASCII identifier of 1-192 characters'),
         }
         code = self._word(56)
         if code not in errors:
@@ -358,9 +359,13 @@ def call_with_native_journal(service, tool, arguments, manifest):
         arguments = hosted.decode_data(wire(arguments))
         original = wire(service._journal_request_binding(tool, arguments))
         step = native_step(session.prepare, original, _foreign_tool_types(tool))
-        request_id = session.request_id
         if step.action == REFUSE:
+            # A pre-admission refusal deliberately retains no native digest.
+            # Keep the original foreign unadmitted request identifier.
+            if session.request_id is not None:
+                request_id = session.request_id
             session.raise_refusal()
+        request_id = session.request_id
         if step.action == ALIAS:
             hosted.keys(arguments, ('uri',), ('max_bytes',), 'resource read')
             arguments = {'catalog_sha256': service.catalog_sha256,
