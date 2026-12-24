@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .hia_program import (HIAProgramRejected, OWNERS, RESOURCES, SCALARS, WIDTHS,
-                          integer_range, scalar_value_valid, verify_program)
+                          integer_range, scalar_value_valid, verify_program, _scalar_entrypoints)
 from .hia_bounded_memory import fill_bytes, move_bytes
 from .hia_schema import supports_feature
 from .hia_opcodes import ExecutionObservationRejected, WORD_LOADS, WORD_STORES, validate_execution_observation
@@ -94,9 +94,12 @@ def _checked(value, typ):
 
 
 class _Machine:
-    def __init__(self, program, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth):
+    def __init__(self, program, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth,
+                 *, _document=None):
         self.program = program
-        document = program.as_dict()
+        # A public invocation passes its private decode of the freshly verified
+        # bytes. Internal callers retain their existing fresh decode.
+        document = program.as_dict() if _document is None else _document
         self.functions = {f["name"]: f for f in document["functions"]}
         self.recursive_chain = supports_feature(document["schema"], "recursive_chain")
         self.max_steps, self.max_heap_bytes = max_steps, max_heap_bytes
@@ -566,7 +569,11 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
     # could substitute an untyped value, change arity or alter an allocation
     # extent. Admitted scalar values themselves are immutable built-ins.
     arguments = tuple(arguments)
-    if function not in checked.scalar_entrypoints:
+    # This detached document belongs only to this freshly verified invocation.
+    # Use the same decode for public-entry admission and VM initialization;
+    # do not cache authority or a mutable document across invocations.
+    document = checked.as_dict()
+    if function not in _scalar_entrypoints(document):
         raise HIAProgramRejected("nominal/internal signatures are not public scalar entries", "E_HIA_INPUT")
     budget = None
     if bounded_resource_limits is not None:
@@ -582,7 +589,8 @@ def execute_program(program, function, arguments, *, max_steps=1_000_000,
         max_steps = min(max_steps, budget["limits"]["max_vm_ticks"])
         max_heap_bytes = min(max_heap_bytes, budget["limits"]["max_live_heap_bytes"])
         max_call_depth = min(max_call_depth, budget["limits"]["max_call_depth"])
-    machine = _Machine(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth)
+    machine = _Machine(checked, max_steps, max_heap_bytes, allocation_fail_at, max_call_depth,
+                       _document=document)
 
     def report(status, values=None, error=None):
         observed = machine.report(function, status, values, error)
