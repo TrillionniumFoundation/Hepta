@@ -1,0 +1,93 @@
+/* Independent actual multi-register test ABI observer, no HIA code generation. */
+.text
+.globl observe_fp
+.type observe_fp,@function
+observe_fp:
+ push %rbx
+ push %rbp
+ push %r12
+ push %r13
+ push %r14
+ push %r15
+ sub $40,%rsp
+ mov %rdi,0(%rsp)
+ mov %rsp,160(%rdi)
+ stmxcsr 8(%rsp)
+ mov 8(%rsp),%eax
+ mov %rax,128(%rdi)
+ ldmxcsr 40(%rdi)
+ stmxcsr 12(%rsp)
+ mov 12(%rsp),%eax
+ mov %rax,96(%rdi)
+ mov $0x13570003,%rbx
+ mov $0x13570005,%rbp
+ mov $0x1357000c,%r12
+ mov $0x1357000d,%r13
+ mov $0x1357000e,%r14
+ mov $0x1357000f,%r15
+ mov %rdi,%r10
+ mov 0(%r10),%r11
+ mov 8(%r10),%rdi
+ mov 16(%r10),%rsi
+ mov 24(%r10),%rdx
+ mov 32(%r10),%rcx
+ call *%r11
+ mov 0(%rsp),%r10
+ mov %rax,56(%r10)
+ mov %rdx,64(%r10)
+ mov %rcx,72(%r10)
+ mov %r8,80(%r10)
+ mov %r9,88(%r10)
+ mov %rsp,168(%r10)
+ stmxcsr 12(%rsp)
+ mov 12(%rsp),%eax
+ mov %rax,104(%r10)
+ ldmxcsr 8(%rsp)
+ stmxcsr 12(%rsp)
+ mov 12(%rsp),%eax
+ mov %rax,144(%r10)
+ cmp $0x13570003,%rbx
+ jne .Lfail
+ cmp $0x13570005,%rbp
+ jne .Lfail
+ cmp $0x1357000c,%r12
+ jne .Lfail
+ cmp $0x1357000d,%r13
+ jne .Lfail
+ cmp $0x1357000e,%r14
+ jne .Lfail
+ cmp $0x1357000f,%r15
+ jne .Lfail
+ movq $1,200(%r10)
+ add $40,%rsp
+ pop %r15
+ pop %r14
+ pop %r13
+ pop %r12
+ pop %rbp
+ pop %rbx
+ ret
+.Lfail:
+ ud2
+.size observe_fp,.-observe_fp
+.globl call_batch
+.type call_batch,@function
+call_batch:
+ sub $24,%rsp
+ mov %r9,0(%rsp)
+ mov %rdi,%r10
+ mov %rsi,%rdi
+ mov %rdx,%rsi
+ mov %rcx,%rdx
+ mov %r8,%rcx
+ call *%r10
+ mov 0(%rsp),%r10
+ mov %rax,0(%r10)
+ mov %rdx,8(%r10)
+ mov %rcx,16(%r10)
+ mov %r8,24(%r10)
+ mov %r9,32(%r10)
+ add $24,%rsp
+ ret
+.size call_batch,.-call_batch
+.section .note.GNU-stack,"",@progbits
