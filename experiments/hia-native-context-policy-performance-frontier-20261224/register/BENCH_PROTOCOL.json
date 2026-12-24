@@ -1,0 +1,7 @@
+{
+ "schema":"hepta.audit.register-plan-context-policy-benchmark.v1",
+ "arms":["prior branchless explicit HIA native leaf","register-reallocated explicit HIA native leaf","GCC14.2 C++ -O3 -march=native","Rust1.95 opt-level3 target-cpu=native"],
+ "source_case":"same fixed 20,000 u64 argument/result rows",
+ "timing":"process CPU, all24 permutations per pass, 32 corpus repetitions per timed arm, two independent passes; every result checked",
+ "interpretation":"one exact real pure utility ranking function, compare concrete code plans and retain any negative target observations"
+}

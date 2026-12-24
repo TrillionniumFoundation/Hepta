@@ -1,0 +1,11 @@
+{
+ "schema":"hepta.audit.register-leaf-heldout.v1",
+ "fixed_before_generation":true,
+ "seed":202612242153,
+ "cases":20000,
+ "independent_input_classes":["full-width random metrics with uniformly random32-bit cap","full-width random metrics all feasible","realistic synthetic sizes 100000..300000 bytes, observed-range latency 100000..250000 ps/byte, explicit cap and context weights"],
+ "expected":"independent mathematical ranker, all actual arm outputs checked",
+ "arms":"prior branchless HIA, register-reallocated HIA, GCC14.2, Rust1.95",
+ "timing":"same full24 balanced permutations, two passes, 32 repetitions per arm, process CPU time, no exclusions",
+ "interpretation":"fresh finite input distribution, preserve all outcomes; not a workload-wide Rust/C++ superiority theorem"
+}
