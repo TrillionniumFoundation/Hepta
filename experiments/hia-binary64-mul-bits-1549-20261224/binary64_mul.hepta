@@ -1,0 +1,212 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_multiply
+exports(binary64_mul_bits)
+fn mul128(x:u64,y:u64) -> (u64,u64) effects(trap) entry(start)
+block start(x:u64,y:u64)
+  mask:u64 = const() {"value":4294967295}
+  shift:u64 = const() {"value":32}
+  x0:u64 = bit.and(x,mask)
+  x1:u64 = int.shr.checked(x,shift)
+  y0:u64 = bit.and(y,mask)
+  y1:u64 = int.shr.checked(y,shift)
+  p00:u64 = int.mul.wrap(x0,y0)
+  p01:u64 = int.mul.wrap(x0,y1)
+  p10:u64 = int.mul.wrap(x1,y0)
+  p11:u64 = int.mul.wrap(x1,y1)
+  p00hi:u64 = int.shr.checked(p00,shift)
+  p01lo:u64 = bit.and(p01,mask)
+  p10lo:u64 = bit.and(p10,mask)
+  mid0:u64 = int.add.wrap(p00hi,p01lo)
+  mid:u64 = int.add.wrap(mid0,p10lo)
+  carry:u64 = int.shr.checked(mid,shift)
+  p01hi:u64 = int.shr.checked(p01,shift)
+  p10hi:u64 = int.shr.checked(p10,shift)
+  hi0:u64 = int.add.wrap(p11,p01hi)
+  hi1:u64 = int.add.wrap(hi0,p10hi)
+  hi:u64 = int.add.wrap(hi1,carry)
+  lomid:u64 = int.shl.checked(mid,shift)
+  lo0:u64 = bit.and(p00,mask)
+  lo:u64 = bit.or(lomid,lo0)
+  ret(hi,lo)
+end
+fn shift_jam(v:u64,d:u64) -> (u64) effects(trap) entry(start)
+block start(v:u64,d:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  width:u64 = const() {"value":64}
+  small:bool = compare.lt(d,width)
+  shift:u64 = select(small,d,zero)
+  q:u64 = int.shr.checked(v,shift)
+  unit:u64 = int.shl.checked(one,shift)
+  mask:u64 = int.sub.wrap(unit,one)
+  lost:u64 = bit.and(v,mask)
+  sticky:bool = compare.ne(lost,zero)
+  sticky_bit:u64 = select(sticky,one,zero)
+  jammed:u64 = bit.or(q,sticky_bit)
+  nonzero:bool = compare.ne(v,zero)
+  large:u64 = select(nonzero,one,zero)
+  result:u64 = select(small,jammed,large)
+  ret(result)
+end
+fn round_pack(ext:u64,e:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(ext:u64,e:u64,sign:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  four:u64 = const() {"value":4}
+  seven:u64 = const() {"value":7}
+  hidden:u64 = const() {"value":4503599627370496}
+  carry_limit:u64 = const() {"value":9007199254740992}
+  exp_limit:u64 = const() {"value":2047}
+  exp_shift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  inf:u64 = const() {"value":9218868437227405312}
+  q:u64 = int.shr.checked(ext,three)
+  rem:u64 = bit.and(ext,seven)
+  above:bool = compare.gt(rem,four)
+  at_half:bool = compare.eq(rem,four)
+  lowbit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(lowbit,zero)
+  odd_tie:bool = bool.and(at_half,odd)
+  inc:bool = bool.or(above,odd_tie)
+  incnum:u64 = select(inc,one,zero)
+  rounded:u64 = int.add.wrap(q,incnum)
+  carry:bool = compare.ge(rounded,carry_limit)
+  shr:u64 = int.shr.checked(rounded,one)
+  sig:u64 = select(carry,shr,rounded)
+  plus:u64 = select(carry,one,zero)
+  exp:u64 = int.add.wrap(e,plus)
+  overflow:bool = compare.ge(exp,exp_limit)
+  normal:bool = compare.ge(sig,hidden)
+  raw_exp:u64 = select(normal,exp,zero)
+  ebits:u64 = int.shl.checked(raw_exp,exp_shift)
+  frac:u64 = bit.and(sig,frac_mask)
+  finite0:u64 = bit.or(ebits,frac)
+  finite:u64 = bit.or(finite0,sign)
+  infinite:u64 = bit.or(inf,sign)
+  result:u64 = select(overflow,infinite,finite)
+  ret(result)
+end
+fn normalize_sig(mag:u64) -> (u64,u64) effects(trap) entry(start)
+block start(mag:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  bias:u64 = const() {"value":64}
+  fshift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  hidden:u64 = const() {"value":4503599627370496}
+  exp:u64 = int.shr.checked(mag,fshift)
+  frac:u64 = bit.and(mag,frac_mask)
+  subnormal:bool = compare.eq(exp,zero)
+  sig:u64 = select(subnormal,frac,mag)
+  nsig:u64 = bit.and(sig,frac_mask)
+  hs:u64 = select(subnormal,zero,hidden)
+  signif:u64 = bit.or(nsig,hs)
+  effective:u64 = select(subnormal,one,exp)
+  offset:u64 = int.add.wrap(effective,bias)
+  jump loop(signif,offset)
+block loop(v:u64,e:u64)
+  lim:u64 = const() {"value":4503599627370496}
+  needs:bool = compare.lt(v,lim)
+  branch needs step(v,e) done(v,e)
+block step(sv:u64,se:u64)
+  sone:u64 = const() {"value":1}
+  doubled:u64 = int.shl.checked(sv,sone)
+  decremented:u64 = int.sub.wrap(se,sone)
+  jump loop(doubled,decremented)
+block done(dv:u64,de:u64)
+  ret(dv,de)
+end
+fn product_ext(hi:u64,lo:u64) -> (u64,u64) effects(trap) entry(start)
+block start(hi:u64,lo:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  width:u64 = const() {"value":64}
+  low_shift:u64 = const() {"value":49}
+  high_shift:u64 = const() {"value":50}
+  upper_threshold:u64 = const() {"value":2199023255552}
+  upper:bool = compare.ge(hi,upper_threshold)
+  shift:u64 = select(upper,high_shift,low_shift)
+  inverse:u64 = int.sub.wrap(width,shift)
+  hbits:u64 = int.shl.checked(hi,inverse)
+  lbits:u64 = int.shr.checked(lo,shift)
+  q:u64 = bit.or(hbits,lbits)
+  unit:u64 = int.shl.checked(one,shift)
+  mask:u64 = int.sub.wrap(unit,one)
+  lost:u64 = bit.and(lo,mask)
+  sticky:bool = compare.ne(lost,zero)
+  sticky_bit:u64 = select(sticky,one,zero)
+  ext:u64 = bit.or(q,sticky_bit)
+  carry:u64 = select(upper,one,zero)
+  ret(ext,carry)
+end
+fn finish_product(ext:u64,esum:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(ext:u64,esum:u64,sign:u64)
+  first_normal:u64 = const() {"value":1152}
+  is_subnormal:bool = compare.lt(esum,first_normal)
+  branch is_subnormal underflow(ext,esum,sign) normal(ext,esum,sign)
+block underflow(uext:u64,usum:u64,usign:u64)
+  one:u64 = const() {"value":1}
+  normal_min:u64 = const() {"value":1152}
+  dist:u64 = int.sub.wrap(normal_min,usum)
+  shifted:u64 = call(uext,dist) {"function":"shift_jam"}
+  result:u64 = call(shifted,one,usign) {"function":"round_pack"}
+  ret(result)
+block normal(next:u64,nsum:u64,nsign:u64)
+  normal_max:u64 = const() {"value":3198}
+  too_large:bool = compare.ge(nsum,normal_max)
+  branch too_large overflow(nsign) pack(next,nsum,nsign)
+block overflow(osign:u64)
+  inf:u64 = const() {"value":9218868437227405312}
+  signed_inf:u64 = bit.or(inf,osign)
+  ret(signed_inf)
+block pack(pext:u64,psum:u64,psign:u64)
+  subtract:u64 = const() {"value":1151}
+  exp:u64 = int.sub.wrap(psum,subtract)
+  result_pack:u64 = call(pext,exp,psign) {"function":"round_pack"}
+  ret(result_pack)
+end
+fn binary64_mul_bits(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  zero:u64 = const() {"value":0}
+  inf:u64 = const() {"value":9218868437227405312}
+  mag_mask:u64 = const() {"value":9223372036854775807}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  am:u64 = bit.and(a,mag_mask)
+  bm:u64 = bit.and(b,mag_mask)
+  xsign:u64 = bit.xor(a,b)
+  sign:u64 = bit.and(xsign,sign_mask)
+  anan:bool = compare.gt(am,inf)
+  bnan:bool = compare.gt(bm,inf)
+  ainf:bool = compare.eq(am,inf)
+  binf:bool = compare.eq(bm,inf)
+  azero:bool = compare.eq(am,zero)
+  bzero:bool = compare.eq(bm,zero)
+  anynan:bool = bool.or(anan,bnan)
+  anyinf:bool = bool.or(ainf,binf)
+  anyzero:bool = bool.or(azero,bzero)
+  infzero:bool = bool.and(anyinf,anyzero)
+  invalid:bool = bool.or(anynan,infzero)
+  branch invalid canonical_nan() special_check(am,bm,sign,anyinf,anyzero)
+block canonical_nan()
+  qnan:u64 = const() {"value":9221120237041090560}
+  ret(qnan)
+block special_check(ia:u64,ib:u64,isign:u64,iinf:bool,izero:bool)
+  branch iinf infinity(isign) finite_check(ia,ib,isign,izero)
+block infinity(ising:u64)
+  infinity_bits:u64 = const() {"value":9218868437227405312}
+  signed_infinity:u64 = bit.or(infinity_bits,ising)
+  ret(signed_infinity)
+block finite_check(fa:u64,fb:u64,fsign:u64,fzero:bool)
+  branch fzero signed_zero(fsign) multiply(fa,fb,fsign)
+block signed_zero(zsign:u64)
+  ret(zsign)
+block multiply(ma:u64,mb:u64,msign:u64)
+  asig:u64,ae:u64 = call(ma) {"function":"normalize_sig"}
+  bsig:u64,be:u64 = call(mb) {"function":"normalize_sig"}
+  hi:u64,lo:u64 = call(asig,bsig) {"function":"mul128"}
+  ext:u64,carry:u64 = call(hi,lo) {"function":"product_ext"}
+  base:u64 = int.add.wrap(ae,be)
+  esum:u64 = int.add.wrap(base,carry)
+  result:u64 = call(ext,esum,msign) {"function":"finish_product"}
+  ret(result)
+end
