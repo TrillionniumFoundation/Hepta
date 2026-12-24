@@ -161,7 +161,7 @@ jobs:
       - name: Independent supplied ARM64 guarded borrowed memory and closed calls (host proof only)
         run: |
           set -eu
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_call_module tests.test_hia_arm64_readbuf_leaf tests.test_hia_arm64_mutbuf_leaf tests.test_hia_arm64_copy_leaf tests.test_hia_arm64_nested_copy_leaf
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_call_module tests.test_hia_arm64_readbuf_leaf tests.test_hia_arm64_mutbuf_leaf tests.test_hia_arm64_copy_leaf tests.test_hia_arm64_nested_copy_leaf tests.test_hia_arm64_copy4_leaf tests.test_hia_arm64_dynamic_copy_leaf
       - name: Explicit Agent ARM64 proof through the actual bounded public CLI
         env:
           HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof

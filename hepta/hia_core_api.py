@@ -163,10 +163,10 @@ def build_profiles():
     profiles[COMPLETE_PIPELINE_BACKEND] = {
         "profile": complete.PROFILE, "target": complete.TARGET,
         "isa": "x86-64", "format": "ELF64", "producer": "hia-native-complete-pipeline",
-        "core_schemas": [complete.SCHEMA_V8], "composite_schemas": [],
+        "core_schemas": list(complete.CORE_SCHEMAS), "composite_schemas": [],
         "kinds": ["object"], "self_hosted_compiler": True,
         "compiler_host": "Linux x86-64 LP64",
-        "input_scope": "primitive Core v8; closed workspace; preserved private functions",
+        "input_scope": "primitive Core v8/v9; closed workspace; preserved private functions",
         "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
         "source_contract": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
         "selection": "explicit operator-pinned complete pipeline manifest",
@@ -372,7 +372,7 @@ def build_core_pipeline_object(program, output_directory, *, source_root, manife
                                manifest_sha256, timeout_seconds=20,
                                target="x86_64-unknown-linux-gnu", kind="object",
                                linker=None, machine_plan=None, foreign_buffer_exports=()):
-    """Explicit source-export primitive-v8 object build with full workspace receipt.
+    """Explicit source-export primitive-v8/v9 object build with full workspace receipt.
 
     output_directory must be new; success retains core.o and the complete
     workspace.receipt.json. The ordinary build entry selects this same producer
@@ -595,4 +595,28 @@ def build_arm64_nested_copy_leaf_object(source, output, *, target, timeout_ms=15
 def validate_arm64_nested_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
     """Independent supplied-byte private BL/return and full caller-memory proof."""
     from .hia_arm64_nested_copy_leaf_validation import validate_arm64_nested_copy_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_copy4_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit fixed-four-byte two-loan copy_range, no generic route."""
+    from .hia_arm64_copy4_leaf import build_arm64_copy4_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_copy4_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte exact four-byte read/write and full memory proof."""
+    from .hia_arm64_copy4_leaf_validation import validate_arm64_copy4_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_dynamic_copy_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit <=64 byte variable-count two-loan snapshot copy, no generic route."""
+    from .hia_arm64_dynamic_copy_leaf import build_arm64_dynamic_copy_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_dynamic_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-word exact guard/loop/snapshot full memory proof."""
+    from .hia_arm64_dynamic_copy_leaf_validation import validate_arm64_dynamic_copy_leaf_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
