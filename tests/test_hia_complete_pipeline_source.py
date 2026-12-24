@@ -842,10 +842,22 @@ class CompletePipelineNativeTests(unittest.TestCase):
             self.assertEqual(word_receipt["source_export"]["context"]["core_schema"], word["schema"])
             self.assertEqual(word_receipt["binary_inventory"]["defined"], ["probe"])
             self.assertEqual(word_receipt["capture"]["returncode"], 0)
+            # The build API never executes its output. A separate bounded
+            # diagnostic now observes the very same qualified API/CLI bytes.
+            from hepta.hia_program import execute_program
+            from tests.test_hia_core_workspace_pipeline import observe_v9_loaded_object
+            independent = execute_program(verify_program(word), "probe", [])
+            expected = int.from_bytes(0xFEDCBA9876543210.to_bytes(8, "little"), "big")
+            self.assertEqual(independent["result"], expected)
+            observation = observe_v9_loaded_object(
+                self, evidence / "v9-qualified-observation", word_api.read_bytes(), expected)
             result["v9_word_memory"] = {
                 "object_sha256": sha256(word_api.read_bytes()).hexdigest(),
                 "capture": word_receipt["capture"], "ordinary_cli_byte_identical": True,
+                "native_execution_observed": True, "Core_VM_result": independent["result"],
+                "manual_result": expected, **observation,
             }
+            result.update(generated_object_executed=True, public_builder_executed_object=False)
 
             self.assertEqual(manifest.read_bytes(), manifest_raw)
             self.assertEqual(executable.read_bytes(), executable_raw)
