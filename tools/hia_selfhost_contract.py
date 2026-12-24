@@ -23,6 +23,11 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/hia_author_constant_fold.hepta',
+    'tools/generate_hia_author_constant_fold.py',
+    'tools/qualify_hia_author_constant_fold_api.py',
+    'tests/test_hia_author_constant_fold_native.py',
+    'docs/HIA_NATIVE_AUTHOR_CONSTANT_FOLD_API.md',
     'hepta/_json_pretty/json-pretty.hepta',
     'tools/generate_hia_json_pretty_transport.py',
     'tests/test_hia_local_pure_pretty_cli.py',
@@ -4560,6 +4565,26 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_author_constant_fold_v1': {
+            'source': 'hepta/hia_author_constant_fold.hepta',
+            'manifest_schema': 'hepta.hia.author-constant-fold-native.v1',
+            'selection': 'explicit developer author fold after independently selected parameter liveness',
+            'native_owners': ['block-local wrap integral cast/add/sub/mul', 'canonical typed literal aliases', 'unused literal decisions'],
+            'retained_host_owners': ['typed Core field framing and result relay', 'original full Core verification before and after', 'authoring and executable custody'],
+            'wire_magic': 'HIAFOLD1', 'maximum_block_parameters': 16, 'maximum_block_operations': 1024,
+            'maximum_block_slots': 1024, 'maximum_references': 8192, 'maximum_terminal_references': 64,
+            'maximum_input_bytes': 131136, 'maximum_output_bytes': 32768, 'maximum_workspace_bytes': 65536,
+            'source_sha256': 'd68990fc4031e8615d6dd7d520a65823583f4b7a437f2c804be84bb69b2ec43c',
+            'core_sha256': 'd360a4088995af311bc66e089870e52dec0729e4045577d8c3225201e9add319',
+            'historical_development_image_sha256': '48fef5fd66feb77550b4c79e9185fefe992c42659ed3fd4fefc644c552b4597d',
+            'historical_compiler_sha256': 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96',
+            'historical_cold_sha256': '2dc1f9c63613afbaec21dbb18c008bc94c93a324e754cbf1a4086b9d4533631b',
+            'hosted_fold_fallback': False, 'ordinary_author_changed': False, 'prior_liveness_route_changed': False,
+            'user_program_optimization': False, 'original_worker_registry_changed': False,
+            'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_author_constant_fold_native'],
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_local_json_pretty_transport_v1': {
             'source': 'hepta/_json_pretty/json-pretty.hepta',
             'manifest_schema': 'hepta.hia.json-pretty-transport-development.v1',
