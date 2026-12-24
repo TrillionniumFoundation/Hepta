@@ -1,0 +1,56 @@
+{
+  "queries": {
+    "base128_append_injective": {
+      "model": null,
+      "query_sha256": "982181d899cd536c5311d7a0d5c9eeced78f52067782c96abed06da1e78f2119",
+      "result": "unsat"
+    },
+    "bounded_payload_no_wrap": {
+      "model": null,
+      "query_sha256": "eb524d4cfe5bd48741353b91c8068b8dee6502d998378649e8b1006e8369f23a",
+      "result": "unsat"
+    },
+    "define_only_fresh_available_slot": {
+      "model": null,
+      "query_sha256": "e9e90c1227b3c20b80c8e2d10ed903ea35a527fe1e49c317f6e1449b3811fd6e",
+      "result": "unsat"
+    },
+    "four_record_word_roundtrip": {
+      "model": null,
+      "query_sha256": "35a1f0112a5f218d0f6088966193b10848f21cedbcaa3289c7f0eef5adae262f",
+      "result": "unsat"
+    },
+    "mutation_base64_alias": {
+      "model": "[prefix1 = 0, prefix2 = 1, char2 = 0, char1 = 64]",
+      "query_sha256": "114cc138c902b7b9f91d164637ff7e67d8885650926fe1bbe55f95cbba1ea220",
+      "result": "sat"
+    },
+    "mutation_duplicate_visible": {
+      "model": "[s1 = 1,\n s2 = 0,\n s4 = 0,\n s0 = 1,\n count = 2,\n candidate = 1,\n s3 = 0]",
+      "query_sha256": "d80e151f5e15dd93b8b593836c0a5e6654a446b2efb576d53a63e8e5345f49d7",
+      "result": "sat"
+    },
+    "mutation_inactive_zero_lookup": {
+      "model": "[s0 = 1,\n s2 = 0,\n candidate = 0,\n s4 = 0,\n count = 1,\n s1 = 0,\n s3 = 0]",
+      "query_sha256": "2bc78b9c2a755ae749f8270222a05faa156b7c4d6746d490968ea6bf59114205",
+      "result": "sat"
+    },
+    "resolve_exact_absence": {
+      "model": null,
+      "query_sha256": "394dbc906e40c8265d37b993ccfd7302a020ec353f3d2049da3b1b5b96e3add9",
+      "result": "unsat"
+    },
+    "resolve_only_visible_ordinal": {
+      "model": null,
+      "query_sha256": "562d694d613a5b1034073e69b1a452286d620526e7a02e322b27a751c15a4c22",
+      "result": "unsat"
+    },
+    "scope_unique_match": {
+      "model": null,
+      "query_sha256": "8cd7cf88247da74b1baf06e5b48ee23555fc250286233e3f06cf5de300304331",
+      "result": "unsat"
+    }
+  },
+  "scope": "finite packing/scope arithmetic, not whole emitted native binder safety proof",
+  "solver": "4.15.4"
+}

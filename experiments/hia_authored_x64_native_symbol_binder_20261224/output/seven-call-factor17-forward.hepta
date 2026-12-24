@@ -1,0 +1,15 @@
+hia-asm.v2 hepta.hia.program.v8 two_function_internal_call
+exports(outer)
+fn helper(Abc_123:u64,Bbb_222:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  Fct_003:u64 = const 17
+  Scl_444:u64 = int.mul.wrap(Abc_123,Fct_003)
+  Val_555:u64 = int.add.wrap(Scl_444,Bbb_222)
+  ret(Val_555)
+end
+fn outer(Abc_123:u64,Bbb_222:u64,Nnn_333:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  Frs_444:u64 = call helper(Abc_123,Bbb_222)
+  Sec_555:u64 = call helper(Frs_444,Nnn_333)
+  ret(Sec_555)
+end
