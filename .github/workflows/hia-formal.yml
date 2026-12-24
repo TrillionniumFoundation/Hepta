@@ -177,6 +177,10 @@ jobs:
         run: |
           set -eu
           python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_constant_division_plan tests.test_hia_x64_constant_division_v2_plan
+      - name: Explicit x64 branch and CMOV supplied-byte proof and actual SysV loader controls
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_acyclic_branch_plan
       - name: Independent supplied ARM64 constant division and finite-binary64 experiments (host proof only)
         run: |
           set -eu

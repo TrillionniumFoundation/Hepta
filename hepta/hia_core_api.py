@@ -656,3 +656,15 @@ def validate_arm64_constant_division_object(source, object_bytes, *, target, tim
     """Independent supplied-byte ARM64 full uint64 constant-divide proof."""
     from .hia_arm64_constant_division_validation import validate_arm64_constant_division_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_x64_acyclic_branch_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit proof-gated x64 acyclic branch/CMOV scalar plan."""
+    from .hia_x64_acyclic_branch_plan import build_verified_x64_acyclic_branch_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_acyclic_branch_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent supplied-byte CFG/unsigned predicate proof."""
+    from .hia_x64_acyclic_branch_validation import validate_x64_acyclic_branch_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
