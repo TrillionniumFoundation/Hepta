@@ -39,7 +39,7 @@ CORE_AUTHORS = (
     'agent_slice', 'elf_linker', 'native_filter', 'core_json_cli',
     'agent_stdio', 'agent_snapshot', 'agent_snapshot_json', 'agent_snapshot_json_cli',
     'sha256_stream', 'native_observer', 'sha256', 'json_preflight',
-    'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend',
+    'json_decode', 'json_source_positions', 'source_diagnostic_selection', 'source_map_identity', 'json_canonical', 'core_json_frontend',
     'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
     'program_shape', 'function_shape', 'artifact_publication', 'core_admission_cli',

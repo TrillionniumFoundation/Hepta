@@ -64,6 +64,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
     from tools.qualify_hia_selfhost import compile_stage
     from tools.hia_selfhost_contract import PROFILE
     candidates = {'assembly-renderer': ('assembly_renderer', 'assembly-renderer'),
+                  'source-map-identity': ('source_map_identity', 'source-map-identity'),
+                  'source-diagnostic-selection': ('source_diagnostic_selection', 'source-diagnostic-selection'),
                   'assembly-core': ('assembly_core_frontend', 'assembly-core'),
                   'machine-plan': ('machine_plan', 'machine-plan'),
                   'machine-encoding': ('machine_encoding', 'machine-encoding'),
