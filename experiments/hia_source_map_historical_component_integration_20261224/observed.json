@@ -1,0 +1,145 @@
+{
+  "schema": "hepta.hia.source-map-historical-component-integration.v1",
+  "scope": "explicit historical local component manifests on current exact checkout; not a matching-current cold admission",
+  "current": {
+    "commit": "93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede",
+    "tree": "4d6578c2aa6a3df253e675e6d3f53898c654e53b",
+    "tracked_clean_before_and_after": true,
+    "contract_source_files": 5347,
+    "cold_manifest_files": 5348,
+    "cold_status": "FAIL",
+    "cold_returncode": -9,
+    "cold_report_sha256": "79d56f4042403cb78e0b16ba8a5dbfeaf698046fdd70abdce71bd467bd752805",
+    "cold_process_tree_cleanup_confirmed": true
+  },
+  "historical_component_pins": [
+    {
+      "component": "source-diagnostic-selection",
+      "source_sha256": "26ef73df7e39102035367085bfb49e26880037824ced9f334c58e1a9c0c68d40",
+      "image_sha256": "5070378c0eff44d7ae9181bd29594f59cd8f2ad3079bf65216fb958dcd5a532f",
+      "source_mirror_matches": true,
+      "origin": "development compile on #1860"
+    },
+    {
+      "component": "source-map-identity",
+      "source_sha256": "23e71febf00925d1fc0ecc1452c56194734a4abbded4b3573982a4c86757f203",
+      "image_sha256": "405d5a07e4f32337c33603c7f1e5e71faafde60b6f0938fee2e56a07cc1adb76",
+      "source_mirror_matches": true,
+      "origin": "development compile on #1877"
+    },
+    {
+      "component": "sha256",
+      "source_sha256": "93e97ac37f91fea4e0fa927f1af3b197bff31fb5f8edd2bfd4e70566fdc23c80",
+      "image_sha256": "d06a2f98fa24e75916572b0be1f77c15ba9345b3869655507b9bc9952bbdd875",
+      "origin": "original SHA256 builder admitted from exact historical #1822 cold"
+    }
+  ],
+  "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+  "initial_harness": {
+    "tests": 11,
+    "skips": 8,
+    "actual_native_calls": 0,
+    "accepted": false,
+    "reason": "test module imported before setting required test-manifest environment; rerun set manifests before import"
+  },
+  "final_cases": [
+    {
+      "name": "historical explicit diagnostic strict",
+      "tests": 11,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 364,
+        "returned": 350,
+        "refused": 14
+      },
+      "identity": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      }
+    },
+    {
+      "name": "historical explicit identity strict",
+      "tests": 5,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "identity": {
+        "called": 329,
+        "returned": 284,
+        "refused": 45
+      },
+      "sha256": {
+        "called": 53,
+        "returned": 53,
+        "refused": 0
+      }
+    },
+    {
+      "name": "current original combined explicit historical helpers",
+      "tests": 15,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 77,
+        "returned": 77,
+        "refused": 0
+      },
+      "identity": {
+        "called": 338,
+        "returned": 338,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 79,
+        "returned": 79,
+        "refused": 0
+      }
+    },
+    {
+      "name": "current original default",
+      "tests": 15,
+      "skips": 0,
+      "passed": true,
+      "diagnostic": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "identity": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      },
+      "sha256": {
+        "called": 0,
+        "returned": 0,
+        "refused": 0
+      }
+    }
+  ],
+  "original_fixture_scope": {
+    "excluded": "test_complete_large_map_pages_include_wire_overhead",
+    "selected_count": 15
+  },
+  "verified_source_checks": [
+    "generate_hia_source_map_identity --check",
+    "generate_hia_source_diagnostic_selection --check",
+    "generate_hia_selfhost_contract --check"
+  ],
+  "current_matching_cold_admission": false,
+  "current_component_build_performed": false,
+  "current_wheel_build_performed": false,
+  "default_changed": false,
+  "whole_package_rewrite_qualified": false
+}
