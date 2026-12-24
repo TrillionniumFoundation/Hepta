@@ -314,32 +314,43 @@ def write(o:mutbuf, at:u64, v:u64, n:u64) -> u64:
 '''
 
 
-def template():
-    source = (ROOT / 'tools/hia_source_build_syscalls.S').read_text()
+def template(*, native_v2=False, observation=None):
+    if type(native_v2) is not bool:
+        raise ValueError('source-build template profile must be explicit')
+    source = ((ROOT / 'tools/hia_source_build_syscalls.S').read_text()
+              if observation is None else observation.assembly_source())
     constants = {**LAYOUT, 'LIMIT': WIRE_LIMIT, 'IMAGE_LIMIT': IMAGE_LIMIT,
                  'WORK_BYTES': POLICY_WORK_BYTES, 'COMPILER_WORK_BYTES': COMPILER_WORK_BYTES,
                  'IMAGE_AT': IMAGE_AT}
+    if native_v2:
+        constants['HIA_SOURCE_V2'] = 1
     source = '\n'.join(f'.equ {k},{v}' for k, v in constants.items()) + '\n' + source
     with tempfile.TemporaryDirectory(prefix='hia-source-build-template-') as directory:
         folder = Path(directory)
         asm, obj, raw = folder/'adapter.S', folder/'adapter.o', folder/'adapter.bin'
         asm.write_text(source)
-        subprocess.run(['as', '--64', str(asm), '-o', str(obj)], check=True, capture_output=True)
-        subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(raw)], check=True, capture_output=True)
+        run = subprocess.run if observation is None else observation.run
+        check_output = subprocess.check_output if observation is None else observation.check_output
+        run(['as', '--64', str(asm), '-o', str(obj)], check=True, capture_output=True)
+        run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(raw)], check=True, capture_output=True)
         symbols = {name: int(address, 16) for address, _, name in
-                   (line.split() for line in subprocess.check_output(['nm', '-n', str(obj)], text=True).splitlines())}
-        if 'R_X86_64' in subprocess.check_output(['objdump', '-r', str(obj)], text=True):
+                   (line.split() for line in check_output(['nm', '-n', str(obj)], text=True).splitlines())}
+        if 'R_X86_64' in check_output(['objdump', '-r', str(obj)], text=True):
             raise ValueError('unresolved source-build syscall relocation')
         code = raw.read_bytes()
     header = (b'\x7fELF\x02\x01\x01' + bytes(9)
               + struct.pack('<HHIQQQIHHHHHH', 2, 62, 1, 0x4000b0, 64, 0, 0, 64, 56, 2, 0, 0, 0)
               + struct.pack('<IIQQQQQQ', 1, 5, 0, 0x400000, 0x400000, 0, 0, 4096)
               + struct.pack('<IIQQQQQQ', 0x6474e551, 6, 0, 0, 0, 0, 0, 16))
-    return header + code, {key: 176 + symbols[key] for key in
-                           ('policy_initial_hole', 'policy_hole', 'compiler_hole', 'packer_hole')}
+    keys = ('policy_initial_hole', 'policy_hole', 'compiler_hole', 'packer_hole')
+    if native_v2:
+        keys = ('policy_initial_hole', 'policy_hole', 'assembly_hole', 'compiler_hole', 'packer_hole')
+    result = header + code, {key: 176 + symbols[key] for key in keys}
+    if observation is not None:
+        observation.template_complete(native_v2, source, *result)
+    return result
 
-
-def policy_source():
+def policy_source(*, observation=None):
     roles = ['def role(s:readbuf, at:u64, n:u64) -> u64:']
     for index, name in enumerate((*ROLE_NAMES, *(n + '.bin' for n in ROLE_NAMES)), 1):
         raw = name.encode('ascii')
@@ -349,7 +360,7 @@ def policy_source():
         roles += ['    if ' + ' and '.join(terms) + ':', f'        return {index}']
     roles += ['    return 0']
     source = POLICY.replace('ROLE_FUNCTION', '\n'.join(roles))
-    values = {'POLICY_WORK_BYTES': POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(template()[0]),
+    values = {'POLICY_WORK_BYTES': POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(template(observation=observation)[0]),
               'BUNDLE_MAGIC': BUNDLE_MAGIC, 'PACK_MAGIC': PACK_MAGIC,
               'BUILD_WORD': int.from_bytes(b'build', 'little'), 'PACK_WORD': int.from_bytes(b'pack', 'little'),
               'SUFFIX_WORD': int.from_bytes(b'.hepta', 'little'),
@@ -360,8 +371,8 @@ def policy_source():
     return source
 
 
-def packer_source():
-    prefix, holes = template()
+def packer_source(*, observation=None):
+    prefix, holes = template(observation=observation)
     source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 35 or length(s) > {32 + 3 * IMAGE_LIMIT}:
         return 4294967295
@@ -393,13 +404,494 @@ def packer_source():
     helpers = POLICY[POLICY.index('\ndef copy_bytes('):]
     return source + helpers
 
+# This explicit bootstrap-author profile leaves ROLE_NAMES, PACK_MAGIC and
+# the default three-role source builder unchanged. Its generated sources are
+# recovered from original CI before any runtime or package registry uses them.
+V2_ROLE_NAMES = (
+    'source_build_v2_policy.hepta', 'assembly_v2_frontend.hepta',
+    'selfhost.hepta', 'source_build_v2_packer.hepta',
+)
+V2_PACK_MAGIC = int.from_bytes(b'HIASBL02', 'little')
+V2_SOURCE_NAMES = ('source_build_v2_policy', 'source_build_v2_packer')
+V2_CAPTURE_SCHEMA = 'hepta.hia.source-build-v2-author-capture.v1'
+V2_INPUT_SCHEMA = 'hepta.hia.source-build-v2-author-inputs.v1'
+V2_READY_SCHEMA = 'hepta.hia.source-build-v2-author-ready.v1'
+V2_SUCCESS_NAME = 'SOURCE_BUILD_V2_GENERATION.json'
+V2_FAILURE_NAME = 'SOURCE_BUILD_V2_GENERATION_FAILURE.json'
+V2_INPUT_NAME = 'INPUT_SOURCE_MANIFEST.json'
+V2_FAILURE_RESERVE = 4096
+V2_SELF = 'tools/generate_hia_source_build.py'
+V2_SYSCALLS = 'tools/hia_source_build_syscalls.S'
+V2_CUSTODY = 'tools/capture_hia_agent_journal_generation.py'
+V2_WORKFLOW = '.github/workflows/hia-core.yml'
+V2_TOOL_NAMES = ('as', 'objcopy', 'nm', 'objdump')
+V2_DEFAULT_SOURCE_PATHS = tuple('examples/hia_bootstrap/' + name
+                                for name in (ROLE_NAMES[0], ROLE_NAMES[2]))
 
-def main():
-    for name, source in (('source_build_policy', policy_source()), ('source_build_packer', packer_source())):
+
+def _replace_once(source, before, after):
+    if source.count(before) != 1:
+        raise ValueError('source-build v2 policy anchor is not unique')
+    return source.replace(before, after, 1)
+
+
+def policy_source_v2(*, observation=None):
+    source = POLICY
+    replacements = (
+        ('expected = TEMPLATE_SIZE + get(w, 312) + get(w, 328) + get(w, 344)',
+         'expected = TEMPLATE_SIZE + get(w, 328) + get(w, 344) + get(w, 360) + get(w, 376)'),
+        ('if op == 2 and count != 3 and count != 6:',
+         'if op == 2 and count != 4 and count != 8:'),
+        ('if count == 3 and bits != 56 or count == 6 and bits != 63:',
+         'if count == 4 and bits != 240 or count == 8 and bits != 255:'),
+        ('if get(w, 16) != 5 or index > 3:',
+         'if get(w, 16) != 5 or index > 4:'),
+        ('if get(w, 24) == 3 or index == 3:',
+         'if get(w, 24) == 4 or index == 4:'),
+        ('if index >= 3 or get(w, 264 + (index + 3) * 16) != size:',
+         'if index >= 4 or get(w, 264 + (index + 4) * 16) != size:'),
+        ('source = get(w, 256 + (index + 3) * 16)',
+         'source = get(w, 256 + (index + 4) * 16)'),
+        ('size = 32 + get(w, 312) + get(w, 328) + get(w, 344)\n    if size > length(o):',
+         'size = 40 + get(w, 328) + get(w, 344) + get(w, 360) + get(w, 376)\n'
+         '    if size > length(o) or size > FRAME_CAP:'),
+        ('at = 32\n    i = 0\n    while i < 3:\n'
+         '        source = get(w, 304 + i * 16)\n        n = get(w, 312 + i * 16)',
+         'at = 40\n    i = 0\n    while i < 4:\n'
+         '        source = get(w, 320 + i * 16)\n        n = get(w, 328 + i * 16)'),
+    )
+    for before, after in replacements:
+        source = _replace_once(source, before, after)
+    roles = ['def role(s:readbuf, at:u64, n:u64) -> u64:']
+    for index, name in enumerate((*V2_ROLE_NAMES, *(n + '.bin' for n in V2_ROLE_NAMES)), 1):
+        raw = name.encode('ascii')
+        terms = [f'n == {len(raw)}']
+        terms += [f'uint(s, at + {at}, {len(raw[at:at+8])}) == {int.from_bytes(raw[at:at+8], "little")}'
+                  for at in range(0, len(raw), 8)]
+        roles += ['    if ' + ' and '.join(terms) + ':', f'        return {index}']
+    roles += ['    return 0']
+    source = _replace_once(source, 'ROLE_FUNCTION', '\n'.join(roles))
+    prefix, _ = template(native_v2=True, observation=observation)
+    values = {'POLICY_WORK_BYTES': POLICY_WORK_BYTES, 'TEMPLATE_SIZE': len(prefix),
+              'BUNDLE_MAGIC': BUNDLE_MAGIC, 'PACK_MAGIC': V2_PACK_MAGIC,
+              'FRAME_CAP': LAYOUT['FRAME_CAP'],
+              'BUILD_WORD': int.from_bytes(b'build', 'little'), 'PACK_WORD': int.from_bytes(b'pack', 'little'),
+              'SUFFIX_WORD': int.from_bytes(b'.hepta', 'little'),
+              'IMAGE_SUFFIX_WORD': int.from_bytes(b'.bin', 'little')}
+    for key in sorted(values, key=len, reverse=True):
+        source = source.replace(key, str(values[key]))
+    return source
+
+
+def packer_source_v2(*, observation=None):
+    prefix, holes = template(native_v2=True, observation=observation)
+    source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 44 or length(s) > {LAYOUT['FRAME_CAP']}:
+        return 4294967295
+    if uint(s, 0, 8) != {V2_PACK_MAGIC}:
+        return 4294967295
+    policy = uint(s, 8, 8)
+    assembly = uint(s, 16, 8)
+    compiler = uint(s, 24, 8)
+    packer = uint(s, 32, 8)
+    if policy == 0 or assembly == 0 or compiler == 0 or packer == 0:
+        return 4294967295
+    if policy > 1048576 or assembly > 1048576 or compiler > 1048576 or packer > 1048576:
+        return 4294967295
+    if length(s) != 40 + policy + assembly + compiler + packer:
+        return 4294967295
+    size = {len(prefix)} + policy + assembly + compiler + packer
+    if length(o) < size:
+        return 4294967294
+'''
+    for at in range(0, len(prefix), 8):
+        chunk = prefix[at:at+8]
+        source += f'    write(o, {at}, {int.from_bytes(chunk, "little")}, {len(chunk)})\n'
+    source += '    write(o, 96, size, 8)\n    write(o, 104, size, 8)\n'
+    for name, at in holes.items():
+        target = str(len(prefix))
+        if name in ('assembly_hole', 'compiler_hole', 'packer_hole'):
+            target += ' + policy'
+        if name in ('compiler_hole', 'packer_hole'):
+            target += ' + assembly'
+        if name == 'packer_hole':
+            target += ' + compiler'
+        source += f'    write(o, {at}, {target} - {at + 4}, 4)\n'
+    source += (f'    copy_bytes(s, o, 40, {len(prefix)}, policy + assembly + compiler + packer)\n'
+               '    return size\n')
+    return source + POLICY[POLICY.index('\ndef copy_bytes('):]
+
+
+class _TemplateObservation:
+    """Observe the existing bootstrap calls; never run a second tool for version discovery."""
+
+    def __init__(self, root, custody, sources, toolchain):
+        self.root, self.custody = root, custody
+        self.sources, self.toolchain = sources, toolchain
+        self.calls, self.templates = [], []
+        self.completed_calls = 0
+
+    def assembly_source(self):
+        record = self.sources[V2_SYSCALLS]
+        raw, identity = self.custody.capture_regular(
+            self.root / V2_SYSCALLS, record['limit'], record['stamp'])
+        self.custody.require(identity == record['stamp']
+                             and self.custody.pin(raw) == record['pin'],
+                             'source-build syscall source changed before template authoring')
+        # Match Path.read_text() universal-newline decoding used by the default author.
+        return raw.decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
+
+    def _recheck_tool(self, name):
+        record = self.toolchain[name]
+        raw, identity = self.custody.capture_regular(
+            Path(record['path']), record['limit'], record['stamp'])
+        self.custody.require(identity == record['stamp']
+                             and self.custody.pin(raw) == record['pin'],
+                             'source-build bootstrap tool changed: ' + name)
+
+    def _command(self, arguments):
+        self.custody.require(type(arguments) is list and arguments
+                             and arguments[0] in V2_TOOL_NAMES
+                             and all(type(value) is str for value in arguments)
+                             and len(self.calls) < 16,
+                             'source-build bootstrap command is outside the original bounded calls')
+        name = arguments[0]
+        self._recheck_tool(name)
+        return name, [self.toolchain[name]['path'], *arguments[1:]]
+
+    def run(self, arguments, *, check, capture_output):
+        self.custody.require(check is True and capture_output is True,
+                             'original bootstrap run flags changed')
+        name, command = self._command(arguments)
+        record = {'tool': name, 'argv': command, 'mode': 'run', 'completed': False}
+        self.calls.append(record)
+        try:
+            result = subprocess.run(command, check=check, capture_output=capture_output)
+            record.update(completed=True, returncode=result.returncode,
+                          stdout=self.custody.pin(result.stdout),
+                          stderr=self.custody.pin(result.stderr))
+            return result
+        finally:
+            self._recheck_tool(name)
+
+    def check_output(self, arguments, *, text):
+        self.custody.require(text is True, 'original bootstrap output mode changed')
+        name, command = self._command(arguments)
+        record = {'tool': name, 'argv': command, 'mode': 'check_output', 'completed': False}
+        self.calls.append(record)
+        try:
+            result = subprocess.check_output(command, text=text)
+            record.update(completed=True, returncode=0,
+                          decoded_stdout=self.custody.pin(result.encode('utf-8')))
+            return result
+        finally:
+            self._recheck_tool(name)
+
+    def template_complete(self, native_v2, source, prefix, holes):
+        calls = self.calls[self.completed_calls:]
+        expected_holes = {'policy_initial_hole', 'policy_hole', 'compiler_hole', 'packer_hole'}
+        if native_v2:
+            expected_holes.add('assembly_hole')
+        self.custody.require(type(native_v2) is bool and len(self.templates) < 4
+                             and [row['tool'] for row in calls] == list(V2_TOOL_NAMES)
+                             and all(row['completed'] is True for row in calls)
+                             and set(holes) == expected_holes
+                             and all(type(at) is int and 176 <= at <= len(prefix) - 4
+                                     for at in holes.values()),
+                             'original template command sequence or complete holes differ')
+        self.templates.append({
+            'profile': 'explicit-native-v2' if native_v2 else 'default-v1',
+            'assembler_input': self.custody.pin(source.encode('utf-8')),
+            'prefix': self.custody.pin(prefix), 'holes': holes,
+            'tool_call_start': self.completed_calls, 'tool_call_count': len(calls),
+        })
+        self.completed_calls = len(self.calls)
+        self.assembly_source()
+
+    def recheck(self):
+        for name in self.toolchain:
+            self._recheck_tool(name)
+
+
+def _v2_input_domain(custody, support_raw):
+    import json
+    import re
+
+    support = json.loads(support_raw, object_pairs_hook=custody.unique,
+                         parse_constant=custody.reject_constant)
+    custody.require(type(support) is dict
+                    and support.get('schema') == 'hepta.hia.selfhost-core-support.v1'
+                    and support.get('profile') == custody.PROFILE,
+                    'source-build input support schema or profile differs')
+    identity = support.get('source_identity')
+    custody.require(type(identity) is dict and type(identity.get('files')) is dict,
+                    'source-build support input inventory is absent')
+    files = identity['files']
+    required = {V2_SELF, V2_SYSCALLS, V2_CUSTODY, V2_WORKFLOW, *V2_DEFAULT_SOURCE_PATHS,
+                'hepta/hia_agent_assembly.py', 'tools/generate_hia_artifact_publication.py'}
+    custody.require(0 < len(files) <= custody.MEMBER_COUNT_LIMIT and required <= set(files),
+                    'source-build input domain omits an actual author input')
+    for name, digest in files.items():
+        custody.relative_path(name)
+        custody.require(type(digest) is str and re.fullmatch(r'[0-9a-f]{64}', digest),
+                        'source-build support input digest differs')
+    inputs = tuple(sorted({name for name in files
+                           if name.endswith('.py') and name.startswith(('hepta/', 'tools/'))}
+                          | {V2_SYSCALLS, V2_WORKFLOW}))
+    custody.require(required - set(V2_DEFAULT_SOURCE_PATHS) <= set(inputs),
+                    'source-build input closure is incomplete')
+    return files, inputs
+
+
+def _admit_v2_evidence_group(custody, group):
+    custody.require(type(group) is dict and set(group) == {
+                        *(name + '.hepta' for name in V2_SOURCE_NAMES),
+                        V2_INPUT_NAME, V2_SUCCESS_NAME}
+                    and all(type(raw) is bytes and 0 < len(raw) <= custody.MEMBER_LIMIT
+                            for raw in group.values())
+                    and sum(map(len, group.values())) + V2_FAILURE_RESERVE
+                    <= custody.RETAINED_TOTAL_LIMIT,
+                    'complete source-build evidence group exceeds its existing joint bounds')
+
+
+def capture_v2_sources(output, *, root=None, context=None):
+    """Generate both new sources in the original author call, then retain one bounded group."""
+    import os
+    import shutil
+    import stat
+    import sys
+
+    from tools import capture_hia_agent_journal_generation as custody
+
+    source_root = ROOT if root is None else Path(root)
+    source_root = Path(os.path.abspath(source_root))
+    output = Path(os.path.abspath(output))
+    context = custody.observed_context(os.environ if context is None else context)
+    custody.unaliased(source_root)
+    custody.unaliased(output)
+    custody.require(source_root == Path(os.path.abspath(ROOT)) and source_root.is_dir()
+                    and not output.is_relative_to(source_root),
+                    'source-build generation evidence must be outside its exact original source tree')
+    output.mkdir(mode=0o700, parents=False, exist_ok=False)
+    retained, retained_identities, observations, toolchain = {}, {}, {}, {}
+    stage = 'admit-inputs'
+    observation = None
+    try:
+        support_raw, support_stamp = custody.capture_regular(
+            source_root / custody.SUPPORT, custody.MEMBER_LIMIT)
+        files, inputs = _v2_input_domain(custody, support_raw)
+        admitted, total = {}, len(support_raw)
+        # Complete source and executable-size admission precedes their body reads.
+        for name in (*inputs, *V2_DEFAULT_SOURCE_PATHS):
+            path = source_root / name
+            custody.unaliased(path)
+            info = path.lstat()
+            custody.require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                            and 0 <= info.st_size <= custody.SOURCE_LIMIT,
+                            'source-build original input exceeds its custody or byte bound')
+            total += info.st_size
+            admitted[name] = custody.stamp(info)
+        for name in (*V2_TOOL_NAMES, 'python'):
+            resolved = sys.executable if name == 'python' else shutil.which(name)
+            custody.require(type(resolved) is str and resolved,
+                            'source-build bootstrap executable is unavailable: ' + name)
+            executable = Path(resolved).resolve(strict=True)
+            custody.unaliased(executable)
+            info = executable.lstat()
+            custody.require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                            and 0 < info.st_size <= custody.SOURCE_LIMIT,
+                            'source-build executable exceeds its custody or byte bound')
+            total += info.st_size
+            toolchain[name] = {
+                'path': str(executable), 'lookup_path': str(Path(resolved).absolute()),
+                'stamp': custody.stamp(info),
+                'limit': custody.SOURCE_LIMIT,
+            }
+        custody.require(total <= custody.INPUT_TOTAL_LIMIT,
+                        'source-build complete input group exceeds its original bound')
+        observations[custody.SUPPORT] = {
+            'pin': custody.pin(support_raw), 'stamp': support_stamp,
+            'limit': custody.MEMBER_LIMIT,
+        }
+        input_pins = {}
+        for name in inputs:
+            raw, identity = custody.capture_regular(
+                source_root / name, custody.SOURCE_LIMIT, admitted[name])
+            custody.require(custody.pin(raw)['sha256'] == files[name],
+                            'source-build support-bound author input differs: ' + name)
+            observations[name] = {
+                'pin': custody.pin(raw), 'stamp': identity, 'limit': custody.SOURCE_LIMIT,
+            }
+            input_pins[name] = {**custody.pin(raw), 'stamp': custody.stamp_document(identity)}
+        default_before = {}
+        for name in V2_DEFAULT_SOURCE_PATHS:
+            raw, identity = custody.capture_regular(
+                source_root / name, custody.SOURCE_LIMIT, admitted[name])
+            custody.require(custody.pin(raw)['sha256'] == files[name],
+                            'original default source differs from its support identity')
+            default_before[name] = raw
+        for name, record in toolchain.items():
+            raw, identity = custody.capture_regular(
+                Path(record['path']), record['limit'], record['stamp'])
+            record['pin'] = custody.pin(raw)
+            custody.require(identity == record['stamp'], 'bootstrap executable identity changed')
+        observation = _TemplateObservation(source_root, custody, observations, toolchain)
+        stage = 'original-default-author'
+        main(observation=observation)
+        default_sources = {}
+        for name, original in default_before.items():
+            actual, identity = custody.capture_regular(source_root / name, custody.SOURCE_LIMIT)
+            custody.require(actual == original, 'explicit capture changed an original default source')
+            observations[name] = {'pin': custody.pin(actual), 'stamp': identity,
+                                  'limit': custody.SOURCE_LIMIT}
+            default_sources[name] = {
+                'before': custody.pin(original), 'after': custody.pin(actual),
+                'after_stamp': custody.stamp_document(identity), 'complete_bytes_equal': True,
+            }
+        stage = 'explicit-v2-author'
+        generated = {}
+        for name, source in (
+            (V2_SOURCE_NAMES[0], policy_source_v2(observation=observation)),
+            (V2_SOURCE_NAMES[1], packer_source_v2(observation=observation)),
+        ):
+            # Keep the original document validation and assembly renderer intact.
+            generated[name + '.hepta'] = render_assembly(document(source, name)).encode('utf-8')
+        custody.require([row['profile'] for row in observation.templates]
+                        == ['default-v1', 'default-v1', 'explicit-native-v2', 'explicit-native-v2']
+                        and len(observation.calls) == observation.completed_calls == 16,
+                        'source-build actual default/v2 generation sequence differs')
+        for left, right in ((0, 1), (2, 3)):
+            custody.require(observation.templates[left]['prefix'] == observation.templates[right]['prefix']
+                            and observation.templates[left]['holes'] == observation.templates[right]['holes'],
+                            'same-profile bootstrap templates differ within the original author')
+        stage = 'admit-complete-evidence'
+        manifest = {
+            'schema': V2_INPUT_SCHEMA, 'support': custody.pin(support_raw),
+            'support_declared_member_count': len(files),
+            'observation_domain': 'all support-declared hepta/tools Python plus syscall source and workflow',
+            'observed_input_count': len(input_pins), 'files': input_pins,
+            'default_outputs': default_sources,
+            'toolchain': {
+                name: {'path': row['path'], 'lookup_path': row['lookup_path'], **row['pin'],
+                       'stamp': custody.stamp_document(row['stamp'])}
+                for name, row in toolchain.items()
+            },
+            'tool_calls': observation.calls, 'templates': observation.templates,
+            'ci_environment_observation': context,
+            'trusted_host': {
+                'python_version': sys.version, 'dynamic_linker_and_libraries_in_trusted_base': True,
+                'complete_host_dependency_audit_claimed': False,
+            },
+            'runtime_import_trace_claimed': False,
+        }
+        manifest_raw = custody.encoded(manifest)
+        report = {
+            'schema': V2_CAPTURE_SCHEMA, 'status': 'CAPTURED_COMPLETE_ORIGINALS',
+            'diagnostic_ready': True, 'qualification_granted': False,
+            'scope': {
+                'original_author_invoked_once': True, 'original_default_sources_preserved': True,
+                'explicit_v2_sources_generated_by_original_document_and_renderer': True,
+                'runtime_profile_registered': False, 'native_sourcekit_executed': False,
+                'new_sources_written_to_checkout': False,
+                'old_three_role_sourcekit_changed': False,
+                'schema_or_catalog_capture_group_changed': False,
+            },
+            'required_original_count': 2,
+            'generated': {
+                name: {'source_path': 'examples/hia_bootstrap/' + name, **custody.pin(raw)}
+                for name, raw in generated.items()
+            },
+            'input_manifest': {'path': V2_INPUT_NAME, **custody.pin(manifest_raw)},
+            'ci_environment_observation': context,
+            'input_sources_rechecked': True, 'bootstrap_tools_rechecked': True,
+            'complete_originals_rechecked': True,
+            'limits': {
+                'member_bytes': custody.MEMBER_LIMIT, 'group_bytes': custody.RETAINED_TOTAL_LIMIT,
+                'failure_receipt_reserve_bytes': V2_FAILURE_RESERVE,
+                'future_native_image_bytes': IMAGE_LIMIT,
+                'future_native_frame_bytes': LAYOUT['FRAME_CAP'],
+                'future_bootstrap_invoke_output_bytes': IMAGE_LIMIT,
+            },
+            'future_runtime_admission_required': True,
+            'original_cli_ready_required': True,
+        }
+        report_raw = custody.encoded(report)
+        group = {**generated, V2_INPUT_NAME: manifest_raw, V2_SUCCESS_NAME: report_raw}
+        _admit_v2_evidence_group(custody, group)
+        custody.recheck_inputs(source_root, observations)
+        observation.recheck()
+        stage = 'retain-complete-originals'
+        for name in (*generated, V2_INPUT_NAME):
+            retained_identities[name] = custody.write_new(output / name, group[name])
+            retained[name] = group[name]
+        custody.recheck_inputs(source_root, observations)
+        observation.recheck()
+        custody.recheck_retained(output, retained, retained_identities)
+        stage = 'publish-ready-receipt'
+        retained_identities[V2_SUCCESS_NAME] = custody.write_new(output / V2_SUCCESS_NAME, report_raw)
+        retained[V2_SUCCESS_NAME] = report_raw
+        custody.recheck_retained(output, retained, retained_identities)
+        custody.recheck_inputs(source_root, observations)
+        observation.recheck()
+        return report
+    except BaseException as error:
+        failure = {
+            'schema': V2_CAPTURE_SCHEMA, 'status': 'FAILED', 'diagnostic_ready': False,
+            'qualification_granted': False, 'stage': stage,
+            'error_type': type(error).__name__[:128],
+            'retained': {name: custody.pin(raw) for name, raw in retained.items()},
+            'ci_environment_sha256': custody.pin(custody.encoded(context))['sha256'],
+            'full_error_in_original_ci_log': True,
+        }
+        failure_raw = custody.encoded(failure)
+        custody.require(len(failure_raw) <= V2_FAILURE_RESERVE,
+                        'source-build failure receipt exceeds its reserved bound')
+        custody.write_new(output / V2_FAILURE_NAME, failure_raw)
+        raise
+
+
+def cli(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--capture-v2-sources', type=Path)
+    arguments = parser.parse_args(argv)
+    if arguments.capture_v2_sources is None:
+        main()
+    else:
+        import json
+        from tools.capture_hia_agent_journal_generation import encoded, pin
+
+        report = capture_v2_sources(arguments.capture_v2_sources)
+        members = {
+            name: {'bytes': row['bytes'], 'sha256': row['sha256']}
+            for name, row in report['generated'].items()
+        }
+        members[V2_INPUT_NAME] = {
+            key: report['input_manifest'][key] for key in ('bytes', 'sha256')}
+        members[V2_SUCCESS_NAME] = pin(encoded(report))
+        if set(members) != {*(name + '.hepta' for name in V2_SOURCE_NAMES),
+                            V2_INPUT_NAME, V2_SUCCESS_NAME}:
+            raise ValueError('completed source-build group differs')
+        print(json.dumps({
+            'schema': V2_READY_SCHEMA, 'status': 'READY',
+            'diagnostic_ready': True, 'qualification_granted': False,
+            'complete_capture_returned': True, 'members': members,
+            'ci_environment_observation': report['ci_environment_observation'],
+        }, sort_keys=True, separators=(',', ':')), flush=True)
+
+
+
+
+def main(*, observation=None):
+    for name, source in (
+        ('source_build_policy', policy_source(observation=observation)),
+        ('source_build_packer', packer_source(observation=observation)),
+    ):
         path = ROOT / 'examples/hia_bootstrap' / (name + '.hepta')
         path.write_text(render_assembly(document(source, name)))
         print(path.name, path.stat().st_size)
 
 
 if __name__ == '__main__':
-    main()
+    cli()
