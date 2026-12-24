@@ -1,0 +1,21 @@
+# Explicit developer native author fold API: exact source-projection proof
+
+This is a standalone additive source donor with evidence, not an installed-package/default change. The actual test base was #1990 `866a83e09df85f363670a49cf47582c10457823a`, tree `5d2e1635526441041b2da71dcd0bf382f693b2cb`, support SHA256 `03b467a88478d62bbbe5c6bedf068db651f101f6b239d5fa595f31b92e8b9260`. The source test copied exact package/tools bytes into an isolated projection and altered only three additive package candidate files plus the explicit additive author API function. This branch is deliberately parented on redaction-preserving #1995 `beb7edecac2fc4d4f7c66f726f82db247d7a8973`, whose author generator bytes are unchanged. No #1995 current gate, source registry, package installation, current cold admission, authority or default claim is made.
+
+The new package candidate binds exact fixed source, Core, native image, historical B3 and historical cold tuple with caller-held manifest digest. It rejects admission changes, invalid original Core, structured profiles outside scope, malformed native geometry and relay aliases; original full verifier runs before and after. The selected package path never falls back to hosted constant fold. The explicit generator API `document_native_liveness_fold` combines actual previous native liveness with the new fold; the ordinary author and existing liveness-only path remain unchanged. This has only the historical #1953 B3 developer proof, since the new helper source was not in the historical cold source. The package source is intentionally not yet registered or installed.
+
+Actual test: all 1520 original and 106 synthetic block frame, result and workspace hashes exactly match the earlier independent #1992 actual native receipt; 126 actual liveness receipts. Final 468872-byte rendered assembly SHA256 `30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35`, exact original checked-in bytes. Selected hosted fallback forbidden by a raising patch. Original ordinary and prior liveness-only paths exactly match. All 26 earlier malformed raw inputs actually reobserved through the same package owner, with complete output/workspace/input/guards unchanged. 18 API/refusal controls include self-digested manifest schema/pins, numerical false vs false, duplicate JSON key, bad source/image, invalid original Core and structural result mutations. Four separate `-O` runtime structural/admission refusals demonstrate explicit guards remain active. No speed, target execution or generalized compiler optimization claim.
+
+Actual normalized report raw SHA256 `8f2e692dfef76d4e840174a77e775a5090442b7a508c8f87affe4166cde98b7a`, gzip `dd4b953ea096f36af1a51789571f00b09566816f15495550e3b3dad113f9e7dc`, selection manifest `860682152f8314e50b2d6df72f81984a920fbacb982b980c7bfdbac325ff36bc`. New package API SHA `085f11d5e7a410385c0680fcef8284d39152b20e69121356d2aa17480ec8949b`; frame `7ca08085a6ac91be6b3b10bbd97e6473562fe0119fabc5fa9e54f43b5a1d328e`; author generator after exact additive patch `89a9740e3116312314a1bd6090b6ea37e7e5b33e9488cbad8948e2c0ebd02a3d`. Original generator SHA `af724737b4b7e22cfa4737b1b098d9047effe948b6ab4d06e533f87b452d53a7`.
+
+Replay with actual supported CPython3.12.16 normal assertions enabled; R exact #1990 source projection, D fresh temp with donor files, L exact prior native liveness manifest. The earlier source-independent #1992 proof artifact needs local scratch custody layout P/REPORT.json.gz, P/fixtures.py, P/publication/fold.image.bin.gz (copy exact published files into this layout; no reinterpretation of artifact). The test compares all hashes. Generate full patched author file in D before `prepare.py`; it is not duplicated here.
+
+```sh
+cp "$R/tools/generate_hia_selfhost.py" "$D/generate_hia_selfhost.py"
+patch "$D/generate_hia_selfhost.py" < "$D/author-api.patch"
+python -B "$D/prepare.py" "$D" "$R" "$D/overlay"
+python -B "$D/qualify.py" "$D" "$R" "$D/overlay" "$L" "$P/REPORT.json.gz"
+python -BO "$D/optimized.py" "$D"
+```
+
+No global registry or source gate changed by this evidence donor. Actual wheel registration/test remains separate; package direct non-Agent source data and exact external executable manifest will need their own current common source qualification.
