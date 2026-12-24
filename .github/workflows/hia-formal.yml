@@ -165,6 +165,10 @@ jobs:
           set -eu
           mkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"
           python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof tests.test_hia_agent_hosted_scalar_module
+      - name: Independent supplied x64 explicit public scalar-leaf module plan
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_scalar_leaf_module_plan
       - name: Explicit Agent scalar-call proof replay, evaluation and adoption
         env:
           HIA_AGENT_SCALAR_CALL_EVIDENCE: ${{ runner.temp }}/hia-agent-scalar-calls

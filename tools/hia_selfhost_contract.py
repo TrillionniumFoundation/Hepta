@@ -193,6 +193,8 @@ SOURCE_FILES = (
     'tools/check_hia_arm64_scalar_object.py',
     'tests/test_hia_arm64_object_validation.py',
     'docs/HIA_ARM64_SCALAR_MODULE_OBJECT.md',
+    'docs/HIA_X64_SCALAR_LEAF_MODULE_PLAN.md',
+    'tests/test_hia_x64_scalar_leaf_module_plan.py',
     'tests/test_hia_arm64_scalar_module.py',
     'tests/test_hia_agent_hosted_scalar_module.py',
     'tests/test_hia_selfhost_keyword_child_snapshot.py',
