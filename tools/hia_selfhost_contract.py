@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/qualify_hia_keyword_native_author.py',
+    'tests/test_hia_keyword_native_author_liveness_fold.py',
+    'docs/HIA_NATIVE_KEYWORD_AUTHOR_API.md',
     'hepta/hia_author_constant_fold.hepta',
     'tools/generate_hia_author_constant_fold.py',
     'tools/qualify_hia_author_constant_fold_api.py',
@@ -4565,6 +4568,28 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_keyword_author_liveness_fold_v1': {
+            'author': 'tools/generate_hia_selfhost_keyword_modules.py',
+            'explicit_entry': 'generate_native_liveness_fold',
+            'qualification_tool': 'tools/qualify_hia_keyword_native_author.py',
+            'components': ['initializer', 'semantic', 'packer'],
+            'native_owners': ['bounded per-function parameter liveness', 'bounded per-block literal fold/alias/removal decisions'],
+            'retained_host_owners': ['original full Core validation before and after', 'author AST lowering and typed Core representation', 'forwarding parameter/edge application and rendering', 'source and historical executable custody'],
+            'native_liveness_manifest_schema': 'hepta.hia.author-liveness-native.v1',
+            'native_fold_manifest_schema': 'hepta.hia.author-constant-fold-native.v1',
+            'historical_liveness_source_sha256': '1f41f174e5a6da6f82c94c08d80cc0e504a8cbf36b694471cf71a8cb815d428b',
+            'historical_liveness_image_sha256': '77109bd417bc4a5f35edb3eeb36de71338a372ce7e1426e2ecff184ab6309ddd',
+            'historical_fold_source_sha256': 'd68990fc4031e8615d6dd7d520a65823583f4b7a437f2c804be84bb69b2ec43c',
+            'historical_fold_image_sha256': '48fef5fd66feb77550b4c79e9185fefe992c42659ed3fd4fefc644c552b4597d',
+            'historical_compiler_sha256': 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96',
+            'historical_cold_sha256': '2dc1f9c63613afbaec21dbb18c008bc94c93a324e754cbf1a4086b9d4533631b',
+            'ordinary_author_changed': False, 'hosted_liveness_fallback': False, 'hosted_fold_fallback': False,
+            'source_check_only': True, 'original_worker_registry_changed': False,
+            'user_program_optimization': False, 'current_cold_qualification_inherited': False,
+            'whole_keyword_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_keyword_native_author_liveness_fold'],
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_author_constant_fold_v1': {
             'source': 'hepta/hia_author_constant_fold.hepta',
             'manifest_schema': 'hepta.hia.author-constant-fold-native.v1',
