@@ -535,3 +535,15 @@ def validate_arm64_call_module_object(source, object_bytes, *, target, timeout_m
     """Independent complete supplied-byte ARM64 BL/frame/integer semantics."""
     from .hia_arm64_call_module_validation import validate_arm64_call_module_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_readbuf_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit guarded read-only borrowed-byte leaf object, no generic route."""
+    from .hia_arm64_readbuf_leaf import build_arm64_readbuf_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_readbuf_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte numeric ABI and guarded Core byte semantics."""
+    from .hia_arm64_readbuf_leaf_validation import validate_arm64_readbuf_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
