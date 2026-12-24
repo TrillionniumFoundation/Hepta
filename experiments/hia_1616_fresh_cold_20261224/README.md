@@ -1,0 +1,7 @@
+# Exact #1616 fresh original cold replay on physical Linux x64
+
+Exact integrated source commit `0af7a975d998181bc655f9894766007a959dafed`, tree `66bc07ab69ce3603e3169a3a990239963f96ae95`, support contract `78460021a63201321aa96fa08d0fc6848a09243c896e67d86616e99f35876ad0`. Fresh source-only Git preparation5,735 exact Git objects,5,490 tracked files/156,262,770 logical bytes rehashed,2,453 support members plus contract (2,454). Only immutable prior source Git objects reused; no old generated seed/successor, archive, receipt or qualification.
+
+ACTUAL original cold PASS,83.482 seconds, unchanged180+3 qualification/cleanup. Outer11/11, nested5,157/5,157,38/38 completed phase receipts and5,076 phase checks. Independently rehashed44,249 complete archive members/2,519,608,961 unpacked bytes and64,637,970 packed bytes, all phase manifests/reports/process receipts, source export and every fresh generation. Owner exit0 before deadline, no timeout, ECHILD cleanup4.180ms. Actual cold `63798720c4cc7a513b6afb8386b9801e3d4a5e39726dfa9793d5e3928aacee0e`, nested `88630ea3d24b0146bdded8f1f0b1997ca805a283ff8826260ddf7abec870d105`.
+
+Fresh B1=B2=B3 b795b6c7..., M1 differs and M2=M3; identical content to earlier candidates is newly generated same-source qualification, not borrowed. Physical timing varies; no attribution of the elapsed difference to source alone. Original fixed Core scope, not whole-language native selfhost or production. Same-source builder, CLI and finite HCL2 separately observed.
