@@ -626,7 +626,7 @@ class _Emitter:
                              "size": len(c.data) - begin, "global": True})
         self.exports.append(name)
 
-    def render(self):
+    def render_text(self):
         if self.document["schema"] not in CORE_SCHEMAS:
             _reject("Core schema lacks a reviewed direct AArch64 lowering", "E_HIA_PROGRAM_PROFILE")
         for fn in self.document["functions"]:
@@ -653,7 +653,10 @@ class _Emitter:
                     "E_HIA_PROGRAM_ABI")
         if not 1 <= len(self.exports) <= 128:
             _reject("between 1 and 128 admitted entrypoints are required")
-        text, relocations = self.c.finalize()
+        return self.c.finalize()
+
+    def render(self):
+        text, relocations = self.render_text()
         return text, write_elf_object(text, self.symbols, relocations)
 
     def layout(self, text, obj, core_sha256, plan_sha256):
