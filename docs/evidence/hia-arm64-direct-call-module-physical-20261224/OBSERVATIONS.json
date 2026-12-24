@@ -1,0 +1,139 @@
+{
+  "schema": "hepta.hia.arm64-direct-call-module-physical-observations.v1",
+  "source": {
+    "commit": "a68397298189d5a0c7cf035c765530e40fb2bd34",
+    "tree": "f82ff829d7ae368b09075576ebb6c29507707630",
+    "parent": "1df0c41da797a47f6c62732482bec9052414620f",
+    "source_fixture_sha256": "a742cf43c6c4eef9267c69ed549710c7ed46bb49c62feb4ca4708acc8bc5c8bc",
+    "canonical_core_sha256": "fc7b3a198a3e94959f00bb0ad20eda9ab556ac061c30e9408b8f07653c063ba4",
+    "package_snapshot_sha256": "c434c970a6945bb3409689317c03e27d316054caa21ab901c918bb4cd25491ec",
+    "candidate_patch_sha256": "eebe92c978d1b7b2b0827f6b75faec47c970abda2596155094c5f31ae6311b7b",
+    "proof_scope": "separate supplied-object SMT proof in #1400; no final image theorem"
+  },
+  "fixture": {
+    "public_functions": [
+      "alpha",
+      "beta",
+      "gamma",
+      "zeta"
+    ],
+    "text_bytes": 424,
+    "text_sha256": "576e1a269951bfc35bdf4f21e5d210b6cc5ab6842156d109a398b56a6207d256",
+    "extents": [
+      {
+        "symbol": "alpha",
+        "start": 0,
+        "length": 132
+      },
+      {
+        "symbol": "beta",
+        "start": 132,
+        "length": 76
+      },
+      {
+        "symbol": "gamma",
+        "start": 208,
+        "length": 104
+      },
+      {
+        "symbol": "zeta",
+        "start": 312,
+        "length": 112
+      }
+    ],
+    "static_BL_sites": [
+      {
+        "site": 44,
+        "target": 208
+      },
+      {
+        "site": 72,
+        "target": 132
+      },
+      {
+        "site": 252,
+        "target": 132
+      },
+      {
+        "site": 364,
+        "target": 0
+      }
+    ],
+    "case_corpus_sha256": "1ac7d151f923ae5ef3f51c221f574647ba65cbf3952e5584c468fef4d69eabee",
+    "cases_per_export": 289
+  },
+  "observations": [
+    {
+      "target": "macOS arm64",
+      "object_sha256": "7474dbd58ac0457a9fa91b5c60ce323fac1fdcf528ef3c55d1a061a178b3e83c",
+      "linked_executable_sha256": "19262c7059744cafbecf0625d13efb1c0dfbdcefb74003006d71026e48b1ef17",
+      "actual_native_invocations": 1,
+      "functional_results": 1156,
+      "integer_abi_rows": 1156,
+      "mapping_rows_pre_post": 8,
+      "object_linked_loaded_extents": 4,
+      "linked_and_loaded_relative_BL_offsets_exact": true,
+      "max_protection_nonwritable_rows": 8,
+      "private_artifact_digests_rehashed": 18,
+      "terminal_exit": 0,
+      "source_scope": "exact published-origin objects",
+      "pre_native_refusal": {
+        "native_invocations": 0,
+        "reason": "initial system Python lacked required original bounded capture; corrected existing Python 3.14"
+      },
+      "private_retained_digest_ids": {
+        "raw_observer": "bff15d4434e495a81e4e72ccc296879c9023fd8902095adc7641f7035b080788",
+        "summary": "65f1f4e47addfa5ce40762d976c0bf22a5f5b7d45b405d49652086e5eafedf68",
+        "independent_persisted_readback": "596112710d685c4ef7ad231f8c501b0981e4458d664b2caa2cbcc32366253895"
+      }
+    },
+    {
+      "target": "Android arm64-v8a physical device",
+      "object_sha256": "e3e879e0f2fcb9c83cf56b8c7a1b9390a662b6f7a63bc19e87aaea65aa318d83",
+      "linked_executable_sha256": "d6ab69f2365ffcd6765da1585f3c53d484be9d7ba5a54493691e0c52a3803247",
+      "actual_native_invocations": 1,
+      "functional_results": 1156,
+      "integer_abi_rows": 1156,
+      "mapping_rows_pre_post": 8,
+      "object_linked_loaded_extents": 4,
+      "linked_and_loaded_relative_BL_offsets_exact": true,
+      "private_RX_mapping_rows": 8,
+      "private_artifact_digests_rehashed": 57,
+      "command_records": 23,
+      "device_temp_owned_cleanup_confirmed": true,
+      "terminal_exit": 0,
+      "source_scope": "exact published-origin objects",
+      "separate_operator_link_only": {
+        "native_invocations": 0,
+        "parser_controls": 24,
+        "private_summary_digest_id": "ff52cb17b7f8a3dc7fbce16b91d326249f10634dcb8f2bcf75feccdadc6fb4e5"
+      },
+      "private_retained_digest_ids": {
+        "raw_observer": "0125eecb1d72c68b94cd163fef68d39862ba2bf76ef53dcfae5f3e16f39b826e",
+        "summary": "94403fb7ca88daae69ce4af2f80ad9504bcdefe3199680bbc66e9123479bd5a2",
+        "independent_persisted_readback": "54eb1e648067b4f579738780793d14b7bc0aa0e3c295bb95232f4bb148047fa5"
+      }
+    }
+  ],
+  "totals": {
+    "physical_targets": 2,
+    "native_invocations": 2,
+    "functional_results": 2312,
+    "integer_abi_rows": 2312,
+    "mapping_rows": 16,
+    "exact_complete_object_linked_loaded_function_extents": 8
+  },
+  "limitations": {
+    "direct_x30_value_observed": false,
+    "normal_nested_returns_observed": true,
+    "actual_fp_sp_and_preserved_ordinary_integer_state_observed": true,
+    "fp_simd_observed": false,
+    "full_abi_proved": false,
+    "whole_isa_proved": false,
+    "whole_native_delivery_qualified": false,
+    "arm64_selfhost_qualified": false,
+    "android_bionic_jni_app_qualified": false,
+    "production_installation": false,
+    "private_raw_evidence_public": false
+  }
+}
