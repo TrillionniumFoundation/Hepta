@@ -1,0 +1,5 @@
+# Same 394 typed literal graph inputs, HIA-native ARM64 MOVZ/MOVN context
+
+Exact 384 earlier ordinary Core literal graphs and ten threshold inputs from x64 expanded constant corpus. Native HIA chooses minimal nonzero or non-FFFF halfword count and emits exact initial MOVZ/MOVN plus required MOVK instructions; prior ordinary source/constant folding and ABI unchanged. Independent supplied machine decoder interprets MOVN complement and complete exact arithmetic for all u64 input pairs.
+
+5,944 actual HIA native word queries each x64 and AArch64 guest;1,970 malformed control observations,394 complete actual direct machine UNSAT,96 immediate mutants SAT not executed,22,458 actual AArch64 generated ABI calls with full result/x18/callee-save/SP/LR. Same384 target text4,872→4,768B,9 smaller/0 larger; additional ten exact edge cases. Five independent closed modules (96/96/96/96/10); full loaded machine text and planner exact byte stream, original six host and guest resource caps. No physical timing, typed/default/installed/production or universal claim.
