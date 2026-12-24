@@ -1,0 +1,26 @@
+hia-asm.v1 hepta.hia.program.v8 bounded_dynamic_disjoint_copy
+fn copy_dynamic(src:readbuf,dst:mutbuf,from:usize,into:usize,count:usize) -> (u32) effects(read,write,trap) entry(entry)
+block entry(src:readbuf,dst:mutbuf,from:usize,into:usize,count:usize)
+  slen:usize = buffer.len(src)
+  dlen:usize = buffer.len(dst)
+  cap:usize = const() {"value":64}
+  cap_ok:bool = compare.le(count,cap)
+  s_off:bool = compare.le(from,slen)
+  d_off:bool = compare.le(into,dlen)
+  s_rem:usize = int.sub.wrap(slen,from)
+  d_rem:usize = int.sub.wrap(dlen,into)
+  s_cnt:bool = compare.le(count,s_rem)
+  d_cnt:bool = compare.le(count,d_rem)
+  s_ok:bool = bool.and(s_off,s_cnt)
+  d_ok:bool = bool.and(d_off,d_cnt)
+  sd_ok:bool = bool.and(s_ok,d_ok)
+  ok:bool = bool.and(cap_ok,sd_ok)
+  branch ok good(src,dst,from,into,count) miss(src,dst,from,into,count)
+block good(s:readbuf,d:mutbuf,si:usize,di:usize,n:usize)
+  _ = buffer.copy_range(d,s,di,si,n)
+  r:u32 = const() {"value":0}
+  ret(r)
+block miss(a:readbuf,b:mutbuf,i:usize,j:usize,n2:usize)
+  r2:u32 = const() {"value":256}
+  ret(r2)
+end

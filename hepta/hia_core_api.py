@@ -595,3 +595,15 @@ def validate_arm64_copy4_leaf_object(source, object_bytes, *, target, timeout_ms
     """Independent supplied-byte exact four-byte read/write and full memory proof."""
     from .hia_arm64_copy4_leaf_validation import validate_arm64_copy4_leaf_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_arm64_dynamic_copy_leaf_object(source, output, *, target, timeout_ms=15000):
+    """Explicit <=64 byte variable-count two-loan snapshot copy, no generic route."""
+    from .hia_arm64_dynamic_copy_leaf import build_arm64_dynamic_copy_leaf_object as build
+    return build(source, output, target=target, timeout_ms=timeout_ms)
+
+
+def validate_arm64_dynamic_copy_leaf_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-word exact guard/loop/snapshot full memory proof."""
+    from .hia_arm64_dynamic_copy_leaf_validation import validate_arm64_dynamic_copy_leaf_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
