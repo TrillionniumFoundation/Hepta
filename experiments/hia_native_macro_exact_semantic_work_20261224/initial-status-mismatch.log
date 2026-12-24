@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/872c2f19b5b5/hia-native-macro-semantic-work-prep/measure.py", line 26, in <module>
+    for i in range(n,0,-1):mask=ask(stack,'back_step',(n,ret,i,desc[i-1],mask),sr)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/872c2f19b5b5/hia-native-macro-semantic-work-prep/measure.py", line 21, in ask
+    got=f[name](*args);observed=execute_program(p,name,args);assert observed['status']=='ok' and observed['result']==got,(name,args,got,observed)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('back_step', (1, 2, 1, 9, 4), 7, {'schema': 'hepta.hia.program-execution.v1', 'status': 'returned', 'program_sha256': '8c8ab3512d38a4692d2ce9cbfd7e20f2f066c85e0fddeb910d4bbe8fadd3f4c7', 'function': 'back_step', 'input_sha256': '8c8ab3512d38a4692d2ce9cbfd7e20f2f066c85e0fddeb910d4bbe8fadd3f4c7', 'steps': 91, 'resources': {'allocations': 0, 'frees': 0, 'allocation_attempts': 0, 'owners_created': 0, 'owners_dropped': 0, 'live_owners': 0, 'live_bytes': 0, 'peak_bytes': 0, 'loans_started': 0, 'loans_ended': 0, 'live_local_loans': 0, 'chains_created': 0, 'chains_consumed': 0, 'live_chains': 0, 'chain_nodes_created': 0, 'chain_nodes_dropped': 0, 'live_chain_nodes': 0}, 'word_bits': 64, 'source_used': False, 'claims': {'finite_core_execution': True, 'whole_language_soundness_proved': False, 'backend_refinement_proved': False}, 'values': [7], 'result': 7})
