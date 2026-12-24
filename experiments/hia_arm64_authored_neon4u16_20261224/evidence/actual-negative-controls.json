@@ -1,0 +1,52 @@
+{
+  "actual_machine_controls": [
+    {
+      "actual_mutant_word": "0x9e670001",
+      "actual_old_word": "0x9e670021",
+      "actual_pc": 4,
+      "actual_result": "SAT",
+      "control": "wrong-second-FMOV",
+      "executed": false,
+      "fixture": "hia_neon_mul4u16"
+    },
+    {
+      "actual_mutant_word": "0xe219c00",
+      "actual_old_word": "0xe619c00",
+      "actual_pc": 8,
+      "actual_result": "SAT",
+      "control": "wrong-multiply-lane-width",
+      "executed": false,
+      "fixture": "hia_neon_mul4u16"
+    },
+    {
+      "actual_mutant_word": "0x9e670001",
+      "actual_old_word": "0x9e670021",
+      "actual_pc": 8,
+      "actual_result": "SAT",
+      "control": "wrong-second-FMOV",
+      "executed": false,
+      "fixture": "hia_neon_uqadd4u16"
+    },
+    {
+      "actual_mutant_word": "0xe618400",
+      "actual_old_word": "0x2e610c00",
+      "actual_pc": 12,
+      "actual_result": "SAT",
+      "control": "lost-saturation",
+      "executed": false,
+      "fixture": "hia_neon_uqadd4u16"
+    },
+    {
+      "actual_mutant_word": "0xd503201f",
+      "actual_old_word": "0xd51b4422",
+      "actual_pc": 16,
+      "actual_result": "SAT",
+      "control": "missing-actual-FPSR-restore",
+      "executed": false,
+      "fixture": "hia_neon_uqadd4u16"
+    }
+  ],
+  "actual_missing_restore_SAT": true,
+  "all_five_mutants_SAT": true,
+  "executed": false
+}

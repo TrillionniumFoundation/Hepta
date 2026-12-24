@@ -1,0 +1,85 @@
+.text
+.global check_entry
+.type check_entry,%function
+check_entry:
+ sub sp,sp,#128
+ stp x19,x20,[sp,#0]
+ stp x21,x22,[sp,#16]
+ stp x23,x24,[sp,#32]
+ stp x25,x26,[sp,#48]
+ stp x27,x28,[sp,#64]
+ stp x29,x30,[sp,#80]
+ str x4,[sp,#96]
+ str x18,[sp,#104]
+ mov x9,sp
+ str x9,[sp,#112]
+ mov x16,x0
+ mov x0,x1
+ mov x1,x2
+ mov x2,x3
+ mov x19,#19
+ mov x20,#20
+ mov x21,#21
+ mov x22,#22
+ mov x23,#23
+ mov x24,#24
+ mov x25,#25
+ mov x26,#26
+ mov x27,#27
+ mov x28,#28
+ mov x29,#29
+ mov x9,#0x9999
+ mov x10,#0xaaaa
+ mov x11,#0xbbbb
+ mov x12,#0xcccc
+ blr x16
+1:
+ adr x9,1b
+ cmp x30,x9
+ b.ne 9f
+ mov x9,sp
+ ldr x10,[sp,#112]
+ cmp x9,x10
+ b.ne 9f
+ ldr x10,[sp,#104]
+ cmp x18,x10
+ b.ne 9f
+ cmp x19,#19
+ b.ne 9f
+ cmp x20,#20
+ b.ne 9f
+ cmp x21,#21
+ b.ne 9f
+ cmp x22,#22
+ b.ne 9f
+ cmp x23,#23
+ b.ne 9f
+ cmp x24,#24
+ b.ne 9f
+ cmp x25,#25
+ b.ne 9f
+ cmp x26,#26
+ b.ne 9f
+ cmp x27,#27
+ b.ne 9f
+ cmp x28,#28
+ b.ne 9f
+ cmp x29,#29
+ b.ne 9f
+ ldr x9,[sp,#96]
+ str x0,[x9]
+ mov x0,#1
+ b 8f
+9:
+ mov x0,#0
+8:
+ ldp x19,x20,[sp,#0]
+ ldp x21,x22,[sp,#16]
+ ldp x23,x24,[sp,#32]
+ ldp x25,x26,[sp,#48]
+ ldp x27,x28,[sp,#64]
+ ldp x29,x30,[sp,#80]
+ add sp,sp,#128
+ ret
+.size check_entry,.-check_entry
+.section .note.GNU-stack,"",%progbits

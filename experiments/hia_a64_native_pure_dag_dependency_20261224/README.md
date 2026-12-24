@@ -1,0 +1,5 @@
+# AArch64 HIA-native pure DAG dependency elimination and direct result register
+
+Same exact 372 ordinary verified Core scalar graphs/profile and descriptor as #1668. HIA-native planner validates every descriptor field, backward marks result dependency, omits unreachable total pure operations and uses X0 directly for the selected final operation (or original input X0; X1 direct move for selected input). No host per-op target emission choice; all actual generated words independently decoded and compared to complete unchanged Core semantics.
+
+Actual 4,160 x64 native planner calls matching 4,160 actual AArch64 guest native planner status/word calls, 1,343 invalid descriptors, 372 complete machine proof UNSAT and 18 semantic mutants SAT (not executed), 21,204 actual generated AArch64 guest ABI calls/full returned word/x18/callee-saved/SP/LR/loaded bytes. Text 6,516→2,920 bytes (55.2% smaller, all 372 smaller, no larger). Four independent closed generated modules, original six host/guest resource limits unchanged. No physical speed, typed SIMD/general parser/full backend/installed or production qualification.

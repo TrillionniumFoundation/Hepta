@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun d () Int)
+(declare-fun a () Int)
+(assert
+ (let ((?x24 (+ (* 10 a) d)))
+(let (($x49 (<= ?x24 255)))
+(let (($x17 (= a 25)))
+(let (($x20 (and $x17 (<= d 5))))
+(let (($x16 (< a 25)))
+(let (($x21 (or $x16 $x20)))
+(let (($x13 (<= d 9)))
+(let (($x11 (>= d 0)))
+(let (($x10 (<= a 255)))
+(let (($x8 (>= a 0)))
+(let (($x14 (and $x8 $x10 $x11 $x13)))
+(and $x14 (xor $x21 $x49))))))))))))))
+(check-sat)
