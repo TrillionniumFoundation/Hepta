@@ -203,6 +203,35 @@ def invoke(directory, label, image, source, *, image_format="flat-x86-64",
     return result, output
 
 
+def _invoke_independent_flat_behavior(directory, label, image, source, *,
+                                      capacity=CAPACITY, workspace_size=CAPACITY,
+                                      observer=None, observer_sha256=None):
+    """Explicit, pinned transport for independent non-generation flat checks.
+
+    The default independent stdlib loader remains unchanged. Only the selected
+    post-observer behavior/refusal calls opt in to the existing fresh sealed
+    HIA observer. Generation, compile, sample and capacity controls keep their
+    original transport and receipts.
+    """
+    if observer is None and observer_sha256 is None:
+        return invoke(directory, label, image, source, capacity=capacity,
+                      workspace_size=workspace_size)
+    if observer is None or observer_sha256 is None or NATIVE_OBSERVER is not None:
+        raise ValueError("explicit independent observer selection required")
+    observer = Path(observer)
+    if digest(observer.read_bytes()) != observer_sha256:
+        raise ValueError("independent observer identity mismatch")
+    from tools.hia_selfhost_native_observer import invoke as observe_native
+    result, output = observe_native(directory, label, observer, image, source,
+                                    capacity=capacity, workspace_size=workspace_size,
+                                    workspace_fill=0)
+    if (digest(observer.read_bytes()) != observer_sha256
+            or result.get("runner_sha256") != observer_sha256
+            or result.get("fresh_native_exec") is not True
+            or result.get("successor_process_reuse") is not False):
+        raise AssertionError("independent observer identity or fresh execution changed")
+    return result, output
+
 def compile_stage(directory, label, image, source, *, image_format="flat-x86-64", workspace_fill=0,
                   output_extension=".image.bin", compiler_function_observation=False):
     observation = None
@@ -774,6 +803,21 @@ def _merge_qualification_phases(results, checks):
     return phases
 
 
+def _qualification_phase_order():
+    """Fixed two-worker order; exact same complete family inventory."""
+    # Original remote timeout 43347872271 left names/exports at the end.
+    # AI MAX exact #1466 subsequently left both explicit-trap worker reports
+    # present but mandatory archives unsealed at the fixed outer deadline.
+    priority = ("names", "exports", "explicit-traps", "chain", "signed",
+                "scalar-casts", "cli", "owned", "capacity")
+    if len(set(priority)) != len(priority) or not set(priority) <= set(QUALIFICATION_FAMILIES):
+        raise AssertionError("invalid qualification phase priority")
+    order = (*priority, *(family for family in QUALIFICATION_FAMILIES if family not in priority))
+    if len(order) != len(QUALIFICATION_FAMILIES) or set(order) != set(QUALIFICATION_FAMILIES):
+        raise AssertionError("qualification phase inventory changed")
+    return order
+
+
 def _collect_qualification_phases(directory, scheduled):
     """Observe every future, retaining all failures before refusing the batch."""
     index_path = directory / "phase-index.json"
@@ -932,6 +976,8 @@ def qualify(output):
     checks['native_observer_independent_VM_reference_before_B0'] = native_observer_reference['before_B0']
     checks['native_observer_exact_HIA_emission'] = (
         digest(native_observer.read_bytes()) == native_observer_reference['expected_image_sha256'])
+    independent_observer = {"observer": native_observer,
+                            "observer_sha256": native_observer_reference['expected_image_sha256']}
     observations = []
     for label, compiler in (("original", original), ("modified", previous)):
         executable, compilation = compile_stage(directory, label + "-bytesum", compiler, sample)
@@ -943,12 +989,14 @@ def qualify(output):
             observations.append(result)
     rejected = []
     for label, bad in invalid_sources(sample).items():
-        result, raw = invoke(directory, "reject-" + label, original, bad)
+        result, raw = _invoke_independent_flat_behavior(directory, "reject-" + label,
+            original, bad, **independent_observer)
         good = result.get("status") == "returned" and result.get("core_u32") == INVALID and result.get("output_unchanged") and result.get("source_unchanged")
         checks["reject_" + label] = bool(good)
         rejected.append(result)
     readonly_image, readonly_build = compile_stage(directory, "readonly-call-code", original, readonly_call_source())
-    readonly, _ = invoke(directory, "readonly-call", readonly_image, b"readonly alias", capacity=0, workspace_size=0)
+    readonly, _ = _invoke_independent_flat_behavior(directory, "readonly-call", readonly_image,
+        b"readonly alias", capacity=0, workspace_size=0, **independent_observer)
     checks["readonly_call_alias_remains_legal"] = (readonly.get("status") == "returned"
         and readonly.get("core_u32") == 2 * len(b"readonly alias") and readonly.get("source_unchanged"))
     call_observations = []
@@ -966,13 +1014,14 @@ def qualify(output):
         executable, compilation = compile_stage(directory, label + "-full-call-depth",
                                                 compiler, backward_chain_source())
         call_observations.append(compilation)
-        result, _ = invoke(directory, label + "-full-call-depth-run", executable, b"",
-                           capacity=0, workspace_size=0)
+        result, _ = _invoke_independent_flat_behavior(directory, label + "-full-call-depth-run",
+            executable, b"", capacity=0, workspace_size=0, **independent_observer)
         checks[label + "_128_function_backward_chain"] = (
             result.get("status") == "returned" and result.get("core_u32") == 127)
         call_observations.append(result)
         for case, bad in {**call_graph_invalid_sources(sample), **recursion_refusals()}.items():
-            result, _ = invoke(directory, label + "-reject-" + case, compiler, bad)
+            result, _ = _invoke_independent_flat_behavior(directory, label + "-reject-" + case,
+                compiler, bad, **independent_observer)
             checks[label + "_reject_" + case] = (result.get("status") == "returned"
                 and result.get("core_u32") == INVALID and result.get("output_unchanged")
                 and result.get("source_unchanged"))
@@ -986,11 +1035,8 @@ def qualify(output):
     # each family gets a new Python process so VM/reference instrumentation and
     # globals cannot leak between families. Every native invocation stays fresh.
     manifest_digest = _phase_manifest_digest(before)
-    # Original remote timeout 43347872271 left names/exports at the end.
-    # Start long independent work first so sealing can overlap later short
-    # work. This changes neither the inventory nor the two-worker budget.
-    priority = ("names", "exports", "chain", "signed", "scalar-casts", "cli", "owned", "capacity")
-    phase_order = (*priority, *(family for family in QUALIFICATION_FAMILIES if family not in priority))
+    # Independent archive opportunity; no task, worker or seal is removed.
+    phase_order = _qualification_phase_order()
     with _PhaseArchivePool() as archives:
         with ThreadPoolExecutor(max_workers=QUALIFICATION_WORKERS) as pool:
             scheduled = [(family, label, pool.submit(_run_qualification_phase, directory, family, label, compiler, manifest_digest, archives))
@@ -1071,6 +1117,7 @@ def qualify(output):
             "reference_processes": reference_receipts,
             "native_child_processes_reused": False,
             "phase_flat_ABI_transport": "fresh sealed HIA-emitted syscall-only ELF",
+            "independent_top_level_flat_behavior_transport": "explicit exact HIA observer; refusal, readonly alias and full-call-depth only",
             "shared_ELF_and_generation_controls": "retained independent stdlib loader",
             "phase_inventory": [family + "-" + label for family in QUALIFICATION_FAMILIES
                                 for label in ("original", "modified")],
@@ -1092,7 +1139,7 @@ def qualify(output):
                    "whole_HIA_language_self_hosted": False,
                    "compiler_correctness_formally_proved": False},
         "trusted_dependencies": ["B0 Python HIA assembler, Core verifier, direct x86 emitter and ELF writer",
-            "B0 GNU ld, libc and dynamic loader", "fresh HIA-emitted static ELF observer and operating system for phase flat ABI calls",
+            "B0 GNU ld, libc and dynamic loader", "fresh HIA-emitted static ELF observer and operating system for phase and selected independent top-level flat ABI calls",
             "stdlib ctypes/mmap retained for generation controls and shared ELF",
             "owned ELF qualification uses GNU ld, the system dynamic loader and libc calloc/free",
             "host C compiler and assembler compile the separate allocator qualification witness only",
