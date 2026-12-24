@@ -1,0 +1,5 @@
+# Exact integrated #1533 matching fresh HCL2 finite post-cold PASS
+
+Exact integrated source #1533 b087fad13647e93f6029e77a05475b8426cc5005, new fresh physical original cold #1535. Actual B3 compiles exact two admitted HCL2 producer/linker self-source packets natively. Outer and child +24 actual native calls/14 refusal controls PASS; independently rehashed exact native producer618575B and linker242175B, genuine native objects and equal L0/L1 payloads. Source manifest2283, no forbidden host compiler modules, host codegen or limits change. Original owner180+3 unchanged, exit0 cleanup complete ECHILD0.004425058s. Exact receipt hashes and observations in JSON.
+
+Actual finite explicit same-source HCL2 postgate only: two exact self-source packets, no full response, ordinary default route, installed MCP, complete input refinement, whole language or production claim. DENY_ALL. #1533 fresh original cold, native standalone builder #1536 and native CLI #1538 separately actual and matching. No previous receipt transfer.
