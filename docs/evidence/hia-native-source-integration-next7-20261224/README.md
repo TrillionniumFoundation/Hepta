@@ -1,0 +1,3 @@
+# Native HIA source convergence next 7
+
+Parent exact #1861 inventory. Six latest experimental chains cover wide raw 9–32 source-to-native, SysV/MS conditional explicit routes, exact pure stock module example, static A64 semantic source proof and measured robust contextual macro evaluation. All208 exact input path modes/blobs and full selected experiment path inventories independently reconciled. Full original source gate PASS with 773 standalone HIA source paths and5010 support members. Original 16KiB single-object and other refused gates, failed A64 proof, historical negative timings, ordinary/default/nonproduction scope preserved. No broad native selfhost or deployment conclusion.
