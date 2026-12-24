@@ -1,0 +1,17 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun slot () (_ BitVec 64))
+(declare-fun no_slot () (_ BitVec 64))
+(declare-fun yes_slot () (_ BitVec 64))
+(declare-fun opcode () (_ BitVec 64))
+(declare-fun rhs () (_ BitVec 64))
+(declare-fun lhs () (_ BitVec 64))
+(declare-fun n () (_ BitVec 64))
+(assert
+ (let (($x118 (or (bvuge (bvadd slot (_ bv4 64)) (_ bv64 64)) (bvuge (bvadd slot (_ bv3 64)) (_ bv63 64)))))
+(let (($x86 (and (bvuge opcode (_ bv7 64)) (bvult yes_slot (bvadd slot (_ bv3 64))) (bvult no_slot (bvadd slot (_ bv3 64))))))
+(let (($x87 (or (and (bvule opcode (_ bv6 64)) (= yes_slot (_ bv0 64)) (= no_slot (_ bv0 64))) $x86)))
+(let (($x68 (bvule slot n)))
+(let (($x88 (and (bvuge n (_ bv9 64)) (bvule n (_ bv32 64)) (bvuge slot (_ bv1 64)) $x68 (bvuge opcode (_ bv1 64)) (bvule opcode (_ bv8 64)) (bvult lhs (bvadd slot (_ bv3 64))) (bvult rhs (bvadd slot (_ bv3 64))) $x87)))
+(and $x88 $x118)))))))
+(check-sat)

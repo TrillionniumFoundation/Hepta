@@ -686,3 +686,14 @@ def selected_machine_plan_source_profiles():
     """Read-only descriptors for explicit candidate source APIs, not installed routes."""
     from .hia_selected_machine_plan_profiles import selected_machine_plan_source_profiles as describe
     return describe()
+
+
+def materialize_core_terminals(program, *, functions, manifest, manifest_sha256):
+    """Explicit finite native terminal compaction; returns verified Core and receipt.
+
+    No build/default selector is modified. The exact independently qualified
+    image must be explicitly pinned, and a refusal never falls back.
+    """
+    from .hia_terminal_materializer_native import materialize
+    return materialize(program, functions=functions, manifest=manifest,
+                       manifest_sha256=manifest_sha256)

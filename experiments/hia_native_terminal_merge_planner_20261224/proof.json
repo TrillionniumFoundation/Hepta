@@ -1,0 +1,59 @@
+{
+  "authority": "DENY_ALL",
+  "default_changed": false,
+  "lemmas": [
+    {
+      "lemma": "complete-frame-output-workspace-size-no-overflow",
+      "sha256": "aed2d60ae1ddcdb8ecb42ced0fc59dc81e691a7d0b8532690782cfa5fd9236dc",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (or (> (+ 32 (* n 320) (* e 176)) 1048576) (> (+ 32 (* n 8) (* e 176)) 1048576) (> (* n 8) 512)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "bounded-block-field-offset",
+      "sha256": "19fb12f8b0f5e4a0cbd3e3cc98ed27208d01ab9eebc6d550e046603201bc14f1",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (<= 0 i (- n 1)))\n(assert (<= 0 j 319))\n(assert (or (< (+ 32 (* i 320) j) 32) (>= (+ 32 (* i 320) j) (+ 32 (* n 320)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "bounded-edge-field-offset",
+      "sha256": "696c55563b3e5f1b8aaf5e12e3bfbf3e981b2583e70f814b38614cc82979d79d",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (<= 0 i (- e 1)))\n(assert (<= 0 j 175))\n(assert (or (< (+ 32 (* n 320) (* i 176) j) (+ 32 (* n 320))) (>= (+ 32 (* n 320) (* i 176) j) (+ 32 (* n 320) (* e 176)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "preserved-map-output-offset-and-eight-byte-workspace-slot",
+      "sha256": "c61db6134a06b15aa43c4357817cf52919c9d5c56e42901f1aab23b99e8604b9",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (<= 0 i (- n 1)))\n(assert (<= 0 j 7))\n(assert (or (>= (+ (* i 8) j) 512) (>= (+ 32 (* i 8) j) (+ 32 (* n 8)))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "bounded-output-edge-copy-offset",
+      "sha256": "1b041ec3f05446b822c1986180c4de62daf82a36fa1b311d8bf357376eb5801d",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (<= 0 i (- e 1)))\n(assert (<= 0 j 175))\n(assert (>= (+ 32 (* n 8) (* i 176) j) (+ 32 (* n 8) (* e 176))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "alpha-parameter-return-equal-exact-ordered-args",
+      "sha256": "f08bc04b2fc149b4309ad5baf295ee913a7b363a9228f1381c431d212e3354b3",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(declare-const a5 (_ BitVec 64))\n(declare-const a6 (_ BitVec 64))\n(declare-const a7 (_ BitVec 64))\n(declare-const a8 (_ BitVec 64))\n(declare-const a9 (_ BitVec 64))\n(declare-const a10 (_ BitVec 64))\n(declare-const a11 (_ BitVec 64))\n(declare-const a12 (_ BitVec 64))\n(declare-const a13 (_ BitVec 64))\n(declare-const a14 (_ BitVec 64))\n(declare-const a15 (_ BitVec 64))\n(declare-const p (_ BitVec 4))\n(declare-const q (_ BitVec 4))\n(assert (= p q))\n\n(assert (not (= (ite (= p (_ bv0 4)) a0 (ite (= p (_ bv1 4)) a1 (ite (= p (_ bv2 4)) a2 (ite (= p (_ bv3 4)) a3 (ite (= p (_ bv4 4)) a4 (ite (= p (_ bv5 4)) a5 (ite (= p (_ bv6 4)) a6 (ite (= p (_ bv7 4)) a7 (ite (= p (_ bv8 4)) a8 (ite (= p (_ bv9 4)) a9 (ite (= p (_ bv10 4)) a10 (ite (= p (_ bv11 4)) a11 (ite (= p (_ bv12 4)) a12 (ite (= p (_ bv13 4)) a13 (ite (= p (_ bv14 4)) a14 a15))))))))))))))) (ite (= q (_ bv0 4)) a0 (ite (= q (_ bv1 4)) a1 (ite (= q (_ bv2 4)) a2 (ite (= q (_ bv3 4)) a3 (ite (= q (_ bv4 4)) a4 (ite (= q (_ bv5 4)) a5 (ite (= q (_ bv6 4)) a6 (ite (= q (_ bv7 4)) a7 (ite (= q (_ bv8 4)) a8 (ite (= q (_ bv9 4)) a9 (ite (= q (_ bv10 4)) a10 (ite (= q (_ bv11 4)) a11 (ite (= q (_ bv12 4)) a12 (ite (= q (_ bv13 4)) a13 (ite (= q (_ bv14 4)) a14 a15))))))))))))))))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "constant-return-equal-full-u64",
+      "sha256": "d8f2c017205cba2302b698b511a038d04be6c6e03f0d9d1d906ff4cf0d1ab231",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const a (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(assert (= a b))\n(assert (not (= a b)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "redirected-edge-target-map-index-in-bounds",
+      "sha256": "4a58b5db3400c4522d5d9fc02ce9afb02f521ba8a4c015b4aef9699a124c53ff",
+      "smtlib2": "(set-logic QF_LIA)\n(set-option :timeout 10000)\n\n(declare-const n Int)\n(declare-const e Int)\n(declare-const i Int)\n(declare-const j Int)\n(assert (<= 1 n 64))\n(assert (<= 0 e 128))\n\n(assert (<= 0 i (- n 1)))\n(assert (<= 0 j i))\n(assert (or (< j 0) (>= j n)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    }
+  ],
+  "model": "Exact finite typed Core frame after independent source verification. Native classifier only nonentry single-u64-ret terminal with no ops and exact parameter slot/type, or exactly one effect-free const u64 with zero inputs/one output/value attr and ret referencing that output. All other bodies, calls, checked/trapping/effectful ops, entries, void/other return types are excluded. Equality key function identity + exact ordered param type vector + exact class + literal/slot. No body hash, host claim, or textual label chooses representative.",
+  "resource_scope": "Original native compiler input/output caps1MiB remain; explicit planner profile limits64 blocks/128 edges and 512B map workspace. Malformed frames or insufficient capacity return before any output/write; output map/edge copy uses only validated indices.",
+  "sequence_proof": "Validation bounds all block and edge records before loading, validates exact target type and argument vector padding and arm inventory. Frame exact Core correspondence, source-side SSA typing and full body/effect metadata come from independently verified Core host framing/readback, not a native source verifier. Planner native loops choose earliest equal nonentry terminal, so map<=i and map points to retained representative; different function/class/vector/literal/slot never match. For every redirected edge, all bytes except target ordinal are copied exactly; the incoming actual argument tuple and branch condition/effectful predecessor remain unchanged. Equal terminal parameter returns bind the same ordered value (SMT lemma), equal constants return exact same u64; both terminal bodies have no memory operations, checked/trapping ops or outgoing edges. Thus same predecessor effects/traps and identical subsequent return; paths not redirected unchanged. This is restricted semantic proof, not entire compiler or arbitrary unverified-frame admission.",
+  "solver": "libz3 independent QF_LIA/QF_BV",
+  "status": "PASS"
+}

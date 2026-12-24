@@ -1,0 +1,78 @@
+{
+  "authority": "DENY_ALL",
+  "owner": {
+    "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 1632252,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 8361110902014
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 834938
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 8349381545302,
+        "pid": 6
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 8349381589974,
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 834938
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 8361110762683,
+        "pid": 6,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 8361112367005,
+        "pid": 6,
+        "returncode": 0,
+        "start_ticks": 834938
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 6,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "adcbde714c387458862833094935195addced248112b041503d3c37b59a961f0",
+    "request_sha256": "5f3a8c61403d709971dce8abab5a795f02ddd0cff37e2ab80d687cdddfe15145",
+    "returncode": 0,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 5,
+    "supervisor_returncode": 0,
+    "timed_out": false
+  },
+  "qualification_sha256": "0f9dfa4f484eb3c4f4d70194b765370fbeddc5fdbe31265ea0d7833184d3ea22",
+  "status": "FINITE_NATIVE_TERMINAL_MERGE_MATERIALIZER_PASS"
+}

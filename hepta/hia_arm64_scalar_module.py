@@ -142,20 +142,29 @@ def _lower(function):
     return bytes(code.data), frame
 
 
-def emit_arm64_scalar_module_object(program, *, target):
+def emit_arm64_scalar_module_object(program, *, target, native_selection=None):
     """Return the actual combined immutable object and its independent structure binding."""
     profile = module_profile(target)
     before = _source_snapshot()
     checked, functions = _admit(program)
-    code, symbols, frames = bytearray(), [], {}
-    for function in functions:
-        text, frame = _lower(function)
-        symbols.append({"name": function["name"], "offset": len(code), "size": len(text), "global": True})
-        frames[function["name"]] = frame
-        code.extend(text)
-    text = bytes(code)
-    obj = (write_macho_object(text, symbols, [], platform="macos")
-           if target == "arm64-apple-macos13" else write_elf_object(text, symbols, []))
+    native_receipt = {}
+    if native_selection is not None:
+        from .hia_arm64_scalar_module_native import NativeArm64ScalarModuleSelection
+        _need(type(native_selection) is NativeArm64ScalarModuleSelection,
+              "exact explicit native module development selection required")
+        obj, text, symbols, frames, native_receipt = native_selection.emit(checked, functions, target)
+        profile = {**profile, "profile": profile["profile"].replace("-hosted.v1", "-native-development.v1"),
+                   "producer": "native-hia-development"}
+    else:
+        code, symbols, frames = bytearray(), [], {}
+        for function in functions:
+            text, frame = _lower(function)
+            symbols.append({"name": function["name"], "offset": len(code), "size": len(text), "global": True})
+            frames[function["name"]] = frame
+            code.extend(text)
+        text = bytes(code)
+        obj = (write_macho_object(text, symbols, [], platform="macos")
+               if target == "arm64-apple-macos13" else write_elf_object(text, symbols, []))
     _need(len(obj) <= MAX_OBJECT_BYTES, "combined object byte limit exceeded")
     actual_text, bound = bind_arm64_scalar_module_object(obj, tuple(row["name"] for row in symbols), target)
     _need(actual_text == text and all(bound["exports"][row["name"]]["offset"] == row["offset"]
@@ -167,13 +176,16 @@ def emit_arm64_scalar_module_object(program, *, target):
                  "artifact_sha256": bound["object_sha256"], "artifact_bytes": len(obj),
                  "text_sha256": bound["text_sha256"], "text_bytes": len(text),
                  "exports": [f["name"] for f in functions], "object_binding": bound, "frame_bytes_by_export": frames,
-                 "source_snapshot_sha256": before, "loaded_python_correspondence_proved": False}
+                 "source_snapshot_sha256": before, "loaded_python_correspondence_proved": False, **native_receipt}
 
 
-def build_arm64_scalar_module_object(document, output, *, target):
+def build_arm64_scalar_module_object(document, output, *, target, native_selection=None):
     """Public create-only object route, with independent structure check before publication."""
     require_hosted_module_selection()
-    obj, receipt = emit_arm64_scalar_module_object(verify_program(document), target=target)
+    if native_selection is None:
+        obj, receipt = emit_arm64_scalar_module_object(verify_program(document), target=target)
+    else:
+        obj, receipt = emit_arm64_scalar_module_object(verify_program(document), target=target, native_selection=native_selection)
     dest = Path(output).absolute()
     _need(not dest.exists() and not dest.is_symlink(), "object output must be a new path")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -185,15 +197,20 @@ def build_arm64_scalar_module_object(document, output, *, target):
             stream.flush()
             os.fsync(stream.fileno())
         _need(_source_snapshot() == receipt["source_snapshot_sha256"], "hosted source changed before publication")
+        if native_selection is not None:
+            native_selection.check()
         published = False
         try:
             custody = publish_verified(stage, dest, obj)
             published = True
             _need(_source_snapshot() == receipt["source_snapshot_sha256"], "hosted source changed during publication")
             verify_published(stage, dest, obj)
+            if native_selection is not None:
+                native_selection.check()
         except BaseException:
             if published:
                 withdraw_own_link(stage, dest)
             raise
-    return {**receipt, "ok": True, "status": "hosted_direct_arm64_scalar_module_object_published",
+    return {**receipt, "ok": True, "status": ("hosted_direct_arm64_scalar_module_object_published" if native_selection is None
+                       else "native_development_arm64_scalar_module_object_published"),
             "output": str(dest), "publication_receipt": custody, "source_files_stable": True}

@@ -1,0 +1,17 @@
+Original static-only source VM / independent whole-word proof command:
+PYTHONPATH=../hia-z3-recovered-4.15.4 python -B experiments/hia_arm64_conditional_stream_static_20261224/static_proof.py --front ../hia-native-conditional-pressure-raw-frontend --historical-report ../hia-native-x64-conditional-pressure-prep/compact/report.json.gz --raw-target-report ../hia-native-conditional-pressure-raw-to-x64/compact/report.json.gz --out ../platform-arm64-conditional-stream-static-actual
+
+Original observed stdout (first progress line from initial running session, remainder from terminal session):
+conditional source VM/static 1 of 61 queries 43
+conditional source VM/static 9 of 61 queries 311
+conditional source VM/static 17 of 61 queries 567
+conditional source VM/static 25 of 61 queries 871
+
+Original terminal exit code 1. Sanitized traceback (private path elided):
+  static_proof.py line 159, main
+  static_proof.py line 150, evaluate(vm,r)
+  static_proof.py line 119, proof=unsat('actual_source_VM_conditional_words_exact_four_u64_inputs',got==want)
+  static_proof.py line 68, assert q.check()==z3.unsat,label
+AssertionError: actual_source_VM_conditional_words_exact_four_u64_inputs
+
+Closed archive independently read 52 members = 26 successful completed source VM graph proofs and objects. First failed fixture n6-mix5 (zero-based index 26) reached final SMT check after VM word/map assertions, but its actual words, solver result, counterexample (if any), and query digest were not retained. No final summary was written, no later fixture reached, no original mutation controls reached. Original 14 malformed VM controls and 5 abstract machine proofs precede all fixture calls and were traversed successfully. Derived count from completed control flow, not terminal counter: 912 source VM calls through successful prefix, 41 more through failed fixture (953 total). No new VM or proof retry of failed fixture. No QEMU, native helper execution or target execution.
