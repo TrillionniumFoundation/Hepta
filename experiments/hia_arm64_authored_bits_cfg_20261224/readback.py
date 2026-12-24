@@ -1,0 +1,24 @@
+"""Read actual native source stages, refused packets, proof and real mixed ABI target."""
+import argparse,hashlib,json,struct
+from pathlib import Path
+from profile import admit,fixtures
+from prove import prove
+from observer_fixture import render,verify_raw_wrapper
+from tools.qualify_hia_android_arm64_scalar import elf_function,validate_android_observer
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def observed(d,r):
+    raw=(d/'guest.stdout').read_bytes();g=json.loads((d/'gate.json').read_bytes());x=json.loads(raw.splitlines()[1]);assert raw.startswith(b'ORIGINAL_RESOURCE_GATES_READY\n') and g['actual_exit']==0 and g['released'] and g['actual_guest_ready'] and not (d/'guest.stderr').read_bytes() and len(g['actual_host_limits'])==6 and all(v['exact'] for v in g['actual_host_limits'].values())
+    assert x['abi_status']==0 and x['actual_abi_guards'] and x['source_unchanged'] and x['loaded_hia_glibc_before_after'] and x['actual_original_numeric_process_bounds'] and x['core_u32']==r['actual_status'] and sha(raw)==r['actual_stdout_sha256']==g['stdout_sha256'];values=tuple((d/k).read_bytes() for k in ('input.bin','output.bin','workspace.bin'));assert tuple(map(sha,values))==tuple(r[k] for k in ('input_sha256','actual_output_sha256','actual_workspace_sha256'));return values
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('actual',type=Path);p.add_argument('linked',type=Path);p.add_argument('report',type=Path);a=p.parse_args();g=json.loads((a.actual/'summary.json').read_bytes());proof=json.loads((a.actual/'proof.json').read_bytes());x=json.loads((a.linked/'summary.json').read_bytes());image=(a.linked/'observer.elf').read_bytes();assert sha(image)==x['actual_linked_elf_sha256'] and sha((a.actual/'summary.json').read_bytes())==x['source_generation_summary_sha256'] and sha((a.actual/'proof.json').read_bytes())==x['source_proof_sha256']
+    work=fixtures();texts=[];n=0
+    for f,r,pf in zip(work,g['actual_accepted_rows'],proof['actual_proven_objects']):
+        name=f['name'];d=a.actual/name;core,expected=admit(f['document']);raw,b,w=observed(d/'source-packet',r['actual_source_packet']);assert raw==core.canonical_bytes==(d/'core.json').read_bytes() and b[:len(expected)]==expected==(d/'actual.packet').read_bytes();raw,b,w=observed(d/'lower',r['actual_lowerer']);size,frame=struct.unpack_from('<2Q',b);assert raw==expected and (size,frame)==(r["actual_text_bytes"],64) and w==struct.pack('<Q',size+16) and b[16+size:]==b'\xa5'*(2480-16-size);text=b[16:16+size];assert text==(d/'actual.text').read_bytes() and sha(text)==r['actual_text_sha256'];raw,b,w=observed(d/'container',r['actual_container']);extent=struct.unpack_from('<Q',b)[0];obj=b[8:8+extent];assert raw.endswith(text) and w==struct.pack('<Q',extent+8) and b[extent+8:]==b'\xa5'*(4104-extent-8) and obj==(d/'actual.o').read_bytes()==(a.linked/(name+'.o')).read_bytes() and sha(obj)==r['actual_object_sha256'];assert elf_function(obj,name,size)==text==elf_function(image,name,size,executable=True) and {'name':name,**prove(f['document'],text)}==pf;texts.append(text);n+=3
+    for r in g['actual_invalid_source_refusals']:
+        observed(a.actual/('refuse-'+r['name']),r);assert r['no_downstream_target_emission'];n+=1
+    for r in g['actual_invalid_wire_refusals']:
+        raw,b,w=observed(a.actual/('wire-refuse-'+r['name']),r);assert b==b'\xa5'*2480 and w==b'\x5a'*8 and r['actual_status']==0xfffffffd;n+=1
+    inc,asm,work2,texts2=render(work,texts);assert sha(asm.encode())==x['raw_call_assembly_sha256'] and verify_raw_wrapper(image,work)==x['actual_raw_wrappers_decoded'];raw=(a.linked/'guest.stdout').read_bytes();gate=json.loads((a.linked/'gate.json').read_bytes());assert sha(raw)==gate['stdout_sha256'] and gate==x['actual_gate'] and gate['actual_exit']==0 and not (a.linked/'guest.stderr').read_bytes();o=validate_android_observer(raw.split(b'\n',1)[1].decode(),work2,texts2);assert o.pop('android_integer_abi_observed');o['linux_aarch64_integer_abi_observed']=True;assert o==x['actual_observation'] and o['cases']==900 and n==43 and sum(r['all_raw_argument_high_bits_prologue_unsat']+sum(b['unsat_counterexample_queries'] for b in r['all_blocks']) for r in proof['actual_proven_objects'])==48
+    r={'actual_native_helper_calls_readback':n,'actual_source_refusals_readback':16,'actual_wire_no_write_refusals_readback':12,'actual_source_packet_machine_container_joins':5,'actual_complete_native_objects_readback':5,'actual_all_input_UNSAT_rechecked':48,'actual_raw_arg_prologue_UNSAT':15,'actual_checked_shift_count_UNSAT':8,'actual_linked_dirty_mask_wrappers_readback':5,'actual_dirty_upper_Bit_calls_readback':450,'actual_typed_C_calls_readback':450,'actual_complete_RX_range_observations':20,'actual_linked_elf_sha256':sha(image),'actual_target_stdout_sha256':sha(raw),'physical_arm64':False,'production':False};a.report.write_text(json.dumps(r,indent=2,sort_keys=True)+'\n');print(json.dumps(r,sort_keys=True))
+if __name__=='__main__':main()

@@ -1,0 +1,23 @@
+{
+  "contract": {
+    "argument_types": [
+      "f64",
+      "f64"
+    ],
+    "fp_environment": "private-masked-exceptions-restore-caller",
+    "nonfinite_input": "status-1-zero-bits",
+    "operation": "f64.add.rne.finite.status",
+    "overflow": "ieee-infinity",
+    "physical_abi": "rdi/rsi bits -> rax status,rdx result bits",
+    "result_types": [
+      "u64",
+      "f64"
+    ],
+    "rounding": "rne"
+  },
+  "physical_adapter": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1",
+  "profile": "hepta.hia.experimental.fp-scalar.finite-rne-add-status.v1",
+  "schema": "hepta.hia.experimental.legacy-typed-map-review-request.v1",
+  "source_sha256": "35d3f1375396e7bc560af7adab61670277f1e54f49e64a2c7fe4f8464195f545",
+  "target_scope": "linux-x86_64-legacy-diagnostic"
+}
