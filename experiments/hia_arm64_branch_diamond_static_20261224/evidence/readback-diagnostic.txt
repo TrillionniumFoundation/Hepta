@@ -1,0 +1,11 @@
+The original complete source VM/static qualification ran successfully.
+First independent static readback asserted post-check solver text digest equality, failed despite independently observed UNSAT. Diagnosis on br_fixture_1_4, whole_branch_exact_all_inputs:
+condition/true-path/false-path digest identical, geometry and shape exact. Original whole proof postcheck digest ee55d822a2dc0a7982f98fe66be196c84d6d5df879f69d8806b31e7621f7495b.
+Fresh exact same source/body formula, precheck digest f6a0d521b1c3cee8c20b504752eec26344c6ff4df98ff062df773551c4e9a6bb; actual result UNSAT; postcheck digest 556722c7449f88d6bb9b156fea75d0e511e75770a9a99c95a1738c46bbb7ca28. Observed raw solver text appended:
+(declare-fun k!0 () (_ BitVec 64))
+...
+(model-del k!0)
+(model-add branch_d () (_ BitVec 64) (bvnot k!0))
+This is post-check solver model-converter serialization, not a canonical original formula fingerprint.
+The source/body/typed CFG/geometry and unchanged 10000 ms SMT query are reconstructed independently. Preserve original hashes and record fresh independent pre-check and post-check hashes plus observed differences, do not substitute one for the other. Fresh proof recheck recomputed all 108 results UNSAT, 8 mutants SAT, original SAT models also satisfy actual independent query. The first revised readback completed checks but hit an ordinary output CLI variable-shadowing AttributeError; retained diagnosis and corrected output binding, then full readback completed.
+Final persisted independently observed four whole-proof post-check digest differences, all four contain model converter text; one SAT mutant postcheck digest difference. No solver status difference. No source VM rerun, no target execution. Original producer unchanged.
