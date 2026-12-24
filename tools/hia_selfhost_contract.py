@@ -4388,6 +4388,16 @@ SOURCE_FILES = (*SOURCE_FILES,
     'experiments/hia_native_raw_one_call_wrap_static_20261224/readback.py',
 )
 
+# Explicit detached contextual profile source inventory; no route change.
+SOURCE_FILES = (*SOURCE_FILES,
+    'experiments/hia-native-cfg-context-policy-20261224/PROTOCOL.json',
+    'experiments/hia-native-cfg-context-policy-20261224/README.md',
+    'experiments/hia-native-cfg-context-policy-20261224/bench3.c',
+    'experiments/hia-native-cfg-context-policy-20261224/evaluate.py',
+    'experiments/hia-native-cfg-context-policy-20261224/profile_policy.hepta',
+    'experiments/hia-native-cfg-context-policy-20261224/qualify.py',
+)
+
 def _source_glob(root, pattern, *, recursive, relative_to=None):
     """Keep the selected source paths while propagating scan and stat failures.
 
