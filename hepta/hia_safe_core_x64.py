@@ -28,11 +28,12 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, dual_q32_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(dual_q32_forms) is bool, "explicit dual-borrow Q32 instruction profile required")
     require(type(selfhost_u32_forms) is bool and (not selfhost_u32_forms or selfhost_scalar_forms),
             "u32 normalization requires its explicit selfhost instruction profile")
     require(type(selfhost_u32_arithmetic_forms) is bool and
@@ -183,11 +184,16 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
             require(wide and mode == 3 and high_r == 0 and group in (4, 5) and count < 64,
                     "unreviewed shift instruction")
             op, args = ("shl" if group == 4 else "shr"), (rm, count)
+        elif dual_q32_forms and opcode == 0xd3:
+            mode, reg, rm, disp, group = modrm()
+            require(wide and mode == 3 and high_r == 0 and group == 5,
+                    "only explicit 64-bit register SHR by CL is admitted")
+            op, args = "dual_shr_cl", (rm,)
         elif opcode == 0xf7:
             mode, reg, rm, disp, group = modrm()
-            require(wide and mode == 3 and high_r == 0 and group == 2,
-                    "unreviewed unary instruction")
-            op, args = "not", (rm,)
+            require(wide and mode == 3 and high_r == 0 and
+                    (group == 2 or dual_q32_forms and group == 4), "unreviewed unary instruction")
+            op, args = ("dual_mul" if group == 4 else "not"), (rm,)
         else:
             raise SafeCoreMachineRejected(f"unsupported machine opcode at byte {begin}")
         result[begin] = Instruction(op, args, pc - begin)
@@ -223,12 +229,14 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, dual_q32_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           dual_q32_forms=dual_q32_forms)
         self.word_memory_forms = word_memory_forms
+        self.dual_q32_forms = dual_q32_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
@@ -404,6 +412,20 @@ class Executor:
                     # ZF or deriving it from the product could prove false code.
                     state.flags = {"cf": full != z.SignExt(64, product),
                         "zf": z.Bool("imul_undefined_zf_step_" + str(self.steps), ctx=self.ctx)}
+                elif op == "dual_mul":
+                    from .hia_safe_core_dual_arithmetic import machine_mul_u64
+                    require(self.dual_q32_forms, "unsigned MUL needs its explicit profile")
+                    result = machine_mul_u64(z, self.ctx, regs[0], regs[args[0]])
+                    regs[0], regs[2] = result.rax, result.rdx
+                    state.flags = {"cf": result.cf, "zf": result.zf}
+                elif op == "dual_shr_cl":
+                    from .hia_safe_core_dual_arithmetic import machine_shr_u64_cl
+                    require(self.dual_q32_forms, "SHR by CL needs its explicit profile")
+                    register = args[0]
+                    result = machine_shr_u64_cl(z, self.ctx, regs[register], regs[1],
+                                               state.flags["cf"], state.flags["zf"])
+                    regs[register] = result.value
+                    state.flags = {"cf": result.cf, "zf": result.zf}
                 elif op in ("load", "load8", "lea"):
                     dst, base, disp = args
                     address = z.simplify(regs[base] + self.value(disp))
