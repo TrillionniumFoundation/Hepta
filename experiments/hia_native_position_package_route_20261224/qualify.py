@@ -144,13 +144,13 @@ def observe(a):
     denied("duplicate_manifest_key",manifest_raw.replace(b"{",b'{"schema":"fake",',1))
     # Resource mismatch uses actual read of a private alternate file; only
     # the resource resolver is scoped for this negative test.
-    from hepta import hia_native_admission_io as admission
-    original_resolver=admission.source_resource_path
+    from hepta import hia_assembly_position_projection as projection_module
+    original_resolver=projection_module._package_resource
     for suffix in ("assembly_position_record.hepta","assembly_position_record_labels.json"):
         bad=test/suffix;bad.write_bytes(b"modified resource")
-        def resolver(anchor,name):
-            return bad if name.endswith(suffix) else original_resolver(anchor,name)
-        with patch.object(admission,"source_resource_path",resolver):
+        def resolver(name):
+            return bad if name.endswith(suffix) else original_resolver(name)
+        with patch.object(projection_module,"_package_resource",resolver):
             denied("changed_package_"+suffix,manifest_raw)
     # A manifest/image replaced after selection cannot change the sealed code.
     name.write_bytes(manifest_raw);img.write_bytes(original_img)

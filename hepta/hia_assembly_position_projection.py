@@ -102,8 +102,8 @@ SOURCE_PIN="9a87b0043e4f016fe0dadcfa4674c5f27e319b8808e08a4edf7633fdc7b57068"
 IMAGE_PIN="eec7f0f846246cc23075baafab03e3616b50ee1564aa8659f673d9ed04f39317"
 TEXT_PIN="e0ae3c1a1f8d57a1869d079688bddde49a8f06f10b9e6d90214b3f6ad34b028f"
 COMPILER_PIN="b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
-SOURCE_NAME="examples/hia_bootstrap/assembly_position_record.hepta"
-LABELS_NAME="examples/hia_bootstrap/assembly_position_record_labels.json"
+SOURCE_NAME="assembly_position_record.hepta"
+LABELS_NAME="assembly_position_record_labels.json"
 IMAGE_NAME="position-projection.so"
 def _digest(raw):return hashlib.sha256(raw).hexdigest()
 def _require(ok,msg):
@@ -115,8 +115,15 @@ def _strict_pairs(pairs):
         out[k]=v
     return out
 
+def _package_resource(name):
+    # One canonical resource directory beside the installed/source module.
+    # The original closed-resource wheel projection already copies hepta/.
+    # Never search checkout, cwd or the Agent resource registry as fallback.
+    _require(name in (SOURCE_NAME,LABELS_NAME),"unknown package position resource")
+    return Path(__file__).resolve().parent/"_position_projection"/name
+
 def _load_manifest(path,manifest_sha256):
-    from .hia_native_admission_io import regular_bytes,source_resource_path
+    from .hia_native_admission_io import regular_bytes
     _require(type(manifest_sha256) is str and len(manifest_sha256)==64 and all(c in "0123456789abcdef" for c in manifest_sha256),"exact manifest SHA256 required")
     path=Path(path).absolute()
     manifest=regular_bytes(path,16384);_require(_digest(manifest)==manifest_sha256,"manifest SHA256 mismatch")
@@ -125,8 +132,8 @@ def _load_manifest(path,manifest_sha256):
               "labels_sha256":LABELS_PIN,"image_sha256":IMAGE_PIN,
               "image_name":IMAGE_NAME,"compiler_sha256":COMPILER_PIN}
     _require(type(obj) is dict and obj==expected,"manifest does not name exact closed profile")
-    source=regular_bytes(source_resource_path(__file__,SOURCE_NAME),1<<20)
-    labels=regular_bytes(source_resource_path(__file__,LABELS_NAME),16384)
+    source=regular_bytes(_package_resource(SOURCE_NAME),1<<20)
+    labels=regular_bytes(_package_resource(LABELS_NAME),16384)
     _require(_digest(source)==SOURCE_PIN and _digest(labels)==LABELS_PIN,"package-owned source/labels identity mismatch")
     image=regular_bytes(path.parent/IMAGE_NAME,1<<20)
     _require(_digest(image)==IMAGE_PIN,"exact linked native image SHA256 mismatch")
