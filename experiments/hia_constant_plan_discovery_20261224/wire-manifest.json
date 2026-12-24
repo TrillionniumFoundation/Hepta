@@ -1,0 +1,656 @@
+{
+  "actual": {
+    "js_relay_roundtrip": 25,
+    "malformed_transport_refusals": 338,
+    "original_numeric_json_loss": 21,
+    "verified_exact_create_only_objects": 25,
+    "wrong_source_actual_refusals": 25
+  },
+  "authority": {
+    "default": false,
+    "execution": false,
+    "installed": false,
+    "production": false,
+    "registered": false
+  },
+  "profiles": {
+    "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1": {
+      "additionalProperties": false,
+      "properties": {
+        "core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "divisor": {
+          "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+          "maxLength": 20,
+          "minLength": 1,
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        "function": {
+          "pattern": "^[A-Za-z_][A-Za-z_0-9]{0,127}$",
+          "type": "string"
+        },
+        "magic": {
+          "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+          "maxLength": 20,
+          "minLength": 1,
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1"
+        },
+        "shift": {
+          "maximum": 63,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "target": {
+          "enum": [
+            "arm64-apple-macos13",
+            "aarch64-linux-android"
+          ]
+        },
+        "transport": {
+          "const": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+        }
+      },
+      "required": [
+        "schema",
+        "target",
+        "core_sha256",
+        "function",
+        "divisor",
+        "shift",
+        "magic",
+        "transport"
+      ],
+      "type": "object"
+    },
+    "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1": {
+      "additionalProperties": false,
+      "properties": {
+        "core_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "divisor": {
+          "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+          "maxLength": 20,
+          "minLength": 1,
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        "function": {
+          "pattern": "^[A-Za-z_][A-Za-z_0-9]{0,127}$",
+          "type": "string"
+        },
+        "magic": {
+          "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+          "maxLength": 20,
+          "minLength": 1,
+          "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        "schema": {
+          "const": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1"
+        },
+        "shift": {
+          "maximum": 63,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "transport": {
+          "const": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+        }
+      },
+      "required": [
+        "schema",
+        "core_sha256",
+        "function",
+        "divisor",
+        "shift",
+        "magic",
+        "transport"
+      ],
+      "type": "object"
+    },
+    "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "core_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "divisor": {
+              "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+              "maxLength": 20,
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            "function": {
+              "pattern": "^[A-Za-z_][A-Za-z_0-9]{0,127}$",
+              "type": "string"
+            },
+            "schema": {
+              "const": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2"
+            },
+            "shift": {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "transport": {
+              "const": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+            },
+            "variant": {
+              "const": "power_shift"
+            }
+          },
+          "required": [
+            "schema",
+            "core_sha256",
+            "function",
+            "divisor",
+            "shift",
+            "variant",
+            "transport"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "core_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "divisor": {
+              "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+              "maxLength": 20,
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            "function": {
+              "pattern": "^[A-Za-z_][A-Za-z_0-9]{0,127}$",
+              "type": "string"
+            },
+            "magic": {
+              "description": "Canonical ASCII decimal unsigned 64-bit; exact range checked by receiver.",
+              "maxLength": 20,
+              "minLength": 1,
+              "pattern": "^(?:0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            "schema": {
+              "const": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2"
+            },
+            "shift": {
+              "maximum": 63,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "transport": {
+              "const": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+            },
+            "variant": {
+              "const": "mulhi_add_shift"
+            }
+          },
+          "required": [
+            "schema",
+            "core_sha256",
+            "function",
+            "divisor",
+            "shift",
+            "variant",
+            "magic",
+            "transport"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "rows": [
+    {
+      "artifact_sha256": "0cff933f8d19c38cfe8a0d867d56380d18d9e3596f20a2a0d106acc80dc28c7c",
+      "exact_plan_sha256": "1a174ab9f3739cd86041d138addbdeb65d90f72692490e883d84cd085acb5a19",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "626e3e4b73704ffe8bbf8726a35b9239b38ad5957bf9b86c7a75be27f3951a4c",
+        "divisor": "2",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "shift": 0,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "711f221019288006e9017b9aeb373382602496d0a84ecf124b29378da6a45c0f",
+      "exact_plan_sha256": "17659a67a4dc4183c51d108d1b0b51702766be44b93eb381c16a9fae33ce4bc4",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "18b34520598b1fe2b501577fd9770e4957664e5d4a2d1695b87780937b2cd1e8",
+        "divisor": "3",
+        "function": "divide",
+        "magic": "12297829382473034411",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "shift": 1,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "cfd51a9553069a49c2c04b2b6b894aa0c935595dacf02523e40759c66227edc0",
+      "exact_plan_sha256": "565ac573a8496fe3055808c1f1dce96c826df851c9f7b12f7e2f134e50ce6446",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "3c1a1b09403bd720d229aba8691a7559e3671a9cf64ec5dd46ea24bd47be1489",
+        "divisor": "5",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "shift": 2,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "6c21f9619bbf575e98955773e0ebf3a7115088b41355a8fa8c462a23bce96975",
+      "exact_plan_sha256": "ab2f8b13e5608b1d2b76af4c498dc1ead67d041a0e16da1b32a7c4909cabc57d",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "3c8aec1f565e1024af531af833eb776e8edef9413cd9b1b9613229d1daad085f",
+        "divisor": "10",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "87945d71abf8bebb206d9596e4406d5da0e6f501ab98bdd0493f4a2da06abdae",
+      "exact_plan_sha256": "36c08c9dea2290722e8aa2e1e228077e2e40517505f64e9583499388fac33f40",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "25815fbb9cc94cf2966ffbdee6d24f18292aea72daf0705ee824b75a2d8d651d",
+        "divisor": "16",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "bfc1ce72b6c657c1ac98aac9a26b4cf138380a4ee1b60b0235094c14f1d1241c",
+      "exact_plan_sha256": "98a79ec03617eebab68b30ae5b41489cb1c2d32a1f66e54f558d27abe05ef27d",
+      "prior_numeric_loss": false,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "626e3e4b73704ffe8bbf8726a35b9239b38ad5957bf9b86c7a75be27f3951a4c",
+        "divisor": "2",
+        "function": "divide",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 1,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "power_shift"
+      }
+    },
+    {
+      "artifact_sha256": "0442a06c9e46a757a7346f20fb4b974488f406557e861fba6185e74757df2b13",
+      "exact_plan_sha256": "06d35f54d538e5521048a9b7a1a35a1646cbe6202f0264be4c76b5cd9d3928a6",
+      "prior_numeric_loss": false,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "3e36366e8721da432392c28b4a090664e8f8fc03930878c339ad6d45d49263db",
+        "divisor": "4",
+        "function": "divide",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 2,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "power_shift"
+      }
+    },
+    {
+      "artifact_sha256": "6f9bdb5bce454b2db64d99137c073725c20dcbdf0a87980e5eaf924f26056023",
+      "exact_plan_sha256": "93595dab60755fb69413d6a70b546630ac3f4638d56c95543d18d4a370dd6c04",
+      "prior_numeric_loss": false,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "36a0e86be4e2eca4643781463547d46b6d149d620eaacf19c45622d1078e008c",
+        "divisor": "32",
+        "function": "divide",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 5,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "power_shift"
+      }
+    },
+    {
+      "artifact_sha256": "f81dc3f4efe0bf89ac610c71befe0210f36a7df4ddb98f54c54512f1af29764e",
+      "exact_plan_sha256": "1b9cb737aadaa1f997456ec4acfb14b8e99051573ffca1aff4509d57ed8ed536",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "f214dce191d6d659b3fcbace9b3b88cac497a6bf0e921f393ec4317464a71cb5",
+        "divisor": "9223372036854775808",
+        "function": "divide",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 63,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "power_shift"
+      }
+    },
+    {
+      "artifact_sha256": "4f3b5b75b8345ac4a9e75b18c7682d01851960f2b0f7ff3b52fd84a81ce7c85b",
+      "exact_plan_sha256": "2bee68fffa440c5f3698553ae3aa41080da29f6b068b9abf5b4bb87270a2e793",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "6e38828a8e0a5a102a14fcad4e10354a4f2aa6c0ca2414a106052ab942952f0a",
+        "divisor": "7",
+        "function": "divide",
+        "magic": "2635249153387078803",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 2,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "234f8bd3204450257cf70001e7bce202a9dc06aaf640224c5c5f1478da896072",
+      "exact_plan_sha256": "3c95f1c90d3d0d7666e767413fb14a27cefcec9a18d7de88bdaed433a7a971c5",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "7c9045c984b222a3685dcfb1f1a3ae62cc1957ffa1e24503da03526d0155da4c",
+        "divisor": "14",
+        "function": "divide",
+        "magic": "2635249153387078803",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 3,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "d5d313ff740bdeb9adafff5fefbba4e7c036731c2453958523b49cc5fc442608",
+      "exact_plan_sha256": "79026b9c16bcaceedf4db4ff42712bc18975f6587a5d1775025582ab15f4006e",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "43d94a10b6473d66ca542c3e168824f81dc38dfc7d08a1dacc1b0b9ffd4527c6",
+        "divisor": "19",
+        "function": "divide",
+        "magic": "12621456471485482685",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 4,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "3f7b5f96087b19489be3690a41fb579b59c2c2e93e81064e0a07a6c18f1ff2b3",
+      "exact_plan_sha256": "e8d993c9bfb6b4df16f6f7530c12e7ce7523d5b6dcb853e9d3c7239c605f2101",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "4e9878f2f0148acd68aa2960281884dd34178f0e57c6c6576e754a72879a3a21",
+        "divisor": "31",
+        "function": "divide",
+        "magic": "595056260442243601",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 4,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "134c3678528c84a8c1c8f1a7e8a1dc3dded9424085cc9d8b086e8a1ba56829f9",
+      "exact_plan_sha256": "ba77c447be197cdbdc2e05f2e0cbf70d631734293445b7e2e16fca283a0faf7a",
+      "prior_numeric_loss": true,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "50e4eb6719c106b51804f586a26b69292c36def0faee87a7141e24bb8da28d17",
+        "divisor": "63",
+        "function": "divide",
+        "magic": "292805461487453201",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 5,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "b06c42151785efda80921ba902ead26b4be6433d6b8ed42a291bee5c704e160d",
+      "exact_plan_sha256": "eae7e870535e79377f23fa9f7eb9f4a22492daecf76bec017f7fefd9665925bf",
+      "prior_numeric_loss": false,
+      "target": "x86_64-linux-gnu",
+      "wire": {
+        "core_sha256": "80b8a850ed6f0250b211fae1e99587dc50cd80661164227581670676842bb9a2",
+        "divisor": "65535",
+        "function": "divide",
+        "magic": "281479271743490",
+        "schema": "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2",
+        "shift": 15,
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+        "variant": "mulhi_add_shift"
+      }
+    },
+    {
+      "artifact_sha256": "2f47fabd10f1fdaf429a3e2074c4fe7e2a054aa9aa11f7e5c00a44f05f0f3f73",
+      "exact_plan_sha256": "cb42d6bf5361c02fd1a513320e507cbf05dd669dbdca57d4b9ebb283d6fe0bf9",
+      "prior_numeric_loss": true,
+      "target": "arm64-apple-macos13",
+      "wire": {
+        "core_sha256": "626e3e4b73704ffe8bbf8726a35b9239b38ad5957bf9b86c7a75be27f3951a4c",
+        "divisor": "2",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 0,
+        "target": "arm64-apple-macos13",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "e939d3769ab7b7c48f97579a05c3620e263cd88cbeab27ce868844cae8b8df51",
+      "exact_plan_sha256": "37b47179645f013d27ed08f5cc2d453073db57c2dba119872dd30dd209f53679",
+      "prior_numeric_loss": true,
+      "target": "arm64-apple-macos13",
+      "wire": {
+        "core_sha256": "18b34520598b1fe2b501577fd9770e4957664e5d4a2d1695b87780937b2cd1e8",
+        "divisor": "3",
+        "function": "divide",
+        "magic": "12297829382473034411",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 1,
+        "target": "arm64-apple-macos13",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "68caf50178c02ea46af7cbb215485a2cbd4ab7dac79a3214890e090a279f5ce8",
+      "exact_plan_sha256": "c82b76b32b1c08f91c8dd51d708428dbdd3559a0c7c3ae687bbaefe6a36e5e91",
+      "prior_numeric_loss": true,
+      "target": "arm64-apple-macos13",
+      "wire": {
+        "core_sha256": "3c1a1b09403bd720d229aba8691a7559e3671a9cf64ec5dd46ea24bd47be1489",
+        "divisor": "5",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 2,
+        "target": "arm64-apple-macos13",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "14e927375603777661d6c7716632b9e66327187e75b5743070164108d50f1285",
+      "exact_plan_sha256": "fddfaaf2932f4b072a3a7ca3df89c10adf1ae191bcd3e82f2befbc5977b4565e",
+      "prior_numeric_loss": true,
+      "target": "arm64-apple-macos13",
+      "wire": {
+        "core_sha256": "3c8aec1f565e1024af531af833eb776e8edef9413cd9b1b9613229d1daad085f",
+        "divisor": "10",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "target": "arm64-apple-macos13",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "8460669888806d4c9be63b4b014e18d3739fc56e48a66f642f52cf90b61b101e",
+      "exact_plan_sha256": "77d84d06a3934f5ca5cbaa716fb8175b0d2ad5f0cfa6a64687a3b21b765dbe48",
+      "prior_numeric_loss": true,
+      "target": "arm64-apple-macos13",
+      "wire": {
+        "core_sha256": "25815fbb9cc94cf2966ffbdee6d24f18292aea72daf0705ee824b75a2d8d651d",
+        "divisor": "16",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "target": "arm64-apple-macos13",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "c52fec9e83be6193e1bc601815ede1245a075df21783b12d4c42fd879b981b66",
+      "exact_plan_sha256": "4290498ed11e1682e14d15b2cbe55483803361f08b41dc10381115d8995245d8",
+      "prior_numeric_loss": true,
+      "target": "aarch64-linux-android",
+      "wire": {
+        "core_sha256": "626e3e4b73704ffe8bbf8726a35b9239b38ad5957bf9b86c7a75be27f3951a4c",
+        "divisor": "2",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 0,
+        "target": "aarch64-linux-android",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "4186688d09b6ef8272727150149a3e0e6224a78a302ea1f4388962ab082989ef",
+      "exact_plan_sha256": "b2e7ccfb3c913d8f81225f5bb4f06b73bf7e46eb3508db81f7f3904ce08dc929",
+      "prior_numeric_loss": true,
+      "target": "aarch64-linux-android",
+      "wire": {
+        "core_sha256": "18b34520598b1fe2b501577fd9770e4957664e5d4a2d1695b87780937b2cd1e8",
+        "divisor": "3",
+        "function": "divide",
+        "magic": "12297829382473034411",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 1,
+        "target": "aarch64-linux-android",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "24c3061fbd4ede8c25bb4c1e8488de39b4dcbbe3b4f9f1aee5f5ad63d8bc214d",
+      "exact_plan_sha256": "9ba54195a8c5c066ba585af2100f18f87bea1610a901a29fa59fc9fea7b4bf22",
+      "prior_numeric_loss": true,
+      "target": "aarch64-linux-android",
+      "wire": {
+        "core_sha256": "3c1a1b09403bd720d229aba8691a7559e3671a9cf64ec5dd46ea24bd47be1489",
+        "divisor": "5",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 2,
+        "target": "aarch64-linux-android",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "0f3cbd780f9fc2b05f8530b196b321e01c867539c73d473747051d11a7b7ab1e",
+      "exact_plan_sha256": "64363905a544ff01d9ae56453d2e04f2ae7d53f68d1a5a782b25363051a8d738",
+      "prior_numeric_loss": true,
+      "target": "aarch64-linux-android",
+      "wire": {
+        "core_sha256": "3c8aec1f565e1024af531af833eb776e8edef9413cd9b1b9613229d1daad085f",
+        "divisor": "10",
+        "function": "divide",
+        "magic": "14757395258967641293",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "target": "aarch64-linux-android",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    },
+    {
+      "artifact_sha256": "5c984538a5b044c84ad915d33d3d8f08bb8c612d3a465177d6ca57383bfe9954",
+      "exact_plan_sha256": "515f972efdfe447a0c988b94f02bd807506b7dc3e32d1a944460ab33630ac1b8",
+      "prior_numeric_loss": true,
+      "target": "aarch64-linux-android",
+      "wire": {
+        "core_sha256": "25815fbb9cc94cf2966ffbdee6d24f18292aea72daf0705ee824b75a2d8d651d",
+        "divisor": "16",
+        "function": "divide",
+        "magic": "9223372036854775808",
+        "schema": "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1",
+        "shift": 3,
+        "target": "aarch64-linux-android",
+        "transport": "hepta.hia.experimental.explicit-plan-exact-wire.v1"
+      }
+    }
+  ],
+  "schema": "hepta.hia.experimental.explicit-plan-exact-wire.v1",
+  "source_identity": {
+    "hepta.hia.agent.arm64-constant-divide-leaf-plan.v1": {
+      "commit": "f0a1730c06490b7554d7689e27842285cac3fed7",
+      "files": {
+        "hepta/hia_arm64_constant_division_plan.py": {
+          "bytes": 6280,
+          "sha256": "3f548cafd15c5472c4116b936e2cf800354d0e8e393aba64981171650dd7149f"
+        },
+        "hepta/hia_arm64_constant_division_validation.py": {
+          "bytes": 8882,
+          "sha256": "18b2d59a576bf715148d7c64c094ec9bbb1a6098c582a57c55f23c7597a18bb7"
+        }
+      }
+    },
+    "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v1": {
+      "commit": "f4098b06769a157df2dfe02cd0509e54367e4fb8",
+      "files": {
+        "hepta/hia_x64_constant_division_plan.py": {
+          "bytes": 6145,
+          "sha256": "956cb5059697a1d4332bbc2abb0648c0661dc4eb5a16ae40c88cf8c6c90e3e8d"
+        },
+        "hepta/hia_x64_constant_division_validation.py": {
+          "bytes": 7368,
+          "sha256": "879f6e4365bf5535091378c3a3071cd19ec57c3ccfe2acc513576e8c3c9971c3"
+        }
+      }
+    },
+    "hepta.hia.agent.x86_64-constant-divide-leaf-plan.v2": {
+      "commit": "bd90516e488799e376243f6eb6dbe71e68438f67",
+      "files": {
+        "hepta/hia_x64_constant_division_v2_plan.py": {
+          "bytes": 6449,
+          "sha256": "5cfc0a029a56ff8d3ba8a580ce303f8e7d5a98f15440a485fa81e94c11746320"
+        },
+        "hepta/hia_x64_constant_division_v2_validation.py": {
+          "bytes": 5420,
+          "sha256": "3c38a0b82552b57f68020ddbc366c865d61f6398d6ca43bbeb0e1184e239951e"
+        }
+      }
+    }
+  }
+}
