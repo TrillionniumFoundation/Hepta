@@ -1061,6 +1061,7 @@ SOURCE_FILES = (
     'tests/test_hia_retained_evidence.py',
     'tests/test_hia_scalar_controller_controls.py',
     'tools/build_hia_ndu_bridge.py',
+    'tests/test_hia_ndu_scoped_git.py',
     'tools/build_hia_raw_model_bridge.py',
     'tools/qualify_hia_program.py',
     'tools/verify_hia_retained_evidence.py',
