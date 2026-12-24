@@ -1,0 +1,67 @@
+{
+  "induction": "initial tuple (pos,value=0,count=0,first=0,prior error/location) equal. Guarded lookahead only when pos<n, otherwise sentinel 10. At each step the same byte is accepted iff old predicate; one cached digit equals old repeated loads of immutable source. The identical fail52 update (first error wins), wrapping multiply/add, first/count/pos updates preserve tuple. The next loop either sees same next byte or sentinel, so termination at same pos and final count/first/fail53/cursor equal, including overflow continuation. No read at or past source end; no async mutation or invalid foreign pointer claim.",
+  "proofs": [
+    {
+      "obligation": "every byte old/new digit recognition",
+      "query_sha256": "5e6d666eb47f7fa333c11ed8d538c41ebc37bbb820615bd4146b54d8ca8243b5",
+      "result": "unsat"
+    },
+    {
+      "obligation": "accepted numeric byte value",
+      "query_sha256": "be6b5d598624f8702a68561672571e648b66c36f542dd7fc849e1e0d3de2c69a",
+      "result": "unsat"
+    },
+    {
+      "obligation": "same overflow52 predicate",
+      "query_sha256": "805342e5288ea167f3edc4355937e3632fc11d15c18a8919095b8d6a18db7b01",
+      "result": "unsat"
+    },
+    {
+      "obligation": "same first-error code on each accepted digit",
+      "query_sha256": "505e716e961b0a6d318ee73656e359811e85e9f619942e3bbc07ed184b494c2c",
+      "result": "unsat"
+    },
+    {
+      "obligation": "same first-error location and prior retention",
+      "query_sha256": "1d8cd0b8f783fc90a0c5453a4e63b5c1b187ad4058bec2ab2ebbde69298cd454",
+      "result": "unsat"
+    },
+    {
+      "obligation": "same wrapped next accumulator for every u64 prior",
+      "query_sha256": "9e82caa31d187b180e4a041d15e33824e596bfdd85c58ec25254a2a20fb7e029",
+      "result": "unsat"
+    },
+    {
+      "obligation": "same first digit capture",
+      "query_sha256": "e57289814bf5171344635791e622f8156a101d383d106fd31e0dfd9354346877",
+      "result": "unsat"
+    },
+    {
+      "obligation": "accepted source cursor advance in bounds no wrap",
+      "query_sha256": "84c0f8ca1d422fe342f1029e3c7fa5be263ec32b7e5e6eb513599fd3356bc257",
+      "result": "unsat"
+    },
+    {
+      "obligation": "accepted count increment in bounds no wrap",
+      "query_sha256": "7bf0491c6c945437d526506009da17f4c7f188de0450c9fd99160244401c941b",
+      "result": "unsat"
+    },
+    {
+      "obligation": "sentinel at end always stops",
+      "query_sha256": "8d77b25d86770bd1bfdb34065331da8b4665e8a140999101a51da49320ed33a9",
+      "result": "unsat"
+    },
+    {
+      "obligation": "final invalid/leading zero53 predicate unchanged",
+      "query_sha256": "d280c1623c317fac711c69de1ee06b561f77bd35ec38376c893f41a80e02b746",
+      "result": "unsat"
+    },
+    {
+      "obligation": "store identical wrapped u32 cursor",
+      "query_sha256": "01ce167fff22ca433816cb5145b0b76e2e47b30d2986922edfe40ad65d2e6294",
+      "result": "unsat"
+    }
+  ],
+  "schema": "hepta.audit.cached-decimal-f31-local-equivalence.v1",
+  "solver": "4.15.4"
+}
