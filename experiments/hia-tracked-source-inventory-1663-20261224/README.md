@@ -1,0 +1,5 @@
+# Exact #1663 full tracked HIA source intake
+
+Commit e4559370d6f18af09bc74a42216e3649f7d949e0, tree db97047b53598254e053e2dcc88ef1dfb71b85e3. Exact 526 tracked .hepta files, 60,681,045 input bytes, all verified through unchanged stock hosted source/Core intake: 12,903 function/185,283 block/1,067,504 primitive operation occurrences. 19 bounded ordinary pure source modules emitted both direct x86-64 and AArch64 object into memory; actual runtime ABI execution for this previously pinned 19-source bounded subset separately observed at #1661, not inherited by this source intake. Exact native token whitespace/CRLF and mixed raw input fixtures deliberately retained. Source-only integration 2,969 support files; 94 original author replays and 260 derived outputs CURRENT, 2,975 aggregate source files, no generated changes. No whole native release, installed worker, owner or physical execution proof.
+
+Remaining blocker ledger #1659 is still open; newer independent #1664/#1665/#1666/#1667/#1668/#1669/#1670/#1671 source candidates must be integrated and checked separately, and none implies general self-hosting or safety. No default/production change.
