@@ -1,0 +1,79 @@
+{
+  "concurrent_other_jobs": true,
+  "core_commit": "9a82b6d732ea3458b25f44ca1c5e7a611d092e07",
+  "cpp_machine_code_identical": true,
+  "cpp_text_bytes": 21,
+  "exact_algorithm_ast_equivalent_to_prior_604": true,
+  "explicit_code_hex": "48b8cdcccccccccccccc48f7e74889d048c1e803c3",
+  "explicit_machine_sha256": "6d2906d7501149e87dbe56f69ad4536c8cf1eb96462777d4457a4f70d14ff63c",
+  "host": {
+    "machine": "x86_64",
+    "os": "Linux"
+  },
+  "ordinary_hia_core_function_and_wrapper_text_bytes": {
+    "function": 792,
+    "wrapper": 57
+  },
+  "prior_proof_sha256": "5e6eaa2dc9fb490ce1404155471cd8ed3d3d97b2113dbce2dadf098b1d91b16d",
+  "prior_source_sha256": "c7c575bcbc6c190f58f18452908045ebd99b2237797d8db68c494fe411d95d27",
+  "production": false,
+  "results": {
+    "isolated-text-benchmark.json": {
+      "calls_per_trial": 2097152,
+      "raw_sha256": "b55ba2a3ae5d0ef3c2c583a9eb1880dbbb2cad356642150e77e0ef32e5fa2594",
+      "results": {
+        "cpp_O3": {
+          "median_process_cpu_ns_per_call": 3.5668997764587402,
+          "median_wall_ns_per_call": 3.564148426055908
+        },
+        "hia_explicit_machine_plan": {
+          "median_process_cpu_ns_per_call": 3.4316492080688477,
+          "median_wall_ns_per_call": 3.427920341491699
+        },
+        "hia_ordinary_direct": {
+          "median_process_cpu_ns_per_call": 22.406015396118164,
+          "median_wall_ns_per_call": 22.410703659057617
+        },
+        "rust_O3": {
+          "median_process_cpu_ns_per_call": 3.429882526397705,
+          "median_wall_ns_per_call": 3.4274001121520996
+        }
+      },
+      "trial_rows": 36,
+      "validated_values_per_arm": 262144
+    },
+    "raw-benchmark.json": {
+      "calls_per_trial": 2097152,
+      "raw_sha256": "aa18ac242bb32833c13d4b7f0676ca0975f92631dca2f5a66df52640acf28956",
+      "results": {
+        "cpp_O3": {
+          "median_process_cpu_ns_per_call": 5.731612205505371,
+          "median_wall_ns_per_call": 5.729083061218262
+        },
+        "hia_explicit_machine_plan": {
+          "median_process_cpu_ns_per_call": 7.292564392089844,
+          "median_wall_ns_per_call": 7.290087699890137
+        },
+        "hia_ordinary_direct": {
+          "median_process_cpu_ns_per_call": 39.65465450286865,
+          "median_wall_ns_per_call": 39.65247392654419
+        },
+        "rust_O3": {
+          "median_process_cpu_ns_per_call": 5.614675521850586,
+          "median_wall_ns_per_call": 5.612320423126221
+        }
+      },
+      "trial_rows": 36,
+      "validated_values_per_arm": 262144
+    }
+  },
+  "rust_text_bytes": 24,
+  "rust_text_hex": "4889f848b9cdcccccccccccccc48f7e14889d048c1e803c3",
+  "scope": "one exact SysV integer div10 leaf; ordinary HIA Direct vs explicitly authored verified machine plan vs actual optimized Rust/C++; not general performance",
+  "source_sha256": "e863a38f5588d5bcefd4c998a1de8caf6a1aced22ea033ee886ff3e91b7f112f",
+  "supplied_machine_proof_sha256": "4cf587bf34476a537312c343e67eed00464a3616aaba9b998dd731f16aef9631",
+  "tool_versions": {
+    "gcc": "g++ (Debian 14.2.0-19) 14.2.0",
+    "rust": "rustc 1.95.0 (59807616e 2026-04-14)"
+  }
+}
