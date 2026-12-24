@@ -53,6 +53,43 @@ class SourceSnapshotTests(unittest.TestCase):
     def snapshot(self):
         return contract.validated_snapshot(self.root)
 
+    def test_fresh_posix_filename_scan_matches_path_bytes_and_metadata(self):
+        # Unicode and space leaf names, file aliases and real nested paths.
+        nested = self.root / "tools" / "folder name"
+        nested.mkdir()
+        leaf = nested / "é.py"
+        leaf.write_bytes(b"first\x00\xff")
+        alias = self.root / "hepta" / "alias.py"
+        try:
+            alias.symlink_to(leaf)
+        except (NotImplementedError, OSError):
+            self.skipTest("leaf symlinks unavailable")
+        def previous():
+            names = contract._source_paths(self.root)
+            digests = {n: sha256((self.root / n).read_bytes()).hexdigest() for n in names}
+            infos = {}
+            for n in names:
+                i = (self.root / n).stat()
+                infos[n] = (i.st_dev, i.st_ino, i.st_mode, i.st_size,
+                            i.st_mtime_ns, i.st_ctime_ns)
+            return digests, infos
+        for raw in (b"first\x00\xff", b"second\x00\xfe"):
+            leaf.write_bytes(raw)
+            expected_hashes, expected_metadata = previous()
+            self.assertEqual(contract.file_digests(self.root), expected_hashes)
+            self.assertEqual(contract._source_metadata(self.root), expected_metadata)
+            self.assertEqual(expected_hashes["hepta/alias.py"], sha256(raw).hexdigest())
+        # A dangling leaf link is not silently skipped by either scan.
+        leaf.unlink()
+        for scan in (contract.file_digests, contract._source_metadata):
+            with self.assertRaises(FileNotFoundError):
+                scan(self.root)
+
+    def test_fresh_scan_propagates_directory_leaf_errors(self):
+        (self.root / "tools" / "directory.py").mkdir()
+        with self.assertRaises(IsADirectoryError):
+            contract.file_digests(self.root)
+
     def test_one_content_scan_produces_legacy_equal_manifest_and_detached_values(self):
         expected = self.manifest()
         legacy = contract.validate_contract(self.root)

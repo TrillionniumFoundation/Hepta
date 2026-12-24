@@ -3569,8 +3569,13 @@ def file_digests(root=ROOT):
 def _source_metadata(root):
     """Re-enumerate members; metadata only checks stability during this scan."""
     result = {}
+    root = Path(root)
+    prefix = os.fspath(root)
     for name in _source_paths(root):
-        info = (root / name).stat()
+        # os.stat follows leaf symlinks by default just like Path.stat.
+        # Keep the original Path handling on non-POSIX platforms.
+        info = (os.stat(os.path.join(prefix, name)) if os.name == "posix"
+                else (root / name).stat())
         result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
                         info.st_mtime_ns, info.st_ctime_ns)
     return result
