@@ -1,0 +1,3 @@
+# Native HIA Windows x64 true-leaf COFF serializer
+
+Exact #1755 MS x64 7 volatile GPR native machine planner, actual fresh pure code; HIA-natively emits ordinary AMD64 COFF header, solitary .text, padding, single public symbol inline/name string table and arbitrary ordinary ASCII names 1–128, no relocations/stack/unwind. 48 actual native COFF full-object byte equal independent stock writer/parser, 2,736 actual Linux Microsoft ABI on exact returned text including nonvolatile GPR/XMM/FP/shadow/SP observations. 6,938 actual native byte queries, explicit malformed and nonexecuted structural mutants, four bounded geometry direct UNSAT. Not Windows OS/loader/host/CI/native PE execution or ordinary default/production.
