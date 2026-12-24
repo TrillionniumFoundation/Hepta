@@ -23,6 +23,13 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'experiments/hia_conditional_1783_a64_forward_20261224/README.md',
+    'experiments/hia_conditional_1783_a64_forward_20261224/abi.S',
+    'experiments/hia_conditional_1783_a64_forward_20261224/observe.c',
+    'experiments/hia_conditional_1783_a64_forward_20261224/qualify.py',
+    'experiments/hia_conditional_1783_a64_forward_20261224/verify_link.py',
+    'experiments/hia_conditional_1783_a64_forward_20261224/conditional_dag_a64.hepta',
+    'experiments/hia_conditional_1783_a64_forward_20261224/conditional_dependency_a64.hepta',
     'experiments/hia_canonical_raw_stream64_a64_words_20261224/README.md',
     'experiments/hia_canonical_raw_stream64_a64_words_20261224/author.py',
     'experiments/hia_canonical_raw_stream64_a64_words_20261224/front.hepta',
