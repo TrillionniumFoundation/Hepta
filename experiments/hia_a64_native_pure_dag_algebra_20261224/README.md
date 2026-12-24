@@ -1,0 +1,5 @@
+# AArch64 HIA-native pure scalar algebraic canonical aliases
+
+Same 372 exact ordinary verified pure scalar Core programs and original descriptor; separate #1674 source descendant. Native HIA validates original ops, propagates proven total-operation identity/known-zero, backward eliminates unreachable ops, emits direct X0 result with XZR mapped to observable zero operand where applicable. No host target operation selection. Independent decoder checks actual machine code all-input equality to unchanged original Core.
+
+4,115 actual x64-host native planner queries and 4,115 actual Linux AArch64 guest native planner queries same statuses/words;1,343 invalid descriptors,372 complete actual generated-machine direct UNSAT,12 semantic mutants SAT never executed. 21,204 actual native generated A64 guest calls with x18/callee-saved/SP/LR/result/loaded byte checks. Text2,920→2,740B (6.2% smaller), cumulative6,516→2,740B (57.9% smaller), 38 smaller/0 larger. Original AArch64 host/guest six caps retained. No physical timing/general syntax/backend/default/production authority.
