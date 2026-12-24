@@ -32,6 +32,7 @@ class LocalPureMappedSourceBinding:
                 or type(profile) is not str or profile not in _PROFILES):
             raise ValueError("local mapped source selection requires its closed unselected profile")
         self.profile=profile
+        self.display_companion=None
         self.snapshots=[]
         self.identity=self._bind(identity_manifest,identity_sha256,
                                  identity_native.SOURCE,identity_native.SCHEMA,
@@ -124,7 +125,7 @@ def run_local_pure_mapped_cli(argv, *, cli_manifest, cli_sha256, helper_bundle, 
                               core_manifest, core_sha256, parser_manifest, parser_sha256,
                               identity_manifest, identity_sha256,
                               diagnostic_manifest, diagnostic_sha256,
-                              profile="assembly-only"):
+                              profile="assembly-only",_display_companion=None):
     """One exact readonly local CLI action with two additional explicit owners."""
     from . import hia_native_helpers as h
     if (type(argv) is not list or len(argv)!=2 or any(type(x) is not str for x in argv)
@@ -150,8 +151,14 @@ def run_local_pure_mapped_cli(argv, *, cli_manifest, cli_sha256, helper_bundle, 
                    for e in record["helpers"])
             or {e["selector"] for e in record["helpers"]}!=roles):
         raise ValueError("local mapped CLI helper bundle differs from its fixed readonly profile")
+    if _display_companion is not None:
+        from .hia_local_pure_display_cli import LocalPureDisplayBinding
+        if type(_display_companion) is not LocalPureDisplayBinding or _display_companion.profile!=profile:
+            raise ValueError("local mapped display companion requires exact profile")
+        _display_companion.check_files()
     binding=LocalPureMappedSourceBinding(identity_manifest,identity_sha256,
                                          diagnostic_manifest,diagnostic_sha256,profile)
+    binding.display_companion=_display_companion
     token=LOCAL_PURE_MAPPED_SOURCE_V1.set(binding)
     try:
         return run_local_pure_parser_ssa_cli(list(argv),cli_manifest=cli_manifest,cli_sha256=cli_sha256,

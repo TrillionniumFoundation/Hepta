@@ -23,6 +23,13 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_source_display_v1/source-line-span.hepta',
+    'hepta/_source_display_v1/display-preflight-reason.hepta',
+    'tools/generate_hia_source_line_span.py',
+    'tools/generate_hia_display_preflight_reason.py',
+    'tests/test_hia_local_pure_display_cli.py',
+    'docs/HIA_LOCAL_NATIVE_SOURCE_DISPLAY.md',
+    'tools/qualify_hia_local_pure_display_cli.py',
     'hepta/hia_author_constant_fold.hepta',
     'tools/generate_hia_author_constant_fold.py',
     'tools/qualify_hia_author_constant_fold_api.py',
@@ -4565,6 +4572,37 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_source_display_diagnostic_v1': {
+            'line_source': 'hepta/_source_display_v1/source-line-span.hepta',
+            'preflight_source': 'hepta/_source_display_v1/display-preflight-reason.hepta',
+            'line_manifest_schema': 'hepta.hia.source-line-span-local-development.v1',
+            'preflight_manifest_schema': 'hepta.hia.display-preflight-reason-local-development.v1',
+            'selection': 'explicit developer readonly mapped/pretty display companion only',
+            'fixed_helper_profiles': ['assembly-only','assembly-and-json-positions'],
+            'native_owners': ['physical LF selected-line UTF8 span', 'global lexical preflight display reason and optional exact line span'],
+            'retained_host_owners': ['original parser refusal and admission', 'explicit captured source and diagnostic object transport', 'ordinary graph serialization'],
+            'line_source_sha256': 'eb581d4c0c17c69fdea8b0ad952c7921ee95682e9c87a3b98f9e60d2ef160353',
+            'line_development_image_sha256': '4751d23be93c95230cf3663f0927c2a4fa21ea409da19cdc1c585be7c5acad69',
+            'line_development_cold_sha256': '2dc1f9c63613afbaec21dbb18c008bc94c93a324e754cbf1a4086b9d4533631b',
+            'preflight_source_sha256': 'e417964cb4596cb08fb2f7152760fc3411d91502fff1666a8a44d68ce2821051',
+            'preflight_development_image_sha256': '3d2b5c49aed3c22896b46b01587e31d86fd43b5341b5e0a5b87b387c9492a4d5',
+            'preflight_development_cold_sha256': '48ab65ab654ec657431b6b583a2bb47bf7c38f059930461d1f2a62d441431eb7',
+            'development_compiler_sha256': 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96',
+            'line_maximum_source_bytes': 1048544,
+            'preflight_maximum_source_bytes': 1048576,
+            'native_result_bytes': 40,
+            'line_header_capacity_gap_open': True,
+            'unknown_grammar_reason_not_invented': True,
+            'different_original_refusal_code_retained': True,
+            'selected_host_line_fallback': False,
+            'original_admission_changed': False,
+            'original_worker_registry_changed': False,
+            'default_selection_changed': False,
+            'current_cold_qualification_inherited': False,
+            'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_local_pure_display_cli'],
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_author_constant_fold_v1': {
             'source': 'hepta/hia_author_constant_fold.hepta',
             'manifest_schema': 'hepta.hia.author-constant-fold-native.v1',

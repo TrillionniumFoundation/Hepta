@@ -130,7 +130,7 @@ def run_local_pure_pretty_cli(argv, *, cli_manifest,cli_sha256,helper_bundle,hel
                               core_manifest,core_sha256,parser_manifest,parser_sha256,
                               identity_manifest,identity_sha256,diagnostic_manifest,diagnostic_sha256,
                               pretty_manifest,pretty_sha256,canonical_manifest,canonical_sha256,
-                              profile="assembly-only"):
+                              profile="assembly-only",_display_companion=None):
     """One fixed local readonly mapped CLI action with explicit pretty owner."""
     from . import hia_native_helpers as h
     if (type(argv) is not list or len(argv)!=2 or any(type(x) is not str for x in argv)
@@ -156,6 +156,11 @@ def run_local_pure_pretty_cli(argv, *, cli_manifest,cli_sha256,helper_bundle,hel
                    for e in record["helpers"])
             or {e["selector"] for e in record["helpers"]}!=roles):
         raise ValueError("local pretty CLI helper bundle differs from its fixed readonly profile")
+    if _display_companion is not None:
+        from .hia_local_pure_display_cli import LocalPureDisplayBinding
+        if type(_display_companion) is not LocalPureDisplayBinding or _display_companion.profile!=profile:
+            raise ValueError("local pretty display companion requires exact profile")
+        _display_companion.check_files()
     binding=LocalPurePrettyBinding(pretty_manifest,pretty_sha256,canonical_manifest,canonical_sha256,profile)
     token=LOCAL_PURE_PRETTY_JSON_V1.set(binding)
     try:
@@ -165,7 +170,7 @@ def run_local_pure_pretty_cli(argv, *, cli_manifest,cli_sha256,helper_bundle,hel
                     parser_manifest=parser_manifest,parser_sha256=parser_sha256,
                     identity_manifest=identity_manifest,identity_sha256=identity_sha256,
                     diagnostic_manifest=diagnostic_manifest,diagnostic_sha256=diagnostic_sha256,
-                    profile=profile)
+                    profile=profile,**({"_display_companion":_display_companion} if _display_companion is not None else {}))
     finally:
         try:binding.check_files()
         finally:LOCAL_PURE_PRETTY_JSON_V1.reset(token)

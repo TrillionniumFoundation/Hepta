@@ -41,6 +41,18 @@ def _line_span(raw, line):
             "byte_start": start, "byte_end": start + len(body)}
 
 
+def _local_display_owner():
+    """Existing mapped scope only; ordinary and prior selected routes unchanged."""
+    from .hia_producer_scope_state import LOCAL_PURE_MAPPED_SOURCE_V1
+    owner=LOCAL_PURE_MAPPED_SOURCE_V1.get()
+    if owner is None:
+        return None,None
+    from .hia_local_pure_mapped_cli import LocalPureMappedSourceBinding
+    if type(owner) is not LocalPureMappedSourceBinding:
+        raise ValueError("local display owner is outside exact mapped selection")
+    return owner,owner.display_companion
+
+
 def bind_assembly_diagnostic(error, raw, source_name, *, locations=None):
     """Attach the actual parse/Core refusal to its already captured source."""
     if not isinstance(error, HIAProgramRejected):
@@ -50,8 +62,9 @@ def bind_assembly_diagnostic(error, raw, source_name, *, locations=None):
     span = located.get("span", getattr(error, "source_span", None))
     line = located.get("line", getattr(error, "line", None))
     column = located.get("column", getattr(error, "column", None))
+    owner,display=_local_display_owner()
     if span is None:
-        span = _line_span(raw, line)
+        span = display.line_span(owner,raw,line) if display is not None else _line_span(raw,line)
         if span is not None:
             column = span["column"]
     error.source_name = source_name
@@ -62,6 +75,8 @@ def bind_assembly_diagnostic(error, raw, source_name, *, locations=None):
     if type(raw) is bytes:
         error.source_sha256 = sha256(raw).hexdigest()
         error.source_bytes = len(raw)
+    if display is not None:
+        display.capture(owner,error,raw)
     return error
 
 
@@ -80,7 +95,8 @@ def program_diagnostic(error, *, source_name=None):
     for key in ("source_sha256", "source_bytes", "source_mapping"):
         if hasattr(error, key):
             result[key] = deepcopy(getattr(error, key))
-    return result
+    owner,display=_local_display_owner()
+    return display.project(owner,error,result) if display is not None else result
 
 
 def bind_core_diagnostic(error, raw, source_name):
