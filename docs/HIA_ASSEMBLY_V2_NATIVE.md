@@ -20,7 +20,7 @@ state are tracked byte by byte; hashes and escaped quotes inside strings are
 copied unchanged. Valid UTF-8 is accepted in comments and quoted content, while
 invalid UTF-8, BOMs and unsupported control characters are rejected. Semantic
 names remain bounded ASCII names. This frontend's whitespace is ASCII space
-and tab, with LF or CRLF lines.
+and tab, with LF or CRLF lines. An unterminated final line is accepted; a bare CR, including at EOF, is refused before output. The legacy v1 wire-passthrough selection remains unchanged.
 
 The entry-block abbreviation `block start(*)` copies the current function's
 explicit `name:type` formals only when `start` is that function's named entry.
