@@ -129,7 +129,19 @@ def selected_core_structure(data, raw):
     explicit host dependencies. A selected error never falls back to old policy.
     """
     from .hia_native_helpers import selected_core_arm64_admission
-    from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+    from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE, LOCAL_PURE_PARSER_SSA_V2
+    paired = LOCAL_PURE_PARSER_SSA_V2.get()
+    if paired is not None:
+        from .hia_local_pure_parser_ssa_v2 import LocalPureParserSsaBinding
+        if (type(paired) is not LocalPureParserSsaBinding
+                or _LOCAL_PURE_SSA_V2.get() is not None
+                or MODULE_CORE_JSON_INTAKE.get() is not None):
+            raise ValueError("local pure paired v2 binding is outside its selected scope")
+        paired.admit_core(raw)
+        functions = {fn['name']: fn for fn in data['functions']}
+        blocks = {name: {block['id']: block for block in fn['blocks']}
+                  for name, fn in functions.items()}
+        return functions, blocks
     local = _LOCAL_PURE_SSA_V2.get()
     if local is not None:
         from .hia_core_ssa_diagnostic_v2 import LocalPureSsaBinding

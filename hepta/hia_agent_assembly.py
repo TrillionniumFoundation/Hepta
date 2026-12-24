@@ -541,12 +541,20 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
 
 
 def _native_assembly_selection():
-    if 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST' not in os.environ:
-        from .hia_native_helpers import native_helpers_identity
-        native_helpers_identity()
-        return None
-    from .hia_assembly_core_native import selected_frontend
-    selected = selected_frontend()
+    from .hia_producer_scope_state import LOCAL_PURE_PARSER_SSA_V2
+    paired = LOCAL_PURE_PARSER_SSA_V2.get()
+    if paired is not None:
+        from .hia_local_pure_parser_ssa_v2 import LocalPureParserSsaBinding
+        if type(paired) is not LocalPureParserSsaBinding or 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST' in os.environ:
+            raise ValueError("local pure paired v2 parser is outside its selected scope")
+        selected = paired.selected_parser()
+    else:
+        if 'HEPTA_HIA_ASSEMBLY_CORE_MANIFEST' not in os.environ:
+            from .hia_native_helpers import native_helpers_identity
+            native_helpers_identity()
+            return None
+        from .hia_assembly_core_native import selected_frontend
+        selected = selected_frontend()
     if (MAX_SOURCE_BYTES, MAX_LINES, MAX_LINE_BYTES, MAX_FUNCTIONS, MAX_BLOCKS,
             MAX_OPERATIONS, MAX_LIST_ITEMS, MAX_ATTRIBUTE_NODES, MAX_ATTRIBUTE_DEPTH) != (
             1048576, 16384, 16384, 256, 4096, 16384, 256, 2048, 16) or CORE_SCHEMAS != frozenset(
