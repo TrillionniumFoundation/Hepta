@@ -1,0 +1,118 @@
+{
+  "actual_all_input_queries_unsat": 7,
+  "actual_semantic_mutants_sat": 2,
+  "actual_wrong_target_mutants_rejected": 2,
+  "combined_multiblock_call_proof": false,
+  "mutants_executed": false,
+  "proof_rows": [
+    {
+      "actual_exact_call_sites": [
+        {
+          "direction": "forward",
+          "site": 48,
+          "target": 576
+        },
+        {
+          "direction": "forward",
+          "site": 72,
+          "target": 288
+        },
+        {
+          "direction": "backward",
+          "site": 624,
+          "target": 288
+        }
+      ],
+      "actual_text_sha256": "93bace99584ea259936bbf1571fb91c472a96aabf3c9517b09589f711b62bd36",
+      "all_abi_live_stack_preconditions": true,
+      "core_sha256": "33cd0f2a91007ff77006d49d99f6db174ef74a095b37b9e7a26957eb3ec79d26",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 240,
+          "arbitrary_u64_args": 2,
+          "function": "alpha",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 80,
+          "arbitrary_u64_args": 2,
+          "function": "beta",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 2,
+          "function": "gamma",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        }
+      ],
+      "independent_frames_lr_and_sp_preservation": true,
+      "name": "alpha",
+      "no_x18_or_x19_x29_write": true
+    },
+    {
+      "actual_exact_call_sites": [
+        {
+          "direction": "forward",
+          "site": 48,
+          "target": 288
+        },
+        {
+          "direction": "forward",
+          "site": 336,
+          "target": 864
+        },
+        {
+          "direction": "forward",
+          "site": 360,
+          "target": 576
+        },
+        {
+          "direction": "backward",
+          "site": 912,
+          "target": 576
+        }
+      ],
+      "actual_text_sha256": "b9c969dbd9b95a8cd68462ce954b2775b0d7de5b79902b63691984633775940c",
+      "all_abi_live_stack_preconditions": true,
+      "core_sha256": "4236647a5f0fc11162c567e9b520aa03190f6b830f6c7922bc700a6788fb514f",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 320,
+          "arbitrary_u64_args": 3,
+          "function": "zeta",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 240,
+          "arbitrary_u64_args": 2,
+          "function": "alpha",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 80,
+          "arbitrary_u64_args": 2,
+          "function": "beta",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        },
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 2,
+          "function": "gamma",
+          "saved_lr_and_sp_restored_each_call": true,
+          "unsat_result_counterexample": true
+        }
+      ],
+      "independent_frames_lr_and_sp_preservation": true,
+      "name": "zeta",
+      "no_x18_or_x19_x29_write": true
+    }
+  ],
+  "whole_abi_or_absolute_safety": false
+}
