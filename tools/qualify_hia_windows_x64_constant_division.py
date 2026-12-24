@@ -71,6 +71,13 @@ def verify_inputs(bundle,source,*,reprove=True):
  require(manifest['expected_cases']==sum(row['case_count'] for row in manifest['rows']),'exact aggregate original corpus coverage')
  return manifest,h(mb)
 
+def windows_native_commands(cl,link,work,caller,obj,exe):
+    """Compile only the observer C source; give HIA COFF exclusively to link.exe."""
+    cobj=work/'driver.obj'
+    compile_observer=[cl,'/nologo','/c','/O2','/W4','/TC','/I'+str(work),FIXTURE/'driver.c','/Fo'+str(cobj)]
+    link_original=[link,'/nologo','/MACHINE:X64','/SUBSYSTEM:CONSOLE','/INCREMENTAL:NO','/EXPORT:divide','/OUT:'+str(exe),cobj,caller,obj]
+    return compile_observer,link_original
+
 def qualify(bundle,out,source,*,mode):
  native=mode=='windows';require((native and platform.system()=='Windows' and platform.machine().lower()=='amd64') or (mode=='linux_cross_abi' and platform.system()=='Linux' and platform.machine()=='x86_64'),'actual requested host required')
  manifest,manifest_sha=verify_inputs(bundle,source,reprove=True);commands=[];records=[]
@@ -79,8 +86,8 @@ def qualify(bundle,out,source,*,mode):
   (out/(label+'.stdout')).write_bytes(r.stdout);(out/(label+'.stderr')).write_bytes(r.stderr);commands.append({'label':label,'exit':r.returncode,'stdout_sha256':h(r.stdout),'stderr_sha256':h(r.stderr),'stdout_bytes':len(r.stdout),'stderr_bytes':len(r.stderr)})
   require(r.returncode==0,'actual command failure '+label+': '+r.stderr.decode(errors='replace')[-2000:]);return r.stdout
  if native:
-  ml=shutil.which('ml64.exe');cl=shutil.which('cl.exe');require(ml and cl,'preinstalled MSVC x64 observer tools required');caller=out/'observer.obj'
-  run('assemble-observer-only',[ml,'/nologo','/c','/Fo'+str(caller),FIXTURE/'observe_windows.asm'],out)
+  ml=shutil.which('ml64.exe');cl=shutil.which('cl.exe');link=shutil.which('link.exe');require(ml and cl and link,'preinstalled MSVC x64 observer tools required');caller=out/'observer.obj'
+  run('assemble-observer-only',[ml,'/nologo','/Cp','/c','/Fo'+str(caller),FIXTURE/'observe_windows.asm'],out)
  else:
   cc=shutil.which('cc');ld=shutil.which('ld');require(cc and ld,'existing Linux cc and GNU ld required');caller=out/'observer.o'
   run('assemble-observer-only',[cc,'-c',FIXTURE/'observe_linux.S','-o',caller],out)
@@ -88,7 +95,9 @@ def qualify(bundle,out,source,*,mode):
   stem=row['id'];d=int(row['divisor_u64_decimal']);version=row['version'];text=bytes.fromhex(row['text_hex']);work=out/stem;work.mkdir()
   header=work/'case_data.h';header.write_bytes(read_regular(bundle/(stem+'.h'),1024*1024));obj=(bundle/(stem+'.obj')).resolve();cases=(bundle/(stem+'.cases.bin')).resolve();exe=work/('observer.exe' if native else 'observer')
   if native:
-   run(stem+'-link-native-observer',[cl,'/nologo','/O2','/W4','/TC','/I'+str(work),FIXTURE/'driver.c',caller,obj,'/Fe'+str(exe),'/Fo'+str(work/'driver.obj'),'/link','/EXPORT:divide'],work)
+   compile_cmd,link_cmd=windows_native_commands(cl,link,work,caller,obj,exe)
+   run(stem+'-compile-observer-only',compile_cmd,work)
+   run(stem+'-link-original-coff',link_cmd,work)
    pe=q.bind_pe(read_regular(exe,32*1024*1024),text);raw=run(stem+'-native',[exe,obj,cases],work);actual=q.verify_raw(raw,version,d,text,host='native_windows_amd64',pe=pe)
   else:
    run(stem+'-link-linux-observer',[cc,'-O2','-Wall','-Wextra','-Werror','-I',work,FIXTURE/'driver.c',caller,'-o',exe],work)

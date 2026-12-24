@@ -2,7 +2,7 @@
 import json,platform,struct,tempfile,unittest
 from pathlib import Path
 from experiments.hia_win64_constant_division_20261224 import qualify as q
-from tools.qualify_hia_windows_x64_constant_division import prepare,verify_inputs,qualify
+from tools.qualify_hia_windows_x64_constant_division import prepare,verify_inputs,qualify,windows_native_commands
 from tests.test_hia_windows_x64_constant_division_plan import core,plan,TARGET
 from hepta.hia_windows_x64_constant_division_plan import emit_unverified_windows_x64_constant_division_object
 from hepta.hia_windows_x64_scalar_validation import bind_windows_x64_scalar_object
@@ -44,6 +44,13 @@ class HostedConstantDivisionControls(unittest.TestCase):
  @unittest.skipUnless(platform.system()!='Windows','non-Windows host refusal')
  def test_linux_cannot_claim_native_windows(self):
   with self.assertRaisesRegex(ValueError,'actual requested host required'):qualify(Path('.'),Path('.'),{},mode='windows')
+ def test_msvc_compile_is_observer_only_and_original_coff_link_only(self):
+  work=Path('isolated');caller=work/'observer.obj';original=Path('proof-bundle')/'direct.obj';exe=work/'observer.exe'
+  compile_cmd,link_cmd=windows_native_commands('cl.exe','link.exe',work,caller,original,exe)
+  self.assertEqual(compile_cmd[0],'cl.exe');self.assertIn('/c',compile_cmd);self.assertNotIn(original,compile_cmd);self.assertNotIn(caller,compile_cmd)
+  self.assertEqual(sum(1 for x in compile_cmd if isinstance(x,Path) and x.suffix=='.c'),1)
+  self.assertEqual(link_cmd[0],'link.exe');self.assertIn('/MACHINE:X64',link_cmd);self.assertIn('/EXPORT:divide',link_cmd)
+  self.assertEqual(link_cmd.count(original),1);self.assertIn(caller,link_cmd);self.assertIn(work/'driver.obj',link_cmd)
  def test_separate_workflow_and_observer_contract_static_shape(self):
   root=Path(__file__).resolve().parents[1];w=(root/'.github/workflows/hia-windows-x64-coff-constant-division.yml').read_text();self.assertIn('runs-on: windows-2025',w);self.assertIn('needs: prepare-coff',w);self.assertIn('contents: read',w);self.assertIn('persist-credentials: false',w);self.assertIn('z3-solver==4.15.4.0',w);self.assertNotIn('write-all',w)
   a=(root/'experiments/hia_win64_constant_division_20261224/observe_windows.asm').read_text();self.assertEqual(a.count('.pushreg '),8);self.assertEqual(a.count('.savexmm128 '),10);self.assertEqual(a.count('call r11'),1)
