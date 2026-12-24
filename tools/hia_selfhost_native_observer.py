@@ -7,12 +7,14 @@ size-sealed shared output preserves real writes after native traps. No child is 
 """
 from __future__ import annotations
 from contextlib import contextmanager
+from contextvars import ContextVar
 import fcntl
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import struct
+import resource
 import subprocess
 import time
 
@@ -106,7 +108,68 @@ def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=Non
         (1<<64)-1 if output_fd is None else output_fd)+image+source
 
 
+_transport_profile = ContextVar("hia_native_transport_profile", default=None)
+
+
+def child_cpu_ns():
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return round(usage.ru_utime * 1e9), round(usage.ru_stime * 1e9)
+
+
+@contextmanager
+def transport_profile():
+    """Aggregate direct sealed-exec transport in a dedicated serial phase worker.
+
+    RUSAGE_CHILDREN concerns reaped children (not this host Python worker);
+    it is process-wide, so CPU attribution requires serial child execution.
+    Sizes are bytes offered to stdin and observed on stdout/stderr, not pipe
+    traffic counters or shared-output bytes. No admission gate uses this data.
+    """
+    profile = {"schema": "hepta.hia.native-transport-profile.v1",
+        "calls": 0, "returned": 0, "nonzero_returncode": 0, "timeouts": 0,
+        "exceptions": 0, "stdin_bytes_offered": 0, "stdout_bytes_observed": 0,
+        "stderr_bytes_observed": 0, "executable_bytes_offered": 0,
+        "transport_wall_ns": 0, "child_user_ns": 0, "child_system_ns": 0}
+    token = _transport_profile.set(profile)
+    try:
+        yield profile
+    finally:
+        _transport_profile.reset(token)
+
+
 def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
+    profile = _transport_profile.get()
+    if profile is None:
+        return _execute(executable_bytes, request, cwd=cwd, timeout=timeout,
+                        arguments=arguments, output_fd=output_fd)
+    started = time.monotonic_ns()
+    before_user, before_system = child_cpu_ns()
+    profile["calls"] += 1
+    profile["stdin_bytes_offered"] += len(request)
+    profile["executable_bytes_offered"] += len(executable_bytes)
+    try:
+        result = _execute(executable_bytes, request, cwd=cwd, timeout=timeout,
+                          arguments=arguments, output_fd=output_fd)
+        profile["returned" if result.returncode == 0 else "nonzero_returncode"] += 1
+        profile["stdout_bytes_observed"] += len(result.stdout)
+        profile["stderr_bytes_observed"] += len(result.stderr)
+        return result
+    except subprocess.TimeoutExpired as exc:
+        profile["timeouts"] += 1
+        profile["stdout_bytes_observed"] += len(exc.stdout or b"")
+        profile["stderr_bytes_observed"] += len(exc.stderr or b"")
+        raise
+    except BaseException:
+        profile["exceptions"] += 1
+        raise
+    finally:
+        after_user, after_system = child_cpu_ns()
+        profile["child_user_ns"] += after_user - before_user
+        profile["child_system_ns"] += after_system - before_system
+        profile["transport_wall_ns"] += time.monotonic_ns() - started
+
+
+def _execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
     """Exec exact sealed bytes, with binary stdin/stdout; never interpret them."""
     fd = os.memfd_create('hia-native-observer', os.MFD_ALLOW_SEALING)
     try:
