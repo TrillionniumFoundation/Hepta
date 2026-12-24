@@ -1,0 +1,71 @@
+{
+  "queries": {
+    "coverage_conserved_live_prior": {
+      "counterexample": null,
+      "query_sha256": "acfa0e9e8b9e2599232c94a30a5bd104f81a1c8b858147d60dfa3851a405e281",
+      "result": "unsat"
+    },
+    "every_slot_distinct_fixed_frame": {
+      "counterexample": null,
+      "query_sha256": "fbfd3ab523f446fcc541a9bf27bb59b3e61976f8ef184b7b740d5cb165d36111",
+      "result": "unsat"
+    },
+    "frame_original_bounds": {
+      "counterexample": null,
+      "query_sha256": "59c21394dfaaca7b1a84fc8c870289fb6dae0fbbff3dcee35d46d4c3f5f3f253",
+      "result": "unsat"
+    },
+    "home_never_loses_preexisting_definition": {
+      "counterexample": null,
+      "query_sha256": "639886bb3ec53b94072ff823fe02d31c115f137f3ac38aa27c7aed2454fda126",
+      "result": "unsat"
+    },
+    "home_only_prior_slots": {
+      "counterexample": null,
+      "query_sha256": "03068df4841cf07e48017e18b4966815a72b3b3ce0adc343cb9c94de82b0029e",
+      "result": "unsat"
+    },
+    "live_victim_store_valid_frame": {
+      "counterexample": null,
+      "query_sha256": "fbd7bc3f4886971061cb3fdda4dfe520dfaa59803fd6789ab854c9d982794c9d",
+      "result": "unsat"
+    },
+    "mutant_drop_live_victim_store": {
+      "counterexample": "[r3 = 2,\n dest = 3,\n r4 = 63,\n r5 = 63,\n r0 = 63,\n after = 4,\n r1 = 4,\n n = 32,\n r2 = 15,\n slot = 20,\n home = 0,\n v = 2]",
+      "query_sha256": "e83702d70e354dba455d66b88d452d336ded9b7e931375dac78d0a969570f7bc",
+      "result": "sat"
+    },
+    "mutant_home_mask_aliases_out": {
+      "counterexample": "[r3 = 4,\n dest = 0,\n r4 = 0,\n r5 = 63,\n r0 = 63,\n after = 0,\n r1 = 63,\n n = 18,\n r2 = 2,\n slot = 5,\n home = 0]",
+      "query_sha256": "4bc623c745bafe89cb0ead25b3a8acfd2507aceb550415f605602c1c40981dd6",
+      "result": "sat"
+    },
+    "mutant_undersized_frame": {
+      "counterexample": "[n = 32, v = 35]",
+      "query_sha256": "89702d7eaccf5083457a87ea04052d18ea5128f9a64f8eae934466cd2bbe734f",
+      "result": "sat"
+    },
+    "new_map_unique_including_out": {
+      "counterexample": null,
+      "query_sha256": "7a6d3cf622859901278f25951f7abab7a7bb6a61dcc45b2a4f5c8fdda0fac17a",
+      "result": "unsat"
+    },
+    "old_home_valid_read_within_frame": {
+      "counterexample": null,
+      "query_sha256": "b61ce768a338b4d01170fb4fa314c70946751bb6b94065042b40b6868f9c6849",
+      "result": "unsat"
+    },
+    "output_covered_in_persistent_reg": {
+      "counterexample": null,
+      "query_sha256": "0df07526b9599da29351618eb7e09f7636d1c3d059b82a0a4fcd57a7cdb92eb5",
+      "result": "unsat"
+    },
+    "read_missing_register_must_have_defined_home": {
+      "counterexample": null,
+      "query_sha256": "1eec695aa575ac7a2002cadb274a17f187c0bd11ac1d09a805412074491b1a47",
+      "result": "unsat"
+    }
+  },
+  "scope": "finite fixed-size frame and spill-map transition abstractions, not whole machine or general admission",
+  "solver": "4.15.4"
+}
