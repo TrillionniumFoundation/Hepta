@@ -1,0 +1,3 @@
+# Fresh full current source and derived replay for #1826
+
+756/756 exact tracked standalone .hepta source paths and 64,642,373 source bytes stock verified. 14,277 functions,193,121 blocks,1,144,976 operations. Bounded 19+19 pure memory-only ELF objects; no target execution. Separately executed original full source-derived refresh_hia_derived.py --check in isolated temporary replay: 94 Core authors,64 MCP roles/62 unique,1 supplemental,1 syscall adapter; actual 100 author records and all260 generated outputs CURRENT, zero changed, 4831 captured source paths. Source support4825, full source gate PASS. No formal, native execution, installed or production certification from this source replay.
