@@ -620,3 +620,39 @@ def validate_arm64_dynamic_copy_leaf_object(source, object_bytes, *, target, tim
     """Independent supplied-word exact guard/loop/snapshot full memory proof."""
     from .hia_arm64_dynamic_copy_leaf_validation import validate_arm64_dynamic_copy_leaf_object as validate
     return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
+
+
+def build_x64_constant_division_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit separately verified unsigned constant-divide leaf, no generic route."""
+    from .hia_x64_constant_division_plan import build_verified_constant_division_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_constant_division_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent supplied-byte full-uint64 constant-divide proof."""
+    from .hia_x64_constant_division_validation import validate_constant_division_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
+
+
+def build_x64_constant_division_v2_object(program, output, *, machine_plan, timeout_ms=15000):
+    """Explicit separate v2 power-shift/add-back constant division plan."""
+    from .hia_x64_constant_division_v2_plan import build_verified_constant_division_v2_object as build
+    return build(program, output, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_x64_constant_division_v2_object(source, object_bytes, *, timeout_ms=15000):
+    """Independent supplied-byte proof; the original v1 profile remains closed."""
+    from .hia_x64_constant_division_v2_validation import validate_constant_division_v2_object as validate
+    return validate(source, object_bytes, timeout_ms=timeout_ms)
+
+
+def build_arm64_constant_division_object(program, output, *, target, machine_plan, timeout_ms=15000):
+    """Explicit separately verified ARM64 constant divide object, no generic route."""
+    from .hia_arm64_constant_division_plan import build_verified_arm64_constant_division_object as build
+    return build(program, output, target=target, machine_plan=machine_plan, timeout_ms=timeout_ms)
+
+
+def validate_arm64_constant_division_object(source, object_bytes, *, target, timeout_ms=15000):
+    """Independent supplied-byte ARM64 full uint64 constant-divide proof."""
+    from .hia_arm64_constant_division_validation import validate_arm64_constant_division_object as validate
+    return validate(source, object_bytes, target=target, timeout_ms=timeout_ms)
