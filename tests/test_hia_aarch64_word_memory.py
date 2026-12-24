@@ -143,9 +143,8 @@ def window(words, i, begin, trap, ins, slots):
     return "buffer.store.u64."+("be" if reverse else "le")
 
 
-def inspect_word_windows(raw, checked):
-    """Check each original source word op in every complete function span."""
-    text, funcs, calls = elf_rows(raw)
+def inspect_word_rows(text, funcs, calls, checked):
+    """Check each original source word op in independently decoded actual rows."""
     originals=checked.as_dict()["functions"]
     observed=Counter()
     for num, fn in enumerate(originals):
@@ -168,6 +167,11 @@ def inspect_word_windows(raw, checked):
             raise ValueError("word windows differ from original Core function: "+fn["name"])
         observed.update(decoded)
     return observed
+
+
+def inspect_word_windows(raw, checked):
+    """Linux/Android ELF source gate. Mac supplies actual Mach-O rows separately."""
+    return inspect_word_rows(*elf_rows(raw),checked)
 
 
 def micro_source():
@@ -271,6 +275,42 @@ class AArch64WordMemoryTests(unittest.TestCase):
             expected=Counter(o["op"] for f in p.as_dict()["functions"] for b in f["blocks"]
                              for o in b["ops"] if o["op"] in WORD_OPS)
             self.assertEqual(observed,expected)
+
+
+class ExperimentalNDUOwnerBoundaryTests(unittest.TestCase):
+    def test_both_selected_experimental_profiles_refuse_before_assembly_admission(self):
+        import os
+        from unittest.mock import patch
+        from hepta import hia_native_helpers as helpers
+        from hepta.hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+        from hepta.hia_program_aarch64_direct import HIAProgramAArch64DirectRejected
+        from experiments.hia_android_ndu_word_object_20261224 import emit as android
+        from experiments.hia_macos_ndu_word_object_20261224 import emit as macos
+
+        # Valid digest selection substitutes a tiny inert source so this control
+        # exercises the guard without fetching the separately pinned full input.
+        raw, wire = b"inert source", b"{}"
+        clean = {k:v for k,v in os.environ.items() if not k.startswith("HEPTA_HIA_")}
+        for module in (android, macos):
+            with self.subTest(module=module.__name__), patch.dict(os.environ, clean, clear=True), \
+                 patch.object(module, "SOURCE_SHA", sha256(raw).hexdigest()), \
+                 patch.object(module, "MANIFEST_SHA", sha256(wire).hexdigest()), \
+                 patch.object(module, "assemble_program", side_effect=AssertionError("selected assembly entered")) as assembly, \
+                 patch.object(module, "verify_program", side_effect=AssertionError("selected Core entered")) as core:
+                with patch.dict(os.environ, {"HEPTA_HIA_TEST_MANIFEST":"selected"}):
+                    with self.assertRaisesRegex(HIAProgramAArch64DirectRejected, "native helper selections"):
+                        module.emit(raw, wire)
+                with helpers.native_helpers_scope(), patch.object(helpers, "_CORE_ARM64_BUILD", object()):
+                    with self.assertRaisesRegex(HIAProgramAArch64DirectRejected, "native Core ARM64 composition"):
+                        module.emit(raw, wire)
+                token = MODULE_CORE_JSON_INTAKE.set(object())
+                try:
+                    with self.assertRaisesRegex(HIAProgramAArch64DirectRejected, "private module Core JSON intake"):
+                        module.emit(raw, wire)
+                finally:
+                    MODULE_CORE_JSON_INTAKE.reset(token)
+                assembly.assert_not_called()
+                core.assert_not_called()
 
 
 if __name__=="__main__":
