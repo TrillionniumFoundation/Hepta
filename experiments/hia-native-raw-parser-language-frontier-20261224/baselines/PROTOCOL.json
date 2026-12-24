@@ -1,0 +1,8 @@
+{
+ "schema":"hepta.audit.finite-parser-language-baselines.v1",
+ "arms":["explicit HIA native full finite raw step/finish","GCC 14.2 C++ -O3 -march=native","Rust 1.95 opt-level3 target-cpu=native (safe array accesses)"],
+ "algorithm":"same exact immutable compressed native HIA-generated transition table; independent equivalent full state machine C++ and Rust source, both explicit bounds checks",
+ "workloads":["exact earlier calibration canonical source inputs","frozen heldout source inputs"],
+ "timing":"all six permutations twice per pass, two passes, 32 full corpus repetitions per timed arm; process CPU, every actual descriptor checked",
+ "interpretation":"same fixed finite grammar and actual source state machine, not whole-language comparison; preserve all negative observations"
+}
