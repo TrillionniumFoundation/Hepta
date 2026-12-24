@@ -1,0 +1,459 @@
+{
+  "canonical_primitive_code": 6,
+  "exports": [
+    "schema_code",
+    "feature_code",
+    "schema_kind",
+    "composite_core_code",
+    "feature_supported",
+    "schema_supports_feature",
+    "profile_byte_length",
+    "profile_word_count",
+    "profile_word"
+  ],
+  "features": [
+    {
+      "code": 1,
+      "name": "bulk_memory",
+      "packed": [
+        11,
+        7882826979373512034,
+        7959151,
+        0
+      ]
+    },
+    {
+      "code": 2,
+      "name": "inplace_memory",
+      "packed": [
+        14,
+        6874009676333215337,
+        133532402673005,
+        0
+      ]
+    },
+    {
+      "code": 3,
+      "name": "byte_swap",
+      "packed": [
+        9,
+        7023208997468797282,
+        112,
+        0
+      ]
+    },
+    {
+      "code": 4,
+      "name": "offset_copy",
+      "packed": [
+        11,
+        7160569911618987631,
+        7958639,
+        0
+      ]
+    },
+    {
+      "code": 5,
+      "name": "range_fill",
+      "packed": [
+        10,
+        7594862710738542962,
+        27756,
+        0
+      ]
+    },
+    {
+      "code": 6,
+      "name": "recursive_chain",
+      "packed": [
+        15,
+        8532477904463029618,
+        31078114522259301,
+        0
+      ]
+    },
+    {
+      "code": 7,
+      "name": "parameter_loan_returns",
+      "packed": [
+        22,
+        7310579615589884272,
+        8241427207871553394,
+        126918203896933
+      ]
+    },
+    {
+      "code": 8,
+      "name": "fixed_width_byte_memory",
+      "packed": [
+        23,
+        7599647781014759782,
+        7310601558543594596,
+        34184295084289375
+      ]
+    }
+  ],
+  "hia_source_sha256": "5754fee378f2d40451730f885e2fde331b824892f10728e6c0984eb9f9d919ed",
+  "latest_primitive_code": 9,
+  "legacy_nominal_implicit_dispatch": false,
+  "non_authorizing": true,
+  "original_schema_source_sha256": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
+  "schema": "hepta.audit.native-schema-metadata-pins.v1",
+  "schemas": [
+    {
+      "code": 1,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v1",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        829828717
+      ],
+      "profile": "closed-ssa-integer-byte-resources-64-v1",
+      "profile_sha256": "bb71866c12da468fd3f22c0f083b824f7cac4c5f8c978a8dc773b5183295d7cb",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        13922210380393843
+      ],
+      "supported_features": []
+    },
+    {
+      "code": 2,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v2",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        846605933
+      ],
+      "profile": "closed-ssa-integer-byte-resources-bulk-64-v2",
+      "profile_sha256": "444f18b5771d572434864d85702ea09e8ce50eb7e62908b8d271acb3b599ba8d",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        3903894565570096499,
+        846605620
+      ],
+      "supported_features": [
+        1
+      ]
+    },
+    {
+      "code": 3,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v3",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        863383149
+      ],
+      "profile": "closed-ssa-integer-byte-resources-overlap-64-v3",
+      "profile_sha256": "a24f8218848a5eb8118a960e340f136bdda95737d1cd3f79707cd7b181b19901",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        7020111699268021619,
+        14485160333815152
+      ],
+      "supported_features": [
+        1,
+        2
+      ]
+    },
+    {
+      "code": 4,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v4",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        880160365
+      ],
+      "profile": "closed-ssa-integer-byte-resources-swap-64-v4",
+      "profile_sha256": "bf855a55d041150aba43e671ef56432264d01fb7764b89df5b7539d81c0ae68e",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        3903900015918263667,
+        880160052
+      ],
+      "supported_features": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "code": 5,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v5",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        896937581
+      ],
+      "profile": "closed-ssa-integer-byte-resources-offset-copy-64-v5",
+      "profile_sha256": "f951f566759ee4aaddbce3652818d20e3c9c11aa96e9b156b7dd4fdccf4ebb2f",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        8387236764689837427,
+        3762244538315268909,
+        3503661
+      ],
+      "supported_features": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "code": 6,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v6",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        913714797
+      ],
+      "profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
+      "profile_sha256": "fa1aa687cde84dc31ea6251823eae83fd462f328d9007c5101eeeb57dc528c80",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        3271148769041543781,
+        7305808869231650162,
+        3271134428133469555,
+        3257287999216183654,
+        13942
+      ],
+      "supported_features": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "code": 7,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v7",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        930492013
+      ],
+      "profile": "closed-ssa-integer-recursive-buffer-chain-64-v7",
+      "profile_sha256": "1a84a44e680659985a63045e932219708a4a6c3279780d0b36ddfa807d9309ca",
+      "profile_words": [
+        8299400075204848739,
+        7450489176114159987,
+        8247607579957359205,
+        7382915111259105651,
+        7593465221896889702,
+        15611060240657774
+      ],
+      "supported_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "code": 8,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v8",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        947269229
+      ],
+      "profile": "closed-ssa-parameter-loan-returns-64-v8",
+      "profile_sha256": "2979bcb2eabf719ae0f3a13783756e9a335135119c76ccfdf0f1865464aa3036",
+      "profile_words": [
+        8299400075204848739,
+        7881706585694495091,
+        7020949286542472293,
+        7958552634295725422,
+        15892535217368435
+      ],
+      "supported_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "code": 9,
+      "composite_core_code": 0,
+      "kind": 1,
+      "name": "hepta.hia.program.v9",
+      "packed": [
+        20,
+        7595371767660569960,
+        7021788497383009889,
+        964046445
+      ],
+      "profile": "closed-ssa-fixed-width-byte-memory-64-v9",
+      "profile_sha256": "b71a5ea25c217de7a27c536c2fad70001c006a48ec3a347e31db2ef05d4c3dcd",
+      "profile_words": [
+        8299400075204848739,
+        7234320770521719155,
+        7074425438779045677,
+        8029185230258926713,
+        4140546609684248946
+      ],
+      "supported_features": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "code": 10,
+      "composite_core_code": 6,
+      "kind": 2,
+      "name": "hepta.hia.composite.v1",
+      "packed": [
+        22,
+        7595371767660569960,
+        8317990652099112545,
+        54383654302825
+      ],
+      "profile": "nominal-products-enums-cooperative-tasks-over-closed-ssa-v6",
+      "profile_sha256": "0d6407d3f6f16ba00508883f74bca77e777f876c313fc150d701ad328f029ef2",
+      "profile_words": [
+        3273098156034584430,
+        8319383767507497584,
+        7146495097665643821,
+        7598805615236902767,
+        8316867999267906934,
+        7810136148142354221,
+        7022082882795828079,
+        3569197
+      ],
+      "supported_features": []
+    },
+    {
+      "code": 11,
+      "composite_core_code": 7,
+      "kind": 2,
+      "name": "hepta.hia.composite.v2",
+      "packed": [
+        22,
+        7595371767660569960,
+        8317990652099112545,
+        55483165930601
+      ],
+      "profile": "nominal-products-enums-cooperative-tasks-over-closed-ssa-v7",
+      "profile_sha256": "31f3d69faeff26c2d1a3a8fed429e2c7cfd405e4e8e6a0f6cbbe646447dd0edd",
+      "profile_words": [
+        3273098156034584430,
+        8319383767507497584,
+        7146495097665643821,
+        7598805615236902767,
+        8316867999267906934,
+        7810136148142354221,
+        7022082882795828079,
+        3634733
+      ],
+      "supported_features": []
+    },
+    {
+      "code": 12,
+      "composite_core_code": 7,
+      "kind": 2,
+      "name": "hepta.hia.composite.v3",
+      "packed": [
+        22,
+        7595371767660569960,
+        8317990652099112545,
+        56582677558377
+      ],
+      "profile": "nominal-partial-records-enums-cooperative-tasks-over-closed-ssa-v7",
+      "profile_sha256": "9bd6747a4f01ac4296a87e47510a38e45de5ed55c7d2d91be4ed8e21a44db4ab",
+      "profile_words": [
+        3273098156034584430,
+        3273098134744621424,
+        3275071796686316914,
+        8026308934685257317,
+        8532478930910015599,
+        3275079497328897381,
+        8028901282538681967,
+        3270021742967678323,
+        14198
+      ],
+      "supported_features": []
+    },
+    {
+      "code": 13,
+      "composite_core_code": 8,
+      "kind": 2,
+      "name": "hepta.hia.composite.v4",
+      "packed": [
+        22,
+        7595371767660569960,
+        8317990652099112545,
+        57682189186153
+      ],
+      "profile": "nominal-partial-records-parameter-field-loan-returns-over-closed-ssa-v8",
+      "profile_sha256": "adf041794d0d14d2a3f3c6974bffdbc11cec70987f5d214015c6b1f444b0bc07",
+      "profile_words": [
+        3273098156034584430,
+        3273098134744621424,
+        3275071796686316914,
+        7310579615589884272,
+        3270858412193623410,
+        8387235420498390892,
+        7311153286083408501,
+        7234315298837572978,
+        15892535976358701
+      ],
+      "supported_features": []
+    }
+  ],
+  "unknown_sentinel": 0,
+  "wire_name_max_bytes": 24,
+  "wire_padding": "zero to three little-endian u64 words"
+}
