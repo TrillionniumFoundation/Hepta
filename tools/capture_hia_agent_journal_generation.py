@@ -59,6 +59,23 @@ REQUIRED_INPUTS = frozenset((
     'hepta/hia_json_preflight.py',
     'hepta/hia_schema.py',
 ))
+ASSEMBLY_SCHEMA = 'hepta.hia.assembly-core-source-capture.v1'
+ASSEMBLY_SOURCES = ('examples/hia_bootstrap/assembly_core_frontend.hepta',)
+ASSEMBLY_AUTHORS = {
+    ASSEMBLY_SOURCES[0]: 'tools/generate_hia_assembly_core_frontend.py',
+}
+ASSEMBLY_OUTPUT_NAMES = {ASSEMBLY_SOURCES[0]: 'assembly_core_frontend.hepta'}
+ASSEMBLY_SUCCESS_NAME = 'ASSEMBLY_CORE_GENERATION.json'
+ASSEMBLY_FAILURE_NAME = 'ASSEMBLY_CORE_GENERATION_FAILURE.json'
+ASSEMBLY_REQUIRED_INPUTS = frozenset((
+    *ASSEMBLY_SOURCES, *ASSEMBLY_AUTHORS.values(), SELF, WORKFLOW,
+    'tools/generate_hia_assembly_v2_frontend.py',
+    'tools/generate_hia_json_preflight.py',
+    'tools/generate_hia_selfhost.py',
+    'hepta/hia_agent_assembly.py', 'hepta/hia_program.py',
+))
+
+
 STAMP_FIELDS = ('st_dev', 'st_ino', 'st_mode', 'st_nlink', 'st_uid',
                 'st_gid', 'st_size', 'st_mtime_ns', 'st_ctime_ns')
 
@@ -351,10 +368,168 @@ def capture(root, output, context):
         raise
 
 
+def capture_assembly_core(root, output, context):
+    require(type(context) is dict and set(context) <= {
+        'GITHUB_REPOSITORY', 'GITHUB_SHA', 'GITHUB_WORKFLOW', 'GITHUB_JOB',
+        'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'GITHUB_REF'},
+        'unknown CI observation field')
+    context = observed_context(context)
+    root = Path(os.path.abspath(root))
+    output = Path(os.path.abspath(output))
+    unaliased(root)
+    unaliased(output)
+    require(root.is_dir() and not output.is_relative_to(root),
+            'assembly Core evidence must be outside the original source tree')
+    output.mkdir(mode=0o700, parents=False, exist_ok=False)
+    report = {
+        'schema': ASSEMBLY_SCHEMA, 'status': 'STARTED', 'ci_environment_observation': context,
+        'scope': {
+            'diagnostic_only': True, 'qualification_granted': False,
+            'author_invoked_by_capture': False, 'compiler_invoked_by_capture': False,
+            'project_imported_by_capture': False, 'assembly_parsed_by_capture': False,
+            'input_observation_is_after_original_author_loop': True,
+            'runtime_import_trace_claimed': False, 'original_source_rewritten': False,
+            'six_schema_capture_changed': False,
+            'catalog_capture_changed': False, 'sourcekit_capture_changed': False,
+            'original_ci_log_required_for_author_invocation': True,
+        },
+    }
+    observations, retained, retained_identities = {}, {}, {}
+    try:
+        support_raw, support_stamp = capture_regular(root / SUPPORT, MEMBER_LIMIT)
+        require(support_raw, 'empty original support')
+        files, inputs = source_domain(support_raw)
+        require(ASSEMBLY_REQUIRED_INPUTS <= set(files)
+                and ASSEMBLY_REQUIRED_INPUTS - set(ASSEMBLY_SOURCES) <= set(inputs),
+                'original support omits a required assembly Core author input')
+        # Admit the complete input group by declared physical sizes before
+        # reading any of its Python/catalog/workflow bodies.
+        total, admitted = len(support_raw), {}
+        for name in inputs:
+            path = root / name
+            unaliased(path)
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                    and 0 <= info.st_size <= SOURCE_LIMIT,
+                    'original assembly Core input exceeds custody or individual bound')
+            total += info.st_size
+            admitted[name] = stamp(info)
+        generated_admitted = {}
+        for name in ASSEMBLY_SOURCES:
+            path = root / name
+            unaliased(path)
+            info = path.lstat()
+            require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                    and 0 < info.st_size <= MEMBER_LIMIT,
+                    'complete assembly Core original exceeds its source bound')
+            generated_admitted[name] = stamp(info)
+            total += info.st_size
+        require(total <= INPUT_TOTAL_LIMIT,
+                'complete assembly Core input observation exceeds its bound')
+        observations[SUPPORT] = {
+            'pin': pin(support_raw), 'stamp': support_stamp, 'limit': MEMBER_LIMIT}
+        input_pins = {}
+        for name in inputs:
+            raw, identity = capture_regular(root / name, SOURCE_LIMIT, admitted[name])
+            require(hashlib.sha256(raw).hexdigest() == files[name],
+                    'original support-bound input differs: ' + name)
+            observations[name] = {'pin': pin(raw), 'stamp': identity, 'limit': SOURCE_LIMIT}
+            input_pins[name] = {**pin(raw), 'stamp': stamp_document(identity)}
+        generated_raw, generated_sources, generated_pins = {}, {}, {}
+        for name in ASSEMBLY_SOURCES:
+            raw, identity = capture_regular(root / name, MEMBER_LIMIT, generated_admitted[name])
+            require(raw, 'empty assembly Core authored source')
+            raw_pin = pin(raw)
+            observations[name] = {'pin': raw_pin, 'stamp': identity, 'limit': MEMBER_LIMIT}
+            generated_raw[ASSEMBLY_OUTPUT_NAMES[name]] = raw
+            generated_sources[name] = {
+                'retained_path': ASSEMBLY_OUTPUT_NAMES[name], 'author_path': ASSEMBLY_AUTHORS[name],
+                **raw_pin, 'stamp': stamp_document(identity),
+                'declared_tracked_sha256': files[name],
+                'same_as_declared_tracked_source': raw_pin['sha256'] == files[name],
+            }
+            generated_pins[ASSEMBLY_OUTPUT_NAMES[name]] = {
+                'source_path': name, 'author_path': ASSEMBLY_AUTHORS[name], **raw_pin}
+        manifest = {
+            'schema': 'hepta.hia.assembly-core-post-generation-inputs.v1',
+            'support': pin(support_raw), 'support_declared_member_count': len(files),
+            'observation_domain': 'all support-declared hepta/tools Python plus catalog and workflow',
+            'observed_input_count': len(input_pins), 'files': input_pins,
+            'catalog': input_pins[CATALOG],
+            'authors': {name: input_pins[name] for name in ASSEMBLY_AUTHORS.values()},
+            'generated_sources': generated_sources,
+            'ci_environment_observation': context,
+            'runtime_import_trace_claimed': False,
+        }
+        manifest_raw = encoded(manifest)
+        report.update(
+            input_manifest={'path': 'INPUT_SOURCE_MANIFEST.json', **pin(manifest_raw)},
+            generated=generated_pins, required_original_count=len(ASSEMBLY_SOURCES),
+            catalog=observations[CATALOG]['pin'],
+            authors={name: observations[name]['pin'] for name in ASSEMBLY_AUTHORS.values()},
+            support=pin(support_raw),
+            source_declared_sha256={name: files[name] for name in ASSEMBLY_SOURCES},
+            same_as_declared_tracked_sources={
+                name: generated_sources[name]['same_as_declared_tracked_source'] for name in ASSEMBLY_SOURCES},
+            original_support_inputs_rechecked=True, complete_originals_rechecked=True,
+            status='CAPTURED_COMPLETE_ORIGINALS')
+        report_raw = encoded(report)
+        group = {**generated_raw, 'INPUT_SOURCE_MANIFEST.json': manifest_raw,
+                 ASSEMBLY_SUCCESS_NAME: report_raw}
+        require(all(0 < len(raw) <= MEMBER_LIMIT for raw in group.values())
+                and sum(map(len, group.values())) <= RETAINED_TOTAL_LIMIT,
+                'complete assembly Core evidence group exceeds its existing retention bounds')
+        recheck_inputs(root, observations)
+        for name in (*ASSEMBLY_OUTPUT_NAMES.values(), 'INPUT_SOURCE_MANIFEST.json'):
+            retained_identities[name] = write_new(output / name, group[name])
+            retained[name] = group[name]
+        recheck_inputs(root, observations)
+        recheck_retained(output, retained, retained_identities)
+        retained_identities[ASSEMBLY_SUCCESS_NAME] = write_new(output / ASSEMBLY_SUCCESS_NAME, report_raw)
+        retained[ASSEMBLY_SUCCESS_NAME] = report_raw
+        recheck_retained(output, retained, retained_identities)
+        recheck_inputs(root, observations)
+        return report
+    except BaseException as error:
+        failure = {
+            'schema': ASSEMBLY_SCHEMA, 'status': 'FAILED', 'diagnostic_only': True,
+            'qualification_granted': False, 'diagnostic_ready': False,
+            'error': {'type': type(error).__name__, 'message': str(error)},
+            'retained': {name: pin(raw) for name, raw in retained.items()},
+            'ci_environment_observation': context,
+        }
+        failure_raw = encoded(failure)
+        if len(failure_raw) <= MEMBER_LIMIT:
+            write_new(output / ASSEMBLY_FAILURE_NAME, failure_raw)
+        raise
+
+
+def assembly_core_main(output):
+    try:
+        report = capture_assembly_core(Path(__file__).resolve().parents[1], output,
+                                       observed_context(os.environ))
+    except Exception as error:
+        print(json.dumps({'schema': ASSEMBLY_SCHEMA, 'diagnostic_ready': False,
+                          'status': 'HOLD', 'error_type': type(error).__name__},
+                         sort_keys=True))
+        return 1
+    print(json.dumps({
+        'schema': ASSEMBLY_SCHEMA, 'diagnostic_ready': True, 'status': report['status'],
+        'generated': report['generated'], 'input_manifest': report['input_manifest'],
+        'generation_receipt': {'path': ASSEMBLY_SUCCESS_NAME, **pin(encoded(report))},
+        'ci_environment_observation': report['ci_environment_observation'],
+        'qualification_granted': False}, sort_keys=True))
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--assembly-core-frontend', action='store_true',
+                        help='retain only the already-generated assembly Core frontend')
     arguments = parser.parse_args(argv)
+    if arguments.assembly_core_frontend:
+        return assembly_core_main(arguments.output)
     try:
         report = capture(Path(__file__).resolve().parents[1], arguments.output,
                          observed_context(os.environ))

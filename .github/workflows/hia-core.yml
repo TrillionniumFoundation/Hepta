@@ -119,6 +119,7 @@ jobs:
             fi
           done
           python -B tools/capture_hia_agent_journal_generation.py --output "$RUNNER_TEMP/hia-agent-schema-authors/journal-generation"
+          python -B tools/capture_hia_agent_journal_generation.py --assembly-core-frontend --output "$RUNNER_TEMP/hia-assembly-core-authors"
           git diff --exit-code
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
@@ -143,6 +144,7 @@ jobs:
             ${{ runner.temp }}/hia-current-mcp-authors
             ${{ runner.temp }}/hia-agent-schema-authors
             ${{ runner.temp }}/hia-source-build-v2-authors
+            ${{ runner.temp }}/hia-assembly-core-authors
           if-no-files-found: warn
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
       - run: git diff --exit-code

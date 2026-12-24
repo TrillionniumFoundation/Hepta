@@ -21,7 +21,7 @@ from tests import test_hia_assembly_workspace_native as _workspace_controls
 from hepta.hia_program import HIAProgramRejected, verify_program
 from tools.generate_hia_assembly_core_frontend import SOURCE_PATH, document
 from tools.qualify_hia_selfhost import build_seed, compile_stage, _require_native_loader_host
-from tests.test_hia_assembly_v2 import SOURCE as V2
+from tests.test_hia_assembly_v2 import SOURCE as V2, function_header_whitespace_cases
 from tests.test_hia_agent_assembly import SOURCE as V1, v6
 from tests.test_hia_program import arithmetic, joined_loan_program, resource_program
 
@@ -109,6 +109,31 @@ class AssemblyCoreNativeTests(unittest.TestCase):
                         verify_program(actual)
                 else:
                     self.assertEqual(verify_program(actual).canonical_bytes, expected.canonical_bytes)
+
+        cases = list(function_header_whitespace_cases())
+        expected = {}
+        for label, raw, accepted, _ in cases:
+            if accepted:
+                with self.subTest(function_header=label):
+                    expected[label] = assemble_program(raw).canonical_bytes
+                    actual = self.assert_same(raw)
+                    self.assertEqual(verify_program(actual).canonical_bytes, expected[label])
+        with self.selected(), patch('hepta.hia_agent_assembly._parse_assembly_document',
+                side_effect=AssertionError('host parser entered native function-header admission')):
+            for label, raw, accepted, _ in cases:
+                with self.subTest(function_header=label):
+                    if accepted:
+                        core, mapping = assemble_program_with_map(raw)
+                        self.assertEqual(core.canonical_bytes, expected[label])
+                        self.assertEqual(mapping['source_sha256'], sha256(raw).hexdigest())
+                    else:
+                        for parser in (self.frontend.render, assemble_program):
+                            with self.subTest(parser=parser.__name__):
+                                with self.assertRaises(HIAAssemblyRejected) as refused:
+                                    parser(raw)
+                                self.assertEqual(refused.exception.code, 'E_HIA_ASSEMBLY')
+                                self.assertEqual(refused.exception.phase, 'syntax')
+                                self.assertEqual(refused.exception.line, 3)
 
     def test_borrow_move_effects_cfg_and_semantic_refusals_remain_core_owned(self):
         for source in (render_assembly(v6(arithmetic('int.add.checked','u8'))),

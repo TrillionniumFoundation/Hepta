@@ -788,5 +788,381 @@ class JournalOriginalCaptureDataTests(unittest.TestCase):
 
 
 
+class AssemblyCoreOriginalCaptureDataTests(unittest.TestCase):
+    def fixture(self, parent):
+        from hashlib import sha256
+        from tools import capture_hia_agent_journal_generation as capture
+        root = parent / 'source'
+        root.mkdir()
+        originals = {}
+        names = capture.REQUIRED_INPUTS | capture.ASSEMBLY_REQUIRED_INPUTS | {
+            'hepta/__init__.py', 'hepta/assembly_dependency.py', 'docs/unrelated.txt'}
+        for name in sorted(names):
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = (('complete original input: ' + name + '\n').encode()
+                   if name != 'hepta/__init__.py' else b'')
+            if name == capture.CATALOG:
+                raw = b'{"integer":18446744073709551615,"catalog":"original"}\n'
+            path.write_bytes(raw)
+            originals[name] = raw
+        support = {
+            'schema': 'hepta.hia.selfhost-core-support.v1', 'profile': capture.PROFILE,
+            'source_identity': {
+                'files': {name: sha256(raw).hexdigest() for name, raw in originals.items()}}}
+        support_raw = (json.dumps(support, sort_keys=True) + '\n').encode()
+        (root / capture.SUPPORT).write_bytes(support_raw)
+        originals[capture.SUPPORT] = support_raw
+        source = capture.ASSEMBLY_SOURCES[0]
+        # Opaque bytes demonstrate that capture is not a parser or source author.
+        originals[source] = b'complete authored frontend\r\n\xc2\xa0\x00\xff\n'
+        (root / source).write_bytes(originals[source])
+        return capture, root, parent / 'assembly-evidence', support, originals
+
+    def assert_failed_only(self, capture, output):
+        self.assertFalse((output / capture.ASSEMBLY_SUCCESS_NAME).exists())
+        failure = json.loads((output / capture.ASSEMBLY_FAILURE_NAME).read_bytes())
+        self.assertEqual(failure['status'], 'FAILED')
+        self.assertIs(failure['diagnostic_ready'], False)
+        self.assertIs(failure['qualification_granted'], False)
+        return failure
+
+    def test_assembly_capture_retains_one_original_full_inputs_and_unique_ready(self):
+        import io
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as temporary:
+            capture, root, output, support, originals = self.fixture(Path(temporary))
+            source = capture.ASSEMBLY_SOURCES[0]
+            member = capture.ASSEMBLY_OUTPUT_NAMES[source]
+            author = capture.ASSEMBLY_AUTHORS[source]
+            before = {name: capture.stamp((root / name).lstat()) for name in originals}
+            reads = []
+            original_read = capture.capture_regular
+
+            def observed(path, limit, expected=None):
+                reads.append(path)
+                return original_read(path, limit, expected)
+
+            context = {'GITHUB_SHA': 'a' * 40, 'GITHUB_RUN_ID': '17', 'GITHUB_RUN_ATTEMPT': '1'}
+            stdout = io.StringIO()
+            with mock.patch.object(capture, '__file__', str(root / capture.SELF)), \
+                    mock.patch.object(capture, 'capture_regular', side_effect=observed), \
+                    mock.patch.object(capture, 'capture', side_effect=AssertionError('old capture entered')), \
+                    mock.patch.dict(capture.os.environ, context, clear=True), \
+                    mock.patch('sys.stdout', stdout):
+                self.assertEqual(capture.main([
+                    '--assembly-core-frontend', '--output', str(output)]), 0)
+            result_raw = (output / capture.ASSEMBLY_SUCCESS_NAME).read_bytes()
+            result = json.loads(result_raw)
+            manifest_raw = (output / 'INPUT_SOURCE_MANIFEST.json').read_bytes()
+            manifest = json.loads(manifest_raw)
+            self.assertEqual(result['schema'], capture.ASSEMBLY_SCHEMA)
+            self.assertEqual(result['status'], 'CAPTURED_COMPLETE_ORIGINALS')
+            self.assertEqual(result['required_original_count'], 1)
+            self.assertEqual(set(result['generated']), {member})
+            self.assertEqual(result['generated'][member], {
+                'source_path': source, 'author_path': author,
+                'bytes': len(originals[source]), 'sha256': sha256(originals[source]).hexdigest()})
+            self.assertEqual((output / member).read_bytes(), originals[source])
+            self.assertEqual(set(manifest['generated_sources']), {source})
+            self.assertEqual(set(manifest['authors']), {author})
+            self.assertEqual(manifest['generated_sources'][source]['declared_tracked_sha256'],
+                             support['source_identity']['files'][source])
+            self.assertIs(manifest['generated_sources'][source]['same_as_declared_tracked_source'],
+                          False)
+            self.assertEqual(result['same_as_declared_tracked_sources'], {source: False})
+            expected = {name for name in support['source_identity']['files']
+                        if name.endswith('.py') and name.startswith(('hepta/', 'tools/'))}
+            expected.update((capture.CATALOG, capture.WORKFLOW))
+            self.assertEqual(set(manifest['files']), expected)
+            self.assertEqual(manifest['observed_input_count'], len(expected))
+            self.assertEqual(manifest['files']['hepta/__init__.py']['bytes'], 0)
+            for name, row in manifest['files'].items():
+                self.assertEqual(row['bytes'], len(originals[name]))
+                self.assertEqual(row['sha256'], sha256(originals[name]).hexdigest())
+                self.assertEqual(set(row['stamp']), set(capture.STAMP_FIELDS))
+            self.assertEqual(manifest['authors'][author], manifest['files'][author])
+            self.assertTrue(all(root / name not in reads for name in capture.SOURCES))
+            self.assertEqual({path.name for path in output.iterdir()},
+                             {member, 'INPUT_SOURCE_MANIFEST.json', capture.ASSEMBLY_SUCCESS_NAME})
+            self.assertTrue(all(path.stat().st_mode & 0o777 == 0o400 for path in output.iterdir()))
+            self.assertTrue(all(path.stat().st_size <= 1 << 20 for path in output.iterdir()))
+            self.assertLessEqual(sum(path.stat().st_size for path in output.iterdir()), 2 << 20)
+            self.assertEqual({name: (root / name).read_bytes() for name in originals}, originals)
+            self.assertEqual({name: capture.stamp((root / name).lstat()) for name in originals}, before)
+            for key in ('qualification_granted', 'author_invoked_by_capture',
+                        'compiler_invoked_by_capture', 'project_imported_by_capture',
+                        'assembly_parsed_by_capture', 'runtime_import_trace_claimed',
+                        'original_source_rewritten', 'six_schema_capture_changed',
+                        'catalog_capture_changed', 'sourcekit_capture_changed'):
+                self.assertIs(result['scope'][key], False)
+            self.assertIs(result['scope']['input_observation_is_after_original_author_loop'], True)
+            self.assertIs(result['scope']['original_ci_log_required_for_author_invocation'], True)
+            ready = [json.loads(line) for line in stdout.getvalue().splitlines()]
+            self.assertEqual(ready, [{
+                'schema': capture.ASSEMBLY_SCHEMA, 'diagnostic_ready': True,
+                'status': result['status'], 'generated': result['generated'],
+                'input_manifest': {'path': 'INPUT_SOURCE_MANIFEST.json',
+                    'bytes': len(manifest_raw), 'sha256': sha256(manifest_raw).hexdigest()},
+                'generation_receipt': {'path': capture.ASSEMBLY_SUCCESS_NAME,
+                    'bytes': len(result_raw), 'sha256': sha256(result_raw).hexdigest()},
+                'ci_environment_observation': context, 'qualification_granted': False}])
+
+    def test_assembly_capture_binds_required_authors_and_every_observed_input(self):
+        paths = (
+            'examples/hia_bootstrap/assembly_core_frontend.hepta',
+            'tools/generate_hia_assembly_core_frontend.py',
+            'tools/generate_hia_assembly_v2_frontend.py',
+            'tools/generate_hia_json_preflight.py', 'tools/generate_hia_selfhost.py')
+        for name in paths:
+            with self.subTest(missing=name), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, support, _originals = self.fixture(Path(temporary))
+                del support['source_identity']['files'][name]
+                (root / capture.SUPPORT).write_text(json.dumps(support))
+                with self.assertRaises(ValueError):
+                    capture.capture_assembly_core(root, output, {})
+                self.assert_failed_only(capture, output)
+                self.assertEqual({path.name for path in output.iterdir()},
+                                 {capture.ASSEMBLY_FAILURE_NAME})
+        for name in (*paths[1:], 'hepta/assembly_dependency.py',
+                     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json', '.github/workflows/hia-core.yml',
+                     'tools/capture_hia_agent_journal_generation.py'):
+            with self.subTest(changed=name), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                (root / name).write_bytes(originals[name] + b'changed input')
+                with self.assertRaisesRegex(ValueError, 'support-bound input differs'):
+                    capture.capture_assembly_core(root, output, {})
+                self.assert_failed_only(capture, output)
+                self.assertEqual({path.name for path in output.iterdir()},
+                                 {capture.ASSEMBLY_FAILURE_NAME})
+
+    def test_assembly_capture_rejects_existing_inside_and_aliased_destinations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            capture, root, output, _support, _originals = self.fixture(Path(temporary))
+            output.mkdir()
+            original = output / 'assembly_core_frontend.hepta'
+            original.write_bytes(b'keep existing original')
+            with self.assertRaises(FileExistsError):
+                capture.capture_assembly_core(root, output, {})
+            self.assertEqual(original.read_bytes(), b'keep existing original')
+            self.assertEqual({path.name for path in output.iterdir()}, {original.name})
+            inside = root / 'new-evidence'
+            with self.assertRaisesRegex(ValueError, 'outside the original source tree'):
+                capture.capture_assembly_core(root, inside, {})
+            self.assertFalse(inside.exists())
+            target = Path(temporary) / 'real-parent'
+            target.mkdir()
+            alias = Path(temporary) / 'aliased-parent'
+            alias.symlink_to(target, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'traverses a symlink'):
+                capture.capture_assembly_core(root, alias / 'new-evidence', {})
+            self.assertEqual(list(target.iterdir()), [])
+
+    def test_assembly_capture_refuses_symlink_hardlink_and_fifo_inputs(self):
+        for kind in ('symlink', 'hardlink', 'fifo'):
+            for name in ('examples/hia_bootstrap/assembly_core_frontend.hepta',
+                         'tools/generate_hia_assembly_core_frontend.py',
+                         'hepta/assembly_dependency.py'):
+                with self.subTest(kind=kind, name=name), tempfile.TemporaryDirectory() as temporary:
+                    capture, root, output, _support, originals = self.fixture(Path(temporary))
+                    path = root / name
+                    path.unlink()
+                    outside = Path(temporary) / 'replacement'
+                    outside.write_bytes(originals[name])
+                    if kind == 'symlink':
+                        path.symlink_to(outside)
+                    elif kind == 'hardlink':
+                        os.link(outside, path)
+                    else:
+                        os.mkfifo(path)
+                    with self.assertRaises(ValueError):
+                        capture.capture_assembly_core(root, output, {})
+                    self.assert_failed_only(capture, output)
+                    self.assertEqual({path.name for path in output.iterdir()},
+                                     {capture.ASSEMBLY_FAILURE_NAME})
+
+    def test_assembly_capture_enforces_member_and_whole_group_boundaries(self):
+        from contextlib import ExitStack
+        for kind in ('empty', 'next_byte', 'input_total'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, _originals = self.fixture(Path(temporary))
+                self.assertEqual(capture.MEMBER_LIMIT, 1 << 20)
+                self.assertEqual(capture.RETAINED_TOTAL_LIMIT, 2 << 20)
+                source = capture.ASSEMBLY_SOURCES[0]
+                if kind != 'input_total':
+                    (root / source).write_bytes(b'' if kind == 'empty' else b'x' * ((1 << 20) + 1))
+                reads = []
+                original_read = capture.capture_regular
+
+                def observed(path, limit, expected=None):
+                    reads.append(path)
+                    return original_read(path, limit, expected)
+
+                with ExitStack() as scope:
+                    scope.enter_context(mock.patch.object(capture, 'capture_regular', side_effect=observed))
+                    if kind == 'input_total':
+                        scope.enter_context(mock.patch.object(capture, 'INPUT_TOTAL_LIMIT', 1))
+                    with self.assertRaises(ValueError):
+                        capture.capture_assembly_core(root, output, {})
+                self.assertEqual([path for path in reads if path.is_relative_to(root)],
+                                 [root / capture.SUPPORT])
+                self.assert_failed_only(capture, output)
+                self.assertEqual({path.name for path in output.iterdir()},
+                                 {capture.ASSEMBLY_FAILURE_NAME})
+        with tempfile.TemporaryDirectory() as temporary:
+            capture, root, output, _support, _originals = self.fixture(Path(temporary))
+            source = capture.ASSEMBLY_SOURCES[0]
+            raw = b'x' * (1 << 20)
+            (root / source).write_bytes(raw)
+            result = capture.capture_assembly_core(root, output, {})
+            self.assertEqual(result['status'], 'CAPTURED_COMPLETE_ORIGINALS')
+            self.assertEqual((output / capture.ASSEMBLY_OUTPUT_NAMES[source]).read_bytes(), raw)
+        for excess in (0, 1):
+            with self.subTest(group_excess=excess), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                original_encode = capture.encoded
+                manifest_size, group_size = [], []
+
+                def bounded_encoding(value):
+                    raw = original_encode(value)
+                    if value.get('schema') == 'hepta.hia.assembly-core-post-generation-inputs.v1':
+                        manifest_size.append(len(raw))
+                    if (value.get('schema') == capture.ASSEMBLY_SCHEMA
+                            and value.get('status') == 'CAPTURED_COMPLETE_ORIGINALS'):
+                        self.assertEqual(len(manifest_size), 1)
+                        size = len(originals[capture.ASSEMBLY_SOURCES[0]]) + manifest_size[0] + len(raw)
+                        group_size.append(size)
+                        capture.RETAINED_TOTAL_LIMIT = size - excess
+                    return raw
+
+                with mock.patch.object(capture, 'RETAINED_TOTAL_LIMIT', 2 << 20), \
+                        mock.patch.object(capture, 'encoded', side_effect=bounded_encoding):
+                    if excess:
+                        with self.assertRaisesRegex(ValueError, 'evidence group exceeds'):
+                            capture.capture_assembly_core(root, output, {})
+                        self.assert_failed_only(capture, output)
+                        self.assertEqual({path.name for path in output.iterdir()},
+                                         {capture.ASSEMBLY_FAILURE_NAME})
+                    else:
+                        result = capture.capture_assembly_core(root, output, {})
+                        self.assertEqual(result['status'], 'CAPTURED_COMPLETE_ORIGINALS')
+                        self.assertEqual(sum(path.stat().st_size for path in output.iterdir()),
+                                         group_size[0])
+                    self.assertEqual(len(group_size), 1)
+                self.assertEqual(capture.RETAINED_TOTAL_LIMIT, 2 << 20)
+
+    def test_assembly_capture_rechecks_predeclared_inode_before_body_read(self):
+        for name in ('tools/generate_hia_assembly_core_frontend.py',
+                     'examples/hia_bootstrap/assembly_core_frontend.hepta'):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                original_capture = capture.capture_regular
+                original_read = os.read
+                changed, entered, reads = [], [], []
+                target = root / name
+
+                def observed_read(descriptor, size):
+                    if entered:
+                        reads.append(descriptor)
+                    return original_read(descriptor, size)
+
+                def replaced(path, limit, expected=None):
+                    if path == target and expected is not None and not changed:
+                        replacement = Path(temporary) / 'same-bytes-replacement'
+                        replacement.write_bytes(originals[name])
+                        os.replace(replacement, target)
+                        changed.append(True)
+                        entered.append(True)
+                        try:
+                            return original_capture(path, limit, expected)
+                        finally:
+                            entered.clear()
+                    return original_capture(path, limit, expected)
+
+                with mock.patch.object(capture, 'capture_regular', side_effect=replaced), \
+                        mock.patch.object(capture.os, 'read', side_effect=observed_read):
+                    with self.assertRaisesRegex(ValueError, 'complete group admission'):
+                        capture.capture_assembly_core(root, output, {})
+                self.assertEqual(changed, [True])
+                self.assertEqual(reads, [])
+                self.assert_failed_only(capture, output)
+
+    def test_assembly_capture_late_failure_or_interrupt_has_no_ready(self):
+        import io
+        kinds = ('input_after_write', 'source_after_write', 'retained_after_write',
+                 'retained_replaced', 'source_after_success', 'report_after_success',
+                 'write_error', 'interrupt')
+        for kind in kinds:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                capture, root, output, _support, originals = self.fixture(Path(temporary))
+                source = capture.ASSEMBLY_SOURCES[0]
+                member = capture.ASSEMBLY_OUTPUT_NAMES[source]
+                author = capture.ASSEMBLY_AUTHORS[source]
+                original_write = capture.write_new
+                changed = []
+
+                def fault(path, raw):
+                    if kind == 'write_error' and path.name == member:
+                        raise OSError('original evidence write failed')
+                    if kind == 'interrupt' and path.name == member:
+                        raise KeyboardInterrupt('original evidence interrupted')
+                    identity = original_write(path, raw)
+                    if path.name == member and not changed:
+                        if kind == 'input_after_write':
+                            (root / author).write_bytes(originals[author] + b'late input change')
+                            changed.append(True)
+                        elif kind == 'source_after_write':
+                            (root / source).write_bytes(originals[source] + b'late original change')
+                            changed.append(True)
+                        elif kind == 'retained_after_write':
+                            path.chmod(0o600)
+                            try:
+                                path.write_bytes(raw + b'late retained change')
+                            finally:
+                                path.chmod(0o400)
+                            changed.append(True)
+                        elif kind == 'retained_replaced':
+                            replacement = Path(temporary) / 'same-bytes-retained'
+                            replacement.write_bytes(raw)
+                            replacement.chmod(0o400)
+                            os.replace(replacement, path)
+                            changed.append(True)
+                    if path.name == capture.ASSEMBLY_SUCCESS_NAME:
+                        if kind == 'source_after_success':
+                            (root / source).write_bytes(originals[source] + b'after success record')
+                            changed.append(True)
+                        elif kind == 'report_after_success':
+                            path.chmod(0o600)
+                            try:
+                                path.write_bytes(raw + b'changed report')
+                            finally:
+                                path.chmod(0o400)
+                            changed.append(True)
+                    return identity
+
+                stdout = io.StringIO()
+                with mock.patch.object(capture, '__file__', str(root / capture.SELF)), \
+                        mock.patch.object(capture, 'write_new', side_effect=fault), \
+                        mock.patch('sys.stdout', stdout):
+                    if kind == 'interrupt':
+                        with self.assertRaises(KeyboardInterrupt):
+                            capture.main(['--assembly-core-frontend', '--output', str(output)])
+                        self.assertEqual(stdout.getvalue(), '')
+                    else:
+                        self.assertEqual(capture.main([
+                            '--assembly-core-frontend', '--output', str(output)]), 1)
+                        rows = [json.loads(line) for line in stdout.getvalue().splitlines()]
+                        self.assertEqual(len(rows), 1)
+                        self.assertIs(rows[0]['diagnostic_ready'], False)
+                        self.assertEqual(rows[0]['status'], 'HOLD')
+                        self.assertEqual(rows[0]['schema'], capture.ASSEMBLY_SCHEMA)
+                failure = json.loads((output / capture.ASSEMBLY_FAILURE_NAME).read_bytes())
+                self.assertEqual(failure['status'], 'FAILED')
+                self.assertIs(failure['diagnostic_ready'], False)
+                self.assertIs(failure['qualification_granted'], False)
+                self.assertEqual((output / capture.ASSEMBLY_SUCCESS_NAME).exists(),
+                                 kind in ('source_after_success', 'report_after_success'))
+
+
 if __name__ == '__main__':
     unittest.main()
