@@ -1,0 +1,5 @@
+# Original ELF relocation refusal: optimized raw parser tail relay
+
+Attempted detached public scalar ABI relay from independently validated optimized raw_finish to existing native branch_byte. The ordinary HIA plan compiled and actually emitted 40 machine bytes identical to independent GNU reference, with two explicit PLT32 relocation requests. The original object reference validation rejected the second relocation: MachineObjectError: call relocation does not point to an E8 placeholder (it is explicit E9 tail transfer). No target object was qualified or written, no linker/loader or target execution, no alternative relocation attempted and no gate adjusted. The loop variant was not attempted after this first original refusal.
+
+This is a distinct concrete unresolved boundary when trying to compose the optimized finite parser and target byte planner in this explicit public tail-ABI form. The prior fused HIA source profile (#1915) and independently verified optimized finite raw step/finish (#1969) remain separate valid scope; do not treat the optimized tail relay as working. This receipt records the actual refusal only.
