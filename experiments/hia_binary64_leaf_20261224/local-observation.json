@@ -1,0 +1,285 @@
+{
+  "actual_layout_scope": "existing closed zero-import single-leaf ELF layout binder used only for byte/loader binding; historical layout label does not admit FP semantics",
+  "authority": "DENY_ALL",
+  "binding": {
+    "dynamic_binding": "NOW",
+    "dynamic_imports": [],
+    "effective_relro_vaddr": [
+      8192,
+      12288
+    ],
+    "entry_offset": 0,
+    "entry_symbol": "binary64_add_bits_v1",
+    "external_semantics": "no imported calls or loader hooks",
+    "final_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+    "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+    "linked_text_file_offset": 4096,
+    "linked_text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+    "linked_text_vaddr": 4096,
+    "object_sha256": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+    "relocations": []
+  },
+  "core_boundary": {
+    "f32": {
+      "accepted": false,
+      "reason": "E_HIA_TYPE: type is outside the closed primitive profile"
+    },
+    "f64": {
+      "accepted": false,
+      "reason": "E_HIA_TYPE: type is outside the closed primitive profile"
+    },
+    "u64": {
+      "accepted": true,
+      "core_sha256": "3d1253995696910e66a48dd595f3e9c4a6313bfa5c318ab5bad0a247ae502da9"
+    },
+    "vec4f32": {
+      "accepted": false,
+      "reason": "E_HIA_TYPE: type is outside the closed primitive profile"
+    }
+  },
+  "full_local_report_sha256": "bc5a9716fb82506bcf46354ce9a3d622f9404a42b3cd926e7f419cd8939f66ad",
+  "literal_oracle_controls": [
+    {
+      "expected_bits": "0x0",
+      "expected_status": 0,
+      "left": "0x0",
+      "right": "0x8000000000000000"
+    },
+    {
+      "expected_bits": "0x8000000000000000",
+      "expected_status": 0,
+      "left": "0x8000000000000000",
+      "right": "0x8000000000000000"
+    },
+    {
+      "expected_bits": "0x0",
+      "expected_status": 0,
+      "left": "0x3ff0000000000000",
+      "right": "0xbff0000000000000"
+    },
+    {
+      "expected_bits": "0x2",
+      "expected_status": 0,
+      "left": "0x1",
+      "right": "0x1"
+    },
+    {
+      "expected_bits": "0x10000000000000",
+      "expected_status": 0,
+      "left": "0xfffffffffffff",
+      "right": "0x1"
+    },
+    {
+      "expected_bits": "0x3ff0000000000000",
+      "expected_status": 0,
+      "left": "0x3ff0000000000000",
+      "right": "0x3ca0000000000000"
+    },
+    {
+      "expected_bits": "0x3ff0000000000002",
+      "expected_status": 0,
+      "left": "0x3ff0000000000001",
+      "right": "0x3ca0000000000000"
+    },
+    {
+      "expected_bits": "0x7ff0000000000000",
+      "expected_status": 0,
+      "left": "0x7fefffffffffffff",
+      "right": "0x7c90000000000000"
+    },
+    {
+      "expected_bits": "0x7fefffffffffffff",
+      "expected_status": 0,
+      "left": "0x7fefffffffffffff",
+      "right": "0x7c80000000000000"
+    },
+    {
+      "expected_bits": "0xfff0000000000000",
+      "expected_status": 0,
+      "left": "0xffefffffffffffff",
+      "right": "0xffefffffffffffff"
+    },
+    {
+      "expected_bits": "0x0",
+      "expected_status": 1,
+      "left": "0x7ff0000000000000",
+      "right": "0x0"
+    },
+    {
+      "expected_bits": "0x0",
+      "expected_status": 1,
+      "left": "0x0",
+      "right": "0x7ff0000000000001"
+    },
+    {
+      "expected_bits": "0x0",
+      "expected_status": 1,
+      "left": "0xfff8000000000000",
+      "right": "0x8000000000000000"
+    }
+  ],
+  "local_files_sha256": {
+    "actual-observations.json": "93c210700d89af9c11af5f181217872b1b0dc8328e32cb66b1d1c3976fa76c99",
+    "leaf.o": "2fb7bde712cb64d2ed6620a98b53047bf0bbb05ba8d7bad5f87e8c040d7c5c13",
+    "leaf.so": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+    "observer.so": "d638b7a3e661e49dfe915118fa88819d14d08b522263a68d7b9b9e369d953ce5",
+    "proof-queries.json": "458a6e3b9df09b0c580c097308862e70786d095d275eaa36626412a117358f9a",
+    "report.json": "bc5a9716fb82506bcf46354ce9a3d622f9404a42b3cd926e7f419cd8939f66ad"
+  },
+  "native": {
+    "bitwise_integer_oracle_all_equal": true,
+    "category_counts": {
+      "finite": 36570,
+      "finite_overflow_to_inf": 100,
+      "nonfinite_refusal": 4520,
+      "signed_negative_zero": 20,
+      "subnormal_result": 800
+    },
+    "executed_calls": 41090,
+    "input_pairs_including_repeated_literal_controls": 4109,
+    "mode_canaries": [
+      "0x1f80",
+      "0x3f80",
+      "0x5f80",
+      "0x7f80",
+      "0x9fc0",
+      "0x1f9f",
+      "0xdfff",
+      "0x0",
+      "0x6000",
+      "0x21f80"
+    ],
+    "mxcsr_all_modes_exact_restoration": true,
+    "mxcsr_mask": "0x2ffff",
+    "native_wall_ns": 280065394,
+    "observations_sha256": "93c210700d89af9c11af5f181217872b1b0dc8328e32cb66b1d1c3976fa76c99",
+    "observer_scope": "test-only independently compiled C SSE2 MXCSR observation, not emitted leaf or proof",
+    "observer_sha256": "d638b7a3e661e49dfe915118fa88819d14d08b522263a68d7b9b9e369d953ce5",
+    "sealed_linked_image_sha256": "9b7ee273dd6b5dd2148bdeb6095cac1acae6fadb37c18736a19c3fe17c095c4a",
+    "unique_input_pairs": 4098,
+    "unsupported_host_modes": []
+  },
+  "negative_controls": {
+    "bad-operand": {
+      "reason": "E_HIA_FP_LEAF: all-input refinement refused {\"adds\": 1, \"counterexample\": {\"incoming_mxcsr\": \"0\", \"left_bits\": \"14294425217273954172\", \"right_bits\": \"5071053180419178508\"}, \"query_sha256\": \"af4499453f49202d6fbb3c62314897f65d48c3b1df64ed8d4ddc070ba4499ea3\", \"ret_offset\": 96, \"solver\": \"sat\"}",
+      "refused": true,
+      "wall_ns": 87688126
+    },
+    "bad-stack-size": {
+      "reason": "E_HIA_FP_LEAF: private stack deallocation extent",
+      "refused": true,
+      "wall_ns": 1034962
+    },
+    "no-restore": {
+      "reason": "E_HIA_FP_LEAF: all-input refinement refused {\"adds\": 1, \"counterexample\": {\"incoming_mxcsr\": \"9\", \"left_bits\": \"12416424172660457472\", \"right_bits\": \"9223372036854775808\"}, \"query_sha256\": \"e058e9f508165528888b0599b3591ede676e74cc15c1587960ad3b73a7d802ec\", \"ret_offset\": 96, \"solver\": \"sat\"}",
+      "refused": true,
+      "wall_ns": 47863569
+    },
+    "trailing-byte": {
+      "reason": "E_HIA_FP_LEAF: unknown opcode at 105",
+      "refused": true,
+      "wall_ns": 98789
+    },
+    "truncated": {
+      "reason": "E_HIA_FP_LEAF: fall-through outside admitted text",
+      "refused": true,
+      "wall_ns": 41699617
+    },
+    "unknown-opcode": {
+      "reason": "E_HIA_FP_LEAF: unknown opcode at 77",
+      "refused": true,
+      "wall_ns": 113021
+    },
+    "wrong-exponent-guard": {
+      "reason": "E_HIA_FP_LEAF: all-input refinement refused {\"adds\": 1, \"counterexample\": {\"incoming_mxcsr\": \"0\", \"left_bits\": \"9223013209784233521\", \"right_bits\": \"14127792031061245952\"}, \"query_sha256\": \"94c9a8cc3403c149356bb10cc1f3d7a79e490339b17dfaf8454d78e54a41603f\", \"ret_offset\": 96, \"solver\": \"sat\"}",
+      "refused": true,
+      "wall_ns": 125599075
+    },
+    "wrong-mxcsr-rounding": {
+      "reason": "E_HIA_FP_LEAF: ADDSD requires exact masked RNE gradual profile",
+      "refused": true,
+      "wall_ns": 1079359
+    }
+  },
+  "ordinary_typed_core_accepted": false,
+  "proof": {
+    "all_bitpattern_inputs_under_modeled_semantics": true,
+    "assumptions": [
+      "x86-64 SysV caller valid private writable 16-byte frame below return address; input GPRs are exact bitpatterns; caller-clobbered XMM/GPRs may change.",
+      "SSE2 ADDSD modeled IEEE binary64 RNE with all exception masks and gradual underflow; only finite inputs execute it.",
+      "Incoming MXCSR must be hardware-valid (including any supported extension bits); all 32 saved bits restored symbolically, internal exception flags unconstrained.",
+      "No signals, hardware faults, external concurrent FP environment mutation, side-channel or other ISA paths modeled; independent decoder and exact pinned Z3 trusted."
+    ],
+    "authority": "DENY_ALL",
+    "instruction_count": 25,
+    "ordinary_typed_core_accepted": false,
+    "paths": [
+      {
+        "adds": 1,
+        "query_sha256": "cab990f6c207bba6c6a233718bfee18fe4bb2c2f563a13d3f5c4042473397cff",
+        "ret_offset": 96,
+        "solver": "unsat"
+      },
+      {
+        "adds": 0,
+        "query_sha256": "8ce77d8a5a029369766c4ab7615b875df890635c7913037b813390b84e2cca40",
+        "ret_offset": 104,
+        "solver": "unsat"
+      },
+      {
+        "adds": 0,
+        "query_sha256": "4fbff1d0d82d37fdd3e5f90bacaf1dcc71e495e5421e6b71506b87dab5352f51",
+        "ret_offset": 104,
+        "solver": "unsat"
+      }
+    ],
+    "return_partition": {
+      "query_sha256": "587bbe5209d2bd24b9597d4601ad64fa6f3ae182ec7e66dc25359244b9fc7c9b",
+      "solver": "unsat"
+    },
+    "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.proof",
+    "solver_version": "4.15.4",
+    "text_sha256": "da7e9a4e623072f52ac5537b4b1f74ec4c38ac7282ab8578188e391012fe9696",
+    "whole_isa_or_program_safety_proved": false
+  },
+  "proof_queries_file_sha256": "458a6e3b9df09b0c580c097308862e70786d095d275eaa36626412a117358f9a",
+  "schema": "hepta.hia.experimental.x86_64.binary64-add-finite-rne.v1.qualification",
+  "source": {
+    "experiment_sha256": {
+      "emit.py": "75459e5909f840a8429bfe8e33544df2b7e2503eb1ff1612f0e338e81fab658f",
+      "observer.c": "8557359245fd28824e8fbe839399bd674ab8c2a4e49617a5ce062a1ddd0b29a4",
+      "qualify.py": "2f38991ec41e8e3c319f724d497b15f3c3e2539a389aa16191702c7405593b19",
+      "verify.py": "9e805f10fbe003c4eb2a84b806699de505753b63771336f720fa2dca0201ae15"
+    },
+    "head": "804e19ddb20f96d9b4bcc5eac35ea0e561ba8701",
+    "tree": "616a1b9363df3b7d2a8a5d613d056f506a82f495"
+  },
+  "source_checks": {
+    "current_author_contract": "PASS",
+    "language_registry": "PASS",
+    "selfhost_support_source_files": 2113
+  },
+  "status": "completed",
+  "target": "x86_64-unknown-linux-gnu",
+  "upstream_ndu_math": {
+    "f64_test_source_files": [
+      "covariance_tests.rs",
+      "z_conversion_tests.rs"
+    ],
+    "original_recursive_utility": "FixedQ32 integer checked ties-even",
+    "production_f64_source_files": [
+      "conditional_moments.rs",
+      "covariance_profile.rs",
+      "covariance.rs",
+      "z_conversion.rs"
+    ],
+    "scope": "broader f64 moment/covariance/solve and conversion\u2014not implemented by this leaf",
+    "source_commit": "8e52e1187f47f6d4edc8d942fc7cb7eca4bc447d"
+  },
+  "wall_ns": 859297399,
+  "whole_fp_isa_or_program_safety_proved": false,
+  "wrong_linked_image": {
+    "reason": "E_HIA_SAFE_CORE_ELF: leaf object and final text must match without relocations",
+    "refused": true
+  }
+}
