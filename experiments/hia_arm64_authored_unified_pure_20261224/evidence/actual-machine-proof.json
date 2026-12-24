@@ -1,0 +1,214 @@
+{
+  "actual_all_input_queries_unsat": 110,
+  "actual_arithmetic_mutants_sat": 2,
+  "actual_callee_argument_queries_unsat": 45,
+  "actual_ninth_arg_mutants_sat": 2,
+  "actual_ninth_arg_queries_unsat": 5,
+  "actual_ordered_return_queries_unsat": 7,
+  "actual_tuple_result_mutants_sat": 2,
+  "actual_wrong_BL_target_mutants_rejected": 2,
+  "mutants_executed": false,
+  "proof_rows": [
+    {
+      "actual_incoming_stack_ninth_prologue": true,
+      "actual_outgoing_stack_ninth_and_disjoint_160B_frame": true,
+      "actual_text_sha256": "f7d42fcdf544daa786356739ee0e175b8ef608ebc98e6876568ae193e49b86d2",
+      "core_sha256": "fa0a6c0c96a25cb480db63c65c01085ba7c7b6bbf4d1fad267e3220f61367747",
+      "exact_actual_call_sites": [
+        {
+          "argc": 9,
+          "function": "void9",
+          "returns": 0,
+          "site": 104,
+          "target": 1792
+        },
+        {
+          "argc": 9,
+          "function": "pair9",
+          "returns": 2,
+          "site": 520,
+          "target": 1312
+        },
+        {
+          "argc": 9,
+          "function": "pair9",
+          "returns": 2,
+          "site": 936,
+          "target": 1312
+        }
+      ],
+      "inductive_CFG_local_transition_refinement": true,
+      "name": "hia_unified_branch",
+      "no_x18_or_x19_x29_write": true,
+      "proof_functions": [
+        {
+          "acyclic_rank": 0,
+          "blocks": [
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 0,
+              "block": "entry",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 2,
+              "total_unsat": 3
+            }
+          ],
+          "function": "pair9",
+          "public_or_internal_arity": 9,
+          "returns": 2
+        },
+        {
+          "acyclic_rank": 0,
+          "blocks": [
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 0,
+              "block": "entry",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 0,
+              "total_unsat": 1
+            }
+          ],
+          "function": "void9",
+          "public_or_internal_arity": 9,
+          "returns": 0
+        },
+        {
+          "acyclic_rank": 1,
+          "blocks": [
+            {
+              "actual_call_sites": 1,
+              "actual_paths": 2,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 18,
+              "block": "entry",
+              "ninth_argument_unsat": 2,
+              "ordered_return_unsat": 0,
+              "total_unsat": 38
+            },
+            {
+              "actual_call_sites": 1,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 9,
+              "block": "small",
+              "ninth_argument_unsat": 1,
+              "ordered_return_unsat": 1,
+              "total_unsat": 11
+            },
+            {
+              "actual_call_sites": 1,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 9,
+              "block": "large",
+              "ninth_argument_unsat": 1,
+              "ordered_return_unsat": 1,
+              "total_unsat": 11
+            }
+          ],
+          "function": "hia_unified_branch",
+          "public_or_internal_arity": 9,
+          "returns": 1
+        }
+      ],
+      "ranked_call_argument_and_ordered_result_summary_refinement": true,
+      "saved_LR_SP_and_reserved_padding_preserved": true,
+      "termination_scope": "same source block/call transition relation under live stack; no universal termination"
+    },
+    {
+      "actual_incoming_stack_ninth_prologue": true,
+      "actual_outgoing_stack_ninth_and_disjoint_160B_frame": true,
+      "actual_text_sha256": "ee76e1f5b1fd4b2b023babfeb7e7fd82ca3ea303546f3a4287d5c25105f26972",
+      "core_sha256": "00c353c4ca807a574d62e2019dba37b623dcb90d9476d25dd44c3128853ac10d",
+      "exact_actual_call_sites": [
+        {
+          "argc": 9,
+          "function": "pair9",
+          "returns": 2,
+          "site": 936,
+          "target": 1728
+        }
+      ],
+      "inductive_CFG_local_transition_refinement": true,
+      "name": "hia_unified_loop",
+      "no_x18_or_x19_x29_write": true,
+      "proof_functions": [
+        {
+          "acyclic_rank": 0,
+          "blocks": [
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 0,
+              "block": "entry",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 2,
+              "total_unsat": 3
+            }
+          ],
+          "function": "pair9",
+          "public_or_internal_arity": 9,
+          "returns": 2
+        },
+        {
+          "acyclic_rank": 1,
+          "blocks": [
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 0,
+              "block": "entry",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 0,
+              "total_unsat": 10
+            },
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 2,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 0,
+              "block": "loop",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 0,
+              "total_unsat": 12
+            },
+            {
+              "actual_call_sites": 1,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 9,
+              "argument_unsat": 9,
+              "block": "body",
+              "ninth_argument_unsat": 1,
+              "ordered_return_unsat": 0,
+              "total_unsat": 19
+            },
+            {
+              "actual_call_sites": 0,
+              "actual_paths": 1,
+              "arbitrary_u64_params": 1,
+              "argument_unsat": 0,
+              "block": "done",
+              "ninth_argument_unsat": 0,
+              "ordered_return_unsat": 1,
+              "total_unsat": 2
+            }
+          ],
+          "function": "hia_unified_loop",
+          "public_or_internal_arity": 9,
+          "returns": 1
+        }
+      ],
+      "ranked_call_argument_and_ordered_result_summary_refinement": true,
+      "saved_LR_SP_and_reserved_padding_preserved": true,
+      "termination_scope": "same source block/call transition relation under live stack; no universal termination"
+    }
+  ],
+  "whole_abi_or_absolute_safety": false
+}
