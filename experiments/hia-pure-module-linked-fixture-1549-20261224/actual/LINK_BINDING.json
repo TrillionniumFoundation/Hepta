@@ -1,0 +1,66 @@
+{
+  "actual_terminal_sha256": "9c712dce359e1a3790ed8e16a8d9459819b428467c32d2932370c53ebe64674d",
+  "all_input_linked_u32_Core_equivalence_to_x_plus_7_counterexample": "unsat",
+  "binding": {
+    "all_nonrelocation_text_bytes_equal": true,
+    "defensive_abort_PLT_stubs": [
+      {
+        "caller": "__hia_native_fn_0",
+        "linked_plt_address": 4112,
+        "observed_external_call_executed": false,
+        "symbol": "abort"
+      },
+      {
+        "caller": "__hia_native_fn_1",
+        "linked_plt_address": 4112,
+        "observed_external_call_executed": false,
+        "symbol": "abort"
+      }
+    ],
+    "full_machine_refinement_proved": false,
+    "internal_calls": [
+      {
+        "callee": "__hia_native_fn_1",
+        "caller": "__hia_native_fn_0",
+        "linked_target": 4250,
+        "object_displacement_offset": 74
+      },
+      {
+        "callee": "__hia_native_fn_0",
+        "caller": "work",
+        "linked_target": 4128,
+        "object_displacement_offset": 298
+      }
+    ],
+    "linked_text_sha256": "b7d19ad1bbbe3f387a0045039d91e4dc42019c46a2d482d4a6664e67c3742d79",
+    "module_user_source_contains_no_external_call": true,
+    "object_text_sha256": "e95bfaf00b4e8822140fec9c2c963e26842b7581ffa0301f187940d6508d439c",
+    "stock_object_sha256": "f0c5ad4408ccfd5a16e074b7d0c1f519536e33b48277201a0ab781b39ea00514",
+    "stock_shared_sha256": "e4d860036f541723d606a2277173faa49c744bb1737f947731ed01420739294f"
+  },
+  "independent_changed_call_controls": [
+    {
+      "changed_call": {
+        "callee": "__hia_native_fn_1",
+        "caller": "__hia_native_fn_0",
+        "linked_target": 4250,
+        "object_displacement_offset": 74
+      },
+      "executed": false,
+      "refusal": "resolved actual internal CALL target mismatch"
+    },
+    {
+      "changed_call": {
+        "callee": "__hia_native_fn_0",
+        "caller": "work",
+        "linked_target": 4128,
+        "object_displacement_offset": 298
+      },
+      "executed": false,
+      "refusal": "resolved actual internal CALL target mismatch"
+    }
+  ],
+  "linked_core_sha256": "379f5479559ab6c647dced57cf9288b9505fd9ba97be202322e35242038eab2b",
+  "scope": "exact already observed artifact source semantics and two internal call relocations only; no external execution or generic machine proof",
+  "status": "ORIGINAL_PURE_LINKED_CORE_AND_MACHINE_CALL_BINDING_PASS"
+}
