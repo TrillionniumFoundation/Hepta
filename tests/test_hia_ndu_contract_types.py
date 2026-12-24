@@ -88,7 +88,8 @@ class NduBuildReceiptTypeTests(unittest.TestCase):
             "original_rust_sources_unchanged": True,
             "all_original_non_manifest_inputs_unchanged": True,
             "build_inputs_unchanged": True, "locked_dependencies": True,
-            "isolated_production_manifests": True, "production_activation": False,
+            "isolated_production_manifests": True, "source_extraction": "exact_git_blob_scope_v1",
+            "production_activation": False,
             "adapter_files": files, "cargo_lock_sha256": files["Cargo.lock"],
             "builder_sha256": sha256((ROOT / "tools/build_hia_ndu_bridge.py").read_bytes()).hexdigest(),
             "binary_sha256": sha256(self.binary.read_bytes()).hexdigest(),
@@ -103,6 +104,16 @@ class NduBuildReceiptTypeTests(unittest.TestCase):
         image, identity = self.admit(self.receipt)
         self.assertEqual(image.data, self.binary.read_bytes())
         self.assertEqual(identity["binary_sha256"], self.receipt["binary_sha256"])
+
+    def test_exact_scoped_extraction_profile_required(self):
+        for replacement in (None, "legacy_archive", True, "exact_git_blob_scope_v2"):
+            value = deepcopy(self.receipt)
+            if replacement is None:
+                del value["source_extraction"]
+            else:
+                value["source_extraction"] = replacement
+            with self.subTest(replacement=replacement), self.assertRaises(OptimizationRejected):
+                self.admit(value)
 
     def test_equal_numbers_cannot_substitute_for_build_gate_booleans(self):
         for field, original in self.receipt.items():

@@ -181,7 +181,8 @@ def _bridge_identity(bridge):
                 "original_rust_sources_unchanged": True,
                 "all_original_non_manifest_inputs_unchanged": True,
                 "build_inputs_unchanged": True, "locked_dependencies": True,
-                "isolated_production_manifests": True, "production_activation": False}
+                "isolated_production_manifests": True, "source_extraction": "exact_git_blob_scope_v1",
+                "production_activation": False}
     # JSON booleans are protocol claims, not integers. Python's equality would
     # otherwise admit 1/1.0 for true and 0/0.0 for false in these build gates.
     if type(receipt) is not dict or any(

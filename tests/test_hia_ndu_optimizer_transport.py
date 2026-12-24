@@ -89,7 +89,8 @@ class NDUOptimizerTransportTests(unittest.TestCase):
                    "original_rust_sources_unchanged": True,
                    "all_original_non_manifest_inputs_unchanged": True,
                    "build_inputs_unchanged": True, "locked_dependencies": True,
-                   "isolated_production_manifests": True, "production_activation": False,
+                   "isolated_production_manifests": True, "source_extraction": "exact_git_blob_scope_v1",
+                   "production_activation": False,
                    "adapter_files": inputs, "cargo_lock_sha256": inputs["Cargo.lock"],
                    "builder_sha256": sha256((ROOT / "tools/build_hia_ndu_bridge.py").read_bytes()).hexdigest(),
                    "binary_sha256": sha256(raw).hexdigest(), "build_inputs": {"fixture": True}}
