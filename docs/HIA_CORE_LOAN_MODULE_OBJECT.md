@@ -7,7 +7,7 @@ Module bodies retain the original compiler kernel. The Python adapter packs
 bytes, retains file identities and calls the native entry.
 
 The producer is a separate application, with 120 functions, 1,448 blocks and
-7,649 instructions. Its own compilation keeps the original 128-function,
+7,643 instructions. Its own compilation keeps the original 128-function,
 1,536-block, 8,192-instruction, 2,048-SSA-value-per-function, 16-block-parameter
 and 1 MiB source/output/workspace capacities. It does not change the original
 selfhost compiler or old output profiles. The callable and standalone stdio
@@ -18,6 +18,14 @@ blocks. It preserves every incoming argument position, operation, effect,
 trap and return in execution order. Both original and transformed Core pass
 the ordinary verifier. The original safety-kernel function bodies are retained;
 this pass does not optimize programs submitted to the native compiler.
+
+The private module metadata occupies bytes [1010448,1017872) in
+the explicit HCL1 workspace, below the original literal cache beginning
+at 1022128. The old scalar-derived location overlapped literal cache slots
+2 and 130 and caused real selected HCL1 object refusals. The relocation
+does not change the original literal optimizer, any instruction/resource cap,
+or its public frame. Rebuilt images must be admitted under their exact new
+source identity; existing old-image receipts must not be reused.
 
 ## Function and ownership boundaries
 
