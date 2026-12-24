@@ -23,13 +23,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_agent_assembly import assemble_program
-from hepta.hia_agent_contract import installation_manifest
+from hepta.hia_agent_contract import VERSION, installation_manifest
 from hepta.hia_agent_macro_policy import COMPARISON_SCHEMA, digest, ledger_totals, wire
 from hepta.hia_agent_runner import run_native_batch
 from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_ndu_optimizer import _bridge_identity, _native_rank, ns_to_ms_q32
 from hepta.hia_ndu_scalar_selection import resolve_scalar_selection
-from tools.hia_agent_native_qualification import ToolClient
+from tools.hia_agent_native_qualification import QualificationFailure, ToolClient
 from tools.hia_macro_multistep_provider import StructuredProvider, request_document, verify_receipt
 from tools.hia_macro_multistep_assessment import assess_multistep_comparison
 from tools.qualify_hia_macro_campaign import (ARM_ORDER, CampaignRejected, CapturingSession,
@@ -259,9 +259,57 @@ def run_cell(evidence, public, hidden, item, arm, registration, *, provider, bri
                 'remaining_tokens': budget['model_tokens'] - observed['observed_model_tokens']}
 
     def execute(build):
-        return run_native_batch(journal.session.read(build['native_artifact']),
+        nonlocal unsafe_stop
+        artifact = journal.session.read(build['native_artifact'])
+        previous_reason = getattr(provider, 'blocked_reason', None)
+        # Only an explicit terminal return can release the dispatch marker.
+        # An exception may be the runner's unconfirmed process-group cleanup;
+        # it cannot be treated as an ordinary rejected proposal or a new cell.
+        unsafe_stop = True
+        provider.blocked_reason = previous_reason or 'original_native_attempt_receipts_unsettled'
+        result = run_native_batch(artifact,
             {'transform': {'params':['u8'],'returns':['u8']}}, hidden['cases'],
             timeout_ms=min(10000, remaining() // 1_000_000), memory_bytes=536870912)
+        if type(result) is dict and result.get('termination_confirmed') is True:
+            unsafe_stop = False
+            provider.blocked_reason = previous_reason
+        return result
+
+    def evaluate(build, receipts):
+        nonlocal unsafe_stop
+        previous_reason = getattr(provider, 'blocked_reason', None)
+        record_start = len(journal.client.records)
+        unsafe_stop = True
+        provider.blocked_reason = previous_reason or 'original_native_evaluation_receipts_unsettled'
+        try:
+            result = session.evaluate(baseline_build, build, receipts=receipts)
+        except QualificationFailure:
+            # A completed request may contain an unconfirmed execution refusal.
+            # Admit only these source-audited refusals before native dispatch;
+            # generic errors, busy owners and missing/ambiguous records stay fenced.
+            records = journal.client.records[record_start:]
+            ordinary = {'E_HIA_EXECUTION_PROFILE':'execution', 'E_HIA_ABI':'execution',
+                        'E_HIA_BASELINE':'execution', 'E_HIA_CLAIM_REQUIRED':'verification'}
+            response = (records[0].get('response') if len(records) == 1
+                        and type(records[0]) is dict and records[0].get('tool') == 'hia_evaluate'
+                        and set(records[0]) == {'tool','arguments','response','elapsed_ns'} else None)
+            error = response.get('error') if type(response) is dict else None
+            if (type(response) is dict
+                    and set(response) == {'contract_version','request_id','status','error'}
+                    and response['contract_version'] == VERSION
+                    and type(response['request_id']) is str and response['status'] == 'rejected'
+                    and type(error) is dict
+                    and set(error) == {'code','phase','message','retry_action','details_artifact'}
+                    and type(error['code']) is str and error['code'] in ordinary
+                    and error['phase'] == ordinary[error['code']]
+                    and error['retry_action'] == 'correct_input'):
+                unsafe_stop = False
+                provider.blocked_reason = previous_reason
+            raise
+        if type(result) is dict and result.get('termination_confirmed') is True:
+            unsafe_stop = False
+            provider.blocked_reason = previous_reason
+        return result
 
     def retain_native(value):
         record = deepcopy(value)
@@ -302,6 +350,7 @@ def run_cell(evidence, public, hidden, item, arm, registration, *, provider, bri
         baseline_raw = session.read(baseline_build['native_artifact'])
         baseline_bytes = len(baseline_raw)
         base_use = journal.run('evaluation', 'baseline independent complete-domain observation', lambda: execute(baseline_build))
+        require(not unsafe_stop, 'original native outcome unsettled; no further model or native execution')
         require(_native_result_correct(base_use, task_view, baseline_build['native_artifact']['sha256']),
                 'baseline fails independent mathematical oracle')
         forecast = calibration_forecast(calibration)
@@ -348,7 +397,8 @@ def run_cell(evidence, public, hidden, item, arm, registration, *, provider, bri
                 encoding = journal.run('verification', 'complete emitted encoding check', lambda: session.encoding(candidate, build))
                 receipts = [proof['verification_receipt'], encoding['verification_receipt']]
                 evaluation = journal.run('evaluation', 'frozen full-domain and size objective',
-                    lambda: session.evaluate(baseline_build, build, receipts=receipts))
+                    lambda: evaluate(build, receipts))
+                require(not unsafe_stop, 'original evaluation outcome unsettled; no further model or native execution')
                 probe = journal.run('evaluation', 'independent candidate full-domain observation', lambda: execute(build))
                 if probe.get('termination_confirmed') is not True:
                     unsafe_stop = True
@@ -388,9 +438,19 @@ def run_cell(evidence, public, hidden, item, arm, registration, *, provider, bri
                     break
             rounds.append(current)
         require(not unsafe_stop, 'original provider/native attempt lacks qualified settlement; cell stopped')
-        decision = journal.run('controller', 'rank identical quality-qualified proposal pool', lambda:
-            checked_pool_selection(arm, pool, remaining_wall_ns=remaining(), bridge=bridge,
-                objective_sha256=registration['objective_sha256'], generation=1, observer=retain_native))
+        def select():
+            nonlocal unsafe_stop
+            previous_reason = getattr(provider, 'blocked_reason', None)
+            if arm == 'ndu':
+                unsafe_stop = True
+                provider.blocked_reason = previous_reason or 'original_native_ndu_attempt_receipts_unsettled'
+            advice = checked_pool_selection(arm, pool, remaining_wall_ns=remaining(), bridge=bridge,
+                objective_sha256=registration['objective_sha256'], generation=1, observer=retain_native)
+            if arm == 'ndu':
+                unsafe_stop = False
+                provider.blocked_reason = previous_reason
+            return advice
+        decision = journal.run('controller', 'rank identical quality-qualified proposal pool', select)
         if decision['native_ndu_evaluated']:
             native_receipts.append(evidence.put(decision))
         selected = decision['selected_id']
@@ -401,6 +461,7 @@ def run_cell(evidence, public, hidden, item, arm, registration, *, provider, bri
                     expected_current={'generation':'0','epoch':'0'}, candidate_artifact=build['native_artifact'],
                     evaluation_receipt=evaluation['evaluation_receipt'], verification_receipts=receipts)))
             final_use = journal.run('future_use', 'actual selected artifact on all 256 oracle inputs', lambda: execute(build))
+            require(not unsafe_stop, 'original native outcome unsettled; no further model or native execution')
             quality = (_native_result_correct(final_use, task_view, build['native_artifact']['sha256'])
                        and len(session.read(build['native_artifact'])) < baseline_bytes)
             journal.run('rollback', 'restore baseline after final observation', lambda:

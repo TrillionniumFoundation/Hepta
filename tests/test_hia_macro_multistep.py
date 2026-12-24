@@ -265,7 +265,8 @@ class ProposalReservationTests(unittest.TestCase):
                 return {'native_artifact':program,'build_receipt':ref('build')}
             def encoding(self,*args): return {'verification_receipt':ref('encoding')}
             def evaluate(self,*args,**kwargs):
-                return {'planned_workload_complete':True,'outcome':'improved','evaluation_receipt':ref('evaluation')}
+                return {'planned_workload_complete':True,'termination_confirmed':True,
+                        'outcome':'improved','evaluation_receipt':ref('evaluation')}
             def read(self,artifact): return images[artifact['id']]
             def harvest(self,*args): pass
             def arguments(self,**kwargs): return kwargs

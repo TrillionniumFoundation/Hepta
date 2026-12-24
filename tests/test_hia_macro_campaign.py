@@ -449,5 +449,323 @@ class MacroProviderSettlementTests(unittest.TestCase):
 
 
 
+
+class MultistepNativeSettlementTests(unittest.TestCase):
+    """Controller-only fault injection; no real native or model execution."""
+
+    def provider(self):
+        class Provider:
+            blocked_reason = None
+            calls = 0
+
+            def invoke(self, *args, **kwargs):
+                self.calls += 1
+                return {'status':'completed','charged_model_tokens':20000,
+                        'answer':{'assembly':'authored fixture'}}
+        return Provider()
+
+    def cell(self, directory, arm, provider, *, fault_index=None, fault=None, rank_error=None,
+             evaluation_records=None, evaluation_history=None, evaluation_error=None, evaluation_result=None):
+        from hashlib import sha256
+        from types import SimpleNamespace
+        from tests.hia_ndu_scalar_fixture import fixture_rank
+        from tools import qualify_hia_macro_multistep as module
+
+        evidence = Evidence(directory)
+        used, native_calls, setup_calls = [], [], []
+        images = {'baseline':b'BASELINE','candidate':b'NEW'}
+
+        def ref(name):
+            return {'id':name,'sha256':sha256(images.get(name,name.encode())).hexdigest(),
+                    'uri':'hia://artifacts/'+name}
+
+        class Client:
+            records = []
+
+            def result(self, tool, arguments):
+                used.append(tool)
+                if tool == 'hia_adopt':
+                    return {'current':{'generation':'1','epoch':'1'},
+                            'previous':{'generation':'0','epoch':'0'}}
+                return {'current':{'generation':'0','epoch':'2'}}
+
+        client = Client()
+        if evaluation_history is not None:
+            client.records.extend(deepcopy(evaluation_history))
+
+        class Session:
+            def __init__(self, *args, **kwargs):
+                self.client, self.discovery, self.imported = client, {'fixture':True}, 0
+
+            def freeze(self, *args, **kwargs):
+                return {'fixture':True}
+
+            def import_program(self, *args):
+                self.imported += 1
+                return ref('baseline' if self.imported == 1 else 'candidate')
+
+            def verify(self, *args, **kwargs):
+                return {'checks':[{'status':'proved'}],'verification_receipt':ref('proof')}
+
+            def emit(self, program, **kwargs):
+                return {'native_artifact':program,'build_receipt':ref('build')}
+
+            def encoding(self, *args):
+                return {'verification_receipt':ref('encoding')}
+
+            def evaluate(self, *args, **kwargs):
+                if evaluation_records is not None:
+                    client.records.extend(deepcopy(evaluation_records))
+                if evaluation_error is not None:
+                    raise evaluation_error
+                if evaluation_result is not None:
+                    return deepcopy(evaluation_result)
+                return {'planned_workload_complete':True,'termination_confirmed':True,'outcome':'improved',
+                        'evaluation_receipt':ref('evaluation')}
+
+            def read(self, artifact):
+                return images[artifact['id']]
+
+            def harvest(self, *args):
+                pass
+
+            def arguments(self, **kwargs):
+                return kwargs
+
+        def service(*args, **kwargs):
+            setup_calls.append('setup')
+            return SimpleNamespace(identities={'fixture':True},call=None,close=lambda:None)
+
+        def native(*args, **kwargs):
+            index = len(native_calls)
+            native_calls.append(args[0])
+            if index == fault_index:
+                if isinstance(fault, Exception):
+                    raise fault
+                return deepcopy(fault)
+            return {'status':'returned','termination_confirmed':True,
+                    'wall_ns':'1','report':{'total_native_ns':'1'}}
+
+        def rank(*args, **kwargs):
+            if rank_error is not None:
+                raise rank_error
+            return fixture_rank(*args, **kwargs)
+
+        public = {'id':'authored-native-settlement','instruction':'fixture','specification':{},
+                  'baseline':{},'baseline_assembly':'fixture','objective':{},
+                  'provenance':{'authored_test_only':True}}
+        hidden = {'cases':[{'function':'transform','arguments':[x]} for x in range(256)]}
+        registration = {'budget':{'wall_ns':180_000_000_000,'model_tokens':32768},
+                        'installation':{'fixture':True},'tool_objective':{},
+                        'objective_sha256':'a'*64}
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(module,'HIAAgentService',side_effect=service))
+            stack.enter_context(patch.object(module,'ToolClient',return_value=client))
+            stack.enter_context(patch.object(module,'CapturingSession',Session))
+            stack.enter_context(patch.object(module,'assemble_program',
+                return_value=SimpleNamespace(as_dict=lambda:{'authored_fixture':True})))
+            stack.enter_context(patch.object(module,'_native_result_correct',
+                side_effect=lambda value,*args:value.get('status') == 'returned'))
+            stack.enter_context(patch.object(module,'run_native_batch',side_effect=native))
+            stack.enter_context(patch.object(module,'_native_rank',side_effect=rank))
+            row, _ = module.run_cell(evidence,public,hidden,
+                {'input_sha256':'b'*64,'qualification_receipt_sha256':'c'*64},
+                arm,registration,provider=provider,bridge={'authored_fixture':True},
+                state_parent=Path(directory)/'unused-state',calibration=[])
+        result = json.loads((evidence.root/'objects'/row['result_receipt_sha256']).read_bytes())
+        events = [json.loads((evidence.root/'objects'/entry['receipt_sha256']).read_bytes())
+                  for entry in row['ledger']]
+        return row, result, events, used, native_calls, setup_calls
+
+    def assert_later_cell_blocked(self, directory, arm, provider):
+        calls = provider.calls
+        later, _, _, used, native, setup = self.cell(directory,arm,provider)
+        self.assertFalse(later['correct'])
+        self.assertEqual(provider.calls,calls)
+        self.assertEqual((used,native,setup),([],[],[]))
+
+    def test_native_exception_at_each_stage_freezes_later_dispatch_and_retains_failed_cost(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for stage in range(3):
+                with self.subTest(arm=arm,stage=stage), tempfile.TemporaryDirectory() as temporary:
+                    provider = self.provider()
+                    row, result, events, used, native, _ = self.cell(
+                        Path(temporary)/'first',arm,provider,fault_index=stage,
+                        fault=RuntimeError('authored unconfirmed native cleanup'))
+                    self.assertFalse(row['correct'])
+                    self.assertEqual(provider.calls,int(stage > 0))
+                    self.assertEqual(len(native),stage+1)
+                    self.assertEqual(used,['hia_adopt'] if stage == 2 else [])
+                    self.assertEqual(provider.blocked_reason,'original_native_attempt_receipts_unsettled')
+                    self.assertTrue(any(event['status'] == 'failed' and event['failure']
+                        and 'authored unconfirmed native cleanup' in event['failure']['message']
+                        for event in events))
+                    costs = ledger_totals(row['ledger'])
+                    self.assertEqual(costs['observed_model_tokens'],20000 * int(stage > 0))
+                    self.assertEqual(costs['observed_wall_ns'],result['measurement_endpoint_ns'])
+                    self.assertEqual(result['original_budget'],
+                        {'wall_ns':180_000_000_000,'model_tokens':32768})
+                    self.assert_later_cell_blocked(Path(temporary)/'later',arm,provider)
+
+    def test_missing_or_false_termination_retains_original_return_and_blocks_all_stages(self):
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for stage in range(3):
+                for terminated in (None,False):
+                    fault = {'status':'returned','wall_ns':'1','report':{'total_native_ns':'1'}}
+                    if terminated is not None:
+                        fault['termination_confirmed'] = terminated
+                    with self.subTest(arm=arm,stage=stage,terminated=terminated), \
+                            tempfile.TemporaryDirectory() as temporary:
+                        provider = self.provider()
+                        row, _, events, used, native, _ = self.cell(
+                            Path(temporary)/'first',arm,provider,fault_index=stage,fault=fault)
+                        self.assertFalse(row['correct'])
+                        self.assertEqual(provider.calls,int(stage > 0))
+                        self.assertEqual(len(native),stage+1)
+                        self.assertEqual(used,['hia_adopt'] if stage == 2 else [])
+                        self.assertEqual(provider.blocked_reason,'original_native_attempt_receipts_unsettled')
+                        self.assertTrue(any(event['output'] == fault for event in events))
+                        self.assert_later_cell_blocked(Path(temporary)/'later',arm,provider)
+
+
+    def test_native_ndu_rank_exception_freezes_later_cell_without_refund(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        with tempfile.TemporaryDirectory() as temporary:
+            provider = self.provider()
+            row, result, events, used, native, _ = self.cell(
+                Path(temporary)/'first','ndu',provider,
+                rank_error=RuntimeError('authored native NDU outcome or observation unsettled'))
+            self.assertFalse(row['correct'])
+            self.assertEqual(provider.calls,1)
+            self.assertEqual(len(native),2)
+            self.assertEqual(used,[])
+            self.assertEqual(provider.blocked_reason,'original_native_ndu_attempt_receipts_unsettled')
+            self.assertTrue(any(event['phase'] == 'controller' and event['status'] == 'failed'
+                and event['failure'] and 'authored native NDU outcome or observation unsettled'
+                in event['failure']['message'] for event in events))
+            costs = ledger_totals(row['ledger'])
+            self.assertEqual(costs['observed_model_tokens'],20000)
+            self.assertEqual(costs['observed_wall_ns'],result['measurement_endpoint_ns'])
+            self.assertEqual(result['original_budget'],
+                {'wall_ns':180_000_000_000,'model_tokens':32768})
+            self.assert_later_cell_blocked(Path(temporary)/'later','ndu',provider)
+
+
+    def evaluation_record(self, code='E_HIA_ABI', *, phase='execution', retry='correct_input'):
+        from tools import qualify_hia_macro_multistep as module
+        return {'tool':'hia_evaluate','arguments':{'authored_fixture':True},'elapsed_ns':'1',
+                'response':{'contract_version':module.VERSION,'request_id':'authored-evaluation',
+                            'status':'rejected','error':{'code':code,'phase':phase,
+                            'message':'authored original tool refusal','retry_action':retry,
+                            'details_artifact':None}}}
+
+    def test_evaluation_unknown_originals_stop_following_probe_and_later_cells(self):
+        from hepta.hia_agent_macro_policy import ledger_totals
+        from tools import qualify_hia_macro_multistep as module
+        ordinary = self.evaluation_record()
+        unknown_record = {'tool':'hia_evaluate','arguments':{'authored_fixture':True},
+                          'elapsed_ns':'1','outcome':'unknown','error_type':'OSError',
+                          'error':'authored lost original tool response'}
+        cases = [
+            ('termination_unknown',[self.evaluation_record('E_HIA_TERMINATION_UNKNOWN',retry='observe_original')],None),
+            ('request_unknown',[self.evaluation_record('E_HIA_REQUEST_UNKNOWN',phase='admission',retry='observe_original')],None),
+            ('budget_busy',[self.evaluation_record('E_HIA_BUDGET_BUSY',retry='stop')],None),
+            ('generic_native_oserror',[self.evaluation_record('E_HIA_REJECTED',phase='admission')],None),
+            ('no_original_response',[],None),
+            ('unknown_original_response',[unknown_record],None),
+            ('duplicate_ordinary_records',[ordinary,ordinary],None),
+            ('old_ordinary_record_cannot_settle_missing_new_response',[],[ordinary]),
+            ('ordinary_code_wrong_phase',[self.evaluation_record(phase='adoption')],None),
+            ('ordinary_code_observe_original',[self.evaluation_record(retry='observe_original')],None),
+        ]
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for name, records, history in cases:
+                with self.subTest(arm=arm,case=name), tempfile.TemporaryDirectory() as temporary:
+                    provider = self.provider()
+                    row, result, events, used, native, _ = self.cell(
+                        Path(temporary)/'first',arm,provider,evaluation_records=records,
+                        evaluation_history=history,
+                        evaluation_error=module.QualificationFailure('authored tool refusal; inspect original record'))
+                    self.assertFalse(row['correct'])
+                    self.assertEqual(provider.calls,1)
+                    self.assertEqual(len(native),1)  # The baseline settled; no candidate probe dispatched.
+                    self.assertEqual(used,[])
+                    self.assertEqual(provider.blocked_reason,'original_native_evaluation_receipts_unsettled')
+                    event = next(e for e in events if e['label'] == 'frozen full-domain and size objective')
+                    self.assertEqual(event['status'],'failed')
+                    self.assertEqual(event['tool_records'],records)
+                    costs = ledger_totals(row['ledger'])
+                    self.assertEqual(costs['observed_model_tokens'],20000)
+                    self.assertEqual(costs['observed_wall_ns'],result['measurement_endpoint_ns'])
+                    self.assert_later_cell_blocked(Path(temporary)/'later',arm,provider)
+
+    def test_evaluation_success_without_explicit_terminal_confirmation_stays_fenced(self):
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for terminal in (None,False,1):
+                result = {'planned_workload_complete':True,'outcome':'improved'}
+                if terminal is not None:
+                    result['termination_confirmed'] = terminal
+                with self.subTest(arm=arm,terminal=terminal), tempfile.TemporaryDirectory() as temporary:
+                    provider = self.provider()
+                    row, _, events, used, native, _ = self.cell(
+                        Path(temporary)/'first',arm,provider,evaluation_result=result)
+                    self.assertFalse(row['correct'])
+                    self.assertEqual(provider.calls,1)
+                    self.assertEqual(len(native),1)
+                    self.assertEqual(used,[])
+                    self.assertEqual(provider.blocked_reason,'original_native_evaluation_receipts_unsettled')
+                    self.assertTrue(any(event['output'] == result for event in events))
+                    self.assert_later_cell_blocked(Path(temporary)/'later',arm,provider)
+
+    def test_source_audited_preexecution_evaluation_refusals_preserve_later_cells(self):
+        from tools import qualify_hia_macro_multistep as module
+        ordinary = {'E_HIA_EXECUTION_PROFILE':'execution', 'E_HIA_ABI':'execution',
+                    'E_HIA_BASELINE':'execution', 'E_HIA_CLAIM_REQUIRED':'verification'}
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for code, phase in ordinary.items():
+                with self.subTest(arm=arm,code=code), tempfile.TemporaryDirectory() as temporary:
+                    provider = self.provider()
+                    record = self.evaluation_record(code,phase=phase)
+                    row, _, events, used, native, _ = self.cell(
+                        Path(temporary)/'first',arm,provider,evaluation_records=[record],
+                        evaluation_error=module.QualificationFailure('authored terminal tool refusal'))
+                    self.assertFalse(row['correct'])
+                    self.assertIsNone(provider.blocked_reason)
+                    self.assertEqual(used,[])
+                    self.assertEqual(len(native),1)
+                    event = next(e for e in events if e['label'] == 'frozen full-domain and size objective')
+                    self.assertEqual(event['tool_records'],[record])
+                    later, _, _, later_used, later_native, later_setup = self.cell(
+                        Path(temporary)/'later',arm,provider)
+                    self.assertTrue(later['correct'])
+                    self.assertIsNone(provider.blocked_reason)
+                    self.assertEqual(later_used,['hia_adopt','hia_rollback'])
+                    self.assertEqual(len(later_native),3)
+                    self.assertEqual(later_setup,['setup'])
+
+    def test_confirmed_terminal_rejection_preserves_later_cell_and_final_cleanup(self):
+        for arm in ('fixed','greedy','ordinary','ndu'):
+            for stage in range(3):
+                with self.subTest(arm=arm,stage=stage), tempfile.TemporaryDirectory() as temporary:
+                    provider = self.provider()
+                    fault = {'status':'faulted','termination_confirmed':True,
+                             'wall_ns':'1','report':{'total_native_ns':'1'}}
+                    row, _, events, used, native, _ = self.cell(
+                        Path(temporary)/'first',arm,provider,fault_index=stage,fault=fault)
+                    self.assertFalse(row['correct'])
+                    self.assertIsNone(provider.blocked_reason)
+                    self.assertEqual(len(native),stage+1)
+                    self.assertEqual(used,['hia_adopt','hia_rollback'] if stage == 2 else [])
+                    self.assertTrue(any(event['output'] == fault for event in events))
+                    later, _, _, later_used, later_native, later_setup = self.cell(
+                        Path(temporary)/'later',arm,provider)
+                    self.assertTrue(later['correct'])
+                    self.assertIsNone(provider.blocked_reason)
+                    self.assertEqual(later_used,['hia_adopt','hia_rollback'])
+                    self.assertEqual(len(later_native),3)
+                    self.assertEqual(later_setup,['setup'])
+
+
 if __name__ == '__main__':
     unittest.main()
