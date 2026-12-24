@@ -1,0 +1,89 @@
+{
+  "actual_all_input_queries_unsat": 6,
+  "actual_ordered_return_mutants_sat": 2,
+  "actual_wrong_target_mutants_rejected": 2,
+  "combined_multiblock_call_proof": false,
+  "mutants_executed": false,
+  "proof_rows": [
+    {
+      "actual_exact_call_sites": [
+        {
+          "direction": "forward",
+          "site": 48,
+          "target": 576
+        },
+        {
+          "direction": "forward",
+          "site": 80,
+          "target": 288
+        }
+      ],
+      "actual_text_sha256": "2ad2a28e2ac04403ffb3fec59b189c96205317ead26afad8495071826c102b90",
+      "all_abi_live_stack_preconditions": true,
+      "core_sha256": "ecd2c52952236a1682ed5d1f57a74403dcc7e18ad2daa885aa6b7d295f01174c",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 2,
+          "function": "tuple_call",
+          "ordered_return_queries_unsat": 1,
+          "saved_lr_and_sp_restored_each_call": true,
+          "void_return": false
+        },
+        {
+          "actual_frame_peak_bytes": 80,
+          "arbitrary_u64_args": 2,
+          "function": "pair",
+          "ordered_return_queries_unsat": 2,
+          "saved_lr_and_sp_restored_each_call": true,
+          "void_return": false
+        },
+        {
+          "actual_frame_peak_bytes": 80,
+          "arbitrary_u64_args": 0,
+          "function": "no_result",
+          "ordered_return_queries_unsat": 0,
+          "saved_lr_and_sp_restored_each_call": true,
+          "void_return": true
+        }
+      ],
+      "independent_frames_lr_and_sp_preservation": true,
+      "name": "tuple_call",
+      "no_x18_or_x19_x29_write": true
+    },
+    {
+      "actual_exact_call_sites": [
+        {
+          "direction": "forward",
+          "site": 48,
+          "target": 288
+        }
+      ],
+      "actual_text_sha256": "745b3b50b7d9a60cafd765a38b0c33b29b62f72f82a902e02d3564f030985774",
+      "all_abi_live_stack_preconditions": true,
+      "core_sha256": "c4adf623ccba3513892da6abc63417ae7b0055b695f4ce3cf2cabd045d1220c4",
+      "function_results": [
+        {
+          "actual_frame_peak_bytes": 160,
+          "arbitrary_u64_args": 2,
+          "function": "hia_pair_recombine",
+          "ordered_return_queries_unsat": 1,
+          "saved_lr_and_sp_restored_each_call": true,
+          "void_return": false
+        },
+        {
+          "actual_frame_peak_bytes": 80,
+          "arbitrary_u64_args": 2,
+          "function": "pair",
+          "ordered_return_queries_unsat": 2,
+          "saved_lr_and_sp_restored_each_call": true,
+          "void_return": false
+        }
+      ],
+      "independent_frames_lr_and_sp_preservation": true,
+      "name": "hia_pair_recombine",
+      "no_x18_or_x19_x29_write": true
+    }
+  ],
+  "whole_abi_or_absolute_safety": false
+}
