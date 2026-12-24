@@ -32,6 +32,7 @@ The additive capability_layers declaration separates public source syntax, compi
 | selfhost_compiler_text_input | "canonical hia-asm.v1 after public frontend admission" |
 | semantic_context_inference | false |
 | source_map_api | "hepta.hia_agent_assembly.assemble_program_with_map" |
+| source_text | {"attribute_json_uses_separate_lexing": true, "encoding": "UTF-8", "line_edge_whitespace": "ASCII space/tab", "physical_lines": "LF, optional one terminal CR before LF or EOF", "token_whitespace": "Unicode whitespace at grammar-defined separators", "unsupported_control_pattern": "[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufeff]"} |
 | surface_rule_scope | "lexical recognizers; parser state and Core admission remain mandatory" |
 | surface_rules | {"block": "block\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "branch": "branch\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "function": "fn\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)\\s*->\\s*\\(([^()]*)\\)\\s+effects\\(([^()]*)\\)\\s+entry\\(([A-Za-z_][A-Za-z_0-9]{0,127})\\)(?:\\s+return_loans\\(([^()]*)\\))?", "header": "(?:hia\\-asm\\.v1\|hia\\-asm\\.v2)\\s+(\\S+)\\s+([A-Za-z_][A-Za-z_0-9]{0,127})", "instruction": "([^=]+)\\s*=\\s*([A-Za-z_][A-Za-z_0-9.]{0,127})\\(([^()]*)\\)(?:\\s+(.*))?", "jump": "jump\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "return": "ret\\(([^()]*)\\)", "trap": "trap\\s+([A-Za-z_][A-Za-z_0-9]{0,127})", "v2_call": "([^=]+)\\s*=\\s*call\\s+([A-Za-z_][A-Za-z_0-9]{0,127})\\(([^()]*)\\)", "v2_const": "([^=]+)\\s*=\\s*const\\s+(-?[0-9]+\|true\|false\|null)"} |
 | syntax_limits | {"attribute_depth": 16, "attribute_nodes": 2048, "blocks": 4096, "functions": 256, "line_bytes": 16384, "lines": 16384, "list_items": 256, "operations": 16384, "source_bytes": 1048576} |
@@ -63,7 +64,7 @@ The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Fun
 
 ## Separate native assembly frontend
 
-The public assembly API above remains hosted. The explicit native stdio build publishes a separate frontend; its presence does not select it in an installed MCP worker. Its exact source and completed cold receipt must satisfy the builder.
+The public assembly API defaults to hosted syntax. The explicit native stdio build publishes a separate frontend; it has narrower v2 token whitespace and mandatory downstream semantic compiler bounds. Its presence does not select it in an installed MCP worker. Its exact source and completed cold receipt must satisfy the builder.
 
 | Property | Native stdio declaration |
 | --- | --- |
@@ -76,10 +77,39 @@ The public assembly API above remains hosted. The explicit native stdio build pu
 | commands | ["assemble", "check-assembly"] |
 | frame_magic | "HIAAGNT2" |
 | image_count | 4 |
+| source_bytes_max | 1048576 |
+| expanded_bytes_max | 1048576 |
+| v2_lines_max | 16384 |
+| v2_line_bytes_max | 16384 |
+| v2_whitespace | "ASCII space/tab and LF/CRLF" |
+| v2_text | "valid UTF-8; no BOM or unsupported controls" |
+| v2_terminal_cr_at_eof_accepted | true |
+| v1_path | "unchanged bytes to existing native compiler" |
+| v1_passthrough_grants_admission | false |
+| v1_downstream_whitespace | "ASCII space and LF; shared assembly adjacency rules" |
+| semantic_admission | "mandatory bounded primitive v8/v9 native compiler" |
+| semantic_compiler_support_contract | "docs/HIA_SELFHOST_CORE_SUPPORT.json" |
+| semantic_compiler_limits | {"blocks_per_function": 256, "blocks_total": 1536, "functions": 128, "instructions": 8192, "parameters_or_arguments": 16} |
 | selection | "explicit source build with completed matching cold receipt" |
 | default_mcp_selected | false |
 | installed_worker_handler | false |
 | whole_native_delivery_qualified | false |
+
+## Operator-pinned native assembly-to-Core frontend
+
+This is a different native helper, with the public grammar's syntax budgets. Its output still requires independent whole-program Core admission; it is not the native stdio compiler.
+
+| Property | Native assembly-to-Core declaration |
+| --- | --- |
+| schema | "hepta.hia.assembly-core-profile.v1" |
+| source_formats | ["hia-asm.v1", "hia-asm.v2"] |
+| core_schemas | ["hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8", "hepta.hia.program.v9"] |
+| selector | "HEPTA_HIA_ASSEMBLY_CORE_MANIFEST" |
+| source_text | {"attribute_json_uses_separate_lexing": true, "encoding": "UTF-8", "line_edge_whitespace": "ASCII space/tab", "physical_lines": "LF, optional one terminal CR before LF or EOF", "token_whitespace": "Unicode whitespace at grammar-defined separators"} |
+| syntax_limits | {"attribute_depth": 16, "attribute_nodes": 2048, "blocks": 4096, "functions": 256, "line_bytes": 16384, "lines": 16384, "list_items": 256, "operations": 16384, "source_bytes": 1048576} |
+| semantic_authority | "existing independent whole-program Core verifier" |
+| default_selected | false |
+| all_input_refinement_proved | false |
 
 ## Build targets
 

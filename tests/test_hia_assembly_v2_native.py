@@ -52,7 +52,7 @@ class AssemblyV2NativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(cls.root)
             cls.compiler, _ = compile_stage(cls.root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         cls.frontend, cls.receipt = compile_stage(
             cls.root, 'assembly-frontend', cls.compiler, SOURCE_PATH.read_bytes())
         cls.serial = 0
@@ -171,6 +171,33 @@ end
         self.assertEqual(self.expand(SIMPLE,workspace_size=127),(0xfffffffd,b''))
         for source in (SIMPLE+'#'+'x'*16384,SIMPLE+'\n'*16384):
             self.assertEqual(self.expand(source),(0xfffffffe,b''))
+
+    def test_lexical_normalization_is_distinct_from_native_compiler_admission(self):
+        canonical = render_assembly(assemble_program(SOURCE)).encode()
+        for version, source in ((1, canonical), (2, SOURCE.encode())):
+            expected_core = assemble_program(source).canonical_bytes
+            variants = {
+                'plain': (source, True, True),
+                'unicode-token': (source.replace(b'fn ', 'fn\u2003'.encode()), version == 1, False),
+                'unicode-header': (source.replace(f'hia-asm.v{version} '.encode(),
+                    f'hia-asm.v{version}\u2003'.encode()), False, False),
+                'tab': (b'\t' + source, True, version == 2),
+                'crlf': (source.replace(b'\n', b'\r\n'), True, version == 2),
+                'terminal-cr': (source.rstrip(b'\n') + b'\r', True, version == 2)}
+            for label, (variant, expands, admitted) in variants.items():
+                with self.subTest(version=version, label=label):
+                    self.assertEqual(assemble_program(variant).canonical_bytes, expected_core)
+                    status, raw = self.expand(variant)
+                    self.assertEqual(status <= 1048576, expands)
+                    if not expands:
+                        self.assertEqual(raw, b'')
+                        continue
+                    if version == 1:
+                        self.assertEqual(raw, variant)
+                    self.assertEqual(status, len(raw))
+                    report, _ = invoke(self.root, f'lexical-admission-{version}-{label}', self.compiler, raw)
+                    self.assertEqual(report['status'], 'returned')
+                    self.assertEqual(0 < report['core_u32'] <= 1048576, admitted)
 
     def test_four_image_native_agent_accepts_v2_without_host_tools(self):
         images=[]
