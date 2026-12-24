@@ -634,6 +634,27 @@ class AArch64MachinePlanTests(unittest.TestCase):
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
+        # Retain the historical baseline exactly, distinguishing the two already
+        # published hosted scalar-module routes at #1464 and this explicit v9
+        # Linux-only source extension. Do not regenerate the old baseline.
+        previous_modules = {
+            "macos-arm64-scalar-module-object-hosted":
+                "ffc4a28f9b1583f38481f99cf7bb21ae57139c4d834dc136d1a2f3d1bc4a374f",
+            "android-arm64-scalar-module-object-hosted":
+                "a212fd2ccc92e69e3f24d3de42007416dad1917bae32b6f53f4a4264e440d6fb",
+        }
+        for name,digest in previous_modules.items():
+            value=profiles.pop(name)
+            self.assertEqual(sha256(json.dumps(value,sort_keys=True,
+                separators=(",",":")).encode()).hexdigest(),digest)
+        a64=profiles["aarch64-direct"]
+        for key in ("core_schemas","assembly_core_schemas"):
+            self.assertEqual(a64[key].count("hepta.hia.program.v9"),1)
+            a64[key].remove("hepta.hia.program.v9")
+        from tools.hia_word_memory_cases import WORD_OPS
+        for opcode in WORD_OPS:
+            self.assertEqual(a64["opcodes"].count(opcode),1)
+            a64["opcodes"].remove(opcode)
         self.assertEqual(profiles, self.baseline["build_profiles"])
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
@@ -644,6 +665,170 @@ class AArch64MachinePlanTests(unittest.TestCase):
         descriptor["schemas"].clear()
         self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
 
+
+
+
+class AArch64HostedOwnerSelectionTests(unittest.TestCase):
+    """Inert owner-state controls; no selected image is constructed or entered."""
+
+    @staticmethod
+    def _clean_environment():
+        import os
+        return {name: value for name, value in os.environ.items()
+                if not name.startswith("HEPTA_HIA_")}
+
+    def _assert_refused_before_admission(self, raw, checked, directory, message):
+        from hepta.hia_program_aarch64_direct import build_program_aarch64_direct
+        calls = (
+            ("api", lambda path: build_core(raw, path, backend="aarch64-direct")),
+            ("builder", lambda path: build_program_aarch64_direct(raw, path)),
+            ("emitter", lambda path: emit_program_aarch64_direct(checked)),
+        )
+        for name, call in calls:
+            with self.subTest(entry=name):
+                output = directory / (name + ".o")
+                unexpected = AssertionError("hosted route reached the selected Core admission")
+                with patch("hepta.hia_program.verify_program",
+                           side_effect=unexpected) as admission:
+                    observed = None
+                    try:
+                        call(output)
+                    except Exception as error:
+                        observed = error
+                    self.assertIsInstance(observed, HIAProgramAArch64DirectRejected)
+                    self.assertIn(message, str(observed))
+                    admission.assert_not_called()
+                self.assertFalse(output.exists())
+        self.assertEqual(list(directory.iterdir()), [])
+
+    def test_inprocess_core_composition_is_refused_before_core_admission(self):
+        import os
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from hepta import hia_native_helpers as helpers
+        with patch.dict(os.environ, self._clean_environment(), clear=True):
+            raw = SCALAR.read_bytes()
+            checked = verify_program(raw)
+            binding = SimpleNamespace(check=Mock(),
+                admit_core=Mock(side_effect=AssertionError("native admission entered")))
+            with tempfile.TemporaryDirectory() as directory:
+                for selected_field, value in (
+                        ("_CORE_ARM64_BINDING", binding),
+                        ("_CORE_ARM64_BUILD", object())):
+                    with self.subTest(state=selected_field), helpers.native_helpers_scope():
+                        with patch.object(helpers, selected_field, value):
+                            self.assertTrue(helpers.core_arm64_composition_selected())
+                            self._assert_refused_before_admission(
+                                raw, checked, Path(directory), "native Core ARM64 composition")
+            binding.admit_core.assert_not_called()
+
+    def test_private_module_intake_is_refused_before_core_admission(self):
+        import os
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from hepta.hia_module_core_json_intake import (
+            ModuleRawCoreArtifactIntake, PROFILE as INTAKE_PROFILE, current_intake)
+        from hepta.hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+        with patch.dict(os.environ, self._clean_environment(), clear=True):
+            raw = SCALAR.read_bytes()
+            checked = verify_program(raw)
+            binding = SimpleNamespace(
+                profile=INTAKE_PROFILE, check=Mock(), checkpoint=Mock(return_value=None),
+                identity=Mock(return_value={}), _observation_scope="a" * 32,
+                admit_core=Mock(side_effect=AssertionError("native admission entered")))
+            intake = ModuleRawCoreArtifactIntake(binding, raw, {
+                "id": "inert-core", "sha256": sha256(raw).hexdigest(),
+                "uri": "inert:core"}, "agent_program", 1)
+            binding._json_intake = intake
+            token = MODULE_CORE_JSON_INTAKE.set(intake)
+            try:
+                self.assertIs(current_intake(), intake)
+                with intake.phase("core_verify"), tempfile.TemporaryDirectory() as directory:
+                    self._assert_refused_before_admission(
+                        raw, checked, Path(directory), "private module Core JSON intake")
+                binding.admit_core.assert_not_called()
+            finally:
+                MODULE_CORE_JSON_INTAKE.reset(token)
+            self.assertIsNone(MODULE_CORE_JSON_INTAKE.get())
+
+    def test_clean_and_empty_worker_scope_keep_the_same_hosted_object_bytes(self):
+        import os
+        from hepta import hia_native_helpers as helpers
+        with patch.dict(os.environ, self._clean_environment(), clear=True):
+            raw = SCALAR.read_bytes()
+            with tempfile.TemporaryDirectory() as directory:
+                outside = Path(directory) / "outside.o"
+                inside = Path(directory) / "inside.o"
+                original = build_core(raw, outside, backend="aarch64-direct")
+                with helpers.native_helpers_scope():
+                    self.assertFalse(helpers.core_arm64_composition_selected())
+                    scoped = build_core(raw, inside, backend="aarch64-direct")
+                self.assertEqual(outside.read_bytes(), inside.read_bytes())
+                for field in ("profile", "target", "kind", "object_sha256", "core_sha256",
+                              "machine_text_sha256", "source_identity", "claims"):
+                    self.assertEqual(original[field], scoped[field])
+                self.assertFalse(scoped["claims"]["native_execution_qualified"])
+
+    def test_v9_actual_object_republication_preserves_native_owner_guard(self):
+        import os
+        from hepta import hia_native_helpers as helpers
+        from hepta.hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+        from tests.test_hia_aarch64_word_memory import micro_source, inspect_word_windows
+        with patch.dict(os.environ, self._clean_environment(), clear=True):
+            raw = json.dumps(micro_source()).encode()
+            checked = verify_program(raw)
+            image = emit_program_aarch64_direct(checked)
+            self.assertEqual(len(inspect_word_windows(image.object_bytes, checked)), 4)
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                output = root / "original.o"
+                compile_program_aarch64_direct(image, program=checked, output=output)
+                self.assertEqual(output.read_bytes(), image.object_bytes)
+                with helpers.native_helpers_scope(), patch.object(helpers, "_CORE_ARM64_BUILD", object()):
+                    self._assert_refused_v9_publish(image, checked, root / "composition.o",
+                                                    "native Core ARM64 composition")
+                token = MODULE_CORE_JSON_INTAKE.set(object())
+                try:
+                    self._assert_refused_v9_publish(image, checked, root / "intake.o",
+                                                    "private module Core JSON intake")
+                finally:
+                    MODULE_CORE_JSON_INTAKE.reset(token)
+                self.assertEqual(list(root.iterdir()), [output])
+                self.assertEqual(output.read_bytes(), image.object_bytes)
+
+    def _assert_refused_v9_publish(self, image, checked, output, message):
+        with patch("hepta.hia_program.verify_program",
+                   side_effect=AssertionError("hosted route reached selected Core admission")) as admission:
+            with self.assertRaisesRegex(HIAProgramAArch64DirectRejected, message):
+                compile_program_aarch64_direct(image, program=checked, output=output)
+            admission.assert_not_called()
+        self.assertFalse(output.exists())
+
+    def test_selected_composition_check_keeps_its_original_exception(self):
+        import os
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from hepta import hia_native_helpers as helpers
+        with patch.dict(os.environ, self._clean_environment(), clear=True):
+            raw = SCALAR.read_bytes()
+            failure = ValueError("selected composition original custody refusal")
+            binding = SimpleNamespace(check=Mock(side_effect=failure),
+                admit_core=Mock(side_effect=AssertionError("native admission entered")))
+            with tempfile.TemporaryDirectory() as directory, helpers.native_helpers_scope():
+                output = Path(directory) / "unused.o"
+                with patch.object(helpers, "_CORE_ARM64_BINDING", binding), patch(
+                        "hepta.hia_program.verify_program",
+                        side_effect=AssertionError("Core admission reached after refusal")) as admission:
+                    observed = None
+                    try:
+                        build_core(raw, output, backend="aarch64-direct")
+                    except Exception as error:
+                        observed = error
+                    self.assertIs(observed, failure)
+                    admission.assert_not_called()
+                    binding.check.assert_called_once_with()
+                    binding.admit_core.assert_not_called()
+                self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 if __name__ == "__main__":
