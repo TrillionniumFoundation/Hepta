@@ -1,0 +1,229 @@
+{
+  "schema": "hepta.hia.pre-b0-reference-runtime-counterbalanced-observation.v1",
+  "source_commit": "93b90a8ec31ecfa0c1a95a1e2ff2e584f5b00ede",
+  "source_tree": "4d6578c2aa6a3df253e675e6d3f53898c654e53b",
+  "source": "unchanged frozen exported #1888 source",
+  "current_original_cold": {
+    "status": "FAIL",
+    "returncode": -9,
+    "sha256": "79d56f4042403cb78e0b16ba8a5dbfeaf698046fdd70abdce71bd467bd752805",
+    "cleanup_complete": true
+  },
+  "scope": "two actual independent pre-B0 original reference families; exclusive serial counterbalanced comparison; not cold qualification",
+  "runtimes": {
+    "A": {
+      "python": "3.12.16",
+      "compiler": "Clang 23.1.3",
+      "build": "optimized PGO+BOLT+LTO",
+      "sqlite": "3.55.0",
+      "sqlite_extension_sha256": "8a0e109e318487e1c38f1ab292a8fc7845fad4a78e032221494071b283beb40a"
+    },
+    "B": {
+      "python": "3.14.4",
+      "compiler": "GCC 14.2.0",
+      "build": "isolated official CPython source build, no PGO, separate SQLite overlay",
+      "sqlite": "3.46.1",
+      "sqlite_extension_sha256": "f56aa12ad92593fc20afdf9d00f491a37e5a8f40d1dd732203a808f310812efd"
+    }
+  },
+  "original_owner": {
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "concurrency": 1,
+    "subreaper_unchanged": true,
+    "worker": "original tools/hia_selfhost_references.py -I -S -B --family family --output output",
+    "environment": "fresh HOME, TMPDIR, PATH=/usr/bin:/bin, LANG=C.UTF-8, LC_ALL=C.UTF-8, TZ=UTC"
+  },
+  "aggregate_waited_child_cpu_scope": "parent RUSAGE_CHILDREN difference across original owner and waited descendants; not worker-only CPU",
+  "original_observed_json_sha256": "01b0f336e4a81ef2fce60d91130f458e0997eafc0a6b61bb07f754f1ed152b70",
+  "exact_source_before_after": true,
+  "interpreter_sha256": {
+    "A": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "B": "c08e67fa3fd6865386a70c557484e76703c72067208f97d70aadccbf7169a86c"
+  },
+  "reference_payload_exact": true,
+  "rows": [
+    {
+      "aggregate_waited_child_cpu_ns": 5176385000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "scalar-casts",
+      "outer_owner_wall_ns": 5163955182,
+      "owner_observed_worker_wall_ns": 5051899758,
+      "owner_receipt_sha256": "539164f2e48aecda612daf8a77f1e7afb63f3bebdbd00015d3af646371abc150",
+      "reference_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72",
+      "report_bytes": 2991491,
+      "report_sha256": "ad2d026c4e9875212e1615b863cc3276d49338ad83e49b82d66ea5523520d21c",
+      "round": 0,
+      "runtime": "A",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 4582107755
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 5862174000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "scalar-casts",
+      "outer_owner_wall_ns": 5864355111,
+      "owner_observed_worker_wall_ns": 5799340805,
+      "owner_receipt_sha256": "7226abaad469620ad1d20f47872def686ce630e1c33d996569ed974942bd39fd",
+      "reference_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72",
+      "report_bytes": 2991491,
+      "report_sha256": "e5c5e3f3762d283d5016808f9b88fd2d71bfb4246ac15ff1e150558c30b214b0",
+      "round": 1,
+      "runtime": "B",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 5266345695
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 1799716000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "cli",
+      "outer_owner_wall_ns": 1799783086,
+      "owner_observed_worker_wall_ns": 1726298236,
+      "owner_receipt_sha256": "552cbaa03a66b54b948f162077c97b4f577880780cd0b13ad1de37859b502a56",
+      "reference_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f",
+      "report_bytes": 732767,
+      "report_sha256": "d923c160fa22c4ffdae9cdab0fb1c4e7ed8420aaebf1376c01c6eb50b1f24e3d",
+      "round": 2,
+      "runtime": "B",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 1331445042
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 1574042000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "cli",
+      "outer_owner_wall_ns": 1586390454,
+      "owner_observed_worker_wall_ns": 1515479422,
+      "owner_receipt_sha256": "a247e1f9f1e4a41f0c44965ac0fe98d21352ddf975202474e8e6c9d4800a50dc",
+      "reference_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f",
+      "report_bytes": 732767,
+      "report_sha256": "f26cec95561cd9016fcaca97325963983d73ab114169667c71f2ff40ea243eca",
+      "round": 3,
+      "runtime": "A",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 1128437811
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 7539483000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "scalar-casts",
+      "outer_owner_wall_ns": 7458548766,
+      "owner_observed_worker_wall_ns": 7375634512,
+      "owner_receipt_sha256": "ea080f36ec1da4b6ebb509000ebc3b2eab7bc999b2494deb64fb61c18e6e3024",
+      "reference_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72",
+      "report_bytes": 2991492,
+      "report_sha256": "327fd2ba0c9fb433e02ce4d6195df92f6a38934889cb62989cdfd1f014acd5a7",
+      "round": 4,
+      "runtime": "B",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 6921352647
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 6562274000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "scalar-casts",
+      "outer_owner_wall_ns": 6572886156,
+      "owner_observed_worker_wall_ns": 6504979408,
+      "owner_receipt_sha256": "7bce24250ad2604168372e7a41c1efccb10cca41a00428e683a7faa0d8318089",
+      "reference_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72",
+      "report_bytes": 2991492,
+      "report_sha256": "05ec10f01cc8ef8d181671ae58199b09e1c80562af1e5aefa5617a72934c2e7b",
+      "round": 5,
+      "runtime": "A",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 6034014052
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 1849684000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "cli",
+      "outer_owner_wall_ns": 1856759057,
+      "owner_observed_worker_wall_ns": 1774315405,
+      "owner_receipt_sha256": "76f4fbb4beb2c3a61bad805b184e58a53fac6844822e7f9adcda9b9b1d16ba37",
+      "reference_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f",
+      "report_bytes": 732767,
+      "report_sha256": "89009153aa2850ce28d1fea230aaf3915e9292749770267c56f57ab857f7424f",
+      "round": 6,
+      "runtime": "A",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 1355921290
+    },
+    {
+      "aggregate_waited_child_cpu_ns": 2028728000,
+      "cleanup_complete": true,
+      "exit_observed_before_deadline": true,
+      "family": "cli",
+      "outer_owner_wall_ns": 2034954139,
+      "owner_observed_worker_wall_ns": 1959799576,
+      "owner_receipt_sha256": "dea04f1efe7d4d6a515da6b2c2e144a0ca3cf71bbea92cdc24e6981299bae99a",
+      "reference_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f",
+      "report_bytes": 732767,
+      "report_sha256": "24c6c63689f09a19e029507b330aba68a09b5cf092612122855914a4cd4321c2",
+      "round": 7,
+      "runtime": "B",
+      "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+      "worker_reported_wall_ns": 1555915016
+    }
+  ],
+  "source_files": 5348,
+  "source_manifest_sha256": "ad2a7b063069a85c9de85bbaa41775e38be98788515a24f95398063c2bf38643",
+  "summary": {
+    "cli": {
+      "aggregate_waited_child_cpu_ns": {
+        "A_median_s": 1.7118630000000001,
+        "B_median_s": 1.914222,
+        "B_over_A": 1.1182098100140023
+      },
+      "outer_owner_wall_ns": {
+        "A_median_s": 1.7215747555,
+        "B_median_s": 1.9173686124999998,
+        "B_over_A": 1.1137295121077302
+      },
+      "owner_observed_worker_wall_ns": {
+        "A_median_s": 1.6448974135,
+        "B_median_s": 1.843048906,
+        "B_over_A": 1.1204643468180637
+      },
+      "worker_reported_wall_ns": {
+        "A_median_s": 1.2421795505,
+        "B_median_s": 1.4436800289999998,
+        "B_over_A": 1.1622152597979032
+      }
+    },
+    "scalar-casts": {
+      "aggregate_waited_child_cpu_ns": {
+        "A_median_s": 5.8693295,
+        "B_median_s": 6.7008285,
+        "B_over_A": 1.1416684818938858
+      },
+      "outer_owner_wall_ns": {
+        "A_median_s": 5.868420669,
+        "B_median_s": 6.6614519385,
+        "B_over_A": 1.1351353821121237
+      },
+      "owner_observed_worker_wall_ns": {
+        "A_median_s": 5.778439583,
+        "B_median_s": 6.587487658500001,
+        "B_over_A": 1.140011514160362
+      },
+      "worker_reported_wall_ns": {
+        "A_median_s": 5.3080609034999995,
+        "B_median_s": 6.0938491710000005,
+        "B_over_A": 1.1480367843899213
+      }
+    }
+  },
+  "decision": "Do not rerun full cold under slower measured 3.14.4 for performance. Runtime differences include versions/build flags/libraries, so no isolated version effect or other-family/general cold causality is claimed.",
+  "current_cold_rerun": false,
+  "current_admission": false,
+  "source_changed": false,
+  "default_changed": false,
+  "whole_package_qualified": false
+}
