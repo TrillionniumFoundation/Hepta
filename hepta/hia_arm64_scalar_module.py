@@ -21,6 +21,10 @@ from .hia_program import VerifiedProgram, verify_program
 
 TARGETS = {"arm64-apple-macos13": ("macos", "MACHO64"),
            "aarch64-linux-android": ("android", "ELF64")}
+MACOS_MODULE_PROFILE = "hepta.hia.program.macos-arm64-scalar-module-object-hosted.v1"
+ANDROID_MODULE_PROFILE = "hepta.hia.program.android-arm64-scalar-module-object-hosted.v1"
+MODULE_OBJECT_PROFILES = {"arm64-apple-macos13": MACOS_MODULE_PROFILE,
+                          "aarch64-linux-android": ANDROID_MODULE_PROFILE}
 CORE_SCHEMA = "hepta.hia.program.v8"
 WIDTHS = {"u8": 8, "u32": 32, "u64": 64, "usize": 64}
 OPCODES = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap", "int.cast"})
@@ -54,8 +58,8 @@ def _source_snapshot():
 
 def module_profile(target):
     _need(type(target) is str and target in TARGETS, "explicit reviewed ARM64 module target required")
-    platform, fmt = TARGETS[target]
-    return {"profile": "hepta.hia.program." + platform + "-arm64-scalar-module-object-hosted.v1",
+    _, fmt = TARGETS[target]
+    return {"profile": MODULE_OBJECT_PROFILES[target],
             "target": target, "format": fmt, "producer": "hosted-python", "core_schemas": [CORE_SCHEMA],
             "scalar_types": sorted(WIDTHS), "opcodes": sorted(OPCODES), "functions": MAX_FUNCTIONS,
             "blocks": 1, "max_parameters": 6, "max_operations": MAX_OPERATIONS_PER_FUNCTION,

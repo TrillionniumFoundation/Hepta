@@ -45,6 +45,10 @@ def main(argv=None):
         hosted_scalar_producer_scope,
     )
     parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
+    from .hia_hosted_scalar_module_producer import (
+        PROFILES as MODULE_OBJECT_PROFILES, hosted_scalar_module_producer_scope,
+    )
+    parser.add_argument("--hosted-scalar-module-object-profile", choices=MODULE_OBJECT_PROFILES)
     parser.add_argument("--hosted-scalar-object-proof-profile", choices=(PROOF_PROFILE,))
     parser.add_argument("--hosted-scalar-object-owner-profile",
                         choices=(NATIVE_OWNER_PROFILE, *CORE_NATIVE_OWNER_PROFILES))
@@ -106,6 +110,18 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        if args.hosted_scalar_module_object_profile is not None:
+            other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.scalar_call_execution_profile, args.hosted_scalar_object_profile,
+                args.hosted_scalar_object_proof_profile) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("hosted scalar module object selection is exclusive with other producers, proofs and helpers")
+            with hosted_scalar_module_producer_scope(args.hosted_scalar_module_object_profile):
+                # The new object-only profile rejects every ambient native
+                # owner; the existing hosted request/report is retained.
+                return _reference_run(parser, args)
         if args.scalar_call_execution_profile is not None:
             other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,

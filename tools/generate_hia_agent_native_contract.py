@@ -647,6 +647,53 @@ for name in ('hia_verify', 'hia_emit'):
     result['allOf'] = [{'if': {'required': [COMPLETE_PIPELINE_SOURCE_FIELD]},
                        'then': selected, 'else': original}]
 
+
+# Separate hosted module Agent result identity: no widening of the prior
+# single-entry enum, proof const, or any retained-owner result branch.
+ARM_MODULE_FIELD = 'hosted_scalar_module_object_profile'
+ARM_MODULE_VALIDATION_FIELD = 'hosted_scalar_module_object_validation_profile'
+ARM_MODULE_MACOS = 'hepta.hia.program.macos-arm64-scalar-module-object-hosted.v1'
+ARM_MODULE_ANDROID = 'hepta.hia.program.android-arm64-scalar-module-object-hosted.v1'
+ARM_MODULE_VALIDATION = 'hepta.hia.arm64-scalar-module-supplied-object-semantics.v1'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][ARM_MODULE_FIELD] = enum(ARM_MODULE_MACOS, ARM_MODULE_ANDROID)
+    selected = {
+        'required': [ARM_MODULE_FIELD, 'target_triple', 'object_format'],
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile', 'complete_pipeline_source_profile')]},
+        'properties': {},
+        'allOf': [{'if': {'properties': {ARM_MODULE_FIELD: {'const': value}}},
+                   'then': {'properties': {'target_triple': {'const': target}, 'object_format': {'const': fmt}}}}
+                  for value, target, fmt in ((ARM_MODULE_MACOS, 'arm64-apple-macos13', 'MACHO64'),
+                                             (ARM_MODULE_ANDROID, 'aarch64-linux-android', 'ELF64'))],
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'minItems': 1, 'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties'][ARM_MODULE_VALIDATION_FIELD] = {'const': ARM_MODULE_VALIDATION}
+        selected['required'].append(ARM_MODULE_VALIDATION_FIELD)
+        selected['properties'].update({'codegen_backend': {'const': 'hia-direct'},
+                                       'linker_used': {'const': False}})
+    result['allOf'] = [{'if': {'required': [ARM_MODULE_FIELD]}, 'then': selected, 'else': original}]
+    selected_tool['description'] += (
+        ' The separate hosted ARM scalar module Worker profile accepts Core admission only; '
+        'it never reuses the old single-entry refinement result.' if name == 'hia_verify' else
+        ' The separate hosted ARM scalar module Worker profile emits one complete object and requires '
+        'independent all-public-entry supplied-object validation before publication. It grants no target execution authority.')
+
 _PIPELINE_SOURCE_DESCRIPTIONS = {
     'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
     'hia_verify': ' The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.',
@@ -823,6 +870,31 @@ completed = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fix
                  'external_assembler_used': False, 'linker_used': False,
                  'native_execution_observed': False, 'adopted': False}}
 validate_case('hia_emit', 'outputSchema', completed, True, 'emit.completed_receipt_shape')
+
+for value, target, fmt in ((ARM_MODULE_MACOS, 'arm64-apple-macos13', 'MACHO64'),
+                           (ARM_MODULE_ANDROID, 'aarch64-linux-android', 'ELF64')):
+    selected_module = copy.deepcopy(completed)
+    selected_module['result'].update({ARM_MODULE_FIELD: value, ARM_MODULE_VALIDATION_FIELD: ARM_MODULE_VALIDATION,
+                                      'target_triple': target, 'object_format': fmt})
+    validate_case('hia_emit', 'outputSchema', selected_module, True, 'emit.module_' + fmt)
+    for field in (ARM_MODULE_FIELD, ARM_MODULE_VALIDATION_FIELD, 'target_triple', 'object_format'):
+        bad = copy.deepcopy(selected_module)
+        del bad['result'][field]
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.module_missing_' + fmt + '_' + field)
+    for field, value in (('hosted_scalar_object_profile', HOSTED_MACOS),
+                         ('hosted_scalar_object_proof_profile', ARM_OBJECT_PROOF),
+                         ('hosted_scalar_object_owner_profile', ARM_NATIVE_OWNER),
+                         ('selfhost_delivery_profile', 'selfhost-scalar-shared-v1'),
+                         ('typed_scalar_workspace_profile', TYPED_WORKSPACE_PROFILE),
+                         ('complete_pipeline_source_profile', COMPLETE_PIPELINE_SOURCE_PROFILE),
+                         ('codegen_backend', 'hia-native-arm64'), ('linker_used', True),
+                         ('native_execution_observed', True),
+                         (ARM_MODULE_VALIDATION_FIELD, ARM_OBJECT_PROOF),
+                         ('target_triple', 'aarch64-linux-android' if fmt == 'MACHO64' else 'arm64-apple-macos13')):
+        bad = copy.deepcopy(selected_module)
+        bad['result'][field] = value
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.module_refusal_' + fmt + '_' + field)
+
 selected_selfhost = copy.deepcopy(completed)
 selected_selfhost['result']['codegen_backend'] = 'hia-selfhost'
 selected_selfhost['result']['linker_used'] = False

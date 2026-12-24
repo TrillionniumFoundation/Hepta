@@ -198,9 +198,14 @@ class HIAAgentService:
         from . import hia_agent_selfhost_execution
         return hia_agent_selfhost_execution
 
+    def _hosted_arm_module_object(self):
+        return self.hosted_scalar is not None and getattr(self.hosted_scalar, "module_object_profile", False)
+
     def _hosted_scalar_fields(self):
         if self.hosted_scalar is None:
             return {}
+        if self._hosted_arm_module_object():
+            return self.hosted_scalar.fields(built=True)
         producer = self.hosted_scalar.description()
         result = {"hosted_scalar_object_profile": producer["profile"],
                   "target_triple": producer["target"], "object_format": producer["format"]}
@@ -215,7 +220,8 @@ class HIAAgentService:
         return all((name in value) == (name in expected)
                    and (name not in expected or value[name] == expected[name])
                    for name in ("hosted_scalar_object_profile", "hosted_scalar_object_proof_profile",
-                                "hosted_scalar_object_owner_profile", "target_triple", "object_format"))
+                                "hosted_scalar_object_owner_profile", "hosted_scalar_module_object_profile",
+                                "hosted_scalar_module_object_validation_profile", "target_triple", "object_format"))
 
     def _hosted_proof_fields(self):
         # An owner marker records selection only, including a Core-only result.
@@ -226,6 +232,8 @@ class HIAAgentService:
                 if name != "hosted_scalar_object_profile"}
 
     def _selected_proof_fields(self):
+        if self._hosted_arm_module_object():
+            return self.hosted_scalar.fields()
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import selection_fields
             return selection_fields(self)
@@ -238,6 +246,8 @@ class HIAAgentService:
         return getattr(getattr(self, "producer", None), "object_only_runtime", False)
 
     def _reject_hosted_execution(self):
+        if self._hosted_arm_module_object():
+            reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "hosted module objects do not grant execution, evaluation, adoption, rollback or slots", "execution")
         if self._module_object_only():
             reject("E_HIA_MODULE_V9_PROFILE",
                    "current v9 module objects do not enable evaluation, adoption, rollback, slots or target execution",
@@ -284,6 +294,17 @@ class HIAAgentService:
         elif self._selfhost_execution():
             binding["selfhost_execution_backend"] = self.identities["backend_sha256"]
         return binding
+
+    def _check_module_emit_replay(self, cached, arguments):
+        """Additional module wire/argument binding after the original full receipt read."""
+        validate(cached, self.tools["hia_emit"]["outputSchema"], "module replay result")
+        # This is the exact already-validated immutable receipt reference,
+        # not an owner selection or another compiler/solver entry.
+        retained, _ = self.store.get_json(cached["result"]["build_receipt"], kind="build-receipt")
+        if (retained["codegen"] != arguments["codegen"]
+                or retained["output_kind"] != arguments["output_kind"]
+                or retained["verification_receipts"] != arguments["verification_receipts"]):
+            reject("E_HIA_RECEIPT_BINDING", "cached module object differs from its original request")
 
     def _check_journal_replay_identity(self):
         from .hia_native_helpers import native_helpers_identity
@@ -575,6 +596,20 @@ class HIAAgentService:
                         "recommended_context_timeout_ms": 60000,
                         "raw_owner_and_queries_retained": True, "producer_reemission_used": False,
                         "target_execution_observed": False, "execution_authority_granted": False})
+        if self._hosted_arm_module_object():
+            from .hia_hosted_scalar_module_producer import VALIDATION_FIELD, VALIDATION_PROFILE
+            bodies["compiler"].update(backend="hia-direct")
+            bodies["backend"].update(functions=producer["functions"], max_exports=producer["functions"],
+                limits_per_function=True, usize_width=64, slot_supported=False,
+                **{VALIDATION_FIELD: VALIDATION_PROFILE})
+            bodies["lowering"].update(rules="bounded hosted LP64 module; complete object, all public independent scalar leaves")
+            bodies["validation"].update(
+                core_admission="existing whole-program verifier plus explicit finite module admission",
+                independent_native_refinement={"available": False,
+                    "reason": "hia_verify accepts Core admission only; distinct all-entry supplied-object checker is mandatory in hia_emit"},
+                supplied_module_object_validation={"profile": VALIDATION_PROFILE,
+                    "scope": "exact supplied object and every public contiguous symbol; not v1 scalar machine proof",
+                    "required_before_emit_publication": True, "execution_authority_granted": False})
         if self.typed_workspace is not None:
             producer = self.typed_workspace.description()
             bodies["compiler"].update(backend="hia-native-typed-modules", producer=producer)
@@ -753,7 +788,8 @@ class HIAAgentService:
                 _agent_resource_path(guide).read_bytes(), "discovery")
         if self.hosted_scalar is not None:
             self.resources["hosted_arm64_object_guide"] = self.store.put(
-                _agent_resource_path("docs/HIA_AGENT_ARM64_OBJECT_V1.md").read_bytes(), "discovery")
+                _agent_resource_path("docs/HIA_ARM64_SCALAR_MODULE_OBJECT.md" if self._hosted_arm_module_object()
+                    else "docs/HIA_AGENT_ARM64_OBJECT_V1.md").read_bytes(), "discovery")
         if self._hosted_scalar_proof():
             self.resources["hosted_arm64_object_proof_guide"] = self.store.put(
                 _agent_resource_path("docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md").read_bytes(), "discovery")
@@ -784,6 +820,10 @@ class HIAAgentService:
                                       self.hosted_scalar is not None else "hepta.hia.program.v6")
         if self.hosted_scalar is not None:
             examples["objective"]["required_claims"] = ["core_admission"]
+        if self._hosted_arm_module_object():
+            examples["objective"].update(metric="artifact_bytes", require_net_benefit=False)
+            examples["workload"] = {"schema": "hepta.hia.agent.compile-only-workload.v1",
+                                    "entry": "identity"}
         if self._checked_execution():
             examples["objective"] = release_objective()
         self.resources["examples"] = self.store.json(examples, "discovery")
@@ -831,6 +871,12 @@ class HIAAgentService:
                 "emit output_kind=executable with canonical lowering and its exact Core receipt; keep all original module source/packet/object files, raw build.json and final ELF",
                 "completed emit replay checks original content and current three-owner binding without reissuing object or linker entries",
                 "evaluation, adoption, rollback, slot invocation, arbitrary object inputs and ELF execution are refused"]
+        elif self._hosted_arm_module_object():
+            cold_start += ["import primitive-v8 Core with one to eight independent exported LP64 scalar leaves; no calls or resources",
+                "hia_verify supports Core admission only, no legacy ARM64 refinement",
+                "freeze a compile-only-workload.v1 naming one of the exported functions; all public exports are emitted and validated",
+                "hia_emit uses a separate mandatory supplied-object proof across every symbol before publishing; read the original build receipt",
+                "no evaluation, adoption, rollback, slots or target execution is enabled"]
         elif self.hosted_scalar is not None:
             if self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 cold_start += [
@@ -1105,6 +1151,8 @@ class HIAAgentService:
         if self.hosted_scalar is not None:
             try:
                 self.hosted_scalar.check_selection()
+                if self._hosted_arm_module_object() and tool in {"hia_evaluate", "hia_adopt", "hia_rollback", "hia_slot_status"}:
+                    reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "hosted module object selection grants no evaluation, adoption, rollback, slot or execution authority", "execution")
             except ValueError as error:
                 return self._error("unadmitted-" + uuid.uuid4().hex, error)
         if self.typed_workspace is not None:
@@ -1183,6 +1231,8 @@ class HIAAgentService:
                                         not self._hosted_scalar_fields_match(result)):
                                     reject("E_HIA_RECEIPT_BINDING", "cached object differs from the selected hosted producer")
                                 self._build_inputs(result["build_receipt"], arguments["context"], result["native_artifact"])
+                                if self._hosted_arm_module_object():
+                                    self._check_module_emit_replay(cached, arguments)
                             if (self.complete_pipeline_source is not None and cached.get("status") == "completed"):
                                 from .hia_complete_pipeline_agent import replay
                                 replay(self, tool, cached["result"], arguments)
@@ -1381,6 +1431,16 @@ class HIAAgentService:
         if ((self.typed_workspace is None and typed is not None)
                 or self.typed_workspace is not None and typed != TYPED_WORKSPACE_PROFILE):
             reject("E_HIA_CONTEXT_STALE", "context Typed selection differs from the current service", "context")
+        module = context.get("hosted_scalar_module_object_profile")
+        if ((self._hosted_arm_module_object() and module != self.hosted_scalar.profile)
+                or (not self._hosted_arm_module_object() and module is not None)):
+            reject("E_HIA_CONTEXT_STALE", "context module object selection differs from current service", "context")
+        if self._hosted_arm_module_object():
+            workload, _ = self.store.get_json(context["workload"])
+            validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "module compile-only workload")
+            if (context.get("hosted_scalar_module_entry") != workload["entry"]
+                    or context.get("compile_only") is not True or context.get("execution_workload") is not False):
+                reject("E_HIA_CONTEXT_STALE", "context module workload differs", "context")
         release = context.get("acceptance_profile")
         if release is not None:
             from .hia_assurance_profile import has_release_claims
@@ -1536,7 +1596,12 @@ class HIAAgentService:
         workload, _ = self.store.get_json(args["workload"])
         objective, _ = self.store.get_json(args["objective"])
         cost_policy, _ = self.store.get_json(args["budget"]["cost_policy"])
-        if self.complete_pipeline_source is not None:
+        if self._hosted_arm_module_object():
+            validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
+            if args["baseline_program"] is not None:
+                reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "module object context has no execution baseline", "context")
+            foreign_buffer_exports = ()
+        elif self.complete_pipeline_source is not None:
             validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
             if args["baseline_program"] is not None:
                 reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline context has no execution baseline", "context")
@@ -1553,7 +1618,7 @@ class HIAAgentService:
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 contexts admit scalar workloads only", "context")
         if self.producer is not None and foreign_buffer_exports:
             reject("E_HIA_SELFHOST_PROFILE", "selfhost contexts admit scalar workloads only", "context")
-        snapshot_bytes = (0 if self.complete_pipeline_source is not None or self.typed_workspace is not None else
+        snapshot_bytes = (0 if self._hosted_arm_module_object() or self.complete_pipeline_source is not None or self.typed_workspace is not None else
             sum(buffer_size(value) for case in workload["cases"]
                 for value in case["arguments"] if type(value) is dict))
         if snapshot_bytes > MAX_WORKLOAD_BUFFER_BYTES:
@@ -1569,6 +1634,10 @@ class HIAAgentService:
                 or objective.get("require_net_benefit", False)):
             reject("E_HIA_TYPED_WORKSPACE_PROFILE",
                    "compile-only Typed context supports artifact-byte accounting and Core admission, not execution or net-benefit claims", "context")
+        if self._hosted_arm_module_object() and (args["baseline_program"] is not None
+                or objective["metric"] != "artifact_bytes" or objective.get("require_net_benefit", False)
+                or objective["required_claims"] != ["core_admission"]):
+            reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "module delivery is object-only and requires an artifact-bytes/Core-admission context without a baseline or net-benefit claim", "context")
         if self.hosted_scalar is not None and any(claim != "core_admission" for claim in objective["required_claims"]):
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 supports only Core admission; native proof claims are unavailable", "context")
         validate(cost_policy, COST_POLICY_SCHEMA, "cost_policy")
@@ -1610,6 +1679,9 @@ class HIAAgentService:
         if self.hosted_scalar is not None:
             record["target_observation"].update(scope="worker host only; target hardware was not observed",
                                                  target_hardware_observed=False)
+        if self._hosted_arm_module_object():
+            record.update(hosted_scalar_module_object_profile=self.hosted_scalar.profile,
+                          hosted_scalar_module_entry=workload["entry"], compile_only=True, execution_workload=False)
         if self.complete_pipeline_source is not None:
             self.complete_pipeline_source.check_selection()
             record.update(complete_pipeline_source_profile=COMPLETE_PIPELINE_SOURCE_PROFILE,
@@ -1679,6 +1751,17 @@ class HIAAgentService:
         return {"program": args["program"], "view_artifact": self.store.json(result, "inspection"),
                 "query_artifact": query, "next_cursor": None}
 
+    def _module_candidate_binding(self, context_ref, program, ref=None):
+        if not self._hosted_arm_module_object():
+            return
+        context = self._context(context_ref)
+        if context["hosted_scalar_module_entry"] not in program.scalar_entrypoints:
+            reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "module must contain the declared compile-only entry", "admission")
+        if ref is not None:
+            _, metadata = self.store.get(ref, kind="core")
+            if metadata != {"context": context_ref, "hosted_scalar_module_object_profile": self.hosted_scalar.profile}:
+                reject("E_HIA_RECEIPT_BINDING", "module candidate belongs to different context or profile", "admission")
+
     def _hia_candidate(self, args):
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import create_candidate
@@ -1735,6 +1818,7 @@ class HIAAgentService:
                 native_payloads = apply_candidate_patch(selected, original_bytes, patch_bytes, change["patch_schema"])
             else:
                 original = self._program(base)
+                self._module_candidate_binding(args["context"], original, base)
                 patch, _ = self.store.get_json(change["patch"])
                 if patch.get("schema") != change["patch_schema"]:
                     reject("E_HIA_PATCH_SCHEMA", "patch artifact differs from declared patch schema")
@@ -1750,8 +1834,12 @@ class HIAAgentService:
         if (self._module_json_intake() or self.hosted_scalar is not None
                 and self.hosted_scalar.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES):
             self._raw_intake_budget(self._context(args["context"]))
+        self._module_candidate_binding(args["context"], program)
+        candidate_metadata = {"context": args["context"]}
+        if self._hosted_arm_module_object():
+            candidate_metadata["hosted_scalar_module_object_profile"] = self.hosted_scalar.profile
         candidate = self.store.put(native_payloads[0] if native_payloads is not None else program.canonical_bytes,
-                                   "core", {"context": args["context"]})
+                                   "core", candidate_metadata)
         diagnostic_artifact = (self.store.put(native_payloads[1], "candidate-diagnostics") if native_payloads is not None
                                else self.store.json(diagnostics, "candidate-diagnostics"))
         return {"candidate": candidate, "base_program": base,
@@ -1938,6 +2026,9 @@ class HIAAgentService:
         return None
 
     def _hia_verify(self, args):
+        if self._hosted_arm_module_object() and (args["subject"] != {"kind": "core"}
+                or args["claims"] != ["core_admission"] or args["base_program"] is not None):
+            reject("E_HIA_HOSTED_SCALAR_MODULE_PROFILE", "module hia_verify admits Core only; the all-entry supplied-object proof is mandatory in hia_emit", "verification")
         if self.complete_pipeline_source is not None and (args["subject"] != {"kind": "core"}
                 or args["claims"] != ["core_admission"] or args["base_program"] is not None):
             reject("E_HIA_COMPLETE_PIPELINE_PROFILE",
@@ -1976,6 +2067,7 @@ class HIAAgentService:
             program, raw_intake, original_raw = typed_info["program"], None, typed_info["canonical"]
         else:
             program, raw_intake, original_raw = self._program(args["candidate"], with_intake=True)
+        self._module_candidate_binding(args["context"], program, args["candidate"])
         original = None if args["base_program"] is None else self._program(args["base_program"])
         if self.hosted_scalar is not None:
             self.hosted_scalar.admit(program)
@@ -2131,7 +2223,8 @@ class HIAAgentService:
             reject("E_HIA_RECEIPT_BINDING", "verification receipt belongs to a different context, candidate or implementation", "verification")
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
-                     "typed_scalar_workspace_profile", "complete_pipeline_source_profile", "target_triple", "object_format"):
+                     "typed_scalar_workspace_profile", "complete_pipeline_source_profile",
+                     "hosted_scalar_module_object_profile", "target_triple", "object_format"):
             if ((name in record) != (name in expected_fields)
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
@@ -2161,6 +2254,11 @@ class HIAAgentService:
             original_raw, _ = self.store.get(record["candidate"])
         else:
             program, _current_intake, original_raw = self._program(record["candidate"], with_intake=True)
+        if self._hosted_arm_module_object():
+            self._module_candidate_binding(context, program, record["candidate"])
+            if (record["subject"] != {"kind": "core"} or record["base_program"] is not None
+                    or [check["claim"] for check in record["checks"]] != ["core_admission"]):
+                reject("E_HIA_RECEIPT_BINDING", "module original verification exceeds Core admission", "verification")
         if program.sha256 != record["candidate_core_sha256"]:
             reject("E_HIA_RECEIPT_BINDING", "verification Core identity changed", "verification")
         original = None if record["base_program"] is None else self._program(record["base_program"])
@@ -2268,7 +2366,8 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
-                     "typed_scalar_workspace_profile", "complete_pipeline_source_profile", "target_triple", "object_format"):
+                     "typed_scalar_workspace_profile", "complete_pipeline_source_profile",
+                     "hosted_scalar_module_object_profile", "target_triple", "object_format"):
             if ((name in result) != (name in expected_fields)
                     or name in expected_fields and result[name] != expected_fields[name]):
                 reject("E_HIA_PROOF_SCOPE", "cached ARM proof selection or target differs", "verification")
@@ -2438,6 +2537,7 @@ class HIAAgentService:
         self._profile(args["backend_profile"], "backend")
         context = self._context(args["context"])
         program, raw_intake, original_raw = self._program(args["candidate"], with_intake=True)
+        self._module_candidate_binding(args["context"], program, args["candidate"])
         self._verify_emit_receipts(args, program, raw_intake, original_raw)
         codegen, plan = args["codegen"], None
         if self.scalar_call_execution is not None:
@@ -2468,7 +2568,10 @@ class HIAAgentService:
             if receipt["subject"] != expected_subject or not any(c["claim"] == "lowering_refinement" and c["status"] == "proved" for c in receipt["checks"]):
                 reject("E_HIA_PLAN_RECEIPT", "plan lacks an exact subject-bound qualified layout receipt", "codegen")
         exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
-        data, native_build = self._compile(program, args["output_kind"], plan, self._remaining_ms(context),
+        remaining = self._remaining_ms(context)
+        if self._hosted_arm_module_object():
+            remaining = min(remaining, context["budget"]["max_native_wall_ms"])
+        data, native_build = self._compile(program, args["output_kind"], plan, remaining,
                                           **({"foreign_buffer_exports": exports} if exports else {}))
         if (self._scalar_delivery() or self.hosted_scalar is not None) and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before artifact publication", "codegen")
@@ -2521,6 +2624,7 @@ class HIAAgentService:
         program = (self._program(metadata["candidate"]) if program_reader is None
                    else program_reader(metadata["candidate"]))
         retained_context = self._context(metadata["context"])
+        self._module_candidate_binding(metadata["context"], program, metadata["candidate"])
         exports = tuple(map(tuple, retained_context.get("foreign_buffer_exports", [])))
         if (metadata["core_sha256"] != program.sha256 or _signatures(program, exports) != metadata["signatures"]
                 or metadata.get("foreign_buffer_exports", []) != [list(pair) for pair in exports]):
@@ -3308,7 +3412,7 @@ class HIAAgentService:
 
     def _observe_slot(self, target_slot, reader):
         if (self.complete_pipeline_source is not None or self.typed_workspace is not None
-                or self._module_object_only()):
+                or self._module_object_only() or self._hosted_arm_module_object()):
             self._reject_hosted_execution()
         # Slot generation, retained artifact and lease count require the same
         # SQLite snapshot. The lock also prevents borrowing another thread's
