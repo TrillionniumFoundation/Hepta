@@ -1,0 +1,3 @@
+# Native HIA source convergence next 5
+
+Parent exact #1813 source inventory. Four latest source branch refs include the prior pure conditional 4–8 raw/native planner, complete contextual ABI proof records and native byte sharing, semantic result optimization, ELF/COFF and actual comparative benchmark chain. Complete experiment inventories and all 207 supplied path modes/blobs independently verified; author intermediate .hia-fragment retained in support source list. Source support4825, 756 standalone HIA files, full original make source PASS. No installed runtime, ordinary/default activation, physical target or whole native delivery claim. Mixed benchmark gains and regressions preserved as separate exact receipts.
