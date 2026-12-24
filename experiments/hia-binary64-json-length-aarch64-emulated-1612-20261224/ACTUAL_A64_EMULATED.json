@@ -1,0 +1,497 @@
+{
+  "actual_QEMU_version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "actual_compiler_tool_pins": {
+    "usr/aarch64-linux-gnu/lib/libc.a": "804402064b0766d3e379796ab1539081267fab63673f3585c21427a67867c812",
+    "usr/bin/aarch64-linux-gnu-gcc-14": "fb743ca27a77466c91da66047eec879a615993feaabd860aaf3750e7b222b131",
+    "usr/bin/aarch64-linux-gnu-ld.bfd": "bdb57a3334f460af5921b65de134f128642325a2087ff716dafd0adbfcc0778a",
+    "usr/bin/qemu-aarch64": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "usr/lib/gcc-cross/aarch64-linux-gnu/14/libgcc.a": "60dbf748e1c310aa50300a33f30bf4ee070061071aee74a52cf115a7b8765e50"
+  },
+  "actual_emulated_A64_rows": 69364,
+  "actual_emulated_A64_scalar_calls": 346820,
+  "actual_existing_verified_toolchain_package_pins": {
+    "binutils-aarch64-linux-gnu": "6e5a9be38121213dda42189a525db01aad4dc52194b577d7d73d659a5843ce6c",
+    "cpp-14-aarch64-linux-gnu": "6610dda7938376fefcbc3b49c81cd23c82e86411a488e4c9a69c082f2acd714e",
+    "gcc-14-aarch64-linux-gnu": "489acd3a7479d7e55c01e7f3af10176b70a99ec8c2230ba63cacdbcf2e6e0692",
+    "gcc-14-aarch64-linux-gnu-base": "4a40a7a5429a03f58bdb1f49df9b7aeecb86770f5585d88dcf6a27b5979a6d5d",
+    "libc6-arm64-cross": "82cd3a0c6754d36cb5a7acbd9fa64c38080a681608c41165736dc88438acfc71",
+    "libc6-dev-arm64-cross": "61e0b87dec4929abc9fb345ef324139498bf23ddbf0b10ca3a743b59c8ddf8bb",
+    "libgcc-14-dev-arm64-cross": "44d31567993f2f138638e3088cc75240d13c7d8a2ebe69032aafd37bc35c7a6f",
+    "libgcc-s1-arm64-cross": "272751f04dc1669c6368005ccea3496b28626c720c64c98980f705350f4c6b6b",
+    "linux-libc-dev-arm64-cross": "fd77c13fedf057038732ef1c4fc06edd753d08092fd5f92c4629551f1f69870f",
+    "qemu-user": "ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336"
+  },
+  "actual_finite_rows": 69339,
+  "actual_fixture": {
+    "bytes": 2566484,
+    "sha256": "541e8e293b9d7e7836ac692ce0218fb39750d1e833441c8486967486593b6603"
+  },
+  "actual_guest_ISA": "Linux AArch64 under QEMU user mode",
+  "actual_guest_exit": 0,
+  "actual_guest_stderr_bytes": 0,
+  "actual_guest_stdout": "READY exact guest caps\nPASS rows=69364 native_calls=346820 refusals=25 full_loaded_text_equal=1\n",
+  "actual_host_ISA": "x86_64",
+  "actual_host_and_guest_caps": {
+    "Max address space": [
+      268435456,
+      268435456
+    ],
+    "Max core file size": [
+      0,
+      0
+    ],
+    "Max cpu time": [
+      30,
+      30
+    ],
+    "Max file size": [
+      16777216,
+      16777216
+    ],
+    "Max open files": [
+      32,
+      32
+    ],
+    "Max stack size": [
+      8388608,
+      8388608
+    ]
+  },
+  "actual_link_binding_negative_controls": [
+    {
+      "actual_refusal": "linked nonrelocation bytes differ",
+      "case": "wrong_nonrelocation_byte",
+      "mutated_guest_executed": false
+    },
+    {
+      "actual_refusal": "linked actual CALL26 target differs abort",
+      "case": "wrong_CALL26_target",
+      "mutated_guest_executed": false
+    }
+  ],
+  "actual_nonfinite_refusals": 25,
+  "actual_prior_full_report": {
+    "bytes": 35159,
+    "sha256": "dc7ed9e961ff9fd73f221dc53f8106bb93db91bff76bf476bf95b4b2f8592d1e"
+  },
+  "actual_source": {
+    "bytes": 33016,
+    "sha256": "556a81bc787b1a48dfbca35e47fe400da156d906919039a04565dfd0d2aae344"
+  },
+  "actual_static_link_binding": {
+    "all_exact_function_spans": 29,
+    "all_nonrelocation_text_bytes_equal": true,
+    "anchor_symbol_offset": 28368,
+    "external_abort_CALL26": 24,
+    "internal_CALL26": 35,
+    "linked_executable": {
+      "bytes": 776680,
+      "sha256": "03375871b469a887da26067114d7f11d1effeff211e1f4e5a678c2403ccdef2b"
+    },
+    "linked_text": {
+      "bytes": 28744,
+      "sha256": "3e333fedd41ded0e2800f709a5096e4e887af662306df56d215d83fbf727db3a"
+    },
+    "linked_text_file_offset": 3488,
+    "linked_text_virtual_base": 4197792,
+    "no_rwx": true,
+    "nonexec_stack": true,
+    "object": {
+      "bytes": 32080,
+      "sha256": "e8fedc82b9da88c61387f564d325c3293a73483e57f71550f2030cdf3fe3f20b"
+    },
+    "original_CALL26_records": [
+      {
+        "actual_imm26": -897,
+        "linked_target": 4195116,
+        "offset": 912,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -261,
+        "linked_target": 4197792,
+        "offset": 1044,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -990,
+        "linked_target": 4195116,
+        "offset": 1284,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -354,
+        "linked_target": 4197792,
+        "offset": 1416,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -376,
+        "linked_target": 4197792,
+        "offset": 1504,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -1109,
+        "linked_target": 4195116,
+        "offset": 1760,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -469,
+        "linked_target": 4197792,
+        "offset": 1876,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -1156,
+        "linked_target": 4195116,
+        "offset": 1948,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -516,
+        "linked_target": 4197792,
+        "offset": 2064,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -1203,
+        "linked_target": 4195116,
+        "offset": 2136,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -340,
+        "linked_target": 4198716,
+        "offset": 2284,
+        "symbol": "__hia_aarch64_fn_1"
+      },
+      {
+        "actual_imm26": -1254,
+        "linked_target": 4195116,
+        "offset": 2340,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -298,
+        "linked_target": 4199088,
+        "offset": 2488,
+        "symbol": "__hia_aarch64_fn_2"
+      },
+      {
+        "actual_imm26": -1309,
+        "linked_target": 4195116,
+        "offset": 2560,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -353,
+        "linked_target": 4199088,
+        "offset": 2708,
+        "symbol": "__hia_aarch64_fn_2"
+      },
+      {
+        "actual_imm26": -1364,
+        "linked_target": 4195116,
+        "offset": 2780,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -2666,
+        "linked_target": 4195116,
+        "offset": 7988,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -3972,
+        "linked_target": 4195116,
+        "offset": 13212,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -4864,
+        "linked_target": 4195116,
+        "offset": 16780,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -3575,
+        "linked_target": 4200584,
+        "offset": 17092,
+        "symbol": "__hia_aarch64_fn_8"
+      },
+      {
+        "actual_imm26": -2287,
+        "linked_target": 4205792,
+        "offset": 17148,
+        "symbol": "__hia_aarch64_fn_9"
+      },
+      {
+        "actual_imm26": -4309,
+        "linked_target": 4197792,
+        "offset": 17236,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -4331,
+        "linked_target": 4197792,
+        "offset": 17324,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -1204,
+        "linked_target": 4211016,
+        "offset": 18040,
+        "symbol": "__hia_aarch64_fn_10"
+      },
+      {
+        "actual_imm26": -5222,
+        "linked_target": 4195116,
+        "offset": 18212,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -452,
+        "linked_target": 4214584,
+        "offset": 18600,
+        "symbol": "__hia_aarch64_fn_11"
+      },
+      {
+        "actual_imm26": -5341,
+        "linked_target": 4195116,
+        "offset": 18688,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -137,
+        "linked_target": 4216016,
+        "offset": 18772,
+        "symbol": "__hia_aarch64_fn_12"
+      },
+      {
+        "actual_imm26": -5380,
+        "linked_target": 4195116,
+        "offset": 18844,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -176,
+        "linked_target": 4216016,
+        "offset": 18928,
+        "symbol": "__hia_aarch64_fn_12"
+      },
+      {
+        "actual_imm26": -5419,
+        "linked_target": 4195116,
+        "offset": 19000,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -355,
+        "linked_target": 4216016,
+        "offset": 19644,
+        "symbol": "__hia_aarch64_fn_12"
+      },
+      {
+        "actual_imm26": -4624,
+        "linked_target": 4199088,
+        "offset": 19792,
+        "symbol": "__hia_aarch64_fn_2"
+      },
+      {
+        "actual_imm26": -4947,
+        "linked_target": 4198716,
+        "offset": 20712,
+        "symbol": "__hia_aarch64_fn_1"
+      },
+      {
+        "actual_imm26": -4991,
+        "linked_target": 4198716,
+        "offset": 20888,
+        "symbol": "__hia_aarch64_fn_1"
+      },
+      {
+        "actual_imm26": -5020,
+        "linked_target": 4198716,
+        "offset": 21004,
+        "symbol": "__hia_aarch64_fn_1"
+      },
+      {
+        "actual_imm26": -5997,
+        "linked_target": 4195116,
+        "offset": 21312,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -6358,
+        "linked_target": 4195116,
+        "offset": 22756,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -1141,
+        "linked_target": 4216804,
+        "offset": 23576,
+        "symbol": "__hia_aarch64_fn_15"
+      },
+      {
+        "actual_imm26": -601,
+        "linked_target": 4219116,
+        "offset": 23728,
+        "symbol": "__hia_aarch64_fn_16"
+      },
+      {
+        "actual_imm26": -1260,
+        "linked_target": 4216804,
+        "offset": 24052,
+        "symbol": "__hia_aarch64_fn_15"
+      },
+      {
+        "actual_imm26": -6720,
+        "linked_target": 4195116,
+        "offset": 24204,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -380,
+        "linked_target": 4220560,
+        "offset": 24288,
+        "symbol": "__hia_aarch64_fn_17"
+      },
+      {
+        "actual_imm26": -6767,
+        "linked_target": 4195116,
+        "offset": 24392,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -427,
+        "linked_target": 4220560,
+        "offset": 24476,
+        "symbol": "__hia_aarch64_fn_17"
+      },
+      {
+        "actual_imm26": -6814,
+        "linked_target": 4195116,
+        "offset": 24580,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -474,
+        "linked_target": 4220560,
+        "offset": 24664,
+        "symbol": "__hia_aarch64_fn_17"
+      },
+      {
+        "actual_imm26": -6861,
+        "linked_target": 4195116,
+        "offset": 24768,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -521,
+        "linked_target": 4220560,
+        "offset": 24852,
+        "symbol": "__hia_aarch64_fn_17"
+      },
+      {
+        "actual_imm26": -6908,
+        "linked_target": 4195116,
+        "offset": 24956,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -7075,
+        "linked_target": 4195116,
+        "offset": 25624,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -928,
+        "linked_target": 4220560,
+        "offset": 26480,
+        "symbol": "__hia_aarch64_fn_17"
+      },
+      {
+        "actual_imm26": -533,
+        "linked_target": 4222760,
+        "offset": 27100,
+        "symbol": "__hia_aarch64_fn_22"
+      },
+      {
+        "actual_imm26": -7758,
+        "linked_target": 4195116,
+        "offset": 28356,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -1049,
+        "linked_target": 4222008,
+        "offset": 28412,
+        "symbol": "__hia_aarch64_fn_18"
+      },
+      {
+        "actual_imm26": -1020,
+        "linked_target": 4222196,
+        "offset": 28484,
+        "symbol": "__hia_aarch64_fn_19"
+      },
+      {
+        "actual_imm26": -991,
+        "linked_target": 4222384,
+        "offset": 28556,
+        "symbol": "__hia_aarch64_fn_20"
+      },
+      {
+        "actual_imm26": -962,
+        "linked_target": 4222572,
+        "offset": 28628,
+        "symbol": "__hia_aarch64_fn_21"
+      },
+      {
+        "actual_imm26": -768,
+        "linked_target": 4223428,
+        "offset": 28708,
+        "symbol": "__hia_aarch64_fn_23"
+      }
+    ],
+    "original_text": {
+      "bytes": 28744,
+      "sha256": "65fd3d12e0e54c4ef4743cd07fb613a382d06760441bb818a2a3ff51f6cea009"
+    },
+    "relocation_count": 59
+  },
+  "actual_verified_core": {
+    "bytes": 80420,
+    "sha256": "a97ffa4ef3fe68b47f58a1d72512f6eba3a57eed86c2d2f6ccb85332f1a5008e"
+  },
+  "exact_full_evidence_commit": "ec6adf6493feac57e6d1ffa37a72270301ec51d5",
+  "exact_full_evidence_tree": "da67e1948100d435099522145a9ed08b8594f0b6",
+  "exact_hepta_source": "50fa70272c8f5528172b644b21d3d5630890e451",
+  "exact_prior_A64_object_reemitted_and_archive_equal": true,
+  "exact_prior_Rust_reference_trace": {
+    "actual_original_Rust_output": {
+      "bytes": 3612762,
+      "sha256": "131286cd0c3a927ef4de9680be8b41ddaa9ce283c92559a693ad800e43f4474b"
+    },
+    "input": {
+      "bytes": 554912,
+      "sha256": "72f8ba90e6dd547261df19416121e1521b42d81a2dabef65db525f0897c117ca"
+    }
+  },
+  "exact_prior_x64_and_Rust_packed_rows": {
+    "bytes": 2566468,
+    "sha256": "967ede7779612021a516451b0ff82b324f47efd6bebd70c2e75b0df62c754f5e"
+  },
+  "installed_runtime_route": false,
+  "observer_source": {
+    "bytes": 2795,
+    "sha256": "bb5e56e75160574b4f18e0c3cd67be531cdcc0d3175209811f4a1604eda49adc"
+  },
+  "physical_device_execution": false,
+  "production_or_owner_execution": false,
+  "schema": "hepta.audit.binary64-json-finite-length-linux-aarch64-emulated-1612.v1",
+  "status": "ACTUAL_EXACT_A64_GUEST_FULL_RUST_DIFFERENTIAL_PASS",
+  "universal_backend_refinement_proved": false
+}
