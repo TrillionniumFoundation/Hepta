@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 399, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 390, in main
+    result = qualify(root, args.output)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 358, in qualify
+    return perform_qualification(root, output)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 269, in perform_qualification
+    captured, stamps = capture(root, manifest)
+                       ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 227, in capture
+    require(manifest == build_manifest(root), 'complete current author manifest differs')
+  File "/tmp/hia-core-ssa-1888/source-projection/tools/qualify_hia_mcp_author_closure.py", line 34, in require
+    raise ValueError(message)
+ValueError: complete current author manifest differs
