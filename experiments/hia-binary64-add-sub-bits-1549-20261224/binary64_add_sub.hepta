@@ -1,0 +1,170 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_add_sub
+exports(binary64_add_bits,binary64_sub_bits)
+fn shift_jam(v:u64,d:u64) -> (u64) effects(trap) entry(start)
+block start(v:u64,d:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  width:u64 = const() {"value":64}
+  small:bool = compare.lt(d,width)
+  shift:u64 = select(small,d,zero)
+  q:u64 = int.shr.checked(v,shift)
+  unit:u64 = int.shl.checked(one,shift)
+  mask:u64 = int.sub.wrap(unit,one)
+  lost:u64 = bit.and(v,mask)
+  sticky:bool = compare.ne(lost,zero)
+  sticky_bit:u64 = select(sticky,one,zero)
+  jammed:u64 = bit.or(q,sticky_bit)
+  nonzero:bool = compare.ne(v,zero)
+  large:u64 = select(nonzero,one,zero)
+  result:u64 = select(small,jammed,large)
+  ret(result)
+end
+fn normalize_ext(ext:u64,e:u64) -> (u64,u64) effects(trap) entry(start)
+block start(ext:u64,e:u64)
+  jump loop(ext,e)
+block loop(v:u64,exp:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  hidden_ext:u64 = const() {"value":36028797018963968}
+  nz:bool = compare.ne(v,zero)
+  below:bool = compare.lt(v,hidden_ext)
+  e_above_one:bool = compare.gt(exp,one)
+  need0:bool = bool.and(nz,below)
+  need:bool = bool.and(need0,e_above_one)
+  branch need step(v,exp) done(v,exp)
+block step(sv:u64,se:u64)
+  sone:u64 = const() {"value":1}
+  vv:u64 = int.shl.checked(sv,sone)
+  ee:u64 = int.sub.wrap(se,sone)
+  jump loop(vv,ee)
+block done(dv:u64,de:u64)
+  ret(dv,de)
+end
+fn round_pack(ext:u64,e:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(ext:u64,e:u64,sign:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  four:u64 = const() {"value":4}
+  seven:u64 = const() {"value":7}
+  hidden:u64 = const() {"value":4503599627370496}
+  carry_limit:u64 = const() {"value":9007199254740992}
+  exp_limit:u64 = const() {"value":2047}
+  exp_shift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  inf:u64 = const() {"value":9218868437227405312}
+  q:u64 = int.shr.checked(ext,three)
+  rem:u64 = bit.and(ext,seven)
+  above:bool = compare.gt(rem,four)
+  at_half:bool = compare.eq(rem,four)
+  lowbit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(lowbit,zero)
+  odd_tie:bool = bool.and(at_half,odd)
+  inc:bool = bool.or(above,odd_tie)
+  incnum:u64 = select(inc,one,zero)
+  rounded:u64 = int.add.wrap(q,incnum)
+  carry:bool = compare.ge(rounded,carry_limit)
+  shr:u64 = int.shr.checked(rounded,one)
+  sig:u64 = select(carry,shr,rounded)
+  plus:u64 = select(carry,one,zero)
+  exp:u64 = int.add.wrap(e,plus)
+  overflow:bool = compare.ge(exp,exp_limit)
+  normal:bool = compare.ge(sig,hidden)
+  raw_exp:u64 = select(normal,exp,zero)
+  ebits:u64 = int.shl.checked(raw_exp,exp_shift)
+  frac:u64 = bit.and(sig,frac_mask)
+  finite0:u64 = bit.or(ebits,frac)
+  finite:u64 = bit.or(finite0,sign)
+  infinite:u64 = bit.or(inf,sign)
+  result:u64 = select(overflow,infinite,finite)
+  ret(result)
+end
+fn add_core(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  mag_mask:u64 = const() {"value":9223372036854775807}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  inf:u64 = const() {"value":9218868437227405312}
+  am:u64 = bit.and(a,mag_mask)
+  bm:u64 = bit.and(b,mag_mask)
+  sa:u64 = bit.and(a,sign_mask)
+  sb:u64 = bit.and(b,sign_mask)
+  anan:bool = compare.gt(am,inf)
+  bnan:bool = compare.gt(bm,inf)
+  anynan:bool = bool.or(anan,bnan)
+  ainf:bool = compare.eq(am,inf)
+  binf:bool = compare.eq(bm,inf)
+  bothinf:bool = bool.and(ainf,binf)
+  sign_diff:bool = compare.ne(sa,sb)
+  opposite_inf:bool = bool.and(bothinf,sign_diff)
+  invalid:bool = bool.or(anynan,opposite_inf)
+  anyinf:bool = bool.or(ainf,binf)
+  branch invalid canonical_nan() inf_check(a,b,am,bm,sa,sb,ainf,anyinf)
+block canonical_nan()
+  qnan:u64 = const() {"value":9221120237041090560}
+  ret(qnan)
+block inf_check(ia:u64,ib:u64,ima:u64,imb:u64,isa:u64,isb:u64,iai:bool,ianyi:bool)
+  branch ianyi inf_result(ia,ib,iai) finite(ima,imb,isa,isb)
+block inf_result(fa:u64,fb:u64,fai:bool)
+  finf:u64 = select(fai,fa,fb)
+  ret(finf)
+block finite(fam:u64,fbm:u64,fsa:u64,fsb:u64)
+  equal_magnitude:bool = compare.eq(fam,fbm)
+  same_sign:bool = compare.eq(fsa,fsb)
+  opposite:bool = bool.not(same_sign)
+  cancel:bool = bool.and(equal_magnitude,opposite)
+  branch cancel exact_zero() align(fam,fbm,fsa,fsb,same_sign)
+block exact_zero()
+  z:u64 = const() {"value":0}
+  ret(z)
+block align(aa:u64,ab:u64,asa:u64,asb:u64,asame:bool)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  fshift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  hidden:u64 = const() {"value":4503599627370496}
+  carry_ext:u64 = const() {"value":72057594037927936}
+  a_large:bool = compare.ge(aa,ab)
+  hi:u64 = select(a_large,aa,ab)
+  lo:u64 = select(a_large,ab,aa)
+  sign:u64 = select(a_large,asa,asb)
+  he:u64 = int.shr.checked(hi,fshift)
+  le:u64 = int.shr.checked(lo,fshift)
+  hz:bool = compare.eq(he,zero)
+  lz:bool = compare.eq(le,zero)
+  eh:u64 = select(hz,one,he)
+  el:u64 = select(lz,one,le)
+  hf:u64 = bit.and(hi,frac_mask)
+  lf:u64 = bit.and(lo,frac_mask)
+  hh:u64 = select(hz,zero,hidden)
+  lh:u64 = select(lz,zero,hidden)
+  hs:u64 = bit.or(hf,hh)
+  ls:u64 = bit.or(lf,lh)
+  hx:u64 = int.shl.checked(hs,three)
+  lx:u64 = int.shl.checked(ls,three)
+  d:u64 = int.sub.wrap(eh,el)
+  aligned:u64 = call(lx,d) {"function":"shift_jam"}
+  sum:u64 = int.add.wrap(hx,aligned)
+  diff:u64 = int.sub.wrap(hx,aligned)
+  ext:u64 = select(asame,sum,diff)
+  carry:bool = compare.ge(ext,carry_ext)
+  carried:u64 = call(ext,one) {"function":"shift_jam"}
+  normalized0:u64 = select(carry,carried,ext)
+  eplus:u64 = select(carry,one,zero)
+  en:u64 = int.add.wrap(eh,eplus)
+  normalized:u64,exp:u64 = call(normalized0,en) {"function":"normalize_ext"}
+  result:u64 = call(normalized,exp,sign) {"function":"round_pack"}
+  ret(result)
+end
+fn binary64_add_bits(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  result:u64 = call(a,b) {"function":"add_core"}
+  ret(result)
+end
+fn binary64_sub_bits(a:u64,b:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64,b:u64)
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  neg_b:u64 = bit.xor(b,sign_mask)
+  result:u64 = call(a,neg_b) {"function":"add_core"}
+  ret(result)
+end
