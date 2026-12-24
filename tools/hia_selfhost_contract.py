@@ -194,6 +194,7 @@ SOURCE_FILES = (
     'tests/test_hia_arm64_object_validation.py',
     'docs/HIA_ARM64_SCALAR_MODULE_OBJECT.md',
     'tests/test_hia_arm64_scalar_module.py',
+    'tests/test_hia_agent_hosted_scalar_module.py',
     'tests/test_hia_selfhost_keyword_child_snapshot.py',
     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
     'tests/test_hia_agent_arm64_object_proof.py',
