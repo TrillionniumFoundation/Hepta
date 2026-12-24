@@ -1,0 +1,144 @@
+{
+  "actual_gate": {
+    "actual_exit": 0,
+    "actual_guest_ready": true,
+    "actual_host_limits": {
+      "Max address space": {
+        "exact": true,
+        "hard": "268435456",
+        "soft": "268435456"
+      },
+      "Max core file size": {
+        "exact": true,
+        "hard": "0",
+        "soft": "0"
+      },
+      "Max cpu time": {
+        "exact": true,
+        "hard": "10",
+        "soft": "10"
+      },
+      "Max file size": {
+        "exact": true,
+        "hard": "16777216",
+        "soft": "16777216"
+      },
+      "Max open files": {
+        "exact": true,
+        "hard": "32",
+        "soft": "32"
+      },
+      "Max stack size": {
+        "exact": true,
+        "hard": "8388608",
+        "soft": "8388608"
+      }
+    },
+    "released": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "2a089ef96e7fffd37c0338878e6ddd4f5b42272fed67db1dfe0861f62b9ea7b2"
+  },
+  "actual_linked_elf_bytes": 49960,
+  "actual_linked_elf_sha256": "3f4fef53377f375fa8d9d608f652ec7504c310b2573909b9cde855106f62aa3e",
+  "actual_native_generated_objects": [
+    {
+      "actual_object_sha256": "4c383fc4de5ea150b218d5d5ba7ff13a45527b4c55526826edd448ea5b360397",
+      "actual_text_bytes": 1072,
+      "actual_text_sha256": "64cd8cb3d661443473e2a5940e926aa491b2aa917441d46c3037594ed1b02574",
+      "name": "hia_mixed_branch"
+    },
+    {
+      "actual_object_sha256": "9ba3dc72e4272aa5ccf1b48f3d1bf377504069fd9796a514f4539e7a20139e44",
+      "actual_text_bytes": 1072,
+      "actual_text_sha256": "01768f6eaa0aeb1af5741b3506d18d8b45d9f828e0c48f3348314ab7412a9d9d",
+      "name": "hia_mixed_counter"
+    }
+  ],
+  "actual_observation": {
+    "actual_loaded_bytes_equal_before_after": true,
+    "all_expected_results": true,
+    "cases": 600,
+    "fp_simd_registers_observed": false,
+    "linux_aarch64_integer_abi_observed": true,
+    "loaded_mapping_permissions_observed": true,
+    "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+    "mapping_records_per_phase": 4,
+    "observed_registers": [
+      "x0",
+      "x18",
+      "x19",
+      "x20",
+      "x21",
+      "x22",
+      "x23",
+      "x24",
+      "x25",
+      "x26",
+      "x27",
+      "x28",
+      "x29",
+      "sp"
+    ],
+    "programs": 4,
+    "whole_abi_formally_proved": false
+  },
+  "actual_original_host_guest_caps": true,
+  "actual_original_object_link_loaded_text_equal": true,
+  "actual_raw_dirty_upper_bit_calls": 300,
+  "actual_raw_wrappers_decoded": [
+    {
+      "actual_machine_bytes": 48,
+      "actual_masks": [
+        {
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "u8"
+        },
+        {
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 1,
+          "type": "u32"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_mixed_branch",
+      "wrapper": "raw_call_0"
+    },
+    {
+      "actual_machine_bytes": 48,
+      "actual_masks": [
+        {
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 0,
+          "type": "u32"
+        },
+        {
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 1,
+          "type": "u8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_mixed_counter",
+      "wrapper": "raw_call_1"
+    }
+  ],
+  "actual_target_code_executed": true,
+  "actual_typed_C_calls": 300,
+  "adapted_observer_sha256": "db5e241c5754453e44907490e2b345254dcbc8300c584bc2457e8d9c3fdbde6e",
+  "android_or_macos_execution": false,
+  "explicit_fixture_denominator": "two actual mixed CFG programs;300 typed C and300 deliberately dirty raw AAPCS64 calls; original stock source unchanged",
+  "mapping_parser_controls": 24,
+  "physical_arm64": false,
+  "production": false,
+  "raw_call_assembly_sha256": "fb99fbe205c3ccbe3cea3f676586c2c6b20f62f10de6e5928cf70f6a5a801901",
+  "source_generation_summary_sha256": "066e1c0cad8d4f0b12c34dc4c884e757284325852fadea6adb2d320c5f58a9d4",
+  "source_observer_sha256": {
+    "android_arm64_scalar_link.ld": "2ffc67e742725b167384334e5670ce534ef948eaff327da57145df9eaf5e0fa8",
+    "android_arm64_scalar_observer.S": "2a449cd7c0f10fa6ae6f232feee20eb9b2731adcadc33fec16c7f3997643eb2f",
+    "android_arm64_scalar_observer.c": "230f72bae0ecec54b6860563a1752a29105cc8e2a5ed4ee723a9486dc14e0b7d",
+    "hia_linux_proc_maps.h": "233825843ad9a2d6975239442671b4c4b30c2931fb2a447da9ca6a0a1bacde4f",
+    "hia_linux_proc_maps_controls.c": "9f90d24cfe5876787139ae3f4631d90e0c4904d32338bef2d377d1fa7e3a968a"
+  },
+  "source_proof_sha256": "8db734541a05d1518faf12049429fa8d129cf780cab92c3599d2ad280106d041"
+}
