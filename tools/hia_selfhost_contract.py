@@ -3003,6 +3003,15 @@ def support_contract(root=ROOT):
             "modified_order": ["M1", "M2", "M3"],
             "modified_fixed_point": "M1 != M2; M2 == M3; M3 != B3",
             "source_modification": "HIA wrapper reservation 64 -> 80 bytes",
+            "independent_top_level_flat_observer": {
+                "scope": "parser/call-graph/recursion refusals, readonly alias and full-call-depth only",
+                "exact_observer_image_required": True,
+                "fresh_native_child_per_invocation": True,
+                "generation_compile_sample_capacity_controls_unchanged": True,
+                "phase_worker_and_archive_inventory_unchanged": True,
+                "qualification_deadline_changed": False,
+                "actual_cold_qualification_inherited": False,
+            },
             "cold_command": "python -B tools/replay_hia_selfhost_cold.py --output <new-report.json>",
         },
         "source_identity": {

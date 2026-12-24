@@ -748,6 +748,19 @@ def disguised(x:u64) -> u64:
                     self.assertEqual(observed["status"], "returned")
                     self.assertEqual(observed["result"], oracle(value))
 
+    def test_qualification_phase_priority_keeps_every_exact_family_and_early_traps(self):
+        from tools.qualify_hia_selfhost import QUALIFICATION_FAMILIES, _qualification_phase_order
+        order = _qualification_phase_order()
+        self.assertEqual(len(order),19)
+        self.assertEqual(set(order),set(QUALIFICATION_FAMILIES))
+        self.assertEqual(len(set(order)),len(order))
+        self.assertEqual(order[:3],("names","exports","explicit-traps"))
+        # Each family still runs exactly one original and one modified phase.
+        inventory = [(family,label) for family in order for label in ("original","modified")]
+        self.assertEqual(len(inventory),38)
+        self.assertEqual(set(inventory),{(family,label) for family in QUALIFICATION_FAMILIES
+                                         for label in ("original","modified")})
+
     def test_qualification_phase_merge_requires_complete_disjoint_boolean_results(self):
         from tools.qualify_hia_selfhost import QUALIFICATION_FAMILIES, _merge_qualification_phases
         rows = [({"family": family, "compiler_label": label, "status": "PASS",
