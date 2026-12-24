@@ -1,0 +1,57 @@
+{
+  "authority": "DENY_ALL",
+  "default_changed": false,
+  "induction": "At i=0 no bytes compared. Guard ensures both entire original spans within immutable source. By packed equivalence, one successful word comparison is equivalent to eight successful sequential byte comparisons; a failed comparison returns exactly 0, since no read in the chunk can trap. Progress i+=8 preserves equality of all prefix bytes and interval invariants. At loop exit remaining <=7, unchanged original byte loop completes. If length mismatch, early original return occurs before reading offsets; if short or any guard false, i=0 and unchanged original byte loop preserves exact first mismatch and first bounds trap. All workspace reads before branching unchanged; function never writes either buffer. Overlap of read-only spans is harmless.",
+  "lemmas": [
+    {
+      "lemma": "all-eight-bytes-in-source-b",
+      "sha256": "4096f6ac504d6daa0abb05276c81588f733c7d442286aa20206278d45f04f9bd",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const n (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(declare-const o (_ BitVec 64))\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const j (_ BitVec 64))\n(assert (bvule n (_ bv1048576 64)))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvule o (_ bv4294967295 64)))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule (_ bv8 64) s))\n(assert (bvule b n))\n(assert (bvule o n))\n(assert (bvule s (bvsub n b)))\n(assert (bvule s (bvsub n o)))\n(assert (bvule i s))\n(assert (bvuge (bvsub s i) (_ bv8 64)))\n(assert (bvult j (_ bv8 64)))\n\n(assert (or (bvult (bvadd (bvadd b i) j) b) (bvuge (bvadd (bvadd b i) j) n)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "whole-word-end-in-source-b",
+      "sha256": "2ed846710e04a6cda649e0d0a72ef798dbe060a25d93cc75c4a6d499da842db0",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const n (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(declare-const o (_ BitVec 64))\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const j (_ BitVec 64))\n(assert (bvule n (_ bv1048576 64)))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvule o (_ bv4294967295 64)))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule (_ bv8 64) s))\n(assert (bvule b n))\n(assert (bvule o n))\n(assert (bvule s (bvsub n b)))\n(assert (bvule s (bvsub n o)))\n(assert (bvule i s))\n(assert (bvuge (bvsub s i) (_ bv8 64)))\n(assert (bvult j (_ bv8 64)))\n\n(assert (bvugt (bvadd (bvadd b i) (_ bv8 64)) n))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "all-eight-bytes-in-source-o",
+      "sha256": "3e3142d111137a710ba72d0a8f96408f5f405f0172be3a5085d869a640a95057",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const n (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(declare-const o (_ BitVec 64))\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const j (_ BitVec 64))\n(assert (bvule n (_ bv1048576 64)))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvule o (_ bv4294967295 64)))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule (_ bv8 64) s))\n(assert (bvule b n))\n(assert (bvule o n))\n(assert (bvule s (bvsub n b)))\n(assert (bvule s (bvsub n o)))\n(assert (bvule i s))\n(assert (bvuge (bvsub s i) (_ bv8 64)))\n(assert (bvult j (_ bv8 64)))\n\n(assert (or (bvult (bvadd (bvadd o i) j) o) (bvuge (bvadd (bvadd o i) j) n)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "whole-word-end-in-source-o",
+      "sha256": "8519a4a3d55bc67356b1abc972c87f417a06f26c2ed5937f37569d9179a0c99d",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const n (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(declare-const o (_ BitVec 64))\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const j (_ BitVec 64))\n(assert (bvule n (_ bv1048576 64)))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvule o (_ bv4294967295 64)))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule (_ bv8 64) s))\n(assert (bvule b n))\n(assert (bvule o n))\n(assert (bvule s (bvsub n b)))\n(assert (bvule s (bvsub n o)))\n(assert (bvule i s))\n(assert (bvuge (bvsub s i) (_ bv8 64)))\n(assert (bvult j (_ bv8 64)))\n\n(assert (bvugt (bvadd (bvadd o i) (_ bv8 64)) n))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "loop-invariant-progress",
+      "sha256": "878484de624d7eda2f0cd467d139925cc02b029f67085ce81cb2bc04059bfac2",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const n (_ BitVec 64))\n(declare-const b (_ BitVec 64))\n(declare-const o (_ BitVec 64))\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(declare-const j (_ BitVec 64))\n(assert (bvule n (_ bv1048576 64)))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvule o (_ bv4294967295 64)))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule (_ bv8 64) s))\n(assert (bvule b n))\n(assert (bvule o n))\n(assert (bvule s (bvsub n b)))\n(assert (bvule s (bvsub n o)))\n(assert (bvule i s))\n(assert (bvuge (bvsub s i) (_ bv8 64)))\n(assert (bvult j (_ bv8 64)))\n\n(assert (or (bvule (bvadd i (_ bv8 64)) i) (bvugt (bvadd i (_ bv8 64)) s)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "exit-residual-at-most-seven",
+      "sha256": "8b590d2721a2eba9078239d1556bf9345eb0c1cdb0d5ce9d3b7ad59b69e27be8",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const s (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(assert (bvule s (_ bv255 64)))\n(assert (bvule i s))\n(assert (bvult (bvsub s i) (_ bv8 64)))\n\n(assert (bvugt (bvsub s i) (_ bv7 64)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "little-endian-word-equality-iff-all-eight-byte-equalities",
+      "sha256": "c216c524d375bdb480ecb0f70961fbc11c48cc4fb094e9db5f5bc3881850a842",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 8))\n(declare-const a1 (_ BitVec 8))\n(declare-const a2 (_ BitVec 8))\n(declare-const a3 (_ BitVec 8))\n(declare-const a4 (_ BitVec 8))\n(declare-const a5 (_ BitVec 8))\n(declare-const a6 (_ BitVec 8))\n(declare-const a7 (_ BitVec 8))\n(declare-const b0 (_ BitVec 8))\n(declare-const b1 (_ BitVec 8))\n(declare-const b2 (_ BitVec 8))\n(declare-const b3 (_ BitVec 8))\n(declare-const b4 (_ BitVec 8))\n(declare-const b5 (_ BitVec 8))\n(declare-const b6 (_ BitVec 8))\n(declare-const b7 (_ BitVec 8))\n(assert (xor (= (concat a7 (concat a6 (concat a5 (concat a4 (concat a3 (concat a2 (concat a1 a0))))))) (concat b7 (concat b6 (concat b5 (concat b4 (concat b3 (concat b2 (concat b1 b0)))))))) (and (= a0 b0) (= a1 b1) (= a2 b2) (= a3 b3) (= a4 b4) (= a5 b5) (= a6 b6) (= a7 b7))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "malformed-fallback-index-no-wrap",
+      "sha256": "1debe80251f35ebe114d9697fa115edc091c2cb6224488ba4b29a1d2599f97e0",
+      "smtlib2": "(set-logic QF_BV)\n(declare-const b (_ BitVec 64))\n(declare-const i (_ BitVec 64))\n(assert (bvule b (_ bv4294967295 64)))\n(assert (bvult i (_ bv255 64)))\n\n(assert (bvult (bvadd b i) b))\n(check-sat)\n",
+      "solver_result": "unsat"
+    }
+  ],
+  "solver": "libz3 QF_BV independent",
+  "status": "PASS"
+}
