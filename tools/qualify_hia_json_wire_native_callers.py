@@ -40,6 +40,214 @@ def flatten(suite):
             yield item
 
 
+NATIVE_TIMEOUT_TEST = (
+    'tests.test_hia_agent_native_tools.NativeLifecycleTests.'
+    'test_native_timeout_is_incomplete_terminated_and_not_adoptable'
+)
+
+
+def retain_native_timeout_originals(test, evaluation, failure, folder, receipt):
+    """Copy already-produced data after the unchanged timing assertion failed."""
+    import stat
+
+    maximum, total_limit, manifest_reserve = 1 << 20, 2 << 20, 65536
+    source_fd = parent_fd = output_fd = None
+    opened = []
+    retained_bytes = 0
+    group = folder / 'native-timeout-failure'
+
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    def stamp(info):
+        return [info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid,
+                info.st_nlink, info.st_size, str(info.st_mtime_ns), str(info.st_ctime_ns)]
+
+    def original_file(fd, parent, name, initial):
+        current = os.fstat(fd)
+        require(stat.S_ISREG(current.st_mode) and current.st_uid == os.geteuid()
+                and stat.S_IMODE(current.st_mode) == 0o400 and current.st_nlink == 1
+                and 0 < current.st_size <= maximum,
+                'diagnostic original is not a bounded immutable private regular file')
+        require(stamp(current) == initial
+                == stamp(os.stat(name, dir_fd=parent, follow_symlinks=False)),
+                'diagnostic original descriptor or pathname changed')
+
+    def read_complete(fd, expected_size):
+        blocks, length = [], 0
+        while True:
+            block = os.read(fd, min(65536, expected_size + 1 - length))
+            if not block:
+                break
+            blocks.append(block)
+            length += len(block)
+            require(length <= expected_size, 'diagnostic original grew during reading')
+        require(length == expected_size, 'diagnostic original is incomplete')
+        return b''.join(blocks)
+
+    def write_new(name, raw):
+        nonlocal retained_bytes
+        require(type(raw) is bytes and 0 < len(raw) <= maximum
+                and retained_bytes + len(raw) <= total_limit,
+                'complete diagnostic exceeds its fixed member or joint byte bound')
+        descriptor = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                             | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=output_fd)
+        try:
+            position = 0
+            while position < len(raw):
+                count = os.write(descriptor, raw[position:position + 65536])
+                require(count > 0, 'diagnostic write did not make progress')
+                position += count
+            os.fchmod(descriptor, 0o400)
+            os.fsync(descriptor)
+            identity = stamp(os.fstat(descriptor))
+        finally:
+            os.close(descriptor)
+        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+                             | os.O_NONBLOCK, dir_fd=output_fd)
+        try:
+            original_file(descriptor, output_fd, name, identity)
+            actual = read_complete(descriptor, len(raw))
+            original_file(descriptor, output_fd, name, identity)
+            require(actual == raw, 'complete diagnostic readback differs')
+        finally:
+            os.close(descriptor)
+        retained_bytes += len(raw)
+        return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+    try:
+        require(test.id() == NATIVE_TIMEOUT_TEST and type(evaluation) is dict,
+                'diagnostic belongs only to the original native timeout assertion')
+        records = test.client.records
+        require(type(records) is list and records and type(records[-1]) is dict,
+                'completed ToolClient observation is unavailable')
+        record = records[-1]
+        require(set(record) == {'tool', 'arguments', 'response', 'elapsed_ns'}
+                and record['tool'] == 'hia_evaluate'
+                and type(record['response']) is dict
+                and record['response'].get('status') == 'completed'
+                and record['response'].get('result') == evaluation,
+                'last ToolClient observation does not bind the completed evaluation')
+        # ToolClient has no original wire byte record here. This is its first
+        # data encoding, using Python integers; it is never labelled raw wire.
+        client_raw = (json.dumps({
+            'schema': 'hepta.hia.native-timeout.tool-client-observation.v1',
+            'origin': 'ToolClient.records[-1] after the original timing assertion failed',
+            'original_wire_bytes_available': False,
+            'encoding': 'first-stdlib-json-encoding-of-complete-in-memory-record',
+            'record_index': len(records) - 1, 'record': record,
+        }, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2) + '\n').encode('utf-8')
+        receipt['tool_client_first_encoding_bytes'] = len(client_raw)
+        require(len(client_raw) <= maximum, 'complete ToolClient observation exceeds its byte bound')
+        sources = (
+            ('measurements', 'measurements.original.json'),
+            ('full_cost_ledger', 'cost-ledger.original.json'),
+        )
+        artifacts = Path(test.service.store.artifacts)
+        require(artifacts.is_absolute() and artifacts == Path(test.service.store.root) / 'artifacts',
+                'original artifact directory is unavailable')
+        source_fd = os.open(artifacts, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        source_identity = stamp(os.fstat(source_fd))
+        require(stat.S_ISDIR(source_identity[2]) and source_identity[3] == os.geteuid()
+                and stat.S_IMODE(source_identity[2]) == 0o700,
+                'original artifact directory is not private')
+        receipt['artifact_references'] = {}
+        receipt['observed_original_sizes'] = {}
+        for field, destination in sources:
+            reference = evaluation.get(field)
+            require(type(reference) is dict and set(reference) == {'id', 'sha256', 'uri'}
+                    and all(type(value) is str for value in reference.values())
+                    and len(reference['sha256']) == 64
+                    and all(value in '0123456789abcdef' for value in reference['sha256']),
+                    'issued original artifact reference is unavailable')
+            name = reference['sha256']
+            receipt['artifact_references'][field] = dict(reference)
+            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+                                 | os.O_NONBLOCK, dir_fd=source_fd)
+            opened.append((descriptor, name, destination, reference, None))
+            identity = stamp(os.fstat(descriptor))
+            opened[-1] = (descriptor, name, destination, reference, identity)
+            receipt['observed_original_sizes'][destination] = identity[6]
+            original_file(descriptor, source_fd, name, identity)
+        require(sum(identity[6] for _, _, _, _, identity in opened)
+                + len(client_raw) + manifest_reserve <= total_limit,
+                'complete original group exceeds its joint bound; no original body was read')
+        parent_fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        parent_info = os.fstat(parent_fd)
+        require(parent_info.st_uid == os.geteuid() and stat.S_IMODE(parent_info.st_mode) == 0o700,
+                'existing evidence directory is not private')
+        os.mkdir(group.name, 0o700, dir_fd=parent_fd)
+        parent_identity = stamp(os.fstat(parent_fd))
+        output_fd = os.open(group.name, os.O_RDONLY | os.O_DIRECTORY
+                            | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent_fd)
+        receipt['directory'] = str(group)
+        receipt['members'] = {}
+        receipt['original_body_reads_started'] = True
+        for descriptor, name, destination, reference, identity in opened:
+            original_file(descriptor, source_fd, name, identity)
+            raw = read_complete(descriptor, identity[6])
+            original_file(descriptor, source_fd, name, identity)
+            require(sha256(raw).hexdigest() == reference['sha256'],
+                    'complete original bytes differ from the issued artifact digest')
+            receipt['members'][destination] = {
+                **write_new(destination, raw), 'origin': 'unchanged-original-artifact-bytes',
+                'artifact': dict(reference), 'source_identity': identity,
+            }
+        receipt['members']['tool-client-observation.json'] = {
+            **write_new('tool-client-observation.json', client_raw),
+            'origin': 'first-stdlib-json-encoding-of-complete-in-memory-record',
+            'original_wire_bytes_available': False,
+        }
+        for descriptor, name, _, _, identity in opened:
+            original_file(descriptor, source_fd, name, identity)
+        require(stamp(os.fstat(source_fd)) == source_identity
+                == stamp(os.stat(artifacts, follow_symlinks=False)),
+                'original artifact directory changed during diagnostic retention')
+        manifest = {
+            'schema': 'hepta.hia.native-timeout.original-diagnostic.v1',
+            'test': test.id(), 'diagnostic_only': True, 'qualification_granted': False,
+            'original_timing_assertion_failed': True, 'original_assertion': str(failure),
+            'capture_is_after_original_timing_sample': True,
+            'raw_artifact_json_parsed_or_reserialized': False,
+            'new_service_wire_vm_or_native_calls': 0,
+            'member_limit_bytes': maximum, 'joint_limit_bytes': total_limit,
+            'members': receipt['members'],
+            'qualifier_report_completion_required': True,
+            'original_qualification_status_changed': False,
+        }
+        manifest_raw = (json.dumps(manifest, ensure_ascii=False, allow_nan=False,
+                                   sort_keys=True, indent=2) + '\n').encode('utf-8')
+        require(len(manifest_raw) <= manifest_reserve, 'complete diagnostic manifest exceeds its reserve')
+        receipt['manifest'] = {
+            'name': 'DIAGNOSTIC.json', **write_new('DIAGNOSTIC.json', manifest_raw)}
+        os.fsync(output_fd)
+        os.fsync(parent_fd)
+        require(stamp(os.fstat(parent_fd)) == parent_identity
+                == stamp(os.stat(folder, follow_symlinks=False)),
+                'evidence parent changed during diagnostic retention')
+        require(stamp(os.fstat(output_fd))
+                == stamp(os.stat(group.name, dir_fd=parent_fd, follow_symlinks=False)),
+                'diagnostic directory pathname changed')
+        for descriptor, name, _, _, identity in opened:
+            original_file(descriptor, source_fd, name, identity)
+        require(stamp(os.fstat(source_fd)) == source_identity
+                == stamp(os.stat(artifacts, follow_symlinks=False)),
+                'original artifact directory changed before diagnostic completion')
+        receipt['retained_bytes'] = retained_bytes
+    finally:
+        close_error = None
+        for descriptor in [item[0] for item in opened] + [output_fd, parent_fd, source_fd]:
+            if descriptor is not None:
+                try:
+                    os.close(descriptor)
+                except BaseException as error:
+                    if close_error is None:
+                        close_error = error
+        if close_error is not None:
+            raise close_error
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
@@ -137,10 +345,38 @@ def main():
                 name = tool if type(tool) is str else type(tool).__name__
                 (tools_with_wire if calls['ordinary'] > before else tools_without_wire)[name] += 1
 
+        timeout_diagnostics = []
+
+        def retain_timeout(test, evaluation, failure):
+            receipt = {
+                'test': test.id(), 'diagnostic_only': True, 'qualification_granted': False,
+                'original_assertion': str(failure), 'status': 'UNAVAILABLE',
+                'capture_completed': False, 'evidence_dir_retained': args.evidence_dir is not None,
+                'original_body_reads_started': False,
+                'member_limit_bytes': 1 << 20, 'joint_limit_bytes': 2 << 20,
+                'original_wire_bytes_available': False,
+            }
+            timeout_diagnostics.append(receipt)
+            try:
+                if len(timeout_diagnostics) != 1:
+                    raise ValueError('native timeout diagnostic was already attempted; no retry')
+                retain_native_timeout_originals(test, evaluation, failure, folder, receipt)
+            except BaseException as error:
+                message = str(error)
+                receipt['error'] = {'type': type(error).__name__, 'message': message[:1024],
+                                    'message_truncated': len(message) > 1024}
+                failure.add_note('Original native timeout diagnostics unavailable: '
+                                 + type(error).__name__ + ': ' + message[:1024])
+            else:
+                receipt['status'] = 'RETAINED' if args.evidence_dir is not None else 'TEMPORARY_ONLY'
+                receipt['capture_completed'] = True
+
         class Result(unittest.TextTestResult):
             def startTest(self, test):
                 current[0] = test.id()
                 executed_ids.append(test.id())
+                if test.id() == NATIVE_TIMEOUT_TEST:
+                    test._retain_native_timeout_failure = retain_timeout
                 super().startTest(test)
             def stopTest(self, test):
                 super().stopTest(test)
@@ -185,6 +421,7 @@ def main():
             'matching_cold_source_closure_stable': cold_stable,
             'ordinary_entry_profile': ORDINARY_PROFILE, 'wall_seconds': time.monotonic() - started,
             'evidence_dir': str(folder), 'evidence_dir_retained': args.evidence_dir is not None,
+            'native_timeout_failure_diagnostics': timeout_diagnostics,
             'subprocesses_inherit_selector': True, 'subprocess_entries_in_parent_counters': False,
             'default_whole_regression_claimed': False, 'sqlite_durability_replaced': False,
         }
