@@ -1,0 +1,3 @@
+# Public main redaction retained in source convergence candidate
+
+Parent exact candidate inventory #1881 at source #1872. Live Hepta main 62649f3b... is the original audited main plus public evidence deidentification; 31 exact redacted main path identities applied where candidate matched pre-redaction source, excluding generated source-support manifest which was regenerated for current candidate. Original source gate fully PASS with 773 standalone HIA paths and5010 support members. No unredacted old data read or copied by this overlay. Runtime counterpart #724 exact 1108 redacted main paths; neither changes public main/history nor activates production. LIVE_MAIN_AUDIT is read-only exact source/tree/profile comparison and remaining gate assessment.
