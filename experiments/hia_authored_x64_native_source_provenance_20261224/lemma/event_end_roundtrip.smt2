@@ -1,0 +1,17 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun offset () (_ BitVec 64))
+(declare-fun kind () (_ BitVec 64))
+(declare-fun id () (_ BitVec 64))
+(assert
+ (let ((?x31 (bvadd offset (_ bv1 64))))
+(let ((?x20 (bvor id (bvshl kind (_ bv8 64)))))
+(let (($x30 (= ?x20 (_ bv515 64))))
+(let (($x22 (= kind (_ bv3 64))))
+(let (($x26 (or (= kind (_ bv2 64)) $x22)))
+(let ((?x33 (ite $x26 (ite $x30 offset ?x31) (_ bv0 64))))
+(let ((?x36 (bvor ?x20 (bvshl (ite (or (= kind (_ bv1 64)) $x22) offset (_ bv0 64)) (_ bv10 64)))))
+(let ((?x39 (bvor ?x36 (bvshl ?x33 (_ bv21 64)))))
+(let (($x17 (and (bvuge id (_ bv1 64)) (bvule id (_ bv5 64)) (bvuge kind (_ bv1 64)) (bvule kind (_ bv3 64)) (bvule offset (_ bv1023 64)))))
+(and $x17 (and (distinct (bvand (bvlshr ?x39 (_ bv21 64)) (_ bv2047 64)) ?x33) true))))))))))))
+(check-sat)

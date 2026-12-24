@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun digits () Int)
+(assert
+ (let (($x145 (or (< (+ 459 digits) 0) (>= (+ 459 digits) (+ 465 digits)) (> (+ 465 digits) (+ 486 digits)))))
+(let (($x141 (or (< (+ 408 digits) 0) (>= (+ 408 digits) (+ 414 digits)) (> (+ 414 digits) (+ 486 digits)))))
+(let (($x137 (or false (<= (+ 186 digits) 186) (> (+ 186 digits) (+ 486 digits)))))
+(let (($x134 (or (< (+ 446 digits) 0) (>= (+ 446 digits) (+ 467 digits)) (> (+ 467 digits) (+ 486 digits)))))
+(let (($x130 (or (< (+ 395 digits) 0) (>= (+ 395 digits) (+ 416 digits)) (> (+ 416 digits) (+ 486 digits)))))
+(let (($x126 (or false (<= (+ 187 digits) 177) (> (+ 187 digits) (+ 486 digits)))))
+(let (($x122 (or (< (+ 364 digits) 0) (>= (+ 364 digits) (+ 365 digits)) (> (+ 365 digits) (+ 486 digits)))))
+(let (($x118 (or (< (+ 358 digits) 0) (>= (+ 358 digits) (+ 359 digits)) (> (+ 359 digits) (+ 486 digits)))))
+(let (($x114 (or (< (+ 352 digits) 0) (>= (+ 352 digits) (+ 353 digits)) (> (+ 353 digits) (+ 486 digits)))))
+(let (($x146 (or (or false false (< (+ 486 digits) 142)) (or false false (< (+ 486 digits) 148)) $x114 $x118 $x122 $x126 $x130 $x134 $x137 $x141 $x145)))
+(let (($x101 (<= digits 10)))
+(let (($x99 (>= digits 1)))
+(and $x99 $x101 $x146))))))))))))))
+(check-sat)
