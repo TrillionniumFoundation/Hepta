@@ -14,7 +14,8 @@
       "assembly_core_schemas": [
         "hepta.hia.program.v6",
         "hepta.hia.program.v7",
-        "hepta.hia.program.v8"
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
       ],
       "assembly_header": "hia-asm.v1",
       "backend": "aarch64-direct",
@@ -39,7 +40,8 @@
         "hepta.hia.program.v5",
         "hepta.hia.program.v6",
         "hepta.hia.program.v7",
-        "hepta.hia.program.v8"
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
       ],
       "default_kind": "object",
       "default_selected": false,
@@ -93,9 +95,13 @@
         "buffer.fill_range",
         "buffer.len",
         "buffer.load",
+        "buffer.load.u64.be",
+        "buffer.load.u64.le",
         "buffer.move_within",
         "buffer.new",
         "buffer.store",
+        "buffer.store.u64.be",
+        "buffer.store.u64.le",
         "buffer.swap",
         "buffer.try_new",
         "call",
@@ -864,7 +870,8 @@
         "assembly_core_schemas": [
           "hepta.hia.program.v6",
           "hepta.hia.program.v7",
-          "hepta.hia.program.v8"
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
         ],
         "compiler_host": null,
         "core_schemas": [
@@ -875,7 +882,8 @@
           "hepta.hia.program.v5",
           "hepta.hia.program.v6",
           "hepta.hia.program.v7",
-          "hepta.hia.program.v8"
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
         ],
         "hosted_admission_and_publication": true,
         "producer": "hosted-python",
@@ -1153,7 +1161,7 @@
           "attribute_json_uses_separate_lexing": true,
           "encoding": "UTF-8",
           "line_edge_whitespace": "ASCII space/tab",
-          "physical_lines": "LF, optional one terminal CR before LF or EOF",
+          "physical_lines": "LF or CRLF; unterminated final line without CR",
           "token_whitespace": "Unicode whitespace at grammar-defined separators"
         },
         "syntax_limits": {
@@ -1235,7 +1243,7 @@
         "v1_path": "unchanged bytes to existing native compiler",
         "v2_line_bytes_max": 16384,
         "v2_lines_max": 16384,
-        "v2_terminal_cr_at_eof_accepted": true,
+        "v2_terminal_cr_at_eof_accepted": false,
         "v2_text": "valid UTF-8; no BOM or unsupported controls",
         "v2_whitespace": "ASCII space/tab and LF/CRLF",
         "whole_native_delivery_qualified": false
@@ -1417,7 +1425,7 @@
       "attribute_json_uses_separate_lexing": true,
       "encoding": "UTF-8",
       "line_edge_whitespace": "ASCII space/tab",
-      "physical_lines": "LF, optional one terminal CR before LF or EOF",
+      "physical_lines": "LF or CRLF; unterminated final line without CR",
       "token_whitespace": "Unicode whitespace at grammar-defined separators",
       "unsupported_control_pattern": "[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\ufeff]"
     },
@@ -2885,7 +2893,7 @@
     "target": "x86_64-unknown-linux-gnu",
     "whole_language_soundness_proved": false
   },
-  "registry_sha256": "ce994134add46f2839eb6104856e56acd6a3a848b060ef0cf5b95bd77921c2de",
+  "registry_sha256": "c85278e531877b65f46a753af26fac81738d9c7d617f68a0003c65f80f20ab00",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

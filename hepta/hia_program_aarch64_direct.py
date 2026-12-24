@@ -1,4 +1,4 @@
-"""Explicit direct Linux AArch64 Core v1-v8 main reference backend.
+"""Explicit direct Linux AArch64 Core v1-v9 main reference backend.
 
 Core is fully reverified before direct A64 instruction selection and ELF object
 emission. No LLVM, source compiler or assembler participates in object emission.
@@ -31,7 +31,7 @@ IMPORTS = frozenset({"abort", "calloc", "malloc", "free", "memset", "memcpy", "m
 # They may remain private Core function names, never external entrypoints.
 _LOADER_HOOKS = frozenset({"_init", "_fini", "__gmon_start__", "__cxa_finalize", "__dso_handle",
                           "_ITM_registerTMCloneTable", "_ITM_deregisterTMCloneTable"})
-CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 9))
+CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 10))
 WIDTHS = {**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
           "isize": 64, "usize": 64}
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
@@ -45,6 +45,8 @@ SUPPORTED_OPCODES = frozenset({
     "int.div.checked", "int.rem.checked", "int.shl.checked", "int.shr.checked",
     "buffer.new", "buffer.try_new", "buffer.len", "borrow.read", "borrow.mut",
     "loan.end", "owner.move", "owner.drop", "buffer.load", "buffer.store",
+    "buffer.load.u64.le", "buffer.load.u64.be",
+    "buffer.store.u64.le", "buffer.store.u64.be",
     "buffer.fill", "buffer.copy", "buffer.move_within", "buffer.swap",
     "buffer.copy_range", "buffer.fill_range", "call",
     "chain.empty", "chain.try_push", "chain.pop", "chain.is_empty", "chain.head_read", "chain.head_mut",
@@ -335,6 +337,9 @@ class _Function:
                 c.load_u8("x9", "x9"); self.store(out[0])
             else:
                 self.load(args[2], "x10"); c.store_u8("x9", 0, "x10")
+        elif op in {"buffer.load.u64.le", "buffer.load.u64.be",
+                     "buffer.store.u64.le", "buffer.store.u64.be"}:
+            self.word_memory(op, args, out)
         elif op == "buffer.swap":
             # Both checks precede either write, including equal-index operations.
             self.load(args[0], "x2", 1)
@@ -360,6 +365,35 @@ class _Function:
             self.pop_chain(args[0], out)
         else:
             _reject("opcode lacks a direct machine lowering: " + op)
+
+    def word_memory(self, op, args, out):
+        """Explicit v9 LP64 little-endian normal-memory word access.
+
+        Both unsigned comparisons finish before deriving a payload address.
+        Subtract only after offset <= length, never compute offset+8 as a
+        wrapping word. The checked full span permits unaligned A64 LDR/STR
+        for ordinary Linux user memory; device memory is outside this ABI.
+        """
+        c = self.c
+        self.load(args[0], "x2", 1)
+        self.load(args[1], "x10")
+        c.cmp("x10", "x2")
+        self.fail_if("a")
+        c.sub("x2", "x10")
+        self.compare_imm("x2", 8)
+        self.fail_if("b")
+        self.load(args[0])
+        c.add("x9", "x10")
+        if op.startswith("buffer.load."):
+            c.load("x9", "x9")
+            if op.endswith(".be"):
+                c.rev64("x9")
+            self.store(out[0])
+        else:
+            self.load(args[2], "x10")
+            if op.endswith(".be"):
+                c.rev64("x10")
+            c.store("x9", 0, "x10")
 
     def allocate_buffer(self, size, out, trapping):
         c = self.c
@@ -592,7 +626,7 @@ class _Emitter:
                              "size": len(c.data) - begin, "global": True})
         self.exports.append(name)
 
-    def render(self):
+    def render_text(self):
         if self.document["schema"] not in CORE_SCHEMAS:
             _reject("Core schema lacks a reviewed direct AArch64 lowering", "E_HIA_PROGRAM_PROFILE")
         for fn in self.document["functions"]:
@@ -619,7 +653,10 @@ class _Emitter:
                     "E_HIA_PROGRAM_ABI")
         if not 1 <= len(self.exports) <= 128:
             _reject("between 1 and 128 admitted entrypoints are required")
-        text, relocations = self.c.finalize()
+        return self.c.finalize()
+
+    def render(self):
+        text, relocations = self.render_text()
         return text, write_elf_object(text, self.symbols, relocations)
 
     def layout(self, text, obj, core_sha256, plan_sha256):
@@ -851,7 +888,8 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
             "allocator, memory and abort imports obey their declared C semantics",
             "linker, loader, libc and physical hardware remain separate execution owners",
             "local exact-byte publication is a point-in-time check, not a later execution receipt",
-        ] + ([
+        ] + (["v9 requires little-endian ordinary Normal user memory for unaligned words, not device memory"]
+             if program.as_dict()["schema"] == "hepta.hia.program.v9" else []) + ([
             "borrowed pointers name live correctly sized caller allocations for the entire synchronous call",
             "mutable ranges are exclusive and readonly ranges are not concurrently mutated",
             "numeric pointer guards do not establish provenance, liveness, termination or a native quota",

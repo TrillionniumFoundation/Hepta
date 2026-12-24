@@ -110,6 +110,8 @@ jobs:
         env:
           HIA_SAFE_CORE_WORD_EVIDENCE: ${{ runner.temp }}/hia-safe-core-word-memory
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_word_memory
+      - name: Explicit Linux AArch64 v9 word guard and endian supplied-object checks
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_word_memory
       - name: Explicit acyclic scalar-call supplied-ELF semantics
         env:
           HIA_SAFE_CORE_CALL_EVIDENCE: ${{ runner.temp }}/hia-safe-core-scalar-calls
