@@ -1,0 +1,5 @@
+# Matching #1549 native standalone builder actual focused PASS
+
+Exact integrated #1549 50fa70272c8f5528172b644b21d3d5630890e451, fresh original cold #1553 and newly generated same-source B3. Original standalone native HIA source-builder12/12 selected functional tests PASS,54 observations (52 ordinary build/pack including35 refusal/error and2 specialized controls). Independent terminal rehash of B3-native policy91834B, packer21988B, actual executable742835B/sourcekit1297977B. Native self-repack fixed point and M1!=M2=M3, actual original source identity, atomic refusal/capacity/I/O and copied executable empty PATH/no external runtime. Runtime compile dispatch by HIA, no Python/libc/child compiler. New2314 source map; original owner180+3 unchanged, exit0, ECHILD cleanup0.012982668s. Exact hashes and observations in JSON.
+
+Focused functional scope only, no installation/publication owner, full delivery/whole native selfhost or production. Fresh same-source CLI and finite HCL2 independent subsequent gates. No prior receipt transfer.
