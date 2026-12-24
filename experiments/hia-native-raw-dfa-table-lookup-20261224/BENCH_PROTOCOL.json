@@ -1,0 +1,7 @@
+{
+ "schema":"hepta.audit.native-dfa-table-lookup-benchmark.v1",
+ "arms":["original ordinary HIA native transition exported in detached build","explicit HIA machine byte plan with immutable compressed lookup table"],
+ "workloads":["20,000 mixed accepted-edge and uniform random domain rows","20,000 uniform random phase/byte rows, independent seed"],
+ "timing":"process CPU, ten alternating balanced pair rounds, 64 full corpus repetitions per arm, two complete passes per workload, every actual result checked against enumerated source transition",
+ "interpretation":"one finite transition operation only, not full parser, backend, self-hosting or universal target safety/performance"
+}
