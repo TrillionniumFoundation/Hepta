@@ -204,7 +204,7 @@ def _source(value):
     for number, line in enumerate(lines, 1):
         if len(line.encode("utf-8")) > MAX_LINE_BYTES:
             _reject("line exceeds byte budget", line=number, limit=True)
-        if "\r" in line.removesuffix("\r"):
+        if "\r" in line.removesuffix("\r") or (number == len(lines) and line.endswith("\r")):
             _reject("carriage return must be part of CRLF", line=number)
     return raw, lines
 

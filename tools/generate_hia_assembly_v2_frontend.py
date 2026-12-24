@@ -75,8 +75,11 @@ def text_valid(s:readbuf) -> u64:
                 return 4294967294
         if ch < 32 and ch != 9 and ch != 10 and ch != 13:
             return 4294967295
-        if ch == 13 and at + 1 < length(s) and byte(s, at + 1) != 10:
-            return 4294967295
+        if ch == 13:
+            if at + 1 >= length(s):
+                return 4294967295
+            if byte(s, at + 1) != 10:
+                return 4294967295
         if ch >= 128:
             extra = 0
             low = 128

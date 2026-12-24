@@ -169,6 +169,10 @@ jobs:
         run: |
           set -eu
           python -B tools/run_hia_unittest_gate.py tests.test_hia_x64_scalar_leaf_module_plan
+      - name: Independent supplied Windows x64 COFF scalar leaf object proof (Linux verifier only)
+        run: |
+          set -eu
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_windows_x64_scalar
       - name: Explicit Agent scalar-call proof replay, evaluation and adoption
         env:
           HIA_AGENT_SCALAR_CALL_EVIDENCE: ${{ runner.temp }}/hia-agent-scalar-calls

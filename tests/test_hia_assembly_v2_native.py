@@ -155,6 +155,24 @@ end
         for suffix in (b'\x80',b'\xc0\x80',b'\xed\xa0\x80',b'\xf4\x90\x80\x80',b'\xe2\x82'):
             self.assertEqual(self.expand(SOURCE.encode()+b'# invalid '+suffix),(0xffffffff,b''))
 
+    def test_bare_final_carriage_return_is_refused_before_output(self):
+        for source in (SIMPLE.rstrip("\n")+"\r", SIMPLE+"\r",
+                       SIMPLE.replace("\n", "\r", 1)):
+            with self.subTest(source=repr(source[-30:])):
+                raw = source.encode()
+                type(self).serial += 1
+                report, output = invoke(self.root, "cr-refusal-"+str(self.serial), self.frontend, raw,
+                                        capacity=256, workspace_size=128, workspace_fill=165)
+                self.assertEqual((report["status"], report["abi_status"], report["core_u32"]),
+                                 ("returned", 0, 0xffffffff))
+                self.assertTrue(report["source_unchanged"])
+                self.assertEqual(output, b"\xa5"*256)
+        for valid in (SIMPLE.rstrip("\n"), SIMPLE.replace("\n", "\r\n")):
+            self.assertEqual(self.expand(valid), (len(SIMPLE_V1), SIMPLE_V1))
+        # The explicit v1 normalizer remains the historical wire passthrough.
+        raw = SIMPLE_V1.rstrip(b"\n") + b"\r"
+        self.assertEqual(self.expand(raw), (len(raw), raw))
+
     def test_native_semantic_checker_still_refuses_undeclared_calls_and_bad_types(self):
         for index,source in enumerate((SOURCE.replace('call helper(x)','call absent(x)'),
                                        SOURCE.replace('three:u8 = const 3','three:u8 = const true'))):
