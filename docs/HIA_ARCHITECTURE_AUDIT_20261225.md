@@ -11,6 +11,8 @@ HIA 已是具有独立语法、类型、显式控制流、effects 和资源约�
 
 两个 recursive tree 均未截断，已取得完整 main 工作树；另完整枚举 1,581 个 Hepta 与 853 个 Runtime branch refs。审计采用全树盘点、核心实现审查、源码验证、精确提交的 CI 原始结果、现网 MCP 观察和真实设备实验，不表示逐行审查每个历史文件或执行每条历史分支。
 
+审计期间 Hepta main 又前进到 `5cd9c401f21c4ed6a9c0c25333540657f6eb02ad`：两项增量分别为持久化 owned slot leases 和 NDU root-coin 示例。已取得完整16路径差异；它们与本次首次发布修复的18路径没有交集。以下原始测量仍严格绑定各自提交，不将较早的结果转记为新 main 或未来集成版本的执行结果。Runtime main 在复查时仍为上表提交。
+
 核心证据：[parser](../hepta/hia_agent_assembly.py)、[x86 encoder](../hepta/hia_machine_x64.py)、[direct lowering](../hepta/hia_program_native.py)、[selfhost consumer](../hepta/hia_program_selfhost.py)、[machine plans](../hepta/hia_machine_plan.py)、[optimization checker](../hepta/hia_optimization.py)、[Safe Core](../hepta/hia_safe_core.py)、[loaded observer](../hepta/hia_safe_core_loaded.py)，以及 Runtime source pair、server/provider、Worker、platform adapters、native registration 和 CI 调用路径。
 
 ## 1. 独立语言与直接机器码
@@ -40,7 +42,15 @@ x86 后端直接构造 REX、ModRM/SIB、立即数、relative branches 和 reloc
 
 普通 selfhost consumer 仍先做 hosted admission，再运行 pinned HIA compiler、检查 ELF imports/exports，由 Python 管理文件、预算和 publication。完整 nominal/module/resource 组合、一般链接、多目标、持久服务和安装仍需分别闭合。
 
+首次发布的实际修复提交 [`881a51b76d7fcfcc4895d6e841f9abf7f8e190bc`](https://github.com/TrillionniumFoundation/Hepta/commit/881a51b76d7fcfcc4895d6e841f9abf7f8e190bc) 又在独立、干净的 Linux x86-64 工作树上通过原脚本：cold 11/11、nested 5,157/5,157、38/38 phases，17个独立参考进程；原180+3秒预算不变，cold 85.843039949秒，总调用86.850039932秒。2,067个source-only导出文件身份稳定，清理完成，正常与修改后的编译器固定点均与基线一致。cold原件SHA-256为`b07702b8744597a6ed6650e9bcd5692876fed0ba79e69039935e1be756d77aed`，完整nested原件为`dd3c3b8a4045179b448adad30e105c7e456f3269f5a8d418276eae6a9de6c447`。这是修复提交的有限自举范围验证，仍不等于全产品资格。
+
 本次将 keyword producer 文档中错误的 7,791 operations / 401 空余改为引用 CURRENT 自动生成容量表；实际当前值为 7,615 / 577。
+
+### 新 main 的发布清单集成
+
+`5cd9c40`继承的owned slot lease实现已由现有安装身份机制自动覆盖，不需要增加另一套摘要规则。实际集成时，旧support JSON因源码变化被正确拒绝；owned lease测试与指南此前也未进入显式非package source closure。此次保留其现有实现，补齐source contract、MANIFEST和对应source-only support清单，并把已有6项回归加入原native CI严格入口。重生后的源合约含2,069文件。
+
+6项owned回归、5项资源源码检查，以及1项既有caller-mutation原生回归全部通过、无skip；CI新增步骤又以原严格命令通过相同6项回归。owned套件包含一个真实HIA编译、评测、采用、调用、重放、释放和重启流程，其余crash/concurrency控制使用真实journal与进程事件、模拟user-kernel结果。实际sdist→wheel→隔离安装验证201项运行资源、14项source-only支持文件及安装身份一致。上述步骤只操作隔离测试状态，不是现网发布。
 
 ## 3. Agent/MCP 与实际安装
 
@@ -49,6 +59,18 @@ Runtime main 已有 describe、read、artifact、context、candidate、inspect�
 [本次现网记录](evidence/hia-system-audit-20261225/live_discovery.json)返回 Core v1–v8、Linux x86-64、SysV AMD64、self_hosted=false，catalog 为61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8。本会话连接暴露11个HIA工具，未暴露slot_status；这是连接可见能力，不推断服务内部handler不存在。七个配置别名均通过SSH检查，别名数不等于独立设备数。
 
 Runtime main 的Core pin 17a779bd…、Core main 62649f3…、候选a330067…和live installation hashes必须分别处理。仓库v9与live v8的差异是部署阻塞，不能仅改manifest声称已升级。
+
+### 普通 MCP 路径的实际执行
+
+本次进一步在上述旧现网安装上完成普通 MCP→SSH Worker→直接机器码→原生子进程执行。Agent给出的纯u8基线为`(x+2)+3`，候选为`x+5`，均按模256计算。两份对象在同一evaluation context内验证、发射并链接；输入`0, 7, 250, 255`的实际返回均为`5, 12, 255, 4`。两个native child分别4/4完成、exit0、termination_confirmed=true，全部8项原生观察mismatch=false。Core admission、安装中有限完整u8域的behavior equivalence以及候选encoding check均通过。
+
+该encoding check使用同一实现重发射与链接比对，不是独立机器码语义证明。此处的目标是artifact_bytes，两份共享库均为13,712字节，outcome=unchanged；单轮、无warmup的检查不提供速度比较。最终receipt明确adopted=false、net_optimization_benefit_proved=false，没有修改任何已有slot、安装或服务。[公开执行摘要](evidence/hia-system-audit-20261225/live_mcp_execution.json)保留输入、实际结果、安装身份、原件SHA与范围。
+
+正确流程必须在同一evaluation context下产生baseline和candidate的验证及build artifacts，再校验候选的实际native artifact并评测。原记录保留了connector传输超时、baseline来自bootstrap context导致的`E_HIA_RECEIPT_BINDING`，以及旧context超过原600秒整流程时限后的`E_HIA_BUDGET`。超时emit按安装声明的durable binding契约，用原方法、完全相同参数和request key取回原任务终态，没有另起同效果请求。最终成功使用新的隔离context，预算仍为600秒整流程和5秒native，程序及workload不变。
+
+此次还将该配方补入普通execution-enabled默认发现与现有Runtime contract指南，明确bootstrap仅保留Core、两份shared artifacts须在同一evaluation context重新验证和发射。其他source-only、Typed、ARM和selfhost delivery分支、权限、handler、receipt检查均保持原样，历史live catalog不改写。8项既有发现、真实native lifecycle与source-only/Typed边界回归全部通过、无skip；修改后重新验证源合约及实际sdist/wheel隔离安装身份一致。该发现改进尚需随正式source pair发布到现网。
+
+独立复核逐字节重组22份原Worker stdout，检查原request digest、终态和adapter response；measurements与evaluation receipt原件SHA分别为`7ce91e1e8d75066b05aa9138169da2988ee97cb4f0f0f0ea5d917188855ea25a`、`cb9927929d60e9e98345f4a99834310b06d2a656630cb92b6e71ae9502eff2f6`。完整cost ledger共749,612字节、12页，原件SHA为`cac6673b35c528cb85deed8b98a6b8e3f372607cd23ef40ca70bc2bc0a3b25e5`；原账本的external_costs_complete、full_search_cost_complete仍为false，取回完整文件不构成完整成本证明。这完成了一个已安装有限目标的普通执行路径验证，未使新仓库source pair获得部署、adoption、恢复或跨平台资格。
 
 已有machine plan可以显式选择block/function布局、部分instruction forms、受限SSA寄存器映射和alignment；backend校验并实现这些选择，不进行盈利性搜索。它不是任意寄存器/裸字节接口，也不能从“选择有效”推出“更快”。[结构优化验证](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md)已经支持保持完整接口、CFG及资源/call骨架的scalar重写：部分profile允许循环以及递归的有限执行前缀关系。这与任意CFG变换、终止证明、全后端语义保持和全程序全局最优是不同能力，不能将当前工作描述为只有常量折叠，也不能声称通用全局优化已经闭合。
 
@@ -122,8 +144,8 @@ Runtime [PR729](https://github.com/TrillionniumFoundation/hepta-runtime/pull/729
 | 优先级 | 工作 | 完成条件 |
 | --- | --- | --- |
 | P0 | 统一release source pair | 保留main独有提交正常集成，冻结Core/Runtime/Worker/catalog tuple |
-| P0 | cold/native owners | 当前main的Linux x86-64实机cold已通过；集成后的精确source pair仍须在原预算重验，保留云端时限差异 |
-| P0 | CI及MCP/Worker | 原门禁、真实Rust MCP→SSH Worker、默认/显式profile、重启、未知结果和回滚通过 |
+| P0 | cold/native owners | 冻结main及首次修复提交881a51b的Linux x86-64实机cold已通过；集成后的精确source pair仍须在原预算重验，保留云端时限差异 |
+| P0 | CI及MCP/Worker | 旧现网有限MCP执行已实测；统一source pair仍须通过原门禁、默认/显式profile、重启、未知结果和回滚 |
 | P0 | 安装发现同步 | live身份对应声明tuple，v9/12 tools可发现，旧请求可恢复 |
 | P1 | 完整native ownership | 99未注册及已注册未qualified路线逐项验证行为/effects/存储/进程职责 |
 | P1 | 分平台交付 | ABI、最终链接、加载、执行、安装、升级、回滚和真实设备验证 |

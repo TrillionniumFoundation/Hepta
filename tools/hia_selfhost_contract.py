@@ -119,6 +119,8 @@ SOURCE_FILES = (
     'tools/build_hia_fd_transfer.py',
     'tests/test_hia_fd_transfer.py',
     'tests/test_hia_agent_slot_status.py',
+    'tests/test_hia_owned_leases.py',
+    'docs/owned-slot-leases.md',
     'docs/HIA_FD_TRANSFER_V1.md',
     'tests/test_hia_returned_loan_budgets.py',
     'tests/test_hia_incremental_v8.py',
