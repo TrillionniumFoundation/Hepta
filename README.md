@@ -2,12 +2,15 @@
 
 Typed abstract assembly and structured Core for AI agents. HIA checks explicit
 control flow, types, capabilities, ownership and borrowed resources before
-machine-code generation. There is no high-level source language or migration
-frontend in this tree.
+machine-code generation. The removed high-level source language and its
+compatibility migration frontend are not part of this tree; explicit assembly
+normalization is a same-Core representation change.
 
-All retained HIA source files use the lowercase `.hepta` suffix. Assembly keeps
-the `hia-asm.v1` header; structured Core keeps its explicit primitive or composite
-schema. Paired JSON projections use `.core.hepta` to avoid filename collisions.
+All retained HIA source files use the lowercase `.hepta` suffix. Assembly has
+canonical `hia-asm.v1` text and explicit `hia-asm.v2` authoring text; structured
+Core keeps its explicit primitive or composite schema. A suffix is not the
+source format. Paired JSON projections use `.core.hepta` to avoid filename
+collisions.
 The `hia` command and `hepta.hia.*` protocol schemas retain their names.
 See [source naming and migration](docs/HIA_SOURCE_SUFFIX.md).
 
@@ -28,6 +31,64 @@ hia capabilities
 hia check-assembly examples/hia_bootstrap/bytesum.hepta
 hia verify examples/hia_program/counter.hepta
 ```
+
+### Learn the source language before selecting a backend
+
+Start with [HIA assembly, canonical Core and source locations](docs/HIA_AGENT_ASSEMBLY.md).
+Its complete `add_three` v2 example is the checked-in assembly regression
+fixture and is a small explicit scalar program to study. The
+`check-assembly` and `verify` examples check representations, not execution: `bytesum.hepta` is v8 assembly for a
+bootstrap helper with buffer parameters; `counter.hepta` is **Core v1 JSON**.
+The shared file suffix does not make them the same input format or imply that
+either is an executable for a selected native profile.
+
+Next read [the generated language and target registry](docs/HIA_LANGUAGE_REGISTRY.md)
+and [the primitive Core rules](docs/HIA_PROGRAM.md). Use the actual installed
+`hia capabilities` and command help; an agent using the paired service obtains
+its current catalog/profile identities with `hia_describe`. Source syntax,
+admitted Core, target emission, proof and execution are distinct scopes. The
+developer compiler-author APIs below are not an alternate Agent tool catalog
+or another way to import a user's HIA program.
+
+### Developers authoring the fixed selfhost compiler
+
+These routes are for developers of the original compiler, not a beginner's
+HIA program. They are explicit entry points in the source-tree Python module
+[`tools.generate_hia_selfhost`](tools/generate_hia_selfhost.py); the ordinary
+`document()` remains separate. Select the guide for the actual bounded
+profile and its existing qualification program:
+
+| Developer route | Guide / existing observer |
+| --- | --- |
+| `document_native_seven_owner` | [Seven-owner author API](docs/HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md); [seven-owner qualification](tools/qualify_hia_author_seven_owner_api.py). Composes seven existing selected native helper roles around the original author. |
+| `document_native_eight_owner` | [Numeric author-layout API](docs/HIA_NATIVE_AUTHOR_LAYOUT_API.md); [eight-owner qualification](tools/qualify_hia_author_eight_owner_api.py). Adds the selected numeric layout owner to the seven-role composition. |
+| `document_native_totality_memo_expression_canonical_ast_liveness_forwarding_fold` | [Canonical AST receipt API](docs/HIA_NATIVE_AUTHOR_CANONICAL_AST_API.md); [canonical AST qualification](tools/qualify_hia_author_canonical_ast_api.py). This distinct six-owner profile keeps both legacy and canonical receipt families. |
+| `document_native_original_author_source` | [Original-source native ingress qualification](tools/qualify_hia_original_author_source_native.py). This closed developer route consumes the fixed original compiler-author source—not an arbitrary user-authored `.hepta` program—and observes the original-source native parse/serializer stages with six downstream selected owners. |
+
+Keep a complete exact source checkout for source-support validation. The
+[bounded developer source-archive membership procedure](docs/HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md#verify-the-bounded-developer-source-archive)
+documents which developer files are carried by the explicit sdist. An sdist
+is not the full checkout, the ordinary production wheel excludes external
+developer tools, and neither archive supplies the required exact historical
+helper manifests, images or receipt inputs. Do not invent missing selections
+or transfer a receipt between profiles.
+
+For the actual bounded evidence, [Wave20](https://github.com/TrillionniumFoundation/Hepta/pull/2167)
+observed the seven-owner developer route under CPython 3.12.16 and the
+canonical AST route under CPython 3.12.16 and 3.14.4, from the extracted
+archive and its derived isolated install. The separate
+[Wave21 source candidate](https://github.com/TrillionniumFoundation/Hepta/pull/2174)
+retains 22 selected source/installed process receipts, including four
+original-source ingress observations under both runtime profiles and two live
+eight-owner observations under CPython 3.12.16. It is not qualification of every
+combination: the eight-owner evidence is not a CPython 3.14.4 observation.
+The later [Wave21 integration](https://github.com/TrillionniumFoundation/Hepta/pull/2177)
+has separate source derivation and archive/wheel identity checks; it does not
+inherit those 22 process receipts as a new execution qualification. None of
+these profiles establishes default/production activation, current cold
+qualification or whole-product native-only closure.
+
+### Selected implementation profiles
 
 The `hia` entry is currently a Python-hosted bridge. An explicitly selected
 [two-image HIA CLI owner](docs/HIA_NATIVE_CLI_CONTROL_RECOVERY_20261111.md)
