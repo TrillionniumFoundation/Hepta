@@ -245,6 +245,175 @@ def check():
                 and w["symbol"] == case["name"] and w["cases"] == case["cases"]
                 and w["coff_sha256"] == windows["members"][w["symbol"] + ".obj"]
                 and w["proof"] == {"counterexample": "unsat", "flipped_bit": "sat"}, "selected PE rows")
+    pair = read("agent-pair")
+    require(pair["driver_sha256"] == file_hash("agent_pair.py") and pair["hepta"] == HEPTA
+            and pair["semantic_calls"] == 32 and pair["mapped_nodes"] == 14
+            and pair["objective"] == "artifact_bytes" and pair["outcome"] == "unchanged"
+            and not pair["adopted"] and not pair["net_benefit_proved"] and pair["complete"]
+            and pair["workload_cases"] == 256 and pair["installation"]["catalog_sha256"]
+            == "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+            "eleven-tool plan run")
+    require(set(pair["outputs"]) == {"baseline_native", "candidate_native", "baseline_vm", "candidate_vm"}
+            and set(pair["outputs"].values()) == {sha256(bytes((i + 7) % 256 for i in range(256))).hexdigest()}
+            and len(pair["checks"]) == 6 and all(x["status"] == "proved" for x in pair["checks"].values())
+            and sum(x["claim"] == "encoding_check" for x in pair["checks"].values()) == 4
+            and pair["checks"]["verified"]["claim"] == "core_admission"
+            and pair["checks"]["plan4check"]["claim"] == "lowering_refinement", "explicit plan checks")
+    for obj, lib, size, length in (("emitObj", "defaultShared", 976, 197),
+                                   ("plannedObj", "plannedShared", 952, 170)):
+        obj_row, lib_row = [pair["products"][tag] for tag in (obj, lib)]
+        require(obj_row["artifact_sha256"] == obj_row["object_sha256"] == lib_row["object_sha256"]
+                and obj_row["artifact_bytes"] == size and lib_row["artifact_bytes"] == 13720
+                and obj_row["machine_text_bytes"] == lib_row["machine_text_bytes"] == length
+                and obj_row["machine_text_sha256"] == lib_row["machine_text_sha256"], "linked explicit plan")
+    gates = read("timed-proofs")
+    require(gates["hepta"] == HEPTA and gates["driver_sha256"] == file_hash("proof_results.py"), "Lean")
+    use = gates["gates"]["call_return_composition"]
+    require(use["passed"] and not use["claims"]["receipt_authorizes_execution"]
+            and not use["claims"]["whole_language_soundness_proved"]
+            and len(use["cases"]) == 3, "composition scope")
+    root = ROOT.parent.parent
+    for case in use["cases"]:
+        require(case["kernel_checked"] and not case["process"]["timed_out"] and case["process"]["returncode"] == 0
+                and case["source_sha256"] == file_hash(root / case["source"]), "composition")
+    serial = read("witness")
+    threaded = read("witness-parallel")
+    counts = {"linear_callee_memory_events": 234, "branch_callee_memory_events": 234, "nested_memory_events": 233}
+    require(threaded["jobs"] == 6 and threaded["elab_async"], "threaded diagnostic")
+    for run, script in ((serial, "witness_diagnostic.py"), (threaded, "witness_parallel.py")):
+        require(run["hepta"] == HEPTA and run["driver_sha256"] == file_hash(script)
+                and run["lean_sha256"] == gates["lean_binary_sha256"] and run["diagnostic_stack_kib"] == 65536
+                and run["diagnostic_only"] and not run["release_gate_satisfied"] and set(run["cases"]) == set(counts),
+                "diagnostic scope")
+        for name, row in run["cases"].items():
+            original = gates["gates"][name]
+            require(not original["passed"] and original["timed_out"] and row["original_timeout"]
+                    and original["first_failed_case"] == 0 and original["failure_kind"] == "case_deadline"
+                    and original["failed_process_sha256"] == row["original_process_sha256"]
+                    and original["source_sha256"] == row["witness_sha256"]
+                    and original["case_deadline_seconds"] == row["original_deadline_seconds"] == 60
+                    and row["separate_wall_seconds"] > 60 and row["checked_queries"] == counts[name]
+                    and row["returncode"] == 0 and row["axioms"] == ["Classical.choice", "Quot.sound", "propext"]
+                    and row["source_sha256"] == file_hash(root / row["source"])
+                    and row["output_sha256"] == serial["cases"][name]["output_sha256"], "same witness " + name)
+    layout = read("layout-depths")
+    require(layout["driver_sha256"] == file_hash("agent_depths.py")
+            and layout["pair_sha256"] == file_hash("agent_pair.py") and layout["hepta"] == HEPTA
+            and [r["degree"] for r in layout["depths"]] == list(range(8, 65, 8)), "local layout sequence")
+    for row in layout["depths"]:
+        degree = row["degree"]
+        base, proposal = row["default"], row["explicit"]
+        values = bytearray()
+        for x in range(256):
+            acc = 7
+            for step in range(1, degree + 1):
+                acc = (acc * x + 7 + step) & 255
+            values.append(acc)
+        require(base["checks"] == proposal["checks"] == 256
+                and base["outputs"] == proposal["outputs"] == sha256(values).hexdigest()
+                and base["text"] > proposal["text"] and base["object"] > proposal["object"]
+                and base["shared"] - proposal["shared"] == (4096 if degree == 48 else 0),
+                "layout and native math " + str(degree))
+    selected = layout["depths"][5]
+    follow = read("agent-poly48")
+    require(follow["degree"] == selected["degree"] == 48 and pair["degree"] == 0
+            and follow["core_sha256"] == selected["core_sha256"]
+            and follow["source_sha256"] == selected["input_sha256"]
+            and all(follow[k] == pair[k] for k in ("driver_sha256", "installation", "semantic_calls",
+                    "hepta", "checks", "complete", "workload_cases", "objective", "adopted", "net_benefit_proved"))
+            and follow["outcome"] == "improved" and set(follow["outputs"]) == set(pair["outputs"])
+            and set(follow["outputs"].values()) == {selected["default"]["outputs"]}, "selected degree 48")
+    for row, obj, lib in (("default", "emitObj", "defaultShared"), ("explicit", "plannedObj", "plannedShared")):
+        small = selected[row]
+        o, s = (follow["products"][k] for k in (obj, lib))
+        require(o["artifact_sha256"] == small["object_sha256"] == s["object_sha256"]
+                and o["machine_text_bytes"] == small["text"] == s["machine_text_bytes"]
+                and o["artifact_bytes"] == small["object"] and s["artifact_sha256"] == small["shared_sha256"]
+                and s["artifact_bytes"] == small["shared"], "same object and library " + row)
+    second = read("controller-replay")
+    require(all(second[k] == controller[k] for k in ("driver_sha256", "images", "manifest_sha256",
+                "schema_calls", "tools", "accepted", "rejected", "profiles", "hepta"))
+            and second["worker_report_sha256"] != controller["worker_report_sha256"]
+            and not second["system_installed"] and not second["default_changed"], "new controller replay")
+    original = read("original-package")
+    package = read("package-readmission")
+    require(package["hepta"] == original["hepta"] == HEPTA
+            and package["observer_sha256"] == file_hash("package_admission_check.py")
+            and package["original_status"] == original["status"] == "CURRENT_MCP_THREE_NATIVE_ELFS_ASSEMBLED_UNEXECUTED"
+            and original["admission_source"] == "original_packer" and original["packers_execute_actual_admitted_HIA"]
+            and original["all_160_predecessor_calls_admitted"] and original["complete_word64_object_origin_admitted"]
+            and all(original[k] == package[k] for k in ("roles", "manifest_sha256", "package_report_sha256",
+                    "lineage_sha256", "products", "all_62_complete_sources_admitted", "complete_native_call_count"))
+            and package["roles"] == 64 and original["unique_sources"] == len(package["reports"]) == 62
+            and package["all_62_complete_sources_admitted"] and package["consumer_calls"] == 620
+            and package["bridge_calls"] == 1550 and package["complete_native_call_count"] == 35,
+            "package preparation and physical admission")
+    for facts in (package, original):
+        require(not any(facts[k] for k in ("whole_product_native_complete", "target_services_executed",
+                    "ordinary_selection_changed", "full_cold_qualification_passed")), "assembly only")
+    for path, rec in package["reports"].items():
+        require(rec["source_sha256"] == file_hash(root / path), "actual package source " + path)
+    timed = read("admission-cost")
+    schedule = read("admission-schedule")
+    parallel = read("parallel-modules")
+    require(parallel["driver_sha256"] == file_hash("admission_all.py") and parallel["hepta"] == HEPTA
+            and parallel["concurrency"] == 4 and parallel["worker_wall_ns"] > 0
+            and not parallel["complete_admission"] and not parallel["packer_executed"]
+            and not parallel["production_activated"] and set(parallel["modules"]) == set(package["reports"])
+            and parallel["package_report_sha256"] == package["package_report_sha256"]
+            and parallel["lineage_sha256"] == package["lineage_sha256"]
+            and timed["input_sha256"] == schedule["manifest_sha256"] == parallel["manifest_sha256"]
+            == package["manifest_sha256"], "parallel path")
+    for name, count in (("bridge", 4), ("audit", 27), ("service", 4)):
+        row = package["products"][name]
+        require(row["complete_native_call_count"] == count
+                and parallel["modules"][row["packer_source"]] == row["packer_image_sha256"]
+                and parallel["products"][name] == row["sha256"], name)
+    require(timed["experiment_only"] and timed["driver_sha256"] == file_hash("admission_cost.py")
+            and timed["source_sha256"] == package["reports"][timed["role"]]["source_sha256"]
+            and len(timed["events"]["context"]) == 21 and len(timed["events"]["tree"]) == 68
+            and 0 < sum(r["wall_ns"] for r in timed["events"]["context"]) < timed["one_role"]["wall_ns"],
+            "per-role measurement")
+    require(schedule["driver_sha256"] == file_hash("admission_schedule.py") and schedule["experimental"]
+            and schedule["roles"] == [0, 20, 40, 61] and [x["jobs"] for x in schedule["runs"]] == [1, 4],
+            "schedule selection")
+    for run in schedule["runs"]:
+        require(run["wall_ns"] > 0 and len(run["records"]) == 4, "timed run")
+        for index, row in zip(schedule["roles"], run["records"], strict=True):
+            path = sorted(package["reports"])[index]
+            source = package["reports"][path]
+            require(row["role"] == path and row["source_sha256"] == source["source_sha256"]
+                    and row["source_record"] == source["consumer_report_sha256"]
+                    and row["bridge_record"] == source["bridge_report_sha256"]
+                    and row["counts"] == {"context": 21, "tree": 68}
+                    and row["image_sha256"] == parallel["modules"][path], "same timed role")
+    baseline = read("discovery-original")
+    for service, source, receipt in ((baseline, "original_packer", "original-package"),
+                                     (read("discovery"), "independent_readmission", "package-readmission")):
+        require(service["hepta"] == HEPTA and service["driver_sha256"] == file_hash("service_discovery.py")
+                and service["admission_source"] == source
+                and service["package_admission_sha256"] == file_hash("evidence/" + receipt + ".json")
+                and service["service_sha256"] == package["products"]["service"]["sha256"]
+                and service["catalog_sha256"] == file_hash(catalog_path)
+                and service["controller_fixture_sha256"] == baseline["controller_fixture_sha256"]
+                and service["jobs_dispatched"] == service["valid_hia_tool_calls"] == 0
+                and service["local_tool_calls"] == 6 and service["hia_refusal_calls"] == 12
+                and not any(service[k] for k in ("ssh_exercised", "production_activated",
+                                                "full_cold_qualification_passed")), "service scope")
+        bad, first, restart, invalid = service["cases"]
+        require(bad["exit"] == 65 and bad["stdout_sha256"] == sha256(b"").hexdigest()
+                and bad["audit_execs"] == bad["local_socket_pairs"] == 0
+                and first["stdout_sha256"] == restart["stdout_sha256"]
+                and invalid["code"] == -32602 and set(invalid["refusals"]) == tools
+                and invalid["local_socket_pairs"] == 1, "pin, restart and required fields")
+        for row in (first, restart):
+            require(row["matching_hia_schemas"] == 12 and row["version"] == "2025-06-18"
+                    and set(row["tools"]) == tools.union({"usage_stats", "request_archive", "request_history"})
+                    and row["local_socket_pairs"] == 3, "same visible tools")
+        for row, old in zip(service["cases"], baseline["cases"], strict=True):
+            require(not row["external_connections"] and row["stderr_bytes"] == 0
+                    and row["stdout_sha256"] == old["stdout_sha256"] and row["test"] == old["test"]
+                    and (row is bad or (row["audit_execs"] == 1 and row["exit"] == 0)), "same local results")
     a, b = [r["images"] for r in bootstrap["generations"]]
     require(a[0] == a[1] == a[2] and b[0] != b[1] == b[2] and a[2] != b[2], "ET_EXEC generations")
     require(affine["negative"]["behavior_equivalence"] == "refuted" and

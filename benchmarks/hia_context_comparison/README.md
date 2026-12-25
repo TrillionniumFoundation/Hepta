@@ -320,3 +320,131 @@ cmp "$out/windows/HIAScalars-win64.zip" "$b/HIAScalars-win64.zip"
 
 [Windows observations](evidence/windows.json) include the original linker
 identity. A different linker or solver version can change the report.
+
+### Complete current native MCP package
+
+Use a fresh Linux x86-64 build host directory and the same checkout and Python
+used for the modular replay. Preserve physical inputs in place. The package
+retains several GiB of guarded output and the serial admission alone can take
+tens of minutes. Use an isolated interpreter with jsonschema and a usable
+Linux strace. Keep every path absolute. The fixture's parent contains the
+original worker-m31 directory.
+
+```sh
+set -eu
+umask 077
+report_digest() { sha256sum "$1" | cut -d' ' -f1; }
+d="$out/modular"
+pkg="$out/pack"
+cd "$WORD"
+"$py" -I -B "$b/package_check.py" --root "$WORD" --output "$pkg" --jobs 5 \
+    --baseline "$d/module1" --baseline-sha256 "$(report_digest "$d/module1/chain.json")" \
+    --generations "$d/bool1" --generations-sha256 "$(report_digest "$d/bool1/chain.json")" \
+    --object "$d/w64ob" --object-sha256 "$(report_digest "$d/w64ob/report.json")" \
+    --packer "$d/packslot1" --packer-sha256 "$(report_digest "$d/packslot1/report.json")"
+inputs=$(report_digest "$pkg/inputs.json")
+package=$(report_digest "$pkg/package/package.json")
+"$py" -I -B "$b/package_admission_check.py" "$pkg" "$package" "$inputs" "$out/admit"
+"$py" -I -B "$b/service_discovery.py" "$pkg/package" "$out/admit/admitted.json" \
+    "$(report_digest "$out/admit/admitted.json")" "$d/fixture" \
+    "$(report_digest "$d/fixture/fixture.json")" "$out/local-service"
+```
+
+The [package](evidence/original-package.json) and [separate reader](evidence/package-readmission.json)
+refer to the original build. Their status is scoped to assembly. The subsequent
+[service check](evidence/discovery.json) tests startup, negotiation, listing
+and private empty history. A new process checks twelve deliberately incomplete
+arguments by request ID. The service and audit ELF run in this probe. No valid
+HIA request, remote connection, job execution or system installation is requested.
+Its original positive check was also run against the [first receipt](evidence/discovery-original.json).
+The individual traces include local paths and process details and stay on the host.
+New traces need not have identical digests.
+
+The following optional read-only experiments use CPython with sys.monitoring
+and Linux process counters. Context and evidence-tree times overlap. Logical
+read counts include cache hits. The first two programs use the original
+admission code for single roles. The third repeats these admissions from
+fresh processes, checks full origin records, reconstructs each product and
+compares all bytes. It does not replace the serial physical checks or rerun
+the packers.
+
+```sh
+"$py" -I -B "$b/admission_cost.py" "$pkg/inputs.json" "$inputs" "$out/cost" 0
+"$py" -I -B "$b/admission_schedule.py" "$pkg/inputs.json" "$inputs" "$out/four"
+"$py" -I -B "$b/admission_all.py" "$pkg/inputs.json" "$inputs" "$pkg/package" \
+    "$package" "$out/all" 4
+```
+
+[One role](evidence/admission-cost.json), [four roles](evidence/admission-schedule.json)
+and [all roles](evidence/parallel-modules.json) describe different experiments.
+
+### Explicit machine choices using an existing MCP installation
+
+[agent_pair.py](agent_pair.py) includes a transport-independent exercise for
+the legacy 11-tool catalog. Supply a function that invokes an authenticated
+tool and returns its decoded HIA response. Begin with a fresh application
+request key for each example. Preserve it on recovery. Wait for the original
+request to complete when the runtime returns accepted. The function checks
+a known catalog before importing the normalized v1 representation. It restores
+neither slots nor state and never calls adoption. Do not change the catalog
+pin to make a different installation appear eligible. Test that installation's
+own contract. Configure Python with -I -B and load the script from its absolute
+path in a clean process.
+
+An adapter can call `exercise(call, checkout, run_key, depth=0)` or use
+`depth=48`. The result includes a digest of measurements. If retaining the
+records, fetch the referenced measurements with hia_read until the cursor is
+null. Pass the concatenated bytes and summary to `check_measurements` and
+retain its return value under `outputs`. The published summaries omit handle
+IDs and transport details. Their 32 logical requests per example count
+neither polling, extra catalog searches nor subsequent pagination. Original
+request parameters were compared with this recipe. These counts do not
+measure end-to-end costs.
+
+To reproduce the native side independently on a matching Linux x86-64 host
+with GNU ld, run the commands below. They only build and execute the two
+fixed arithmetic examples and the fixed layout series. They compare the
+locally built objects and libraries to the observed hashes. Different
+linkers may lay out the libraries differently.
+
+```sh
+"$py" -I -B "$b/agent_pair.py" "$WORD" "$b/evidence/agent-pair.json"
+"$py" -I -B "$b/agent_pair.py" "$WORD" "$b/evidence/agent-poly48.json"
+"$py" -I -B "$b/agent_depths.py" "$WORD" | cmp - "$b/evidence/layout-depths.json"
+```
+
+The degree 48 example was deliberately selected after the eight local
+comparisons. It illustrates a page boundary. It is not an estimate of the
+expected improvement on future workloads. Only file size was optimized.
+
+### Time-limited proofs and diagnostic runs
+
+From the clean checkout, run the original qualifications with the pinned
+Lean toolchain. Keep individual exit statuses. A failed gate must remain a
+failure even if the diagnostic runs are successful.
+
+```sh
+cd "$WORD"
+mkdir -m 700 "$out/gates"
+for name in linear_callee_memory_events branch_callee_memory_events nested_memory_events call_return_composition; do
+    if "$py" -I -B "tools/qualify_hia_$name.py" --lean "$lean" \
+        --expected-head "$(git rev-parse HEAD)" --output-directory "$out/gates/$name"; then
+        printf '%s passed\n' "$name"
+    else
+        printf '%s held\n' "$name"
+    fi
+done
+"$py" -I -B "$b/proof_results.py" "$WORD" "$out/gates" "$out/timed.json"
+```
+
+The two diagnostic commands below only apply to the three original
+first-case deadline failures in [the first environment](evidence/timed-proofs.json).
+They require the original complete source and its recorded hash. They use
+a 64 MiB stack and separate limits on a positive case only. The first reruns
+with asynchronous elaboration disabled. The other enables six threads.
+Neither supplies a release verdict.
+
+```sh
+"$py" -I -B "$b/witness_diagnostic.py" "$WORD" "$lean" "$out/gates" "$out/serial"
+"$py" -I -B "$b/witness_parallel.py" "$WORD" "$lean" "$out/gates" "$out/threaded"
+```

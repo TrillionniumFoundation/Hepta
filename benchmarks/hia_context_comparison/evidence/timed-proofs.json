@@ -1,0 +1,171 @@
+{
+  "driver_sha256": "80db9df4b537e73c8cdb293260159eba9ebc0bd406fe686167419b53412ea80e",
+  "gates": {
+    "branch_callee_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [],
+      "elapsed_seconds": 103.75912789600261,
+      "failed_process_sha256": "ad1458079d9e2bffda1ae06bfe21fba986099a55b8851761c45e8d38c4259c90",
+      "failed_unit": "HiaReplayUnit2",
+      "failure_kind": "case_deadline",
+      "first_failed_case": 0,
+      "negative_controls": 0,
+      "passed": false,
+      "profile": "reference-core-v8-balanced-branch-callee-counted-call-cfg-control-v1",
+      "report_sha256": "e36ae468941d410a26f6ebaec2db9474b4351a087d6a2677c2417eb04dd6dc85",
+      "schema": "hepta.hia.branch-callee-memory-qualification.v1",
+      "source_sha256": "b4cabf685b6aea8b7f30682a65d5d27ed3812bdab31703b157898580077226ef",
+      "timed_out": true
+    },
+    "call_return_composition": {
+      "cases": [
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 1,
+          "generated_lean_sha256": "ffe9d321aad4b1004b234cc857dd3dc1fd54f4a78808bc68a42ed772eb7e5ff8",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "f512fa76016dc52f223f8495b14b3551561ada7a91802a1b580294e01ea269ed",
+            "timed_out": false
+          },
+          "returned_loan_count": 2,
+          "source": "formal/call_borrow_trace_cases/aliased_shared_mixed.hepta",
+          "source_sha256": "9ab9bbd6cae9299e3e58032bd70ae2bd06b3b690604ac1d53db2af3f12cc0b35",
+          "trace_sha256": "8d54901947aedd43d6b779c8c9701624a9d46436a09e82fad54284ac5e1377a2"
+        },
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 2,
+          "generated_lean_sha256": "edf9917cab6fb0be8207a515205ae0149729910fc944cd0e6c4d2ae2afa4fe17",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "c092f55cfa41f0b00e3998eac03ad578865de091dfccc7fc5550d1c56d4013bc",
+            "timed_out": false
+          },
+          "returned_loan_count": 4,
+          "source": "formal/call_borrow_trace_cases/composed_shared.hepta",
+          "source_sha256": "b517285c32000f3e6449cfd301f45331a011134a5332b8163aeffa5bcc10ea7d",
+          "trace_sha256": "b6feb6cba1c3a5c07e3e0b51751065b1d0bd037c37f58bfa4c5f879610a14d36"
+        },
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 1,
+          "generated_lean_sha256": "428150dc2804b51767649decddfaf0c0f44a52bfc0795850a26e3d0ee5c0f5a2",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "fc922853f191b2d1ef7aa417255d876f71a50c4ef70ccaf520ab6eeb905323ae",
+            "timed_out": false
+          },
+          "returned_loan_count": 2,
+          "source": "formal/call_borrow_trace_cases/mutable_swapped.hepta",
+          "source_sha256": "49a7045b48b25f50dab32044ba16031b625045c2dc11cc120e5164795f974ae7",
+          "trace_sha256": "85b8e81084a76822f3defb45bb2e5a446b994142a09b8e57cad266d2c9c61aec"
+        }
+      ],
+      "claims": {
+        "actual_caller_callee_and_expanded_checkers_replayed": true,
+        "actual_return_construction_and_poststate_safety_kernel_checked": true,
+        "actual_return_contract_and_prestate_premises_kernel_checked": true,
+        "generic_return_batch_construction_kernel_checked": true,
+        "poststate_safety_used_as_premise": false,
+        "python_checker_exporter_or_expander_general_refinement_proved": false,
+        "receipt_authorizes_execution": false,
+        "recursion_loop_execution_or_termination_proved": false,
+        "runtime_call_heap_or_machine_execution_proved": false,
+        "whole_language_soundness_proved": false
+      },
+      "passed": true,
+      "profile": "reference-core-v8-call-return-composition-v1",
+      "report_sha256": "0bfd19c5c39d03f33fd9247aa17d321494fb45e73d82b2c13cf1ff27f7fa5808",
+      "schema": "hepta.hia.actual-checker-call-return-composition.v1"
+    },
+    "linear_callee_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [],
+      "elapsed_seconds": 100.85751752499345,
+      "failed_process_sha256": "0c41f81aebbc854d2df131af37efee8b06eb985bb51bf7fccb5715ab095e57df",
+      "failed_unit": "HiaReplayUnit2",
+      "failure_kind": "case_deadline",
+      "first_failed_case": 0,
+      "negative_controls": 0,
+      "passed": false,
+      "profile": "reference-core-v8-linear-callee-counted-call-cfg-control-v1",
+      "report_sha256": "8754e424fd41eb268a699f0f7d9f413b316b0bc27fc0e533fab83dccd658cd23",
+      "schema": "hepta.hia.linear-callee-memory-qualification.v1",
+      "source_sha256": "52774cbe5af9539ae1709662288f2525a37ad4b2d43685253e019c6509412ffd",
+      "timed_out": true
+    },
+    "nested_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [],
+      "elapsed_seconds": 101.15172195299965,
+      "failed_process_sha256": "83f1906e87f9e6338c04a610afbdbe617dc8e7a442a61ed736db115c3fb54705",
+      "failed_unit": "HiaReplayUnit1",
+      "failure_kind": "case_deadline",
+      "first_failed_case": 0,
+      "negative_controls": 0,
+      "passed": false,
+      "profile": "reference-core-v8-nested-counted-call-cfg-control-v1",
+      "report_sha256": "bc8bc9c6bf430a143fb144abe36089d3165f82c5e35ca53e1d804563c41acbdf",
+      "schema": "hepta.hia.nested-memory-qualification.v1",
+      "source_sha256": "537c096347b486846e1f4f869bdd341408c7a54e6eb97c70a83d367d8514d374",
+      "timed_out": true
+    }
+  },
+  "hepta": "cb9167f7ccb31016b0b93e3b73fe09821dc56a27",
+  "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023"
+}
