@@ -16,7 +16,7 @@ from .hia_program import verify_program
 from .hia_author_envelope_native import AuthorEnvelopeImage,EnvelopeCollector,EnvelopeLayoutImage,EnvelopeOperationImage,make_envelope_layout_builder,_admit as admit_envelope,ordered
 import json
 
-def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None):
+def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None,verify_selected_bytes=False):
     """Exact original generated author source only. No hosted parse or fallback."""
     require(__debug__,'original author native route requires active assertions')
     require(type(source) is bytes and sha(source)==SOURCE_SHA256,'original closed author source SHA256 differs')
@@ -30,6 +30,7 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
     from .hia_author_operation_record_native import make_operation_author_builder,_admit as admit_operation
     admit_operation(operation_manifest,operation_manifest_sha256);admit_envelope(envelope_manifest,envelope_manifest_sha256)
     json_selected=operation_json_manifest is not None or operation_json_manifest_sha256 is not None
+    require(type(verify_selected_bytes) is bool and (not verify_selected_bytes or json_selected),'immutable byte verification requires selected native operation JSON')
     if json_selected:
         require(operation_json_manifest is not None and operation_json_manifest_sha256 is not None,'explicit native operation JSON manifest pair')
         from .hia_author_operation_json_native import AuthorOperationJsonImage,_admit as admit_opjson
@@ -83,8 +84,16 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
         # Selected raw Core is exclusively assembled from live native envelope
         # fragments and actual live operation-owner rows or native op JSON bytes.
         selected_bytes=collector.compose(envelope,opjson=opjson)
-        rawdoc=json.loads(selected_bytes)
-        checked=verify_program(rawdoc)
+        if verify_selected_bytes:
+            # Existing public immutable byte admission, including its original
+            # limits, preflight, detached canonical decode and semantic checks.
+            checked=verify_program(selected_bytes)
+            # Mechanical relay retains the original ordered graph for later
+            # author owners, not for implementing the selected verifier.
+            rawdoc=json.loads(selected_bytes)
+        else:
+            rawdoc=json.loads(selected_bytes)
+            checked=verify_program(rawdoc)
         independent_host_doc={'schema':gen.AUTHORING_SCHEMA,'module':'selfhost','functions':fs}
         require(rawdoc==independent_host_doc and ordered(independent_host_doc)==selected_bytes and verify_program(independent_host_doc).canonical_bytes==checked.canonical_bytes,'selected native envelope versus independent original Core differs')
         compact,lr,fr=compact_authoring_cfg_native_forwarding(rawdoc,liveness_manifest=liveness_manifest,liveness_manifest_sha256=liveness_manifest_sha256,forward_manifest=forward_manifest,forward_manifest_sha256=forward_manifest_sha256);folded,cr=fold_authoring_constants_native(compact,manifest=fold_manifest,manifest_sha256=fold_manifest_sha256)
@@ -104,3 +113,8 @@ def document_original_source_layout_envelope(gen,*,source,residual_manifest,resi
 def document_original_source_layout_envelope_operation_json(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256):
     """Explicit 19-owner original-source both native byte producers; no hosted row serialization."""
     return _document_original_source_layout_envelope(**locals())
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256):
+    """Explicit 19-owner native byte producers with existing immutable byte verifier admission."""
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True)

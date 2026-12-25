@@ -26,6 +26,7 @@ SOURCE_FILES = (
     'hepta/hia_author_operation_json.hepta',
     'hepta/hia_author_envelope_writer.hepta',
     'tools/qualify_hia_original_author_source_envelope_native.py',
+    'tools/qualify_hia_original_author_source_envelope_verify_bytes.py',
     'docs/HIA_NATIVE_ORIGINAL_AUTHOR_ENVELOPE_AND_OPERATION_JSON_API.md',
     'hepta/hia_author_operation_record.hepta',
     'tools/qualify_hia_author_operation_record_live.py',
