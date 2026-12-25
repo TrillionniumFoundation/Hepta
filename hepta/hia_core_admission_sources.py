@@ -9,7 +9,11 @@ Worker bundle construction is an external custody boundary; its constructor
 imports are not part of Core admission. The import-closure regression records
 those entry points explicitly. The v4 artifact owner's checks are included;
 its construction and independent artifact-store calls remain separate entry
-points. Selected native source/image manifests retain
+points. The hosted mapping_for_migrated_core entry in the shared JSON map
+module is also an independent consumer; admission and same-call position
+mapping do not invoke it. The entire shared module stays byte/hash-bound.
+Its migration adapter, selected execution owners and behavior-equivalence
+claims do not inherit this admission-source scope. Selected native source/image manifests retain
 their existing custody checks; these source hashes do not attest loaded memory
 or prove checker, solver, producer, or ISA correctness.
 
