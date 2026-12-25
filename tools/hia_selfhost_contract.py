@@ -23,6 +23,12 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'hepta/_source_display_v1/display-bare-return-reason.hepta',
+    'tools/generate_hia_display_bare_return_reason.py',
+    'tools/qualify_hia_local_pure_bare_return_display.py',
+    'tools/hia_bare_return_reason_cases.py',
+    'tests/test_hia_local_pure_bare_return_display.py',
+    'docs/HIA_LOCAL_NATIVE_BARE_RETURN_DISPLAY.md',
     'hepta/_source_display_v1/source-line-span.hepta',
     'hepta/_source_display_v1/display-preflight-reason.hepta',
     'tools/generate_hia_source_line_span.py',
@@ -4584,6 +4590,28 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'native_local_bare_return_display_reason_v1': {
+            'source': 'hepta/_source_display_v1/display-bare-return-reason.hepta',
+            'manifest_schema': 'hepta.hia.bare-return-display-reason-local-development.v1',
+            'selection': 'optional explicit developer grammar manifest on existing readonly mapped/pretty/graph-display binding',
+            'native_owners': ['closed canonical syntax prefix recognition', 'malformed bare return physical line and display reason'],
+            'retained_host_owners': ['original native parser refusal', 'already observed lexical reason0 and exact captured source/refusal identity', 'existing explicit physical line span'],
+            'source_sha256': 'eb7f70230b30c02ce91afb050b187135e597e27d73bc67b2082cfe23ad2429ba',
+            'development_image_sha256': 'd30829b1ae118ca584f0056f1bb4f869de70cf01f19f58caabbb9eebd7c86ba7',
+            'development_cold_sha256': '17173c2544d901332146b3fa52a4b83faa1ff711cd251423491e94298bf4656f',
+            'development_compiler_sha256': 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96',
+            'maximum_raw_source_bytes': 1048576, 'native_result_bytes': 40,
+            'actual_original_lexical_reason_zero_required': True,
+            'actual_original_generic_syntax_code_line_span_source_match_required': True,
+            'unknown_grammar_prefix_retained': True, 'different_original_refusal_code_retained': True,
+            'hialin01_header_capacity_gap_open': True, 'selected_host_line_fallback': False,
+            'parser_dispatch_changed': False, 'original_admission_changed': False,
+            'original_worker_registry_changed': False, 'default_selection_changed': False,
+            'prior_unselected_grammar_display_unchanged': True,
+            'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_local_pure_bare_return_display'],
+            'support_declaration_is_execution_evidence': False,
+        },
         'native_local_source_display_diagnostic_v1': {
             'line_source': 'hepta/_source_display_v1/source-line-span.hepta',
             'preflight_source': 'hepta/_source_display_v1/display-preflight-reason.hepta',
