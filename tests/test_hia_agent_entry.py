@@ -684,5 +684,313 @@ class ExplicitMigrationEntryTests(unittest.TestCase):
                 self.sdk()(self.raw(document), adapter=adapter, target_core_schema=target)
 
 
+
+class MigrationSourceSpanTests(unittest.TestCase):
+    """Optional primitive migrations bind each original and canonical token."""
+
+    setUp = AgentEntryTests.setUp
+    invoke = AgentEntryTests.invoke
+    accepted = AgentEntryTests.accepted
+    sdk = ExplicitMigrationEntryTests.sdk
+    cases = ExplicitMigrationEntryTests.cases
+    raw = ExplicitMigrationEntryTests.raw
+    service = ExplicitMigrationEntryTests.service
+    change = ExplicitMigrationEntryTests.change
+    effect_snapshot = ExplicitMigrationEntryTests.effect_snapshot
+    assert_original_request_binding = ExplicitMigrationEntryTests.assert_original_request_binding
+    check_receipt = ExplicitMigrationEntryTests.check_receipt
+
+    def source_wire(self):
+        from copy import deepcopy
+        from tests.test_hia_core_upgrade import owned
+        document = owned()
+        second = deepcopy(document["functions"][0])
+        second["name"] = "use_owner_again"
+        document["functions"].append(second)
+        # The same SSA identifiers occur in two functions. The original JSON
+        # spellings, order and newline widths differ from canonical Core.
+        text = json.dumps(dict(reversed(tuple(document.items()))), indent=2)
+        text = text.replace('"owner"', '"\\u006fwner"')
+        return (" \r\n" + text.replace("\n", "\r\n") + "\r\n").encode("utf-8")
+
+    @staticmethod
+    def value_at(document, path):
+        for token in path.split("/")[1:]:
+            token = token.replace("~1", "/").replace("~0", "~")
+            document = document[int(token)] if type(document) is list else document[token]
+        return document
+
+    def check_span(self, raw, span, path):
+        self.assertEqual(span.get("source_path", span["path"]), path)
+        begin, end = span["byte_start"], span["byte_end"]
+        self.assertTrue(type(begin) is int and type(end) is int and 0 <= begin < end <= len(raw))
+        for offset, line_key, column_key in (
+            (begin, "line", "column"), (end, "end_line", "end_column"),
+        ):
+            prefix = raw[:offset].decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+            self.assertEqual(span[line_key], prefix.count("\n") + 1)
+            self.assertEqual(span[column_key], len(prefix.rsplit("\n", 1)[-1]) + 1)
+        value = json.loads(raw[begin:end])
+        self.assertEqual(value, self.value_at(json.loads(raw), path))
+        return value
+
+    def check_mapping(self, mapping, raw, program, adapter, target):
+        from hashlib import sha256
+        from hepta.hia_program import verify_program
+        source = verify_program(raw)
+        canonical = program.canonical_bytes
+        self.assertEqual(mapping["schema"], "hepta.hia.migration-source-map.v1")
+        self.assertEqual(mapping["source_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(mapping["source_bytes"], len(raw))
+        self.assertEqual(mapping["source_core_sha256"], source.sha256)
+        self.assertEqual(mapping["source_core_schema"], source.as_dict()["schema"])
+        self.assertEqual(mapping["core_sha256"], program.sha256)
+        self.assertEqual(mapping["target_source_sha256"], sha256(canonical).hexdigest())
+        self.assertEqual(mapping["target_source_bytes"], len(canonical))
+        self.assertEqual(mapping["target_core_schema"], target)
+        self.assertEqual(mapping["selection"], {
+            "adapter": adapter, "target_core_schema": target, "legacy_profile": None,
+        })
+        self.assertFalse(mapping["mapping_grants_admission"])
+        self.assertFalse(mapping["behavior_equivalence_proved"])
+        self.assertFalse(mapping["coverage"]["full_json_token_coverage"])
+        schema = mapping["schema_origin"]
+        self.assertEqual(schema["origin"], "explicit_adapter_target")
+        self.assertFalse(schema["target_token_copied_from_source"])
+        self.assertEqual(self.check_span(raw, schema["source_span"], "/schema"),
+                         source.as_dict()["schema"])
+        self.assertEqual(self.check_span(canonical, schema["target_span"], "/schema"), target)
+        self.assertEqual(schema["operation"], "schema_rewrite")
+        nodes = mapping["nodes"]
+        self.assertTrue(nodes)
+        self.assertEqual(len({(row["path"], row["kind"]) for row in nodes}), len(nodes))
+        self.assertNotIn("", [row["path"] for row in nodes])
+        for row in nodes:
+            self.assertEqual(row["relation"], "unchanged_primitive_subtree")
+            before = self.check_span(raw, row["source_span"], row["source_path"])
+            after = self.check_span(canonical, row["target_span"], row["source_path"])
+            self.assertEqual(before, after)
+        first = next(row for row in nodes if row["path"] == "/functions/0/blocks/0/ops/2/args/0")
+        second = next(row for row in nodes if row["path"] == "/functions/1/blocks/0/ops/2/args/0")
+        self.assertEqual(first["value"], second["value"])
+        self.assertNotEqual(first["source_span"]["byte_start"], second["source_span"]["byte_start"])
+        self.assertEqual(raw[first["source_span"]["byte_start"]:first["source_span"]["byte_end"]],
+                         b'"\\u006fwner"')
+        self.assertEqual(canonical[first["target_span"]["byte_start"]:first["target_span"]["byte_end"]],
+                         b'"owner"')
+        loan_ends = [row for row in nodes if row["path"].endswith("/ops/5/args/0")]
+        self.assertEqual(len(loan_ends), 2)
+        self.assertTrue(all(row["value"] == "writer" for row in loan_ends))
+
+    def mapped(self, raw, adapter, target, source_name="original-\u00e9.json"):
+        try:
+            return self.sdk()(raw, adapter=adapter, target_core_schema=target,
+                              source_name=source_name, source_map=True)
+        except TypeError as error:
+            self.fail("ordinary SDK lacks optional exact migration source_map: " + str(error))
+
+    def test_sdk_maps_crlf_repeated_ids_and_borrow_positions(self):
+        raw = self.source_wire()
+        for adapter, target, _, original in self.cases()[:2]:
+            with self.subTest(adapter=adapter):
+                program, report = self.mapped(raw, adapter, target)
+                expected, receipt = original(raw)
+                self.assertEqual(program.canonical_bytes, expected.canonical_bytes)
+                self.check_receipt(report, raw, expected, adapter, target, receipt)
+                self.assertTrue(report["selection"]["source_map"])
+                self.assertEqual(report["source_map"]["source_name"], "original-\u00e9.json")
+                self.check_mapping(report["source_map"], raw, program, adapter, target)
+
+    def test_cli_maps_same_core_without_schema_offset_guessing(self):
+        from hepta.hia_program import verify_program
+        raw = self.source_wire()
+        adapter, target, _, _ = self.cases()[1]
+        self.source.write_bytes(raw)
+        value = self.accepted("migrate", self.source, "--adapter", adapter,
+                              "--target-core-schema", target, "--source-map")
+        expected, report = self.mapped(raw, adapter, target, str(self.source))
+        self.assertEqual(value["program"], expected.as_dict())
+        self.assertEqual(value["source_map"], report["source_map"])
+        self.check_mapping(value["source_map"], raw, verify_program(value["program"]), adapter, target)
+        help_result = self.invoke("migrate", "--help")
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        self.assertIn("--source-map", help_result.stdout)
+
+    def test_mcp_maps_complete_pages_and_binds_original_request(self):
+        from copy import deepcopy
+        service, session = self.service()
+        raw = self.source_wire()
+        adapter, target, _, _ = self.cases()[1]
+        source = session.artifact(raw.decode("utf-8"))
+        change = self.change(source, adapter, target)
+        change["source_map"] = True
+        request = session.arguments(change=change)
+        effects = self.effect_snapshot(service)
+        response = service.call("hia_candidate", request)
+        self.assertEqual(response["status"], "completed", response)
+        program, expected = self.mapped(raw, adapter, target, source["uri"])
+        self.assertEqual(session.read(response["result"]["candidate"]), program.canonical_bytes)
+        diagnostic = session.read_json(response["result"]["diagnostics"])
+        self.assertEqual(diagnostic["source_artifact"], source)
+        self.assertEqual(diagnostic["source_mapping"]["status"], "exact_primitive_migration")
+        self.assertNotIn("source_map", diagnostic["migration"])
+        self.assertTrue(diagnostic["migration"]["selection"]["source_map"])
+        index = session.read_json(diagnostic["source_map"])
+        self.assertEqual(index["schema"], "hepta.hia.migration-source-map-index.v1")
+        self.assertTrue(index["complete"])
+        nodes = []
+        for ref in index["pages"]:
+            data = session.read(ref)
+            self.assertLessEqual(len(data), 256 * 1024)
+            page = json.loads(data)
+            self.assertEqual(page["schema"], "hepta.hia.migration-source-map-page.v1")
+            self.assertEqual(page["source_sha256"], source["sha256"])
+            self.assertEqual(page["core_sha256"], program.sha256)
+            nodes.extend(page["nodes"])
+        self.assertEqual(index["node_count"], len(nodes))
+        rebuilt = {key: value for key, value in index.items()
+                   if key not in {"schema", "pages", "node_count", "complete"}}
+        rebuilt.update(schema="hepta.hia.migration-source-map.v1", nodes=nodes)
+        self.assertEqual(rebuilt, expected["source_map"])
+        self.check_mapping(rebuilt, raw, program, adapter, target)
+        self.assert_original_request_binding(service, request, response)
+        self.assertEqual(service.call("hia_candidate", deepcopy(request)), response)
+        artifacts = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        changed = deepcopy(request)
+        changed["change"]["source_map"] = False
+        self.assertEqual(service.call("hia_candidate", changed)["error"]["code"],
+                         "E_HIA_REQUEST_CONFLICT")
+        self.assertEqual(artifacts, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        self.assertEqual(self.effect_snapshot(service), effects)
+        self.assertFalse(response["result"]["behavior_equivalence_proved"])
+        self.assertFalse(response["result"]["adopted"])
+
+    def test_unavailable_maps_refuse_before_publication_or_native_fallback(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_schema import COMPOSITE_SCHEMA
+        service, session = self.service()
+        migrate = self.sdk()
+        adapter, target, document, _ = self.cases()[0]
+        with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_MIGRATION_MAP_UNSUPPORTED"):
+            migrate(document, adapter=adapter, target_core_schema=target, source_map=True)
+        for selector, destination, nominal, _ in (self.cases()[2],):
+            with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_MIGRATION_MAP_UNSUPPORTED"):
+                migrate(self.raw(nominal), adapter=selector, target_core_schema=destination,
+                        source_map=True)
+        current = deepcopy(self.cases()[2][2])
+        current["schema"] = COMPOSITE_SCHEMA
+        cases = [(adapter, target, current), self.cases()[2][:3]]
+        for selector, destination, document in cases:
+            with self.subTest(adapter=selector, source_schema=document["schema"]):
+                raw = self.raw(document)
+                source = session.artifact(raw.decode())
+                change = self.change(source, selector, destination)
+                change["source_map"] = True
+                request = session.arguments(change=change)
+                before = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+                effects = self.effect_snapshot(service)
+                result = service.call("hia_candidate", request)
+                self.assertEqual(result["status"], "rejected", result)
+                self.assertEqual(result["error"]["code"], "E_HIA_MIGRATION_MAP_UNSUPPORTED")
+                self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+                self.assertEqual(self.effect_snapshot(service), effects)
+                self.assert_original_request_binding(service, request, result)
+                self.source.write_bytes(raw)
+                output = self.root / "unpublished-map" / "program.json"
+                rejected = self.invoke("migrate", self.source, "--adapter", selector,
+                                       "--target-core-schema", destination, "--source-map",
+                                       "--output", output)
+                self.assertEqual(rejected.returncode, 2, rejected)
+                self.assertFalse(output.parent.exists())
+        raw = self.source_wire()
+        with patch.dict(os.environ, {"HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST": str(self.root / "absent.json")}):
+            with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_MIGRATION_PROFILE"):
+                migrate(raw, adapter=adapter, target_core_schema=target, source_map=True)
+
+    def test_utf8_refusal_positions_bind_original_wire_across_entries(self):
+        from hashlib import sha256
+        from hepta.hia_core_api import verify_core
+        from hepta.hia_diagnostics import program_diagnostic
+        from hepta.hia_program import HIAProgramRejected
+        document = json.loads(self.source_wire())
+        document["functions"][1]["blocks"][0]["ops"][7]["args"][0] = "absent_\u00e9"
+        raw = (" \r\n" + json.dumps(document, ensure_ascii=False, indent=2).replace("\n", "\r\n") + "\r\n").encode()
+        self.assertTrue(any(byte >= 128 for byte in raw))
+        with self.assertRaises(HIAProgramRejected) as original:
+            verify_core(raw, source_name=str(self.source))
+        expected = program_diagnostic(original.exception)
+        self.assertIsNotNone(expected["span"])
+        self.assertEqual(expected["source_sha256"], sha256(raw).hexdigest())
+        # The original name validator provides a function context here, not
+        # an exact offending-argument token. Keep that precise limitation.
+        self.assertEqual(expected["code"], "E_HIA_NAME")
+        self.assertEqual(expected["span"]["kind"], "function")
+        self.assertEqual(expected["span"]["path"], "/functions/1")
+        self.assertEqual(expected["span"]["source_path"], "/functions/1/name")
+        self.assertEqual(self.check_span(raw, expected["span"], expected["span"]["source_path"]),
+                         "use_owner_again")
+        self.assertEqual(self.value_at(json.loads(raw), "/functions/1/blocks/0/ops/7/args/0"),
+                         "absent_\u00e9")
+        adapter, target, _, _ = self.cases()[1]
+        with self.assertRaises(HIAProgramRejected) as migrated:
+            self.sdk()(raw, adapter=adapter, target_core_schema=target,
+                       source_name=str(self.source), source_map=True)
+        self.assertEqual(program_diagnostic(migrated.exception), expected)
+        self.source.write_bytes(raw)
+        result = self.invoke("migrate", self.source, "--adapter", adapter,
+                             "--target-core-schema", target, "--source-map")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0], expected)
+        service, session = self.service()
+        source = session.artifact(raw.decode("utf-8"))
+        change = self.change(source, adapter, target)
+        change["source_map"] = True
+        request = session.arguments(change=change)
+        before = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        effects = self.effect_snapshot(service)
+        rejected = service.call("hia_candidate", request)
+        self.assertEqual(rejected["status"], "rejected", rejected)
+        self.assertEqual(rejected["error"]["code"], original.exception.code)
+        self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        self.assertEqual(self.effect_snapshot(service), effects)
+        self.assert_original_request_binding(service, request, rejected)
+
+    def test_single_declaration_keeps_default_and_closed_map_selection(self):
+        from jsonschema import Draft202012Validator
+        from hepta.hia_agent_contract import catalog
+        from hepta.hia_core_upgrade import migration_declaration
+        from hepta.hia_language_registry import language_registry
+        from hepta.hia_program import HIAProgramRejected
+        declaration = migration_declaration()
+        self.assertEqual(language_registry()["migrations"], declaration)
+        self.assertFalse(declaration["source_mapping"]["default"])
+        self.assertIn("--source-map", declaration["entrypoints"]["cli"]["optional_arguments"])
+        self.assertFalse(declaration["entrypoints"]["native_cli"]["supported"])
+        self.assertEqual([row["source_mapping"]["supported"] for row in declaration["adapters"]],
+                         [True, True, False])
+        actual, _ = catalog()
+        self.assertEqual(len(actual["tools"]), 12)
+        schema = next(tool for tool in actual["tools"] if tool["name"] == "hia_candidate")[
+            "inputSchema"]["properties"]["change"]
+        raw = self.source_wire()
+        adapter, target, _, _ = self.cases()[0]
+        reference = {"id": "fixture", "sha256": "a" * 64, "uri": "hia://artifacts/fixture"}
+        change = self.change(reference, adapter, target)
+        for flag in (False, True):
+            change["source_map"] = flag
+            Draft202012Validator(schema).validate(change)
+        for bad in (0, 1, "true", None, {}):
+            change["source_map"] = bad
+            self.assertFalse(Draft202012Validator(schema).is_valid(change))
+            with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_MIGRATION_SELECTION"):
+                self.sdk()(raw, adapter=adapter, target_core_schema=target, source_map=bad)
+        program, before = self.sdk()(raw, adapter=adapter, target_core_schema=target)
+        same, explicit_false = self.sdk()(raw, adapter=adapter, target_core_schema=target, source_map=False)
+        self.assertEqual(program.canonical_bytes, same.canonical_bytes)
+        self.assertEqual(before, explicit_false)
+        self.assertNotIn("source_map", before)
+
 if __name__ == "__main__":
     unittest.main()

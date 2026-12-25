@@ -1719,7 +1719,8 @@ class HIAAgentService:
             data, _ = self.store.get(change["source"])
             program, migration = migrate_core(data, adapter=change["adapter"],
                 target_core_schema=change["target_core_schema"],
-                legacy_profile=change.get("legacy_profile"), source_name=change["source"]["uri"])
+                legacy_profile=change.get("legacy_profile"), source_name=change["source"]["uri"],
+                source_map=change.get("source_map", False))
             if migration["source"]["input_sha256"] != change["source"]["sha256"]:
                 reject("E_HIA_RECEIPT_BINDING", "migration differs from the original source artifact")
             diagnostics = {
@@ -1733,6 +1734,14 @@ class HIAAgentService:
                     "reason": "original adapter relation does not provide an exact source-span map across migration",
                 },
             }
+            if change.get("source_map", False):
+                from .hia_source_map import publish_source_map
+                mapping = migration.pop("source_map")
+                diagnostics["source_map"] = publish_source_map(self.store, mapping)
+                diagnostics["source_mapping"] = {
+                    "status": "exact_primitive_migration",
+                    "mapping_grants_admission": False, "behavior_equivalence_proved": False,
+                }
         elif change["kind"] == "import":
             data, _ = self.store.get(change["source"])
             if change["format"] in {"hia-asm.v1", "hia-asm.v2"}:

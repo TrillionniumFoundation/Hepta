@@ -212,6 +212,11 @@ def migration_declaration() -> dict:
                 "primitive_payload_unchanged_excluding_schema" if nominal
                 else "operational_payload_unchanged_excluding_schema"
             ),
+            "source_mapping": {
+                "supported": not nominal,
+                "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+                "nominal_expansion_origins_supported": False,
+            },
             "behavior_equivalence_proved": False,
         })
     return {
@@ -223,6 +228,16 @@ def migration_declaration() -> dict:
             "input_digest": "SHA256 of submitted UTF-8 bytes, or detached canonical JSON for object inputs",
             "adapter_input_digest": "the original adapter receipt retains its separate normalized input digest",
         },
+        "source_mapping": {
+            "option": "source_map", "default": False, "input_schema": {"type": "boolean"},
+            "map_schema": "hepta.hia.migration-source-map.v1",
+            "index_schema": "hepta.hia.migration-source-map-index.v1",
+            "source_and_target_position_arenas": "independently bound original UTF-8 and canonical Core JSON",
+            "schema_token_origin": "explicit adapter target; not an unchanged source token",
+            "scope": "existing primitive structural locations with identical subtrees excluding the schema",
+            "full_json_token_coverage": False, "mapping_grants_admission": False,
+            "original_wire_required": True, "nominal_expansion_origins_supported": False,
+        },
         "entrypoints": {
             "sdk": {"supported": True, "function": "hepta.hia_core_api.migrate_core",
                     "implementation": "hosted-reference"},
@@ -230,7 +245,7 @@ def migration_declaration() -> dict:
                     "command": ["hia", "migrate", "INPUT", "--adapter", "ADAPTER",
                                 "--target-core-schema", "SCHEMA"],
                     "help_command": ["hia", "migrate", "--help"],
-                    "optional_arguments": ["--legacy-profile", "--output"],
+                    "optional_arguments": ["--legacy-profile", "--output", "--source-map"],
                     "implementation": "hosted-reference"},
             "mcp": {"supported": True, "tool": "hia_candidate", "change_kind": "migrate",
                     "implementation": "hosted-reference",
@@ -252,7 +267,7 @@ def migration_declaration() -> dict:
             "upgrades to Core v8/v9 or arbitrary target versions",
             "native CLI migration and selected native/producer Worker migration",
             "machine-code, backend or whole-language equivalence from target admission",
-            "exact source-position mapping across a migration",
+            "exact migration origins for nominal expansion or object-only inputs without original wire",
         ],
         "self_hosting_remaining": {
             "responsibility": "explicit migration dispatch, original adapters and result publication",
@@ -279,6 +294,7 @@ def migration_change_schemas(artifact_schema: dict) -> list[dict]:
                 "source": deepcopy(artifact_schema),
                 "target_core_schema": {"const": row["target_core_schema"]},
                 "legacy_profile": legacy,
+                "source_map": deepcopy(migration_declaration()["source_mapping"]["input_schema"]),
             },
             "required": ["kind", "adapter", "source", "target_core_schema"],
             "additionalProperties": False,
@@ -338,12 +354,20 @@ def _migration_input_bytes(document: object) -> tuple[bytes, str]:
 
 
 def migrate_program(document: object, *, adapter, target_core_schema,
-                    legacy_profile=None) -> tuple[VerifiedProgram, dict]:
-    """Dispatch only an original adapter; retain its exact, limited relation."""
-    select_migration(adapter=adapter, target_core_schema=target_core_schema,
-                     legacy_profile=legacy_profile)
+                    legacy_profile=None, source_map=False,
+                    source_name="<memory>") -> tuple[VerifiedProgram, dict]:
+    """Dispatch an original adapter; optionally map only unchanged primitive locations."""
+    selected = select_migration(adapter=adapter, target_core_schema=target_core_schema,
+                                legacy_profile=legacy_profile)
     require_hosted_migration()
+    if type(source_map) is not bool:
+        raise HIAProgramRejected("source_map must be an explicit boolean",
+                                 "E_HIA_MIGRATION_SELECTION")
     raw, representation = _migration_input_bytes(document)
+    if source_map and (representation != "submitted-utf8"
+                       or not selected["source_mapping"]["supported"]):
+        raise HIAProgramRejected("exact migration spans require original primitive JSON bytes",
+                                 "E_HIA_MIGRATION_MAP_UNSUPPORTED")
     function = next(function for function, _, _, _ in _migration_implementations()
                     if function.__name__ == adapter)
     if function is import_legacy_composite_v2:
@@ -357,7 +381,7 @@ def migrate_program(document: object, *, adapter, target_core_schema,
     if program.as_dict()["schema"] != target_core_schema:
         raise HIAProgramRejected("adapter result differs from the explicit target",
                                  "E_HIA_MIGRATION_SELECTION")
-    return program, {
+    report = {
         "schema": "hepta.hia.explicit-migration.v1", "ok": True,
         "selection": {"adapter": adapter, "target_core_schema": target_core_schema,
                       "legacy_profile": legacy_profile},
@@ -383,3 +407,11 @@ def migrate_program(document: object, *, adapter, target_core_schema,
         "claims": {"execution_authority_granted": False, "installation_qualified": False,
                    "backend_refinement_proved": False, "whole_language_soundness_proved": False},
     }
+    if source_map:
+        from .hia_core_json_source_map import mapping_for_migrated_core
+        mapping = mapping_for_migrated_core(program, raw, source_name,
+            adapter=adapter, target_core_schema=target_core_schema,
+            legacy_profile=legacy_profile, adapter_receipt=receipt)
+        report["selection"]["source_map"] = True
+        report["source_map"] = mapping
+    return program, report

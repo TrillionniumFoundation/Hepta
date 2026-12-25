@@ -174,3 +174,106 @@ def _map_from_positions(checked, raw, source_name, positioned):
             'columns': 'one-based Unicode code points; exclusive end; CRLF is one newline',
             'byte_offsets': 'zero-based UTF-8; exclusive end; original bytes preserved',
             'nodes': locations, 'mapping_grants_admission': False}
+
+
+def mapping_for_migrated_core(checked, raw, source_name, *, adapter,
+                              target_core_schema, legacy_profile, adapter_receipt):
+    """Map exact primitive subtrees in two independently checked JSON wires.
+
+    The schema token has its own explicit generated origin. No nominal
+    expansion, textual offset adjustment or behavior-equivalence inference
+    is available through this optional hosted mapping.
+    """
+    from .hia_core_upgrade import require_hosted_migration, select_migration
+    from .hia_program import HIAProgramRejected, VerifiedProgram, verify_program
+    from .hia_schema import SCHEMA_V2, PROFILE_V2
+
+    require_hosted_migration()
+    selected = select_migration(adapter=adapter, target_core_schema=target_core_schema,
+                                legacy_profile=legacy_profile)
+    if (type(raw) is not bytes or type(checked) is not VerifiedProgram
+            or not selected["source_mapping"]["supported"]):
+        raise HIAProgramRejected("exact migration spans require an admitted primitive adapter",
+                                 "E_HIA_MIGRATION_MAP_UNSUPPORTED")
+    source = verify_program(raw)
+    if source.structured_bytes is not None or checked.structured_bytes is not None:
+        raise HIAProgramRejected("nominal expansion has no exact migration token origins",
+                                 "E_HIA_MIGRATION_MAP_UNSUPPORTED")
+    target_raw = checked.canonical_bytes
+    target = verify_program(target_raw)
+    before, after = source.as_dict(), target.as_dict()
+    if before["schema"] == SCHEMA_V2 and legacy_profile != PROFILE_V2:
+        raise HIAProgramRejected("primitive-v2 mapping requires its explicit original profile",
+                                 "E_HIA_VERSION_COLLISION")
+    expected = dict(before)
+    expected["schema"] = target_core_schema
+    if (before["schema"] not in selected["source_core_schemas"]
+            or after != expected or checked.canonical_bytes != target.canonical_bytes
+            or target.structured_bytes is not None):
+        raise HIAProgramRejected("migration map differs from the reverified primitive payload",
+                                 "E_HIA_MIGRATION_MAP")
+    bound = {
+        "source_schema": before["schema"], "target_schema": target_core_schema,
+        "source_input_schema": source.normalization_report["input_schema"],
+        "source_input_sha256": source.input_sha256,
+        "source_program_sha256": source.sha256, "target_program_sha256": target.sha256,
+        "selected_legacy_profile": legacy_profile,
+    }
+    if (type(adapter_receipt) is not dict
+            or any(adapter_receipt.get(key) != value for key, value in bound.items())
+            or adapter_receipt.get("claims", {}).get(
+                "operational_payload_unchanged_excluding_schema") is not True):
+        raise HIAProgramRejected("migration map differs from the original adapter receipt",
+                                 "E_HIA_MIGRATION_MAP")
+
+    original_positions = source_positions(raw)
+    canonical_positions = source_positions(target_raw)
+    for positioned, wire, document in (
+            (original_positions, raw, before), (canonical_positions, target_raw, after)):
+        if (positioned.wire != wire or positioned.source_sha256 != sha256(wire).hexdigest()
+                or positioned.value != document):
+            raise HIAProgramRejected("migration position arena differs from its exact Core wire",
+                                     "E_HIA_MIGRATION_MAP")
+    source_locations = [row for row in core_json_locations(original_positions) if row["path"]]
+    target_locations = [row for row in core_json_locations(canonical_positions) if row["path"]]
+    if len(source_locations) != len(target_locations):
+        raise HIAProgramRejected("migration structural location inventories differ",
+                                 "E_HIA_MIGRATION_MAP")
+    labels = ("path", "source_path", "kind", "function", "block", "value")
+    coordinates = ("byte_start", "byte_end", "line", "column", "end_line", "end_column")
+
+    def token_span(row):
+        return {"kind": "json_value", "path": row["source_path"],
+                **{key: row[key] for key in coordinates}}
+
+    nodes = []
+    for original, canonical in zip(source_locations, target_locations):
+        identity = {key: original[key] for key in labels if key in original}
+        if identity != {key: canonical[key] for key in labels if key in canonical}:
+            raise HIAProgramRejected("migration structural location identities differ",
+                                     "E_HIA_MIGRATION_MAP")
+        nodes.append({**identity, "relation": "unchanged_primitive_subtree",
+                      "source_span": token_span(original), "target_span": token_span(canonical)})
+    return {
+        "schema": "hepta.hia.migration-source-map.v1", "source_format": "core-json",
+        "source_name": _source_name(source_name), "source_sha256": sha256(raw).hexdigest(),
+        "source_bytes": len(raw), "source_core_schema": before["schema"],
+        "source_core_sha256": source.sha256, "core_sha256": target.sha256,
+        "target_source_sha256": sha256(target_raw).hexdigest(),
+        "target_source_bytes": len(target_raw), "target_core_schema": target_core_schema,
+        "selection": {"adapter": adapter, "target_core_schema": target_core_schema,
+                      "legacy_profile": legacy_profile},
+        "columns": "one-based Unicode code points; exclusive end; CRLF is one newline",
+        "byte_offsets": "zero-based UTF-8; exclusive end; each span belongs to its own bound wire",
+        "schema_origin": {
+            "operation": "unchanged_schema" if before["schema"] == target_core_schema else "schema_rewrite",
+            "origin": "explicit_adapter_target", "target_token_copied_from_source": False,
+            "source_span": original_positions.span("/schema"),
+            "target_span": canonical_positions.span("/schema"),
+        },
+        "coverage": {"full_json_token_coverage": False,
+                     "structural_locations": "existing primitive Core locations except the whole program container",
+                     "schema_token_separately_bound": True,
+                     "nominal_expansion_origins_supported": False},
+        "nodes": nodes, "mapping_grants_admission": False, "behavior_equivalence_proved": False,
+    }

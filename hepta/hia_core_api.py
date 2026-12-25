@@ -23,13 +23,14 @@ def verify_core(program, *, source_name="<memory>"):
 
 
 def migrate_core(program, *, adapter, target_core_schema, legacy_profile=None,
-                 source_name="<memory>"):
+                 source_name="<memory>", source_map=False):
     """Use the declared, hosted adapter and preserve original-input diagnostics."""
     from .hia_core_upgrade import migrate_program
     from .hia_program import HIAProgramRejected, MAX_BYTES, _bounded_input_utf8_bytes
     try:
         return migrate_program(program, adapter=adapter, target_core_schema=target_core_schema,
-                               legacy_profile=legacy_profile)
+                               legacy_profile=legacy_profile, source_map=source_map,
+                               source_name=source_name)
     except HIAProgramRejected as error:
         raw = program if type(program) is bytes and len(program) <= MAX_BYTES else None
         if type(program) is str:

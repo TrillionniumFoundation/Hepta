@@ -276,13 +276,16 @@ def _migration_main(argv):
     parser.add_argument("--legacy-profile", choices=sorted({
         profile for row in rows for profile in row["legacy_profiles"] if profile is not None}))
     parser.add_argument("--output", "-o", help="Publish verified canonical Core to a new path only")
+    parser.add_argument("--source-map", action="store_true",
+                        default=declaration["source_mapping"]["default"],
+                        help="Bind exact original and canonical JSON spans for supported primitive adapters")
     args = parser.parse_args(argv)
     try:
         from .hia_core_api import migrate_core
         from .hia_program_tools import read_bounded, publish_program
         revised, receipt = migrate_core(read_bounded(args.input), adapter=args.adapter,
             target_core_schema=args.target_core_schema, legacy_profile=args.legacy_profile,
-            source_name=str(args.input))
+            source_name=str(args.input), source_map=args.source_map)
         if args.output:
             receipt["publication"] = publish_program(revised, args.output)
         else:

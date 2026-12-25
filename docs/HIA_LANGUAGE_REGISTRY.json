@@ -1249,7 +1249,7 @@
           "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
           "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
           "hia_core_json_intake_native.py": "b4ee4d7428203bdfb5d207473cde877248d7b6eedc586c7f1fa8a2b0a73d4ff4",
-          "hia_core_json_source_map.py": "e3b15173683f393c92b7a9ee836acfb0153ed470e657927f685bd568649384ce",
+          "hia_core_json_source_map.py": "579247709799d197f85d6aaa7a9c04870948fcdf0a564228d56eee8fe3018aa4",
           "hia_core_json_source_map_intake.py": "401e3088240009b997d24d8132b6f341dbc5c31702136c32069ebd19a1713a4b",
           "hia_core_module_graph_image.py": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
           "hia_function_shape_native.py": "856ed1419f1109d7cdb542875c640c3b0294879e52c7b64b606b53d75b26b6b7",
@@ -1283,7 +1283,7 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-          "hia_source_map.py": "2b44c4a124289d7bc8f6bf1c6107b4515680a8361a4f11c5dfdd06f3f4997ddd",
+          "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -1477,7 +1477,7 @@
       "module-workspace-json.v1"
     ],
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-    "catalog_sha256": "0f6d3445bd83d5892168c8548736bfd66e5b034abf5ea29e385070decf3fa04e",
+    "catalog_sha256": "26e19764ac8878faf97c5f901fa6b0265db436266a09243a3d917ba1a403f493",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
     "tool_names": [
       "hia_describe",
@@ -1516,6 +1516,11 @@
           "hepta.hia.program.v6"
         ],
         "source_input": "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas",
+        "source_mapping": {
+          "nominal_expansion_origins_supported": false,
+          "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+          "supported": true
+        },
         "target_core_profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
         "target_core_schema": "hepta.hia.program.v6"
       },
@@ -1539,6 +1544,11 @@
           "hepta.hia.program.v7"
         ],
         "source_input": "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas",
+        "source_mapping": {
+          "nominal_expansion_origins_supported": false,
+          "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+          "supported": true
+        },
         "target_core_profile": "closed-ssa-integer-recursive-buffer-chain-64-v7",
         "target_core_schema": "hepta.hia.program.v7"
       },
@@ -1555,6 +1565,11 @@
           "hepta.hia.program.v1"
         ],
         "source_input": "explicit historical nominal-v2; its original primitive-v1 expansion is reverified",
+        "source_mapping": {
+          "nominal_expansion_origins_supported": false,
+          "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+          "supported": false
+        },
         "target_core_profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
         "target_core_schema": "hepta.hia.program.v6"
       }
@@ -1579,7 +1594,8 @@
         "implementation": "hosted-reference",
         "optional_arguments": [
           "--legacy-profile",
-          "--output"
+          "--output",
+          "--source-map"
         ],
         "supported": true
       },
@@ -1626,12 +1642,28 @@
       "owner": "hosted Python",
       "responsibility": "explicit migration dispatch, original adapters and result publication"
     },
+    "source_mapping": {
+      "default": false,
+      "full_json_token_coverage": false,
+      "index_schema": "hepta.hia.migration-source-map-index.v1",
+      "input_schema": {
+        "type": "boolean"
+      },
+      "map_schema": "hepta.hia.migration-source-map.v1",
+      "mapping_grants_admission": false,
+      "nominal_expansion_origins_supported": false,
+      "option": "source_map",
+      "original_wire_required": true,
+      "schema_token_origin": "explicit adapter target; not an unchanged source token",
+      "scope": "existing primitive structural locations with identical subtrees excluding the schema",
+      "source_and_target_position_arenas": "independently bound original UTF-8 and canonical Core JSON"
+    },
     "unsupported": [
       "automatic adapter inference for the historical v2 collision",
       "upgrades to Core v8/v9 or arbitrary target versions",
       "native CLI migration and selected native/producer Worker migration",
       "machine-code, backend or whole-language equivalence from target admission",
-      "exact source-position mapping across a migration"
+      "exact migration origins for nominal expansion or object-only inputs without original wire"
     ]
   },
   "module_build_profiles": {
@@ -2536,7 +2568,7 @@
               "hia_core_json_decode_positions_native.py": "cf4078859a4ce0c91179a67078015f7cc4885af0ed500080555449600512e7fc",
               "hia_core_json_frontend_native.py": "0096940b5354d0c846535b189fff70392ec2f71f853139fc51dffd00b0160beb",
               "hia_core_json_intake_native.py": "b4ee4d7428203bdfb5d207473cde877248d7b6eedc586c7f1fa8a2b0a73d4ff4",
-              "hia_core_json_source_map.py": "e3b15173683f393c92b7a9ee836acfb0153ed470e657927f685bd568649384ce",
+              "hia_core_json_source_map.py": "579247709799d197f85d6aaa7a9c04870948fcdf0a564228d56eee8fe3018aa4",
               "hia_core_json_source_map_intake.py": "401e3088240009b997d24d8132b6f341dbc5c31702136c32069ebd19a1713a4b",
               "hia_core_module_graph_image.py": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
               "hia_function_shape_native.py": "856ed1419f1109d7cdb542875c640c3b0294879e52c7b64b606b53d75b26b6b7",
@@ -2570,7 +2602,7 @@
               "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
               "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
               "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-              "hia_source_map.py": "2b44c4a124289d7bc8f6bf1c6107b4515680a8361a4f11c5dfdd06f3f4997ddd",
+              "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
               "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
               "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
               "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -2765,7 +2797,7 @@
   "ordinary_execution_catalogs": {
     "macos-arm64-scalar-executable": {
       "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-      "catalog_sha256": "b1fefcdd0e9a258f831746c5514a9bf917513666a59b162440d344c4113befa2",
+      "catalog_sha256": "0a6602d4f0077081466e684d067dde24f162f57ea1065536cecb16d7eaeb9a0d",
       "execution_mode": "macos-arm64-scalar-executable",
       "schema": "hepta.hia.mcp-schema-projection.v1",
       "tools": [
@@ -4915,7 +4947,7 @@
       ]
     }
   ],
-  "registry_sha256": "0b66b570152375352d44b90a704c5e54239c4f555b13181fddb24385960dda80",
+  "registry_sha256": "9473ef530b84f51a97d58e1a9003a13f513e5dcd386a560b1a9edb0df6d32952",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",
