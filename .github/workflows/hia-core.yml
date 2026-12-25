@@ -18,7 +18,7 @@ jobs:
       - name: Bounded pinned proof checker download controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_proof_checker_download
       - name: Current discovery observation identity controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_discovery_observation tests.test_hia_installed_source_inventory
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
