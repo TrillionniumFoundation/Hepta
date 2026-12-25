@@ -15,13 +15,19 @@ import stat
 import subprocess
 import sys
 
+from hepta.hia_macos_scalar_profile import CATALOG_FILE, CATALOG_CHECK_FILE
+
 
 CATALOG = 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
 AUTHOR = 'tools/generate_hia_agent_native_contract.py'
 SCHEMA_REPORT = 'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json'
 CONTRACT = 'docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md'
 RUNTIME_CATALOG = 'src/mcp/hia_tool_catalog.json'
-CORE_INPUTS = (CATALOG, AUTHOR, SCHEMA_REPORT, CONTRACT)
+SCALAR_CATALOG = 'docs/' + CATALOG_FILE
+SCALAR_SCHEMA_REPORT = 'docs/' + CATALOG_CHECK_FILE
+SCALAR_DECLARATION = 'hepta/hia_macos_scalar_profile.py'
+CORE_INPUTS = (CATALOG, AUTHOR, SCHEMA_REPORT, CONTRACT,
+               SCALAR_CATALOG, SCALAR_SCHEMA_REPORT, SCALAR_DECLARATION)
 SOURCE_LIMIT = 4 << 20
 
 
