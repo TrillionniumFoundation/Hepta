@@ -188,7 +188,7 @@ This source inventory is generated from the current checked-in assembly; it is s
 
 | Source | Functions / limit | Blocks / limit | Operations / limit | Source SHA-256 |
 | --- | --- | --- | --- | --- |
-| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 128 | 1,520 / 1,536 | 8,057 / 8,192 | `30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35` |
+| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 128 | 1,522 / 1,536 | 8,109 / 8,192 | `6341570fdc4dd265c6297ac3fbe0e8743243624eb50eb38bd6a370e13975bc22` |
 | [Keyword semantic compiler](../examples/hia_bootstrap/selfhost_keyword_core.hepta) | 126 / 128 | 1,509 / 1,536 | 7,615 / 8,192 | `d11de980c66837a99f2fd8328b7ba4ad505c31d08f0cab6a035e9b79cfd9a942` |
 
 Limits are per compiler image. Counts describe source capacity, not self-generation, compiler correctness or current installed qualification. Run `python tools/generate_hia_language_registry.py --check` to detect source/statistic drift.

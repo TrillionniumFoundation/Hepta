@@ -355,7 +355,8 @@ def args(s:readbuf, w:mutbuf, is_edge:u64) -> u64:
         j = 0
         while j < n:
             if v == get(w, ARGS + j * 8) and ((t >= 7 and t <= 9) or (is_edge == 1 and t == 6)):
-                fail(w, 16)
+                if is_edge != 2 or t != 7:
+                    fail(w, 16)
             j = j + 1
         put(w, ARGS + n * 8, v)
         n = n + 1
@@ -425,7 +426,12 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         fail(w, 21)
     next_token(s, w)
     adjacent(w)
-    n = args(s, w, 0)
+    # Only calls defer repeated mutable descriptors until their signature
+    # is known. Edges, non-call instructions and owners keep their checks.
+    mode = 0
+    if op == @call@:
+        mode = 2
+    n = args(s, w, mode)
     account_nodes(w, 5 + n)
     account_nodes(w, get(w, 288) * 3)
     x = 0
@@ -460,7 +466,6 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
             fail(w, 22)
     else:
         if op == @call@:
-            loan_call(w, n)
             account_nodes(w, 1)
             separated(w)
             expect(s, w, 123)
@@ -474,6 +479,7 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 fail(w, 23)
             else:
                 if get(w, 432) == 0:
+                    loan_call(w, n, x)
                     if x == get(w, 72):
                         put(w, 256, v + 1)
                     else:
@@ -492,7 +498,9 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 while i < n:
                     av = get(w, ARGS + i * 8)
                     typ = variable(w, av)
-                    if typ != get(w, fb + 48 + i * 8):
+                    formal = get(w, fb + 48 + i * 8)
+                    caller = get(w, 72)
+                    if typ != formal and (typ != 7 or formal != 6 or x == caller):
                         fail(w, 25)
                     copy_argument(o, w, av, i, typ)
                     i = i + 1
@@ -1542,7 +1550,12 @@ def loan_finish(w:mutbuf) -> u64:
         return fail(w, 62)
     return 0
 
-def loan_call(w:mutbuf, n:u64) -> u64:
+def loan_call(w:mutbuf, n:u64, callee:u64) -> u64:
+    # Resolve actual permission against the callee before allowing a shared
+    # use. Mutable descriptors retain their root and original loan lifetime.
+    fb = FBASE + callee * FSTRIDE
+    if n != get(w, fb + 24):
+        return fail(w, 24)
     if get(w, 264) == 0:
         return 0
     i = 0
@@ -1560,7 +1573,12 @@ def loan_call(w:mutbuf, n:u64) -> u64:
             while j < i:
                 other = get(w, ARGS + j * 8)
                 if resource_type(variable(w, other)) == 1 and get(w, CAPBASE + v * 24) == get(w, CAPBASE + other * 24):
-                    if variable(w, v) >= 7 or variable(w, other) >= 7:
+                    actual = variable(w, v)
+                    prior = variable(w, other)
+                    current_param = get(w, fb + 48 + i * 8)
+                    prior_param = get(w, fb + 48 + j * 8)
+                    caller = get(w, 72)
+                    if (actual >= 7 or prior >= 7) and (v != other or actual != 7 or callee == caller or current_param != 6 or prior_param != 6):
                         return fail(w, 62)
                 j = j + 1
         i = i + 1

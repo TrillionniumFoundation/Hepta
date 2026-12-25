@@ -122,6 +122,22 @@ def loan_cases():
     for view in (a, c): b.effect("loan.end", [view])
     add("call-shared-root-aliases", _finish(b, result, alias_helper), 202)
 
+    # A mutable actual can be used by shared formals for the duration
+    # of a direct call. It remains writable once all returned loans end.
+    b = Body()
+    result = b.value("u32", "call", ["v1"], {"function": "f1"})
+    add("mutable-to-single-read", _finish(b, result, read_helper), OUTPUT[0])
+    b = Body()
+    result = b.value("u32", "call", ["v1", "v1"], {"function": "f1"})
+    b.effect("buffer.store", ["v1", b.const("usize", 0), b.const("u8", 229)])
+    add("mutable-to-two-reads", _finish(b, result, alias_helper),
+        2 * OUTPUT[0], bytes([229]) + OUTPUT[1:])
+    b = Body()
+    child = b.value("mutbuf", "borrow.mut", ["v1"])
+    result = b.value("u32", "call", [child, child], {"function": "f1"})
+    b.effect("loan.end", [child])
+    add("local-mutable-to-two-reads", _finish(b, result, alias_helper), 2 * OUTPUT[0])
+
     mut_helper = ("fn f1(v0:mutbuf) -> (u32) effects(read,write,trap) entry(b0)\n"
                   "block b0(v0:mutbuf)\n  v1:u8 = const() {\"value\":99}\n"
                   "  _ = buffer.fill(v0,v1)\n  v2:u32 = const() {\"value\":0}\n  ret(v2)\nend\n")
@@ -220,6 +236,23 @@ def loan_refusals():
 
     def add(name, body, suffix=""):
         result[name] = _program(body + tail, suffix)
+
+    # Compare both argument orders. A read and an exclusive view of the
+    # same actual cannot be passed together, even if the callee does no work.
+    for left, right in (("readbuf", "mutbuf"), ("mutbuf", "readbuf"), ("mutbuf", "mutbuf")):
+        params = f"left:{left},right:{right}"
+        helper = (f"fn f1({params}) -> (u32) effects(read,write,trap) entry(b0)\n"
+                  f"block b0({params})\n"
+                  '  value:u32 = const() {"value":0}\n  ret(value)\nend\n')
+        add("same-view-" + left + "-" + right,
+            '  v3:u32 = call(v1,v1) {"function":"f1"}\n', helper)
+    readonly = ("fn f1(a:readbuf,b:readbuf) -> (u32) effects(read,write,trap) entry(b0)\n"
+                "block b0(a:readbuf,b:readbuf)\n"
+                '  value:u32 = const() {"value":0}\n  ret(value)\nend\n')
+    add("suspended-mutable-to-two-reads", '  v3:mutbuf = borrow.mut(v1)\n'
+        '  v4:u32 = call(v1,v1) {"function":"f1"}\n  _ = loan.end(v3)\n', readonly)
+    add("ended-mutable-to-two-reads", '  v3:mutbuf = borrow.mut(v1)\n  _ = loan.end(v3)\n'
+        '  v4:u32 = call(v3,v3) {"function":"f1"}\n', readonly)
 
     add("end-external-read", "  _ = loan.end(v0)\n")
     add("end-external-mutable", "  _ = loan.end(v1)\n")
