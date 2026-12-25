@@ -252,3 +252,71 @@ script from the clean source directory.
 (cd "$WORD" && "$py" -I -B tools/qualify_hia_core_loan_modules.py \
     --compiler "$B3" --cold-report "$COLD" --output "$out/post-cold-loans")
 ```
+
+### Text and machine-code agreement
+
+Use [syntax_replay.py](syntax_replay.py) with the clean checkout as the
+current directory. It takes the two original native installations, then a
+fresh external output filename. For [token_counts.py](token_counts.py),
+install tiktoken 0.12.0 and prime a dedicated cache for `o200k_base` and
+`cl100k_base`. Only the encoding files need downloading. Local source text
+never goes into a model request. The reported counts refer to the canonical
+representations, excluding chat templates, directions and command output.
+
+```sh
+(cd "$WORD" && "$py" -I -B "$b/syntax_replay.py" "$out/native-flat" "$out/native-elf" "$out/syntax.json")
+export TIKTOKEN_CACHE_DIR="$out/tokenizer-cache"
+"$py" -I -B -c 'import tiktoken; [tiktoken.get_encoding(k) for k in ("o200k_base","cl100k_base")]'
+"$py" -I -B "$b/token_counts.py" "$WORD" "$out/tokens.json"
+```
+
+[Native results](evidence/native-syntax.json) include both successful and
+rejected inputs. [Per-file counts](evidence/token-counts.json) have the
+same order as the sorted source paths in the short-view data.
+
+### iOS static linkage
+
+[Device and simulator objects](ios_objects.py) reuse the pinned HIA scalar
+lowerer and the original iOS Mach-O writer. The simulator slice has its own
+LC_BUILD_VERSION platform. The original run used Xcode 27.3 build 27C47
+and SDKs 27.3. To rebuild just the C fixtures, object files and index, then
+check the published static libraries and final C harnesses on Linux, run
+
+```sh
+"$py" -I -B "$b/ios_objects.py" "$WORD" "$out/ios"
+"$py" -I -B "$b/ios_check.py" "$out/ios" "$b/HIAScalars.xcframework.zip" "$b/evidence/ios" \
+    > "$out/ios-replay.json"
+cmp "$out/ios-replay.json" "$b/evidence/ios.json"
+```
+
+To recreate both Apple archives and link new C programs, take the generated
+`ios` directory to a Mac, preserve the relative file names and use
+`bash ios_package.sh SOURCE_DIR INDEX_JSON_SHA256 FRESH_DESTINATION`.
+Use the verified index digest as the second argument. Recheck the new zip
+and the directory with `device.bin.gz` and `simulator.bin.gz`. The
+[Apple report](evidence/ios.json) records linked image, library and object
+digests. Apple SDK versions, signing and packaging timestamps can vary.
+The two compressed programs are inputs for instruction simulation only.
+No app was signed, installed or run on a phone.
+
+### Windows x64 integer pilot
+
+[windows_leaves.py](windows_leaves.py) requires the pinned Core, Z3, Unicorn
+and an LLD executable accepting `-flavor link`. The preselected plan uses the
+rightmost input as a constant or parameter and the leftmost chain as the
+accumulator. It rejects expressions outside that profile. The compiler emits
+COFF records directly. LLD supplies PE and the import library. The proof
+checks the integer return at the last instruction under the small decoder's
+semantics, with arbitrary upper argument bits. The emulated calls also check
+the stack pointer, return, selected nonvolatile registers and unchanged stack
+memory. This is limited to the eleven fixed functions. There is no claim
+about general exception unwinding, execution on Windows or the system loader.
+
+```sh
+"$py" -I -B "$b/windows_leaves.py" "$WORD" "$lld" "$out/windows"
+cmp "$out/windows/windows.json" "$b/evidence/windows.json"
+cmp "$out/windows/HIAScalars-win64.zip" "$b/HIAScalars-win64.zip"
+```
+
+[Windows observations](evidence/windows.json) include the original linker
+identity. A different linker or solver version can change the report.

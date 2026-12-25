@@ -184,6 +184,67 @@ def check():
             and loans["tests"]["skips"] == loans["tests"]["failures"] == loans["tests"]["errors"] == 0
             and loans["qualification_wall_limit_seconds"] == 180 and loans["cleanup_wall_limit_seconds"] == 3
             and not loans["compiler_limits_changed"] and not loans["prototype_environment_used"], "core loans")
+    variants = read("native-syntax")
+    require(variants["hepta"] == HEPTA and variants["compiler"] == bootstrap["compiler_sha256"]
+            and variants["entries"] == {k: census["entries"][k] for k in ("flat", "elf")}
+            and variants["calls"] == 676 and variants["inputs"] == 338 and not variants["outputs_executed"]
+            and variants["counts"] == {"identical_bytes": 326, "same_refusal": 12}
+            and variants["changes"] == [], "native syntax comparison")
+    for k, h in variants["scripts"].items():
+        require(Path(k).name == k and file_hash(k) == h, "native syntax script")
+    by_path = {row["path"]: row for row in census["rows"] if row["action"] == "assemble"}
+    pairs, sources = [], []
+    for name in sorted(short["rows"]):
+        s, r = short["rows"][name], by_path[name]
+        require(s["source_sha256"] == r["input_sha256"], name)
+        value = r["sha256"] if r["status"] == "emitted" else r["exit"]
+        pairs.append([name, s["source_sha256"], s["v2_sha256"], r["profile"], value, value])
+        sources.append([name, s["source_sha256"], s["v2_sha256"], s["core"]])
+    require(sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
+            == variants["comparison_sha256"], "v2 machine results")
+    counts = read("token-counts")
+    require(counts["driver_sha256"] == file_hash("token_counts.py") and counts["hepta"] == HEPTA
+            and counts["files"] == len(counts["counts"]) == len(sources)
+            and counts["encodings"] == ["o200k_base", "cl100k_base"]
+            and sha256(json.dumps(sources, separators=(",", ":")).encode()).hexdigest()
+            == counts["population_sha256"], "token population")
+    for i, encoding in enumerate(counts["encodings"]):
+        samples = [r[i] for r in counts["counts"]]
+        old_sum, new_sum = map(sum, zip(*samples, strict=True))
+        require(all(a > b > 0 for a, b in samples) and counts["totals"][encoding] == {
+            "v1": old_sum, "v2": new_sum, "reduction": (old_sum - new_sum) / old_sum,
+            "fewer": len(samples), "more": 0, "equal": 0,
+            "median_file_reduction": median((a - b) / a for a, b in samples)}, encoding)
+    apple = read("ios")
+    require(apple["hepta"] == HEPTA and apple["xcframework_sha256"] == file_hash("HIAScalars.xcframework.zip")
+            and not apple["physical_device"] and not apple["simulator_booted"] and not apple["os_loader_exercised"]
+            and len(apple["subjects"]) == 11, "XCFramework")
+    for filename, h in apple["drivers"].items():
+        require(Path(filename).name == filename and file_hash(filename) == h, "Apple script")
+    for case, portable in zip(apple["subjects"], read("portable-objects")["fixtures"], strict=True):
+        macos, = [v for v in portable["objects"] if v["target"] == "arm64-apple-macos13"]
+        require(case["core"] == portable["core_sha256"] and case["v2"] == portable["source_sha256"]
+                and case["name"] == portable["name"] and case["text_sha256"] == macos["text_sha256"],
+                "Apple scalar identity")
+    for ident, target in (("device", 2), ("simulator", 7)):
+        image = apple["slices"][ident]
+        require(image["platform"] == target and image["minimum"] == 16 << 16
+                and image["gzip_sha256"] == file_hash("evidence/ios/" + ident + ".bin.gz")
+                and image["returns_checked"] == sum(image["entries"].values()) == 868
+                and image["entries"] == {x["name"]: x["cases"] for x in apple["subjects"]}, ident)
+    windows = read("windows")
+    require(windows["hepta"] == HEPTA and windows["driver_sha256"] == file_hash("windows_leaves.py")
+            and windows["archive_sha256"] == file_hash("HIAScalars-win64.zip")
+            and not windows["complete_abi_proved"] and not windows["windows_loader_exercised"]
+            and not windows["host_execution"] and len(windows["images"]) == 11, "Windows leaves")
+    with zipfile.ZipFile(ROOT / "HIAScalars-win64.zip") as bundle:
+        require(len(bundle.infolist()) == len(windows["members"]) == 14 and all(
+            sha256(bundle.read(k)).hexdigest() == h for k, h in windows["members"].items()), "DLL package")
+    for w, case in zip(windows["images"], apple["subjects"], strict=True):
+        require(w["core"] == case["core"] and w["v2_sha256"] == case["v2"]
+                and w["symbol"] == case["name"] and w["cases"] == case["cases"]
+                and w["coff_sha256"] == windows["members"][w["symbol"] + ".obj"]
+                and w["proof"] == {"counterexample": "unsat", "flipped_bit": "sat"}, "selected PE rows")
     a, b = [r["images"] for r in bootstrap["generations"]]
     require(a[0] == a[1] == a[2] and b[0] != b[1] == b[2] and a[2] != b[2], "ET_EXEC generations")
     require(affine["negative"]["behavior_equivalence"] == "refuted" and
