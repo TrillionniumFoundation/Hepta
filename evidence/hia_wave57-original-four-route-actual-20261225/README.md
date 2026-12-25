@@ -1,0 +1,3 @@
+# Exact W57 original four routes: source and same-wheel actual ten groups
+
+All ten unchanged original selected qualification groups actually exited 0 on exact W57 repaired source and 679-member same sdist-derived wheel. First independent full readback also passed, with no actual rerun. Original W53 raw control retained separately; pointer14 arenas and exact wire bytes, expression/join equality except current binding metadata, line 309 rows and 18 controls path-normalized equality. All original 68 reporting entries retained in 39 deduplicated archive payloads with exact ordered transport parts. No matching-current cold/default/whole-native claim.
