@@ -1,0 +1,5 @@
+# Preserve actual fresh desktop current-source classic cold failure
+
+Exact #2140 head 5641d8771d98a1ec31fbf75f29de46c3cd53b6a3 / tree 773363be0c03522fd2e383ae5b8a2a2fee435490, fresh Linux x86-64 desktop checkout, actual CPython 3.12.3. Original cold owner retains 180 qualification / 3 cleanup seconds. The actual outer result FAIL, owner QUALIFICATION_TIMEOUT, returncode -9, cleanup complete, 6/11 original outer checks true; no final nested report, no successful generation hashes, keyword stage not started. Outer wall 202.891197952s as recorded; no timing normalization or causal claim. Prior different source/hardware successful cold/keyword receipts remain distinct. Raw failure report retained on authorized desktop, public aggregate excludes local paths. No retry, original gate changes, default, permission or production changes.
+
+Separate exact source transfer preparation on the same checkout verified all 10903 tracked Git blob/mode leaves in the Git archive, SHA-256 12e09d4a3464910fd0cb73c9e302c66d77a006972e98eadf8dd699d3b03bb340. This is only source-export integrity evidence for a separate authorized Mac packaging test, not a desktop execution pass.
