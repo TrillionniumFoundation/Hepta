@@ -373,6 +373,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_runner_storage
       - name: Durable owned slot-lease crash, replay and native lifecycle
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_owned_leases
+      - name: Durable episode draw recovery with simulated user kernels
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_episode_root_coin
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py

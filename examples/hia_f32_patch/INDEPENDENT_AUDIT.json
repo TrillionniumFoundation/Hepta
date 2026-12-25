@@ -1,0 +1,382 @@
+{
+  "active_leases": 0,
+  "adapter_payload_words": 2379,
+  "audit_source": {
+    "bytes": 18035,
+    "sha256": "ee9b8af7f523fd82d097fefd9e855c408f160d04afa95ba2949fa7cb888d954c"
+  },
+  "checkpoint_copy": {
+    "bytes": 9988,
+    "sha256": "94a8a2275e92fa6343b5c2b662c3a440c3cc870f067d73e86bb1c0069b880ee0"
+  },
+  "closed_owners": 1,
+  "compiler_commit": "4c1b7b8775acbbf4d68b36a42a313bb3a362e7a3",
+  "compiler_files_checked": 324,
+  "edited_words_in_shadow_copy": 2,
+  "formal_evaluation_workload_cases_excluded_from_owned_count": 3,
+  "isolated_checkpoint_copy_reads_by_reviewer": 1,
+  "journal_completed_tools": 14,
+  "live_checkpoint_reads_by_reviewer": 0,
+  "native_image": {
+    "bytes": 22032,
+    "sha256": "bb9d73732aeace7d4f32a3810a81fd4bcb88e6ff25518cfd2a10e45ac455d8eb"
+  },
+  "new_native_or_model_calls_by_reviewer": 0,
+  "original_files_modified": false,
+  "owned_complete_calls_checked": 33,
+  "pending_calls": 0,
+  "post_snapshot_export_reads": 1,
+  "privacy": "Raw adapter payload, old/new bit records, patch bytes, original invocation JSON and database contents are not embedded in this audit output.",
+  "private_adapter_binding": {
+    "bytes": 681,
+    "sha256": "f3890acd95642bb20bb31c2acc85fd88f0607ed1251d3e3bb31c89c52d712e1f"
+  },
+  "private_tool_journal": {
+    "bytes": 108242,
+    "sha256": "371e335c6f48453c5686304fe78a6b33800ec478e8354e6df7aa06e1df772282"
+  },
+  "protocol": {
+    "bytes": 52340,
+    "sha256": "7bd2bf85ddb379ce0b33b7ea0107b9f6b82153f3871dbf700d27135389cfb430"
+  },
+  "raw_command_record": {
+    "bytes": 736,
+    "sha256": "53d6374ac2fa718d839eede0897d296d0abfd594a70a487a1a5ff3602dc8e1f7"
+  },
+  "raw_result": {
+    "bytes": 75601,
+    "sha256": "e2e2ad5d88e4d665ac2910a142ae41370e014ef6afb60113b11668ac35b9f7ae"
+  },
+  "raw_terminal": {
+    "bytes": 107,
+    "sha256": "783720e6cd9b0b816f86f460d2cd6d34e074c5c081ed8023ca29d0c7070d642c"
+  },
+  "refusal_buffers_checked": 24,
+  "released_leases": 1,
+  "replay_evidence": "Frozen driver makes one same-key stage replay and asserts unchanged native-owned count; passed terminal and final 33 completed rows are retained. No separate replay timestamp is present.",
+  "reviewer": "repo_audit",
+  "schema": "hepta.native-f32-patch-independent-saved-evidence-audit.v1",
+  "scope": "Saved-byte, request/receipt and SQLite consistency review only. No new native execution, model forward/backward or quality evaluation. Byte rollback of an isolated copy is not production adoption or proof of model improvement.",
+  "shadow_adapter_calls_checked": 4,
+  "shadow_adapter_steps": [
+    {
+      "all_payload_bytes_and_native_receipt_checked": true,
+      "changed_word_count": 2,
+      "label": "stage",
+      "status": 0,
+      "unselected_words_unchanged": true
+    },
+    {
+      "all_payload_bytes_and_native_receipt_checked": true,
+      "changed_word_count": 0,
+      "label": "stale_stage",
+      "status": 13,
+      "unselected_words_unchanged": true
+    },
+    {
+      "all_payload_bytes_and_native_receipt_checked": true,
+      "changed_word_count": 2,
+      "label": "inverse",
+      "status": 0,
+      "unselected_words_unchanged": true
+    },
+    {
+      "all_payload_bytes_and_native_receipt_checked": true,
+      "changed_word_count": 0,
+      "label": "stale_inverse",
+      "status": 13,
+      "unselected_words_unchanged": true
+    }
+  ],
+  "snapshot_boundary": "SQLite backup precedes the final image-export hia_read; its receipt and image bytes are independently checked outside the database cost-row count.",
+  "sqlite_completed_tool_cost_rows": 13,
+  "sqlite_open_mode": "ro+immutable",
+  "sqlite_snapshot": {
+    "bytes": 737280,
+    "sha256": "255d1ba3e2971bb35c7c6b4c1e64b901d95af0092fd0201f5d81dffd634cf6f5"
+  },
+  "status": "passed",
+  "synthetic_accept": 7,
+  "synthetic_calls_checked": 29,
+  "synthetic_cases": [
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "empty_patch",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "b9a1aa186697276f29cca19dc1d0e6869e26fa7a9b16ca0e2fe7adfad1ebaab2"
+      },
+      "all_output_bytes_checked": true,
+      "label": "first_and_last",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "c7091e3b10adab384ccd57a83cb8399b4e99bfc918112cef7a91d678353e1d24"
+      },
+      "all_output_bytes_checked": true,
+      "label": "negative_zero_to_positive",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "4739b2e1ceb848a920473a5dd2fd426823c036d773d8cc22e164c7f561ae548f"
+      },
+      "all_output_bytes_checked": true,
+      "label": "finite_bit_boundaries",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "identity_word",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16384,
+        "sha256": "2c16531a652dfcad231e8e8f8caa4a3a89a1b3a58cacf7664f1c432fae4b3448"
+      },
+      "all_output_bytes_checked": true,
+      "label": "maximum_records",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16384,
+        "sha256": "33777542196d525cafe86a226161232b05b423eafd71294b6718c67c7a4e3efa"
+      },
+      "all_output_bytes_checked": true,
+      "label": "last_word_of_maximum_payload",
+      "status": 0
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "short_header",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "wrong_magic",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      "all_output_bytes_checked": true,
+      "label": "count_exceeds_words",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 4,
+        "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+      },
+      "all_output_bytes_checked": true,
+      "label": "zero_words",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 16388,
+        "sha256": "b815d7028f96923cddafd95a57213c77ad0d693121ad04f59ac1273c04510f21"
+      },
+      "all_output_bytes_checked": true,
+      "label": "excessive_words",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "truncated_patch",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "trailing_patch",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 15,
+        "sha256": "5322fecfc92a5e3248a297a3df3eddfb9bd9049504272e4f572b87fa36d4b3bd"
+      },
+      "all_output_bytes_checked": true,
+      "label": "wrong_payload_extent",
+      "status": 10
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "duplicate_indices",
+      "status": 12
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "descending_indices",
+      "status": 12
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "late_out_of_range",
+      "status": 12
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "late_preimage_mismatch",
+      "status": 13
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "561038e02d075b98db81aceb96cd4b4a0bffee9536844a5070f7eaf8c9071eb1"
+      },
+      "all_output_bytes_checked": true,
+      "label": "zero_sign_preimage_mismatch",
+      "status": 13
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "late_new_quiet_nan",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "late_new_positive_inf",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "late_new_negative_inf",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "new_signaling_nan",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "fabc2fdaf0cd8588e4e1790133b8b6bb775ac51d22b3f32f44672a80b059bfe5"
+      },
+      "all_output_bytes_checked": true,
+      "label": "unwritten_existing_quiet_nan",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "891640cfa3423690c9e608f29b6899913c780456e53c87285e6c217fddfae0bb"
+      },
+      "all_output_bytes_checked": true,
+      "label": "unwritten_existing_positive_inf",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "5cd0c488a2dc32bf00a9790a06a941468b17498cd452fe9772b66757d7eda0c7"
+      },
+      "all_output_bytes_checked": true,
+      "label": "unwritten_existing_negative_inf",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16,
+        "sha256": "71eaba6b8c7cf6c56bc9679dd1400064af56cdf3b9d575cb645c087e97cb6cfc"
+      },
+      "all_output_bytes_checked": true,
+      "label": "unwritten_existing_signaling_nan",
+      "status": 11
+    },
+    {
+      "after": {
+        "bytes": 16384,
+        "sha256": "4fe7b59af6de3b665b67788cc2f99892ab827efae3a467342b3bb4e3bc8e5bfe"
+      },
+      "all_output_bytes_checked": true,
+      "label": "maximum_records_last_preimage_mismatch",
+      "status": 13
+    }
+  ],
+  "synthetic_fixture": {
+    "bytes": 466149,
+    "sha256": "5d149e3773618b5d0a160cfa6bce615c8df512e0cb36f852634f7bdbf23daa5c"
+  },
+  "synthetic_refuse": 22,
+  "synthetic_status_counts": {
+    "0": 7,
+    "10": 8,
+    "11": 8,
+    "12": 3,
+    "13": 3
+  },
+  "unselected_payload_words_unchanged": 2377,
+  "whole_header_unchanged": true,
+  "whole_restored_checkpoint": {
+    "bytes": 9988,
+    "sha256": "94a8a2275e92fa6343b5c2b662c3a440c3cc870f067d73e86bb1c0069b880ee0"
+  }
+}

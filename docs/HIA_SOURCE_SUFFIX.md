@@ -81,6 +81,33 @@ SHA-256 and Git blob identities after migration.
 Old passing receipts do not qualify this renamed source tree. New reports must
 bind the actual frozen commit and complete source manifest.
 
+## Frozen qualification inputs
+
+`HIA_FROZEN_QUALIFICATION_SOURCES.json` records eight exact inputs retained in
+commit `efc25976cddc127aca6ec763aea404a723adc7e1`. Their historical qualification
+drivers and protocols bind their original `.hia` and `.core.json` paths and
+bytes. The NDU `qualify.py` and `qualify_episode.py`, Q48 `qualify.py`, F32 patch
+`qualify.py` and max-margin `qualify.py` still read these inputs. This narrowly
+registered compatibility rule preserves those consumers and frozen identities.
+New source inputs and edits outside these eight fixed inputs use `.hepta`.
+
+The Core-only gate requires the declared path, byte length and SHA-256 for every
+retained input and still assembles or verifies its complete current HIA content.
+It fixes both the complete eight-path set and its `efc2597` source commit, and
+rejects missing or changed inputs, duplicate declarations, symbolic paths,
+new or substituted members, changed provenance and undeclared legacy sources.
+The declaration does not grant a directory-wide suffix exemption. Its report
+counts these frozen inputs separately from canonical `.hepta` sources and
+keeps `frozen_qualification_replayed=false`.
+
+The declaration's commit records source-tree membership. It does not replace
+any historical compiler pin. In particular, the F32 patch and max-margin
+protocols retain their original compiler source hashes, including the original
+owned-lease module. Their reports and qualification counts remain bound to
+those original runs. The complete source contract binds this declaration and
+all eight input files. Checking their source content does not repeat or promote
+the historical native, numerical, or policy qualification.
+
 ## Native rewrite boundary
 
 This branch was rebuilt from the verified remote base after the earlier local

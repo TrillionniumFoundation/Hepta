@@ -11,7 +11,7 @@ HIA 已是具有独立语法、类型、显式控制流、effects 和资源约�
 
 两个 recursive tree 均未截断，已取得完整 main 工作树；另完整枚举 1,581 个 Hepta 与 853 个 Runtime branch refs。审计采用全树盘点、核心实现审查、源码验证、精确提交的 CI 原始结果、现网 MCP 观察和真实设备实验，不表示逐行审查每个历史文件或执行每条历史分支。
 
-审计期间 Hepta main 又前进到 `5cd9c401f21c4ed6a9c0c25333540657f6eb02ad`：两项增量分别为持久化 owned slot leases 和 NDU root-coin 示例。已取得完整16路径差异；它们与本次首次发布修复的18路径没有交集。以下原始测量仍严格绑定各自提交，不将较早的结果转记为新 main 或未来集成版本的执行结果。Runtime main 在复查时仍为上表提交。
+审计期间 Hepta main 先前进到 `5cd9c401f21c4ed6a9c0c25333540657f6eb02ad`，其owned leases和NDU root-coin完整16路径增量已正常合入本次修复 `ae04d583c8aa36278f2cdf9d8ad4b6d2b5798e23`。随后main前进到 `4c1b7b8775acbbf4d68b36a42a313bb3a362e7a3`，新增owner-bound episode draws、Q48 READ-bias constructor和非创建式observe/recovery；已取得3次提交的完整18路径差异，本次继续正常集成并处理源码契约与门禁冲突。其后main又前进到`efc25976cddc127aca6ec763aea404a723adc7e1`：两次提交仅新增Q48 max-margin和F32位级补丁的27个示例路径，没有修改已有后端或workflow文件。本次按正常继承关系继续纳入这些新增原件。以下测量严格绑定各自提交，不转记为后续集成版本的执行结果。Runtime main在复查时仍为上表提交。
 
 核心证据：[parser](../hepta/hia_agent_assembly.py)、[x86 encoder](../hepta/hia_machine_x64.py)、[direct lowering](../hepta/hia_program_native.py)、[selfhost consumer](../hepta/hia_program_selfhost.py)、[machine plans](../hepta/hia_machine_plan.py)、[optimization checker](../hepta/hia_optimization.py)、[Safe Core](../hepta/hia_safe_core.py)、[loaded observer](../hepta/hia_safe_core_loaded.py)，以及 Runtime source pair、server/provider、Worker、platform adapters、native registration 和 CI 调用路径。
 
@@ -44,6 +44,10 @@ x86 后端直接构造 REX、ModRM/SIB、立即数、relative branches 和 reloc
 
 首次发布的实际修复提交 [`881a51b76d7fcfcc4895d6e841f9abf7f8e190bc`](https://github.com/TrillionniumFoundation/Hepta/commit/881a51b76d7fcfcc4895d6e841f9abf7f8e190bc) 又在独立、干净的 Linux x86-64 工作树上通过原脚本：cold 11/11、nested 5,157/5,157、38/38 phases，17个独立参考进程；原180+3秒预算不变，cold 85.843039949秒，总调用86.850039932秒。2,067个source-only导出文件身份稳定，清理完成，正常与修改后的编译器固定点均与基线一致。cold原件SHA-256为`b07702b8744597a6ed6650e9bcd5692876fed0ba79e69039935e1be756d77aed`，完整nested原件为`dd3c3b8a4045179b448adad30e105c7e456f3269f5a8d418276eae6a9de6c447`。这是修复提交的有限自举范围验证，仍不等于全产品资格。
 
+集成提交 `ae04d583c8aa36278f2cdf9d8ad4b6d2b5798e23` 也在另一干净的AI MAX+395工作树上通过同一原始cold gate：11/11、nested 5,157/5,157、38/38 phase families。原180+3秒预算保持，cold用时86.575827903秒，含源检查的总调用87.0636846秒。2,069项source contract对应2,070项source-only导出，源前后身份一致、清理完成；正常三代和自身修改后的固定点均与基线相同。原durable job为`1a2adc02235-d253-27675`；cold原件SHA-256为`689365cd8ffebab754d254441f03a911ffbfe48ed0a1aeb4f97825a6b8e605e0`，完整nested原件为`b3aa8244adeb903412117b5e695eb8d6d46b2979b7d306d854d4259320cb8afd`。13份原始文件与归档清单已逐项独立校验。该结果只属于ae04，不授予后续4c1集成树资格。
+
+原nested报告固定文字仍写着“fixed canonical HIA v8 subset”；实际profile是上文v95 Core-JSON-v9，编译器源为primitive Core v9，契约接受有限v8/v9输入，实际使用64位buffer操作。保留原报告，按profile、源和执行产物解释范围，不将过时文字改写成一次新资格。
+
 本次将 keyword producer 文档中错误的 7,791 operations / 401 空余改为引用 CURRENT 自动生成容量表；实际当前值为 7,615 / 577。
 
 ### 新 main 的发布清单集成
@@ -51,6 +55,20 @@ x86 后端直接构造 REX、ModRM/SIB、立即数、relative branches 和 reloc
 `5cd9c40`继承的owned slot lease实现已由现有安装身份机制自动覆盖，不需要增加另一套摘要规则。实际集成时，旧support JSON因源码变化被正确拒绝；owned lease测试与指南此前也未进入显式非package source closure。此次保留其现有实现，补齐source contract、MANIFEST和对应source-only support清单，并把已有6项回归加入原native CI严格入口。重生后的源合约含2,069文件。
 
 6项owned回归、5项资源源码检查，以及1项既有caller-mutation原生回归全部通过、无skip；CI新增步骤又以原严格命令通过相同6项回归。owned套件包含一个真实HIA编译、评测、采用、调用、重放、释放和重启流程，其余crash/concurrency控制使用真实journal与进程事件、模拟user-kernel结果。实际sdist→wheel→隔离安装验证201项运行资源、14项source-only支持文件及安装身份一致。上述步骤只操作隔离测试状态，不是现网发布。
+
+### 后续main的source closure与冻结输入
+
+`4c1b7b8`新增episode模块自动进入package源码身份；本次补齐其测试、两份指南和严格CI入口的显式source-only交付。原Core-only门禁真实拒绝了5个仍被示例driver/protocol使用的`.hia`与`.core.json`输入。已有Q48和root-coin记录绑定这些精确名称及内容，改名会改变原实验输入和引用关系。
+
+本次保留5份原件，通过`HIA_FROZEN_QUALIFICATION_SOURCES.json`声明固定4c1来源、精确路径、长度和SHA-256，仍逐份运行原HIA assembly/Core语义验证。缺声明、缺文件、篡改、改路径、额外合法旧后缀成员、错来源、重复字段和符号路径均须拒绝。清单与原件纳入source contract；结果单列冻结输入，并保持`frozen_qualification_replayed=false`。这是精确原件的分类与交付修复，现有drivers仍实际消费它们；新增及修改的普通源码使用`.hepta`。源码检查不重跑或提高历史native、数值及策略资格。
+
+`efc2597`新增的三个冻结输入也由对应driver按精确名称读取，并在协议中绑定长度和内容：`patch_f32.hia`、`maxmargin_q53.hia`及其`reference/affine159.hia`。固定清单随此增量更新为efc来源树上的8个精确输入；三个新增文件分别为8,720、13,575和21,493字节。其历史协议还绑定4c1的324份compiler Python源，包括修复前的owned模块；这些协议和结果保持原件身份，本次源码验证不把历史33/40次owned调用转记为新版本运行。新source-pair仍须完成自己的门禁。
+
+### 恢复清理的固定计划入口
+
+进一步审查发现，4c1新增的`close_existing(..., expected_acquisitions=None)`会进入原`close()`的可选参数分支，跳过固定清理计划的核对。隔离真实SQLite与既有FixtureService已复现：传入None后owner从open变为closed，active lease从1变为0，实际调用release一次；对照的空dict则在任何状态变化前正确拒绝。复现没有执行native kernel或接触现网状态。
+
+恢复入口单独严格要求dict，并在效果发生前拒绝缺失或不合类型的计划。原`owner.close()`的可选参数行为继续保留。回归检查数据库、owner、lease与release计数，覆盖无计划拒绝、空计划拒绝、正确计划与旧接口兼容。此修复明确修改上游owned模块；4c1增量中的另外17份原件及efc新增的27份原件保持原样；owned模块是明确记录的修复，不列入字节不变的上游文件。
 
 ## 3. Agent/MCP 与实际安装
 
@@ -71,6 +89,12 @@ Runtime main 的Core pin 17a779bd…、Core main 62649f3…、候选a330067…�
 此次还将该配方补入普通execution-enabled默认发现与现有Runtime contract指南，明确bootstrap仅保留Core、两份shared artifacts须在同一evaluation context重新验证和发射。其他source-only、Typed、ARM和selfhost delivery分支、权限、handler、receipt检查均保持原样，历史live catalog不改写。8项既有发现、真实native lifecycle与source-only/Typed边界回归全部通过、无skip；修改后重新验证源合约及实际sdist/wheel隔离安装身份一致。该发现改进尚需随正式source pair发布到现网。
 
 独立复核逐字节重组22份原Worker stdout，检查原request digest、终态和adapter response；measurements与evaluation receipt原件SHA分别为`7ce91e1e8d75066b05aa9138169da2988ee97cb4f0f0f0ea5d917188855ea25a`、`cb9927929d60e9e98345f4a99834310b06d2a656630cb92b6e71ae9502eff2f6`。完整cost ledger共749,612字节、12页，原件SHA为`cac6673b35c528cb85deed8b98a6b8e3f372607cd23ef40ca70bc2bc0a3b25e5`；原账本的external_costs_complete、full_search_cost_complete仍为false，取回完整文件不构成完整成本证明。这完成了一个已安装有限目标的普通执行路径验证，未使新仓库source pair获得部署、adoption、恢复或跨平台资格。
+
+### 已发布的source-pair继承分支
+
+Runtime草案[PR #735](https://github.com/TrillionniumFoundation/hepta-runtime/pull/735)的提交`e202aeb81cd063f4497316f892a7b7f2f9c6fd21`正常继承PR #731的cc9，以9个文件把对应source pair更新到Core ae04、Worker `04d3f3a2fc4a75f791ca0a00cb00e82f284d83e2845d7e57cc87488113fca598`、SUPPORT `01e99198e7729eb03424235f26ec33f05a0b67341f280a6750fcffe55abb5ab8`。12项源码检查和146项相关单元测试通过，实际默认发现tuple及生成器一致；9个postimage、完整tree、唯一父提交与原件包均独立复核。一次`-I`直接脚本导入在测试收集前失败，随后用原CI的unittest discovery命令运行，原前置失败保留。
+
+这是e202/ae04的源码配对结果：`production_activated=false`，没有执行现网安装或授予完整Rust/Core native/新平台资格。后续efc集成需生成自己的source pair和结果；e202证据保留原身份。PR #735独立于采用Core a330067的PR #729，不能混用两条开发线的Worker与qualification记录。
 
 已有machine plan可以显式选择block/function布局、部分instruction forms、受限SSA寄存器映射和alignment；backend校验并实现这些选择，不进行盈利性搜索。它不是任意寄存器/裸字节接口，也不能从“选择有效”推出“更快”。[结构优化验证](HIA_V89_COMPOSITIONAL_OPTIMIZATION.md)已经支持保持完整接口、CFG及资源/call骨架的scalar重写：部分profile允许循环以及递归的有限执行前缀关系。这与任意CFG变换、终止证明、全后端语义保持和全程序全局最优是不同能力，不能将当前工作描述为只有常量折叠，也不能声称通用全局优化已经闭合。
 
@@ -139,12 +163,20 @@ Runtime [PR729](https://github.com/TrillionniumFoundation/hepta-runtime/pull/729
 
 本地83项相关Python tests通过：33 ledger、16 coverage、7 CI contract、4 source pair、23 catalog。历史compact registry通过，独立审查重跑严格拒绝门槛。本次未修改Rust行为代码，也未凭源级测试宣称完整release通过。
 
+### 精确cc9的完整本机Runtime门禁
+
+同一`cc9ce55ad9d98589e64bc322c84516c7957658b7`已经在现有Linux x86-64主机完成原Runtime CI的20个非安装run块，保留原顺序、命令和Rust/Cargo 1.95.0、nextest 0.9.137。23个run块中的另3个安装前置单独记录；这不是GitHub Ubuntu24.04 runner结果。
+
+all-features为3,010通过/46跳过，no-default-features为2,965通过/34跳过，均零失败；两种feature集合重叠，不相加为不同测试数。fmt、两种check/clippy、mapping/control-plane、release构建与原release检查也全部通过。22份源码边界记录各绑定11,318个tracked files；从原准备起点到原durable终态为5,347.678956082秒，包含前两次环境失败和既有安装缓存清理，仍在9,000秒预算内。
+
+独立复核159份原件加归档清单、47项绑定、原命令/日志与release字节身份。原包SHA-256为`4d3ac3e7f6bba25e32d15e451450f75dc2920633bf950118c02d3c412a80c805`，独审SHA-256为`d062b5dc1e6cdf3ef00aa650f9167f96d25e6e7feee22e8071cca1d2399f2f36`。release验证限于JS静态分析worker取消/回收/同owner恢复、parser/syscall-denial与ZIP结构，以及stderr满时仍返回audit-refusal错误响应。它不证明JS执行、签名验证、一般成功dispatch或whole-release资格，也不替代后续Core/source-pair/现网部署门禁。[PR #731](https://github.com/TrillionniumFoundation/hepta-runtime/pull/731)已同步上述终态。
+
 ## 8. 下一步与验收出口
 
 | 优先级 | 工作 | 完成条件 |
 | --- | --- | --- |
 | P0 | 统一release source pair | 保留main独有提交正常集成，冻结Core/Runtime/Worker/catalog tuple |
-| P0 | cold/native owners | 冻结main及首次修复提交881a51b的Linux x86-64实机cold已通过；集成后的精确source pair仍须在原预算重验，保留云端时限差异 |
+| P0 | cold/native owners | 冻结main、881a51b及ae04d583的Linux x86-64实机cold已通过；后续efc集成树须用自己的完整原native门禁和cold结果，保留云端时限差异 |
 | P0 | CI及MCP/Worker | 旧现网有限MCP执行已实测；统一source pair仍须通过原门禁、默认/显式profile、重启、未知结果和回滚 |
 | P0 | 安装发现同步 | live身份对应声明tuple，v9/12 tools可发现，旧请求可恢复 |
 | P1 | 完整native ownership | 99未注册及已注册未qualified路线逐项验证行为/effects/存储/进程职责 |

@@ -23,6 +23,18 @@ SDIST_SUPPORT_FILES=(
     'docs/HIA_SOURCE_U32_CALLS_LOADED.md',
     'docs/owned-slot-leases.md',
     'tests/test_hia_owned_leases.py',
+    'docs/owned-lease-recovery.md',
+    'docs/ndu-episode-root-coin.md',
+    'tests/test_hia_episode_root_coin.py',
+    'docs/HIA_FROZEN_QUALIFICATION_SOURCES.json',
+    'examples/hia_ndu_root_coin/baseline_k0.core.json',
+    'examples/hia_ndu_root_coin/constant_k32.core.json',
+    'examples/hia_ndu_root_coin/root_coin.core.json',
+    'examples/hia_ndu_root_coin/root_coin.hia',
+    'examples/hia_read_bias_constructor/read_bias_q48.hia',
+    'examples/hia_f32_patch/patch_f32.hia',
+    'examples/hia_maxmargin_q53/maxmargin_q53.hia',
+    'examples/hia_maxmargin_q53/reference/affine159.hia',
 )
 # An explicit source filename need not be the Python bridge's module name.
 SINGLE_SOURCE_BINDINGS={
