@@ -7,6 +7,7 @@ Native self-hosting and consumer behavior remain separate acceptance gates.
 """
 from __future__ import annotations
 import argparse
+import ast
 import copy
 import importlib.util
 import os
@@ -161,10 +162,11 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        # The explicit discovery observation key adds five stored table words
-        # in mcp_input_diagnostic/f34 (175 -> 180). Every complete body is still
-        # compared above; keep the exact reviewed aggregate, not a lower bound.
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1469})
+        # The declared migration variants and their source_map selectors add
+        # 117 + 11 nonzero diagnostic-table words. The other 61 roles retain
+        # 252 stores; the diagnostic has 1332 table stores + 13 policy stores.
+        # The table-to-VM control below independently binds every table byte.
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1597})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -173,11 +175,68 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        # Regenerated catalog tables f31/f32/f33/f34 contain 950/893/879/607 ops
-        # (previously 948/897/875/592): the observation key changes the total
-        # by seventeen while the original four-module partition stays exact.
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8347)
+        # The six banks contain 929/968/889/904/869/178 operations: 4737,
+        # previously 4266. One extra initialize call gives 8347 + 471 + 1.
+        # All complete function bodies and the four-module partition remain
+        # checked; the bank instruction counts follow the layout test below.
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8819)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
+
+    def test_diagnostic_tables_rebuild_exact_catalog_layout_in_reference_vm(self):
+        from tools import generate_hia_mcp_input_diagnostic as diagnostic
+        from hepta.hia_agent_assembly import render_assembly
+
+        catalog_raw = diagnostic.CATALOG.read_bytes()
+        layout = diagnostic.Tables(catalog_raw)
+        data = bytes(layout.data)
+        # Independently enumerate the nonzero little-endian cells, before
+        # looking at generated instructions or the partition's counts.
+        cells = [(at, int.from_bytes(data[at:at + 8], "little"))
+                 for at in range(0, len(data), 8) if any(data[at:at + 8])]
+        self.assertEqual((len(layout.rules), len(data), len(cells)), (101, 21528, 1332))
+        source = diagnostic.source_program(catalog_raw)
+        nodes = ast.parse(source).body
+        names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
+        banks = [node.name for node in nodes if node.name.startswith("table_")]
+        self.assertEqual(banks, ["table_" + str(i) for i in range(6)])
+        current_raw = (ROOT / "examples/hia_bootstrap/mcp_input_diagnostic.hepta").read_bytes()
+        generated = diagnostic.document(source, "mcp_input_diagnostic")
+        self.assertEqual(render_assembly(generated).encode("utf-8"), current_raw)
+        self.assertEqual(assemble_program(current_raw).as_dict(), generated)
+        checked = verify_program(generated)
+        functions = {fn["name"]: fn for fn in generated["functions"]}
+
+        # Real VM invocation of every complete table bank. A nonzero base and
+        # guard regions detect unintended writes outside the fixed table area.
+        base = 32
+        memory = _Owner(1, bytearray(b"\xa5" * base + bytes(65536) + b"\x5a" * base))
+        machine = _Machine(checked, 100000, 2 << 20, None, 64)
+        counts = []
+        for index, bank in enumerate(banks):
+            rows = cells[index * 256:(index + 1) * 256]
+            fn = functions[names[bank]]
+            self.assertEqual(len(fn["blocks"]), 1)
+            ops = fn["blocks"][0]["ops"]
+            # Original authoring shares immutable constants inside this block:
+            # each cell needs add + usize cast + store; its literal pool is
+            # exactly the values, positive strides, first offset and return 0.
+            constants = {0, rows[0][0]}
+            constants.update(value for _, value in rows)
+            constants.update(rows[i][0] - rows[i - 1][0] for i in range(1, len(rows)))
+            actual_constants = [op["attrs"]["value"] for op in ops if op["op"] == "const"]
+            self.assertEqual(set(actual_constants), constants)
+            self.assertEqual(len(actual_constants), len(constants))
+            self.assertEqual(len(ops), 3 * len(rows) + len(constants))
+            self.assertEqual(sum(op["op"] == "buffer.store.u64.le" for op in ops), len(rows))
+            self.assertEqual({op["op"] for op in ops},
+                             {"const", "int.add.wrap", "int.cast", "buffer.store.u64.le"})
+            self.assertEqual(machine.invoke(machine.functions[names[bank]],
+                                            [_View(memory, True), base]), [0])
+            counts.append((len(rows), len(ops)))
+        self.assertEqual(counts, [(256, 929), (256, 968), (256, 889),
+                                  (256, 904), (256, 869), (52, 178)])
+        self.assertEqual(bytes(memory.data), b"\xa5" * base + data
+                         + bytes(65536 - len(data)) + b"\x5a" * base)
 
     def test_mixed_schema_partition_is_rejected(self):
         raw = (ROOT / "examples/hia_bootstrap/mcp_input_diagnostic.hepta").read_bytes()
