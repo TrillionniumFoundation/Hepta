@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 
@@ -14,7 +15,8 @@ if __package__ in {None, ""}:
 
 from tools.build_hia_json_preflight import admit_cold_build, current_sources
 from tools.build_hia_primitive_import import BOOT, digest
-from tools.generate_hia_core_json_cli import MAGIC, LIMIT
+from tools.generate_hia_core_json_cli import MAGIC, LIMIT, TASK_MAGIC
+from tools.generate_hia_native_filter import MAGIC as FILTER_MAGIC
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
@@ -44,25 +46,58 @@ def bootstrap_pair(work, compiler, sources, frontend, executable):
     if not generations[1]==generations[2]==generations[3]:
         raise ValueError("missing W2/W3/W4 fixed point")
     payloads = {}
-    for key in (frontend, "core_json_cli_packer"):
+    task = frontend == "task_import"
+    packer_name = "task_cli_packer" if task else "core_json_cli_packer"
+    modules = (frontend, packer_name) + (("native_filter_packer",) if task else ())
+    for key in modules:
         path,_ = compile_stage(work,key,prior,sources[key])
         payloads[key] = path.read_bytes()
     front = payloads[frontend]
     final = generations[-1]
-    frame = struct.pack("<4Q",MAGIC,len(front),len(final),1)+front+final
-    if len(frame)>LIMIT:
-        raise ValueError("exceeds original packer limit")
-    packer = work/"core_json_cli_packer.image.bin"
-    if packer.read_bytes()!=payloads["core_json_cli_packer"]:
+    frame = struct.pack("<4Q", TASK_MAGIC if task else MAGIC, len(front), len(final), 1) + front + final
+    packer = work / (packer_name + ".image.bin")
+    if packer.read_bytes() != payloads[packer_name]:
         raise ValueError("packer changed")
-    path,_ = compile_stage(work,executable,packer,frame)
-    data = path.read_bytes()
+    if task:
+        # Each image and every normal compile_stage input still fits one MiB.
+        # The larger *construction* frame is consumed only by a separate HIA
+        # executable using the existing native filter's eight-MiB transport.
+        boot = task_packer(work, payloads)
+        if (len(frame) > 2 * LIMIT or max(len(front), len(final)) > LIMIT
+                or boot.read_bytes() != payloads["task-packer-exec"]):
+            raise ValueError("task pair or bootstrap identity")
+        result = subprocess.run([boot.resolve()], input=frame, cwd=work,
+                                capture_output=True, timeout=20, env={"LANG":"C", "PATH":""})
+        if result.returncode != 0 or result.stderr or not 0 < len(result.stdout) <= 2 * LIMIT:
+            raise ValueError("HIA task packer rejected payload")
+        data = result.stdout
+    else:
+        if len(frame)>LIMIT:
+            raise ValueError("exceeds original packer limit")
+        path,_ = compile_stage(work,executable,packer,frame)
+        data = path.read_bytes()
     inspect_executable(data)
     payloads.update({"W"+str(i+1):b for i,b in enumerate(generations)})
     if (compiler.read_bytes()!=original or not data.endswith(front+final)
             or any((work/(n+".image.bin")).read_bytes()!=b for n,b in payloads.items())):
         raise ValueError("input identity changed")
     return data, final, {k:digest(b) for k,b in payloads.items()}
+
+
+def task_packer(work, payloads):
+    source = payloads["task_cli_packer"]
+    packet = struct.pack("<2Q", FILTER_MAGIC, len(source)) + source
+    packer = work / "native_filter_packer.image.bin"
+    if len(packet) > LIMIT or packer.read_bytes() != payloads["native_filter_packer"]:
+        raise ValueError("task bootstrap input")
+    boot, _ = compile_stage(work, "task-packer-exec", packer, packet)
+    data = boot.read_bytes()
+    inspect_executable(data)
+    if not data.endswith(source):
+        raise ValueError("task packer bytes changed")
+    payloads["task-packer-exec"] = data
+    boot.chmod(0o500)
+    return boot
 
 
 def build(output, compiler, cold_report):

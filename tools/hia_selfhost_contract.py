@@ -759,6 +759,12 @@ SOURCE_FILES = (
     'tests/test_hia_nominal_import.py',
     'docs/HIA_NOMINAL_IMPORT.md',
     'formal/HiaNominal.lean',
+    'formal/HiaTask.lean',
+    'tools/generate_hia_task_import.py',
+    'examples/hia_bootstrap/task_import.hepta',
+    'examples/hia_bootstrap/task_cli_packer.hepta',
+    'tests/test_hia_task_import.py',
+    'docs/HIA_TASK_IMPORT.md',
     'formal/HiaLarge.lean',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
@@ -1282,6 +1288,20 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_task_import': {
+            'profile': 'hepta.hia.nominal-import.v1',
+            'source': 'examples/hia_bootstrap/task_import.hepta',
+            'packer': 'examples/hia_bootstrap/task_cli_packer.hepta',
+            'build': 'tools/build_hia_nominal_import.py',
+            'selection': '--profile task for one cooperative task and scalar ELF on Linux x86-64',
+            'max_functions': 16, 'max_source_blocks': 32, 'max_bindings_per_function': 512,
+            'scope': 'docs/HIA_TASK_IMPORT.md',
+            'formal_model': 'formal/HiaTask.lean',
+            'required_fixed_point': ['W2', 'W3', 'W4'],
+            'deployed_filter_requires_python': False,
+            'default_compiler_changed': False,
+            'whole_compiler_correctness_proved': False,
+        },
         'explicit_nominal_import': {
             'profile': 'hepta.hia.nominal-import.v1',
             'record': 'examples/hia_bootstrap/record_import.hepta',

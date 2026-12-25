@@ -15,6 +15,7 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
 MAGIC = int.from_bytes(b'HIAJCLI1', 'little')
+TASK_MAGIC = int.from_bytes(b'HIATASK1', 'little')
 LIMIT = 1 << 20
 WIRE_LIMIT = 8 << 20
 OUTPUT_OFFSET = WIRE_LIMIT + 4096
@@ -112,22 +113,28 @@ def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=
     return header + code, {key: 176 + value for key, value in holes.items()}
 
 
-def source_program():
+def source_program(*, task=False):
+    # Only the separate, explicitly named task packer admits two one-MiB
+    # payloads in one private construction frame. Neither the per-image cap
+    # nor the final assembly and workspace budgets change.
+    bound = 2 * LIMIT if task else LIMIT
+    magic = TASK_MAGIC if task else MAGIC
+    condition = "profile != 1" if task else "profile > 2"
     prefix, holes = template()
     source = f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
-    if length(s) < 32 or length(s) > 1048576:
+    if length(s) < 32 or length(s) > {bound}:
         return 4294967295
-    if read_word(s, 0) != {MAGIC}:
+    if read_word(s, 0) != {magic}:
         return 4294967295
     frontend = read_word(s, 8)
     compiler = read_word(s, 16)
     profile = read_word(s, 24)
-    if frontend == 0 or compiler == 0 or frontend > 1048576 or compiler > 1048576 or profile > 2:
+    if frontend == 0 or compiler == 0 or frontend > 1048576 or compiler > 1048576 or {condition}:
         return 4294967295
     if length(s) != 32 + frontend + compiler:
         return 4294967295
     size = {len(prefix)} + frontend + compiler
-    if size > 1048576 or length(o) < size:
+    if size > {bound} or length(o) < size:
         return 4294967294
 '''
     for offset in range(0, len(prefix), 8):
@@ -175,8 +182,8 @@ def put_four(o:mutbuf, at:u64, value:u64) -> u64:
     return source
 
 
-def document():
-    nodes = ast.parse(source_program()).body
+def document(*, task=False):
+    nodes = ast.parse(source_program(task=task)).body
     names = {node.name: 'f'+str(i) for i, node in enumerate(nodes)}
     signatures = {node.name: ([a.annotation.id for a in node.args.args], node.returns.id) for node in nodes}
     total = total_scalar_functions(nodes)
@@ -188,13 +195,16 @@ def document():
             'returns': [builder.returns], 'effects': ['read','write','trap'],
             'entry': 'b0', 'blocks': builder.blocks})
     return compact_authoring_cfg({'schema': 'hepta.hia.program.v8',
-        'module': 'core_json_cli_packer', 'functions': functions})
+        'module': 'task_cli_packer' if task else 'core_json_cli_packer', 'functions': functions})
 
 
 def main():
     path = Path(__file__).resolve().parents[1]/'examples/hia_bootstrap/core_json_cli_packer.hepta'
     path.write_text(render_assembly(document()))
     print(path.name, path.stat().st_size)
+    task_path = path.with_name('task_cli_packer.hepta')
+    task_path.write_text(render_assembly(document(task=True)))
+    print(task_path.name, task_path.stat().st_size)
 
 
 if __name__ == '__main__':

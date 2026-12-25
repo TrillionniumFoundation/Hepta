@@ -17,6 +17,9 @@ from tools.qualify_hia_selfhost_cli import inspect_executable
 
 
 PROFILES = {
+    "task": {"schemas": ["hepta.hia.composite.v1", "hepta.hia.composite.v2"],
+             "shape": "one cooperative task, owner+counter state, scalar result",
+             "functions": 16, "blocks": 32, "cells": 512, "nodes": 32768},
     "enum": {"schemas": ["hepta.hia.composite.v1"],
              "shape": "one generic enum, 2..4 single-buffer variants, isolated match",
              "blocks": 32, "cells": 512, "nodes": 32768},
@@ -29,7 +32,9 @@ PROFILES = {
 def capture(profile):
     if profile not in PROFILES:
         raise ValueError("unknown nominal profile")
-    modules = ("selfhost_five", profile + "_import", "core_json_cli_packer")
+    packers = (("task_cli_packer", "native_filter_packer") if profile == "task"
+               else ("core_json_cli_packer",))
+    modules = ("selfhost_five", profile + "_import", *packers)
     return {name: (BOOT / (name + ".hepta")).read_bytes() for name in modules}
 
 
