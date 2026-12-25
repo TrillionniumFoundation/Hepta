@@ -19,7 +19,8 @@ import time
 
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
-from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
+from .hia_safe_core_elf import (bind_final_artifact, bind_scalar_calls_artifact,
+                                bind_word64_calls_artifact)
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
@@ -46,6 +47,8 @@ LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
+WORD64_CALL_LAYOUT = "hia.borrowed-word64-calls.elf.v1"
+WORD64_CALL_ARTIFACT_PROFILE = "hia.safe-core.borrowed-word64-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
 HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-shared-elf.x86_64.v1"
@@ -82,6 +85,7 @@ LIMITS = {
 SCALAR_CALL_LIMITS = {**LIMITS, "functions": 4, "blocks": 4, "operations": 64,
                       "borrowed_ranges": 0, "source_call_sites": 32,
                       "expanded_operations": 256, "expanded_calls": 128}
+WORD64_CALL_LIMITS = {**SCALAR_CALL_LIMITS, "borrowed_ranges": 1}
 CLAIMS = {
     "all_input_refinement_in_independent_model": True,
     "exact_final_image_and_relocations_bound": True,
@@ -104,6 +108,17 @@ WORD_MEMORY_CLAIMS = {
     "v9_owned_word_memory_proved": False,
     "selfhost_word_memory_lowering_proved": False,
 }
+WORD64_CALL_CLAIMS = dict(straight_line_borrowed_word64_call_dag_refinement_checked=True,
+    repeated_shared_callee_calls_checked=True,
+    exact_nested_call_return_sites_checked=True,
+    same_borrowed_range_across_calls_checked=True,
+    exact_packed_pointer_and_length_at_each_call_checked=True,
+    per_callee_data_permissions_checked=True,
+    per_callee_owned_frame_and_sysv_preservation_checked=True,
+    preceding_caller_bytes_preserved_on_callee_abort=True,
+    recursive_calls_proved=False, branching_function_calls_proved=False,
+    looping_function_calls_proved=False, returned_borrowed_values_proved=False)
+
 ASSUMPTIONS = [
     "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
     "For ABI-admitted nonempty borrowed ranges the caller supplies a live initialized allocation disjoint from the active stack; mutable ranges are exclusive for the synchronous call.",
@@ -344,6 +359,144 @@ def _scalar_call_profile(checked):
                 "source_operation_count": operation_count, "source_call_sites": call_count,
                 "expanded_operations": len(expanded), "expanded_calls": expanded_calls,
                 "source_semantics": "independent hygienic call-by-value expansion"}
+    return reference, {"entry": block}, metadata
+
+
+def _word64_call_profile(checked, foreign_buffer_exports):
+    """Expand a bounded direct-call DAG while preserving the caller's one loan.
+
+    Call arguments are bound simultaneously. A borrowed parameter aliases the
+    same source range; expansion never creates, narrows or duplicates a range.
+    The original Core verifier remains responsible for effects and permission
+    legality. The independent byte-array model subsequently checks every word
+    access and the memory retained when a callee aborts.
+    """
+    require(checked.structured_bytes is None, "borrowed calls require explicit primitive Core")
+    document = checked.as_dict()
+    functions = document["functions"]
+    require(document["schema"] == "hepta.hia.program.v9" and
+            2 <= len(functions) <= WORD64_CALL_LIMITS["functions"],
+            "borrowed-word64 calls require two to four primitive v9 functions")
+    require("exports" not in document,
+            "borrowed-call layout cannot extend a nominal/scalar export contract")
+    require(type(foreign_buffer_exports) is tuple and len(foreign_buffer_exports) == 1 and
+            type(foreign_buffer_exports[0]) is tuple and len(foreign_buffer_exports[0]) == 2 and
+            type(foreign_buffer_exports[0][0]) is str and
+            type(foreign_buffer_exports[0][1]) is int and
+            1 <= foreign_buffer_exports[0][1] <= WORD64_CALL_LIMITS["foreign_extent"],
+            "borrowed-call entry requires an exact bounded foreign extent")
+    by_name = {fn["name"]: fn for fn in functions}
+    entry_name = foreign_buffer_exports[0][0]
+    require(entry_name in by_name, "borrowed-call entry is not a defined function")
+    entry = by_name[entry_name]
+    require(sum(p["type"] in LOANS for p in entry["params"]) == 1 and entry["returns"] == ["u32"],
+            "borrowed-call entry requires one range and the u32 packed-result ABI")
+    graph, signatures, operation_count, call_count, word_count = {}, {}, 0, 0, 0
+    for fn in functions:
+        require(sum(p["type"] in LOANS for p in fn["params"]) == 1 and
+                sum(2 if p["type"] in LOANS else 1 for p in fn["params"]) <= 6 and
+                len(fn["returns"]) == 1 and fn["returns"][0] in WIDTHS_V2 and
+                set(fn["effects"]) <= {"read", "write", "trap"},
+                "borrowed-call signatures admit one range, six words and one unsigned result")
+        require(len(fn["blocks"]) == 1, "borrowed-call functions must be straight-line")
+        block = fn["blocks"][0]
+        require(block["id"] == fn["entry"] and block["params"] == fn["params"] and
+                block["term"]["op"] in {"ret", "trap"},
+                "borrowed-call blocks require exact entry arguments and return/trap")
+        types = [p["type"] for p in fn["params"]] + fn["returns"]
+        graph[fn["name"]] = []
+        signatures[fn["name"]] = {
+            "parameter_types": [p["type"] for p in fn["params"]],
+            "return_types": list(fn["returns"]), "effects": list(fn["effects"])}
+        for op in block["ops"]:
+            require(op["op"] in OPERATIONS_V3 | {"call"},
+                    "operation lies outside borrowed-word64 calls: " + op["op"])
+            # No owner, reborrow, slice, returned loan or invented range can
+            # enter the expansion through an SSA output.
+            require(all(p["type"] in WIDTHS_V2 for p in op["out"]),
+                    "borrowed-call operations may only produce unsigned scalar values")
+            types.extend(p["type"] for p in op["out"])
+            operation_count += 1
+            word_count += op["op"] in WORD_MEMORY
+            if op["op"] == "call":
+                graph[fn["name"]].append(op["attrs"]["function"])
+                call_count += 1
+        require(all(typ in WIDTHS_V2 or typ in LOANS for typ in types),
+                "borrowed calls exclude owned, signed and aggregate values")
+    require(operation_count <= WORD64_CALL_LIMITS["operations"] and
+            1 <= call_count <= WORD64_CALL_LIMITS["source_call_sites"] and word_count > 0,
+            "borrowed-call source operation/call/word-memory inventory is outside the profile")
+    visiting, done = set(), set()
+
+    def visit(name):
+        require(name in by_name and name not in visiting,
+                "recursive or unresolved borrowed call")
+        if name in done:
+            return
+        visiting.add(name)
+        for target in graph[name]:
+            visit(target)
+        visiting.remove(name)
+        done.add(name)
+
+    visit(entry["name"])
+    require(done == set(by_name), "every borrowed-call function must be reachable")
+    expanded, serial, expanded_calls, transfers = [], 0, 0, []
+    terminal = None
+
+    def invoke(name, arguments):
+        nonlocal serial, expanded_calls, terminal
+        fn = by_name[name]
+        require(len(arguments) == len(fn["params"]), "borrowed-call argument arity differs")
+        environment = {param["name"]: value for param, value in zip(fn["params"], arguments)}
+        block = fn["blocks"][0]
+        for op in block["ops"]:
+            args = [environment[arg] for arg in op["args"]]
+            if op["op"] == "call":
+                expanded_calls += 1
+                require(expanded_calls <= WORD64_CALL_LIMITS["expanded_calls"],
+                        "borrowed-call expansion budget exceeded")
+                callee = by_name[op["attrs"]["function"]]
+                transfers.append({"caller": name, "callee": callee["name"],
+                    "borrowed_arguments": [{"parameter": index, "type": param["type"],
+                                            "entry_range": args[index]}
+                                           for index, param in enumerate(callee["params"])
+                                           if param["type"] in LOANS]})
+                value = invoke(callee["name"], args)
+                if terminal is not None:
+                    return None
+                environment[op["out"][0]["name"]] = value
+            else:
+                outputs = []
+                for output in op["out"]:
+                    serial += 1
+                    fresh = "word64_call_value_" + str(serial)
+                    outputs.append({"name": fresh, "type": output["type"]})
+                    environment[output["name"]] = fresh
+                expanded.append({**op, "args": args, "out": outputs, "attrs": dict(op["attrs"])})
+                require(len(expanded) <= WORD64_CALL_LIMITS["expanded_operations"],
+                        "borrowed-call expanded operation budget exceeded")
+        if block["term"]["op"] == "trap":
+            terminal = dict(block["term"])
+            return None
+        return environment[block["term"]["values"][0]]
+
+    params = [{"name": "word64_call_input_" + str(index), "type": p["type"]}
+              for index, p in enumerate(entry["params"])]
+    result = invoke(entry["name"], [p["name"] for p in params])
+    term = terminal if terminal is not None else {"op": "ret", "values": [result]}
+    block = {"id": "entry", "params": params, "ops": expanded, "term": term}
+    reference = {**entry, "params": params, "entry": "entry", "blocks": [block]}
+    range_name = next(p["name"] for p in params if p["type"] in LOANS)
+    require(all(argument["entry_range"] == range_name for transfer in transfers
+                for argument in transfer["borrowed_arguments"]),
+            "callee borrowed range differs from the entry range")
+    metadata = {"entry": entry["name"], "functions": list(by_name), "call_graph": graph,
+                "signatures": signatures, "borrowed_transfers": transfers,
+                "source_operation_count": operation_count, "source_call_sites": call_count,
+                "source_word_operations": word_count,
+                "expanded_operations": len(expanded), "expanded_calls": expanded_calls,
+                "source_semantics": "independent hygienic call-by-value expansion with one unchanged borrowed range"}
     return reference, {"entry": block}, metadata
 
 
@@ -646,7 +799,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
             "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
@@ -661,9 +814,16 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                           HIA_SOURCE_U32_SCALAR_CALL_LAYOUT}
     hia_source_u32_calls = artifact_layout == HIA_SOURCE_U32_SCALAR_CALL_LAYOUT
     static_calls = artifact_layout == HIA_SOURCE_STATIC_CALL_LAYOUT
+    word64_calls = artifact_layout == WORD64_CALL_LAYOUT
     scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT or hia_source_calls
+    direct_calls = scalar_calls or word64_calls
     call_profile = None
-    if scalar_calls:
+    if word64_calls:
+        require(profile_version == 3,
+                "borrowed-word64 call layout requires explicit primitive-v9 profile version 3")
+        fn, blocks, call_profile = _word64_call_profile(checked, foreign_buffer_exports)
+        artifact_profile = WORD64_CALL_ARTIFACT_PROFILE
+    elif scalar_calls:
         require(profile_version == 2 and foreign_buffer_exports == (),
                 "scalar-call layout requires explicit unsigned profile version 2 without borrowed ranges")
         fn, blocks, call_profile = _scalar_call_profile(checked)
@@ -698,8 +858,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
                    bind_hia_source_scalar_calls_artifact if hia_source_calls else
                    bind_scalar_calls_artifact)
-    binding = (call_binder(object_bytes, final_bytes, fn["name"],
-                                        len(call_profile["functions"])) if scalar_calls else
+    binding = (bind_word64_calls_artifact(object_bytes, final_bytes, fn["name"],
+                    call_profile["functions"], call_profile["signatures"]) if word64_calls else
+               call_binder(object_bytes, final_bytes, fn["name"],
+                           len(call_profile["functions"])) if scalar_calls else
                binder(object_bytes, final_bytes, fn["name"]))
     try:
         z = importlib.import_module("z3")
@@ -715,9 +877,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
     machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
-                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
+                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=direct_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
-                       selfhost_u32_arithmetic_forms=hia_source_u32_calls)
+                       selfhost_u32_arithmetic_forms=hia_source_u32_calls,
+                       borrowed_call_contracts=binding.get("word64_call_contracts"))
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
@@ -735,7 +898,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     # A supplied scalar-call candidate may fault on every path. Retain that
     # as empty terminal coverage so the existing memory/coverage obligations
     # produce a refutation with exact subject identity and counterexample.
-    mc, ma, mv, mm = t.merge(observed, allow_empty=scalar_calls)
+    mc, ma, mv, mm = t.merge(observed, allow_empty=direct_calls)
     false = z.BoolVal(False, ctx=t.ctx)
     obligations = [
         ("caller_contract_nonvacuous", z.BoolVal(True, ctx=t.ctx), "sat"),
@@ -764,7 +927,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        if leaf or selfhost_scalar or scalar_calls:
+        if leaf or selfhost_scalar or direct_calls:
             subject["artifact_layout"] = artifact_layout
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
@@ -787,6 +950,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           exact_nested_call_return_sites_checked=True,
                           recursive_calls_proved=False, branching_function_calls_proved=False,
                           looping_function_calls_proved=False)
+        if word64_calls and complete:
+            claims.update(WORD64_CALL_CLAIMS)
         if hia_source_calls and complete:
             claims.update(zero_imports_and_relocations=True,
                           complete_private_body_and_public_wrapper_partition_checked=True,
@@ -828,8 +993,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
                 "obligations": list(reports), "claims": claims,
                 "assumptions": assumptions,
-                "limits": dict(SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
+                "limits": dict(WORD64_CALL_LIMITS if word64_calls else SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
                 **({"scalar_call_profile": call_profile} if scalar_calls else {}),
+                **({"word64_call_profile": call_profile} if word64_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}
 
     def check_deadline():

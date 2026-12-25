@@ -659,8 +659,10 @@ class HIAAgentService:
         if (self.producer is None and self.hosted_scalar is None
                 and self.typed_workspace is None and self.complete_pipeline_source is None
                 and self.scalar_call_execution is None):
-            from .hia_word64_proof import profile_body
+            from .hia_word64_proof import profile_body, call_profile_body
             bodies["validation_word64"] = {**profile_body(common),
+                "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING}
+            bodies["validation_word64_calls"] = {**call_profile_body(common),
                 "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING}
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import profile_bodies
@@ -1084,6 +1086,16 @@ class HIAAgentService:
                 "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
                     "/subject/build_receipt": "hia_emit.result.build_receipt from the same frozen context"},
                 "scope": "Explicit primitive-v9 profile3: exact object/final shared ELF and frozen workload foreign origin. The original caller assumptions, ordinary evaluation/ownership gates and absence of receipt execution authority remain."}
+        if "validation_word64_calls" in self.profiles:
+            examples["word64_call_refinement"] = {
+                "arguments": {**common, "request_key": "replace-example-word64-call-proof-key",
+                    "validation_profile": self.profiles["validation_word64_calls"],
+                    "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
+                        "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                    "claims": ["lowering_refinement"]},
+                "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                    "/subject/build_receipt": "hia_emit.result.build_receipt from the same frozen context"},
+                "scope": "Explicit bounded primitive-v9 borrowed-word64 call DAG; exact complete Core, foreign entry, signatures/effects and ELF-decoded function ranges. The single-function and default profiles remain distinct."}
         for name, example in examples.items():
             validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
                      "verification_examples." + name)
@@ -1300,13 +1312,21 @@ class HIAAgentService:
     def _profile(self, ref, name):
         return self.store.check_profile(ref, self.profiles[name])
 
+    def _word64_profile_selection(self, ref):
+        """Select only a complete issued reference, never a Core or ELF shape."""
+        for name in ("validation_word64", "validation_word64_calls"):
+            if name in self.profiles and ref == self.profiles[name]:
+                return name
+        return None
+
     def _validation_profile(self, ref):
         """Select one issued profile; the original default remains unchanged."""
         if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
             self._profile(ref, "validation_scalar_calls")
             return True
-        if "validation_word64" in self.profiles and ref == self.profiles["validation_word64"]:
-            self._profile(ref, "validation_word64")
+        word64 = self._word64_profile_selection(ref)
+        if word64 is not None:
+            self._profile(ref, word64)
             return False
         self._profile(ref, "validation")
         return False
@@ -1503,6 +1523,8 @@ class HIAAgentService:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
         if section == "backend" and "validation_word64" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_word64"])
+        if section == "backend" and "validation_word64_calls" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_word64_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -2036,7 +2058,7 @@ class HIAAgentService:
         if scalar_calls and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
             reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
-        word64 = args["validation_profile"] == self.profiles.get("validation_word64")
+        word64 = self._word64_profile_selection(args["validation_profile"]) is not None
         if word64 and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
             reject("E_HIA_PROOF_SCOPE", "word64 validation requires its native subject, one lowering_refinement claim and no base program", "verification")
@@ -2216,7 +2238,8 @@ class HIAAgentService:
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
         scalar_calls = self._validation_profile(record["validation_profile"])
-        word64 = record["validation_profile"] == self.profiles.get("validation_word64")
+        word64_selection = self._word64_profile_selection(record["validation_profile"])
+        word64 = word64_selection is not None
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -2310,6 +2333,7 @@ class HIAAgentService:
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
                     scalar_calls=scalar_calls, word64=word64,
+                    word64_calls=word64_selection == "validation_word64_calls",
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2358,7 +2382,7 @@ class HIAAgentService:
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
-        if (arguments["validation_profile"] == self.profiles.get("validation_word64")
+        if (self._word64_profile_selection(arguments["validation_profile"]) is not None
                 and self._remaining_ms(self._context(arguments["context"])) <= 0):
             reject("E_HIA_BUDGET", "frozen context expired before word64 proof replay publication", "verification")
 
@@ -2859,7 +2883,7 @@ class HIAAgentService:
 
     @staticmethod
     def _native_refinement_binding(subject, built, program, object_bytes, final_bytes, *,
-                                   scalar_calls=False, word64_origin=None):
+                                   scalar_calls=False, word64_origin=None, word64_calls=False):
         binding = {"candidate_core_sha256": program.sha256, "input_sha256": program.input_sha256,
             "native_artifact": subject["native_artifact"], "build_receipt": subject["build_receipt"],
             "object_artifact": built["object_artifact"], "object_sha256": sha256(object_bytes).hexdigest(),
@@ -2873,7 +2897,14 @@ class HIAAgentService:
             binding.update(core_schema=program.as_dict()["schema"], profile_version=3,
                            foreign_buffer_context=word64_origin["context"],
                            foreign_buffer_workload=word64_origin["workload"])
-        if scalar_calls:
+        if word64_calls:
+            from .hia_safe_core import WORD64_CALL_LAYOUT
+            if word64_origin is None:
+                reject("E_HIA_PROOF_SCOPE", "word64 calls require the original frozen foreign origin", "verification")
+            binding.update(entry_symbols=[row[0] for row in word64_origin["foreign_buffer_exports"]],
+                           function_symbols=[fn["name"] for fn in program.as_dict()["functions"]],
+                           artifact_layout=WORD64_CALL_LAYOUT)
+        elif scalar_calls:
             from .hia_safe_core import SCALAR_CALL_LAYOUT
             document = program.as_dict()
             binding.update(entry_symbols=list(document.get("exports", [])),
@@ -2900,7 +2931,9 @@ class HIAAgentService:
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
         selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
-        selected_word64 = args["validation_profile"] == self.profiles.get("validation_word64")
+        word64_selection = self._word64_profile_selection(args["validation_profile"])
+        selected_word64 = word64_selection is not None
+        selected_word64_calls = word64_selection == "validation_word64_calls"
         word64_origin = None
         if selected_word64:
             from .hia_word64_proof import frozen_origin
@@ -2914,6 +2947,12 @@ class HIAAgentService:
                 WORD64_METHOD, WORD64_SERVICE_PROFILE, ARTIFACT_PROFILE_V3, WORD64_DOMAIN)
             validation_options.update(profile_version=3,
                 foreign_buffer_exports=tuple(map(tuple, word64_origin["foreign_buffer_exports"])))
+        if selected_word64_calls:
+            from .hia_safe_core import WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT
+            from .hia_word64_proof import CALL_SERVICE_PROFILE, CALL_DOMAIN
+            service_profile, artifact_profile, domain = (
+                CALL_SERVICE_PROFILE, WORD64_CALL_ARTIFACT_PROFILE, CALL_DOMAIN)
+            validation_options["artifact_layout"] = WORD64_CALL_LAYOUT
         if selected_calls:
             from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT
             method, service_profile, artifact_profile, domain = (
@@ -2937,7 +2976,8 @@ class HIAAgentService:
             "service_profile": service_profile,
             "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes,
                                                                  scalar_calls=selected_calls,
-                                                                 word64_origin=word64_origin),
+                                                                 word64_origin=word64_origin,
+                                                                 word64_calls=selected_word64_calls),
             "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
             "validation": None, "queries": [], "deadline_met": False}
         if selected_shared:
@@ -2953,7 +2993,10 @@ class HIAAgentService:
                 and built["native_build"].get("foreign_buffer_exports") != []):
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
-            if selected_word64:
+            if selected_word64_calls:
+                from .hia_safe_core import _word64_call_profile
+                _word64_call_profile(program, validation_options["foreign_buffer_exports"])
+            elif selected_word64:
                 _profile(program, **validation_options)
             elif selected_calls:
                 from .hia_safe_core import _scalar_call_profile
@@ -3003,7 +3046,7 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
-                                          scalar_calls=False, word64=False):
+                                          scalar_calls=False, word64=False, word64_calls=False):
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
@@ -3023,24 +3066,44 @@ class HIAAgentService:
             from .hia_word64_proof import frozen_origin
             word64_origin = frozen_origin(self.store, self._context(context))
         expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes,
-                                                  scalar_calls=scalar_calls, word64_origin=word64_origin)
+                                                  scalar_calls=scalar_calls, word64_origin=word64_origin,
+                                                  word64_calls=word64_calls)
         method = (WORD64_METHOD if word64 else SCALAR_CALL_METHOD if scalar_calls else
                   SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
         if (evidence.get("method") != method or program.sha256 != retained.sha256
                 or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
+        if word64:
+            from .hia_word64_proof import CALL_SERVICE_PROFILE
+            chosen = CALL_SERVICE_PROFILE if word64_calls else WORD64_SERVICE_PROFILE
+            if evidence.get("service_profile") != chosen:
+                reject("E_HIA_PROOF_SCOPE", "word64 evidence differs from the explicitly issued profile", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
             if word64:
                 from .hia_safe_core import _profile
                 try:
-                    _profile(retained, profile_version=3,
-                        foreign_buffer_exports=tuple(map(tuple, word64_origin["foreign_buffer_exports"])))
+                    exports = tuple(map(tuple, word64_origin["foreign_buffer_exports"]))
+                    if word64_calls:
+                        from .hia_safe_core import _word64_call_profile
+                        _fn, _blocks, word_calls = _word64_call_profile(retained, exports)
+                    else:
+                        _profile(retained, profile_version=3, foreign_buffer_exports=exports)
                 except ValueError as exc:
                     reject("E_HIA_PROOF_SCOPE", "retained word64 source or foreign origin differs: " + str(exc), "verification")
                 if validation.get("core_schema") != retained.as_dict()["schema"]:
                     reject("E_HIA_PROOF_SCOPE", "retained word64 schema differs", "verification")
-            if scalar_calls:
+            if word64_calls:
+                from .hia_safe_core_elf import bind_word64_calls_artifact
+                try:
+                    binding = bind_word64_calls_artifact(
+                        object_bytes, final_bytes, word_calls["entry"],
+                        word_calls["functions"], word_calls["signatures"])
+                except ValueError as exc:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64-call ELF layout differs: " + str(exc), "verification")
+                if validation.get("word64_call_profile") != word_calls:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64-call signatures, effects or borrowed transfers differ", "verification")
+            elif scalar_calls:
                 from .hia_safe_core import _scalar_call_profile
                 from .hia_safe_core_elf import bind_scalar_calls_artifact
                 try:
@@ -3055,7 +3118,7 @@ class HIAAgentService:
                 from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
             else:
                 from .hia_safe_core_elf import bind_final_artifact as binder
-            if not scalar_calls:
+            if not (scalar_calls or word64_calls):
                 binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
