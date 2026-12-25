@@ -75,6 +75,115 @@ def check():
     require(sum(scalar["calls_by_tool"].values()) == scalar["calls"] == 443
             and len(scalar["checks"]) == 12 and len(native["checks"]) == 18
             and all(v is True for r in (scalar, native) for v in r["checks"].values()), "MCP")
+    census = read("native-census")
+    require(census["hepta"] == HEPTA and census["compiler"] == bootstrap["compiler_sha256"]
+            and census["driver_sha256"] == file_hash("native_census.py")
+            and all(info["cold"] == bootstrap["cold_sha256"] for info in census["entries"].values())
+            and census["entries"]["exec"]["sha256"] == bootstrap["executable"]["sha256"],
+            "native census identities")
+    require(sorted(row["path"] for row in census["rows"]) == sorted(cores), "native source paths")
+    from collections import Counter
+    require(dict(Counter(r["status"] for r in census["rows"])) == census["counts"], "native counts")
+    groups = Counter((r["action"], r["schema"], r["profile"], r["status"]) for r in census["rows"])
+    require(census["groups"] == [[*k, n] for k, n in sorted(groups.items())], "native profile matrix")
+    for row in census["rows"]:
+        require(file_hash(ROOT.parents[1] / row["path"]) == row["input_sha256"], row["path"])
+    compiler, = [r for r in census["rows"] if r["path"] == "examples/hia_bootstrap/selfhost.hepta"]
+    require(compiler["sha256"] == census["compiler"], "native compiler fixed point")
+
+    mod = read("module-replay")
+    require(mod["hepta"] == HEPTA and mod["summary_only"] and mod["original_budget_unchanged"],
+            "module identity")
+    records = mod["reports"]
+    base, gen = [records[p + "/chain"] for p in ("module1", "bool1")]
+    require(base["cold_report_sha256"] == bootstrap["cold_sha256"]
+            and base["compiler_sha256"] == bootstrap["compiler_sha256"]
+            and gen["baseline_chain_report_sha256"] == base["raw_sha256"], "chain predecessors")
+    for chain, calls in ((base, 124), (gen, 160)):
+        require(chain["completed_native_calls"] == calls and chain["all_successor_products_equal"]
+                and chain["generations_length"] == 3
+                and chain["all_four_complete_sources_in_explicit_modules"], "modular generations")
+    for label, entries, returns in (("mbehavior1", 92, 86), ("bool-baseline", 92, 86),
+                                    ("bool-behavior", 241, 235)):
+        report = records[label + "/behavior"]
+        require(report["native_entries"] == entries and report["native_returns"] == returns
+                and report["status"].endswith("_PASS"), label)
+    obj, rerun, fixed = [records[p + "/report"] for p in ("w64ob", "w64self", "w64fixed")]
+    require(obj["source_sha256"] == rerun["source_sha256"] == fixed["source_sha256"]
+            and obj["linked_image_sha256"] == rerun["linked_image_sha256"]
+            and obj["linked_payload_sha256"] == rerun["linked_payload_sha256"]
+            and fixed["status"] == "CURRENT_G3_WORD64_COMPLETE_SELFHOST_FIXED_POINT_PASS"
+            and fixed["original_native_calls_admitted"] == 20 and fixed["new_native_calls"] == 0,
+            "word64 construction")
+    rejected = {row["path"]: row["input_sha256"] for row in census["rows"] if row["status"] == "rejected"}
+    split = {r["source_path"]: r for name, r in records.items() if name.startswith("g3-")}
+    require(len(split) == 6 and all(rejected[path] == r["source_sha256"] for path, r in split.items()),
+            "original rejections and complete modular inputs")
+    for r in (obj, rerun, records["packslot1/report"], *split.values()):
+        require(r["completed_native_calls"] == 10 and not r["target_image_executed"]
+                and r["all_160_predecessor_calls_admitted"]
+                and r["baseline_chain_report_sha256"] == base["raw_sha256"]
+                and r["generations_report_sha256"] == gen["raw_sha256"]
+                and r["linked_image_sha256"] == r["entry"]["image_sha256"]
+                and ("object_report_sha256" not in r or r["object_report_sha256"] == obj["raw_sha256"]),
+                "consumer inputs")
+    m3 = read("module-composition")
+    generation = records["modv9gen2/report"]
+    require(m3["hepta"] == HEPTA and m3["summary_only"] and generation["status"] == "PASS"
+            and generation["completed_native_calls"] == 175 and generation["completed_transitions"] == 3,
+            "v9 generations")
+    module = m3["profiles"]["module"]
+    require(module["build"]["raw_sha256"] == records["install-m31/installation-result"]["raw_sha256"]
+            and module["worker"]["raw_sha256"] == records["worker-m31/report"]["raw_sha256"]
+            and module["stop"]["raw_sha256"] == records["install-stop1/installation-result"]["raw_sha256"],
+            "private installation identity")
+    controller = read("controller")
+    catalog_path = ROOT.parents[1] / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    tools = {row["name"] for row in json.loads(catalog_path.read_bytes())["tools"]}
+    require(controller["images"][catalog_path.name] == file_hash(catalog_path)
+            and len(controller["images"]) == 19 and set(controller["tools"]) == tools
+            and controller["hepta"] == HEPTA and controller["driver_sha256"] == file_hash("controller_check.py")
+            and controller["inspection"]["driver_sha256"] == file_hash("inspect_m3.py")
+            and controller["inspection"]["manifest_sha256"] == module["build"]["manifest_sha256"]
+            and controller["worker_report_sha256"] == module["worker"]["raw_sha256"], "controller and inspection")
+    for profile, counts in (("module", (16, 49, 47)), ("core", (18, 51, 49)), ("json_core", (19, 73, 71))):
+        r = m3["profiles"][profile]
+        w = r["worker"]
+        case = w["complete_compiler"]
+        require(r["build"]["manifest_published"] and r["stop"]["status"] == "HOLD"
+                and r["stop"]["controlled_interrupt_requested"] and not r["stop"]["manifest_published"]
+                and r["build"]["manifest_sha256"] == w["manifest_sha256"]
+                and (w["checks"], w["worker_calls"], w["tool_calls"]) == counts
+                and set(w["tools"]) == tools - {"hia_inspect"} and w["status"].endswith("_PASS")
+                and w["scope"]["object_only"] and not w["scope"]["default_selected"]
+                and not w["scope"]["generated_object_invocations"] and case["all_original_function_bodies_retained"]
+                and case["fresh_worker_request_replay_equal"] and case["complete_compiler_object_emitted"]
+                and case["object_bytes"] == 629272 and case["native_target_executions"] == 0, profile)
+        if profile != "module":
+            test = r["test"]
+            require(test["manifest_sha256"] == w["manifest_sha256"] and test["package_positives"] == 2
+                    and test["package_rejections"] == 12 and test["native_cases"] == (3 if profile == "core" else 5),
+                    "native controls " + profile)
+    require(controller["accepted"] == controller["rejected"] == 2 * (1 + module["worker"]["tool_calls"])
+            and controller["schema_calls"] == sum(controller["profiles"].values()) == 192
+            and controller["tests"]["stdio"]["calls"] == 681 and not controller["whole_controller_qualified"]
+            and not controller["system_installed"], "controller counts and scope")
+    expected_manifest = {"schema": "hepta.hia.mcp.controller.v26", "files": controller["images"]}
+    content = json.dumps(expected_manifest, sort_keys=True, separators=(",", ":")).encode() + b"\n"
+    require(sha256(content).hexdigest() == controller["manifest_sha256"], "v26 manifest")
+    for trace in controller["traces"].values():
+        row, = [r for r in split.values() if r["source_sha256"] == trace["source_sha256"]]
+        require(row["linked_image_sha256"] == trace["linked_image_sha256"] and trace["native_bridge_calls"] == 25
+                and controller["images"][trace["file"]] == trace["sha256"], "G3 schema packing")
+    loans = read("core-loan")
+    require(loans["compiler_sha256"] == bootstrap["compiler_sha256"]
+            and loans["cold_report_sha256"] == bootstrap["cold_sha256"]
+            and loans["status"] == "CORE_LOAN_MODULES_POST_COLD_PASS"
+            and len(loans["checks"]) == 9 and all(loans["checks"].values())
+            and loans["tests"]["tests"] == loans["tests"]["discovered"] == 31
+            and loans["tests"]["skips"] == loans["tests"]["failures"] == loans["tests"]["errors"] == 0
+            and loans["qualification_wall_limit_seconds"] == 180 and loans["cleanup_wall_limit_seconds"] == 3
+            and not loans["compiler_limits_changed"] and not loans["prototype_environment_used"], "core loans")
     a, b = [r["images"] for r in bootstrap["generations"]]
     require(a[0] == a[1] == a[2] and b[0] != b[1] == b[2] and a[2] != b[2], "ET_EXEC generations")
     require(affine["negative"]["behavior_equivalence"] == "refuted" and
@@ -111,6 +220,7 @@ def check():
                 and a["opposite_endian_control"] == "sat" and len(a["counterexample_queries"]) == 4
                 and set(a["counterexample_queries"].values()) == {"unsat"}, "linked A64 results")
     return {"consistency_only": True, "performance": performance(), "syntax_bytes": short["totals"],
+            "native_census": census["counts"], "schema_calls": controller["schema_calls"],
             "source_files": len(new), "portable_objects": len(mapping), "runtime": RUNTIME, "hepta": HEPTA}
 
 

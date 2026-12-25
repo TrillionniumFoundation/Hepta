@@ -200,3 +200,55 @@ and `freeze-build/debug/hepta-runtime` at the newer pair of pinned revisions.
 The [scalar call results](evidence/mcp-scalar-word.json) come from the Runtime
 repository's own `tests/hia_scalar_call_mcp_integration.py` qualifier on that
 same pair. Its raw report and call journal are represented by SHA-256 digests.
+
+### Native coverage and modular replay
+
+Use a clean, independent checkout at the pinned Hepta revision in `WORD`.
+Keep the evidence branch outside it. The Linux x86-64 build host must have
+the upstream prerequisites including GNU binutils, isolated Python with
+jsonschema, an executable scratch filesystem and enough disk for the
+retained guards, object generations and cold evidence. The build and its
+evidence must stay on the same host, under the original paths and inodes.
+Use an absolute path to the interpreter, including the venv path if applicable.
+Keep `COLD`, `B3` and `b` absolute. The first two arguments in the native
+entry build belong to the same successful original cold run. Use new output
+directories and unset ambient HIA selectors.
+
+```sh
+for kind in flat elf exec; do
+    (cd "$WORD" && "$py" -E -s -B -m tools.build_hia_agent_stdio \
+        --compiler "$B3" --cold-report "$COLD" --output "$out/native-$kind" --output-profile "$kind")
+done
+"$py" -I -B "$b/native_census.py" "$WORD" "$out/native-flat" "$out/native-elf" "$out/native-exec" \
+    > "$out/census.json"
+d="$out/modular"
+bash "$b/module_chain.sh" "$WORD" "$COLD" "$py" "$d"
+```
+
+[Native coverage](evidence/native-census.json) includes rejected original
+inputs. [Modular generations](evidence/module-replay.json) and the
+[three M3 profiles](evidence/module-composition.json) are filtered summaries
+of locally retained reports. The [combined script](module_chain.sh) orders
+the same commands for replay. The original runs used separate private
+directories and concurrent jobs. Independently recompute the hashes in your
+own run. Wall times, process identities, original custody records and raw
+report hashes vary. A phase that accepts only object creation must not be
+credited with invoking those objects.
+
+The [inspection run](inspect_m3.py) uses a new private state, the original
+Worker entry and the same M3 profile. [Controller preparation](controller_check.py)
+selects only the missing inspection request and response from that run,
+then checks 47 prior tool exchanges plus that pair through three actual
+ELF schema programs. [Published results](evidence/controller.json) include
+the 19 separate member digests and the digest of the call records. The
+controller manifest is prepared by the observer for local testing. This
+does not qualify the controller installer or publish a system release.
+
+To replay the separate [post-cold loan object and linker qualification](evidence/core-loan.json)
+with the same original 180-second owner and 3-second cleanup, invoke the pinned
+script from the clean source directory.
+
+```sh
+(cd "$WORD" && "$py" -I -B tools/qualify_hia_core_loan_modules.py \
+    --compiler "$B3" --cold-report "$COLD" --output "$out/post-cold-loans")
+```
