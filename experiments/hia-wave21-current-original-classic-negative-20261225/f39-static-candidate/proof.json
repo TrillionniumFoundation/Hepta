@@ -1,0 +1,31 @@
+{
+  "lemmas": [
+    {
+      "lemma": "guard_implies_all_eight_accesses_in_bounds_without_modular_wrap",
+      "sha256": "f41c43cc5e501d2713201cbd29c85d2818f6951ed6623c638cbfe41b4905e1a6",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const a (_ BitVec 64))\n(declare-const n (_ BitVec 64))\n(define-fun guard () Bool (and (bvule a n) (bvule (_ bv8 64) (bvsub n a))))\n\n(assert (and guard (not (and (and (bvule a (bvadd a (_ bv0 64))) (bvult (bvadd a (_ bv0 64)) n)) (and (bvule a (bvadd a (_ bv1 64))) (bvult (bvadd a (_ bv1 64)) n)) (and (bvule a (bvadd a (_ bv2 64))) (bvult (bvadd a (_ bv2 64)) n)) (and (bvule a (bvadd a (_ bv3 64))) (bvult (bvadd a (_ bv3 64)) n)) (and (bvule a (bvadd a (_ bv4 64))) (bvult (bvadd a (_ bv4 64)) n)) (and (bvule a (bvadd a (_ bv5 64))) (bvult (bvadd a (_ bv5 64)) n)) (and (bvule a (bvadd a (_ bv6 64))) (bvult (bvadd a (_ bv6 64)) n)) (and (bvule a (bvadd a (_ bv7 64))) (bvult (bvadd a (_ bv7 64)) n))))))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "guard_false_when_offset_exceeds_extent",
+      "sha256": "5a1ca2c0499dc013db94fb6add87873e1e1fc47839a64dd40f11510b6f6af2f1",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const a (_ BitVec 64))\n(declare-const n (_ BitVec 64))\n(define-fun guard () Bool (and (bvule a n) (bvule (_ bv8 64) (bvsub n a))))\n\n(assert (and (bvugt a n) guard))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "guard_false_for_complete_four_through_seven_byte_tail",
+      "sha256": "84762e01101e2035ca6bed035fe7a1bf7af5478cc23f6223f7c56b45850cd78e",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const a (_ BitVec 64))\n(declare-const n (_ BitVec 64))\n(define-fun guard () Bool (and (bvule a n) (bvule (_ bv8 64) (bvsub n a))))\n\n(assert (and (bvule a n) (bvule (_ bv4 64) (bvsub n a)) (bvult (bvsub n a) (_ bv8 64)) guard))\n(check-sat)\n",
+      "solver_result": "unsat"
+    },
+    {
+      "lemma": "masked_little_endian_u64_equals_original_four_bytes_for_all_high_and_low_values",
+      "sha256": "9d02a96203d21b22753a7da9b6d38da817a993525f515f5f313390df58c0b7c3",
+      "smtlib2": "(set-logic QF_BV)\n(set-option :timeout 10000)\n(declare-const b0 (_ BitVec 8))\n(declare-const b1 (_ BitVec 8))\n(declare-const b2 (_ BitVec 8))\n(declare-const b3 (_ BitVec 8))\n(declare-const b4 (_ BitVec 8))\n(declare-const b5 (_ BitVec 8))\n(declare-const b6 (_ BitVec 8))\n(declare-const b7 (_ BitVec 8))\n(define-fun full () (_ BitVec 64) (concat b7 (concat b6 (concat b5 (concat b4 (concat b3 (concat b2 (concat b1 b0))))))))\n(define-fun original () (_ BitVec 64) ((_ zero_extend 32) (concat b3 (concat b2 (concat b1 b0)))))\n\n(assert (not (= (bvand full (_ bv4294967295 64)) original)))\n(check-sat)\n",
+      "solver_result": "unsat"
+    }
+  ],
+  "no_default_or_runtime_or_admission_change": true,
+  "proof_scope": "For a valid initialized ordinary private byte allocation, length is pure; guarded eight-byte extent has all original and extra bytes valid with no offset wrap, no alignment assumption. Existing v9 unaligned little-endian complete-word semantics and the mask make all extra bytes unobservable; literal original four-load fallback on every false guard retains all sequential short/trap semantics. Actual independent VM/native quality still separate.",
+  "status": "PASS_INDEPENDENT_EXACT_U64_GUARD_AND_VALUE_LEMMAS"
+}
