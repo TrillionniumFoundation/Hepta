@@ -2943,6 +2943,33 @@ def document_native_original_flat_author_final_v2_graph(**manifest_pins):
         source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
 
 
+def document_native_original_flat_author_final_v2_graph_root_tape(**manifest_pins):
+    """Explicit closed flat v2 polarity live graph, final bytes and presentation developer route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_flat_final_native import document_original_flat_author_final_v2_graph_native_root_tape
+    return document_original_flat_author_final_v2_graph_native_root_tape(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+def document_native_original_flat_author_final_v2_graph_span_tape(**manifest_pins):
+    """Explicit closed flat v2 polarity live graph, final bytes and presentation developer route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_flat_final_native import document_original_flat_author_final_v2_graph_native_span_tape
+    return document_original_flat_author_final_v2_graph_native_span_tape(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+def document_native_original_flat_author_final_v2_graph_span_module_tape(**manifest_pins):
+    """Explicit closed flat v2 polarity live graph, final bytes and presentation developer route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_flat_final_native import document_original_flat_author_final_v2_graph_native_span_module_tape
+    return document_original_flat_author_final_v2_graph_native_span_module_tape(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
 def main():
     doc,names=document()
     output=ROOT/'examples/hia_bootstrap/selfhost.hepta'

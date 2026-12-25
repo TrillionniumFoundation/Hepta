@@ -23,6 +23,14 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_ORIGINAL_AUTHOR_NATIVE_NEUTRAL_TAPE_API.md',
+    'hepta/hia_original_author_module_tape.hepta',
+    'hepta/hia_original_author_root_tape.hepta',
+    'hepta/hia_original_author_span_tape.hepta',
+    'tests/test_hia_original_author_native_neutral_tape_api.py',
+    'tools/qualify_hia_original_author_module_tape_live.py',
+    'tools/qualify_hia_original_author_root_tape_live.py',
+    'tools/qualify_hia_original_author_span_tape_live.py',
     'docs/HIA_ORIGINAL_COMMON_FLAT_AUTHOR_NATIVE_API.md',
     'docs/HIA_ORIGINAL_FLAT_FINAL_NATIVE_API.md',
     'tests/test_hia_original_author_flat_final_native.py',

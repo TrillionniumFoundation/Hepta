@@ -16,7 +16,7 @@ from .hia_program import verify_program
 from .hia_author_envelope_native import AuthorEnvelopeImage,EnvelopeCollector,EnvelopeLayoutImage,EnvelopeOperationImage,make_envelope_layout_builder,_admit as admit_envelope,ordered
 import json
 
-def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None,verify_selected_bytes=False,polarity_manifest=None,polarity_manifest_sha256=None,return_adaptation_v2=False,lmr_manifest=None,lmr_manifest_sha256=None,fwm_manifest=None,fwm_manifest_sha256=None,fmr_manifest=None,fmr_manifest_sha256=None):
+def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None,verify_selected_bytes=False,polarity_manifest=None,polarity_manifest_sha256=None,return_adaptation_v2=False,lmr_manifest=None,lmr_manifest_sha256=None,fwm_manifest=None,fwm_manifest_sha256=None,fmr_manifest=None,fmr_manifest_sha256=None,root_tape_manifest=None,root_tape_manifest_sha256=None,span_tape_manifest=None,span_tape_manifest_sha256=None,module_tape_manifest=None,module_tape_manifest_sha256=None):
     """Exact original generated author source only. No hosted parse or fallback."""
     require(__debug__,'original author native route requires active assertions')
     require(type(source) is bytes and sha(source)==SOURCE_SHA256,'original closed author source SHA256 differs')
@@ -52,6 +52,24 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
         from .hia_author_graph_materialization_native import _admit_graph_materializer_set,_materialize_closed_original_graph
         materializer_pins={'lmr_manifest':lmr_manifest,'lmr_manifest_sha256':lmr_manifest_sha256,'fwm_manifest':fwm_manifest,'fwm_manifest_sha256':fwm_manifest_sha256,'fmr_manifest':fmr_manifest,'fmr_manifest_sha256':fmr_manifest_sha256}
         materializer_admitted=_admit_graph_materializer_set(**materializer_pins)
+    root_tape_selected=root_tape_manifest is not None or root_tape_manifest_sha256 is not None
+    root_tape_object=None
+    if root_tape_selected:
+        require(graph_selected and root_tape_manifest is not None and root_tape_manifest_sha256 is not None,'explicit graph root neutral tape requires exact pair')
+        from .hia_original_author_root_tape_native import _OriginalRootTape
+        root_tape_object=_OriginalRootTape(root_tape_manifest,root_tape_manifest_sha256)
+    span_tape_selected=span_tape_manifest is not None or span_tape_manifest_sha256 is not None
+    span_tape_object=None
+    if span_tape_selected:
+        require(graph_selected and not root_tape_selected and span_tape_manifest is not None and span_tape_manifest_sha256 is not None,'exclusive explicit graph span neutral tape requires exact pair')
+        from .hia_original_author_span_tape_native import _OriginalSpanTape,_OriginalExpressionV2Span
+        span_tape_object=_OriginalSpanTape(span_tape_manifest,span_tape_manifest_sha256)
+    module_tape_selected=module_tape_manifest is not None or module_tape_manifest_sha256 is not None
+    module_tape_object=None
+    if module_tape_selected:
+        require(span_tape_selected and graph_selected and module_tape_manifest is not None and module_tape_manifest_sha256 is not None,'explicit native module tape requires exact span and module pairs')
+        from .hia_original_author_module_tape_native import _OriginalModuleTape
+        module_tape_object=_OriginalModuleTape(module_tape_manifest,module_tape_manifest_sha256)
     pairs={'lexer':(lexer_manifest,lexer_manifest_sha256),'header':(header_manifest,header_manifest_sha256),'statement':(statement_manifest,statement_manifest_sha256),'parser':(parser_manifest,parser_manifest_sha256),'serializer':(serializer_manifest,serializer_manifest_sha256)}
     # All fixed tuples admitted before any mapping/native call.
     captured={}
@@ -65,13 +83,31 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
     with ExitStack() as stack:
         native={k:stack.enter_context(v) for k,v in objects.items()}
         residual_bindings={}
-        module,parse=_parse_source(source,native,residual_bindings=residual_bindings)
+        if module_tape_selected:
+            selected_span=stack.enter_context(span_tape_object)
+            selected_module=stack.enter_context(module_tape_object)
+            module,parse=_parse_source(source,native,residual_bindings=residual_bindings,span_tape=selected_span,module_tape=selected_module)
+        elif span_tape_selected:
+            selected_span=stack.enter_context(span_tape_object)
+            module,parse=_parse_source(source,native,residual_bindings=residual_bindings,span_tape=selected_span)
+        elif root_tape_selected:
+            selected_root=stack.enter_context(root_tape_object)
+            module,parse=_parse_source(source,native,residual_bindings=residual_bindings,root_tape=selected_root)
+        else:
+            module,parse=_parse_source(source,native,residual_bindings=residual_bindings)
         require(set(captured)=={'lexer','header'},'actual original parser descriptor capture')
         names,sig,header_rows=project(source,captured['lexer'],captured['header'])
-        raw,chunks=_canonical(native['serializer'],module)
+        if module_tape_selected:
+            raw,chunks=selected_module.canonicalize(native['serializer'],selected_span,module)
+        else:
+            raw,chunks=_canonical(native['serializer'],module)
         require(sha(raw)=='f9d7a8839e586479ed6bf9bcad43966d00c787e9c12691c0bf7c4ed54f150bf6','original native canonical module identity differs')
         members,flags,bindings,tr=plan_author_scalar_totality(module,manifest=totality_manifest,manifest_sha256=totality_manifest_sha256)
-        again,again_chunks=_canonical(native['serializer'],module);require(raw==again and chunks==again_chunks,'original author totality module changed')
+        if module_tape_selected:
+            again,again_chunks=selected_module.canonicalize(native['serializer'],selected_span,module)
+        else:
+            again,again_chunks=_canonical(native['serializer'],module)
+        require(raw==again and chunks==again_chunks,'original author totality module changed')
         queries=[];join_receipts=[]
         def join_planner(yes,no,yl,nl):
             result=plan_author_environment_join(yes,no,yes_live=yl,no_live=nl,manifest=join_manifest,manifest_sha256=join_manifest_sha256)
@@ -80,7 +116,11 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
             require(builder.total_calls==members and id(e) in bindings,'native author totality expression binding differs');idx=bindings[id(e)];decision=flags[idx-1]==1;queries.append({'node':idx,'expression_total':decision});return decision
         descriptor_binding=DescriptorBinding(source,module,parse,captured['lexer'],captured['header'],flags,bindings)
         fs=[]
-        memo=AuthorMemoImage(manifest=memo_manifest,manifest_sha256=memo_manifest_sha256);expr=ExpressionOwner(native['serializer'],manifest=expression_manifest,manifest_sha256=expression_manifest_sha256)
+        memo=AuthorMemoImage(manifest=memo_manifest,manifest_sha256=memo_manifest_sha256)
+        if span_tape_selected:
+            expr=_OriginalExpressionV2Span(native['serializer'],span_tape=selected_span,residual_bindings=residual_bindings,manifest=expression_manifest,manifest_sha256=expression_manifest_sha256)
+        else:
+            expr=ExpressionOwner(native['serializer'],manifest=expression_manifest,manifest_sha256=expression_manifest_sha256)
         collector=EnvelopeCollector(source,captured['lexer'],captured['header'],header_rows)
         layout=EnvelopeLayoutImage(collector=collector,manifest=layout_manifest,manifest_sha256=layout_manifest_sha256)
         action=AuthorStatementActionImage(manifest=action_manifest,manifest_sha256=action_manifest_sha256,descriptor_binding=descriptor_binding,queries=queries)
@@ -131,6 +171,9 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
     if return_adaptation_v2:selected=(*selected,expr.return_receipt())
     if polarity_selected:selected=(*selected,polarity.receipt())
     if graph_selected:selected=(*selected,graph_materialization_receipt)
+    if root_tape_selected:selected=(*selected,root_tape_object.receipt())
+    if span_tape_selected:selected=(*selected,span_tape_object.receipt())
+    if module_tape_selected:selected=(*selected,module_tape_object.receipt())
     return selected
 
 
@@ -165,3 +208,29 @@ def document_original_source_layout_envelope_operation_json_verify_bytes_polarit
     require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
     require(all(v is not None for v in (lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)),'explicit graph materialization requires all manifest values')
     return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph_root_tape(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256,polarity_manifest,polarity_manifest_sha256,lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256,root_tape_manifest,root_tape_manifest_sha256):
+    """Explicit closed original flat v2 polarity with selected native graph materialization."""
+    require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
+    require(all(v is not None for v in (lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)),'explicit graph materialization requires all manifest values')
+    require(root_tape_manifest is not None and root_tape_manifest_sha256 is not None,'explicit root neutral tape requires both manifest values')
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph_span_tape(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256,polarity_manifest,polarity_manifest_sha256,lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256,span_tape_manifest,span_tape_manifest_sha256):
+    """Explicit closed original flat v2 polarity with selected native graph materialization."""
+    require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
+    require(all(v is not None for v in (lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)),'explicit graph materialization requires all manifest values')
+    require(span_tape_manifest is not None and span_tape_manifest_sha256 is not None,'explicit span neutral tape requires both manifest values')
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph_span_module_tape(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256,polarity_manifest,polarity_manifest_sha256,lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256,span_tape_manifest,span_tape_manifest_sha256,module_tape_manifest,module_tape_manifest_sha256):
+    """Explicit closed original flat v2 polarity with selected native graph materialization."""
+    require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
+    require(all(v is not None for v in (lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)),'explicit graph materialization requires all manifest values')
+    require(span_tape_manifest is not None and span_tape_manifest_sha256 is not None,'explicit span neutral tape requires both manifest values')
+    require(module_tape_manifest is not None and module_tape_manifest_sha256 is not None,'explicit module neutral tape requires both manifest values')
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)
+
