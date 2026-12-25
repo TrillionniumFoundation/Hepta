@@ -1,0 +1,24 @@
+# Deterministic names fixture authoring: correctness-only experiment
+
+Pinned original finite reference source: immutable source from #2017 classic cold, original support SHA-256 `6fda67dc69d21cbe03bb539db627e8d41137610411a029ef6efff4cfd375c50a`, original cold receipt SHA-256 `17173c2544d901332146b3fa52a4b83faa1ff711cd251423491e94298bf4656f`. The exact original three file hashes are in `base-sha256.json`. Experiment-only child of #2019, no source contract, default, runtime dispatch, Agent/Worker or actual native execution change. This does not inherit the prior source's admission or claim current candidate cold qualification.
+
+## Candidate
+
+Both classic and keyword names ordinary reference builders originally author `cases()` twice: once directly and again inside `value_cases()`. The six named-pair spelling variants each render the same source for three input rows, as do three selected loan-program groups. Candidate public `value_cases()` still authors fresh cases independently. The private helper detaches mutable input metadata and uses local exact `(source string, spelling tuple or None)` equality to author each identical syntax-only source variant once; only source strings are shared. No VerifiedProgram or VM result is cached, no verification or invocation is reused. Every original reference fixture row and refusal is independently admitted, and every original root VM call is retained.
+
+## Actual correctness
+
+Two targeted test methods passed: original per-row construction independently regenerated all 28 exact value rows (order, source, args and expected values), syntax authoring 27→9, subsequent separate construction again calls 9; detached mutation, unchanged public entry and malformed-source exact refusal diagnostics. Four separate fresh Python processes ran the actual original classic/keyword reference builder, or explicit developer candidate source modules placed in the same semantic namespace for this harness only. The immutable original source supplied all other modules and fixture inputs. The keyword candidate's explicit fixture location was the original frozen source root; the harness did not call `produce`, retag source provenance, or claim the experiment is an admitted source closure.
+
+- Classic original and candidate complete reference raw bytes identical (2,478,394 bytes, SHA-256 `9281867094737334c7b5d41e02cfcf90b4af2fcf9f9e9b6b253d31397ce82e33`).
+- Keyword raw reports independently decompressed and compared: exact equality after removing only `component_reference.started_ns` and `component_reference.completed_ns`. Normalized SHA-256 `506160b980b2db531ebcef9480283e7cb94918aa10f5d3477dc5ddc4dc683a26`; ordinary reference bytes exactly equal and all component source/core hashes unchanged.
+- Both profiles retain 106 actual root VM invocations, 402 total actual VM invocations and 40 refusal records. Classic assembly150 calls (111 accepted,39 rejected); keyword164 (125 accepted,39 rejected), exact source/results and VM traversal trace hashes retained. All actual result and refusal payloads exact.
+- Actual pure cases authoring calls 2→1, syntax value author calls38→20 in both profiles. This is a reduction of duplicate source-construction operations, NOT a physical runtime improvement measurement.
+
+The four raw reports are preserved losslessly as gzip alongside their actual summaries and independent readback comparison. No benchmark was performed.
+
+## Predeclared future A/B (not run)
+
+Only after exclusive CPU release and a new exact-source candidate projection with regenerated original support contract, use the original fresh `produce(names, classic)` and `produce(names, keyword-modules-v1)` with the original source-before/after verification and original reference worker limits. Preserve exactly every original case, admission, invocation, refusal, payload and known original timing-field normalization. Run each profile with independently owned original/candidate source-specific manifests, fresh processes only; counterbalance ABBA and held-out BAAB, record process CPU and wall independently, no instrumentation in timed runs. Require >5% median paired CPU improvement, both held-out candidate CPU pair wins, and no >5% median wall regression; otherwise retain baseline. Scope-only result cannot claim whole cold deadline closure.
+
+The source candidate and replay harness are stored as `.py.txt` experiment artifacts to avoid altering checked-in source/author inventory. To reproduce, copy them to an independent temporary directory using their original relative paths and `.py` suffix, together with `base-sha256.json`; run `replay_correctness.py --source <exact frozen #2017 source> --role original|candidate --profile classic|keyword --out <new directory>` in a fresh Python `-I -S -B` process. The `--profile tests` candidate mode runs the two targeted fixture controls. This is correctness-only; never use the direct harness as a cold admission.
