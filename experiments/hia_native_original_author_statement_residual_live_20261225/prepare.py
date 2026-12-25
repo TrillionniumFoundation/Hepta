@@ -1,0 +1,13 @@
+from pathlib import Path
+d=Path(__file__).parent;prior=Path.cwd()/'hia-wave28-native-statement-live-compose-prep/delta/hepta/hia_original_author_source_statement_action_native.py'
+f=prior.read_text()
+f=f.replace('"""Distinct explicit original closed source-and-statement native author composition; no default."""','"""Distinct explicit original closed source, statement and residual-expression native author composition; no default."""',1)
+f=f.replace('from .hia_author_cache_native import AuthorMemoImage,make_memo_author_builder','from .hia_author_residual_expression_native import AuthorResidualExpressionImage,make_residual_expression_author_builder,_admit as admit_residual\nfrom .hia_author_cache_native import AuthorMemoImage,make_memo_author_builder',1)
+f=f.replace('def document_original_source_layout_statement_action(gen,*,source,','def document_original_source_layout_statement_residual(gen,*,source,residual_manifest,residual_manifest_sha256,',1)
+f=f.replace('    admit_action(action_manifest,action_manifest_sha256);','    admit_residual(residual_manifest,residual_manifest_sha256);admit_action(action_manifest,action_manifest_sha256);',1)
+f=f.replace('        module,parse=_parse_source(source,native)\n','        residual_bindings={}\n        module,parse=_parse_source(source,native,residual_bindings=residual_bindings)\n',1)
+f=f.replace('        with memo,expr,layout,action:\n','        residual=AuthorResidualExpressionImage(manifest=residual_manifest,manifest_sha256=residual_manifest_sha256,receiver=residual_bindings,totality_bindings=bindings,totality_flags=flags)\n        with memo,expr,layout,action,residual:\n',1)
+f=f.replace('            Builder=make_statement_action_author_builder(make_expression_author_builder(make_memo_author_builder(NativeJoinBuilder,memo,predicate),expr),action)','            MemoBuilder=make_memo_author_builder(NativeJoinBuilder,memo,predicate)\n            ResidualBuilder=make_residual_expression_author_builder(MemoBuilder,residual)\n            ExpressionBuilder=make_expression_author_builder(ResidualBuilder,expr)\n            Builder=make_statement_action_author_builder(ExpressionBuilder,action)',1)
+f=f.replace('return (*original,layout.branch_receipt(),action.receipt())','return (*original,layout.branch_receipt(),action.receipt(),residual.receipt())',1)
+assert 'residual_bindings=residual_bindings' in f and 'ResidualBuilder=make_residual_expression_author_builder(MemoBuilder,residual)' in f and 'action.receipt(),residual.receipt()' in f and '_source_function_names' not in f
+(d/'delta/hepta/hia_original_author_source_statement_residual_native.py').write_text(f)
