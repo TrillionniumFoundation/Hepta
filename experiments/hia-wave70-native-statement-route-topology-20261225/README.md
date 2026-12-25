@@ -1,0 +1,3 @@
+# W70 detached original statement route topology
+
+First actual historical admitted B3 build and repeat exact. Actual 126 topology outputs cover all2851 raw rows and846 static suites; independently observed original host visits remain only764 suites,2700 unique visits and68 WHILE resumes, 82 unvisited special rows and8 STOP preserved. 101 refusal and14 positive controls all actual; all3009 immediate raw observation rows independently reconstructed; old HIAACT01 remains semantic authority, no new independent graph/action reauthentication or current live recursion. Exact source/image and original raw evidence, path-prefix-only normalization with original SHA. No current cold, default, runtime or whole-stack qualification.
