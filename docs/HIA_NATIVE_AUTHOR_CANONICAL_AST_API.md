@@ -14,3 +14,19 @@ Original complete legacy receipts remain separately archived: 3.12 raw `ebb16741
 Publication parent #2037 is safe source package evidence; actual source was exact joint local source tree rather than parent whole tree. No source or default/runtime registry changes. Every published compressed raw artifact is intact or exact named parts; reconstruct only by checking manifest part bytes and concatenating in order. `exact-artifact-inventory.json` binds both compressed and decompressed actual raw hashes.
 
 The separate explicit source package candidate exposes `document_native_totality_memo_expression_canonical_ast_liveness_forwarding_fold`. It returns complete old legacy totality, expression and downstream receipts unchanged, and a distinct canonical module and expression receipt. The new module is a mechanical host custody serializer, not another native optimizer or user-program AST admission path. No native image/manifest or Agent/direct resource roster change. All six exact original native owners remain unchanged; no runtime-specific old receipt is normalized or retagged. Qualification must run the new explicit API from both source and the same isolated installed wheel under actual original 3.12.16 and pinned 3.14.4, keep original-profile refusal, compare complete new canonical raw receipt and original downstream native receipts; preserve original full author/Core verification and default results.
+
+## Developer source-archive membership
+
+The earlier standalone evidence above did not establish an installed-package
+route. The later exact [Wave20 qualification](https://github.com/TrillionniumFoundation/Hepta/pull/2167)
+separately observed this explicit canonical route from the bounded developer
+sdist and its derived isolated installed package under CPython 3.12.16 and
+3.14.4. Those historical observations are not inherited by changed source
+and do not change the original runtime-specific legacy refusal.
+
+See [the seven-owner developer source archive membership procedure](HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md#verify-the-bounded-developer-source-archive)
+to check the declared archive members against a complete source checkout
+before using developer tooling. The archive check does not execute the
+canonical route, admit partial source as the complete original source closure,
+or supply the required external historical helper manifests, images and
+receipts. The ordinary wheel still excludes the external developer tools.

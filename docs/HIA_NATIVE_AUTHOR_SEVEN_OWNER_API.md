@@ -39,3 +39,35 @@ receipt against the independently published explicit seven-owner experiment
 decision paths. Invalid digest controls target each of seven roles before
 authoring begins. Historical selected helper binaries do not imply qualification
 of current candidate cold or default runtime.
+
+## Verify the bounded developer source archive
+
+A source archive and its source checkout have different scopes: the archive
+contains explicit developer tools and tests, but is not the full original
+source-support closure. Keep the complete, exact checkout available when
+building or checking the archive. From that checkout, use the ordinary
+setuptools source-distribution build (for example, the PEP 517 frontend
+`python -m build --sdist` with its usual build dependency installed).
+
+After the source distribution is built, verify every declared literal and
+recursive `MANIFEST.in` member against the complete source checkout:
+
+```sh
+python -B tools/check_hia_sdist_manifest_membership.py . dist/hia_core-0.3.0.tar.gz
+python -B -m unittest tests.test_hia_sdist_manifest_membership
+```
+
+The first command streams the archive without extracting, importing or running
+its files; it checks each declared member's exact bytes. Missing source,
+missing archive members and mismatches cannot produce a successful result.
+Implicit packaging metadata is counted separately. The second command tests
+the membership checker using disposable archives. Both the checker and its
+tests are carried explicitly as developer-only sdist files, not Agent resources
+or production wheel runtime modules.
+
+This is archive membership evidence only, never a replacement for the original
+full-source validator, explicit native helper selection, author qualification
+or matching-current cold gate. The separately documented
+[canonical AST receipt route](HIA_NATIVE_AUTHOR_CANONICAL_AST_API.md) uses the
+same bounded source archive membership precheck; its own runtime-specific
+qualification and exact external historical inputs remain independent.
