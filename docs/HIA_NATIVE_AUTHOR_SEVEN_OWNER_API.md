@@ -20,10 +20,15 @@ with their existing exact package-data identities. This author composition is a
 developer tool in the source checkout; it may explicitly select the same
 helpers from an isolated installed package without altering its default.
 The source distribution manifest explicitly includes this developer
-qualification script, its boundary tests, and this documentation. The
-pre-existing checkout generator and its direct tools dependencies are not
-newly included: this developer API still requires the complete source
-checkout; no standalone runnable source distribution is declared.
+qualification script, its boundary tests, this documentation, the existing
+generator and its thirteen direct import-time tools modules, and the original
+empty tests package initializer. This is an explicitly bounded developer
+author-only distribution scope. The seven historical helper manifest/image
+pairs and exact prior proof remain explicit external selection inputs.
+Other original developer qualification routes and their lazy dependencies
+are not included by this addition. The full original source-support
+validator remains unchanged and does not admit a partial sdist as the
+complete source checkout. The production wheel excludes external tools.
 The original source, author, cold and other runtime gates remain separate.
 
 Qualification: `tools/qualify_hia_author_seven_owner_api.py` runs the complete
