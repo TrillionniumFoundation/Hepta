@@ -1,0 +1,893 @@
+{
+  "arm": "A",
+  "cold_admission": false,
+  "cpu_seconds": 7.538513,
+  "host": {
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "boot_id": "5e94e188-8abe-41b0-9bc1-2573f1b7c6e2",
+    "cgroup": {
+      "cpu.max": null,
+      "cpuset.cpus.effective": null,
+      "memory.max": null,
+      "memory.swap.max": null,
+      "pids.max": null
+    },
+    "cpu_model": [
+      "INTEL(R) XEON(R) PLATINUM 8573C"
+    ],
+    "interpreter_sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "interpreter_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "kernel": "6.18.64",
+    "machine": "x86_64"
+  },
+  "index": 6,
+  "local_calls": 44125,
+  "native_execution": false,
+  "pins": {
+    "actual_full_static_qualification": "6ecbae2952a6821adc38d524b1e89fc06bdb110d7d000f55ef4cf0d004e8e382",
+    "candidate": "6d1c0445abee2d7c038b3513edff21534cb8a830249af37e05433641397e8514",
+    "hepta/hia_agent_assembly.py": "1c118aa592b7381949e212ba2225885660c5c9c08b9a5f5ce9ad5ac81cb8f7c6",
+    "hepta/hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
+    "hepta/hia_program.py": "67c71705496427272407f63549798963b74ac8d32ec2251e04f146859aa34ddd",
+    "prereg": "405a6e6acc8813b3f02eccd605b6c44a82a5da7fc1b8f08d97a564404241fcf6",
+    "source_correctness_harness": "965779c4c531c539a5c34564fa681d55b8bb9a6731fee3b1afb106a5a87e7f4a",
+    "timing_arm": "521b3f8cb58f16a29ef0278cb79e4861057298c3f28cef8232582d123cb67341",
+    "tools/hia_selfhost_contract.py": "05d227ca1563c3444f16c5fb5e38f5fa4114db772e5f5460f57abaae531aea03",
+    "tools/hia_selfhost_process_owner.py": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
+  },
+  "rows": [
+    {
+      "accepted": true,
+      "canonical_bytes": 31386,
+      "canonical_sha256": "d6678ad6897037aa205cce6cdaf1ab492af404338133390b8a48863bd89295c7",
+      "first_assembly_calls": 165,
+      "name": "exports-scalar",
+      "reverify_count": 74,
+      "static_calls": 12375
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 982,
+      "canonical_sha256": "b05bb6ce22a64b32fe9b3cef7967168043ef74354693a509d4185151cf2cb5c5",
+      "first_assembly_calls": 6,
+      "name": "exports-allocator",
+      "reverify_count": 5,
+      "static_calls": 36
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 33802,
+      "canonical_sha256": "09714fcb9b4c753641606451297f931d901e0f8bee03d6c2e49a02ef48b4b927",
+      "first_assembly_calls": 128,
+      "name": "exports-dense",
+      "reverify_count": 128,
+      "static_calls": 16512
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 31386,
+      "canonical_sha256": "6badff8b3f9b3a9ca2d90fe01aeed85eb89fe5922216ea223fb8989f7a5a9f74",
+      "first_assembly_calls": 165,
+      "name": "exports-reordered",
+      "reverify_count": 74,
+      "static_calls": 12375
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 30849,
+      "canonical_sha256": "ec63d12c804a54d7c5fdcb85ad0b82059e76198e2f93ca6ece4f83408691879b",
+      "first_assembly_calls": 165,
+      "name": "refusal-empty",
+      "reverify_count": 1,
+      "static_calls": 330
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": null,
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: duplicate explicit scalar export"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": null,
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "47bf3d772a625adcd6c08f41963b7e8aa564cf104b119e4dc69c07308579002e"
+        },
+        "message": "E_HIA_NAME: duplicate explicit scalar export"
+      },
+      "name": "refusal-duplicate",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_CALL",
+            "location": null,
+            "related_values": []
+          },
+          "message": "E_HIA_CALL: explicit export names a missing function"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_CALL",
+          "location": null,
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "867d6a2b70ebcbf35a1d27380fa2c065f6e1f04a3fa3237d92fe4c3e5f2dd2c9"
+        },
+        "message": "E_HIA_CALL: explicit export names a missing function"
+      },
+      "name": "refusal-missing",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": null,
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_ASSEMBLY",
+          "location": null,
+          "phase": "syntax",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "b860610b9a77405a433f0b6785597538270cf8ed6d43c56c05b2e81ae4bd0251"
+        },
+        "message": "E_HIA_ASSEMBLY: line 2: empty list item"
+      },
+      "name": "refusal-trailing-comma",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": null,
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_ASSEMBLY",
+          "location": null,
+          "phase": "syntax",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "3064c7e511c320310f9c467a372258393c453ccdb301d6974c6b559c3501af28"
+        },
+        "message": "E_HIA_ASSEMBLY: line 3: exports may occur once, before all functions"
+      },
+      "name": "refusal-repeated-list",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": null,
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_ASSEMBLY",
+          "location": null,
+          "phase": "syntax",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "5881794a519249969b4591b6629bee448dc8edd18902ac5302988eb3b9171e40"
+        },
+        "message": "E_HIA_ASSEMBLY: line 2: expected explicit ASCII names"
+      },
+      "name": "refusal-quoted-name",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_CALL",
+            "location": null,
+            "related_values": []
+          },
+          "message": "E_HIA_CALL: explicit export names a missing function"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_CALL",
+          "location": null,
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "050b0927062d81f5d4517762ce79f7faa9a68d8ab551cfda3d4113f1595925c8"
+        },
+        "message": "E_HIA_CALL: explicit export names a missing function"
+      },
+      "name": "refusal-oversize-list",
+      "static_calls": 0
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 31385,
+      "canonical_sha256": "ff9449320c2002616433a6d3fd692080445d8d3618c66fc32822a4f9af41e22c",
+      "first_assembly_calls": 165,
+      "name": "refusal-executable-profile",
+      "reverify_count": 1,
+      "static_calls": 330
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "abort",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "abort",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "a4f317e12e12523eed9056eae666c5e49c35ceff00099f612941486486afad87"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-abort",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "calloc",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "calloc",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "0263ecdd1a97318dd43bb49ce51b8bc534cb5c2fa8e23a84876003d5ef1d5a0e"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-calloc",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "malloc",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "malloc",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "0d99f7b6e757e6d8a4575c2bab15276233e4023daa90a22fca20f96c28da7504"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-malloc",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "free",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "free",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "a784bf368c7675d85b36b29709d932528ff8ce9018762a01c58f6f5fd3db7438"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-free",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "memset",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "memset",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "ff2744abba5034d1bcd22c5291d9ddd90f5b1a597152704a8808cea5352078f2"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-memset",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "memcpy",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "memcpy",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "cc50478f874984d1ba021b5140ccd9bc33bcb6c8babbce3c897f5fa70f41c929"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-memcpy",
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_NAME",
+            "location": {
+              "function": "memmove",
+              "function_index": 0,
+              "kind": "function"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_NAME: function collides with native runtime symbol"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_NAME",
+          "location": {
+            "function": "memmove",
+            "function_index": 0,
+            "kind": "function"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "9cc69a8395b150e6770d5c9a2492618341922925397f8c08081d81fe411356f7"
+        },
+        "message": "E_HIA_NAME: function collides with native runtime symbol"
+      },
+      "name": "refusal-loader-hook-memmove",
+      "static_calls": 0
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 336,
+      "canonical_sha256": "2757a9d62af5db2689776099e5c0156c9c3e5541b0b8d24f3f7501aa0166a967",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-_init",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 336,
+      "canonical_sha256": "fdf1dd573e66196cadaecf66fec3563a94bc71cc440cae680de25c2494b892ff",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-_fini",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 354,
+      "canonical_sha256": "efc15b0f1c81576c0d46f8a9fc62a77860a66909b99dd4efa882494b3bfd5c47",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-__gmon_start__",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 354,
+      "canonical_sha256": "0860480dff493b19cab90728d478be997514007bd35293b2a06dd064d291bde0",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-__cxa_finalize",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 350,
+      "canonical_sha256": "a82f8f6edff7b10c25930b0cc7c5d13822516fa70f131a6c424dbe8d3fb8bfdf",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-__dso_handle",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 376,
+      "canonical_sha256": "a7baf4ba3df8d207110883e89a1aabd3d89117a880aee5bc06be55e04b56c3bc",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-_ITM_registerTMCloneTable",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 380,
+      "canonical_sha256": "2388a20424495d89cb0b361ec493f8ec9e141a6a562813f41e1a97284d1b7a64",
+      "first_assembly_calls": 1,
+      "name": "refusal-loader-hook-_ITM_deregisterTMCloneTable",
+      "reverify_count": 1,
+      "static_calls": 2
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 311,
+      "canonical_sha256": "79f903421b5aa45d3ece87d31f702450d9991fb1595afcb344e5aa9f267b887f",
+      "first_assembly_calls": 0,
+      "name": "refusal-multiple-results",
+      "reverify_count": 1,
+      "static_calls": 0
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 317,
+      "canonical_sha256": "185fba39acfc2e2b14a4bd92e7806426ffd6f49138041fe8250effa467712bd3",
+      "first_assembly_calls": 0,
+      "name": "refusal-unit-parameter",
+      "reverify_count": 1,
+      "static_calls": 0
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_SSA",
+            "location": {
+              "block": "start",
+              "function": "private_value",
+              "kind": "terminator"
+            },
+            "related_values": []
+          },
+          "message": "E_HIA_SSA: private_value/start: undefined/nonlocal value missing"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_SSA",
+          "location": {
+            "block": "start",
+            "function": "private_value",
+            "kind": "terminator"
+          },
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "7b8606705c8323cd4f19942d615f877ce67df8c3ac62f39c0a9f27e6837a1469"
+        },
+        "message": "E_HIA_SSA: private_value/start: undefined/nonlocal value missing"
+      },
+      "name": "refusal-invalid-private-body",
+      "static_calls": 131
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 34068,
+      "canonical_sha256": "a5d859b07166d7ca80edaf11b3814c43777a819f22036ad3c83b7e1ecb40c07a",
+      "first_assembly_calls": 129,
+      "name": "refusal-129-defined-exports",
+      "reverify_count": 1,
+      "static_calls": 258
+    },
+    {
+      "accepted": false,
+      "error": {
+        "cause": {
+          "cause": null,
+          "class": "HIAProgramRejected",
+          "fields": {
+            "code": "E_HIA_TYPE",
+            "location": null,
+            "related_values": []
+          },
+          "message": "E_HIA_TYPE: public exports cannot carry resource descriptors"
+        },
+        "class": "HIAAssemblyRejected",
+        "fields": {
+          "code": "E_HIA_TYPE",
+          "location": null,
+          "phase": "core_verification",
+          "related_values": [],
+          "source_name": "<memory>",
+          "source_sha256": "001f3a66e592478a45dcf93237da855c4714f9674514c36a339f79b50b6cb3c3"
+        },
+        "message": "E_HIA_TYPE: public exports cannot carry resource descriptors"
+      },
+      "name": "refusal-resource",
+      "static_calls": 0
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-0",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-1",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-2",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-3",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-4",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-5",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-6",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "b13b5708838545c2f37c08a9cf6220a6c749fe2bec4a0646d9bd390f70e0ae4a",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-7",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4931,
+      "canonical_sha256": "21661b269ef63dca8a6242dab0c22bb1d6b726b55af60a315bd2125b770be639",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-0-8",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "f95a6f1114d73738bd464787d33c16ee1595a6b211e734481b16c67024393a19",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-1-8",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4932,
+      "canonical_sha256": "b80956c3e2b5acc7c5b62e58e32d33d7f2a96aa51d41864034c7e9eadd75c16e",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-1-9",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4913,
+      "canonical_sha256": "ced18454fabe39fd55ddfa2138f9a6febb3663a6bcf44e625bb5da6f3a01b0b9",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-8-15",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4930,
+      "canonical_sha256": "6464792c0449e8ab872931428e03954b6aced67ad035758ecffb24bfe780e220",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-8-16",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4932,
+      "canonical_sha256": "c6dbc45c2559e563001899a08522f43daa00b739f0a3f584d7c5ee4c2ab06728",
+      "first_assembly_calls": 33,
+      "name": "word-compiler-word-get-18446744073709551615-8",
+      "reverify_count": 1,
+      "static_calls": 66
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-0",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-1",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-2",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-3",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-4",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-5",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-6",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-7",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "28b983bb04ef5f99a48ec75b3ee25d10cff124a63428561099f2c2ef47bc6b54",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-0-8",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "8b5340edb1d7b17683082ea8f9aeabc15b01868dab4f0ee9c6db274f6bb71f60",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-1-8",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "8b5340edb1d7b17683082ea8f9aeabc15b01868dab4f0ee9c6db274f6bb71f60",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-1-9",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "486993755853231bd1c6f5be40619549cd44b5e8672ac53863987687f1728a02",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-8-15",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4667,
+      "canonical_sha256": "486993755853231bd1c6f5be40619549cd44b5e8672ac53863987687f1728a02",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-8-16",
+      "reverify_count": 1,
+      "static_calls": 60
+    },
+    {
+      "accepted": true,
+      "canonical_bytes": 4686,
+      "canonical_sha256": "bc7af51d72255a10d614c5f7db69d6d921980dab0619a5f9a7044321280a34e5",
+      "first_assembly_calls": 30,
+      "name": "word-compiler-word-put-18446744073709551615-8",
+      "reverify_count": 1,
+      "static_calls": 60
+    }
+  ],
+  "runtime_execution": false,
+  "scope": "exports",
+  "source_manifest_sha256": "d1a38098033f892900e1dee3127d6349ee047450754bbf439e0dfefc8307b585",
+  "status": "COMPLETE_STATIC_ONLY_ARM",
+  "wall_ns": 7566076549
+}
