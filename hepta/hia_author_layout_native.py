@@ -48,8 +48,8 @@ class AuthorLayoutImage:
         require(self._owner is not None and type(name) is str and bool(name),'live function scope')
         if name not in self._bindings:self._bindings[name]=Binding();self._events[name]=[]
         return self._bindings[name]
-    def plan(self,name,op,nxt,blocks,target,rows,keys=()):
-        bind=self.binding(name)
+    def _invoke_layout(self,name,op,nxt,blocks,target,rows,keys=()):
+        self.binding(name)
         packet=frame(op,nxt,blocks,target,rows,keys);cap=MAX_OUT+17
         initial=(packet,b'\xa5'*cap,b'\x6b'*32)
         buffers=[ctypes.create_string_buffer(GUARD+x+GUARD) for x in initial]
@@ -67,7 +67,11 @@ class AuthorLayoutImage:
             raise ValueError('selected author layout native refusal: '+str(status))
         require(56<=status<=MAX_OUT and out[status:]==initial[1][status:],'native output extent/padding')
         result=decode(out[:status],op)
-        self._events[name].append({'op':op,'frame_sha256':_sha(packet),'result_sha256':_sha(out[:status]),'workspace_sha256':_sha(w),'return':status})
+        event={'op':op,'frame_sha256':_sha(packet),'result_sha256':_sha(out[:status]),'workspace_sha256':_sha(w),'return':status}
+        return result,event
+    def plan(self,name,op,nxt,blocks,target,rows,keys=()):
+        result,event=self._invoke_layout(name,op,nxt,blocks,target,rows,keys)
+        self._events[name].append(event)
         return result
     def receipt(self):
         require(self._complete and self._owner is None,'completed native owner required')
@@ -102,3 +106,52 @@ def make_layout_author_builder(base,owner):
             require(self.serial+1==nxt and len(self.blocks)==blocks,'native jump state readback differs')
             self.block['term']={'op':'jump','target':'b'+str(target-1),'args':[value_pair(row)[0] for row in rows]}
     return LayoutBuilder
+
+
+class AuthorBranchLayoutImage(AuthorLayoutImage):
+    """Same explicit native owner, separate inline branch-arm observation ledger."""
+    def __init__(self,*,manifest,manifest_sha256):
+        super().__init__(manifest=manifest,manifest_sha256=manifest_sha256)
+        self._branch_events=[]
+    def plan_branch_arm(self,name,source_block,cond,side,nxt,blocks,target,rows,keys):
+        require(side in ('then','else'),'original branch arm label')
+        # Coordinates and condition are host observations only: the packet
+        # is exactly the pre-existing op4 frame, not a branch decision.
+        result,event=self._invoke_layout(name,4,nxt,blocks,target,rows,keys)
+        next_after,count_after,target_after,result_rows=result
+        require((next_after,count_after,target_after)==(nxt,blocks,target),'native arm state/target readback')
+        self._branch_events.append({**event,'function':name,'source_block':source_block,
+            'condition':cond,'side':side,'target':'b'+str(target_after-1),'next_before':nxt,
+            'block_count_before':blocks,'next_after':next_after,'block_count_after':count_after})
+        return result
+    def branch_receipt(self):
+        require(self._complete and self._owner is None,'completed native branch owner required')
+        require(len(self._branch_events)%2==0,'complete pair count')
+        for first,second in zip(self._branch_events[::2],self._branch_events[1::2],strict=True):
+            require((first['function'],first['source_block'],first['condition'],first['side'])==
+                (second['function'],second['source_block'],second['condition'],'then') and second['side']=='else','paired original arm order')
+        old_count=sum(len(rows) for rows in self._events.values())
+        return {'schema':'hepta.hia.author-inline-branch-edge-plan.v1','status':'SCOPED_NATIVE_AUTHOR_INLINE_BRANCH_EDGE',
+            'manifest_sha256':_sha(self._raw),'image_sha256':IMAGE_SHA256,'source_sha256':SOURCE_SHA256,
+            'original_layout_calls':old_count,'native_branch_arm_calls':len(self._branch_events),
+            'native_total_layout_and_branch_calls':old_count+len(self._branch_events),
+            'events':self._branch_events,'condition_or_polarity_decided_by_native':False,
+            'default_changed':False,'matching_current_cold':False,'runtime_authority':False}
+
+
+def make_branch_layout_author_builder(base,owner):
+    """Explicit extension; old layout Builder and ordinary branch helper unchanged."""
+    LayoutBuilder=make_layout_author_builder(base,owner)
+    class BranchLayoutBuilder(LayoutBuilder):
+        def branch_term(self,cond,then,otherwise,env):
+            bind=owner.binding(self.node.name)
+            rows=bind.rows(env);keys=[bind.key(k) for k in env]
+            nxt=self.serial+1;blocks=len(self.blocks);source=self.block['id']
+            def edge(side,target):
+                result=owner.plan_branch_arm(self.node.name,source,cond,side,nxt,blocks,numeric(target['id'],'b'),rows,keys)
+                next_after,count_after,target_after,out=result
+                require((next_after,count_after)==(self.serial+1,len(self.blocks)),'branch did not change SSA/block state')
+                return {'target':'b'+str(target_after-1),'args':[value_pair(row)[0] for row in out]}
+            yes=edge('then',then);no=edge('else',otherwise)
+            return {'op':'branch','cond':cond,'then':yes,'else':no}
+    return BranchLayoutBuilder
