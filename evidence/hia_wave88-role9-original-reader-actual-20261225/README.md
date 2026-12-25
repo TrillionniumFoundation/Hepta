@@ -1,0 +1,7 @@
+# W88 role9 first actual W83 observation reader
+
+Genuine fixed original W83 projection reader returned natural integer 0, PID9, elapsed 6.071829385s under unchanged 480s bound. Current result verbatim 9958cd4bca867d63679b3837fe6753bee8745d281bd9d3cbf3d762f566fb8400. Original semantic W83 observer 3,557 independently matched current direct-event contexts, 126 functions, 501 joins, 16 observed sites; nested legacy four-only label is a projection, not a claim that current five-owner fixture replayed the four-only route. No physical layout capture or whole mutation coverage. Exact current109 /149,280,174B: prior108 preserved and one new current result. Nine original readers now local natural zero; four readers and final all-through source check pending. No chronology/combined/current cold/default/whole qualification.
+
+Actual command/start/process/logs, final stage source and input pre/post, exact inventory and authority/cwd copy/custody, reviewed body/wrapper/launcher and path maps included. Independent current109 custody and genuine role10 predecessor path map included, no role10 authority. Prior current108 immutable role8 parent 2c8fce8052a6ec07369b7358c9d9501893de1a88 referenced, no prior raw substitution or duplication. Original actual current result and source bytes unchanged; only operator-path metadata normalization reversible. All originals retained.
+
+Archive 196,751B / 39 members, SHA-256 `b26aad0609ae800f0b28bd9aa98ab56c0219674c6f51463041a47c6c6ec5a582`; 1 ordered streamed part(s), no physical split copies.

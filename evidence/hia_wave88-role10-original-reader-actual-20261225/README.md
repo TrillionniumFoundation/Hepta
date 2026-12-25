@@ -1,0 +1,7 @@
+# W88 role10 first actual W85 lexical mutation reader
+
+Genuine fixed original W85 lexical mutation projection reader returned natural integer 0, PID9, elapsed 2.412179853s under unchanged 480s bound. Current result verbatim d7b87eab930a3654ac26ee0aca5fd0f5bde13f315d9ebd5c838981524b91b137. 959 selected native lexical mutation calls (450 replace,398 append,111 pop), 30 direct-before no-entry and 10 admission no-entry; original ordinary reference had zero new entries. Genuine current W83 actual result/ledger/process joined, not prior substituted. Exact current110 /149,282,037B: prior109 preserved and one new current result. Ten original readers now local natural zero; three readers and final all-through source check pending. No chronology/combined/current cold/default/whole qualification.
+
+Actual command/start/process/logs, final stage source and input pre/post, exact inventory and authority/cwd copy/custody, reviewed body/wrapper/launcher and path maps included. Independent current110 custody and genuine prospective NEW supplemental role11 prior-process map included, not historical replay or role11 approval. Prior current109 immutable role9 parent 384333d2fa68f2e1c319e965eb4a66ad08672f70 referenced, no prior raw substitution or duplication. Original actual current result and source bytes unchanged; only operator-path metadata normalization reversible. All originals retained.
+
+Archive 188,944B / 39 members, SHA-256 `6de5724a230a66e139169a1e9b3523c8be6297293bf41ffb9684152c653fcc69`; 1 ordered streamed part(s), no physical split copies.
