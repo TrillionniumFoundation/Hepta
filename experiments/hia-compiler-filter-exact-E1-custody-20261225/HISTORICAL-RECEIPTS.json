@@ -1,0 +1,960 @@
+{
+  "nested_sha256": "2c7ca72d49a10559785a2a97aa948ac0ed079eda624a0a248690e15f79b12010",
+  "original_checks": 5157,
+  "original_cli_observations": 145,
+  "original_status": "SELF_HOSTED_FIXED_CORE_PASS",
+  "relevant_original_rows": [
+    {
+      "abi_status": 0,
+      "artifact_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "case": "original-cli-E1-build",
+      "core_u32": 628650,
+      "forbidden_compiler_modules_loaded": [],
+      "format": "flat-x86-64",
+      "fresh_native_exec": true,
+      "image_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "input_bytes": 468877,
+      "input_sha256": "e05dea693c85c7e6f5a9ebbb40019bd908893520e28c1cfddbc299ed87ff153e",
+      "inspection": {
+        "bytes": 628650,
+        "dynamic_loader": false,
+        "elf_type": "ET_EXEC",
+        "entry": 4194480,
+        "interpreter": null,
+        "libc": false,
+        "machine": "EM_X86_64",
+        "program_headers": [
+          "PT_LOAD_RX",
+          "PT_GNU_STACK_RW"
+        ],
+        "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+      },
+      "limits": {
+        "address_bytes": 268435456,
+        "core_dumpable": false,
+        "cpu_seconds": 10,
+        "output_capacity": 1048576,
+        "stack_bytes": 8388608,
+        "workspace_bytes": 1048576
+      },
+      "loader_operations": "HIA-emitted static ELF; sealed exec; RW-to-RX image; fixed ABI call",
+      "native_elapsed_ns": 619015755,
+      "output_sha256": "ff16abd9ab42b019c37bc3e7253aa0bc635b12e42403c22ef1aed2267f6809b6",
+      "output_unchanged": false,
+      "produced_bytes": 628650,
+      "produced_image": "/tmp/hia24d-current/2017-cold.cold/qualification.evidence/phase-runs/cli-original/original-cli-E1-build.elf",
+      "produced_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+      "result_u64": 628650,
+      "return_encoding": "zero-extended-u32",
+      "runner_sha256": "830b80e8b1acf852cb7cb103abe453cfdd800b34d6f992e5396769cb6c7f8e30",
+      "source_sha256": "e05dea693c85c7e6f5a9ebbb40019bd908893520e28c1cfddbc299ed87ff153e",
+      "source_unchanged": true,
+      "status": "returned",
+      "successor_process_reuse": false,
+      "transport": "HIA-emitted-static-ELF-observer-v2",
+      "wall_elapsed_ns": 650413760,
+      "workspace_header": {
+        "0": 468877,
+        "1024": 126,
+        "104": 0,
+        "112": 8057,
+        "16": 0,
+        "224": 3612,
+        "24": 468877,
+        "248": 128054,
+        "40": 0,
+        "48": 2,
+        "56": 628650,
+        "64": 126,
+        "72": 125,
+        "8": 0,
+        "80": 1520,
+        "88": 1519,
+        "96": 31
+      }
+    },
+    {
+      "case": "E2",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 3212113,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20006066348907
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4665,
+            "pid": 4666,
+            "ppid": 4665,
+            "sid": 4665,
+            "start_ticks": 2000536
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20005365183298,
+            "pid": 4666
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20005365562674,
+            "pgid": 4665,
+            "pid": 4666,
+            "ppid": 4665,
+            "sid": 4665,
+            "start_ticks": 2000536
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20006066342719,
+            "pid": 4666,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20006068379394,
+            "pid": 4666,
+            "returncode": 0,
+            "start_ticks": 2000536
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "e05dea693c85c7e6f5a9ebbb40019bd908893520e28c1cfddbc299ed87ff153e",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 628650,
+        "output_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4666,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "5854cd93f84f8744e478e9f0db4c2cd657cdd59d6aa23d5254de8539b9472cff",
+        "request_sha256": "058717aca1b6e3e49f52bfa8b45c8dd370dbba65a688583243c04fd4496b5c88",
+        "returncode": 0,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4665,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "E3",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 1744358,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20007004868544
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4668,
+            "pid": 4669,
+            "ppid": 4668,
+            "sid": 4668,
+            "start_ticks": 2000613
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20006139819026,
+            "pid": 4669
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20006139889807,
+            "pgid": 4668,
+            "pid": 4669,
+            "ppid": 4668,
+            "sid": 4668,
+            "start_ticks": 2000613
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20007004828092,
+            "pid": 4669,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20007006146823,
+            "pid": 4669,
+            "returncode": 0,
+            "start_ticks": 2000613
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "e05dea693c85c7e6f5a9ebbb40019bd908893520e28c1cfddbc299ed87ff153e",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 628650,
+        "output_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4669,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "967050d0c69c23ecfb9cc910309ff1653cfa12006f1a1530fa38b61864dd2b6e",
+        "request_sha256": "041e4b21be391b12f86ba20984700f4283de317787e62646c1f28e8965a32346",
+        "returncode": 0,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4668,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "echo-compile-E1",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 1282736,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20009600402218
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4698,
+            "pid": 4700,
+            "ppid": 4698,
+            "sid": 4698,
+            "start_ticks": 2000955
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20009559433058,
+            "pid": 4700
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20009559485824,
+            "pgid": 4698,
+            "pid": 4700,
+            "ppid": 4698,
+            "sid": 4698,
+            "start_ticks": 2000955
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20009600398443,
+            "pid": 4700,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20009601205565,
+            "pid": 4700,
+            "returncode": 0,
+            "start_ticks": 2000955
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "07187ea89228a7dce70a0f4baaa9c54312c27b4e80ef5350686b1e9a8ef715a2",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 839,
+        "output_sha256": "46d312746aa18955f848f0ad4ff7dd4e309cce5a11d2f7781683ff32e21c9f1a",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4700,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "73aa137eb457a7e9bc4bb1c28106531404c85e2f2ac3b2aa24cda6f124f6093d",
+        "request_sha256": "79cab855b79a601ab079dad2f1989096138d4441699edbbf604b5b631d410213",
+        "returncode": 0,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4698,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "empty",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 927680,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20010259358295
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4715,
+            "pid": 4717,
+            "ppid": 4715,
+            "sid": 4715,
+            "start_ticks": 2001020
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010208708630,
+            "pid": 4717
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010208749211,
+            "pgid": 4715,
+            "pid": 4717,
+            "ppid": 4715,
+            "sid": 4715,
+            "start_ticks": 2001020
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20010259354364,
+            "pid": 4717,
+            "si_code": 1,
+            "si_status": 2
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20010259988437,
+            "pid": 4717,
+            "returncode": 2,
+            "start_ticks": 2001020
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4717,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "1897c4bb87704843441409f2a85610b5a71f4f33fc5442acf2db2ae2e0fbcf2d",
+        "request_sha256": "adc27133356a6696e26660871b277b7aed329e44cc01a029e87a9b6095600b21",
+        "returncode": 2,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4715,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "bad-header",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 779697,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20010387009739
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4719,
+            "pid": 4722,
+            "ppid": 4719,
+            "sid": 4719,
+            "start_ticks": 2001032
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010325905772,
+            "pid": 4722
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010326052953,
+            "pgid": 4719,
+            "pid": 4722,
+            "ppid": 4719,
+            "sid": 4719,
+            "start_ticks": 2001032
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20010387005977,
+            "pid": 4722,
+            "si_code": 1,
+            "si_status": 2
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20010387544756,
+            "pid": 4722,
+            "returncode": 2,
+            "start_ticks": 2001032
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "2f05d4b689d270cafb02285f35f44866f7dc8a2d368a3f9d1124373eeab31fb1",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4722,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "c98440930f1d015e74e3675eeea18162ade778f7de9bb762062a0d2b0fa3f43f",
+        "request_sha256": "6fb06d7062384561f88eca62e993a631ce79c82f1a7030eb1685d6da33f41c67",
+        "returncode": 2,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4719,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "bad-utf8",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 910302,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20010498747327
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4724,
+            "pid": 4726,
+            "ppid": 4724,
+            "sid": 4724,
+            "start_ticks": 2001045
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010458132558,
+            "pid": 4726
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010458190610,
+            "pgid": 4724,
+            "pid": 4726,
+            "ppid": 4724,
+            "sid": 4724,
+            "start_ticks": 2001045
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20010498743369,
+            "pid": 4726,
+            "si_code": 1,
+            "si_status": 2
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20010499406029,
+            "pid": 4726,
+            "returncode": 2,
+            "start_ticks": 2001045
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4726,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "33ebf27ea0c22871df467936478b3a4aa16cdfba42e5496564422cdfd2b3b66c",
+        "request_sha256": "f5a48df2f988b8d3bbebd263510997739f9c1c57cc1aa370f858644c22e442c5",
+        "returncode": 2,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4724,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "argument",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 870462,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20010618059699
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4727,
+            "pid": 4729,
+            "ppid": 4727,
+            "sid": 4727,
+            "start_ticks": 2001056
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010566979862,
+            "pid": 4729
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010567027262,
+            "pgid": 4727,
+            "pid": 4729,
+            "ppid": 4727,
+            "sid": 4727,
+            "start_ticks": 2001056
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20010618055089,
+            "pid": 4729,
+            "si_code": 1,
+            "si_status": 64
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20010618634393,
+            "pid": 4729,
+            "returncode": 64,
+            "start_ticks": 2001056
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4729,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "808739edddc1cff67e5c7e0af10bc09363ff0978289077ce2a7c1f0736c53580",
+        "request_sha256": "9e004c761c83f19f0f91a0639085d8cb0660e55016ea4acac401d3387fbb94d5",
+        "returncode": 64,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4727,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "input-overflow",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 1510443,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20010739545281
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4730,
+            "pid": 4731,
+            "ppid": 4730,
+            "sid": 4730,
+            "start_ticks": 2001068
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010688808761,
+            "pid": 4731
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010688910207,
+            "pgid": 4730,
+            "pid": 4731,
+            "ppid": 4730,
+            "sid": 4730,
+            "start_ticks": 2001068
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20010739541355,
+            "pid": 4731,
+            "si_code": 1,
+            "si_status": 3
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20010740458475,
+            "pid": 4731,
+            "returncode": 3,
+            "start_ticks": 2001068
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "9d78de4e5b12fc166bed811cd230621ea1e1e353553fe31b92a73bfbf45d68ee",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4731,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "be0d5e667aa4deeb1d0284a7473c8c1f351fea1102f6420071bacb7ddd6aadd8",
+        "request_sha256": "fd5e5b2eacdfe8e0104d0fa2acda8c25a03460fa8bfb9e2b81361c38b6f51b3d",
+        "returncode": 3,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "QUALIFICATION_FAILED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4730,
+        "supervisor_returncode": 1,
+        "timed_out": false
+      }
+    },
+    {
+      "case": "input-exact-limit",
+      "native": {
+        "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 2870353,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 20011120704275
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 4733,
+            "pid": 4734,
+            "ppid": 4733,
+            "sid": 4733,
+            "start_ticks": 2001082
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 20010822342028,
+            "pid": 4734
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 20010822410665,
+            "pgid": 4733,
+            "pid": 4734,
+            "ppid": 4733,
+            "sid": 4733,
+            "start_ticks": 2001082
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 20011120698670,
+            "pid": 4734,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 20011123317970,
+            "pid": 4734,
+            "returncode": 0,
+            "start_ticks": 2001082
+          }
+        ],
+        "executable_inspection": {
+          "bytes": 628650,
+          "dynamic_loader": false,
+          "elf_type": "ET_EXEC",
+          "entry": 4194480,
+          "interpreter": null,
+          "libc": false,
+          "machine": "EM_X86_64",
+          "program_headers": [
+            "PT_LOAD_RX",
+            "PT_GNU_STACK_RW"
+          ],
+          "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+        },
+        "executable_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+        "input_sha256": "281063a0480e54f763139ee8256b9ca6eb3fc0bc34a354343b7a52b9570de833",
+        "interrupted_signals": [],
+        "native_execution": "execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency",
+        "output_bytes": 297,
+        "output_sha256": "7f431e4cb7139c79da8b6063ee4f31c75b82b2c4869b0f7682c13c90b4b2ac36",
+        "parent_pid": 4578,
+        "platform": "linux",
+        "qualification_pid": 4734,
+        "qualification_seconds": 15,
+        "qualification_started": true,
+        "receipt_sha256": "8dd75db460c73b394151a87b198403d9a9583428ef3d1d65cec2d84cbf6e1eba",
+        "request_sha256": "3239ff62c2bef725e6aba683274e6bb4c02388ee7817e4d6e18e20aac61f5d63",
+        "returncode": 0,
+        "runtime_path": "/usr/bin:/bin",
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "stderr_hex": "",
+        "stdin_mode": "ordinary",
+        "subreaper_enabled": true,
+        "supervisor_pid": 4733,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      }
+    }
+  ],
+  "source": "original #2019 evidence exact nested report"
+}
