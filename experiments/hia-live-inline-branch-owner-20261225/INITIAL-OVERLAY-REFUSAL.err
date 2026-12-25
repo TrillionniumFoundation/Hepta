@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "branch://live-delta/tools/qualify_hia_author_inline_branch_api.py", line 118, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "branch://live-delta/tools/qualify_hia_author_inline_branch_api.py", line 54, in main
+    eight=gen.document_native_eight_owner(**opts)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "branch://live-delta/tools/generate_hia_selfhost.py", line 2673, in document_native_eight_owner
+    admit_layout(layout_manifest,layout_manifest_sha256)
+  File "branch://live-delta/hepta/hia_author_layout_native.py", line 25, in _admit
+    require(_sha(regular_bytes(SOURCE,1<<20))==SOURCE_SHA256,'exact source differs')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "wave21://source/hepta/hia_native_admission_io.py", line 302, in regular_bytes
+    return _ADMISSION.regular_bytes(path, limit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "wave21://source/hepta/hia_native_admission_io.py", line 252, in regular_bytes
+    descriptor = self._ops[_OPEN](path, _OPEN_FLAGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'branch://live-delta/hepta/hia_author_layout.hepta'
