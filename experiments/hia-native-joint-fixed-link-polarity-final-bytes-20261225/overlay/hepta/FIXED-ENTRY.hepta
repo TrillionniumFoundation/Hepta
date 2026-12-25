@@ -1,0 +1,27 @@
+hia-asm.v1 hepta.hia.program.v9 author_fixed_json_tool
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = buffer.len(v0)
+  v4:usize = const() {"value":8}
+  v5:bool = compare.ge(v3,v4)
+  branch v5 b1(v0,v1,v2) b4()
+block b1(v6:readbuf,v7:mutbuf,v8:mutbuf)
+  v9:usize = const() {"value":0}
+  v10:u64 = buffer.load.u64.le(v6,v9)
+  v11:u64 = const() {"value":3544427800909924680}
+  v12:bool = compare.eq(v10,v11)
+  branch v12 b2(v6,v7,v8) b3(v6,v7,v8,v10)
+block b2(v13:readbuf,v14:mutbuf,v15:mutbuf)
+  v16:u32 = call(v13,v14,v15) {"function":"env_render"}
+  ret(v16)
+block b3(v17:readbuf,v18:mutbuf,v19:mutbuf,v20:u64)
+  v21:u64 = const() {"value":3544414615528098120}
+  v22:bool = compare.eq(v20,v21)
+  branch v22 b5(v17,v18,v19) b4()
+block b4()
+  v23:u32 = const() {"value":4294967295}
+  ret(v23)
+block b5(v24:readbuf,v25:mutbuf,v26:mutbuf)
+  v27:u32 = call(v24,v25,v26) {"function":"op_render"}
+  ret(v27)
+end
