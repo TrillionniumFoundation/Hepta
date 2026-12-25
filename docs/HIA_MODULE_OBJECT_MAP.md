@@ -64,3 +64,42 @@ integer module index and re-admits its complete actual primitive projection.
 The typed workspace and this original primitive map remain unchanged.
 See [composite origins](HIA_COMPOSITE_ORIGINS.md) for the exact structural,
 normalization and object binding, shared-helper rules and refusal boundaries.
+
+## Local instruction lookup in a loaded scalar-call image
+
+For primitive assembly on Linux x86-64,
+`hepta.hia_loaded_source_map.locate_loaded_scalar_call_instruction` joins an
+original v1 or v2 operation to a sampled instruction address in a current
+direct-backend shared library. The separate module API above still ends at
+ET_REL. This lookup accepts only the default machine plan and the
+[original Safe Core scalar-call profile](HIA_SAFE_CORE_SCALAR_CALLS_V1.md).
+
+Validate the supplied object and final ELF with the independent checker before
+loading. Keep the sealed file descriptor, library and resolved export alive
+throughout the observation. Pass an instruction PC from that exact instance.
+
+```python
+from hepta.hia_loaded_source_map import locate_loaded_scalar_call_instruction
+
+location = locate_loaded_scalar_call_instruction(
+    source, object_bytes, shared_bytes, sealed_fd, entry, pc,
+    source_name="original.hepta",
+)
+print(location["path"], location["source"], location["linked_location"])
+```
+
+The emitter recovers operation ranges and must reproduce the entire supplied
+object. The independent checker then validates the original Core against the
+supplied object and final ELF, including call displacements. The loaded-image
+observer checks the resolved entry, sealed file and actual executable segment.
+The PC selects a single half-open range only after these checks. Object and
+linked byte hashes can differ at call operands. Entry-relative offsets are
+signed. Absolute process addresses are omitted from the result.
+
+A PC inside the wrapper, prologue, terminator or padding has no operation
+mapping. There is no nearest-symbol fallback or return-address adjustment.
+Two source spellings with identical object bytes can have different source
+positions. The result identifies the submitted spelling and a point-in-time
+observation. It cannot establish historical authorship, constrain a later
+mapping change, invoke code, or authorize a deployment. Resource operations,
+recursive calls, other producers and other targets remain outside this API.

@@ -16,6 +16,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_loaded_source_map import locate_loaded_scalar_call_instruction as locate
+from hepta.hia_program_native import emit_assembly_machine_with_map
+from hepta.hia_source_map import MachineSourceMapRejected
 from hepta.hia_program import verify_program
 from hepta.hia_program_native import compile_program_machine, emit_program_machine
 from hepta.hia_safe_core import (ARTIFACT_OBLIGATIONS, SCALAR_CALL_LAYOUT, SafeCoreRejected,
@@ -37,6 +41,14 @@ AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x8
 
 
 class ScalarCallLoadedSourceTests(unittest.TestCase):
+    def test_pc_is_not_coerced_and_buffers_are_immutable(self):
+        for pc in (True, False, 0, -1, 1 << 64, None, "5"):
+            with self.subTest(pc=pc), self.assertRaisesRegex(MachineSourceMapRejected, "address"):
+                locate("unused", b"x", b"y", -1, None, pc)
+        for obj, final in ((bytearray(b"x"), b"y"), (b"x", bytearray(b"y")), (b"", b"y")):
+            with self.assertRaisesRegex(MachineSourceMapRejected, "immutable ELF"):
+                locate("unused", obj, final, -1, None, 1)
+
     def test_exact_source_qualification_refuses_selected_native_admission(self):
         self.assertFalse(reference_admission()["native_manifest_selected"])
         with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "not-opened-control"}), \
@@ -118,6 +130,72 @@ class ScalarCallLoadedTests(unittest.TestCase):
     def validate(self, case, descriptor, entry, **kwargs):
         return validate_loaded_scalar_call_artifact(
             case["raw"], case["object"], case["final"], descriptor, entry, **kwargs)
+
+    @contextmanager
+    def loaded(self, shape="repeated"):
+        with self.load("scalar_calls_" + shape) as (case, fd, entry):
+            source = render_assembly(case["checked"])
+            if shape == "repeated":
+                source = "# 入口\n" + source.replace("hia-asm.v1", "hia-asm.v2")
+            source = source.replace("\n", "\r\n").encode()
+            image, mapping = emit_assembly_machine_with_map(source)
+            self.assertEqual(image.object_bytes, case["object"])
+            address = ctypes.cast(entry, ctypes.c_void_p).value
+            base = address - case["validation"]["image_binding"]["entry_offset"]
+            yield (source, case["object"], case["final"], fd, entry), base, mapping, case["validation"]
+
+    def test_original_source_and_linked_call_operands_at_both_edges(self):
+        for case in ("repeated", "depth4"):
+            with self.subTest(case=case), self.loaded(case) as (args, base, mapping, checked):
+                source, obj, final, fd, entry = args
+                binding = checked["image_binding"]
+                rows = [node for node in mapping["nodes"] if node["locations"]]
+                for row in (rows[0], rows[-1]):
+                    loc = row["locations"][0]
+                    start, end = loc["section_offset_start"], loc["section_offset_end"]
+                    for offset in (start, end - 1):
+                        result = locate(*args, base + offset, source_name="original.hepta")
+                        self.assertEqual(row["path"], result["path"])
+                        self.assertEqual(result["source_sha256"], sha256(source).hexdigest())
+                        self.assertEqual(result["source"], row["source"])
+                        self.assertEqual(result["object_location"], loc)
+                        linked = result["linked_location"]
+                        self.assertEqual(linked["pc_offset_in_operation"], offset - start)
+                        self.assertEqual(linked["entry_relative_start"], start - binding["entry_offset"])
+                        self.assertEqual(linked["entry_relative_end"], end - binding["entry_offset"])
+                        lo = binding["linked_text_file_offset"] + start
+                        hi = binding["linked_text_file_offset"] + end
+                        self.assertEqual((linked["file_offset_start"], linked["file_offset_end"]), (lo, hi))
+                        self.assertEqual(linked["bytes_sha256"], sha256(final[lo:hi]).hexdigest())
+                        self.assertFalse(result["mapping_grants_admission"])
+                        self.assertFalse(result["native_function_invoked"])
+                        if row is rows[0]:
+                            self.assertTrue(linked["resolved_rel32_text_offsets"])
+                            self.assertNotEqual(linked["bytes_sha256"], loc["bytes_sha256"])
+                os.fstat(fd)
+
+    def test_unmapped_prefix_wrapper_and_outside_addresses_do_not_round_to_an_operation(self):
+        with self.loaded() as (args, base, mapping, checked):
+            address = ctypes.cast(args[4], ctypes.c_void_p).value
+            for pc in (base - 1, base, address, base + mapping["machine_text_bytes"]):
+                with self.subTest(pc=pc), self.assertRaises(MachineSourceMapRejected):
+                    locate(*args, pc)
+
+    def test_different_image_or_descriptor_and_changed_source_are_not_locations(self):
+        with self.loaded() as (args, base, mapping, checked):
+            source, obj, final, fd, entry = args
+            pc = base + mapping["nodes"][0]["locations"][0]["section_offset_start"]
+            with self.assertRaisesRegex(MachineSourceMapRejected, "object differs"):
+                locate(source.replace(b'"value":1', b'"value":2'), obj, final, fd, entry, pc)
+            with self.assertRaisesRegex(MachineSourceMapRejected, "object differs"):
+                locate(source, obj + b"x", final, fd, entry, pc)
+            with self.assertRaises(ValueError):
+                locate(source, obj, final[:128], fd, entry, pc)
+            with self.loaded("depth4") as (other, _, _, _):
+                with self.assertRaises(SafeCoreLoadedRejected):
+                    locate(source, obj, final, other[3], entry, pc)
+                with self.assertRaises(MachineSourceMapRejected):
+                    locate(*other, pc)
 
     def test_fresh_models_bind_both_real_call_shapes_before_and_after_normal_execution(self):
         for name, _, _ in CASES:
