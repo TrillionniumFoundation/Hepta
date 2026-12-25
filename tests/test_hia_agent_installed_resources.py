@@ -20,6 +20,7 @@ SDIST_SUPPORT_FILES=(
     'docs/HIA_SOURCE_SCALAR_CALLS.md',
     'docs/HIA_SOURCE_SCALAR_CALLS_LOADED.md',
     'docs/HIA_SOURCE_U32_CALLS.md',
+    'docs/HIA_SOURCE_U32_CALLS_LOADED.md',
 )
 # An explicit source filename need not be the Python bridge's module name.
 SINGLE_SOURCE_BINDINGS={

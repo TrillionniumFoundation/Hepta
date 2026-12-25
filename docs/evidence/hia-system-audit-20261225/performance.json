@@ -1,0 +1,241 @@
+{
+  "schema": "hepta.audit.affine-current-main-summary.v1",
+  "source_head": "62649f3b05e84ef1309837de52958ca6df8fb923",
+  "started_at": "2026-12-25T13:37:56.447675+00:00",
+  "finished_at": "2026-12-25T13:38:01.055885+00:00",
+  "original_report_sha256": "8f21e51e0fa62fca70ef1299428e33a7e61b91481a7a8cddecaaaf031e4ff3da",
+  "original_archive_sha256": "ca61a991a442f7c7125a4d2ce057f139149a76ce1b93cbaa054a2d3e622809c2",
+  "original_archive_bytes": 405356,
+  "original_archive_manifest_top_level_files_verified": 60,
+  "source_stable": true,
+  "source_files_verified": 309,
+  "source_manifest_sha256": "d4c26dd78d5febbf1b25b5ada6b31809297651b846ab3ed5282535224e4e13ac",
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "environment": {
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+    "python": "3.14.4",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+    "rust_flags": [
+      "--edition=2021",
+      "--crate-name=hia_affine_benchmark",
+      "--crate-type=cdylib",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "lto=fat",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "panic=abort",
+      "-C",
+      "target-cpu=x86-64"
+    ],
+    "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "cpu_affinity": 31
+  },
+  "semantic_domain": "u8 affine(x)=(3*x+1) modulo256; all256 inputs compared before timing for every actual loaded image",
+  "timing_protocol": {
+    "rounds": 31,
+    "calls_per_variant_round": 2000000,
+    "warmup_calls_each_measurement": 200000,
+    "order": "deterministically shuffled each round; seed764391",
+    "driver": "same unresolved function-pointer ABI call loop for all variants",
+    "clock": "CLOCK_MONOTONIC_RAW",
+    "cpu": 31
+  },
+  "variants": [
+    {
+      "label": "hia_add_canonical",
+      "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+      "text_bytes": 261,
+      "object_bytes": 1040,
+      "artifact_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+      "build_and_readback_elapsed_ns": "29174940",
+      "plan_profile": null,
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 2.905652,
+      "min_ns_per_call": 2.8894715,
+      "max_ns_per_call": 3.000542,
+      "paired_median_ratio_to_cpp": 2.0128039555225192,
+      "paired_median_ratio_to_rust": 2.0120871548207475,
+      "paired_ratio_bootstrap_95_percent": [
+        2.010537751825872,
+        2.0170268979808816
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        2.0095286068955605,
+        2.0144087535511854
+      ]
+    },
+    {
+      "label": "hia_mul_canonical",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 247,
+      "object_bytes": 1024,
+      "artifact_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+      "build_and_readback_elapsed_ns": "12718443",
+      "plan_profile": null,
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 2.703642,
+      "min_ns_per_call": 2.688287,
+      "max_ns_per_call": 2.7611865,
+      "paired_median_ratio_to_cpp": 1.872809257487418,
+      "paired_median_ratio_to_rust": 1.8697437613935306,
+      "paired_ratio_bootstrap_95_percent": [
+        1.8684068315135196,
+        1.8752978650638377
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        1.8672107253927817,
+        1.8737361519460247
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v3",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 236,
+      "object_bytes": 1016,
+      "artifact_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+      "build_and_readback_elapsed_ns": "13978947",
+      "plan_profile": "v3",
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 2.696737,
+      "min_ns_per_call": 2.6734365,
+      "max_ns_per_call": 2.779107,
+      "paired_median_ratio_to_cpp": 1.8684086653302145,
+      "paired_median_ratio_to_rust": 1.8690645770686076,
+      "paired_ratio_bootstrap_95_percent": [
+        1.8657426510121662,
+        1.8721779559997527
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        1.8651540864039284,
+        1.8722283841580496
+      ]
+    },
+    {
+      "label": "hia_mul_explicit_v4",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 205,
+      "object_bytes": 984,
+      "artifact_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+      "build_and_readback_elapsed_ns": "15928666",
+      "plan_profile": "v4",
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 2.687437,
+      "min_ns_per_call": 2.6740765,
+      "max_ns_per_call": 2.8409365,
+      "paired_median_ratio_to_cpp": 1.8624030913755913,
+      "paired_median_ratio_to_rust": 1.8617790841218755,
+      "paired_ratio_bootstrap_95_percent": [
+        1.8603876090876708,
+        1.8664508589038182
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        1.860355252292158,
+        1.8640917088724493
+      ]
+    },
+    {
+      "label": "hia_leaf_v1",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 47,
+      "object_bytes": 704,
+      "artifact_sha256": "acc4d05c2113ccd7532485787f88e42f3d92d02b875fb16505fd36a103aeeba9",
+      "build_and_readback_elapsed_ns": "46825773",
+      "plan_profile": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1",
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 1.443121,
+      "min_ns_per_call": 1.4375805,
+      "max_ns_per_call": 1.507731,
+      "paired_median_ratio_to_cpp": 1.00014227314217,
+      "paired_median_ratio_to_rust": 0.9993550472063835,
+      "paired_ratio_bootstrap_95_percent": [
+        0.9990826932955612,
+        1.001177671895068
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        0.9988949066557603,
+        1.0003370077602118
+      ]
+    },
+    {
+      "label": "hia_leaf_v2",
+      "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+      "text_bytes": 38,
+      "object_bytes": 696,
+      "artifact_sha256": "660ea9a7593cad74e41f3a85a68f9c1adf6e5d5c92f635046b8f784f2e3cdcc6",
+      "build_and_readback_elapsed_ns": "46479085",
+      "plan_profile": "hepta.hia.pure-u8-sysv-leaf.x86_64.v2",
+      "independent_machine_refinement_performed": true,
+      "median_ns_per_call": 1.444391,
+      "min_ns_per_call": 1.439161,
+      "max_ns_per_call": 1.484236,
+      "paired_median_ratio_to_cpp": 1.0007665209733185,
+      "paired_median_ratio_to_rust": 1.0000274793973218,
+      "paired_ratio_bootstrap_95_percent": [
+        0.9997047762342783,
+        1.0016777581269007
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        0.9988327651243654,
+        1.001396671336135
+      ]
+    },
+    {
+      "label": "rust_o3_lto",
+      "artifact_sha256": "d5649daa821ea8fb5de6d65672d6af83fc31bf6b398390c739362bbc5b34a033",
+      "median_ns_per_call": 1.4438605,
+      "min_ns_per_call": 1.437401,
+      "max_ns_per_call": 1.501181,
+      "paired_median_ratio_to_cpp": 1.0002317242640588,
+      "paired_median_ratio_to_rust": 1.0,
+      "paired_ratio_bootstrap_95_percent": [
+        0.9996607565613317,
+        1.001421994394074
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "label": "cpp_gcc_o3_lto",
+      "artifact_sha256": "11a11eab987a5929ac1de1f3b683da6f44d0299feeb52b130d11324a38576152",
+      "median_ns_per_call": 1.443526,
+      "min_ns_per_call": 1.437376,
+      "max_ns_per_call": 1.453696,
+      "paired_median_ratio_to_cpp": 1.0,
+      "paired_median_ratio_to_rust": 0.9997683294196358,
+      "paired_ratio_bootstrap_95_percent": [
+        1.0,
+        1.0
+      ],
+      "paired_ratio_to_rust_bootstrap_95_percent": [
+        0.9985800248026963,
+        1.0003393585638345
+      ]
+    }
+  ],
+  "limitations": [
+    "One small scalar ABI microbenchmark; not whole programs or a language-wide ranking.",
+    "The host CPU is pinned but not reserved; frequency and co-tenancy are uncontrolled.",
+    "HIA actual final ELF independently SMT-checked under its finite model; full-RAX sealed pre-timing observations cover 1024 high/low-bit cases. Timing driver separately checks all256 inputs. This is not a proof of full ISA or compiler correctness.",
+    "Leaf v1/v2 are explicit standalone producer profiles; no MCP/default producer selects them.",
+    "Build, search, model, proof and deployment costs are not included in ns-per-call.",
+    "GCC and Rust comparison uses the same C uint8 ABI; complete-RAX normalization is additionally proved/observed for HIA but is not required from the C/Rust narrow ABI."
+  ],
+  "independent_readback": {
+    "timing_rows_recomputed": 248,
+    "medians_recomputed": 8,
+    "independent_proof_reports_checked": 6,
+    "method": "affine composition by exponentiation; paired raw CSV medians; original five solver outcomes and manifest digests"
+  },
+  "harness_adaptation": {
+    "original_path": "docs/evidence/hia-audit-20261211/leaf-affine/run.py",
+    "changed_expected_head_from": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+    "changed_expected_head_to": "62649f3b05e84ef1309837de52958ca6df8fb923",
+    "timing_protocol_changed": false
+  }
+}
