@@ -1,0 +1,2376 @@
+{
+  "comparative_ratio_direction": "reference elapsed / HIA elapsed; >1 favors HIA",
+  "cpu_ns": {
+    "both_references_both_runs": {
+      "losses": [
+        "chain11",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_32",
+        "pressure9_9",
+        "v2_all_signed_long32"
+      ],
+      "mixed_or_tied": [
+        "chain10",
+        "chain12",
+        "chain16",
+        "cmp_dead_overwrite_s_32",
+        "cmp_dead_overwrite_s_9",
+        "cmp_dead_overwrite_u_16",
+        "cmp_dead_overwrite_u_9",
+        "dead_tail12",
+        "dead_tail16",
+        "dead_tail24",
+        "dead_tail32",
+        "dead_tail9",
+        "pressure7_12",
+        "pressure7_16",
+        "pressure7_24",
+        "pressure9_24",
+        "right_reuse_32",
+        "right_reuse_9",
+        "signedness_32_7_0",
+        "signedness_32_7_1",
+        "signedness_32_8_0",
+        "signedness_32_8_1",
+        "signedness_9_7_0",
+        "signedness_9_8_0",
+        "signedness_9_8_1",
+        "v2_explicit_ret_name9"
+      ],
+      "wins": [
+        "cmp_dead_overwrite_u_32",
+        "signedness_9_7_1"
+      ]
+    },
+    "cpp": {
+      "consistent_loss": [
+        "chain11",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain16",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "dead_tail9",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_32",
+        "pressure9_9",
+        "signedness_32_7_0",
+        "signedness_32_8_1",
+        "v2_all_signed_long32"
+      ],
+      "consistent_win": [
+        "chain10",
+        "cmp_dead_overwrite_u_16",
+        "cmp_dead_overwrite_u_32",
+        "dead_tail32",
+        "pressure9_24",
+        "right_reuse_32",
+        "signedness_32_8_0",
+        "signedness_9_7_1",
+        "signedness_9_8_1"
+      ],
+      "geometric_mean_of_graph_medians": [
+        0.8766027142371968,
+        0.8610516750016306
+      ],
+      "median_run_to_run_absolute_log_ratio_change": 0.04927890284025504,
+      "transition_counts": {
+        "loss_loss": 33,
+        "loss_win": 10,
+        "win_loss": 5,
+        "win_win": 9
+      }
+    },
+    "families": {
+      "chain": {
+        "both_comparators_both_runs_loss_count": 21,
+        "count": 24,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.6896354506211865,
+            0.6982424672080692
+          ],
+          "rust": [
+            0.735033742720207,
+            0.7113435098887255
+          ]
+        }
+      },
+      "cmp_dead_overwrite": {
+        "both_comparators_both_runs_loss_count": 1,
+        "count": 6,
+        "median_per_graph_ratio": {
+          "cpp": [
+            1.0032490233709215,
+            1.0437641909567374
+          ],
+          "rust": [
+            0.9562316585046995,
+            0.9066016218520379
+          ]
+        }
+      },
+      "dead_tail": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 5,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9932072706200425,
+            1.002212701923893
+          ],
+          "rust": [
+            1.0027386297848084,
+            1.0004010465923143
+          ]
+        }
+      },
+      "pressure": {
+        "both_comparators_both_runs_loss_count": 6,
+        "count": 10,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9812932602605245,
+            0.9847326487634236
+          ],
+          "rust": [
+            0.847554113703664,
+            0.8550449302655277
+          ]
+        }
+      },
+      "right_reuse": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 2,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9653118375603218,
+            1.0085480073141195
+          ],
+          "rust": [
+            0.9690339568099403,
+            1.066436987545333
+          ]
+        }
+      },
+      "signedness": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 8,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9949554666545275,
+            1.0216321055690958
+          ],
+          "rust": [
+            1.0023083437631097,
+            1.0003079974499827
+          ]
+        }
+      },
+      "v2_": {
+        "both_comparators_both_runs_loss_count": 1,
+        "count": 2,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.8043529141571855,
+            0.6884135459397993
+          ],
+          "rust": [
+            0.8543111472544531,
+            0.751593278686189
+          ]
+        }
+      }
+    },
+    "rust": {
+      "consistent_loss": [
+        "chain10",
+        "chain11",
+        "chain12",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "cmp_dead_overwrite_s_32",
+        "cmp_dead_overwrite_s_9",
+        "cmp_dead_overwrite_u_16",
+        "dead_tail16",
+        "pressure7_12",
+        "pressure7_16",
+        "pressure7_24",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_24",
+        "pressure9_32",
+        "pressure9_9",
+        "signedness_9_8_1",
+        "v2_all_signed_long32",
+        "v2_explicit_ret_name9"
+      ],
+      "consistent_win": [
+        "cmp_dead_overwrite_u_32",
+        "dead_tail12",
+        "dead_tail24",
+        "signedness_32_8_1",
+        "signedness_9_7_0",
+        "signedness_9_7_1"
+      ],
+      "geometric_mean_of_graph_medians": [
+        0.8476471085984963,
+        0.8335877649663082
+      ],
+      "median_run_to_run_absolute_log_ratio_change": 0.060190606290282105,
+      "transition_counts": {
+        "loss_loss": 41,
+        "loss_win": 6,
+        "win_loss": 4,
+        "win_win": 6
+      }
+    }
+  },
+  "graph_rows": [
+    {
+      "family": "chain",
+      "graph": "chain10",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0057086504429613,
+            1.0508871482399946
+          ],
+          "rust": [
+            0.9545128982546451,
+            0.9225657474708427
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0060585107796718,
+            1.0508813329487006
+          ],
+          "rust": [
+            0.95528000747007,
+            0.9229614252263763
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 58,
+        "rust": 41,
+        "spill": 123
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain11",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9717876438822206,
+            0.9281041637151932
+          ],
+          "rust": [
+            0.9139000466423268,
+            0.8949252400137875
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9701835665794702,
+            0.9279901700462465
+          ],
+          "rust": [
+            0.9135871885819229,
+            0.8963914935028018
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 68,
+        "rust": 45,
+        "spill": 133
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain12",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.996559111358223,
+            1.0346430698641313
+          ],
+          "rust": [
+            0.7892675396310223,
+            0.8344346624620501
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9969245411155228,
+            1.0350700143432974
+          ],
+          "rust": [
+            0.7897650101903939,
+            0.8348968868630648
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 78,
+        "rust": 48,
+        "spill": 142
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain13",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.8728175136319898,
+            0.9514722218096028
+          ],
+          "rust": [
+            0.8888368818964321,
+            0.9795877723266291
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.8728705816961699,
+            0.952260365668793
+          ],
+          "rust": [
+            0.8909029232955294,
+            0.9800286091311228
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 78,
+        "rust": 54,
+        "spill": 151
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain14",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9826738267881834,
+            0.9886357660054411
+          ],
+          "rust": [
+            0.9492035212402881,
+            0.8516868088423599
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9824767355405142,
+            0.9888078834903804
+          ],
+          "rust": [
+            0.9491242865956746,
+            0.8529402616264716
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 81,
+        "rust": 57,
+        "spill": 160
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain15",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.864192065968642,
+            0.8077611235260624
+          ],
+          "rust": [
+            0.7818853403232369,
+            0.7400124960054941
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.8642762495596001,
+            0.8078141074944734
+          ],
+          "rust": [
+            0.782338689331249,
+            0.7394752966005409
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 113,
+        "rust": 64,
+        "spill": 173
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.982980758862311,
+            0.8987216415137784
+          ],
+          "rust": [
+            0.8651829643390729,
+            1.0326503955106219
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.983140935116027,
+            0.8997239387451206
+          ],
+          "rust": [
+            0.8662603664830777,
+            1.0322194898438
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 113,
+        "rust": 68,
+        "spill": 186
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain17",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9369219087228944,
+            0.8702547180270495
+          ],
+          "rust": [
+            0.7944042525802324,
+            0.7479991634743307
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9368756950665091,
+            0.8706525201560856
+          ],
+          "rust": [
+            0.7942952097054528,
+            0.7480378216924009
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 123,
+        "rust": 71,
+        "spill": 195
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain18",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6713975826727145,
+            0.6869999118054573
+          ],
+          "rust": [
+            0.7171381634493796,
+            0.6795525647413385
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.672181258712309,
+            0.6862156880373538
+          ],
+          "rust": [
+            0.7173065281994906,
+            0.6791783986544739
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 113,
+        "rust": 78,
+        "spill": 204
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain19",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9122802414180198,
+            0.709485022610681
+          ],
+          "rust": [
+            0.7529293219910345,
+            0.6463452395242943
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9114974127552189,
+            0.709670539687434
+          ],
+          "rust": [
+            0.7522080324398523,
+            0.6466652866029494
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 137,
+        "rust": 89,
+        "spill": 214
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain20",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6751296451489128,
+            0.7362906060338889
+          ],
+          "rust": [
+            0.6321856927352889,
+            0.6101250129347597
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6750708633811054,
+            0.7372558368637945
+          ],
+          "rust": [
+            0.6321189252178672,
+            0.6101059578510828
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 140,
+        "rust": 95,
+        "spill": 223
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain21",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.765036593043095,
+            0.7493864886568886
+          ],
+          "rust": [
+            0.6774808421641669,
+            0.6351008807865955
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.7650471588466498,
+            0.7497402474225889
+          ],
+          "rust": [
+            0.6784949129495828,
+            0.6351269447821178
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 158,
+        "rust": 86,
+        "spill": 232
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain22",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6352870355166498,
+            0.6254954471483414
+          ],
+          "rust": [
+            0.6305893115469527,
+            0.6428817668077902
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6354745973211424,
+            0.6257490441557789
+          ],
+          "rust": [
+            0.6306307252075178,
+            0.643090107509156
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 193,
+        "rust": 89,
+        "spill": 241
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain23",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6875213005050589,
+            0.6140328052943038
+          ],
+          "rust": [
+            0.7734069320727552,
+            0.7131954067935766
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6874572623679286,
+            0.6139546179937398
+          ],
+          "rust": [
+            0.7734230613578712,
+            0.7129747965074114
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 132,
+        "rust": 95,
+        "spill": 254
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain24",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6856068177448403,
+            0.6269669273471409
+          ],
+          "rust": [
+            0.8771690004191275,
+            0.8213648258211883
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6857739339729325,
+            0.6273670804538402
+          ],
+          "rust": [
+            0.8771988465085072,
+            0.8215436773792575
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 113,
+        "rust": 98,
+        "spill": 267
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain25",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6917496007373141,
+            0.6356397719285016
+          ],
+          "rust": [
+            0.6816680208323678,
+            0.6706480289633538
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.691563233211276,
+            0.6349401728538488
+          ],
+          "rust": [
+            0.6825173451156594,
+            0.6711944167725551
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 112,
+        "rust": 105,
+        "spill": 276
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain26",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6523947157604382,
+            0.6051326940257237
+          ],
+          "rust": [
+            0.6952831262807699,
+            0.5980042901333182
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6524789346435023,
+            0.6059080532615073
+          ],
+          "rust": [
+            0.6955013209323236,
+            0.5977598063133134
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 129,
+        "rust": 102,
+        "spill": 285
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain27",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.671144719114822,
+            0.6028547482182423
+          ],
+          "rust": [
+            0.7154961261384438,
+            0.7094916129838745
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6707023837273677,
+            0.6031884634027773
+          ],
+          "rust": [
+            0.7148640887810034,
+            0.7095748803228027
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 127,
+        "rust": 109,
+        "spill": 295
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain28",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6257725327417805,
+            0.5404019778823084
+          ],
+          "rust": [
+            0.6994557754340338,
+            0.5341435345824657
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.626289091570404,
+            0.5406225674350729
+          ],
+          "rust": [
+            0.6994507537878142,
+            0.534810447469628
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 130,
+        "rust": 115,
+        "spill": 304
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain29",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.4635112399733037,
+            0.48917524175306465
+          ],
+          "rust": [
+            0.6595705604342197,
+            0.7143697326046587
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.4634376560133213,
+            0.4891577138923552
+          ],
+          "rust": [
+            0.6622136669062975,
+            0.714513975199615
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 174,
+        "rust": 109,
+        "spill": 313
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain30",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.5380610273958036,
+            0.4873896951041402
+          ],
+          "rust": [
+            0.6228260681353305,
+            0.5304407265004605
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.5387812898122659,
+            0.4872956807425275
+          ],
+          "rust": [
+            0.6230569380358929,
+            0.529864838536069
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 177,
+        "rust": 118,
+        "spill": 322
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain31",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6060151159617331,
+            0.5143181802339465
+          ],
+          "rust": [
+            0.5906256659842842,
+            0.5518161510035949
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6065101545881426,
+            0.5144052517565532
+          ],
+          "rust": [
+            0.5907509437118028,
+            0.5521185111086853
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 174,
+        "rust": 118,
+        "spill": 335
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.6151194475977984,
+            0.6176359209351072
+          ],
+          "rust": [
+            0.5812050474914066,
+            0.6061649890900671
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.6152607423713974,
+            0.6178954761435713
+          ],
+          "rust": [
+            0.5811259846923659,
+            0.6077978410015923
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 197,
+        "rust": 135,
+        "spill": 348
+      }
+    },
+    {
+      "family": "chain",
+      "graph": "chain9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.999182841082898,
+            0.9832450526206828
+          ],
+          "rust": [
+            0.8792765669475593,
+            0.8480986215897051
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9994296210794393,
+            0.9831776776025083
+          ],
+          "rust": [
+            0.8790829275092036,
+            0.8482367383985822
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 58,
+        "rust": 38,
+        "spill": 114
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_s_16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.999425361420371,
+            0.9020746111814035
+          ],
+          "rust": [
+            0.913140164454375,
+            0.8573620672247804
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9992425727326184,
+            0.9031398491384046
+          ],
+          "rust": [
+            0.9134002116392155,
+            0.8574369542944855
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 66,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_s_32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9300882088317065,
+            1.0286761002143745
+          ],
+          "rust": [
+            0.8302163550317356,
+            0.8950504802701624
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9293127276151126,
+            1.029967792324383
+          ],
+          "rust": [
+            0.8302661283101431,
+            0.8952658186994416
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 66,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_s_9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9383495767982267,
+            1.073578250834337
+          ],
+          "rust": [
+            0.8776270506813202,
+            0.9114407187199358
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9370528397308415,
+            1.0743593283891686
+          ],
+          "rust": [
+            0.8781006015140633,
+            0.9117724444909455
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 66,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_u_16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0535204244440424,
+            1.0588522816991004
+          ],
+          "rust": [
+            0.9993231525550239,
+            0.9996857143425928
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0537585736818504,
+            1.059094071856813
+          ],
+          "rust": [
+            0.9995236961181233,
+            0.9996563787929545
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 60,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_u_32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.019149469196854,
+            1.1157112398881244
+          ],
+          "rust": [
+            1.0080290070295053,
+            1.0400115458014385
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0192203912154312,
+            1.1160923334555202
+          ],
+          "rust": [
+            1.0083664901413232,
+            1.0415179328347337
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 60,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "cmp_dead_overwrite",
+      "graph": "cmp_dead_overwrite_u_9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0070726853214718,
+            0.9814259733766746
+          ],
+          "rust": [
+            1.2106689470638363,
+            0.9017625249841399
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.007435672547612,
+            0.9822514121786802
+          ],
+          "rust": [
+            1.2109092904462613,
+            0.9015727716715425
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 60,
+        "rust": 43,
+        "spill": 115
+      }
+    },
+    {
+      "family": "dead_tail",
+      "graph": "dead_tail12",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9857721580948867,
+            1.0204145752002862
+          ],
+          "rust": [
+            1.014368087820393,
+            1.0109592612773284
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.985816692190727,
+            1.0205409765853952
+          ],
+          "rust": [
+            1.0147087787238007,
+            1.0110242722481866
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "dead_tail",
+      "graph": "dead_tail16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.8817140934658891,
+            1.002212701923893
+          ],
+          "rust": [
+            0.888722508209241,
+            0.9988950242308116
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.8814383659767964,
+            1.0021666188897866
+          ],
+          "rust": [
+            0.888074465327541,
+            0.9988143305077675
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "dead_tail",
+      "graph": "dead_tail24",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.058148308496866,
+            0.9771246364572019
+          ],
+          "rust": [
+            1.0027386297848084,
+            1.0022460685168821
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0585489121941278,
+            0.9773387643675702
+          ],
+          "rust": [
+            1.0033094955549546,
+            1.002906684105609
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "dead_tail",
+      "graph": "dead_tail32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.000375220977924,
+            1.0873711175987064
+          ],
+          "rust": [
+            1.0663842175695253,
+            0.9999322789408203
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0002971061267028,
+            1.0894776793908645
+          ],
+          "rust": [
+            1.068228944984115,
+            0.9997726356729518
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "dead_tail",
+      "graph": "dead_tail9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9932072706200425,
+            0.9563052771198519
+          ],
+          "rust": [
+            0.9631555074359264,
+            1.0004010465923143
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9918405345821393,
+            0.9554206080746226
+          ],
+          "rust": [
+            0.9625688215092423,
+            1.0001052736606502
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure7_12",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.998425445185801,
+            1.0176001681850475
+          ],
+          "rust": [
+            0.9060571590765539,
+            0.9002753424018637
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.997948344374336,
+            1.0176760217013072
+          ],
+          "rust": [
+            0.9065991895942324,
+            0.8991517656652972
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 75,
+        "rust": 53,
+        "spill": 172
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure7_16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9935081335844445,
+            1.000128087699659
+          ],
+          "rust": [
+            0.828774915197408,
+            0.9087098403477085
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9933896393099209,
+            1.0006430473262868
+          ],
+          "rust": [
+            0.8287301900409028,
+            0.9082491953817238
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 75,
+        "rust": 53,
+        "spill": 172
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure7_24",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.033720849226814,
+            0.9937221726387697
+          ],
+          "rust": [
+            0.9069022823305979,
+            0.8819060648954614
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.034038552923973,
+            0.9927340624047096
+          ],
+          "rust": [
+            0.9076431368505287,
+            0.9157727589732574
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 75,
+        "rust": 53,
+        "spill": 172
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure7_32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9854564754909658,
+            0.9859196209025314
+          ],
+          "rust": [
+            0.8608653405110517,
+            0.9257824039529551
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9850463333993947,
+            0.9861311418572374
+          ],
+          "rust": [
+            0.8601825870039943,
+            0.9259751071421416
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 75,
+        "rust": 53,
+        "spill": 172
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure7_9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9644042542679157,
+            0.9835456766243158
+          ],
+          "rust": [
+            0.8342428868962761,
+            0.8479960510338402
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9642034210258156,
+            0.9838720755971095
+          ],
+          "rust": [
+            0.8342879274191566,
+            0.8476719370558478
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 75,
+        "rust": 53,
+        "spill": 172
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure9_12",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9510491907779338,
+            0.9336471302729759
+          ],
+          "rust": [
+            0.8896245402577054,
+            0.8039935341703113
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9508686669186546,
+            0.9336108352301125
+          ],
+          "rust": [
+            0.8897875227412853,
+            0.8039219052495676
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 111,
+        "rust": 67,
+        "spill": 208
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure9_16",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9682372947970161,
+            0.9327581043274564
+          ],
+          "rust": [
+            0.7047735567222141,
+            0.8173608742975781
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9689070833538258,
+            0.9328464825676774
+          ],
+          "rust": [
+            0.705075469345936,
+            0.8172484096318529
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 111,
+        "rust": 67,
+        "spill": 208
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure9_24",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0019092831332954,
+            1.0548699544416171
+          ],
+          "rust": [
+            0.9607230751038556,
+            0.8620938094972153
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.001817510301416,
+            1.0513171448837908
+          ],
+          "rust": [
+            0.9611080359709399,
+            0.8626160026261503
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 111,
+        "rust": 67,
+        "spill": 208
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure9_32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9674722749532116,
+            0.9397623613306119
+          ],
+          "rust": [
+            0.779953678838635,
+            0.8188429540611373
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9674349645608218,
+            0.9410800347753422
+          ],
+          "rust": [
+            0.7797127772831363,
+            0.81908514803417
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 111,
+        "rust": 67,
+        "spill": 208
+      }
+    },
+    {
+      "family": "pressure",
+      "graph": "pressure9_9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9771300450300833,
+            0.930145333783778
+          ],
+          "rust": [
+            0.8055995712644893,
+            0.8178544134987296
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9773197191557061,
+            0.929153384472339
+          ],
+          "rust": [
+            0.8055155912118881,
+            0.8172578623875864
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 111,
+        "rust": 67,
+        "spill": 208
+      }
+    },
+    {
+      "family": "right_reuse",
+      "graph": "right_reuse_32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.023004555136966,
+            1.0000533598042787
+          ],
+          "rust": [
+            1.0215760741514268,
+            0.9955722571677833
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0215058938753911,
+            1.000211293607586
+          ],
+          "rust": [
+            1.0210043105845927,
+            0.9953662618276253
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 5,
+        "rust": 5,
+        "spill": 42
+      }
+    },
+    {
+      "family": "right_reuse",
+      "graph": "right_reuse_9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9076191199836776,
+            1.0170426548239604
+          ],
+          "rust": [
+            0.9164918394684538,
+            1.1373017179228826
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9074626501838294,
+            1.0181693003251868
+          ],
+          "rust": [
+            0.9166926824282029,
+            1.1381080499763503
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 5,
+        "rust": 5,
+        "spill": 42
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_32_7_0",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9737174246032541,
+            0.9454337367105554
+          ],
+          "rust": [
+            0.989689010263014,
+            1.0089677509360295
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9730669721000377,
+            0.9447952427150721
+          ],
+          "rust": [
+            0.9899493062893487,
+            1.0085951555851287
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_32_7_1",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9851771674022733,
+            1.0430522234395865
+          ],
+          "rust": [
+            1.0200716805510814,
+            0.9629896060072389
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.984287955965257,
+            1.0430882249814455
+          ],
+          "rust": [
+            1.019941287710017,
+            0.9626394933108067
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_32_8_0",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.1187737998078058,
+            1.190857805311195
+          ],
+          "rust": [
+            0.9926998795715858,
+            1.047836740283979
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.1179290086000968,
+            1.193025303472644
+          ],
+          "rust": [
+            0.9928253808114336,
+            1.0471025020159972
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 27,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_32_8_1",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9894767874864449,
+            0.9724230517267365
+          ],
+          "rust": [
+            1.011916807954634,
+            1.0160083842564744
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9893779463282433,
+            0.9720981085506348
+          ],
+          "rust": [
+            1.0127594601168355,
+            1.0160207258783047
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 27,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_9_7_0",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0004341458226103,
+            0.9989877815553198
+          ],
+          "rust": [
+            1.0632979268052833,
+            1.0001297695506042
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.000845523506712,
+            0.9984476417061072
+          ],
+          "rust": [
+            1.06308329695794,
+            1.0002933256890059
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_9_7_1",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.1027261938870911,
+            1.0708482952621836
+          ],
+          "rust": [
+            1.0473019455619754,
+            1.0004862253493612
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.1027464306167551,
+            1.0719380265319085
+          ],
+          "rust": [
+            1.046122463422224,
+            1.0021596074032448
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 11,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_9_8_0",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.9611537502264,
+            1.000211987698605
+          ],
+          "rust": [
+            0.9412679664427832,
+            1.000054293762694
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.9610341991615635,
+            1.0004199208677305
+          ],
+          "rust": [
+            0.940705898073577,
+            1.000192456103385
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 27,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "signedness",
+      "graph": "signedness_9_8_1",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.073756913472541,
+            1.0485221928561983
+          ],
+          "rust": [
+            0.897340795144379,
+            0.9834812898974454
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0729809279760618,
+            1.0476853061380846
+          ],
+          "rust": [
+            0.8964946391212086,
+            0.9839975699615712
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 27,
+        "rust": 11,
+        "spill": 37
+      }
+    },
+    {
+      "family": "v2_",
+      "graph": "v2_all_signed_long32",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            0.5928756840244731,
+            0.5142582577489033
+          ],
+          "rust": [
+            0.7353756604643807,
+            0.6360943594154873
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            0.5930622546986476,
+            0.5144047709109341
+          ],
+          "rust": [
+            0.7354590258837224,
+            0.6362862332201004
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 447,
+        "rust": 231,
+        "spill": 440
+      }
+    },
+    {
+      "family": "v2_",
+      "graph": "v2_explicit_ret_name9",
+      "paired_median_ratio": {
+        "cpu_ns": {
+          "cpp": [
+            1.0158301442898978,
+            0.8625688341306953
+          ],
+          "rust": [
+            0.9732466340445256,
+            0.8670921979568907
+          ]
+        },
+        "wall_ns": {
+          "cpp": [
+            1.0160007167565626,
+            0.8621525191554298
+          ],
+          "rust": [
+            0.9736325548966176,
+            0.86687239250247
+          ]
+        }
+      },
+      "reported_symbol_size_bytes": {
+        "cpp": 102,
+        "rust": 54,
+        "spill": 122
+      }
+    }
+  ],
+  "n_graphs": 57,
+  "n_samples": 4104,
+  "n_timed_calls_original": 537919488,
+  "pinned_archive_and_raw_sha256": {
+    "output-repeat-report.json.gz": [
+      "8034f6c87ea63b7236df0177887f36c8487d8fa99ed04f6e9ad726d73291ff83",
+      "1fccf8a4855e3746174daa6aa2a8a7fd90da17fec91e640f8f2a7572475948ee"
+    ],
+    "output-repeat-samples.json.gz": [
+      "26592127ced4ac0eea9c0d86fe65d52d5c2a02343d636becc8f732548833e7fe",
+      "66b1b85f9a48ca440ee90c51055bb09c9ba359603daa2033065b9227af78cdc5"
+    ],
+    "output-report.json.gz": [
+      "7351bfb9e8216cda6a8669083bbcb53d9ccc0e379b5bb13b21ac63041a1acf7b",
+      "1ec2642734426b66889a8810377f08062bbbfaa9c764cb98a4a687892060195a"
+    ],
+    "output-samples.json.gz": [
+      "fecd722b6c406be13fc6419316cd3bd2fdfbdd1ce91fc9f8ed83ccb7f7ee00bb",
+      "413a8376f789b70690bf2b593575596c8a875a5e053dff6b1bd2c9c0c606ad16"
+    ]
+  },
+  "scope": "read-only descriptive analysis, 2 fixed campaigns on one host; no new native execution or performance qualification",
+  "source_commit": "c58d18731ec23383633a40832aecb19a8f9e9665",
+  "source_pr": 1978,
+  "wall_ns": {
+    "both_references_both_runs": {
+      "losses": [
+        "chain11",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_32",
+        "pressure9_9",
+        "v2_all_signed_long32"
+      ],
+      "mixed_or_tied": [
+        "chain10",
+        "chain12",
+        "chain16",
+        "cmp_dead_overwrite_s_32",
+        "cmp_dead_overwrite_s_9",
+        "cmp_dead_overwrite_u_16",
+        "cmp_dead_overwrite_u_9",
+        "dead_tail12",
+        "dead_tail16",
+        "dead_tail24",
+        "dead_tail32",
+        "dead_tail9",
+        "pressure7_12",
+        "pressure7_16",
+        "pressure7_24",
+        "pressure9_24",
+        "right_reuse_32",
+        "right_reuse_9",
+        "signedness_32_7_0",
+        "signedness_32_7_1",
+        "signedness_32_8_0",
+        "signedness_32_8_1",
+        "signedness_9_7_0",
+        "signedness_9_8_0",
+        "signedness_9_8_1",
+        "v2_explicit_ret_name9"
+      ],
+      "wins": [
+        "cmp_dead_overwrite_u_32",
+        "signedness_9_7_1"
+      ]
+    },
+    "cpp": {
+      "consistent_loss": [
+        "chain11",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain16",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "dead_tail9",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_32",
+        "pressure9_9",
+        "signedness_32_7_0",
+        "signedness_32_8_1",
+        "v2_all_signed_long32"
+      ],
+      "consistent_win": [
+        "chain10",
+        "cmp_dead_overwrite_u_16",
+        "cmp_dead_overwrite_u_32",
+        "dead_tail32",
+        "pressure9_24",
+        "right_reuse_32",
+        "signedness_32_8_0",
+        "signedness_9_7_1",
+        "signedness_9_8_1"
+      ],
+      "geometric_mean_of_graph_medians": [
+        0.87652389350764,
+        0.8612179602961832
+      ],
+      "median_run_to_run_absolute_log_ratio_change": 0.04822794110810089,
+      "transition_counts": {
+        "loss_loss": 33,
+        "loss_win": 10,
+        "win_loss": 5,
+        "win_win": 9
+      }
+    },
+    "families": {
+      "chain": {
+        "both_comparators_both_runs_loss_count": 21,
+        "count": 24,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.6895102477896022,
+            0.6979431138623939
+          ],
+          "rust": [
+            0.7347572803196715,
+            0.7112748384151071
+          ]
+        }
+      },
+      "cmp_dead_overwrite": {
+        "both_comparators_both_runs_loss_count": 1,
+        "count": 6,
+        "median_per_graph_ratio": {
+          "cpp": [
+            1.0033391226401152,
+            1.044530932090598
+          ],
+          "rust": [
+            0.9564619538786694,
+            0.906672608081244
+          ]
+        }
+      },
+      "dead_tail": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 5,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9918405345821393,
+            1.0021666188897866
+          ],
+          "rust": [
+            1.0033094955549546,
+            1.0001052736606502
+          ]
+        }
+      },
+      "pressure": {
+        "both_comparators_both_runs_loss_count": 6,
+        "count": 10,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9811830262775505,
+            0.9850016087271735
+          ],
+          "rust": [
+            0.8472352572115754,
+            0.855143969840999
+          ]
+        }
+      },
+      "right_reuse": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 2,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9644842720296103,
+            1.0091902969663864
+          ],
+          "rust": [
+            0.9688484965063978,
+            1.0667371559019878
+          ]
+        }
+      },
+      "signedness": {
+        "both_comparators_both_runs_loss_count": 0,
+        "count": 8,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.9951117349174776,
+            1.021754072924588
+          ],
+          "rust": [
+            1.0027924204641345,
+            1.0012264665461252
+          ]
+        }
+      },
+      "v2_": {
+        "both_comparators_both_runs_loss_count": 1,
+        "count": 2,
+        "median_per_graph_ratio": {
+          "cpp": [
+            0.8045314857276051,
+            0.6882786450331819
+          ],
+          "rust": [
+            0.85454579039017,
+            0.7515793128612851
+          ]
+        }
+      }
+    },
+    "rust": {
+      "consistent_loss": [
+        "chain10",
+        "chain11",
+        "chain12",
+        "chain13",
+        "chain14",
+        "chain15",
+        "chain17",
+        "chain18",
+        "chain19",
+        "chain20",
+        "chain21",
+        "chain22",
+        "chain23",
+        "chain24",
+        "chain25",
+        "chain26",
+        "chain27",
+        "chain28",
+        "chain29",
+        "chain30",
+        "chain31",
+        "chain32",
+        "chain9",
+        "cmp_dead_overwrite_s_16",
+        "cmp_dead_overwrite_s_32",
+        "cmp_dead_overwrite_s_9",
+        "cmp_dead_overwrite_u_16",
+        "dead_tail16",
+        "pressure7_12",
+        "pressure7_16",
+        "pressure7_24",
+        "pressure7_32",
+        "pressure7_9",
+        "pressure9_12",
+        "pressure9_16",
+        "pressure9_24",
+        "pressure9_32",
+        "pressure9_9",
+        "signedness_9_8_1",
+        "v2_all_signed_long32",
+        "v2_explicit_ret_name9"
+      ],
+      "consistent_win": [
+        "cmp_dead_overwrite_u_32",
+        "dead_tail12",
+        "dead_tail24",
+        "signedness_32_8_1",
+        "signedness_9_7_0",
+        "signedness_9_7_1"
+      ],
+      "geometric_mean_of_graph_medians": [
+        0.8478437740484243,
+        0.8342802453079916
+      ],
+      "median_run_to_run_absolute_log_ratio_change": 0.060001652326929125,
+      "transition_counts": {
+        "loss_loss": 41,
+        "loss_win": 6,
+        "win_loss": 4,
+        "win_win": 6
+      }
+    }
+  }
+}
