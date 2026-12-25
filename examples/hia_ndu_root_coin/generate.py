@@ -55,7 +55,7 @@ def generate(policy_path, output):
     q = Fraction(k, DRAW_COUNT)
     draws = sorted(v for v in {0, 1, k-1, k, k+1, (1<<31)-1, 1<<31, (1<<31)+1, DRAW_COUNT-2, DRAW_COUNT-1} if 0 <= v < DRAW_COUNT)
     cases = [{"function": "root_action", "arguments": [draw, threshold], "expected": {"status": "returned", "values": [1 if draw < threshold else 4]}} for threshold in (0, k) for draw in draws]
-    files = {"root_coin.core.json": encoded(root_program()), "root_coin.hia": ASSEMBLY.encode(), "baseline_k0.core.json": encoded(root_program(threshold=0)), "constant_k32.core.json": encoded(root_program(threshold=k)), "boundary_workload.json": encoded({"schema": "hepta.hia.agent.workload.v1", "cases": cases, "warmup_iterations": 0, "repetitions": 1})}
+    files = {"root_coin.core.hepta": encoded(root_program()), "root_coin.hepta": ASSEMBLY.encode(), "baseline_k0.core.hepta": encoded(root_program(threshold=0)), "constant_k32.core.hepta": encoded(root_program(threshold=k)), "boundary_workload.json": encoded({"schema": "hepta.hia.agent.workload.v1", "cases": cases, "warmup_iterations": 0, "repetitions": 1})}
     manifest = {
         "schema": "hepta.ndu.native-root-coin.parameter-contract.v1",
         "source_policy_sha256": sha256(raw).hexdigest(), "source_policy_schema": policy["schema"], "source_root_row": 0,
