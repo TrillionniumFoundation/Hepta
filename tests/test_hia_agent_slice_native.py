@@ -119,19 +119,66 @@ class AgentSliceNativeTests(unittest.TestCase):
         self.assertEqual(self.compile_receipt['forbidden_compiler_modules_loaded'],[])
 
     def test_selected_existing_edit_query_batch_CFG_control_and_snapshot_callers(self):
+        # The original editing callers select the native slicer. The explicit
+        # hosted migration contracts do not implement this native selection.
+        from hepta.hia_core_api import migrate_core
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_scalar_call_execution_scope import require_reference_selection
+        from hepta.hia_schema import SCHEMA_V7
+        from tests.test_hia_agent_entry import (
+            ExplicitMigrationEntryTests, MigrationSourceSpanTests)
+        from tests.test_hia_core_upgrade import scalar
         names = ['tests.test_hia_edit_query','tests.test_hia_edit_transitive_context',
             'tests.test_hia_edit_cfg_context','tests.test_hia_edit_control_context',
             'tests.test_hia_edit_batch','tests.test_hia_edit_batch_identity',
             'tests.test_hia_edit_snapshot_race','tests.test_hia_agent_entry']
         suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+
+        def cases(group):
+            for case in group:
+                if isinstance(case, unittest.TestSuite):
+                    yield from cases(case)
+                else:
+                    yield case
+
+        original = list(cases(suite))
+        hosted_classes = (ExplicitMigrationEntryTests, MigrationSourceSpanTests)
+        selected = [case for case in original if not isinstance(case, hosted_classes)]
+        hosted = [case for case in original if isinstance(case, hosted_classes)]
+        original_ids = [case.id() for case in original]
+        self.assertEqual(len(original_ids), len(set(original_ids)))
+        self.assertEqual([case.id() for case in (*selected, *hosted)], original_ids)
+        self.assertEqual({type(case) for case in hosted}, set(hosted_classes))
+        self.assertEqual(len(hosted), sum(unittest.defaultTestLoader.loadTestsFromTestCase(
+            case_type).countTestCases() for case_type in hosted_classes))
+        self.assertGreater(len(selected), 50)
         stream = io.StringIO()
+        require_reference_selection()
         with (patch.dict('os.environ',{'HEPTA_HIA_AGENT_SLICE_MANIFEST':str(self.manifest)}),
               patch('hepta.hia_edit_query._reference_edit_slice',side_effect=AssertionError('foreign SSA slicer')),
               patch('hepta.hia_edit_query._cfg_downstream_slice',side_effect=AssertionError('foreign CFG slicer'))):
-            result=unittest.TextTestRunner(stream=stream,verbosity=2).run(suite)
-        self.assertTrue(result.wasSuccessful(),stream.getvalue())
-        self.assertEqual(len(result.skipped),0)
-        self.assertGreater(result.testsRun,50)
+            result = unittest.TextTestRunner(stream=stream, verbosity=2).run(
+                unittest.TestSuite(selected))
+            self.assertTrue(result.wasSuccessful(), stream.getvalue())
+            self.assertEqual(result.testsRun, len(selected))
+            self.assertEqual(len(result.skipped), 0)
+            with patch('hepta.hia_core_upgrade.upgrade_core_to_v7',
+                       autospec=True, side_effect=AssertionError('selected native migration fell back')) as adapter:
+                for mapped in (False, True):
+                    with self.subTest(source_map=mapped), self.assertRaises(HIAProgramRejected) as refused:
+                        migrate_core(scalar(), adapter='upgrade_core_to_v7',
+                                     target_core_schema=SCHEMA_V7, source_map=mapped)
+                    self.assertEqual(refused.exception.code, 'E_HIA_MIGRATION_PROFILE')
+                adapter.assert_not_called()
+        # No selection is cleared to make migration succeed: the original
+        # native selection and slicer guards have ended before hosted calls.
+        require_reference_selection()
+        hosted_result = unittest.TextTestRunner(stream=stream, verbosity=2).run(
+            unittest.TestSuite(hosted))
+        self.assertTrue(hosted_result.wasSuccessful(), stream.getvalue())
+        self.assertEqual(hosted_result.testsRun, len(hosted))
+        self.assertEqual(len(hosted_result.skipped), 0)
+        self.assertEqual(result.testsRun + hosted_result.testsRun, len(original_ids))
 
     def test_random_verified_DAGs_preserve_entire_query(self):
         from hepta.hia_edit_query import prepare_edit
