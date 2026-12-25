@@ -13,7 +13,7 @@ from .hia_author_environment_join_native import plan_author_environment_join,_ad
 from .hia_author_layout_native import AuthorBranchLayoutImage,make_branch_layout_author_builder,_admit as admit_layout
 from .hia_program import verify_program
 
-def document_original_source_layout_statement_residual(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256):
+def _document_original_source_layout_statement_residual(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest=None,operation_manifest_sha256=None):
     """Exact original generated author source only. No hosted parse or fallback."""
     require(__debug__,'original author native route requires active assertions')
     require(type(source) is bytes and sha(source)==SOURCE_SHA256,'original closed author source SHA256 differs')
@@ -24,6 +24,8 @@ def document_original_source_layout_statement_residual(gen,*,source,residual_man
     from .hia_author_forwarding_native import _admit as admit_forward
     from .hia_author_constant_fold_native import _admit as admit_fold
     admit_residual(residual_manifest,residual_manifest_sha256);admit_action(action_manifest,action_manifest_sha256);admit_layout(layout_manifest,layout_manifest_sha256);admit_join(join_manifest,join_manifest_sha256);admit_totality(totality_manifest,totality_manifest_sha256);admit_memo(memo_manifest,memo_manifest_sha256);admit_expression(expression_manifest,expression_manifest_sha256);admit_liveness(liveness_manifest,liveness_manifest_sha256);admit_forward(forward_manifest,forward_manifest_sha256);admit_fold(fold_manifest,fold_manifest_sha256)
+    from .hia_author_operation_record_native import AuthorOperationRecordImage,make_operation_author_builder,_admit as admit_operation
+    if operation_manifest is not None:admit_operation(operation_manifest,operation_manifest_sha256)
     pairs={'lexer':(lexer_manifest,lexer_manifest_sha256),'header':(header_manifest,header_manifest_sha256),'statement':(statement_manifest,statement_manifest_sha256),'parser':(parser_manifest,parser_manifest_sha256),'serializer':(serializer_manifest,serializer_manifest_sha256)}
     # All fixed tuples admitted before any mapping/native call.
     captured={}
@@ -56,10 +58,11 @@ def document_original_source_layout_statement_residual(gen,*,source,residual_man
         layout=AuthorBranchLayoutImage(manifest=layout_manifest,manifest_sha256=layout_manifest_sha256)
         action=AuthorStatementActionImage(manifest=action_manifest,manifest_sha256=action_manifest_sha256,descriptor_binding=descriptor_binding,queries=queries)
         residual=AuthorResidualExpressionImage(manifest=residual_manifest,manifest_sha256=residual_manifest_sha256,receiver=residual_bindings,totality_bindings=bindings,totality_flags=flags)
+        operation=stack.enter_context(AuthorOperationRecordImage(manifest=operation_manifest,manifest_sha256=operation_manifest_sha256)) if operation_manifest is not None else None
         with memo,expr,layout,action,residual:
             LayoutBuilder=make_branch_layout_author_builder(gen.Builder,layout)
             NativeJoinBuilder=gen._make_native_environment_join_builder(LayoutBuilder,join_planner)
-            MemoBuilder=make_memo_author_builder(NativeJoinBuilder,memo,predicate)
+            MemoBuilder=make_memo_author_builder(NativeJoinBuilder,memo,predicate) if operation is None else make_operation_author_builder(NativeJoinBuilder,memo,operation,predicate)
             ResidualBuilder=make_residual_expression_author_builder(MemoBuilder,residual)
             ExpressionBuilder=make_expression_author_builder(ResidualBuilder,expr)
             Builder=make_statement_action_author_builder(ExpressionBuilder,action)
@@ -70,4 +73,12 @@ def document_original_source_layout_statement_residual(gen,*,source,residual_man
         verify_program(folded)
         receipt={'schema':'hepta.hia.original-author-source-layout-native.v1','source_sha256':sha(source),'parse':parse,'canonical_module_sha256':sha(raw),'canonical_module_bytes':len(raw),'canonical_module_chunks':chunks,'canonical_expression_events':expr.native_records,'native_images':{k:{'manifest_sha256':sha(v.raw),'image_sha256':sha(v.image),'native_calls':v.calls} for k,v in native.items()},'historical_compiler_sha256':COMPILER_SHA256,'matching_current_cold':False,'default_changed':False,'hosted_parse_fallback':False}
     original=(rawdoc,folded,names,{**tr,'selected_builder_expression_queries':queries,'raw_author_core_sha256':checked.sha256},memo.receipt(),expr.receipt(),tuple(join_receipts),lr,fr,cr,layout.receipt(),receipt)
-    return (*original,layout.branch_receipt(),action.receipt(),residual.receipt())
+    old=(*original,layout.branch_receipt(),action.receipt(),residual.receipt())
+    return old if operation is None else (*old,operation.receipt())
+
+def document_original_source_layout_statement_residual(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256):
+    return _document_original_source_layout_statement_residual(**locals())
+
+def document_original_source_layout_statement_residual_operation(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256):
+    """Explicit original closed 17-owner selection, no default."""
+    return _document_original_source_layout_statement_residual(**locals())
