@@ -15,3 +15,14 @@ Ratio >1 favors HIA. New HIA/C++ heldout geometric mean is 0.97545, with 1/4 cam
 The standalone `audit_parser_repeatability.mjs` accepts the original experiment directory, verifies pinned Git blob SHA-1 for all inputs, then reads only existing numeric logs and summary data. It writes canonical descriptive JSON to stdout. The core function was executed independently on connector-returned data; repeat output and five negative controls passed, recorded in REPEATABILITY-TESTS.json. The Node file-read wrapper was not executed in this environment.
 
 No changes to HIA program, machine layout, compiler, admission, production, default, proof gate, or executable artifacts are included.
+
+## Subsequent standalone replay
+
+Node v24.24.0 actual offline wrapper now passed all Git blob input checks and all report assertions. Two Node runs produced byte-identical JSON. The initial comparison against the earlier hosted V8 output differed in three final geometric mean rounding values only (maximum absolute difference 2.22e-16); the numeric report is not falsely retagged. The separate `compare_repeatability.py` enforces exact equality except for explicitly named computed geometric means with 1e-14 tolerance, rejects altered counts, medians, and materially changed geometric means; all three negative controls passed. See `engine-comparison.json` for the original and repeat SHA-256s and all differing values.
+
+```sh
+node audit_parser_repeatability.mjs > /tmp/hia-parser-audit.json
+python compare_repeatability.py REPEATABILITY.json /tmp/hia-parser-audit.json
+```
+
+These steps only read numeric data and do not run the previously benchmarked parser.
