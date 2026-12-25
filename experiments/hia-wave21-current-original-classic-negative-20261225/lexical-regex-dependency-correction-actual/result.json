@@ -1,0 +1,154 @@
+{
+  "actual_unit_A": {
+    "errors": 0,
+    "failures": 0,
+    "kind": "A",
+    "original_verifier_unchanged": true,
+    "skipped": 1,
+    "status": "PASS",
+    "tests_run": 75
+  },
+  "default_changed": false,
+  "frozen_required_tests": 77,
+  "original_first_refusal": "#2252",
+  "original_owner": {
+    "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 699010,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 16307044333050
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 1620646
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 16206471101291,
+        "pid": 6
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 16206471218994,
+        "pgid": 5,
+        "pid": 6,
+        "ppid": 5,
+        "sid": 5,
+        "start_ticks": 1620646
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 16307044328344,
+        "pid": 6,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 16307044841943,
+        "pid": 6,
+        "returncode": 0,
+        "start_ticks": 1620646
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 6,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "request_sha256": "ca552e0c424eeedc815140947e5e9a9693abf5daef217173dd79496539a9cec8",
+    "returncode": 0,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 5,
+    "timed_out": false
+  },
+  "prereg_sha256": "9ef34f724612420955674ed0dabedee22b3b3178d6dcb982d000309cf86e6abc",
+  "raw_archive_sha256": "07a457f58556d4a42102018a80bb2ca7a6cdb06bce058794e6e0fced5505091b",
+  "raw_members": [
+    {
+      "bytes": 1657,
+      "mode": "0o644",
+      "path": "dependency-origins.json",
+      "sha256": "91ac027143ffb4eb6cda01487a11accd0d9a1d11362e0215172aa10f3be7d1fd"
+    },
+    {
+      "bytes": 1418,
+      "mode": "0o600",
+      "path": "owner.json",
+      "sha256": "e0fba43115028a57223b3c2cfa05e09e836738d40814cb677d43eba6e2572897"
+    },
+    {
+      "bytes": 964,
+      "mode": "0o600",
+      "path": "owner.json.request.json",
+      "sha256": "ca552e0c424eeedc815140947e5e9a9693abf5daef217173dd79496539a9cec8"
+    },
+    {
+      "bytes": 0,
+      "mode": "0o600",
+      "path": "owner.json.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "mode": "0o600",
+      "path": "owner.json.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 144,
+      "mode": "0o644",
+      "path": "result.json",
+      "sha256": "f15f3f983bd5ceaf7aacee9034d108b363f356221db39d1b80fb9e110342e450"
+    },
+    {
+      "bytes": 0,
+      "mode": "0o600",
+      "path": "stderr.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "mode": "0o600",
+      "path": "stdout.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 14709,
+      "mode": "0o644",
+      "path": "unit.log",
+      "sha256": "e845e3b2118e725a8636be2aefc54ca3f3441441f70f202025dbec648c276b8f"
+    }
+  ],
+  "reference_pairs_started": false,
+  "schema": "hepta.lexical-regex-dependency-corrected-actual.v1",
+  "skip_reason": "requires explicit CLI cold report or development bundle",
+  "skipped_class": "tests.test_hia_rejection_diagnostics.SelectedNativeCliDiagnosticTests",
+  "status": "INCOMPLETE_FROZEN_GATE_RETAIN_BASELINE",
+  "timing_started": false,
+  "unexecuted_methods": [
+    "test_actual_selected_native_cli_routes_unknown_headers_to_the_same_syntax_refusal",
+    "test_actual_selected_native_cli_keeps_sdk_positions_on_all_rejection_actions"
+  ],
+  "unit_B_started": false
+}
