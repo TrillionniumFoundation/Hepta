@@ -1,0 +1,12 @@
+hia-asm.v1 hepta.hia.program.v8 agent_entry
+fn calculate(x:u32) -> (u32) effects() entry(entry)
+block entry(x:u32)
+  one:u32 = const() {"value":1}
+  y:u32 = int.add.wrap(x,missing)
+  ret(y)
+end
+fn caller(input:u32) -> (u32) effects() entry(entry)
+block entry(input:u32)
+  answer:u32 = call(input) {"function":"calculate"}
+  ret(answer)
+end
