@@ -746,6 +746,12 @@ SOURCE_FILES = (
     'formal/HiaBlockProjection.lean',
     'formal/HiaWideBlock.lean',
     'docs/HIA_FIVE_RESULT.md',
+    'examples/hia_bootstrap/selfhost_large.hepta',
+    'tools/generate_hia_large.py',
+    'tools/build_hia_large.py',
+    'tests/test_hia_large.py',
+    'docs/HIA_LARGE_BUFFER.md',
+    'formal/HiaLarge.lean',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
     'tests/test_hia_json_canonical_native.py',
@@ -1268,6 +1274,22 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_large_buffer': {
+            'profile': 'hepta.hia.large-buffer-assembly.v1',
+            'source': 'examples/hia_bootstrap/selfhost_large.hepta',
+            'build': 'tools/build_hia_large.py',
+            'selection': 'opt-in raw assembly to flat buffer or selfhost_exec on Linux x86-64',
+            'max_functions': 192, 'max_blocks': 2432, 'max_operations': 10240,
+            'max_private_results': 1, 'max_signature_parameters': 16,
+            'max_internal_block_parameters': 16, 'workspace_bytes': 1048576,
+            'private_stack_budget_bytes': 4194304,
+            'layout_and_budget_model': 'formal/HiaLarge.lean',
+            'required_fixed_point': ['G2', 'G3', 'G4'],
+            'requires_executable_rebuild_of_both_forms': True,
+            'deployed_filter_requires_python': False,
+            'default_compiler_changed': False,
+            'whole_compiler_correctness_proved': False,
+        },
         'explicit_five_result': {
             'profile': 'hepta.hia.five-result-bootstrap.v2',
             'source': 'examples/hia_bootstrap/selfhost_five.hepta',
