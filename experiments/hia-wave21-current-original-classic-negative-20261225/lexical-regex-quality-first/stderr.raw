@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/686d2b155c4e/hia-reference-vm-scalar-2053-1225/wave21-worker-profile/lexical-candidate/quality_lexical.py", line 101, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--mode',choices=('parser','unit','reference'),required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--shard',type=int,default=-1);p.add_argument('--family',choices=('signed','scalar-casts','names'),default='signed');p.add_argument('--kind',choices=('A','B'),default='A');p.add_argument('--inside',action='store_true');main(p.parse_args())
+                                                                                                                                                                                                                                                                                                                                                                                                       ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/686d2b155c4e/hia-reference-vm-scalar-2053-1225/wave21-worker-profile/lexical-candidate/quality_lexical.py", line 93, in main
+    elif a.mode=='unit':unit_quality(d,a.kind)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/686d2b155c4e/hia-reference-vm-scalar-2053-1225/wave21-worker-profile/lexical-candidate/quality_lexical.py", line 74, in unit_quality
+    if not r.wasSuccessful():raise AssertionError('original unit suite failed')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: original unit suite failed
