@@ -17,3 +17,5 @@ receipt, all 1,360 original observed #2176 edge frames and outputs
 in temporal then/else order, unchanged serial/block state, and same
 original raw/folded Core and assembly. Legacy P312.16 only; current cold
 qualification not inherited. No emitted generated program execution.
+
+The selected original-source branch composition mechanically projects function ordinals and ordered typed signature token pairs from the actual pinned native header ledger, not a separate hosted function inventory. This uses the same native header image and does not add a native owner. Previous 13-owner and ordinary author routes retain their existing behavior.

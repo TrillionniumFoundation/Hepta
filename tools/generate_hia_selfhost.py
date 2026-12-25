@@ -2831,6 +2831,36 @@ def document_native_original_author_source_layout_branch_edges(**manifest_pins):
 
 
 
+def document_native_original_author_source_layout_branch_residual(**manifest_pins):
+    """Explicit original-source author, branch and residual static expression action owner."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_layout_native import document_original_source_layout_branch_residual
+    return document_original_source_layout_branch_residual(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+
+def document_native_original_author_source_statement_action(**manifest_pins):
+    """Distinct explicit original-source, numeric branch and static statement native author route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_statement_action_native import document_original_source_layout_statement_action
+    return document_original_source_layout_statement_action(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+
+def document_native_original_author_source_statement_residual(**manifest_pins):
+    """Distinct explicit original-source, native statements and residual expression author route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_statement_residual_native import document_original_source_layout_statement_residual
+    return document_original_source_layout_statement_residual(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+
 def main():
     doc,names=document()
     output=ROOT/'examples/hia_bootstrap/selfhost.hepta'

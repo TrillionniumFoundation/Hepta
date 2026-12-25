@@ -17,9 +17,9 @@ def main():
     if a.overlay:
         import hepta,tools
         hepta.__path__.insert(0,str(a.overlay/'hepta'));tools.__path__=[str(a.overlay/'tools'),*tools.__path__]
-    from tools import generate_hia_selfhost as gen
     from hepta import hia_author_expression_plan_native as expr
     from hepta import hia_author_layout_native as native
+    from tools import generate_hia_selfhost as gen
     from hepta.hia_program import verify_program
     from hepta.hia_agent_assembly import render_assembly,assemble_program
     prior_raw=gzip.decompress(a.prior_eight.read_bytes());capture_raw=gzip.decompress(a.capture.read_bytes())
