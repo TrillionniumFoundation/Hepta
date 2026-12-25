@@ -151,6 +151,19 @@ M3 原始 47 条记录没有 `hia_inspect`。我在新状态目录里用相同�
 对 [12 月 6 日留存的入门实验](evidence/hia-audit-20261206/mcp-cold-onboarding/README.zh-CN.md)，另做了[独立复测](../benchmarks/hia_context_comparison/evidence/affine.json)。保留原三份汇编、256 个输入和文件大小目标，使用最新配对下的显式契约与新状态目录。41 次工具调用证明两个 `3x+1` 模 256 的程序等价，确认错误候选也能通过类型检查，但在 x=0 时返回 2，原程序返回 1。两份正确 ELF 均通过重新编码检查与独立 `lowering_refinement`，全部工作负载实际执行完成。均为 13,712 字节，结果为持平，未发起采用。此项补齐了历史实验所缺的功能检查，不会更改旧记录或证明一个全新 Agent 能独立学会语言。
 第二组的纯源码自举与 Worker、Rust 可执行文件、原生组件、槽位状态和测试客户端重新配对。实际回环联测 181.06 秒，通过同一组 18 项检查。[第二组记录](../benchmarks/hia_context_comparison/evidence/mcp-word.json) 保留了源码、二进制及原始报告的摘要。临时 SSH 夹具只为当前用户启动，实际 Rust MCP 与当前对外服务为两个安装。两次测试的 Worker 仍有 Python 托管的 JSON 与日志处理。若要更新在用版本，还要另外完成安装验收和发布切换。
 
+### 第三代组合的实际 MCP 联测
+
+对第二组固定源码，用前述标量集成测试的同一份 Rust Runtime 二进制，另执行 [第三代组合协议](../experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py)。用私有本机回环和独立 Worker 安装，将 `M3 + 原生 Core + 原生 JSON Core` 的安装清单、工具目录和预先核验的两个对象摘要作为输入。[最终结果](../benchmarks/hia_context_comparison/evidence/mcp-m3.json)为 PASS，791.58 秒，30 项检查全部通过。155 次已记录的 HIA 调用涉及 11 个工具，含 104 次读取、11 次发射请求和按要求拒绝的调用。管理端另有 43 次进程清单、35 次输出读取和 157 次状态响应，不计入 155 次。三个控制进程均以 0 退出。最后核对的 32 个作业均已成功结束，清理无错误。
+
+| 被核对的目标 | 对象字节 | 控制进程重启 | 换新 Worker | 生成后的对象执行次数 |
+| --- | ---: | --- | --- | ---: |
+| 64 位大小端读写 | 7,496 | 同一作业，回复与记录相同 | 不同作业，回复与记录相同 | 0 |
+| 完整编译器 | 629,272 | 同一作业，回复与记录相同 | 不同作业，回复与记录相同 | 0 |
+
+两个对象都经实际的 HIA 自举后端生成和重新推导，读回的文件、工具结果、构建记录与先验摘要一致。重放沿用原记录，不重复计算一次编译或证明。为复查限制，另建独立上下文并重新生成字操作对象。原上下文与新上下文分别在 153.03 秒和 145.57 秒内处理完相同的 7 个拒绝用例，未续期，均低于 600 秒。该配置拒绝共享库、未签发和过期的后端、对象执行、槽位访问、采用与回滚。完整编译器的资源入口 `f0` 仍不能按该标量接口导出。
+
+[摘要程序](../benchmarks/hia_context_comparison/mcp_m3_summary.py)核对原始日志、实际对象、控制进程和作业，保留公开的摘要和计数。以上测试仍有 Python Worker 和 Rust 控制器，未替换系统安装。没有把“编译器参与生成对象”外推为“所有新生成的对象均可执行”，也没有把这组测试计入三份原生 ELF 的有效远程请求。
+
 ### 在现用 11 工具接口上直接提交机器计划
 
 我另在实际旧版 MCP 上跑了两组受控对照。[示例客户端](../benchmarks/hia_context_comparison/agent_pair.py)只需要一个使用已认证会话的工具调用函数。先向当前安装查询目录和版本，把原始 v2 作为只读材料保存。用固定 Hepta 的规范化器生成 v1、原始到规范化位置的映射，再对两者逐字节比较规范 Core。旧接口仅按公布的 v1 格式导入。读回服务端的候选 Core 后与本地字节再次比较。这个兼容层可以立即供 Agent 使用，不要求隐式升级在用安装。
@@ -299,6 +312,8 @@ M3 原始 47 条记录没有 `hia_inspect`。我在新状态目录里用相同�
 - [构建记录](../benchmarks/hia_context_comparison/evidence/portable-jni.json)包括 AAR 与动态库摘要。Linux x86-64 上另编相同接口，真实 JVM 在 `-Xcheck:jni` 下通过 868 个用例。
 - [从 AAR 取出真实动态库](../benchmarks/hia_context_comparison/evidence/aar-execution.json)，在指令模拟器中从 11 个 JNI 入口执行 868 个用例，另对 u8 和 u32 追加 813 个高位全置位的输入。每次只进入相应 HIA 函数一次。逐次核对返回位、栈、x18–x29、返回地址，结束时核对执行段字节。装载器、JNI 服务、ART、Android 模拟系统与手机真机均未参与这一项。
 
+进一步用同一 AAR 构建了[仅供测试的 APK](../benchmarks/hia_context_comparison/HIA-ScalarCheck-arm64-test.apk)。[应用入口](../benchmarks/hia_context_comparison/ScalarCheck.java)启动后调用原有 868 例自检，显示进程位数、系统 API 与页大小，可在同一进程重新运行。软件包仅含清单、DEX 与未压缩的 ARM64 库。应用声明 `testOnly`、不备份、不解压原生库，无权限请求。库从文件偏移 49,152 开始，逐字节匹配原 AAR。两次独立构建均通过 v2、v3 签名和 16 KiB 对齐检查，签名前文件摘要相同，使用两次独立临时测试签名。保留[首次构建](../benchmarks/hia_context_comparison/evidence/android-apk.json)和[另一次重建](../benchmarks/hia_context_comparison/evidence/android-apk-rebuild.json)记录，发布首次文件。尚未安装到系统模拟器或实体手机。此包仅供受控设备验收，不用于商店分发。
+
 ### iPhone、模拟器和 Windows 的静态交付试验
 
 本次在独立分支上扩展了 11 个程序的可移植样例，未更改默认目标。下面的三种构建复用此前四目标试验同一批 v2 源码及规范 Core。全部匹配后才比较结果。总计七种目标配置、77 个可重定位对象，含 iOS 设备和 iOS 模拟器各一组。这些统计不代表七种操作系统或 77 个独立应用。
@@ -360,7 +375,7 @@ end
 
 ## 10. 复核与发布状态
 
-[离线核对脚本](../benchmarks/hia_context_comparison/verify_reports.py)可复算计时表，并交叉核验源码、编译器、成对 Runtime、移动对象、封装和验证记录中的摘要。它只检查留存材料的一致性。完整复现实验需要另行执行各脚本。
+[离线核对脚本](../benchmarks/hia_context_comparison/verify_reports.py)可复算计时表，并交叉核验源码、编译器、成对 Runtime、移动对象、封装和验证记录中的摘要。它只检查留存材料的一致性。新增[18 个拒绝对照](../benchmarks/hia_context_comparison/evidence_controls.py)在内存中逐项更改重放归属、截止时间、生成物执行权限、安装清单、APK 设备执行标志、证明见证和计时输出等字段。未改动的记录在对照前后均通过，18 项改动均被拒绝。完整复现实验需要另行执行各脚本。
 
 第二组 Hepta 在 Linux 通过 `make check` 中两项来源重建和 52 项单元测试，另通过 82 项后端与机器检查、29 项原生 CLI 测试、126 个抽象定理的内核重放。Runtime 中工具目录、配对、显式产品、原生组件、标量调用、状态和模块测试的八个文件分别通过 23、4、34、116、46、10、39、15 项。各测试集合可能共享覆盖面，不能把这些数字加成独立安全性质的数量。
 

@@ -514,3 +514,55 @@ compares the loaded bytes, symbol distances, returned values or trap status
 and resulting memory. The same eight cases and 16,368 vectors as the
 emulator were checked on [macOS arm64](evidence/apple-hardware.json).
 This does not observe the actual abort handler or a Linux loader.
+
+## Generation 3 with native Core and private JSON Core
+
+The private qualification used Hepta `cb9167f`, Runtime `a49934a` and the
+`module-built-classic-v9-generational-native-json-core-object-development-v1`
+profile. It uses the same disposable local transport as the other Rust MCP
+checks. The installed worker and manifest must come from the independent
+installation and local Worker steps. Use the profile-specific instructions in
+[the v9 experiment](../../experiments/hia_compiler_modules_v9_worker/README.md).
+Retain the original 600 second context limits. Compare its two objects with
+the independently qualified files and use the original operator-supplied pins.
+Never copy a retained worker state directory into a live installation.
+
+After a successful run, generate a summary from its original private output
+directory. The published JSON is an example of the fields retained. Counts
+exclude controller process management. Replays return the earlier receipt.
+This profile admits object generation only. It does not execute either output.
+
+```sh
+python -I -B "$b/mcp_m3_summary.py" "$private_result"
+python -I -B "$b/evidence_controls.py"
+```
+
+The latter command runs in-memory consistency tests. It checks unchanged data
+before and after 18 single-field mutations. The offline verifier does not
+recreate a private run from a summary.
+
+## Android ARM64 test application
+
+The packaged APK is an offline, test-only consumer of the same AAR. It contains
+a single activity and requests no permissions. A run checks the original 868
+results with JNI and displays the page size, API level and process bitness.
+The package has not been installed or tested on Android. Its two builds used
+JDK 21, SDK platform 35 and Build Tools 36.1.0 on Linux x86-64.
+
+```sh
+python -I -B "$b/android_check_apk.py" "$ANDROID_SDK_ROOT" \
+  "$b/hia-scalars-arm64.aar" "$b/ScalarCheck.java" "$out/new-android-check"
+```
+
+The script creates an isolated temporary key for each build. The key is
+discarded. Compare the aligned unsigned SHA-256, manifest, DEX and native
+library in the two JSON files. Signed hashes differ. The retained APK matches
+the first report. It is not an update for any existing app. Use an authorized
+clean test device or disposable emulator with no package of the same name.
+A test-only APK requires the Android test installer option. In an independent
+device test, run once at launch, again in the same process and after a cold
+restart. Record the ABI, page size, SDK and actual result per run. Verify
+4 KiB and 16 KiB systems separately. An ARM64 translation layer on a different
+CPU is a separate result from native ARM64. No device action is performed by
+the build script.
+

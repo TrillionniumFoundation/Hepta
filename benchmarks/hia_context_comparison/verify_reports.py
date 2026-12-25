@@ -50,6 +50,92 @@ def performance():
     return table
 
 
+def check_m3_worker(m3, scalar, tools, catalog_path):
+    r = read("mcp-m3")
+    local = m3["profiles"]["json_core"]["worker"]
+    require(r["hepta"] == HEPTA and r["runtime"] == RUNTIME and r["status"] == "PASS"
+            and r["runtime_binary_sha256"] == scalar["runtime_binary_sha256"]
+            and r["manifest_sha256"] == local["manifest_sha256"]
+            and r["catalog_sha256"] == file_hash(catalog_path)
+            and r["reducer_sha256"] == file_hash("mcp_m3_summary.py")
+            and r["environment_profile"] == "private-local-ssh-v1"
+            and r["raw_report_sha256"] == "79dab90714221ec4d81b412ebe3a4525ee95e02099a7354b5e97266665fa7d61"
+            and r["raw_journal_sha256"] == "70823bc69174d16ea2033ea9503e75c9204e75fc292a5ca999266121c56e4052",
+            "M3 runtime or local Worker binding")
+    require(len(r["checks"]) == 30 and all(x is True for x in r["checks"].values())
+            and r["calls"] == sum(r["by_tool"].values()) == 155
+            and (r["by_tool"]["hia_read"], r["by_tool"]["hia_emit"]) == (104, 11)
+            and set(r["by_tool"]) == tools - {"hia_inspect"}
+            and r["owner_responses"] == {"process_list": 43, "process_read": 35, "process_status": 157}
+            and r["session_exit_codes"] == [0, 0, 0] and r["cleanup_errors"] == 0
+            and r["final_tracked_successes"] == 32, "M3 calls, accounting and cleanup")
+    s = r["scope"]
+    require(s["object_only"] and s["generation"] == 3 and s["development_only"]
+            and s["generational_native_json_core_composition_selected"] and s["generated_object_invocations"] == 0
+            and all(s[k] is False for k in ("production_deployed", "default_profile_changed",
+                "independent_refinement_proved", "full_cold_qualification_passed", "fresh_replay_is_new_codegen",
+                "copied_state_grants_execution_authority")), "M3 visibility and object-only scope")
+    rows = r["subjects"]
+    require(set(rows) == {"complete", "word", "word-fresh-refusals"}, "M3 subject list")
+    for name, row in rows.items():
+        complete = name == "complete"
+        expected = ("f84ed62f275337a0aad8d69a4216116efb6791147b468d9f04f69d2f11f344f6" if complete
+                    else "6af2c2c76e9db504a7545068e84e25592cd984ecfae55b0e587cd79c00503b99")
+        require(row["backend"] == "hia-selfhost" and row["generated_object_invocations"] == 0
+                and row["object_sha256"] == expected and row["actual_file_matches_receipt"] is True
+                and row["object_bytes"] == (local["complete_compiler"]["object_bytes"] if complete else 7496),
+                "M3 object or scope")
+        if name in ("word", "complete"):
+            for phase in ("controller_restart", "fresh_worker"):
+                require(row[phase] == {"same_owner": phase == "controller_restart",
+                    "exact_response_equal": True, "exact_worker_receipt_equal": True,
+                    "new_codegen_claimed": False}, "M3 replay identities")
+    word = rows["word"]
+    fresh = rows["word-fresh-refusals"]
+    require(all(fresh[k] == word[k] for k in fresh)
+            and rows["complete"]["canonical_core_bytes"] == local["complete_compiler"]["canonical_core_bytes"],
+            "M3 full Core and independent refusal subject")
+    require(set(r["refusal_phases"]) == {"initial_context", "fresh_worker"}, "M3 phases")
+    for x in r["refusal_phases"].values():
+        codes = {k: "E_HIA_MODULE_V9_PROFILE" for k in (
+            "object_execution", "hia_slot_status", "hia_rollback", "hia_adopt")}
+        codes.update(shared="E_HIA_SELFHOST_PROFILE", stale_backend="E_HIA_PROFILE_STALE",
+                     unissued_backend="E_HIA_PROFILE")
+        require(x["codes"] == codes and not x["old_context_renewed"]
+                and 0 < int(x["context_elapsed_ns"]) < 600_000_000_000
+                and all(x[k] == word[k] for k in ("canonical_core_sha256", "object_sha256",
+                    "generated_object_invocations")), "M3 timely refusal boundary")
+    return {"calls": r["calls"], "checks": len(r["checks"]), "invocations": s["generated_object_invocations"]}
+
+
+def check_test_apk(jni, shared):
+    a, b = map(read, ("android-apk", "android-apk-rebuild"))
+    require(set(a) == set(b) and {k for k in a if a[k] != b[k]} == {"apk_sha256"}
+            and a["test_only"] is True and a["permission_count"] == 0 and a["abi"] == "arm64-v8a"
+            and a["checked_signatures"] == ["v2", "v3"] and a["installer_tested"] is False
+            and a["android_execution_observed"] is False and a["min_api"] == 24 and a["target_api"] == 35
+            and a["aligned_unsigned_sha256"] == "b6c58326473452b4a09cdb8a81570f7d996e400f580045f77308976fef7d3a31",
+            "test APK repeated build or scope")
+    raw = (ROOT / "HIA-ScalarCheck-arm64-test.apk").read_bytes()
+    require(len(raw) == a["apk_bytes"] and sha256(raw).hexdigest() == a["apk_sha256"]
+            and a["driver_sha256"] == file_hash("android_check_apk.py")
+            and a["activity_sha256"] == file_hash("ScalarCheck.java")
+            and a["aar_sha256"] == jni["aar_sha256"], "test APK binding")
+    image = "lib/arm64-v8a/libhia_scalars.so"
+    with zipfile.ZipFile(ROOT / "HIA-ScalarCheck-arm64-test.apk") as z:
+        item = z.getinfo(image)
+        start = item.header_offset
+        offset = start + 30 + sum(int.from_bytes(raw[start + i:start + i + 2], "little") for i in (26, 28))
+        require(sorted(z.namelist()) == ["AndroidManifest.xml", "classes.dex", image]
+                and item.compress_type == zipfile.ZIP_STORED and offset == a["image_offset"] and offset % 16384 == 0
+                and shared == z.read(image) == raw[offset:offset + len(shared)]
+                and sha256(shared).hexdigest() == a["image_sha256"]
+                and sha256(z.read("classes.dex")).hexdigest() == a["dex_sha256"]
+                and sha256(z.read("AndroidManifest.xml")).hexdigest() == a["binary_manifest_sha256"],
+                "test APK container and library")
+    return {"bytes": len(raw), "image_offset": offset, "device_execution": False}
+
+
 def check():
     for name, key, script in (
             ("affine", "driver_sha256", "affine_check"), ("short-view", "driver", "short_view"),
@@ -146,6 +232,7 @@ def check():
             and controller["inspection"]["driver_sha256"] == file_hash("inspect_m3.py")
             and controller["inspection"]["manifest_sha256"] == module["build"]["manifest_sha256"]
             and controller["worker_report_sha256"] == module["worker"]["raw_sha256"], "controller and inspection")
+    m3_runtime = check_m3_worker(m3, scalar, tools, catalog_path)
     for profile, counts in (("module", (16, 49, 47)), ("core", (18, 51, 49)), ("json_core", (19, 73, 71))):
         r = m3["profiles"][profile]
         w = r["worker"]
@@ -552,6 +639,7 @@ def check():
         android, = [o for o in p["objects"] if o["target"] == "aarch64-linux-android"]
         require(p["core_sha256"] == j["core"] and p["name"] == j["symbol"] == e["symbol"]
                 and android["text_sha256"] == j["arm_text"] and j["method"] == e["method"], "JNI binding")
+    apk = check_test_apk(jni, shared)
     word = read("linked-word")
     observed = json.loads((ROOT.parent / "hia_aarch64_word/observations.json").read_bytes())
     require(len(word["records"]) == 8 and word["linker"] == observed["linker"], "A64 input")
@@ -559,7 +647,7 @@ def check():
         require(all(a[k] == b[k] for k in ("core", "object", "linked_text", "kind", "read", "write"))
                 and a["opposite_endian_control"] == "sat" and len(a["counterexample_queries"]) == 4
                 and set(a["counterexample_queries"].values()) == {"unsat"}, "linked A64 results")
-    return {"consistency_only": True, "performance": performance(), "syntax_bytes": short["totals"],
+    return {"consistency_only": True, "m3_runtime": m3_runtime, "apk": apk, "performance": performance(), "syntax_bytes": short["totals"],
             "arm64_hardware": totals, "polynomial": polynomial_results, "native_census": census["counts"], "schema_calls": controller["schema_calls"],
             "source_files": len(new), "portable_objects": len(mapping), "runtime": RUNTIME, "hepta": HEPTA}
 
