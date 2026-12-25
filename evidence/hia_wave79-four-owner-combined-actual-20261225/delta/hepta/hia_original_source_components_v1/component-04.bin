@@ -1,0 +1,18 @@
+
+
+def cast_integer(o:mutbuf, w:mutbuf, t:u64, checked:u64, at:u64) -> u64:
+    if checked == 1:
+        if signed_type(at) != signed_type(t):
+            # Reject a negative mathematical source or an unsigned source
+            # beyond signed64 before a sign-changing cast can preserve bits.
+            emit_bytes(o, w, 3112728050828616, 7)
+        # Scalar slots are canonically sign/zero extended. Keep the full source in
+        # rcx, normalize the result, then require equality before later effects.
+        # The preceding sign guard prevents same-bit sign-changing false matches.
+        emit_bytes(o, w, 12683592, 3)
+        normalize(o, w, t)
+        # cmp rax,rcx; je +2; ud2
+        emit_bytes(o, w, 3112727967447368, 7)
+        return 0
+    normalize(o, w, t)
+    return 0

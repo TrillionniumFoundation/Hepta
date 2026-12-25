@@ -1,0 +1,30 @@
+
+def parse_effects(s:readbuf, w:mutbuf) -> u64:
+    mask = 0
+    token = get(w, 8)
+    failed = get(w, 40)
+    while token != 41 and failed == 0:
+        flag = 1
+        if token != @alloc@:
+            if token < @read@ or token > @trap@:
+                return fail(w, 65)
+            flag = 2 << (token - @read@)
+        if (mask & flag) != 0:
+            return fail(w, 65)
+        mask = mask | flag
+        account_nodes(w, 1)
+        next_token(s, w)
+        if get(w, 8) != 41:
+            expect(s, w, 44)
+            if get(w, 8) == 41:
+                return fail(w, 65)
+        token = get(w, 8)
+        failed = get(w, 40)
+    expect(s, w, 41)
+    return mask
+
+def require_effects(w:mutbuf, required:u64) -> u64:
+    declared = get(w, FBASE + get(w, 72) * FSTRIDE + 176)
+    if (declared & required) != required:
+        return fail(w, 65)
+    return 0
