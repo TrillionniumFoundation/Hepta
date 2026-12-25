@@ -1051,37 +1051,49 @@ class NativeLifecycleTests(AgentToolCase):
         self.assertTrue(all(run["normal"] is None for run in measurements["native_runs"].values()))
 
     def test_expired_evaluation_is_rejected_before_any_reference_or_native_runner(self):
-        budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}
-        workload = exhaustive_u8_workload()
-        self.session.freeze(workload, budget=budget)
-        program = self.session.import_program(add_program())
-        self.session.freeze(workload, baseline=program, budget=budget)
-        # One valid artifact suffices for both sides of the expired request.
-        # Issue every native artifact and receipt in this new bounded context.
-        check = self.session.verify(program)
-        build = self.session.emit(program, receipts=[check["verification_receipt"]])
-        encoding = self.session.encoding(program, build)
-        receipts = [check["verification_receipt"], encoding["verification_receipt"]]
-        context = dict(self.session.context)
-        context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
-            (context["id"],)).fetchone()
-        created_ns = context_row["created_ns"]
-        deadline_ns = int(created_ns) + 3_000_000_000
-        time.sleep(max(0, (deadline_ns - time.time_ns()) / 1_000_000_000 + 0.010))
-        with patch("hepta.hia_agent_runner.run_reference_batch", side_effect=AssertionError("expired reference started")), \
-             patch("hepta.hia_agent_runner.run_native_batch", side_effect=AssertionError("expired native started")):
-            response = self.reject("hia_evaluate", self.session.arguments(
-                baseline_artifact=build["native_artifact"], candidate_artifact=build["native_artifact"],
-                build_receipt=build["build_receipt"], verification_receipts=receipts))
-        self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
-        self.assertEqual(response["error"]["phase"], "context")
-        self.assertEqual(self.session.context, context)
-        self.assertEqual(self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
-            (context["id"],)).fetchone()["created_ns"], created_ns)
-        execution = self.service.store.db.execute("SELECT used_native_ns,owner FROM execution_budgets WHERE context_id=?",
-            (context["id"],)).fetchone()
-        self.assertEqual(execution["used_native_ns"], "0")
-        self.assertIsNone(execution["owner"])
+        # This case tests admission after expiry, not preparation throughput.
+        # Advance only the service's wall clock after real artifacts/receipts
+        # are ready. The neighboring running-deadline cases retain real time.
+        real_time_ns = time.time_ns
+        wall_ns = [real_time_ns()]
+        with patch("hepta.hia_agent_service.time", wraps=time) as context_clock:
+            context_clock.time_ns.side_effect = lambda: wall_ns[0]
+            budget = {"max_total_wall_ms": 3000, "max_native_wall_ms": 1000}
+            workload = exhaustive_u8_workload()
+            self.session.freeze(workload, budget=budget)
+            program = self.session.import_program(add_program())
+            self.session.freeze(workload, baseline=program, budget=budget)
+            # One valid artifact suffices for both sides of the expired request.
+            # Issue every native artifact and receipt in this new bounded context.
+            check = self.session.verify(program)
+            build = self.session.emit(program, receipts=[check["verification_receipt"]])
+            encoding = self.session.encoding(program, build)
+            receipts = [check["verification_receipt"], encoding["verification_receipt"]]
+            context = dict(self.session.context)
+            context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
+                (context["id"],)).fetchone()
+            created_ns = context_row["created_ns"]
+            deadline_ns = int(created_ns) + 3_000_000_000
+            self.assertEqual(int(created_ns), wall_ns[0])
+            # Cross the same persisted deadline by the original ten milliseconds.
+            wall_ns[0] = deadline_ns + 10_000_000
+            with patch("hepta.hia_agent_runner.run_reference_batch", side_effect=AssertionError("expired reference started")) as reference, \
+                 patch("hepta.hia_agent_runner.run_native_batch", side_effect=AssertionError("expired native started")) as native:
+                response = self.reject("hia_evaluate", self.session.arguments(
+                    baseline_artifact=build["native_artifact"], candidate_artifact=build["native_artifact"],
+                    build_receipt=build["build_receipt"], verification_receipts=receipts))
+                reference.assert_not_called()
+                native.assert_not_called()
+            self.assertEqual(response["error"]["code"], "E_HIA_BUDGET")
+            self.assertEqual(response["error"]["phase"], "context")
+            self.assertEqual(self.session.context, context)
+            self.assertEqual(self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
+                (context["id"],)).fetchone()["created_ns"], created_ns)
+            execution = self.service.store.db.execute("SELECT used_native_ns,owner FROM execution_budgets WHERE context_id=?",
+                (context["id"],)).fetchone()
+            self.assertEqual(execution["used_native_ns"], "0")
+            self.assertIsNone(execution["owner"])
+            self.assertIs(time.time_ns, real_time_ns)
 
     def test_fresh_context_can_advance_existing_slot_and_stale_error_is_readable(self):
         _base, previous_core, baseline, build, receipts = self.build_pair()
