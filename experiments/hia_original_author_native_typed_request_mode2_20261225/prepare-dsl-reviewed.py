@@ -1,0 +1,309 @@
+"""Generate only mode2 DSL text from exact prior accepted mode1 DSL, no lowering."""
+import ast,hashlib,json
+from pathlib import Path
+D=Path(__file__).parent;P=D.parent/'hia-wave64-native-expression-routing-plan/expression-route-mode1.source.dsl'
+H=lambda b:hashlib.sha256(b).hexdigest()
+old=P.read_text();assert H(old.encode())=='ec8b9a2941caa00dc2ff62cd696a2810a71c2717c18a4bfffb3dc412b29b5dbe'
+s=old[old.index('def start_result('):]
+def edit(a,b):
+ global s
+ assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+edit('length(o)<192','length(o)<456')
+edit('load_word(s,16)!=1','load_word(s,16)!=2')
+edit('load_word(s,80)!=0 or load_word(s,88)!=0 or load_word(s,96)!=0 or load_word(s,104)!=0 or load_word(s,112)!=0 or load_word(s,120)!=0','load_word(s,80)!=192 or load_word(s,88)!=28288 or load_word(s,96)>16 or load_word(s,104)!=24*load_word(s,96) or load_word(s,112)!=0 or load_word(s,120)!=0')
+edit('128+pl+rl+sl!=length(s)','128+pl+rl+sl+192+28288+load_word(s,104)!=length(s)')
+edit('return selected_ok(s,n)','if selected_ok(s,n)==0:\n        return 0\n    return route_ok(s)')
+entry='''def project(s:readbuf,o:mutbuf,w:mutbuf)->u32:
+    if valid(s,o,w)==0:
+        return FAIL
+    if table_valid(s)==0 or typed_rows_valid(s)==0:
+        return FAIL
+    target=target_slot(s)
+    if target>126:
+        return FAIL
+    emit_header(s,o,target)
+    emit_name(s,o)
+    emit_types(s,o,target)
+    return 456
+'''
+extra='''def route_start(s:readbuf)->u64:
+    return start_source(s)+load_word(s,72)
+def table_start(s:readbuf)->u64:
+    return route_start(s)+192
+def child_start(s:readbuf)->u64:
+    return table_start(s)+28288
+def selected_kind(s:readbuf)->u64:
+    return field(s,load_word(s,40),0)
+def callee_leaf(s:readbuf)->u64:
+    return field(s,child(s,load_word(s,40),0),4)
+def route_ok(s:readbuf)->u64:
+    i=load_word(s,40)
+    k=field(s,i,0)
+    if k!=3 and k!=4 and k!=6:
+        return 0
+    n=field(s,i,5)
+    f=0
+    skip=0
+    if k==6:
+        f=child(s,i,0)
+        n=n-1
+        skip=1
+    if n!=load_word(s,96):
+        return 0
+    p=route_start(s)
+    if load_word(s,p)!=MAGIC or load_word(s,p+8)!=1 or load_word(s,p+16)!=load_word(s,24) or load_word(s,p+24)!=load_word(s,32) or load_word(s,p+32)!=i or load_word(s,p+40)!=k or load_word(s,p+48)!=f or load_word(s,p+56)!=n:
+        return 0
+    j=0
+    while j<n:
+        if load_word(s,p+64+8*j)!=child(s,i,j+skip):
+            return 0
+        j=j+1
+    while j<16:
+        if load_word(s,p+64+8*j)!=0:
+            return 0
+        j=j+1
+    return 1
+def sig_row(s:readbuf,i:u64)->u64:
+    return table_start(s)+64+224*(i-1)
+def name_packed(s:readbuf,p:u64,n:u64)->u64:
+    q=0
+    j=0
+    while j<n:
+        q=q|(byte(s,p+j)<<(8*j))
+        j=j+1
+    return q
+def builtin(s:readbuf,p:u64,n:u64)->u64:
+    if n==4:
+        if name_packed(s,p,4)==N_BYTE:
+            return 1
+    if n==6:
+        q=name_packed(s,p,6)
+        if q==N_CHOOSE or q==N_LENGTH:
+            return 1
+    if n==5:
+        if name_packed(s,p,5)==N_STORE:
+            return 1
+    if n==9:
+        if name_packed(s,p,8)==N_LOAD1 and byte(s,p+8)==N_LOAD2:
+            return 1
+    if n==10:
+        q=name_packed(s,p,8)
+        z=name_packed(s,p+8,2)
+        if q==N_FILL1 and z==N_FILL2 or q==N_STORE1 and z==N_STORE2:
+            return 1
+    return 0
+def sig_name_valid(s:readbuf,p:u64,n:u64)->u64:
+    if n==0 or n>64:
+        return 0
+    if alpha(byte(s,p))==0:
+        return 0
+    j=1
+    while j<n:
+        c=byte(s,p+j)
+        if alpha(c)==0 and (c<48 or c>57):
+            return 0
+        j=j+1
+    while j<64:
+        if byte(s,p+j)!=0:
+            return 0
+        j=j+1
+    return 1
+def sig_valid(s:readbuf,i:u64)->u64:
+    p=sig_row(s,i)
+    n=load_word(s,p+8)
+    arity=load_word(s,p+16)
+    ret=load_word(s,p+24)
+    if load_word(s,p)!=i or arity>16 or ret==0 or ret>16 or sig_name_valid(s,p+32,n)==0:
+        return 0
+    if builtin(s,p+32,n)!=0:
+        return 0
+    if i==1:
+        if n!=7:
+            return 0
+        if name_packed(s,p+32,7)!=N_COMPILE:
+            return 0
+    j=0
+    while j<arity:
+        t=load_word(s,p+96+8*j)
+        if t==0 or t>16:
+            return 0
+        j=j+1
+    while j<16:
+        if load_word(s,p+96+8*j)!=0:
+            return 0
+        j=j+1
+    return 1
+def name_equal(s:readbuf,a:u64,b:u64,n:u64)->u64:
+    j=0
+    while j<n:
+        if byte(s,a+j)!=byte(s,b+j):
+            return 0
+        j=j+1
+    return 1
+def same_sig_name(s:readbuf,i:u64,j:u64)->u64:
+    a=sig_row(s,i)
+    b=sig_row(s,j)
+    n=load_word(s,a+8)
+    if n!=load_word(s,b+8):
+        return 0
+    return name_equal(s,a+32,b+32,n)
+def table_valid(s:readbuf)->u64:
+    p=table_start(s)
+    if load_word(s,p)!=MAGIC or load_word(s,p+8)!=1 or load_word(s,p+16)!=0 or load_word(s,p+24)!=126 or load_word(s,p+32)!=224 or load_word(s,p+40)!=0 or load_word(s,p+48)!=0 or load_word(s,p+56)!=0:
+        return 0
+    i=1
+    while i<=126:
+        if sig_valid(s,i)==0:
+            return 0
+        j=1
+        while j<i:
+            if same_sig_name(s,i,j)!=0:
+                return 0
+            j=j+1
+        i=i+1
+    return 1
+def typed_rows_valid(s:readbuf)->u64:
+    n=load_word(s,96)
+    p=child_start(s)
+    r=route_start(s)
+    i=0
+    while i<n:
+        a=p+24*i
+        ordinal=load_word(s,a)
+        slot=load_word(s,a+8)
+        t=load_word(s,a+16)
+        if ordinal!=load_word(s,r+64+8*i) or slot==0 or slot>2048 or t==0 or t>16:
+            return 0
+        j=0
+        while j<i:
+            b=p+24*j
+            if load_word(s,b+8)==slot and load_word(s,b+16)!=t:
+                return 0
+            j=j+1
+        i=i+1
+    return 1
+def target_slot(s:readbuf)->u64:
+    if selected_kind(s)!=6:
+        return 0
+    leaf=callee_leaf(s)
+    n=tend(s,leaf)-tstart(s,leaf)
+    if n==0 or n>64:
+        return 127
+    p=source_pos(s,leaf)
+    i=1
+    found=0
+    while i<=126:
+        row_pos=sig_row(s,i)
+        if load_word(s,row_pos+8)==n:
+            if name_equal(s,p,row_pos+32,n)!=0:
+                if found!=0:
+                    return 127
+                found=i
+        i=i+1
+    if found!=0:
+        return found
+    if builtin(s,p,n)!=0:
+        return 0
+    return 127
+def selector(s:readbuf,k:u64)->u64:
+    op=field(s,load_word(s,40),1)
+    if k==3:
+        if op<=11:
+            return op-5
+        return op-12
+    if k==4:
+        if op==15:
+            return 1
+        if op==16:
+            return 2
+        if op==12:
+            return 3
+        if op==17:
+            return 4
+        if op==13:
+            return 5
+        return 6
+    return 0
+def emit_header(s:readbuf,o:mutbuf,target:u64)->unit:
+    k=selected_kind(s)
+    oldkind=3
+    flags=0
+    n=0
+    if k==3:
+        oldkind=1
+    if k==4:
+        oldkind=2
+        flags=1
+    if k==6:
+        leaf=callee_leaf(s)
+        n=tend(s,leaf)-tstart(s,leaf)
+    sig=0
+    formal=0
+    ret=0
+    if target!=0:
+        sig=1
+        p=sig_row(s,target)
+        formal=load_word(s,p+16)
+        ret=load_word(s,p+24)
+    store_word(o,0,MAGIC)
+    store_word(o,8,1)
+    store_word(o,16,load_word(s,24))
+    store_word(o,24,load_word(s,32))
+    store_word(o,32,load_word(s,40))
+    store_word(o,40,target)
+    store_word(o,48,392)
+    store_word(o,56,0)
+    store_word(o,64,SEMANTIC)
+    store_word(o,72,oldkind)
+    store_word(o,80,selector(s,k))
+    store_word(o,88,load_word(s,96))
+    store_word(o,96,sig)
+    store_word(o,104,formal)
+    store_word(o,112,ret)
+    store_word(o,120,n)
+    store_word(o,128,flags)
+def emit_name(s:readbuf,o:mutbuf)->unit:
+    n=0
+    p=0
+    if selected_kind(s)==6:
+        leaf=callee_leaf(s)
+        n=tend(s,leaf)-tstart(s,leaf)
+        p=source_pos(s,leaf)
+    j=0
+    while j<64:
+        c=0
+        if j<n:
+            c=byte(s,p+j)
+        store(o,136+j,c)
+        j=j+1
+def emit_types(s:readbuf,o:mutbuf,target:u64)->unit:
+    n=load_word(s,96)
+    p=child_start(s)
+    j=0
+    while j<16:
+        t=0
+        if j<n:
+            t=load_word(s,p+24*j+16)
+        store_word(o,200+8*j,t)
+        j=j+1
+    j=0
+    while j<16:
+        q=0
+        if target!=0:
+            q=load_word(s,sig_row(s,target)+96+8*j)
+        store_word(o,328+8*j,q)
+        j=j+1
+'''
+out=entry+s+extra
+# Historical Builder expects value-returning helper; no unit/fallthrough.
+out=out.replace('target:u64)->unit:', 'target:u64)->u64:').replace('o:mutbuf)->unit:', 'o:mutbuf)->u64:')
+out=out.replace('    store_word(o,128,flags)\ndef emit_name','    store_word(o,128,flags)\n    return 0\ndef emit_name')
+out=out.replace('        j=j+1\ndef emit_types','        j=j+1\n    return 0\ndef emit_types')
+assert out.endswith('        j=j+1\n');out+='    return 0\n'
+assert H(out.encode())=='abacf45969fb31da062cd4f0e8a322590460b9932de959f61f1e2ddf5fabf21e'
+nodes=ast.parse(out).body
+assert len({n.name for n in nodes})==len(nodes) and all(isinstance(n,ast.FunctionDef) and len(n.args.args)<=16 for n in nodes)
+dst=D/'mode2.source.dsl';assert not dst.exists();dst.write_text(out)
+p={'status':'SOURCE_ONLY_DSL_GENERATED_NO_LOWER_OR_COMPILE','source_sha256':H(out.encode()),'base_mode1_sha256':H(old.encode()),'functions':len(nodes),'max_formal_params':max(len(n.args.args) for n in nodes),'native_effects':'dry validity/target first then three exact output-only emit helpers; no workspace writes','native_formal_compile_first_and_absent_builtin':True,'native_same_SSA_same_type':True}
+(D/'DSL-SOURCE-ONLY-AUDIT.json').write_text(json.dumps(p,indent=2,sort_keys=True)+'\n')
+print(json.dumps(p,sort_keys=True))
