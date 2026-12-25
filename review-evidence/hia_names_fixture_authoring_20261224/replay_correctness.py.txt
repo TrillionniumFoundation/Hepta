@@ -1,0 +1,69 @@
+"""Development-only comparison against read-only exact original source; no cold admission."""
+from pathlib import Path
+import argparse, gzip, hashlib, importlib, importlib.util, json, os, sys, unittest
+from collections import Counter
+from unittest.mock import patch
+
+p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--role',choices=('original','candidate'),required=True);p.add_argument('--profile',choices=('tests','classic','keyword'),required=True);p.add_argument('--out',type=Path,required=True);args=p.parse_args()
+source=args.source.resolve(strict=True);stage=Path(__file__).resolve().parent;args.out.mkdir(parents=True,exist_ok=False)
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+encode=lambda v:json.dumps(v,sort_keys=True,separators=(',',':')).encode()
+pins=json.loads((stage/'base-sha256.json').read_text());assert all(sha((source/n).read_bytes())==v for n,v in pins.items())
+sys.path.insert(0,str(source));import tools
+
+def load(name,relative):
+    path=(stage if args.role=='candidate' else source)/relative
+    spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);sys.modules[name]=m;spec.loader.exec_module(m)
+    if name.startswith('tools.'):setattr(tools,name.split('.')[-1],m)
+    return m
+
+names=load('tools.hia_selfhost_names','tools/hia_selfhost_names.py')
+if args.profile=='tests':
+    assert args.role=='candidate'
+    t=load('developer_names_fixture_tests','tests/test_hia_selfhost_names.py');suite=unittest.TestSuite(t.SelfhostFunctionNameTests(name) for name in ('test_value_fixture_authoring_is_exact_local_and_detached','test_value_fixture_authoring_malformed_source_still_refuses'))
+    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    assert result.testsRun==2 and not result.skipped and result.wasSuccessful()
+    raise SystemExit(0)
+if args.profile=='keyword':
+    keyword=load('tools.hia_selfhost_keyword_names','tools/hia_selfhost_keyword_names.py')
+    # Explicit fixture-source location for the experimental module in this
+    # harness only. A candidate is NOT admitted by the original source gate.
+    keyword.ROOT=source
+    builder=keyword.independent_reference
+else:builder=names.independent_reference
+from hepta import hia_agent_assembly as assembly
+from hepta.hia_program_runtime import _Machine
+old_assemble=assembly.assemble_program;old_invoke=_Machine.invoke;old_cases=names.cases;old_values=names._construct_renamed_values
+counts=Counter();assembly_trace=hashlib.sha256();vm_trace=hashlib.sha256()
+def assembled(raw,*a,**kw):
+    counts['assemble']+=1
+    wire=raw.encode() if type(raw) is str else raw
+    assembly_trace.update(encode(['start',sha(wire)]))
+    try:r=old_assemble(raw,*a,**kw)
+    except Exception as e:
+        counts['assemble_reject']+=1;assembly_trace.update(encode(['reject',type(e).__name__,getattr(e,'code',None),str(e)]));raise
+    counts['assemble_accept']+=1;assembly_trace.update(encode(['accept',r.sha256]));return r
+
+def invoked(self,fn,arguments,depth=0):
+    counts['invoke']+=1
+    if depth==0:counts['root_invoke']+=1
+    vm_trace.update(encode(['start',fn['name'],depth]))
+    try:r=old_invoke(self,fn,arguments,depth)
+    except Exception as e:
+        counts['invoke_error']+=1;vm_trace.update(encode(['error',type(e).__name__,getattr(e,'code',None),str(e)]));raise
+    counts['invoke_return']+=1;vm_trace.update(encode(['return',fn['name'],depth]));return r
+
+def cases():counts['cases_author_calls']+=1;return old_cases()
+def values(*a,**kw):counts['syntax_value_author_calls']+=1;return old_values(*a,**kw)
+with patch.object(assembly,'assemble_program',assembled),patch.object(_Machine,'invoke',invoked),patch.object(names,'cases',cases),patch.object(names,'_construct_renamed_values',values):
+    ref=builder()
+raw=encode(ref);(args.out/'reference.json.gz').write_bytes(gzip.compress(raw,mtime=0))
+ordinary=ref['ordinary_reference'] if args.profile=='keyword' else ref
+assert len(ordinary['cases'])==106
+if args.profile=='keyword':
+    # Normalize only the documented original component timing metadata.
+    assert type(ref['component_reference']['started_ns']) is int and type(ref['component_reference']['completed_ns']) is int
+    normalized=dict(ref);normalized['component_reference']=dict(ref['component_reference']);del normalized['component_reference']['started_ns'];del normalized['component_reference']['completed_ns']
+else:normalized=ref
+result={'schema':'names-fixture-development-correctness.v1','role':args.role,'profile':args.profile,'original_source_root':str(source),'original_support_sha256':sha((source/'docs/HIA_SELFHOST_CORE_SUPPORT.json').read_bytes()),'module_source_sha256':{n:sha(((stage if args.role=='candidate' else source)/n).read_bytes()) for n in pins},'counts':dict(counts),'assembly_trace_sha256':assembly_trace.hexdigest(),'vm_trace_sha256':vm_trace.hexdigest(),'reference_raw_sha256':sha(raw),'normalized_reference_sha256':sha(encode(normalized)),'ordinary_reference_sha256':sha(encode(ordinary)),'reference_case_count':len(ordinary['cases']),'reference_refusal_count':len(ordinary['refusals']),'current_candidate_cold_admitted':False,'native_execution':False,'timing_claim':False}
+(args.out/'summary.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');print(json.dumps(result,sort_keys=True))
