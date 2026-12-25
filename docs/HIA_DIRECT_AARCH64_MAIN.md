@@ -1,11 +1,11 @@
 # Hosted direct AArch64 main Core profile
 
 The explicit `aarch64-direct` backend accepts reverified primitive Core
-v1 through v8 and directly writes A64 instructions and Linux ELF64 objects.
+v1 through v9 and directly writes A64 instructions and Linux ELF64 objects.
 It supports scalar functions, typed control flow, calls, byte ownership,
 borrowed bytes, recursive chains and returned loans within the current
 checker's admitted domain. Structured/nominal input must be lowered by its
-separate owner before this profile; Core v9 remains excluded. Optional layout
+separate owner before this profile. Optional layout
 choices use the independent AArch64 plan described below.
 
 This is a hosted Python producer. Object construction invokes no LLVM,
@@ -33,7 +33,7 @@ The hosted CLI and Core API also expose the two existing narrower routes:
 
 | Explicit backend | Target | Current input domain | Object |
 | --- | --- | --- | --- |
-| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v8, admitted scalar/control/resource operations | ELF64 |
+| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v9, including endian-specific word access | ELF64 |
 | `macos-arm64-scalar-object-hosted` | `arm64-apple-macos13` | Primitive v8, one function/block, u8/u32/u64, at most six parameters, const/wrapping add/sub/mul | Mach-O |
 | `android-arm64-scalar-object-hosted` | `aarch64-linux-android` | Same bounded scalar input as the Mac route | ELF64 |
 
@@ -71,9 +71,20 @@ linker/loader correctness or final executed machine bytes.
 
 The Linux instruction encoder, Core lowerer and borrowed-byte boundary derive
 from this repository at `589b7f63c4d0942660a85b42ebb1c3e651b4519b`.
-The port removes that branch's Core-v9 word-memory path and absent loaded-source/
-input-execution framework. It supplies an explicit new hosted reference profile;
-no stubs pretend to restore the stronger branch-specific framework.
+The word access lowering is restored from that source. The current profile
+keeps its own source identity checks and object-only publication boundary.
+The earlier branch's loaded-source and input-execution framework remains separate.
+
+V9 adds `buffer.load.u64.le`, `buffer.load.u64.be`, `buffer.store.u64.le`
+and `buffer.store.u64.be`. Both unsigned guards run before forming a data
+address. The offset must be at most the length and at least eight bytes
+must remain after the offset. A failed store traps before any write.
+A checked transfer uses one LDR or STR. A big-endian transfer also uses
+REV. This Linux little-endian target assumes ordinary unaligned-capable
+normal memory. It supplies no atomicity, device-memory or pointer provenance
+guarantee. The caller must keep the entire allocation valid.
+The target, default x86 selection and separate Mac and Android inputs
+are unchanged.
 
 The pure ELF writer is shared verbatim with the Android candidate
 `03f5536aaf6d393cebcf47c9ff1959731b39360d`, including its source provenance.
@@ -83,7 +94,7 @@ features. Repository licensing is unchanged.
 
 ## Independent finite qualification
 
-The source gate checks all eight schema selections, direct object/public API/CLI
+The source gate checks all nine schema selections, direct object/public API/CLI
 behavior, immutable publication, the x86 default, explicit borrowed export
 selection, and a fresh process that forbids LLVM/x64 imports and any external
 process launch during object construction.
@@ -184,3 +195,27 @@ and expected traces remain in force. `--execution native` still requires an
 actual Linux AArch64 host; default QEMU evidence remains emulation only.
 Neither result qualifies macOS/Android installation, restart, upgrade or
 rollback, and no prior platform observation is inherited.
+
+## V9 development replay
+
+The optional fixed-fixture observer in
+[emulate.py](../benchmarks/hia_aarch64_word/emulate.py) consumes actual
+A64 ELF objects. It uses LLD for static relocation and Unicorn for instruction
+emulation. Install `unicorn==2.1.4`, `pyelftools==0.32` and
+`z3-solver==4.15.4.0` in the test environment. With the Rust 1.90.0 toolchain
+installed on x86-64 Linux, run
+
+```sh
+python -B benchmarks/hia_aarch64_word/emulate.py \
+  "$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
+```
+
+The [development record](../benchmarks/hia_aarch64_word/observations.json)
+covers 16,368 calls across eight functions. The cases check little and big
+endian loads and stores, overlapping reads, unaligned offsets, near-wrap
+offsets, rejected extents, and whether an earlier valid store survives a
+later read trap. Each observation compares the ordered memory access offsets,
+widths, complete 80-byte test region and the return or trap against an integer
+model. An emulated stop at the abort target models a bounds trap. Linux
+process startup, libc behavior, device execution and general refinement
+remain unmeasured by this observer.

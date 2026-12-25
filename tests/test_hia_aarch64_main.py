@@ -38,9 +38,9 @@ class AArch64MainProfileTests(unittest.TestCase):
                 self.assertEqual(text.hex(), row["text_hex"])
                 self.assertEqual(relocations, row["relocations"])
 
-    def test_primitive_schemas_one_through_eight_are_deterministic(self):
+    def test_primitive_schemas_one_through_nine_are_deterministic(self):
         source = json.loads(SCALAR.read_text())
-        for version in range(1, 9):
+        for version in range(1, 10):
             with self.subTest(version=version):
                 source["schema"] = "hepta.hia.program.v" + str(version)
                 checked = verify_program(source)
@@ -50,6 +50,35 @@ class AArch64MainProfileTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from("<H", first.object_bytes, 18)[0], 183)
                 self.assertEqual(inspect_object_symbols(first.object_bytes, "ELF64", 183)["defined"],
                                  frozenset(first.exports))
+
+    def test_v9_borrowed_word_operations_and_byte_order(self):
+        from hepta.hia_program import HIAProgramRejected
+        from tests.test_hia_program import b, c, f, i, ret
+        # Exact REV X9,X9 and REV X10,X10 machine words. The guards and
+        # boundary behavior have a separate instruction-emulation campaign.
+        for write in ("le", "be"):
+            for read in ("le", "be"):
+                params = [("data", "mutbuf"), ("at", "usize"), ("value", "u64")]
+                ops = [i("buffer.store.u64." + write, ["data", "at", "value"]),
+                       i("buffer.load.u64." + read, ["data", "at"], [("found", "u64")]),
+                       i("compare.eq", ["found", "value"], [("ok", "bool")]),
+                       c("yes", "u32", 1), c("no", "u32", 0),
+                       i("select", ["ok", "yes", "no"], [("answer", "u32")])]
+                doc = {"schema": "hepta.hia.program.v9", "module": "words",
+                       "functions": [f("check_word", params, ["u32"], ["write", "read", "trap"],
+                                      [b("entry", params, ops, ret("answer"))])]}
+                with self.subTest(write=write, read=read):
+                    checked = verify_program(doc)
+                    image = emit_program_aarch64_direct(
+                        checked, foreign_buffer_exports=(("check_word", 4096),))
+                    words = [w for w, in struct.iter_unpack("<I", image.text_bytes)]
+                    self.assertEqual(words.count(0xdac00d29), int(read == "be"))
+                    self.assertEqual(words.count(0xdac00d4a), int(write == "be"))
+                    self.assertEqual(image.core_sha256, checked.sha256)
+                    self.assertEqual(image.exports, ("check_word",))
+                    self.assertIn("hia_opcodes.py", dict(image.source_identity))
+                    with self.assertRaises(HIAProgramRejected):
+                        verify_program(dict(doc, schema="hepta.hia.program.v8"))
 
     def test_public_api_and_default_x64_selection(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -631,10 +660,17 @@ class AArch64MachinePlanTests(unittest.TestCase):
                                machine_plan=plan, **options)
                 self.assertEqual(list(root.iterdir()), [])
 
-    def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
+    def test_discovery_adds_only_aarch64_plan_and_v9_word_access_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
-        self.assertEqual(profiles, self.baseline["build_profiles"])
+        expected = deepcopy(self.baseline["build_profiles"])
+        arm = expected["aarch64-direct"]
+        arm["core_schemas"].append("hepta.hia.program.v9")
+        arm["assembly_core_schemas"].append("hepta.hia.program.v9")
+        arm["opcodes"] = sorted(arm["opcodes"] + [
+            "buffer.load.u64.le", "buffer.load.u64.be",
+            "buffer.store.u64.le", "buffer.store.u64.be"])
+        self.assertEqual(profiles, expected)
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")

@@ -1,4 +1,4 @@
-"""Explicit direct Linux AArch64 Core v1-v8 main reference backend.
+"""Explicit direct Linux AArch64 Core v1-v9 main reference backend.
 
 Core is fully reverified before direct A64 instruction selection and ELF object
 emission. No LLVM, source compiler or assembler participates in object emission.
@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 from .hia_machine_aarch64_direct import A64Code
+from .hia_opcodes import WORD_LOADS, WORD_STORES, WORD_MEMORY
 from .hia_machine_aarch64_elf import write_elf_object
 
 TARGET = "aarch64-unknown-linux-gnu"
@@ -31,7 +32,7 @@ IMPORTS = frozenset({"abort", "calloc", "malloc", "free", "memset", "memcpy", "m
 # They may remain private Core function names, never external entrypoints.
 _LOADER_HOOKS = frozenset({"_init", "_fini", "__gmon_start__", "__cxa_finalize", "__dso_handle",
                           "_ITM_registerTMCloneTable", "_ITM_deregisterTMCloneTable"})
-CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 9))
+CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 10))
 WIDTHS = {**{f"{s}{n}": n for s in ("i", "u") for n in (8, 16, 32, 64)},
           "isize": 64, "usize": 64}
 BYTE_RESOURCES = frozenset({"buffer", "readbuf", "mutbuf"})
@@ -48,7 +49,7 @@ SUPPORTED_OPCODES = frozenset({
     "buffer.fill", "buffer.copy", "buffer.move_within", "buffer.swap",
     "buffer.copy_range", "buffer.fill_range", "call",
     "chain.empty", "chain.try_push", "chain.pop", "chain.is_empty", "chain.head_read", "chain.head_mut",
-})
+}) | WORD_MEMORY
 
 
 @dataclass(frozen=True)
@@ -327,6 +328,23 @@ class _Function:
                 done = self.label("drop_done")
                 self.load(args[0], "x0"); c.test("x0", "x0"); c.jcc("e", done)
                 c.call("free"); c.label(done)
+        elif op in WORD_MEMORY:
+            # Subtract only after the full-width offset check. Both guards
+            # precede address formation and the single unaligned word access.
+            self.load(args[0], "x2", 1); self.load(args[1], "x10")
+            c.cmp("x10", "x2"); self.fail_if("a")
+            c.sub("x2", "x10"); self.compare_imm("x2", 8); self.fail_if("b")
+            self.load(args[0]); c.add("x9", "x10")
+            if op in WORD_LOADS:
+                c.load("x9", "x9")
+                if WORD_LOADS[op] == "big":
+                    c.reverse64("x9")
+                self.store(out[0])
+            else:
+                self.load(args[2], "x10")
+                if WORD_STORES[op] == "big":
+                    c.reverse64("x10")
+                c.store("x9", 0, "x10")
         elif op in {"buffer.load", "buffer.store"}:
             self.load(args[0], "x2", 1); self.load(args[1], "x10")
             c.cmp("x10", "x2"); self.fail_if("ae")

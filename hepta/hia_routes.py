@@ -57,7 +57,7 @@ def route_inventory():
                  "selection":"hia build --backend aarch64-direct or explicit hosted Core API",
                  "profile":"hepta.hia.program.direct-linux-aarch64-main-reference.v1",
                  "target":"aarch64-unknown-linux-gnu","kinds":["object"],"format":"ELF64",
-                 "input":"explicit primitive v1-v8; current scalar, control-flow and byte-resource operations",
+                 "input":"explicit primitive v1-v9; scalar, control-flow, byte-resource and endian-specific word-memory operations",
                  "producer":"hosted-python","hosted_admission_and_publication":True,
                  "self_hosted":False,"mcp_producer_available":False,
                  "native_execution_established":False,"whole_native_delivery_qualified":False,
