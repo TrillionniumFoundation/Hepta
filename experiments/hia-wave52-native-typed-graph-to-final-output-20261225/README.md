@@ -1,0 +1,7 @@
+# Selected native typed-graph materialization to fresh native final Core/assembly
+
+The input for this actual run is the physical, verified selected final graph output from the fresh original native liveness/forward/fold and three native typed materialization kernels (#2276). It is not a copied expected graph from a historical formatter report.
+
+The exact existing three native final-byte formatters then actually generated all 21,033 fresh fragments, spanning 1,170,914 canonical bytes. No expected bytes supplied as output; independent original verifier/equality, original assembly parser roundtrip and existing fixed native renderer were exercised. Actual final assembly 468,872 bytes SHA30381e… and Core9f64aa… equal the original. Host renderer sentinel zero. All 40 positive and 267 refusal controls supplied by the exact existing fixed formatter qualification passed. Independent actual row/extent/canary/hash reconstruction and full verifier pass. New actual raw row/control gzip is physically retained and byte-identical to exact immutable #2267 remote slices (7 row slices +1 controls blob); this proof explicitly references those exact bytes rather than duplicating them. Actual complete Core and assembly included.
+
+This is a live typed graph materialization result followed by a fresh actual final formatting transaction, not an integrated ordinary/default or arbitrary-source compiler path. Original independent verifier/reference retained. No release/matching-current cold or whole stack native claim.
