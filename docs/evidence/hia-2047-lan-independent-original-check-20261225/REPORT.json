@@ -1,0 +1,276 @@
+{
+  "schema": "hepta.hia.lan-original-check-independent.v1",
+  "source_head": "be4268cc5fa5f882182e130038e424d250aa4e45",
+  "source_tree": "b64a9223542489a28453ab4123516c4061a337dd",
+  "host_profile": {
+    "isa": "x86_64",
+    "system": "Linux",
+    "cpu": "AMD Ryzen AI MAX+ 395",
+    "python": "3.14.4"
+  },
+  "original_command": "make check PYTHON=/usr/bin/python3.14",
+  "exact_source_clean_before_after": true,
+  "transport_note": "prior fresh ROG Git transfer timed out before source checks; new exact fetched source on LAN host",
+  "initial_harness": {
+    "checkout_mode": "0600",
+    "links": 1,
+    "original_source_custody_refusal": true,
+    "exit_code": 2,
+    "corrected_by": "distinct fresh ordinary Git checkout using standard 022 umask within private parent directory; no source or verifier modification",
+    "old_checkout_retained": true
+  },
+  "actual_original": {
+    "exit_code": 0,
+    "terminal_state": "succeeded",
+    "output_complete": true,
+    "output_durable": true,
+    "source_gate": "PASS",
+    "hia_source_files": 875,
+    "package_python_files": 393,
+    "python_source_files": 3406,
+    "source_manifest_sha256": "a7a0f182564c7f9ad390cf4fe97ebc8881bd477922883dbf82aa34951e252df9",
+    "hia_source_manifest_sha256": "d9e23d8cc8381c9ff4f2d79dddedaadb0dfd995f2a2e9d00f56a736458d930cb",
+    "source_support_members": 5449,
+    "mcp_catalog_sha256": "f8db4c9da2e5a2ee4d647df29bb145048e983423b2c846fa1cd25ecf2213e171",
+    "original_test_summaries": [
+      {
+        "count": 2,
+        "elapsed_s": 4.276
+      },
+      {
+        "count": 52,
+        "elapsed_s": 129.115
+      }
+    ],
+    "test_rows_count": 54,
+    "original_terminal_marker": "ORIGINAL_CHECK_PASS",
+    "stdout_bytes": 11484,
+    "stderr_bytes": 9752
+  },
+  "tests": [
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_actual_tree_has_no_high_level_source_or_import",
+      "result": "ok (original suite also emitted a nonfatal Python SyntaxWarning)"
+    },
+    {
+      "test": "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged.test_source_reproduces_and_original_owner_is_unchanged",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source.test_complete_original_author_regenerates_checked_in_source",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_core_route_rejects_source_without_selecting_a_frontend.test_core_route_rejects_source_without_selecting_a_frontend",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_current_source_suffix_and_adjacent_HIA_commands_do_not_restore_old_CLI.test_current_source_suffix_and_adjacent_HIA_commands_do_not_restore_old_CLI",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_deleted_harness_cannot_be_advertised_as_a_current_command.test_deleted_harness_cannot_be_advertised_as_a_current_command",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_fixed_history_and_cross_repository_urls_are_remote_source_references.test_fixed_history_and_cross_repository_urls_are_remote_source_references",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_only_agent_console_is_installed.test_only_agent_console_is_installed",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_relative_alias_import_of_removed_parser_refuses.test_relative_alias_import_of_removed_parser_refuses",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_release_descriptor_does_not_claim_native_completion.test_release_descriptor_does_not_claim_native_completion",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_remote_reference_does_not_hide_an_adjacent_missing_local_script.test_remote_reference_does_not_hide_an_adjacent_missing_local_script",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_removed_cli_instruction_cannot_return_through_documentation.test_removed_cli_instruction_cannot_return_through_documentation",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_removed_source_fixture_is_refused_without_any_deleted_import.test_removed_source_fixture_is_refused_without_any_deleted_import",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_source_and_migration_cli_routes_are_rejected.test_source_and_migration_cli_routes_are_rejected",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.CoreOnlyTests.test_stale_string_selector_refuses_instead_of_disappearing.test_stale_string_selector_refuses_instead_of_disappearing",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.DocumentedScriptReferenceTests.test_existing_local_scripts_work_in_relative_and_owned_url_forms.test_existing_local_scripts_work_in_relative_and_owned_url_forms",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.DocumentedScriptReferenceTests.test_external_complete_urls_do_not_claim_local_scripts.test_external_complete_urls_do_not_claim_local_scripts",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.DocumentedScriptReferenceTests.test_external_url_does_not_hide_an_adjacent_missing_local_script.test_external_url_does_not_hide_an_adjacent_missing_local_script",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.DocumentedScriptReferenceTests.test_incomplete_url_does_not_hide_a_missing_local_script.test_incomplete_url_does_not_hide_a_missing_local_script",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_core_only.DocumentedScriptReferenceTests.test_same_repository_urls_still_require_existing_scripts.test_same_repository_urls_still_require_existing_scripts",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_assembly_admission_rejects_unknown_versions_and_invalid_core.test_assembly_admission_rejects_unknown_versions_and_invalid_core",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_assembly_and_json_match_through_ordinary_cli_actions.test_assembly_and_json_match_through_ordinary_cli_actions",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_assembly_roundtrip_uses_only_core.test_assembly_roundtrip_uses_only_core",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_capabilities_help_and_verify_do_not_load_frozen_frontend.test_capabilities_help_and_verify_do_not_load_frozen_frontend",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_local_edit_executes_changed_result_and_preserves_caller.test_local_edit_executes_changed_result_and_preserves_caller",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_real_native_object_without_external_compiler_or_fallback.test_real_native_object_without_external_compiler_or_fallback",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_source_routes_and_foreign_backend_switches_refuse_before_output.test_source_routes_and_foreign_backend_switches_refuse_before_output",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_agent_entry.AgentEntryTests.test_stale_and_invalid_edits_publish_nothing.test_stale_and_invalid_edits_publish_nothing",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_consumer_other_inputs_are_closed_and_rendered_in_original_order.test_consumer_other_inputs_are_closed_and_rendered_in_original_order",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_duplicate_json_and_oversize_reject.test_duplicate_json_and_oversize_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_effect_addition_is_rechecked.test_effect_addition_is_rechecked",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_equal_python_numbers_cannot_forge_json_query_identity.test_equal_python_numbers_cannot_forge_json_query_identity",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_illegal_opcode_and_type_reject.test_illegal_opcode_and_type_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_invalid_fields_and_identities_reject.test_invalid_fields_and_identities_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_json_roundtrip_and_multiple_results_identity.test_json_roundtrip_and_multiple_results_identity",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_outputs_and_unknown_fields_cannot_change.test_outputs_and_unknown_fields_cannot_change",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_real_execution_and_unmodified_caller.test_real_execution_and_unmodified_caller",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_reverified_forged_base.test_reverified_forged_base",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_stale_base_and_forged_context_reject.test_stale_base_and_forged_context_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_query.EditQueryTests.test_transitive_slice_includes_producer.test_transitive_slice_includes_producer",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_atomic_borrow_swap_succeeds_while_each_intermediate_is_rejected.test_atomic_borrow_swap_succeeds_while_each_intermediate_is_rejected",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_dependency_rendering_is_deduplicated_and_in_program_order.test_dependency_rendering_is_deduplicated_and_in_program_order",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_distinct_functions_are_reverified_with_their_callers.test_distinct_functions_are_reverified_with_their_callers",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_duplicate_sites_including_multivalue_aliases_reject.test_duplicate_sites_including_multivalue_aliases_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_exact_sites_and_fields_cannot_be_forged.test_exact_sites_and_fields_cannot_be_forged",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_invalid_batch_preserves_input_and_does_not_admit_partial_result.test_invalid_batch_preserves_input_and_does_not_admit_partial_result",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_json_duplicates_and_response_budget_reject.test_json_duplicates_and_response_budget_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_render_accepts_distinct_composite_input_and_core_hashes.test_render_accepts_distinct_composite_input_and_core_hashes",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_render_rejects_agreeing_nonstring_snapshot_metadata.test_render_rejects_agreeing_nonstring_snapshot_metadata",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_render_rejects_conflicting_shared_context.test_render_rejects_conflicting_shared_context",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_render_rejects_mixed_snapshot_bindings.test_render_rejects_mixed_snapshot_bindings",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_render_rejects_two_sites_for_one_instruction.test_render_rejects_two_sites_for_one_instruction",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_selection_limit_and_unknown_fields_reject.test_selection_limit_and_unknown_fields_reject",
+      "result": "ok"
+    },
+    {
+      "test": "tests.test_hia_edit_batch.HIAEditBatchTests.test_stale_or_forged_query_rejects_including_python_number_aliases.test_stale_or_forged_query_rejects_including_python_number_aliases",
+      "result": "ok"
+    }
+  ],
+  "limitations": {
+    "raw_logs_not_publication": "Contains machine-local paths; aggregate results only",
+    "current_cold_pass": false,
+    "whole_native_delivery_qualified": false,
+    "production_mcp_qualified": false,
+    "platform_qualified": false,
+    "default_changed": false
+  }
+}
