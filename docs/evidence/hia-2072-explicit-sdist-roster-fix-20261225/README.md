@@ -1,0 +1,9 @@
+# Actual source-distribution roster repair for seven-owner author package
+
+The earlier #2072 static HOLD identified three newly declared developer files and a pre-existing generator/direct-import roster gap. On the exact #2072 source head `1d52389b54ee788f624f51e7c98c822a67806513`, the original real setuptools source-distribution build confirmed **16 absent regular files among 17 checked** (the test was already included by setuptools defaults). The corrected explicit list adds the 17 individually named files only, no blanket graft or global include. The original support writer regenerated exactly its `source_identity/files/MANIFEST.in` value; no semantic, authority, target or execution changes.
+
+Actual second source-distribution build: 3,423 regular members versus 3,407, all 17 checked files byte-exact to source, 16 actual additions, zero removals. Only MANIFEST, its generated support JSON and setuptools' derived SOURCES list differ among old members. Raw archives retained on the authorized LAN workstation; both SHA-256 values and actual observed before/after members are in REPORT.json. No install or deployment was performed.
+
+A separate clean source checkout with only the two exact patched product files passed the original complete `make source` on CPython 3.14.4. 878 HIA sources / 5,471 support pins. Both source files' published Git blob hashes must equal the independently observed LAN hashes. No modification to checks, deadlines, default, production or prior HOLD/negative evidence.
+
+This closes the specific demonstrated source-distribution membership gap, **not** complete runnable developer sdist, full author refresh, current classic/keyword of this changed source, installed Worker or entire HIA toolchain. Further transitive, dynamically referenced and normal source-author workflow dependencies still require actual independent qualification.
