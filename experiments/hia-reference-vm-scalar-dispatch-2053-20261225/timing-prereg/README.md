@@ -1,0 +1,7 @@
+# Frozen full-reference production timing protocol (not started)
+
+This additive preregistration is a child of #2067's actual exact correctness experiment. The full 17-worker roster, original scheduler and max two workers, each original validated source observation, payload validation, independent reference worker and original 180+3 process owner are retained. Both arms use the same explicit experiment child command (the only change to original _run); the original runtime is unchanged in A, and exact #2067 method is bound in the original runtime globals in B. Whole reference production is timed, not a microkernel or altered deadline.
+
+Two separate profiles (classic and keyword-modules-v1) each have ABBA+BAAB eight fresh full arms. Each of the four predetermined adjacent pairs must independently save at least 2.0 seconds; both geometric CPU and wall ratios must be ≤0.95 in each profile, with all complete payloads/ticks unchanged. No pooling or retuning; any incomplete pair leaves the conjunction unproved, and any completed failed paired minimum already rules out adoption. A same-pair VM boot transition, host identity drift, refusal, or missing owner terminal is incomplete, not a valid timing observation. Do not retry a started scope. Each actual prelaunch, terminal or partial raw archive must be independently hashed and durably published before advancing to the next arm.
+
+No actual preflight, arm launch, timing or performance verdict exists in this commit. It does not authorize default selection or current cold qualification.
