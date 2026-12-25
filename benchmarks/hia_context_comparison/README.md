@@ -1,0 +1,202 @@
+# HIA direct emission and context-dependent code choices
+
+The files in this directory are opt-in development observations. They do not
+select an installed Worker or grant execution authority. The [audit](../../docs/HIA_CORE_AUDIT_20261224_ZH.md)
+explains the exact source revisions for each measurement.
+
+For a quick consistency check, run
+`python -I -B benchmarks/hia_context_comparison/verify_reports.py` in this
+checkout. This offline command checks summary bindings and table arithmetic.
+It does not re-run compilation, SMT, native code, or the Runtime.
+
+## Reproduce the measurements
+
+Use a Linux x86-64 host with GCC and G++ 14.2, Rust 1.90.0, GNU ld and
+CPython 3.12.16. Python dependencies are `z3-solver==4.15.4.0`,
+`unicorn==2.1.4`, and `pyelftools==0.32`. Run in a clean process with no HIA
+producer overrides. The measurements used the emitter at
+`d4d660732de0cab17898d8c692e61d300519ed82`. For exact reproduction keep this directory
+at the same path under a disposable checkout of that revision. Use separate
+clean checkouts for the census. Each output directory must be new.
+
+```sh
+b=benchmarks/hia_context_comparison
+out="$(mktemp -d)"
+lld="$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld"
+python -B "$b/compare.py" --output "$out/baseline"
+python -B "$b/prove.py" "$out/baseline/report.json"
+python -B "$b/arm_execution.py" "$lld"
+python -B "$b/leaf_study.py" --output "$out/leaf"
+python -B tools/qualify_hia_selfhost_machine_plans.py run --output "$out/compiler" --repetitions 7
+```
+
+All six alternatives in the second experiment use the same C indirect-call
+driver, C ABI, input dependence and per-round seeds. Calls have no observable
+memory effects outside the normal call stack. Each function is checked on
+1,024 inputs before warmup and timing. Each sample uses 2,000,000 calls for
+`add7`, 1,200,000 for `quadratic` or 100,000 for `iterate`. All arithmetic
+wraps at 64 bits. Invocation order rotates in both directions. Timing excludes
+the producer, the Agent, proof, linking and adoption costs. The individual
+one-off build and proof observations do not share comparable cost boundaries.
+
+The first five-way run is in [baseline.json](evidence/baseline.json).
+[returns.json](evidence/returns.json) records nine Core return queries.
+The two original Core programs used by the canonical and v5 arms coincide.
+Only the third function is rewritten in the specialized source. Input-dependent
+branches and an excessive trip count are refused. A changed final addition
+produces a different result at zero.
+
+The second run adds an explicitly supplied, fixed accumulator plan.
+`leaf_study.py` builds the three pure unsigned leaves through HIA's existing
+instruction encoder and ELF writer. The plan is intentionally narrow. It has
+no automatic search, call, spill, memory operation or generic fallback. The
+separate decoder reads the actual linked function bytes. Under the stated
+register and arithmetic model it compares the resulting expressions with
+both original and expanded Core using Z3. The experiment compares loaded
+function bodies before and after native calls. It assumes ordinary SysV
+entry, return, loader behavior and trusted fixtures. This restricted model
+does not establish the semantics of general ELF, the OS or the complete ISA.
+
+[Run 1](evidence/leaf-1.json) overlapped CPU-intensive repository checks and
+is retained separately. [Run 2](evidence/leaf-2.json), [run 3](evidence/leaf-3.json)
+and [run 4](evidence/leaf-4.json) were run consecutively after those checks.
+Each table value in the audit pools the 72 observations per arm from runs 2–4.
+All runs share one host. Results are descriptive.
+
+## Inspect the target matrix
+
+Use the following two clean checkouts as `MAIN` and `WORD`.
+
+- `62649f3b05e84ef1309837de52958ca6df8fb923` was the audited main source.
+- `cb9167f7ccb31016b0b93e3b73fe09821dc56a27` includes the Linux AArch64 v9 changes.
+
+```sh
+python -I -B "$b/source_census.py" "$MAIN" > "$out/sources-main.json"
+python -I -B "$b/borrowed_census.py" "$MAIN" "$out/sources-main.json" > "$out/borrowed.json"
+python -I -B "$b/source_census.py" "$WORD" > "$out/sources-word.json"
+python -I -B "$b/borrowed_census.py" "$WORD" "$out/sources-word.json" > "$out/borrowed2.json"
+python -I -B "$b/coverage.py" "$WORD" --evidence "$out"
+```
+
+The census includes every tracked `.hepta` file, including retained examples
+and evidence. The first pass uses ordinary exports. The second pass only
+revisits entrypoint refusals and supplies the first compatible borrowed-buffer
+function with an explicit 1 MiB test extent. That selection tests emission,
+never an application's intended public interface. The join checks input blobs,
+canonical Core hashes and all prior object hashes. Five structured inputs
+also have a separate, explicit elaboration followed by fresh primitive
+verification. The original ARM emitter continues to refuse structured input.
+
+[arm-emulated.json](evidence/arm-emulated.json) uses only the eleven portable
+arithmetic fixtures, applied to two ELF targets. A freestanding LLD link and
+Unicorn exercise their CPU instructions. An abort goes to an unmapped address
+and fails the experiment. The harness checks stack restoration, integer
+callee-saved registers, return values, bounded execution and text stability.
+It does not exercise Bionic, an Android application, or a device loader.
+
+## Runtime and Android observations
+
+The private loopback client in `hosted_check.py` is limited to the exact
+Hepta and Runtime commits at the top of that file. Consult the paired Runtime
+private-local-SSH guide. Running it starts a temporary rootless SSH fixture
+with a fresh identity on the current host. The three arguments select a
+private workspace, the expected binary SHA-256 and a fresh alphanumeric run
+name. Use Python with `-I -B`. This diagnostic expects sibling directories
+`candidate` (clean Hepta), `paired` (clean Runtime) and the pinned
+`build/debug/hepta-runtime` in that workspace. The included result is a
+sanitized summary. No private login files or raw service state are published.
+
+`portable_jni.py` uses the explicit Hepta source revision above. On a Linux
+x86-64 build host, supply the JDK, Android SDK platform 35, NDK 28.2.13676358
+and build tools 36.1.0. It generates a fixed Java interface, a tiny C JNI
+adapter, a host test library, an Android arm64-v8a shared library and a demo AAR.
+
+```sh
+python -I -B "$b/portable_jni.py" "$WORD" "$out/mobile" --sdk "$ANDROID_SDK_ROOT"
+```
+
+The Android target is API 24 or later, ARM64 only. The package exports
+`org.trillionnium.hia.ScalarDemo.selfCheck()` with expected result 868.
+The wrapper uses Java long values to carry unsigned bit patterns. This
+single-ABI development example does not provide a production installer,
+LAN discovery, remote execution, permission handling or device qualification.
+
+## Reproduce the new cross-checks
+
+Use a clean pinned `WORD` checkout as above. The scripts here stay outside
+that checkout. Their output in the evidence directory is descriptive.
+The full syntax census takes several minutes. The optional compact view
+regenerates text from admitted Core. It discards comments and whitespace,
+writes only to stdout, and leaves the original source in place.
+
+```sh
+python -I -B "$b/short_view.py" "$WORD" --census > "$out/short-view.json"
+python -I -B "$b/short_view.py" "$WORD" --view "$WORD/examples/hia_bootstrap/selfhost.hepta" > "$out/compact.hepta"
+python -I -B "$b/portable_objects.py" "$WORD" --fixtures > "$out/portable-objects.json"
+python -I -B "$b/linked_word_check.py" "$WORD" "$lld" > "$out/linked-word.json"
+python -I -B "$b/aar_execution.py" "$WORD" > "$out/aar-execution.json"
+```
+
+To build the single-source example, save the following as `$out/add7.hepta`.
+
+```text
+hia-asm.v2 hepta.hia.program.v8 contextual
+exports(add7)
+fn add7(x:u64) -> (u64) effects() entry(start)
+block start(*)
+  seven:u64 = const 7
+  answer:u64 = int.add.wrap(x,seven)
+  ret(answer)
+end
+```
+
+```sh
+python -I -B "$b/portable_objects.py" "$WORD" --input "$out/add7.hepta" --output "$out/objects"
+```
+
+Only the intersection of the four emitters can produce a complete directory.
+A profile refusal produces no new directory. Use only a complete manifest
+and check the listed files. No object is linked, authorized, or sent to a
+device by this tool. The scope of the two supplied-object checks
+is exactly the finite [ARM64 profile](../../docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md).
+The Linux rows in this command record emitted objects only.
+
+[The linked word experiment](evidence/linked-word.json) reads eight exact
+linked A64 instruction sequences from the [emulation study](../hia_aarch64_word/observations.json).
+It checks a disjoint, private, aligned stack, treats abort as terminal, and
+models ordinary unaligned data memory as an array of bytes. The four queries
+per program concern status and return bits, ordered data effects, preserved
+integer state on normal return and path coverage. Unmodeled instructions,
+exhausted budgets and changed input hashes cause rejection. The eight changed byte-order contracts
+must each admit a counterexample. This narrow decoder is a development
+experiment. Its ISA semantics, solver and input bindings remain assumptions.
+
+[The sample AAR](hia-scalars-arm64.aar) and [build record](evidence/portable-jni.json)
+are pinned to one another. The [CPU run](evidence/aar-execution.json) maps only
+the RX segment of its packaged Android shared library plus a private RW stack.
+It starts at the real JNI functions. High bits outside u8 and u32 are also
+tested set to one. There is no Android OS or device claim.
+
+### Native compiler generations
+
+Use the admitted B3 and original passing cold report from one pinned checkout.
+Build the initial Agent in a fresh private output directory. The harness then
+runs a copy and each generated executable with empty PATH. Its Python process
+orchestrates inputs, outputs and expected results.
+
+```sh
+(cd "$WORD" && python -E -s -B -m tools.build_hia_agent_stdio \
+    --compiler "$B3" --cold-report "$COLD" --output "$out/stdio" --output-profile exec)
+python -I -B "$b/stdio_chain.py" "$WORD" "$out/stdio" > "$out/stdio.json"
+```
+
+### Archived affine example
+
+[This separate reproduction](evidence/affine.json) uses the archived input
+files with the newer full schemas. It tests a case with unchanged file size
+and never requests adoption. `affine_check.py` has the same private fixture
+requirements as `hosted_check.py`, but uses subdirectories `word`, `word-runtime`
+and `freeze-build/debug/hepta-runtime` at the newer pair of pinned revisions.
+The [scalar call results](evidence/mcp-scalar-word.json) come from the Runtime
+repository's own `tests/hia_scalar_call_mcp_integration.py` qualifier on that
+same pair. Its raw report and call journal are represented by SHA-256 digests.

@@ -1,0 +1,167 @@
+{
+  "assumptions": [
+    "A64 subset as modeled, private aligned stack, fixed return sentinel",
+    "disjoint valid ordinary caller storage if accepted, no concurrent changes",
+    "little-endian unaligned scalar memory, no platform or hardware faults"
+  ],
+  "driver_sha256": "8050bcf7a7d4a24f9c31148f767f08915ce00aef76663808d74afd5b8479f412",
+  "full_translation_proved": false,
+  "linker": "5b224e53ad32986a5bf2e349addbe00c5ef37814a6a5584a9f2e3d03bb524306",
+  "physical_execution_observed": false,
+  "records": [
+    {
+      "core": "b0a10adcd5a8563b883f7464e5d821ac4321afcff1c622b43049e96320918da5",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 138,
+      "entry": 1048892,
+      "kind": "load",
+      "linked_text": "57147dff9ba35038360de3f94113a87e2c850bde298a951488db3f1751d69ec8",
+      "longest_path_steps": 111,
+      "object": "d6cf2f3401a5217c46a81cdbe9a460cc704e5c26c47b73e882178bdee4d13325",
+      "opposite_endian_control": "sat",
+      "read": "le",
+      "syntactic_paths": 11,
+      "write": null
+    },
+    {
+      "core": "bbfe318bb4ccecbe92975c1c74fec655d8899bac4b45b727b25c17c2cb841032",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 139,
+      "entry": 1048896,
+      "kind": "load",
+      "linked_text": "e05184320af23d4d4a137e7c414b073199cd96ae1d5720b2f70015244233cab2",
+      "longest_path_steps": 112,
+      "object": "809959b60d75cb567e6c238047bcd22de608e07edecb9462a71a1a3f4b0cfbbb",
+      "opposite_endian_control": "sat",
+      "read": "be",
+      "syntactic_paths": 11,
+      "write": null
+    },
+    {
+      "core": "b0e9cd824e7a3fa089a83e230d60356f30c14b3cd22ed0f8f0e2db0353902b4d",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 113,
+      "entry": 1048792,
+      "kind": "store",
+      "linked_text": "c17a5ee4e85fb2cadc0355c8d81de0ae27e01c954befa4f9e1ac3cfe2a33b969",
+      "longest_path_steps": 91,
+      "object": "86b24af6f233de15ae79f4f6c687a90eb0154bd5259949872860343668fd9efd",
+      "opposite_endian_control": "sat",
+      "read": null,
+      "syntactic_paths": 9,
+      "write": "le"
+    },
+    {
+      "core": "3cc5897719e108a5f6bc32cbbbfa8fc82809fbedc0d45ce4d1f2fb170cd49687",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 114,
+      "entry": 1048796,
+      "kind": "store",
+      "linked_text": "b2d962ba3bb001bfcb796a264916877b61e069d250ac4ca906fc4e69c72c7253",
+      "longest_path_steps": 92,
+      "object": "069606bbaeb79a8c6693c874abc9a4a1104a1fd980becffa6733f559313c3006",
+      "opposite_endian_control": "sat",
+      "read": null,
+      "syntactic_paths": 9,
+      "write": "be"
+    },
+    {
+      "core": "1115cfc52db0d3105298a70d624163b5ae2af54614de1381f51c63722946e68e",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 170,
+      "entry": 1048996,
+      "kind": "overlap",
+      "linked_text": "bb84fd4d1e543a6a939027dee6f9b8c3f0cf44eb995d6648bd6f4033a73292b5",
+      "longest_path_steps": 141,
+      "object": "2ee72215e09d98a186bd7fcce47ee01d8d0e75c03aa910c98966b5259cf37199",
+      "opposite_endian_control": "sat",
+      "read": "le",
+      "syntactic_paths": 15,
+      "write": "le"
+    },
+    {
+      "core": "a1f9b762aef088b76866eb445a76af915e6214a92a77501d028a8a9e2262351c",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 171,
+      "entry": 1049000,
+      "kind": "overlap",
+      "linked_text": "e3a7c15a04bb9c9c6a4a108a2d70fcea40535d5bfc86268457bf7a7836c46e8d",
+      "longest_path_steps": 142,
+      "object": "8c64c084b5839d72e2b2586d40a31b69632b337b15d904117c699a6d295c3872",
+      "opposite_endian_control": "sat",
+      "read": "be",
+      "syntactic_paths": 15,
+      "write": "le"
+    },
+    {
+      "core": "6cffdcfd4f640de6d4ca55a100f84f1e7119d9fbcd66032dc0073134680084d4",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 171,
+      "entry": 1049000,
+      "kind": "overlap",
+      "linked_text": "f2f8a01f657a385cfa98af51b4b8fc37add846fc7682af1bf5680fc310d102d0",
+      "longest_path_steps": 142,
+      "object": "7a0ebaea340a0500e0317d077244478eb7a147bbf42a875b33aaf660d11f11f7",
+      "opposite_endian_control": "sat",
+      "read": "le",
+      "syntactic_paths": 15,
+      "write": "be"
+    },
+    {
+      "core": "b8dafb259a654e441d317b92e0ea86c4049a9ccee03f0b8175a4654ebd37d666",
+      "counterexample_queries": {
+        "callee_state": "unsat",
+        "coverage": "unsat",
+        "ordered_byte_effects": "unsat",
+        "termination_and_result": "unsat"
+      },
+      "decoded_offsets": 172,
+      "entry": 1049004,
+      "kind": "overlap",
+      "linked_text": "4af53910c569e4c304c15ff857cf31e5e29f6af3e888df5c8a498a8e3885726a",
+      "longest_path_steps": 143,
+      "object": "caf788df09957f8f70c9b6b7caab44570d9b464e2a1bc51db3a1f10b86046f07",
+      "opposite_endian_control": "sat",
+      "read": "be",
+      "syntactic_paths": 15,
+      "write": "be"
+    }
+  ],
+  "scope": "eight linked fixed word_access programs, 64-byte extent, entry to RET or abort",
+  "z3": "4.15.4"
+}

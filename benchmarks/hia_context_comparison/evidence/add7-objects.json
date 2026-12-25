@@ -1,0 +1,122 @@
+{
+  "core_sha256": "00bf94db38fac73fcf079a86b0bb6bf7927dcbe0220af4b73932d26f2fdc1c3f",
+  "driver_sha256": "6bd71e57b38b4dfe2c69f0ce37a4f69ff3098081d60585cdf24f7fb2c76e2aa0",
+  "executed": false,
+  "hepta": "cb9167f7ccb31016b0b93e3b73fe09821dc56a27",
+  "linked": false,
+  "objects": [
+    {
+      "file": "x86_64-unknown-linux-gnu.o",
+      "format": "ELF",
+      "object_bytes": 952,
+      "sha256": "330f2db973c32c70edcea84881e1ef2b7272b2fb1feae64feaca6b98cb56f00c",
+      "supplied_object_validation": null,
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 173,
+      "text_sha256": "fe1f99d5ed0e0f774bd148394cb5976a199bdbfa956062f199dfa7f521084cc0"
+    },
+    {
+      "file": "aarch64-unknown-linux-gnu.o",
+      "format": "ELF",
+      "object_bytes": 1000,
+      "sha256": "424199f2dce082208a85bcfee70971821a9e16a27ae9d76cf097185ef4af2ef0",
+      "supplied_object_validation": null,
+      "target": "aarch64-unknown-linux-gnu",
+      "text_bytes": 196,
+      "text_sha256": "06aedc0b7d9a4c4901d7b4f1446813c38583144fc390ff4d01655851cea0afe9"
+    },
+    {
+      "file": "arm64-apple-macos13.o",
+      "format": "Mach-O",
+      "object_bytes": 431,
+      "sha256": "b80bbb8e0515ecc5cfab3ed0f36b7d79bf84ac59cfc4bb78a1aabb39374b01f1",
+      "supplied_object_validation": {
+        "claims": {
+          "bounded_private_stack_only": true,
+          "core_result_equivalent": true,
+          "finite_normal_return": true,
+          "integer_callee_state_preserved": true,
+          "nonvacuous_caller_precondition": true
+        },
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "queries": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ]
+      },
+      "target": "arm64-apple-macos13",
+      "text_bytes": 84,
+      "text_sha256": "8659f4d74ae45171849ec44068aada09e7f0a07427c07682e4fe5f14809bf5a7"
+    },
+    {
+      "file": "aarch64-linux-android.o",
+      "format": "ELF",
+      "object_bytes": 768,
+      "sha256": "d49bd642c1a3a948aea71ff953538b4a93c5e2d1850ba3d8ffc64b762f51263f",
+      "supplied_object_validation": {
+        "claims": {
+          "bounded_private_stack_only": true,
+          "core_result_equivalent": true,
+          "finite_normal_return": true,
+          "integer_callee_state_preserved": true,
+          "nonvacuous_caller_precondition": true
+        },
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "queries": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ]
+      },
+      "target": "aarch64-linux-android",
+      "text_bytes": 84,
+      "text_sha256": "8659f4d74ae45171849ec44068aada09e7f0a07427c07682e4fe5f14809bf5a7"
+    }
+  ],
+  "source_sha256": "0ab0a1fb8450be6d0efd40a5a92174be951cbf6a1363d8c270ba8bed25d953bc"
+}
