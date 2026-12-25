@@ -1,0 +1,56 @@
+--- a/tools/hia_selfhost_batch.py
++++ b/tools/hia_selfhost_batch.py
+@@ -9,6 +9,35 @@
+ from copy import deepcopy
+ from hashlib import sha256
+ import json
++
++
++def _constant_identity_key(typ, attrs):
++    """Exact former sorted-JSON equality, without encoding bounded integer singletons.
++
++    Only fixture dictionary keys change representation. The fallback still
++    performs the original JSON serialization (including its exceptions).
++    The fallback canonical-text collision check also preserves equality for
++    any JSON-serializable non-exact input that happens to emit the same
++    bounded-integer singleton, although the syntax parser returns plain JSON.
++    """
++    if type(attrs) is dict and len(attrs) == 1:
++        key, value = next(iter(attrs.items()))
++        if (type(key) is str and key == "value" and type(value) is int
++                and -(1 << 64) <= value < (1 << 64)):
++            return (typ, "int", value)
++    encoded = json.dumps(attrs, sort_keys=True)
++    prefix = '{"value": '
++    if encoded.startswith(prefix) and encoded.endswith("}"):
++        digits = encoded[len(prefix):-1]
++        if len(digits) <= 21:
++            try:
++                value = int(digits)
++            except ValueError:
++                pass
++            else:
++                if -(1 << 64) <= value < (1 << 64) and str(value) == digits:
++                    return (typ, "int", value)
++    return (typ, "json", encoded)
+ 
+ 
+ def batch_cases(cases, maximum=12):
+@@ -75,7 +104,7 @@
+                                       for value in op["attrs"].values())
+                         key = None
+                         if op["op"] == "const" and len(op["out"]) == 1 and op["out"][0]["name"] not in offsets:
+-                            key = (op["out"][0]["type"], json.dumps(op["attrs"],sort_keys=True))
++                            key = _constant_identity_key(op["out"][0]["type"], op["attrs"])
+                         instruction_layouts.append((shallow, key))
+                     layouts[case["source"]] = offsets, instruction_layouts
+                 offsets, instruction_layouts = layouts[case["source"]]
+@@ -95,7 +124,7 @@
+                             op["attrs"]["value"] += source_base if offsets[old["name"]]=="input" else output_base
+                     if op["op"] == "const" and len(op["out"]) == 1:
+                         if key is None:
+-                            key = (op["out"][0]["type"], json.dumps(op["attrs"],sort_keys=True))
++                            key = _constant_identity_key(op["out"][0]["type"], op["attrs"])
+                         if key in constants:
+                             names[instruction["out"][0]["name"]] = constants[key]
+                             serial -= 1
