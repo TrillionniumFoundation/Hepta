@@ -71,3 +71,32 @@ or matching-current cold gate. The separately documented
 [canonical AST receipt route](HIA_NATIVE_AUTHOR_CANONICAL_AST_API.md) uses the
 same bounded source archive membership precheck; its own runtime-specific
 qualification and exact external historical inputs remain independent.
+
+## Compare direct and source-archive-derived wheel payloads
+
+After independently building the ordinary direct wheel and the wheel from the
+verified source archive's extracted source, keep the two actual files separate.
+From the complete developer checkout, check their contents without extracting,
+importing, installing or executing either wheel:
+
+```sh
+python -B tools/check_hia_wheel_archive_parity.py direct/hia_core-0.3.0-py3-none-any.whl from-sdist/hia_core-0.3.0-py3-none-any.whl
+python -B -m unittest tests.test_hia_wheel_archive_parity
+```
+
+This bounded read-only diagnostic is for ordinary unsigned generated HIA
+wheels. It streams every regular ZIP member and verifies each wheel's own
+complete, unambiguous SHA-256 and decimal-size CSV RECORD, including the
+required unhashed RECORD self row. It compares the exact file and directory
+rosters and every file's bytes, including raw RECORD. Missing, additional or
+changed members prevent payload parity. ZIP compression, timestamps and
+archive file order are not payload identity; whole archive SHA-256s are
+recorded separately. Reordered RECORD rows do change raw payload bytes.
+
+Signed RECORD, unsupported extents, duplicate and nonregular members are
+outside this diagnostic. It does not serve as a general wheel security
+validator, installer, wheel-execution qualification or permission to install.
+The checker and fixture tests are developer source-distribution files only.
+They do not change Agent resources, the production wheel's runtime packages,
+the original source validator, explicit helper admission, installed
+qualification or matching-current cold gates.
