@@ -1,0 +1,3 @@
+# W71 detached original formal entry binder
+
+First actual historical admitted B3 build and repeat exact; both native images identical. 126 original function rows and 400 ordered formals, exact 274240-byte native output and independent prior signature table/old Core entry-slot readback. All 72 malformed refusal and 22 positive controls actual; output/workspace guard/tail and first full raw readback exact. Actual source and image direct; other original raw proof in compressed ordered parts; operator path prefixes alone normalized with original SHA. No live Builder integration, current cold, default, generic runtime or whole-stack claim.
