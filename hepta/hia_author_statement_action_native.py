@@ -113,7 +113,7 @@ class AuthorStatementActionImage:
         require(self.complete,'action owner receipt requires terminal scope')
         return {'schema':'hepta.hia.original-author-statement-action.v1','manifest_sha256':sha(self.raw),'source_sha256':SOURCE_SHA256,'core_sha256':CORE_SHA256,'image_sha256':IMAGE_SHA256,'records':self.records,'actual_packet_parts_hex_by_sha256':self.parts,'native_statement_visits':sum(r['mode']==1 for r in self.records),'native_while_resume_visits':sum(r['mode']==2 for r in self.records),'native_direct_totality_queries':sum(len(r['native_queries']) for r in self.records),'hosted_action_fallback':False,'runtime_branch_execution':False,'default_changed':False,'matching_current_cold':False}
 
-def make_statement_action_author_builder(base,owner):
+def make_statement_action_author_builder(base,owner,ret_relay=None):
     """Only selected native action labels choose original static effect materialization."""
     class ActionBuilder(base):
         def statements(self,statements):
@@ -124,7 +124,9 @@ def make_statement_action_author_builder(base,owner):
                     self.env[owner.binding.spelling(plan['target_token'])]=self.expr(s.value)
                 elif a=='EXPR':self.expr(s.value)
                 elif a=='RETURN':
-                    val=self.cast(self.expr(s.value),self.returns);self.block['term']={'op':'ret','values':[val[0]]}
+                    val=self.cast(self.expr(s.value),self.returns)
+                    if ret_relay is not None:ret_relay(self,s,plan,val)
+                    self.block['term']={'op':'ret','values':[val[0]]}
                 elif a=='IF_GUARD_HELPER':
                     condition=self.expr(s.test);require(condition[1]=='bool','native guard condition type')
                     left,right=(owner.binding.expr(f,plan['arm'],j) for j in plan['guard_children'])
@@ -137,7 +139,9 @@ def make_statement_action_author_builder(base,owner):
                     self.env[target]=self.op('select',[condition,yes,no],before[1])
                 elif a=='IF_RETURN_SELECT':
                     condition=self.expr(s.test);yes=self.cast(self.expr(owner.binding.stmt(f,plan['arm']).value),self.returns);no=self.cast(self.expr(owner.binding.stmt(f,plan['other']).value),self.returns)
-                    self.block['term']={'op':'ret','values':[self.op('select',[condition,yes,no],self.returns)[0]]}
+                    val=self.op('select',[condition,yes,no],self.returns)
+                    if ret_relay is not None:ret_relay(self,s,plan,val)
+                    self.block['term']={'op':'ret','values':[val[0]]}
                 elif a=='IF_BRANCH':
                     cond=self.expr(s.test);base=dict(self.env);yes,ye=self.fresh(base);no,ne=self.fresh(base)
                     self.block['term']=self.branch_term(cond[0],yes,no,base)

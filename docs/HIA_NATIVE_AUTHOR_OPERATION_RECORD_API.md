@@ -1,0 +1,5 @@
+# Explicit original-source native memo-operation materialization
+
+The distinct original-source statement/residual/operation developer route consumes the existing native memo decision and exact neutral memo event. The bounded HIA operation record image projects ordered numeric operand IDs and types, original static attributes, output slot/type or explicit no-row reuse. It never recomputes memo eligibility or evaluates a generated program. Existing selected numeric layout continues to own SSA allocation. The host mechanically materializes the returned records; the prior 16-owner route and all ordinary/default behavior are retained.
+
+Actual separate #2215 scoped native leaf and #2219 live original closed-source evidence cover 9,052 original events (8,227 emitted rows and 825 reuses), all original raw/final Core and author output and old 16 owner receipts exact. New package/source qualification remains independently required. Neither historical image identity nor this declaration implies matching current cold, formal, release, default or whole native delivery.
