@@ -21,6 +21,8 @@ def agent_capabilities():
     from .hia_json_preflight_native import _source_resource_path
     from .hia_schema import LATEST_CORE_SCHEMA
     from .hia_language_registry import language_registry
+    from .hia_core_upgrade import migration_declaration
+    migrations = migration_declaration()
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
                            ("core_language", "docs/HIA_PROGRAM.md")):
@@ -32,6 +34,8 @@ def agent_capabilities():
         "schema": "hepta.hia.agent-entry.v1",
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
         "actions": list(HIA_AGENT_ACTIONS),
+        "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"]],
+        "migration": migrations,
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
@@ -255,11 +259,49 @@ def _reference_hia_main(argv=None):
         output_json(driver_error_document(error, args))
         return 2
 
+
+def _migration_main(argv):
+    """The explicitly hosted route does not change the native 15-action grammar."""
+    from .hia_core_upgrade import migration_declaration
+    declaration = migration_declaration()
+    rows = declaration["adapters"]
+    parser = argparse.ArgumentParser(
+        prog="hia " + declaration["entrypoints"]["cli"]["action"],
+        description="Explicit hosted migration through a reverified adapter; no behavior-equivalence or execution claim.")
+    parser.set_defaults(hia_action=declaration["entrypoints"]["cli"]["action"])
+    parser.add_argument("input", help="Original standalone JSON bytes; no implicit schema or adapter inference")
+    parser.add_argument("--adapter", required=True, choices=[row["adapter"] for row in rows])
+    parser.add_argument("--target-core-schema", required=True,
+                        choices=sorted({row["target_core_schema"] for row in rows}))
+    parser.add_argument("--legacy-profile", choices=sorted({
+        profile for row in rows for profile in row["legacy_profiles"] if profile is not None}))
+    parser.add_argument("--output", "-o", help="Publish verified canonical Core to a new path only")
+    args = parser.parse_args(argv)
+    try:
+        from .hia_core_api import migrate_core
+        from .hia_program_tools import read_bounded, publish_program
+        revised, receipt = migrate_core(read_bounded(args.input), adapter=args.adapter,
+            target_core_schema=args.target_core_schema, legacy_profile=args.legacy_profile,
+            source_name=str(args.input))
+        if args.output:
+            receipt["publication"] = publish_program(revised, args.output)
+        else:
+            receipt["program"] = revised.as_dict()
+        output_json(receipt)
+        return 0
+    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
+        output_json(driver_error_document(error, args))
+        return 2
+
 def hia_main(argv=None):
     selected = os.environ.get("HEPTA_HIA_CLI_MANIFEST")
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
-    return _reference_hia_main(argv)
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    from .hia_core_upgrade import migration_declaration
+    if arguments and arguments[0] == migration_declaration()["entrypoints"]["cli"]["action"]:
+        return _migration_main(arguments[1:])
+    return _reference_hia_main(arguments)
 
 main = hia_main

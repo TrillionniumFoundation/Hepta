@@ -217,5 +217,472 @@ class AgentEntryTests(unittest.TestCase):
                 self.assertFalse(target.exists())
 
 
+class ExplicitMigrationEntryTests(unittest.TestCase):
+    """All entries select a declared adapter; admission is not equivalence."""
+
+    setUp = AgentEntryTests.setUp
+    invoke = AgentEntryTests.invoke
+    accepted = AgentEntryTests.accepted
+
+    def cases(self):
+        from hepta.hia_core_upgrade import upgrade_core_to_v6, upgrade_core_to_v7, import_legacy_composite_v2
+        from hepta.hia_schema import SCHEMA_V2, SCHEMA_V6, SCHEMA_V7
+        from tests.test_hia_core_upgrade import owned
+        from tests.test_hia_program_composite import stored_loan_program
+        nominal = stored_loan_program()
+        nominal["schema"] = SCHEMA_V2
+        return (
+            ("upgrade_core_to_v6", SCHEMA_V6, owned(), upgrade_core_to_v6),
+            ("upgrade_core_to_v7", SCHEMA_V7, owned(), upgrade_core_to_v7),
+            ("import_legacy_composite_v2", SCHEMA_V6, nominal, import_legacy_composite_v2),
+        )
+
+    def sdk(self):
+        from hepta import hia_core_api
+        function = getattr(hia_core_api, "migrate_core", None)
+        self.assertTrue(callable(function), "ordinary SDK has no explicit migration entry")
+        return function
+
+    def raw(self, document):
+        return ("  " + json.dumps(document, indent=2) + "\n").encode()
+
+    def service(self):
+        from hepta.hia_agent_service import HIAAgentService
+        from tools.hia_agent_native_qualification import Session, ToolClient, exhaustive_u8_workload
+        service = HIAAgentService(self.root / "agent-state", artifact_roots=(self.root,))
+        self.addCleanup(service.close)
+        session = Session(ToolClient(service.call), prefix=self._testMethodName)
+        session.freeze(exhaustive_u8_workload())
+        return service, session
+
+    def change(self, source, adapter, target, profile=None):
+        return {"kind": "migrate", "source": source, "adapter": adapter,
+                "target_core_schema": target, "legacy_profile": profile}
+
+    def check_receipt(self, result, raw, expected, adapter, target, original):
+        from hashlib import sha256
+        self.assertEqual(result["schema"], "hepta.hia.explicit-migration.v1")
+        self.assertEqual(result["selection"]["adapter"], adapter)
+        self.assertEqual(result["selection"]["target_core_schema"], target)
+        self.assertEqual(result["source"]["input_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(result["source"]["input_representation"], "submitted-utf8")
+        self.assertEqual(result["source"]["adapter_source_input_sha256"], original["source_input_sha256"])
+        self.assertEqual(result["target"]["core_schema"], target)
+        self.assertEqual(result["target"]["core_sha256"], expected.sha256)
+        self.assertEqual(result["adapter_relation"],
+                         {"status": "checked_by_original_adapter", "receipt": original})
+        self.assertEqual(result["behavior_relation"],
+                         {"status": "not_performed", "behavior_equivalence_proved": False})
+        self.assertTrue(result["admission"]["source_reverified"])
+        self.assertTrue(result["admission"]["target_reverified"])
+        self.assertFalse(result["claims"]["execution_authority_granted"])
+        self.assertFalse(result["claims"]["whole_language_soundness_proved"])
+
+
+    def effect_snapshot(self, service):
+        """Observe selected generations, leases and native accounting directly."""
+        return {
+            table: tuple(tuple(row) for row in service.store.db.execute(query))
+            for table, query in (
+                ("slots", "SELECT * FROM slots ORDER BY name"),
+                ("versions", "SELECT * FROM versions ORDER BY slot,generation"),
+                ("leases", "SELECT * FROM leases ORDER BY id"),
+                ("execution_budgets", "SELECT * FROM execution_budgets ORDER BY context_id"),
+            )
+        }
+
+    def assert_original_request_binding(self, service, request, response):
+        from hepta.hia_agent_store import digest
+        expected = digest({"tool": "hia_candidate", "arguments": request})
+        key = digest({"tool": "hia_candidate", "key": request["request_key"]})
+        row = service.store.db.execute("SELECT * FROM requests WHERE key=?", (key,)).fetchone()
+        self.assertIsNotNone(row)
+        self.assertEqual(row["digest"], expected)
+        self.assertEqual(row["tool"], "hia_candidate")
+        self.assertEqual(row["state"], "completed")
+        self.assertEqual(json.loads(row["response"]), response)
+
+    def test_sdk_migration_receipts_keep_original_adapter_relation(self):
+        migrate = self.sdk()
+        for adapter, target, document, original in self.cases():
+            with self.subTest(adapter=adapter):
+                raw = self.raw(document)
+                expected, receipt = original(raw)
+                actual, report = migrate(raw, adapter=adapter, target_core_schema=target)
+                self.assertEqual(actual.canonical_bytes, expected.canonical_bytes)
+                self.check_receipt(report, raw, expected, adapter, target, receipt)
+                self.assertEqual(report["selection"]["legacy_profile"], None)
+
+    def test_cli_migration_matches_all_three_original_adapters(self):
+        for adapter, target, document, original in self.cases():
+            with self.subTest(adapter=adapter):
+                raw = self.raw(document)
+                self.source.write_bytes(raw)
+                expected, receipt = original(raw)
+                result = self.accepted("migrate", self.source, "--adapter", adapter,
+                                       "--target-core-schema", target)
+                self.assertEqual(result["program"], expected.as_dict())
+                self.check_receipt(result, raw, expected, adapter, target, receipt)
+
+    def test_mcp_migration_matches_all_three_original_adapters(self):
+        service, session = self.service()
+        for adapter, target, document, original in self.cases():
+            with self.subTest(adapter=adapter):
+                raw = self.raw(document)
+                source = session.artifact(raw.decode())
+                expected, receipt = original(raw)
+                request = session.arguments(change=self.change(source, adapter, target))
+                response = service.call("hia_candidate", request)
+                self.assertEqual(response["status"], "completed", response)
+                value = response["result"]
+                self.assertEqual(session.read(value["candidate"]), expected.canonical_bytes)
+                report = session.read_json(value["diagnostics"])
+                self.assertEqual(report["source_artifact"], source)
+                self.check_receipt(report["migration"], raw, expected, adapter, target, receipt)
+                self.assertFalse(value["behavior_equivalence_proved"])
+                self.assertFalse(value["adopted"])
+                self.assertEqual(report["source_mapping"]["status"], "unavailable")
+
+    def test_migration_registry_and_catalog_share_closed_selectors(self):
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        from hepta.hia_agent_contract import catalog
+        from hepta.hia_language_registry import language_registry
+        from hepta import hia_core_upgrade
+        declaration = getattr(hia_core_upgrade, "migration_declaration", None)
+        self.assertTrue(callable(declaration))
+        value = declaration()
+        self.assertEqual(language_registry()["migrations"], value)
+        capabilities = self.accepted("capabilities")
+        self.assertEqual(capabilities["language_registry"]["migrations"], value)
+        self.assertIn("migrate", capabilities["hosted_additional_actions"])
+        self.assertEqual(value["entrypoints"]["native_cli"]["supported"], False)
+        help_result = self.invoke("migrate", "--help")
+        self.assertEqual(help_result.returncode, 0, help_result.stderr)
+        for option in ("--adapter", "--target-core-schema", "--legacy-profile", "--output"):
+            self.assertIn(option, help_result.stdout)
+        actual, _ = catalog()
+        self.assertEqual(len(actual["tools"]), 12)
+        schema = next(tool for tool in actual["tools"]
+                      if tool["name"] == "hia_candidate")["inputSchema"]["properties"]["change"]
+        reference = {"id": "fixture", "sha256": "a" * 64, "uri": "hia://artifacts/fixture"}
+        accepted = []
+        for row in value["adapters"]:
+            changed = self.change(reference, row["adapter"], row["target_core_schema"])
+            Draft202012Validator(schema).validate(changed)
+            accepted.append(row["adapter"])
+            invalid = deepcopy(changed)
+            invalid["target_core_schema"] = "hepta.hia.program.v999"
+            self.assertFalse(Draft202012Validator(schema).is_valid(invalid))
+            invalid = deepcopy(changed)
+            invalid["behavior_equivalence_proved"] = True
+            self.assertFalse(Draft202012Validator(schema).is_valid(invalid))
+        self.assertEqual(accepted, [row[0] for row in self.cases()])
+        value["adapters"][0]["target_core_schema"] = "forged"
+        self.assertNotEqual(value, declaration())
+
+    def test_ambiguous_v2_requires_the_explicit_primitive_profile(self):
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_schema import SCHEMA_V2, SCHEMA_V7, PROFILE_V2
+        from tests.test_hia_core_upgrade import scalar
+        raw = self.raw(scalar(SCHEMA_V2))
+        migrate = self.sdk()
+        with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_VERSION_COLLISION"):
+            migrate(raw, adapter="upgrade_core_to_v7", target_core_schema=SCHEMA_V7)
+        expected, _ = migrate(raw, adapter="upgrade_core_to_v7",
+                              target_core_schema=SCHEMA_V7, legacy_profile=PROFILE_V2)
+        self.source.write_bytes(raw)
+        target = self.root / "no" / "unpublished.json"
+        refusal = self.invoke("migrate", self.source, "--adapter", "upgrade_core_to_v7",
+                              "--target-core-schema", SCHEMA_V7, "--output", target)
+        self.assertEqual(refusal.returncode, 2, refusal)
+        self.assertFalse(target.parent.exists())
+        value = self.accepted("migrate", self.source, "--adapter", "upgrade_core_to_v7",
+                              "--target-core-schema", SCHEMA_V7, "--legacy-profile", PROFILE_V2)
+        self.assertEqual(value["program"], expected.as_dict())
+        service, session = self.service()
+        source = session.artifact(raw.decode())
+        effects = self.effect_snapshot(service)
+        before = tuple(service.store.db.execute("SELECT * FROM artifacts WHERE kind IN ('core','candidate-diagnostics') ORDER BY id"))
+        rejected = service.call("hia_candidate", session.arguments(change=self.change(
+            source, "upgrade_core_to_v7", SCHEMA_V7)))
+        self.assertEqual(rejected["status"], "rejected", rejected)
+        self.assertEqual(rejected["error"]["code"], "E_HIA_VERSION_COLLISION")
+        self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts WHERE kind IN ('core','candidate-diagnostics') ORDER BY id")))
+        self.assertEqual(self.effect_snapshot(service), effects)
+        completed = service.call("hia_candidate", session.arguments(change=self.change(
+            source, "upgrade_core_to_v7", SCHEMA_V7, PROFILE_V2)))
+        self.assertEqual(completed["status"], "completed", completed)
+        self.assertEqual(session.read(completed["result"]["candidate"]), expected.canonical_bytes)
+        self.assertEqual(self.effect_snapshot(service), effects)
+
+    def test_refusals_publish_no_candidate_and_keep_request_binding(self):
+        from copy import deepcopy
+        service, session = self.service()
+        adapter, target, document, _ = self.cases()[0]
+        source = session.artifact(self.raw(document).decode())
+        base = self.change(source, adapter, target)
+        rejected_changes = []
+        for key, value in (("adapter", "automatic"), ("target_core_schema", "hepta.hia.program.v9"),
+                           ("legacy_profile", "trust-me")):
+            changed = deepcopy(base)
+            changed[key] = value
+            rejected_changes.append(changed)
+        changed = deepcopy(base)
+        changed["source"]["sha256"] = "0" * 64
+        rejected_changes.append(changed)
+        for changed in rejected_changes:
+            with self.subTest(change=changed):
+                request = session.arguments(change=changed)
+                effects = self.effect_snapshot(service)
+                before = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+                result = service.call("hia_candidate", request)
+                self.assertEqual(result["status"], "rejected", result)
+                self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+                self.assertEqual(self.effect_snapshot(service), effects)
+                self.assert_original_request_binding(service, request, result)
+                self.assertEqual(service.call("hia_candidate", request), result)
+                different = deepcopy(request)
+                different["change"] = base
+                self.assertEqual(service.call("hia_candidate", different)["error"]["code"],
+                                 "E_HIA_REQUEST_CONFLICT")
+                self.assert_original_request_binding(service, request, result)
+                self.assertEqual(self.effect_snapshot(service), effects)
+
+    def test_invalid_ownership_effects_and_integer_operations_are_not_upgraded(self):
+        from copy import deepcopy
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_program_runtime import execute_program
+        from hepta.hia_schema import SCHEMA_V7
+        from tests.test_hia_core_upgrade import owned, scalar
+        migrate = self.sdk()
+        invalid = []
+        missing_drop = owned()
+        missing_drop["functions"][0]["blocks"][0]["ops"].pop()
+        invalid.append(missing_drop)
+        missing_effects = owned()
+        missing_effects["functions"][0]["effects"] = []
+        invalid.append(missing_effects)
+        implicit_overflow = scalar()
+        implicit_overflow["functions"][0]["blocks"][0]["ops"][0]["op"] = "int.add"
+        invalid.append(implicit_overflow)
+        forged = scalar()
+        forged["proof"] = True
+        invalid.append(forged)
+        for document in invalid:
+            with self.subTest(document=document):
+                with self.assertRaises(HIAProgramRejected):
+                    migrate(document, adapter="upgrade_core_to_v7", target_core_schema=SCHEMA_V7)
+        for source, name, values in ((owned(), "use_owner", [37]),
+                                      (scalar(), "compute", [2**31 - 1, 1])):
+            original = deepcopy(source)
+            revised, report = migrate(source, adapter="upgrade_core_to_v7",
+                                      target_core_schema=SCHEMA_V7)
+            self.assertEqual(source, original)
+            before = execute_program(source, name, values)
+            after = execute_program(revised, name, values)
+            self.assertEqual(before["result"], after["result"])
+            chain_counters = {"chains_created", "chains_consumed", "chain_nodes_created",
+                              "chain_nodes_dropped", "live_chain_nodes", "live_chains"}
+            self.assertEqual(set(after["resources"]), set(before["resources"]) | chain_counters)
+            self.assertEqual({key: after["resources"][key] for key in before["resources"]},
+                             before["resources"])
+            self.assertEqual({key: after["resources"][key] for key in chain_counters},
+                             dict.fromkeys(chain_counters, 0))
+            from hashlib import sha256
+            canonical_input = json.dumps(original, sort_keys=True, separators=(",", ":"),
+                                         ensure_ascii=False, allow_nan=False).encode()
+            self.assertEqual(report["source"]["input_sha256"], sha256(canonical_input).hexdigest())
+            self.assertEqual(report["source"]["input_representation"], "detached-canonical-json")
+            self.assertFalse(report["behavior_relation"]["behavior_equivalence_proved"])
+            report["selection"]["adapter"] = "forged"
+            again, receipt = migrate(source, adapter="upgrade_core_to_v7",
+                                     target_core_schema=SCHEMA_V7)
+            self.assertEqual(again.canonical_bytes, revised.canonical_bytes)
+            self.assertEqual(receipt["selection"]["adapter"], "upgrade_core_to_v7")
+
+    def test_cli_migration_publication_is_no_replace(self):
+        from hepta.hia_program import verify_program
+        adapter, target, document, original = self.cases()[1]
+        self.source.write_bytes(self.raw(document))
+        destination = self.root / "migrated.json"
+        result = self.accepted("migrate", self.source, "--adapter", adapter,
+                              "--target-core-schema", target, "--output", destination)
+        expected, _ = original(self.source.read_bytes())
+        self.assertEqual(verify_program(destination.read_bytes()).canonical_bytes, expected.canonical_bytes)
+        self.assertIn("publication", result)
+        saved = destination.read_bytes()
+        refused = self.invoke("migrate", self.source, "--adapter", adapter,
+                              "--target-core-schema", target, "--output", destination)
+        self.assertEqual(refused.returncode, 2)
+        self.assertEqual(destination.read_bytes(), saved)
+
+    def test_mcp_replay_is_bound_to_source_selector_and_target(self):
+        from copy import deepcopy
+        service, session = self.service()
+        adapter, target, document, original = self.cases()[0]
+        source = session.artifact(self.raw(document).decode())
+        request = session.arguments(change=self.change(source, adapter, target))
+        effects = self.effect_snapshot(service)
+        response = service.call("hia_candidate", request)
+        self.assertEqual(response["status"], "completed", response)
+        self.assert_original_request_binding(service, request, response)
+        self.assertEqual(self.effect_snapshot(service), effects)
+        artifacts = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        self.assertEqual(service.call("hia_candidate", deepcopy(request)), response)
+        self.assertEqual(artifacts, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        for field, value in (("adapter", "upgrade_core_to_v7"),
+                             ("target_core_schema", "hepta.hia.program.v7"),
+                             ("legacy_profile", "closed-ssa-integer-byte-resources-bulk-64-v2")):
+            changed = deepcopy(request)
+            changed["change"][field] = value
+            self.assertEqual(service.call("hia_candidate", changed)["error"]["code"],
+                             "E_HIA_REQUEST_CONFLICT")
+        changed = deepcopy(request)
+        changed["change"]["source"] = {**source, "sha256": "0" * 64}
+        self.assertEqual(service.call("hia_candidate", changed)["error"]["code"],
+                         "E_HIA_REQUEST_CONFLICT")
+        self.assert_original_request_binding(service, request, response)
+        self.assertEqual(self.effect_snapshot(service), effects)
+        expected, _ = original(self.raw(document))
+        self.assertEqual(session.read(response["result"]["candidate"]), expected.canonical_bytes)
+
+    def test_migration_preserves_original_source_diagnostics(self):
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_schema import SCHEMA_V7
+        from tests.test_hia_core_upgrade import scalar
+        document = scalar()
+        document["functions"][0]["blocks"][0]["ops"][0]["args"][1] = "missing"
+        raw = self.raw(document)
+        with self.assertRaises(HIAProgramRejected) as caught:
+            self.sdk()(raw, adapter="upgrade_core_to_v7", target_core_schema=SCHEMA_V7,
+                       source_name="original-source.json")
+        self.assertEqual(caught.exception.code, "E_HIA_SSA")
+        self.source.write_bytes(raw)
+        response = self.invoke("migrate", self.source, "--adapter", "upgrade_core_to_v7",
+                               "--target-core-schema", SCHEMA_V7)
+        self.assertEqual(response.returncode, 2)
+        diagnostic = json.loads(response.stdout)["diagnostics"][0]
+        self.assertEqual(diagnostic["code"], caught.exception.code)
+        self.assertEqual(diagnostic["source_name"], str(self.source))
+        self.assertGreater(diagnostic["line"], 0)
+
+
+    def test_wire_identity_and_non_ascii_refusal_remain_original_requests(self):
+        from copy import deepcopy
+        from hashlib import sha256
+        from hepta.hia_agent_store import digest
+        from hepta.hia_program import HIAProgramRejected
+        service, session = self.service()
+        adapter, target, document, original = self.cases()[0]
+        wires = (
+            self.raw(document),
+            (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n\n").encode(),
+            (json.dumps(dict(reversed(tuple(document.items()))), indent=1)
+             .replace("\n", "\r\n") + "\r\n").encode(),
+        )
+        self.assertEqual(len({sha256(raw).hexdigest() for raw in wires}), 3)
+        expected, original_receipt = original(wires[0])
+        first_request = first_response = None
+        request_digests = set()
+        effects = self.effect_snapshot(service)
+        for raw in wires:
+            with self.subTest(raw_sha256=sha256(raw).hexdigest()):
+                for submitted in (raw, raw.decode("utf-8")):
+                    program, receipt = self.sdk()(submitted, adapter=adapter, target_core_schema=target)
+                    self.assertEqual(program.canonical_bytes, expected.canonical_bytes)
+                    self.check_receipt(receipt, raw, expected, adapter, target, original_receipt)
+                    self.assertNotEqual(receipt["source"]["input_sha256"],
+                                        receipt["source"]["adapter_source_input_sha256"])
+                self.source.write_bytes(raw)
+                cli = self.accepted("migrate", self.source, "--adapter", adapter,
+                                    "--target-core-schema", target)
+                self.check_receipt(cli, raw, expected, adapter, target, original_receipt)
+                source = session.artifact(raw.decode("utf-8"))
+                self.assertEqual(source["sha256"], sha256(raw).hexdigest())
+                self.assertEqual(session.read(source), raw)
+                if first_request is not None:
+                    replay = deepcopy(first_request)
+                    replay["change"]["source"] = source
+                    artifacts = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+                    self.assertEqual(service.call("hia_candidate", replay)["error"]["code"],
+                                     "E_HIA_REQUEST_CONFLICT")
+                    self.assertEqual(artifacts, tuple(service.store.db.execute(
+                        "SELECT * FROM artifacts ORDER BY id")))
+                    self.assert_original_request_binding(service, first_request, first_response)
+                request = session.arguments(change=self.change(source, adapter, target))
+                response = service.call("hia_candidate", request)
+                self.assertEqual(response["status"], "completed", response)
+                self.assertEqual(session.read(response["result"]["candidate"]), expected.canonical_bytes)
+                diagnostic = session.read_json(response["result"]["diagnostics"])
+                self.assertEqual(diagnostic["source_artifact"], source)
+                self.check_receipt(diagnostic["migration"], raw, expected, adapter, target, original_receipt)
+                self.assert_original_request_binding(service, request, response)
+                request_digests.add(digest({"tool": "hia_candidate", "arguments": request}))
+                if first_request is None:
+                    first_request, first_response = deepcopy(request), deepcopy(response)
+                self.assertEqual(self.effect_snapshot(service), effects)
+        self.assertEqual(len(request_digests), 3)
+
+        # These original Core profiles admit ASCII identifiers only. Actual
+        # non-ASCII UTF-8 remains a name refusal, never a new migration grammar;
+        # its original wire and request are still retained without replacement.
+        non_ascii_document = deepcopy(document)
+        non_ascii_document["module"] = "migration_\u00e9"
+        non_ascii = (json.dumps(non_ascii_document, ensure_ascii=False, indent=2) + "\n").encode()
+        self.assertTrue(any(value >= 128 for value in non_ascii))
+        for submitted in (non_ascii, non_ascii.decode("utf-8")):
+            with self.assertRaises(HIAProgramRejected) as caught:
+                self.sdk()(submitted, adapter=adapter, target_core_schema=target,
+                           source_name="original-\u00e9.json")
+            self.assertEqual(caught.exception.code, "E_HIA_NAME")
+            self.assertEqual(caught.exception.source_sha256, sha256(non_ascii).hexdigest())
+            self.assertEqual(caught.exception.source_bytes, len(non_ascii))
+        source = session.artifact(non_ascii.decode("utf-8"))
+        self.assertEqual(source["sha256"], sha256(non_ascii).hexdigest())
+        request = session.arguments(change=self.change(source, adapter, target))
+        before = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        response = service.call("hia_candidate", request)
+        self.assertEqual(response["status"], "rejected", response)
+        self.assertEqual(response["error"]["code"], "E_HIA_NAME")
+        self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        self.assert_original_request_binding(service, request, response)
+        self.assertEqual(self.effect_snapshot(service), effects)
+        escaped = session.artifact(json.dumps(non_ascii_document, ensure_ascii=True))
+        self.assertNotEqual(escaped["sha256"], source["sha256"])
+        replay = deepcopy(request)
+        replay["change"]["source"] = escaped
+        artifacts = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        self.assertEqual(service.call("hia_candidate", replay)["error"]["code"],
+                         "E_HIA_REQUEST_CONFLICT")
+        self.assertEqual(artifacts, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        self.assert_original_request_binding(service, request, response)
+        self.assertEqual(self.effect_snapshot(service), effects)
+
+    def test_operator_native_selection_does_not_fallback_to_hosted_migration(self):
+        from unittest.mock import patch
+        from hepta.cli import hia_main
+        with patch.dict(os.environ, {"HEPTA_HIA_CLI_MANIFEST": str(self.root / "absent.json")}):
+            with self.assertRaises((OSError, ValueError)):
+                hia_main(["migrate", str(self.source), "--adapter", "upgrade_core_to_v7",
+                          "--target-core-schema", "hepta.hia.program.v7"])
+        service, session = self.service()
+        adapter, target, document, _ = self.cases()[0]
+        source = session.artifact(self.raw(document).decode())
+        effects = self.effect_snapshot(service)
+        before = tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id"))
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_PATCH_MANIFEST": str(self.root / "absent.json")}):
+            result = service.call("hia_candidate", session.arguments(
+                change=self.change(source, adapter, target)))
+        self.assertEqual(result["status"], "rejected", result)
+        self.assertIn(result["error"]["code"], {"E_HIA_MIGRATION_PROFILE", "E_HIA_IMPLEMENTATION_STALE", "E_HIA_REJECTED"})
+        self.assertEqual(before, tuple(service.store.db.execute("SELECT * FROM artifacts ORDER BY id")))
+        self.assertEqual(self.effect_snapshot(service), effects)
+        from hepta.hia_program import HIAProgramRejected
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_PATCH_MANIFEST": str(self.root / "absent.json")}):
+            with self.assertRaisesRegex(HIAProgramRejected, "E_HIA_MIGRATION_PROFILE"):
+                self.sdk()(self.raw(document), adapter=adapter, target_core_schema=target)
+
+
 if __name__ == "__main__":
     unittest.main()

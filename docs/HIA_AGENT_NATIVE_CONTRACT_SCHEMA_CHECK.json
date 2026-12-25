@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "a05277154cb444dafa2b986f53df6110a0949fbce15d2e0cf38e4c191ca76394",
+  "catalog_sha256": "0f6d3445bd83d5892168c8548736bfd66e5b034abf5ea29e385070decf3fa04e",
   "document_sha256": "b4323ef1fe019c594d845b2aff30c954720b99eb82b07afad438558834f1cdab",
-  "generator_sha256": "66c972b5adbfc8505f0c318c3665ed0d9ff3689477f3bfc0c0d3170b64a361a7",
+  "generator_sha256": "a3316fe1e503df84e2cc3a10dfe6b8738e3a9a42bcf6c6789b452268b3de8365",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 12,
   "schema_count": 24,
-  "check_count": 380,
+  "check_count": 395,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1254,6 +1254,81 @@
     },
     {
       "case": "verify.retained_evidence_artifact_required",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v6",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v6.reject_adapter",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v6.reject_target_core_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v6.reject_legacy_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v6.reject_behavior_equivalence_proved",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v7",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v7.reject_adapter",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v7.reject_target_core_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v7.reject_legacy_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.upgrade_core_to_v7.reject_behavior_equivalence_proved",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.import_legacy_composite_v2",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "candidate.migrate.import_legacy_composite_v2.reject_adapter",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.import_legacy_composite_v2.reject_target_core_schema",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.import_legacy_composite_v2.reject_legacy_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "candidate.migrate.import_legacy_composite_v2.reject_behavior_equivalence_proved",
       "passed": true,
       "expected": "reject"
     },

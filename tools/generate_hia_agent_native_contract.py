@@ -18,6 +18,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
+from hepta.hia_core_upgrade import migration_change_schemas
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -221,18 +222,22 @@ PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch': ARTIFACT})
 
 tool('hia_candidate',
-     'Create an isolated candidate by importing source or applying an exact-base structured Core '
+     'Create an isolated candidate by importing source, explicitly migrating through a declared '
+     'hosted adapter, or applying an exact-base structured Core '
      'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
-     'only with identical arguments. An explicitly selected Typed workspace producer accepts '
+     'only with identical arguments. Migration binds the exact original source artifact, adapter, '
+     'legacy profile and target canonical Core version. It retains the original adapter relation '
+     'separately from admission and proves no behavioral equivalence. Selected native or producer '
+     'modes reject migration without fallback. An explicitly selected Typed workspace producer accepts '
      'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module '
      'form checks exact interfaces through the same native graph and retains its original wrapper '
      'and deterministic legacy projection separately. It retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
      'identity, and invokes no module-object or linker entry during admission. Other producers '
      'reject those formats; patches do not carry authority to replace this binding.',
-     obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
+     obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH, *migration_change_schemas(ARTIFACT)]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},
           'behavior_equivalence_proved': {'const': False}, 'adopted': {'const': False}}))
@@ -1093,6 +1098,23 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
     bad = copy.deepcopy(scoped_response)
     bad['result']['checks'][0][key] = None
     validate_case('hia_verify', 'outputSchema', bad, False, 'verify.retained_' + key + '_required')
+
+
+# Exact migration selections come from the same adapter declaration as SDK/CLI.
+from hepta.hia_core_upgrade import migration_declaration
+for migration in migration_declaration()["adapters"]:
+    migrated = copy.deepcopy(samples["hia_candidate"])
+    migrated["change"] = {"kind": "migrate", "adapter": migration["adapter"],
+        "target_core_schema": migration["target_core_schema"], "source": ref,
+        "legacy_profile": None}
+    validate_case("hia_candidate", "inputSchema", migrated, True,
+                  "candidate.migrate." + migration["adapter"])
+    for field, value in (("adapter", "infer"), ("target_core_schema", "hepta.hia.program.v9"),
+                         ("legacy_profile", "trusted"), ("behavior_equivalence_proved", True)):
+        rejected = copy.deepcopy(migrated)
+        rejected["change"][field] = value
+        validate_case("hia_candidate", "inputSchema", rejected, False,
+                      "candidate.migrate." + migration["adapter"] + ".reject_" + field)
 
 # These are wire-shape fixtures only; selected owner admission remains a
 # service/operator check and is not inferred from JSON Schema acceptance.

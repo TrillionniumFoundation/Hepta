@@ -21,6 +21,28 @@ def verify_core(program, *, source_name="<memory>"):
         raise
 
 
+
+def migrate_core(program, *, adapter, target_core_schema, legacy_profile=None,
+                 source_name="<memory>"):
+    """Use the declared, hosted adapter and preserve original-input diagnostics."""
+    from .hia_core_upgrade import migrate_program
+    from .hia_program import HIAProgramRejected, MAX_BYTES, _bounded_input_utf8_bytes
+    try:
+        return migrate_program(program, adapter=adapter, target_core_schema=target_core_schema,
+                               legacy_profile=legacy_profile)
+    except HIAProgramRejected as error:
+        raw = program if type(program) is bytes and len(program) <= MAX_BYTES else None
+        if type(program) is str:
+            try:
+                _bounded_input_utf8_bytes(program)
+                raw = program.encode("utf-8")
+            except (HIAProgramRejected, UnicodeError):
+                pass
+        if raw is not None:
+            from .hia_diagnostics import bind_core_diagnostic
+            bind_core_diagnostic(error, raw, source_name)
+        raise
+
 def verify_core_with_map(raw, *, source_name="<memory>"):
     """Check primitive JSON and return its source map beside canonical Core."""
     if type(raw) is not bytes:

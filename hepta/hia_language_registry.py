@@ -222,6 +222,7 @@ def language_registry():
     from .hia_composite_origin import composite_origin_profile
     from .hia_optimization import optimization_profiles, optimized_direct_build_profile
     from .hia_schema import schema_registry
+    from .hia_core_upgrade import migration_declaration
     from .hia_safe_core_discovery import scalar_call_validation_description
     from .hia_module_package import module_package_profile
     tools = mcp_schema_projection()
@@ -233,6 +234,7 @@ def language_registry():
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
+        "migrations": migration_declaration(),
         "build_profiles": build_profiles(), "module_interfaces": modules,
         "ordinary_execution_modes": ordinary_execution_modes(),
         "ordinary_execution_catalogs": {mode["execution_mode"]: mcp_schema_projection(
@@ -287,6 +289,21 @@ def render_language_reference():
     for mode in data["ordinary_execution_modes"]:
         encoded = json.dumps(mode, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + mode["execution_mode"] + " | " + mode["target"] + " | " + encoded + " |")
+    lines += ["", "## Explicit hosted migrations", "",
+        "The same declaration selects the SDK, hosted CLI and ordinary Agent candidate route. "
+        "Original source and target admission, the adapter's own payload relation, and any "
+        "separate behavioral proof are distinct. No behavioral proof is inferred here. "
+        "The original native CLI grammar and selected native/producer Workers do not implement "
+        "this migration path and never fall back to the hosted dispatcher.", "",
+        "| Adapter | Target canonical Core | Explicit selection and relation |",
+        "| --- | --- | --- |"]
+    for migration in data["migrations"]["adapters"]:
+        encoded = json.dumps(migration, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + migration["adapter"] + " | " + migration["target_core_schema"]
+                     + " | " + encoded + " |")
+    lines += ["", "Hosted responsibility remaining: " + json.dumps(
+        data["migrations"]["self_hosting_remaining"], sort_keys=True), "",
+        "Entry parameters and help: " + json.dumps(data["migrations"]["entrypoints"], sort_keys=True)]
     lines += ["", "## Original JSON Core positions", "",
         "The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. "
         "Function, block and value IDs retain their structural paths, including duplicate "
@@ -409,7 +426,8 @@ def render_language_reference():
         "hia_describe exposes the registry as an immutable language resource.", "",
         ", ".join(data["mcp"]["tool_names"]), "",
         "Each explicit ordinary mode has a separate complete catalog and digest; "
-        "the default native catalog and its private ordinals remain unchanged.", "",
+        "the default tool-name inventory and private ordinals remain unchanged. Candidate "
+        "input schemas are projected from the same explicit migration declarations.", "",
         "| Explicit mode | Declared tools |", "| --- | --- |"]
     for mode, projection in data["ordinary_execution_catalogs"].items():
         lines.append("| " + mode + " | " + ", ".join(tool["name"] for tool in projection["tools"]) + " |")

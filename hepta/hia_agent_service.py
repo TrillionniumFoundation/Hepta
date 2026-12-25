@@ -1233,6 +1233,16 @@ class HIAAgentService:
                 reject("E_HIA_CATALOG_STALE", "tool catalog digest differs from installed catalog")
             if installation_manifest() != self.identities:
                 reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during this service session")
+            if tool == "hia_candidate" and arguments["change"]["kind"] == "migrate":
+                from .hia_core_upgrade import require_hosted_migration, select_migration
+                if any(selection is not None for selection in (
+                        self.producer, self.hosted_scalar, self.typed_workspace,
+                        self.complete_pipeline_source, self.scalar_call_execution)):
+                    reject("E_HIA_MIGRATION_PROFILE", "selected producer/execution mode does not implement migration")
+                require_hosted_migration()
+                change = arguments["change"]
+                select_migration(adapter=change["adapter"], target_core_schema=change["target_core_schema"],
+                                 legacy_profile=change.get("legacy_profile"))
             if "context" in arguments:
                 context = self._context(arguments["context"])
                 context_id = arguments["context"]["id"]
@@ -1704,7 +1714,26 @@ class HIAAgentService:
         change, base, native_payloads = args["change"], None, None
         raw_intake = None
         assembly_mapping = None
-        if change["kind"] == "import":
+        if change["kind"] == "migrate":
+            from .hia_core_api import migrate_core
+            data, _ = self.store.get(change["source"])
+            program, migration = migrate_core(data, adapter=change["adapter"],
+                target_core_schema=change["target_core_schema"],
+                legacy_profile=change.get("legacy_profile"), source_name=change["source"]["uri"])
+            if migration["source"]["input_sha256"] != change["source"]["sha256"]:
+                reject("E_HIA_RECEIPT_BINDING", "migration differs from the original source artifact")
+            diagnostics = {
+                "schema": "hepta.hia.agent.candidate-diagnostics.v1",
+                "whole_program_checked": True,
+                "input_sha256": migration["source"]["input_sha256"],
+                "core_sha256": program.sha256, "source_artifact": change["source"],
+                "migration": migration,
+                "source_mapping": {
+                    "status": "unavailable",
+                    "reason": "original adapter relation does not provide an exact source-span map across migration",
+                },
+            }
+        elif change["kind"] == "import":
             data, _ = self.store.get(change["source"])
             if change["format"] in {"hia-asm.v1", "hia-asm.v2"}:
                 if declared_assembly_header(data) != change["format"]:

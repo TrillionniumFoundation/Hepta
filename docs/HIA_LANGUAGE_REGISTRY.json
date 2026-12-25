@@ -1477,7 +1477,7 @@
       "module-workspace-json.v1"
     ],
     "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-    "catalog_sha256": "a05277154cb444dafa2b986f53df6110a0949fbce15d2e0cf38e4c191ca76394",
+    "catalog_sha256": "0f6d3445bd83d5892168c8548736bfd66e5b034abf5ea29e385070decf3fa04e",
     "schema_projection": "hepta.hia_language_registry.mcp_schema_projection",
     "tool_names": [
       "hia_describe",
@@ -1494,6 +1494,145 @@
       "hia_slot_status"
     ],
     "transport": "MCP, negotiated by existing hepta-runtime rmcp transport"
+  },
+  "migrations": {
+    "adapters": [
+      {
+        "adapter": "upgrade_core_to_v6",
+        "adapter_relation": "operational_payload_unchanged_excluding_schema",
+        "adapter_source_profile": null,
+        "ambiguous_primitive_v2_requires": "closed-ssa-integer-byte-resources-bulk-64-v2",
+        "behavior_equivalence_proved": false,
+        "legacy_profiles": [
+          null,
+          "closed-ssa-integer-byte-resources-bulk-64-v2"
+        ],
+        "source_core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6"
+        ],
+        "source_input": "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas",
+        "target_core_profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
+        "target_core_schema": "hepta.hia.program.v6"
+      },
+      {
+        "adapter": "upgrade_core_to_v7",
+        "adapter_relation": "operational_payload_unchanged_excluding_schema",
+        "adapter_source_profile": null,
+        "ambiguous_primitive_v2_requires": "closed-ssa-integer-byte-resources-bulk-64-v2",
+        "behavior_equivalence_proved": false,
+        "legacy_profiles": [
+          null,
+          "closed-ssa-integer-byte-resources-bulk-64-v2"
+        ],
+        "source_core_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7"
+        ],
+        "source_input": "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas",
+        "target_core_profile": "closed-ssa-integer-recursive-buffer-chain-64-v7",
+        "target_core_schema": "hepta.hia.program.v7"
+      },
+      {
+        "adapter": "import_legacy_composite_v2",
+        "adapter_relation": "primitive_payload_unchanged_excluding_schema",
+        "adapter_source_profile": "nominal-products-enums-cooperative-tasks-over-closed-ssa-v2",
+        "ambiguous_primitive_v2_requires": null,
+        "behavior_equivalence_proved": false,
+        "legacy_profiles": [
+          null
+        ],
+        "source_core_schemas": [
+          "hepta.hia.program.v1"
+        ],
+        "source_input": "explicit historical nominal-v2; its original primitive-v1 expansion is reverified",
+        "target_core_profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
+        "target_core_schema": "hepta.hia.program.v6"
+      }
+    ],
+    "entrypoints": {
+      "cli": {
+        "action": "migrate",
+        "command": [
+          "hia",
+          "migrate",
+          "INPUT",
+          "--adapter",
+          "ADAPTER",
+          "--target-core-schema",
+          "SCHEMA"
+        ],
+        "help_command": [
+          "hia",
+          "migrate",
+          "--help"
+        ],
+        "implementation": "hosted-reference",
+        "optional_arguments": [
+          "--legacy-profile",
+          "--output"
+        ],
+        "supported": true
+      },
+      "mcp": {
+        "change_kind": "migrate",
+        "implementation": "hosted-reference",
+        "operator_selected_native_or_producer_modes_supported": false,
+        "supported": true,
+        "tool": "hia_candidate"
+      },
+      "native_cli": {
+        "fallback": false,
+        "original_action_grammar_unchanged": true,
+        "supported": false
+      },
+      "sdk": {
+        "function": "hepta.hia_core_api.migrate_core",
+        "implementation": "hosted-reference",
+        "supported": true
+      }
+    },
+    "guarantees": {
+      "behavior_relation": "not_performed",
+      "context_supplies_overflow_effects_ownership_or_release": false,
+      "original_nominal_input_rewritten": false,
+      "registry_grants_admission": false,
+      "registry_grants_execution": false,
+      "relation": "the selected original adapter's retained receipt, checked independently of target admission",
+      "schema_header_relabel_is_migration": false,
+      "source_and_target_reverified": true
+    },
+    "schema": "hepta.hia.explicit-migration-declaration.v1",
+    "selection": {
+      "adapter_input_digest": "the original adapter receipt retains its separate normalized input digest",
+      "adapter_required": true,
+      "implicit_adapter_selection": false,
+      "input_digest": "SHA256 of submitted UTF-8 bytes, or detached canonical JSON for object inputs",
+      "legacy_profile_default": null,
+      "target_core_schema_required": true
+    },
+    "self_hosting_remaining": {
+      "native_migration_implemented": false,
+      "native_migration_qualified": false,
+      "owner": "hosted Python",
+      "responsibility": "explicit migration dispatch, original adapters and result publication"
+    },
+    "unsupported": [
+      "automatic adapter inference for the historical v2 collision",
+      "upgrades to Core v8/v9 or arbitrary target versions",
+      "native CLI migration and selected native/producer Worker migration",
+      "machine-code, backend or whole-language equivalence from target admission",
+      "exact source-position mapping across a migration"
+    ]
   },
   "module_build_profiles": {
     "declaration_source": "hepta.hia_current_module_sources",
@@ -2626,7 +2765,7 @@
   "ordinary_execution_catalogs": {
     "macos-arm64-scalar-executable": {
       "catalog_schema": "hepta.hia.agent-native-tool-catalog.v1",
-      "catalog_sha256": "97972a390fe294a0db2d9a330129d096411d651e61a0ff933970c7e7ab613b3a",
+      "catalog_sha256": "b1fefcdd0e9a258f831746c5514a9bf917513666a59b162440d344c4113befa2",
       "execution_mode": "macos-arm64-scalar-executable",
       "schema": "hepta.hia.mcp-schema-projection.v1",
       "tools": [
@@ -4776,7 +4915,7 @@
       ]
     }
   ],
-  "registry_sha256": "160acbad5efbe8cf9b52b5522b3ea5f47f11b078c106a7a1effe6c0bcfb76a9f",
+  "registry_sha256": "0b66b570152375352d44b90a704c5e54239c4f555b13181fddb24385960dda80",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",
