@@ -12,7 +12,7 @@ from .hia_producer_scope_state import (
 
 class LocalPureDisplayBinding:
     """Two original, optional third grammar resource on one explicit mapped call."""
-    def __init__(self,line_manifest,line_sha256,reason_manifest,reason_sha256,profile,*,grammar_manifest=None,grammar_sha256=None):
+    def __init__(self,line_manifest,line_sha256,reason_manifest,reason_sha256,profile,*,grammar_manifest=None,grammar_sha256=None,diagnostic_version=2):
         from . import hia_native_helpers as h
         if (type(profile) is not str or profile not in _PROFILES
                 or h.native_helpers_scope_active() or h._selectors() or _foreign_scope_active()
@@ -22,8 +22,15 @@ class LocalPureDisplayBinding:
             raise ValueError("explicit source display requires closed unselected local profile")
         if (grammar_manifest is None)!=(grammar_sha256 is None):
             raise ValueError("explicit grammar display requires manifest and digest together")
+        if type(diagnostic_version) is not int or diagnostic_version not in (2,3):
+            raise ValueError("explicit display requires version 2 or 3")
+        self.diagnostic_version=diagnostic_version
         self.profile=profile
-        self.line=ExplicitSourceLineSpan(line_manifest,line_sha256)
+        if diagnostic_version==3:
+            from .hia_source_line_span_v2_explicit import ExplicitSourceLineSpanV2
+            self.line=ExplicitSourceLineSpanV2(line_manifest,line_sha256)
+        else:
+            self.line=ExplicitSourceLineSpan(line_manifest,line_sha256)
         self.reason=ExplicitPreflightReason(reason_manifest,reason_sha256)
         self.grammar=None
         if grammar_manifest is not None:
@@ -94,24 +101,26 @@ class LocalPureDisplayBinding:
             self._raw.clear()
             self._closed=True
 
-def _binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,*,grammar_manifest=None,grammar_sha256=None):
+def _binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,*,grammar_manifest=None,grammar_sha256=None,diagnostic_version=2):
     if (type(argv) is not list or len(argv)!=2 or any(type(x) is not str for x in argv)
             or argv[0] not in _ACTIONS or not argv[1] or argv[1].startswith("-")
             or type(profile) is not str or profile not in _PROFILES):
         raise ValueError("local source display only admits one readonly action, path and fixed profile")
     return LocalPureDisplayBinding(line_manifest,line_sha256,reason_manifest,reason_sha256,profile,
         **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
-           if grammar_manifest is not None or grammar_sha256 is not None else {}))
+           if grammar_manifest is not None or grammar_sha256 is not None else {}),
+        **({"diagnostic_version":diagnostic_version} if diagnostic_version!=2 or type(diagnostic_version) is not int else {}))
 
 def run_local_pure_mapped_display_cli(argv,*,cli_manifest,cli_sha256,helper_bundle,helper_sha256,
         core_manifest,core_sha256,parser_manifest,parser_sha256,identity_manifest,identity_sha256,
         diagnostic_manifest,diagnostic_sha256,line_manifest,line_sha256,reason_manifest,reason_sha256,
-        profile="assembly-only",grammar_manifest=None,grammar_sha256=None):
+        profile="assembly-only",grammar_manifest=None,grammar_sha256=None,diagnostic_version=2):
     """Read-only mapped command with both explicitly bound display resources."""
     from .hia_local_pure_mapped_cli import run_local_pure_mapped_cli
     binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,
         **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
-           if grammar_manifest is not None or grammar_sha256 is not None else {}))
+           if grammar_manifest is not None or grammar_sha256 is not None else {}),
+        **({"diagnostic_version":diagnostic_version} if diagnostic_version!=2 or type(diagnostic_version) is not int else {}))
     try:
         return run_local_pure_mapped_cli(argv,cli_manifest=cli_manifest,cli_sha256=cli_sha256,
             helper_bundle=helper_bundle,helper_sha256=helper_sha256,core_manifest=core_manifest,core_sha256=core_sha256,
@@ -123,12 +132,13 @@ def run_local_pure_mapped_display_cli(argv,*,cli_manifest,cli_sha256,helper_bund
 def run_local_pure_pretty_display_cli(argv,*,cli_manifest,cli_sha256,helper_bundle,helper_sha256,
         core_manifest,core_sha256,parser_manifest,parser_sha256,identity_manifest,identity_sha256,
         diagnostic_manifest,diagnostic_sha256,pretty_manifest,pretty_sha256,canonical_manifest,canonical_sha256,
-        line_manifest,line_sha256,reason_manifest,reason_sha256,profile="assembly-only",grammar_manifest=None,grammar_sha256=None):
+        line_manifest,line_sha256,reason_manifest,reason_sha256,profile="assembly-only",grammar_manifest=None,grammar_sha256=None,diagnostic_version=2):
     """Same explicit display resources under the existing pretty owner."""
     from .hia_local_pure_pretty_cli import run_local_pure_pretty_cli
     binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,
         **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
-           if grammar_manifest is not None or grammar_sha256 is not None else {}))
+           if grammar_manifest is not None or grammar_sha256 is not None else {}),
+        **({"diagnostic_version":diagnostic_version} if diagnostic_version!=2 or type(diagnostic_version) is not int else {}))
     try:
         return run_local_pure_pretty_cli(argv,cli_manifest=cli_manifest,cli_sha256=cli_sha256,
             helper_bundle=helper_bundle,helper_sha256=helper_sha256,core_manifest=core_manifest,core_sha256=core_sha256,
