@@ -64,8 +64,11 @@ def _rows(raw,stride,fmt,n):
     return [struct.unpack_from(fmt,raw,64+stride*i) for i in range(n)]
 
 def _canonical(native,node):
+    return _canonical_tokens(native,sw.neutral_ast_tokens(node))
+
+def _canonical_tokens(native,tokens):
     state=sw.State();body=[];receipts=[]
-    for rows,final in sw.chunks(sw.neutral_ast_tokens(node)):
+    for rows,final in sw.chunks(tokens):
         p=sw.frame(state,rows,final);raw=native.call(p,min(sw.MAX_OUTPUT,sw.HEADER+6*len(p)+24));ns,payload=sw.decode(raw,state,len(rows),final);body.append(payload)
         receipts.append({'prior_state':[state.depth,state.top,state.root,state.sequence],'packet_sha256':sha(p),'actual_receipt_sha256':sha(raw),'actual_payload_sha256':sha(payload),'next_state':[ns.depth,ns.top,ns.root,ns.sequence]});state=ns
     require(state.root==2 and state.depth==state.top==0,'original author canonical terminal state');return b''.join(body),receipts
@@ -81,13 +84,16 @@ class _Expression(AuthorExpressionImage):
         self.native_records.append({'scope':scope,'coordinate':len(self.native_records),'canonical_ast_sha256':sha(raw),'canonical_ast_bytes':len(raw),'native_serializer_chunks':before})
         return result
 
-def _parse_source(source,native,*,header_tables=None,residual_bindings=None):
+def _parse_source(source,native,*,header_tables=None,residual_bindings=None,root_tape=None,span_tape=None,module_tape=None):
+    require(span_tape is None or (root_tape is None and residual_bindings is not None),'exclusive selected span tape requires original descriptor binding')
+    require(module_tape is None or span_tape is not None,'explicit module tape requires actual selected span tape')
     lex=native['lexer'].call(source,LIMIT)
     require(sha(lex)==LEX_SHA256 and len(lex)==1039904,'original native lexical identity differs')
     header=native['header'].call(lex,65536)
     require(sha(header)==HEADER_SHA256,'original native header identity differs')
     magic,n,size,tn,row,*z=struct.unpack_from('<8Q',header)
     require(magic==int.from_bytes(b'HIAMOD01','little') and n==126 and size==len(source) and tn==32495 and row==384 and not any(z),'original native module header differs')
+    if module_tape is not None:module_tape.capture_source(source,lex,header)
     if header_tables is not None:
         require(type(header_tables) is list and not header_tables,'original header receiver must be empty')
         from .hia_original_author_header_table import project
@@ -99,6 +105,7 @@ def _parse_source(source,native,*,header_tables=None,residual_bindings=None):
     for m in mods:
         first,last=m[4:6];p=st.frame(lex[64+32*first:64+32*(last+1)],first,len(source))
         actual=native['statement'].call(p,LIMIT);magic,n,tn,base,row,*z=struct.unpack_from('<8Q',actual);require(magic==st.MAGIC and tn==last-first+1 and base==first and row==128 and not any(z) and 1<=n<=512,'original native statement header differs')
+        if module_tape is not None:module_tape.observe_statement(len(fs)+1,p,actual)
         stmts.append({'packet_sha256':sha(p),'actual_output_hex':actual.hex(),'actual_output_sha256':sha(actual)})
         rows=_rows(actual,128,'<16Q',n);params=[]
         for i in range(m[8]):
@@ -113,6 +120,12 @@ def _parse_source(source,native,*,header_tables=None,residual_bindings=None):
             magic,nn,rt,tn,base,size,row,z=struct.unpack_from('<8Q',actual);require(magic==ex.MAGIC and 1<=rt<=nn<=128 and tn==y-x+1 and base==x and size==len(source) and row==ex.ROW and z==0 and len(actual)==64+row*nn,'original native expression header differs')
             ds=[ex.decode(actual[j:j+row]) for j in range(64,len(actual),row)]
             require(all(x<=a['start_token']<=a['end_token']<=y for a in ds),'original expression AST span differs')
+            if span_tape is not None:
+                selected_tokens=span_tape.from_parser(source,p,actual,len(fs)+1,ident,'original:'+fn.name+':'+str(ident))
+                canon,ser=_canonical_tokens(native['serializer'],selected_tokens)
+            elif root_tape is not None:
+                selected_tokens=root_tape.from_parser(source,p,actual,'original:'+fn.name+':'+str(ident))
+                canon,ser=_canonical_tokens(native['serializer'],selected_tokens)
             if residual_bindings is None:
                 node=materialize(source,lex,ds,rt)
             else:
@@ -124,7 +137,12 @@ def _parse_source(source,native,*,header_tables=None,residual_bindings=None):
                     desc=actual[64+row*(ordinal-1):64+row*ordinal];leaf=ds[ordinal-1]['leaf_token']
                     token=lex[64+32*leaf:64+32*(leaf+1)] if leaf else bytes(32)
                     residual_bindings['refs'][object_id]=(fn.name,ident,ordinal,nn,desc,token)
-            canon,ser=_canonical(native['serializer'],node)
+            if span_tape is not None:
+                span_tape.witness(selected_tokens,node,canon,ser,local)
+            elif root_tape is None:
+                canon,ser=_canonical(native['serializer'],node)
+            else:
+                root_tape.witness(selected_tokens,node,canon,ser)
             records.append({'label':'original:'+fn.name+':'+str(ident),'packet_hex':p.hex(),'packet_sha256':sha(p),'actual_output_hex':actual.hex(),'actual_output_sha256':sha(actual),'native_nodes':nn,'native_root_node':rt,'actual_canonical_ast_sha256':sha(canon),'actual_canonical_ast_bytes':len(canon),'actual_canonical_serializer_chunks':ser,'input_and_guards_unchanged':True,'workspace_sha256':sha(b'\x6b'*16)})
             if k==1:s=ast.Assign(targets=[raw_name(source,lex,target,ast.Store)],value=node,type_comment=None)
             elif k==2:s=ast.Return(value=node)
