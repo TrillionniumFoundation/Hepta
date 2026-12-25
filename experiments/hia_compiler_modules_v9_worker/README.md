@@ -40,10 +40,12 @@ execution selections. Tool arguments cannot select it.
 
 ## Source and native evidence
 
-The complete compiler has 126 functions, 1520 blocks and 8057 operations. Its
-four original bodies are partitioned without renaming or rewriting. The new
-module image is 679936 bytes with its callable slot entry at 676568. The former
-profile's 676804 entry is not compatible with this image.
+The complete compiler has 126 functions, 1522 blocks and 8109 operations. Its
+126 original bodies are partitioned across four modules without renaming or rewriting. The new
+module image is 679936 bytes with its callable slot entry at 679560. Both older
+offsets 676568 and 676804 must be rejected. The byte length alone did not
+change when the caller moved. Match all four object identities and the
+linked payload, descriptor, source, workspace, cold image and entry.
 
 Four independently owned stages make 4, 10, 8 and 16 actual native calls.
 Every stage retains the original 20-second wall, 10-second CPU, 3-second
@@ -59,7 +61,7 @@ observer fixtures and two HIA packer refusals for the actual 99-byte bridge.
 `run_worker_qualification.py` sends real ordinary worker requests for all four
 v9 word operations, complete encoding re-emission and durable request replay.
 It also imports the complete original compiler Core through the existing path
-artifact mechanism, preserving all 126 functions, 1520 blocks and 8057
+artifact mechanism, preserving all 126 functions, 1522 blocks and 8109
 operations. Its native object uses the eight existing implicit scalar exports;
 the positive input does not add an export list or remove any function body.
 The gate re-emits that complete object and checks fresh worker request replay.
@@ -139,8 +141,8 @@ Its implementation source uses the v8 language and its admitted input domain
 already includes v9 and all four word-memory operations. The composition
 reuses this implementation and its strict admission errors.
 
-The complete original compiler is a real admissible-sized subject: 1170914
-canonical bytes, 128054 JSON nodes, depth 9, 126 functions, 1520 blocks and 8057
+The complete original compiler fits the current limits with 1177332
+canonical bytes, 128747 JSON nodes, depth 9, 126 functions, 1522 blocks and 8109
 operations. These are below the unchanged 8 MiB input, 262144-node, depth-64,
 1024-function and 4096-block-per-function limits. Its existing scratch formula
 allocates 56787072 state bytes and 15851042 arena bytes, plus the source bytes.

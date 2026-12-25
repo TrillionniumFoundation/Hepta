@@ -282,11 +282,12 @@ def check_module_stage(native, products):
             compiled.get("linked_payload_bytes") == module.IMAGE_BYTES + 256 and
             compiled.get("status") == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED" and
             compiled.get("target_image_loaded") is False and compiled.get("target_image_executed") is False and
-            graph.get("functions") == 126 and graph.get("calls") == 1815 and graph.get("imports") == 121 and
+            graph.get("functions") == module.COMPILER_COUNTS[0] and graph.get("calls") == module.COMPILER_CALLS
+            and graph.get("imports") == module.COMPILER_IMPORTS and
             graph.get("whole_Core_admitted_before_module_inputs") is True and
             tuple(row.get("object_sha256") for row in modules) == module.OBJECT_SHA and
             tuple(sum(row["declared_budget"][key] for row in modules) for key in ("functions", "blocks", "ops"))
-                == (126, 1520, 8057), "complete compiler materialization record differs")
+                == module.COMPILER_COUNTS, "complete compiler materialization record differs")
     roles = ("graph", "frontend", "object", "frontend", "object", "frontend", "object", "frontend", "object", "linker")
     require(len(calls) == len(roles), "exact original module owner call count required")
     for index, (row, role) in enumerate(zip(calls, roles, strict=True)):

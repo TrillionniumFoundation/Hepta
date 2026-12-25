@@ -110,10 +110,51 @@ class CurrentModuleProfileTests(unittest.TestCase):
                 with self.assertRaises(SelfhostBuildRejected):
                     policy.check_request(value, "compiler", "1" * 64)
 
-    def test_old_entry_is_not_the_current_word64_entry(self):
-        self.assertEqual(policy.ENTRY_OFFSET, 676568)
+    def test_entry_rejects_both_previous_offsets_with_all_other_fields_current(self):
+        value = {
+            'callable_offset': 679560,
+            'descriptor_sha256': 'a38246ead798b5a18ce0638f10df3b8ff5c4be25c257f77541bc858a4b487a7c',
+            'effects': ['read', 'write', 'trap'],
+            'entry_symbol': '.hia_compiler_v5_r6m7m7_r3_e0e_p03.f0',
+            'image_sha256': '8d269102458a1f58e4cbec0975f1c260af5ae5d92cd403309bed7b6815cfaa5e',
+            'memory_authority_required': 'owned-disjoint-readbuf-two-exclusive-mutbuf.v1',
+            'object_index': 3,
+            'object_sha256': 'a11011da4a4da97185d58530225e7e3cd16f8dfa52769c3594e5beb26b0991ea',
+            'os_entry_action': 'trap',
+            'parameters': ['readbuf', 'mutbuf', 'mutbuf'],
+            'payload_sha256': '23d59156a3c64cf551736d255ac9cafffd22c49636be6e8322e9752fff60feba',
+            'pointer_ownership_established': False,
+            'profile': 'hia.classic-compiler-slots.v5-linux-x86_64',
+            'returns': ['u32'],
+            'schema': 'hepta.audit.compiler-module-slot-entry.v5',
+            'symbol_index': 3,
+        }
+        policy.check_entry(value)
+        for previous in (676568, 676804):
+            with self.subTest(previous=previous), self.assertRaises(SelfhostBuildRejected):
+                policy.check_entry(dict(value, callable_offset=previous))
         with self.assertRaises(SelfhostBuildRejected):
-            policy.check_entry({"callable_offset": 676804, "image_sha256": policy.IMAGE_SHA})
+            policy.check_entry(dict(value, descriptor_sha256="0" * 64))
+
+    def test_module_claims_follow_complete_source_and_declared_limits(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from experiments.hia_word64_consumers.word64_partition_binding import partition, bind_partition
+        raw = (policy.ROOT / "examples/hia_bootstrap/selfhost.hepta").read_bytes()
+        self.assertEqual(policy.digest(raw), policy.SOURCE_SHA)
+        checked = assemble_program(raw)
+        self.assertEqual(checked.sha256, policy.COMPLETE_CORE_SHA256)
+        self.assertEqual(len(checked.canonical_bytes), policy.COMPLETE_CORE_BYTES)
+        functions = checked.as_dict()["functions"]
+        blocks = [b for f in functions for b in f["blocks"]]
+        operations = [op for b in blocks for op in b["ops"]]
+        self.assertEqual((len(functions), len(blocks), len(operations)), policy.COMPILER_COUNTS)
+        self.assertEqual(sum(op["op"] == "call" for op in operations), policy.COMPILER_CALLS)
+        scope = policy.installation_scope()
+        self.assertLessEqual(len(operations), scope["user_compiler_operation_limit"])
+        self.assertLessEqual(len(functions), scope["user_compiler_function_limit"])
+        workspace, facts = partition(raw, "compiler", 4)
+        bind_partition(workspace, facts, "compiler", 4)
+        self.assertEqual(policy.digest(workspace), policy.WORKSPACE_SHA)
 
     def test_no_unknown_or_historical_manifest_can_start_artifact_loading(self):
         value = {"schema": policy.SCHEMA, "profile": policy.PROFILE, "target": policy.TARGET,

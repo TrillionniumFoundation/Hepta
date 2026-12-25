@@ -115,7 +115,7 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
     document = checked.as_dict()
     counts = (len(document['functions']), sum(len(f['blocks']) for f in document['functions']),
         sum(len(b['ops']) for f in document['functions'] for b in f['blocks']))
-    policy.require(counts == (126, 1520, 8057) and 'exports' not in document,
+    policy.require(counts == policy.COMPILER_COUNTS and 'exports' not in document,
                    'complete compiler bodies or implicit exports changed')
     exports = sorted(checked.scalar_entrypoints)
     policy.require(exports == ['f32','f66','f67','f92','f96','f97','f98','f99'],

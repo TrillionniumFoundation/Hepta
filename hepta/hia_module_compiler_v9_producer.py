@@ -32,19 +32,25 @@ REQUEST_SCHEMA = "hepta.audit.current-v9-module-worker-request.v1"
 NATIVE_SCHEMA = "hepta.audit.current-v9-module-worker-native.v1"
 SOURCE_MAP_SCHEMA = "hepta.audit.current-v9-module-source-map.v1"
 LIMIT, SOURCE_FILE_LIMIT, MAX_SOURCE_FILES, MANIFEST_LIMIT = 1 << 20, 4 << 20, 2048, 65536
-SOURCE_SHA = "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
-COLD_IMAGE_SHA = "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
-COLD_IMAGE_BYTES = 628108
-PAYLOAD_SHA = "bfff4eef7b008d547c085ecae16fe4689eb95ccee71efbfa520db68db83855ef"
-IMAGE_SHA = "e556fdf9a6829de204e92b91863025a78cc1918e294a037a04150ca8dc90b0ce"
-IMAGE_BYTES, ENTRY_OFFSET = 679936, 676568
-WORKSPACE_SHA = "4a9071d972bd3204bde7bd2ead5aa1dbc483a6a13121bf3b73b2242a0d12acec"
-DESCRIPTOR_SHA = "7513e3c51acb9bd393afb616e115b40415a4806d7261a84f96b2d45a0d0df349"
+SOURCE_SHA = "6341570fdc4dd265c6297ac3fbe0e8743243624eb50eb38bd6a370e13975bc22"
+COLD_IMAGE_SHA = "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638"
+COLD_IMAGE_BYTES = 630975
+PAYLOAD_SHA = "23d59156a3c64cf551736d255ac9cafffd22c49636be6e8322e9752fff60feba"
+IMAGE_SHA = "8d269102458a1f58e4cbec0975f1c260af5ae5d92cd403309bed7b6815cfaa5e"
+IMAGE_BYTES, ENTRY_OFFSET = 679936, 679560
+WORKSPACE_SHA = "bca3e3f4b3f7527c3eb1d7ec9a295fd83f97447a08fb1eaeee681de8768c4165"
+DESCRIPTOR_SHA = "a38246ead798b5a18ce0638f10df3b8ff5c4be25c257f77541bc858a4b487a7c"
 OBJECT_SHA = (
-    "198b8e685f65a3958dcb54d33912da0bb934c8b66923489a4ec0b0aa7f9ce45f",
-    "f759d44e0b6841a721c84030f4db12a4e44ba02a788c6cd20798d57bb8101f7f",
-    "6baa644fe453d217403ea3299f51e4ffad28f3324013ccacddaab5e82316b2f3",
+    "c62aee902c27b70268b5c42091eb5ff225f65db526b9a723a69fc35008080f84",
+    "d3926deaa39703ff964c87e52d9552d2e1d994001dc1e8654c8f10d5fa64966c",
+    "b1d959a869f761ada9c36c695bc27195d5e87052a14066f482e85d904944a926",
     "a11011da4a4da97185d58530225e7e3cd16f8dfa52769c3594e5beb26b0991ea")
+# Reproduce this cohort from the checked-in source, never from the
+# untrusted request, manifest or installation being admitted.
+COMPILER_COUNTS = (126, 1522, 8109)
+COMPILER_CALLS, COMPILER_IMPORTS = 1819, 121
+COMPLETE_CORE_BYTES = 1177332
+COMPLETE_CORE_SHA256 = "a1634248ae8006677a45ca8ad6b95f24b59257a9d1bb052fd9d19444c7113f57"
 OWNER_ROLES = {
     "graph": ("examples/hia_bootstrap/core_module_graph.hepta",
         "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452",
@@ -122,8 +128,8 @@ def installation_scope():
     return {"default_selected": False, "release_qualified": False,
         "full_cold_qualification_passed": False, "all_input_refinement_proved": False,
         "whole_worker_self_hosted": False, "arbitrary_user_module_partitioning": False,
-        "compiler_schema": "hepta.hia.program.v9", "compiler_original_functions": 126,
-        "compiler_original_blocks": 1520, "compiler_original_operations": 8057,
+        "compiler_schema": "hepta.hia.program.v9", "compiler_original_functions": COMPILER_COUNTS[0],
+        "compiler_original_blocks": COMPILER_COUNTS[1], "compiler_original_operations": COMPILER_COUNTS[2],
         "user_compiler_function_limit": 128, "user_compiler_operation_limit": 8192,
         "output_kind": "object", "execution_authority": False,
         "installation_kind": "explicit_administrator_repository_checkout",
@@ -306,11 +312,12 @@ def check_products(files, natives, proof, source_map):
         and compiled.get("linked_payload_bytes") == IMAGE_BYTES + 256
         and compiled.get("status") == "NATIVE_WORKSPACE_COMPILED_UNEXECUTED"
         and compiled.get("target_image_loaded") is False and compiled.get("target_image_executed") is False
-        and graph.get("functions") == 126 and graph.get("calls") == 1815 and graph.get("imports") == 121
+        and graph.get("functions") == COMPILER_COUNTS[0] and graph.get("calls") == COMPILER_CALLS
+        and graph.get("imports") == COMPILER_IMPORTS
         and graph.get("whole_Core_admitted_before_module_inputs") is True
         and tuple(row.get("object_sha256") for row in modules) == OBJECT_SHA
         and tuple(sum(row["declared_budget"][key] for row in modules)
-                  for key in ("functions", "blocks", "ops")) == (126, 1520, 8057),
+                  for key in ("functions", "blocks", "ops")) == COMPILER_COUNTS,
         "whole current compiler module graph or source counts differ")
     calls = natives["compiler"]["observations"]
     roles = ("graph", "frontend", "object", "frontend", "object", "frontend", "object", "frontend", "object", "linker")

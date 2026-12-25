@@ -41,8 +41,6 @@ GENERATION_NATIVE_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-core-i
 GENERATION_NATIVE_JSON_CORE_PROFILE = 'module-built-classic-v9-generational-native-json-core-object-development-v1'
 GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-native-json-core-compiler-linux-x86_64.v1'
 GENERATION_NATIVE_JSON_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-json-core-installation.v1'
-COMPLETE_CORE_BYTES = 1170914
-COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
 COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
 GITHUB_ENVIRONMENT = 'github-disposable-ssh-v1'
 EXISTING_DEV_ENVIRONMENT = 'existing-dev-ssh-v1'
@@ -1118,9 +1116,9 @@ def main(argv=None):
         counts = (len(complete_document['functions']),
             sum(len(function['blocks']) for function in complete_document['functions']),
             sum(len(block['ops']) for function in complete_document['functions'] for block in function['blocks']))
-        require(counts == (126, 1520, 8057) and 'exports' not in complete_document
-                and len(complete_checked.canonical_bytes) == COMPLETE_CORE_BYTES
-                and complete_checked.sha256 == COMPLETE_CORE_SHA256
+        require(counts == policy.COMPILER_COUNTS and 'exports' not in complete_document
+                and len(complete_checked.canonical_bytes) == policy.COMPLETE_CORE_BYTES
+                and complete_checked.sha256 == policy.COMPLETE_CORE_SHA256
                 and tuple(sorted(complete_checked.scalar_entrypoints)) == COMPLETE_EXPORTS,
                 'complete original compiler bodies, canonical bytes or implicit scalar exports differ')
         context_oracle = execute_program(complete_checked, 'f66', [0])

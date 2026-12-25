@@ -91,9 +91,9 @@ def native_case(args):
                 document = checked.as_dict()
                 counts = (len(document['functions']), sum(len(f['blocks']) for f in document['functions']),
                     sum(len(b['ops']) for f in document['functions'] for b in f['blocks']))
-                policy.require(counts == (126, 1520, 8057)
-                    and len(checked.canonical_bytes) == 1170914 and 'exports' not in document
-                    and checked.sha256 == '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e',
+                policy.require(counts == module.COMPILER_COUNTS
+                    and len(checked.canonical_bytes) == module.COMPLETE_CORE_BYTES and 'exports' not in document
+                    and checked.sha256 == module.COMPLETE_CORE_SHA256,
                     'complete original v9 compiler bodies changed')
                 report['complete_compiler'] = {'source_sha256':policy.digest(source),
                     'canonical_core_sha256':checked.sha256, 'canonical_core_bytes':len(checked.canonical_bytes),
