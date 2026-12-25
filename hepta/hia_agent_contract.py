@@ -9,6 +9,7 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import re
 
@@ -281,11 +282,35 @@ def catalog(*, execution_mode=None):
     return value, sha256(data).hexdigest()
 
 
+def _installed_python_sources(root):
+    """Enumerate Python identity bytes without swallowing directory failures.
+
+    Root _data resources are hashed separately. Match the original rglob
+    selection of Python paths, including leaf symlinks and matching directory
+    names, without traversing directory symlinks.
+    """
+    paths = []
+    pending = [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if parent == root and entry.name == "_data":
+                    continue
+                path = parent / entry.name
+                directory = entry.is_dir(follow_symlinks=False)
+                if Path(entry.name).match("*.py"):
+                    paths.append(path)
+                if directory:
+                    pending.append(path)
+    return sorted(paths)
+
+
 def installation_manifest(*, execution_mode=None):
     """Hash actual installed bytes and the explicitly named catalog, never infer a mode."""
     catalog_filename = _catalog_filename(execution_mode)
     entries = {}
-    for path in sorted((ROOT / "hepta").rglob("*.py")):
+    for path in _installed_python_sources(ROOT / "hepta"):
         if path.relative_to(ROOT / "hepta").parts[0] == "_data":
             continue  # Explicit build assets below are data, never Python modules.
         entries[str(path.relative_to(ROOT))] = sha256(path.read_bytes()).hexdigest()
