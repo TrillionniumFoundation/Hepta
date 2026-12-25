@@ -1,0 +1,146 @@
+
+def cli_begin(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 282584257676671, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 4299030530, 8)
+    emit_bytes(o, w, 4194480, 8)
+    emit_bytes(o, w, 64, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 15762873573703680, 8)
+    emit_bytes(o, w, 2, 8)
+    emit_bytes(o, w, 21474836481, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 4194304, 8)
+    emit_bytes(o, w, 4194304, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 4096, 8)
+    emit_bytes(o, w, 27455186257, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 0, 8)
+    emit_bytes(o, w, 16, 8)
+    emit_bytes(o, w, 4902912840, 5)
+
+    put(w, 512, owned_branch(o, w, 133))
+    emit_bytes(o, w, 1335906627788216, 8)
+    emit_bytes(o, w, 3550474993277140992, 8)
+    emit_bytes(o, w, 9603931770574685650, 8)
+    emit_bytes(o, w, 192, 1)
+
+    dumpable_set_failed = owned_branch(o, w, 133)
+    emit_bytes(o, w, 1054431651077560, 8)
+    emit_bytes(o, w, 54189739897454592, 7)
+
+    dumpable_get_failed = owned_branch(o, w, 133)
+    emit_bytes(o, w, 13402765267625246513, 8)
+    emit_bytes(o, w, 9774937543802883, 8)
+    emit_bytes(o, w, 18446743802175094784, 8)
+    emit_bytes(o, w, 10689254082047, 8)
+    emit_bytes(o, w, 18442241836795105024, 8)
+    emit_bytes(o, w, 255, 1)
+
+    put(w, 520, owned_branch(o, w, 131))
+    emit_bytes(o, w, 260795879688521, 6)
+
+    reading = get(w, 56)
+    emit_bytes(o, w, 3185326194001297457, 8)
+    emit_bytes(o, w, 16873101042072420794, 8)
+    emit_bytes(o, w, 278144284624143, 6)
+
+    cli_to(o, w, 132, reading)
+    emit_bytes(o, w, 12617032, 3)
+
+    put(w, 528, owned_branch(o, w, 136))
+    put(w, 536, owned_branch(o, w, 132))
+    emit_bytes(o, w, 278731730256201, 8)
+    emit_bytes(o, w, 16, 2)
+
+    put(w, 544, owned_branch(o, w, 135))
+    cli_to(o, w, 0, reading)
+    owned_patch(o, w, get(w, 536))
+    emit_bytes(o, w, 10180930706115889484, 8)
+    emit_bytes(o, w, 52072939410957460, 8)
+    emit_bytes(o, w, 10278841578688512, 8)
+    emit_bytes(o, w, 1152922300266323968, 8)
+    emit_bytes(o, w, 59392, 2)
+
+    put(w, 440, get(w, 56))
+    emit4(o, w, 0)
+    emit_bytes(o, w, 16775299, 3)
+
+    put(w, 560, owned_branch(o, w, 132))
+    emit_bytes(o, w, 16709763, 3)
+
+    put(w, 568, owned_branch(o, w, 132))
+    emit_bytes(o, w, 268435517, 5)
+
+    put(w, 576, owned_branch(o, w, 135))
+    emit_bytes(o, w, 10340414242851137, 8)
+    emit_bytes(o, w, 4096, 3)
+
+    writing = get(w, 56)
+    emit_bytes(o, w, 16155981, 3)
+
+    put(w, 584, owned_branch(o, w, 132))
+    emit_bytes(o, w, 491481697616312, 8)
+    emit_bytes(o, w, 17476584485096783872, 8)
+    emit_bytes(o, w, 278144284624143, 6)
+
+    cli_to(o, w, 132, writing)
+    emit_bytes(o, w, 12617032, 3)
+
+    put(w, 592, owned_branch(o, w, 142))
+    emit_bytes(o, w, 217880633737545, 6)
+
+    cli_to(o, w, 0, writing)
+    owned_patch(o, w, get(w, 584))
+    emit_bytes(o, w, 65329, 2)
+
+    put(w, 600, owned_branch(o, w, 0))
+    owned_patch(o, w, get(w, 560))
+    emit_bytes(o, w, 703, 5)
+
+    put(w, 608, owned_branch(o, w, 0))
+    owned_patch(o, w, get(w, 544))
+    owned_patch(o, w, get(w, 568))
+    owned_patch(o, w, get(w, 576))
+    emit_bytes(o, w, 959, 5)
+
+    put(w, 616, owned_branch(o, w, 0))
+    owned_patch(o, w, get(w, 520))
+    owned_patch(o, w, get(w, 528))
+    owned_patch(o, w, get(w, 592))
+    owned_patch(o, w, dumpable_set_failed)
+    owned_patch(o, w, dumpable_get_failed)
+    emit_bytes(o, w, 1215, 5)
+
+    put(w, 624, owned_branch(o, w, 0))
+    owned_patch(o, w, get(w, 512))
+    emit_bytes(o, w, 16575, 5)
+
+    owned_patch(o, w, get(w, 600))
+    owned_patch(o, w, get(w, 608))
+    owned_patch(o, w, get(w, 616))
+    owned_patch(o, w, get(w, 624))
+    emit_bytes(o, w, 1082287778126904504, 8)
+    emit_bytes(o, w, 11, 1)
+
+    put(w, 448, get(w, 56))
+    return 0
+
+def cli_to(o:mutbuf, w:mutbuf, condition:u64, destination:u64) -> u64:
+    at = owned_branch(o, w, condition)
+    if get(w, 48) == 2:
+        write4(o, at, destination - at - 4)
+    return 0
+
+def cli_finish(o:mutbuf, w:mutbuf) -> u64:
+    if get(w, 48) == 2:
+        at = get(w, 440)
+        write4(o, at, get(w, 448) - at - 4)
+        put(o, 96, get(w, 56))
+        put(o, 104, get(w, 56))
+    return 0

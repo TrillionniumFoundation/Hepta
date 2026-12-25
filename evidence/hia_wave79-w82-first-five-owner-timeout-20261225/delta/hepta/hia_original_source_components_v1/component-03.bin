@@ -1,0 +1,150 @@
+
+def chain_drop_call(o:mutbuf, w:mutbuf, source:u64) -> u64:
+    put(w, 360, 1)
+    load_var(o, w, 7, source, 0)
+    emit(o, w, 232)
+    relocation(o, w, 4, 0)
+    return 0
+
+def chain_drop_helper(o:mutbuf, w:mutbuf) -> u64:
+    if get(w, 360) == 0:
+        return 0
+    put(w, 368, get(w, 56))
+    chain_bytes_drop(o, w)
+    return 0
+
+def chain_store_transfer(o:mutbuf, w:mutbuf, out:u64, payload:u64, ok:u64) -> u64:
+    store_var(o, w, out, 0)
+    emit_bytes(o, w, 12595528, 3)
+    store_var(o, w, out, 1)
+    emit_bytes(o, w, 13142344, 3)
+    store_var(o, w, payload, 0)
+    emit_bytes(o, w, 13666632, 3)
+    store_var(o, w, payload, 1)
+    emit_bytes(o, w, 12618060, 3)
+    store_var(o, w, ok, 0)
+    return 0
+
+def chain_instruction(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, at:u64) -> u64:
+    count = get(w, 288)
+    out = get(w, 296)
+    t = get(w, 304)
+    if op == @chain.empty@:
+        if n != 0 or count != 1 or t != 9:
+            return fail(w, 67)
+        owned_immediate(o, w, 0, out, 0)
+        owned_immediate(o, w, 0, out, 1)
+        return 0
+    if n == 0 or at != 9:
+        return fail(w, 67)
+    if op == @chain.is_empty@:
+        if n != 1 or count != 1 or t != 5:
+            return fail(w, 67)
+        load_var(o, w, 0, a, 0)
+        chain_bytes_is_empty(o, w)
+        store_var(o, w, out, 0)
+        return 0
+    if op == @chain.head_read@ or op == @chain.head_mut@:
+        want = 6 + op - @chain.head_read@
+        if n != 1 or count != 1 or t != want:
+            return fail(w, 67)
+        loan_borrow(w, a, t)
+        load_var(o, w, 0, a, 0)
+        chain_bytes_head(o, w)
+        store_var(o, w, out, 0)
+        emit_bytes(o, w, 13666632, 3)
+        store_var(o, w, out, 1)
+        return 0
+    if count != 3 or t != 9 or get(w, 320) != 8 or get(w, 336) != 5:
+        return fail(w, 67)
+    require_effects(w, 1)
+    owner_free(w, a)
+    if get(w, 40) != 0:
+        return 0
+    if op == @chain.try_push@:
+        if n != 2:
+            return fail(w, 67)
+        b = get(w, ARGS + 8)
+        if variable(w, b) != 8:
+            return fail(w, 67)
+        owner_free(w, b)
+        if get(w, 40) != 0:
+            return 0
+        load_var(o, w, 7, a, 0)
+        load_var(o, w, 6, b, 0)
+        load_var(o, w, 2, b, 1)
+        chain_bytes_push(o, w)
+        owner_consume(w, b)
+    else:
+        if op != @chain.pop@ or n != 1:
+            return fail(w, 67)
+        load_var(o, w, 7, a, 0)
+        chain_bytes_pop(o, w)
+    chain_store_transfer(o, w, out, get(w, 312), get(w, 328))
+    owner_consume(w, a)
+    return 0
+def chain_bytes_push(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 6269010681449447752, 8)
+    emit_bytes(o, w, 7504155222, 8)
+    emit_bytes(o, w, 6964615887978496, 8)
+    emit_bytes(o, w, 0, 6)
+    owned_import(o, w, 0)
+    emit_bytes(o, w, 2467859357718874, 8)
+    emit_bytes(o, w, 4072397282593996800, 8)
+    emit_bytes(o, w, 150123199856640, 8)
+    emit_bytes(o, w, 9416871510016, 8)
+    emit_bytes(o, w, 71815481344, 8)
+    emit_bytes(o, w, 47432, 8)
+    emit_bytes(o, w, 3125280768, 8)
+    emit_bytes(o, w, 484098648834048, 8)
+    emit_bytes(o, w, 1002332392066646016, 8)
+    emit_bytes(o, w, 13279418244780785664, 8)
+    emit_bytes(o, w, 0, 8)
+    return 0
+
+def chain_bytes_pop(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 67637413381448, 8)
+    emit_bytes(o, w, 70993528832, 8)
+    emit_bytes(o, w, 2408269904, 8)
+    emit_bytes(o, w, 36902226001, 8)
+    emit_bytes(o, w, 38327634002, 8)
+    owned_import(o, w, 1)
+    emit_bytes(o, w, 6485183463560610120, 8)
+    emit_bytes(o, w, 7386781785, 8)
+    emit_bytes(o, w, 44981192491008, 8)
+    emit_bytes(o, w, 12077056, 8)
+    emit_bytes(o, w, 795776909312, 8)
+    emit_bytes(o, w, 52433510505381888, 8)
+    emit_bytes(o, w, 5260204364768739328, 8)
+    emit_bytes(o, w, 184, 8)
+    emit_bytes(o, w, 0, 1)
+    return 0
+
+def chain_bytes_drop(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 1219491749199169621, 8)
+    emit_bytes(o, w, 18444700671211995136, 8)
+    emit_bytes(o, w, 18446735919903473663, 8)
+    emit_bytes(o, w, 18722551954229503, 8)
+    emit_bytes(o, w, 18152868544512, 8)
+    emit_bytes(o, w, 18446744007230441472, 8)
+    emit_bytes(o, w, 5188146770743036744, 8)
+    emit_bytes(o, w, 23690477445, 8)
+    owned_import(o, w, 1)
+    emit_bytes(o, w, 72057593916132168, 7)
+    owned_import(o, w, 1)
+    emit_bytes(o, w, 5260204364509055816, 8)
+    emit_bytes(o, w, 12603886507149264265, 8)
+    emit_bytes(o, w, 840907620351, 5)
+    return 0
+
+def chain_bytes_head(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 2770518181192, 8)
+    emit_bytes(o, w, 2410727697223424, 8)
+    emit_bytes(o, w, 552092565504, 8)
+    emit_bytes(o, w, 0, 1)
+    return 0
+
+def chain_bytes_is_empty(o:mutbuf, w:mutbuf) -> u64:
+    emit_bytes(o, w, 13118915981705512264, 8)
+    emit_bytes(o, w, 192, 1)
+    return 0
