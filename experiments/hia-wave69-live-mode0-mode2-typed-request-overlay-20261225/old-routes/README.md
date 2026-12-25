@@ -1,0 +1,3 @@
+# W69 selected R2 backward-route sentinel proof
+
+All five older explicit original routes legacy, StageA/B/C and mode1 returned zero first actual on exact selected R2 source with new mode0/mode2 admission and enter forbidden. Independent exact prior raw comparison passed for every 52 output files; immutable W67 prior raw aliases preserve original bytes. New distinct process/command/runtime/overlay receipts and independent old reader in ZIP, operator path prefix only normalized; all actual originals retained. The selected typed R2 and first negative evidence remain previous commit unchanged. Exact selected auxiliary duplicate reclaim and independent alias-aware raw reader also retained. No current cold/installed/default/runtime or whole-native claim.
