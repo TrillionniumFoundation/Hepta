@@ -1,0 +1,24 @@
+{
+  "compiler_correctness_proved": false,
+  "counterexample_queries": {
+    "new_reads_admitted": "unsat",
+    "no_duplicate_owner": "unsat",
+    "no_new_distinct_descriptors": "unsat",
+    "no_self_downgrade": "unsat",
+    "no_shared_write_or_owned_formal": "unsat",
+    "old_reads_kept": "unsat",
+    "same_root_exact_set": "unsat",
+    "single_argument_exact_or_nonself_shared": "unsat"
+  },
+  "driver": "3d79d46fc1234fff2dd2609e47edf3abe9689848285a8970fd70fd792a644073",
+  "formal_guard": "typ != formal and (typ != 7 or formal != 6 or x == caller)",
+  "hepta": "31ee3bf8893e77efc850dc32b4e14b85afbb7fac",
+  "pair_guard": "(actual >= 7 or prior >= 7) and (v != other or actual != 7 or callee == caller or current_param != 6 or prior_param != 6)",
+  "relaxed_guard_controls": {
+    "current_param": "sat",
+    "prior_param": "sat"
+  },
+  "scope": "two local guards, resolved live same-root resource pair, tracking enabled",
+  "source": "02d0ac3cd1cc05b98df61f53c437e5b657b761b5ed5c911c07c08778f0eaec54",
+  "z3": "4.15.4"
+}

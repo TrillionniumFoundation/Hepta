@@ -6,6 +6,22 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import verify_reports as v
 CASES = [
+    ("shared-scalar-profile", ("backend_sha256",),
+     "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98"),
+    ("shared-mcp", ("active_leases_at_exit",), 1),
+    ("shared-mcp", ("installation", "worker_sha256"), "0" * 64),
+    ("sealed-replay", ("rows", "examples/hia_recursive_chain/core_v7.hepta", "after"), "0" * 64),
+    ("sealed-replay", ("rows", "examples/hia_recursive_chain/core_v7.hepta", "called"), ["chain_empty_head"]),
+    ("import-loop", ("max_default_iterations",), 90908),
+    ("import-execution", ("rows", "formal/cfg_borrow_trace_cases/loop_reborrow.hepta",
+                          "not_executed_reference_step_limit"), []),
+    ("shared-guards", ("relaxed_guard_controls", "prior_param"), "unsat"),
+    ("shared-cold", ("generation_sha256", 2), "0" * 64),
+    ("shared-raw", ("rows", 0, "input_sha256"), "0" * 64),
+    ("shared-pair", ("production_activated",), True),
+    ("native-compat", ("rows", 0, "emitted"), "0" * 64),
+    ("shared-execution", ("rows", "examples/hia_program/returned_loans_cross_target_v8.hepta", "bounds_sigill"), 89),
+    ("shared-census", ("rows", "examples/hia_program/returned_loans_cross_target_v8.hepta", "sha256"), "0" * 64),
     ("mcp-m3", ("subjects", "word", "fresh_worker", "same_owner"), True),
     ("mcp-m3", ("subjects", "complete", "controller_restart", "new_codegen_claimed"), True),
     ("mcp-m3", ("subjects", "word", "generated_object_invocations"), 1),

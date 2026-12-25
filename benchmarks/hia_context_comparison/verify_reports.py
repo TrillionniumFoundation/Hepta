@@ -136,6 +136,220 @@ def check_test_apk(jni, shared):
     return {"bytes": len(raw), "image_offset": offset, "device_execution": False}
 
 
+def check_shared_call(census):
+    from collections import Counter
+    pin = "31ee3bf8893e77efc850dc32b4e14b85afbb7fac"
+    runtime = "09a1ec15001c5caf8fa30eefa3f2f305df301736"
+    compiler = "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638"
+    src = "examples/hia_bootstrap/selfhost.hepta"
+    compat, trial, cold = (read(k) for k in ("native-compat", "shared-generation", "shared-cold"))
+    raw, cases, run = (read(k) for k in ("shared-raw", "shared-census", "shared-execution"))
+    guard, pair = read("shared-guards"), read("shared-pair")
+    require(compat["driver_sha256"] == file_hash("native_compat.py")
+            and compat["hepta"] == trial["hepta"] == cases["hepta"] == run["hepta"] == HEPTA
+            and compat["census_sha256"] == file_hash("evidence/native-census.json") == cases["raw_manifest"]
+            and compat["hosted_import"] is True and compat["generated_code_executed"] is False
+            and cases["adapter_manifest"] == file_hash("evidence/native-compat.json")
+            and run["census"] == file_hash("evidence/shared-census.json")
+            and run["observer"] == file_hash(ROOT.parents[1] / "tools/hia_selfhost_exports_child.py")
+            and cases["generated_objects_executed"] is False and run["general_safety_proved"] is False,
+            "original inputs and hosted import")
+    for summary, driver in ((trial, "trial"), (cases, "cases"), (run, "execution"), (guard, "guards")):
+        require(summary["driver"] == file_hash("shared_call_" + driver + ".py"), "shared call " + driver)
+    old = {r["path"]: r for r in census["rows"]}
+    failed = {r["path"]: r for r in compat["rows"]}
+    require(set(failed) == {k for k, r in old.items() if r["status"] == "rejected"}
+            and len(failed) == len(compat["rows"]) == compat["raw_failures_retained"] == 49
+            and Counter(r["status"] for r in failed.values()) == compat["counts"] ==
+            {"native-reproduced": 27, "native-refused": 14, "no-public-scalar": 2, "separate-modules": 6},
+            "all 49 original refusals")
+    for k, r in failed.items():
+        require(r["raw"] == old[k]["input_sha256"] and r["original_exit"] == old[k]["exit"] == 2, k)
+    require(trial["regenerated_b3"] is True and trial["installed"] is trial["qualified_as_default"] is False
+            and trial["baseline_source"] == old[src]["input_sha256"]
+            and trial["b3"] == old[src]["sha256"] == census["compiler"]
+            and trial["sizes"] == {"blocks": 1522, "functions": 126, "ops": 8109}
+            and trial["chain"] == [{"compiled_by": previous, "sha256": compiler,
+                "input_sha256": trial["candidate_source"], "size": 630975}
+                for previous in (trial["b3"], compiler, compiler)], "new fixed point")
+    require(cold["hepta"] == raw["hepta"] == guard["hepta"] == pair["hepta_source_sha"] == pin
+            and cold["status"] == "COLD_SELFHOST_REPLAY_PASS" and cold["cleanup_complete"] is True
+            and cold["nested_status"] == "SELF_HOSTED_FIXED_CORE_PASS" and cold["nested_true"] == 5173
+            and len(cold["checks"]) == 11 and all(v is True for v in cold["checks"].values())
+            and len(set(cold["new_checks"])) == 16 and cold["manifest_entries_matched"] == 2066
+            and cold["source_sha256"] == trial["candidate_source"] == cold["changed_files"][src]
+            and cold["raw_report_sha256"] == "5c63d34d5951e279ff1d8a480c0e49c5c724f5264e7342ccedd6c641549e885b"
+            and cold["nested_report_sha256"] == "d93a57fa00aeab9d69d8ffdcabe86f2b9ce4c122db54015b5fcc7361d0402ead"
+            and cold["qualification_wall_limit_seconds"] == 180 and cold["cleanup_wall_limit_seconds"] == 3
+            and 0 < cold["wall_elapsed_ns"] < 180 * 10**9
+            and cold["generation_sha256"] == [compiler] * 3, "fresh cold chain")
+    m1, m2, m3 = cold["modified_generation_sha256"]
+    require(m1 != m2 == m3 != compiler and m1 != compiler and cold["claims"]["modified_own_source_rebuilt"]
+            and not any(cold["claims"][k] for k in ("whole_HIA_language_self_hosted",
+                "compiler_correctness_formally_proved", "python_parser_or_codegen_in_successor_compilation",
+                "precompiled_successor_blob_used", "external_assembler_in_successor_compilation",
+                "external_linker_in_flat_bootstrap_chain")), "modified chain and scope")
+    require(guard["source"] == cold["changed_files"]["tools/generate_hia_selfhost.py"]
+            and guard["compiler_correctness_proved"] is False
+            and len(guard["counterexample_queries"]) == 8
+            and set(guard["counterexample_queries"].values()) == {"unsat"}
+            and guard["relaxed_guard_controls"] == {"current_param": "sat", "prior_param": "sat"},
+            "shared guard scope")
+    for name, totals in (("loans", (29, 39, 71, 71)), ("multi", (124, 47, 335, 417))):
+        reg = read("shared-" + name)
+        require(reg["compiler"] == compiler and reg["driver_sha256"] == file_hash("shared_call_regression.py")
+                and reg["suite"] == name and reg["failures"] == []
+                and (reg["case_count"], reg["refusal_count"], len(reg["checks"]), reg["observations"]) == totals
+                and all(v is True for v in reg["checks"].values()), "regression " + name)
+    patched = (ROOT / "native_census.py").read_bytes().replace(HEPTA.encode(), pin.encode()).replace(
+        census["compiler"].encode(), compiler.encode())
+    current = {r["path"]: r for r in raw["rows"]}
+    groups = Counter((r["action"], r["schema"], r["profile"], r["status"]) for r in raw["rows"])
+    require(raw["compiler"] == cases["compiler"] == run["compiler"] == compiler
+            and raw["driver_sha256"] == sha256(patched).hexdigest() and raw["outputs_executed"] is False
+            and set(raw["entries"]) == {"flat", "elf", "exec"}
+            and all(e["cold"] == cold["raw_report_sha256"] for e in raw["entries"].values())
+            and current.keys() == old.keys() == cases["rows"].keys() and len(current) == len(raw["rows"]) == 391
+            and raw["counts"] == Counter(r["status"] for r in current.values()) == {"emitted": 353, "rejected": 38}
+            and raw["groups"] == [[*k, n] for k, n in sorted(groups.items())], "new raw CLI results")
+    require(Counter(r["group"] for r in cases["rows"].values()) == cases["counts"] ==
+            {"preserved-original": 342, "preserved-import": 27, "new-shared-call": 11, "still-refused": 11}
+            and set(run["rows"]) == {k for k, v in cases["rows"].items() if v["group"] == "new-shared-call"},
+            "matched inputs")
+    for name, a in old.items():
+        b, c = current[name], cases["rows"][name]
+        require(all(a[k] == b[k] for k in ("profile", "action", "schema"))
+                and b["input_sha256"] == (cold["source_sha256"] if name == src else a["input_sha256"]), name)
+        if name not in failed:
+            require(c["group"] == "preserved-original" and c["sha256"] == a["sha256"]
+                    and c["bytes"] == a["size"] and (b == a if name != src else
+                    b["sha256"] == compiler and b["size"] == 630975), "preserved " + name)
+            continue
+        f = failed[name]
+        if name in run["rows"]:
+            e = run["rows"][name]
+            require(f["status"] == "native-refused" and f["canonical_diagnostic"]["first_error"] == 16
+                    and f["source_core"] == f["target_core"] == e["core"]
+                    and b["status"] == "emitted" and b["sha256"] == c["sha256"] == e["object"]
+                    and b["size"] == c["bytes"] and sorted(f["api"]) == sorted(e["exports"])
+                    and e["returned"] > 0 and e["bounds_sigill"] >= 0, "raw and executed " + name)
+        elif c["group"] == "preserved-import":
+            require(a == b and f["status"] == "native-reproduced" and f["json_exit"] == f["assembly_exit"] == 0
+                    and f["native_assembly_roundtrip"] is True and f["source_core"] != f["target_core"]
+                    and f["assembly_sha256"] == c["source_sha256"] and f["emitted"] == c["sha256"]
+                    and f["size"] == c["bytes"], "separate import " + name)
+        else:
+            diag = f.get("canonical_diagnostic", f.get("raw_diagnostic"))
+            require(a == b and c["group"] == "still-refused" and diag is not None
+                    and c["unchanged_output"] is True and diag["first_error"] == c["code"]
+                    and c["code"] in {2, 3, 5, 18, 54, 56, 59}, "remaining " + name)
+    outputs = list(run["rows"].values())
+    require(sum(len(e["exports"]) for e in outputs) == 29 and sum(e["returned"] for e in outputs) == 3237
+            and sum(e["bounds_sigill"] for e in outputs) == 90, "linked call outcomes")
+    imported, loop = read("import-execution"), read("import-loop")
+    require(imported["hepta"] == loop["hepta"] == pin and imported["compiler"] == compiler
+            and imported["entry"] == raw["entries"]["elf"]["sha256"]
+            and imported["observer"] == run["observer"] and imported["compat"] == cases["adapter_manifest"]
+            and imported["hosted_import"] is True and imported["general_safety_proved"] is False
+            and imported["driver"] == file_hash("import_execution.py")
+            and loop["driver"] == file_hash("import_loop_cost.py")
+            and set(imported["rows"]) == {k for k, c in cases["rows"].items() if c["group"] == "preserved-import"},
+            "explicit import execution")
+    attempts = Counter()
+    reasons = Counter()
+    for k, x in imported["rows"].items():
+        origin = failed[k]
+        require(origin["source_core"] == x["core"] and origin["target_core"] == x["adapted"]
+                and origin["emitted"] == x["object"] and sorted(x["calls"]) == sorted(origin["api"])
+                and x["sigill"] == sum(x["reference_traps"].values())
+                and sum(x["calls"].values()) == x["sigill"] + x["returned"] + len(x["not_executed_reference_step_limit"])
+                and (k == loop["file"] or not x["not_executed_reference_step_limit"]), k)
+        attempts.update(exports=len(x["calls"]), returns=x["returned"], signals=x["sigill"])
+        reasons.update(x["reference_traps"])
+    require(attempts == {"exports": 43, "returns": 2235, "signals": 34}
+            and reasons == {"E_HIA_TRAP_BOUNDS": 31, "E_HIA_TRAP_OVERFLOW": 3}, "import totals")
+    target = imported["rows"][loop["file"]]
+    require(loop["source"] == old[loop["file"]]["input_sha256"] and loop["core"] == target["core"]
+            and loop["vm"] == file_hash(ROOT.parents[1] / "hepta/hia_program_runtime.py")
+            and loop["allocation_success_assumed"] is True and loop["machine_execution_authorized"] is False
+            and (loop["base"], loop["per_iteration"], loop["max_default_iterations"]) == (14, 11, 90907)
+            and len(loop["arithmetic_queries"]) == 4 and set(loop["arithmetic_queries"].values()) == {"unsat"}
+            and loop["samples"] == [{"n": i, "return": 7, "observed": 14 + 11*i, "loans_ended": 1 + 2*i}
+                for i in (0, 1, 2, 90907)] + [{"n": 90908, "stop": "steps", "observed": 1000001}]
+            and target["not_executed_reference_step_limit"] == [{"function": "loop_reborrow",
+                "return_type": "u8", "arguments": [i]} for i in (2**31, 2**32 - 1)], "reference limit")
+    replay = read("sealed-replay")
+    both = {**imported["rows"], **run["rows"]}
+    require(replay["hepta"] == pin and replay["driver"] == file_hash("sealed_replay.py")
+            and replay["reports"] == [file_hash("evidence/" + n + "-execution.json") for n in ("shared", "import")]
+            and replay["rows"].keys() == both.keys() and len(both) == 38
+            and all(replay[k] is False for k in ("trap_inputs_replayed", "libc_correctness_proved",
+                "whole_language_proved", "production_activated")), "live replay identity")
+    totals, relocations = Counter(), Counter()
+    for name, info in replay["rows"].items():
+        previous = both[name]
+        exports = set(previous.get("exports") or previous["calls"])
+        excluded = {"chain_empty_head"} if name == "examples/hia_recursive_chain/core_v7.hepta" else set()
+        offsets = info["entry_offsets"]
+        require(previous["object"] == info["object"] and previous["linked"] == info["linked"]
+                and previous["observations_sha256"] == info["observations"]
+                and info["before"] == info["after"] and len(info["after"]) == 64 and info["rx_bytes"] > 0
+                and previous["returned"] == info["returns"] and set(offsets) == exports
+                and len(set(offsets.values())) == len(offsets) and min(offsets.values()) > 0
+                and sorted(exports - excluded) == info["called"], "live mapping " + name)
+        totals.update(returns=info["returns"], resolved=len(exports), called=len(info["called"]),
+                      bytes=info["rx_bytes"], with_imports=int(bool(info["relocations"])))
+        relocations.update(info["relocations"])
+    require(totals == {"returns": 5472, "resolved": 72, "called": 71, "bytes": 147482, "with_imports": 27}
+            and relocations == {"calloc": 67, "free": 87} and len({s["linked"] for s in both.values()}) == 38,
+            "live mapping totals")
+    worker = pair["default_worker_installation"]
+    require(pair["status"] == "SOURCE_PAIR_CHECKED" and pair["changed"] == [] and pair["tool_count"] == 12
+            and pair["native_or_mcp_qualified"] is pair["production_activated"] is False
+            and all(pair[k] is True for k in ("default_worker_observed", "source_bytes_checked",
+                "source_revision_checked", "cross_repository_checked"))
+            and worker["worker_sha256"] == "6f80b4edf31bc84acd95502c3c7532f4d17f3a9e5b2a50ce8ab1fd53f0b356ed"
+            and worker["backend_sha256"] == "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98"
+            and worker["catalog_sha256"] == pair["catalog_sha256"] ==
+            "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9", "new worker pin")
+    live, previous = read("shared-mcp"), read("mcp-scalar-word")
+    # The selected execution profile has a derived backend identity. The
+    # Worker and catalog remain identical to the default discovery manifest.
+    selected = read("shared-scalar-profile")
+    payload = {"profile": "scalar-call-loaded-execution-v1", "worker_sha256": worker["worker_sha256"],
+               "direct_implementation_sha256": worker["backend_sha256"]}
+    profile_id = sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    require(live["scope"]["execution_profile"] == payload["profile"] and profile_id != worker["backend_sha256"]
+            and selected == {**worker, "backend_sha256": profile_id} and live["sessions"] == 4
+            and sum(live["owner_calls"].values()) == 316, "independent scalar profile identity")
+    require(live["hepta"] == live["sources"]["hepta"]["commit"] == pin
+            and live["runtime"] == live["sources"]["runtime"]["commit"] == runtime
+            and live["sources"]["hepta"]["tree"] == "d14139e8db83a4231413f2d64690a401ec6103d2"
+            and live["sources"]["runtime"]["tree"] == "faf00c9d88f655b8181611101188ad2bcae6d7c7"
+            and live["installation"] == selected and live["runtime_binary_sha256"] ==
+            "4f8f147ecb5e3df5abaf3d8d28c923653314b670a7248584387a26f0d1396e5e",
+            "new pair Rust binary and actual Worker")
+    require(live["status"] == "PASS" and live["runtime_mcp_qualified"] is live["checked_release_complete"] is True
+            and live["cleanup_errors"] == [] and live["active_leases_at_exit"] == 0
+            and live["environment_profile"] == "private-local-ssh-v1"
+            and live["scenes"] == ["repeated", "depth4"] and live["sessions"] >= 3
+            and live["checks"] == previous["checks"] and len(live["checks"]) == 12
+            and all(v is True for v in live["checks"].values())
+            and live["checked_release_queries"] ==
+            {"original_equivalence_queries": 3, "original_machine_queries": 5, "fresh_execution_queries": 30}
+            and live["scope"] == previous["scope"] and live["scope"]["production_deployed"] is False
+            and live["scope"]["native_worker_release_qualified"] is False
+            and live["scope"]["changed_Core_execution_or_adoption_qualified"] is True
+            and live["calls"] == sum(live["calls_by_tool"].values()) == 443
+            and live["calls_by_tool"] == previous["calls_by_tool"]
+            and live["raw_report_sha256"] != previous["raw_report_sha256"]
+            and live["raw_calls_journal_sha256"] != previous["raw_calls_journal_sha256"],
+            "real MCP with checked release and replay")
+    return {"hepta": pin, "runtime": runtime, "mcp_calls": live["calls"], "raw": raw["counts"], "hosted_imports": 27,
+            "newly_executed_files": len(outputs), "linked_returns": 3237, "bounds_traps": 90,
+            "sealed_replay": dict(totals), "explicit_import": dict(attempts), "not_executed_reference_step_limit": 2}
+
+
 def check():
     for name, key, script in (
             ("affine", "driver_sha256", "affine_check"), ("short-view", "driver", "short_view"),
@@ -647,7 +861,7 @@ def check():
         require(all(a[k] == b[k] for k in ("core", "object", "linked_text", "kind", "read", "write"))
                 and a["opposite_endian_control"] == "sat" and len(a["counterexample_queries"]) == 4
                 and set(a["counterexample_queries"].values()) == {"unsat"}, "linked A64 results")
-    return {"consistency_only": True, "m3_runtime": m3_runtime, "apk": apk, "performance": performance(), "syntax_bytes": short["totals"],
+    return {"consistency_only": True, "shared_call": check_shared_call(census), "m3_runtime": m3_runtime, "apk": apk, "performance": performance(), "syntax_bytes": short["totals"],
             "arm64_hardware": totals, "polynomial": polynomial_results, "native_census": census["counts"], "schema_calls": controller["schema_calls"],
             "source_files": len(new), "portable_objects": len(mapping), "runtime": RUNTIME, "hepta": HEPTA}
 

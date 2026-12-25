@@ -538,7 +538,7 @@ python -I -B "$b/evidence_controls.py"
 ```
 
 The latter command runs in-memory consistency tests. It checks unchanged data
-before and after 18 single-field mutations. The offline verifier does not
+before and after 32 single-field mutations. The offline verifier does not
 recreate a private run from a summary.
 
 ## Android ARM64 test application
@@ -566,3 +566,104 @@ restart. Record the ABI, page size, SDK and actual result per run. Verify
 CPU is a separate result from native ARM64. No device action is performed by
 the build script.
 
+### Direct read-only calls, original bytes and hosted imports
+
+The independent source pair is [Hepta 31ee3bf](https://github.com/TrillionniumFoundation/Hepta/commit/31ee3bf8893e77efc850dc32b4e14b85afbb7fac)
+and [Runtime 09a1ec1](https://github.com/TrillionniumFoundation/hepta-runtime/commit/09a1ec15001c5caf8fa30eefa3f2f305df301736).
+The evidence checkout retains the previous Hepta sources so the 391 original
+inputs can be rechecked. Prepare separate clean, non-root Linux x86-64 source
+trees for the old Hepta in `WORD`, the new one in `READONLY`, and its paired
+Runtime in `RUNTIME_NEW`. Keep all output directories outside these trees.
+
+The [original failures](evidence/native-compat.json) are replayed through the
+unchanged native entry. The importer verifies the original program, preserves
+its public scalar set, creates explicit Core inputs and records a separate
+identity for each. The [shadow build](evidence/shared-generation.json) starts
+from the older compiler. It produces three equal new generations and rebuilds
+the exact old compiler. The [independent cold build](evidence/shared-cold.json)
+starts from the new pinned tree under the original 180 s / 3 s budgets.
+Its 5,173 internal checks cover a different scope from the language-only count
+in the audit. Preserve the full cold records locally.
+
+Keep the native profiles from the earlier section in `$out/native-{flat,elf,exec}`.
+Use `B3` from that cold run. Build the same three profiles under `$fresh` with
+`READONLY`, `NEW_COLD` and `NEW_B3` from one new cold run. Use absolute paths,
+fresh directories, a clean environment and an isolated interpreter with Z3.
+
+```sh
+"$py" -I -B "$b/native_compat.py" "$WORD" "$b/evidence/native-census.json" \
+    "$out/native-flat/hia-native" "$out/native-elf/hia-native" "$B3" > "$out/compat.json"
+cmp "$out/compat.json" "$b/evidence/native-compat.json"
+"$py" -I -B "$b/shared_call_trial.py" "$WORD" "$B3" "$out/trial"
+cmp "$out/trial/candidate.hepta" "$READONLY/examples/hia_bootstrap/selfhost.hepta"
+cmp "$out/trial/C3" "$NEW_B3"
+mkdir "$out/regress"
+"$py" -I -B "$b/shared_call_regression.py" "$WORD" "$out/trial/C3" "$out/regress"
+"$py" -I -B "$b/shared_call_guards.py" "$READONLY"
+"$py" -I -B "$b/shared_call_cases.py" "$WORD" "$out/trial/C3" \
+    "$b/evidence/native-census.json" "$out/compat.json" "$out/new-objects"
+"$py" -I -B "$b/shared_call_execution.py" "$WORD" "$out/new-objects" > "$out/executed.json"
+for kind in flat elf exec; do
+    (cd "$READONLY" && "$py" -E -s -B -m tools.build_hia_agent_stdio \
+        --compiler "$NEW_B3" --cold-report "$NEW_COLD" --output "$fresh/$kind" --output-profile "$kind")
+done
+sed 's/cb9167f7ccb31016b0b93e3b73fe09821dc56a27/31ee3bf8893e77efc850dc32b4e14b85afbb7fac/;s/b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96/cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638/' \
+    "$b/native_census.py" > "$fresh/native_census.py"
+"$py" -I -B "$fresh/native_census.py" "$READONLY" "$fresh/flat" "$fresh/elf" "$fresh/exec" \
+    > "$fresh/raw.json"
+"$py" -I -B "$b/import_execution.py" "$READONLY" "$fresh/elf/hia-native" "$out/compat.json" \
+    "$fresh/imported" > "$fresh/import-execution.json"
+"$py" -I -B "$b/import_loop_cost.py" "$READONLY"
+"$py" -I -B "$RUNTIME_NEW/scripts/check_hia_source_pair.py" \
+    --hepta-root "$READONLY" --observe-default-worker
+```
+
+These are frozen-case drivers. Use the published input manifests with the
+stipulated identical artifacts. Cold reports contain unique run identifiers,
+so a fresh cold report digest differs. For independent reruns keep the new
+manifest and its dependent reports together. Resolve any differences before
+using a new baseline. The [raw CLI results](evidence/shared-raw.json) reflect
+353 successes among 391 inputs, with the compiler source itself updated.
+The [controlled comparison](evidence/shared-census.json) uses the older
+inputs, including the older compiler source and explicit hosted imports. Do
+not count the 27 conversions as direct CLI successes.
+
+[Original Core comparisons](evidence/import-execution.json) cover 43 exports.
+The harness distinguishes normal returns, reference traps, and two inputs
+whose reference execution exceeded the unmodified VM step limit. It does
+not send those two inputs to the native runner. [The step check](evidence/import-loop.json)
+is limited to the pinned CFG, interpreter and successful allocation.
+The [guard model](evidence/shared-guards.json) extracts two local predicates,
+with consistent type lookup, resolved callee, live same-root resources and
+active tracking assumed for the pair. It does not establish the premises.
+
+The [sealed replay](evidence/sealed-replay.json) uses the exact Linux object
+and final image digests from both earlier executions. Point to their original
+object directories. Each file is relinked and its exported offsets and allocator
+relocations are recomputed. The replay checks the full original call transcript,
+then invokes only the normal cases on fresh sealed images. The isolated trap
+outcomes and the two reference stops remain separate. The loaded checks hold
+on the measurement host at inspection time. They do not establish semantic
+preservation of each instruction or constrain external libraries.
+
+```sh
+"$py" -I -B "$b/sealed_replay.py" "$READONLY" \
+    "$b/evidence/shared-execution.json" "$b/evidence/import-execution.json" \
+    "$b/shared_call_execution.py" "$b/import_execution.py" \
+    "$out/new-objects" "$fresh/imported" > "$fresh/rx-observed.json"
+```
+
+The two repos and all scripts are frozen independently. The [pair check](evidence/shared-pair.json)
+does not authorize activation. The separate [integration run](evidence/shared-mcp.json)
+uses the Runtime repository's [scalar MCP protocol](https://github.com/TrillionniumFoundation/hepta-runtime/blob/09a1ec15001c5caf8fa30eefa3f2f305df301736/docs/SCALAR_CALL_MCP_QUALIFICATION.md),
+the private loopback profile in a disposable workspace, the full locally
+available driver ancestry and a new locked offline build. It tests the
+ordinary Worker with an explicit scalar-call execution selection. Re-observe
+the [selected manifest](evidence/shared-scalar-profile.json) independently
+from the clean new Hepta root with `python -B -E -s -m hepta.hia_agent_worker
+--scalar-call-execution-profile scalar-call-loaded-execution-v1 --installation-manifest`.
+The profile binds the default implementation and Worker to the selected mode.
+The verifier computes this identity separately and rejects substitution of
+the default backend digest. It does not turn the standalone compiler into the active
+Runtime backend. Keep raw process logs, ephemeral identities, service records
+and the call journal in the private qualification workspace.
