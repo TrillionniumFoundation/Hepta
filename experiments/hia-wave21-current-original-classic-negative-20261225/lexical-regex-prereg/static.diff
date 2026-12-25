@@ -1,0 +1,29 @@
+--- original/hia_agent_assembly.py
++++ candidate/hia_agent_assembly.py
+@@ -34,6 +34,8 @@
+ 
+ _NAME = r"[A-Za-z_][A-Za-z_0-9]{0,127}"
+ _OPCODE = r"[A-Za-z_][A-Za-z_0-9.]{0,127}"
++_NAME_RE = re.compile(_NAME)
++_PARAMETER_RE = re.compile(rf"({_NAME})\s*:\s*({_NAME})")
+ _HEADER = re.compile(rf"(?:{re.escape(WIRE_HEADER)}|{re.escape(AUTHORING_HEADER)})\s+(\S+)\s+({_NAME})")
+ _FUNCTION = re.compile(
+     rf"fn\s+({_NAME})\(([^()]*)\)\s*->\s*\(([^()]*)\)"
+@@ -222,7 +224,7 @@
+ 
+ def _names(value, line):
+     parts = _items(value, line)
+-    if any(re.fullmatch(_NAME, part) is None for part in parts):
++    if any(_NAME_RE.fullmatch(part) is None for part in parts):
+         _reject("expected explicit ASCII names", line=line)
+     return parts
+ 
+@@ -230,7 +232,7 @@
+ def _parameters(value, line):
+     result = []
+     for part in _items(value, line):
+-        match = re.fullmatch(rf"({_NAME})\s*:\s*({_NAME})", part)
++        match = _PARAMETER_RE.fullmatch(part)
+         if match is None:
+             _reject("expected name:type for every value", line=line)
+         result.append({"name": match[1], "type": match[2]})
