@@ -1,0 +1,14 @@
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B tools/replay_hia_selfhost_cold.py --output /tmp/hia24d-current/2029-cold.json
+Traceback (most recent call last):
+  File "/tmp/hia-wave16-convergence/source/tools/replay_hia_selfhost_cold.py", line 129, in <module>
+    main()
+  File "/tmp/hia-wave16-convergence/source/tools/replay_hia_selfhost_cold.py", line 119, in main
+    result = cold_replay(args.output)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-wave16-convergence/source/tools/replay_hia_selfhost_cold.py", line 111, in cold_replay
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1048, in write_text
+    return f.write(data)
+           ^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+make: *** [Makefile:16: cold] Error 1
