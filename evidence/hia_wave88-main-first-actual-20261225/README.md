@@ -1,0 +1,9 @@
+# W88 ordinary compiler: first main-only actual custody
+
+One first original fixed ordinary fixture returned natural integer 0, PID 5, elapsed 379.350551647s under the unchanged 480s outer bound. The actual first main output has 99 regular 0644 files / 149,266,843 bytes; pre/post source 3,561 leaves and 175 named inputs match exactly. This does **not** establish final source after readers or combined semantic qualification. No independent reader ran in this stage; all thirteen still require separately bound current actual execution and independent evidence. Original five-owner timeout remains distinct.
+
+The actual supplemental chronology and internal tuple29 ledger are retained, as are unique current typed-origin reports, runtime and all other raw outputs. A successful main return is not an independent acceptance of those ledgers. No current package, cold, default, whole or deployment claim. No production source mutation.
+
+The archive embeds every nonaliased current raw output unchanged, plus actual command, approval, START/PROCESS, stdout/stderr, pre/post source/input, inventory and terminal and exact reviewed fixture texts. The 80 alias records are current physical full byte/mode matches to a separately retained prior physical file and byte-identical independently remote-verified immutable archive member, never new origin substitution. All 99 original current files remain physically retained. Metadata path-only normalization is reversible using the recorded prefix policy and original digests; actual raw and source fixture bytes are untouched.
+
+Archive: 14,713,089 bytes, 51 members, SHA-256 `b6c4158b96f75cc041ddd7a5395ac8f940159c09550ce5709bb80d9629bbcba2`, 43 ordered streamed slices; no physical split copies. Manifest includes exact offsets, lengths, SHA-256 and Git blob OIDs.
