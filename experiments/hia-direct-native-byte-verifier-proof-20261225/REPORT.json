@@ -1,0 +1,88 @@
+{
+  "actual_direct_verified_canonical_core_sha256": "d6cd67d02c481798f941c586a643486b2bb28f38ee574dd1f1b173ed0ed1f463",
+  "actual_final_assembly_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+  "actual_final_core_sha256": "9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e",
+  "actual_original_full_verifier_observed_calls": {
+    "function_verify": 126,
+    "primitive": 1,
+    "snapshot": 0,
+    "structure": 1
+  },
+  "actual_original_native_raw_sha256": "12f2f4ef105f3ca1454a5a4d8664c1b97bd6a0020df1e6c3191cc68d7fa66b95",
+  "all_original_downstream_receipts_exact": true,
+  "controls": [
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_FORMAT",
+        "message": "E_HIA_FORMAT: invalid/deep UTF-8 JSON"
+      },
+      "input_bytes": 1434189,
+      "input_sha256": "0a315bd57c2024b8a3c83ec21782b654589bbc4cd432a7c826a37bf17f1827ee",
+      "label": "invalid-utf8"
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_FORMAT",
+        "message": "E_HIA_FORMAT: invalid/deep UTF-8 JSON"
+      },
+      "input_bytes": 1434209,
+      "input_sha256": "2a85fab28a87d8bf346055c1a700f9c654cf521844816756dc256a4ea15d3cdb",
+      "label": "duplicate-root-key"
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_LIMIT",
+        "message": "E_HIA_LIMIT: program exceeds structural budget before JSON allocation"
+      },
+      "input_bytes": 133,
+      "input_sha256": "eb3b1a766f30c4184ac108f65107da42bed30953d7350ac96b5ae95b4f9887a4",
+      "label": "depth-budget"
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_LIMIT",
+        "message": "E_HIA_LIMIT: program exceeds byte budget"
+      },
+      "input_bytes": 8388609,
+      "input_sha256": "165fd9abd9a46227a44f1beba4c239fc215b5c4ca8d21e180889175f9ebb8b05",
+      "label": "byte-budget"
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_CFG",
+        "message": "E_HIA_CFG: entry parameters must equal the function signature"
+      },
+      "input_bytes": 1434199,
+      "input_sha256": "221da03e7073e7676f09856689796b39a0be02f6659e388cff32ec980e08ac27",
+      "label": "bad-entry",
+      "original_caller_dict_refusal_exact": true
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_TYPE",
+        "message": "E_HIA_TYPE: return type/arity mismatch"
+      },
+      "input_bytes": 1434189,
+      "input_sha256": "ac5d95145886534ca0eab318e6584bcd6ada9135ef13dda924c832b4d1802c70",
+      "label": "return-type-mismatch",
+      "original_caller_dict_refusal_exact": true
+    },
+    {
+      "direct_byte_refusal": {
+        "code": "E_HIA_TYPE",
+        "message": "E_HIA_TYPE: constant must be an exactly typed scalar"
+      },
+      "input_bytes": 1434189,
+      "input_sha256": "5c53403c7a12bc7882592230a42da323d0228b91466e069865aaaa4cf636e42f",
+      "label": "typed-op-mismatch",
+      "original_caller_dict_refusal_exact": true
+    }
+  ],
+  "default_changed": false,
+  "generated_program_execution": false,
+  "hosted_optimizer_fallback_calls": [],
+  "matching_current_cold": false,
+  "no_manual_verified_program_construction": true,
+  "original_dict_verifier_bytes_exact": true,
+  "status": "PASS_ACTUAL_DIRECT_EXISTING_FULL_BYTE_VERIFIER_AND_NATIVE_DOWNSTREAM"
+}
