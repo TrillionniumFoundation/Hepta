@@ -1,0 +1,8 @@
+(set-logic QF_BV)
+(set-option :timeout 10000)
+(declare-const n (_ BitVec 64))
+(declare-const q (_ BitVec 64))
+(assert (bvule n (_ bv256 64)))
+(assert (bvule q (_ bv256 64)))
+(assert (or (bvult (bvadd (bvadd (_ bv64 64) (bvmul (_ bv24 64) n)) (bvmul (_ bv8 64) q)) (_ bv64 64)) (bvult (_ bv8256 64) (bvadd (bvadd (_ bv64 64) (bvmul (_ bv24 64) n)) (bvmul (_ bv8 64) q)))))
+(check-sat)
