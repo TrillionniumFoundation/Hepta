@@ -728,6 +728,10 @@ SOURCE_FILES = (
     'tools/compile_hia_core_json.py',
     'tests/test_hia_core_json_frontend_native.py',
     'examples/hia_bootstrap/core_json_frontend.hepta',
+    'tools/generate_hia_primitive_import.py',
+    'tools/build_hia_primitive_import.py',
+    'tests/test_hia_primitive_import.py',
+    'examples/hia_bootstrap/primitive_import.hepta',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
     'tests/test_hia_json_canonical_native.py',
@@ -1239,6 +1243,20 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_primitive_import': {
+            'profile': 'hepta.hia.primitive-import-pair.v1',
+            'source': 'examples/hia_bootstrap/primitive_import.hepta',
+            'build': 'tools/build_hia_primitive_import.py',
+            'selection': 'separate opt-in filters, normal Agent stdio unchanged',
+            'input_revisions': [1, 3, 4, 5, 6, 7, 8, 9],
+            'assembly_revisions': [6, 7, 8, 9],
+            'declared_feature_gates_before_upgrade': True,
+            'export_policy': 'retain explicit list or infer all scalar signatures, require nonempty',
+            'output': 'existing selfhost x86-64 scalar ELF subset',
+            'nominal_input': False,
+            'runtime_python_required': False,
+            'whole_language_coverage': False,
+        },
         'native_scalar_leaf_immediates': {
             'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
             'source': 'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
