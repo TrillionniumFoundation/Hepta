@@ -1,0 +1,34 @@
+{
+  "scope": "Core audit function executed in isolated JavaScript on exact connector-returned numeric data (not the Node file-read wrapper); no native execution or benchmark replay.",
+  "cases": [
+    {
+      "name": "actual_original_data",
+      "pass": true
+    },
+    {
+      "name": "missing_campaign",
+      "pass": true,
+      "refusal": "log roster"
+    },
+    {
+      "name": "duplicate_campaign",
+      "pass": true,
+      "refusal": "duplicate campaign"
+    },
+    {
+      "name": "modified_log",
+      "pass": true,
+      "refusal": "raw/summary mismatch baselines/diamond/calibration/1"
+    },
+    {
+      "name": "wrong_ratio",
+      "pass": true,
+      "refusal": "reported ratio baselines/diamond/calibration/1"
+    },
+    {
+      "name": "unbalanced_order",
+      "pass": true,
+      "refusal": "unbalanced campaign baselines/diamond/calibration/1"
+    }
+  ]
+}
