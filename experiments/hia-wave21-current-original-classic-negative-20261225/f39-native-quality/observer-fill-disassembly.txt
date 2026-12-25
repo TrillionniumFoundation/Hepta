@@ -1,0 +1,25 @@
+
+hia-reference-vm-scalar-2053-1225/wave19-scalar-diagnostic/inputs/native-observer.elf:     file format binary
+
+
+Disassembly of section .data:
+
+00000000000002e4 <.data+0x2e4>:
+ 2e4:	4c 89 ff             	mov    %r15,%rdi
+ 2e7:	48 8b 4c 24 28       	mov    0x28(%rsp),%rcx
+ 2ec:	41 8a 44 24 28       	mov    0x28(%r12),%al
+ 2f1:	f3 aa                	rep stos %al,%es:(%rdi)
+ 2f3:	bf 01 00 00 00       	mov    $0x1,%edi
+ 2f8:	48 8d 74 24 40       	lea    0x40(%rsp),%rsi
+ 2fd:	b8 e4 00 00 00       	mov    $0xe4,%eax
+ 302:	0f 05                	syscall
+ 304:	48 85 c0             	test   %rax,%rax
+ 307:	0f 85 31 01 00 00    	jne    0x43e
+ 30d:	48 8b 7c 24 10       	mov    0x10(%rsp),%rdi
+ 312:	49 8d 7c 3c 38       	lea    0x38(%r12,%rdi,1),%rdi
+ 317:	48 8b 74 24 18       	mov    0x18(%rsp),%rsi
+ 31c:	4c 89 f2             	mov    %r14,%rdx
+ 31f:	48 8b 4c 24 20       	mov    0x20(%rsp),%rcx
+ 324:	4d 89 f8             	mov    %r15,%r8
+ 327:	4c 8b 4c 24 28       	mov    0x28(%rsp),%r9
+ 32c:	41 ff d5             	call   *%r13
