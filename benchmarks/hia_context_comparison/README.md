@@ -448,3 +448,43 @@ Neither supplies a release verdict.
 "$py" -I -B "$b/witness_diagnostic.py" "$WORD" "$lean" "$out/gates" "$out/serial"
 "$py" -I -B "$b/witness_parallel.py" "$WORD" "$lean" "$out/gates" "$out/threaded"
 ```
+
+A [second Linux x86-64 run](evidence/timed-proofs-second.json) passed all
+four original qualifications under their unchanged budgets. The three
+case-zero witness hashes match across hosts. The second run checked all
+nine positive event cases and 85 refusal controls. Keep the first host's
+timed failures visible when evaluating portability.
+
+### Integer rewrite and native controls
+
+[polynomial_rewrite.py](polynomial_rewrite.py) constructs both sources from
+integer polynomial division. It checks the identity over integers before
+reducing coefficients modulo 256. The scope is the fixed pure byte-return
+contract. It does not assume a general rewrite preserves execution costs.
+[Observed checks](evidence/rewrite.json) bind a separate server-side
+finite-domain comparison to the two canonical builds. The full private
+evaluation record was read over fifteen pages and checked against its
+recorded hash. The summary omits request handles and private server paths.
+
+The first diagnostic set used [eight arms](polynomial_bench.py). The second
+added [four more](polynomial_leaf.py), including a direct leaf implementation
+and the even/odd evaluation order for each language. On an x86-64 Linux host
+with pyelftools, GNU binutils, g++, gcc and rustc installed, run
+
+```sh
+"$py" -I -B "$b/polynomial_rewrite.py" "$WORD"
+for seed in 4701 4702 4703; do
+    "$py" -I -B "$b/polynomial_bench.py" "$WORD" "$out/poly-$seed" "$seed" > "$out/poly-$seed.json"
+done
+for seed in 4721 4722 4723; do
+    "$py" -I -B "$b/polynomial_leaf.py" "$WORD" "$out/poly-$seed" "$seed" > "$out/poly-$seed.json"
+done
+```
+
+The table uses only the second group. The experimental leaf path requires the
+specified fixed Core, a limited instruction vocabulary and two explicit
+register schedules. It checks the polynomial projection of both function
+bodies and refuses deliberately changed coefficients. These checks concern
+the function bodies. The experiment has no authority to update production
+slots. [verify_reports.py](verify_reports.py) recomputes the medians, balanced
+positions and all dependent-call final values from the retained measurements.

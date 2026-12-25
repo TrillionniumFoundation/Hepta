@@ -49,10 +49,24 @@ def summarize(root, directory):
             require(data["per_complete_case_seconds"] == 60, "unchanged qualification deadline")
             row.update(case_deadline_seconds=60, elapsed_seconds=data["elapsed_seconds"],
                        negative_controls=len(data["negative_controls"]))
-            for case in data["cases"]:
+            for index, case in enumerate(data["cases"]):
+                case_dir = directory / name / ("case_" + str(index))
+                process = json.loads((case_dir / "process.json").read_bytes())
+                witness, = case_dir.glob("same-run-*.lean")
+                require(digest(witness) == process["source_sha256"] and process["status"] == "PASS"
+                        and not process["timed_out"] and process["returncode"] == 0,
+                        "complete timed witness")
                 require(case["kernel_checked"] and case["kernel_seconds"] <= 60.0, "kernel status")
                 row["cases"].append({"kernel_seconds": case["kernel_seconds"],
+                                     "witness_sha256": digest(witness),
+                                     "process_sha256": digest(case_dir / "process.json"),
                                      "queries": len(case["axioms"]), "kernel_checked": True})
+            if data["ok"]:
+                controls = data["negative_controls"]
+                require(len(controls) == len({item["label"] for item in controls})
+                        and all(item["kernel_rejected_at_changed_boundary"] for item in controls),
+                        "rejection controls")
+                row["control_labels"] = sorted(item["label"] for item in controls)
             if not data["ok"]:
                 trial = directory / name / ("case_" + str(len(data["cases"]))) / "process.json"
                 if trial.exists():

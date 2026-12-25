@@ -1,0 +1,310 @@
+{
+  "driver_sha256": "c0a627d0e8e571cefbec3511be2123452f51bc7b79c411e8bad31c08b7a0244d",
+  "gates": {
+    "branch_callee_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 39.8168637258932,
+          "process_sha256": "8a14efb08053fe9f6eb95a60492e303e6c16346f9a0421cbc02ff1c8629f1878",
+          "queries": 234,
+          "witness_sha256": "b4cabf685b6aea8b7f30682a65d5d27ed3812bdab31703b157898580077226ef"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 30.086904868017882,
+          "process_sha256": "2b6d3b335ca91c2ad568107aa2f4fcd9b46fb165ebbdb93d64991656466739d4",
+          "queries": 234,
+          "witness_sha256": "c0ddfe70b5d976dc97c7a64fbeffff837db90568df843689968469f9da7dc81c"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 27.723479205043986,
+          "process_sha256": "8045ebeb71b29ccf38c2aa7f2a401c73c3729d21bdd6003a0fef2d0adb765d28",
+          "queries": 234,
+          "witness_sha256": "046cc16d4c6dd172f187386aeef3f92fbe6809ee530b93c3fd79a0ed10c0e5a6"
+        }
+      ],
+      "control_labels": [
+        "branch-changed-actual-read-byte",
+        "branch-changed-actual-resource-slot",
+        "branch-changed-actual-store-byte",
+        "branch-changed-event-effect-index",
+        "branch-changed-load-index-slot",
+        "branch-changed-physical-prefix-index",
+        "branch-changed-physical-return-origin",
+        "branch-changed-source-result-slot",
+        "branch-changed-store-value-slot",
+        "branch-drop-owner-with-live-loan",
+        "branch-omitted-original-memory-event",
+        "branch-omitted-post-ret-physical-loan",
+        "branch-suspended-parent-write",
+        "changed-call-argument-frame-1",
+        "changed-call-argument-frame-2",
+        "changed-callee-guard-else",
+        "changed-callee-guard-then",
+        "changed-observed-subtraction",
+        "changed-original-callee-edge-argument",
+        "changed-return-scalar-frame-1",
+        "changed-return-scalar-frame-2",
+        "else-swapped-physical-return-origins-frame-1",
+        "else-swapped-physical-return-origins-frame-2",
+        "missing-call-tick-frame-1",
+        "missing-call-tick-frame-2",
+        "missing-original-callee-branch-tick",
+        "missing-root-entry-tick",
+        "then-swapped-physical-return-origins-frame-1",
+        "then-swapped-physical-return-origins-frame-2",
+        "unbalanced-unselected-callee-arm",
+        "wrong-selected-callee-edge-else",
+        "wrong-selected-callee-edge-then",
+        "zeroed-original-callee-edge-tail",
+        "zeroed-unbound-transfer-tail"
+      ],
+      "elapsed_seconds": 278.970366575988,
+      "negative_controls": 34,
+      "passed": true,
+      "profile": "reference-core-v8-balanced-branch-callee-counted-call-cfg-control-v1",
+      "report_sha256": "64b862a6465297e02dddd35d2f99f19acda4a302142fd93db8f4a0fa3f36a274",
+      "schema": "hepta.hia.branch-callee-memory-qualification.v1"
+    },
+    "call_return_composition": {
+      "cases": [
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 1,
+          "generated_lean_sha256": "ffe9d321aad4b1004b234cc857dd3dc1fd54f4a78808bc68a42ed772eb7e5ff8",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "b3ede500c3b725d16b80cbcf715fc750eb0788382b78a26e162de8a566bf97eb",
+            "timed_out": false
+          },
+          "returned_loan_count": 2,
+          "source": "formal/call_borrow_trace_cases/aliased_shared_mixed.hepta",
+          "source_sha256": "9ab9bbd6cae9299e3e58032bd70ae2bd06b3b690604ac1d53db2af3f12cc0b35",
+          "trace_sha256": "8d54901947aedd43d6b779c8c9701624a9d46436a09e82fad54284ac5e1377a2"
+        },
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 2,
+          "generated_lean_sha256": "edf9917cab6fb0be8207a515205ae0149729910fc944cd0e6c4d2ae2afa4fe17",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "13db0081af6eeb02b4c32c809662fd26fcad0851d09a8fc5b85f74904cf9d76f",
+            "timed_out": false
+          },
+          "returned_loan_count": 4,
+          "source": "formal/call_borrow_trace_cases/composed_shared.hepta",
+          "source_sha256": "b517285c32000f3e6449cfd301f45331a011134a5332b8163aeffa5bcc10ea7d",
+          "trace_sha256": "b6feb6cba1c3a5c07e3e0b51751065b1d0bd037c37f58bfa4c5f879610a14d36"
+        },
+        {
+          "actual_theorems": {
+            "actual_caller_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_expanded_return_safety": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ],
+            "actual_return_construction_trace": [
+              "propext",
+              "Classical.choice",
+              "Quot.sound"
+            ]
+          },
+          "call_count": 1,
+          "generated_lean_sha256": "428150dc2804b51767649decddfaf0c0f44a52bfc0795850a26e3d0ee5c0f5a2",
+          "kernel_checked": true,
+          "model_sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+          "process": {
+            "returncode": 0,
+            "sha256": "37fef73fec645467f18eb9b38f5d948af257e3fdd52a5ee09d7aa4fb1f3a67c7",
+            "timed_out": false
+          },
+          "returned_loan_count": 2,
+          "source": "formal/call_borrow_trace_cases/mutable_swapped.hepta",
+          "source_sha256": "49a7045b48b25f50dab32044ba16031b625045c2dc11cc120e5164795f974ae7",
+          "trace_sha256": "85b8e81084a76822f3defb45bb2e5a446b994142a09b8e57cad266d2c9c61aec"
+        }
+      ],
+      "claims": {
+        "actual_caller_callee_and_expanded_checkers_replayed": true,
+        "actual_return_construction_and_poststate_safety_kernel_checked": true,
+        "actual_return_contract_and_prestate_premises_kernel_checked": true,
+        "generic_return_batch_construction_kernel_checked": true,
+        "poststate_safety_used_as_premise": false,
+        "python_checker_exporter_or_expander_general_refinement_proved": false,
+        "receipt_authorizes_execution": false,
+        "recursion_loop_execution_or_termination_proved": false,
+        "runtime_call_heap_or_machine_execution_proved": false,
+        "whole_language_soundness_proved": false
+      },
+      "passed": true,
+      "profile": "reference-core-v8-call-return-composition-v1",
+      "report_sha256": "d07e30b1908b3466fca38a73c113028222afb91bb9fd800329816a89730f988a",
+      "schema": "hepta.hia.actual-checker-call-return-composition.v1"
+    },
+    "linear_callee_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 27.59899971494451,
+          "process_sha256": "89163658057183c1f440473a88346665b0903e5d1a1552fd7ccff9bf6d708d24",
+          "queries": 234,
+          "witness_sha256": "52774cbe5af9539ae1709662288f2525a37ad4b2d43685253e019c6509412ffd"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 27.596199956955388,
+          "process_sha256": "4f8d12c12650dd128dcb5d392f796f909bf2255cdf7847543a9d8a9bdac66997",
+          "queries": 234,
+          "witness_sha256": "4544b5e1be4fa4080855a1c8a362b29299d4159394795192ace5511f4796455a"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 29.144402056001127,
+          "process_sha256": "c5ba349527f65eaee7b8b315096c268d876755bca7aff400358e2912d247b5f5",
+          "queries": 234,
+          "witness_sha256": "20235459a11f209c52ec02d3907d6b2a53f5711ffed941ef8a8318af7815167f"
+        }
+      ],
+      "control_labels": [
+        "changed-call-argument-frame-1",
+        "changed-call-argument-frame-2",
+        "changed-observed-subtraction",
+        "changed-original-callee-jump-argument",
+        "changed-return-scalar-frame-1",
+        "changed-return-scalar-frame-2",
+        "linear-changed-actual-read-byte",
+        "linear-changed-actual-resource-slot",
+        "linear-changed-actual-store-byte",
+        "linear-changed-event-effect-index",
+        "linear-changed-load-index-slot",
+        "linear-changed-physical-prefix-index",
+        "linear-changed-physical-return-origin",
+        "linear-changed-source-result-slot",
+        "linear-changed-store-value-slot",
+        "linear-drop-owner-with-live-loan",
+        "linear-omitted-original-memory-event",
+        "linear-omitted-post-ret-physical-loan",
+        "linear-suspended-parent-write",
+        "missing-call-tick-frame-1",
+        "missing-call-tick-frame-2",
+        "missing-original-callee-jump-tick",
+        "missing-root-entry-tick",
+        "swapped-physical-return-origins-frame-1",
+        "swapped-physical-return-origins-frame-2",
+        "zeroed-original-callee-jump-tail",
+        "zeroed-unbound-transfer-tail"
+      ],
+      "elapsed_seconds": 254.02530197706074,
+      "negative_controls": 27,
+      "passed": true,
+      "profile": "reference-core-v8-linear-callee-counted-call-cfg-control-v1",
+      "report_sha256": "a8b46d1b8e5fec2146771090b62e22a4ddbc5f39c1adcac54973a2d68da0ead3",
+      "schema": "hepta.hia.linear-callee-memory-qualification.v1"
+    },
+    "nested_memory_events": {
+      "case_deadline_seconds": 60,
+      "cases": [
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 23.61395031097345,
+          "process_sha256": "5312ea783a706abd55071e9d8c13cc37ec0f5b94b5d93a9932471d7b6a7783f0",
+          "queries": 233,
+          "witness_sha256": "537c096347b486846e1f4f869bdd341408c7a54e6eb97c70a83d367d8514d374"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 26.890822366112843,
+          "process_sha256": "524d9b0e13fec165340ea7e57bf192bf8ccad10cbb67b618e55ed2bd9e4bbe87",
+          "queries": 233,
+          "witness_sha256": "c1e9fcb850a5af4ec704f7adcb32528b8118b30c22f2577ae12b9c9e9db1de9f"
+        },
+        {
+          "kernel_checked": true,
+          "kernel_seconds": 28.41340331104584,
+          "process_sha256": "a1d8c9655d25f4a290a50b856cd42b07779dc6ec0a6c1e5d70951c816b53a4a9",
+          "queries": 233,
+          "witness_sha256": "a48ae701f04a85c1f0074a2f8b76d50e5085bd2e014974e5dd33b9a80a420c4c"
+        }
+      ],
+      "control_labels": [
+        "changed-call-argument-frame-1",
+        "changed-call-argument-frame-2",
+        "changed-observed-subtraction",
+        "changed-return-scalar-frame-1",
+        "changed-return-scalar-frame-2",
+        "missing-call-tick-frame-1",
+        "missing-call-tick-frame-2",
+        "missing-root-entry-tick",
+        "nested-changed-actual-read-byte",
+        "nested-changed-actual-resource-slot",
+        "nested-changed-actual-store-byte",
+        "nested-changed-event-effect-index",
+        "nested-changed-load-index-slot",
+        "nested-changed-physical-prefix-index",
+        "nested-changed-physical-return-origin",
+        "nested-changed-source-result-slot",
+        "nested-changed-store-value-slot",
+        "nested-drop-owner-with-live-loan",
+        "nested-omitted-original-memory-event",
+        "nested-omitted-post-ret-physical-loan",
+        "nested-suspended-parent-write",
+        "swapped-physical-return-origins-frame-1",
+        "swapped-physical-return-origins-frame-2",
+        "zeroed-unbound-transfer-tail"
+      ],
+      "elapsed_seconds": 210.24904333101586,
+      "negative_controls": 24,
+      "passed": true,
+      "profile": "reference-core-v8-nested-counted-call-cfg-control-v1",
+      "report_sha256": "fcf22896ec3f60fa894fab650edfcf5cc0754cc483650dde5ac8f3ab102bcf4a",
+      "schema": "hepta.hia.nested-memory-qualification.v1"
+    }
+  },
+  "hepta": "cb9167f7ccb31016b0b93e3b73fe09821dc56a27",
+  "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023"
+}
