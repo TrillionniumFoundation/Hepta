@@ -53,6 +53,11 @@ class AuthorResidualExpressionImage:
             require(_admit(self.manifest,self.manifest_sha256)==(self._raw,self._image),'pin changed during execution')
             self._complete=True
     def plan(self,builder,e):
+        result,_,_=self.plan_with_output(builder,e)
+        return result
+    def plan_with_output(self,builder,e):
+        """Actual current invocation bytes and immutable original descriptor binding."""
+
         require(self._owner is not None and id(e) in self.receiver['refs'],'live actual native descriptor required')
         fn,stmt,node,nodes,desc,token=self.receiver['refs'][id(e)]
         require(fn==builder.node.name and len(desc)==256 and len(token)==32,'actual original descriptor scope differs')
@@ -96,7 +101,7 @@ class AuthorResidualExpressionImage:
         else:require(kind==5 and value==0 and typ in (6,7) and count==len(e.values),'static BoolOp result geometry')
         self.records.append({'function':fn,'statement_row':stmt,'node':node,'totality_node':total,'kind':kind,'action':action,
           'query_flag':flag,'frame_sha256':sha(packet),'actual_output_sha256':sha(out[:64]),'workspace_sha256':sha(w),'native_return':status})
-        return action,value,typ,count
+        return (action,value,typ,count),bytes(out[:64]),(fn,stmt,node,total)
     def receipt(self):
         require(self._complete and self._owner is None,'completed owner required')
         counts={k:sum(r['action']==k for r in self.records) for k in (1,2,3,4)}

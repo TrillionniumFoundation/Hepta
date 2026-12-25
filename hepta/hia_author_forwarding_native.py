@@ -52,7 +52,7 @@ def _primitive(document):
     if result['schema'] not in ('hepta.hia.program.v8','hepta.hia.program.v9'):raise ValueError('author forwarding primitive profile differs')
     return checked,result
 
-def forward_authoring_cfg_native(document,*,manifest,manifest_sha256):
+def _forward_authoring_cfg_native(document,*,manifest,manifest_sha256,_observe=None):
     """Explicit pure author forwarding only, no ordinary user input optimizer.
 
     Original full verifier before/after; native owns candidate choice, cycle
@@ -74,11 +74,21 @@ def forward_authoring_cfg_native(document,*,manifest,manifest_sha256):
             if status!=size or output[size:]!=b'\xa5'*17 or workspace[128:]!=b'\x6b'*24:raise ValueError('selected author forwarding result geometry differs')
             actual=output[:size];out,removed=apply(f,names,blocks,original,actual);result['functions'][i]=out
             receipts.append({'function':f['name'],'frame_sha256':_sha(packet),'result_sha256':_sha(actual),'workspace_sha256':_sha(workspace),'native_return':status,'blocks_before':n,'edges_before':e,'removed':removed,'blocks_after':len(out['blocks'])})
+            if _observe is not None:_observe(packet,actual,output,workspace,dict(receipts[-1]))
     finally:owner._mapping.close()
     final=verify_program(result)
     if _admit(manifest,manifest_sha256)!=(raw,image):raise ValueError('author forwarding admission changed during execution')
     receipt={'schema':'hepta.hia.author-forwarding-plan.v1','status':'SCOPED_NATIVE_AUTHOR_FORWARDING','manifest_sha256':_sha(raw),'source_sha256':SOURCE_SHA256,'image_sha256':IMAGE_SHA256,'core_sha256':CORE_SHA256,'compiler_sha256':COMPILER_SHA256,'historical_cold_sha256':HISTORICAL_COLD_SHA256,'input_program_sha256':checked.sha256,'output_program_sha256':final.sha256,'actual_native_functions':len(receipts),'functions':receipts,'native_entry_observed':True,'hosted_forwarding_recomputed':False,'matching_current_cold':False,'default_changed':False,'runtime_authority':False}
     return result,receipt
+
+def forward_authoring_cfg_native(document,*,manifest,manifest_sha256):
+    """Explicit pure author forwarding only, no ordinary user input optimizer.
+
+    Original full verifier before/after; native owns candidate choice, cycle
+    refusal, simultaneous edge substitutions and removals. Host relays actual
+    result only and performs structural validation; no hosted graph fallback.
+    """
+    return _forward_authoring_cfg_native(document,manifest=manifest,manifest_sha256=manifest_sha256)
 
 def compact_authoring_cfg_native_forwarding(document,*,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256):
     """Explicit compose exact prior native parameter liveness and new forwarding."""

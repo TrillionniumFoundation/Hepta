@@ -16,13 +16,18 @@ from .hia_program import verify_program
 from .hia_author_envelope_native import AuthorEnvelopeImage,EnvelopeCollector,EnvelopeLayoutImage,EnvelopeOperationImage,make_envelope_layout_builder,_admit as admit_envelope,ordered
 import json
 
-def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None,verify_selected_bytes=False):
+def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,envelope_manifest_sha256,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,operation_json_manifest=None,operation_json_manifest_sha256=None,verify_selected_bytes=False,polarity_manifest=None,polarity_manifest_sha256=None,return_adaptation_v2=False,lmr_manifest=None,lmr_manifest_sha256=None,fwm_manifest=None,fwm_manifest_sha256=None,fmr_manifest=None,fmr_manifest_sha256=None):
     """Exact original generated author source only. No hosted parse or fallback."""
     require(__debug__,'original author native route requires active assertions')
     require(type(source) is bytes and sha(source)==SOURCE_SHA256,'original closed author source SHA256 differs')
     from .hia_author_totality_native import _admit as admit_totality
     from .hia_author_cache_native import _admit as admit_memo
-    from .hia_author_expression_plan_native import _admit as admit_expression
+    require(type(return_adaptation_v2) is bool and (not return_adaptation_v2 or (verify_selected_bytes is True and operation_json_manifest is not None and operation_json_manifest_sha256 is not None)),'explicit selected19 immutable-byte return v2 scope')
+    if return_adaptation_v2:
+        from .hia_author_expression_plan_v2_native import OriginalExpressionV2 as ExpressionOwner,_admit as admit_expression
+    else:
+        from .hia_author_expression_plan_native import _admit as admit_expression
+        ExpressionOwner=_Expression
     from .hia_author_liveness_native import _admit as admit_liveness
     from .hia_author_forwarding_native import _admit as admit_forward
     from .hia_author_constant_fold_native import _admit as admit_fold
@@ -35,6 +40,18 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
         require(operation_json_manifest is not None and operation_json_manifest_sha256 is not None,'explicit native operation JSON manifest pair')
         from .hia_author_operation_json_native import AuthorOperationJsonImage,_admit as admit_opjson
         admit_opjson(operation_json_manifest,operation_json_manifest_sha256)
+    polarity_selected=polarity_manifest is not None or polarity_manifest_sha256 is not None
+    if polarity_selected:
+        require(verify_selected_bytes and json_selected and polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit polarity requires selected immutable native bytes and exact manifest pair')
+        from .hia_author_short_circuit_polarity_native import AuthorShortCircuitPolarityImage,make_residual_expression_polarity_author_builder,_admit as admit_polarity
+        admit_polarity(polarity_manifest,polarity_manifest_sha256)
+    materializer_values=(lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)
+    graph_selected=any(v is not None for v in materializer_values)
+    if graph_selected:
+        require(return_adaptation_v2 and polarity_selected and verify_selected_bytes and json_selected and all(v is not None for v in materializer_values),'explicit flat v2 polarity graph profile requires all materializer manifest values')
+        from .hia_author_graph_materialization_native import _admit_graph_materializer_set,_materialize_closed_original_graph
+        materializer_pins={'lmr_manifest':lmr_manifest,'lmr_manifest_sha256':lmr_manifest_sha256,'fwm_manifest':fwm_manifest,'fwm_manifest_sha256':fwm_manifest_sha256,'fmr_manifest':fmr_manifest,'fmr_manifest_sha256':fmr_manifest_sha256}
+        materializer_admitted=_admit_graph_materializer_set(**materializer_pins)
     pairs={'lexer':(lexer_manifest,lexer_manifest_sha256),'header':(header_manifest,header_manifest_sha256),'statement':(statement_manifest,statement_manifest_sha256),'parser':(parser_manifest,parser_manifest_sha256),'serializer':(serializer_manifest,serializer_manifest_sha256)}
     # All fixed tuples admitted before any mapping/native call.
     captured={}
@@ -63,7 +80,7 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
             require(builder.total_calls==members and id(e) in bindings,'native author totality expression binding differs');idx=bindings[id(e)];decision=flags[idx-1]==1;queries.append({'node':idx,'expression_total':decision});return decision
         descriptor_binding=DescriptorBinding(source,module,parse,captured['lexer'],captured['header'],flags,bindings)
         fs=[]
-        memo=AuthorMemoImage(manifest=memo_manifest,manifest_sha256=memo_manifest_sha256);expr=_Expression(native['serializer'],manifest=expression_manifest,manifest_sha256=expression_manifest_sha256)
+        memo=AuthorMemoImage(manifest=memo_manifest,manifest_sha256=memo_manifest_sha256);expr=ExpressionOwner(native['serializer'],manifest=expression_manifest,manifest_sha256=expression_manifest_sha256)
         collector=EnvelopeCollector(source,captured['lexer'],captured['header'],header_rows)
         layout=EnvelopeLayoutImage(collector=collector,manifest=layout_manifest,manifest_sha256=layout_manifest_sha256)
         action=AuthorStatementActionImage(manifest=action_manifest,manifest_sha256=action_manifest_sha256,descriptor_binding=descriptor_binding,queries=queries)
@@ -71,14 +88,16 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
         opjson=stack.enter_context(AuthorOperationJsonImage(manifest=operation_json_manifest,manifest_sha256=operation_json_manifest_sha256)) if json_selected else None
         operation=stack.enter_context(EnvelopeOperationImage(collector=collector,manifest=operation_manifest,manifest_sha256=operation_manifest_sha256,record_observer=opjson.observe if json_selected else None))
         envelope=stack.enter_context(AuthorEnvelopeImage(manifest=envelope_manifest,manifest_sha256=envelope_manifest_sha256))
+        polarity=stack.enter_context(AuthorShortCircuitPolarityImage(manifest=polarity_manifest,manifest_sha256=polarity_manifest_sha256)) if polarity_selected else None
         with memo,expr,layout,action,residual:
             LayoutBuilder=make_envelope_layout_builder(gen.Builder,layout)
             NativeJoinBuilder=gen._make_native_environment_join_builder(LayoutBuilder,join_planner)
             MemoBuilder=make_operation_author_builder(NativeJoinBuilder,memo,operation,predicate)
-            ResidualBuilder=make_residual_expression_author_builder(MemoBuilder,residual)
+            ResidualBuilder=(make_residual_expression_polarity_author_builder(MemoBuilder,residual,polarity)
+                if polarity_selected else make_residual_expression_author_builder(MemoBuilder,residual))
             ExpressionBuilder=make_expression_author_builder(ResidualBuilder,expr)
             def ret_relay(builder,s,plan,val):collector.ret(builder,s,plan,val,action)
-            Builder=make_statement_action_author_builder(ExpressionBuilder,action,ret_relay=ret_relay)
+            Builder=make_statement_action_author_builder(ExpressionBuilder,action,ret_relay=ret_relay,return_adapt=expr.adapt_return if return_adaptation_v2 else None)
             for n in module.body:
                 b=Builder(n,names,sig,members);b.statements(n.body);fs.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns],'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
         # Selected raw Core is exclusively assembled from live native envelope
@@ -96,13 +115,23 @@ def _document_original_source_layout_envelope(gen,*,source,envelope_manifest,env
             checked=verify_program(rawdoc)
         independent_host_doc={'schema':gen.AUTHORING_SCHEMA,'module':'selfhost','functions':fs}
         require(rawdoc==independent_host_doc and ordered(independent_host_doc)==selected_bytes and verify_program(independent_host_doc).canonical_bytes==checked.canonical_bytes,'selected native envelope versus independent original Core differs')
-        compact,lr,fr=compact_authoring_cfg_native_forwarding(rawdoc,liveness_manifest=liveness_manifest,liveness_manifest_sha256=liveness_manifest_sha256,forward_manifest=forward_manifest,forward_manifest_sha256=forward_manifest_sha256);folded,cr=fold_authoring_constants_native(compact,manifest=fold_manifest,manifest_sha256=fold_manifest_sha256)
+        if graph_selected:
+            require(_admit_graph_materializer_set(**materializer_pins)==materializer_admitted,'graph materializer pin changed before live graph')
+            folded,lr,fr,cr,graph_materialization_receipt=_materialize_closed_original_graph(rawdoc,liveness_manifest=liveness_manifest,liveness_manifest_sha256=liveness_manifest_sha256,forward_manifest=forward_manifest,forward_manifest_sha256=forward_manifest_sha256,fold_manifest=fold_manifest,fold_manifest_sha256=fold_manifest_sha256,**materializer_pins)
+            require(_admit_graph_materializer_set(**materializer_pins)==materializer_admitted,'graph materializer pin changed after live graph')
+        else:
+            compact,lr,fr=compact_authoring_cfg_native_forwarding(rawdoc,liveness_manifest=liveness_manifest,liveness_manifest_sha256=liveness_manifest_sha256,forward_manifest=forward_manifest,forward_manifest_sha256=forward_manifest_sha256);folded,cr=fold_authoring_constants_native(compact,manifest=fold_manifest,manifest_sha256=fold_manifest_sha256)
         verify_program(folded)
         receipt={'schema':'hepta.hia.original-author-source-layout-native.v1','source_sha256':sha(source),'parse':parse,'canonical_module_sha256':sha(raw),'canonical_module_bytes':len(raw),'canonical_module_chunks':chunks,'canonical_expression_events':expr.native_records,'native_images':{k:{'manifest_sha256':sha(v.raw),'image_sha256':sha(v.image),'native_calls':v.calls} for k,v in native.items()},'historical_compiler_sha256':COMPILER_SHA256,'matching_current_cold':False,'default_changed':False,'hosted_parse_fallback':False}
     original=(rawdoc,folded,names,{**tr,'selected_builder_expression_queries':queries,'raw_author_core_sha256':checked.sha256},memo.receipt(),expr.receipt(),tuple(join_receipts),lr,fr,cr,layout.receipt(),receipt)
     old=(*original,layout.branch_receipt(),action.receipt(),residual.receipt())
     prior=(*old,operation.receipt(),envelope.receipt(selected_bytes))
-    return (*prior,opjson.receipt()) if json_selected else prior
+    if not json_selected:return prior
+    selected=(*prior,opjson.receipt())
+    if return_adaptation_v2:selected=(*selected,expr.return_receipt())
+    if polarity_selected:selected=(*selected,polarity.receipt())
+    if graph_selected:selected=(*selected,graph_materialization_receipt)
+    return selected
 
 
 def document_original_source_layout_envelope(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256):
@@ -118,3 +147,21 @@ def document_original_source_layout_envelope_operation_json(gen,*,source,residua
 def document_original_source_layout_envelope_operation_json_verify_bytes(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256):
     """Explicit 19-owner native byte producers with existing immutable byte verifier admission."""
     return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_polarity(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256,polarity_manifest,polarity_manifest_sha256):
+    """Explicit additional HIA short-circuit role owner on immutable native bytes."""
+    require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_return_v2(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256):
+    """Explicit original-source selected19 with native typed expression owner v2 return adaptation."""
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)
+
+
+def document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph(gen,*,source,residual_manifest,residual_manifest_sha256,action_manifest,action_manifest_sha256,layout_manifest,layout_manifest_sha256,join_manifest,join_manifest_sha256,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256,operation_manifest,operation_manifest_sha256,envelope_manifest,envelope_manifest_sha256,operation_json_manifest,operation_json_manifest_sha256,polarity_manifest,polarity_manifest_sha256,lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256):
+    """Explicit closed original flat v2 polarity with selected native graph materialization."""
+    require(polarity_manifest is not None and polarity_manifest_sha256 is not None,'explicit short-circuit polarity requires both manifest values')
+    require(all(v is not None for v in (lmr_manifest,lmr_manifest_sha256,fwm_manifest,fwm_manifest_sha256,fmr_manifest,fmr_manifest_sha256)),'explicit graph materialization requires all manifest values')
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True,return_adaptation_v2=True)

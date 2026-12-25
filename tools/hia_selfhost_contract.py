@@ -23,6 +23,22 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_ORIGINAL_COMMON_FLAT_AUTHOR_NATIVE_API.md',
+    'docs/HIA_ORIGINAL_FLAT_FINAL_NATIVE_API.md',
+    'tests/test_hia_original_author_flat_final_native.py',
+    'tests/test_hia_original_common_flat_author_native.py',
+    'tools/qualify_hia_common_original_author_flat_final_native.py',
+    'tools/qualify_hia_common_original_author_receipts.py',
+    'tools/qualify_hia_original_author_flat_final_controls.py',
+    'tools/qualify_hia_original_author_flat_final_native.py',
+    'hepta/hia_author_final_block_terminal.hepta',
+    'hepta/hia_author_final_envelope.hepta',
+    'hepta/hia_author_final_operation.hepta',
+    'hepta/hia_author_short_circuit_polarity.hepta',
+    'hepta/hia_author_expression_plan_return_v2.hepta',
+    'hepta/hia_author_fold_materialization.hepta',
+    'hepta/hia_author_forwarding_materialization.hepta',
+    'hepta/hia_author_liveness_materialization.hepta',
     'hepta/hia_author_operation_json.hepta',
     'hepta/hia_author_envelope_writer.hepta',
     'tools/qualify_hia_original_author_source_envelope_native.py',
