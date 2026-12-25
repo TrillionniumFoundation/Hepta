@@ -115,16 +115,20 @@ def result_schema(result):
 tools = []
 
 
+def tool_spec(name, description, inputs, result, readonly=False):
+    return {'name': name, 'description': description,
+            'inputSchema': {'$schema': DIALECT, **inputs},
+            'outputSchema': result_schema(result),
+            'annotations': {'readOnlyHint': readonly,
+                            'destructiveHint': name in {'hia_adopt', 'hia_rollback'},
+                            'idempotentHint': True,
+                            'openWorldHint': name in {'hia_context', 'hia_artifact',
+                                                     'hia_emit', 'hia_evaluate',
+                                                     'hia_adopt', 'hia_rollback'}}}
+
+
 def tool(name, description, inputs, result, readonly=False):
-    tools.append({'name': name, 'description': description,
-                  'inputSchema': {'$schema': DIALECT, **inputs},
-                  'outputSchema': result_schema(result),
-                  'annotations': {'readOnlyHint': readonly,
-                                  'destructiveHint': name in {'hia_adopt', 'hia_rollback'},
-                                  'idempotentHint': True,
-                                  'openWorldHint': name in {'hia_context', 'hia_artifact',
-                                                           'hia_emit', 'hia_evaluate',
-                                                           'hia_adopt', 'hia_rollback'}}})
+    tools.append(tool_spec(name, description, inputs, result, readonly))
 
 
 tool('hia_describe',
@@ -1307,6 +1311,117 @@ report = {
 }
 canonical_report_bytes = (json.dumps(report, indent=2) + '\n').encode()
 publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json', canonical_report_bytes)
+
+# A separate complete byte projection for the explicitly selected ordinary mode.
+# The default catalog above and every original native schema fixture are unchanged.
+from hepta import hia_macos_scalar_profile as ordinary_profile
+ordinary_capability = ordinary_profile.declaration()
+ordinary_input, ordinary_result = ordinary_profile.tool_shapes(
+    ARTIFACT, PROFILE, SHA, IDENT, CURRENT, DECIMAL_U64)
+ordinary_tool = tool_spec(ordinary_profile.TOOL,
+    'Operate the explicitly selected finite ordinary scalar execution mode. '
+    'Install and publish use canonical Core and the declared proofs; publication requires generation/epoch CAS. '
+    'Selection and the exact request result commit in one actual AgentStore transaction. '
+    'Invoke holds a real bounded lease; rollback selects baseline zero; status is observation only. '
+    'No caller-supplied binary, platform selector, detached pointer or serialized lease is accepted. '
+    'Unsupported execution modes remain refused; an unknown request is never automatically replayed.',
+    ordinary_input, ordinary_result)
+ordinary_tool['annotations'].update(destructiveHint=True, openWorldHint=True)
+ordinary_tools = [copy.deepcopy(by_name[name])
+                  for name in ordinary_capability['agent']['common_tools']] + [ordinary_tool]
+assert [row['name'] for row in ordinary_tools] == ordinary_capability['agent']['catalog_tools']
+assert len({row['name'] for row in ordinary_tools}) == len(ordinary_tools)
+ordinary_catalog = {
+    'schema': catalog['schema'],
+    'status': catalog['status'],
+    'execution_mode': ordinary_capability['execution_mode'],
+    'execution_declaration': ordinary_capability,
+    'source_scope': {
+        'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+        'declaration': 'hepta.hia_macos_scalar_profile.declaration',
+        'declaration_source_sha256': hashlib.sha256(Path(ordinary_profile.__file__).read_bytes()).hexdigest(),
+    },
+    'requirements': {
+        'explicit_execution_mode': ordinary_capability['execution_mode'],
+        'canonical_core': ordinary_capability['core_admission'],
+        'execution_profile': ordinary_capability['execution_profile'],
+        'proof_scope': ordinary_capability['proof'],
+        'registry_grants_execution': ordinary_capability['registry_grants_execution'],
+    },
+    'transport': {
+        **copy.deepcopy(catalog['transport']),
+        'protocol': 'HIA application contract through an explicitly selected Core Agent/Worker mode',
+        'mcp_adapter': ordinary_capability['entrypoints']['mcp'],
+        'mcp_qualification_inherited': False,
+    },
+    'tools': ordinary_tools,
+}
+ordinary_bytes = (json.dumps(ordinary_catalog, ensure_ascii=False, indent=2) + '\n').encode()
+publish_or_check(ROOT / ordinary_profile.CATALOG_FILE, ordinary_bytes)
+ordinary_by_name = {row['name']: row for row in ordinary_tools}
+ordinary_checks = []
+for row in ordinary_tools:
+    for field in ('inputSchema', 'outputSchema'):
+        Draft202012Validator.check_schema(row[field])
+        ordinary_checks.append({'case': row['name'] + '.' + field + '.well_formed', 'passed': True})
+
+
+def ordinary_case(name, field, value, accept, label):
+    actual = Draft202012Validator(ordinary_by_name[name][field]).is_valid(value)
+    if actual is not accept:
+        raise AssertionError('explicit ordinary catalog fixture differs: ' + label)
+    ordinary_checks.append({'case': label, 'passed': True})
+
+
+for name in ordinary_capability['agent']['common_tools']:
+    ordinary_case(name, 'inputSchema', samples[name], True, name + '.original_common_request')
+action_fields = {
+    'install': {'program': ref, 'format': 'core-json', 'max_prepare_ms': 60000, 'max_live_generations': 8},
+    'publish': {'program': ref, 'format': 'core-json', 'max_prepare_ms': 60000,
+                'expected_current': {'generation': '0', 'epoch': '0'}},
+    'invoke': {'expected_current': {'generation': '0', 'epoch': '0'}, 'max_prepare_ms': 60000,
+               'function': 'scalar_u64', 'arguments': ['7', '3'], 'timeout_ms': 20000},
+    'rollback': {'expected_current': {'generation': '0', 'epoch': '0'}},
+    'recover': {'max_prepare_ms': 60000},
+    'status': {},
+}
+assert tuple(action_fields) == tuple(ordinary_capability['agent']['actions'])
+for action, fields in action_fields.items():
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:ordinary-' + action,
+               'execution_profile': profile, 'action': action, **copy.deepcopy(fields)}
+    ordinary_case(ordinary_profile.TOOL, 'inputSchema', request, True, action + '.complete_request')
+    for key, injected in (('execution_mode', ordinary_profile.MODE), ('path', '/tmp/caller-image'),
+                          ('lease', {'generation': '0'}), ('memory_bytes', 268435456)):
+        rejected = {**copy.deepcopy(request), key: injected}
+        ordinary_case(ordinary_profile.TOOL, 'inputSchema', rejected, False, action + '.reject_' + key)
+    response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:ordinary-' + action,
+        'status': 'completed', 'result': {
+            'execution_mode': ordinary_profile.MODE, 'action': action, 'state': 'selected',
+            'current': {'generation': '0', 'epoch': '0'}, 'core_sha256': 'a' * 64,
+            'image_sha256': 'b' * 64, 'receipt': ref, 'native_result': '3' if action == 'invoke' else None,
+            'native_termination_confirmed': action == 'invoke', 'selection_and_journal_atomic': True,
+            'external_lease_serialized': False}}
+    ordinary_case(ordinary_profile.TOOL, 'outputSchema', response, True, action + '.complete_response')
+    for field, changed in (('execution_mode', 'linux-shared'), ('selection_and_journal_atomic', False),
+                           ('external_lease_serialized', True)):
+        rejected = copy.deepcopy(response);rejected['result'][field] = changed
+        ordinary_case(ordinary_profile.TOOL, 'outputSchema', rejected, False, action + '.reject_result_' + field)
+ordinary_report = {
+    'schema': 'hepta.hia.explicit-execution-catalog-schema-check.v1',
+    'scope': 'Design-time full mode catalog and schema fixtures only; no owner or Runtime adapter executed',
+    'execution_mode': ordinary_profile.MODE,
+    'catalog_sha256': hashlib.sha256(ordinary_bytes).hexdigest(),
+    'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+    'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    'declaration_source_sha256': ordinary_catalog['source_scope']['declaration_source_sha256'],
+    'jsonschema_version': importlib.metadata.version('jsonschema'),
+    'tool_count': len(ordinary_tools), 'schema_count': 2 * len(ordinary_tools),
+    'check_count': len(ordinary_checks), 'checks': ordinary_checks,
+    'claims': {'wire_schema_checks_passed': True, 'runtime_tools_registered': False,
+               'runtime_integration_tested': False, 'direct_native_execution_tested': False},
+}
+publish_or_check(ROOT / ordinary_profile.CATALOG_CHECK_FILE,
+                 (json.dumps(ordinary_report, indent=2) + '\n').encode())
 if stale_outputs:
     raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
 
