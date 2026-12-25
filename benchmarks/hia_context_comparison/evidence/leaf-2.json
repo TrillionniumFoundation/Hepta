@@ -1,0 +1,2350 @@
+{
+  "agent_cost_measured": false,
+  "builds": {
+    "canonical": {
+      "build_ns": 66106820,
+      "core_sha256": "1dd01d55aa31af376519516ae8a7f11b8d75714b285df9017257082cdee7ad0d",
+      "frame_bytes": {
+        "add7": 96,
+        "iterate": 176,
+        "quadratic": 96
+      },
+      "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+      "object_sha256": "2c65a0076605a52cbb0264a2882095c70ddb7ddb1cca2adfd15631468bc37c39",
+      "plan": null,
+      "producer_text_bytes": 853,
+      "sha256": "39ce75a34ab0facd489110c5a71c2824691d535c8a76dec571437acfcf73e330"
+    },
+    "cpp": {
+      "build_ns": 64102294,
+      "command": [
+        "g++",
+        "-O3",
+        "-std=c++17",
+        "-fPIC",
+        "-shared",
+        "kernels.cpp"
+      ],
+      "sha256": "9bdc0377860f910fed462c21e8e8c73c6169c33c960767b915118c19bd1f010e",
+      "version": "g++ (Debian 14.2.0-19) 14.2.0"
+    },
+    "driver": {
+      "build_ns": 64072940,
+      "command": [
+        "gcc",
+        "-O3",
+        "-std=c11",
+        "-fPIC",
+        "-shared",
+        "driver.c"
+      ],
+      "sha256": "0d04ffc1734bb9b14718d859845e132ee317f076e5e8c3dce1dc13d6a06bd428",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "leaf": {
+      "bindings": {
+        "add7": {
+          "different_return": [
+            "unsat",
+            "unsat"
+          ],
+          "instructions": 2,
+          "offset": 0,
+          "size": 8,
+          "text_sha256": "a30c27fe26f5817aaf434c0f0d8a429aec75bc8de09d6b2ce2bba2b2d25f9b2f"
+        },
+        "iterate": {
+          "different_return": [
+            "unsat",
+            "unsat"
+          ],
+          "instructions": 66,
+          "offset": 20,
+          "size": 260,
+          "text_sha256": "2049cce1db88d3d00aafcbfda0c59b7d8ee08a752c816a5e7c291787afa934ec"
+        },
+        "quadratic": {
+          "different_return": [
+            "unsat",
+            "unsat"
+          ],
+          "instructions": 4,
+          "offset": 8,
+          "size": 12,
+          "text_sha256": "e4d8739b3d8ffe96f3c92b784b1a74cd755675f9b1d0c06bd82587214b1601d8"
+        }
+      },
+      "build_ns": 13937605,
+      "certify_ns": 25293185,
+      "incorrect_immediate_sat": true,
+      "invalid_plan_refused": true,
+      "object_sha256": "7d67a27b986a7a8082ed0e5b04ae9caef2ffb8ee14835fe0318eabbfe46ced0b",
+      "plan": {
+        "add7": [
+          "lea_argument"
+        ],
+        "iterate": [
+          "copy_and_square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate",
+          "square",
+          "add_immediate"
+        ],
+        "quadratic": [
+          "copy_and_square",
+          "add_immediate"
+        ]
+      },
+      "producer_text_bytes": 280,
+      "sha256": "275b0221e788ab28efe0858d433c80b3277f7649355032a037471a894d86abd1"
+    },
+    "rust": {
+      "build_ns": 118273576,
+      "command": [
+        "rustc",
+        "--edition=2021",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "panic=abort",
+        "--crate-type=cdylib",
+        "kernels.rs"
+      ],
+      "sha256": "e935926aa59e68ab9ad03d760e2bda1f34e6d397ca47fa06f9eee23643c7529d",
+      "version": "rustc 1.90.0 (1159e78c4 2025-09-14)"
+    },
+    "specialized": {
+      "build_ns": 51759834,
+      "core_sha256": "ef2e8958811517b3d882d30274335237461502c258226e2a2c89c2fd448ac2e2",
+      "frame_bytes": {
+        "add7": 80,
+        "iterate": 80,
+        "quadratic": 80
+      },
+      "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+      "object_sha256": "4f8bbe3eb73ab1ca343bd8643f0d8ecc087214ffbf98f2d5fd46668697702b67",
+      "plan": {
+        "block_order": {},
+        "core_sha256": "ef2e8958811517b3d882d30274335237461502c258226e2a2c89c2fd448ac2e2",
+        "function_alignment": 1,
+        "function_order": [
+          "add7",
+          "quadratic",
+          "iterate"
+        ],
+        "instruction_selection": {
+          "alu_immediate": "imm8_if_exact",
+          "move_immediate": "mov32_if_exact",
+          "scalar_select": "cmov_scalar"
+        },
+        "schema": "hepta.hia.agent.machine-plan.v5",
+        "scratch_registers": {
+          "r10": "r10",
+          "r11": "r11"
+        },
+        "value_registers": {
+          "add7": {
+            "answer": "r9",
+            "x": "r8"
+          },
+          "iterate": {
+            "seven": "r12",
+            "sq0": "r9",
+            "sq1": "r9",
+            "sq10": "r9",
+            "sq11": "r9",
+            "sq12": "r9",
+            "sq13": "r9",
+            "sq14": "r9",
+            "sq15": "r9",
+            "sq16": "r9",
+            "sq17": "r9",
+            "sq18": "r9",
+            "sq19": "r9",
+            "sq2": "r9",
+            "sq20": "r9",
+            "sq21": "r9",
+            "sq22": "r9",
+            "sq23": "r9",
+            "sq24": "r9",
+            "sq25": "r9",
+            "sq26": "r9",
+            "sq27": "r9",
+            "sq28": "r9",
+            "sq29": "r9",
+            "sq3": "r9",
+            "sq30": "r9",
+            "sq31": "r9",
+            "sq4": "r9",
+            "sq5": "r9",
+            "sq6": "r9",
+            "sq7": "r9",
+            "sq8": "r9",
+            "sq9": "r9",
+            "x": "r8",
+            "y0": "r8",
+            "y1": "r8",
+            "y10": "r8",
+            "y11": "r8",
+            "y12": "r8",
+            "y13": "r8",
+            "y14": "r8",
+            "y15": "r8",
+            "y16": "r8",
+            "y17": "r8",
+            "y18": "r8",
+            "y19": "r8",
+            "y2": "r8",
+            "y20": "r8",
+            "y21": "r8",
+            "y22": "r8",
+            "y23": "r8",
+            "y24": "r8",
+            "y25": "r8",
+            "y26": "r8",
+            "y27": "r8",
+            "y28": "r8",
+            "y29": "r8",
+            "y3": "r8",
+            "y30": "r8",
+            "y31": "r8",
+            "y4": "r8",
+            "y5": "r8",
+            "y6": "r8",
+            "y7": "r8",
+            "y8": "r8",
+            "y9": "r8"
+          },
+          "quadratic": {
+            "answer": "r8",
+            "squared": "r9",
+            "x": "r8"
+          }
+        }
+      },
+      "producer_text_bytes": 1245,
+      "sha256": "28a11a18c16fcfe10c02560a3b81a3a926b882eaac9a2c65e5235f21c8459765"
+    },
+    "v5": {
+      "build_ns": 34293603,
+      "core_sha256": "1dd01d55aa31af376519516ae8a7f11b8d75714b285df9017257082cdee7ad0d",
+      "frame_bytes": {
+        "add7": 80,
+        "iterate": 112,
+        "quadratic": 80
+      },
+      "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+      "object_sha256": "17c40d896d39abd644b536475a737d4f792e56f4cab181936bf1c80d61859473",
+      "plan": {
+        "block_order": {},
+        "core_sha256": "1dd01d55aa31af376519516ae8a7f11b8d75714b285df9017257082cdee7ad0d",
+        "function_alignment": 1,
+        "function_order": [
+          "add7",
+          "quadratic",
+          "iterate"
+        ],
+        "instruction_selection": {
+          "alu_immediate": "imm8_if_exact",
+          "move_immediate": "mov32_if_exact",
+          "scalar_select": "cmov_scalar"
+        },
+        "schema": "hepta.hia.agent.machine-plan.v5",
+        "scratch_registers": {
+          "r10": "r10",
+          "r11": "r11"
+        },
+        "value_registers": {
+          "add7": {
+            "answer": "r9",
+            "x": "r8"
+          },
+          "iterate": {
+            "again": "r9",
+            "answer": "r8",
+            "count": "r9",
+            "next": "r8",
+            "remaining": "r12",
+            "rounds": "r9",
+            "square": "r12",
+            "value": "r8",
+            "x": "r8"
+          },
+          "quadratic": {
+            "answer": "r8",
+            "squared": "r9",
+            "x": "r8"
+          }
+        }
+      },
+      "producer_text_bytes": 678,
+      "sha256": "ce4cfac69afe40777af1764b526ec096e3febbf520ec122dd0b638076d0d5e58"
+    }
+  },
+  "cpu": 0,
+  "execution_authority": false,
+  "input_cases_per_arm_and_function": 1024,
+  "machine": "x86_64",
+  "production_backend_changed": false,
+  "python": "3.12.16",
+  "rounds": 24,
+  "schema": "hia.context-comparison.leaf-study.v1",
+  "solver": "4.15.4",
+  "sources": {
+    "compare.py": "2b181162e8b920c82664dff714da60d19158205b0a4814f7102f539f2a718acf",
+    "driver.c": "ffcbf2b5af5240bce673e01afe4b3eb43c3039220e9457d3f1103a02582084f5",
+    "kernels.cpp": "5f961acc15a65d07c27b8b22c59de631e453e2f2c0fd1de7b5dc7fd631d9cc21",
+    "kernels.hepta": "565cedba497655781f2b91c6aa68428f9be2b6bfc21b4efb560b69169e1f3071",
+    "kernels.rs": "d006a444d1c87e0846b3f35ba65e4d8a7e628281a668e8f1be50e45991149749",
+    "leaf_study.py": "a46f834cd69efe251b76fd88552e6fff878e4d918b2aeee5b3c3ccdab55abc9a",
+    "prove.py": "01f96d0afb70d0750f26818b8bbd0e5e5ac2e4bf46d776b58b669c6f8f4e0eb1"
+  },
+  "whole_image_proved": false,
+  "workloads": {
+    "add7": {
+      "calls_per_sample": 2000000,
+      "leaf_body_equal_before_after": true,
+      "median_ns_per_call": {
+        "canonical": 4.80691575,
+        "cpp": 2.46261925,
+        "leaf": 2.413454,
+        "rust": 2.4498355,
+        "specialized": 4.223274,
+        "v5": 4.30561575
+      },
+      "samples": [
+        {
+          "ns": {
+            "canonical": 9139223,
+            "cpp": 5178198,
+            "leaf": 4588956,
+            "rust": 4838034,
+            "specialized": 8933669,
+            "v5": 8520126
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 11340539556631586654,
+            "cpp": 11340539556631586654,
+            "leaf": 11340539556631586654,
+            "rust": 11340539556631586654,
+            "specialized": 11340539556631586654,
+            "v5": 11340539556631586654
+          },
+          "seed": 11340537556618586654
+        },
+        {
+          "ns": {
+            "canonical": 10322396,
+            "cpp": 4548776,
+            "leaf": 5248322,
+            "rust": 4919355,
+            "specialized": 7507147,
+            "v5": 8138552
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 8876571195453245295,
+            "cpp": 8876571195453245295,
+            "leaf": 8876571195453245295,
+            "rust": 8876571195453245295,
+            "specialized": 8876571195453245295,
+            "v5": 8876571195453245295
+          },
+          "seed": 8876569195440245295
+        },
+        {
+          "ns": {
+            "canonical": 10421022,
+            "cpp": 5351905,
+            "leaf": 4206399,
+            "rust": 5407858,
+            "specialized": 8800191,
+            "v5": 9724641
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 11572230942737633740,
+            "cpp": 11572230942737633740,
+            "leaf": 11572230942737633740,
+            "rust": 11572230942737633740,
+            "specialized": 11572230942737633740,
+            "v5": 11572230942737633740
+          },
+          "seed": 11572228942724633740
+        },
+        {
+          "ns": {
+            "canonical": 10676170,
+            "cpp": 5496610,
+            "leaf": 3681342,
+            "rust": 5368970,
+            "specialized": 8358958,
+            "v5": 8317587
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 2632739518652698346,
+            "cpp": 2632739518652698346,
+            "leaf": 2632739518652698346,
+            "rust": 2632739518652698346,
+            "specialized": 2632739518652698346,
+            "v5": 2632739518652698346
+          },
+          "seed": 2632737518639698346
+        },
+        {
+          "ns": {
+            "canonical": 8989822,
+            "cpp": 4514676,
+            "leaf": 2944420,
+            "rust": 4684427,
+            "specialized": 7905627,
+            "v5": 8234794
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 14156394612519525063,
+            "cpp": 14156394612519525063,
+            "leaf": 14156394612519525063,
+            "rust": 14156394612519525063,
+            "specialized": 14156394612519525063,
+            "v5": 14156394612519525063
+          },
+          "seed": 14156392612506525063
+        },
+        {
+          "ns": {
+            "canonical": 8549880,
+            "cpp": 3375554,
+            "leaf": 2815269,
+            "rust": 5174533,
+            "specialized": 8511554,
+            "v5": 8417975
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12587243870946985583,
+            "cpp": 12587243870946985583,
+            "leaf": 12587243870946985583,
+            "rust": 12587243870946985583,
+            "specialized": 12587243870946985583,
+            "v5": 12587243870946985583
+          },
+          "seed": 12587241870933985583
+        },
+        {
+          "ns": {
+            "canonical": 9322696,
+            "cpp": 4795601,
+            "leaf": 4929490,
+            "rust": 3056416,
+            "specialized": 7718860,
+            "v5": 8810407
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 2989052048909944113,
+            "cpp": 2989052048909944113,
+            "leaf": 2989052048909944113,
+            "rust": 2989052048909944113,
+            "specialized": 2989052048909944113,
+            "v5": 2989052048909944113
+          },
+          "seed": 2989050048896944113
+        },
+        {
+          "ns": {
+            "canonical": 8906339,
+            "cpp": 4854358,
+            "leaf": 5138119,
+            "rust": 4988798,
+            "specialized": 6618110,
+            "v5": 8824087
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 15029410229408900409,
+            "cpp": 15029410229408900409,
+            "leaf": 15029410229408900409,
+            "rust": 15029410229408900409,
+            "specialized": 15029410229408900409,
+            "v5": 15029410229408900409
+          },
+          "seed": 15029408229395900409
+        },
+        {
+          "ns": {
+            "canonical": 9747004,
+            "cpp": 3614082,
+            "leaf": 4648794,
+            "rust": 4857814,
+            "specialized": 8266471,
+            "v5": 8606895
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12037776051249929958,
+            "cpp": 12037776051249929958,
+            "leaf": 12037776051249929958,
+            "rust": 12037776051249929958,
+            "specialized": 12037776051249929958,
+            "v5": 12037776051249929958
+          },
+          "seed": 12037774051236929958
+        },
+        {
+          "ns": {
+            "canonical": 8772751,
+            "cpp": 4782803,
+            "leaf": 4825786,
+            "rust": 4879987,
+            "specialized": 8325819,
+            "v5": 8101607
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 10318044207626081963,
+            "cpp": 10318044207626081963,
+            "leaf": 10318044207626081963,
+            "rust": 10318044207626081963,
+            "specialized": 10318044207626081963,
+            "v5": 10318044207626081963
+          },
+          "seed": 10318042207613081963
+        },
+        {
+          "ns": {
+            "canonical": 7426157,
+            "cpp": 5932785,
+            "leaf": 4821610,
+            "rust": 5181113,
+            "specialized": 9797709,
+            "v5": 8615568
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 1870883451279903168,
+            "cpp": 1870883451279903168,
+            "leaf": 1870883451279903168,
+            "rust": 1870883451279903168,
+            "specialized": 1870883451279903168,
+            "v5": 1870883451279903168
+          },
+          "seed": 1870881451266903168
+        },
+        {
+          "ns": {
+            "canonical": 12070920,
+            "cpp": 5509629,
+            "leaf": 5619242,
+            "rust": 6407599,
+            "specialized": 11586167,
+            "v5": 8378347
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 3942116692775510438,
+            "cpp": 3942116692775510438,
+            "leaf": 3942116692775510438,
+            "rust": 3942116692775510438,
+            "specialized": 3942116692775510438,
+            "v5": 3942116692775510438
+          },
+          "seed": 3942114692762510438
+        },
+        {
+          "ns": {
+            "canonical": 9208406,
+            "cpp": 2997900,
+            "leaf": 4759878,
+            "rust": 4772617,
+            "specialized": 8528319,
+            "v5": 8588878
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 3800154508432793168,
+            "cpp": 3800154508432793168,
+            "leaf": 3800154508432793168,
+            "rust": 3800154508432793168,
+            "specialized": 3800154508432793168,
+            "v5": 3800154508432793168
+          },
+          "seed": 3800152508419793168
+        },
+        {
+          "ns": {
+            "canonical": 12480612,
+            "cpp": 2859805,
+            "leaf": 4828030,
+            "rust": 4580813,
+            "specialized": 8198821,
+            "v5": 8133824
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 16799742636828309114,
+            "cpp": 16799742636828309114,
+            "leaf": 16799742636828309114,
+            "rust": 16799742636828309114,
+            "specialized": 16799742636828309114,
+            "v5": 16799742636828309114
+          },
+          "seed": 16799740636815309114
+        },
+        {
+          "ns": {
+            "canonical": 16109405,
+            "cpp": 5924894,
+            "leaf": 8638051,
+            "rust": 6187233,
+            "specialized": 11204112,
+            "v5": 8994509
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 7795516474168612544,
+            "cpp": 7795516474168612544,
+            "leaf": 7795516474168612544,
+            "rust": 7795516474168612544,
+            "specialized": 7795516474168612544,
+            "v5": 7795516474168612544
+          },
+          "seed": 7795514474155612544
+        },
+        {
+          "ns": {
+            "canonical": 9480659,
+            "cpp": 5235754,
+            "leaf": 5195974,
+            "rust": 3593321,
+            "specialized": 8460399,
+            "v5": 9031745
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 10610509244814224293,
+            "cpp": 10610509244814224293,
+            "leaf": 10610509244814224293,
+            "rust": 10610509244814224293,
+            "specialized": 10610509244814224293,
+            "v5": 10610509244814224293
+          },
+          "seed": 10610507244801224293
+        },
+        {
+          "ns": {
+            "canonical": 7533686,
+            "cpp": 5222954,
+            "leaf": 5120031,
+            "rust": 6020626,
+            "specialized": 8659873,
+            "v5": 8842654
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 2159583746038907394,
+            "cpp": 2159583746038907394,
+            "leaf": 2159583746038907394,
+            "rust": 2159583746038907394,
+            "specialized": 2159583746038907394,
+            "v5": 2159583746038907394
+          },
+          "seed": 2159581746025907394
+        },
+        {
+          "ns": {
+            "canonical": 19144330,
+            "cpp": 3815000,
+            "leaf": 5050629,
+            "rust": 5170407,
+            "specialized": 8435732,
+            "v5": 9751631
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 7573867035696690257,
+            "cpp": 7573867035696690257,
+            "leaf": 7573867035696690257,
+            "rust": 7573867035696690257,
+            "specialized": 7573867035696690257,
+            "v5": 7573867035696690257
+          },
+          "seed": 7573865035683690257
+        },
+        {
+          "ns": {
+            "canonical": 10142379,
+            "cpp": 5386897,
+            "leaf": 14504279,
+            "rust": 5589077,
+            "specialized": 9851819,
+            "v5": 27889259
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 13605508546300062324,
+            "cpp": 13605508546300062324,
+            "leaf": 13605508546300062324,
+            "rust": 13605508546300062324,
+            "specialized": 13605508546300062324,
+            "v5": 13605508546300062324
+          },
+          "seed": 13605506546287062324
+        },
+        {
+          "ns": {
+            "canonical": 12513320,
+            "cpp": 5038962,
+            "leaf": 4967416,
+            "rust": 4879525,
+            "specialized": 8457364,
+            "v5": 8426228
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 9896320243185998084,
+            "cpp": 9896320243185998084,
+            "leaf": 9896320243185998084,
+            "rust": 9896320243185998084,
+            "specialized": 9896320243185998084,
+            "v5": 9896320243185998084
+          },
+          "seed": 9896318243172998084
+        },
+        {
+          "ns": {
+            "canonical": 21371657,
+            "cpp": 4912014,
+            "leaf": 4752358,
+            "rust": 4685428,
+            "specialized": 8692713,
+            "v5": 24045637
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 11876169630202753655,
+            "cpp": 11876169630202753655,
+            "leaf": 11876169630202753655,
+            "rust": 11876169630202753655,
+            "specialized": 11876169630202753655,
+            "v5": 11876169630202753655
+          },
+          "seed": 11876167630189753655
+        },
+        {
+          "ns": {
+            "canonical": 10581660,
+            "cpp": 4962789,
+            "leaf": 4643076,
+            "rust": 4597258,
+            "specialized": 7826550,
+            "v5": 9614578
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 6783686465814553524,
+            "cpp": 6783686465814553524,
+            "leaf": 6783686465814553524,
+            "rust": 6783686465814553524,
+            "specialized": 6783686465814553524,
+            "v5": 6783686465814553524
+          },
+          "seed": 6783684465801553524
+        },
+        {
+          "ns": {
+            "canonical": 8767413,
+            "cpp": 4938463,
+            "leaf": 4670116,
+            "rust": 5776634,
+            "specialized": 8184479,
+            "v5": 8103289
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 16838508911884045767,
+            "cpp": 16838508911884045767,
+            "leaf": 16838508911884045767,
+            "rust": 16838508911884045767,
+            "specialized": 16838508911884045767,
+            "v5": 16838508911884045767
+          },
+          "seed": 16838506911871045767
+        },
+        {
+          "ns": {
+            "canonical": 9162728,
+            "cpp": 4761531,
+            "leaf": 4895409,
+            "rust": 4697046,
+            "specialized": 8288925,
+            "v5": 9236287
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 14275561389568852469,
+            "cpp": 14275561389568852469,
+            "leaf": 14275561389568852469,
+            "rust": 14275561389568852469,
+            "specialized": 14275561389568852469,
+            "v5": 14275561389568852469
+          },
+          "seed": 14275559389555852469
+        }
+      ]
+    },
+    "iterate": {
+      "calls_per_sample": 100000,
+      "leaf_body_equal_before_after": true,
+      "median_ns_per_call": {
+        "canonical": 142.846135,
+        "cpp": 38.14704,
+        "leaf": 38.05255,
+        "rust": 37.741235,
+        "specialized": 38.030015,
+        "v5": 89.89642
+      },
+      "samples": [
+        {
+          "ns": {
+            "canonical": 15075454,
+            "cpp": 3857192,
+            "leaf": 3782662,
+            "rust": 3753458,
+            "specialized": 3935778,
+            "v5": 10671723
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 6344894022284051281
+        },
+        {
+          "ns": {
+            "canonical": 15895739,
+            "cpp": 3991330,
+            "leaf": 3884332,
+            "rust": 4192518,
+            "specialized": 3925332,
+            "v5": 8879849
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 7679651895567033256
+        },
+        {
+          "ns": {
+            "canonical": 17378389,
+            "cpp": 3914527,
+            "leaf": 3792917,
+            "rust": 3806387,
+            "specialized": 3927586,
+            "v5": 6420748
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 12473520636729688663
+        },
+        {
+          "ns": {
+            "canonical": 11795698,
+            "cpp": 4535216,
+            "leaf": 4061334,
+            "rust": 3963178,
+            "specialized": 3996198,
+            "v5": 6170648
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 13155010230704212732
+        },
+        {
+          "ns": {
+            "canonical": 10855595,
+            "cpp": 3805766,
+            "leaf": 3826156,
+            "rust": 3641663,
+            "specialized": 4219949,
+            "v5": 6048477
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 9632669805968901522
+        },
+        {
+          "ns": {
+            "canonical": 13188105,
+            "cpp": 3686039,
+            "leaf": 3700870,
+            "rust": 3704666,
+            "specialized": 3642404,
+            "v5": 6932085
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 1867971430764868360
+        },
+        {
+          "ns": {
+            "canonical": 14970509,
+            "cpp": 3689704,
+            "leaf": 3670615,
+            "rust": 3768961,
+            "specialized": 3709814,
+            "v5": 9416314
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 3134251688242643059
+        },
+        {
+          "ns": {
+            "canonical": 14671616,
+            "cpp": 3783803,
+            "leaf": 3734430,
+            "rust": 3861948,
+            "specialized": 3790073,
+            "v5": 9035900
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 13306698379349257338
+        },
+        {
+          "ns": {
+            "canonical": 14919182,
+            "cpp": 3849490,
+            "leaf": 3784314,
+            "rust": 3777814,
+            "specialized": 3839325,
+            "v5": 9068459
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 18253776623734309930
+        },
+        {
+          "ns": {
+            "canonical": 14306566,
+            "cpp": 3845715,
+            "leaf": 3817593,
+            "rust": 3817703,
+            "specialized": 3776742,
+            "v5": 8943384
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 7303361937694167218
+        },
+        {
+          "ns": {
+            "canonical": 14426473,
+            "cpp": 3873165,
+            "leaf": 3858484,
+            "rust": 3810062,
+            "specialized": 3917731,
+            "v5": 9838799
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 11338735987169691030
+        },
+        {
+          "ns": {
+            "canonical": 14262661,
+            "cpp": 3887096,
+            "leaf": 3779106,
+            "rust": 3767619,
+            "specialized": 3868068,
+            "v5": 11039758
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 17215976961639464304
+        },
+        {
+          "ns": {
+            "canonical": 21933490,
+            "cpp": 3789161,
+            "leaf": 3865834,
+            "rust": 3826807,
+            "specialized": 3770723,
+            "v5": 10541320
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 13868066775814676684
+        },
+        {
+          "ns": {
+            "canonical": 15156925,
+            "cpp": 3766678,
+            "leaf": 3947536,
+            "rust": 3778165,
+            "specialized": 3828729,
+            "v5": 10222237
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 14419439618426924841
+        },
+        {
+          "ns": {
+            "canonical": 13889007,
+            "cpp": 3738586,
+            "leaf": 3821839,
+            "rust": 3750073,
+            "specialized": 3802911,
+            "v5": 9681617
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 13028593501575957405
+        },
+        {
+          "ns": {
+            "canonical": 14197995,
+            "cpp": 3823642,
+            "leaf": 3887957,
+            "rust": 3863652,
+            "specialized": 3774419,
+            "v5": 9047097
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 1915313642126884509
+        },
+        {
+          "ns": {
+            "canonical": 16434397,
+            "cpp": 3740739,
+            "leaf": 3790664,
+            "rust": 3744114,
+            "specialized": 3758576,
+            "v5": 10607147
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 14434071513118629568
+        },
+        {
+          "ns": {
+            "canonical": 13408806,
+            "cpp": 3749232,
+            "leaf": 3705247,
+            "rust": 3748000,
+            "specialized": 3785175,
+            "v5": 8838238
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 17214613482021465765
+        },
+        {
+          "ns": {
+            "canonical": 13042183,
+            "cpp": 3790052,
+            "leaf": 3822861,
+            "rust": 3746078,
+            "specialized": 3767138,
+            "v5": 8544934
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 13857452015475997337
+        },
+        {
+          "ns": {
+            "canonical": 14823341,
+            "cpp": 3781570,
+            "leaf": 3991330,
+            "rust": 3770433,
+            "specialized": 3805095,
+            "v5": 9337577
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 1583081249065770441
+        },
+        {
+          "ns": {
+            "canonical": 13323720,
+            "cpp": 3763754,
+            "leaf": 3764484,
+            "rust": 3743543,
+            "specialized": 3768361,
+            "v5": 8124972
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 4574587697631083023
+        },
+        {
+          "ns": {
+            "canonical": 11838751,
+            "cpp": 4199158,
+            "leaf": 3650165,
+            "rust": 3678237,
+            "specialized": 3800568,
+            "v5": 8458766
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 12858882067308433329
+        },
+        {
+          "ns": {
+            "canonical": 10519528,
+            "cpp": 3850482,
+            "leaf": 3836031,
+            "rust": 4002467,
+            "specialized": 3877081,
+            "v5": 5653382
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 5479464875882140743,
+            "cpp": 5479464875882140743,
+            "leaf": 5479464875882140743,
+            "rust": 5479464875882140743,
+            "specialized": 5479464875882140743,
+            "v5": 5479464875882140743
+          },
+          "seed": 1264431674312770129
+        },
+        {
+          "ns": {
+            "canonical": 10825200,
+            "cpp": 4868249,
+            "leaf": 3738226,
+            "rust": 6255533,
+            "specialized": 3803092,
+            "v5": 6191459
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 12967279197827410872,
+            "cpp": 12967279197827410872,
+            "leaf": 12967279197827410872,
+            "rust": 12967279197827410872,
+            "specialized": 12967279197827410872,
+            "v5": 12967279197827410872
+          },
+          "seed": 17846686664954045382
+        }
+      ]
+    },
+    "quadratic": {
+      "calls_per_sample": 1200000,
+      "leaf_body_equal_before_after": true,
+      "median_ns_per_call": {
+        "canonical": 4.505048333333334,
+        "cpp": 2.4267729166666667,
+        "leaf": 2.365265,
+        "rust": 2.3645720833333335,
+        "specialized": 4.897314583333333,
+        "v5": 4.820784583333333
+      },
+      "samples": [
+        {
+          "ns": {
+            "canonical": 5058571,
+            "cpp": 2790692,
+            "leaf": 2761910,
+            "rust": 1779014,
+            "specialized": 6368731,
+            "v5": 5322732
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 15331715864468632283
+        },
+        {
+          "ns": {
+            "canonical": 4900166,
+            "cpp": 2794658,
+            "leaf": 2826695,
+            "rust": 1764613,
+            "specialized": 5326277,
+            "v5": 5245307
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 3515029569546747855
+        },
+        {
+          "ns": {
+            "canonical": 5363442,
+            "cpp": 2786596,
+            "leaf": 2745105,
+            "rust": 1779095,
+            "specialized": 5188052,
+            "v5": 5479795
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 7825023432206733918
+        },
+        {
+          "ns": {
+            "canonical": 5230180,
+            "cpp": 2937240,
+            "leaf": 2895087,
+            "rust": 1741609,
+            "specialized": 11137042,
+            "v5": 6411144
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 15293954464192623106
+        },
+        {
+          "ns": {
+            "canonical": 5079622,
+            "cpp": 2887015,
+            "leaf": 2668492,
+            "rust": 2684015,
+            "specialized": 5286047,
+            "v5": 5376892
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 14083050650008416224
+        },
+        {
+          "ns": {
+            "canonical": 5072191,
+            "cpp": 3512972,
+            "leaf": 2757173,
+            "rust": 2731014,
+            "specialized": 5493515,
+            "v5": 5222043
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 2878216175559334259
+        },
+        {
+          "ns": {
+            "canonical": 5125841,
+            "cpp": 2787067,
+            "leaf": 2754719,
+            "rust": 2657035,
+            "specialized": 5327409,
+            "v5": 5465574
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 5130553528656614780
+        },
+        {
+          "ns": {
+            "canonical": 5657588,
+            "cpp": 2670134,
+            "leaf": 2899113,
+            "rust": 2802990,
+            "specialized": 5226990,
+            "v5": 5113092
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 9185570244102334904
+        },
+        {
+          "ns": {
+            "canonical": 5258047,
+            "cpp": 2855209,
+            "leaf": 2846325,
+            "rust": 2815579,
+            "specialized": 5364283,
+            "v5": 5503920
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 14753280926098029830
+        },
+        {
+          "ns": {
+            "canonical": 5223665,
+            "cpp": 2662964,
+            "leaf": 2833516,
+            "rust": 2859394,
+            "specialized": 5375861,
+            "v5": 5439014
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 12976973757382439100
+        },
+        {
+          "ns": {
+            "canonical": 4803153,
+            "cpp": 3162594,
+            "leaf": 2710484,
+            "rust": 2690183,
+            "specialized": 5445174,
+            "v5": 5310354
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 14770738636519631674
+        },
+        {
+          "ns": {
+            "canonical": 5448674,
+            "cpp": 3315129,
+            "leaf": 3278695,
+            "rust": 3180970,
+            "specialized": 6368450,
+            "v5": 6230646
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 14471849032335678872
+        },
+        {
+          "ns": {
+            "canonical": 5632752,
+            "cpp": 3458101,
+            "leaf": 3538480,
+            "rust": 2880426,
+            "specialized": 5995979,
+            "v5": 5723005
+          },
+          "order": [
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 18373269041195280596
+        },
+        {
+          "ns": {
+            "canonical": 6013445,
+            "cpp": 1959562,
+            "leaf": 2843120,
+            "rust": 3423270,
+            "specialized": 5757576,
+            "v5": 5894859
+          },
+          "order": [
+            "v5",
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 6553844453375660188
+        },
+        {
+          "ns": {
+            "canonical": 6305237,
+            "cpp": 2860215,
+            "leaf": 3127952,
+            "rust": 3053642,
+            "specialized": 6433126,
+            "v5": 5887488
+          },
+          "order": [
+            "specialized",
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 14539840067666425080
+        },
+        {
+          "ns": {
+            "canonical": 5846978,
+            "cpp": 3122925,
+            "leaf": 3535626,
+            "rust": 2754279,
+            "specialized": 6048597,
+            "v5": 5846878
+          },
+          "order": [
+            "cpp",
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 10372020986515652965
+        },
+        {
+          "ns": {
+            "canonical": 5878856,
+            "cpp": 3169864,
+            "leaf": 2101812,
+            "rust": 3143074,
+            "specialized": 6326118,
+            "v5": 6371065
+          },
+          "order": [
+            "rust",
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 16885423939757582689
+        },
+        {
+          "ns": {
+            "canonical": 6225469,
+            "cpp": 3124097,
+            "leaf": 2053280,
+            "rust": 3135363,
+            "specialized": 6281903,
+            "v5": 6225829
+          },
+          "order": [
+            "leaf",
+            "canonical",
+            "v5",
+            "specialized",
+            "cpp",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 15600752231755650076
+        },
+        {
+          "ns": {
+            "canonical": 5300970,
+            "cpp": 3166299,
+            "leaf": 2187359,
+            "rust": 3323051,
+            "specialized": 6281612,
+            "v5": 6455119
+          },
+          "order": [
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 5975811250871141454
+        },
+        {
+          "ns": {
+            "canonical": 4641984,
+            "cpp": 2693098,
+            "leaf": 1659117,
+            "rust": 2704645,
+            "specialized": 5084369,
+            "v5": 5092371
+          },
+          "order": [
+            "rust",
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 192388751710307984
+        },
+        {
+          "ns": {
+            "canonical": 6094204,
+            "cpp": 2683364,
+            "leaf": 3173669,
+            "rust": 3224595,
+            "specialized": 5259178,
+            "v5": 9542005
+          },
+          "order": [
+            "cpp",
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 11573209848331404108
+        },
+        {
+          "ns": {
+            "canonical": 6343393,
+            "cpp": 3286647,
+            "leaf": 3163945,
+            "rust": 2941536,
+            "specialized": 6498623,
+            "v5": 6054366
+          },
+          "order": [
+            "specialized",
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp"
+          ],
+          "outputs": {
+            "canonical": 12525874470295689608,
+            "cpp": 12525874470295689608,
+            "leaf": 12525874470295689608,
+            "rust": 12525874470295689608,
+            "specialized": 12525874470295689608,
+            "v5": 12525874470295689608
+          },
+          "seed": 16971800518825226218
+        },
+        {
+          "ns": {
+            "canonical": 5732138,
+            "cpp": 3102164,
+            "leaf": 3268199,
+            "rust": 3251535,
+            "specialized": 6315112,
+            "v5": 5925745
+          },
+          "order": [
+            "v5",
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 15145333709795942109
+        },
+        {
+          "ns": {
+            "canonical": 6099462,
+            "cpp": 3152478,
+            "leaf": 3107281,
+            "rust": 3214230,
+            "specialized": 6437222,
+            "v5": 5848330
+          },
+          "order": [
+            "canonical",
+            "leaf",
+            "rust",
+            "cpp",
+            "specialized",
+            "v5"
+          ],
+          "outputs": {
+            "canonical": 11248554197507663467,
+            "cpp": 11248554197507663467,
+            "leaf": 11248554197507663467,
+            "rust": 11248554197507663467,
+            "specialized": 11248554197507663467,
+            "v5": 11248554197507663467
+          },
+          "seed": 635671536415037367
+        }
+      ]
+    }
+  }
+}

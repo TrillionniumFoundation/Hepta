@@ -1,0 +1,31 @@
+hia-asm.v2 hepta.hia.program.v8 contextual
+exports(add7,quadratic,iterate)
+fn add7(x:u64) -> (u64) effects() entry(start)
+block start(*)
+  seven:u64 = const 7
+  answer:u64 = int.add.wrap(x,seven)
+  ret(answer)
+end
+fn quadratic(x:u64) -> (u64) effects() entry(start)
+block start(*)
+  squared:u64 = int.mul.wrap(x,x)
+  seven:u64 = const 7
+  answer:u64 = int.add.wrap(squared,seven)
+  ret(answer)
+end
+fn iterate(x:u64) -> (u64) effects() entry(start)
+block start(*)
+  rounds:u64 = const 32
+  jump loop(x,rounds)
+block loop(value:u64,count:u64)
+  square:u64 = int.mul.wrap(value,value)
+  seven:u64 = const 7
+  next:u64 = int.add.wrap(square,seven)
+  one:u64 = const 1
+  remaining:u64 = int.sub.wrap(count,one)
+  zero:u64 = const 0
+  again:bool = compare.ne(remaining,zero)
+  branch again loop(next,remaining) done(next)
+block done(answer:u64)
+  ret(answer)
+end
