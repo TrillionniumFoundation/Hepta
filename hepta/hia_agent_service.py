@@ -1274,7 +1274,7 @@ class HIAAgentService:
         Its public constructor is not authority: every reuse binds both byte
         fields to this freshly completed intake and rechecks the original wire,
         selected producer, and all three current owners. No reader is retained
-        on the service or survives the nested build-receipt operation.
+        on the service or survives the nested receipt-consumption operation.
         """
         from .hia_compiler_producer import selected_compiler_producer
         from .hia_module_core_json_intake import selected_owner
@@ -2094,7 +2094,7 @@ class HIAAgentService:
                 "verification_receipt": receipt, "checks": checks, "adopted": False,
                 **self._selected_proof_fields()}
 
-    def _verification(self, ref, context, candidate=None):
+    def _verification(self, ref, context, candidate=None, *, program_reader=None):
         record, _ = self.store.get_json(ref, kind="verification-receipt")
         if (record["context"] != context or record["installation"] != self.identities
                 or candidate is not None and record["candidate"] != candidate):
@@ -2124,6 +2124,13 @@ class HIAAgentService:
             from .hia_typed_workspace_agent import candidate_inputs
             typed_info = candidate_inputs(self, record["candidate"], context, fresh_admission=True)
             program, _current_intake, original_raw = typed_info["program"], None, typed_info["canonical"]
+        elif program_reader is not None:
+            # This private reader binds an intake completed by the current
+            # request, including its original artifact bytes and mapped owners.
+            # Retained proof metadata is still independently rebound below;
+            # passing a reader never makes the old receipt a new admission.
+            program = program_reader(record["candidate"])
+            original_raw, _ = self.store.get(record["candidate"])
         else:
             program, _current_intake, original_raw = self._program(record["candidate"], with_intake=True)
         if program.sha256 != record["candidate_core_sha256"]:
@@ -2131,7 +2138,8 @@ class HIAAgentService:
         original = None if record["base_program"] is None else self._program(record["base_program"])
         if record["base_core_sha256"] != (None if original is None else original.sha256):
             reject("E_HIA_RECEIPT_BINDING", "verification base Core identity changed", "verification")
-        self._subject(record, program)
+        self._subject(record, program,
+            **({"program_reader": program_reader} if program_reader is not None else {}))
         subject = proof_subject(record, context_record["target_profile"])
         checks_schema = self.tools["hia_verify"]["outputSchema"]["properties"]["result"]["properties"]["checks"]
         try:
@@ -2387,8 +2395,20 @@ class HIAAgentService:
         self._profile(args["backend_profile"], "backend")
         context = self._context(args["context"])
         program, raw_intake, original_raw = self._program(args["candidate"], with_intake=True)
-        for ref in args["verification_receipts"]:
-            self._verification(ref, args["context"], args["candidate"])
+        if self._module_json_intake() and args["verification_receipts"]:
+            # One full five-stage intake already completed for this request.
+            # Recheck its exact bytes and owners while consuming every retained
+            # receipt, rather than executing the same JSON/Core owners again
+            # for each receipt. The reader expires before compilation begins.
+            intake_identity = (self.producer, self.producer.json_owner, wire(args["candidate"]),
+                original_raw, program.canonical_bytes, program.structured_bytes, wire(raw_intake))
+            with self._admitted_program_reader(args["candidate"], program, original_raw,
+                                              raw_intake, intake_identity) as reader:
+                for ref in args["verification_receipts"]:
+                    self._verification(ref, args["context"], args["candidate"], program_reader=reader)
+        else:
+            for ref in args["verification_receipts"]:
+                self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
         if self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_execution import admit_program
