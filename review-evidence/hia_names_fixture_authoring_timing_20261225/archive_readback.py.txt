@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib,json,subprocess,tarfile
+p=Path(__file__).resolve().parent;archive=p/'raw-evidence.tar.zst'; expected=json.loads((p/'archive-members.json').read_text()); seen={}
+with subprocess.Popen(['zstd','-q','-d','-c',str(archive)],stdout=subprocess.PIPE) as child:
+    with tarfile.open(fileobj=child.stdout,mode='r|') as tar:
+        for member in tar:
+            if member.isdir():continue
+            assert member.isfile() and member.name in expected and member.name not in seen
+            f=tar.extractfile(member);h=hashlib.sha256();n=0
+            while chunk:=f.read(1<<20):h.update(chunk);n+=len(chunk)
+            assert {'sha256':h.hexdigest(),'bytes':n}==expected[member.name]
+            seen[member.name]=expected[member.name]
+    assert child.wait()==0
+assert seen==expected
+result={'archive_bytes':archive.stat().st_size,'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'actual_members':len(seen),'all_members_raw_sha256_and_size_exact':True,'raw_member_bytes':sum(v['bytes'] for v in seen.values())}
+(p/'archive-readback.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');print(result)

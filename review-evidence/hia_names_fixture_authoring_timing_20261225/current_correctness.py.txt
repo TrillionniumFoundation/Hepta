@@ -1,0 +1,41 @@
+"""Actual source-bound produce correctness with observations, never timing evidence."""
+import argparse,gzip,hashlib,json,sys
+from pathlib import Path
+from collections import Counter
+from unittest.mock import patch
+p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--manifest',type=Path,required=True);p.add_argument('--profile',choices=('classic','keyword-modules-v1'),required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+root=a.root.resolve(strict=True);sys.path.insert(0,str(root));a.out.mkdir(parents=True,exist_ok=False)
+sha=lambda raw:hashlib.sha256(raw).hexdigest();encode=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+from tools import hia_selfhost_names as names,hia_selfhost_references as references
+from hepta import hia_agent_assembly as assembly
+from hepta.hia_program_runtime import _Machine
+m=json.loads(a.manifest.read_bytes());identity=sha(encode(m));assert references.ROOT==root and Path(names.__file__).is_relative_to(root)
+old_assemble=assembly.assemble_program;old_invoke=_Machine.invoke;old_cases=names.cases;old_values=names._construct_renamed_values
+counts=Counter();assembly_trace=hashlib.sha256();vm_trace=hashlib.sha256()
+def assembled(raw,*args,**kw):
+    counts['assemble']+=1;wire=raw.encode() if type(raw) is str else raw;assembly_trace.update(encode(['start',sha(wire)]))
+    try:r=old_assemble(raw,*args,**kw)
+    except Exception as e:
+        counts['assemble_reject']+=1;assembly_trace.update(encode(['reject',type(e).__name__,getattr(e,'code',None),str(e)]));raise
+    counts['assemble_accept']+=1;assembly_trace.update(encode(['accept',r.sha256]));return r
+
+def invoked(self,fn,arguments,depth=0):
+    counts['invoke']+=1
+    if depth==0:counts['root_invoke']+=1
+    vm_trace.update(encode(['start',fn['name'],depth]))
+    try:r=old_invoke(self,fn,arguments,depth)
+    except Exception as e:
+        counts['invoke_error']+=1;vm_trace.update(encode(['error',type(e).__name__,getattr(e,'code',None),str(e)]));raise
+    counts['invoke_return']+=1;vm_trace.update(encode(['return',fn['name'],depth]));return r
+
+def cases():counts['cases_author_calls']+=1;return old_cases()
+def values(*args,**kw):counts['syntax_value_author_calls']+=1;return old_values(*args,**kw)
+with patch.object(assembly,'assemble_program',assembled),patch.object(_Machine,'invoke',invoked),patch.object(names,'cases',cases),patch.object(names,'_construct_renamed_values',values):
+    report=references.produce('names',a.profile)
+ref=references.validate_envelope(report,'names',identity,a.profile);raw=encode(report);(a.out/'report.json.gz').write_bytes(gzip.compress(raw,mtime=0))
+ordinary=ref['ordinary_reference'] if a.profile!='classic' else ref
+if a.profile!='classic':
+    normalized=dict(ref);normalized['component_reference']=dict(ref['component_reference']);del normalized['component_reference']['started_ns'];del normalized['component_reference']['completed_ns']
+else:normalized=ref
+summary={'profile':a.profile,'root_name':root.name,'source_manifest_sha256':identity,'source_before_after_validated':True,'counts':dict(counts),'assembly_trace_sha256':assembly_trace.hexdigest(),'vm_trace_sha256':vm_trace.hexdigest(),'reference_raw_sha256':sha(encode(ref)),'normalized_reference_sha256':sha(encode(normalized)),'ordinary_reference_sha256':sha(encode(ordinary)),'cases':len(ordinary['cases']),'refusals':len(ordinary['refusals']),'raw_report_sha256':sha(raw),'timing_evidence':False}
+(a.out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n');print(json.dumps(summary,sort_keys=True))

@@ -1,0 +1,29 @@
+from pathlib import Path
+import gzip, hashlib, json, statistics
+p=Path(__file__).resolve().parent;out=p/'timed';r=json.loads((p/'timing-report.json').read_bytes());sha=lambda b:hashlib.sha256(b).hexdigest();enc=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+expected_ref={'classic':'9281867094737334c7b5d41e02cfcf90b4af2fcf9f9e9b6b253d31397ce82e33','keyword-modules-v1':'506160b980b2db531ebcef9480283e7cb94918aa10f5d3477dc5ddc4dc683a26'}
+raw_report_rows=[];pids=set();profile_rows={};content={}
+for row in r['processes']:
+    path=out/row['report_relative_path'];raw=path.read_bytes();assert len(raw)==row['raw_report_bytes'] and sha(raw)==row['raw_report_sha256'];report=json.loads(raw)
+    assert report['worker_pid']==row['worker_pid'] and report['worker_pid'] not in pids;pids.add(report['worker_pid'])
+    assert report['source_manifest_sha256']==r['source_manifest_sha256'][row['role']]==row['source_manifest_sha256'] and report['before_B0'] is True and report['family']=='names'
+    ref=report['reference'];assert sha(enc(ref))==report['reference_sha256']==row['reference_sha256'];ordinary=ref if row['profile']=='classic' else ref['ordinary_reference'];assert len(ordinary['cases'])==106 and len(ordinary['refusals'])==40
+    if row['profile']!='classic':
+        assert report['profile']==row['profile'];ref=dict(ref);ref['component_reference']=dict(ref['component_reference'])
+        for k in ('started_ns','completed_ns'):assert type(ref['component_reference'].pop(k)) is int
+    canonical=enc(ref);norm=sha(canonical);assert norm==expected_ref[row['profile']]==row['normalized_reference_sha256'];assert sha(enc(ordinary))==row['ordinary_reference_sha256']
+    if row['profile'] in content:assert content[row['profile']]==canonical
+    else:content[row['profile']]=canonical
+    profile_rows.setdefault(row['profile'],[]).append(row);raw_report_rows.append({'path':row['report_relative_path'],'bytes':len(raw),'sha256':sha(raw),'normalized_reference_sha256':norm})
+assert len(pids)==16
+profiles={}
+for profile,rows in profile_rows.items():
+    assert ''.join(x['role'] for x in rows)=='ABBABAAB';pairs=[]
+    for i in range(0,8,2):
+        o=next(x for x in rows[i:i+2] if x['role']=='A');c=next(x for x in rows[i:i+2] if x['role']=='B');pairs.append(((o['cpu_s']-c['cpu_s'])/o['cpu_s'],(c['wall_ns']-o['wall_ns'])/o['wall_ns']))
+    cpu=statistics.median(x[0] for x in pairs);wall=statistics.median(x[1] for x in pairs);wins=all(x[0]>0 for x in pairs[2:]);passed=cpu>.05 and wins and wall<=.05
+    assert r['profiles'][profile]['median_cpu_gain_fraction']==cpu and r['profiles'][profile]['median_wall_regression_fraction']==wall and r['profiles'][profile]['both_held_out_cpu_wins']==wins and r['profiles'][profile]['threshold_pass']==passed
+    profiles[profile]={'median_cpu_gain_fraction':cpu,'median_wall_regression_fraction':wall,'both_held_out_cpu_wins':wins,'threshold_pass':passed,'pairs':[{'cpu_gain_fraction':x[0],'wall_regression_fraction':x[1]} for x in pairs]}
+assert not any(x['threshold_pass'] for x in profiles.values()) and r['adopt_candidate'] is False
+report={'schema':'hia.names-authoring-negative-timing-readback.v1','actual_raw_reports':raw_report_rows,'profiles':profiles,'all_16_distinct_workers_semantically_exact':True,'normalized_only_original_keyword_timestamps':True,'adopt_candidate':False,'baseline_retained':True,'current_changed_source_cold_qualified':False}
+(p/'readback.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n');print(json.dumps({'profiles':profiles,'raw_reports':len(raw_report_rows),'baseline_retained':True},sort_keys=True))

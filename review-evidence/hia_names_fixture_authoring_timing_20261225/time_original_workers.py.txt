@@ -1,0 +1,41 @@
+"""Preregistered fresh original workers: ABBA then held-out BAAB per profile."""
+from pathlib import Path
+import json,hashlib,subprocess,resource,time,statistics,os,sys,math
+base=Path(__file__).resolve().parent;out=base/'timed';out.mkdir(exist_ok=False)
+sha=lambda raw:hashlib.sha256(raw).hexdigest();encode=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+roles={'A':'original','B':'candidate'};manifests={k:json.loads((base/(v+'-manifest.json')).read_bytes()) for k,v in roles.items()};identities={k:sha(encode(v)) for k,v in manifests.items()}
+assert not any(k.startswith('HEPTA_HIA_') and k.endswith('_MANIFEST') and v for k,v in os.environ.items())
+def usage():
+    r=resource.getrusage(resource.RUSAGE_CHILDREN);return (r.ru_utime,r.ru_stime)
+def normalized(ref,profile):
+    if profile=='classic':return ref
+    ref=dict(ref);ref['component_reference']=dict(ref['component_reference'])
+    for k in ('started_ns','completed_ns'):assert type(ref['component_reference'].pop(k)) is int
+    return ref
+records=[];profile_results={};sequence='ABBABAAB'
+for profile in ('classic','keyword-modules-v1'):
+    profile_rows=[];semantic=None
+    for i,role in enumerate(sequence):
+        root=base/roles[role];job=out/(profile+f'-{i+1:02d}-'+roles[role]);job.mkdir();output=job/'reference-names.worker.json'
+        command=[sys.executable,'-I','-S','-B',str(root/'tools/hia_selfhost_references.py'),'--family','names','--output',str(output.resolve())]
+        if profile!='classic':command+=['--profile',profile]
+        with (job/'reference-names.stdout.log').open('xb') as stdout,(job/'reference-names.stderr.log').open('xb') as stderr:
+            before=usage();started=time.monotonic_ns();proc=subprocess.run(command,cwd=job,stdout=stdout,stderr=stderr,timeout=180);done=time.monotonic_ns();after=usage()
+        assert proc.returncode==0,(profile,i,role,proc.returncode)
+        raw=output.read_bytes();report=json.loads(raw);ref=report['reference'];expected_schema='hepta.hia.selfhost-independent-reference-process.v1' if profile=='classic' else 'hepta.hia.keyword-module-independent-reference-process.v1'
+        assert report['schema']==expected_schema and report['family']=='names' and report['before_B0'] is True and report['source_manifest_sha256']==identities[role] and report['reference_sha256']==sha(encode(ref)) and type(report['worker_pid']) is int
+        if profile!='classic':assert report['profile']==profile
+        norm=sha(encode(normalized(ref,profile)));ordinary=ref if profile=='classic' else ref['ordinary_reference'];assert len(ordinary['cases'])==106 and len(ordinary['refusals'])==40
+        if semantic is None:semantic=norm
+        assert norm==semantic,(profile,i,role,norm,semantic)
+        row={'profile':profile,'sequence_index':i,'role':role,'held_out':i>=4,'source_manifest_sha256':identities[role],'command':command,'returncode':proc.returncode,'wall_ns':done-started,'cpu_user_s':after[0]-before[0],'cpu_system_s':after[1]-before[1],'worker_report_wall_ns':report['wall_elapsed_ns'],'worker_pid':report['worker_pid'],'raw_report_sha256':sha(raw),'raw_report_bytes':len(raw),'reference_sha256':report['reference_sha256'],'normalized_reference_sha256':norm,'ordinary_reference_sha256':sha(encode(ordinary)),'report_relative_path':str(output.relative_to(out)),'source_before_after_validated':True,'actual_fixture_cases':len(ordinary['cases']),'actual_refusals':len(ordinary['refusals'])}
+        row['cpu_s']=row['cpu_user_s']+row['cpu_system_s'];records.append(row);profile_rows.append(row);(job/'timing.json').write_text(json.dumps(row,indent=2,sort_keys=True)+'\n');print(json.dumps({k:row[k] for k in ('profile','sequence_index','role','cpu_s','wall_ns','normalized_reference_sha256')},sort_keys=True),flush=True)
+    assert len({r['worker_pid'] for r in profile_rows})==8
+    pairs=[]
+    for i in range(0,8,2):
+        group=profile_rows[i:i+2];original=next(r for r in group if r['role']=='A');candidate=next(r for r in group if r['role']=='B')
+        pairs.append({'pair':i//2+1,'held_out':i>=4,'order':''.join(r['role'] for r in group),'cpu_gain_fraction':(original['cpu_s']-candidate['cpu_s'])/original['cpu_s'],'wall_regression_fraction':(candidate['wall_ns']-original['wall_ns'])/original['wall_ns'],'original_cpu_s':original['cpu_s'],'candidate_cpu_s':candidate['cpu_s'],'original_wall_ns':original['wall_ns'],'candidate_wall_ns':candidate['wall_ns']})
+    mc=statistics.median(x['cpu_gain_fraction'] for x in pairs);mw=statistics.median(x['wall_regression_fraction'] for x in pairs);wins=all(x['cpu_gain_fraction']>0 for x in pairs if x['held_out']);passed=mc>0.05 and wins and mw<=0.05
+    profile_results[profile]={'paired':pairs,'median_cpu_gain_fraction':mc,'median_wall_regression_fraction':mw,'both_held_out_cpu_wins':wins,'threshold_pass':passed,'normalized_reference_sha256':semantic}
+result={'schema':'names-fixture-authoring-exclusive-timing.v1','preregistered_sequence':sequence,'processes':records,'profiles':profile_results,'require_cpu_gain_strictly_gt':0.05,'require_all_held_out_cpu_pair_wins':True,'maximum_median_wall_regression_fraction':0.05,'adopt_candidate':all(x['threshold_pass'] for x in profile_results.values()),'same_source_path_sets':set(manifests['A'])==set(manifests['B']),'full_cold_qualified':False,'native_execution':False,'source_manifest_sha256':identities}
+(base/'timing-report.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n');print(json.dumps({'profiles':profile_results,'adopt_candidate':result['adopt_candidate']},sort_keys=True),flush=True)
