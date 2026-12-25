@@ -19,6 +19,11 @@ The installed public package already contains all seven original helper sources,
 with their existing exact package-data identities. This author composition is a
 developer tool in the source checkout; it may explicitly select the same
 helpers from an isolated installed package without altering its default.
+The source distribution manifest explicitly includes this developer
+qualification script, its boundary tests, and this documentation. The
+pre-existing checkout generator and its direct tools dependencies are not
+newly included: this developer API still requires the complete source
+checkout; no standalone runnable source distribution is declared.
 The original source, author, cold and other runtime gates remain separate.
 
 Qualification: `tools/qualify_hia_author_seven_owner_api.py` runs the complete
