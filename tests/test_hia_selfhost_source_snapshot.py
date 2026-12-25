@@ -78,6 +78,44 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertNotEqual(second, third)
         self.assertEqual(third, self.manifest())
 
+    def test_every_bootstrap_hia_source_is_in_the_cold_and_release_inventory(self):
+        names = set(contract.bootstrap_source_files(contract.ROOT))
+        disk = {p.relative_to(contract.ROOT).as_posix()
+                for p in (contract.ROOT / "examples/hia_bootstrap").rglob("*.hepta")}
+        for name in ("agent_schema", "agent_verify_response_schema", "controller_install", "worker_prepare"):
+            self.assertIn("examples/hia_bootstrap/"+name+".hepta", disk)
+        self.assertFalse(disk - names)
+
+    def test_bootstrap_membership_and_same_size_content_are_bound(self):
+        key = "examples/hia_bootstrap/nested/consumer.hepta"
+        path = self.root / key
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"first")
+        with self.assertRaisesRegex(ValueError, "source closure"):
+            self.snapshot()
+        self.write_contract()
+        self.assertEqual(self.snapshot()[1][key], sha256(b"first").hexdigest())
+        path.write_bytes(b"other")
+        with self.assertRaisesRegex(ValueError, "source closure"):
+            self.snapshot()
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "source closure"):
+            self.snapshot()
+
+    def test_bootstrap_membership_change_during_capture_is_rejected(self):
+        path = self.root / "examples/hia_bootstrap/late.hepta"
+        path.parent.mkdir(parents=True)
+        with self.change_after_hash(lambda: path.write_bytes(b"late")):
+            with self.assertRaisesRegex(ValueError, "source changed"):
+                self.snapshot()
+
+    def test_bootstrap_symlink_is_not_a_release_member(self):
+        path = self.root / "examples/hia_bootstrap/alias.hepta"
+        path.parent.mkdir(parents=True)
+        path.symlink_to(self.root / "tools/seed.py")
+        with self.assertRaisesRegex(ValueError, "ordinary bootstrap"):
+            self.snapshot()
+
     def test_changed_source_before_snapshot_is_rejected(self):
         (self.root / "tools/seed.py").write_bytes(b"seed = 18\n")
         with self.assertRaisesRegex(ValueError, "source closure"):

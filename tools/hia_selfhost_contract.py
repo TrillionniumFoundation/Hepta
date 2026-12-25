@@ -1222,7 +1222,18 @@ def bootstrap_source_files(root=ROOT):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
     current_module_sources = {path.relative_to(root).as_posix()
         for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
-    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
+    # Generated controllers, schema validators and job helpers consume HIA
+    # sources beyond the transitive Python closure. Bind the whole bootstrap
+    # tree to both cold replay and release staging, including future additions.
+    bootstrap = root / "examples/hia_bootstrap"
+    bootstrap_hia = set()
+    if bootstrap.is_symlink():
+        raise ValueError("ordinary bootstrap source directory required")
+    for path in bootstrap.rglob("*.hepta"):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("ordinary bootstrap HIA source required")
+        bootstrap_hia.add(path.relative_to(root).as_posix())
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | bootstrap_hia | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
         (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
