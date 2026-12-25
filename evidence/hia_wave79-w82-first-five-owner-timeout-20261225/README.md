@@ -1,0 +1,9 @@
+# First five-owner fixed original compiler timeout (negative evidence only)
+
+Original selected owner timed out at 480.264547568 seconds under the unchanged 480-second cap, exit null. Local component reports, 4827 Name observations, 68 detached controls, and local combined summary exist, but the owner never returned zero; its eight independent readers and original post-source receipts did not run. All 3558 staged source leaves were independently rechecked after termination.
+
+Separate post-timeout offline component audit: five pre-approved pure byte readers returned zero on an exact copied physical output tree (typed/formal/totality/statement/source); original 111 raw files remained exact. The other three readers were not invoked and no original eight gate is implied. Separate partial physical Name audit corroborated 4827 rows/68 detached raw visits only, not five acceptance. The local summaries are explicitly not independent full-gate receipts. Original timeout remains.
+
+All 111 current original raw artifacts are inventoried. 77 actual fresh byte-identical unnormalized files were separately compared against retained prior originals and exact immutable #2319 archive members; current actual original bytes remain retained, and the manifest maps each exact equality separately. The remaining 34 unique current actual artifacts, supplemental command/timeout/audit paths, and 36 exact materialized source files are included in the ordered archive. Direct delta copies are experiment-only. All member bytes/modes independently verified with path-only public normalization for private text prefixes, including nested gzip. No source/default/package mutation or native rerun.
+
+Post-timeout host I/O, codec and Name host-only microbench investigations are separately attached; none establishes a robust threshold pass or adoption, no inference of native or full-gate speed. No five-owner full gate, current cold, default or whole-native delivery claim.

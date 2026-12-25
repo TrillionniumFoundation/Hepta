@@ -1,0 +1,79 @@
+
+def read_return_loans(s:readbuf, w:mutbuf) -> u64:
+    base = FBASE + get(w, 72) * FSTRIDE
+    count = get(w, base + 184)
+    i = 0
+    origin = 0
+    t = 0
+    formal = 0
+    present = 0
+    if get(w, 8) == @return_loans@:
+        present = 1
+        separated(w)
+        next_token(s, w)
+        adjacent(w)
+        expect(s, w, 40)
+        expect(s, w, 91)
+    while i < count and get(w, 40) == 0:
+        origin = 0
+        t = get(w, base + 192 + i * 8)
+        if present == 1:
+            if get(w, 8) == @null@:
+                next_token(s, w)
+            else:
+                formal = expect(s, w, 260)
+                if formal >= get(w, base + 24):
+                    return fail(w, 62)
+                origin = formal + 1
+                formal = get(w, base + 48 + formal * 8)
+                if (formal != 6 and formal != 7) or (t == 7 and formal != 7):
+                    return fail(w, 62)
+        if (t == 6 or t == 7) != (origin != 0):
+            return fail(w, 62)
+        if get(w, 48) == 0:
+            put(w, base + 216 + i * 8, origin)
+        i = i + 1
+        if present == 1 and i < count:
+            expect(s, w, 44)
+    if present == 1:
+        expect(s, w, 93)
+        expect(s, w, 41)
+        account_nodes(w, 1 + count)
+    return 0
+
+def returned_loan(w:mutbuf, v:u64, origin:u64) -> u64:
+    if get(w, 264) == 0:
+        return 0
+    if origin == 0 or byte(w, ORIGINBASE + v) != origin:
+        return fail(w, 62)
+    loan_access(w, v)
+    parent = get(w, CAPBASE + v * 24 + 8)
+    if parent != 0:
+        if get(w, CAPBASE + (parent - 1) * 24 + 8) != 0:
+            return fail(w, 62)
+    return 0
+
+def returned_consume(w:mutbuf, v:u64, t:u64) -> u64:
+    # All returned capabilities are validated before consuming any of them.
+    # variable() still rejects duplicated result identities at this second pass.
+    if get(w, 264) == 0:
+        return 0
+    if owner_type(t) == 1:
+        return owner_consume(w, v)
+    if t == 6 or t == 7:
+        variable(w, v)
+        if get(w, CAPBASE + v * 24 + 8) != 0:
+            put(w, 280, get(w, 280) - 1)
+        put(w, CAPBASE + v * 24 + 16, 0)
+    return 0
+
+def call_loan(w:mutbuf, base:u64, slot:u64, v:u64, t:u64) -> u64:
+    if get(w, 264) == 0:
+        return 0
+    origin = get(w, base + 216 + slot * 8)
+    if origin == 0 or origin > get(w, base + 24):
+        return fail(w, 62)
+    a = get(w, ARGS + (origin - 1) * 8)
+    loan_borrow(w, a, t)
+    loan_produce(w, v, a)
+    return 0
