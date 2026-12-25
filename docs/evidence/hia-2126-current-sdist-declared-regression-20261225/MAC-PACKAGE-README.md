@@ -1,0 +1,7 @@
+# Actual Mac ARM64 source distribution and whole wheel payload portability
+
+Exact public #2140 source export transferred over existing authorized LAN after the direct slow Git fetch was cancelled before source checkout. The original desktop created the Git archive and independently verified all 10,903 tracked Git leaf hashes and modes. The Mac independently verified the exact same tree and archive SHA-256 before extracting its private source export. No source modification or Git history/credential transfer.
+
+Actual Darwin ARM64 CPython 3.14.3 isolated build-only environment with setuptools 78.1.1/wheel 0.46.3. All 11 packaging regression tests passed. Real sdist 39263806 bytes, all 2,365 declared (2,356 literal + nine recursive) byte exact, zero missing/mismatched. Actual direct and sdist-derived wheels: 631 members apiece, 631 independently checked RECORD entries apiece, all corresponding payloads exactly equal, no additions/removals/changes. No product installation or native target machine-code execution was performed. ZIP container hashes differ and are retained separately. That is an actual platform packaging qualification, not a claim of general Mac native ABI, source author execution, production service, other platforms or whole HIA delivery.
+
+Desktop cold negative remains separate. Raw archives reside on the authorized workstation; public aggregate omits local paths. No original gates, resource roster, default, production permissions or main changed.
