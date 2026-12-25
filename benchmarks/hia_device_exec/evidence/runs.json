@@ -1,0 +1,97 @@
+{
+  "cold": {
+    "checks_passed": 11,
+    "checks_total": 11,
+    "generation_sha256": [
+      "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638",
+      "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638",
+      "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638"
+    ],
+    "modified_generation_sha256": [
+      "0b8ec16b9668d436df1e42ae665a229b72bc2763e44297bc1861837514f0b8a3",
+      "68b6971e32c47a426aa895a2ee04f1ee69bdb4eb67a722d7f922ffeff2691bca",
+      "68b6971e32c47a426aa895a2ee04f1ee69bdb4eb67a722d7f922ffeff2691bca"
+    ],
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "sha256": "8978ea96027b643cf48f1368afc4dd98de4a0923bbacbc22b78afbf5c525132b",
+    "source_files": 2069,
+    "nested_checks_passed": 5173,
+    "nested_checks_total": 5173,
+    "wall_elapsed_ns": 74439584626,
+    "tests_run": 8,
+    "tests_failed": 0,
+    "python_host_required_for_build": true,
+    "qualification": "same-source-tree Linux x86_64 cold rebuild in a separate process",
+    "commit": "3e18f5b2f34db97c6b832a1e0f9f8cade4a3549c"
+  },
+  "android": {
+    "release": "Android 17",
+    "platform": "Android x86_64 virtual environment",
+    "process": "app_process64 -Xcheck:jni",
+    "sdk": 37,
+    "page_size": 4096,
+    "transcript": [
+      "primary_abi=x86_64 sdk=37 image=ac406bdb59e33d7a8357b966cc728350c00d70e5fc92375a5d4f4a705e02669f",
+      "HIA_ART 868 868 37 4096 x86_64 Dalvik RX 98304",
+      "HIA_ART 868 868 37 4096 x86_64 Dalvik RX 98304",
+      "ART readback OK"
+    ],
+    "on_device_package_install": false,
+    "activity_launched": false,
+    "arm64_run": false,
+    "hardware_arm64_phone": false,
+    "sha256": "2286c98e31f1b9e89d0de9fe3db18d43a0a2d9625031937d61998e779100a583",
+    "verification": [
+      "Verifies",
+      "Verified using v1 scheme (JAR signing): false",
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Verified using v3 scheme (APK Signature Scheme v3): true",
+      "Verified using v3.1 scheme (APK Signature Scheme v3.1): false",
+      "Verified using v4 scheme (APK Signature Scheme v4): false",
+      "Verified for SourceStamp: false",
+      "Number of signers: 1",
+      "native-code: 'arm64-v8a' 'x86_64'",
+      "      A: android:testOnly(0x01010272)=(type 0x12)0xffffffff",
+      "      A: android:extractNativeLibs(0x010104ea)=(type 0x12)0x0",
+      "      A: android:allowBackup(0x01010280)=(type 0x12)0x0",
+      "2286c98e31f1b9e89d0de9fe3db18d43a0a2d9625031937d61998e779100a583  test.apk"
+    ],
+    "compiler": "Android NDK 28.2.13676358 clang 19.0.1",
+    "ndk_target": "x86_64-linux-android24",
+    "java": "javac 21.0.13.1",
+    "d8": "36.1.0",
+    "independent_builds_equal": 2,
+    "library_file_offset": 98304,
+    "observed_rx_checks": 4,
+    "abi": "x86_64",
+    "verification_controls": [
+      "Initial standalone dalvikvm64 lacked framework SystemProperties. The reported run uses app_process64.",
+      "Using the unsigned x86_64 file offset 65536 failed against the final signed APK. Signed member offsets are now recomputed and verified against each process mapping."
+    ]
+  },
+  "win64": {
+    "platform": "Wine64 on x86_64 Linux",
+    "native_windows": false,
+    "consumer_language": "C",
+    "compiler": "x86_64-w64-mingw32-gcc",
+    "transcript": [
+      "wine-9.0 (Ubuntu 9.0~repack-4build3)",
+      "13-posix",
+      "94b7565f958a1820353f54dffd931bf2a3f4b902a0533a3980cf92eb936040be  caller.exe",
+      "54d9bf7c8a366b4a0a1ca85053319788703f5a351d79ec487d1d2e7cd344f6fa  HIAScalars.dll",
+      "HIA_WIN64 868 868",
+      "HIA_WIN64 868 868",
+      "Win64 native DLL loaded twice under Wine64"
+    ],
+    "automatic_wine_launcher_passed": false,
+    "launcher": "/usr/lib/wine/wine64",
+    "imports_checked": 11,
+    "isolated_prefix": true
+  },
+  "unique_vectors": 868,
+  "functions": 11,
+  "repeats_per_process": 2,
+  "processes_per_platform": 2,
+  "whole_program_safety_proved": false,
+  "production_activation": false
+}
