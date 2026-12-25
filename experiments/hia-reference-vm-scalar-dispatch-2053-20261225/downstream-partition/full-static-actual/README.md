@@ -1,0 +1,7 @@
+# Full static verifier actual exact existing inputs
+
+The original and explicit static rule metadata candidate are each run through the actual full public assembler and freshly reverified canonical bytes. No verifier check is removed. Inputs: exact frozen current original compiler source SHA-256 30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35; actual #2053 archived modified compiler source SHA-256 558ac728cce3e3d076ceebe1b7417430bed0920c6804c546fdca16e2a625c912, independently checked original archive member; exact #2067 original exports reference raw SHA-256 1668fef61ee8529c031e4fdf41dd1ab6b2c87cc8581f77f10eef030a9a1fb0f5.
+
+Actual static-only command exit0: 61 exact source fixtures, 46 accepted and 15 refused, 35,983 actual local static checks per arm. Complete canonical bytes and all static error class/code/message/location/related values/cause exact old/new; archived accepted Core SHA and original refusal message exact. Every accepted source is freshly reverified by the public verifier, not a receipt skip. Complete inputs/canonical output bytes and actual result are preserved in the archive with independent byte/mode hash readback. The 2 compiler sources each produce 1,170,914 exact canonical bytes and 16,114 local checks per arm.
+
+No generated code execution, VM run, native compilation, timing, default, registry, admission or source-owner change. This is a full static selected-fixture differential only; no all-input correctness or performance claim.
