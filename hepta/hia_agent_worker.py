@@ -14,6 +14,7 @@ import sys
 import uuid
 
 from .hia_agent_contract import VERSION, installation_manifest
+from .hia_macos_scalar_profile import MODE as MACOS_SCALAR_MODE
 from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys, wire
 from .hia_current_module_sources import (
     LEGACY_MODULE_WORKER_PROFILE, current_module_profile, module_worker_profiles,
@@ -328,7 +329,7 @@ def _reference_run(parser, args):
             try:
                 service.close()
             except BaseException as close_error:
-                if primary is None:
+                if primary is None or args.execution_mode != MACOS_SCALAR_MODE:
                     raise
                 primary.add_note("Worker service close also failed: " + repr(close_error))
         after = installation_manifest(execution_mode=args.execution_mode)
