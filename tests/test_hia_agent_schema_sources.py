@@ -216,8 +216,39 @@ class ToolContract:
             self.assertEqual(self.outputs(root), before)
             canonical = json.loads(before["HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"])
             self.assertEqual(canonical["runtime_catalog_check"], {"status": "not_run"})
-            self.assertEqual(canonical["check_count"], 380)
-            self.assertEqual(len(canonical["checks"]), 380)
+            from hepta.hia_core_upgrade import migration_declaration
+
+            migration_checks = []
+            for adapter in migration_declaration()["adapters"]:
+                name = "candidate.migrate." + adapter["adapter"]
+                migration_checks.append(
+                    {"case": name, "expected": "accept", "passed": True})
+                migration_checks.extend(
+                    {"case": name + ".reject_" + field,
+                     "expected": "reject", "passed": True}
+                    for field in ("adapter", "target_core_schema", "legacy_profile",
+                                  "behavior_equivalence_proved"))
+            self.assertEqual(len(migration_checks), 15)
+            self.assertEqual(
+                [row for row in canonical["checks"]
+                 if row["case"].startswith("candidate.migrate.")],
+                migration_checks)
+            retained = [row for row in canonical["checks"]
+                        if not row["case"].startswith("candidate.migrate.")]
+            self.assertEqual(len(retained), 380)
+            # Complete ordered checks from b158b21a453b6ac86987a97757f141ee810b8ebc.
+            self.assertEqual(
+                sha256(json.dumps(retained, sort_keys=True, separators=(",", ":"),
+                                  ensure_ascii=True).encode("ascii")).hexdigest(),
+                "46bb09e54fad30b43d51a39cc45c8b9cc30534e731b5180e6d6e365a86ebe881")
+            self.assertEqual(canonical["check_count"], 380 + len(migration_checks))
+            self.assertEqual(len(canonical["checks"]), canonical["check_count"])
+            self.assertEqual(len({row["case"] for row in canonical["checks"]}),
+                             canonical["check_count"])
+            self.assertEqual(canonical["catalog_sha256"],
+                             sha256(before["HIA_AGENT_NATIVE_TOOL_CATALOG.json"]).hexdigest())
+            self.assertEqual(canonical["generator_sha256"],
+                             sha256(driver.read_bytes()).hexdigest())
             self.assertEqual(
                 [row for row in canonical["checks"]
                  if row["case"] in self.RUNTIME_CASES], [])
