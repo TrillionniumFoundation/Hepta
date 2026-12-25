@@ -29,7 +29,9 @@ from hepta import hia_arm64_scalar_lowering_native as lower
 from hepta import hia_arm64_object_container_native as container
 from hepta import hia_arm64_scalar_packet_native as packet
 from hepta.hia_agent_contract import catalog
-from tests.test_hia_core_arm64_composition import canonical, FIELDS, VALUES
+from tests.test_hia_core_arm64_composition import (
+    canonical, FIELDS, VALUES, restore_pre_migration_candidate,
+)
 
 JSON_FIELDS = ("hosted-scalar-object-json-decode-manifest",
                "hosted-scalar-object-json-decode-manifest-sha256",
@@ -244,6 +246,8 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
         original_inputs = deepcopy({name: schema for name, schema in inputs.items()
                                     if name != "hia_slot_status"})
         self.assertEqual(len(original_inputs), 11)
+        candidate = next(tool for tool in document["tools"] if tool["name"] == "hia_candidate")
+        original_inputs["hia_candidate"] = restore_pre_migration_candidate(self, candidate)["inputSchema"]
         # The keyed discovery extension adds only this optional input.
         # Check it completely before applying the original historical hash.
         describe = original_inputs["hia_describe"]

@@ -222,6 +222,9 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(formats, {"type": "string", "enum": [
                     *assembly_formats, "core-json", "core-workspace-json.v1", "module-workspace-json.v1"]})
                 historical = deepcopy(schemas)
+                from tests.test_hia_core_arm64_composition import restore_pre_migration_candidate
+                historical["hia_candidate"] = restore_pre_migration_candidate(
+                    self, service.tools["hia_candidate"])["inputSchema"]
                 # The keyed discovery extension adds only this optional input.
                 # Check it completely before applying the original historical hash.
                 describe = historical["hia_describe"]

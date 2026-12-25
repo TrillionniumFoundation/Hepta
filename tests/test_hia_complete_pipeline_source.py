@@ -102,9 +102,12 @@ def _fixture(folder, *, now=100.0):
     executable = root / "hia-workspace-compile"
     executable.write_bytes(code)
     executable.chmod(0o600)
-    # The data-only writer lazily imports product helpers. Finish it before
-    # freezing the actual loaded-source authority for this fixture.
+    # Finish the data-only writer and the actual hosted CLI dispatch declaration
+    # before freezing this fixture's deliberately limited loaded-source authority.
+    # Production current_sources() binds the complete generated source domain.
     obj = _object()
+    from hepta.hia_core_upgrade import migration_declaration
+    migration_declaration()
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)

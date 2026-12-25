@@ -331,7 +331,9 @@ class SlotStatusSourceTests(SlotStatusCases, unittest.TestCase):
         from hepta.hia_agent_journal_native import TOOLS
         catalog = json.loads((ROOT / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes())
         self.assertEqual(len(catalog["tools"]), 12)
-        original_tools = deepcopy(catalog["tools"][:11])
+        from tests.test_hia_core_arm64_composition import restore_pre_migration_candidate
+        original_tools = [restore_pre_migration_candidate(self, tool)
+                          for tool in catalog["tools"][:11]]
         # The separately selected v4 position-aware ARM owner extends exactly
         # the three retained/default result projections of these two tools.
         # Check its complete enum before restoring the unchanged historical pin.

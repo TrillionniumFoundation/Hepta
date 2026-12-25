@@ -680,6 +680,7 @@ SOURCE_FILES = (
     'tools/build_hia_agent_snapshot_json.py',
     'tests/test_hia_agent_snapshot_json_native.py',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+    'docs/HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json',
     'docs/HIA_AGENT_ASSEMBLY.md',
     'docs/HIA_PROGRAM.md',
     'docs/HIA_AGENT_MACHINE_PLANS.md',
