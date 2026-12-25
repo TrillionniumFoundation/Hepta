@@ -1,0 +1,53 @@
+--- readback-live-statement-proposed.py
++++ readback-live-statement-order-r2.py
+@@ -2,7 +2,7 @@
+ if not __debug__:raise SystemExit('active assertions required')
+ from pathlib import Path
+ import gzip,hashlib,json,struct,sys,collections
+-W=Path(__file__).resolve().parent;R=W.parent;D=Path(sys.argv[1]).resolve();H=lambda b:hashlib.sha256(b).hexdigest()
++W=Path(__file__).resolve().parent.parent;R=W.parent;D=Path(sys.argv[1]).resolve();H=lambda b:hashlib.sha256(b).hexdigest()
+ def raw(p,h=None):
+  b=gzip.decompress(p.read_bytes());assert h is None or H(b)==h;return b
+ def load(p,h=None):return json.loads(raw(p,h))
+@@ -67,8 +67,23 @@
+   body=suites.get((slot,i,1 if rr[0]==4 else 3),[])if rr[0]in(4,5)else [];other=suites.get((slot,i,2),[])if rr[0]==4 else [];assert z[11:15]==(body[0]if body else 0,len(body),other[0]if other else 0,len(other))
+ assert len(topology)==2851 and len(rootord)==2782 and len(suites)==846
+ seen=set();observed={};counts=collections.Counter();resumes=0
+-for e,x,y,a in zip(f['actual_action_entries'],receipt['actual_routes'],q['actual_native_rows'][126:],action['records'],strict=True):
+- slot=e['slot'];i=e['statement'];mode=a['mode'];assert x['slot']==slot and x['statement']==i and x['old_action_mode']==mode;identical_projection(x,y)
++# Detached W70 groups ordinary visits before resume rows; live unchanged W69
++# action order interleaves resumes. Keep the live ordered stream strictly zipped
++# to its actual original HIAACT01 records; independently join the immutable
++# detached corpus and actual reference by unique exact packet bytes identity.
++df=f['actual_action_entries'];dy=q['actual_native_rows'][126:]
++assert len(df)==len(dy)==2768
++assert [struct.unpack_from('<Q',bytes.fromhex(y['actual_output_hex']),40)[0]for y in dy]==[1]*2700+[2]*68
++reference={y['packet_sha256']:y for y in dy};corpus={e['input_sha256']:e for e in df}
++assert len(reference)==len(corpus)==2768 and reference.keys()==corpus.keys()
++assert all(e['input_sha256']==y['packet_sha256'] and e['label']==y['label']for e,y in zip(df,dy,strict=True))
++used=set();livekeys=set();mode1_order=[];resume_order=[];ordinary_positions={}
++for position,(x,a) in enumerate(zip(receipt['actual_routes'],action['records'],strict=True)):
++ k=x['packet_sha256'];assert k in reference and k not in used;used.add(k);e=corpus[k];y=reference[k]
++ slot=e['slot'];i=e['statement'];mode=a['mode'];assert x['slot']==slot and x['statement']==i==a['statement'] and x['old_action_mode']==mode and old['native_function_headers'][a['function']]['ordinal']==slot;identical_projection(x,y)
++ visit=e['original_independent_visit'];key=(slot,i,mode,visit);assert key not in livekeys;livekeys.add(key)
++ if mode==1:mode1_order.append(visit);ordinary_positions[slot,i,visit]=position
++ else:assert mode==2 and (slot,i,visit)in ordinary_positions and ordinary_positions[slot,i,visit]<position;resume_order.append(visit)
+  part=a['packet_parts'][0];ah=bytes.fromhex(action['actual_packet_parts_hex_by_sha256'][part['sha256']]);ar=bytes.fromhex(a['actual_output_hex']);assert H(ah)==part['sha256']==e['actual_old_action_header_sha256']==x['actual_old_action_header_sha256'] and H(ar)==a['actual_output_sha256']==e['actual_old_action_output_sha256']==x['actual_old_action_output_sha256']
+  p=packet(slot,ah,ar);assert H(p)==e['input_sha256'];z=struct.unpack('<24Q',terminal('action:'+str(slot)+':'+str(i)+':'+str(mode),p,x));act=struct.unpack_from('<Q',ar,8)[0];assert z[:7]==(magic,1,1,slot,i,mode,act)
+  oldvisit=old['actual_visits'][e['original_independent_visit']];assert oldvisit['statement_ref']['row']==i and oldvisit['function']==a['function']
+@@ -80,6 +95,7 @@
+  oldw=struct.unpack('<16Q',ar);assert (z[13],z[15],*z[17:19])==(oldw[3],oldw[4],oldw[11],oldw[12])
+  if act in (5,6,7):assert z[14]==rootord[slot,z[13]] and z[16]==(rootord[slot,z[15]]if z[15]else 0)
+ assert resumes==68 and len(seen)==2700 and len(observed)==764 and counts==old['action_counts'] and counts['STOP']==8
++assert used==set(reference) and len(livekeys)==2768 and mode1_order==list(range(2700)) and len(resume_order)==len(set(resume_order))==68
+ actual_suites={(x['slot'],x['parent'],x['branch']):x['native_ids']for x in receipt['actual_suites']if x['count']};assert actual_suites==observed and all(x['visited']==x['native_ids'] and x['cursor']==0 for x in receipt['actual_suites']) and len(set(suites)-set(actual_suites))==82
+ for e,x,y in zip(controls['malformed']+controls['positives'],r['actual_detached_controls'],q['actual_controls'],strict=True):
+  assert x==y and e['label']==x['label'];terminal('control:'+e['label'],bytes.fromhex(e['packet_hex']),x)
+@@ -90,5 +106,5 @@
+ assert all(x['native_route_delta']==x['old_action_delta']==x['semantic_effect_delta']==0 and x['route_state_unchanged']for x in live) and len(r['actual_fixed_pair_refusals'])==7 and not (D/'STATEMENT-FIRST-FAILURE').exists()
+ pre=(D/'LIVE-STATEMENT-RAW-PRECOMPARISON.json.gz').read_bytes();pr=gzip.decompress(pre);assert r['actual_precomparison_capture']=={'raw_sha256':H(pr),'gzip_sha256':H(pre),'raw_bytes':len(pr),'gzip_bytes':len(pre)} and json.loads(pr)['actual_route_receipt']==receipt
+ assert r['actual_common_raw_sha256']==H(raw(D/'REPORT.json.gz')) and r['actual_typed_raw_sha256']==H(raw(D/'TYPED-REQUEST-REPORT.json.gz'))
+-result={'status':'PASS_INDEPENDENT_LIVE_ORIGINAL_STATEMENT_ROUTE','actual_report_sha256':H(raw(D/'LIVE-STATEMENT-ROUTE-REPORT.json.gz')),'actual_topology_functions':126,'actual_native_actions':2768,'actual_static_suites':846,'actual_observed_suites':764,'actual_unused_special_suites':82,'actual_mode1_visits':2700,'actual_mode2_resumes':68,'actual_STOP_visits':8,'actual_332_query_choices_exact':True,'actual_live_refusals':18,'actual_admission_refusals':7,'actual_detached_controls':115,'actual_native_terminal_count':3009,'actual_terminal_ledger_sha256':th,'actual_topology_prefix_sha256':ph,'actual_action_prefix_sha256':ah,'actual_detached_prefix_sha256':dh,'actual_live_refusal_sha256':lh,'actual_suite_begin_sha256':bh,'actual_suite_end_sha256':eh,'old_W69_R2_Core_effects_and_receipts_exact':True,'matching_current_cold':False,'default_changed':False}
+-(D/'INDEPENDENT-LIVE-STATEMENT-ROUTE-READBACK.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n');print(json.dumps(result,sort_keys=True))
++result={'status':'PASS_INDEPENDENT_LIVE_ORIGINAL_STATEMENT_ROUTE','actual_report_sha256':H(raw(D/'LIVE-STATEMENT-ROUTE-REPORT.json.gz')),'actual_topology_functions':126,'actual_native_actions':2768,'actual_static_suites':846,'actual_observed_suites':764,'actual_unused_special_suites':82,'actual_mode1_visits':2700,'actual_mode2_resumes':68,'actual_STOP_visits':8,'actual_332_query_choices_exact':True,'actual_live_refusals':18,'actual_admission_refusals':7,'actual_detached_controls':115,'actual_native_terminal_count':3009,'actual_live_order_original_action_exact':True,'actual_detached_unique_packet_bijection':2768,'actual_mode1_old_order_exact':True,'actual_resume_after_same_original_visit':True,'actual_terminal_ledger_sha256':th,'actual_topology_prefix_sha256':ph,'actual_action_prefix_sha256':ah,'actual_detached_prefix_sha256':dh,'actual_live_refusal_sha256':lh,'actual_suite_begin_sha256':bh,'actual_suite_end_sha256':eh,'old_W69_R2_Core_effects_and_receipts_exact':True,'matching_current_cold':False,'default_changed':False}
++(D/'INDEPENDENT-LIVE-STATEMENT-ROUTE-READBACK-R2.json').write_text(json.dumps(result,sort_keys=True,indent=2)+'\n');print(json.dumps(result,sort_keys=True))
