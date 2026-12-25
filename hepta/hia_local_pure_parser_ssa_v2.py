@@ -29,37 +29,61 @@ def _foreign_scope_active():
     ))
 
 
+def _require_v3_display(profile):
+    from .hia_producer_scope_state import LOCAL_PURE_MAPPED_SOURCE_V1
+    from .hia_local_pure_mapped_cli import LocalPureMappedSourceBinding
+    from .hia_local_pure_display_cli import LocalPureDisplayBinding
+    from .hia_source_line_span_v2_explicit import ExplicitSourceLineSpanV2
+    mapped=LOCAL_PURE_MAPPED_SOURCE_V1.get()
+    if (type(mapped) is not LocalPureMappedSourceBinding or mapped.profile!=profile
+            or type(mapped.display_companion) is not LocalPureDisplayBinding
+            or mapped.display_companion.diagnostic_version!=3
+            or type(mapped.display_companion.line) is not ExplicitSourceLineSpanV2):
+        raise ValueError("explicit parser v3 must own the same selected HIALIN02 display call")
+    mapped.display_companion.check_files()
+    return mapped
+
+
 class LocalPureParserSsaBinding:
     """Exact independent Core v2 and assembly v2 image/source/manifest snapshots."""
-    def __init__(self, core_manifest, core_sha256, parser_manifest, parser_sha256, profile):
+    def __init__(self, core_manifest, core_sha256, parser_manifest, parser_sha256, profile, *, _diagnostic_version=2):
         from . import hia_native_helpers as h
         if (h.native_helpers_scope_active() or h._selectors() or _foreign_scope_active()
                 or LOCAL_PURE_PARSER_SSA_V2.get() is not None
                 or type(profile) is not str or profile not in _PROFILES):
             raise ValueError("local paired v2 selection requires its closed unselected profile")
+        if type(_diagnostic_version) is not int or _diagnostic_version not in (2,3):
+            raise ValueError("invalid explicit parser diagnostic version")
+        self.diagnostic_version=_diagnostic_version
+        self.mapped_owner=_require_v3_display(profile) if _diagnostic_version==3 else None
+        self.display_companion=self.mapped_owner.display_companion if self.mapped_owner is not None else None
         self.profile = profile
         # Reuse original standalone SSA snapshot custody without selecting its
         # original three-helper context; this composition owns its own checks.
         self.core = LocalPureSsaBinding(core_manifest, core_sha256)
-        manifest = h._read(h._path(parser_manifest), h.MAX_MANIFEST_BYTES)
-        if not h._digest(parser_sha256) or sha256(manifest.raw).hexdigest() != parser_sha256:
-            raise ValueError("exact local parser v2 manifest identity mismatch")
-        record = h._decode(manifest.raw)
-        if (type(record) is not dict or set(record) != {"schema", "source_sha256", "image_sha256",
-                                                      "image_path", "compiler_sha256"}
-                or record["schema"] != SCHEMA or record["source_sha256"] != SOURCE_SHA256
-                or record["image_sha256"] != IMAGE_SHA256
-                or not h._digest(record["compiler_sha256"])):
-            raise ValueError("invalid local parser v2 manifest")
-        source = h._read(SOURCE, h.MAX_SOURCE_BYTES)
-        image = h._read(h._path(record["image_path"], manifest.path.parent), h.MAX_IMAGE_BYTES)
-        if sha256(source.raw).hexdigest() != SOURCE_SHA256 or sha256(image.raw).hexdigest() != IMAGE_SHA256:
-            raise ValueError("local parser v2 exact source/image identity mismatch")
-        self.snapshots = ((manifest,h.MAX_MANIFEST_BYTES), (source,h.MAX_SOURCE_BYTES),
-                          (image,h.MAX_IMAGE_BYTES))
-        self.parser = NativeAssemblyEofDiagnosticV2(image.raw, IMAGE_SHA256)
-        self.parser.admitted_source_sha256 = SOURCE_SHA256
-        self.parser.admitted_manifest_sha256 = parser_sha256
+        if self.diagnostic_version==3:
+            from .hia_assembly_preflight_diagnostic_v3 import bind_explicit_parser
+            self.parser,self.snapshots=bind_explicit_parser(parser_manifest,parser_sha256)
+        else:
+            manifest = h._read(h._path(parser_manifest), h.MAX_MANIFEST_BYTES)
+            if not h._digest(parser_sha256) or sha256(manifest.raw).hexdigest() != parser_sha256:
+                raise ValueError("exact local parser v2 manifest identity mismatch")
+            record = h._decode(manifest.raw)
+            if (type(record) is not dict or set(record) != {"schema", "source_sha256", "image_sha256",
+                                                          "image_path", "compiler_sha256"}
+                    or record["schema"] != SCHEMA or record["source_sha256"] != SOURCE_SHA256
+                    or record["image_sha256"] != IMAGE_SHA256
+                    or not h._digest(record["compiler_sha256"])):
+                raise ValueError("invalid local parser v2 manifest")
+            source = h._read(SOURCE, h.MAX_SOURCE_BYTES)
+            image = h._read(h._path(record["image_path"], manifest.path.parent), h.MAX_IMAGE_BYTES)
+            if sha256(source.raw).hexdigest() != SOURCE_SHA256 or sha256(image.raw).hexdigest() != IMAGE_SHA256:
+                raise ValueError("local parser v2 exact source/image identity mismatch")
+            self.snapshots = ((manifest,h.MAX_MANIFEST_BYTES), (source,h.MAX_SOURCE_BYTES),
+                              (image,h.MAX_IMAGE_BYTES))
+            self.parser = NativeAssemblyEofDiagnosticV2(image.raw, IMAGE_SHA256)
+            self.parser.admitted_source_sha256 = SOURCE_SHA256
+            self.parser.admitted_manifest_sha256 = parser_sha256
         self.helper = None
         self.check_files()
 
@@ -78,6 +102,12 @@ class LocalPureParserSsaBinding:
                 or h._CORE_ARM64_BINDING is not None or h._ARM64_OBJECT_BINDING is not None
                 or h._TYPED_WORKSPACE_BINDING is not None):
             raise ValueError("local paired v2 owner is outside its original explicit scope")
+        if self.diagnostic_version==3:
+            from .hia_assembly_preflight_diagnostic_v3 import NativeAssemblyPreflightDiagnosticV3
+            owner=_require_v3_display(self.profile)
+            if (owner is not self.mapped_owner or owner.display_companion is not self.display_companion
+                    or type(self.parser) is not NativeAssemblyPreflightDiagnosticV3):
+                raise ValueError("selected parser v3 display owner changed")
         self.helper.check()
         self.check_files()
 
@@ -95,7 +125,7 @@ class LocalPureParserSsaBinding:
 
 def run_local_pure_parser_ssa_cli(argv, *, cli_manifest, cli_sha256,
                                   helper_bundle, helper_sha256, core_manifest, core_sha256,
-                                  parser_manifest, parser_sha256, profile="assembly-only"):
+                                  parser_manifest, parser_sha256, profile="assembly-only",_diagnostic_version=2):
     """One closed readonly local CLI action using exact two-v2 and helper pins."""
     from . import hia_native_helpers as h, cli
     from .hia_cli_native import installed_cli
@@ -124,7 +154,11 @@ def run_local_pure_parser_ssa_cli(argv, *, cli_manifest, cli_sha256,
     cli_file=h._read(h._path(cli_manifest),8192)
     if not h._digest(cli_sha256) or sha256(cli_file.raw).hexdigest()!=cli_sha256:
         raise ValueError("local paired v2 CLI manifest identity mismatch")
-    binding=LocalPureParserSsaBinding(core_manifest,core_sha256,parser_manifest,parser_sha256,profile)
+    if type(_diagnostic_version) is not int or _diagnostic_version not in (2,3):
+        raise ValueError("invalid explicit parser diagnostic version")
+    if _diagnostic_version==3:_require_v3_display(profile)
+    binding=LocalPureParserSsaBinding(core_manifest,core_sha256,parser_manifest,parser_sha256,profile,
+        **({"_diagnostic_version":3} if _diagnostic_version==3 else {}))
     owner=installed_cli(str(cli_file.path))
     with h.native_helpers_scope(str(bundle.path),helper_sha256) as helper:
         if type(helper) is not h.NativeHelpersBinding or set(helper.selections)!=roles:

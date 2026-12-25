@@ -1993,6 +1993,23 @@ class Builder:
             return self.op('call',converted,sig[1],function=self.names[name])
         raise ValueError(ast.dump(e))
 
+    def _join_if_environment(self,yb,yend,nb,nend):
+        # Ordinary authoring keeps its historical exact ordered join.
+        live=[(b,e) for b,e in [(yb,yend),(nb,nend)] if 'term' not in b]
+        if not live:
+            self.block,self.env=yb,yend; return
+        if len(live) == 1:
+            # Only one branch reaches the following statement. Its actual
+            # environment already is the join, not a new identity move.
+            self.block,self.env=live[0]; return
+        # Variables introduced on only one path cannot escape that path.
+        common=[k for k in live[0][1] if all(k in e for b,e in live)]
+        merged={k:live[0][1][k] for k in common}
+        done,de=self.fresh(merged)
+        for b,e in live:
+            self.block,self.env=b,e; self.jump(done,e,common)
+        self.block,self.env=done,de
+
     def statements(self, statements):
         for index, s in enumerate(statements):
             if 'term' in self.block: break
@@ -2060,21 +2077,7 @@ class Builder:
                 self.block['term']={'op':'branch','cond':cond[0],'then':{'target':yes['id'],'args':[v[0] for v in base.values()]},'else':{'target':no['id'],'args':[v[0] for v in base.values()]}}
                 self.block,self.env=yes,ye; self.statements(s.body); yb,yend=self.block,dict(self.env)
                 self.block,self.env=no,ne; self.statements(s.orelse); nb,nend=self.block,dict(self.env)
-                live=[(b,e) for b,e in [(yb,yend),(nb,nend)] if 'term' not in b]
-                if not live:
-                    self.block,self.env=yb,yend; continue
-                if len(live) == 1:
-                    # Only one branch reaches the following statement. Its
-                    # actual environment already is the join; a fresh block
-                    # would add only an unconditional parallel identity move.
-                    self.block,self.env=live[0]; continue
-                # Variables introduced on only one path cannot escape that path.
-                common=[k for k in live[0][1] if all(k in e for b,e in live)]
-                merged={k:live[0][1][k] for k in common}
-                done,de=self.fresh(merged)
-                for b,e in live:
-                    self.block,self.env=b,e; self.jump(done,e,common)
-                self.block,self.env=done,de
+                self._join_if_environment(yb,yend,nb,nend)
             elif isinstance(s,ast.While):
                 base=dict(self.env); keys=list(base)
                 entry,ee=self.fresh(base); self.jump(entry,self.env,keys)
@@ -2337,6 +2340,42 @@ def document(*, compact=True):
         functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns], 'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
     doc = {'schema':AUTHORING_SCHEMA,'module':'selfhost','functions':functions}
     return (fold_authoring_constants(compact_authoring_cfg(doc)) if compact else doc), names
+
+
+def _make_native_environment_join_builder(base,planner):
+    """Explicit local developer hook; no ordinary author selection."""
+    from hepta.hia_author_environment_join_frame import apply_plan
+    class NativeJoinBuilder(base):
+        def _join_if_environment(self,yb,yend,nb,nend):
+            action,keys,receipt=planner(yend,nend,'term' not in yb,'term' not in nb)
+            apply_plan(self,yb,yend,nb,nend,action,keys)
+    return NativeJoinBuilder
+
+
+def document_native_environment_join(*, manifest, manifest_sha256, compact=True):
+    """Explicit developer ordered if-join author; ordinary document unchanged."""
+    from hepta.hia_author_environment_join_native import _admit, plan_author_environment_join
+    from hepta.hia_program import verify_program
+    _admit(manifest,manifest_sha256);receipts=[]
+    def planner(yes,no,yl,nl):
+        result=plan_author_environment_join(yes,no,yes_live=yl,no_live=nl,
+            manifest=manifest,manifest_sha256=manifest_sha256)
+        receipts.append(result[2]);return result
+    NativeJoinBuilder=_make_native_environment_join_builder(Builder,planner)
+    nodes=ast.parse(source_program()).body
+    names=_source_function_names(nodes)
+    sigs={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
+    total_calls=total_scalar_functions(nodes);functions=[]
+    for n in nodes:
+        b=NativeJoinBuilder(n,names,sigs,total_calls)
+        b.statements(n.body)
+        functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],
+            'returns':[b.returns],'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
+    raw={'schema':AUTHORING_SCHEMA,'module':'selfhost','functions':functions}
+    verify_program(raw)
+    result=fold_authoring_constants(compact_authoring_cfg(raw)) if compact else raw
+    verify_program(result)
+    return result,names,tuple(receipts)
 
 
 def document_native_liveness(*, manifest, manifest_sha256):
