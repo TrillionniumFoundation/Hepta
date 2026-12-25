@@ -1,0 +1,3 @@
+# W57 full exact source-support archive
+
+Distinct from the bounded W57 developer sdist. Two actual independently generated archives byte-identical; exact original archive 24,543,428 bytes SHA256 6198e39ac3a6c5554c99097953f61953e57c01ef51a101aa62442f25b7e658fd. Extracted original full source-support verifier passed against W57 source tree 511a9a6e1fc26e0a23c61d0cf33aa909ff93aec3, support 5557 pins plus contract; all 5558 actual regular member paths/modes/bytes exact. Original full validator actual exit0 and transcript retained; original archive exact via ordered Git transport parts. Report/log copies redact only proof directory prefix with recorded original/publication digests. No developer sdist reclassification, current cold or formal/default/whole claim.

@@ -53,16 +53,32 @@ class AuthorResidualExpressionImage:
             require(_admit(self.manifest,self.manifest_sha256)==(self._raw,self._image),'pin changed during execution')
             self._complete=True
     def plan(self,builder,e):
-        result,_,_=self.plan_with_output(builder,e)
+        # Legacy trace and return contract: direct actual totality query here.
+        prepared=self._prepare(builder,e);kind,total=prepared[6:8];flag=2
+        if kind==5:
+            # Preserve the direct calling-frame contract of this explicit API.
+            decision=builder.total_scalar_expression(e)
+            require(type(decision) is bool and int(decision)==self.totality_flags[total-1],'native totality binding differs')
+            flag=int(decision)
+        result,_,_=self._execute(builder,e,prepared,flag)
         return result
     def plan_with_output(self,builder,e):
         """Actual current invocation bytes and immutable original descriptor binding."""
-
+        # This selected API must not enter legacy plan, even for BoolOp.
+        prepared=self._prepare(builder,e);kind,total=prepared[6:8];flag=2
+        if kind==5:
+            # Preserve the direct calling-frame contract of this explicit API.
+            decision=builder.total_scalar_expression(e)
+            require(type(decision) is bool and int(decision)==self.totality_flags[total-1],'native totality binding differs')
+            flag=int(decision)
+        return self._execute(builder,e,prepared,flag)
+    def _prepare(self,builder,e):
+        """Neutral original descriptor/environment custody before owner query."""
         require(self._owner is not None and id(e) in self.receiver['refs'],'live actual native descriptor required')
         fn,stmt,node,nodes,desc,token=self.receiver['refs'][id(e)]
         require(fn==builder.node.name and len(desc)==256 and len(token)==32,'actual original descriptor scope differs')
         kind=struct.unpack_from('<Q',desc)[0];total=self.totality_bindings[id(e)]
-        flag=2;key=0;ids={};env=[]
+        key=0;ids={};env=[]
         # Neutral complete ordered input, including aliases. This binding is
         # local to the frame and never mutates existing layout-owner identities.
         for name,(value,typ) in builder.env.items():
@@ -75,12 +91,10 @@ class AuthorResidualExpressionImage:
             require(name==e.id,'native lexical name/materialized identity mismatch')
             if name not in ids:ids[name]=len(ids)+1
             key=ids[name]
-        elif kind==5:
-            # Exact original native totality owner query, once. Merely relay
-            # its actual flag; the new native leaf chooses the static action.
-            decision=builder.total_scalar_expression(e)
-            require(type(decision) is bool and int(decision)==self.totality_flags[total-1],'native totality binding differs')
-            flag=int(decision)
+        return fn,stmt,node,nodes,desc,token,kind,total,key,env
+    def _execute(self,builder,e,prepared,flag):
+        """One native owner invocation and unchanged result validation/receipt."""
+        fn,stmt,node,nodes,desc,token,kind,total,key,env=prepared
         packet=struct.pack('<11Q',MAGIC,2,node,total,flag,key,builder.serial+1,len(env),self.receiver['token_count'],self.receiver['source_size'],nodes)+desc+token+b''.join(struct.pack('<3Q',*r) for r in env)
         initial=(packet,b'\xa5'*81,b'\x6b'*32)
         bs=[ctypes.create_string_buffer(GUARD+x+GUARD) for x in initial];addr=[ctypes.addressof(b)+32 for b in bs]
