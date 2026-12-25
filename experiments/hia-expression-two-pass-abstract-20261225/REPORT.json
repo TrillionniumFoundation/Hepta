@@ -1,0 +1,839 @@
+{
+  "actual_core_blocks": 870,
+  "actual_core_functions": 73,
+  "actual_core_memory_opcode_roster": {
+    "buffer.fill_range": 1,
+    "buffer.len": 8,
+    "buffer.load.u64.le": 33,
+    "buffer.store.u64.le": 16
+  },
+  "actual_core_operations": 2722,
+  "actual_entry_two_pass_same_args_except_mode_and_explicit_gate": true,
+  "actual_queries": [
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "token_packet_extent",
+      "query_sha256": "0e048fdff7bbeb0ee56efbd77b918db994368f1badb3a61c55f0808c16894910"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "token_word_range",
+      "query_sha256": "5202961657c17816b46d33e13420c5410c2ef1973a4ba0460e462e9b1a2c2ce4"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "result_packet_extent",
+      "query_sha256": "c2364278806ecffd2c9e7fcf8e9bf7011d138ec5b18ec5791a4e70dc2cceafa9"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "allocated_row_full_fill_within_output",
+      "query_sha256": "2f84bac609fc4948979f4c840095e2dd8bd415be1b27396881fb5275da8e2160"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "max_child_argument_index_within_record",
+      "query_sha256": "f8c1a51a05209c78276186fa21396203ee6c85d549b6b0deb8f12f8f7338d6d4"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "global_token_coordinate_no_overflow",
+      "query_sha256": "52a7e52a52809e101adaeb7fa59c95e4192cf5996ae3599a1632840a329f3b84"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "node_id_append_bound",
+      "query_sha256": "5653b78283f3806f43fee1e741603b2a54e688e8e3b22b50c55f91f484b9e384"
+    },
+    {
+      "actual": "unsat",
+      "expected": "unsat",
+      "name": "packed_result_exact_field_roundtrip",
+      "query_sha256": "36329b1f5453e27b59777002e560d0dcbfdb8a147a00bc13e4f00ee4703daddd"
+    },
+    {
+      "actual": "sat",
+      "expected": "sat",
+      "name": "exact_capacity_boundary_positive",
+      "query_sha256": "6030cde3f7400daafb5ce0d8f0f80dcaca6fdd7c6b2295db77c68c2c5b410861"
+    }
+  ],
+  "canonical_core_sha256": "be91c847a5997d1a56febf83947b4ecf1536a55bafe6c31ab365c42d7db8e1e1",
+  "expanded_pre_constant_dsl_sha256": "2623c39daae8cc43475970b40f7360e68f7f28b52616cff6ff5553c839a59dbf",
+  "generated_program_execution": false,
+  "generator_file_sha256": "742a282f39dfa11f0f5e389079780aa10fbe9bb99515b1cd9a8654b03bdc6930",
+  "limitations": [
+    "static structural mode-erasure audit of generator DSL and manually mapped bounds; does not mechanically prove all node-allocation invariants or compiled Core/machine refinement",
+    "conditional mode agreement assumes immutable disjoint input/output/workspace and no trap from output writes; local row range bounds assume valid allocated id<=plan count and child index<=16",
+    "actual B2b differential and native no-write observations are separate evidence; no generic Python or current/default/Agent admission"
+  ],
+  "max_acyclic_source_call_depth": 58,
+  "native_image_sha256": "4eaa0c93d82730434f1e8546c708ec8f24533fa6707bf026410a1cdf7a294664",
+  "native_source_sha256": "b04dcf1206d5caffe6bdf06c0cfcc9c46693c2516983a9b6df10d05673acb3fb",
+  "parser_no_output_content_read_or_input_workspace_writes": true,
+  "source_call_graph": {
+    "at_token": [],
+    "binary": [
+      "child",
+      "cursor",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "result",
+      "root_node"
+    ],
+    "call_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "parse_1_0",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "call_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "parse_2_0",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "call_2": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "parse_3_0",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "call_3": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "parse_4_0",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "child": [
+      "row_at"
+    ],
+    "cursor": [],
+    "expression_plan": [
+      "cursor",
+      "node_count",
+      "parse_0_0",
+      "root_node",
+      "trivia",
+      "valid"
+    ],
+    "kind": [
+      "at_token"
+    ],
+    "match": [
+      "kind",
+      "sub"
+    ],
+    "new_node": [
+      "row_at"
+    ],
+    "node_count": [],
+    "node_finish": [
+      "row_at"
+    ],
+    "outer_end": [],
+    "outer_start": [],
+    "parse_0_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_0_1",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_0_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_0_2",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_0_2": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_3",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_3": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_4",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_4": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_5",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_5": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_6",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_6": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_7",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_7": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_8",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_8": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_0_9",
+      "sub",
+      "trivia"
+    ],
+    "parse_0_9": [
+      "call_0",
+      "cursor",
+      "kind",
+      "match",
+      "new_node",
+      "node_count",
+      "parse_1_0",
+      "result",
+      "root_node",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_1_1",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_1_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_1_2",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_1_2": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_3",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_3": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_4",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_4": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_5",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_5": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_6",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_6": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_7",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_7": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_8",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_8": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_1_9",
+      "sub",
+      "trivia"
+    ],
+    "parse_1_9": [
+      "call_1",
+      "cursor",
+      "kind",
+      "match",
+      "new_node",
+      "node_count",
+      "parse_2_0",
+      "result",
+      "root_node",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_2_1",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_2_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_2_2",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_2_2": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_3",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_3": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_4",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_4": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_5",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_5": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_6",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_6": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_7",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_7": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_8",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_8": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_2_9",
+      "sub",
+      "trivia"
+    ],
+    "parse_2_9": [
+      "call_2",
+      "cursor",
+      "kind",
+      "match",
+      "new_node",
+      "node_count",
+      "parse_3_0",
+      "result",
+      "root_node",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_3_1",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_3_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_3_2",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_3_2": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_3",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_3": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_4",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_4": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_5",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_5": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_6",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_6": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_7",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_7": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_8",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_8": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_3_9",
+      "sub",
+      "trivia"
+    ],
+    "parse_3_9": [
+      "call_3",
+      "cursor",
+      "kind",
+      "match",
+      "new_node",
+      "node_count",
+      "parse_4_0",
+      "result",
+      "root_node",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_0": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_4_1",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_4_1": [
+      "child",
+      "cursor",
+      "match",
+      "new_node",
+      "node_count",
+      "node_finish",
+      "outer_end",
+      "outer_start",
+      "parse_4_2",
+      "result",
+      "root_node",
+      "trivia"
+    ],
+    "parse_4_2": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_3",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_3": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_4",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_4": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_5",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_5": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_6",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_6": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_7",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_7": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_8",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_8": [
+      "binary",
+      "cursor",
+      "match",
+      "node_count",
+      "parse_4_9",
+      "sub",
+      "trivia"
+    ],
+    "parse_4_9": [
+      "kind",
+      "match",
+      "new_node",
+      "result",
+      "sub",
+      "trivia"
+    ],
+    "result": [],
+    "root_node": [],
+    "row_at": [],
+    "sub": [
+      "at_token"
+    ],
+    "trivia": [
+      "kind"
+    ],
+    "valid": [
+      "at_token",
+      "valid_token"
+    ],
+    "valid_token": [
+      "at_token",
+      "kind",
+      "sub"
+    ]
+  },
+  "source_mode_load_refs": {
+    "binary": 4,
+    "call_0": 6,
+    "call_1": 6,
+    "call_2": 6,
+    "call_3": 6,
+    "child": 1,
+    "new_node": 1,
+    "node_finish": 1,
+    "parse_0_0": 6,
+    "parse_0_1": 6,
+    "parse_0_2": 3,
+    "parse_0_3": 3,
+    "parse_0_4": 3,
+    "parse_0_5": 3,
+    "parse_0_6": 3,
+    "parse_0_7": 3,
+    "parse_0_8": 3,
+    "parse_0_9": 4,
+    "parse_1_0": 6,
+    "parse_1_1": 6,
+    "parse_1_2": 3,
+    "parse_1_3": 3,
+    "parse_1_4": 3,
+    "parse_1_5": 3,
+    "parse_1_6": 3,
+    "parse_1_7": 3,
+    "parse_1_8": 3,
+    "parse_1_9": 4,
+    "parse_2_0": 6,
+    "parse_2_1": 6,
+    "parse_2_2": 3,
+    "parse_2_3": 3,
+    "parse_2_4": 3,
+    "parse_2_5": 3,
+    "parse_2_6": 3,
+    "parse_2_7": 3,
+    "parse_2_8": 3,
+    "parse_2_9": 4,
+    "parse_3_0": 6,
+    "parse_3_1": 6,
+    "parse_3_2": 3,
+    "parse_3_3": 3,
+    "parse_3_4": 3,
+    "parse_3_5": 3,
+    "parse_3_6": 3,
+    "parse_3_7": 3,
+    "parse_3_8": 3,
+    "parse_3_9": 4,
+    "parse_4_0": 6,
+    "parse_4_1": 6,
+    "parse_4_2": 3,
+    "parse_4_3": 3,
+    "parse_4_4": 3,
+    "parse_4_5": 3,
+    "parse_4_6": 3,
+    "parse_4_7": 3,
+    "parse_4_8": 3,
+    "parse_4_9": 2
+  },
+  "source_output_resource_refs": {
+    "binary": 4,
+    "call_0": 6,
+    "call_1": 6,
+    "call_2": 6,
+    "call_3": 6,
+    "child": 1,
+    "expression_plan": 12,
+    "new_node": 6,
+    "node_finish": 2,
+    "parse_0_0": 6,
+    "parse_0_1": 6,
+    "parse_0_2": 3,
+    "parse_0_3": 3,
+    "parse_0_4": 3,
+    "parse_0_5": 3,
+    "parse_0_6": 3,
+    "parse_0_7": 3,
+    "parse_0_8": 3,
+    "parse_0_9": 4,
+    "parse_1_0": 6,
+    "parse_1_1": 6,
+    "parse_1_2": 3,
+    "parse_1_3": 3,
+    "parse_1_4": 3,
+    "parse_1_5": 3,
+    "parse_1_6": 3,
+    "parse_1_7": 3,
+    "parse_1_8": 3,
+    "parse_1_9": 4,
+    "parse_2_0": 6,
+    "parse_2_1": 6,
+    "parse_2_2": 3,
+    "parse_2_3": 3,
+    "parse_2_4": 3,
+    "parse_2_5": 3,
+    "parse_2_6": 3,
+    "parse_2_7": 3,
+    "parse_2_8": 3,
+    "parse_2_9": 4,
+    "parse_3_0": 6,
+    "parse_3_1": 6,
+    "parse_3_2": 3,
+    "parse_3_3": 3,
+    "parse_3_4": 3,
+    "parse_3_5": 3,
+    "parse_3_6": 3,
+    "parse_3_7": 3,
+    "parse_3_8": 3,
+    "parse_3_9": 4,
+    "parse_4_0": 6,
+    "parse_4_1": 6,
+    "parse_4_2": 3,
+    "parse_4_3": 3,
+    "parse_4_4": 3,
+    "parse_4_5": 3,
+    "parse_4_6": 3,
+    "parse_4_7": 3,
+    "parse_4_8": 3,
+    "parse_4_9": 2,
+    "valid": 2
+  },
+  "source_workspace_refs": {
+    "expression_plan": 1,
+    "valid": 2
+  },
+  "source_write_call_sites": {
+    "child": 1,
+    "expression_plan": 8,
+    "new_node": 6,
+    "node_finish": 2
+  },
+  "status": "PASS_SOURCE_MODE_ERASURE_STRUCTURE_AND_ABSTRACT_BOUNDS",
+  "writer_helpers_mode_only_write_and_return_mode_independent": true,
+  "z3_version": "4.13.3.0"
+}

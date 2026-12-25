@@ -1,0 +1,7 @@
+(set-logic QF_BV)
+(set-option :timeout 10000)
+(declare-const n (_ BitVec 64))
+(declare-const id (_ BitVec 64))
+(assert (= n (_ bv128 64)))
+(assert (= id (_ bv128 64)))
+(check-sat)
