@@ -1,5 +1,15 @@
 # HIA: current implementation and acceptance
 
+## Platform packaging and qualification snapshot — 2026-12-25
+
+See the [pinned platform packaging and qualification audit](qualification/HIA_PLATFORM_PACKAGE_QUALIFICATION_20261225.md)
+for the distinct main and #2140 build profiles, source-package roundtrip,
+actual Linux ARM64 hosted success, historical Windows hosted admission
+failure, and exact selected Mac/Android physical evidence. These are separate
+subjects; source/package, target execution and installed Runtime qualification
+must not be conflated. The audit updates historical Windows run status without
+altering the original source-pinned gate or its receipts.
+
 ## Language and contract integration — 2026-12-23
 
 Current source adds an explicit `hia_describe.observation_key`: identical retries
