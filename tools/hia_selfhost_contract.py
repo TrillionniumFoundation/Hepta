@@ -732,6 +732,11 @@ SOURCE_FILES = (
     'tools/build_hia_primitive_import.py',
     'tests/test_hia_primitive_import.py',
     'examples/hia_bootstrap/primitive_import.hepta',
+    'tools/generate_hia_borrowed_import.py',
+    'tools/build_hia_borrowed_import.py',
+    'tests/test_hia_borrowed_import.py',
+    'tests/fixtures/hia_borrowed_import/consumer.c',
+    'examples/hia_bootstrap/borrowed_import.hepta',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
     'tests/test_hia_json_canonical_native.py',
@@ -1243,6 +1248,19 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_borrowed_import': {
+            'profile': 'hepta.hia.borrowed-import.v1',
+            'source': 'examples/hia_bootstrap/borrowed_import.hepta',
+            'build': 'tools/build_hia_borrowed_import.py',
+            'selection': 'separate opt-in single-borrow importer',
+            'input_revisions': [8, 9],
+            'signature': '(readbuf or mutbuf, up to six u8/u32/u64/usize/bool) -> u32',
+            'output': 'ELF f0 with the existing readbuf/mutbuf/mutbuf host ABI',
+            'frame': 'one canonical little-endian u64 slot per scalar',
+            'trap': 'UD2',
+            'runtime_python_required': False,
+            'host_pointer_validity_proved': False,
+        },
         'explicit_primitive_import': {
             'profile': 'hepta.hia.primitive-import-pair.v1',
             'source': 'examples/hia_bootstrap/primitive_import.hepta',

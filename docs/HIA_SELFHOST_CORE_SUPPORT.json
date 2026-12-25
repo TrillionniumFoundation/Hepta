@@ -820,6 +820,22 @@
     "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc",
     "whole_stack_cli_replaced": false
   },
+  "explicit_borrowed_import": {
+    "build": "tools/build_hia_borrowed_import.py",
+    "frame": "one canonical little-endian u64 slot per scalar",
+    "host_pointer_validity_proved": false,
+    "input_revisions": [
+      8,
+      9
+    ],
+    "output": "ELF f0 with the existing readbuf/mutbuf/mutbuf host ABI",
+    "profile": "hepta.hia.borrowed-import.v1",
+    "runtime_python_required": false,
+    "selection": "separate opt-in single-borrow importer",
+    "signature": "(readbuf or mutbuf, up to six u8/u32/u64/usize/bool) -> u32",
+    "source": "examples/hia_bootstrap/borrowed_import.hepta",
+    "trap": "UD2"
+  },
   "explicit_primitive_import": {
     "assembly_revisions": [
       6,
@@ -2588,6 +2604,7 @@
       "examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta": "78c8e5f5a531421640da60b4a0d5d06606c4259c7d6e78a6a09faeb8bec1ee50",
       "examples/hia_bootstrap/borrowed_cfg_module_linker.hepta": "40f4763c26c1e5c36837e8d5239090995f37594eb5ceeb76a79ad5ac70d69b07",
       "examples/hia_bootstrap/borrowed_cfg_module_object.hepta": "9409e23472ed6de070d09f815f27d2aa9d90ea0b4c1b4b2c97e84a2c2f47d61c",
+      "examples/hia_bootstrap/borrowed_import.hepta": "99f0b80a7b08bc6e48da33f02cbd2ef5464732fecfb4f3e573731097ce63a79a",
       "examples/hia_bootstrap/borrowed_module_frontend.hepta": "b236ff70c1a3021a5af6924bed9a976d7756835be522d86eb69270f8ac6d3039",
       "examples/hia_bootstrap/borrowed_module_linker.hepta": "fc19149dcb4040ee9163deba50180e12d75cb25069f1d965c6a0495b48a8f135",
       "examples/hia_bootstrap/borrowed_module_object.hepta": "3efe3e3938ada8ebda8e1766325b244a81eea9a9fd9d32160fa9f8edc218e2c3",
@@ -3349,6 +3366,7 @@
       "tests/fixtures/hia_arm64_linked_retained.json.gz": "5c5401fdab95d7e2940fe2792f7c7b587c294b19ce78fce54fb59791daf8b77f",
       "tests/fixtures/hia_artifact_session/byte_sum.core.hepta": "55c37f777330f32965df9c5dccc38c05f0d67e95abaa4b7fb5bfe9edd8f36615",
       "tests/fixtures/hia_artifact_session/packet_xor.core.hepta": "dde6bc590e532a6c876b182ea518f37405e6a8c6f50c3186a6be1ffc36ff32c0",
+      "tests/fixtures/hia_borrowed_import/consumer.c": "44c1681d0e7b2638bb2755e97bdb66dd90555d9457f93c6ecf0482f0ce152cb6",
       "tests/fixtures/hia_compiler_rename_reference.json.gz": "0bfb03e219dc31352ae92e22288139e66e1c00ab4a4861648b54712c8e213069",
       "tests/fixtures/hia_host_region/scalars.hepta": "cce35bb39f3fdb57da8304417ad3f5bde4efca3cfb465759f24cc91ef95277e9",
       "tests/fixtures/hia_installed_release/README.md": "d16ecd16fba9b388829faecf5865aaee85d6aff0dcd7b46f339fb8a23ae7f913",
@@ -3441,6 +3459,7 @@
       "tests/test_hia_authoring_cfg_review.py": "08cffc5a7011004efbd79763dfdb35e410792abe9c59519c441cf98c140c656c",
       "tests/test_hia_authoring_return_tails.py": "204fcf93cd11c679fe5ec720559097693e0d776c0a8932ea5704c3be87223fdd",
       "tests/test_hia_borrowed_cfg_semantics.py": "10f34cf28685cba6e325519f8fb5fd6211e47ced8c2489309a2d270cdb306c0c",
+      "tests/test_hia_borrowed_import.py": "b418ba068f52cfa345e7784aafba95ee1720e36e925103836970815e816d39da",
       "tests/test_hia_borrowed_modules_native.py": "dea40bd013288e08bbce749f6a95167aba702fb08b67542471a60b07f2705fb1",
       "tests/test_hia_build_machine_plan.py": "31ad3e27ccfff258848eb76e5fb083d884a74571c9440b7d7de9bceea4552252",
       "tests/test_hia_build_profiles.py": "d2ddbe5acee51068a7840cc48fd2bae55f11e7ff0dc38b26d87a4faf8743cdd5",
@@ -3749,6 +3768,7 @@
       "tools/build_hia_borrowed_cfg_module_frontend.py": "66f2c72c938c1332deae9c0e98cbf767abd69e6a34ec7605ae826017622aa76d",
       "tools/build_hia_borrowed_cfg_module_linker.py": "a97af9f0b0234a7e31e2a24fc9a0ca6601c1fe0447d0439276bd413dfaac2457",
       "tools/build_hia_borrowed_cfg_module_object.py": "4d404c6e1c2975ac185b88e3ea494d7e9b5932f646edd73555052c50331f6547",
+      "tools/build_hia_borrowed_import.py": "f3cd32d666191cc461541c0e4a77187cdca53a31c30aedcc01af45f04de47760",
       "tools/build_hia_borrowed_module_frontend.py": "748ab84ede7e41b9cd881c2030f65a8f4d10be98dcce99b9b60351fd57fe305e",
       "tools/build_hia_borrowed_module_linker.py": "e5efd8baf9b766914d50d2913279744d11d9f44c2ed02bd8456322c98dbd7fba",
       "tools/build_hia_borrowed_module_object.py": "914da7f9ac69c1010644ff4b35f1646ab9cc33febbfed82aea731deaafa67004",
@@ -3865,6 +3885,7 @@
       "tools/generate_hia_borrowed_cfg_module_frontend.py": "ea0355b514faf7abb7994a14a2843210de7745d9dbfaaeb489bc5e3bdff2b840",
       "tools/generate_hia_borrowed_cfg_module_linker.py": "cbd48790ddf68648bd4d3fe6279d100a50eaf7fbda44a2e32740964de2ea6888",
       "tools/generate_hia_borrowed_cfg_module_object.py": "6c9937a197f8f6a6d491fac315f76b62f6376b2d215a6d6258f14c8b0cc2d585",
+      "tools/generate_hia_borrowed_import.py": "7a358db4f9a813fae748bfd29001035adc2c6da4093017bd9c151eb2c281c213",
       "tools/generate_hia_borrowed_module_frontend.py": "f6907be1cde8c585105deae160026d8bac36ab102ddad762c4e24dbf485e2907",
       "tools/generate_hia_borrowed_module_linker.py": "62e66b2d2e362399ccc6161d83dd1f33458e50b0afabd16a8e355ac120ce0ff3",
       "tools/generate_hia_borrowed_module_object.py": "16833d498f1b13dd0467aa709390ca7818a70da85d2aba1ad0ee49a62fbb10c8",
@@ -4175,7 +4196,7 @@
       "tools/hia_selfhost_cli.py": "b81d8aa2406dde6943ad4ced4743de4f00e90102a830de7b35c6a13411b13730",
       "tools/hia_selfhost_cli_child.py": "c20b3805d3c3a20a6856c6d3fbd4f7142ca18779e8a6633483d83925bc6440d9",
       "tools/hia_selfhost_compiler_observation.py": "942a546780e401048511f0da768ac28ff154a5b92413f70cec728899afb1f758",
-      "tools/hia_selfhost_contract.py": "150cd2526f4337d5f99fe3a45f618174ee4ed0d038907f21ace911e64afbac0c",
+      "tools/hia_selfhost_contract.py": "821b11d1a2a47a34d96eb03e07463607814de9fb92b392b1691fee28667348e7",
       "tools/hia_selfhost_effects.py": "f4b0724bc8aa756e5a2e640bc25e7fd25bd8541512835cef6e161df519bf0a6d",
       "tools/hia_selfhost_exports.py": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
       "tools/hia_selfhost_exports_cases.py": "b69fb8182dae81995f7a532d59a8ff87014bfb0fb08f9f2c8afca1939b85da57",
