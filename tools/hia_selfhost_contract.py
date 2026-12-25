@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/qualify_hia_author_canonical_ast_api.py',
+    'tests/test_hia_author_canonical_ast.py',
+    'docs/HIA_NATIVE_AUTHOR_CANONICAL_AST_API.md',
     'hepta/hia_author_expression_plan.hepta',
     'tools/generate_hia_author_expression_plan.py',
     'tools/qualify_hia_author_expression_plan_api.py',
@@ -4663,6 +4666,20 @@ def support_contract(root=ROOT):
             'current_cold_qualification_inherited': False,
             'whole_delivery_qualified': False,
             'required_test_modules': ['tests.test_hia_local_pure_display_cli'],
+            'support_declaration_is_execution_evidence': False,
+        },
+        'native_author_canonical_ast_receipt_v1': {
+            'schema': 'hepta.hia.author-ast-canonical.v1', 'source': 'hepta/hia_author_canonical_ast.py',
+            'selection': 'separate explicit developer author canonical AST receipt with native totality, memo, expression, liveness, forwarding and fold',
+            'native_owners': ['unchanged native author totality, memo, expression, liveness, forwarding and fold'],
+            'retained_host_owners': ['mechanical complete tagged AST field and source-position custody', 'original full Core verification and exact executable manifest custody'],
+            'maximum_ast_depth': 128, 'maximum_nodes': 65536, 'maximum_sequence': 65536,
+            'maximum_string_utf8_bytes': 4096, 'maximum_canonical_record_bytes': 16777216,
+            'legacy_receipt_retained_separately': True, 'old_legacy_profile_normalized_or_retagged': False,
+            'ordinary_author_changed': False, 'prior_explicit_routes_changed': False, 'original_worker_registry_changed': False,
+            'runtime_effect_execution': False, 'user_program_admission_changed': False,
+            'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_author_canonical_ast'],
             'support_declaration_is_execution_evidence': False,
         },
         'native_author_expression_plan_v1': {
