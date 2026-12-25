@@ -22,7 +22,7 @@ if __package__ in {None, ""}:
 
 from hepta.hia_program import verify_program
 from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
-                                 UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT,
+                                 UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT,
                                  HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                  HIA_SOURCE_U32_SCALAR_CALL_LAYOUT)
 
@@ -60,7 +60,7 @@ def _snapshot(path):
 
 
 def check(source, object_path, image_path, output, *, foreign_extent=None, timeout_ms=15000,
-          expected_sha256=None, profile_version=1, artifact_layout=None):
+          expected_sha256=None, profile_version=1, artifact_layout=None, entry_symbol=None):
     destination = Path(output).absolute()
     destination.mkdir(parents=False, exist_ok=False)
     started = time.monotonic()
@@ -73,6 +73,8 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         "native_execution_observed": False, "adopted": False,
         "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
     }
+    if entry_symbol is not None:
+        report["entry_symbol"] = entry_symbol
     path = destination / "attempt.json"
 
     def save():
@@ -101,7 +103,14 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         checked = verify_program(snapshots["source"])
         (destination / "core.core.hepta").write_bytes(checked.canonical_bytes)
         functions = checked.as_dict()["functions"]
-        manifest = () if foreign_extent is None else ((functions[0]["name"], foreign_extent),)
+        entry = functions[0]["name"]
+        if artifact_layout == WORD64_CALL_LAYOUT:
+            if type(entry_symbol) is not str or not entry_symbol:
+                raise SafeCoreRejected("borrowed-call layout requires an explicit entry symbol")
+            entry = entry_symbol
+        elif entry_symbol is not None:
+            raise SafeCoreRejected("entry-symbol selection requires the borrowed-call layout")
+        manifest = () if foreign_extent is None else ((entry, foreign_extent),)
         validation = validate_safe_core_artifact(
             checked, snapshots["object"], snapshots["image"], foreign_buffer_exports=manifest,
             timeout_ms=timeout_ms, query_directory=destination / "queries", profile_version=profile_version,
@@ -135,11 +144,13 @@ def main(argv=None):
     parser.add_argument("--profile-version", type=int, choices=(1, 2, 3), default=1,
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
-    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                                      HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT),
-                        help="explicit bounded scalar-call ELF layout; requires --profile-version 2; "
+                        help="explicit bounded ELF layout; scalar calls require profile 2, "
+                             "borrowed word64 calls require profile 3, entry-symbol and foreign-extent; "
                              "HIA source layouts admit their explicit pure u8 or u32 primitive-v8 calls; "
                              "the static exit8 layout remains u8-only")
+    parser.add_argument("--entry-symbol", help="explicit borrowed-word64 call entry; invalid for other layouts")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")
     args = parser.parse_args(argv)
@@ -147,7 +158,7 @@ def main(argv=None):
             if getattr(args, kind + "_sha256") is not None}
     report = check(args.source, args.object_path, args.image_path, args.output,
                    foreign_extent=args.foreign_extent, timeout_ms=args.timeout_ms, expected_sha256=pins,
-                   profile_version=args.profile_version, artifact_layout=args.artifact_layout)
+                   profile_version=args.profile_version, artifact_layout=args.artifact_layout, entry_symbol=args.entry_symbol)
     print(json.dumps({"ok": report["ok"], "status": report["status"],
                       "output": str(Path(args.output).absolute()), "inputs": report["inputs"],
                       "error": report.get("error"), "elapsed_seconds": report["elapsed_seconds"]}, sort_keys=True))

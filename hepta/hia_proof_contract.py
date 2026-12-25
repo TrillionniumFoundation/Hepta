@@ -446,12 +446,15 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
     if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, WORD64_METHOD}:
         from .hia_safe_core import ASSUMPTIONS
-        _require(domain == (WORD64_DOMAIN if method == WORD64_METHOD else
+        from .hia_word64_proof import selected_domain, CALL_SERVICE_PROFILE
+        _require(domain == (selected_domain(evidence.get("service_profile")) if method == WORD64_METHOD else
                            SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else SAFE_CORE_DOMAIN),
                  "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
                            for index, statement in enumerate(ASSUMPTIONS))
-        if method == WORD64_METHOD:
+        if method == WORD64_METHOD and evidence.get("service_profile") == CALL_SERVICE_PROFILE:
+            assumptions.append(_item("agent_word64_call_projection", "This explicitly selected profile admits only primitive v9, two to four reachable straight-line functions and one unchanged borrowed range. Exact per-function signatures/effects and packed pointer/length transfers are rebound to the complete object/final ELF by an independent symbol/relocation decoder. Per-callee read/write authority and saved state are checked; recursion, branching calls, returned loans, owned memory and whole-language execution remain outside this proof."))
+        elif method == WORD64_METHOD:
             assumptions.append(_item("agent_word64_projection", "This explicitly selected profile admits only primitive v9, one unsigned acyclic function, at most one borrowed range and six ABI words, and the exact retained final shared ELF. The workload/context fix the foreign extent and identity; the model assumes live initialized caller bytes disjoint from the stack and exclusive mutable access. No owned-memory, selfhost-word, arbitrary-pointer or whole-language theorem is established."))
         elif method == SCALAR_CALL_METHOD:
             assumptions.append(_item("agent_scalar_call_projection", "This explicitly selected profile proves only the complete exported invocation of two to four reachable straight-line unsigned scalar functions, an acyclic call graph and an empty foreign manifest. It establishes no independent external callee ABI contract, resource or loop theorem. Other claims and the default single-function profile remain separate."))
@@ -544,6 +547,7 @@ def assumptions_document(result):
 
 
 def proof_contract_description():
+    from .hia_word64_proof import contract_description
     return {
         "schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING,
         "required_scope_fields": list(PROOF_FIELDS),
@@ -566,6 +570,7 @@ def proof_contract_description():
             "frozen_foreign_origin_required": True, "profile_version": 3,
             "core_schemas": ["hepta.hia.program.v9"], "producer_reemission_used": False,
             "whole_language_refinement": False, "proof_grants_execution_or_adoption": False},
+        "explicit_word64_call_native_refinement": contract_description(),
         "independent_selfhost_scalar_refinement": {"method": SELFHOST_SHARED_METHOD,
             "profile": SELFHOST_SHARED_SERVICE_PROFILE, "domain": SELFHOST_SHARED_DOMAIN,
             "retained_object_required": True, "producer_reemission_used": False,
