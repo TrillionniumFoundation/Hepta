@@ -1,0 +1,7 @@
+# W83 corrective remote provenance readback (evidence only)
+
+The original local publication readback (SHA256 0af2fcc912e555d8290d955673e9484d6d7838607bc4a4bef47712abd00c244f, 16643 bytes) is retained byte-exact as malformed historical evidence. It is not strict JSON: extra literal bytes 5c6e follow its closing object at byte 16641. It was not normalized, rewritten or accepted as a valid readback.
+
+A new, distinct strict JSON receipt (SHA256 d5eae70e3467745ff509e4b723f96dbe951da375cb704891a5e885325fd39ef9) records fresh read-only GitHub verification at the exact original #2324 immutable head 0f7b47a2537641981eadfe8d1af1cdbaf2882416 and tree 538f03be3566672c462870a6806f7896af4f3989, before this additive evidence publication. All 33 original additive files returned full bytes matching the retained original local source/metadata/archive slices, with exact mode and Git blob SHA; 24 returned ordered slices reconstruct 8,333,028 bytes, SHA256 654724ed72265be61d868c7bc00841a7ffef44fdcd27a5ad984b5034d04923f9. All 11903 original parent leaves remain unchanged, with zero deletions. The malformed historical receipt supplies no proof authority for the new byte comparison.
+
+This correction adds provenance only. No compiler/source change, new qualification, native execution, default change, or original evidence replacement. The original published W83 immutable source and evidence remain at the parent and are the basis of this new receipt.
