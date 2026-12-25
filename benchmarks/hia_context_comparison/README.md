@@ -488,3 +488,29 @@ bodies and refuses deliberately changed coefficients. These checks concern
 the function bodies. The experiment has no authority to update production
 slots. [verify_reports.py](verify_reports.py) recomputes the medians, balanced
 positions and all dependent-call final values from the retained measurements.
+
+### AArch64 word operations on Apple silicon
+
+Build a separate transfer directory with the pinned Hepta source and LLD
+used in the linked instruction study. Retain the printed index digest.
+
+```sh
+"$py" -I -B "$b/apple_word_pack.py" "$WORD" "$lld" "$out/word-test"
+```
+
+Copy this fresh directory to an Apple silicon Mac. With Xcode command line
+tools and Python available, use the digest recorded on the producer.
+
+```sh
+cd "$apple_copy"
+python3 -I -B run_apple_word.py "$index_sha256"
+```
+
+The [observer](run_apple_word.py) requires a clean directory and checks the
+transferred inputs. Each Mach-O object contains the same linked AArch64 text
+as the corresponding Linux test image. The test callback uses longjmp at
+the original trap observation address, outside that text. The C harness
+compares the loaded bytes, symbol distances, returned values or trap status
+and resulting memory. The same eight cases and 16,368 vectors as the
+emulator were checked on [macOS arm64](evidence/apple-hardware.json).
+This does not observe the actual abort handler or a Linux loader.
