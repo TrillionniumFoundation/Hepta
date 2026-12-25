@@ -1,0 +1,618 @@
+{
+  "author_records": [
+    {
+      "arguments": [
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      "elapsed_s": 2.7766817709998577,
+      "returncode": 0,
+      "stage": "catalog",
+      "stderr": "",
+      "stdout": "{\"catalog_sha256\": \"f8db4c9da2e5a2ee4d647df29bb145048e983423b2c846fa1cd25ecf2213e171\", \"tool_count\": 12, \"schema_count\": 24, \"check_count\": 436, \"claims\": {\"wire_schema_checks_passed\": true, \"runtime_tools_registered\": false, \"runtime_integration_tested\": false, \"direct_native_execution_tested\": false, \"agent_cold_start_tested\": false, \"net_optimization_gain_measured\": false}}\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_schema"
+      ],
+      "elapsed_s": 13.510819352999988,
+      "returncode": 0,
+      "stage": "core:agent_schema",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_pipeline"
+      ],
+      "elapsed_s": 0.3344471400000657,
+      "returncode": 0,
+      "stage": "core:core_workspace_pipeline",
+      "stderr": "",
+      "stdout": "core_workspace_pipeline_packer.hepta 22894\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_facts"
+      ],
+      "elapsed_s": 1.8649142530000518,
+      "returncode": 0,
+      "stage": "core:core_workspace_facts",
+      "stderr": "",
+      "stdout": "core_workspace_facts.hepta 195872\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_facts_cli"
+      ],
+      "elapsed_s": 0.2738648249999187,
+      "returncode": 0,
+      "stage": "core:core_workspace_facts_cli",
+      "stderr": "",
+      "stdout": "core_workspace_facts_packer.hepta 14276\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_materialize"
+      ],
+      "elapsed_s": 2.7308788830000594,
+      "returncode": 0,
+      "stage": "core:core_workspace_materialize",
+      "stderr": "",
+      "stdout": "core_workspace_materialize.hepta 362345\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_cli"
+      ],
+      "elapsed_s": 0.2726506009998957,
+      "returncode": 0,
+      "stage": "core:core_workspace_cli",
+      "stderr": "",
+      "stdout": "core_workspace_cli_packer.hepta 18011\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_capability_renaming"
+      ],
+      "elapsed_s": 0.5478405920000569,
+      "returncode": 0,
+      "stage": "core:capability_renaming",
+      "stderr": "",
+      "stdout": "capability_renaming.hepta 26706\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_module_graph"
+      ],
+      "elapsed_s": 0.4902461520000543,
+      "returncode": 0,
+      "stage": "core:core_module_graph",
+      "stderr": "",
+      "stdout": "core_module_graph.hepta 61190\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_scalar_module_object"
+      ],
+      "elapsed_s": 2.0952051550000306,
+      "returncode": 0,
+      "stage": "core:scalar_module_object",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/scalar_module_object.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_scalar_helper_module_object"
+      ],
+      "elapsed_s": 2.413356141000122,
+      "returncode": 0,
+      "stage": "core:scalar_helper_module_object",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/scalar_helper_module_object.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_scalar_helper_module_frontend"
+      ],
+      "elapsed_s": 1.461729385000126,
+      "returncode": 0,
+      "stage": "core:scalar_helper_module_frontend",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/scalar_helper_module_frontend.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_module_object"
+      ],
+      "elapsed_s": 2.611402051999903,
+      "returncode": 0,
+      "stage": "core:borrowed_module_object",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_module_object.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_module_frontend"
+      ],
+      "elapsed_s": 1.3027928060000704,
+      "returncode": 0,
+      "stage": "core:borrowed_module_frontend",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_module_frontend.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_module_linker"
+      ],
+      "elapsed_s": 1.5187772919998679,
+      "returncode": 0,
+      "stage": "core:borrowed_module_linker",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_module_linker.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_write_module_object"
+      ],
+      "elapsed_s": 1.8303890490001322,
+      "returncode": 0,
+      "stage": "core:borrowed_write_module_object",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_write_module_object.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_write_module_frontend"
+      ],
+      "elapsed_s": 1.7916240179999932,
+      "returncode": 0,
+      "stage": "core:borrowed_write_module_frontend",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_write_module_frontend.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_write_module_linker"
+      ],
+      "elapsed_s": 0.912122047000139,
+      "returncode": 0,
+      "stage": "core:borrowed_write_module_linker",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_write_module_linker.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_cfg_module_object"
+      ],
+      "elapsed_s": 2.1584559030000037,
+      "returncode": 0,
+      "stage": "core:borrowed_cfg_module_object",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_cfg_module_object.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_cfg_module_frontend"
+      ],
+      "elapsed_s": 1.522245693000059,
+      "returncode": 0,
+      "stage": "core:borrowed_cfg_module_frontend",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_borrowed_cfg_module_linker"
+      ],
+      "elapsed_s": 1.1197295160000067,
+      "returncode": 0,
+      "stage": "core:borrowed_cfg_module_linker",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/borrowed_cfg_module_linker.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_loan_module_object"
+      ],
+      "elapsed_s": 4.2668773350001175,
+      "returncode": 0,
+      "stage": "core:core_loan_module_object",
+      "stderr": "",
+      "stdout": "{\"path\": \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/core_loan_module_object.hepta\", \"bytes\": 453590, \"functions\": 120, \"blocks\": 1448, \"instructions\": 7643}\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_loan_module_linker"
+      ],
+      "elapsed_s": 0.9880606209999314,
+      "returncode": 0,
+      "stage": "core:core_loan_module_linker",
+      "stderr": "",
+      "stdout": "/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/examples/hia_bootstrap/core_loan_module_linker.hepta\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_json"
+      ],
+      "elapsed_s": 1.6467087779999474,
+      "returncode": 0,
+      "stage": "core:core_workspace_json",
+      "stderr": "",
+      "stdout": "core_workspace_json.hepta 263402\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_workspace_json_cli"
+      ],
+      "elapsed_s": 0.27323167999998077,
+      "returncode": 0,
+      "stage": "core:core_workspace_json_cli",
+      "stderr": "",
+      "stdout": "core_workspace_json_packer.hepta 14279\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_identity"
+      ],
+      "elapsed_s": 0.2414979919999496,
+      "returncode": 0,
+      "stage": "core:agent_identity",
+      "stderr": "",
+      "stdout": "agent_identity.hepta 9204\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_slice"
+      ],
+      "elapsed_s": 0.5823281849998239,
+      "returncode": 0,
+      "stage": "core:agent_slice",
+      "stderr": "",
+      "stdout": "agent_slice.hepta 66303\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_elf_linker"
+      ],
+      "elapsed_s": 0.7663072329999068,
+      "returncode": 0,
+      "stage": "core:elf_linker",
+      "stderr": "",
+      "stdout": "elf_static_linker.hepta 104019\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_native_filter"
+      ],
+      "elapsed_s": 0.276217294999924,
+      "returncode": 0,
+      "stage": "core:native_filter",
+      "stderr": "",
+      "stdout": "native_filter_packer.hepta 14265\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_json_cli"
+      ],
+      "elapsed_s": 0.2673314630001187,
+      "returncode": 0,
+      "stage": "core:core_json_cli",
+      "stderr": "",
+      "stdout": "core_json_cli_packer.hepta 17710\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_stdio"
+      ],
+      "elapsed_s": 0.4722491549998722,
+      "returncode": 0,
+      "stage": "core:agent_stdio",
+      "stderr": "",
+      "stdout": "agent_stdio_dispatch.hepta 37069\nagent_stdio_packer.hepta 35103\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_snapshot"
+      ],
+      "elapsed_s": 0.38049216199988223,
+      "returncode": 0,
+      "stage": "core:agent_snapshot",
+      "stderr": "",
+      "stdout": "agent_snapshot.hepta 19274\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_snapshot_json"
+      ],
+      "elapsed_s": 1.051370605999864,
+      "returncode": 0,
+      "stage": "core:agent_snapshot_json",
+      "stderr": "",
+      "stdout": "agent_snapshot_json.hepta 122106\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_snapshot_json_cli"
+      ],
+      "elapsed_s": 0.2550002979999135,
+      "returncode": 0,
+      "stage": "core:agent_snapshot_json_cli",
+      "stderr": "",
+      "stdout": "agent_snapshot_json_packer.hepta 14271\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_sha256_stream"
+      ],
+      "elapsed_s": 0.34751043800019943,
+      "returncode": 0,
+      "stage": "core:sha256_stream",
+      "stderr": "",
+      "stdout": "sha256_stream.hepta 33838\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_native_observer"
+      ],
+      "elapsed_s": 0.3612077020000015,
+      "returncode": 0,
+      "stage": "core:native_observer",
+      "stderr": "",
+      "stdout": "native_observer_packer.hepta 20355\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_sha256"
+      ],
+      "elapsed_s": 0.28484146699997837,
+      "returncode": 0,
+      "stage": "core:sha256",
+      "stderr": "",
+      "stdout": "sha256.hepta 24442\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_json_preflight"
+      ],
+      "elapsed_s": 0.5544194430001426,
+      "returncode": 0,
+      "stage": "core:json_preflight",
+      "stderr": "",
+      "stdout": "json_preflight.hepta 64011\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_json_decode"
+      ],
+      "elapsed_s": 0.6204636679999567,
+      "returncode": 0,
+      "stage": "core:json_decode",
+      "stderr": "",
+      "stdout": "json_decode.hepta 89441\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_json_source_positions"
+      ],
+      "elapsed_s": 0.7726971279998907,
+      "returncode": 0,
+      "stage": "core:json_source_positions",
+      "stderr": "",
+      "stdout": "json_source_positions.hepta 91578\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_source_diagnostic_selection"
+      ],
+      "elapsed_s": 0.6793859669999165,
+      "returncode": 0,
+      "stage": "core:source_diagnostic_selection",
+      "stderr": "",
+      "stdout": "source_diagnostic_selection.hepta 101574\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_source_map_identity"
+      ],
+      "elapsed_s": 0.2671220100000937,
+      "returncode": 0,
+      "stage": "core:source_map_identity",
+      "stderr": "",
+      "stdout": "source_map_identity.hepta 9717\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_json_canonical"
+      ],
+      "elapsed_s": 0.7217298670000218,
+      "returncode": 0,
+      "stage": "core:json_canonical",
+      "stderr": "",
+      "stdout": "json_canonical.hepta 113760\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_core_json_frontend"
+      ],
+      "elapsed_s": 1.2701755660000345,
+      "returncode": 0,
+      "stage": "core:core_json_frontend",
+      "stderr": "",
+      "stdout": "core_json_frontend.hepta 168602\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_assembly_v2_frontend"
+      ],
+      "elapsed_s": 0.6712762920001296,
+      "returncode": 0,
+      "stage": "core:assembly_v2_frontend",
+      "stderr": "",
+      "stdout": "assembly_v2_frontend.hepta 89839 1230\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_assembly_core_frontend"
+      ],
+      "elapsed_s": 1.9391357530000732,
+      "returncode": 0,
+      "stage": "core:assembly_core_frontend",
+      "stderr": "",
+      "stdout": "assembly_core_frontend.hepta 225637 3431\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_assembly_renderer"
+      ],
+      "elapsed_s": 1.2924733840000044,
+      "returncode": 0,
+      "stage": "core:assembly_renderer",
+      "stderr": "",
+      "stdout": "assembly_renderer.hepta 166326\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_selfhost"
+      ],
+      "elapsed_s": 3.8990774429998964,
+      "returncode": 0,
+      "stage": "core:selfhost",
+      "stderr": "",
+      "stdout": "{\"blocks\": 1520, \"bytes\": 468872, \"functions\": {\"account_nodes\": \"f44\", \"adjacent\": \"f28\", \"align8\": \"f42\", \"args\": \"f4\", \"bulk_buffer\": \"f49\", \"bulk_range_guard\": \"f48\", \"call_loan\": \"f106\", \"call_results\": \"f95\", \"cast_integer\": \"f89\", \"chain_bytes_drop\": \"f86\", \"chain_bytes_head\": \"f87\", \"chain_bytes_is_empty\": \"f88\", \"chain_bytes_pop\": \"f85\", \"chain_bytes_push\": \"f84\", \"chain_drop_call\": \"f80\", \"chain_drop_helper\": \"f81\", \"chain_instruction\": \"f83\", \"chain_store_transfer\": \"f82\", \"check_calls\": \"f12\", \"check_graph\": \"f11\", \"checked_integer\": \"f46\", \"cli_begin\": \"f107\", \"cli_finish\": \"f109\", \"cli_to\": \"f108\", \"compile\": \"f0\", \"copy_argument\": \"f16\", \"decimal\": \"f31\", \"define\": \"f8\", \"discover_blocks\": \"f119\", \"edge\": \"f5\", \"elf_begin\": \"f40\", \"elf_finish\": \"f41\", \"elf_section\": \"f43\", \"emit\": \"f25\", \"emit4\": \"f24\", \"emit8\": \"f23\", \"emit_bytes\": \"f45\", \"expect\": \"f27\", \"explicit_trap\": \"f102\", \"export_loader_hook\": \"f124\", \"export_wrapper\": \"f122\", \"exports_finish\": \"f123\", \"fail\": \"f35\", \"fix_all\": \"f22\", \"frame\": \"f15\", \"function_start\": \"f14\", \"get\": \"f37\", \"guard_failure\": \"f110\", \"identifier\": \"f111\", \"instruction\": \"f6\", \"instruction_ahead\": \"f117\", \"instruction_effects\": \"f92\", \"integer_type\": \"f96\", \"integer_width\": \"f99\", \"is_word\": \"f32\", \"keyword\": \"f33\", \"load_var\": \"f17\", \"loan_access\": \"f52\", \"loan_ancestor\": \"f53\", \"loan_argument\": \"f60\", \"loan_borrow\": \"f56\", \"loan_call\": \"f58\", \"loan_finish\": \"f57\", \"loan_incoming\": \"f59\", \"loan_live\": \"f51\", \"loan_operation\": \"f54\", \"loan_produce\": \"f55\", \"loan_transfer\": \"f61\", \"lookup_identifier\": \"f113\", \"match\": \"f34\", \"mem\": \"f20\", \"next_token\": \"f30\", \"normalize\": \"f19\", \"operation\": \"f7\", \"operation_dispatch\": \"f50\", \"owned_allocate_libc\": \"f74\", \"owned_branch\": \"f70\", \"owned_define_outputs\": \"f69\", \"owned_drop_libc\": \"f75\", \"owned_elf_finish\": \"f79\", \"owned_elf_relocations\": \"f78\", \"owned_immediate\": \"f72\", \"owned_import\": \"f73\", \"owned_instruction\": \"f77\", \"owned_move_buffer\": \"f76\", \"owned_patch\": \"f71\", \"owned_read_outputs\": \"f68\", \"owner_call_consume\": \"f65\", \"owner_consume\": \"f64\", \"owner_free\": \"f62\", \"owner_produce\": \"f63\", \"owner_type\": \"f67\", \"parse_block\": \"f3\", \"parse_effects\": \"f90\", \"parse_function\": \"f1\", \"parse_params\": \"f2\", \"put\": \"f36\", \"read_block_name\": \"f118\", \"read_exports\": \"f120\", \"read_function_name\": \"f114\", \"read_result_types\": \"f93\", \"read_return_loans\": \"f103\", \"read_type\": \"f10\", \"read_value_name\": \"f116\", \"relocation\": \"f21\", \"require_effects\": \"f91\", \"reserved_function\": \"f115\", \"resource_type\": \"f66\", \"return_results\": \"f94\", \"returned_consume\": \"f105\", \"returned_loan\": \"f104\", \"same_identifier\": \"f112\", \"scalar_literal\": \"f100\", \"scalar_type\": \"f98\", \"select_scalar\": \"f47\", \"separated\": \"f29\", \"signed_integer\": \"f101\", \"signed_type\": \"f97\", \"state_get32\": \"f39\", \"state_put32\": \"f38\", \"store_var\": \"f18\", \"validate_exports\": \"f121\", \"variable\": \"f9\", \"word_memory\": \"f125\", \"wrapper\": \"f13\", \"write4\": \"f26\"}, \"operations\": 8057}\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_selfhost_keyword_modules"
+      ],
+      "elapsed_s": 5.128070697000112,
+      "returncode": 0,
+      "stage": "core:selfhost_keyword_modules",
+      "stderr": "",
+      "stdout": "{\"initializer\": {\"blocks\": 13, \"functions\": 8, \"instructions\": 1713, \"maximum_SSA_names_per_function\": 319, \"path\": \"examples/hia_bootstrap/selfhost_keyword_table.hepta\", \"source_bytes\": 74163, \"source_sha256\": \"a7c653feddfef6c797d59568b6a23933987f0bbc515dc4e0c432d8dea31e22f2\"}, \"packer\": {\"blocks\": 49, \"functions\": 10, \"instructions\": 790, \"maximum_SSA_names_per_function\": 356, \"path\": \"examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta\", \"source_bytes\": 37681, \"source_sha256\": \"d9e42e487538a1084fde57e73afe31b521864a522c549934993fccc3b74c1d41\"}, \"semantic\": {\"blocks\": 1509, \"functions\": 126, \"instructions\": 7615, \"maximum_SSA_names_per_function\": 869, \"path\": \"examples/hia_bootstrap/selfhost_keyword_core.hepta\", \"source_bytes\": 452203, \"source_sha256\": \"d11de980c66837a99f2fd8328b7ba4ad505c31d08f0cab6a035e9b79cfd9a942\"}, \"table\": {\"bytes\": 5536, \"end\": 1022128, \"keyword_count\": 103, \"length_policy\": 32, \"start\": 1016592, \"table_sha256\": \"c49153eae25e4397b3f3e8bab1a89b99f36b0d79274e1193aec19261faac49ff\"}}\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_binary64"
+      ],
+      "elapsed_s": 0.597647914999925,
+      "returncode": 0,
+      "stage": "core:agent_binary64",
+      "stderr": "",
+      "stdout": "agent_binary64.hepta 43375\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_agent_data_json"
+      ],
+      "elapsed_s": 0.7722381269998095,
+      "returncode": 0,
+      "stage": "core:agent_data_json",
+      "stderr": "",
+      "stdout": "agent_data_json.hepta 95503\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_instruction_policy"
+      ],
+      "elapsed_s": 0.6958010739999736,
+      "returncode": 0,
+      "stage": "core:instruction_policy",
+      "stderr": "",
+      "stdout": "instruction_policy.hepta 103163\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_program_shape"
+      ],
+      "elapsed_s": 1.5109144289999676,
+      "returncode": 0,
+      "stage": "core:program_shape",
+      "stderr": "",
+      "stdout": "program_shape.hepta 214150\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_function_shape"
+      ],
+      "elapsed_s": 1.6087639260001652,
+      "returncode": 0,
+      "stage": "core:function_shape",
+      "stderr": "",
+      "stdout": "function_shape.hepta 203583\n"
+    },
+    {
+      "arguments": [
+        "-m",
+        "tools.generate_hia_artifact_publication"
+      ],
+      "elapsed_s": 0.19199944299998606,
+      "returncode": 1,
+      "stage": "core:artifact_publication",
+      "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 464, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 460, in main\n    for name,source in [('artifact_publication_policy',POLICY_SOURCE),('artifact_publication_packer',packer_source())]:\n                                                                                                     ^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 431, in packer_source\n    prefix,holes=template()\n                 ^^^^^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 413, in template\n    subprocess.run(['as','--64',str(ROOT/'tools/hia_artifact_publication_syscalls.S'),'-o',str(obj)],check=True,capture_output=True)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: 'as'\n",
+      "stdout": ""
+    }
+  ],
+  "error": {
+    "message": "original author failed: core:artifact_publication\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 464, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 460, in main\n    for name,source in [('artifact_publication_policy',POLICY_SOURCE),('artifact_publication_packer',packer_source())]:\n                                                                                                     ^^^^^^^^^^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 431, in packer_source\n    prefix,holes=template()\n                 ^^^^^^^^^^\n  File \"/workspace/scratch/686d2b155c4e/hia-wave18-seven-author-package/tmp/hia-derived-source-0b79dq47/source/tools/generate_hia_artifact_publication.py\", line 413, in template\n    subprocess.run(['as','--64',str(ROOT/'tools/hia_artifact_publication_syscalls.S'),'-o',str(obj)],check=True,capture_output=True)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 548, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 1026, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py\", line 1955, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: 'as'\n",
+    "type": "ValueError"
+  },
+  "formal_qualified": false,
+  "mode": "check",
+  "native_execution_qualified": false,
+  "release_qualified": false,
+  "schema": "hepta.hia.derived-source-refresh.v1",
+  "status": "FAILED"
+}
