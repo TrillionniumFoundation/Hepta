@@ -1,0 +1,11 @@
+--- first/delta/hepta/hia_original_author_totality_projection_native.py
++++ r2/delta/hepta/hia_original_author_totality_projection_native.py
+@@ -186,7 +186,7 @@
+         witness_by_coordinate={(*ref[0],ref[1]):ids[oid]for oid,(_,ref)in self.strong.items()}
+         for row in self.binding_records:row['independent_old_witness_id']=witness_by_coordinate[tuple(row['coordinate'])]
+         require(ast.dump(module,include_attributes=False).encode()==before and old._admit(self.old_manifest,self.old_digest)==(self.oldraw,self.oldimage),'original module/admitted input changed')
+-        receipt={'schema':'hepta.hia.author-totality-plan.v1','status':'SCOPED_NATIVE_AUTHOR_TOTALITY','manifest_sha256':sha(self.oldraw),'source_sha256':old.SOURCE_SHA256,'core_sha256':old.CORE_SHA256,'image_sha256':old.IMAGE_SHA256,'compiler_sha256':old.COMPILER_SHA256,'historical_cold_sha256':old.HISTORICAL_COLD_SHA256,'module_ast_sha256':sha(before),'frame_sha256':sha(packet),'frame_bytes':len(packet),'node_count':n,'child_refs':e,'identifier_count':m,'result_sha256':sha(actual),'workspace_sha256':sha(workspace),'native_return':status,'actual_membership':sorted(total),'actual_flags_counts':{str(k):flags.count(k)for k in (0,1,2,4,8,16)},'fixed_point_rounds':rounds,'native_entry_observed':True,'hosted_totality_recomputed':False,'matching_current_cold':False,'runtime_authority':False}
++        receipt={'schema':'hepta.hia.author-totality-plan.v1','status':'SCOPED_NATIVE_AUTHOR_TOTALITY','manifest_sha256':sha(self.oldraw),'source_sha256':old.SOURCE_SHA256,'core_sha256':old.CORE_SHA256,'image_sha256':old.IMAGE_SHA256,'compiler_sha256':old.COMPILER_SHA256,'historical_cold_sha256':old.HISTORICAL_COLD_SHA256,'module_ast_sha256':sha(before),'frame_sha256':sha(packet),'frame_bytes':len(packet),'node_count':n,'child_refs':e,'identifier_count':m,'result_sha256':sha(actual),'workspace_sha256':sha(workspace),'native_return':status,'actual_membership':sorted(total),'actual_flags_counts':{str(k):flags.count(k)for k in (0,1,2,4,8,16)},'fixed_point_rounds':rounds,'native_entry_observed':True,'hosted_totality_recomputed':False,'matching_current_cold':False,'default_changed':False,'runtime_authority':False}
+         self.old_receipt=receipt;self.phase='witnessed'
+         return total,flags,self.binding,receipt
+     def receipt(self):
