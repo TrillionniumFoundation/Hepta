@@ -2422,6 +2422,41 @@ def document_native_totality_liveness_forwarding_fold(*, totality_manifest, tota
     return folded,names,{**totality_receipt,'selected_builder_expression_queries':queries,'raw_author_core_sha256':checked_raw.sha256},live_receipts,forward_receipt,fold_receipt
 
 
+def document_native_totality_memo_liveness_forwarding_fold(*, totality_manifest, totality_manifest_sha256,
+        memo_manifest, memo_manifest_sha256, liveness_manifest, liveness_manifest_sha256,
+        forward_manifest, forward_manifest_sha256, fold_manifest, fold_manifest_sha256):
+    """Explicit developer author AST/memo/Core chain, not ordinary default."""
+    from hepta.hia_author_totality_native import plan_author_scalar_totality, _admit as admit_totality
+    from hepta.hia_author_cache_native import AuthorMemoImage, make_memo_author_builder, _admit as admit_memo
+    from hepta.hia_author_liveness_native import _admit as admit_liveness
+    from hepta.hia_author_forwarding_native import compact_authoring_cfg_native_forwarding, _admit as admit_forwarding
+    from hepta.hia_author_constant_fold_native import fold_authoring_constants_native, _admit as admit_fold
+    from hepta.hia_program import verify_program
+    admit_totality(totality_manifest,totality_manifest_sha256)
+    admit_memo(memo_manifest,memo_manifest_sha256)
+    admit_liveness(liveness_manifest,liveness_manifest_sha256)
+    admit_forwarding(forward_manifest,forward_manifest_sha256)
+    admit_fold(fold_manifest,fold_manifest_sha256)
+    module=ast.parse(source_program())
+    native_total,flags,bindings,totality_receipt=plan_author_scalar_totality(module,manifest=totality_manifest,manifest_sha256=totality_manifest_sha256)
+    queries=[]
+    def expression_predicate(builder,expression):
+        if builder.total_calls!=native_total or id(expression) not in bindings:raise ValueError("native author totality expression binding differs")
+        index=bindings[id(expression)];decision=flags[index-1]==1;queries.append({"node":index,"expression_total":decision});return decision
+    nodes=module.body;names=_source_function_names(nodes);sigs={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes};functions=[]
+    memo=AuthorMemoImage(manifest=memo_manifest,manifest_sha256=memo_manifest_sha256)
+    with memo:
+        NativeMemoBuilder=make_memo_author_builder(Builder,memo,expression_predicate)
+        for n in nodes:
+            b=NativeMemoBuilder(n,names,sigs,native_total);b.statements(n.body)
+            functions.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns], 'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
+    memo_receipt=memo.receipt()
+    raw={'schema':AUTHORING_SCHEMA,'module':'selfhost','functions':functions};checked_raw=verify_program(raw)
+    compact,live_receipts,forward_receipt=compact_authoring_cfg_native_forwarding(raw,liveness_manifest=liveness_manifest,liveness_manifest_sha256=liveness_manifest_sha256,forward_manifest=forward_manifest,forward_manifest_sha256=forward_manifest_sha256)
+    folded,fold_receipt=fold_authoring_constants_native(compact,manifest=fold_manifest,manifest_sha256=fold_manifest_sha256)
+    return folded,names,{**totality_receipt,'selected_builder_expression_queries':queries,'raw_author_core_sha256':checked_raw.sha256},memo_receipt,live_receipts,forward_receipt,fold_receipt
+
+
 def main():
     doc,names=document()
     output=ROOT/'examples/hia_bootstrap/selfhost.hepta'
