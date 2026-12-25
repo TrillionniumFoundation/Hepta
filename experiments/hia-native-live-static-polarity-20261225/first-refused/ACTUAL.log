@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "<workspace>/hia-static-branch-polarity-live-prep/qualify_live_polarity.py", line 72, in <module>
+    result=gen.document_native_original_author_source_envelope_operation_json_verify_bytes_polarity(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/hia-static-branch-polarity-live-prep/overlay/tools/generate_hia_selfhost.py", line 2905, in document_native_original_author_source_envelope_operation_json_verify_bytes_polarity
+    return document_original_source_layout_envelope_operation_json_verify_bytes_polarity(sys.modules[__name__],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/hia-static-branch-polarity-live-prep/overlay/hepta/hia_original_author_source_envelope_native.py", line 134, in document_original_source_layout_envelope_operation_json_verify_bytes_polarity
+    return _document_original_source_layout_envelope(**locals(),verify_selected_bytes=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/hia-static-branch-polarity-live-prep/overlay/hepta/hia_original_author_source_envelope_native.py", line 29, in _document_original_source_layout_envelope
+    admit_residual(residual_manifest,residual_manifest_sha256);admit_action(action_manifest,action_manifest_sha256);admit_layout(layout_manifest,layout_manifest_sha256);admit_join(join_manifest,join_manifest_sha256);admit_totality(totality_manifest,totality_manifest_sha256);admit_memo(memo_manifest,memo_manifest_sha256);admit_expression(expression_manifest,expression_manifest_sha256);admit_liveness(liveness_manifest,liveness_manifest_sha256);admit_forward(forward_manifest,forward_manifest_sha256);admit_fold(fold_manifest,fold_manifest_sha256)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>/hia-static-branch-polarity-live-prep/overlay/hepta/hia_author_residual_expression_native.py", line 28, in _admit
+    require(sha(regular_bytes(SOURCE,1<<20))==SOURCE_SHA256,'source identity differs')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-wave41-extracted/hia_core-0.3.0/hepta/hia_native_admission_io.py", line 302, in regular_bytes
+    return _ADMISSION.regular_bytes(path, limit)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-wave41-extracted/hia_core-0.3.0/hepta/hia_native_admission_io.py", line 252, in regular_bytes
+    descriptor = self._ops[_OPEN](path, _OPEN_FLAGS)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<workspace>/hia-static-branch-polarity-live-prep/overlay/hepta/hia_author_residual_expression.hepta'
