@@ -1,0 +1,124 @@
+{
+  "no_budget_tick_equivalence_claim": true,
+  "original_f37_exact_callee_body": {
+    "blocks": [
+      {
+        "id": "b0",
+        "ops": [
+          {
+            "args": [
+              "v1"
+            ],
+            "attrs": {
+              "mode": "wrap"
+            },
+            "op": "int.cast",
+            "out": [
+              {
+                "name": "v2",
+                "type": "usize"
+              }
+            ]
+          },
+          {
+            "args": [
+              "v0",
+              "v2"
+            ],
+            "attrs": {},
+            "op": "buffer.load.u64.le",
+            "out": [
+              {
+                "name": "v3",
+                "type": "u64"
+              }
+            ]
+          }
+        ],
+        "params": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "term": {
+          "op": "ret",
+          "values": [
+            "v3"
+          ]
+        }
+      }
+    ],
+    "effects": [
+      "read",
+      "write",
+      "trap"
+    ],
+    "entry": "b0",
+    "name": "f37",
+    "params": [
+      {
+        "name": "v0",
+        "type": "mutbuf"
+      },
+      {
+        "name": "v1",
+        "type": "u64"
+      }
+    ],
+    "returns": [
+      "u64"
+    ]
+  },
+  "pure_normalization": "exact immutable operand identities; only total scalar operations normalized, u64 and usize unsigned 64-bit aliases; original f37 call expands to exact same single checked word read; other effects and checked operations remain ordered",
+  "selected_functions": [
+    {
+      "blocks": 14,
+      "effect_events": 15,
+      "function": "f4",
+      "normalized_sha256": "7a901fc93b3de07c4ad3c736bf1c1e7f931d3150e1820e37e84975607d0290b5"
+    },
+    {
+      "blocks": 64,
+      "effect_events": 125,
+      "function": "f6",
+      "normalized_sha256": "1b4be5b4b190df528ced9bdb1cc1d9f04d028ce8e176f95c7afb768e2bb6d28c"
+    },
+    {
+      "blocks": 10,
+      "effect_events": 15,
+      "function": "f8",
+      "normalized_sha256": "5f008d3aee223838f966a640cf2a9dc643a5efc47864036748d317c7f289211f"
+    },
+    {
+      "blocks": 13,
+      "effect_events": 9,
+      "function": "f9",
+      "normalized_sha256": "7e9b00c278ce71fa59bacc72005df9388660c9b9e0b36da9510b7d611fcf8a44"
+    },
+    {
+      "blocks": 9,
+      "effect_events": 8,
+      "function": "f17",
+      "normalized_sha256": "945a3f5df3cb01752ca7905af70943d2ab3c397c2f6551791ea3e2d2d8b2c528"
+    },
+    {
+      "blocks": 7,
+      "effect_events": 7,
+      "function": "f27",
+      "normalized_sha256": "4f4acf37a4809edb2edeb5f159088a764dff7d291a229a18e29575478a70880f"
+    },
+    {
+      "blocks": 3,
+      "effect_events": 3,
+      "function": "f91",
+      "normalized_sha256": "1f8c4fee6debf231612cf6362d3b9ab4d637fbd180ad21fbb6e66127d95d818f"
+    }
+  ],
+  "status": "PASS_INDEPENDENT_CORE_EFFECT_AND_OPERAND_NORMALIZATION",
+  "unchanged_nonselected_functions": 119
+}
