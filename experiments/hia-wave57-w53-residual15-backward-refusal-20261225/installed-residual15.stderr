@@ -1,0 +1,41 @@
+Traceback (most recent call last):
+  File "<EXTRACTED>/hia_core-0.3.0/tools/qualify_hia_author_residual_expression_live.py", line 228, in <module>
+    try:result=gen.document_native_original_author_source_layout_branch_residual(**args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXTRACTED>/hia_core-0.3.0/tools/generate_hia_selfhost.py", line 2839, in document_native_original_author_source_layout_branch_residual
+    return document_original_source_layout_branch_residual(sys.modules[__name__],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_original_author_source_layout_native.py", line 24, in document_original_source_layout_branch_residual
+    return _document_original_source_layout(_branch_edges=True,**locals())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_original_author_source_layout_native.py", line 81, in _document_original_source_layout
+    b=Builder(n,names,sig,members);b.statements(n.body);fs.append({'name':names[n.name],'params':[b.param(x) for x in b.params],'returns':[b.returns],'effects':['read','write','trap'],'entry':'b0','blocks':b.blocks})
+                                   ^^^^^^^^^^^^^^^^^^^^
+  File "<EXTRACTED>/hia_core-0.3.0/tools/generate_hia_selfhost.py", line 2090, in statements
+    self.block,self.env=body,be; self.statements(s.body)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<EXTRACTED>/hia_core-0.3.0/tools/generate_hia_selfhost.py", line 2087, in statements
+    cond=self.expr(s.test); head=self.block; he=dict(self.env)
+         ^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_expression_plan_native.py", line 73, in expr
+    else:return super().expr(e)
+                ^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 116, in expr
+    action,value,typ,count=owner.plan(self,e)
+                           ^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 56, in plan
+    result,_,_=self.plan_with_output(builder,e)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 81, in plan_with_output
+    decision=builder.total_scalar_expression(e)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_cache_native.py", line 102, in total_scalar_expression
+    return expression_predicate(self,e)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_original_author_source_layout_native.py", line 59, in predicate
+    require(builder.total_calls==members and id(e) in bindings,'native author totality expression binding differs');idx=bindings[id(e)];decision=flags[idx-1]==1;queries.append({'node':idx,'expression_total':decision});return decision
+                                                                                                                                                                                                                          ^^^^^^^^^^^^^^^
+  File "<EXTRACTED>/hia_core-0.3.0/tools/qualify_hia_author_residual_expression_live.py", line 151, in pred_trace
+    assert caller.f_code.co_filename==residual_file and caller.f_code.co_name=='plan' and stack
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

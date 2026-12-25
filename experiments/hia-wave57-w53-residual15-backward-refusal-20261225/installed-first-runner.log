@@ -1,0 +1,18 @@
+installed canonical-312 0
+installed canonical-314 0
+installed seven 0
+installed ingress-312 0
+installed ingress-314 0
+installed eight 0
+installed branch 0
+installed compose13 0
+installed compose14 0
+installed statement15 0
+installed residual15 1
+Traceback (most recent call last):
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/prep/run-wave53-developer-routes.py", line 26, in <module>
+    run('residual15',p312,R/'tools/qualify_hia_author_residual_expression_live.py','--root',R,'--package',P,'--map5',MAP5,'--map6',M,'--join',J,'--layout',LM,'--lex',LEX,'--module-header',HDR,'--prior14',PRIOR14,'--prior-statement',ORACLE,'--prior-capture',RESCAP,'--v2-rows',V2,'--residual-manifest',RA,'--output',out/'residual15')
+  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/prep/run-wave53-developer-routes.py", line 14, in run
+    rec.append({'label':label,'exit':proc.returncode,'logs':logs});(out/'processes.json').write_text(json.dumps(rec,indent=2)+'\n');print(mode,label,proc.returncode,flush=True);assert proc.returncode==0,(label,proc.stderr[-2500:])
+                                                                                                                                                                                        ^^^^^^^^^^^^^^^^^^
+AssertionError: ('residual15', b'hia-wave53-extracted/hia_core-0.3.0/tools/generate_hia_selfhost.py", line 2087, in statements\n    cond=self.expr(s.test); head=self.block; he=dict(self.env)\n         ^^^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_expression_plan_native.py", line 73, in expr\n    else:return super().expr(e)\n                ^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 116, in expr\n    action,value,typ,count=owner.plan(self,e)\n                           ^^^^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 56, in plan\n    result,_,_=self.plan_with_output(builder,e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_residual_expression_native.py", line 81, in plan_with_output\n    decision=builder.total_scalar_expression(e)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_author_cache_native.py", line 102, in total_scalar_expression\n    return expression_predicate(self,e)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<WORKSPACE>/hia-wave53-joint-flat-native-author-package-prep/sdist-wheel/installed/hepta/hia_original_author_source_layout_native.py", line 59, in predicate\n    require(builder.total_calls==members and id(e) in bindings,\'native author totality expression binding differs\');idx=bindings[id(e)];decision=flags[idx-1]==1;queries.append({\'node\':idx,\'expression_total\':decision});return decision\n                                                                                                                                                                                                                          ^^^^^^^^^^^^^^^\n  File "<EXTRACTED>/hia_core-0.3.0/tools/qualify_hia_author_residual_expression_live.py", line 151, in pred_trace\n    assert caller.f_code.co_filename==residual_file and caller.f_code.co_name==\'plan\' and stack\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n')

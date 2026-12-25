@@ -2898,6 +2898,51 @@ def document_native_original_author_source_envelope_operation_json_verify_bytes(
         source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
 
 
+
+def document_native_original_author_source_envelope_operation_json_verify_bytes_polarity(**manifest_pins):
+    """Explicit original-source immutable native byte composition plus static short-circuit role owner."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_envelope_native import document_original_source_layout_envelope_operation_json_verify_bytes_polarity
+    return document_original_source_layout_envelope_operation_json_verify_bytes_polarity(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+def document_native_original_flat_author_final(**manifest_pins):
+    """Explicit developer-only closed flat original author and native final byte output."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_flat_final_native import document_original_flat_author_final_native
+    return document_original_flat_author_final_native(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+
+def document_native_original_author_source_envelope_operation_json_verify_bytes_return_v2(**manifest_pins):
+    """Explicit existing expression owner v2, both native byte producers and original immutable verification."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_envelope_native import document_original_source_layout_envelope_operation_json_verify_bytes_return_v2
+    return document_original_source_layout_envelope_operation_json_verify_bytes_return_v2(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+def document_native_original_author_source_envelope_operation_json_verify_bytes_polarity_return_v2_graph(**manifest_pins):
+    """Explicit closed flat original source, v2 return, polarity and native typed graph."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_source_envelope_native import document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph
+    return document_original_source_layout_envelope_operation_json_verify_bytes_polarity_return_v2_graph(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
+def document_native_original_flat_author_final_v2_graph(**manifest_pins):
+    """Explicit closed flat v2 polarity live graph, final bytes and presentation developer route."""
+    if not __debug__:
+        raise ValueError('original author native route requires active assertions')
+    from hepta.hia_original_author_flat_final_native import document_original_flat_author_final_v2_graph_native
+    return document_original_flat_author_final_v2_graph_native(sys.modules[__name__],
+        source=source_program(byte_word_io=False).encode('ascii'),**manifest_pins)
+
+
 def main():
     doc,names=document()
     output=ROOT/'examples/hia_bootstrap/selfhost.hepta'

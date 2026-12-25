@@ -56,7 +56,7 @@ def _invoke(image,frame,cap,workspace,manifest_sha256):
     if source!=frame:raise ValueError("author liveness immutable input changed")
     return status,output,work
 
-def _plan_verified_function(function,*,manifest,manifest_sha256):
+def _plan_verified_function(function,*,manifest,manifest_sha256,_observe=None):
     """Pure selected plan on an already verified built-in author function.
     Caller retains original complete verification before/after any application.
     No raw submitted source, runtime selection, verification or fallback.
@@ -80,6 +80,7 @@ def _plan_verified_function(function,*,manifest,manifest_sha256):
         'frame_sha256':_sha(frame),'result_sha256':_sha(output[:status]),'workspace_sha256':_sha(work),
         'parameter_slots':n,'direct_uses':u,'backward_arcs':m,'live_slots':sum(len(v) for v in keep.values()),
         'native_entry_observed':True,'independent_reachability_witness_checked':True,'hosted_fixed_point_recomputed':False,'default_changed':False,'runtime_authority':False}
+    if _observe is not None:_observe(frame,output[:status],output,work,dict(receipt))
     return keep,receipt
 
 def plan_author_liveness(program,*,function,manifest,manifest_sha256):

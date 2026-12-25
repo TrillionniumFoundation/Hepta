@@ -1,0 +1,45 @@
+tools/qualify_hia_author_residual_expression_live.py SHA256 183138990c4e34df10ef4f4052c2d7aa726d8904b6f9fcba0d9b0325157c542c
+143:  if event=='return':
+144:   e=frame.f_locals['e'];idx=frame.f_locals['idx'];ref=expr_map[id(e)]
+145:   assert idx==ref['totality_node'] and type(arg) is bool and arg==(ref['actual_native_flag']==1)
+146:   caller=frame.f_back.f_back
+147:   q={'node':idx,'expression_total':arg,'classifier_direct_statement_query':caller.f_code is stmt_code}
+148:   coordinate=len(query_order);query_order.append(q)
+149:   if q['classifier_direct_statement_query']:direct_statement+=1
+150:   else:
+151:    assert caller.f_code.co_filename==residual_file and caller.f_code.co_name=='plan' and stack
+152:    rec=visits[stack[-1]];assert rec['kind']=='BoolOp' and rec['node_identity']==id(e)
+153:    assert not rec['query_coordinates']
+154:    rec['query_coordinates'].append(coordinate);nonclassifier.append({'coordinate':coordinate,'expression_visit':rec['coordinate'],'expression_ref':ref,**q})
+155:  return pred_trace
+
+hepta/hia_author_residual_expression_native.py SHA256 095f75b5ba920120e4f25d61441b66cdbe1617f51b0297b9209164e3bac783e9
+55:     def plan(self,builder,e):
+56:         result,_,_=self.plan_with_output(builder,e)
+57:         return result
+58:     def plan_with_output(self,builder,e):
+59:         """Actual current invocation bytes and immutable original descriptor binding."""
+60: 
+61:         require(self._owner is not None and id(e) in self.receiver['refs'],'live actual native descriptor required')
+62:         fn,stmt,node,nodes,desc,token=self.receiver['refs'][id(e)]
+63:         require(fn==builder.node.name and len(desc)==256 and len(token)==32,'actual original descriptor scope differs')
+64:         kind=struct.unpack_from('<Q',desc)[0];total=self.totality_bindings[id(e)]
+65:         flag=2;key=0;ids={};env=[]
+66:         # Neutral complete ordered input, including aliases. This binding is
+67:         # local to the frame and never mutates existing layout-owner identities.
+68:         for name,(value,typ) in builder.env.items():
+69:             require(name not in ids,'duplicate env key')
+70:             ids[name]=len(ids)+1;env.append((ids[name],slot(value),TYPES[typ]))
+71:         if kind==1:
+72:             span=struct.unpack_from('<Q',token,8)[0]
+73:             start,end=span&0xffffffff,span>>32
+74:             name=self.receiver['source'][start:end].decode('ascii')
+75:             require(name==e.id,'native lexical name/materialized identity mismatch')
+76:             if name not in ids:ids[name]=len(ids)+1
+77:             key=ids[name]
+78:         elif kind==5:
+79:             # Exact original native totality owner query, once. Merely relay
+80:             # its actual flag; the new native leaf chooses the static action.
+81:             decision=builder.total_scalar_expression(e)
+82:             require(type(decision) is bool and int(decision)==self.totality_flags[total-1],'native totality binding differs')
+83:             flag=int(decision)

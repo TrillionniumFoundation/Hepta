@@ -49,7 +49,7 @@ def _invoke(owner,image,packet,cap,workspace):
     if source!=packet:raise ValueError('author fold immutable input changed')
     return status,output,work
 
-def fold_authoring_constants_native(document,*,manifest,manifest_sha256):
+def _fold_authoring_constants_native(document,*,manifest,manifest_sha256,_observe=None):
     """Pure explicit developer author transformation, not an input optimizer.
 
     Original full verification before and after; no hosted fold or fallback.
@@ -79,8 +79,18 @@ def fold_authoring_constants_native(document,*,manifest,manifest_sha256):
                     raise ValueError('selected author fold result geometry differs')
                 actual=output[:size];out,counts=apply(b,names,records,actual);f['blocks'][i]=out
                 receipts.append({'function':f['name'],'block':b['id'],'frame_sha256':_sha(packet),'result_sha256':_sha(actual),'workspace_sha256':_sha(workspace),'native_return':status,'counts':counts})
+                if _observe is not None:_observe(packet,actual,output,workspace,{**receipts[-1],'counts':dict(counts)})
     finally:owner._mapping.close()
     final=verify_program(result)
     if _admit(manifest,manifest_sha256)!=(raw,image):raise ValueError('author fold admission changed during execution')
     receipt={'schema':'hepta.hia.author-constant-fold-plan.v1','status':'SCOPED_NATIVE_AUTHOR_CONSTANT_FOLD','manifest_sha256':_sha(raw),'source_sha256':SOURCE_SHA256,'image_sha256':IMAGE_SHA256,'core_sha256':CORE_SHA256,'compiler_sha256':COMPILER_SHA256,'historical_cold_sha256':HISTORICAL_COLD_SHA256,'input_program_sha256':checked.sha256,'output_program_sha256':final.sha256,'actual_native_blocks':len(receipts),'blocks':receipts,'native_entry_observed':True,'hosted_fold_recomputed':False,'matching_current_cold':False,'default_changed':False,'runtime_authority':False}
     return result,receipt
+
+def fold_authoring_constants_native(document,*,manifest,manifest_sha256):
+    """Pure explicit developer author transformation, not an input optimizer.
+
+    Original full verification before and after; no hosted fold or fallback.
+    The pinned image was a historical B3 development build, not current admission.
+    Caller receives the result and complete block decision receipt or an error.
+    """
+    return _fold_authoring_constants_native(document,manifest=manifest,manifest_sha256=manifest_sha256)
