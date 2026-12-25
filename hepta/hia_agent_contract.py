@@ -9,15 +9,18 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 import math
+import os
 from pathlib import Path
 import re
 
 from .hia_agent_store import AgentRejected, reject, wire, _agent_resource_path
+from .hia_macos_scalar_profile import CATALOG_FILE as ORDINARY_CATALOG_FILE
 
 VERSION = "hepta.hia.agent-native.v1"
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json")
 DISCOVERY_FILES = (
+    "HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json",
     "HIA_LANGUAGE_REGISTRY.json", "HIA_LANGUAGE_REGISTRY.md", "HIA_MCP_SCHEMA_PROJECTION.json", "HIA_MODULE_INTERFACES.md", "HIA_MODULE_PACKAGES.md", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md",
     "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md",
     "HIA_AGENT_NATIVE_TOOL_CATALOG.json", "HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md",
@@ -252,19 +255,62 @@ OBJECT_VALIDATION_FILES = (
 )
 
 
-def catalog():
-    data = CATALOG_PATH.read_bytes()
+def _catalog_filename(execution_mode):
+    if execution_mode is None:
+        return "HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    from .hia_macos_scalar_profile import MODE
+    if type(execution_mode) is not str or execution_mode != MODE:
+        raise ValueError("unsupported explicit execution catalog mode")
+    return ORDINARY_CATALOG_FILE
+
+
+def catalog(*, execution_mode=None):
+    filename = _catalog_filename(execution_mode)
+    path = CATALOG_PATH if execution_mode is None else _agent_resource_path("docs/" + filename)
+    data = path.read_bytes()
     value = json.loads(data)
+    if execution_mode is not None:
+        from .hia_macos_scalar_profile import declaration
+        capability = declaration()
+        if (value.get("execution_mode") != execution_mode
+                or value.get("execution_declaration") != capability
+                or [tool["name"] for tool in value["tools"]] != capability["agent"]["catalog_tools"]):
+            raise ValueError("explicit execution catalog differs from its implementation declaration")
     for tool in value["tools"]:
         check_vocabulary(tool["inputSchema"])
         check_vocabulary(tool["outputSchema"])
     return value, sha256(data).hexdigest()
 
 
-def installation_manifest():
-    """Hash actual installed source bytes, never infer a clean Git commit."""
+def _installed_python_sources(root):
+    """Enumerate Python identity bytes without swallowing directory failures.
+
+    Root _data resources are hashed separately. Match the original rglob
+    selection of Python paths, including leaf symlinks and matching directory
+    names, without traversing directory symlinks.
+    """
+    paths = []
+    pending = [root]
+    while pending:
+        parent = pending.pop()
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if parent == root and entry.name == "_data":
+                    continue
+                path = parent / entry.name
+                directory = entry.is_dir(follow_symlinks=False)
+                if Path(entry.name).match("*.py"):
+                    paths.append(path)
+                if directory:
+                    pending.append(path)
+    return sorted(paths)
+
+
+def installation_manifest(*, execution_mode=None):
+    """Hash actual installed bytes and the explicitly named catalog, never infer a mode."""
+    catalog_filename = _catalog_filename(execution_mode)
     entries = {}
-    for path in sorted((ROOT / "hepta").rglob("*.py")):
+    for path in _installed_python_sources(ROOT / "hepta"):
         if path.relative_to(ROOT / "hepta").parts[0] == "_data":
             continue  # Explicit build assets below are data, never Python modules.
         entries[str(path.relative_to(ROOT))] = sha256(path.read_bytes()).hexdigest()
@@ -305,11 +351,19 @@ def installation_manifest():
     if scalar_execution is not None and producer is not None:
         raise ValueError("scalar-call execution cannot mix producer identities")
     direct_backend = _implementation_hash() if producer is None else None
+    from .hia_macos_scalar_scope import selected_macos_scalar_execution
+    macos_execution = selected_macos_scalar_execution()
+    from .hia_macos_scalar_profile import MODE as MACOS_EXECUTION_MODE
+    if macos_execution is not None and execution_mode != MACOS_EXECUTION_MODE:
+        raise ValueError("ordinary Mac installation requires its explicit catalog mode")
+    if execution_mode == MACOS_EXECUTION_MODE and (producer is not None or scalar_execution is not None):
+        raise ValueError("ordinary Mac execution cannot mix other producer identities")
     return {"worker_sha256": worker_sha256,
-            "backend_sha256": (backend_identity(worker_sha256, direct_backend) if scalar_execution is not None else
+            "backend_sha256": (macos_execution.backend_identity(worker_sha256, direct_backend) if macos_execution is not None else
+                               backend_identity(worker_sha256, direct_backend) if scalar_execution is not None else
                                direct_backend if producer is None else
                                producer.backend_identity(worker_sha256)),
-            "catalog_sha256": entries["docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"],
+            "catalog_sha256": entries["docs/" + catalog_filename],
             **native_helpers_identity()}
 
 

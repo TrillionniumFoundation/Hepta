@@ -294,6 +294,13 @@ class HIAAgentService:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
     def __init__(self, state_root, *, artifact_roots=()):
+        from .hia_macos_scalar_scope import selected_macos_scalar_execution
+        self._macos = None
+        macos = selected_macos_scalar_execution()
+        if macos is not None:
+            from .hia_macos_scalar_agent import MacOSScalarAgent
+            self._macos = MacOSScalarAgent(self, state_root, artifact_roots, macos)
+            return
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
         from .hia_scalar_call_execution_scope import selected_scalar_call_execution
@@ -342,6 +349,8 @@ class HIAAgentService:
             raise
 
     def close(self):
+        if self._macos is not None:
+            return self._macos.close()
         try:
             if self._candidate_budget is not None:
                 self._candidate_budget.close()
@@ -1090,6 +1099,8 @@ class HIAAgentService:
                 "details_artifact": details}}
 
     def call(self, tool, arguments):
+        if self._macos is not None:
+            return self._macos.call(tool, arguments)
         from .hia_compiler_producer import selected_compiler_producer
         if (selected_compiler_producer() is not self.producer or
                 selected_hosted_scalar_producer() is not self.hosted_scalar or
@@ -3317,6 +3328,10 @@ class HIAAgentService:
         snapshot, present = self._reference_slot_snapshot_with_presence(slot)
         return snapshot, present, None
 
+    def _hia_scalar_slot(self, args):
+        reject("E_HIA_UNSUPPORTED", "ordinary scalar operations require the explicitly selected execution mode",
+               retry_action="choose_supported_profile")
+
     def _hia_slot_status(self, args):
         # The same read transaction captures row presence and any native entry
         # receipt; a second query must not reinterpret an earlier snapshot.
@@ -3489,6 +3504,8 @@ class HIAAgentService:
         return current, artifact
 
     def acquire_slot(self, target_slot):
+        if self._macos is not None:
+            return self._macos.acquire_slot(target_slot)
         """Pin the observed active generation for a real future native call."""
         self._reject_hosted_execution()
         with self.store.transaction():
@@ -3525,6 +3542,8 @@ class HIAAgentService:
                 "artifact": decode_data(row["artifact"])}
 
     def invoke_lease(self, lease, function, arguments):
+        if self._macos is not None:
+            return self._macos.invoke_lease(lease, function, arguments)
         self._reject_hosted_execution()
         from .hia_agent_runner import run_native_batch
         from .hia_agent_buffers import validate_arguments
@@ -3574,6 +3593,8 @@ class HIAAgentService:
                 "termination_confirmed": result["termination_confirmed"], **external}
 
     def release_slot(self, lease):
+        if self._macos is not None:
+            return self._macos.release_slot(lease)
         self._reject_hosted_execution()
         with self.store.transaction():
             if self._slot_ledger is not None:

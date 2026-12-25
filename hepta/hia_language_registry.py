@@ -22,13 +22,16 @@ def typed_workspace_input_formats():
     return list(INPUT_FORMATS)
 
 
-def mcp_schema_projection():
-    """Preserve every installed application schema and transport declaration."""
+def mcp_schema_projection(*, execution_mode=None):
+    """Project the complete explicitly selected catalog; None preserves the native contract."""
     from .hia_agent_contract import catalog
-    value, digest = catalog()
-    return _json_value({"schema": "hepta.hia.mcp-schema-projection.v1",
+    value, digest = catalog(execution_mode=execution_mode)
+    result = {"schema": "hepta.hia.mcp-schema-projection.v1",
         "catalog_schema": value["schema"], "catalog_sha256": digest,
-        "tools": value["tools"], "transport": value["transport"]})
+        "tools": value["tools"], "transport": value["transport"]}
+    if execution_mode is not None:
+        result["execution_mode"] = execution_mode
+    return _json_value(result)
 
 
 def _import_formats(tools):
@@ -202,6 +205,12 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     })
 
 
+def ordinary_execution_modes():
+    """Project the finite implementation declaration; no admission or execution."""
+    from .hia_macos_scalar_profile import declaration
+    return [declaration()]
+
+
 def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
@@ -225,6 +234,9 @@ def language_registry():
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
         "build_profiles": build_profiles(), "module_interfaces": modules,
+        "ordinary_execution_modes": ordinary_execution_modes(),
+        "ordinary_execution_catalogs": {mode["execution_mode"]: mcp_schema_projection(
+            execution_mode=mode["execution_mode"]) for mode in ordinary_execution_modes()},
         "module_build_profiles": module_build_profile_registry(),
         "core_source_maps": core_source_map_profile(),
         "module_packages": module_package_profile(),
@@ -270,6 +282,11 @@ def render_language_reference():
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Explicit ordinary execution modes", "",
+              "| Mode | Target | Contract |", "| --- | --- | --- |"]
+    for mode in data["ordinary_execution_modes"]:
+        encoded = json.dumps(mode, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + mode["execution_mode"] + " | " + mode["target"] + " | " + encoded + " |")
     lines += ["", "## Original JSON Core positions", "",
         "The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. "
         "Function, block and value IDs retain their structural paths, including duplicate "
@@ -390,7 +407,13 @@ def render_language_reference():
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",
-        ", ".join(data["mcp"]["tool_names"]), "", "## Machine plans", "",
+        ", ".join(data["mcp"]["tool_names"]), "",
+        "Each explicit ordinary mode has a separate complete catalog and digest; "
+        "the default native catalog and its private ordinals remain unchanged.", "",
+        "| Explicit mode | Declared tools |", "| --- | --- |"]
+    for mode, projection in data["ordinary_execution_catalogs"].items():
+        lines.append("| " + mode + " | " + ", ".join(tool["name"] for tool in projection["tools"]) + " |")
+    lines += ["", "## Machine plans", "",
         "Portable Core contains no physical-register or layout selection. Explicit "
         "target-bound machine plans are checked separately. Current x86-64 register "
         "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "

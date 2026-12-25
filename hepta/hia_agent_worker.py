@@ -39,6 +39,10 @@ def main(argv=None):
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
     parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
+    from .hia_language_registry import ordinary_execution_modes
+    parser.add_argument("--execution-mode", choices=tuple(row["execution_mode"] for row in ordinary_execution_modes()))
+    parser.add_argument("--macos-clang")
+    parser.add_argument("--macos-sdk")
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
         JSON_CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILES, CORE_NATIVE_OWNER_PROFILES,
@@ -106,6 +110,20 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        if args.execution_mode is not None or args.macos_clang is not None or args.macos_sdk is not None:
+            if not all(type(value) is str and value for value in (args.execution_mode, args.macos_clang, args.macos_sdk)):
+                raise ValueError("ordinary Mac execution requires explicit mode, clang and SDK")
+            other = (args.scalar_call_execution_profile, args.native_helpers_manifest,
+                args.expected_native_helpers_sha256, args.selfhost_compiler_manifest,
+                args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("ordinary Mac execution is exclusive with all other producers and helpers")
+            from .hia_macos_scalar_scope import macos_scalar_execution_scope
+            with macos_scalar_execution_scope(args.execution_mode, clang=args.macos_clang, sdk=args.macos_sdk):
+                return _reference_run(parser, args)
         if args.scalar_call_execution_profile is not None:
             other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
@@ -258,7 +276,7 @@ def _run(parser, args):
 
 
 def _reference_run(parser, args):
-    identities = installation_manifest()
+    identities = installation_manifest(execution_mode=args.execution_mode)
     if args.installation_manifest:
         if args.request_json_stdin:
             parser.error("manifest read and request execution are distinct modes")
@@ -299,12 +317,21 @@ def _reference_run(parser, args):
                 raise AgentRejected("E_HIA_WORKER_TOOL", "invalid worker tool name")
         from .hia_agent_service import HIAAgentService
         service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
+        primary = None
         try:
             service_entered = True
             response = service.call(request["tool"], request["arguments"])
+        except BaseException as error:
+            primary = error
+            raise
         finally:
-            service.close()
-        after = installation_manifest()
+            try:
+                service.close()
+            except BaseException as close_error:
+                if primary is None:
+                    raise
+                primary.add_note("Worker service close also failed: " + repr(close_error))
+        after = installation_manifest(execution_mode=args.execution_mode)
         if after != identities:
             identities = after
             raise AgentRejected("E_HIA_IMPLEMENTATION_STALE", "installed source changed during operation; observe original job", retry_action="observe_original")
