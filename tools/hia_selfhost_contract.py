@@ -117,6 +117,7 @@ SOURCE_FILES = (
     'tests/test_hia_authoring_cfg_review.py',
     'docs/HIA_SAFE_CORE_WORD_MEMORY_V3.md',
     'tests/test_hia_safe_core_word_memory.py',
+    'tests/test_hia_safe_core_word_calls.py',
     'docs/HIA_SAFE_CORE_SCALAR_CALLS_V1.md',
     'docs/HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md',
     'tests/test_hia_safe_core_calls.py',
