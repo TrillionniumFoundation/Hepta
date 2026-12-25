@@ -1,0 +1,159 @@
+{
+  "actual_historical_image_sha256": "f2cd7ffc2da587208fe71a56caeafa15c19fcafce77f50633d0df399fd09b493",
+  "actual_native_controls": 58,
+  "actual_native_differential_total": 45110,
+  "model_assumptions": [
+    "existing allocated SSA slots are in [1,next-1] where relevant; alias IDs allowed",
+    "ordered env keys unique within one packet; immutable disjoint input/output/workspace during native call",
+    "control and cap validation precede every output store in source algorithm; manually inspected source mapping, not machine-code proof",
+    "lookup scans prefix; existence and uniqueness established by full prevalidation; no unbounded original Builder claim"
+  ],
+  "not_claimed": [
+    "verified HIA machine-code implementation",
+    "general compiler semantic correctness",
+    "proof of actual runtime memory non-aliasing",
+    "whole native author or current cold admission",
+    "default or Agent changes"
+  ],
+  "queries": [
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "input_extent_exact_max",
+      "smtlib_sha256": "c64763711d4b26fe9fac0363ed01b5e9ba65c998bf01ca4baa9ab0c878f840e6"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "environment_row_last_byte_in_extent",
+      "smtlib_sha256": "b8953b4defc3cfbb0384457a53f9b8c990fb5dd20d3b09a6ddc24bd3a431eb1e"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "request_key_last_byte_in_extent",
+      "smtlib_sha256": "424344d3ece91bd151b5da967efbcecc0af61a71291a478dd65303e9f3c460e9"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "output_extent_exact_max",
+      "smtlib_sha256": "b90a31439a76f71e96bc637a561d8326f2bb8f7443260cbbddd4a36c4a6da248"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "output_header_range",
+      "smtlib_sha256": "9baad7a8bf2acfa6bc35dd6e4404775996b119c79ed962a20ee3310782557bd8"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "output_row_last_byte_in_extent",
+      "smtlib_sha256": "e1713404fd733cd79f21a6d92b21d66b178d6227be5cf747c9c76e41db6f0f49"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_counter_and_block_range",
+      "smtlib_sha256": "b5b31077d60f2a3704ba432b23755eb121bad28d27959725ff18d0d69d5d7571"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_allocated_id_bounded",
+      "smtlib_sha256": "e2d3d0710ffa82de186eb3f6e19d2418437cf07988e00634dd22467241e643ee"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_unique_ids",
+      "smtlib_sha256": "1104d262baae644380d8ab1c336fce5fe117898c8a377ad2383acf604489972b"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_disjoint_from_all_prior_live_slots",
+      "smtlib_sha256": "bbc9652c62c64918d089f6f06638e0b954f9e9c751b33eca3c01f17b0d800907"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_empty_at_exhaustion_does_not_advance_slot",
+      "smtlib_sha256": "6cba4b0e51808352cfdea170c76f9bc879c215a64f00aa62bf7a808d24a26d79"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "fresh_nonempty_at_exhaustion_impossible",
+      "smtlib_sha256": "d973573470f5270bf9026e43e394e78edb74186bb66b0fc2bca2cbd492a24a73"
+    },
+    {
+      "actual_z3_result": "sat",
+      "expected": "sat",
+      "logic": "QF_BV",
+      "query": "fresh_empty_exact_boundary_is_feasible",
+      "smtlib_sha256": "a1330103d1465ddee6b4bd4832f954a4fc59121649b565b59a368a416ab53ea6"
+    },
+    {
+      "actual_z3_result": "sat",
+      "expected": "sat",
+      "logic": "QF_BV",
+      "query": "fresh_maximum_environment_exact_boundary_is_feasible",
+      "smtlib_sha256": "2d5e562cd0804cd9a54fb2392506a6b72f092dfcab0120c71155b4f2cd87434c"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_BV",
+      "query": "value_success_next_slot_no_overflow",
+      "smtlib_sha256": "9f76c9d7b1d89fb13e13e0a05d2b49bca8d17ba271ba14f267d0778964e1b568"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "AUFLIA",
+      "query": "lookup_loop_prefix_step",
+      "smtlib_sha256": "23f169f6b672e67bf2f202eccc0ff9bba5ce64267c0619112f8ad5f2262ef417"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_AUFLIA",
+      "query": "lookup_unique_matching_row",
+      "smtlib_sha256": "1e0f6a7fdd90ba6109bddc8b4433b481a9d1e744904c5687ba80b1d092436c68"
+    },
+    {
+      "actual_z3_result": "unsat",
+      "expected": "unsat",
+      "logic": "QF_AUFLIA",
+      "query": "lookup_exact_selected_slot_type",
+      "smtlib_sha256": "de51e8614d7c872af45d0c72211695aa173d27bdb96c7f0ab86d3b4a5b384e15"
+    },
+    {
+      "actual_z3_result": "sat",
+      "expected": "sat",
+      "logic": "QF_AUFLIA",
+      "query": "jump_repeat_key_valid_witness",
+      "smtlib_sha256": "9a76a7334bceb23b6188a9e819603dac15a45544f1ef2979118cffdf01b711c0"
+    }
+  ],
+  "query_count": 19,
+  "sat_sanity_witness_queries": 3,
+  "source_sha256": "c880231148a462e561ee77a120b1058a83161432d189039a54bbbbebe02dd2f2",
+  "status": "PASS_ABSTRACT_SMT_OBLIGATIONS_ONLY",
+  "unsat_proof_queries": 16,
+  "z3_version": "4.13.3.0"
+}
