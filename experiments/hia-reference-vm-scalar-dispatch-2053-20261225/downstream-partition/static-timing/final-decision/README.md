@@ -1,0 +1,5 @@
+# Complete #2119 frozen isolated static screening: no adoption
+
+All 16 actual predeclared arms reached complete original owner exit0/ECHILD, with exact full canonical/refusal quality and counts (32,228 compiler; 44,125 exports). All eight predetermined same-host pairs were valid; each terminal's complete raw archive is independently byte/mode/hash verified and published remotely. No owner rerun or threshold change. The first compiler B2 prelaunch publication transient was repaired before actual launch.
+
+Frozen compiler wall savings: -0.257504575, +0.251965987, +0.241371368, -1.924714395 seconds; geometric wall 1.122538116 and CPU 1.121447678. Exports: +0.798028125, +0.211044456, -0.122852447, -0.604676005 seconds; geometric wall 0.989700639 and CPU 0.989211211. Both scopes independently fail every paired minimum of ≥1 second (0/4 each), both geometric ratios exceed .95. The actual frozen decision is NO_PERFORMANCE_ADOPTION. Baseline retained; no full reference follow-on timing or matching cold suggested from this negative static screen. No runtime/native execution, default/admission changes, or full HIA rewrite claim.
