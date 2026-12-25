@@ -1,0 +1,13 @@
+    while i < size:
+        value = byte(s, begin + i)
+        if i < 8:
+            a = a | (value << (i * 8))
+        else:
+            if i < 16:
+                b = b | (value << ((i - 8) * 8))
+            else:
+                if i < 24:
+                    c = c | (value << ((i - 16) * 8))
+                else:
+                    d = d | (value << ((i - 24) * 8))
+        i = i + 1

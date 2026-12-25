@@ -1,0 +1,19 @@
+    limit = choose(size < 8, size, 8)
+    while i < limit:
+        value = byte(s, begin + i)
+        a = a | (value << (i * 8))
+        i = i + 1
+    limit = choose(size < 16, size, 16)
+    while i < limit:
+        value = byte(s, begin + i)
+        b = b | (value << ((i - 8) * 8))
+        i = i + 1
+    limit = choose(size < 24, size, 24)
+    while i < limit:
+        value = byte(s, begin + i)
+        c = c | (value << ((i - 16) * 8))
+        i = i + 1
+    while i < size:
+        value = byte(s, begin + i)
+        d = d | (value << ((i - 24) * 8))
+        i = i + 1
