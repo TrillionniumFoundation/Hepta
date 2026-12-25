@@ -223,7 +223,8 @@ def language_registry():
     from .hia_optimization import optimization_profiles, optimized_direct_build_profile
     from .hia_schema import schema_registry
     from .hia_core_upgrade import migration_declaration
-    from .hia_safe_core_discovery import scalar_call_validation_description
+    from .hia_safe_core_discovery import (scalar_call_validation_description,
+        borrowed_word64_validation_description)
     from .hia_module_package import module_package_profile
     tools = mcp_schema_projection()
     grammar = assembly_language_profile()
@@ -245,7 +246,8 @@ def language_registry():
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
         "optimized_direct_build": optimized_direct_build_profile(),
-        "machine_proof_profiles": [scalar_call_validation_description()],
+        "machine_proof_profiles": [scalar_call_validation_description(),
+                                   borrowed_word64_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
             "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],

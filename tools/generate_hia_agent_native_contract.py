@@ -19,6 +19,7 @@ from jsonschema import Draft202012Validator, ValidationError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
 from hepta.hia_core_upgrade import migration_change_schemas
+from hepta.hia_word64_proof import METHOD as WORD64_METHOD
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -270,7 +271,7 @@ PROOF_CHECKER = obj({
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
-                   'independent_scalar_call_supplied_elf_validation',
+                   'independent_scalar_call_supplied_elf_validation', WORD64_METHOD,
                    'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',

@@ -1,4 +1,4 @@
-"""Discover the scalar-call checker and any explicitly issued Agent profile.
+"""Discover bounded machine checkers and any explicitly issued Agent profiles.
 
 Without an issued Agent profile this describes only the library/checkout
 checker. Discovery never invokes a solver, compiler, loader or native image.
@@ -90,5 +90,95 @@ def scalar_call_validation_description(*, agent_profile=None):
             remaining_tool_integration=("Resources, loops, recursive calls, independently callable internal "
                 "callee contracts and changed v8/v9 call-program equivalence remain outside this profile. "
                 "The default single-function validation profile and default objective remain unchanged."),
+        )
+    return result
+
+
+def borrowed_word64_validation_description(*, agent_profile=None):
+    """Project the existing single-function v3 checker and explicit Agent selection.
+
+    Discovery exposes a supported profile; only an issued profile reference can
+    select it for an operation. Neither form is a proof or execution authority.
+    """
+    from copy import deepcopy
+    from .hia_program_native import TARGET
+    from .hia_word64_proof import CHECKER, METHOD, PROPERTY, SERVICE_PROFILE, profile_body
+    declared = profile_body({})
+    result = {
+        "schema": "hepta.hia.safe-core.borrowed-word64.discovery.v1",
+        "artifact_profile": declared["artifact_profile"],
+        "target": TARGET,
+        "available_via_hia_verify": False,
+        "available_via_python_api": True,
+        "available_via_source_tree_cli": True,
+        "proof_receipt_consumable_via_hia_evaluate_or_hia_adopt": False,
+        "execution_authority_granted": False,
+        "whole_language_soundness_proved": False,
+        "selection": {"profile_version": declared["profile_version"], "artifact_layout": None},
+        "scope": {
+            "core_schemas": deepcopy(declared["core_schemas"]),
+            "primitive_core_required": declared["primitive_core_required"],
+            "functions": declared["limits"]["functions"],
+            "acyclic_cfg_required": True,
+            "value_types": deepcopy(declared["value_types"]),
+            "borrowed_types": deepcopy(declared["borrowed_types"]),
+            "operations": deepcopy(declared["operations"]),
+            "word_memory_operations": deepcopy(declared["word_memory_operations"]),
+            "allowed_declared_effects": ["read", "write", "trap"],
+            "terminators": ["ret", "trap", "jump", "branch"],
+            "entry_abi": "SysV AMD64: at most six argument words; a borrowed range occupies pointer and length",
+            "borrowed_result_abi": "exactly one u32 result; no returned pointer or owned resource",
+            "foreign_origin": declared["foreign_origin"],
+            "proved_subject": "complete invocation of the exact supplied object/final shared ELF and primitive v9 Core",
+        },
+        "limits": deepcopy(declared["limits"]),
+        "property": PROPERTY,
+        "conditional_word_claims": deepcopy(declared["conditional_word_claims"]),
+        "obligations": deepcopy(declared["obligations"]),
+        "assumptions": deepcopy(declared["assumptions"]),
+        "unproved_obligations": deepcopy(declared["unproved_obligations"]),
+        "excluded": ["owned memory", "calls", "multiple functions", "loops", "signed integers",
+                     "floating point", "SIMD", "concurrency", "selfhost lowering",
+                     "arbitrary caller pointer provenance or liveness"],
+        "agent_integration": {
+            "implemented": True, "method": METHOD, "service_profile": SERVICE_PROFILE,
+            "profile_manifest_key": "validation_word64", "explicit_issued_selection_required": True,
+            "default_validation_profile_changed": declared["default_validation_profile_changed"],
+            "availability_source": "the selected service's issued profiles and profile_manifests",
+        },
+        "checker": {
+            "name": CHECKER, "source_identity": _checker_source_identity(),
+            "producer_reemission_used": declared["producer_reemission_used"],
+            "required_solver": {"name": "Z3", "version": PINNED_Z3_VERSION},
+        },
+        "python_api": {
+            "module": CHECKER.rsplit(".", 1)[0], "callable": CHECKER.rsplit(".", 1)[1],
+            "positional_inputs": ["original_core", "object_bytes", "final_bytes"],
+            "required_keyword_arguments": {"profile_version": declared["profile_version"]},
+            "borrowed_input_keyword": "foreign_buffer_exports",
+            "inputs": "exact primitive v9 Core and supplied object/final shared ELF; explicit foreign extent when borrowed",
+        },
+        "source_tree_cli": {
+            "requires_source_checkout": True,
+            "argv_template": ["python3", "-B", "tools/check_hia_safe_core.py",
+                "--source", "<source.core.hepta>", "--object", "<candidate.o>",
+                "--image", "<candidate.so>", "--profile-version", str(declared["profile_version"]),
+                "--output", "<new-output-directory>"],
+            "borrowed_arguments": ["--foreign-extent", "<explicit maximum caller buffer bytes>"],
+            "successful_status": "smt_validated_not_executed",
+        },
+        "receipt_consumption": declared["receipt_consumption"],
+        "remaining_scope": "Owned memory, calls, loops, selfhost lowering and universal hardware or language soundness remain outside this profile.",
+    }
+    if agent_profile is not None:
+        result.update(
+            available_via_hia_verify=True,
+            proof_receipt_consumable_via_hia_evaluate_or_hia_adopt=True,
+            agent_method=METHOD, agent_service_profile=SERVICE_PROFILE,
+            agent_validation_profile=deepcopy(agent_profile),
+            hia_verify_selection={"validation_profile": deepcopy(agent_profile),
+                                  "claims": deepcopy(declared["claims"]),
+                                  "subject_kind": declared["subject_kind"],
+                                  "base_program": declared["base_program"]},
         )
     return result
