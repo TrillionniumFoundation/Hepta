@@ -1,0 +1,689 @@
+{
+  "source_commit": "2d54df019b453015e5fc5f20a87fea4bb3aa42a1",
+  "source_pr": 1979,
+  "scope": "Existing numeric data readback and descriptive stability only; no native execution, new timings, code generation, production, or universal performance claim.",
+  "ratios_direction": "other arm CPU time / HIA candidate CPU time; >1 favors candidate",
+  "campaigns": 16,
+  "original_timed_byte_calls": 1099392000,
+  "original_timing_rows": 1056,
+  "paired_ratios_recomputed": 768,
+  "summary": {
+    "baselines": {
+      "campaign_count": 8,
+      "timed_byte_calls": 471168000,
+      "original_rows": 288,
+      "comparisons": {
+        "cpp": {
+          "winning_campaigns": 0,
+          "losing_campaigns": 8,
+          "geom_campaign_medians": 0.9289489386500709,
+          "round_wins": 21,
+          "round_losses": 75,
+          "by_split": {
+            "calibration": {
+              "winning_campaigns": 0,
+              "losing_campaigns": 4,
+              "geom_campaign_medians": 0.9413274206683976
+            },
+            "heldout": {
+              "winning_campaigns": 0,
+              "losing_campaigns": 4,
+              "geom_campaign_medians": 0.9167332340179265
+            }
+          }
+        },
+        "rust": {
+          "winning_campaigns": 8,
+          "losing_campaigns": 0,
+          "geom_campaign_medians": 1.1248083631763637,
+          "round_wins": 87,
+          "round_losses": 9,
+          "by_split": {
+            "calibration": {
+              "winning_campaigns": 4,
+              "losing_campaigns": 0,
+              "geom_campaign_medians": 1.114075850110666
+            },
+            "heldout": {
+              "winning_campaigns": 4,
+              "losing_campaigns": 0,
+              "geom_campaign_medians": 1.1356442685170973
+            }
+          }
+        }
+      },
+      "simultaneous_rounds": {
+        "wins": 20,
+        "losses": 8,
+        "mixed_or_tied": 68
+      },
+      "simultaneous_winning_campaigns": 0,
+      "simultaneous_losing_campaigns": 0
+    },
+    "layout": {
+      "campaign_count": 8,
+      "timed_byte_calls": 628224000,
+      "original_rows": 768,
+      "comparisons": {
+        "prior": {
+          "winning_campaigns": 6,
+          "losing_campaigns": 2,
+          "geom_campaign_medians": 1.0370778718706282,
+          "round_wins": 109,
+          "round_losses": 83,
+          "by_split": {
+            "calibration": {
+              "winning_campaigns": 3,
+              "losing_campaigns": 1,
+              "geom_campaign_medians": 1.0539136693157205
+            },
+            "heldout": {
+              "winning_campaigns": 3,
+              "losing_campaigns": 1,
+              "geom_campaign_medians": 1.0205110187270134
+            }
+          }
+        },
+        "cpp": {
+          "winning_campaigns": 3,
+          "losing_campaigns": 5,
+          "geom_campaign_medians": 0.9897482796435374,
+          "round_wins": 96,
+          "round_losses": 96,
+          "by_split": {
+            "calibration": {
+              "winning_campaigns": 2,
+              "losing_campaigns": 2,
+              "geom_campaign_medians": 1.0042521242897506
+            },
+            "heldout": {
+              "winning_campaigns": 1,
+              "losing_campaigns": 3,
+              "geom_campaign_medians": 0.9754539058109112
+            }
+          }
+        },
+        "rust": {
+          "winning_campaigns": 8,
+          "losing_campaigns": 0,
+          "geom_campaign_medians": 1.2599000762525883,
+          "round_wins": 137,
+          "round_losses": 55,
+          "by_split": {
+            "calibration": {
+              "winning_campaigns": 4,
+              "losing_campaigns": 0,
+              "geom_campaign_medians": 1.284983392837596
+            },
+            "heldout": {
+              "winning_campaigns": 4,
+              "losing_campaigns": 0,
+              "geom_campaign_medians": 1.235306394611044
+            }
+          }
+        }
+      },
+      "simultaneous_rounds": {
+        "wins": 81,
+        "losses": 40,
+        "mixed_or_tied": 71
+      },
+      "simultaneous_winning_campaigns": 3,
+      "simultaneous_losing_campaigns": 0
+    }
+  },
+  "rows": [
+    {
+      "group": "baselines",
+      "workload": "diamond",
+      "split": "calibration",
+      "run": 1,
+      "source_log_blob": "0f7b601c5940d340c3d8388c3b2b05aa9cec7cf7",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 122678784,
+      "comparisons": {
+        "cpp": {
+          "median": 0.9694309419343752,
+          "wins": 5,
+          "losses": 7,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9465044571839486
+        },
+        "rust": {
+          "median": 1.1374237162049243,
+          "wins": 10,
+          "losses": 2,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0768863810033529
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 4,
+        "losses": 1,
+        "mixed_or_tied": 7
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "diamond",
+      "split": "calibration",
+      "run": 2,
+      "source_log_blob": "82edf1c7750258d54a1bafc74cf4878d8cf65da4",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 122678784,
+      "comparisons": {
+        "cpp": {
+          "median": 0.9533299953646193,
+          "wins": 1,
+          "losses": 11,
+          "ties": 0,
+          "geometric_mean_ratios": 0.8816143131500231
+        },
+        "rust": {
+          "median": 1.0881203191409339,
+          "wins": 9,
+          "losses": 3,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0147129465738214
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 1,
+        "losses": 3,
+        "mixed_or_tied": 8
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "diamond",
+      "split": "heldout",
+      "run": 1,
+      "source_log_blob": "62be037434b3ccc9bbba769189757673f6f34eb9",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 61613568,
+      "comparisons": {
+        "cpp": {
+          "median": 0.9587276803779203,
+          "wins": 3,
+          "losses": 9,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9569826941105614
+        },
+        "rust": {
+          "median": 1.1107050296577876,
+          "wins": 12,
+          "losses": 0,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1301806462507618
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 3,
+        "losses": 0,
+        "mixed_or_tied": 9
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "diamond",
+      "split": "heldout",
+      "run": 2,
+      "source_log_blob": "dc0a948399948a395571b26dff28ffe11fb52290",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 61613568,
+      "comparisons": {
+        "cpp": {
+          "median": 0.94494320732079,
+          "wins": 4,
+          "losses": 8,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9000810402636145
+        },
+        "rust": {
+          "median": 1.0892964575207724,
+          "wins": 11,
+          "losses": 1,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0833349710961624
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 4,
+        "losses": 1,
+        "mixed_or_tied": 7
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "loop",
+      "split": "calibration",
+      "run": 1,
+      "source_log_blob": "97158f641ccbb029e26f081a23b78c434aa23648",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 25592832,
+      "comparisons": {
+        "cpp": {
+          "median": 0.9116916592026592,
+          "wins": 1,
+          "losses": 11,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9277079440560257
+        },
+        "rust": {
+          "median": 1.113976070962989,
+          "wins": 12,
+          "losses": 0,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1338651284877965
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 1,
+        "losses": 0,
+        "mixed_or_tied": 11
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "loop",
+      "split": "calibration",
+      "run": 2,
+      "source_log_blob": "5e5a8e5cfbfadaeceb64361a3d946016b9a781d9",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 25592832,
+      "comparisons": {
+        "cpp": {
+          "median": 0.9318686952295162,
+          "wins": 2,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9484731523930672
+        },
+        "rust": {
+          "median": 1.117336481321014,
+          "wins": 12,
+          "losses": 0,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1849384399458296
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 2,
+        "losses": 0,
+        "mixed_or_tied": 10
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "loop",
+      "split": "heldout",
+      "run": 1,
+      "source_log_blob": "ccf02886f8839cffe839fdaa4586966b3a36d354",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 25698816,
+      "comparisons": {
+        "cpp": {
+          "median": 0.8967076205119396,
+          "wins": 2,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9071722444543392
+        },
+        "rust": {
+          "median": 1.2065917305286127,
+          "wins": 12,
+          "losses": 0,
+          "ties": 0,
+          "geometric_mean_ratios": 1.195495573432084
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 2,
+        "losses": 0,
+        "mixed_or_tied": 10
+      }
+    },
+    {
+      "group": "baselines",
+      "workload": "loop",
+      "split": "heldout",
+      "run": 2,
+      "source_log_blob": "ef4336f9bdbd150c801e54dbbc1420e212a8be54",
+      "rounds": 12,
+      "raw_rows": 36,
+      "original_byte_calls": 25698816,
+      "comparisons": {
+        "cpp": {
+          "median": 0.8694008677998266,
+          "wins": 3,
+          "losses": 9,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9176117680455965
+        },
+        "rust": {
+          "median": 1.139368161369645,
+          "wins": 9,
+          "losses": 3,
+          "ties": 0,
+          "geometric_mean_ratios": 1.172476086568691
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 3,
+        "losses": 3,
+        "mixed_or_tied": 6
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "diamond",
+      "split": "calibration",
+      "run": 1,
+      "source_log_blob": "16b81ef5a520cf87d69857467f589176dba8abdf",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 163571712,
+      "comparisons": {
+        "prior": {
+          "median": 1.0747054987243185,
+          "wins": 17,
+          "losses": 7,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0795789599977428
+        },
+        "cpp": {
+          "median": 1.1104181130194517,
+          "wins": 15,
+          "losses": 9,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1132831450637988
+        },
+        "rust": {
+          "median": 1.245706408576961,
+          "wins": 20,
+          "losses": 4,
+          "ties": 0,
+          "geometric_mean_ratios": 1.2689672181167855
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 12,
+        "losses": 1,
+        "mixed_or_tied": 11
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "diamond",
+      "split": "calibration",
+      "run": 2,
+      "source_log_blob": "4f66baf75c87f990e48415067e808cf1c9ae6b3e",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 163571712,
+      "comparisons": {
+        "prior": {
+          "median": 0.9905847046751176,
+          "wins": 12,
+          "losses": 12,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9857367659363678
+        },
+        "cpp": {
+          "median": 1.0281188717818928,
+          "wins": 14,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9856724245485879
+        },
+        "rust": {
+          "median": 1.1445462580364576,
+          "wins": 16,
+          "losses": 8,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1130206774481408
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 9,
+        "losses": 3,
+        "mixed_or_tied": 12
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "diamond",
+      "split": "heldout",
+      "run": 1,
+      "source_log_blob": "eb7242a2a569a2ea7262f9f7d2cbd3216f40f3bb",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 82151424,
+      "comparisons": {
+        "prior": {
+          "median": 1.0025992490483924,
+          "wins": 12,
+          "losses": 12,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0566283025392416
+        },
+        "cpp": {
+          "median": 0.9607067307294253,
+          "wins": 10,
+          "losses": 14,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9367149150445611
+        },
+        "rust": {
+          "median": 1.0882698518299891,
+          "wins": 13,
+          "losses": 11,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0882228876738242
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 7,
+        "losses": 8,
+        "mixed_or_tied": 9
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "diamond",
+      "split": "heldout",
+      "run": 2,
+      "source_log_blob": "14353d0147e1ad82e2e7471e60e136127c39fa18",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 82151424,
+      "comparisons": {
+        "prior": {
+          "median": 1.1374784553424777,
+          "wins": 18,
+          "losses": 6,
+          "ties": 0,
+          "geometric_mean_ratios": 1.2115398618754578
+        },
+        "cpp": {
+          "median": 1.0269441916765236,
+          "wins": 14,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 1.1120976497902373
+        },
+        "rust": {
+          "median": 1.4814652804068196,
+          "wins": 21,
+          "losses": 3,
+          "ties": 0,
+          "geometric_mean_ratios": 1.369625745399846
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 14,
+        "losses": 3,
+        "mixed_or_tied": 7
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "loop",
+      "split": "calibration",
+      "run": 1,
+      "source_log_blob": "ca4360ca523ac198c13992bcc2dd139e3b0a008b",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 34123776,
+      "comparisons": {
+        "prior": {
+          "median": 1.1376585430566375,
+          "wins": 14,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 1.045791626744822
+        },
+        "cpp": {
+          "median": 0.9064182389675552,
+          "wins": 11,
+          "losses": 13,
+          "ties": 0,
+          "geometric_mean_ratios": 0.8811122599495093
+        },
+        "rust": {
+          "median": 1.5368153952508692,
+          "wins": 15,
+          "losses": 9,
+          "ties": 0,
+          "geometric_mean_ratios": 1.3917484149240156
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 10,
+        "losses": 8,
+        "mixed_or_tied": 6
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "loop",
+      "split": "calibration",
+      "run": 2,
+      "source_log_blob": "0d6872178bed59e766a5f5d5a734bb23356af5bc",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 34123776,
+      "comparisons": {
+        "prior": {
+          "median": 1.018655016385218,
+          "wins": 14,
+          "losses": 10,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0944666606063906
+        },
+        "cpp": {
+          "median": 0.9829072356459938,
+          "wins": 9,
+          "losses": 15,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9033700682005695
+        },
+        "rust": {
+          "median": 1.2442834035415777,
+          "wins": 20,
+          "losses": 4,
+          "ties": 0,
+          "geometric_mean_ratios": 1.3315981743329544
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 9,
+        "losses": 4,
+        "mixed_or_tied": 11
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "loop",
+      "split": "heldout",
+      "run": 1,
+      "source_log_blob": "80eac42c0c08d001bf57cbb53b1319a5fbfe7e54",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 34265088,
+      "comparisons": {
+        "prior": {
+          "median": 0.8735412750514446,
+          "wins": 9,
+          "losses": 15,
+          "ties": 0,
+          "geometric_mean_ratios": 0.9320710237345818
+        },
+        "cpp": {
+          "median": 0.9188749186542134,
+          "wins": 12,
+          "losses": 12,
+          "ties": 0,
+          "geometric_mean_ratios": 0.8536616183902523
+        },
+        "rust": {
+          "median": 1.148829603653256,
+          "wins": 15,
+          "losses": 9,
+          "ties": 0,
+          "geometric_mean_ratios": 1.2208215116215715
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 9,
+        "losses": 6,
+        "mixed_or_tied": 9
+      }
+    },
+    {
+      "group": "layout",
+      "workload": "loop",
+      "split": "heldout",
+      "run": 2,
+      "source_log_blob": "c97ef32a24825f30fedbc1db447a067f5faadff4",
+      "rounds": 24,
+      "raw_rows": 96,
+      "original_byte_calls": 34265088,
+      "comparisons": {
+        "prior": {
+          "median": 1.0887215220048665,
+          "wins": 13,
+          "losses": 11,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0264724102542202
+        },
+        "cpp": {
+          "median": 0.9986951354790111,
+          "wins": 11,
+          "losses": 13,
+          "ties": 0,
+          "geometric_mean_ratios": 0.8615674852133388
+        },
+        "rust": {
+          "median": 1.2572309510711057,
+          "wins": 17,
+          "losses": 7,
+          "ties": 0,
+          "geometric_mean_ratios": 1.0946493803679718
+        }
+      },
+      "simultaneous_against_cpp_and_rust": {
+        "wins": 11,
+        "losses": 7,
+        "mixed_or_tied": 6
+      }
+    }
+  ]
+}
