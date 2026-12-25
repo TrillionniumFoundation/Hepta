@@ -164,7 +164,8 @@ def run_local_pure_mapped_cli(argv, *, cli_manifest, cli_sha256, helper_bundle, 
         return run_local_pure_parser_ssa_cli(list(argv),cli_manifest=cli_manifest,cli_sha256=cli_sha256,
                     helper_bundle=helper_bundle,helper_sha256=helper_sha256,
                     core_manifest=core_manifest,core_sha256=core_sha256,
-                    parser_manifest=parser_manifest,parser_sha256=parser_sha256,profile=profile)
+                    parser_manifest=parser_manifest,parser_sha256=parser_sha256,profile=profile,
+                    **({"_diagnostic_version":3} if _display_companion is not None and _display_companion.diagnostic_version==3 else {}))
     finally:
         try:binding.check_files()
         finally:LOCAL_PURE_MAPPED_SOURCE_V1.reset(token)
