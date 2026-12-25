@@ -1,0 +1,36 @@
+"""Independent exact fixed input/actual output/receipt/process readback; no compiler import/execution."""
+if not __debug__:raise SystemExit('active assertions required')
+from pathlib import Path
+import sys,hashlib,json,statistics
+W=Path(__file__).resolve().parent;R,O=map(lambda p:Path(p).resolve(),sys.argv[1:3]);mode=sys.argv[3];H=lambda b:hashlib.sha256(b).hexdigest();assert mode in ('correctness','timing') and not (O/'POST-RECLAIM-READBACK.json').exists()
+import gzip,zipfile,stat
+with zipfile.ZipFile(W/'timing-publication/PUBLIC-TIMING.zip') as z:
+ mapping=gzip.decompress(z.read('ACTUAL-TIMING-PATH-MAPPING.json.gz'));assert H(mapping)=='3507448a5b338ccbcf4abb0305777ca904cda47cfaa16192a7797501d9d568eb';alias={k:v['immutable_prior_payload']for k,v in json.loads(mapping)['all_named_files'].items()if 'immutable_prior_payload'in v}
+def raw_path(p):
+ if p.exists():return p.read_bytes()
+ key=p.relative_to(W).as_posix();row=alias[key];q=W/row['prior_exact_local_path'];assert not q.is_symlink() and stat.S_IMODE(q.stat().st_mode)==row['mode'];b=q.read_bytes();assert H(b)==row['sha256'] and len(b)==row['bytes'];return b
+wraw=(W/'FROZEN-FULL-WORKLOAD.json').read_bytes();work=json.loads(wraw);braw=(W/'candidate-generations/BUILD.json').read_bytes();build=json.loads(braw);w=H(wraw);b=H(braw);assert build['historical_full_original_admission_before_after'] is True and build['historical_source_map_count']==5418 and build['historical_B3_sha256']=='b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96' and not build['current_cold_admission']
+D=W/'candidate-generations';F=W/'fixed-original';images={x:(D/(x+'.image.bin')).read_bytes()for x in ('B1','B2','B3','M1','M2','M3')};assert images['B1']==images['B2']==images['B3'] and images['M1']!=images['M2']==images['M3'] and images['B3']!=images['M3']
+for label,file in [('original','B3.image.bin'),('modified','M3.image.bin')]:assert H((F/file).read_bytes())==build['stock_'+label+'_sha256'] and H((D/file).read_bytes())==build['candidate_'+label+'_sha256']
+for label,r in build['actual_build_receipts'].items():
+ inp=(D/(label+'.input.bin')).read_bytes();out=(D/(label+'.output.bin')).read_bytes();assert json.loads((D/(label+'.receipt.json')).read_bytes())==r and H(inp)==r['input_sha256'] and H(out)==r['output_sha256'] and H(images[label])==r['produced_sha256'] and images[label]==out[:r['produced_bytes']]
+result_raw=(O/'RESULT.json').read_bytes();result=json.loads(result_raw);seq=['stock','candidate']if mode=='correctness'else ['stock','candidate','candidate','stock','candidate','stock','stock','candidate'];assert result['mode']==mode and result['workload_sha256']==w and result['candidate_build_sha256']==b;last=0;actual=[]
+for i,(arm,row)in enumerate(zip(seq,result['rows'],strict=True)):
+ d=O/('%02d-%s'%(i,arm));A=d/'actual';process=json.loads((d/'PROCESS.json').read_bytes());raw=(A/'REPORT.json').read_bytes();r=json.loads(raw);stdout=json.loads((d/'stdout.log').read_bytes());assert not (d/'stderr.log').read_bytes()
+ cmd=[sys.executable,'-I','-S','-B',str(W/'child-full.py'),str(R),str(A),arm,mode,w,b];assert process['command']==cmd and process['worker_pid']==r['worker_pid']==stdout['worker_pid'] and process['returncode']==0 and process['started_monotonic_ns']>=last and process['finished_monotonic_ns']-process['started_monotonic_ns']==process['child_wall_ns'] and process['child_cpu_ns']>0;last=process['finished_monotonic_ns']
+ assert r['status']==stdout['status']=='PASS_FIXED_AUTHENTIC_ORIGINAL_COMPILER_INPUT_OUTPUT_REFUSALS' and r['arm']==arm and r['mode']==mode and r['source_manifest_sha256']==work['reference_source_manifest_sha256'] and r['workload_sha256']==w and r['candidate_build_sha256']==b and r['original_native_observer_sha256']=='830b80e8b1acf852cb7cb103abe453cfdd800b34d6f992e5396769cb6c7f8e30' and stdout['report_sha256']==H(raw)==row['actual_report_sha256']
+ expected=[(label,x)for label in ('original','modified')for x in work['rows'][label]if mode=='correctness'or x['timed']];assert len(expected)==len(r['actual_rows'])==stdout['rows']==row['actual_rows']
+ for (label,x),a in zip(expected,r['actual_rows'],strict=True):
+  key=x['id'];receipt=a['native_receipt'];assert a['compiler_label']==label and a['id']==key and a['kind']==x['kind'] and a['prior_actual_projection_exact'] is True and all(receipt[k]==v for k,v in x['prior_observation'].items())
+  p=A/label/(key if x['kind']=='compile'else label+'-'+key);inp=raw_path(Path(str(p)+'.input.bin'));out=raw_path(Path(str(p)+'.output.bin'));req=json.loads(Path(str(p)+'.request.json').read_bytes());assert json.loads(Path(str(p)+'.receipt.json').read_bytes())==receipt and inp==bytes.fromhex(x['input_hex']) and H(inp)==x['input_sha256']==receipt['input_sha256']==req['source_sha256'] and H(out)==receipt['output_sha256'] and req['observer_sha256']==receipt['runner_sha256']==r['original_native_observer_sha256'] and req['image_sha256']==receipt['artifact_sha256']==build[arm+'_'+label+'_sha256'] and req['workspace_size']==1048576 and req['workspace_fill']==0 and req['capacity']==(1048576 if x['kind']=='compile'else 512) and receipt['fresh_native_exec'] is True and receipt['successor_process_reuse'] is False
+  if x['kind']=='compile':product=raw_path(Path(str(p)+x['output_extension']));assert product==out[:receipt['produced_bytes']] and H(product)==receipt['produced_sha256'] and len(product)==receipt['produced_bytes']
+  else:assert receipt['core_u32']==0xffffffff and out==b'\xa5'*512
+ assert row=={'arm':arm,**process,'actual_report_sha256':H(raw),'actual_rows':len(expected),'native_entry_elapsed_sum_ns':sum(x['native_receipt']['native_elapsed_ns']for x in r['actual_rows'])}
+ actual.append({'arm':arm,'pid':process['worker_pid'],'report_sha256':H(raw),'actual_rows':len(expected),'process_sha256':H((d/'PROCESS.json').read_bytes())})
+if mode=='timing':
+ blocks=[]
+ for block in (result['rows'][:4],result['rows'][4:]):
+  s=[x for x in block if x['arm']=='stock'];c=[x for x in block if x['arm']=='candidate'];sc=statistics.median(x['child_cpu_ns']for x in s);cc=statistics.median(x['child_cpu_ns']for x in c);sw=statistics.median(x['child_wall_ns']for x in s);cw=statistics.median(x['child_wall_ns']for x in c);wins=[next(x for x in pair if x['arm']=='candidate')['child_cpu_ns']<next(x for x in pair if x['arm']=='stock')['child_cpu_ns']for pair in (block[:2],block[2:])];blocks.append({'cpu_gain_fraction':(sc-cc)/sc,'wall_ratio':cw/sw,'adjacent_cpu_wins':wins,'median_cpu_gain_gt_5_percent':(sc-cc)/sc>0.05,'median_wall_no_regression':cw<=sw})
+ assert blocks==result['blocks'];ok=all(x['median_cpu_gain_gt_5_percent']and x['median_wall_no_regression']for x in blocks)and all(blocks[1]['adjacent_cpu_wins']);assert ok==result['eligible_for_separate_full_original_gate']
+else:assert result['status']=='PASS_BOTH_FIXED_AUTHENTIC_COMPILER_INPUT_ARMS'
+report={'status':'PASS_INDEPENDENT_POST_RECLAIM_ALIAS_FIXED_AUTHENTIC_TIMING_READBACK','mode':mode,'workload_sha256':w,'candidate_build_sha256':b,'actual_result_sha256':H(result_raw),'actual_arms':actual,'actual_original_phase_qualification':False,'current_cold':False,'default_changed':False};(O/'POST-RECLAIM-READBACK.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n');print(H((O/'POST-RECLAIM-READBACK.json').read_bytes()))
