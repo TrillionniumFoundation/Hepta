@@ -1,0 +1,3 @@
+# W75 detached fixed original compiler template composition
+
+Original actual module component observer captures all14 raw constituents directly, not reverse splitting composed output. First actual historical admitted B3 two repeat-identical images. Native selected fixed original slot order yields exact101031-byte body and101431-byte output envelope; canonical/reverse/shuffled descriptor payloads match, 26 refusal and6 positive controls pass, all33 current/terminal raw observations independently reconstructed. Original producer authority not credited (slot5 hosted effect producer remains distinct), no live/current cold/default/runtime or full rewrite claim. Raw archive original/public digest ledger with only local path prefixes normalized; direct source and image exact.
