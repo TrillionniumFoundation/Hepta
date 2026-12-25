@@ -1,0 +1,5 @@
+# Explicit combined original native statement and residual expression composition
+
+The explicit `document_native_original_author_source_statement_residual` developer route combines the 14 original-source and branch author owners with separately selected native static statement actions and native residual expression actions. It uses actual native source descriptors and function table, ordered typed environment, native totality flags, and existing selected expression plan; the host relays the selected primitive Core construction only. It does not evaluate runtime conditions or generated code. Existing explicit routes, default, and the original independent verifier remain unchanged.
+
+Separate actual donor proofs are #2205 (live original statement actions) and #2202 (residual action leaf). The combined route requires its own complete live proof, exact old fourteen receipts, exact direct statement and residual query order, raw/final Core and original author output, and invalid manifest pin refusals. Support declaration is not execution evidence, no current matching cold, formal, release or default is claimed.

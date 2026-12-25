@@ -59,7 +59,13 @@ def main():
         with patch.object(ast,'parse',forbidden),patch.object(tokenize,'tokenize',forbidden),patch.object(tokenize,'generate_tokens',forbidden),patch.object(builtins,'compile',compile_guard),patch('hepta.hia_author_canonical_ast.canonical',forbidden),patch.multiple(gen.Builder,**methods),patch.multiple(gen,total_scalar_functions=forbidden,compact_authoring_cfg=forbidden,fold_authoring_constants=forbidden):
             return run(**args)
     old=selected(gen.document_native_original_author_source_layout,False)
-    new=selected(gen.document_native_original_author_source_layout_branch_edges,True)
+    from hepta import hia_original_author_header_table as table
+    original_project=table.project;actual_tables=[]
+    def record_project(*a,**kw):
+        result=original_project(*a,**kw);actual_tables.append(result);return result
+    with patch.object(gen,'_source_function_names',forbidden),patch.object(table,'project',record_project):
+        new=selected(gen.document_native_original_author_source_layout_branch_edges,True)
+    need(len(actual_tables)==1 and actual_tables[0][0]==new[2] and len(actual_tables[0][2])==126,'actual selected 14 native header table call')
     need(not hosted,'no prohibited host fallback')
     need(len(old)==12 and len(new)==13 and new[:12]==old,'old thirteen full composition exact before additional branch receipt')
     raw,folded,names,tr,mr,er,jr,lr,fr,cr,lay,receipt,branch=new
@@ -97,5 +103,6 @@ def main():
       'default_changed':False,'matching_current_cold':False,'generated_program_execution':False,'condition_or_polarity_decided_by_native':False}
     a.output.mkdir();b=json.dumps(report,sort_keys=True,separators=(',',':')).encode();(a.output/'REPORT.json.gz').write_bytes(gzip.compress(b,mtime=0))
     summary={k:v for k,v in report.items() if k not in ('actual_parser_canonical_receipt','actual_layout_receipt','actual_legacy_seven','actual_branch_receipt')}
+    (a.output/'NATIVE-HEADER-TABLE.json').write_text(json.dumps({'status':'ACTUAL_SELECTED_14_NATIVE_HEADER_PROJECTION','native_table_rows':actual_tables[0][2],'actual_count':len(actual_tables[0][2]),'native_header_host_name_fallback_calls':0,'actual_full_exact_receipt_raw_sha256':H(b),'default_changed':False},sort_keys=True,indent=2)+'\n')
     summary['raw_sha256']=H(b);(a.output/'SUMMARY.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n');print(json.dumps(summary,sort_keys=True))
 if __name__=='__main__':main()

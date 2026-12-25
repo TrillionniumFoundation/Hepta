@@ -81,13 +81,20 @@ class _Expression(AuthorExpressionImage):
         self.native_records.append({'scope':scope,'coordinate':len(self.native_records),'canonical_ast_sha256':sha(raw),'canonical_ast_bytes':len(raw),'native_serializer_chunks':before})
         return result
 
-def _parse_source(source,native):
+def _parse_source(source,native,*,header_tables=None,residual_bindings=None):
     lex=native['lexer'].call(source,LIMIT)
     require(sha(lex)==LEX_SHA256 and len(lex)==1039904,'original native lexical identity differs')
     header=native['header'].call(lex,65536)
     require(sha(header)==HEADER_SHA256,'original native header identity differs')
     magic,n,size,tn,row,*z=struct.unpack_from('<8Q',header)
     require(magic==int.from_bytes(b'HIAMOD01','little') and n==126 and size==len(source) and tn==32495 and row==384 and not any(z),'original native module header differs')
+    if header_tables is not None:
+        require(type(header_tables) is list and not header_tables,'original header receiver must be empty')
+        from .hia_original_author_header_table import project
+        header_tables.append(project(source,lex,header))
+    if residual_bindings is not None:
+        require(type(residual_bindings) is dict and not residual_bindings,'original residual receiver must be empty')
+        residual_bindings.update({'source':source,'token_count':32495,'source_size':len(source),'refs':{}})
     mods=_rows(header,384,'<48Q',n);records=[];stmts=[];fs=[]
     for m in mods:
         first,last=m[4:6];p=st.frame(lex[64+32*first:64+32*(last+1)],first,len(source))
@@ -106,7 +113,18 @@ def _parse_source(source,native):
             magic,nn,rt,tn,base,size,row,z=struct.unpack_from('<8Q',actual);require(magic==ex.MAGIC and 1<=rt<=nn<=128 and tn==y-x+1 and base==x and size==len(source) and row==ex.ROW and z==0 and len(actual)==64+row*nn,'original native expression header differs')
             ds=[ex.decode(actual[j:j+row]) for j in range(64,len(actual),row)]
             require(all(x<=a['start_token']<=a['end_token']<=y for a in ds),'original expression AST span differs')
-            node=materialize(source,lex,ds,rt);canon,ser=_canonical(native['serializer'],node)
+            if residual_bindings is None:
+                node=materialize(source,lex,ds,rt)
+            else:
+                local={}
+                node=materialize(source,lex,ds,rt,bindings=local)
+                require(len(local)==nn,'original native residual descriptor binding count')
+                for object_id,ordinal in local.items():
+                    require(object_id not in residual_bindings['refs'] and 1<=ordinal<=nn,'original native residual descriptor uniqueness')
+                    desc=actual[64+row*(ordinal-1):64+row*ordinal];leaf=ds[ordinal-1]['leaf_token']
+                    token=lex[64+32*leaf:64+32*(leaf+1)] if leaf else bytes(32)
+                    residual_bindings['refs'][object_id]=(fn.name,ident,ordinal,nn,desc,token)
+            canon,ser=_canonical(native['serializer'],node)
             records.append({'label':'original:'+fn.name+':'+str(ident),'packet_hex':p.hex(),'packet_sha256':sha(p),'actual_output_hex':actual.hex(),'actual_output_sha256':sha(actual),'native_nodes':nn,'native_root_node':rt,'actual_canonical_ast_sha256':sha(canon),'actual_canonical_ast_bytes':len(canon),'actual_canonical_serializer_chunks':ser,'input_and_guards_unchanged':True,'workspace_sha256':sha(b'\x6b'*16)})
             if k==1:s=ast.Assign(targets=[raw_name(source,lex,target,ast.Store)],value=node,type_comment=None)
             elif k==2:s=ast.Return(value=node)
@@ -129,6 +147,8 @@ def _parse_source(source,native):
         require(bool(fn.body) and (fn.end_lineno,fn.end_col_offset)==(fn.body[-1].end_lineno,fn.body[-1].end_col_offset),'original function final span differs')
         fs.append(fn)
     require(len(fs)==126 and len(records)==2782 and sum(r['native_nodes'] for r in records)==15575,'original expression inventory differs')
+    if residual_bindings is not None:
+        require(len(residual_bindings['refs'])==15575,'closed native residual descriptor inventory')
     return ast.Module(body=fs,type_ignores=[]),{'lex_sha256':sha(lex),'header_sha256':sha(header),'statements':stmts,'expressions':records}
 
 def document_original_source(gen,*,source,lexer_manifest,lexer_manifest_sha256,header_manifest,header_manifest_sha256,statement_manifest,statement_manifest_sha256,parser_manifest,parser_manifest_sha256,serializer_manifest,serializer_manifest_sha256,totality_manifest,totality_manifest_sha256,memo_manifest,memo_manifest_sha256,expression_manifest,expression_manifest_sha256,liveness_manifest,liveness_manifest_sha256,forward_manifest,forward_manifest_sha256,fold_manifest,fold_manifest_sha256):
