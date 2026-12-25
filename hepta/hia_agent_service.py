@@ -3541,6 +3541,11 @@ class HIAAgentService:
             (current["generation"], current["epoch"], args["context"]["id"], args["target_slot"]))
         return current, artifact
 
+    def owned_slot_leases(self, owner, binding):
+        """Bind Runtime-owned acquisitions and calls to one durable session."""
+        from .hia_owned_leases import OwnedSlotLeases
+        return OwnedSlotLeases(self, owner, binding)
+
     def acquire_slot(self, target_slot):
         if self._macos is not None:
             return self._macos.acquire_slot(target_slot)
@@ -3582,6 +3587,12 @@ class HIAAgentService:
     def invoke_lease(self, lease, function, arguments):
         if self._macos is not None:
             return self._macos.invoke_lease(lease, function, arguments)
+        self._reject_hosted_execution()
+        from .hia_owned_leases import reject_managed_lease
+        reject_managed_lease(self, lease)
+        return self._invoke_lease_body(lease, function, arguments)
+
+    def _invoke_lease_body(self, lease, function, arguments):
         self._reject_hosted_execution()
         from .hia_agent_runner import run_native_batch
         from .hia_agent_buffers import validate_arguments
@@ -3634,6 +3645,8 @@ class HIAAgentService:
         if self._macos is not None:
             return self._macos.release_slot(lease)
         self._reject_hosted_execution()
+        from .hia_owned_leases import reject_managed_lease
+        reject_managed_lease(self, lease)
         with self.store.transaction():
             if self._slot_ledger is not None:
                 return self._slot_ledger.release(lease)

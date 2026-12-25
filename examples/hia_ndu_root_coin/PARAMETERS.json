@@ -1,0 +1,80 @@
+{
+  "actions": {
+    "1": "WAIT",
+    "4": "SUBMIT_0"
+  },
+  "baseline_threshold": 0,
+  "caller_obligations": [
+    "Supply an exactly uniform u32 draw, conditionally independent of the future environment.",
+    "Invoke the mixture exactly once, at the root of each episode.",
+    "Persist draw and decision/invocation key before dispatch; never resample an unknown attempt.",
+    "Retain the same source state, cumulative-fee DAG, environment law and deterministic continuation policy.",
+    "Bind episode, root, generation, parameter and policy identities; changed arguments are not a quality-admission receipt."
+  ],
+  "candidate_threshold": 427465620,
+  "candidate_threshold_u32_le_hex": "949b7a19",
+  "claims": {
+    "episode_once_enforcement_implemented": false,
+    "full_resident_policy_quality_qualified": false,
+    "native_all_u32_inputs_exhausted": false,
+    "new_control_scalar": true,
+    "new_rng_or_gate_physical_cost_in_source_ndu_objective": false,
+    "original_159_weight_realization": false,
+    "risk_or_quality_gate_replaced": false,
+    "uniform_randomness_generated_or_qualified": false
+  },
+  "downward_probability_error_exact": "12101336316198425629366995054542134060976259637522377311371884779/227231009968267428313861613020519656964940813260732761444012120027955200000",
+  "draw_bits": 32,
+  "draw_cardinality": "4294967296",
+  "entry": {
+    "arguments": [
+      "draw:u32",
+      "threshold:u32"
+    ],
+    "function": "root_action",
+    "result": "u8",
+    "semantics": "1 if unsigned(draw) < unsigned(threshold) else 4"
+  },
+  "qualification_cases": 20,
+  "qualification_draws": [
+    0,
+    1,
+    427465619,
+    427465620,
+    427465621,
+    2147483647,
+    2147483648,
+    2147483649,
+    4294967294,
+    4294967295
+  ],
+  "quantized_wait_probability_exact": "106866405/1073741824",
+  "schema": "hepta.ndu.native-root-coin.parameter-contract.v1",
+  "source_files": {
+    "baseline_k0.core.json": {
+      "bytes": 2214,
+      "sha256": "e43acf3d7cb2bdde881730b1515194d566a8eaf16a9e56608a14e6083cfa941c"
+    },
+    "boundary_workload.json": {
+      "bytes": 4267,
+      "sha256": "a9a63a723acbc4e89bcfe2d062f47d0213c296e9ccd5760c6cf638acd402d849"
+    },
+    "constant_k32.core.json": {
+      "bytes": 2222,
+      "sha256": "721ddbd1cfc7544d60e8684fc5f93ad3c01f4e326ef6a2eada74c0017e6455b4"
+    },
+    "root_coin.core.json": {
+      "bytes": 2083,
+      "sha256": "ba5745a68cbd8f8ed9488e248e7b19d7b9a5d5442e4f7a7ab7966f33f72bae27"
+    },
+    "root_coin.hia": {
+      "bytes": 276,
+      "sha256": "e5db48b26e8c93caa236b851ca00ccf878b41d670c414904e84c76c303d2b841"
+    }
+  },
+  "source_policy_schema": "hepta-constrained-occupancy-policy-v1",
+  "source_policy_sha256": "d5de6fe26136b951d1219947be29a5bc59cb523d9d6e682a208adc9a0ce35a5a",
+  "source_root_row": 0,
+  "threshold_rounding": "floor(p * 2**32) using exact rational arithmetic",
+  "wait_probability_exact": "21062458333711438801085242867637020893391534717729181064595767296/211625369236122284376864892449713923935723317098554932925861440625"
+}

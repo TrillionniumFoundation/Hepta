@@ -342,6 +342,8 @@ jobs:
               'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests',
               'tests.test_hia_candidate_budget_native.CandidateBudgetSourceTests',
               'tests.test_hia_slot_ledger_native.SlotLedgerSourceTests',
+              'tests.test_hia_owned_leases.OwnedSlotLeaseTests',
+              'tests.test_hia_owned_leases.OwnedSlotLeaseProfileBoundaryTests',
           )
           suite = unittest.defaultTestLoader.loadTestsFromNames(names)
           expected = suite.countTestCases()
@@ -422,6 +424,7 @@ jobs:
               'tests.test_hia_agent_runner_deadline',
               'tests.test_hia_agent_runner_sealed',
               'tests.test_hia_agent_native_transport_pagination',
+              'tests.test_hia_owned_leases.ActualNativeOwnedSlotLeaseTests',
           )
           suite = unittest.defaultTestLoader.loadTestsFromNames(names)
           expected = suite.countTestCases()

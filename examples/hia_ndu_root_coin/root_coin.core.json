@@ -1,0 +1,102 @@
+{
+  "functions": [
+    {
+      "blocks": [
+        {
+          "id": "entry",
+          "ops": [
+            {
+              "args": [
+                "draw",
+                "threshold"
+              ],
+              "attrs": {},
+              "op": "compare.lt",
+              "out": [
+                {
+                  "name": "below",
+                  "type": "bool"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 1
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "wait",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [],
+              "attrs": {
+                "value": 4
+              },
+              "op": "const",
+              "out": [
+                {
+                  "name": "submit",
+                  "type": "u8"
+                }
+              ]
+            },
+            {
+              "args": [
+                "below",
+                "wait",
+                "submit"
+              ],
+              "attrs": {},
+              "op": "select",
+              "out": [
+                {
+                  "name": "action",
+                  "type": "u8"
+                }
+              ]
+            }
+          ],
+          "params": [
+            {
+              "name": "draw",
+              "type": "u32"
+            },
+            {
+              "name": "threshold",
+              "type": "u32"
+            }
+          ],
+          "term": {
+            "op": "ret",
+            "values": [
+              "action"
+            ]
+          }
+        }
+      ],
+      "effects": [],
+      "entry": "entry",
+      "name": "root_action",
+      "params": [
+        {
+          "name": "draw",
+          "type": "u32"
+        },
+        {
+          "name": "threshold",
+          "type": "u32"
+        }
+      ],
+      "returns": [
+        "u8"
+      ]
+    }
+  ],
+  "module": "native_root_coin",
+  "schema": "hepta.hia.program.v8"
+}

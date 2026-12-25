@@ -1048,32 +1048,90 @@ class CliNativeTests(unittest.TestCase):
     def test_unchanged_original_agent_entry_suite_with_native_selected(self):
         output = self.folder / "original-agent-entry"
         output.mkdir(mode=0o700)
+        # Run the complete original module. Its original eight CLI tests use
+        # the selected native fifteen-action entry; the two migration classes
+        # exercise the explicitly hosted entry and its own refusal controls.
         script = r'''
 import json,os,subprocess,sys,unittest
 from pathlib import Path
 from tests import test_hia_agent_entry as original
 manifest,report_path=sys.argv[1:3]
-actual_run=subprocess.run;injected=[]
-guard="import argparse\nfrom hepta import cli\ndef reject(*args,**kwargs):raise AssertionError('retained ordinary CLI/parser entered')\ncli._reference_hia_main=reject\nargparse.ArgumentParser=reject\n"
+actual_run=subprocess.run
+injected=[];hosted=[];active=None;executed=[]
+native_guard="""import argparse
+from hepta import cli
+def reject(*args,**kwargs):raise AssertionError('retained ordinary CLI/parser entered')
+cli._reference_hia_main=reject
+argparse.ArgumentParser=reject
+"""
+hosted_guard="""import os as _hosted_os
+from hepta import cli as _hosted_cli
+from hepta.hia_cli_native import SELECTOR as _hosted_selector
+from hepta.hia_core_upgrade import migration_declaration as _hosted_declaration
+assert _hosted_selector not in _hosted_os.environ
+_hosted_reference=_hosted_cli._reference_hia_main
+_hosted_migration=_hosted_cli._migration_main
+_hosted_entry=_hosted_cli.hia_main
+_hosted_calls=[]
+def _observed_hosted_reference(*args,**kwargs):
+ _hosted_calls.append('reference')
+ return _hosted_reference(*args,**kwargs)
+def _observed_hosted_migration(*args,**kwargs):
+ _hosted_calls.append('migration')
+ return _hosted_migration(*args,**kwargs)
+def _observed_hosted_entry(argv):
+ assert type(argv) is list
+ action=_hosted_declaration()['entrypoints']['cli']['action']
+ expected='migration' if argv and argv[0]==action else 'reference'
+ try:return _hosted_entry(argv)
+ finally:assert _hosted_calls==[expected], ('ordinary hosted dispatch differs',expected,_hosted_calls)
+_hosted_cli._reference_hia_main=_observed_hosted_reference
+_hosted_cli._migration_main=_observed_hosted_migration
+_hosted_cli.hia_main=_observed_hosted_entry
+"""
+hosted_classes=(original.ExplicitMigrationEntryTests,original.MigrationSourceSpanTests)
 def run(argv,*args,**kwargs):
  if type(argv) is list and len(argv)>3 and argv[:3]==[sys.executable,'-B','-c'] and argv[3]==original.CHILD:
-  argv=list(argv);argv[3]=guard+argv[3]
-  env=dict(kwargs['env']);env['HEPTA_HIA_CLI_MANIFEST']=manifest;kwargs['env']=env
-  injected.append(json.loads(argv[4]))
+  assert active is not None, 'CLI child outside an original test'
+  argv=list(argv);env=dict(kwargs['env'])
+  record={'test_id':active.id(),'argv':json.loads(argv[4])}
+  if type(active) is original.AgentEntryTests:
+   argv[3]=native_guard+argv[3]
+   env['HEPTA_HIA_CLI_MANIFEST']=manifest
+   injected.append(record)
+  else:
+   assert type(active) in hosted_classes, 'undeclared entry class'
+   assert 'HEPTA_HIA_CLI_MANIFEST' not in env
+   argv[3]=hosted_guard+argv[3]
+   hosted.append(record)
+  kwargs['env']=env
  return actual_run(argv,*args,**kwargs)
 subprocess.run=run
-suite=unittest.defaultTestLoader.loadTestsFromModule(original)
 def flatten(value):
  for member in value:
   if isinstance(member,unittest.TestSuite):yield from flatten(member)
   else:yield member
-loaded=[case.id() for case in flatten(suite)];executed=[]
+loader=unittest.defaultTestLoader
+suite=loader.loadTestsFromModule(original)
+loaded=[case.id() for case in flatten(suite)]
+native_ids=[case.id() for case in flatten(loader.loadTestsFromTestCase(original.AgentEntryTests))]
+hosted_ids=[case.id() for cls in hosted_classes for case in flatten(loader.loadTestsFromTestCase(cls))]
+assert loaded==native_ids+hosted_ids, 'complete original class inventory changed'
 class Result(unittest.TextTestResult):
- def startTest(self,test):executed.append(test.id());super().startTest(test)
+ def startTest(self,test):
+  global active
+  assert active is None
+  active=test;executed.append(test.id());super().startTest(test)
+ def stopTest(self,test):
+  global active
+  try:super().stopTest(test)
+  finally:active=None
 result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
 anomalies={'failures':[(t.id(),s) for t,s in result.failures],'errors':[(t.id(),s) for t,s in result.errors],'skipped':[(t.id(),s) for t,s in result.skipped],'expected_failures':[(t.id(),s) for t,s in result.expectedFailures],'unexpected_successes':[t.id() for t in result.unexpectedSuccesses]}
-passed=bool(loaded) and len(set(loaded))==len(loaded) and loaded==executed and result.testsRun==len(loaded) and bool(injected) and not any(anomalies.values())
-report={'schema':'hia.cli.original-agent-entry-native-selection.v1','status':'PASS' if passed else 'FAIL','loaded_test_ids':loaded,'executed_test_ids':executed,'tests_run':result.testsRun,'selected_child_argv':injected,**anomalies}
+native_children={row['test_id'] for row in injected}
+hosted_children={row['test_id'] for row in hosted}
+passed=bool(loaded) and len(set(loaded))==len(loaded) and loaded==executed and result.testsRun==len(loaded) and native_children==set(native_ids) and bool(hosted_children) and hosted_children<=set(hosted_ids) and not any(anomalies.values())
+report={'schema':'hia.cli.original-agent-entry-native-selection.v1','status':'PASS' if passed else 'FAIL','loaded_test_ids':loaded,'executed_test_ids':executed,'tests_run':result.testsRun,'native_test_ids':native_ids,'hosted_test_ids':hosted_ids,'selected_child_argv':[row['argv'] for row in injected],'selected_children':injected,'hosted_children':hosted,'hosted_reference_entry_checked':True,**anomalies}
 Path(report_path).write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
 raise SystemExit(0 if passed else 1)
 '''
@@ -1090,8 +1148,45 @@ raise SystemExit(0 if passed else 1)
         self.assertTrue(report["loaded_test_ids"])
         self.assertEqual(report["loaded_test_ids"], report["executed_test_ids"])
         self.assertEqual(report["tests_run"], len(report["loaded_test_ids"]))
+        self.assertEqual(report["native_test_ids"] + report["hosted_test_ids"],
+                         report["loaded_test_ids"])
+        self.assertTrue(report["hosted_reference_entry_checked"])
         self.assertFalse(any(report[key] for key in
                              ("failures", "errors", "skipped", "expected_failures", "unexpected_successes")))
+
+        # A valid native selection still rejects the hosted-only operation.
+        # Neither migration nor source-map requests may enter an adapter or
+        # publish an output by falling back to the retained hosted parser.
+        from hepta import hia_core_api, hia_core_upgrade
+        targets = [(hia_core_api, "migrate_core")] + [
+            (hia_core_upgrade, name) for name in
+            ("migrate_program", "upgrade_core_to_v6", "upgrade_core_to_v7",
+             "import_legacy_composite_v2")]
+        self.assertEqual(len(cli.HIA_AGENT_ACTIONS), 15)
+        self.assertNotIn("migrate", cli.HIA_AGENT_ACTIONS)
+        for source_map in (False, True):
+            destination = output / ("unpublished-map.json" if source_map else "unpublished.json")
+            argv = ["migrate", str(output / "unread-source.json"),
+                    "--adapter", "upgrade_core_to_v7",
+                    "--target-core-schema", "hepta.hia.program.v7",
+                    "--output", str(destination)]
+            if source_map:
+                argv.append("--source-map")
+            with self.subTest(source_map=source_map), ExitStack() as stack:
+                stack.enter_context(patch.dict(os.environ, environment(), clear=True))
+                controls = [stack.enter_context(patch.object(module, name,
+                    side_effect=AssertionError("selected native migration entered " + name)))
+                    for module, name in targets]
+                result = entry_outcome(argv, self.manifest)
+                for control in controls:
+                    control.assert_not_called()
+            self.assertEqual(result[0], ("exit", 2), result)
+            self.assertEqual(result[1], "")
+            self.assertIn("invalid choice: 'migrate'", result[2])
+            self.assertFalse(destination.exists())
+            self.observations.append({"test": self.id(), "argv": argv, "actual": result,
+                                      "selected_native_cli_used": True,
+                                      "migration_adapter_calls": 0, "fallback_used": False})
 
 
     def test_actual_installed_wheel_without_retained_cli_or_checkout_resources(self):
