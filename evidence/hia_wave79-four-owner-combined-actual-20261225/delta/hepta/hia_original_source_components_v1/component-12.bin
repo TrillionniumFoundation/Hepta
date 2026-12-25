@@ -1,0 +1,219 @@
+
+def identifier(s:readbuf, w:mutbuf) -> u64:
+    quoted = get(w, 32)
+    begin = get(w, 24) + quoted
+    size = get(w, 0) - quoted - begin
+    if size == 0 or size > 128:
+        return fail(w, 67)
+    i = 0
+    h = 5381
+    c = 0
+    good = 0
+    while i < size:
+        c = byte(s, begin + i)
+        good = 0
+        # ASCII case folding and unsigned wrapping ranges preserve exactly
+        # A-Z/a-z/underscore, plus digits only after the first byte. Values
+        # below either range wrap above its upper bound and remain invalid.
+        if ((c | 32) - 97) < 26 or c == 95:
+            good = 1
+        if i != 0 and (c - 48) < 10:
+            good = 1
+        if good == 0:
+            return fail(w, 67)
+        h = ((h * 33) ^ c) & 4294967295
+        i = i + 1
+    if size >= 6:
+        if match(s, begin, 6, 6, 104871984914271, 0, 0, 0) == 1:
+            return fail(w, 67)
+    put(w, 456, begin)
+    put(w, 464, size)
+    put(w, 472, h)
+    return 0
+
+def same_identifier(s:readbuf, w:mutbuf, base:u64) -> u64:
+    # These private records are initialized with full words by identifier /
+    # name discovery: sizes <=128, offsets <=1MiB, hashes <=2**32-1.
+    # Generic get/put and the public byte ABI retain all 64 bits.
+    size = byte(w, 464)
+    if size != byte(w, base + 8):
+        return 0
+    begin = state_get32(w, 456)
+    other = state_get32(w, base)
+    i = 0
+    while i < size:
+        if byte(s, begin + i) != byte(s, other + i):
+            return 0
+        i = i + 1
+    return 1
+
+def lookup_identifier(s:readbuf, w:mutbuf, base:u64, stride:u64, count:u64) -> u64:
+    i = 0
+    record = 0
+    if count == 0:
+        return 0
+    # This lookup and same_identifier only read the state; the target hash
+    # cannot change between probes. Hashes still only filter exact bytes.
+    target_hash = state_get32(w, 472)
+    while i < count:
+        record = base + i * stride
+        if state_get32(w, record + 16) == target_hash:
+            if same_identifier(s, w, record) == 1:
+                return i
+        i = i + 1
+    return count
+
+def read_function_name(s:readbuf, w:mutbuf, definition:u64) -> u64:
+    if get(w, 32) != 1 - definition:
+        return fail(w, 49)
+    identifier(s, w)
+    if get(w, 40) != 0:
+        return 0
+    if reserved_function(s, get(w, 456), get(w, 464)) == 1:
+        return fail(w, 67)
+    f = 0
+    base = 0
+    if definition == 1:
+        f = get(w, 64)
+        if f >= 128:
+            return fail(w, 2)
+        base = FBASE + f * FSTRIDE
+        if get(w, 48) == 0 and get(w, 432) == 1:
+            if lookup_identifier(s, w, FBASE + 240, FSTRIDE, f) != f:
+                return fail(w, 67)
+            put(w, base + 240, get(w, 456))
+            put(w, base + 248, get(w, 464))
+            put(w, base + 256, get(w, 472))
+        else:
+            if same_identifier(s, w, base + 240) != 1:
+                return fail(w, 67)
+    else:
+        # All signatures and exact names are discovered before any semantic
+        # admission. No placeholder call graph or self-tail identity is used.
+        if get(w, 432) == 0:
+            f = lookup_identifier(s, w, FBASE + 240, FSTRIDE, get(w, 1024))
+            if f == get(w, 1024):
+                return fail(w, 23)
+    next_token(s, w)
+    return f
+def reserved_function(s:readbuf, begin:u64, size:u64) -> u64:
+    if match(s, begin, size, 5, 500136108641, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 6, 109330211561827, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 6, 109330211561837, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 4, 1701147238, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 6, 133523611411821, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 7, 28559193597109613, 0, 0, 0) == 1:
+        return 1
+    if match(s, begin, size, 6, 127979077068141, 0, 0, 0) == 1:
+        return 1
+    return 0
+
+
+def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:
+    quoted = 0
+    if kind == 260:
+        quoted = 1
+    if get(w, 32) != quoted:
+        return fail(w, 48)
+    identifier(s, w)
+    if get(w, 40) != 0:
+        return 0
+    slot = ((state_get32(w, 472) * 2654435761) & 4294967295) >> 21
+    probes = 0
+    base = 0
+    index = 0
+    while probes < 2048:
+        base = 955152 + slot * 24
+        if byte(w, base + 8) == 0:
+            index = state_get32(w, 480)
+            if index >= 2048:
+                return fail(w, 37)
+            put(w, base, state_get32(w, 456))
+            put(w, base + 8, byte(w, 464))
+            put(w, base + 16, index)
+            put(w, 480, index + 1)
+            next_token(s, w)
+            return index
+        if same_identifier(s, w, base) == 1:
+            index = state_get32(w, base + 16)
+            next_token(s, w)
+            return index
+        slot = (slot + 1) & 2047
+        probes = probes + 1
+    return fail(w, 37)
+
+def instruction_ahead(s:readbuf, w:mutbuf) -> u64:
+    # Distinguish contextual keyword SSA names from terminators without
+    # consuming a token or speculatively reading past source length.
+    pos = get(w, 0)
+    while pos < length(s) and byte(s, pos) == 32:
+        pos = pos + 1
+    if pos < length(s):
+        c = byte(s, pos)
+        if c == 58 or c == 44:
+            return 1
+        if get(w, 8) == 95 and c == 61:
+            return 2
+    return 0
+
+
+def read_block_name(s:readbuf, w:mutbuf, definition:u64) -> u64:
+    if get(w, 32) != 0:
+        return fail(w, 48)
+    identifier(s, w)
+    if get(w, 40) != 0:
+        return 0
+    count = get(w, 488)
+    index = lookup_identifier(s, w, 1004304, 24, count)
+    if definition == 1:
+        if index != count or count >= 256:
+            return fail(w, 11)
+        put(w, 1004304 + count * 24, get(w, 456))
+        put(w, 1004304 + count * 24 + 8, get(w, 464))
+        put(w, 1004304 + count * 24 + 16, get(w, 472))
+        put(w, 488, count + 1)
+    else:
+        if index == count:
+            return fail(w, 19)
+    next_token(s, w)
+    return index
+
+def discover_blocks(s:readbuf, w:mutbuf) -> u64:
+    # Lexical name discovery only. Every declaration, instruction and edge is
+    # still admitted by the unchanged complete semantic passes afterwards.
+    pos = get(w, 0)
+    token = get(w, 8)
+    value = get(w, 16)
+    begin = get(w, 24)
+    quoted = get(w, 32)
+    previous = get(w, 120)
+    put(w, 488, 0)
+    # Opaque line skipping is discovery only, never language admission. The
+    # normal parser still validates every byte, opcode and edge afterwards.
+    # Avoid lexing all instruction operands an extra time just to find labels.
+    first_line = 1
+    scan = 0
+    while (first_line == 1 or get(w, 8) != @end@ or instruction_ahead(s, w) != 0) and get(w, 40) == 0:
+        if first_line == 0 and get(w, 8) == @block@ and instruction_ahead(s, w) == 0:
+            next_token(s, w)
+            read_block_name(s, w, 1)
+        first_line = 0
+        scan = get(w, 0)
+        while scan < length(s) and byte(s, scan) != 10:
+            scan = scan + 1
+        if scan == length(s):
+            return fail(w, 46)
+        put(w, 0, scan + 1)
+        next_token(s, w)
+    put(w, 0, pos)
+    put(w, 8, token)
+    put(w, 16, value)
+    put(w, 24, begin)
+    put(w, 32, quoted)
+    put(w, 120, previous)
+    return 0

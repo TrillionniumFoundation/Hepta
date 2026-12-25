@@ -1,0 +1,12 @@
+
+def explicit_trap(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
+    require_effects(w, 8)
+    next_token(s, w)
+    separated(w)
+    code = get(w, 8)
+    if code < @allocation@ or code > @user@:
+        return fail(w, 67)
+    next_token(s, w)
+    account_nodes(w, 3)
+    emit_bytes(o, w, 2831, 2)
+    return 0
