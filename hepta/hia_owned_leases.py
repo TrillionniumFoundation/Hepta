@@ -251,7 +251,7 @@ class OwnedSlotLeases:
                                   (_text(result), str(time.time_ns()), self.owner, acquire_request_id))
             return result
 
-    def close(self):
+    def close(self, *, expected_acquisitions=None):
         """Fence new work, release every safe lease, retain each blocked lease.
 
         Failure on one lease does not skip cleanup of another. ``closed=False``
@@ -259,8 +259,32 @@ class OwnedSlotLeases:
         this owner cannot admit new calls, even after process restart.
         """
         self._guard()
+        expected = None
+        if expected_acquisitions is not None:
+            if type(expected_acquisitions) is not dict:
+                reject("E_HIA_OWNED_LEASE_ARGUMENT", "expected acquisitions must be a fixed mapping")
+            expected = {}
+            for key, request in expected_acquisitions.items():
+                _identifier(key, "acquisition request_id")
+                if type(request) is not dict or set(request) != {
+                        "target_slot", "expected_generation", "expected_artifact"}:
+                    reject("E_HIA_OWNED_LEASE_ARGUMENT", "expected acquisition request is malformed")
+                expected[key] = _text(request)
         with self.store.transaction():
             self._owner()
+            # Validate and fence in the same transaction, before any release.
+            # New owned acquisitions cannot slip between observation and close.
+            if expected is not None:
+                rows = self.store.db.execute("SELECT request_id,request,lease FROM " + LEASES
+                                             + " WHERE owner=?", (self.owner,)).fetchall()
+                for row in rows:
+                    if row["request_id"] not in expected or row["request"] != expected[row["request_id"]]:
+                        reject("E_HIA_OWNED_LEASE_BINDING", "owner contains an acquisition outside the frozen close plan")
+                    lease, request = decode_data(row["lease"]), decode_data(row["request"])
+                    if (lease["slot"] != request["target_slot"]
+                            or lease["generation"] != request["expected_generation"]
+                            or lease["artifact"] != request["expected_artifact"]):
+                        reject("E_HIA_OWNED_LEASE_BINDING", "lease differs from the frozen close plan")
             self.store.db.execute("UPDATE " + OWNERS + " SET state='closing' WHERE owner=? AND state='open'",
                                   (self.owner,))
             requests = [row["request_id"] for row in self.store.db.execute(
@@ -283,3 +307,105 @@ class OwnedSlotLeases:
                 self.store.db.execute("UPDATE " + OWNERS + " SET state='closed' WHERE owner=?", (self.owner,))
         return {"owner": self.owner, "closed": not active, "state": "closing" if active else "closed",
                 "released": released, "active": active, "blocked": blocked}
+
+    @classmethod
+    def observe(cls, service, owner, binding):
+        """Read one bound owner without creating it or executing cleanup.
+
+        The caller supplies an already selected service. This method performs
+        only SELECTs in one deferred read transaction. Missing ownership stays
+        missing; it is never converted to an empty, successfully closed owner.
+        The result is an observation, not permission to reuse an old boot lease.
+        """
+        view = cls.__new__(cls)
+        view.service, view.store = service, service.store
+        view.owner = _identifier(owner, "owner")
+        if type(binding) is not dict or not binding:
+            reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
+        view.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
+                              "owner": view.owner, "session": _frozen(binding),
+                              "implementation": _frozen(service.identities)})
+        view._guard()
+        with view.store.lock:
+            db = view.store.db
+            if db.in_transaction:
+                reject("E_HIA_OWNED_OBSERVATION_BUSY", "observation cannot share an active transaction")
+            db.execute("BEGIN")
+            try:
+                tables = {row[0] for row in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name IN (?,?,?)",
+                    (OWNERS, LEASES, CALLS)).fetchall()}
+                if tables and tables != {OWNERS, LEASES, CALLS}:
+                    reject("E_HIA_OWNED_LEASE_BINDING", "partial owner schema cannot prove cleanup")
+                owner_row = (db.execute("SELECT * FROM " + OWNERS + " WHERE owner=?",
+                                        (view.owner,)).fetchone() if tables else None)
+                lease_rows = (db.execute("SELECT * FROM " + LEASES
+                                         + " WHERE owner=? ORDER BY request_id",
+                                         (view.owner,)).fetchall() if tables else [])
+                call_rows = (db.execute("SELECT request_id,acquire_request_id,state FROM " + CALLS
+                                        + " WHERE owner=? ORDER BY request_id",
+                                        (view.owner,)).fetchall() if tables else [])
+                if owner_row is None:
+                    if lease_rows or call_rows:
+                        reject("E_HIA_OWNED_LEASE_BINDING", "orphaned ownership records cannot prove cleanup")
+                    result = {"owner": view.owner, "exists": False, "state": "missing",
+                              "closed": False, "leases": [], "pending_invocations": [],
+                              "completed_invocations": 0}
+                else:
+                    if owner_row["binding"] != view.binding:
+                        reject("E_HIA_OWNED_LEASE_BINDING", "owner belongs to a different immutable session")
+                    leases, seen, pending = [], set(), []
+                    for row in lease_rows:
+                        lease = decode_data(row["lease"])
+                        released = decode_data(row["release_result"]) if row["release_result"] else None
+                        if row["state"] == "released" and (
+                                type(released) is not dict or released.get("released") is not True
+                                or released.get("generation") != lease["generation"]):
+                            reject("E_HIA_OWNED_LEASE_BINDING", "released lease lacks its retained generation receipt")
+                        if row["state"] == "active" and released is not None:
+                            reject("E_HIA_OWNED_LEASE_BINDING", "active lease has conflicting release evidence")
+                        leases.append({"request_id": row["request_id"],
+                                       "request": decode_data(row["request"]), "lease": lease,
+                                       "state": row["state"], "release_result": released})
+                        seen.add(row["request_id"])
+                    active = {row["request_id"] for row in lease_rows if row["state"] == "active"}
+                    for row in call_rows:
+                        if row["acquire_request_id"] not in seen:
+                            reject("E_HIA_OWNED_LEASE_BINDING", "call has no retained acquisition")
+                        if row["state"] == "pending":
+                            if row["acquire_request_id"] not in active:
+                                reject("E_HIA_OWNED_LEASE_BINDING", "pending call belongs to a released lease")
+                            pending.append({"request_id": row["request_id"],
+                                            "acquire_request_id": row["acquire_request_id"]})
+                    if owner_row["state"] == "closed" and (active or pending):
+                        reject("E_HIA_OWNED_LEASE_BINDING", "closed owner retains active work")
+                    result = {"owner": view.owner, "exists": True, "state": owner_row["state"],
+                              "closed": owner_row["state"] == "closed" and not active and not pending,
+                              "leases": leases, "pending_invocations": pending,
+                              "completed_invocations": sum(row["state"] == "complete" for row in call_rows)}
+                db.execute("COMMIT")
+            except BaseException:
+                db.execute("ROLLBACK")
+                raise
+        result["read_only"] = True
+        result["native_execution_performed"] = False
+        return _frozen(result)
+
+    @classmethod
+    def close_existing(cls, service, owner, binding, *, expected_acquisitions):
+        """Resume only safe cleanup of an existing, explicitly bound owner.
+
+        No constructor/schema initialization or missing-owner INSERT occurs.
+        The ordinary close transaction rechecks the owner and every existing
+        acquisition before fencing it. A missing or replaced owner is UNKNOWN
+        to the caller, never a newly created empty cleanup success.
+        """
+        view = cls.__new__(cls)
+        view.service, view.store = service, service.store
+        view.owner = _identifier(owner, "owner")
+        if type(binding) is not dict or not binding:
+            reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
+        view.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
+                              "owner": view.owner, "session": _frozen(binding),
+                              "implementation": _frozen(service.identities)})
+        return view.close(expected_acquisitions=expected_acquisitions)
