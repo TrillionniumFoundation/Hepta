@@ -3458,6 +3458,11 @@ class HIAAgentService:
             (current["generation"], current["epoch"], args["context"]["id"], args["target_slot"]))
         return current, artifact
 
+    def owned_slot_leases(self, owner, binding):
+        """Bind Runtime-owned acquisitions and calls to one durable session."""
+        from .hia_owned_leases import OwnedSlotLeases
+        return OwnedSlotLeases(self, owner, binding)
+
     def acquire_slot(self, target_slot):
         """Pin the observed active generation for a real future native call."""
         self._reject_hosted_execution()
@@ -3495,6 +3500,12 @@ class HIAAgentService:
                 "artifact": decode_data(row["artifact"])}
 
     def invoke_lease(self, lease, function, arguments):
+        self._reject_hosted_execution()
+        from .hia_owned_leases import reject_managed_lease
+        reject_managed_lease(self, lease)
+        return self._invoke_lease_body(lease, function, arguments)
+
+    def _invoke_lease_body(self, lease, function, arguments):
         self._reject_hosted_execution()
         from .hia_agent_runner import run_native_batch
         from .hia_agent_buffers import validate_arguments
@@ -3545,6 +3556,8 @@ class HIAAgentService:
 
     def release_slot(self, lease):
         self._reject_hosted_execution()
+        from .hia_owned_leases import reject_managed_lease
+        reject_managed_lease(self, lease)
         with self.store.transaction():
             if self._slot_ledger is not None:
                 return self._slot_ledger.release(lease)
