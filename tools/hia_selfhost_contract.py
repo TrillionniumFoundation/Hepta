@@ -23,6 +23,9 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/qualify_hia_author_seven_owner_api.py',
+    'tests/test_hia_author_seven_owner_api.py',
+    'docs/HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md',
     'hepta/hia_author_expression_plan.hepta',
     'tools/generate_hia_author_expression_plan.py',
     'tools/qualify_hia_author_expression_plan_api.py',
@@ -4716,6 +4719,19 @@ def support_contract(root=ROOT):
             'runtime_effect_execution': False, 'user_program_optimization': False, 'original_worker_registry_changed': False,
             'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
             'required_test_modules': ['tests.test_hia_author_expression_plan_native'],
+            'support_declaration_is_execution_evidence': False,
+        },
+        'native_author_seven_owner_composition_v1': {
+            'author_entry': 'tools/generate_hia_selfhost.py::document_native_seven_owner',
+            'selection': 'explicit developer authoring with all seven original independently selected native helpers',
+            'native_owners': ['scalar totality', 'block-local memo identity', 'typed expression opcode/cast plan',
+                'ordered if-environment join', 'parameter liveness', 'forwarding', 'constant folding'],
+            'retained_host_owners': ['original AST source and statement/guard traversal', 'mechanical local and typed operand bindings',
+                'original SSA fresh/jump and raw Core materialization', 'original independent Core verification'],
+            'prior_explicit_routes_changed': False, 'ordinary_author_changed': False,
+            'original_worker_registry_changed': False, 'runtime_effect_execution': False,
+            'current_cold_qualification_inherited': False, 'whole_delivery_qualified': False,
+            'required_test_modules': ['tests.test_hia_author_seven_owner_api'],
             'support_declaration_is_execution_evidence': False,
         },
         'native_author_environment_join_v1': {
