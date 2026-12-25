@@ -737,6 +737,14 @@ SOURCE_FILES = (
     'tests/test_hia_borrowed_import.py',
     'tests/fixtures/hia_borrowed_import/consumer.c',
     'examples/hia_bootstrap/borrowed_import.hepta',
+    'tools/generate_hia_five_result.py',
+    'tools/build_hia_five_result.py',
+    'tools/hia_agent_block_projection.py',
+    'tests/test_hia_five_result.py',
+    'tests/test_hia_agent_block_projection.py',
+    'examples/hia_bootstrap/selfhost_five.hepta',
+    'formal/HiaBlockProjection.lean',
+    'docs/HIA_FIVE_RESULT.md',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
     'tests/test_hia_json_canonical_native.py',
@@ -1248,6 +1256,28 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_five_result': {
+            'profile': 'hepta.hia.five-result-bootstrap.v1',
+            'source': 'examples/hia_bootstrap/selfhost_five.hepta',
+            'build': 'tools/build_hia_five_result.py',
+            'selection': 'opt-in primitive JSON to scalar ELF on Linux x86-64',
+            'max_private_results': 5,
+            'required_fixed_point': ['W2', 'W3', 'W4'],
+            'public_calling_convention_changed': False,
+            'deployed_filter_requires_python': False,
+            'invokes_block_projection': False,
+            'nominal_input': False,
+            'whole_compiler_correctness_proved': False,
+        },
+        'agent_block_projection': {
+            'profile': 'hepta.hia.block-parameter-projection.v1',
+            'tool': 'tools/hia_agent_block_projection.py',
+            'selection': 'explicit propose and check on primitive Core',
+            'constraint': 'delete unused non-entry scalar positions and matching edge arguments',
+            'hosted': True,
+            'formal_model': 'formal/HiaBlockProjection.lean',
+            'machine_code_equivalence_proved': False,
+        },
         'explicit_borrowed_import': {
             'profile': 'hepta.hia.borrowed-import.v1',
             'source': 'examples/hia_bootstrap/borrowed_import.hepta',
