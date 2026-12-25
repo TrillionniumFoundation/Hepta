@@ -751,6 +751,14 @@ SOURCE_FILES = (
     'tools/build_hia_large.py',
     'tests/test_hia_large.py',
     'docs/HIA_LARGE_BUFFER.md',
+    'examples/hia_bootstrap/record_import.hepta',
+    'examples/hia_bootstrap/enum_import.hepta',
+    'tools/generate_hia_record_import.py',
+    'tools/generate_hia_enum_import.py',
+    'tools/build_hia_nominal_import.py',
+    'tests/test_hia_nominal_import.py',
+    'docs/HIA_NOMINAL_IMPORT.md',
+    'formal/HiaNominal.lean',
     'formal/HiaLarge.lean',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
@@ -1274,6 +1282,21 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_nominal_import': {
+            'profile': 'hepta.hia.nominal-import.v1',
+            'record': 'examples/hia_bootstrap/record_import.hepta',
+            'enum': 'examples/hia_bootstrap/enum_import.hepta',
+            'build': 'tools/build_hia_nominal_import.py',
+            'selection': 'opt-in bounded record or owned enum JSON to scalar ELF on Linux x86-64',
+            'max_functions': 1, 'max_source_blocks': 32, 'max_bindings': 512,
+            'max_record_fields': 8, 'max_enum_variants': 4,
+            'scope': 'docs/HIA_NOMINAL_IMPORT.md',
+            'formal_model': 'formal/HiaNominal.lean',
+            'required_fixed_point': ['W2', 'W3', 'W4'],
+            'deployed_filter_requires_python': False,
+            'default_compiler_changed': False,
+            'whole_compiler_correctness_proved': False,
+        },
         'explicit_large_buffer': {
             'profile': 'hepta.hia.large-buffer-assembly.v1',
             'source': 'examples/hia_bootstrap/selfhost_large.hepta',

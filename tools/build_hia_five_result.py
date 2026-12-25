@@ -28,6 +28,11 @@ def capture():
 
 
 def bootstrap(work, compiler, sources):
+    return bootstrap_pair(work, compiler, sources, MODULES[1], IMPORT)
+
+
+def bootstrap_pair(work, compiler, sources, frontend, executable):
+    """Pair an explicit frontend with the byte-stable W4 backend."""
     prior = compiler
     original = compiler.read_bytes()
     generations = []
@@ -39,10 +44,10 @@ def bootstrap(work, compiler, sources):
     if not generations[1]==generations[2]==generations[3]:
         raise ValueError("missing W2/W3/W4 fixed point")
     payloads = {}
-    for key in MODULES[1:]:
+    for key in (frontend, "core_json_cli_packer"):
         path,_ = compile_stage(work,key,prior,sources[key])
         payloads[key] = path.read_bytes()
-    front = payloads["primitive_import"]
+    front = payloads[frontend]
     final = generations[-1]
     frame = struct.pack("<4Q",MAGIC,len(front),len(final),1)+front+final
     if len(frame)>LIMIT:
@@ -50,7 +55,7 @@ def bootstrap(work, compiler, sources):
     packer = work/"core_json_cli_packer.image.bin"
     if packer.read_bytes()!=payloads["core_json_cli_packer"]:
         raise ValueError("packer changed")
-    path,_ = compile_stage(work,IMPORT,packer,frame)
+    path,_ = compile_stage(work,executable,packer,frame)
     data = path.read_bytes()
     inspect_executable(data)
     payloads.update({"W"+str(i+1):b for i,b in enumerate(generations)})

@@ -337,10 +337,10 @@ def packed(value):
     return [len(raw),*(int.from_bytes(raw[i:i+8],'little') for i in (0,8,16))]
 
 
-def source_program(*, frontend_text=FRONTEND, literal_values=None):
+def source_program(*, frontend_text=FRONTEND, literal_values=None, keys=KEYS):
     # Root first: the borrowed ABI entry is the frontend, not its JSON helper.
     frontend=ast.parse(frontend_text)
-    constants={'K_'+name:1<<i for i,name in enumerate(KEYS)}
+    constants={'K_'+name:1<<i for i,name in enumerate(keys)}
     literals={'L_'+name:packed(value) for name,value in
               (LITERALS if literal_values is None else literal_values).items()}
     class Expand(ast.NodeTransformer):
@@ -360,7 +360,7 @@ def source_program(*, frontend_text=FRONTEND, literal_values=None):
     key_fn=['def key_id(w:mutbuf, node:u64) -> u64:',
             '    start = get(w, 64 + node * 56 + 40)',
             '    size = get(w, 64 + node * 56 + 48)']
-    for i,key in enumerate(KEYS):
+    for i,key in enumerate(keys):
         key_fn += ['    if same(w, start, size, '+', '.join(map(str,packed(key)))+') == 1:',
                    '        return '+str(1<<i)]
     key_fn += ['    return 0']
@@ -393,8 +393,8 @@ return 0
             '\n'.join(key_fn)+'\n'+helpers_text+'\n'+decoder_source())
 
 
-def document(*, frontend_text=FRONTEND, literal_values=None, module='core_json_frontend'):
-    nodes=ast.parse(source_program(frontend_text=frontend_text, literal_values=literal_values)).body
+def document(*, frontend_text=FRONTEND, literal_values=None, module='core_json_frontend', keys=KEYS):
+    nodes=ast.parse(source_program(frontend_text=frontend_text, literal_values=literal_values, keys=keys)).body
     names={node.name:'f'+str(i) for i,node in enumerate(nodes)}
     signatures={node.name:([a.annotation.id for a in node.args.args],node.returns.id) for node in nodes}
     total=total_scalar_functions(nodes)
