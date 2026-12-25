@@ -11,8 +11,8 @@ from .hia_producer_scope_state import (
     LOCAL_PURE_MAPPED_SOURCE_V1,LOCAL_PURE_PARSER_SSA_V2,LOCAL_PURE_PRETTY_JSON_V1)
 
 class LocalPureDisplayBinding:
-    """Two exact display-only resources attached to one explicit mapped call."""
-    def __init__(self,line_manifest,line_sha256,reason_manifest,reason_sha256,profile):
+    """Two original, optional third grammar resource on one explicit mapped call."""
+    def __init__(self,line_manifest,line_sha256,reason_manifest,reason_sha256,profile,*,grammar_manifest=None,grammar_sha256=None):
         from . import hia_native_helpers as h
         if (type(profile) is not str or profile not in _PROFILES
                 or h.native_helpers_scope_active() or h._selectors() or _foreign_scope_active()
@@ -20,9 +20,15 @@ class LocalPureDisplayBinding:
                 or LOCAL_PURE_PARSER_SSA_V2.get() is not None
                 or LOCAL_PURE_PRETTY_JSON_V1.get() is not None):
             raise ValueError("explicit source display requires closed unselected local profile")
+        if (grammar_manifest is None)!=(grammar_sha256 is None):
+            raise ValueError("explicit grammar display requires manifest and digest together")
         self.profile=profile
         self.line=ExplicitSourceLineSpan(line_manifest,line_sha256)
         self.reason=ExplicitPreflightReason(reason_manifest,reason_sha256)
+        self.grammar=None
+        if grammar_manifest is not None:
+            from .hia_bare_return_reason_explicit import ExplicitBareReturnReason
+            self.grammar=ExplicitBareReturnReason(grammar_manifest,grammar_sha256)
         self._raw={}
         self._closed=False
         self.check_files()
@@ -31,6 +37,7 @@ class LocalPureDisplayBinding:
         if self._closed:raise ValueError("source display binding is closed")
         self.line.check_files()
         self.reason.check_files()
+        if self.grammar is not None:self.grammar.check_files()
 
     def check(self,owner):
         from .hia_local_pure_mapped_cli import LocalPureMappedSourceBinding
@@ -73,7 +80,11 @@ class LocalPureDisplayBinding:
             prior=self._raw.get(id(error))
             if prior is None:return diagnostic
             if prior[0] is not error:raise ValueError("source display refusal identity changed")
-            result,_=self.reason.project(owner,error,prior[1],diagnostic)
+            result,reason_effect=self.reason.project(owner,error,prior[1],diagnostic)
+            if self.grammar is not None:
+                # Only the actual exact lexical projection in this invocation
+                # can produce the reason0 effect; never guess an upstream line.
+                result,_=self.grammar.project_after_lexical(owner,error,prior[1],result,reason_effect)
             return result
         finally:self.check(owner)
 
@@ -83,20 +94,24 @@ class LocalPureDisplayBinding:
             self._raw.clear()
             self._closed=True
 
-def _binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256):
+def _binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,*,grammar_manifest=None,grammar_sha256=None):
     if (type(argv) is not list or len(argv)!=2 or any(type(x) is not str for x in argv)
             or argv[0] not in _ACTIONS or not argv[1] or argv[1].startswith("-")
             or type(profile) is not str or profile not in _PROFILES):
         raise ValueError("local source display only admits one readonly action, path and fixed profile")
-    return LocalPureDisplayBinding(line_manifest,line_sha256,reason_manifest,reason_sha256,profile)
+    return LocalPureDisplayBinding(line_manifest,line_sha256,reason_manifest,reason_sha256,profile,
+        **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
+           if grammar_manifest is not None or grammar_sha256 is not None else {}))
 
 def run_local_pure_mapped_display_cli(argv,*,cli_manifest,cli_sha256,helper_bundle,helper_sha256,
         core_manifest,core_sha256,parser_manifest,parser_sha256,identity_manifest,identity_sha256,
         diagnostic_manifest,diagnostic_sha256,line_manifest,line_sha256,reason_manifest,reason_sha256,
-        profile="assembly-only"):
+        profile="assembly-only",grammar_manifest=None,grammar_sha256=None):
     """Read-only mapped command with both explicitly bound display resources."""
     from .hia_local_pure_mapped_cli import run_local_pure_mapped_cli
-    binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256)
+    binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,
+        **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
+           if grammar_manifest is not None or grammar_sha256 is not None else {}))
     try:
         return run_local_pure_mapped_cli(argv,cli_manifest=cli_manifest,cli_sha256=cli_sha256,
             helper_bundle=helper_bundle,helper_sha256=helper_sha256,core_manifest=core_manifest,core_sha256=core_sha256,
@@ -108,10 +123,12 @@ def run_local_pure_mapped_display_cli(argv,*,cli_manifest,cli_sha256,helper_bund
 def run_local_pure_pretty_display_cli(argv,*,cli_manifest,cli_sha256,helper_bundle,helper_sha256,
         core_manifest,core_sha256,parser_manifest,parser_sha256,identity_manifest,identity_sha256,
         diagnostic_manifest,diagnostic_sha256,pretty_manifest,pretty_sha256,canonical_manifest,canonical_sha256,
-        line_manifest,line_sha256,reason_manifest,reason_sha256,profile="assembly-only"):
+        line_manifest,line_sha256,reason_manifest,reason_sha256,profile="assembly-only",grammar_manifest=None,grammar_sha256=None):
     """Same explicit display resources under the existing pretty owner."""
     from .hia_local_pure_pretty_cli import run_local_pure_pretty_cli
-    binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256)
+    binding=_binding(argv,profile,line_manifest,line_sha256,reason_manifest,reason_sha256,
+        **({"grammar_manifest":grammar_manifest,"grammar_sha256":grammar_sha256}
+           if grammar_manifest is not None or grammar_sha256 is not None else {}))
     try:
         return run_local_pure_pretty_cli(argv,cli_manifest=cli_manifest,cli_sha256=cli_sha256,
             helper_bundle=helper_bundle,helper_sha256=helper_sha256,core_manifest=core_manifest,core_sha256=core_sha256,
