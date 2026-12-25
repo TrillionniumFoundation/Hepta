@@ -1,9 +1,12 @@
 # HIA assembly, canonical Core and source locations
 
 The optional `canonicalize_assembly(source, source_name="input.hepta",
-include_provenance=True)` API returns complete original/canonical parser-map
-pairs under `hepta.hia.assembly-normalization-provenance.v1`. It preserves exact
-Core bytes and follows the installed parser/renderer selection. It does not
+include_provenance=True)` API returns a migration result whose
+`normalization_provenance` field contains complete structural-path pairs of
+original and canonical parser spans under
+`hepta.hia.assembly-normalization-provenance.v1`. It also binds the two complete
+parser maps by digest. It preserves exact Core bytes and follows the installed
+parser/renderer selection. It does not
 infer ownership, grant execution or substitute a source map for Core admission.
 Selected native position producers use the explicitly declared
 `hepta.hia.assembly-position-record.v2` protocol described in
@@ -22,8 +25,53 @@ copy parameters. Types, overflow modes, ownership changes, release operations,
 effects and returned-loan origins remain explicit. Original and expanded text
 both obey the existing finite byte and line limits.
 
-These conveniences use the hosted frontend. The native selfhost compiler
-continues to receive canonical v1 text after public admission.
+These conveniences belong to the explicit v2 grammar, not exclusively to a
+hosted implementation. Select the reader described by the actual profile:
+
+| Reader | Assembly syntax / primitive Core versions | Relevant bounds |
+| --- | --- | --- |
+| Hosted reference parser, or explicitly selected native assembly-to-Core helper | v1/v2, Core v6–v9 | 1 MiB source, 16,384 split lines, 16,384 bytes per line; syntax limits include 256 functions, 4,096 blocks and 16,384 operations. |
+| Explicit native stdio v2 expansion | v2, Core v8/v9; canonical v1 continues on its existing wire path | 1 MiB original and expanded source; separate downstream compiler limits include 128 functions, 1,536 total blocks and 8,192 instructions. |
+
+The first profile uses LF/CRLF (or an unterminated final line without CR), ASCII
+space/tab at line edges and Unicode whitespace only at grammar-defined token
+separators. The native stdio v2 reader uses ASCII space/tab and LF/CRLF; its
+original v1 wire reader is separate. Do not assume identical malformed-input
+behavior or infer backend support from a source grammar version. See
+[the native assembly-to-Core profile](HIA_ASSEMBLY_CORE_NATIVE.md) and
+[the separate native stdio v2 frontend](HIA_ASSEMBLY_V2_NATIVE.md). The native
+selfhost compiler continues to receive canonical v1 text after the selected
+frontend's admission/expansion steps; conversion alone is not semantic admission.
+
+### Complete v2 example
+
+The following exact v2 source is the `SOURCE` fixture in
+[`tests/test_hia_assembly_v2.py`](../tests/test_hia_assembly_v2.py). It demonstrates
+all four conveniences in one complete program. `exports(transform)` occurs once
+before all functions and names the public entry; `helper` remains an internal
+call target. The result is explicit u8 wrapping addition, not an inferred cast.
+
+```text
+# Exact conveniences, explicit semantics
+hia-asm.v2 hepta.hia.program.v9 add_three
+exports(transform)
+fn helper(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  three:u8 = const 3
+  result:u8 = int.add.wrap(x,three)
+  ret(result)
+end
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  result:u8 = call helper(x) # explicit typed call
+  ret(result)
+end
+```
+
+Rendering produces canonical v1 spelling with explicit entry parameters, a
+`const() {"value":3}` instruction and a
+`call(x) {"function":"helper"}` instruction. The canonical Core schema stays
+v9; v2 is a spelling change, not an upgrade or an optimization.
 
 ## Exact source maps and migration
 
@@ -44,6 +92,30 @@ canonicalize_assembly re-admits input and canonical text, requires exact Core
 byte equality, and binds both sources and the Core schema/digest in a migration
 receipt. It does not implicitly change a Core feature version. Future semantic
 migrations require a separately checked behavioral relation.
+
+For local authoring, retain the original file as bytes (rather than normalizing
+newlines before reading it), then inspect the returned fields:
+
+```python
+from pathlib import Path
+from hepta.hia_agent_assembly import assemble_program_with_map, canonicalize_assembly
+
+raw = Path("add_three.hepta").read_bytes()
+checked, source_map = assemble_program_with_map(raw, source_name="add_three.hepta")
+migration = canonicalize_assembly(
+    raw, source_name="add_three.hepta", include_provenance=True
+)
+assert source_map["source_sha256"] == migration["source_sha256"]
+assert checked.sha256 == source_map["core_sha256"] == migration["core_sha256"]
+assert migration["canonical_core_bytes_equal"]
+canonical_text = migration["source"]
+provenance = migration["normalization_provenance"]
+```
+
+Here `source_map` is the original map document and `provenance["nodes"]` contains
+joined exact path rows, not a replacement source or machine-address map. The
+source-bound checks remain mandatory and may refuse; do not synthesize missing
+rows from normalized text or treat the example as permission to execute.
 
 
 The optional hosted call `canonicalize_assembly(source, source_name="input.hepta",
@@ -83,8 +155,9 @@ preserves the exact installed tool schemas.
 
 `hepta.hia_agent_assembly` provides a deterministic spelling of primitive HIA
 Core. It changes representation, not arithmetic, ownership or execution rules.
-The complete translated document passes `verify_program`. No high-level source
-language or migration frontend is used or installed.
+The complete translated document passes `verify_program`. No removed high-level source
+language or compatibility frontend is used or installed; the explicit assembly
+normalization API above retains the same Core feature version.
 
 The accepted primitive text schemas are v6, v7, v8 and v9. Select v9 explicitly
 for `buffer.load.u64.le`, `buffer.load.u64.be`, `buffer.store.u64.le` and
@@ -179,7 +252,7 @@ The entry block repeats the function parameters in names, types and order.
 checkout or installed package, including their byte hashes. The command
 `hia catalog --schema hepta.hia.program.v8` supplies the exact-version object
 fields and this complete example. Core JSON examples are versioned independently
-of the existing v6/v7/v8 assembly targets; discovery does not grant admission or a
+of the existing v6/v7/v8/v9 primitive assembly grammar; discovery does not grant admission or a
 native execution ABI.
 
 Use `assemble_program` and `render_assembly` from the actual local module for the
@@ -190,7 +263,7 @@ resource origins remain typed and named. Attributes, when required by an opcode,
 are explicit JSON objects. A syntax spelling is never a substitute for complete
 Core admission.
 
-Primitive v8 function headers may declare `return_loans(["input",null])` for
+Primitive v8 or v9 function headers may declare `return_loans(["input",null])` for
 borrowed results. Contracts identify original formals; absence and an explicit
 contract are different. Mutation, owner moves/drops, initialized byte ranges,
 loan endings and control-flow joins retain their Core rules. Unsupported types,
