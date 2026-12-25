@@ -1,5 +1,27 @@
 # HIA: current implementation and acceptance
 
+## Platform packaging and qualification snapshot — 2026-12-25
+
+The [Wave29 evidence delta](qualification/HIA_PLATFORM_PACKAGE_QUALIFICATION_WAVE29_20261225.md)
+separates #2211's 34 actual selected process groups, #2214's complete
+source-support archive, #2227's new offline package proof, newly completed
+main Core-only hosted CI, and terminal-cancelled Mac Rust feature jobs.
+The source/target boundaries and prior refusal records remain unchanged.
+
+The [Wave21 evidence delta](qualification/HIA_PLATFORM_PACKAGE_QUALIFICATION_WAVE21_20261225.md)
+reconciles the newer #2174 scoped installed-author processes and #2177
+source-package proof, plus the separate #2050/#729 Mac ordinary MCP pair.
+The earlier matrix remains an immutable snapshot; the delta distinguishes
+actual bounded evidence and the remaining platform/installation gaps.
+
+See the [pinned platform packaging and qualification audit](qualification/HIA_PLATFORM_PACKAGE_QUALIFICATION_20261225.md)
+for the distinct main and #2140 build profiles, source-package roundtrip,
+actual Linux ARM64 hosted success, historical Windows hosted admission
+failure, and exact selected Mac/Android physical evidence. These are separate
+subjects; source/package, target execution and installed Runtime qualification
+must not be conflated. The audit updates historical Windows run status without
+altering the original source-pinned gate or its receipts.
+
 ## Language and contract integration — 2026-12-23
 
 Current source adds an explicit `hia_describe.observation_key`: identical retries
