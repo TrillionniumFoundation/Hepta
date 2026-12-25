@@ -74,11 +74,12 @@ def build(output, compiler, cold_report):
             or current_sources()!=admitted or sources!=capture()):
         raise ValueError("source changed during build")
     report = {
-        "schema":"hepta.hia.five-result-bootstrap.v1", "target":"linux-x86_64",
+        "schema":"hepta.hia.five-result-bootstrap.v2", "target":"linux-x86_64",
         "base_compiler":digest(original), "cold":digest(cold),
         "sources":{k:digest(v) for k,v in sources.items()}, "images":images,
         "executable":inspect_executable(data), "profile":"explicit-scalar-elf",
-        "max_private_results":5, "fixed_point":["W2","W3","W4"],
+        "max_private_results":5, "max_internal_block_parameters":32,
+        "max_signature_parameters":16, "fixed_point":["W2","W3","W4"],
         "whole_compiler_correctness_proved":False, "default_compiler_changed":False,
         "runtime_python_required":False, "production_activated":False,
     }

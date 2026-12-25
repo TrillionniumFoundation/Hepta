@@ -49,6 +49,60 @@ def scalars(n):
     return _scalar_program(types,types,helper)
 
 
+def scalar_block(width=32, *, high=False):
+    # Every slot contributes. Consume all old values before reusing the
+    # destination names in a permuted, concurrently assigned backedge.
+    b = Body()
+    if high:
+        for i in range(264):
+            b.const("u32",i)
+    vals = [b.const("u32",i+1) for i in range(width)]
+    labels = ["v"+str(b.next+i) for i in range(width)]
+    formals = ",".join(v+":u32" for v in labels)
+    a = Body(b.next+width)
+    one = a.const("u32",1)
+    again = a.value("bool","compare.eq",[labels[0],one])
+    swap = list(reversed(labels))
+    out = ["v"+str(a.next+i) for i in range(width)]
+    dest = ",".join(v+":u32" for v in out)
+    c = Body(a.next+width)
+    total = out[0]
+    for item in out[1:]:
+        total = c.value("u32","int.add.wrap",[total,item])
+    result = c.value("u32","int.add.wrap",[total,out[0]])
+    return (HEADER+b.text()+"  jump b1("+",".join(vals)+")\nblock b1("+formals+")\n"+a.text()
+            +"  branch "+again+" b1("+",".join(swap)+") b2("+",".join(labels)+")\n"
+            +"block b2("+dest+")\n"+c.text()+"  ret("+result+")\nend\n")
+
+
+def resource_block(width=32, *, conflict=False):
+    # Carry one shared loan and a parent/child mutable loan through the
+    # first branch. Both root and parent indices are above 15.
+    num = width-3
+    a = Body()
+    scalars = [a.const("u32",n+1) for n in range(num)]
+    offset = a.const("usize",0)
+    incoming = a.value("u8","buffer.load",["v0",offset])
+    test = a.value("bool","compare.eq",[incoming,a.const("u8",0)])
+    view = a.value("mutbuf","borrow.mut",["v1"])
+    yes = scalars+["v0","v1",view]
+    no = scalars+["v0","v1",view]
+    if conflict:
+        no[-2:] = [view,"v1"]
+    next_names = ["v"+str(a.next+i) for i in range(width)]
+    params = ",".join(v+":"+t for v,t in zip(next_names,["u32"]*num+["readbuf","mutbuf","mutbuf"]))
+    b = Body(a.next+width)
+    src,parent,child = next_names[-3:]
+    at = b.const("usize",0)
+    byte = b.value("u8","buffer.load",[src,at])
+    b.effect("buffer.store",[child,at,byte])
+    b.effect("loan.end",[child])
+    observed = b.value("u8","buffer.load",[parent,at])
+    word = b.value("u32","int.cast",[observed],{"mode":"wrap"})
+    return (HEADER+a.text()+"  branch "+test+" b1("+",".join(yes)+") b1("+",".join(no)+")\n"
+            +"block b1("+params+")\n"+b.text()+"  ret("+word+")\nend\n")
+
+
 class FiveResultTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -89,6 +143,48 @@ class FiveResultTests(unittest.TestCase):
         self.assertEqual(render_assembly(document()).encode(),PATH.read_bytes())
         self.assertEqual(len(set(self.images["W"+str(i)] for i in (2,3,4))),1)
         self.assertNotEqual(self.images["W1"],self.images["W2"])
+
+    def test_block_width_and_parallel_assignment(self):
+        for n in (16,17,25,31,32):
+            for high in ((False,True) if n==32 else (False,)):
+                src = scalar_block(n,high=high)
+                if n>16:
+                    self.reject(src,self.ordinary)
+                self.run_program(src,b"X",1,n*(n+1)//2+n,b"\xa5",fill=207)
+        self.reject(scalar_block(33))
+        self.reject(scalar_block().replace("jump b1(", "jump b1(v3,",1))
+        self.reject(scalar_block().replace("v66:u32", "v66:u8"))
+        types = ["u32"]*17
+        self.reject(_scalar_program(types,["u32"],_function("f1",types,["u32"],"  ret(v0)\n")))
+
+    def test_last_loan_positions_and_conflicting_edges(self):
+        for n in (17,19,25,32):
+            src = resource_block(n)
+            self.reject(resource_block(n,conflict=True))
+            for byte in (0,73,255):
+                self.run_program(src,bytes([byte]),1,byte,bytes([byte]),fill=byte)
+        self.reject(resource_block(33))
+
+    def test_wide_fixture_accepts_both_source_and_checked_candidate(self):
+        from tools.hia_agent_block_projection import propose, verify_projection
+        original = (ROOT/"tests/fixtures/hia_payload_bound/legacy_core.core.hepta").read_bytes()
+        candidate = propose(original).canonical_bytes
+        self.assertEqual(verify_projection(original,candidate)["max_before"],25)
+        images = []
+        for raw in (original,candidate):
+            run = subprocess.run([self.exe],input=raw,cwd=self.work,capture_output=True,
+                                 env={"PATH":"","LANG":"C"},timeout=20)
+            self.assertEqual((run.returncode,run.stderr),(0,b""))
+            self.assertTrue(run.stdout.startswith(b"\x7fELF"))
+            doc = verify_program(raw).as_dict()
+            doc["schema"] = "hepta.hia.program.v8"
+            source = render_assembly(verify_program(doc)).encode()
+            if raw is original:
+                self.reject(source.decode("utf-8"),self.ordinary)
+            expected,_ = compile_stage(self.work,"fixture",self.image,source)
+            self.assertEqual(run.stdout,expected.read_bytes())
+            images.append(run.stdout)
+        self.assertLess(len(images[1]),len(images[0]))
 
     def test_private_width(self):
         for n in (4,5):

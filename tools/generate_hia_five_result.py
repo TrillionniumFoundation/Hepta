@@ -52,6 +52,64 @@ def source_program():
         if source.count(old)!=total:
             raise ValueError("five-result authoring input drift "+old)
         source = source.replace(old,new)
+    return wide_blocks(source)
+
+
+def wide_blocks(source):
+    """Extend only internal CFG edges. Each block keeps its original 320 bytes.
+
+    Six 32-byte arrays occupy [32,224): variable low, variable high, type,
+    root, parent and origin. The first three are written only by the parser,
+    the last three only by incoming capability transfer. Forward targets
+    can receive their state before their own parameter list has been read.
+    """
+    if (base.BSTRIDE != 320 or base.BBASE != 45056 or base.BBASE+1536*320 != base.VBASE
+            or base.ARGS+32*8 > base.FIXBASE or 32*16 != 512):
+        raise ValueError("32-input block workspace layout")
+    def edit(old,new,n=1):
+        nonlocal source
+        if source.count(old)!=n:
+            raise ValueError("block authoring input drift "+old)
+        source = source.replace(old,new)
+
+    edit("if count >= 16:", "if count >= 32 or (count >= 16 and (signature == 1 or state_get32(w, 96) == get(w, base + 264))):")
+    edit("if n >= 16:", "if n >= 32 or (n >= 16 and is_edge != 1):")
+    bb = "45056 + state_get32(w, 88) * 320"
+    edit(f"put(w, {bb} + 32 + count * 16, v)",
+         f"store(w, {bb} + 32 + count, v & 255)\n                store(w, {bb} + 64 + count, v >> 8)")
+    edit(f"put(w, {bb} + 40 + count * 16, t)",f"store(w, {bb} + 96 + count, t)")
+    for idx,n in (("i",2),("root",1),("parent",1)):
+        edit(f"get(w, bb + 32 + {idx} * 16)",
+             f"(byte(w, bb + 32 + {idx}) | (byte(w, bb + 64 + {idx}) << 8))",n)
+        edit(f"get(w, bb + 40 + {idx} * 16)", f"byte(w, bb + 96 + {idx})",7 if idx=="i" else 1)
+    edit("while i < 16:", "while i < 32:",3)
+    edit("packed = i | (i << 4)", "packed = i | (i << 5)")
+    edit("store(w, bb + 304 + i, packed)",
+         "store(w, bb + 128 + i, packed & 31)\n            store(w, bb + 160 + i, packed >> 5)")
+    edit("930576 + state_get32(w, 88) * 16 + i", "bb + 192 + i",2)
+    edit("packed = byte(w, bb + 304 + i)\n            root = packed & 15\n            parent = packed >> 4",
+         "root = byte(w, bb + 128 + i)\n            parent = byte(w, bb + 160 + i)")
+    edit("    return 16\n","    return 32\n")
+    edit("packed = root | (parent << 4)","packed = root | (parent << 5)")
+    # No source graph is updated while transferring the destination.
+    # Compute and compare each slot from the same immutable predecessor.
+    edit("""        store(w, 926464 + i, packed)
+        i = i + 1
+    i = 0
+    while i < 32:
+        packed = byte(w, 926464 + i)
+        origin = 0
+        if i < n:
+            origin = byte(w, 928528 + get(w, 569344 + i * 8))""",
+         """            origin = byte(w, 928528 + v)
+        else:
+            origin = 0""")
+    dest = "45056 + bid * 320"
+    edit("930576 + bid * 16 + i", f"{dest} + 192 + i",2)
+    edit(f"byte(w, {dest} + 304 + i)",
+         f"(byte(w, {dest} + 128 + i) | (byte(w, {dest} + 160 + i) << 5))")
+    edit(f"store(w, {dest} + 304 + i, packed)",
+         f"store(w, {dest} + 128 + i, packed & 31)\n            store(w, {dest} + 160 + i, packed >> 5)")
     return source
 
 

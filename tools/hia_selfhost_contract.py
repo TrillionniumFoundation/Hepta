@@ -744,6 +744,7 @@ SOURCE_FILES = (
     'tests/test_hia_agent_block_projection.py',
     'examples/hia_bootstrap/selfhost_five.hepta',
     'formal/HiaBlockProjection.lean',
+    'formal/HiaWideBlock.lean',
     'docs/HIA_FIVE_RESULT.md',
     'tools/generate_hia_json_canonical.py',
     'tools/build_hia_json_canonical.py',
@@ -1268,11 +1269,14 @@ def _source_metadata(root):
 def support_contract(root=ROOT):
     return {
         'explicit_five_result': {
-            'profile': 'hepta.hia.five-result-bootstrap.v1',
+            'profile': 'hepta.hia.five-result-bootstrap.v2',
             'source': 'examples/hia_bootstrap/selfhost_five.hepta',
             'build': 'tools/build_hia_five_result.py',
             'selection': 'opt-in primitive JSON to scalar ELF on Linux x86-64',
             'max_private_results': 5,
+            'max_internal_block_parameters': 32,
+            'max_signature_parameters': 16,
+            'layout_proof': 'formal/HiaWideBlock.lean',
             'required_fixed_point': ['W2', 'W3', 'W4'],
             'public_calling_convention_changed': False,
             'deployed_filter_requires_python': False,
