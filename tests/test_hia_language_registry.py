@@ -215,12 +215,12 @@ class LanguageRegistryTests(unittest.TestCase):
             first = update_compiler_capacity(current, root)
             self.assertTrue(first.startswith("before\n"))
             self.assertTrue(first.endswith("\nafter\n"))
-            self.assertIn("| 1 / 128 | 1 / 1,536 | 0 / 8,192 |", first)
+            self.assertIn("| 1 / 128 | 1 / 1,536 | 0 / 10,240 |", first)
             (root / paths[0]).write_text(source.replace("ret(value)",
                 'unused:u8 = const() {"value":1}\nret(value)'), encoding="utf-8")
             changed = update_compiler_capacity(first, root)
             self.assertNotEqual(changed, first)
-            self.assertIn("| 1 / 128 | 1 / 1,536 | 1 / 8,192 |", changed)
+            self.assertIn("| 1 / 128 | 1 / 1,536 | 1 / 10,240 |", changed)
             with self.assertRaisesRegex(ValueError, "one compiler-capacity"):
                 update_compiler_capacity(current + CAPACITY_END, root)
 
