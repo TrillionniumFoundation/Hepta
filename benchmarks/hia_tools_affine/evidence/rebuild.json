@@ -1,0 +1,156 @@
+{
+  "executable": "1d647455427fadff4fa0a55347833c7e6d977fc49253da5c27d8cfd494359e79",
+  "general_language_closure": false,
+  "hosted_seed_required": true,
+  "image_bytes": 5707426,
+  "input_bytes": 4214005,
+  "input_sha256": "3a859b32dc02d542d2a673105723dd9da7650eab1b93a506ed5dd51a05e31161",
+  "manifest_sha256": "bdb36721f3c8dc1417863dc892b40af9ad328c374b0ac81a5db51a5085ba5a16",
+  "mutation": {
+    "changed_wrappers": [
+      "agent_affine_leaf",
+      "agent_stdio_dispatch",
+      "agent_tools",
+      "agent_tools_link",
+      "agent_tools_mcp",
+      "agent_tools_rebuild",
+      "agent_u8_table",
+      "assembly_core_frontend",
+      "assembly_v2_frontend",
+      "borrowed_import",
+      "core_json_frontend",
+      "primitive_import",
+      "scalar_leaf_immediates_native",
+      "selfhost"
+    ],
+    "offsets": [
+      8733,
+      46147,
+      191824,
+      274033,
+      313522,
+      538914,
+      674952,
+      1305927,
+      1609001,
+      2131673,
+      4292168,
+      4691185,
+      4926437,
+      5016111
+    ],
+    "rollback_matches": true,
+    "stages": [
+      {
+        "compiler": "0b8ec16b9668d436df1e42ae665a229b72bc2763e44297bc1861837514f0b8a3",
+        "image": "fb9e43de1fee86175b629b07cbdc0867b34abfc22efc6978bf7e8c35e952d063",
+        "source": "b61b189ad9922546f3cc9c8b6e8aedb31df60f41b77ae9570d7c96c64a81e6fe",
+        "stage": "M1"
+      },
+      {
+        "compiler": "68b6971e32c47a426aa895a2ee04f1ee69bdb4eb67a722d7f922ffeff2691bca",
+        "image": "d2f94d6fe2b8ad28e36a841821a07d4e88fe329ef9ef97b6603d3c0d5f264f72",
+        "source": "b61b189ad9922546f3cc9c8b6e8aedb31df60f41b77ae9570d7c96c64a81e6fe",
+        "stage": "M2"
+      },
+      {
+        "compiler": "68b6971e32c47a426aa895a2ee04f1ee69bdb4eb67a722d7f922ffeff2691bca",
+        "image": "d2f94d6fe2b8ad28e36a841821a07d4e88fe329ef9ef97b6603d3c0d5f264f72",
+        "source": "b61b189ad9922546f3cc9c8b6e8aedb31df60f41b77ae9570d7c96c64a81e6fe",
+        "stage": "M3"
+      },
+      {
+        "compiler": "cee36520b160f82a4b247cba5466003b9aa78cb438840448d43199ebe7be6d11",
+        "image": "3e7cbbd92579e8548d369c8431d9a4265791fd56d0ef756fda92d2d768ffe61f",
+        "source": "3a859b32dc02d542d2a673105723dd9da7650eab1b93a506ed5dd51a05e31161",
+        "stage": "R1"
+      },
+      {
+        "compiler": "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638",
+        "image": "1d647455427fadff4fa0a55347833c7e6d977fc49253da5c27d8cfd494359e79",
+        "source": "3a859b32dc02d542d2a673105723dd9da7650eab1b93a506ed5dd51a05e31161",
+        "stage": "R2"
+      }
+    ]
+  },
+  "native_rebuild_requires_host_compiler": false,
+  "native_stages": [
+    {
+      "image": "1d647455427fadff4fa0a55347833c7e6d977fc49253da5c27d8cfd494359e79",
+      "stage": "T1"
+    },
+    {
+      "image": "1d647455427fadff4fa0a55347833c7e6d977fc49253da5c27d8cfd494359e79",
+      "stage": "T2"
+    },
+    {
+      "image": "1d647455427fadff4fa0a55347833c7e6d977fc49253da5c27d8cfd494359e79",
+      "stage": "T3"
+    }
+  ],
+  "negative_controls": {
+    "duplicate": {
+      "input": "eb26531eb4fd1d1339315ac727f82ef4e08e832ef7ebd38ccea7bf6dcfae9e80",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "empty": {
+      "input": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "first_body_rejected": {
+      "input": "82bce3a9167279f441a0a5bcc743cea86a617b099f518f3b8c21fa85e559a49e",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "missing_first": {
+      "input": "ee770e0d2066284dc62f03a79dafd8fcba3d9c0c3bb9ed3039825ac139121a78",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "missing_last": {
+      "input": "9d8cf28e4c21dd3c3bd18d6475f381cb5c61927293dc131a55a1e1a2d3e87bb2",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "plus_one": {
+      "input": "165fd9abd9a46227a44f1beba4c239fc215b5c4ca8d21e180889175f9ebb8b05",
+      "returncode": 3,
+      "stdout_bytes": 0
+    },
+    "truncated_header": {
+      "input": "ae8ce19a49c4ab4458925e86ceaf4a501263cedf2901bf9bd22f2856c27fc211",
+      "returncode": 2,
+      "stdout_bytes": 0
+    },
+    "wrong_first": {
+      "input": "713d5315f876d2477d8609ca07b3b691551d346ecc0e0c87a86608cf2187a231",
+      "returncode": 2,
+      "stdout_bytes": 0
+    }
+  },
+  "production_activated": false,
+  "schema": "hepta.hia.tools-rebuild.v1",
+  "source_order": [
+    "agent_tools",
+    "agent_tools_link",
+    "agent_tools_rebuild",
+    "agent_stdio_dispatch",
+    "core_json_frontend",
+    "assembly_v2_frontend",
+    "selfhost",
+    "assembly_core_frontend",
+    "primitive_import",
+    "borrowed_import",
+    "record_import",
+    "enum_import",
+    "task_import",
+    "selfhost_five",
+    "agent_tools_mcp",
+    "agent_u8_table",
+    "scalar_leaf_immediates_native",
+    "agent_affine_leaf",
+    "selfhost_large"
+  ]
+}
