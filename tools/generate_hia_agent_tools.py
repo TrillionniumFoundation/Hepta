@@ -20,6 +20,7 @@ from tools.generate_hia_agent_rebuild import (
     INPUTS, SLOTS, REBUILD_WORKSPACE, coordinator, rebuild_calls,
 )
 from tools.generate_hia_native_filter import template as syntax_template
+from tools import generate_hia_tools_mcp as mcp
 
 
 BOOT = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap"
@@ -37,7 +38,7 @@ PROFILES = {
     "task": ("task_import", "selfhost_five"),
     "asm-elf": ("primitive_import", "selfhost"),
 }
-ROLES = ("flat", "elf", "syntax", *PROFILES, "large", "rebuild")
+ROLES = ("flat", "elf", "syntax", *PROFILES, "large", "rebuild", "mcp")
 
 
 def catalog():
@@ -52,6 +53,7 @@ def catalog():
         "enum": ("composite v1 owned enum", "scalar ELF"),
         "task": ("composite v1/v2 cooperative task", "scalar ELF"),
         "asm-elf": ("primitive HIA assembly", "scalar ELF"),
+        "mcp": ("local MCP stdio requests", "newline-delimited JSON-RPC replies"),
         "rebuild": ("ordered HIA source concatenation", "successor ET_EXEC"),
         "large": ("large buffer ABI assembly", "flat or selfhost executable"),
     }
@@ -65,6 +67,8 @@ def catalog():
             item["sources"] = [name + ".hepta" for name in INPUTS]
             item["input_bytes_max"] = MAXIMUM
             item["previous_generation_only"] = True
+        if role == "mcp":
+            item.update(tools=list(mcp.NAMES), frame_bytes_max=mcp.LINE, protocols=list(mcp.PROTOCOLS))
         tools.append(item)
     return dict(schema="hepta.hia.tools.v1", target="linux-x86_64", usage="hia-tools ROLE [ACTION]",
                 discovery="hia-tools tools", tools=tools, runtime_python_required=False,
@@ -200,6 +204,8 @@ def adapter():
             dict(frontend=front, compiler=backend, syntax="assembly_core_frontend"), 1)
     body, targets = syntax_template(workspace_bytes=REBUILD_WORKSPACE, composition=rebuild_calls)
     add("rebuild", body, targets, {key: key for key in targets}, 0)
+    body, targets = mcp.template()
+    add("mcp", body, targets, {key: key for key in targets}, 0)
     for pos, name in branches:
         struct.pack_into("<i", code, pos, labels[name] - pos - 4)
     return bytes(code), calls
@@ -251,7 +257,8 @@ def linker_source():
 
 def author():
     for name, source in (("agent_tools", selection_source()), ("agent_tools_link", linker_source()),
-                         ("agent_tools_rebuild", coordinator(MAGIC))):
+                         ("agent_tools_rebuild", coordinator(MAGIC)),
+                         ("agent_tools_mcp", mcp.source_program())):
         yield BOOT / (name + ".hepta"), render_assembly(document(source, name)).encode()
 
 

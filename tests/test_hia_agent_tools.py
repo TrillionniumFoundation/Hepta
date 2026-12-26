@@ -4,12 +4,14 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import select
 import struct
 import subprocess
 import tempfile
 import unittest
 
 from hepta.hia_safe_core_elf import _ELF
+from tools import generate_hia_tools_mcp as mcp
 from tools.build_hia_agent_tools import (
     BOOT, ROOT, SLOTS, bootstrap, build, capture, frame, inspect_layout, link,
 )
@@ -18,6 +20,27 @@ from tools.check_hia_agent_rebuild import source_stream
 from tools.generate_hia_agent_rebuild import INPUTS, LARGE_START, MAXIMUM, heading
 from tools.generate_hia_agent_tools import ROLES, adapter, author, catalog_bytes
 from tools.qualify_hia_selfhost import build_seed, compile_stage
+
+
+def request(rid, method, params=None):
+    obj = dict(jsonrpc="2.0", method=method)
+    if rid is not None:
+        obj["id"] = rid
+    if params is not None:
+        obj["params"] = params
+    return obj
+
+
+def tool(rid, name, arguments):
+    return request(rid, "tools/call", dict(name=name, arguments=arguments))
+
+
+def initialize(version="2025-11-25"):
+    return request(0, "initialize", dict(protocolVersion=version, capabilities={},
+                                         clientInfo=dict(name="test", version="1")))
+
+
+READY = request(None, "notifications/initialized")
 
 
 class AgentToolsTests(unittest.TestCase):
@@ -143,7 +166,7 @@ class AgentToolsTests(unittest.TestCase):
                             for k in INPUTS))
         self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
         self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
-        self.assertEqual(len(self.parts), 17)
+        self.assertEqual(len(self.parts), 18)
         stream = source_stream(sources)
         for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
                        sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
@@ -159,6 +182,125 @@ class AgentToolsTests(unittest.TestCase):
         self.assertEqual((proc.returncode, proc.stderr), (0, b""))
         self.assertEqual(proc.stdout, self.data)
         self.assertEqual(list(self.box.iterdir()), [self.exe])
+
+    def rpc(self, messages):
+        wire = b"".join(x if isinstance(x, bytes) else json.dumps(
+            x, separators=(",", ":"), ensure_ascii=False).encode() + b"\n" for x in messages)
+        data = self.get(["mcp"], wire)
+        self.assertTrue(data.endswith(b"\n"))
+        return [json.loads(line) for line in data.split(b"\n")[:-1]]
+
+    def test_mcp_learn_from_discovery(self):
+        # Wait for each answer before deciding what to send next. Do not
+        # close stdin between calls or load the example from the build tree.
+        with subprocess.Popen([self.exe, "mcp"], cwd=self.box, env={"LANG": "C", "PATH": ""},
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE) as proc:
+
+            def call(value):
+                data = json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
+                for part in (data[:3], data[3:], b"\n"):
+                    proc.stdin.write(part)
+                    proc.stdin.flush()
+                if "id" not in value:
+                    return
+                if not select.select([proc.stdout], [], [], 10)[0]:
+                    proc.kill()
+                    self.fail("MCP did not respond to a complete line")
+                line = proc.stdout.readline()
+                self.assertTrue(line.endswith(b"\n"))
+                response = json.loads(line)
+                self.assertEqual(response["id"], value["id"])
+                self.assertEqual(response["jsonrpc"], "2.0")
+                return response["result"]
+
+            try:
+                self.assertEqual(call(initialize())["protocolVersion"], "2025-11-25")
+                call(READY)
+                catalog = call(request(1, "tools/list"))
+                self.assertEqual(catalog["tools"], mcp.descriptions())
+                guide, verify, assemble = [t["name"] for t in catalog["tools"]]
+                example = json.loads(call(tool(2, guide, {}))["content"][0]["text"])
+                args = {k: example[k] for k in ("source", "target")}
+                self.assertFalse(call(tool(3, verify, args))["isError"])
+                raw = call(tool('x"中\n𠮷', assemble, args))["content"][0]["text"]
+                compiled = bytes.fromhex(raw)
+                _ELF(compiled, 1)
+                self.assertEqual(compiled, self.get(["elf", "assemble"], args["source"].encode()))
+                self.assertEqual(raw, compiled.hex())
+                self.assertEqual(proc.communicate(timeout=10), (b"", b""))
+                self.assertEqual(proc.returncode, 0)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+        self.assertEqual(list(self.box.iterdir()), [self.exe])
+
+    def test_mcp_session_and_negotiation(self):
+        for version in (*mcp.PROTOCOLS, "unknown"):
+            with self.subTest(version=version):
+                ping = request(-1, "ping")
+                listing = request("rpc", "tools/list")
+                messages = [READY, ping, listing, request(0, "initialize"), initialize(version),
+                            listing, initialize(version), READY, listing, READY, request(6, "other"),
+                            request(7, "tools/list", {"cursor": "unavailable"}), ping]
+                a, b, c, d, e, f, g, h, i, j = self.rpc(messages)
+                self.assertEqual(a, j)
+                self.assertEqual((a["result"], a["id"]), ({}, -1))
+                self.assertEqual([x["error"]["code"] for x in (b,c,e,f,h,i)],
+                                 [-32002, -32602, -32002, -32600, -32601, -32602])
+                self.assertEqual(d["result"]["protocolVersion"],
+                                 version if version in mcp.PROTOCOLS else mcp.LEGACY_FALLBACK)
+                self.assertEqual(g["result"]["tools"], mcp.descriptions())
+
+    def test_mcp_frame_correlation_and_recovery(self):
+        args = dict(target="elf", source=mcp.EXAMPLE)
+        bad = [("hia_guide", args), ("no_such_tool", {}), ("hia_assemble", {}),
+               ("hia_assemble", dict(args, target="other")), ("hia_assemble", dict(args, extra=True)),
+               ("hia_check_assembly", dict(args, source=None)), ("hia_check_assembly", dict(args, source="")),
+               ("hia_check_assembly", dict(args, source=" "*(mcp.MIB+1)))]
+        messages = [b"not json\n", b"[]\n", b'{"jsonrpc":"2.0","id":null,"method":"ping"}\n',
+                    b'\xef\xbb\xbf{"jsonrpc":"2.0","id":"\\u0031","method":"ping"}\r\n',
+                    initialize(), READY, request(None, "ping")]
+        messages += [tool(k, name, p) for k, (name, p) in enumerate(bad)]
+        messages += [tool(20, "hia_check_assembly", dict(args, target="flat")),
+                     tool(21, "hia_assemble", dict(args, source="not a module")),
+                     tool(22, "hia_assemble", args), request(-(1 << 63), "ping")]
+        a,b,c,d,e,*rest = self.rpc(messages)
+        self.assertEqual([r["error"]["code"] for r in (a,b,c)], [-32700,-32600,-32600])
+        self.assertTrue(all(r["id"] is None for r in (a,b,c)))
+        self.assertEqual(d, dict(jsonrpc="2.0", id="1", result={}))
+        self.assertIn("serverInfo", e["result"])
+        self.assertEqual(len(rest), len(bad)+4)
+        for k, value in enumerate(rest[:-4]):
+            self.assertEqual((value["id"], value["error"]["code"]), (k, -32602))
+        self.assertEqual([r["result"]["isError"] for r in rest[-4:-1]], [True, True, False])
+        self.assertEqual(rest[-1]["id"], -(1 << 63))
+
+    def test_mcp_multiblock(self):
+        # More than one transport block in each direction, followed by a
+        # shorter program in the same process. Compare the complete bytes.
+        files = ["selfhost", "agent_tools_mcp", "bytesum"]
+        messages = [initialize(), READY]
+        for i, name in enumerate(files):
+            src = (BOOT / (name + ".hepta")).read_text()
+            messages.append(tool(i+1, "hia_assemble", dict(target="flat", source=src)))
+        data = self.rpc(messages)
+        self.assertEqual(len(data), 4)
+        for i, name in enumerate(files):
+            result = data[i+1]
+            self.assertEqual(result["id"], i+1)
+            self.assertEqual(result["result"]["content"][0]["text"], self.parts[name].hex()
+                             if name in self.parts else self.get(
+                                 ["flat", "assemble"], (BOOT / (name + ".hepta")).read_bytes()).hex())
+
+    def test_mcp_line_boundary(self):
+        ping = b'{"jsonrpc":"2.0","id":0,"method":"ping"}'
+        exact = ping.ljust(mcp.LINE, b" ")
+        self.assertEqual(self.rpc([exact + b"\n"]), [dict(jsonrpc="2.0", id=0, result={})])
+        for args, data, code in ((["mcp"], b"", 0), (["mcp"], ping, 2),
+                                 (["mcp"], exact + b" \n", 3), (["mcp", "extra"], b"", 64)):
+            response = self.invoke(args, data)
+            self.assertEqual((response.returncode, response.stdout, response.stderr), (code,b"",b""))
 
     def test_unqualified(self):
         cold = self.work / "empty.json"

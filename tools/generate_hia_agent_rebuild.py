@@ -26,7 +26,7 @@ SLOTS = (
     "agent_tools", "agent_tools_link", "agent_tools_rebuild", "agent_stdio_dispatch",
     "core_json_frontend", "assembly_v2_frontend", "selfhost", "assembly_core_frontend",
     "primitive_import", "wide_import", "borrowed_import", "record_import", "enum_import",
-    "task_import", "selfhost_five", "large_entry", "selfhost_large",
+    "task_import", "selfhost_five", "agent_tools_mcp", "large_entry", "selfhost_large",
 )
 INPUTS = tuple(name for name in SLOTS if name not in ("wide_import", "large_entry"))
 V9 = {"selfhost", "selfhost_five", "selfhost_large", "selfhost_exec", "assembly_core_frontend", "assembly_v2_frontend"}
