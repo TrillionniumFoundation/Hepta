@@ -99,6 +99,9 @@ jobs:
           tests.test_hia_discovery_resource_probe
           tests.test_hia_arm64_scalar_subjects
           tests.test_hia_scalar_leaf_immediates_native.NativeImmediateSourceTests
+          tests.test_hia_scalar_leaf_scaled_address_native.NativeScaledAddressSourceTests
+          tests.test_hia_object_fields_native.ObjectFieldSourceTests
+          tests.test_hia_object_fields_native.ObjectFieldVMTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
@@ -764,12 +767,15 @@ jobs:
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_LEAF_V2_EVIDENCE: ${{ runner.temp }}/hia-leaf-v2-fixture
+          HEPTA_HIA_LEAF_V3_EVIDENCE: ${{ runner.temp }}/hia-leaf-v3-fixture
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_scalar_leaf_native
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
+          tests.test_hia_scalar_leaf_scaled_address
+          tests.test_hia_scalar_leaf_scaled_address_native
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'
@@ -872,7 +878,10 @@ jobs:
         run: |
           python -B - <<'PYMACHINE'
           import unittest
-          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_machine_object_native')
+          suite = unittest.defaultTestLoader.loadTestsFromNames([
+              'tests.test_hia_machine_object_native',
+              'tests.test_hia_object_fields_native.ObjectFieldNativeTests',
+          ])
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           complete = result.testsRun == expected and expected > 0
@@ -883,6 +892,8 @@ jobs:
         env:
           HEPTA_HIA_MACHINE_OBJECT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_OBJECT_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-object-fixture
+          HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_OBJECT_FIELDS_FIXTURE_EVIDENCE: ${{ runner.temp }}/object-fields-fixture
       - name: Actual original machine and Core callers with complete HIA ELF object control
         run: python -B tools/qualify_hia_machine_object_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-object-callers"
       - name: Actual original callers with native ELF byte wrapper Emitter and Function control together
@@ -1612,6 +1623,7 @@ jobs:
             ${{ runner.temp }}/hia-complete-pipeline-agent/
             ${{ runner.temp }}/hia-scalar-record-pipeline/
             ${{ runner.temp }}/hia-leaf-v2-fixture/
+            ${{ runner.temp }}/hia-leaf-v3-fixture/
             ${{ runner.temp }}/hia-core-loan-post-cold/
             ${{ runner.temp }}/hia-complete-modular-chain/
             ${{ runner.temp }}/hia-complete-modular-behavior/
@@ -1662,6 +1674,7 @@ jobs:
             ${{ runner.temp }}/machine-object-callers/
             ${{ runner.temp }}/machine-object-composed-callers/
             ${{ runner.temp }}/machine-object-fixture/
+            ${{ runner.temp }}/object-fields-fixture/
             ${{ runner.temp }}/machine-plan-callers/
             ${{ runner.temp }}/machine-plan-callers.json
             ${{ runner.temp }}/machine-plan-fixture/

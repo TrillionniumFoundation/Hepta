@@ -141,6 +141,7 @@ COMPILER_BUILD_FILES = (
 SCALAR_LEAF_BUILD_FILES = (
     'examples/hia_bootstrap/scalar_leaf_native.hepta',
     'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_scaled_address_native.hepta',
 )
 
 # Complete multi-image backend source and typed ABI resources.
@@ -231,6 +232,7 @@ MACHINE_OBJECT_BUILD_FILES = (
     'examples/hia_bootstrap/machine_object_009.hepta',
     'examples/hia_bootstrap/machine_object_010.hepta',
     'examples/hia_bootstrap/machine_object_011.hepta',
+    'examples/hia_bootstrap/object_fields.hepta',
 )
 
 # Build-input custody assets, not loadable native image adapters. The streaming
