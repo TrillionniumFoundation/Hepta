@@ -75,6 +75,14 @@ source mathematical study.
 
 ## Reproduction
 
+Current sources are `maxmargin_q53.hepta` and `reference/affine159.hepta`;
+their program bytes are unchanged by the suffix migration. The retained
+`PROTOCOL.json`, audits and completed results bind the original names, emitter
+and driver. For the historical run below, obtain this example's frozen files
+from Hepta `efc25976cddc127aca6ec763aea404a723adc7e1`. A new run of the current
+driver requires a separately frozen protocol and fresh source-bound results;
+do not replace the historical protocol or reuse its PASS for the migrated tree.
+
 Use the Python/compiler tree from Hepta commit
 `4c1b7b8775acbbf4d68b36a42a313bb3a362e7a3`. All 324 Python source files used in
 this qualification match that commit's Git blob identities and sizes; see

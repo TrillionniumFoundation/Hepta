@@ -20,7 +20,7 @@
 | 12 | 索引越界、重复或非递增 | 原字节不变 |
 | 13 | 任一前像原字不匹配 | 原字节不变 |
 
-多重错误的分类由检查顺序确定。`build_source.py` 保存生成方式，`patch_f32.hia` 是冻结 HIA 源码。
+多重错误的分类由检查顺序确定。`build_source.py` 保存生成方式，`patch_f32.hepta` 是当前 HIA 源码。
 
 ## 实际验证
 
@@ -45,6 +45,8 @@
 `PUBLIC_RESULT.json` 给出公开逐案例摘要及证据身份。原始结果、SQLite 状态、adapter 和带实际原字的补丁仅保存在用户私有证据包，不属于公开源码目录。
 
 ## 复现
+
+当前源码使用仓库要求的 `.hepta` 后缀，程序字节保持不变。下列已完成资格和 `PROTOCOL.json` 保留原始名称、生成器及驱动的身份，不能直接作为迁移后脚本的新资格。复现原记录时，从 Hepta `efc25976cddc127aca6ec763aea404a723adc7e1` 取本示例的冻结文件；对当前版本重新执行则须另行冻结新协议，并记录新源码身份和结果，不能覆盖原协议或沿用原 PASS。
 
 编译使用的 324 个 Python 源文件绑定到 Hepta `4c1b7b8775acbbf4d68b36a42a313bb3a362e7a3` 的源码身份，pin 位于 `PROTOCOL.json`。使用对应 compiler checkout、冻结文件和协议指定的私有 checkpoint：
 

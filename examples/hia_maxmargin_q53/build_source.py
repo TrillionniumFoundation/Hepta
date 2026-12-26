@@ -133,7 +133,7 @@ for error in (10,11,12,13,14):
     block('error'+str(error),[]);ret(const('u32',error))
 emit('end')
 
-raw=('\n'.join(LINES)+'\n').encode();path=ROOT/'maxmargin_q53.hia'
+raw=('\n'.join(LINES)+'\n').encode();path=ROOT/'maxmargin_q53.hepta'
 if path.exists() and path.read_bytes()!=raw:raise SystemExit('refusing to replace different generated source')
 path.write_bytes(raw)
 print(str(path),len(raw))

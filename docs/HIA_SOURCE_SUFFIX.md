@@ -81,6 +81,33 @@ SHA-256 and Git blob identities after migration.
 Old passing receipts do not qualify this renamed source tree. New reports must
 bind the actual frozen commit and complete source manifest.
 
+## Subsequent example additions
+
+Eight source files added after the original migration also use canonical names.
+Their program bytes are preserved from commit
+`efc25976cddc127aca6ec763aea404a723adc7e1`:
+
+| Original source | Current source |
+| --- | --- |
+| `examples/hia_f32_patch/patch_f32.hia` | `examples/hia_f32_patch/patch_f32.hepta` |
+| `examples/hia_maxmargin_q53/maxmargin_q53.hia` | `examples/hia_maxmargin_q53/maxmargin_q53.hepta` |
+| `examples/hia_maxmargin_q53/reference/affine159.hia` | `examples/hia_maxmargin_q53/reference/affine159.hepta` |
+| `examples/hia_ndu_root_coin/baseline_k0.core.json` | `examples/hia_ndu_root_coin/baseline_k0.core.hepta` |
+| `examples/hia_ndu_root_coin/constant_k32.core.json` | `examples/hia_ndu_root_coin/constant_k32.core.hepta` |
+| `examples/hia_ndu_root_coin/root_coin.core.json` | `examples/hia_ndu_root_coin/root_coin.core.hepta` |
+| `examples/hia_ndu_root_coin/root_coin.hia` | `examples/hia_ndu_root_coin/root_coin.hepta` |
+| `examples/hia_read_bias_constructor/read_bias_q48.hia` | `examples/hia_read_bias_constructor/read_bias_q48.hepta` |
+
+The four emitters and five qualification entry points use these current names.
+Frozen protocols, parameter manifests, reviews and qualification results retain
+their exact original bytes. The root-coin drivers project only the four
+registered historical parameter source names to current paths, retain their
+full length and SHA-256 checks, and record the projection in new results.
+Newly generated root-coin parameter manifests use canonical names directly.
+The other example protocols also bind their original Python emitters and
+drivers; a new run needs a new frozen protocol and fresh results. Their old
+protocols are not silently rewritten to authorize changed code.
+
 ## Native rewrite boundary
 
 This branch was rebuilt from the verified remote base after the earlier local

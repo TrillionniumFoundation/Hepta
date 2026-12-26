@@ -14,6 +14,16 @@ import time
 from unittest.mock import patch
 
 
+# Frozen PARAMETERS.json keeps its original logical names and byte identities.
+# Only these registered source paths migrate; every payload pin is still checked.
+SOURCE_PATHS = {
+    "baseline_k0.core.json": "baseline_k0.core.hepta",
+    "constant_k32.core.json": "constant_k32.core.hepta",
+    "root_coin.core.json": "root_coin.core.hepta",
+    "root_coin.hia": "root_coin.hepta"
+}
+
+
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
@@ -48,12 +58,13 @@ def main():
 
     parameters = json.loads((module/"PARAMETERS.json").read_bytes())
     for name, pin in parameters["source_files"].items():
-        raw = (module/name).read_bytes()
+        raw = (module/SOURCE_PATHS.get(name, name)).read_bytes()
         require(len(raw) == pin["bytes"] and sha256(raw).hexdigest() == pin["sha256"], "changed operator input: " + name)
     started = time.monotonic()
     report = {"schema": "hepta.ndu.episode-root-coin.native-qualification.v1", "status": "running",
               "driver_sha256": sha256(Path(__file__).read_bytes()).hexdigest(),
               "coordinator_sha256": sha256(Path(gate_module.__file__).read_bytes()).hexdigest(),
+              "operator_source_paths": {name: SOURCE_PATHS.get(name, name) for name in parameters["source_files"]},
               "live_services": False, "native_execution": True, "full_policy_qualified": False,
               "continuation_executed": False, "randomness_independence_proved": False,
               "new_gate_cost_in_ndu": False}
@@ -73,7 +84,7 @@ def main():
         session = Session(client, prefix="episode-root-qualification")
         workload = json.loads((module/"boundary_workload.json").read_bytes())
         session.freeze(workload, budget={"max_candidates": 3, "max_total_wall_ms": 60000})
-        candidate = session.import_program((module/"root_coin.hia").read_text(), format="hia-asm.v2")
+        candidate = session.import_program((module/"root_coin.hepta").read_text(), format="hia-asm.v2")
         verified = session.verify(candidate)
         require(all(check["status"] == "proved" for check in verified["checks"]), "Core verification failed")
         build = session.emit(candidate, receipts=[verified["verification_receipt"]])

@@ -15,6 +15,16 @@ import time
 import traceback
 
 
+# Frozen PARAMETERS.json keeps its original logical names and byte identities.
+# Only these registered source paths migrate; every payload pin is still checked.
+SOURCE_PATHS = {
+    "baseline_k0.core.json": "baseline_k0.core.hepta",
+    "constant_k32.core.json": "constant_k32.core.hepta",
+    "root_coin.core.json": "root_coin.core.hepta",
+    "root_coin.hia": "root_coin.hepta"
+}
+
+
 def write_json(path, value):
     data = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
     with Path(path).open("wb") as stream:
@@ -49,7 +59,7 @@ def main():
 
     parameters = json.loads((module/"PARAMETERS.json").read_bytes())
     for name, identity in parameters["source_files"].items():
-        raw = (module/name).read_bytes()
+        raw = (module/SOURCE_PATHS.get(name, name)).read_bytes()
         require(len(raw) == identity["bytes"] and sha256(raw).hexdigest() == identity["sha256"], "source identity changed: " + name)
     k = parameters["candidate_threshold"]
     workload = json.loads((module/"boundary_workload.json").read_bytes())
@@ -60,6 +70,7 @@ def main():
               "threshold": k, "cleared_environment_variable_names": cleared,
               "native_execution": True, "live_services_used": False,
               "source_root": str(source), "checks": [],
+              "operator_source_paths": {name: SOURCE_PATHS.get(name, name) for name in parameters["source_files"]},
               "claims": parameters["claims"]}
     started = time.monotonic()
     service = None
@@ -86,8 +97,8 @@ def main():
         client = ToolClient(service.call, validate=True, journal=record)
         session = Session(client, prefix="native-root-coin/parameterized")
         session.freeze(workload, budget={"max_candidates": 8, "max_total_wall_ms": 60000})
-        image = admit(session, (module/"root_coin.hia").read_text(), format="hia-asm.v2")
-        core_candidate = session.import_program(json.loads((module/"root_coin.core.json").read_bytes()))
+        image = admit(session, (module/"root_coin.hepta").read_text(), format="hia-asm.v2")
+        core_candidate = session.import_program(json.loads((module/"root_coin.core.hepta").read_bytes()))
         require(core_candidate["sha256"] == image["candidate"]["sha256"], "Core JSON and HIA assembly disagree")
         evaluation = session.evaluate(image["build"], image["build"], receipts=image["receipts"])
         require(evaluation["outcome"] == "unchanged" and evaluation["planned_workload_complete"] and evaluation["termination_confirmed"], "frozen native boundary evaluation incomplete")
@@ -128,8 +139,8 @@ def main():
         negative = Session(client, prefix="native-root-coin/constant-edit-refusal")
         negative_workload = {"schema": "hepta.hia.agent.workload.v1", "cases": [{"function": "root_action", "arguments": [draw], "expected": {"status": "returned", "values": [4]}} for draw in parameters["qualification_draws"]], "warmup_iterations": 0, "repetitions": 1}
         negative.freeze(negative_workload, budget={"max_candidates": 4, "max_total_wall_ms": 60000})
-        baseline = admit(negative, json.loads((module/"baseline_k0.core.json").read_bytes()))
-        candidate = admit(negative, json.loads((module/"constant_k32.core.json").read_bytes()))
+        baseline = admit(negative, json.loads((module/"baseline_k0.core.hepta").read_bytes()))
+        candidate = admit(negative, json.loads((module/"constant_k32.core.hepta").read_bytes()))
         (output/"baseline_k0.so").write_bytes(negative.read(baseline["build"]["native_artifact"]))
         (output/"constant_k32.so").write_bytes(negative.read(candidate["build"]["native_artifact"]))
         changed = negative.evaluate(baseline["build"], candidate["build"], receipts=candidate["receipts"])

@@ -77,6 +77,13 @@ quality result, and it does not implement joint K/eta/parameter adoption.
 
 ## Reproduce the component qualification
 
+The current emitter and driver use `read_bias_q48.hepta`, with exactly the
+original program bytes. `PROTOCOL.json` and the qualification records retain
+their historical names and file identities. Obtain the frozen example files
+from Hepta `efc25976cddc127aca6ec763aea404a723adc7e1` to reproduce that recorded
+run. A run of the current scripts requires a new frozen protocol and fresh
+source-bound results; the old protocol and PASS are not rewritten or inherited.
+
 Use an isolated checkout of the source commit above, and retain these example
 files at their frozen versions. The protocol checks the service, owned-lease,
 tool client, HIA program, fixture and driver file identities before execution.

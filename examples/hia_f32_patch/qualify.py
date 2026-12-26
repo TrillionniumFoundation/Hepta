@@ -88,7 +88,7 @@ def main():
                             'expected':{'status':'returned','values':[c['status']]}} for c in formal],
                   'warmup_iterations':0,'repetitions':1}
         session.freeze(workload,budget={'max_candidates':3,'max_total_wall_ms':60000,'max_native_wall_ms':5000})
-        candidate=session.import_program((here/'patch_f32.hia').read_text(),format='hia-asm.v1')
+        candidate=session.import_program((here/'patch_f32.hepta').read_text(),format='hia-asm.v1')
         checked=session.verify(candidate);build=session.emit(candidate,receipts=[checked['verification_receipt']])
         encoding=session.encoding(candidate,build);need(all(x['status']=='proved' for x in encoding['checks']),'encoding incomplete')
         receipts=[checked['verification_receipt'],encoding['verification_receipt']]

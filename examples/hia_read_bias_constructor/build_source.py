@@ -176,7 +176,7 @@ for error in (10,11,12):
 emit('end')
 
 raw = ('\n'.join(LINES)+'\n').encode()
-path = ROOT/'read_bias_q48.hia'
+path = ROOT/'read_bias_q48.hepta'
 if path.exists() and path.read_bytes() != raw:
     raise SystemExit('refusing to overwrite a different assembled source')
 path.write_bytes(raw)

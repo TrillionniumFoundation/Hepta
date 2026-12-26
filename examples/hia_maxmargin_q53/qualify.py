@@ -80,9 +80,9 @@ def main():
             return slot,adopted
         cases=fixture['cases'];selected=cases[0]
         formal=[(bytes.fromhex(c['input_hex']),c['expected_status']) for c in [cases[0],cases[4],next(c for c in cases if c['label']=='rounding_bound_insufficient')]]
-        opt_slot,opt_adopt=build_role('optimizer',(here/'maxmargin_q53.hia').read_text(),'program_maxmargin',formal,1336)
+        opt_slot,opt_adopt=build_role('optimizer',(here/'maxmargin_q53.hepta').read_text(),'program_maxmargin',formal,1336)
         rows=fixture['rows']
-        affine_slot,affine_adopt=build_role('affine',(reference/'affine159.hia').read_text(),codec.TARGET,
+        affine_slot,affine_adopt=build_role('affine',(reference/'affine159.hepta').read_text(),codec.TARGET,
                                          [(bytes.fromhex(rows[0]['input_hex']),0),(bytes.fromhex(rows[-1]['input_hex']),0)],232)
         owner=service.owned_slot_leases('native-maxmargin/owner',{'protocol':pin(proto_raw),'fixture':pin(fixture_raw),
             'parameter':fixture['parameters'],'role_artifacts':{'optimizer':opt_adopt['active_artifact'],'affine':affine_adopt['active_artifact']}})

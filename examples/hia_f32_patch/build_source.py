@@ -95,6 +95,6 @@ jump('apply_loop',[patch,payload,count,calc('usize','int.add.checked',record,con
 block('success',[]);ret(const('u32',0))
 for e in (10,11,12,13):block('error'+str(e),[]);ret(const('u32',e))
 emit('end')
-raw=('\n'.join(LINES)+'\n').encode();out=ROOT/'patch_f32.hia'
+raw=('\n'.join(LINES)+'\n').encode();out=ROOT/'patch_f32.hepta'
 if out.exists() and out.read_bytes()!=raw:raise SystemExit('refusing to overwrite different generated source')
 out.write_bytes(raw);print(str(out),len(raw))
