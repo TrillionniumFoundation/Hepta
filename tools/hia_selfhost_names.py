@@ -107,7 +107,7 @@ def read_function_name(s:readbuf, w:mutbuf, definition:u64) -> u64:
     base = 0
     if definition == 1:
         f = get(w, 64)
-        if f >= 128:
+        if f >= MAX_FUNCTIONS:
             return fail(w, 2)
         base = FBASE + f * FSTRIDE
         if get(w, 48) == 0 and get(w, 432) == 1:

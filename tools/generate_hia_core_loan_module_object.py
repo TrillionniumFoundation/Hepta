@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, LEGACY_MODULE_LAYOUT
 from tools import generate_hia_scalar_helper_module_object as prior
 from tools import generate_hia_scalar_module_object as first
 from tools.hia_authoring_return_tails import share_authoring_return_tails
@@ -316,7 +317,7 @@ def chain_instruction(o:mutbuf,w:mutbuf,op:u64,n:u64,a:u64,at:u64) -> u64:
 '''
 
 def source_program():
-    original=base.source_program(byte_word_io=True)
+    original=base.source_program(byte_word_io=True, module_profile=True)
     original_nodes=ast.parse(original).body
     definitions={node.name:ast.get_source_segment(original,node) for node in original_nodes}
     # New profile refuses chains explicitly; all old profiles remain untouched.
@@ -344,7 +345,8 @@ def source_program():
     text=text.replace("NAMESPACE_PREFIX_SIZE",str(len(NAMESPACE_PREFIX)))
     text=text.replace("NAMESPACE_PREFIX_EMIT",first._emissions(NAMESPACE_PREFIX))
     text=text.replace("SECTION_NAMES_EMIT",first._emissions(first.SECTION_NAMES))
-    values={key:getattr(base,key) for key in ("FBASE","FSTRIDE","BBASE","BSTRIDE","FIXBASE","MAX_RELOCATIONS")}
+    values={key:LEGACY_MODULE_LAYOUT.get(key,getattr(base,key)) for key in ("FBASE","FSTRIDE","BBASE","BSTRIDE","FIXBASE","MAX_RELOCATIONS")}
+    values["MAX_RELOCATIONS"]=MODULE_MAX_RELOCATIONS
     values.update(MBASE=MBASE,IMPORTS=IMPORTS,EXPORTS=EXPORTS,WRAPPERS=WRAPPERS,MAGIC=MAGIC,ELF_FLAGS=ELF_FLAGS)
     for key,value in values.items():text=re.sub(r"\b"+key+r"\b",str(value),text)
     for key,value in base.W.items():text=text.replace("@"+key+"@",str(value))
@@ -380,7 +382,7 @@ def document():
     doc=share_authoring_return_tails(doc)
     blocks=[b for f in doc["functions"] for b in f["blocks"]]
     counts={"functions":len(functions),"blocks":len(blocks),"instructions":sum(len(b["ops"]) for b in blocks),"max_block_params":max(len(b["params"]) for b in blocks),"max_function_blocks":max(len(f["blocks"]) for f in functions)}
-    if (counts["functions"]>128 or counts["blocks"]>1536 or counts["instructions"]>base.MAX_INSTRUCTIONS
+    if (counts["functions"]>128 or counts["blocks"]>1536 or counts["instructions"]>MODULE_MAX_INSTRUCTIONS
         or any(len(f["blocks"])>256 for f in functions) or any(len(b["params"])>16 for b in blocks)
         or any(len({p["name"] for b in f["blocks"] for p in [*b["params"],*(v for op in b["ops"] for v in op["out"])]})>2048 for f in functions)):
         raise ValueError("New producer exceeds unchanged capacities: "+str(counts))

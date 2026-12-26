@@ -6,11 +6,14 @@ explicit: `--backend selfhost` still requires an operator-pinned manifest and
 SHA256. The original v1 manifest remains the classic compiler contract, with
 its exact four source keys and its original limits.
 
-The keyword semantic image currently contains 7,791 operations under the
-unchanged 8,192-operation cap, leaving 401 operations. Its initializer and
-bundle packer are separately bounded images. This is capacity for the bounded
-compiler family, not a general module linker or retirement of the hosted
-worker, journal, verifier, publication or process owners.
+The [generated compiler capacity table](CURRENT.md#compiler-capacity-and-actual-module-behavior)
+reports the current keyword semantic compiler's operation count against its
+unchanged 8,192-operation cap. That table is regenerated from the checked-in
+assembly by `tools/generate_hia_language_registry.py`; it is the source for
+current counts and remaining capacity. The initializer and bundle packer are
+separately bounded images. These limits describe the bounded compiler family;
+general module linking and the hosted worker, journal, verifier, publication
+and process owners retain their separate implementation and acceptance gates.
 
 ## Build admission
 

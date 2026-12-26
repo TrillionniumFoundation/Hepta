@@ -1,0 +1,323 @@
+{
+  "schema": "hepta.audit.validation-scopes.v1",
+  "core_baseline": "62649f3b05e84ef1309837de52958ca6df8fb923",
+  "runtime_baseline": "4e0225bf4d426743ee800189d326e4d68fed0a59",
+  "source_gates": [
+    {
+      "name": "core-only",
+      "returncode": 0,
+      "elapsed_seconds": 79.928
+    },
+    {
+      "name": "source-contract",
+      "returncode": 0,
+      "elapsed_seconds": 0.215
+    },
+    {
+      "name": "language-registry",
+      "returncode": 0,
+      "elapsed_seconds": 1.575
+    }
+  ],
+  "language_coverage": {
+    "status": "SELFHOST_LANGUAGE_COVERAGE_PASS",
+    "counts": {
+      "checked_arithmetic_traps_per_compiler": 150,
+      "checked_cast_traps_per_compiler": 36,
+      "checks_passed": 1330,
+      "checks_total": 1330,
+      "compilers": 2,
+      "positive_programs_per_compiler": 170,
+      "rejections_per_compiler": 286,
+      "scalar_witnesses": 1183,
+      "shift_traps_per_compiler": 20,
+      "traps_per_compiler": 206
+    },
+    "claims": {
+      "compiler_correctness_formally_proved": false,
+      "finite_witnesses_prove_all_inputs": false,
+      "whole_HIA_language_self_hosted": false
+    },
+    "original_generation_sha256": [
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+    ],
+    "modified_generation_sha256": [
+      "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+      "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+    ],
+    "native_report_assertions": {
+      "additional_native_execution": false,
+      "errors": [],
+      "failures": [],
+      "passed": true,
+      "report_sha256": "96ba22b4c3f4d11b3abf46d7e908405292de95bb234dc5842eba5d9a44ff374f",
+      "schema": "hepta.hia.selfhost-language-native-assertions.v1",
+      "skipped": [],
+      "tests_run": 10
+    }
+  },
+  "parser_tests": {
+    "tests_run": 55,
+    "passed": true,
+    "skipped": 0,
+    "source_kind": "git archive exact baseline"
+  },
+  "cloud_cold_replays": [
+    {
+      "label": "baseline-cold",
+      "status": "FAIL",
+      "wall_seconds": 180.276794791,
+      "budget_seconds": 180,
+      "checks_total": 11,
+      "checks_passed": 6,
+      "cleanup_confirmed": true,
+      "source_hashes_preserved": true,
+      "missing_full_qualification_evidence": true
+    },
+    {
+      "label": "baseline-cold-tmpfs",
+      "status": "FAIL",
+      "wall_seconds": 180.381591129,
+      "budget_seconds": 180,
+      "checks_total": 11,
+      "checks_passed": 6,
+      "cleanup_confirmed": true,
+      "source_hashes_preserved": true,
+      "missing_full_qualification_evidence": true
+    }
+  ],
+  "patch_loaded_binding_tests": {
+    "tests_run": 44,
+    "new_tests": 11,
+    "native_calls": 80,
+    "passed": true,
+    "skipped": 0,
+    "seconds": 3.33,
+    "source_files": {
+      "hepta/hia_safe_core_loaded.py": "081b427df9a336f53e181e73bd7ca41349dcb331b80f98f302f6ce9d39b8fb82",
+      "tests/test_hia_source_u32_calls_loaded.py": "af6b5b96b702c87bfb2a9e2520ca929ba1b3616ae971713cb32e7a1b4cdd7ca2"
+    },
+    "integrated_gate": {
+      "tests_run": 54,
+      "passed": true,
+      "skipped": 0,
+      "seconds": 5.804,
+      "includes_source_inventory_and_u32_normalization": true
+    }
+  },
+  "runtime_patch_tests": {
+    "ledger": 33,
+    "coverage": 16,
+    "ci_contract": 7,
+    "source_pair": 4,
+    "catalog": 23,
+    "total": 83,
+    "all_passed": true,
+    "strict_parity_exit": 3,
+    "strict_source_complete_exit": 2,
+    "qualified_operation_count": 0,
+    "open_operation_count": 229,
+    "source_registered_routes": 39,
+    "source_unregistered_routes": 99,
+    "production_replacement_qualified": false
+  },
+  "audit_method": "source checks, observed tests and independent review; no whole-product qualification inferred",
+  "linux_x86_64_cold_replay": {
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "source_head": "62649f3b05e84ef1309837de52958ca6df8fb923",
+    "profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
+    "qualification_seconds": 180,
+    "cleanup_seconds": 3,
+    "cold_checks_passed": 11,
+    "cold_checks_total": 11,
+    "cold_wall_seconds": 67.239538885,
+    "nested_status": "SELF_HOSTED_FIXED_CORE_PASS",
+    "nested_checks_passed": 5157,
+    "nested_checks_total": 5157,
+    "source_unchanged": true,
+    "archive_sha256": "57cea68acf7d7f15d4aff88d7113b618daebd74d24b162ccd40bb067a692103c",
+    "archive_bytes": 3075870,
+    "prior_cloud_failures_replaced": false
+  },
+  "candidate_integration_gates": {
+    "installed_resource_source_tests": {
+      "tests_run": 5,
+      "passed": true,
+      "skipped": 0,
+      "seconds": 0.236
+    },
+    "selfhost_source_contract": {
+      "passed": true,
+      "source_files": 2066
+    },
+    "language_registry": {
+      "passed": true
+    },
+    "diff_check": {
+      "passed": true
+    }
+  },
+  "android_arm64_observation": {
+    "source": {
+      "commit": "62649f3b05e84ef1309837de52958ca6df8fb923",
+      "manifest_sha256": "de67eba074fb1ac17a0546be483b9adf52a0014cc62ba23de6f1da87a9b0df80",
+      "tracked_files": 4456,
+      "tree": "189b18b3532ac745743e4deed2d560ec10250f27",
+      "stable_before_after": true
+    },
+    "status": "PASS",
+    "mode": "android-arm64-scalar-object-hosted",
+    "qualification": {
+      "whole_budget_seconds": 240,
+      "external_budget_seconds": 240,
+      "external_wall_seconds": 1.9174433024600148,
+      "exit_code": 0,
+      "native_requests": 1,
+      "native_invocations": 1,
+      "device_cleanup_confirmed": true,
+      "actual_loaded_bytes_equal_before_after": true,
+      "all_expected_results": true,
+      "android_integer_abi_observed": true,
+      "cases": 868,
+      "fp_simd_registers_observed": false,
+      "loaded_mapping_permissions_observed": true,
+      "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+      "mapping_records_per_phase": 11,
+      "observed_registers": [
+        "x0",
+        "x18",
+        "x19",
+        "x20",
+        "x21",
+        "x22",
+        "x23",
+        "x24",
+        "x25",
+        "x26",
+        "x27",
+        "x28",
+        "x29",
+        "sp"
+      ],
+      "programs": 11,
+      "whole_abi_formally_proved": false,
+      "mapping_parser_controls": {
+        "cases": 24,
+        "executable_sha256": "f4738f6d17ecfd91985240c61c030bd71732e4e8befbe290b3d35a2a0043ea23",
+        "scope": "operator-host C parser controls, not Android execution"
+      }
+    },
+    "scope": {
+      "physical_android_cpu_observed": true,
+      "hosted_python_object_producer": true,
+      "installed_mcp_producer_qualified": false,
+      "full_backend_self_hosted": false,
+      "formal_refinement_proved": false,
+      "whole_language_qualified": false,
+      "whole_release_qualified": false,
+      "bionic_jni_app_delivery_qualified": false,
+      "ios_qualified": false,
+      "benchmark": false,
+      "universal_performance_rank": false,
+      "absolute_safety_claim": false
+    },
+    "evidence": {
+      "original_archive_sha256": "db619d05bc57121de2b21b9e060e3be90719ac0cbe52535466af89941705ae3c",
+      "original_archive_bytes": 706787,
+      "terminal_sha256": "b14972a51da5f508edbfacea7edcf17a0a1e9fe8216dd3be87c1713d39a94d19",
+      "qualification_summary_sha256": "94c834f53c29dc45da1767933b98ff2cdff9b9e81025a0026fd4e0a0dd339576",
+      "stdout_sha256": "67ced55adf836e4e2986383b84cc33ed819e3d974743a8b9ca2953184f060c4d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_summary_is_complete_original_archive": false
+    }
+  },
+  "macos_arm64_observation": {
+    "source": {
+      "commit": "62649f3b05e84ef1309837de52958ca6df8fb923",
+      "manifest_sha256": "de67eba074fb1ac17a0546be483b9adf52a0014cc62ba23de6f1da87a9b0df80",
+      "tracked_files": 4456,
+      "tree": "189b18b3532ac745743e4deed2d560ec10250f27",
+      "stable_before_after": true
+    },
+    "status": "PASS",
+    "mode": "macos-arm64-scalar-object-hosted",
+    "qualification": {
+      "external_budget_seconds": 180,
+      "external_wall_seconds": 3.7726586250355467,
+      "exit_code": 0,
+      "all_expected_results": true,
+      "cases": 868,
+      "fp_simd_registers_observed": false,
+      "mac_actual_loaded_bytes_equal_before_after": true,
+      "mac_integer_abi_observed": true,
+      "mac_loaded_mapping_permissions_observed": true,
+      "mac_mapping_observation": {
+        "api": "mach_vm_region: VM_REGION_BASIC_INFO_64 and VM_REGION_EXTENDED_INFO",
+        "basic_shared_false": true,
+        "complete_function_ranges": true,
+        "current_read_execute_nonwritable": true,
+        "extended_share_mode_scope": "Darwin backing-object/page sharing fact; recorded in each phase",
+        "inheritance": "VM_INHERIT_COPY",
+        "linux_proc_maps_private_equivalence_claimed": false,
+        "maximum_protection_can_include_write": false,
+        "physical_page_exclusivity_proved": false,
+        "region_identity_equal_before_after": true,
+        "region_identity_fields": [
+          "function_address",
+          "image_base",
+          "region_start",
+          "region_size",
+          "protection",
+          "max_protection",
+          "basic_shared",
+          "inheritance",
+          "object_offset"
+        ]
+      },
+      "mac_observed_registers": [
+        "x0",
+        "x18",
+        "x19",
+        "x20",
+        "x21",
+        "x22",
+        "x23",
+        "x24",
+        "x25",
+        "x26",
+        "x27",
+        "x28",
+        "x29",
+        "sp"
+      ],
+      "programs": 11,
+      "whole_abi_formally_proved": false
+    },
+    "scope": {
+      "physical_macos_arm64_cpu_observed": true,
+      "hosted_python_object_producer": true,
+      "installed_mcp_producer_qualified": false,
+      "full_backend_self_hosted": false,
+      "formal_refinement_proved": false,
+      "whole_language_qualified": false,
+      "whole_release_qualified": false,
+      "lan_installation_recovery_qualified": false,
+      "ios_qualified": false,
+      "benchmark": false,
+      "universal_performance_rank": false,
+      "absolute_safety_claim": false
+    },
+    "evidence": {
+      "original_archive_sha256": "737379b3eb62d9e05b4c467af8ae01d5510002945bb80bb3141ed5e1bd96c334",
+      "original_archive_bytes": 681187,
+      "terminal_sha256": "23dd0162bb976276a277be2ab6c688218d4aeaa92ffc19d201bc2381b811b268",
+      "qualification_summary_sha256": "631962ff777779d2ba7a3ba0dee4eed2b991400b87390925f7c3de634afe2c33",
+      "stdout_sha256": "7853d16e80af922de7295fc154d42fce5a993edc126422065d58b998e6daf185",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "public_summary_is_complete_original_archive": false
+    }
+  }
+}

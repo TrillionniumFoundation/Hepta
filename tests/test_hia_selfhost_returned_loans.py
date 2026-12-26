@@ -33,10 +33,40 @@ class SelfhostReturnedLoanSourceTests(unittest.TestCase):
                 assemble_program(row["source"].encode())
 
     def test_origin_tables_do_not_overlap_or_expand_workspace(self):
+        from itertools import combinations
         from tools.generate_hia_selfhost import QBASE, ORIGINBASE, BLOCKORIGIN
-        self.assertEqual(QBASE + 256 * 8, ORIGINBASE)
-        self.assertEqual(ORIGINBASE + 2048, BLOCKORIGIN)
-        self.assertLessEqual(BLOCKORIGIN + 1536 * 16, 1048576)
+        from tools.hia_selfhost_limits import (
+            SELFHOST_LAYOUT, LEGACY_MODULE_LAYOUT, MAX_BLOCKS, MODULE_MAX_BLOCKS,
+        )
+        self.assertEqual((QBASE, ORIGINBASE, BLOCKORIGIN),
+                         tuple(SELFHOST_LAYOUT[name] for name in
+                               ("QBASE", "ORIGINBASE", "BLOCKORIGIN")))
+        for profile, layout, blocks in (("current", SELFHOST_LAYOUT, MAX_BLOCKS),
+                                        ("legacy-module", LEGACY_MODULE_LAYOUT, MODULE_MAX_BLOCKS)):
+            with self.subTest(profile=profile):
+                self.assertEqual(layout["QBASE"] + 256 * 8, layout["ORIGINBASE"])
+                regions = {
+                    "queue": (layout["QBASE"], 256 * 8),
+                    "value-origins": (layout["ORIGINBASE"], 2048),
+                    "block-kinds": (layout["KBASE"], blocks),
+                    "block-origins": (layout["BLOCKORIGIN"], blocks * 16),
+                }
+                for region, (start, size) in regions.items():
+                    with self.subTest(region=region):
+                        self.assertGreaterEqual(start, 0)
+                        self.assertGreater(size, 0)
+                        self.assertLessEqual(start + size, 1048576)
+                for left, right in combinations(regions, 2):
+                    a, size_a = regions[left]
+                    b, size_b = regions[right]
+                    with self.subTest(left=left, right=right):
+                        self.assertTrue(a + size_a <= b or b + size_b <= a)
+        # The old module profile retains its original adjacent origin tables.
+        self.assertEqual(LEGACY_MODULE_LAYOUT["ORIGINBASE"] + 2048,
+                         LEGACY_MODULE_LAYOUT["BLOCKORIGIN"])
+        # The current block-origin table follows block kinds and precedes calls.
+        self.assertEqual(SELFHOST_LAYOUT["KBASE"] + MAX_BLOCKS, BLOCKORIGIN)
+        self.assertLessEqual(BLOCKORIGIN + MAX_BLOCKS * 16, SELFHOST_LAYOUT["CBASE"])
 
 
 if __name__ == "__main__":

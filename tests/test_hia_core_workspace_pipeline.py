@@ -622,9 +622,9 @@ class CoreWorkspacePipelineNativeTests(unittest.TestCase):
         def insufficient():resource.setrlimit(resource.RLIMIT_AS,(64<<20,64<<20))
         r=self.run_cli(wire,preexec_fn=insufficient);self.assertEqual((r.returncode,r.stdout),(4,b''))
 
-    def test_actual_128_function_partial_output_and_129_semantic_refusal(self):
+    def test_actual_160_function_partial_output_and_161_semantic_refusal(self):
         doc=project()
-        for n in range(126):doc['modules'][1]['core']['functions'].append(f('unused_'+str(n),[],['u32'],[],[b('entry',[],[c('v','u32',n)],ret('v'))]))
+        for n in range(158):doc['modules'][1]['core']['functions'].append(f('unused_'+str(n),[],['u32'],[],[b('entry',[],[c('v','u32',n)],ret('v'))]))
         wire=json.dumps(doc).encode();r=self.run_cli(wire);self.assertEqual(r.returncode,0);wanted=r.stdout;self.assertGreater(len(wanted),4096)
         over=copy.deepcopy(doc);over['modules'][1]['core']['functions'].append(f('one_past',[],['u32'],[],[b('entry',[],[c('v','u32',0)],ret('v'))]))
         r=self.run_cli(json.dumps(over).encode());self.assertEqual((r.returncode,r.stdout),(2,b''))

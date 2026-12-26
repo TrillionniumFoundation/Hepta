@@ -1,0 +1,131 @@
+{
+  "schema": "hepta.hia.live-mcp-scalar-audit.v1",
+  "observed_date": "2026-12-25",
+  "installation": {
+    "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+    "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+    "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+  },
+  "contract": {
+    "core_schema": "hepta.hia.program.v8",
+    "target": "Linux x86-64 scalar",
+    "baseline": "(x + 2) + 3 modulo 256",
+    "candidate": "x + 5 modulo 256",
+    "same_evaluation_context": true,
+    "total_wall_budget_ms": 600000,
+    "native_budget_ms": 5000
+  },
+  "verification": {
+    "core_admission": "proved",
+    "behavior_equivalence": "proved",
+    "behavior_scope": "installed checker complete finite domain for a pure acyclic single-u8-input program",
+    "candidate_encoding_check": "proved",
+    "encoding_scope": "same implementation reemission and linkage check",
+    "codegen_backend": "hia-direct",
+    "llvm_codegen_used": false,
+    "external_assembler_used": false,
+    "linker_used": true
+  },
+  "native_observations": [
+    {
+      "input": 0,
+      "baseline": 5,
+      "candidate": 5,
+      "baseline_mismatch": false,
+      "candidate_mismatch": false
+    },
+    {
+      "input": 7,
+      "baseline": 12,
+      "candidate": 12,
+      "baseline_mismatch": false,
+      "candidate_mismatch": false
+    },
+    {
+      "input": 250,
+      "baseline": 255,
+      "candidate": 255,
+      "baseline_mismatch": false,
+      "candidate_mismatch": false
+    },
+    {
+      "input": 255,
+      "baseline": 4,
+      "candidate": 4,
+      "baseline_mismatch": false,
+      "candidate_mismatch": false
+    }
+  ],
+  "native_children": {
+    "baseline": {
+      "started": true,
+      "returncode": 0,
+      "completed_cases": 4,
+      "planned_cases": 4,
+      "termination_confirmed": true
+    },
+    "candidate": {
+      "started": true,
+      "returncode": 0,
+      "completed_cases": 4,
+      "planned_cases": 4,
+      "termination_confirmed": true
+    }
+  },
+  "evaluation": {
+    "outcome": "unchanged",
+    "planned_workload_complete": true,
+    "report_complete": true,
+    "termination_confirmed": true,
+    "adopted": false,
+    "net_optimization_benefit_proved": false
+  },
+  "metric": {
+    "name": "artifact_bytes",
+    "baseline_bytes": 13712,
+    "candidate_bytes": 13712,
+    "repetitions": 1,
+    "warmup": 0,
+    "speed_comparison_qualified": false
+  },
+  "retained_prior_outcomes": [
+    "connector transport timeout with original-job recovery",
+    "E_HIA_RECEIPT_BINDING: baseline build from a different bootstrap context",
+    "E_HIA_BUDGET: older evaluation context exceeded original total wall budget"
+  ],
+  "recovery": "Original method, identical arguments and identical request key reconcile the existing durable binding; the completed evaluation used a fresh context after terminal refusals, with unchanged programs, workload and budgets.",
+  "original_artifacts": {
+    "measurements.json": {
+      "bytes": 18451,
+      "sha256": "7ce91e1e8d75066b05aa9138169da2988ee97cb4f0f0f0ea5d917188855ea25a"
+    },
+    "evaluation_receipt.json": {
+      "bytes": 2142,
+      "sha256": "cb9927929d60e9e98345f4a99834310b06d2a656630cb92b6e71ae9502eff2f6"
+    },
+    "cost_ledger.json": {
+      "bytes": 749612,
+      "sha256": "cac6673b35c528cb85deed8b98a6b8e3f372607cd23ef40ca70bc2bc0a3b25e5",
+      "pages": 12,
+      "next_cursor": null
+    }
+  },
+  "scope": {
+    "one_installed_target": true,
+    "new_repository_head_deployed": false,
+    "production_adoption": false,
+    "global_safety_proved": false,
+    "independent_machine_code_refinement_proved": false,
+    "universal_optimizer_correctness": false,
+    "whole_language_self_hosted": false,
+    "cross_platform_release_qualified": false
+  },
+  "cost_accounting": {
+    "ledger_entries": 3379,
+    "entries_truncated": false,
+    "external_costs_complete": false,
+    "full_search_cost_complete": false,
+    "net_optimization_benefit_proved": false,
+    "scope": "observed request prefix; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"
+  }
+}

@@ -26,6 +26,10 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_core tests.test_hia_module_compiler_v9_core_producer
       - name: Private M3 JSON and Core composition source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
+      - name: Explicit capacity-v96 module and Core entry controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_modules_v9_worker.capacity_v96.test_entry_controls
+      - name: Explicit capacity-v97 module and Core entry controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_modules_v9_worker.capacity_v97.test_entry_controls
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls
@@ -371,6 +375,10 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof
       - name: Service-owned execution scratch
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_runner_storage
+      - name: Durable owned slot-lease crash, replay and native lifecycle
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_owned_leases
+      - name: Durable episode draw recovery with simulated user kernels
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_episode_root_coin
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
         run: >-
           python -B tools/run_hia_unittest_gate.py
