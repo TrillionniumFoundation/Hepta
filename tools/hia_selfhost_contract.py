@@ -23,6 +23,7 @@ SOURCE_FILES = (
     'Makefile',
     'tools/check_hia_agent_schema_sources.py',
     'tests/test_hia_agent_schema_sources.py',
+    'tests/test_hia_agent_context_cost_ledger.py',
     'tools/install_hia_proof_checker.py',
     'tests/test_hia_proof_checker_download.py',
     'tools/generate_hia_language_registry.py',
