@@ -6,6 +6,7 @@ builders. These controls never create executable bytes or claim qualification.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from copy import deepcopy
 import json
 import os
@@ -479,6 +480,102 @@ class RequestProgramReaderTests(unittest.TestCase):
             with self.reader() as read:
                 read(self.artifact)
                 self.source.write_bytes(b"different captured source\n")
+
+    @contextmanager
+    def emission_receipt_fixture(self, *, changed_core=False, changed_proof=False, changed_context=False):
+        """Consume real stored proof records, stopping before machine production.
+
+        The initial intake and mapped Core entry remain wire fixtures. The
+        existing reader, captured-file checks, artifact store, complete retained
+        proof validator and emission dispatch are the actual implementations.
+        """
+        from hepta.hia_agent_contract import catalog
+        from hepta.hia_agent_service import HIAAgentService
+        from hepta.hia_proof_contract import proof_subject, proof_result, assumptions_document
+
+        context_ref = {"id": "ctx-wire-fixture", "sha256": "8" * 64}
+        profile = {"id": "validation-wire-fixture", "sha256": "7" * 64}
+        context = {"target_profile": {"id": "target-wire-fixture", "sha256": "6" * 64}}
+        self.service.identities = {"worker_sha256": "1" * 64, "backend_sha256": "2" * 64,
+            "catalog_sha256": "3" * 64, "native_helpers_sha256": "4" * 64}
+        self.service.scalar_call_execution = None
+        self.producer.delivery_profile = self.producer.execution_profile = None
+        self.service.tools = {tool["name"]: tool for tool in catalog()[0]["tools"]}
+        record = {"context": context_ref, "installation": self.service.identities,
+            "candidate": self.artifact, "candidate_core_sha256": self.program.sha256,
+            "base_program": None, "base_core_sha256": None, "subject": {"kind": "core"},
+            "validation_profile": profile}
+        evidence = {"checker": "hepta.hia_program.verify_program", "core_sha256": self.program.sha256,
+            "input_sha256": self.program.input_sha256, "canonical_bytes": str(len(self.program.canonical_bytes)),
+            "raw_core_intake_observation": self.observation}
+        checked = proof_result(claim="core_admission", status="proved", domain="Wire fixture Core admission",
+            subject=proof_subject(record, context["target_profile"]), profile=profile,
+            installation=self.service.identities, evidence=evidence)
+        evidence["proof_binding"] = checked
+        record["checks"] = [{**checked,
+            "evidence_artifact": self.store.json(evidence, "verification-evidence"),
+            "assumptions_artifact": self.store.json(assumptions_document(checked), "verification-assumptions")}]
+        if changed_core:
+            record["candidate_core_sha256"] = "0" * 64
+        if changed_proof:
+            record["checks"][0]["property"]["statement"] = "unproved replacement statement"
+        if changed_context:
+            record["context"] = {**context_ref, "id": "another-context"}
+        receipts = [self.store.json(record, "verification-receipt") for _ in range(2)]
+        arguments = {"backend_profile": {"id": "backend", "sha256": "5" * 64},
+            "context": context_ref, "candidate": self.artifact, "output_kind": "object",
+            "verification_receipts": receipts,
+            "codegen": {"kind": "canonical", "lowering_profile": profile}}
+        readers = []
+
+        def consume(ref, context, candidate=None, *, program_reader=None):
+            if program_reader is not None:
+                readers.append(program_reader)
+            return HIAAgentService._verification(self.service, ref, context, candidate,
+                                                 program_reader=program_reader)
+
+        # Native admission itself has a separate real-image gate. This fixture
+        # never creates a native-completion observation or a build artifact.
+        with (patch.object(self.service, "_profile", return_value=None),
+              patch.object(self.service, "_context", return_value=context),
+              patch.object(self.service, "_validation_profile", return_value=False),
+              patch.object(self.service, "_budget", return_value=None),
+              patch.object(self.service, "_remaining_ms", return_value=600000),
+              patch.object(self.producer, "check_core_admission_evidence", return_value=None),
+              patch.object(self.service, "_program", side_effect=[
+                  (self.program, self.observation, self.raw)]) as admission,
+              patch.object(self.service, "_verification", side_effect=consume)):
+            yield arguments, admission, readers
+
+    def test_emission_reuses_one_private_intake_for_retained_receipts_and_expires_reader(self):
+        from hepta.hia_agent_store import AgentRejected
+
+        class BeforeNativeCompilation(Exception):
+            pass
+
+        with self.emission_receipt_fixture() as (arguments, admission, readers):
+            def before_compilation(*args, **kwargs):
+                self.assertEqual(len(readers), 2)
+                for read in readers:
+                    with self.assertRaisesRegex(AgentRejected, "original owner scope"):
+                        read(self.artifact)
+                raise BeforeNativeCompilation()
+            with patch.object(self.service, "_compile", side_effect=before_compilation):
+                with self.assertRaises(BeforeNativeCompilation):
+                    self.service._hia_emit(arguments)
+            self.assertEqual(admission.call_count, 1)
+
+    def test_emission_reader_does_not_bypass_retained_core_or_proof_binding(self):
+        from hepta.hia_agent_store import AgentRejected
+        for changes, code in (({"changed_core": True}, "E_HIA_RECEIPT_BINDING"),
+                              ({"changed_proof": True}, "E_HIA_PROOF_SCOPE"),
+                              ({"changed_context": True}, "E_HIA_RECEIPT_BINDING")):
+            with self.subTest(changes=changes), self.emission_receipt_fixture(**changes) as (arguments, admission, _readers):
+                with patch.object(self.service, "_compile", side_effect=AssertionError("rejected receipt compiled")):
+                    with self.assertRaises(AgentRejected) as error:
+                        self.service._hia_emit(arguments)
+                self.assertEqual(error.exception.code, code)
+                self.assertEqual(admission.call_count, 1)
 
 
 if __name__ == "__main__":

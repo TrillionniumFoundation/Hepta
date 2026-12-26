@@ -33,6 +33,20 @@ with the pinned Hepta checkout and `--output` with a new output directory.
 `generate.py` recreates the modules from the authorized private source policy;
 the checked-in modules are sufficient to run qualification directly.
 
+Current programs use `root_coin.hepta`, `root_coin.core.hepta`,
+`baseline_k0.core.hepta` and `constant_k32.core.hepta`. Their source bytes are
+unchanged. The frozen `PARAMETERS.json` retains its original logical names and
+hashes; both current qualification drivers project exactly those four registered
+names to the canonical paths and still verify every original byte count and
+SHA-256. New reports include the logical-to-physical source map. The generator
+emits canonical names directly in newly generated parameter manifests.
+
+The qualification summaries above remain historical observations. To reproduce
+their exact driver and filenames, obtain this example's frozen files from Hepta
+`efc25976cddc127aca6ec763aea404a723adc7e1`. Current drivers produce new results
+bound to the current source and installation; previous PASS records do not
+qualify the migrated tree.
+
 ## Integration contract
 
 The caller must bind the policy, K, deterministic continuation, legal actions,

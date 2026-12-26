@@ -15,6 +15,16 @@ import time
 import traceback
 
 
+# Frozen PARAMETERS.json keeps its original logical names and byte identities.
+# Only these registered source paths migrate; every payload pin is still checked.
+SOURCE_PATHS = {
+    "baseline_k0.core.json": "baseline_k0.core.hepta",
+    "constant_k32.core.json": "constant_k32.core.hepta",
+    "root_coin.core.json": "root_coin.core.hepta",
+    "root_coin.hia": "root_coin.hepta"
+}
+
+
 def write_json(path, value):
     data = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
     with Path(path).open("wb") as stream:
@@ -49,7 +59,7 @@ def main():
 
     parameters = json.loads((module/"PARAMETERS.json").read_bytes())
     for name, identity in parameters["source_files"].items():
-        raw = (module/name).read_bytes()
+        raw = (module/SOURCE_PATHS.get(name, name)).read_bytes()
         require(len(raw) == identity["bytes"] and sha256(raw).hexdigest() == identity["sha256"], "source identity changed: " + name)
     k = parameters["candidate_threshold"]
     workload = json.loads((module/"boundary_workload.json").read_bytes())
@@ -60,6 +70,7 @@ def main():
               "threshold": k, "cleared_environment_variable_names": cleared,
               "native_execution": True, "live_services_used": False,
               "source_root": str(source), "checks": [],
+              "operator_source_paths": {name: SOURCE_PATHS.get(name, name) for name in parameters["source_files"]},
               "claims": parameters["claims"]}
     started = time.monotonic()
     service = None

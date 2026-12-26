@@ -1,0 +1,53 @@
+{
+  "algorithm": "Intersect with initial domain, reject empty/domain/extent before any output write; choose nearest-to-zero integer; use exact integer IEEE754 bit construction; all valid Q48 integers are <=49 significant bits.",
+  "case_count": 22,
+  "design_history": "Mechanism translation after the successful eta1 exact repair; no new hidden evaluation or candidate search.",
+  "formal_workload_cases": 3,
+  "host_boundary": "Python/Fraction normalizes original exact/F64 tie-aware inequalities to integer closed bounds, checks all fixed comparisons and includes original radius. This is not native interval derivation from activations.",
+  "input_contract": "B481, u32 count<=256, exact 8+16*count extent; closed signed64 integer intervals within [-2^48,2^48].",
+  "installation_source": {
+    "hepta/hia_agent_service.py": {
+      "bytes": 257641,
+      "sha256": "27f1983bbd0ca7dbc440f521ccce87a89ef3d630c8eedbd277cd4f64e5b76b9a"
+    },
+    "hepta/hia_owned_leases.py": {
+      "bytes": 16981,
+      "sha256": "de6caaac23c5115f7502d0669ce90bcce2f38e425e6ec660a53eb1ba2522def9"
+    },
+    "tools/hia_agent_native_qualification.py": {
+      "bytes": 26017,
+      "sha256": "6c3cc066fec04a9a70963c0c974c14a81af73a5dc3a21ae295cfd9dbaab05dbd"
+    }
+  },
+  "local_files": {
+    "FIXTURE.private.json": {
+      "bytes": 109575,
+      "sha256": "c77fa347f4598dbbb4937c17e2389ed39b2f2c9ef072456dba7cdb7cd4da4ad7"
+    },
+    "build_source.py": {
+      "bytes": 8266,
+      "sha256": "c2c0114ed9972e5fc4f933dea0bdc691b23e027a4f317cb341ce81265117f7e2"
+    },
+    "prepare_fixture.py": {
+      "bytes": 5773,
+      "sha256": "ccf35119686d985140fdfe9d60831aea2a11b40965e29893ec862f81aa9aa72d"
+    },
+    "qualify.py": {
+      "bytes": 8366,
+      "sha256": "ebe4049b9fdb2b39a42ec3423d3213ed27ed9fb742bdaa3fd1ef0cebb7f1dc49"
+    },
+    "read_bias_q48.hia": {
+      "bytes": 9911,
+      "sha256": "96a7f4a3a3fc4617a6065ac95e6a6aaeac08bb345023e726d5cb20a78c96742d"
+    }
+  },
+  "native_owned_calls": 22,
+  "output_contract": "1296 bytes: signed64 chosen_k, intersection_lower, intersection_upper followed by159F64LE words; only word101 can be nonzero, equal chosen_k/2^48.",
+  "preserve_failures": "Any failure retains logs, isolated state and original source. Do not rerun until a concrete cause is identified and new execution/source identity is frozen.",
+  "refused_cases": 10,
+  "schema": "hepta.native-read-bias-protocol.v1",
+  "scientific_claim": "Native parameter construction must reproduce the already verified 1272B parameter file; no new PMF, model, LP/DP, gradient or live adoption.",
+  "scientific_qualification_runs_at_freeze": 0,
+  "valid_cases": 12,
+  "wall_seconds": 120
+}
