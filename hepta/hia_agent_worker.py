@@ -38,7 +38,9 @@ def main(argv=None):
                                  "module-built-classic-v9-generational-native-core-object-development-v1",
                                  "module-built-classic-v9-generational-native-json-core-object-development-v1",
                                  "module-built-classic-v9-capacity-v96-object-development-v1",
-                                 "module-built-classic-v9-capacity-v96-native-core-object-development-v1"))
+                                 "module-built-classic-v9-capacity-v96-native-core-object-development-v1",
+                                 "module-built-classic-v9-capacity-v97-object-development-v1",
+                                 "module-built-classic-v9-capacity-v97-native-core-object-development-v1"))
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
@@ -196,6 +198,11 @@ def main(argv=None):
                 with module_compiler_v9_capacity_v96_core_scope(
                         args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
                     return _reference_run(parser, args)
+            if args.selfhost_module_profile == "module-built-classic-v9-capacity-v97-native-core-object-development-v1":
+                from .hia_module_compiler_v9_capacity_v97_core_producer import module_compiler_v9_capacity_v97_core_scope
+                with module_compiler_v9_capacity_v97_core_scope(
+                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
+                    return _reference_run(parser, args)
             if args.selfhost_module_profile == "module-built-classic-v9-generational-native-json-core-object-development-v1":
                 from .hia_module_compiler_v9_generation_json_producer import module_compiler_v9_generation_json_scope
                 with module_compiler_v9_generation_json_scope(
@@ -225,6 +232,11 @@ def main(argv=None):
                     module_compiler_v9_capacity_v96_scope as module_compiler_scope,
                     require_frozen_capacity_v96_artifacts)
                 require_frozen_capacity_v96_artifacts()
+            elif args.selfhost_module_profile == "module-built-classic-v9-capacity-v97-object-development-v1":
+                from .hia_module_compiler_v9_capacity_v97_producer import (
+                    module_compiler_v9_capacity_v97_scope as module_compiler_scope,
+                    require_frozen_capacity_v97_artifacts)
+                require_frozen_capacity_v97_artifacts()
             else:
                 from .hia_module_compiler_producer import module_compiler_scope
             compiler_scope = module_compiler_scope(

@@ -28,6 +28,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_compiler_v9_generation_json
       - name: Explicit capacity-v96 module and Core entry controls
         run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_modules_v9_worker.capacity_v96.test_entry_controls
+      - name: Explicit capacity-v97 module and Core entry controls
+        run: python -B tools/run_hia_unittest_gate.py experiments.hia_compiler_modules_v9_worker.capacity_v97.test_entry_controls
       - name: Frozen caller inventory controls without native execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory
       - name: Native observer immutable request source controls

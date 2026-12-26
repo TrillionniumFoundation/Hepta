@@ -1004,5 +1004,251 @@ class CompleteExportRefusalLifetimeTests(unittest.TestCase):
         self.assertTrue(report['checks']['complete_f0_resource_export_refused_by_original_core'])
 
 
+class CapacityV96McpObserverSourceTests(unittest.TestCase):
+    """Additional inert profile/receipt controls; no native or MCP qualification."""
+
+    def test_cli_adds_exactly_two_capacity_profiles_and_preserves_default(self):
+        source = ast.parse(Path(observer.__file__).read_text())
+        argument = next(node for node in ast.walk(source)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == 'add_argument' and node.args
+            and isinstance(node.args[0], ast.Constant) and node.args[0].value == '--worker-profile')
+        choices = next(item.value for item in argument.keywords if item.arg == 'choices')
+        self.assertEqual([getattr(observer, item.id) for item in choices.elts[:7]], [
+            observer.PROFILE, observer.NATIVE_CORE_PROFILE, observer.GENERATION_PROFILE,
+            observer.GENERATION_NATIVE_CORE_PROFILE, observer.GENERATION_NATIVE_JSON_CORE_PROFILE,
+            'module-built-classic-v9-capacity-v96-object-development-v1',
+            'module-built-classic-v9-capacity-v96-native-core-object-development-v1'])
+        self.assertEqual(next(item.value.id for item in argument.keywords if item.arg == 'default'), 'PROFILE')
+        result = subprocess.run([sys.executable, '-I', '-B', str(Path(observer.__file__)), '--help'],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn(observer.CAPACITY_V96_PROFILE.encode(), result.stdout)
+        self.assertIn(observer.CAPACITY_V96_NATIVE_CORE_PROFILE.encode(), result.stdout)
+        self.assertNotIn(b'--native-helpers', result.stdout)
+
+    def test_capacity_issued_profile_keeps_source_pin_and_original_no_effect_scope(self):
+        policy = SimpleNamespace(PROFILE='hia.current-v9-capacity-v96-module-compiler-linux-x86_64.v1', same_json=same)
+        installation = legacy()
+        installation['profile'] = policy.PROFILE
+        selected = observer.selected_profile(Session(installation), policy, PIN)
+        self.assertEqual(selected['producer']['module_installation'], installation)
+        for changed in (
+                {**installation, 'profile': POLICY.PROFILE},
+                {**installation, 'manifest_sha256': '0' * 64},
+                {**installation, 'scope': {**installation['scope'], 'full_cold_qualification_passed': True}},
+                {**installation, 'scope': {**installation['scope'], 'ordinary_cold_gate_replaced': True}}):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                observer.selected_profile(Session(changed), policy, PIN)
+
+    def test_capacity_core_translates_only_its_single_internal_helper_pin(self):
+        pins = dict(worker_sha256='a' * 64, backend_sha256='b' * 64, catalog_sha256='c' * 64)
+        composition = {'profile': observer.CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE,
+                       'native_helpers_sha256': 'd' * 64}
+        self.assertEqual(observer.operator_worker_pins({**pins, 'native_helpers_sha256': 'd' * 64}, composition),
+                         {**pins, 'selfhost_module_native_helpers_sha256': 'd' * 64})
+        for wrong in (pins, {**pins, 'native_helpers_sha256': 'e' * 64},
+                      {**pins, 'native_helpers_sha256': True},
+                      {**pins, 'native_helpers_sha256': 'd' * 64, 'external_helpers_sha256': 'd' * 64}):
+            with self.subTest(wrong=wrong), self.assertRaises(RuntimeError):
+                observer.operator_worker_pins(wrong, composition)
+
+    def observations(self, capacity, *, wrong_schema=False, wrong_composition=False):
+        from types import ModuleType
+        from unittest.mock import patch
+        old_schema = 'hepta.hia.module-v9-native-core-observation.v1'
+        new_schema = 'hepta.hia.module-v9-capacity-v96-native-core-observation.v1'
+        schema = new_schema if capacity is True else old_schema
+        profile = (observer.CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE if capacity is True
+                   else 'hia.current-v9-module-native-core-compiler-linux-x86_64.v1')
+        composition = {'profile': 'wrong' if wrong_composition else profile}
+        program = SimpleNamespace(sha256=PIN, input_sha256='b' * 64, canonical_bytes=b'{}')
+        calls = []
+        modules = {'hepta': ModuleType('hepta')}
+        modules['hepta'].__path__ = []
+        for suffix, expected in (('hia_module_compiler_v9_core_producer', old_schema),
+                                 ('hia_module_compiler_v9_capacity_v96_core_producer', new_schema)):
+            module = ModuleType('hepta.' + suffix)
+            def validate(observation, checked, binding, *, expected=expected):
+                calls.append(expected)
+                observer.require(observation['schema'] == expected, 'wrong selected observation schema')
+                self.assertIs(checked, program)
+                self.assertEqual(binding, composition)
+            module.validate_observation = validate
+            modules[module.__name__] = module
+        observed = {'schema': old_schema if wrong_schema else schema,
+                    'observation_scope': '0' * 32, 'invocation': 1}
+        evidence = {'core_admission_owner': 'HIA', 'core_sha256': PIN,
+                    'input_sha256': program.input_sha256, 'canonical_bytes': '2',
+                    'module_native_core_admission': deepcopy(observed)}
+        receipt = {'native_core_installation': composition, 'native_core_admission': deepcopy(observed)}
+        repeated = deepcopy(receipt)
+        repeated['native_core_admission']['invocation'] = 2
+        with patch.dict(sys.modules, modules):
+            result = observer.native_core_observations(
+                SimpleNamespace(read_json=lambda name: deepcopy(evidence)),
+                {'checks': [{'evidence_artifact': 'evidence'}]},
+                {'native_build': {'producer_receipt': receipt}},
+                {'native_build': {'producer_receipt': repeated}}, program, composition,
+                capacity_v96=capacity)
+        return result, calls
+
+    def test_capacity_uses_its_observation_validator_and_legacy_still_uses_original(self):
+        for capacity, expected in ((False, 'hepta.hia.module-v9-native-core-observation.v1'),
+                                   (True, 'hepta.hia.module-v9-capacity-v96-native-core-observation.v1')):
+            with self.subTest(capacity=capacity):
+                result, calls = self.observations(capacity)
+                self.assertEqual(calls, [expected] * 3)
+                self.assertFalse(result['retained_replay_is_new_native_execution'])
+                self.assertNotEqual(result['emission']['invocation'], result['encoding']['invocation'])
+
+    def test_capacity_refuses_old_receipt_schema_wrong_composition_and_untyped_selector(self):
+        with self.assertRaisesRegex(RuntimeError, 'wrong selected observation schema'):
+            self.observations(True, wrong_schema=True)
+        with self.assertRaisesRegex(RuntimeError, 'exact native Core composition'):
+            self.observations(True, wrong_composition=True)
+        for invalid in (1, 0, 'true', None):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(RuntimeError, 'explicit capacity-v96'):
+                self.observations(invalid)
+
+
+
+class CapacityV97McpObserverSourceTests(unittest.TestCase):
+    """Additional inert profile/receipt controls; no native or MCP qualification."""
+
+    def test_cli_adds_exactly_two_v97_profiles_after_seven_predecessors_and_preserves_default(self):
+        source = ast.parse(Path(observer.__file__).read_text())
+        argument = next(node for node in ast.walk(source)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == 'add_argument' and node.args
+            and isinstance(node.args[0], ast.Constant) and node.args[0].value == '--worker-profile')
+        choices = next(item.value for item in argument.keywords if item.arg == 'choices')
+        self.assertEqual([getattr(observer, item.id) for item in choices.elts], [
+            observer.PROFILE, observer.NATIVE_CORE_PROFILE, observer.GENERATION_PROFILE,
+            observer.GENERATION_NATIVE_CORE_PROFILE, observer.GENERATION_NATIVE_JSON_CORE_PROFILE,
+            observer.CAPACITY_V96_PROFILE, observer.CAPACITY_V96_NATIVE_CORE_PROFILE,
+            'module-built-classic-v9-capacity-v97-object-development-v1',
+            'module-built-classic-v9-capacity-v97-native-core-object-development-v1'])
+        self.assertEqual(next(item.value.id for item in argument.keywords if item.arg == 'default'), 'PROFILE')
+        result = subprocess.run([sys.executable, '-I', '-B', str(Path(observer.__file__)), '--help'],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn(observer.CAPACITY_V97_PROFILE.encode(), result.stdout)
+        self.assertIn(observer.CAPACITY_V97_NATIVE_CORE_PROFILE.encode(), result.stdout)
+        self.assertNotIn(b'--native-helpers', result.stdout)
+
+    def test_capacity_issued_profile_keeps_source_pin_and_original_no_effect_scope(self):
+        policy = SimpleNamespace(PROFILE='hia.current-v9-capacity-v97-module-compiler-linux-x86_64.v1', same_json=same)
+        installation = legacy()
+        installation['profile'] = policy.PROFILE
+        selected = observer.selected_profile(Session(installation), policy, PIN)
+        self.assertEqual(selected['producer']['module_installation'], installation)
+        for changed in (
+                {**installation, 'profile': POLICY.PROFILE},
+                {**installation, 'manifest_sha256': '0' * 64},
+                {**installation, 'scope': {**installation['scope'], 'full_cold_qualification_passed': True}},
+                {**installation, 'scope': {**installation['scope'], 'ordinary_cold_gate_replaced': True}}):
+            with self.subTest(changed=changed), self.assertRaises(RuntimeError):
+                observer.selected_profile(Session(changed), policy, PIN)
+
+    def test_capacity_core_translates_only_its_single_internal_helper_pin(self):
+        pins = dict(worker_sha256='a' * 64, backend_sha256='b' * 64, catalog_sha256='c' * 64)
+        composition = {'profile': observer.CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE,
+                       'native_helpers_sha256': 'd' * 64}
+        self.assertEqual(observer.operator_worker_pins({**pins, 'native_helpers_sha256': 'd' * 64}, composition),
+                         {**pins, 'selfhost_module_native_helpers_sha256': 'd' * 64})
+        for wrong in (pins, {**pins, 'native_helpers_sha256': 'e' * 64},
+                      {**pins, 'native_helpers_sha256': True},
+                      {**pins, 'native_helpers_sha256': 'd' * 64, 'external_helpers_sha256': 'd' * 64}):
+            with self.subTest(wrong=wrong), self.assertRaises(RuntimeError):
+                observer.operator_worker_pins(wrong, composition)
+
+    def observations(self, capacity, *, wrong_schema=False, wrong_composition=False):
+        from types import ModuleType
+        from unittest.mock import patch
+        old_schema = 'hepta.hia.module-v9-native-core-observation.v1'
+        new_schema = 'hepta.hia.module-v9-capacity-v97-native-core-observation.v1'
+        schema = new_schema if capacity is True else old_schema
+        profile = (observer.CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE if capacity is True
+                   else 'hia.current-v9-module-native-core-compiler-linux-x86_64.v1')
+        composition = {'profile': 'wrong' if wrong_composition else profile}
+        program = SimpleNamespace(sha256=PIN, input_sha256='b' * 64, canonical_bytes=b'{}')
+        calls = []
+        modules = {'hepta': ModuleType('hepta')}
+        modules['hepta'].__path__ = []
+        for suffix, expected in (('hia_module_compiler_v9_core_producer', old_schema),
+                                 ('hia_module_compiler_v9_capacity_v97_core_producer', new_schema)):
+            module = ModuleType('hepta.' + suffix)
+            def validate(observation, checked, binding, *, expected=expected):
+                calls.append(expected)
+                observer.require(observation['schema'] == expected, 'wrong selected observation schema')
+                self.assertIs(checked, program)
+                self.assertEqual(binding, composition)
+            module.validate_observation = validate
+            modules[module.__name__] = module
+        observed = {'schema': ('hepta.hia.module-v9-capacity-v96-native-core-observation.v1'
+                    if wrong_schema == 'v96' else old_schema if wrong_schema else schema),
+                    'observation_scope': '0' * 32, 'invocation': 1}
+        evidence = {'core_admission_owner': 'HIA', 'core_sha256': PIN,
+                    'input_sha256': program.input_sha256, 'canonical_bytes': '2',
+                    'module_native_core_admission': deepcopy(observed)}
+        receipt = {'native_core_installation': composition, 'native_core_admission': deepcopy(observed)}
+        repeated = deepcopy(receipt)
+        repeated['native_core_admission']['invocation'] = 2
+        with patch.dict(sys.modules, modules):
+            result = observer.native_core_observations(
+                SimpleNamespace(read_json=lambda name: deepcopy(evidence)),
+                {'checks': [{'evidence_artifact': 'evidence'}]},
+                {'native_build': {'producer_receipt': receipt}},
+                {'native_build': {'producer_receipt': repeated}}, program, composition,
+                capacity_v97=capacity)
+        return result, calls
+
+    def test_capacity_uses_its_observation_validator_and_legacy_still_uses_original(self):
+        for capacity, expected in ((False, 'hepta.hia.module-v9-native-core-observation.v1'),
+                                   (True, 'hepta.hia.module-v9-capacity-v97-native-core-observation.v1')):
+            with self.subTest(capacity=capacity):
+                result, calls = self.observations(capacity)
+                self.assertEqual(calls, [expected] * 3)
+                self.assertFalse(result['retained_replay_is_new_native_execution'])
+                self.assertNotEqual(result['emission']['invocation'], result['encoding']['invocation'])
+
+    def test_capacity_refuses_old_receipt_schema_wrong_composition_and_untyped_selector(self):
+        with self.assertRaisesRegex(RuntimeError, 'wrong selected observation schema'):
+            self.observations(True, wrong_schema=True)
+        with self.assertRaisesRegex(RuntimeError, 'wrong selected observation schema'):
+            self.observations(True, wrong_schema='v96')
+        with self.assertRaisesRegex(RuntimeError, 'exact native Core composition'):
+            self.observations(True, wrong_composition=True)
+        for invalid in (1, 0, 'true', None):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(RuntimeError, 'explicit capacity-v97'):
+                self.observations(invalid)
+    def test_pending_reference_and_mixed_versions_refuse_before_access(self):
+        from unittest.mock import patch
+        flags = []
+        for name in ('runtime', 'runtime-source', 'hepta', 'manifest', 'output'):
+            flags.extend(['--' + name, '/operator/missing'])
+        for name in ('runtime-source', 'hepta-source', 'manifest-sha256'):
+            flags.extend(['--expected-' + name, '1' * 64])
+        for name in ('word', 'complete'):
+            flags.extend(['--expected-' + name + '-object-sha256', '2' * 64,
+                          '--expected-' + name + '-object-bytes', '1'])
+        for profile in (observer.CAPACITY_V97_PROFILE, observer.CAPACITY_V97_NATIVE_CORE_PROFILE):
+            for size, pin in ((None, None), (True, '1' * 64), (0, '1' * 64),
+                              (1, 'A' * 64), (1, None), ((8 << 20) + 1, '1' * 64)):
+                with self.subTest(profile=profile, size=size, pin=pin):
+                    with (patch.object(observer, 'CAPACITY_V97_COMPLETE_CORE_BYTES', size),
+                          patch.object(observer, 'CAPACITY_V97_COMPLETE_CORE_SHA256', pin),
+                          patch.object(Path, 'resolve', side_effect=AssertionError('path before reference')),
+                          patch.object(Path, 'mkdir', side_effect=AssertionError('output before reference')),
+                          patch.object(observer, 'load_fixture', side_effect=AssertionError('fixture before reference')),
+                          self.assertRaisesRegex(RuntimeError, 'capacity-v97 canonical reference is not frozen')):
+                        observer.main(flags + ['--worker-profile', profile])
+        with self.assertRaisesRegex(RuntimeError, 'mutually exclusive'):
+            observer.native_core_observations(None, None, None, None, None, None,
+                                              capacity_v96=True, capacity_v97=True)
+
+
+
 if __name__ == '__main__':
     unittest.main()
