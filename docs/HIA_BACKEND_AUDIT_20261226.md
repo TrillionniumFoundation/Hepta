@@ -166,3 +166,29 @@ leave mobile device execution, signing and lifecycle open.
 A LAN can connect a device to an execution host. Local execution needs a
 compatible target and packaging on each device. No single executable here
 covers arbitrary LAN devices.
+
+## Follow-up measurements
+
+The next reviewed Hepta source, `6ea8a58c4eb0f5a3d6ab760d8e3dd6fc1cfc06d8`,
+passed the original 11 cold checks in 125.814 seconds. Its first three
+generations and both changed-source successor hashes matched the observations
+above. The paired [Runtime candidate](https://github.com/TrillionniumFoundation/hepta-runtime/commit/7a8aecafc5b46b87dc913d4ed77f653b656ab8a4)
+verified the 12-tool catalog against actual worker discovery. The
+[host sample](../experiments/hia_affine_hosts/README.md) reproduced the same
+66,265 returns on all seven configured endpoint runs for the portable example.
+No phone was present among these Linux and macOS endpoints.
+
+The [HIA selector](../experiments/hia_plan_selection/README.md) now makes the
+final decision between direct, v5 and leaf under a supplied minimum saving
+and explicit charges. Its recorded retrospective replay ties fixed leaf exactly
+on the second sample. Missing lifetime costs lead to retention of the incumbent.
+This is an experimental decision function with no authority to adopt code.
+
+The modular producer also reuses one fresh source observation within a check.
+Generation and Core still retain independent source snapshots and must match
+the reopened M0 file identities and bytes. No observation survives across checks
+as a substitute for reopening the sources. In six alternating passes on the
+same 1,124 files, the number of file reads for a recheck fell from 3,372 to
+1,124. The median fell from 541 to 236 ms. These measurements omit the rest
+of the installed worker, transport and journal. Later implementation changes
+require their own full replay and matching Runtime source pin.

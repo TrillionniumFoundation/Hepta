@@ -277,7 +277,7 @@ class ModuleV9GenerationCoreSelection:
         source_raw, captures = capture_sources()
         require(files["core-source-map.json"] == source_raw and value["source_map_sha256"] == digest(source_raw),
                 "complete current M3 Core source closure differs")
-        self.snapshots.extend((item, module.SOURCE_FILE_LIMIT) for item in captures)
+        self._source_binding = (self.module_selection, captures)
         self.core_manifest = check_core_build(files, self.module_selection, self.module_path,
                                               value["module_manifest_pin"], source_raw, original_captures=self.originals)
         _products, _pins, candidate_captures = selected_m3_products(self.module_selection, physical=True)
@@ -290,12 +290,12 @@ class ModuleV9GenerationCoreSelection:
         self.check()
 
     def check(self):
-        self.module_selection.check()
         require(wire({"manifest": self.value, "core": self.core_manifest}) == self._preimage,
                 "M3 Core composition metadata changed")
         generation.check_snapshots(self.snapshots)
         for item in self.originals:
             item.recheck()
+        generation.check_shared_sources(self.module_selection, self._source_binding)
 
     def _identity_fields(self, module_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
