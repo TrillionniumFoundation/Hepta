@@ -1,0 +1,371 @@
+[
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_id8",
+    "plan": {
+      "core_sha256": "c81815a02ccfd19fd1951acc078d8e08e6e89be4d8505ffd4409c57c0fbabb1d",
+      "forms": {},
+      "registers": {},
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v8_id(a:u8,b:u8,c:u8,d:u8) -> (u8) effects() entry(b0)\nblock b0(a:u8,b:u8,c:u8,d:u8)\n  ret(a)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_alu8",
+    "plan": {
+      "core_sha256": "a05f1321736b85e031188680913469ef4574d966a27ef3f23bc3d9b5c5d3bd72",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v2": "rax",
+        "v3": "r10",
+        "v4": "r11",
+        "v5": "rax",
+        "v6": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v8_alu(a:u8,b:u8,c:u8,d:u8) -> (u8) effects() entry(b0)\nblock b0(a:u8,b:u8,c:u8,d:u8)\n  v0:u8 = const() {\"value\":17}\n  v1:u8 = int.add.wrap(v0,b)\n  v2:u8 = int.sub.wrap(v1,c)\n  v3:u8 = int.mul.wrap(v2,d)\n  v4:u8 = bit.and(v3,a)\n  v5:u8 = bit.or(v4,b)\n  v6:u8 = bit.xor(v5,c)\n  ret(v6)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_mix8",
+    "plan": {
+      "core_sha256": "d95b6d85aa495bf4d575d39d8a8ddf272036fe5f6d508fb58a16cf25e4bea510",
+      "forms": {
+        "sum": "lea"
+      },
+      "registers": {
+        "prod": "rdx",
+        "result": "rax",
+        "sum": "rax"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v8_mix(a:u8,b:u8,c:u8,d:u8) -> (u8) effects() entry(start)\nblock start(a:u8,b:u8,c:u8,d:u8)\n  prod:u8 = int.mul.wrap(a,b)\n  sum:u8 = int.add.wrap(prod,c)\n  result:u8 = bit.xor(sum,d)\n  ret(result)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_deep8",
+    "plan": {
+      "core_sha256": "651b2464b2578a62245764725462ddb13f3085eaf70b39cb6527ba64b20d229a",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v10": "r11",
+        "v11": "rax",
+        "v12": "r10",
+        "v13": "r11",
+        "v14": "rax",
+        "v15": "r10",
+        "v16": "r11",
+        "v17": "rax",
+        "v18": "r10",
+        "v19": "r11",
+        "v2": "rax",
+        "v20": "rax",
+        "v21": "r10",
+        "v22": "r11",
+        "v23": "rax",
+        "v24": "r10",
+        "v25": "r11",
+        "v26": "rax",
+        "v27": "r10",
+        "v28": "r11",
+        "v29": "rax",
+        "v3": "r10",
+        "v30": "r10",
+        "v31": "r11",
+        "v32": "rax",
+        "v33": "r10",
+        "v34": "r11",
+        "v35": "rax",
+        "v36": "r10",
+        "v37": "r11",
+        "v38": "rax",
+        "v39": "r10",
+        "v4": "r11",
+        "v40": "r11",
+        "v41": "rax",
+        "v42": "r10",
+        "v43": "r11",
+        "v44": "rax",
+        "v45": "r10",
+        "v46": "r11",
+        "v47": "rax",
+        "v48": "r10",
+        "v49": "r11",
+        "v5": "rax",
+        "v50": "rax",
+        "v51": "r10",
+        "v52": "r11",
+        "v53": "rax",
+        "v54": "r10",
+        "v55": "r11",
+        "v56": "rax",
+        "v57": "r10",
+        "v58": "r11",
+        "v59": "rax",
+        "v6": "r10",
+        "v60": "r10",
+        "v61": "r11",
+        "v62": "rax",
+        "v63": "r10",
+        "v7": "r11",
+        "v8": "rax",
+        "v9": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v8_deep(a:u8,b:u8,c:u8,d:u8) -> (u8) effects() entry(b0)\nblock b0(a:u8,b:u8,c:u8,d:u8)\n  v0:u8 = const() {\"value\":17}\n  v1:u8 = int.add.wrap(v0,b)\n  v2:u8 = int.sub.wrap(v1,c)\n  v3:u8 = int.mul.wrap(v2,d)\n  v4:u8 = bit.and(v3,a)\n  v5:u8 = bit.or(v4,b)\n  v6:u8 = bit.xor(v5,c)\n  v7:u8 = int.add.wrap(v6,d)\n  v8:u8 = int.sub.wrap(v7,a)\n  v9:u8 = int.mul.wrap(v8,b)\n  v10:u8 = bit.and(v9,c)\n  v11:u8 = bit.or(v10,d)\n  v12:u8 = bit.xor(v11,a)\n  v13:u8 = int.add.wrap(v12,b)\n  v14:u8 = int.sub.wrap(v13,c)\n  v15:u8 = int.mul.wrap(v14,d)\n  v16:u8 = bit.and(v15,a)\n  v17:u8 = bit.or(v16,b)\n  v18:u8 = bit.xor(v17,c)\n  v19:u8 = int.add.wrap(v18,d)\n  v20:u8 = int.sub.wrap(v19,a)\n  v21:u8 = int.mul.wrap(v20,b)\n  v22:u8 = bit.and(v21,c)\n  v23:u8 = bit.or(v22,d)\n  v24:u8 = bit.xor(v23,a)\n  v25:u8 = int.add.wrap(v24,b)\n  v26:u8 = int.sub.wrap(v25,c)\n  v27:u8 = int.mul.wrap(v26,d)\n  v28:u8 = bit.and(v27,a)\n  v29:u8 = bit.or(v28,b)\n  v30:u8 = bit.xor(v29,c)\n  v31:u8 = int.add.wrap(v30,d)\n  v32:u8 = int.sub.wrap(v31,a)\n  v33:u8 = int.mul.wrap(v32,b)\n  v34:u8 = bit.and(v33,c)\n  v35:u8 = bit.or(v34,d)\n  v36:u8 = bit.xor(v35,a)\n  v37:u8 = int.add.wrap(v36,b)\n  v38:u8 = int.sub.wrap(v37,c)\n  v39:u8 = int.mul.wrap(v38,d)\n  v40:u8 = bit.and(v39,a)\n  v41:u8 = bit.or(v40,b)\n  v42:u8 = bit.xor(v41,c)\n  v43:u8 = int.add.wrap(v42,d)\n  v44:u8 = int.sub.wrap(v43,a)\n  v45:u8 = int.mul.wrap(v44,b)\n  v46:u8 = bit.and(v45,c)\n  v47:u8 = bit.or(v46,d)\n  v48:u8 = bit.xor(v47,a)\n  v49:u8 = int.add.wrap(v48,b)\n  v50:u8 = int.sub.wrap(v49,c)\n  v51:u8 = int.mul.wrap(v50,d)\n  v52:u8 = bit.and(v51,a)\n  v53:u8 = bit.or(v52,b)\n  v54:u8 = bit.xor(v53,c)\n  v55:u8 = int.add.wrap(v54,d)\n  v56:u8 = int.sub.wrap(v55,a)\n  v57:u8 = int.mul.wrap(v56,b)\n  v58:u8 = bit.and(v57,c)\n  v59:u8 = bit.or(v58,d)\n  v60:u8 = bit.xor(v59,a)\n  v61:u8 = int.add.wrap(v60,b)\n  v62:u8 = int.sub.wrap(v61,c)\n  v63:u8 = int.mul.wrap(v62,d)\n  ret(v63)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_id32",
+    "plan": {
+      "core_sha256": "7eb4f43611f7c35b3f09b2a1c6240cc037c5ae49e796d0b2192a7d9edf9e304c",
+      "forms": {},
+      "registers": {},
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v32_id(a:u32,b:u32,c:u32,d:u32) -> (u32) effects() entry(b0)\nblock b0(a:u32,b:u32,c:u32,d:u32)\n  ret(a)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_alu32",
+    "plan": {
+      "core_sha256": "58fe8e71488ff725eb2567690e15f2dd0eae9ca843210d35f718ee467575e1bd",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v2": "rax",
+        "v3": "r10",
+        "v4": "r11",
+        "v5": "rax",
+        "v6": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v32_alu(a:u32,b:u32,c:u32,d:u32) -> (u32) effects() entry(b0)\nblock b0(a:u32,b:u32,c:u32,d:u32)\n  v0:u32 = const() {\"value\":1985229329}\n  v1:u32 = int.add.wrap(v0,b)\n  v2:u32 = int.sub.wrap(v1,c)\n  v3:u32 = int.mul.wrap(v2,d)\n  v4:u32 = bit.and(v3,a)\n  v5:u32 = bit.or(v4,b)\n  v6:u32 = bit.xor(v5,c)\n  ret(v6)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_mix32",
+    "plan": {
+      "core_sha256": "11dd2ecc254daa8aff42b120671dfdb3b84fa45f629cbd1a86a2974a3940f9f7",
+      "forms": {
+        "sum": "lea"
+      },
+      "registers": {
+        "prod": "rdx",
+        "result": "rax",
+        "sum": "rax"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v32_mix(a:u32,b:u32,c:u32,d:u32) -> (u32) effects() entry(start)\nblock start(a:u32,b:u32,c:u32,d:u32)\n  prod:u32 = int.mul.wrap(a,b)\n  sum:u32 = int.add.wrap(prod,c)\n  result:u32 = bit.xor(sum,d)\n  ret(result)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_deep32",
+    "plan": {
+      "core_sha256": "c8fd56f144d0d3f98e6627f0e550c7aa319360341962dd0963d075cf9c6b0d12",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v10": "r11",
+        "v11": "rax",
+        "v12": "r10",
+        "v13": "r11",
+        "v14": "rax",
+        "v15": "r10",
+        "v16": "r11",
+        "v17": "rax",
+        "v18": "r10",
+        "v19": "r11",
+        "v2": "rax",
+        "v20": "rax",
+        "v21": "r10",
+        "v22": "r11",
+        "v23": "rax",
+        "v24": "r10",
+        "v25": "r11",
+        "v26": "rax",
+        "v27": "r10",
+        "v28": "r11",
+        "v29": "rax",
+        "v3": "r10",
+        "v30": "r10",
+        "v31": "r11",
+        "v32": "rax",
+        "v33": "r10",
+        "v34": "r11",
+        "v35": "rax",
+        "v36": "r10",
+        "v37": "r11",
+        "v38": "rax",
+        "v39": "r10",
+        "v4": "r11",
+        "v40": "r11",
+        "v41": "rax",
+        "v42": "r10",
+        "v43": "r11",
+        "v44": "rax",
+        "v45": "r10",
+        "v46": "r11",
+        "v47": "rax",
+        "v48": "r10",
+        "v49": "r11",
+        "v5": "rax",
+        "v50": "rax",
+        "v51": "r10",
+        "v52": "r11",
+        "v53": "rax",
+        "v54": "r10",
+        "v55": "r11",
+        "v56": "rax",
+        "v57": "r10",
+        "v58": "r11",
+        "v59": "rax",
+        "v6": "r10",
+        "v60": "r10",
+        "v61": "r11",
+        "v62": "rax",
+        "v63": "r10",
+        "v7": "r11",
+        "v8": "rax",
+        "v9": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v32_deep(a:u32,b:u32,c:u32,d:u32) -> (u32) effects() entry(b0)\nblock b0(a:u32,b:u32,c:u32,d:u32)\n  v0:u32 = const() {\"value\":1985229329}\n  v1:u32 = int.add.wrap(v0,b)\n  v2:u32 = int.sub.wrap(v1,c)\n  v3:u32 = int.mul.wrap(v2,d)\n  v4:u32 = bit.and(v3,a)\n  v5:u32 = bit.or(v4,b)\n  v6:u32 = bit.xor(v5,c)\n  v7:u32 = int.add.wrap(v6,d)\n  v8:u32 = int.sub.wrap(v7,a)\n  v9:u32 = int.mul.wrap(v8,b)\n  v10:u32 = bit.and(v9,c)\n  v11:u32 = bit.or(v10,d)\n  v12:u32 = bit.xor(v11,a)\n  v13:u32 = int.add.wrap(v12,b)\n  v14:u32 = int.sub.wrap(v13,c)\n  v15:u32 = int.mul.wrap(v14,d)\n  v16:u32 = bit.and(v15,a)\n  v17:u32 = bit.or(v16,b)\n  v18:u32 = bit.xor(v17,c)\n  v19:u32 = int.add.wrap(v18,d)\n  v20:u32 = int.sub.wrap(v19,a)\n  v21:u32 = int.mul.wrap(v20,b)\n  v22:u32 = bit.and(v21,c)\n  v23:u32 = bit.or(v22,d)\n  v24:u32 = bit.xor(v23,a)\n  v25:u32 = int.add.wrap(v24,b)\n  v26:u32 = int.sub.wrap(v25,c)\n  v27:u32 = int.mul.wrap(v26,d)\n  v28:u32 = bit.and(v27,a)\n  v29:u32 = bit.or(v28,b)\n  v30:u32 = bit.xor(v29,c)\n  v31:u32 = int.add.wrap(v30,d)\n  v32:u32 = int.sub.wrap(v31,a)\n  v33:u32 = int.mul.wrap(v32,b)\n  v34:u32 = bit.and(v33,c)\n  v35:u32 = bit.or(v34,d)\n  v36:u32 = bit.xor(v35,a)\n  v37:u32 = int.add.wrap(v36,b)\n  v38:u32 = int.sub.wrap(v37,c)\n  v39:u32 = int.mul.wrap(v38,d)\n  v40:u32 = bit.and(v39,a)\n  v41:u32 = bit.or(v40,b)\n  v42:u32 = bit.xor(v41,c)\n  v43:u32 = int.add.wrap(v42,d)\n  v44:u32 = int.sub.wrap(v43,a)\n  v45:u32 = int.mul.wrap(v44,b)\n  v46:u32 = bit.and(v45,c)\n  v47:u32 = bit.or(v46,d)\n  v48:u32 = bit.xor(v47,a)\n  v49:u32 = int.add.wrap(v48,b)\n  v50:u32 = int.sub.wrap(v49,c)\n  v51:u32 = int.mul.wrap(v50,d)\n  v52:u32 = bit.and(v51,a)\n  v53:u32 = bit.or(v52,b)\n  v54:u32 = bit.xor(v53,c)\n  v55:u32 = int.add.wrap(v54,d)\n  v56:u32 = int.sub.wrap(v55,a)\n  v57:u32 = int.mul.wrap(v56,b)\n  v58:u32 = bit.and(v57,c)\n  v59:u32 = bit.or(v58,d)\n  v60:u32 = bit.xor(v59,a)\n  v61:u32 = int.add.wrap(v60,b)\n  v62:u32 = int.sub.wrap(v61,c)\n  v63:u32 = int.mul.wrap(v62,d)\n  ret(v63)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_id64",
+    "plan": {
+      "core_sha256": "e75f6d8f99b214859582538c3857af9d520f5870007d00297bfbb6fce09fb97e",
+      "forms": {},
+      "registers": {},
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v64_id(a:u64,b:u64,c:u64,d:u64) -> (u64) effects() entry(b0)\nblock b0(a:u64,b:u64,c:u64,d:u64)\n  ret(a)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_alu64",
+    "plan": {
+      "core_sha256": "4d0ee28e50c8b425f1b8e0b028d012b9ac270f65831a9e42873e2bd27b3f4547",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v2": "rax",
+        "v3": "r10",
+        "v4": "r11",
+        "v5": "rax",
+        "v6": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v64_alu(a:u64,b:u64,c:u64,d:u64) -> (u64) effects() entry(b0)\nblock b0(a:u64,b:u64,c:u64,d:u64)\n  v0:u64 = const() {\"value\":18364758544493064721}\n  v1:u64 = int.add.wrap(v0,b)\n  v2:u64 = int.sub.wrap(v1,c)\n  v3:u64 = int.mul.wrap(v2,d)\n  v4:u64 = bit.and(v3,a)\n  v5:u64 = bit.or(v4,b)\n  v6:u64 = bit.xor(v5,c)\n  ret(v6)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_mix64",
+    "plan": {
+      "core_sha256": "0a7de45c26e54873a9ffc56d4a3e19983009d4ad66e228054c091399998087df",
+      "forms": {
+        "sum": "lea"
+      },
+      "registers": {
+        "prod": "rdx",
+        "result": "rax",
+        "sum": "rax"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v9 portable\nfn v64_mix(a:u64,b:u64,c:u64,d:u64) -> (u64) effects() entry(start)\nblock start(a:u64,b:u64,c:u64,d:u64)\n  prod:u64 = int.mul.wrap(a,b)\n  sum:u64 = int.add.wrap(prod,c)\n  result:u64 = bit.xor(sum,d)\n  ret(result)\nend\n"
+  },
+  {
+    "name": "Java_org_trillionnium_hia_NativeLeaf_deep64",
+    "plan": {
+      "core_sha256": "dd1f872c15b6385d00262bf17569bbd8da65b89e3cc85ac3b8acca15068d34dd",
+      "forms": {},
+      "registers": {
+        "v0": "r10",
+        "v1": "r11",
+        "v10": "r11",
+        "v11": "rax",
+        "v12": "r10",
+        "v13": "r11",
+        "v14": "rax",
+        "v15": "r10",
+        "v16": "r11",
+        "v17": "rax",
+        "v18": "r10",
+        "v19": "r11",
+        "v2": "rax",
+        "v20": "rax",
+        "v21": "r10",
+        "v22": "r11",
+        "v23": "rax",
+        "v24": "r10",
+        "v25": "r11",
+        "v26": "rax",
+        "v27": "r10",
+        "v28": "r11",
+        "v29": "rax",
+        "v3": "r10",
+        "v30": "r10",
+        "v31": "r11",
+        "v32": "rax",
+        "v33": "r10",
+        "v34": "r11",
+        "v35": "rax",
+        "v36": "r10",
+        "v37": "r11",
+        "v38": "rax",
+        "v39": "r10",
+        "v4": "r11",
+        "v40": "r11",
+        "v41": "rax",
+        "v42": "r10",
+        "v43": "r11",
+        "v44": "rax",
+        "v45": "r10",
+        "v46": "r11",
+        "v47": "rax",
+        "v48": "r10",
+        "v49": "r11",
+        "v5": "rax",
+        "v50": "rax",
+        "v51": "r10",
+        "v52": "r11",
+        "v53": "rax",
+        "v54": "r10",
+        "v55": "r11",
+        "v56": "rax",
+        "v57": "r10",
+        "v58": "r11",
+        "v59": "rax",
+        "v6": "r10",
+        "v60": "r10",
+        "v61": "r11",
+        "v62": "rax",
+        "v63": "r10",
+        "v7": "r11",
+        "v8": "rax",
+        "v9": "r10"
+      },
+      "schema": "hepta.hia.portable-leaf-plan.v2",
+      "target": "x86_64-linux-android"
+    },
+    "source": "hia-asm.v1 hepta.hia.program.v8 portable\nfn v64_deep(a:u64,b:u64,c:u64,d:u64) -> (u64) effects() entry(b0)\nblock b0(a:u64,b:u64,c:u64,d:u64)\n  v0:u64 = const() {\"value\":18364758544493064721}\n  v1:u64 = int.add.wrap(v0,b)\n  v2:u64 = int.sub.wrap(v1,c)\n  v3:u64 = int.mul.wrap(v2,d)\n  v4:u64 = bit.and(v3,a)\n  v5:u64 = bit.or(v4,b)\n  v6:u64 = bit.xor(v5,c)\n  v7:u64 = int.add.wrap(v6,d)\n  v8:u64 = int.sub.wrap(v7,a)\n  v9:u64 = int.mul.wrap(v8,b)\n  v10:u64 = bit.and(v9,c)\n  v11:u64 = bit.or(v10,d)\n  v12:u64 = bit.xor(v11,a)\n  v13:u64 = int.add.wrap(v12,b)\n  v14:u64 = int.sub.wrap(v13,c)\n  v15:u64 = int.mul.wrap(v14,d)\n  v16:u64 = bit.and(v15,a)\n  v17:u64 = bit.or(v16,b)\n  v18:u64 = bit.xor(v17,c)\n  v19:u64 = int.add.wrap(v18,d)\n  v20:u64 = int.sub.wrap(v19,a)\n  v21:u64 = int.mul.wrap(v20,b)\n  v22:u64 = bit.and(v21,c)\n  v23:u64 = bit.or(v22,d)\n  v24:u64 = bit.xor(v23,a)\n  v25:u64 = int.add.wrap(v24,b)\n  v26:u64 = int.sub.wrap(v25,c)\n  v27:u64 = int.mul.wrap(v26,d)\n  v28:u64 = bit.and(v27,a)\n  v29:u64 = bit.or(v28,b)\n  v30:u64 = bit.xor(v29,c)\n  v31:u64 = int.add.wrap(v30,d)\n  v32:u64 = int.sub.wrap(v31,a)\n  v33:u64 = int.mul.wrap(v32,b)\n  v34:u64 = bit.and(v33,c)\n  v35:u64 = bit.or(v34,d)\n  v36:u64 = bit.xor(v35,a)\n  v37:u64 = int.add.wrap(v36,b)\n  v38:u64 = int.sub.wrap(v37,c)\n  v39:u64 = int.mul.wrap(v38,d)\n  v40:u64 = bit.and(v39,a)\n  v41:u64 = bit.or(v40,b)\n  v42:u64 = bit.xor(v41,c)\n  v43:u64 = int.add.wrap(v42,d)\n  v44:u64 = int.sub.wrap(v43,a)\n  v45:u64 = int.mul.wrap(v44,b)\n  v46:u64 = bit.and(v45,c)\n  v47:u64 = bit.or(v46,d)\n  v48:u64 = bit.xor(v47,a)\n  v49:u64 = int.add.wrap(v48,b)\n  v50:u64 = int.sub.wrap(v49,c)\n  v51:u64 = int.mul.wrap(v50,d)\n  v52:u64 = bit.and(v51,a)\n  v53:u64 = bit.or(v52,b)\n  v54:u64 = bit.xor(v53,c)\n  v55:u64 = int.add.wrap(v54,d)\n  v56:u64 = int.sub.wrap(v55,a)\n  v57:u64 = int.mul.wrap(v56,b)\n  v58:u64 = bit.and(v57,c)\n  v59:u64 = bit.or(v58,d)\n  v60:u64 = bit.xor(v59,a)\n  v61:u64 = int.add.wrap(v60,b)\n  v62:u64 = int.sub.wrap(v61,c)\n  v63:u64 = int.mul.wrap(v62,d)\n  ret(v63)\nend\n"
+  }
+]
