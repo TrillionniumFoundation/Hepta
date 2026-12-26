@@ -11,7 +11,8 @@ from hashlib import sha256
 import json
 
 from tools.hia_selfhost_cases import HEADER
-from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES
+from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
+    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, MODULE_MAX_RELOCATIONS)
 
 
 def count_nodes(value):
@@ -29,7 +30,7 @@ def count_nodes(value):
 
 def instruction_capacity_source(instructions):
     if not 3072 <= instructions <= MAX_INSTRUCTIONS + 1:
-        raise ValueError("capacity fixture requires 3072..8193 operations")
+        raise ValueError(f"capacity fixture requires 3072..{MAX_INSTRUCTIONS + 1} operations")
     functions = (instructions + 1023) // 1024
     remaining, lines = instructions, []
     for fn in range(functions):
@@ -54,6 +55,105 @@ def instruction_capacity_source(instructions):
             current = serial
         lines.append(f"  ret(v{current})\nend\n")
     return "".join(lines).encode(), instructions - 2 * functions
+
+
+def instruction_boundaries():
+    # Retain both historical limits/+1 as real inputs in the new profile.
+    return tuple(dict.fromkeys((3072, 3073, 8192, 8193, MAX_INSTRUCTIONS, MAX_INSTRUCTIONS + 1)))
+
+
+def dense_relocation_source(*, allocating=False):
+    """Ordinary source with >12000 call/edge records, within all other caps.
+
+    Each helper block has one bool parameter and six zero-result leaf calls.
+    This avoids exhausting 2048 SSA names while exercising 1536 total blocks.
+    The allocating variant places its two external calls in the last helper,
+    after the old relocation boundary, and retains the ordinary owned ABI.
+    """
+    if type(allocating) is not bool:
+        raise ValueError("dense allocation selection must be an explicit bool")
+    effects = "alloc,read,write,trap" if allocating else "read,write,trap"
+    header = HEADER.replace("effects(read,write,trap)", f"effects({effects})")
+    if allocating:
+        header = header.replace("v8 selfhost\n", "v8 selfhost_elf\n", 1)
+    lines = [header, '  v3:bool = const() {"value":true}\n',
+             '  v4:u32 = call(v3) {"function":"f1"}\n', "  ret(v4)\nend\n"]
+    for number, blocks in enumerate((256, 256, 256, 256, 255, 255), 1):
+        lines.append(f"fn f{number}(v0:bool) -> (u32) effects({effects}) entry(b0)\n")
+        for block in range(blocks):
+            lines.append(f"block b{block}(v{block}:bool)\n")
+            lines.extend(['  _ = call() {"function":"f7"}\n'] * 6)
+            if block + 1 < blocks:
+                lines.append(f"  branch v{block} b{block + 1}(v{block}) b{block + 1}(v{block})\n")
+            else:
+                if number < 6:
+                    lines.append(f'  v{blocks}:u32 = call(v{block}) {{"function":"f{number + 1}"}}\n')
+                else:
+                    if allocating:
+                        lines.extend([f'  v{blocks + 1}:usize = const() {{"value":8}}\n',
+                            f"  v{blocks + 2}:buffer,v{blocks + 3}:bool = buffer.try_new(v{blocks + 1})\n",
+                            f"  _ = owner.drop(v{blocks + 2})\n"])
+                    lines.append(f'  v{blocks}:u32 = const() {{"value":37}}\n')
+                lines.append(f"  ret(v{blocks})\n")
+        lines.append("end\n")
+    lines.extend(["fn f7() -> () effects(read,write,trap) entry(b0)\n",
+                  "block b0()\n  ret()\nend\n"])
+    source = "".join(lines).encode()
+    if len(source) > 1 << 20:
+        raise AssertionError("dense fixture exceeds separate source-byte admission")
+    return source, 37
+
+
+def dense_relocation_reference(*, allocating=False):
+    from hepta.hia_agent_assembly import assemble_program
+    from hepta.hia_program import execute_program
+    source, expected = dense_relocation_source(allocating=allocating)
+    checked = assemble_program(source)
+    document = checked.as_dict()
+    functions = document["functions"]
+    blocks = [block for function in functions for block in function["blocks"]]
+    ops = [op for block in blocks for op in block["ops"]]
+    per_function = [{"function": fn["name"], "blocks": len(fn["blocks"]),
+        "ssa_names": len({p["name"] for b in fn["blocks"]
+                          for p in [*b["params"], *(v for op in b["ops"] for v in op["out"]) ]})}
+        for fn in functions]
+    calls = sum(op["op"] == "call" for op in ops)
+    edges = sum(2 if block["term"]["op"] == "branch" else 0 for block in blocks)
+    external_calls = sum(op["op"] in ("buffer.try_new", "owner.drop") for op in ops)
+    # Both fixtures select the historical borrowed entry ABI without explicit
+    # exports. Its public wrapper calls f0 once; this record is not a Core op.
+    if document.get("exports") or document["module"] not in ("selfhost", "selfhost_elf"):
+        raise AssertionError("dense fixture no longer selects the default entry wrapper")
+    wrapper_relocations = 1
+    entry_relocations = sum(fn["entry"] != fn["blocks"][0]["id"] for fn in functions)
+    relocations = calls + edges + external_calls + wrapper_relocations + entry_relocations
+    if (len(functions) > MAX_FUNCTIONS or len(blocks) != MAX_BLOCKS
+            or len(ops) > MAX_INSTRUCTIONS or any(row["blocks"] > 256 or row["ssa_names"] > 2048 for row in per_function)
+            or not MODULE_MAX_RELOCATIONS < relocations <= MAX_RELOCATIONS):
+        raise AssertionError("dense fixture does not cross only the intended old relocation boundary")
+    if allocating:
+        from tools.hia_selfhost_owned_elf_cases import reference
+        execution = reference({"source": source.decode(), "expected_result": expected,
+                               "expected_output_hex": (b"\xa5" * 8).hex()})
+        scalar_change = None
+    else:
+        scalar = deepcopy(document)
+        scalar["functions"][0]["params"] = []
+        scalar["functions"][0]["blocks"][0]["params"] = []
+        execution = execute_program(scalar, "f0", [])
+        scalar_change = "remove three unused borrowed entry parameters; all operations and control flow unchanged"
+    if execution["result"] != expected:
+        raise AssertionError("dense fixture independent execution differs")
+    return {"case": "dense-relocations-owned-elf" if allocating else "dense-relocations-flat",
+        "source_sha256": sha256(source).hexdigest(), "source_bytes": len(source),
+        "core_sha256": checked.sha256, "core_nodes": count_nodes(document),
+        "canonical_bytes": len(json.dumps(document, sort_keys=True, separators=(",", ":")).encode()),
+        "functions": len(functions), "blocks": len(blocks), "instructions": len(ops),
+        "per_function": per_function, "calls": calls, "edge_records": edges,
+        "external_calls": external_calls, "wrapper_relocations": wrapper_relocations,
+        "entry_relocations": entry_relocations, "relative_relocations": relocations,
+        "general_core": "accepted", "expected_result": expected,
+        "reference_result": execution, "scalar_reference_change": scalar_change}
 
 
 def _fixture_assembly(document):
@@ -145,7 +245,7 @@ def independent_capacity_reference():
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import HIAProgramRejected, execute_program
     observations = []
-    for size in (3072, 3073, MAX_INSTRUCTIONS, MAX_INSTRUCTIONS + 1):
+    for size in instruction_boundaries():
         source, expected = instruction_capacity_source(size)
         checked = assemble_program(source)
         scalar = checked.as_dict()
@@ -179,17 +279,18 @@ def independent_capacity_reference():
                 raise AssertionError("structural reference admitted the wrong tree")
             entry.update(general_core="accepted", core_sha256=checked.sha256)
         observations.append(entry)
+    observations.extend(dense_relocation_reference(allocating=allocating) for allocating in (False, True))
     return {"profile_instruction_limit": MAX_INSTRUCTIONS, "core_node_limit": MAX_CORE_NODES,
             "observations": observations}
 
 
 def qualify_capacity(directory, compilers, checks, reference):
     from tools.qualify_hia_selfhost import (INVALID, NO_SPACE, compile_stage, invoke,
-                                          inspect_selfhost_object, digest)
+                                          inspect_selfhost_object, digest, observe_native_tool)
     observations = []
     refs = {r["case"]: r for r in reference["observations"]}
     for label, compiler in compilers:
-        for size in (3072, 3073, MAX_INSTRUCTIONS):
+        for size in (n for n in instruction_boundaries() if n <= MAX_INSTRUCTIONS):
             case = label + "-capacity-" + str(size)
             source, expected = instruction_capacity_source(size)
             image, build = compile_stage(directory, case, compiler, source, workspace_fill=0xa7)
@@ -219,6 +320,49 @@ def qualify_capacity(directory, compilers, checks, reference):
             and rejected.get("output_unchanged") and rejected.get("source_unchanged")
             and rejected.get("workspace_header", {}).get("40") == 54)
         observations.append(rejected)
+        for allocating in (False, True):
+            key = "dense-relocations-owned-elf" if allocating else "dense-relocations-flat"
+            case = label + "-" + key
+            source, expected = dense_relocation_source(allocating=allocating)
+            ref = refs[key]
+            image, build = compile_stage(directory, case, compiler, source,
+                workspace_fill=0xa7, output_extension=".o" if allocating else ".image.bin")
+            header = build["workspace_header"]
+            checks[case + "-counts"] = (header["112"] == ref["instructions"]
+                and header["80"] == ref["blocks"] and header["1024"] == ref["functions"]
+                and header["248"] == ref["core_nodes"]
+                and header["224"] == ref["relative_relocations"] > MODULE_MAX_RELOCATIONS)
+            observations.append(build)
+            if allocating:
+                from tools.qualify_hia_selfhost_owned_elf import inspect_owned_object
+                inspection = inspect_owned_object(image.read_bytes())
+                checks[case + "-closed-external-records"] = (
+                    len(inspection["external_relocations"]) == ref["external_calls"] == 2
+                    and [row["symbol"] for row in inspection["external_relocations"]] == ["calloc", "free"])
+                linked = directory / (case + ".so")
+                link = observe_native_tool(directory, case + "-link", "ld", ["-m", "elf_x86_64", "-shared",
+                    "-z", "defs", "-z", "noexecstack", "-z", "relro", "-z", "now", "--build-id=none", image, "-lc", "-o", linked])
+                observations.append({"case": case, "object_inspection": inspection, "link": link,
+                                     "linked_sha256": digest(linked.read_bytes())})
+                run, _ = invoke(directory, case + "-run", linked, b"", image_format="linked-selfhost",
+                                capacity=0, workspace_size=0)
+            else:
+                run, _ = invoke(directory, case + "-run", image, b"", capacity=0, workspace_size=0)
+                obj, obj_build = compile_stage(directory, case + "-elf", compiler,
+                    source.replace(b"v8 selfhost\n", b"v8 selfhost_elf\n", 1), output_extension=".o")
+                inspection = inspect_selfhost_object(obj.read_bytes())
+                checks[case + "-elf-text"] = inspection["text_sha256"] == digest(image.read_bytes())
+                observations.append({**obj_build, "object_inspection": inspection})
+            checks[case + "-behavior"] = (run.get("status") == "returned"
+                and run.get("core_u32") == expected and run.get("source_unchanged") is True)
+            observations.append(run)
+            short, _ = invoke(directory, case + "-short-output", compiler, source,
+                              capacity=build["produced_bytes"] - 1, workspace_fill=0xa7)
+            checks[case + "-preflight"] = (short.get("status") == "returned"
+                and short.get("core_u32") == NO_SPACE and short.get("output_unchanged") is True
+                and short.get("source_unchanged") is True
+                and short.get("workspace_header", {}).get("224") == header["224"])
+            observations.append(short)
         for allocating, over in ((False, False), (False, True), (True, False), (True, True)):
             source, _ = structural_capacity_fixture(over, allocating=allocating)
             case = label + ("-capacity-alloc-nodes-" if allocating else "-capacity-nodes-") + str(MAX_CORE_NODES + int(over))

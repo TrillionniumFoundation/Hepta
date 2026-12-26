@@ -10,6 +10,7 @@ import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS
 
 PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
 MAGIC = int.from_bytes(b'HIAMODC1', 'little')
@@ -717,7 +718,7 @@ def _emissions(raw):
         for i in range(0, len(raw), 8))
 
 def source_program():
-    original = base.source_program(byte_word_io=True)
+    original = base.source_program(byte_word_io=True, module_profile=True)
     original_nodes = ast.parse(original).body
     definitions = {n.name: n for n in original_nodes}
     if len(definitions) != len(original_nodes) or not all(isinstance(n, ast.FunctionDef) for n in original_nodes):
@@ -735,7 +736,9 @@ def source_program():
         own = own.replace(key, str(globals()[key]))
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS'):
-        own = own.replace(key, str(getattr(base, key)))
+        value = {'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
+                 'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS}.get(key, getattr(base, key))
+        own = own.replace(key, str(value))
     for key, value in base.W.items():
         own = own.replace('@' + key + '@', str(value))
     text = own + '\n' + '\n'.join(fragments)
@@ -770,7 +773,7 @@ def document():
             or any(len({p['name'] for b in f['blocks']
                         for p in [*b['params'], *(v for op in b['ops'] for v in op['out'])]}) > 2048
                    for f in result['functions'])
-            or sum(len(b['ops']) for b in blocks) > base.MAX_INSTRUCTIONS):
+            or sum(len(b['ops']) for b in blocks) > MODULE_MAX_INSTRUCTIONS):
         raise ValueError('native module producer exceeds unchanged compiler capacities')
     return result
 

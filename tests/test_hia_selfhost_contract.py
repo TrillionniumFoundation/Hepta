@@ -439,13 +439,17 @@ class SelfhostContractTests(unittest.TestCase):
     def test_capacity_growth_preserves_workspace_and_core_byte_limits(self):
         from hepta.hia_program import MAX_BYTES, MAX_NODES
         from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
-            MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
+            MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND, RELOCATION_STRIDE)
         contract = validate_contract()
         self.assertEqual(contract["limits"]["instructions"], MAX_INSTRUCTIONS)
         self.assertEqual(contract["limits"]["core_structural_nodes"], MAX_NODES)
         self.assertEqual(MAX_CORE_NODES, MAX_NODES)
-        self.assertEqual(RELOCATION_UPPER_BOUND, 11522)
-        self.assertEqual(MAX_RELOCATIONS, 12000)
+        self.assertEqual(MAX_INSTRUCTIONS, 10240)
+        self.assertEqual(RELOCATION_UPPER_BOUND, 13570)
+        self.assertEqual(MAX_RELOCATIONS, 13570)
+        self.assertEqual(RELOCATION_STRIDE, 16)
+        self.assertEqual(contract["limits"]["private_relocation_workspace_bytes"], [570368, 787488])
+        self.assertLessEqual(570368 + MAX_RELOCATIONS * RELOCATION_STRIDE, 858368)
         self.assertFalse(contract["limits"]["block_entry_must_be_first_in_source"])
         self.assertEqual(contract["limits"]["function_entry_block_index_record_offset"], 264)
         self.assertLessEqual(RELOCATION_UPPER_BOUND, MAX_RELOCATIONS)
@@ -464,6 +468,25 @@ class SelfhostContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pinned upgrade input"):
                 upgrade_replay(root, root / "result.json")
             self.assertFalse((root / "result.evidence").exists())
+
+    def test_dense_relocation_fixtures_cross_old_table_without_other_limit_changes(self):
+        from tools.hia_selfhost_capacity import dense_relocation_reference
+        for allocating, expected_records in ((False, 12267), (True, 12269)):
+            with self.subTest(allocating=allocating):
+                row = dense_relocation_reference(allocating=allocating)
+                self.assertEqual(row["relative_relocations"], expected_records)
+                self.assertEqual(row["wrapper_relocations"], 1)
+                self.assertEqual(row["entry_relocations"], 0)
+                self.assertEqual(row["blocks"], 1536)
+                self.assertEqual(row["functions"], 8)
+                self.assertLessEqual(row["instructions"], 10240)
+                self.assertLessEqual(row["core_nodes"], 262144)
+                self.assertLess(row["canonical_bytes"], 8 << 20)
+                self.assertLessEqual(row["source_bytes"], 1 << 20)
+                self.assertTrue(all(item["blocks"] <= 256 and item["ssa_names"] <= 2048
+                                    for item in row["per_function"]))
+                self.assertEqual(row["reference_result"]["result"], 37)
+                self.assertEqual(row["external_calls"], 2 if allocating else 0)
 
     def test_changed_loader_or_broadened_support_cannot_reuse_the_contract(self):
         declared = validate_contract()

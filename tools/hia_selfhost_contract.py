@@ -10,14 +10,15 @@ import json
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
-    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
+    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND,
+    RELOCATION_STRIDE, MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
 from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
+PROFILE = 'selfhost-core-linux-x86_64-v96-core-json-v9-compact-relocations-capacity10240'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'Makefile',
@@ -1349,10 +1350,11 @@ def support_contract(root=ROOT):
          'maximum_blocks_per_function': 256,
          'maximum_declared_effect_mask': 15,
          'maximum_function_records_including_imports': 128,
-         'maximum_instructions_per_object': 8192,
+         'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS,
          'maximum_output_bytes': 1048576,
          'maximum_parameters': 16,
-         'maximum_relocations': 12000,
+         'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
          'maximum_source_bytes': 1048576,
          'maximum_typed_symbol_bytes': 128,
          'minimum_workspace_bytes': 1048576,
@@ -1477,9 +1479,10 @@ def support_contract(root=ROOT):
             'maximum_module_objects': 64,
             'maximum_function_records_including_imports': 128,
             'maximum_parameters': 16, 'maximum_SSA_values_per_function': 2048,
-            'maximum_instructions_per_object': 8192,
+            'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS,
             'maximum_source_output_workspace_bytes_each': 1048576,
-            'maximum_relocations': 12000,
+            'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
             'supported_types': ['u64', 'usize', 'u32', 'u8', 'bool', 'u16'],
             'supported_ops': ['const', 'int.add.wrap', 'int.sub.wrap', 'int.mul.wrap',
                               'bit.and', 'bit.or', 'bit.xor', 'call'],
@@ -1515,7 +1518,8 @@ def support_contract(root=ROOT):
             'blocks_per_function': 1, 'results_per_function': 1,
             'maximum_module_objects': 64, 'maximum_function_records_including_imports': 128,
             'maximum_parameters': 16, 'maximum_SSA_values_per_function': 2048,
-            'maximum_instructions_per_object': 8192, 'maximum_relocations': 12000,
+            'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS, 'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
             'maximum_source_output_workspace_bytes_each': 1048576,
             'rejected': ['actual memory/resource operations', 'alloc declarations', 'capabilities',
                          'borrows', 'return_loans', 'branch CFG', 'loops', 'recursion',
@@ -1625,7 +1629,8 @@ def support_contract(root=ROOT):
             'checked_shift': 'count below 64; shifted-out result bits wrap',
             'maximum_module_objects': 64, 'maximum_function_records_including_imports': 128,
             'maximum_parameters': 16, 'maximum_SSA_values_per_function': 2048,
-            'maximum_instructions_per_object': 8192, 'maximum_relocations': 12000,
+            'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS, 'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
             'object_source_output_workspace_bytes_each': 1048576,
             'frontend_JSON_bytes': 8388608, 'frontend_JSON_nodes': 1048576, 'frontend_JSON_depth': 128,
             'link_input_output_bytes_each': 8388608, 'link_workspace_bytes': 16777216,
@@ -1682,7 +1687,8 @@ def support_contract(root=ROOT):
             'checked_shift': 'count below 64; shifted-out result bits wrap',
             'maximum_module_objects': 64, 'maximum_function_records_including_imports': 128,
             'maximum_parameters': 16, 'maximum_SSA_values_per_function': 2048,
-            'maximum_instructions_per_object': 8192, 'maximum_relocations': 12000,
+            'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS, 'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
             'object_source_output_workspace_bytes_each': 1048576,
             'frontend_JSON_bytes': 8388608, 'frontend_JSON_nodes': 1048576, 'frontend_JSON_depth': 128,
             'link_input_output_bytes_each': 8388608, 'link_workspace_bytes': 16777216,
@@ -1753,7 +1759,8 @@ def support_contract(root=ROOT):
             'checked_shift': 'count below 64; shifted-out result bits wrap',
             'maximum_module_objects': 64, 'maximum_function_records_including_imports': 128,
             'maximum_parameters': 16, 'maximum_SSA_values_per_function': 2048,
-            'maximum_instructions_per_object': 8192, 'maximum_relocations': 12000,
+            'maximum_instructions_per_object': MODULE_MAX_INSTRUCTIONS, 'private_relocation_record_bytes': MODULE_RELOCATION_STRIDE,
+            'maximum_relocations': MODULE_MAX_RELOCATIONS,
             'object_source_output_workspace_bytes_each': 1048576,
             'frontend_JSON_bytes': 8388608, 'frontend_JSON_nodes': 1048576, 'frontend_JSON_depth': 128,
             'link_input_output_bytes_each': 8388608, 'link_workspace_bytes': 16777216,
@@ -2682,6 +2689,11 @@ def support_contract(root=ROOT):
             "result_signature_workspace_record_offsets": {"count": 184, "types": [192, 200, 208], "return_loan_origins": [216, 224, 232]},
             "instructions": MAX_INSTRUCTIONS, "core_structural_nodes": MAX_CORE_NODES,
             "relative_relocations": MAX_RELOCATIONS,
+            "private_relocation_record_bytes": RELOCATION_STRIDE,
+            "private_relocation_fields": {"position": {"offset": 0, "bits": 32},
+                                           "kind": {"offset": 4, "bits": 32},
+                                           "target": {"offset": 8, "bits": 64}},
+            "private_relocation_workspace_bytes": [570368, 570368 + MAX_RELOCATIONS * RELOCATION_STRIDE],
             "acyclic_call_depth_max": 128,
             "tail_self_call_additional_frames": 0,
             "resource_graph_parse_rounds_max": 1,
@@ -2721,6 +2733,10 @@ def support_contract(root=ROOT):
         },
         "capacity_derivation": {
             "relative_relocations_upper_bound": RELOCATION_UPPER_BOUND,
+            "relative_relocations_workspace_next_region": 858368,
+            "relative_relocations_workspace_slack_bytes": 858368 - 570368 - MAX_RELOCATIONS * RELOCATION_STRIDE,
+            "private_relocation_position_narrowing": "phase-2 writes only after unchanged phase-1 output-capacity check; output capacity remains 1MiB",
+            "private_relocation_kind_narrowing": "closed internal kinds 1,2,3,4; target remains full u64",
             "relative_relocations_formula": "at most 128 public wrapper calls + instructions + two edges per block + one entry jump per function + two calls in the optional shared chain destructor",
             "canonical_core_bytes_upper_bound": CORE_BYTES_UPPER_BOUND,
             "canonical_core_bytes_formula": "1MiB complete assembly payload +1024 fixed header +1024 per function +1024 per block +512 per instruction; ASCII identifiers require no JSON escaping",

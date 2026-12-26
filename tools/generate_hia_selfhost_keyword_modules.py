@@ -12,7 +12,8 @@ from pathlib import Path
 import struct
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as legacy
-from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
+from tools.hia_selfhost_limits import (MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS,
+                                       MAX_RELOCATIONS, RELOCATION_STRIDE)
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 1 << 20
@@ -35,7 +36,7 @@ HEADER_WORDS = (TABLE_MAGIC, LAYOUT_VERSION, TABLE_START, TABLE_END,
 WORKSPACE_REGIONS = (
     ("function_records",4096,128*320), ("block_records",45056,1536*320),
     ("SSA_records",536576,2048*16), ("argument_vector",569344,1024),
-    ("relative_relocations",570368,12000*24), ("call_graph",858368,128*128),
+    ("relative_relocations",570368,MAX_RELOCATIONS*RELOCATION_STRIDE), ("call_graph",858368,128*128),
     ("call_marks",874752,128*8), ("capability_records",875776,2048*24),
     ("loan_pending",924928,1536), ("loan_scratch",926464,16),
     ("loan_queue",926480,2048), ("formal_origins",928528,2048),

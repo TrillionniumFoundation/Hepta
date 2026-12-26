@@ -1,11 +1,17 @@
-"""Versioned limits used to author and qualify Selfhost-Core v5.
+"""Versioned selfhost limits and separately retained module-object limits.
 
 These values are substituted into the checked-in HIA source at authoring time.
 Native successor compilers do not import this module or consult Python state.
 """
 
-MAX_INSTRUCTIONS = 8192
+MAX_INSTRUCTIONS = 10240
 MAX_CORE_NODES = 262144
+
+# Independently versioned module-object owners retain their original record
+# layout and limits; Selfhost-Core growth must not enlarge those tables.
+MODULE_MAX_INSTRUCTIONS = 8192
+MODULE_MAX_RELOCATIONS = 12000
+MODULE_RELOCATION_STRIDE = 24
 
 # An instruction creates at most one relative call; each block creates at most
 # two relative edge records. Each public scalar wrapper adds one call; the single
@@ -14,8 +20,9 @@ MAX_CORE_NODES = 262144
 # independent of whether a particular maximum-sized module fits its output.
 MAX_FUNCTIONS = 128
 MAX_BLOCKS = 1536
-MAX_RELOCATIONS = 12000
 RELOCATION_UPPER_BOUND = MAX_FUNCTIONS + MAX_INSTRUCTIONS + 2 * MAX_BLOCKS + MAX_FUNCTIONS + 2
+MAX_RELOCATIONS = RELOCATION_UPPER_BOUND
+RELOCATION_STRIDE = 16
 
 # Conservative canonical JSON byte bounds for the fixed grammar. Reserve the
 # entire 1MiB assembly input for identifier/literal payload bytes, rather than
