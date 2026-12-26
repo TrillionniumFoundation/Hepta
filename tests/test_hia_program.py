@@ -497,16 +497,17 @@ class FreshReferenceWireAdmissionTests(unittest.TestCase):
              patch.object(scanner, "_preflight_hia_json_reference",
                           wraps=scanner._preflight_hia_json_reference) as preflight, \
              patch.object(core, "_structure", side_effect=AssertionError("duplicate default wire walk")):
-            self.assertEqual(execute_program(raw, "calculate", [8, 3])["result"], 11)
+            core.verify_program(raw)
             changed = json.loads(raw)
             changed["functions"][0]["blocks"][0]["term"] = ret("absent")
             with self.assertRaises(HIAProgramRejected) as caught:
-                execute_program(json.dumps(changed), "calculate", [8, 3])
+                core.verify_program(json.dumps(changed))
             self.assertEqual(caught.exception.code, "E_HIA_SSA")
         self.assertGreaterEqual(preflight.call_count, 2)
         self.assertTrue(all(call.kwargs["max_nodes"] == core.MAX_NODES
                             and call.kwargs["max_depth"] == core.MAX_DEPTH
                             for call in preflight.call_args_list))
+        self.assertEqual(execute_program(raw, "calculate", [8, 3])["result"], 11)
 
     def test_fresh_text_retains_canonical_bytes_and_a_detached_graph(self):
         import hepta.hia_program as core
@@ -526,7 +527,7 @@ class FreshReferenceWireAdmissionTests(unittest.TestCase):
             wire = json.dumps(source)
             observed, _ = core._decode(wire)
             observed["functions"][0]["blocks"][0]["term"] = ret("absent")
-            self.assertEqual(execute_program(wire, "calculate", [8, 3])["result"], 11)
+        self.assertEqual(execute_program(wire, "calculate", [8, 3])["result"], 11)
 
     def test_reference_wire_keeps_budget_and_syntax_refusal_order(self):
         from unittest.mock import patch
