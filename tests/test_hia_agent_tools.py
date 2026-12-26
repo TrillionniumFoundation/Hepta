@@ -166,7 +166,7 @@ class AgentToolsTests(unittest.TestCase):
                             for k in INPUTS))
         self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
         self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
-        self.assertEqual(len(self.parts), 20)
+        self.assertEqual(len(self.parts), 21)
         stream = source_stream(sources)
         for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
                        sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
@@ -219,9 +219,10 @@ class AgentToolsTests(unittest.TestCase):
                 call(READY)
                 catalog = call(request(1, "tools/list"))
                 self.assertEqual(catalog["tools"], mcp.descriptions())
-                guide, verify, assemble, compare, leaf = [t["name"] for t in catalog["tools"]]
+                guide, verify, assemble, compare, leaf, affine = [t["name"] for t in catalog["tools"]]
                 self.assertEqual(compare, "hia_compare_u8")
                 self.assertEqual(leaf, "hia_plan_u8")
+                self.assertEqual(affine, "hia_affine_u8")
                 example = json.loads(call(tool(2, guide, {}))["content"][0]["text"])
                 args = {k: example[k] for k in ("source", "target")}
                 self.assertFalse(call(tool(3, verify, args))["isError"])
@@ -386,6 +387,69 @@ class AgentToolsTests(unittest.TestCase):
                 self.assertNotIn("error", reply, i)
                 self.assertEqual(reply["result"]["isError"], 1 < i < len(args), i)
         self.assertEqual(replies[0]["result"], replies[-1]["result"])
+
+    def test_mcp_affine_full_output(self):
+        from hepta.hia_machine_elf import write_elf_object
+        from hepta.hia_safe_core_x64 import decode, SafeCoreMachineRejected
+
+        start = mcp.EXAMPLE.partition("  one:")[0]
+        cases = []
+        for factor,sib in [(2,63), (3,127), (5,191), (9,255)]:
+            for bias in [0,1,127,128,255]:
+                source = start + (
+                    '  a:u8 = const() {"value":%d}\n  b:u8 = const() {"value":%d}\n' % (factor,bias)
+                    + '  t:u8 = int.mul.wrap(x,a)\n  v:u8 = int.add.wrap(t,b)\n  ret(v)\nend\n')
+                args = dict(source=source, factor=factor, bias=bias)
+                text = bytes([141,68,sib,bias,15,182,192,195])
+                cases.append((args,text))
+        replies = self.rpc([initialize(),READY] + [
+            tool(i, "hia_affine_u8", args) for i, (args, _) in enumerate(cases,1)])[1:]
+        self.assertEqual(len(replies),len(cases))
+        for reply,(args,text) in zip(replies,cases,strict=True):
+            with self.subTest(factor=args["factor"],bias=args["bias"]):
+                data = reply["result"]
+                self.assertFalse(data["isError"], data)
+                expected = write_elf_object(text, [
+                    {"name":"inc","offset":0,"size":len(text),"global":True}], [])
+                self.assertEqual(data["content"][0]["text"],expected.hex())
+                code = decode(text, affine_leaf=True)
+                self.assertEqual(code[0].args, (args["factor"]-1,
+                                 args["bias"] if args["bias"]<128 else args["bias"]-256))
+                self.assertEqual([i.op for i in code.values()], ["lea_eax_di","movzx_eax_al","ret"])
+                with self.assertRaises(SafeCoreMachineRejected):
+                    decode(text)
+
+    def test_mcp_affine_only_after_full_agreement(self):
+        start = mcp.EXAMPLE.partition("  one:")[0]
+        args = dict(source=start+"  y:u8 = int.add.wrap(x,x)\n  ret(y)\nend\n", factor=2,bias=0)
+        invalid = [{},dict(args, extra=1),dict(args, factor=4),dict(args, bias=256),
+                   dict(args, factor="2"),dict(args,bias=0.5),dict(args,bias=-1),
+                   dict(args,bias=None),dict(args,bias=False)]
+        # This source agrees at inputs 0..254, then toggles bit 7 at 255.
+        last = start + """  one:u8 = const() {"value":1}
+  mask:u8 = const() {"value":128}
+  sum:u8 = int.add.wrap(x,one)
+  flip:u8 = bit.not(sum)
+  high:u8 = bit.and(x,flip)
+  flag:u8 = bit.and(high,mask)
+  y:u8 = int.add.wrap(x,x)
+  z:u8 = bit.xor(y,flag)
+  ret(z)
+end
+"""
+        wrong = [dict(args,factor=3),dict(args,bias=1),dict(args,source=last),
+                 dict(args,source=mcp.EXAMPLE),dict(args,source=mcp.EXAMPLE.replace("u8","u64"))]
+        cases = [args]+invalid+wrong+[args]
+        replies = self.rpc([initialize(),READY] + [
+            tool(i, "hia_affine_u8", obj) for i,obj in enumerate(cases,1)])[1:]
+        self.assertEqual(len(replies),len(cases))
+        for i,reply in enumerate(replies):
+            self.assertEqual(reply["id"],i+1)
+            if 1 <= i <= len(invalid):
+                self.assertEqual(reply["error"]["code"],-32602)
+            else:
+                self.assertEqual(reply["result"]["isError"],0 < i < len(cases)-1,i)
+        self.assertEqual(replies[0]["result"],replies[-1]["result"])
 
     def test_mcp_comparison_and_first_difference(self):
         base = ROOT / "docs/evidence/hia-audit-20261206/mcp-cold-onboarding"

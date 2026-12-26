@@ -11,7 +11,7 @@ inductive Session where
   deriving DecidableEq
 
 inductive Event where
-  | beginSession | initialized | verify | assemble | compareByte | planByte | other
+  | beginSession | initialized | verify | assemble | compareByte | planByte | affineByte | other
   deriving DecidableEq, BEq
 
 open Session Event
@@ -22,7 +22,7 @@ def step : Session → Event → Session
   | s, _ => s
 
 def active (s : Session) (e : Event) : Bool :=
-  decide (s = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte))
+  decide (s = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte ∨ e = affineByte))
 
 -- Proof over chronological traces, by induction on the reversed history.
 theorem activatedRev (xs : List Event) :
@@ -51,9 +51,9 @@ theorem activatedRev (xs : List Event) :
 def consume (xs : List Event) := xs.foldl step start
 
 theorem compileRequiresHandshake (xs : List Event) (e : Event) (h : active (consume xs) e = true) :
-    (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte) ∧
+    (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte ∨ e = affineByte) ∧
     ∃ pre post, xs = pre ++ initialized :: post ∧ beginSession ∈ pre := by
-  have hs : consume xs = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte) := by
+  have hs : consume xs = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte ∨ e = planByte ∨ e = affineByte) := by
     simpa [active] using h
   have trace := (activatedRev xs.reverse).2
   rw [List.reverse_reverse] at trace

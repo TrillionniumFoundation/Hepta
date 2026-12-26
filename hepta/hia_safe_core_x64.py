@@ -28,7 +28,7 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, affine_leaf=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
@@ -38,6 +38,19 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     require(type(selfhost_u32_arithmetic_forms) is bool and
             (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
             "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
+    require(type(affine_leaf) is bool, "explicit affine instruction profile required")
+    if affine_leaf:
+        require(not selfhost_scalar_forms and not word_memory_forms,
+                "affine code has a separate closed instruction profile")
+        # 8D /r. mod=01, reg=000, r/m=100. Both SIB registers are RDI.
+        # There is no memory read and both 32-bit destinations clear high bits.
+        require(len(data) == 8 and data[:2] == bytes.fromhex("8d44") and
+                data[2] & 63 == 63 and data[4:] == bytes.fromhex("0fb6c0c3"),
+                "expected LEA EAX, [RDI+RDI*scale+disp8], MOVZX EAX, AL, RET")
+        scale = 1 << (data[2] >> 6)
+        displacement = int.from_bytes(data[3:4], "little", signed=True)
+        return {0: Instruction("lea_eax_di", (scale, displacement), 4),
+                4: Instruction("movzx_eax_al", (), 3), 7: Instruction("ret", (), 1)}
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -223,11 +236,11 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, affine_leaf=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms, affine_leaf=affine_leaf)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -371,6 +384,12 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "lea_eax_di":
+                    scale, offset = args
+                    address = regs[7] + regs[7] * scale + offset
+                    regs[0] = z.ZeroExt(32, z.Extract(31, 0, address))
+                elif op == "movzx_eax_al":
+                    regs[0] = z.ZeroExt(56, z.Extract(7, 0, regs[0]))
                 elif op == "normalize_rax_u32":
                     regs[0] = z.ZeroExt(32, z.Extract(31, 0, regs[0]))
                 elif op == "alu_rax_u32":

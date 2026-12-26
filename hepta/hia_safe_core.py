@@ -43,6 +43,8 @@ ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf
 PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
 ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
+LEAF_AFFINE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.affine-lea.v1"
+LEAF_AFFINE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.affine-lea.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
@@ -423,6 +425,12 @@ def _hia_source_u32_call_core_profile(checked, fn, blocks):
 def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
     """Check every instruction, including unused work; no calls/stack/memory."""
     rows = list(machine.code.items())
+    if scalar_instruction_profile == LEAF_AFFINE_POLICY:
+        require([(pc, ins.op, ins.size) for pc, ins in rows] ==
+                [(0, "lea_eax_di", 4), (4, "movzx_eax_al", 3), (7, "ret", 1)] and
+                binding["entry"] == 0 and len(binding["text"]) == 8,
+                "expected the complete affine function and a single return")
+        return
     require(len(rows) >= 3 and rows[-1][1].op == "ret" and
             rows[-2][1].op == "immediate_alu" and rows[-2][1].args == ("and", 0, 255),
             "leaf machine must normalize full RAX once immediately before RET")
@@ -651,7 +659,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
-            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            scalar_instruction_profile in (LEAF_IMMEDIATE_POLICY, LEAF_AFFINE_POLICY),
             "unknown scalar instruction policy")
     require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
             "a scalar instruction policy requires the explicit leaf layout")
@@ -689,8 +697,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                     "selfhost scalar proof requires explicit primitive Core v8")
             artifact_profile = SELFHOST_SCALAR_ARTIFACT_PROFILE
         else:
-            artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
-                                else LEAF_ARTIFACT_PROFILE)
+            artifact_profile = {None: LEAF_ARTIFACT_PROFILE,
+                                LEAF_IMMEDIATE_POLICY: LEAF_IMMEDIATE_ARTIFACT_PROFILE,
+                                LEAF_AFFINE_POLICY: LEAF_AFFINE_ARTIFACT_PROFILE}[scalar_instruction_profile]
     identity = _checker_source_identity()
     checker_identity = identity
     binder = bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact if leaf else bind_final_artifact
@@ -717,7 +726,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
-                       selfhost_u32_arithmetic_forms=hia_source_u32_calls)
+                       selfhost_u32_arithmetic_forms=hia_source_u32_calls,
+                       affine_leaf=scalar_instruction_profile == LEAF_AFFINE_POLICY)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
