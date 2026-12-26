@@ -16,6 +16,8 @@ import subprocess
 import sys
 
 from hepta.hia_macos_scalar_profile import CATALOG_FILE, CATALOG_CHECK_FILE
+from hepta.hia_linux_owned_profile import (
+    CATALOG_FILE as LINUX_CATALOG_FILE, CATALOG_CHECK_FILE as LINUX_CATALOG_CHECK_FILE)
 
 
 CATALOG = 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
@@ -26,8 +28,13 @@ RUNTIME_CATALOG = 'src/mcp/hia_tool_catalog.json'
 SCALAR_CATALOG = 'docs/' + CATALOG_FILE
 SCALAR_SCHEMA_REPORT = 'docs/' + CATALOG_CHECK_FILE
 SCALAR_DECLARATION = 'hepta/hia_macos_scalar_profile.py'
+LINUX_CATALOG = 'docs/' + LINUX_CATALOG_FILE
+LINUX_SCHEMA_REPORT = 'docs/' + LINUX_CATALOG_CHECK_FILE
+LINUX_DECLARATION = 'hepta/hia_linux_owned_profile.py'
+# These are the explicit source inputs of the complete author, not a mode selector.
 CORE_INPUTS = (CATALOG, AUTHOR, SCHEMA_REPORT, CONTRACT,
-               SCALAR_CATALOG, SCALAR_SCHEMA_REPORT, SCALAR_DECLARATION)
+               SCALAR_CATALOG, SCALAR_SCHEMA_REPORT, SCALAR_DECLARATION,
+               LINUX_CATALOG, LINUX_SCHEMA_REPORT, LINUX_DECLARATION)
 SOURCE_LIMIT = 4 << 20
 
 

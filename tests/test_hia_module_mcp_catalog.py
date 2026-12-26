@@ -258,6 +258,56 @@ class ModuleMcpCatalogSourceTests(unittest.TestCase):
                 path.write_bytes(original)
                 self.core_commit = self.commit(self.core)
 
+    def test_linux_owned_author_inputs_are_required_without_selecting_that_mode(self):
+        from hepta import hia_linux_owned_profile as profile
+
+        mode_inputs = ('docs/' + profile.CATALOG_FILE,
+                       'docs/' + profile.CATALOG_CHECK_FILE,
+                       'hepta/hia_linux_owned_profile.py')
+        for name in mode_inputs:
+            self.assertIn(name, catalog.CORE_INPUTS)
+        binding = self.capture()
+        self.assertEqual(binding.catalog_raw, (ROOT / catalog.CATALOG).read_bytes())
+        self.assertEqual(len(json.loads(binding.catalog_raw)['tools']), 12)
+        self.assertFalse(binding.evidence()['source_check_is_runtime_or_native_qualification'])
+        self.assertEqual(set(binding.evidence()['sources']['core']['files']),
+                         set(catalog.CORE_INPUTS))
+        for name in mode_inputs:
+            with self.subTest(input=name):
+                path = self.core / name
+                original = path.read_bytes()
+                path.unlink()
+                self.core_commit = self.commit(self.core)
+                with self.assertRaisesRegex(RuntimeError, 'omits a catalog author input'):
+                    self.capture()
+                self.assertEqual(list(self.root.glob('author-*')), [])
+                path.write_bytes(original)
+                self.core_commit = self.commit(self.core)
+
+    def test_linux_owned_author_outputs_are_replayed_without_source_repairs(self):
+        from hepta import hia_linux_owned_profile as profile
+
+        self.add_original_author_imports()
+        for name in ('docs/' + profile.CATALOG_FILE, 'docs/' + profile.CATALOG_CHECK_FILE):
+            with self.subTest(output=name):
+                path = self.core / name
+                original = path.read_bytes()
+                path.write_bytes(original + b'\n')
+                self.core_commit = self.commit(self.core)
+                binding = self.capture()
+                before = (self.snapshot(self.core), self.snapshot(self.runtime))
+                with self.assertRaisesRegex(RuntimeError, 'catalog author did not complete'):
+                    self.check_author(binding)
+                self.assertNotEqual(self.record['owner']['returncode'], 0)
+                self.assertEqual(self.record['owner']['qualification_seconds'], 20)
+                self.assertEqual(self.record['owner']['cleanup_seconds'], 3)
+                self.assertIn(name, Path(self.record['stderr']).read_text())
+                self.assertTrue(self.record['captured_source_inputs_unchanged'])
+                self.assertFalse(self.record['runtime_or_native_qualification'])
+                self.assertEqual((self.snapshot(self.core), self.snapshot(self.runtime)), before)
+                path.write_bytes(original)
+                self.core_commit = self.commit(self.core)
+
     @staticmethod
     def owner():
         return {'status': 'OWNED_PROCESS_COMPLETED', 'returncode': 0, 'supervisor_returncode': 0,
