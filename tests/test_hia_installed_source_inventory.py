@@ -49,6 +49,8 @@ def load_inventory(raw):
         "hia_native_helpers": types.SimpleNamespace(native_helpers_identity=lambda: {}),
         "hia_macos_scalar_scope": types.SimpleNamespace(selected_macos_scalar_execution=lambda: None),
         "hia_macos_scalar_profile": types.SimpleNamespace(MODE="macos-arm64-scalar-executable"),
+        "hia_linux_owned_scope": types.SimpleNamespace(selected_linux_owned_execution=lambda: None),
+        "hia_linux_owned_profile": types.SimpleNamespace(MODE="linux-owned-native-v1"),
         "hia_compiler_producer": types.SimpleNamespace(selected_compiler_producer=lambda: None),
         "hia_hosted_scalar_producer": types.SimpleNamespace(selected_hosted_scalar_producer=lambda: None),
         "hia_typed_workspace_producer": types.SimpleNamespace(selected_typed_workspace_producer=lambda: None),
@@ -111,7 +113,7 @@ class InstalledInventoryControls(unittest.TestCase):
             put(package / "plain.txt")
             self.assertEqual(namespace["installation_manifest"](),
                              expected_identity(package, assets, names))
-            self.assertEqual(len(imported), 9)
+            self.assertEqual(len(imported), 11)
             self.assertTrue(all(level == 1 for _, _, level in imported))
 
     def test_real_unreadable_python_subtree_refuses_identity(self):
