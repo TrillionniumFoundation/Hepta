@@ -391,8 +391,8 @@ jobs:
           tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
       - name: V2 twelve-tool cycle and bounded checked release acceptance
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
-      - name: Scalar-call proof consumption and final publication deadline
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof
+      - name: Scalar and borrowed-call proof consumption and final publication deadline
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof tests.test_hia_agent_word64_proof tests.test_hia_agent_word64_calls_proof.AgentWord64CallProofTests tests.test_hia_safe_core_word_calls
       - name: Service-owned execution scratch
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_runner_storage
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers

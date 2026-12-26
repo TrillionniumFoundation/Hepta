@@ -42,6 +42,10 @@ def main(argv=None):
     parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
     from .hia_language_registry import ordinary_execution_modes
     parser.add_argument("--execution-mode", choices=tuple(row["execution_mode"] for row in ordinary_execution_modes()))
+    parser.add_argument("--linux-owned-owner")
+    parser.add_argument("--linux-owned-namespace")
+    parser.add_argument("--linux-owned-binding-sha256")
+    parser.add_argument("--linux-owned-access", choices=("observe_only", "mutate"))
     parser.add_argument("--macos-clang")
     parser.add_argument("--macos-sdk")
     from .hia_hosted_scalar_producer import (
@@ -111,6 +115,27 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE
+        owned_fields = (args.linux_owned_owner, args.linux_owned_namespace,
+                        args.linux_owned_binding_sha256, args.linux_owned_access)
+        if args.execution_mode == LINUX_OWNED_MODE or any(value is not None for value in owned_fields):
+            if args.execution_mode != LINUX_OWNED_MODE or not args.state_root or not all(
+                    type(value) is str and value for value in owned_fields):
+                raise ValueError("Linux owned mode requires its complete fixed operator configuration")
+            other = (args.macos_clang, args.macos_sdk,
+                args.scalar_call_execution_profile, args.native_helpers_manifest,
+                args.expected_native_helpers_sha256, args.selfhost_compiler_manifest,
+                args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("Linux owned mode is exclusive with all other producers and helpers")
+            from .hia_linux_owned_scope import linux_owned_execution_scope
+            with linux_owned_execution_scope(args.execution_mode, owner=args.linux_owned_owner,
+                    namespace=args.linux_owned_namespace, binding_sha256=args.linux_owned_binding_sha256,
+                    access=args.linux_owned_access, state_root=args.state_root):
+                return _reference_run(parser, args)
         if args.execution_mode is not None or args.macos_clang is not None or args.macos_sdk is not None:
             if not all(type(value) is str and value for value in (args.execution_mode, args.macos_clang, args.macos_sdk)):
                 raise ValueError("ordinary Mac execution requires explicit mode, clang and SDK")
@@ -316,6 +341,10 @@ def _reference_run(parser, args):
                 raise AgentRejected("E_HIA_CATALOG_STALE", "worker request catalog differs from installed bytes")
             if type(request["tool"]) is not str or len(request["tool"]) > 128:
                 raise AgentRejected("E_HIA_WORKER_TOOL", "invalid worker tool name")
+        from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE, OBSERVE_TOOL
+        if args.execution_mode == LINUX_OWNED_MODE and request["tool"] == OBSERVE_TOOL:
+            from .hia_linux_owned_scope import require_existing_namespace
+            require_existing_namespace(args.state_root)
         from .hia_agent_service import HIAAgentService
         service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
         primary = None

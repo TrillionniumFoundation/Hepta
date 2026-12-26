@@ -37,6 +37,8 @@ from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SC
 from .hia_selfhost_leaf_proof import METHOD as SELFHOST_LEAF_METHOD
 from .hia_scalar_call_proof import (METHOD as SCALAR_CALL_METHOD,
     SERVICE_PROFILE as SCALAR_CALL_SERVICE_PROFILE, DOMAIN as SCALAR_CALL_DOMAIN)
+from .hia_word64_proof import (METHOD as WORD64_METHOD,
+    SERVICE_PROFILE as WORD64_SERVICE_PROFILE, DOMAIN as WORD64_DOMAIN)
 from .hia_hosted_scalar_producer import (
     selected_hosted_scalar_producer, JSON_CORE_NATIVE_OWNER_PROFILE,
     JSON_CORE_NATIVE_OWNER_PROFILES, POSITION_CORE_NATIVE_OWNER_PROFILE,
@@ -183,7 +185,7 @@ class HIAAgentService:
         return self.scalar_call_execution if self.scalar_call_execution is not None else (self.producer.execution_profile if self._selfhost_execution() else None)
 
     def _build_implementation_identity(self):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.linux_owned is not None:
             from .hia_program_native import _implementation_hash
             return _implementation_hash()
         return self.identities["backend_sha256"]
@@ -255,6 +257,13 @@ class HIAAgentService:
                    "hosted ARM64 objects do not enable evaluation, adoption, rollback or slot execution",
                    "execution")
 
+    def _installation_identity(self):
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        selected = selected_linux_owned_execution()
+        if selected is not None:
+            return installation_manifest(execution_mode=selected.mode)
+        return installation_manifest()
+
     def _journal_request_binding(self, tool, arguments):
         """Bind explicit producer selection without changing the request owner.
 
@@ -271,7 +280,9 @@ class HIAAgentService:
                     and all(char.isalnum() or char in "_.:/-" for char in value)):
                 reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
-        if self.hosted_scalar is not None:
+        if getattr(self, "linux_owned", None) is not None:
+            binding["linux_owned_backend"] = self.identities["backend_sha256"]
+        elif self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
         elif self.complete_pipeline_source is not None:
             binding["complete_pipeline_source_backend"] = self.identities["backend_sha256"]
@@ -289,11 +300,19 @@ class HIAAgentService:
         from .hia_native_helpers import native_helpers_identity
         if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
             reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
-        if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
-                or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
+        if (getattr(self, "linux_owned", None) is not None
+                or self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
+                or self._module_object_only() or self._checked_execution()) and self._installation_identity() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
     def __init__(self, state_root, *, artifact_roots=()):
+        from .hia_linux_owned_scope import selected_linux_owned_execution, require_existing_namespace
+        self.linux_owned = selected_linux_owned_execution()
+        if self.linux_owned is not None:
+            if Path(state_root) != self.linux_owned.state_root:
+                reject("E_HIA_OWNED_NAMESPACE", "service root differs from its fixed operator selection")
+            if self.linux_owned.access == "observe_only":
+                require_existing_namespace(state_root)
         from .hia_macos_scalar_scope import selected_macos_scalar_execution
         self._macos = None
         macos = selected_macos_scalar_execution()
@@ -324,10 +343,25 @@ class HIAAgentService:
         self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
-        self.catalog, self.catalog_sha256 = catalog()
+        self.catalog, self.catalog_sha256 = catalog(
+            execution_mode=self.linux_owned.mode if self.linux_owned is not None else None)
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
-        self.identities = installation_manifest()
-        self.store = AgentStore(state_root)
+        self.identities = self._installation_identity()
+        if self.linux_owned is not None and self.linux_owned.access == "observe_only":
+            from .hia_linux_owned_scope import existing_discovery_store, open_existing_observation_store
+            self._candidate_budget = self._slot_ledger = None
+            self.artifact_roots = tuple(Path(root).absolute().resolve(strict=True) for root in artifact_roots)
+            artifact_roots = self.artifact_roots
+            if any(not root.is_dir() for root in self.artifact_roots):
+                reject("E_HIA_PROFILE", "configured artifact roots must be directories")
+            with existing_discovery_store(state_root) as existing:
+                self.store = existing
+                self._profiles()
+            # Ordinary request/cost journaling remains the original service
+            # behavior after complete existing discovery has been admitted.
+        self.store = (open_existing_observation_store(state_root)
+                      if self.linux_owned is not None and self.linux_owned.access == "observe_only"
+                      else AgentStore(state_root))
         self._candidate_budget = None
         self._slot_ledger = None
         try:
@@ -654,6 +688,14 @@ class HIAAgentService:
                 "execution_authority_granted": False, "default_validation_profile_changed": False,
                 "receipt_consumption": "exact retained bytes and queries; same explicit profile on replay, evaluation and adoption",
             }
+        if (self.producer is None and self.hosted_scalar is None
+                and self.typed_workspace is None and self.complete_pipeline_source is None
+                and self.scalar_call_execution is None):
+            from .hia_word64_proof import profile_body, call_profile_body
+            bodies["validation_word64"] = {**profile_body(common),
+                "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING}
+            bodies["validation_word64_calls"] = {**call_profile_body(common),
+                "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING}
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import profile_bodies
             bodies.update(profile_bodies(self, common))
@@ -693,6 +735,11 @@ class HIAAgentService:
                 future_calls="each lease repeats all original proof obligations before load and before/after calls within the unchanged native cap",
                 retained_receipt_authorizes_execution=False,
                 full_rax_observed=True, foreign_buffer_exports=False)
+        if self.linux_owned is not None:
+            from .hia_linux_owned_profile import EXECUTION_PROFILE, declaration
+            bodies["linux_owned"] = {**common, "schema": EXECUTION_PROFILE,
+                "declaration": declaration(), "operator_binding": self.linux_owned.session_binding(),
+                "context_grants_authority": False, "request_arguments_grant_authority": False}
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -700,7 +747,9 @@ class HIAAgentService:
         # Publish the exact bytes whose digest binds every request. A client
         # projection of JSON Schema (for example an opaque allOf type) is not
         # a substitute for the complete server-side input/output contract.
-        catalog_bytes = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes()
+        from .hia_agent_contract import _catalog_filename
+        filename = _catalog_filename(self.linux_owned.mode if self.linux_owned is not None else None)
+        catalog_bytes = _agent_resource_path("docs/" + filename).read_bytes()
         if sha256(catalog_bytes).hexdigest() != self.catalog_sha256:
             reject("E_HIA_CATALOG_STALE", "tool catalog changed before discovery publication")
         self.resources = {
@@ -749,11 +798,22 @@ class HIAAgentService:
                                ("self_hosting_core_support", "HIA_SELFHOST_CORE_SUPPORT.json"),
                                ("typed_scalar_modules_guide", "HIA_TYPED_SCALAR_MODULES_V1.md")):
             self.resources[name] = self.store.put(_agent_resource_path("docs/" + filename).read_bytes(), "discovery")
-        from .hia_safe_core_discovery import scalar_call_validation_description
+        from .hia_safe_core_discovery import (scalar_call_validation_description,
+            borrowed_word64_validation_description, borrowed_word64_call_validation_description)
         self.resources["scalar_call_validation"] = self.store.json({
             **scalar_call_validation_description(agent_profile=self.profiles.get("validation_scalar_calls")),
             "guide": self.resources["scalar_call_validation_guide"],
             "agent_validation_profile_artifact": self.profile_artifacts.get("validation_scalar_calls"),
+        }, "discovery")
+        self.resources["borrowed_word64_validation"] = self.store.json({
+            **borrowed_word64_validation_description(agent_profile=self.profiles.get("validation_word64")),
+            "guide": self.resources["machine_validation_guide"],
+            "agent_validation_profile_artifact": self.profile_artifacts.get("validation_word64"),
+        }, "discovery")
+        self.resources["borrowed_word64_call_validation"] = self.store.json({
+            **borrowed_word64_call_validation_description(agent_profile=self.profiles.get("validation_word64_calls")),
+            "guide": self.resources["machine_validation_guide"],
+            "agent_validation_profile_artifact": self.profile_artifacts.get("validation_word64_calls"),
         }, "discovery")
         if self._scalar_delivery():
             guide = ("docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md" if self._selfhost_leaf()
@@ -937,6 +997,7 @@ class HIAAgentService:
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
                              else "unexecuted selfhost artifact only; no slot or execution consumer is enabled" if selfhost_delivery_only
+                             else "hia_owned_slot and hia_owned_observe under the fixed operator scope" if self.linux_owned is not None
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
             "initial_slot": ("unavailable in the complete pipeline source object profile" if self.complete_pipeline_source is not None
                              else "unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
@@ -1066,6 +1127,26 @@ class HIAAgentService:
             examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. The separately selected execution profile requires fresh same-child proof and live-byte binding on every load; this verification example alone grants no execution authority."
         elif self._scalar_delivery():
             examples["emitted_native"]["scope"] = "Encoding rederivation and a fresh independent pure-u8 selfhost supplied-byte proof are distinct. Evaluation and adoption remain unavailable."
+        if "validation_word64" in self.profiles:
+            examples["word64_refinement"] = {
+                "arguments": {**common, "request_key": "replace-example-word64-proof-key",
+                    "validation_profile": self.profiles["validation_word64"],
+                    "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
+                        "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                    "claims": ["lowering_refinement"]},
+                "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                    "/subject/build_receipt": "hia_emit.result.build_receipt from the same frozen context"},
+                "scope": "Explicit primitive-v9 profile3: exact object/final shared ELF and frozen workload foreign origin. The original caller assumptions, ordinary evaluation/ownership gates and absence of receipt execution authority remain."}
+        if "validation_word64_calls" in self.profiles:
+            examples["word64_call_refinement"] = {
+                "arguments": {**common, "request_key": "replace-example-word64-call-proof-key",
+                    "validation_profile": self.profiles["validation_word64_calls"],
+                    "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
+                        "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
+                    "claims": ["lowering_refinement"]},
+                "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
+                    "/subject/build_receipt": "hia_emit.result.build_receipt from the same frozen context"},
+                "scope": "Explicit bounded primitive-v9 borrowed-word64 call DAG; exact complete Core, foreign entry, signatures/effects and ELF-decoded function ranges. The single-function and default profiles remain distinct."}
         for name, example in examples.items():
             validate(example["arguments"], self.tools["hia_verify"]["inputSchema"],
                      "verification_examples." + name)
@@ -1099,6 +1180,15 @@ class HIAAgentService:
                 "details_artifact": details}}
 
     def call(self, tool, arguments):
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        try:
+            selected_owned = selected_linux_owned_execution()
+            if selected_owned is not self.linux_owned:
+                reject("E_HIA_OWNED_PROFILE", "owned scope differs from this service")
+            if selected_owned is not None:
+                selected_owned.authorize(tool)
+        except ValueError as error:
+            return self._error("unadmitted-" + uuid.uuid4().hex, error)
         if self._macos is not None:
             return self._macos.call(tool, arguments)
         from .hia_compiler_producer import selected_compiler_producer
@@ -1231,7 +1321,7 @@ class HIAAgentService:
             validate(arguments, self.tools[tool]["inputSchema"])
             if tool != "hia_describe" and arguments["catalog_sha256"] != self.catalog_sha256:
                 reject("E_HIA_CATALOG_STALE", "tool catalog digest differs from installed catalog")
-            if installation_manifest() != self.identities:
+            if self._installation_identity() != self.identities:
                 reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during this service session")
             if tool == "hia_candidate" and arguments["change"]["kind"] == "migrate":
                 from .hia_core_upgrade import require_hosted_migration, select_migration
@@ -1282,11 +1372,22 @@ class HIAAgentService:
     def _profile(self, ref, name):
         return self.store.check_profile(ref, self.profiles[name])
 
+    def _word64_profile_selection(self, ref):
+        """Select only a complete issued reference, never a Core or ELF shape."""
+        for name in ("validation_word64", "validation_word64_calls"):
+            if name in self.profiles and ref == self.profiles[name]:
+                return name
+        return None
+
     def _validation_profile(self, ref):
         """Select one issued profile; the original default remains unchanged."""
         if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
             self._profile(ref, "validation_scalar_calls")
             return True
+        word64 = self._word64_profile_selection(ref)
+        if word64 is not None:
+            self._profile(ref, word64)
+            return False
         self._profile(ref, "validation")
         return False
 
@@ -1436,6 +1537,14 @@ class HIAAgentService:
         deadline = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
         return max(0, (deadline - time.time_ns()) // 1_000_000)
 
+    def _hia_owned_slot(self, args):
+        from .hia_linux_owned_agent import call
+        return call(self, args, read_only=False)
+
+    def _hia_owned_observe(self, args):
+        from .hia_linux_owned_agent import call
+        return call(self, args, read_only=True)
+
     def _hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
         if "cursor" in args:
@@ -1480,6 +1589,13 @@ class HIAAgentService:
                 resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
+        if section == "backend" and "validation_word64" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_word64"])
+        if section == "backend":
+            resources.append(self.resources["borrowed_word64_validation"])
+            resources.append(self.resources["borrowed_word64_call_validation"])
+        if section == "backend" and "validation_word64_calls" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_word64_calls"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -2013,6 +2129,10 @@ class HIAAgentService:
         if scalar_calls and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
             reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
+        word64 = self._word64_profile_selection(args["validation_profile"]) is not None
+        if word64 and (args["subject"]["kind"] != "native_artifact"
+                or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
+            reject("E_HIA_PROOF_SCOPE", "word64 validation requires its native subject, one lowering_refinement claim and no base program", "verification")
         typed_info = None
         pipeline_info = None
         if self.complete_pipeline_source is not None:
@@ -2147,7 +2267,7 @@ class HIAAgentService:
                 scoped = proof_result(claim=claim, status=status, domain=domain, subject=scoped_subject,
                     profile=args["validation_profile"], installation=self.identities, evidence=evidence,
                     arm64_budget=arm64_budget)
-            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            elif evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, WORD64_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                     "arm64-scalar-supplied-object-smt-v1"} and status == "proved" and self._remaining_ms(context) <= 0:
                 status = "unknown"
                 evidence.update(outcome=status, deadline_met=False,
@@ -2169,9 +2289,13 @@ class HIAAgentService:
             if self._remaining_ms(context) <= 0 or time.monotonic() >= arm64_budget.deadline:
                 reject("E_HIA_BUDGET", "frozen context deadline expired before ARM verification publication",
                        "verification", details_artifact=receipt)
-        return {"candidate": args["candidate"], "subject": args["subject"],
+        response = {"candidate": args["candidate"], "subject": args["subject"],
                 "verification_receipt": receipt, "checks": checks, "adopted": False,
                 **self._selected_proof_fields()}
+        if word64 and self._remaining_ms(context) <= 0:
+            reject("E_HIA_BUDGET", "frozen context expired after word64 receipt serialization",
+                   "verification", details_artifact=receipt)
+        return response
 
     def _verification(self, ref, context, candidate=None, *, program_reader=None):
         record, _ = self.store.get_json(ref, kind="verification-receipt")
@@ -2185,6 +2309,8 @@ class HIAAgentService:
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
         scalar_calls = self._validation_profile(record["validation_profile"])
+        word64_selection = self._word64_profile_selection(record["validation_profile"])
+        word64 = word64_selection is not None
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -2231,6 +2357,10 @@ class HIAAgentService:
                 or record["base_program"] is not None
                 or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
             reject("E_HIA_PROOF_SCOPE", "retained scalar-call selection exceeds its exact native claim", "verification")
+        if word64 and (record["subject"]["kind"] != "native_artifact"
+                or record["base_program"] is not None
+                or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
+            reject("E_HIA_PROOF_SCOPE", "retained word64 selection exceeds its exact native claim", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             if pipeline_info is not None:
@@ -2278,10 +2408,11 @@ class HIAAgentService:
                 if not bound:
                     reject("E_HIA_PROOF_SCOPE", "retained modern resource relation differs from the exact admitted programs", "verification")
             assumptions, _ = self.store.get_json(check["assumptions_artifact"], kind="verification-assumptions")
-            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
+            if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, WORD64_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
-                    scalar_calls=scalar_calls,
+                    scalar_calls=scalar_calls, word64=word64,
+                    word64_calls=word64_selection == "validation_word64_calls",
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2299,6 +2430,8 @@ class HIAAgentService:
             if self._remaining_ms(context_record) <= 0:
                 reject("E_HIA_BUDGET", "frozen context deadline expired during retained ARM proof consumption", "verification")
         self._raw_intake_budget(context_record)
+        if word64 and self._remaining_ms(context_record) <= 0:
+            reject("E_HIA_BUDGET", "frozen context expired during retained word64 proof consumption", "verification")
         return record
 
     def _replay_verification(self, response, arguments):
@@ -2307,7 +2440,7 @@ class HIAAgentService:
             validate(response, self.tools["hia_verify"]["outputSchema"], "replayed verification")
         except AgentRejected as exc:
             reject("E_HIA_PROOF_SCOPE", "cached proof lacks current scope; rerun verification with a fresh request key: " + str(exc), "verification")
-        if installation_manifest() != self.identities:
+        if self._installation_identity() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during verification replay")
         result = response["result"]
         retained = self._verification(result["verification_receipt"], arguments["context"], arguments["candidate"])
@@ -2327,6 +2460,10 @@ class HIAAgentService:
             reject("E_HIA_BUDGET", "frozen context deadline expired before pipeline proof replay publication", "verification")
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
+
+        if (self._word64_profile_selection(arguments["validation_profile"]) is not None
+                and self._remaining_ms(self._context(arguments["context"])) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired before word64 proof replay publication", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
         if self.complete_pipeline_source is not None:
@@ -2686,7 +2823,7 @@ class HIAAgentService:
                                                    admit_inputs, source_identity)
         from .hia_compiler_producer import selected_compiler_producer
         if (not self._selfhost_execution() or selected_compiler_producer() is not self.producer
-                or installation_manifest() != self.identities):
+                or self._installation_identity() != self.identities):
             reject("E_HIA_EXECUTION_PROFILE", "the original operator execution selection and installation are required", "execution")
         data, metadata, program = self._native(artifact, context)
         subject_ref = metadata.get("execution_subject")
@@ -2836,14 +2973,29 @@ class HIAAgentService:
         consume("proved", subject, evidence)
 
     @staticmethod
-    def _native_refinement_binding(subject, built, program, object_bytes, final_bytes, *, scalar_calls=False):
+    def _native_refinement_binding(subject, built, program, object_bytes, final_bytes, *,
+                                   scalar_calls=False, word64_origin=None, word64_calls=False):
         binding = {"candidate_core_sha256": program.sha256, "input_sha256": program.input_sha256,
             "native_artifact": subject["native_artifact"], "build_receipt": subject["build_receipt"],
             "object_artifact": built["object_artifact"], "object_sha256": sha256(object_bytes).hexdigest(),
             "final_image_sha256": sha256(final_bytes).hexdigest(), "output_kind": built["output_kind"],
             "entry_symbols": [fn["name"] for fn in program.as_dict()["functions"]],
             "foreign_buffer_exports": built["native_build"].get("foreign_buffer_exports")}
-        if scalar_calls:
+        if word64_origin is not None:
+            if (word64_origin["context"] != built["context"]
+                    or word64_origin["foreign_buffer_exports"] != binding["foreign_buffer_exports"]):
+                reject("E_HIA_PROOF_SCOPE", "word64 build differs from its frozen foreign origin", "verification")
+            binding.update(core_schema=program.as_dict()["schema"], profile_version=3,
+                           foreign_buffer_context=word64_origin["context"],
+                           foreign_buffer_workload=word64_origin["workload"])
+        if word64_calls:
+            from .hia_safe_core import WORD64_CALL_LAYOUT
+            if word64_origin is None:
+                reject("E_HIA_PROOF_SCOPE", "word64 calls require the original frozen foreign origin", "verification")
+            binding.update(entry_symbols=[row[0] for row in word64_origin["foreign_buffer_exports"]],
+                           function_symbols=[fn["name"] for fn in program.as_dict()["functions"]],
+                           artifact_layout=WORD64_CALL_LAYOUT)
+        elif scalar_calls:
             from .hia_safe_core import SCALAR_CALL_LAYOUT
             document = program.as_dict()
             binding.update(entry_symbols=list(document.get("exports", [])),
@@ -2870,9 +3022,28 @@ class HIAAgentService:
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
         selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
+        word64_selection = self._word64_profile_selection(args["validation_profile"])
+        selected_word64 = word64_selection is not None
+        selected_word64_calls = word64_selection == "validation_word64_calls"
+        word64_origin = None
+        if selected_word64:
+            from .hia_word64_proof import frozen_origin
+            word64_origin = frozen_origin(self.store, context)
         method, service_profile, artifact_profile, domain = (
             SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
         validation_options = {}
+        if selected_word64:
+            from .hia_safe_core import ARTIFACT_PROFILE_V3
+            method, service_profile, artifact_profile, domain = (
+                WORD64_METHOD, WORD64_SERVICE_PROFILE, ARTIFACT_PROFILE_V3, WORD64_DOMAIN)
+            validation_options.update(profile_version=3,
+                foreign_buffer_exports=tuple(map(tuple, word64_origin["foreign_buffer_exports"])))
+        if selected_word64_calls:
+            from .hia_safe_core import WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT
+            from .hia_word64_proof import CALL_SERVICE_PROFILE, CALL_DOMAIN
+            service_profile, artifact_profile, domain = (
+                CALL_SERVICE_PROFILE, WORD64_CALL_ARTIFACT_PROFILE, CALL_DOMAIN)
+            validation_options["artifact_layout"] = WORD64_CALL_LAYOUT
         if selected_calls:
             from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT
             method, service_profile, artifact_profile, domain = (
@@ -2895,7 +3066,9 @@ class HIAAgentService:
         evidence = {"method": method, "profile": artifact_profile,
             "service_profile": service_profile,
             "artifact_binding": self._native_refinement_binding(subject, built, program, object_bytes, final_bytes,
-                                                                 scalar_calls=selected_calls),
+                                                                 scalar_calls=selected_calls,
+                                                                 word64_origin=word64_origin,
+                                                                 word64_calls=selected_word64_calls),
             "source_identity": identity, "checker_sha256": digest(identity), "solver": None,
             "validation": None, "queries": [], "deadline_met": False}
         if selected_shared:
@@ -2907,10 +3080,16 @@ class HIAAgentService:
                 evidence["reason"] = reason
             return status, domain, evidence
 
-        if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
+        if built["output_kind"] != "shared" or (not selected_word64
+                and built["native_build"].get("foreign_buffer_exports") != []):
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
-            if selected_calls:
+            if selected_word64_calls:
+                from .hia_safe_core import _word64_call_profile
+                _word64_call_profile(program, validation_options["foreign_buffer_exports"])
+            elif selected_word64:
+                _profile(program, **validation_options)
+            elif selected_calls:
                 from .hia_safe_core import _scalar_call_profile
                 _scalar_call_profile(program)
             elif selected_shared:
@@ -2958,7 +3137,7 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
-                                          scalar_calls=False):
+                                          scalar_calls=False, word64=False, word64_calls=False):
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
@@ -2973,16 +3152,49 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "independent machine evidence requires its exact native subject", "verification")
         built, final_bytes, object_bytes, retained = self._build_inputs(
             subject["build_receipt"], context, subject["native_artifact"])
+        word64_origin = None
+        if word64:
+            from .hia_word64_proof import frozen_origin
+            word64_origin = frozen_origin(self.store, self._context(context))
         expected = self._native_refinement_binding(subject, built, retained, object_bytes, final_bytes,
-                                                  scalar_calls=scalar_calls)
-        method = (SCALAR_CALL_METHOD if scalar_calls else
+                                                  scalar_calls=scalar_calls, word64_origin=word64_origin,
+                                                  word64_calls=word64_calls)
+        method = (WORD64_METHOD if word64 else SCALAR_CALL_METHOD if scalar_calls else
                   SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
         if (evidence.get("method") != method or program.sha256 != retained.sha256
                 or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
+        if word64:
+            from .hia_word64_proof import CALL_SERVICE_PROFILE
+            chosen = CALL_SERVICE_PROFILE if word64_calls else WORD64_SERVICE_PROFILE
+            if evidence.get("service_profile") != chosen:
+                reject("E_HIA_PROOF_SCOPE", "word64 evidence differs from the explicitly issued profile", "verification")
         validation = evidence.get("validation")
         if type(validation) is dict:
-            if scalar_calls:
+            if word64:
+                from .hia_safe_core import _profile
+                try:
+                    exports = tuple(map(tuple, word64_origin["foreign_buffer_exports"]))
+                    if word64_calls:
+                        from .hia_safe_core import _word64_call_profile
+                        _fn, _blocks, word_calls = _word64_call_profile(retained, exports)
+                    else:
+                        _profile(retained, profile_version=3, foreign_buffer_exports=exports)
+                except ValueError as exc:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64 source or foreign origin differs: " + str(exc), "verification")
+                if validation.get("core_schema") != retained.as_dict()["schema"]:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64 schema differs", "verification")
+            if word64_calls:
+                from .hia_safe_core_elf import bind_word64_calls_artifact
+                try:
+                    binding = bind_word64_calls_artifact(
+                        object_bytes, final_bytes, word_calls["entry"],
+                        word_calls["functions"], word_calls["signatures"])
+                except ValueError as exc:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64-call ELF layout differs: " + str(exc), "verification")
+                if validation.get("word64_call_profile") != word_calls:
+                    reject("E_HIA_PROOF_SCOPE", "retained word64-call signatures, effects or borrowed transfers differ", "verification")
+            elif scalar_calls:
                 from .hia_safe_core import _scalar_call_profile
                 from .hia_safe_core_elf import bind_scalar_calls_artifact
                 try:
@@ -2997,7 +3209,7 @@ class HIAAgentService:
                 from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
             else:
                 from .hia_safe_core_elf import bind_final_artifact as binder
-            if not scalar_calls:
+            if not (scalar_calls or word64_calls):
                 binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
@@ -3561,12 +3773,30 @@ class HIAAgentService:
             (current["generation"], current["epoch"], args["context"]["id"], args["target_slot"]))
         return current, artifact
 
+    def _linux_owned_sdk_selection(self):
+        """Recheck the live operator scope before any public SDK lease access."""
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        current = selected_linux_owned_execution()
+        selected = getattr(self, "linux_owned", None)
+        if current is None and selected is None:
+            return None
+        if selected is None or current is not selected:
+            reject("E_HIA_OWNED_PROFILE", "SDK service belongs to another operator scope")
+        if self.store.root != selected.state_root:
+            reject("E_HIA_OWNED_NAMESPACE", "SDK journal is outside the fixed operator namespace")
+        return selected
+
     def owned_slot_leases(self, owner, binding):
         """Bind Runtime-owned acquisitions and calls to one durable session."""
         from .hia_owned_leases import OwnedSlotLeases
-        return OwnedSlotLeases(self, owner, binding)
+        selected = self._linux_owned_sdk_selection()
+        return OwnedSlotLeases(self, owner, binding,
+                               create=selected is None or selected.access != "observe_only")
 
     def acquire_slot(self, target_slot):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.acquire_slot(target_slot)
         """Pin the observed active generation for a real future native call."""
@@ -3605,6 +3835,9 @@ class HIAAgentService:
                 "artifact": decode_data(row["artifact"])}
 
     def invoke_lease(self, lease, function, arguments):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.invoke_lease(lease, function, arguments)
         self._reject_hosted_execution()
@@ -3662,6 +3895,9 @@ class HIAAgentService:
                 "termination_confirmed": result["termination_confirmed"], **external}
 
     def release_slot(self, lease):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.release_slot(lease)
         self._reject_hosted_execution()

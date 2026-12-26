@@ -19,6 +19,7 @@ from jsonschema import Draft202012Validator, ValidationError
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
 from hepta.hia_core_upgrade import migration_change_schemas
+from hepta.hia_word64_proof import METHOD as WORD64_METHOD
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
@@ -270,7 +271,7 @@ PROOF_CHECKER = obj({
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
-                   'independent_scalar_call_supplied_elf_validation',
+                   'independent_scalar_call_supplied_elf_validation', WORD64_METHOD,
                    'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',
@@ -1444,6 +1445,126 @@ ordinary_report = {
 }
 publish_or_check(ROOT / ordinary_profile.CATALOG_CHECK_FILE,
                  (json.dumps(ordinary_report, indent=2) + '\n').encode())
+
+# Linux owned operations are an independent administrator-selected projection.
+# The default twelve tools above retain their complete schemas and bytes.
+from hepta import hia_linux_owned_profile as linux_profile
+linux_capability = linux_profile.declaration()
+linux_shapes = linux_profile.tool_shapes(ARTIFACT, PROFILE, SHA, IDENT, DECIMAL_U64)
+linux_descriptions = (
+    'Operate an existing explicitly prepared Linux shared scalar slot under the fixed operator owner. '
+    'Acquire binds the current generation; invoke commits an original request key before native work. '
+    'A completed old key replays its receipt; UNKNOWN retains and fences its lease. '
+    'Restart permits a new key only in an explicitly authorized mutate scope on the same open owner. '
+    'Release and close preserve the original durable owner rules. No implicit Context is created.',
+    'Observe an existing owner, acquisition or original invocation key in the fixed Linux namespace. '
+    'This operation never creates an owner or lease, never dispatches native work and grants no execution authority. '
+    'Missing namespaces and owners are refused; pending calls remain UNKNOWN and retained.',
+)
+linux_extra = []
+for name, shapes, description in zip(
+        (linux_profile.TOOL, linux_profile.OBSERVE_TOOL), linux_shapes, linux_descriptions):
+    row = tool_spec(name, description, *shapes)
+    row['annotations'].update(readOnlyHint=name == linux_profile.OBSERVE_TOOL,
+        destructiveHint=name == linux_profile.TOOL, openWorldHint=name == linux_profile.TOOL)
+    linux_extra.append(row)
+linux_tools = [copy.deepcopy(by_name[name]) for name in linux_profile.DEFAULT_TOOLS] + linux_extra
+assert [row['name'] for row in linux_tools] == linux_capability['agent']['catalog_tools']
+linux_catalog = {
+    'schema': catalog['schema'], 'status': catalog['status'],
+    'execution_mode': linux_profile.MODE, 'execution_declaration': linux_capability,
+    'source_scope': {'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+        'declaration': 'hepta.hia_linux_owned_profile.declaration',
+        'declaration_source_sha256': hashlib.sha256(Path(linux_profile.__file__).read_bytes()).hexdigest()},
+    'requirements': {'explicit_execution_mode': linux_profile.MODE,
+        'execution_profile': linux_profile.EXECUTION_PROFILE,
+        'operator_fields': linux_capability['operator']['fields'], 'registry_grants_execution': False},
+    'transport': {**copy.deepcopy(catalog['transport']),
+        'protocol': 'HIA application contract through an explicitly selected Core Agent/Worker mode',
+        'mcp_adapter': linux_capability['entrypoints']['mcp'], 'mcp_qualification_inherited': False},
+    'tools': linux_tools,
+}
+linux_bytes = (json.dumps(linux_catalog, ensure_ascii=False, indent=2) + '\n').encode()
+publish_or_check(ROOT / linux_profile.CATALOG_FILE, linux_bytes)
+linux_by_name = {row['name']: row for row in linux_tools}
+linux_checks = []
+for row in linux_tools:
+    for field in ('inputSchema', 'outputSchema'):
+        Draft202012Validator.check_schema(row[field])
+        linux_checks.append({'case': row['name'] + '.' + field + '.well_formed', 'passed': True})
+
+
+def linux_case(name, field, value, accept, label):
+    actual = Draft202012Validator(linux_by_name[name][field]).is_valid(value)
+    if actual is not accept:
+        raise AssertionError('Linux owned catalog fixture differs: ' + label)
+    linux_checks.append({'case': label, 'passed': True})
+
+
+for name in linux_profile.DEFAULT_TOOLS:
+    assert linux_by_name[name] == by_name[name]
+    linux_case(name, 'inputSchema', samples[name], True, name + '.original_common_request')
+linux_fields = {
+    'acquire': {'target_slot': 'fixture:slot', 'expected_generation': '1', 'expected_artifact': ref},
+    'invoke': {'acquire_request_key': 'fixture:acquire', 'function': 'scalar_u64', 'arguments': ['1', '2']},
+    'release': {'acquire_request_key': 'fixture:acquire'},
+    'close': {},
+}
+for action, fields in linux_fields.items():
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:' + action,
+               'execution_profile': profile, 'action': action, **fields}
+    linux_case(linux_profile.TOOL, 'inputSchema', request, True, action + '.complete')
+    for key, value in (('owner', 'forged'), ('namespace', 'other'), ('binding_sha256', 'f' * 64),
+                       ('access', 'mutate'), ('context', ref), ('lease', {}), ('path', '/tmp/image')):
+        linux_case(linux_profile.TOOL, 'inputSchema', {**request, key: value}, False,
+                   action + '.reject_caller_' + key)
+for kind, fields in (
+        ('owner', {}), ('lease', {'acquire_request_key': 'fixture:acquire'}),
+        ('invocation', {'acquire_request_key': 'fixture:acquire', 'invocation_request_key': 'fixture:invoke'})):
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:observe-' + kind,
+               'execution_profile': profile, 'kind': kind, **fields}
+    linux_case(linux_profile.OBSERVE_TOOL, 'inputSchema', request, True, kind + '.observe_complete')
+    for key, value in (('action', 'invoke'), ('access', 'mutate'), ('owner', 'forged')):
+        linux_case(linux_profile.OBSERVE_TOOL, 'inputSchema', {**request, key: value}, False,
+                   kind + '.observe_reject_' + key)
+base = {'execution_mode': linux_profile.MODE, 'owner': 'fixture:owner',
+        'namespace': 'fixture:namespace', 'binding_sha256': 'b' * 64, 'owner_state': 'open'}
+for name, result in (
+        (linux_profile.TOOL, {**base, 'action': 'invoke', 'lease': None,
+            'invocation_request_key': 'fixture:invoke', 'native_status': 'returned',
+            'native_values': ['1602885'], 'termination_confirmed': True,
+            'released': False, 'closed': False, 'receipt': ref}),
+        (linux_profile.OBSERVE_TOOL, {**base, 'kind': 'owner', 'lease': None,
+            'invocation_request_key': None, 'invocation_state': None, 'native_status': None,
+            'native_values': None, 'termination_confirmed': False, 'active_acquisitions': '1',
+            'pending_invocations': [], 'read_only': True, 'execution_authority_granted': False})):
+    response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:result',
+                'status': 'completed', 'result': result}
+    linux_case(name, 'outputSchema', response, True, name + '.result_complete')
+    for field in result:
+        changed = copy.deepcopy(response);del changed['result'][field]
+        linux_case(name, 'outputSchema', changed, False, name + '.result_requires_' + field)
+response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:result',
+            'status': 'completed', 'result': result}
+for field in ('read_only', 'execution_authority_granted'):
+    changed = copy.deepcopy(response);changed['result'][field] = not changed['result'][field]
+    linux_case(linux_profile.OBSERVE_TOOL, 'outputSchema', changed, False, 'observation_reject_' + field)
+linux_report = {
+    'schema': 'hepta.hia.explicit-execution-catalog-schema-check.v1',
+    'scope': 'Design-time selected catalog fixtures; no native execution or Runtime qualification',
+    'execution_mode': linux_profile.MODE, 'catalog_sha256': hashlib.sha256(linux_bytes).hexdigest(),
+    'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+    'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    'declaration_source_sha256': linux_catalog['source_scope']['declaration_source_sha256'],
+    'jsonschema_version': importlib.metadata.version('jsonschema'),
+    'tool_count': len(linux_tools), 'schema_count': 2 * len(linux_tools),
+    'check_count': len(linux_checks), 'checks': linux_checks,
+    'claims': {'wire_schema_checks_passed': True, 'runtime_tools_registered': False,
+               'runtime_integration_tested': False, 'direct_native_execution_tested': False},
+}
+publish_or_check(ROOT / linux_profile.CATALOG_CHECK_FILE,
+                 (json.dumps(linux_report, indent=2) + '\n').encode())
+
 if stale_outputs:
     raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
 
