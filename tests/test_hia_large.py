@@ -118,6 +118,40 @@ class LargeAssemblyTests(unittest.TestCase):
         self.assertEqual(self.compiler.read_bytes(),self.flat)
         self.assertEqual((self.work/"standalone.image.bin").read_bytes(),self.exe)
 
+    def test_header_words_keep_low_values_and_output(self):
+        from tools.generate_hia_large import HEADER_FIELDS
+        # Exercise token restoration during label discovery, a wide payload
+        # adjacent to two private words, and an early diagnostic.
+        program = (HEADER + '  v3:u64 = const() {"value":18446744073709551615}\n'
+                   '  v4:u32 = int.cast(v3) {"mode":"wrap"}\n  ret(v4)\nend\n').encode()
+        for index, source in enumerate((program, recursive(True).encode(),
+                                        program.replace(b"ret(v4)", b"ret(missing)"))):
+            observed = []
+            for fill in (0, 0xa5, 0xff):
+                result, out = invoke(self.work, "state", self.compiler, source, workspace_fill=fill)
+                self.assertEqual(result["status"], "returned")
+                self.assertTrue(result["source_unchanged"])
+                header = result["workspace_header"]
+                slots = {k:header[str(k)] for k in HEADER_FIELDS if str(k) in header}
+                self.assertEqual(set(slots), set(HEADER_FIELDS)-{120})
+                self.assertTrue(all(v < 1 << 32 for v in slots.values()))
+                if index == 2:
+                    self.assertEqual(result["core_u32"], 2**32-1)
+                    self.assertTrue(result["output_unchanged"])
+                else:
+                    self.assertLess(result["core_u32"], 1 << 20)
+                observed.append((slots, result["core_u32"], out))
+            self.assertEqual(observed[1:], observed[:1]*2)
+
+    def test_header_specialization_is_local(self):
+        from tools.generate_hia_large import direct_header, HEADER_FIELDS
+        # A new header use cannot silently enter the existing optimization.
+        with patch.dict(HEADER_FIELDS, {16:(1,1)}, clear=True):
+            with self.assertRaisesRegex(ValueError, "header field"):
+                direct_header("if n < 1048576:\n        fill_range(w, 0, 256, 0)")
+        with self.assertRaisesRegex(ValueError, "initialization"):
+            direct_header("")
+
     def test_stack_budget_self_and_mutual(self):
         # The cost immediate is immediately after push rbp, mov rbp,rsp, sub edx.
         # Compute the last allowed input length using the actual two frame sizes.

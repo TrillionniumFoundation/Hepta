@@ -14,6 +14,41 @@ from tools import generate_hia_selfhost as base
 from hepta.hia_agent_assembly import render_assembly
 
 
+# Only these twelve complete, aligned, private words. Counts include reads
+# inside the right-hand side of a write. An edit requires reviewing again
+# which header writes are disjoint from the selected fields.
+HEADER_FIELDS = {
+    0: (5, 10), 8: (47, 6), 24: (7, 2), 40: (37, 1), 56: (43, 2),
+    80: (5, 3), 88: (10, 1), 96: (5, 4), 112: (3, 3), 120: (3, 2),
+    224: (4, 3), 248: (2, 4),
+}
+
+
+def direct_header(text):
+    """Select full-word HIA accesses for this compiler's private state only."""
+    # compile requires one MiB and clears the first 256 bytes before each
+    # phase. These slots are private. The adjacent byte flags are at 32,
+    # 48, 64, 72 and 232. Numeric payload 16 stays full-width. Table records
+    # do not overlap this header. The low write keeps the upper half zero,
+    # including when the input arithmetic wraps. See HiaPrivateWord.lean.
+    if text.count("        fill_range(w, 0, 256, 0)") != 1 or "if n < 1048576:" not in text:
+        raise ValueError("large header initialization")
+    for offset, (loads, stores) in HEADER_FIELDS.items():
+        if offset % 8 or not 0 <= offset <= 248 or offset in (16, 32, 48, 64, 72, 232):
+            raise ValueError("large header field")
+        old = f"state_get32(w, {offset})"
+        if text.count(old) != loads:
+            raise ValueError(("large header load", offset))
+        text = text.replace(old, f"load_word(w, {offset})")
+        text, count = re.subn(
+            rf"state_put32\(w, {offset}, (.*)\)$",
+            lambda match: f"store_word(w, {offset}, ({match[1]}) & 4294967295)",
+            text, flags=re.MULTILINE)
+        if count != stores or f"state_put32(w, {offset}," in text:
+            raise ValueError(("large header store", offset))
+    return text
+
+
 def source_program():
     """Keep the ordinary and wide ABIs untouched. Check every private table move."""
     bases = (4096,65536,415744,448512,449536,833536,870400,871936,874368)
@@ -120,7 +155,7 @@ def source_program():
           """    mem(o, w, 137, 2, 5, 18446744073709551600)
     mem(o, w, 137, 6, 5, 18446744073709551608)
     i = 0""")
-    return s
+    return direct_header(s)
 
 def document():
     nodes = ast.parse(source_program()).body
