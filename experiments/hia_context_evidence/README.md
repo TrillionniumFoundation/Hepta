@@ -86,3 +86,15 @@ The [two emulated page layouts](android/ARM64_PAGES.md) and
 [synthetic APK controls](android/APK_CHECK.md) cover a fixed arm64 JNI
 function. Device installation, the final APK, signing, ART and iOS deployment
 remain separate obligations.
+
+## Matched native comparisons and follow-up checks
+
+The [six-way comparison](compact/baselines/README.md) is a separate experiment
+from the original and shortened B3 pair. On the two logical CPUs, the median
+paired duration ratios of shortened B3 to the Rust mask version were 3.83
+and 4.28. The C++ mask comparisons were 3.42 and 3.56. This includes the B3
+external entry wrapper. Retain both the failed concurrent transport runs and
+the [serial follow-up](observations/v97-serial.json). The latter completed all
+106 and 109 calls with no cleanup errors. It does not establish concurrency
+reliability. The [ELF writer observation](observations/elf-arena.json)
+covers selected in-process callers only, on another source branch.

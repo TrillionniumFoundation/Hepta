@@ -41,3 +41,7 @@ python3 -I -S -B build_short.py --mobile-root "$MOBILE" --v97-root "$V97" --comp
 ```
 
 机器模型基于 [Runtime 9db1a70 的固定解码器](https://github.com/TrillionniumFoundation/hepta-runtime/blob/9db1a70606c6710b77e4b4fcb53a6b59995e623d/scripts/prove_hia_selfhost_selector.py)，为新对象独立固定了入口、栈边界与源码和机器码摘要。check_short.py 以 66 位成本模型核对 HIA 和指令语义。另一套 GNU 反汇编路径直接比较指令和 65 位成本目标。详见 SHORT-INDEPENDENT.md 与 timing/README.md。
+
+## 同轮对照
+
+[六方交错计时](baselines/README.md)保留了 360 个批次。两个逻辑 CPU 上，精简版对同算法 Rust 掩码实现的逐轮耗时比中位数为 3.83、4.28，对 C++ 为 3.42、3.56。计时含 HIA 外部调用包装。这与前面的双实现实验是独立测量。
