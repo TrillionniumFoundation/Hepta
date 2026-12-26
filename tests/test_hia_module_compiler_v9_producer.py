@@ -17,6 +17,24 @@ from tools.hia_agent_native_qualification import add_program
 from tools.hia_word_memory_cases import owned_program
 
 
+def capture_source_roster(test, module, *, extra=()):
+    """Inspect current bounded source custody without admitting an installation."""
+    module_names = module.source_paths()
+    test.assertEqual(module_names, tuple(sorted(set(module_names))))
+    test.assertGreater(len(module_names), 0)
+    test.assertLessEqual(len(module_names), module.MAX_SOURCE_FILES)
+    names = tuple(sorted(set(module_names) | set(extra)))
+    captures = tuple(module._read(module.ROOT / name, module.SOURCE_FILE_LIMIT) for name in names)
+    value = {"schema": module.SOURCE_MAP_SCHEMA, "files": {
+        name: {"bytes": len(item.raw), "sha256": module.digest(item.raw)}
+        for name, item in zip(names, captures, strict=True)}}
+    test.assertLessEqual(len(module.canonical(value)), module.LIMIT)
+    test.assertEqual(module.source_paths(), module_names)
+    for item in captures:
+        test.assertEqual(module._read(item.path, module.SOURCE_FILE_LIMIT), item)
+    return value, captures
+
+
 class CurrentModuleProfileTests(unittest.TestCase):
     def test_object_only_service_refuses_execution_and_slots_before_state_access(self):
         from hepta.hia_agent_service import HIAAgentService
@@ -69,9 +87,8 @@ class CurrentModuleProfileTests(unittest.TestCase):
         with self.assertRaises(SelfhostBuildRejected):
             policy.ModuleV9Producer.require_core(document)
 
-    def test_current_source_map_contains_the_actual_consumer_chain(self):
-        raw, captures = policy.capture_sources()
-        value = policy._decode(raw)
+    def test_current_source_roster_contains_the_actual_consumer_chain(self):
+        value, captures = capture_source_roster(self, policy)
         self.assertEqual(value["schema"], policy.SOURCE_MAP_SCHEMA)
         required = {"hepta/hia_module_compiler_v9_producer.py", "hepta/hia_agent_worker.py",
             "experiments/hia_compiler_modules_v9_worker/build.py",
@@ -82,7 +99,18 @@ class CurrentModuleProfileTests(unittest.TestCase):
             "tools/hia_selfhost_process_owner.py", "docs/HIA_SELFHOST_CORE_SUPPORT.json"}
         self.assertTrue(required <= set(value["files"]))
         self.assertEqual(len(captures), len(value["files"]))
-        self.assertEqual(value["files"]["examples/hia_bootstrap/selfhost.hepta"]["sha256"], policy.SOURCE_SHA)
+        for name in sorted(required):
+            self.assertEqual(value["files"][name]["sha256"], policy.digest((policy.ROOT / name).read_bytes()))
+
+    def test_frozen_v9_profile_refuses_the_new_capacity_compiler_source(self):
+        source = policy._read(policy.ROOT / "examples/hia_bootstrap/selfhost.hepta",
+                              policy.SOURCE_FILE_LIMIT)
+        self.assertNotEqual(policy.digest(source.raw), policy.SOURCE_SHA)
+        with self.assertRaises(SelfhostBuildRejected) as caught:
+            policy.capture_sources()
+        self.assertEqual(caught.exception.code, "E_HIA_MODULE_V9_INSTALLATION")
+        self.assertEqual(str(caught.exception), "E_HIA_MODULE_V9_INSTALLATION: "
+            "this explicit profile requires its complete current v9 compiler source")
 
     def compiler_request(self):
         return {"schema": policy.REQUEST_SCHEMA, "profile": policy.PROFILE, "stage": "compiler",

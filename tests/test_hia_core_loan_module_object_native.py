@@ -171,10 +171,10 @@ class CoreLoanModuleObjectTests(unittest.TestCase):
                           sum(len(b["ops"]) for b in blocks)), (120, 1448, 7643))
         self.assertLessEqual(len(document["functions"]), 128)
         self.assertLessEqual(len(blocks), 1536)
-        self.assertEqual(original.MAX_INSTRUCTIONS, 8192)
+        self.assertEqual(original.MODULE_MAX_INSTRUCTIONS, 8192)
         self.assertLessEqual(sum(len(b["ops"]) for b in blocks), 8192)
         self.assertLessEqual(max(len(b["params"]) for b in blocks), 16)
-        old = {n.name: n for n in ast.parse(original.source_program()).body}
+        old = {n.name: n for n in ast.parse(original.source_program(module_profile=True)).body}
         new = {n.name: n for n in ast.parse(generator.source_program()).body}
         retained = ("parse_function", "parse_params", "parse_block", "args", "edge",
                     "instruction", "operation", "check_graph", "check_calls",

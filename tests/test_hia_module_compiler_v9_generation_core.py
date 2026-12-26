@@ -17,6 +17,7 @@ import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from tests.test_hia_module_compiler_v9_producer import capture_source_roster
 
 from hepta import hia_module_compiler_v9_generation_core_producer as policy
 from hepta.hia_producer_scope_state import COMPILER_PRODUCER
@@ -139,9 +140,7 @@ class ClosedCompositionTests(unittest.TestCase):
             "manifest_sha256": "1" * 64}])
 
     def test_actual_source_roster_contains_all_new_owners_and_controls(self):
-        raw, captures = policy.capture_sources()
-        value = policy.decode(raw)
-        self.assertEqual(value["schema"], policy.SOURCE_SCHEMA)
+        value, captures = capture_source_roster(self, policy.module, extra=policy.generation.SOURCE_EXTRA)
         for name in (policy.CORE_SOURCE, policy.BUILDER,
                 "hepta/hia_module_compiler_v9_generation_core_producer.py",
                 "experiments/hia_compiler_modules_v9_generations/run_core_controls.py",
@@ -149,7 +148,18 @@ class ClosedCompositionTests(unittest.TestCase):
                 "tests/test_hia_module_compiler_v9_generation_core.py", "docs/HIA_M3_NATIVE_CORE_COMPOSITION.md"):
             self.assertIn(name, value["files"])
             self.assertEqual(value["files"][name]["sha256"], policy.digest((policy.ROOT / name).read_bytes()))
-        self.assertTrue(captures)
+        self.assertEqual(value["files"][policy.CORE_SOURCE]["sha256"], policy.CORE_SOURCE_SHA)
+        self.assertEqual(len(captures), len(value["files"]))
+
+    def test_frozen_m3_core_profile_refuses_the_new_capacity_compiler_source(self):
+        source = policy.module._read(policy.ROOT / "examples/hia_bootstrap/selfhost.hepta",
+                                     policy.module.SOURCE_FILE_LIMIT)
+        self.assertNotEqual(policy.digest(source.raw), policy.module.SOURCE_SHA)
+        with self.assertRaises(policy.SelfhostBuildRejected) as caught:
+            policy.capture_sources()
+        self.assertEqual(caught.exception.code, "E_HIA_MODULE_V9_INSTALLATION")
+        self.assertEqual(str(caught.exception), "E_HIA_MODULE_V9_INSTALLATION: "
+            "this explicit profile requires its complete current v9 compiler source")
 
 
 class NativeRecordWireTests(unittest.TestCase):

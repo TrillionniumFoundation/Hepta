@@ -13,7 +13,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hepta.hia_agent_assembly import render_assembly
-from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
+    MAX_RELOCATIONS, RELOCATION_STRIDE, MODULE_MAX_INSTRUCTIONS,
+    MODULE_MAX_RELOCATIONS)
 from tools.hia_selfhost_owned_elf import SOURCE as OWNED_ELF_SOURCE
 from tools.hia_selfhost_chain_elf import SOURCE as CHAIN_ELF_SOURCE
 from tools.hia_selfhost_effects import source as effect_source
@@ -50,6 +52,7 @@ TYPE_CODE_BIAS = W['u64'] - 1
 # after the complete relocation table, so this profile keeps the 1 MiB limit.
 FBASE, FSTRIDE, BBASE, BSTRIDE, VBASE, ARGS, FIXBASE = 4096, 320, 45056, 320, 536576, 569344, 570368
 CBASE, CSTATE = 858368, 874752
+assert FIXBASE + MAX_RELOCATIONS * RELOCATION_STRIDE <= CBASE
 # The existing block record has sixteen trailing bytes. Each parameter's
 # resource graph fits root-index | parent-index << 4; self/self is external.
 # Current-block capability records use previously unused workspace. No public
@@ -960,9 +963,9 @@ def relocation(o:mutbuf, w:mutbuf, kind:u64, target:u64) -> u64:
     if n >= MAX_RELOCATIONS:
         return fail(w, 44)
     if get(w, 48) == 2:
-        put(w, FIXBASE + n * 24, get(w, 56))
-        put(w, FIXBASE + n * 24 + 8, kind)
-        put(w, FIXBASE + n * 24 + 16, target)
+        state_put32(w, FIXBASE + n * RELOCATION_STRIDE, get(w, 56))
+        state_put32(w, FIXBASE + n * RELOCATION_STRIDE + 4, kind)
+        put(w, FIXBASE + n * RELOCATION_STRIDE + 8, target)
     put(w, 224, n + 1)
     emit4(o, w, 0)
     return 0
@@ -974,9 +977,9 @@ def fix_all(o:mutbuf, w:mutbuf) -> u64:
     target = 0
     pos = 0
     while i < get(w, 224):
-        at = get(w, FIXBASE + i * 24)
-        kind = get(w, FIXBASE + i * 24 + 8)
-        target = get(w, FIXBASE + i * 24 + 16)
+        at = state_get32(w, FIXBASE + i * RELOCATION_STRIDE)
+        kind = state_get32(w, FIXBASE + i * RELOCATION_STRIDE + 4)
+        target = get(w, FIXBASE + i * RELOCATION_STRIDE + 8)
         if kind != 3:
             if kind == 4:
                 pos = get(w, 368)
@@ -1808,9 +1811,13 @@ def get(w:mutbuf, at:u64) -> u64:
 '''
 
 
-def source_program(*, byte_word_io=False):
-    if type(byte_word_io) is not bool:
-        raise ValueError('byte-word authoring selection must be explicit bool')
+def source_program(*, byte_word_io=False, module_profile=False):
+    if type(byte_word_io) is not bool or type(module_profile) is not bool:
+        raise ValueError('word-I/O and module-profile authoring selections must be explicit bool')
+    # Module owners have their own relocation writers/readers. Their reused
+    # instruction parser must retain the separately versioned 8192 admission.
+    limits = ({'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
+               'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS} if module_profile else {})
     # The scanner shortcut excludes only these exact first two ASCII bytes.
     # Fail authoring if future keywords would make that exclusion unsound.
     for word in W:
@@ -1826,9 +1833,9 @@ def source_program(*, byte_word_io=False):
                 raise ValueError('missing private word authoring helper: ' + node.name)
     for k,v in W.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','CBASE','CSTATE','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
-                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'TYPE_CODE_BIAS', 'SCHEMA_STATE',
+                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'RELOCATION_STRIDE', 'TYPE_CODE_BIAS', 'SCHEMA_STATE',
                 'LITERAL_VALUES', 'LITERAL_FLAGS', 'RAX_VALUE', 'RAX_POSITION']:
-        text = text.replace(key, str(globals()[key]))
+        text = text.replace(key, str(limits.get(key, globals()[key])))
     # These private header words are cleared in full before each semantic
     # pass. Their only writes are quote0/1, phase0..2, function counts0..128,
     # function ordinal0..127 and output profile0..2. Higher bytes remain zero.
@@ -1841,7 +1848,7 @@ def source_program(*, byte_word_io=False):
     # Source positions are bounded by the <=1MiB input; token kinds/errors are
     # a closed inventory, blocks/SSA/arguments/relocations/nodes have the above
     # fixed admission limits. Output positions count only fixed templates for
-    # <=8192 instructions/1536 blocks/128 functions, never user-sized emission.
+    # <=10240 instructions/1536 blocks/128 functions, never user-sized emission.
     # Full header clearing leaves these words' high four bytes zero every pass.
     # Do not narrow numeric token payloads (word16), arbitrary SSA constants,
     # table entries, public values or the generic get/put helper semantics.
