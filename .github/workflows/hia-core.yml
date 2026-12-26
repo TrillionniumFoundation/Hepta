@@ -17,7 +17,7 @@ jobs:
       - name: Unified language registry and exact assembly source positions
         run: |
           python -B tools/generate_hia_language_registry.py --check
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_round4_routes tests.test_hia_source_map tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_machine_control_source_map.MachineControlSourceMapTests tests.test_hia_agent_source_map.AgentObjectSourceMapTests tests.test_hia_assembly_v2 tests.test_hia_assembly_source_positions tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests
       - name: Composite structural origins and exact object locations
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_composite_source_origins tests.test_hia_composite_module_source_map.CompositeModuleSelectionTests
       - name: Current-source v9 generation admission controls
@@ -941,7 +941,7 @@ jobs:
           HEPTA_HIA_CORE_LOWERING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_CORE_LOWERING_FIXTURE_EVIDENCE: ${{ runner.temp }}/core-lowering-fixture
       - name: Actual instruction positions with the same cold-built Core lowering
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_source_map.MachineSourceMapNativeTests tests.test_hia_module_machine_map.NativeLoweringModuleMapTests
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_source_map.MachineSourceMapNativeTests tests.test_hia_machine_control_source_map.MachineControlSourceMapNativeTests tests.test_hia_agent_source_map.NativeAgentObjectSourceMapTests tests.test_hia_module_machine_map.NativeLoweringModuleMapTests
         env:
           HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST: ${{ runner.temp }}/core-lowering-fixture/qualified/manifest.json
       - name: Actual original machine and Core callers with complete HIA Function control

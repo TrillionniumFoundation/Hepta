@@ -404,6 +404,153 @@ def _machine_elf_text(object_bytes, text_bytes):
             "bytes": text[5], "alignment": text[8], "relocations": relocations}
 
 
+class _MachineControlCapture:
+    """Observe block-tail ranges from the unchanged renderer's actual labels."""
+
+    def __init__(self, capture):
+        self.capture = capture
+        self.functions = {}
+        self.paths = []
+        self.terms = []
+        self.term_bounds = {}
+        self.renders = []
+        self.operations = []
+        self.seen = set()
+        self.active = None
+
+    def bind(self, emitter):
+        expected_terms = set()
+        for fi, function in enumerate(emitter.document["functions"]):
+            blocks = {}
+            for bi, block in enumerate(function["blocks"]):
+                prefix = f"/functions/{fi}/blocks/{bi}"
+                operations = [prefix + "/ops/" + str(oi) for oi in range(len(block["ops"]))]
+                path = prefix + "/term"
+                pair = self.capture.pairs.get(path)
+                if (pair is None or pair.get("kind") != "terminator"
+                        or pair["source"].get("path") != path
+                        or pair["canonical"].get("path") != path
+                        or pair["source"].get("kind") != "terminator"
+                        or pair["canonical"].get("kind") != "terminator"):
+                    raise MachineSourceMapRejected("machine control lacks an exact terminator parser path")
+                blocks[block["id"]] = {"operations": operations, "path": path}
+                self.paths.extend([*operations, path])
+                expected_terms.add(path)
+            self.functions[id(function)] = (function, fi, blocks)
+        if expected_terms != {p for p, pair in self.capture.pairs.items() if pair.get("kind") == "terminator"}:
+            raise MachineSourceMapRejected("machine control parser/emitter terminator inventories differ")
+
+    def require_function(self, function):
+        capture = self.capture
+        expected = self.functions.get(id(function.fn))
+        if (not capture.active or capture.closed or capture.failed
+                or expected is None or expected[0] is not function.fn
+                or expected[1] != function.index or function.parent is not capture.emitter
+                or function.c is not capture.code):
+            raise MachineSourceMapRejected("machine control function identity is foreign or inactive")
+        return expected
+
+    def block_label(self, function, name, invoke):
+        expected = self.require_function(function)
+        if self.active is None or self.active["function"] is not function or name not in expected[2]:
+            self.capture.failed = True
+            raise MachineSourceMapRejected("machine control label is outside its active function")
+        result = invoke(name)
+        labels = self.active["labels"]
+        if (type(result) is not str or not result
+                or (name in labels and labels[name] != result)
+                or any(other != name and value == result for other, value in labels.items())):
+            self.capture.failed = True
+            raise MachineSourceMapRejected("machine control block-label identity is duplicate or changed")
+        labels[name] = result
+        return result
+
+    def render(self, function, invoke):
+        capture = self.capture
+        expected = self.require_function(function)
+        if self.active is not None or expected[1] in self.seen or capture.pending:
+            capture.failed = True
+            raise MachineSourceMapRejected("machine control function rendering is duplicate or nested")
+        if type(capture.code.data) not in (bytes, bytearray) or type(function.trap) is not str:
+            raise MachineSourceMapRejected("machine control has no actual byte cursor or trap label")
+        begin, operation_index, trap = len(capture.code.data), len(capture.records), function.trap
+        self.active = {"function": function, "labels": {}}
+        try:
+            result = invoke()
+            self.require_function(function)
+            data, labels = capture.code.data, capture.code.labels
+            if (type(data) not in (bytes, bytearray) or type(labels) is not dict
+                    or function.trap != trap or trap not in labels
+                    or not begin < len(data) <= 16 * 1024 * 1024):
+                raise MachineSourceMapRejected("machine control render extent or trap identity differs")
+            block_labels = self.active["labels"]
+            if set(block_labels) != set(expected[2]) or trap in block_labels.values():
+                raise MachineSourceMapRejected("machine control actual block-label inventory differs")
+            if any(name not in labels or type(labels[name]) is not int for name in block_labels.values()):
+                raise MachineSourceMapRejected("machine control block label has no observed byte position")
+            order = sorted((labels[label], name, label) for name, label in block_labels.items())
+            positions = [item[0] for item in order]
+            trap_at = labels[trap]
+            if (not order or type(trap_at) is not int or len(set(positions)) != len(positions)
+                    or not begin < positions[0] <= positions[-1] < trap_at < len(data)):
+                raise MachineSourceMapRejected("machine control block boundaries overlap or escape the function")
+            operations = capture.records[operation_index:]
+            by_path = {row["path"]: row for row in operations}
+            wanted = [path for _, name, _ in order for path in expected[2][name]["operations"]]
+            if [row["path"] for row in operations] != wanted:
+                raise MachineSourceMapRejected("machine control operation order differs from its actual blocks")
+            for index, (start, name, _) in enumerate(order):
+                cursor = start
+                block = expected[2][name]
+                for path in block["operations"]:
+                    row = by_path[path]
+                    if row["begin"] != cursor:
+                        raise MachineSourceMapRejected("machine control has unobserved bytes before an operation")
+                    cursor = row["end"]
+                end = order[index + 1][0] if index + 1 < len(order) else trap_at
+                if not start <= cursor < end:
+                    raise MachineSourceMapRejected("machine control terminator range is empty or overlaps a block")
+                self.terms.append({"path": block["path"], "begin": cursor, "end": end,
+                                   "emitted": bytes(data[cursor:end])})
+                self.term_bounds[block["path"]] = (cursor, end)
+            self.operations.extend((row["path"], row["begin"], row["end"], bytes(row["emitted"]))
+                                   for row in operations)
+            self.renders.append({"function": expected[1], "begin": begin, "end": len(data),
+                                 "emitted": bytes(data[begin:]),
+                                 "labels": {label: labels[label] for label in [*block_labels.values(), trap]}})
+            self.seen.add(expected[1])
+            return result
+        except BaseException:
+            capture.failed = True
+            raise
+        finally:
+            self.active = None
+
+    def check_final(self, raw):
+        expected_functions = {entry[1] for entry in self.functions.values()}
+        if (self.active is not None or self.seen != expected_functions
+                or len(self.renders) != len(expected_functions)
+                or {row["function"] for row in self.renders} != expected_functions):
+            raise MachineSourceMapRejected("machine control function observation is incomplete")
+        if self.operations != [(row["path"], row["begin"], row["end"], row["emitted"])
+                               for row in self.capture.records]:
+            raise MachineSourceMapRejected("machine control operation path or range binding changed")
+        previous = 0
+        for row in self.renders:
+            if (not previous <= row["begin"] < row["end"] <= len(raw)
+                    or raw[row["begin"]:row["end"]] != row["emitted"]
+                    or any(self.capture.code.labels.get(name) != at for name, at in row["labels"].items())):
+                raise MachineSourceMapRejected("machine control observed function bytes or boundaries changed")
+            previous = row["end"]
+        expected = {p for p in self.paths if self.capture.pairs[p]["kind"] == "terminator"}
+        if len(self.terms) != len(expected) or {row["path"] for row in self.terms} != expected:
+            raise MachineSourceMapRejected("machine control observed terminator inventory differs")
+        for row in self.terms:
+            if ((row["begin"], row["end"]) != self.term_bounds[row["path"]]
+                    or raw[row["begin"]:row["end"]] != row["emitted"]):
+                raise MachineSourceMapRejected("machine control observed terminator bytes or range changed")
+
+
 class _MachineSourceCapture:
     """One emitter's structural identities and real operation-call byte spans.
 
@@ -411,7 +558,9 @@ class _MachineSourceCapture:
     class, selected native owner, lowering method or encoder is replaced.
     """
 
-    def __init__(self, checked, normalization):
+    def __init__(self, checked, normalization, *, include_terminators=False):
+        if type(include_terminators) is not bool:
+            raise MachineSourceMapRejected("include_terminators must be a boolean")
         if checked.structured_bytes is not None:
             raise MachineSourceMapRejected("composite elaboration has no admitted source-origin map")
         if (type(normalization) is not dict
@@ -437,6 +586,7 @@ class _MachineSourceCapture:
         self.classes = {}
         self.pending = self.failed = self.active = self.closed = False
         self.final = None
+        self.control = _MachineControlCapture(self) if include_terminators else None
 
     def bind(self, checked, emitter):
         if (self.closed or self.active or self.emitter is not None
@@ -462,6 +612,8 @@ class _MachineSourceCapture:
         if set(paths) != {path for path, pair in self.pairs.items() if pair.get("kind") == "instruction"}:
             raise MachineSourceMapRejected("machine source map parser/emitter operation inventories differ")
         self.expected, self.paths = expected, paths
+        if self.control is not None:
+            self.control.bind(emitter)
         self.emitter, self.code, self.active = emitter, emitter.c, True
         emitter._source_map_capture = self
 
@@ -477,8 +629,18 @@ class _MachineSourceCapture:
             def operation(self, instruction):
                 return capture.operation(self, instruction, super().operation)
 
-        self.classes[base] = ObservedFunction
-        return ObservedFunction
+        observed = ObservedFunction
+        if self.control is not None:
+            class ObservedControlFunction(ObservedFunction):
+                def render(self):
+                    return capture.control.render(self, super().render)
+
+                def block_label(self, name):
+                    return capture.control.block_label(self, name, super().block_label)
+
+            observed = ObservedControlFunction
+        self.classes[base] = observed
+        return observed
 
     def operation(self, function, instruction, invoke):
         expected = self.expected.get(id(instruction))
@@ -486,7 +648,9 @@ class _MachineSourceCapture:
                 or expected is None or expected[0] is not instruction
                 or expected[1] is not function.fn or expected[2] != function.index
                 or function.parent is not self.emitter or function.c is not self.code
-                or expected[3] in self.seen):
+                or expected[3] in self.seen
+                or (self.control is not None and (self.control.active is None
+                    or self.control.active["function"] is not function))):
             self.failed = True
             raise MachineSourceMapRejected("machine source operation identity is missing, duplicate or foreign")
         self.pending = True
@@ -520,6 +684,8 @@ class _MachineSourceCapture:
         if type(self.code.data) not in (bytes, bytearray):
             raise MachineSourceMapRejected("machine source final cursor is not backed by bytes")
         raw = bytes(self.code.data)
+        if self.control is not None:
+            self.control.check_final(raw)
         if type(text_bytes) is not bytes or len(raw) != len(text_bytes):
             raise MachineSourceMapRejected("machine source finalization changed the emission extent")
         if len(self.records) != len(self.paths) or {r["path"] for r in self.records} != set(self.paths):
@@ -590,9 +756,12 @@ class _MachineSourceCapture:
                 or image.target != "x86_64-unknown-linux-gnu"):
             raise MachineSourceMapRejected("machine source final image identity differs")
         section = final["section"]
-        observed = {row["path"]: row for row in self.records}
+        paths = self.paths if self.control is None else self.control.paths
+        records = self.records if self.control is None else sorted(
+            [*self.records, *self.control.terms], key=lambda row: (row["begin"], row["end"]))
+        observed = {row["path"]: row for row in records}
         nodes = []
-        for path in self.paths:
+        for path in paths:
             row, pair = observed[path], self.pairs[path]
             locations = []
             if row["begin"] != row["end"]:
@@ -603,11 +772,11 @@ class _MachineSourceCapture:
                     "object_file_offset_start": section["file_offset"] + row["begin"],
                     "object_file_offset_end": section["file_offset"] + row["end"],
                     "bytes_sha256": sha256(final["text_bytes"][row["begin"]:row["end"]]).hexdigest()})
-            nodes.append({"path": path, "kind": "instruction",
+            nodes.append({"path": path, "kind": pair["kind"],
                           "source": deepcopy(pair["source"]), "canonical": deepcopy(pair["canonical"]),
                           "status": "mapped" if locations else "no_code", "locations": locations})
         normalization = self.normalization
-        return {"schema": "hepta.hia.assembly-object-source-map.v1",
+        document = {"schema": "hepta.hia.assembly-object-source-map.v1",
                 "source_name": normalization["source_name"],
                 "source_sha256": normalization["source_sha256"],
                 "canonical_source_sha256": normalization["canonical_source_sha256"],
@@ -626,7 +795,7 @@ class _MachineSourceCapture:
                 "basis": "same-invocation operation identities and byte cursors, final rel32 patch checks, actual ELF sections",
                 "rel32_fixups": deepcopy(final["fixups"]),
                 "label_table_sha256": final["label_table_sha256"],
-                "emission_order": [row["path"] for row in self.records],
+                "emission_order": [row["path"] for row in records],
                 "nodes": nodes, "node_count": len(nodes), "operation_inventory_complete": True,
                 "unmapped": ["function prologues", "terminators", "alignment padding",
                              "ABI wrappers", "trap stubs", "non-instruction source tokens"],
@@ -635,6 +804,14 @@ class _MachineSourceCapture:
                 "columns": normalization["columns"], "byte_offsets": normalization["byte_offsets"],
                 "all_machine_bytes_mapped": False, "relocations_resolved": False,
                 "mapping_grants_admission": False, "backend_refinement_proved": False}
+        if self.control is not None:
+            document["schema"] = "hepta.hia.assembly-object-source-map.v2"
+            document["terminator_inventory_complete"] = True
+            document["operation_count"] = len(self.paths)
+            document["terminator_count"] = len(self.control.terms)
+            document["basis"] += "; actual render scopes and block/trap labels with contiguous operation checks"
+            document["unmapped"].remove("terminators")
+        return document
 
     def close(self):
         if self.emitter is not None:
@@ -642,4 +819,11 @@ class _MachineSourceCapture:
         self.closed = True
         self.classes.clear()
         self.expected.clear()
+        if self.control is not None:
+            self.control.functions.clear()
+            self.control.active = None
+            self.control.renders.clear()
+            self.control.operations.clear()
+            self.control.terms.clear()
+            self.control.term_bounds.clear()
         self.emitter = self.code = None
