@@ -217,4 +217,7 @@ def native_implementation_identity(namespace):
         values.extend((relative, source_sha, image.image_sha256))
     continuation=getattr(owner,'_native_continuation_identity',b'')
     if continuation:values.append(continuation.hex())
+    fields = getattr(owner, '_native_object_fields_identity', None)
+    if fields is not None:
+        values.append(fields().hex())
     return ('\0'.join(values)).encode('ascii')

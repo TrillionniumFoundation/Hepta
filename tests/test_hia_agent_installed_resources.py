@@ -13,6 +13,8 @@ SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'docs/HIA_NATIVE_SCALAR_LEAF_SCALED_ADDRESS_V3.md',
+    'docs/HIA_OBJECT_FIELDS_NATIVE_V1.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
@@ -146,6 +148,7 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertEqual(SCALAR_LEAF_BUILD_FILES,(
             'examples/hia_bootstrap/scalar_leaf_native.hepta',
             'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+            'examples/hia_bootstrap/scalar_leaf_scaled_address_native.hepta',
         ))
         self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(
