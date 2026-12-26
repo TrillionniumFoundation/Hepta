@@ -1,0 +1,1847 @@
+{
+  "commit": "011b75fbb7ea9238fa8897574a49062e4edd3717",
+  "cpu_index": 0,
+  "exe": "f4d5e859784bd82c7572d4eaf5f83d197aff242394ff06015051a776667e2dcc",
+  "harness": {
+    "flags": [
+      "cc",
+      "-O3",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-fPIC",
+      "-shared",
+      "timer.c"
+    ],
+    "library": "1f6516bdbcc5895203f8c752a2b39025fb8e556eb458b18aa58744f071fda3dc",
+    "source": "1689d00829074ec1a6d081e8107454085ce8d54e433ec1f85ced881135191888",
+    "version": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+  },
+  "linker": "GNU ld (GNU Binutils for Ubuntu) 2.46",
+  "schema": "hepta.audit.affine-native.v1",
+  "symbols": {
+    "add_imm8": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13160,
+      "artifact_sha": "64d07236a14f69fa9656ecd01b9813766e146b20142cca2eb06eb12913cdd977",
+      "emitter_match": true,
+      "object_bytes": 696,
+      "object_sha": "afebf59f9bbdfbe06e589fde612dc557605e89d5d5d78b4400afc23de628a1b9",
+      "plan": [
+        [
+          "rdx",
+          "r8",
+          "r9",
+          "rdx",
+          "r8"
+        ],
+        [
+          "register",
+          "register",
+          "embedded_only",
+          "rhs_simm8"
+        ]
+      ],
+      "proof": {
+        "core": "5e9e67e747897665af94f060e46947c79c1505f2c12faee7009dadf74bf032d9",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "negative": "sat",
+        "producer_reemission": false,
+        "profile": "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1",
+        "queries": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+        ],
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "stack": 0
+      },
+      "rechecked_after_calls": true,
+      "rx": "7dad985c4eeacc7cb0be47593ef2db3d289f35ec8e5c0275003ec2f32c20ef7e",
+      "source": "8362f63a23e0c694820748d5a6685b72987ed740cb7810dd72dc893a602fa105",
+      "text_bytes": 33,
+      "text_sha": "7dad985c4eeacc7cb0be47593ef2db3d289f35ec8e5c0275003ec2f32c20ef7e"
+    },
+    "add_register": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13160,
+      "artifact_sha": "489c7c848f33edd357e5db424e38ea898d6167840ebc83f645cd7147c870b614",
+      "emitter_match": true,
+      "object_bytes": 704,
+      "object_sha": "99a8e57c419a6982f660f8904ed56761cfcb96a902a922dfb0851703a1fa38d2",
+      "plan": [
+        [
+          "rdx",
+          "r8",
+          "r9",
+          "rdx",
+          "r8"
+        ],
+        [
+          "register",
+          "register",
+          "materialize64",
+          "register"
+        ]
+      ],
+      "proof": {
+        "core": "5e9e67e747897665af94f060e46947c79c1505f2c12faee7009dadf74bf032d9",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "negative": "sat",
+        "producer_reemission": false,
+        "profile": "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1",
+        "queries": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+        ],
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "stack": 0
+      },
+      "rechecked_after_calls": true,
+      "rx": "c4ccd6341f910b9a33126126e5c66b2e1f5d3f7fdb460dd4c1cd4c58ab9db885",
+      "source": "8362f63a23e0c694820748d5a6685b72987ed740cb7810dd72dc893a602fa105",
+      "text_bytes": 42,
+      "text_sha": "c4ccd6341f910b9a33126126e5c66b2e1f5d3f7fdb460dd4c1cd4c58ab9db885"
+    },
+    "clang": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13448,
+      "artifact_sha": "29c1480f5bfba992538135ea45062a99a1a7cd6550e906a0c2c3ada5a0f9dfb2",
+      "flags": [
+        "clang++",
+        "-O3",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-fPIC",
+        "-c",
+        "affine.cpp"
+      ],
+      "object_bytes": 960,
+      "object_sha": "51dadcb3271914eb025c0dcd76ca74b7ed018c7c5529a789efabee01efd508d3",
+      "source": "3f030934f0a5d908e27c403a64196fc1675120a12b79731ca5ede79e72dc2490",
+      "text_bytes": 9,
+      "text_sha": "681c408f09de42607c71c7c8d69e6c2666016cd3edadbb5d08798aa76c774def",
+      "version": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+    },
+    "gcc": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13536,
+      "artifact_sha": "e7b877dc116f315c5a50083f35241a2f6d2219926d69a337967f863bf299a609",
+      "flags": [
+        "g++",
+        "-O3",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-fPIC",
+        "-c",
+        "affine.cpp"
+      ],
+      "object_bytes": 1216,
+      "object_sha": "68ceac725c25046d334d627d6b7277e3a63980f121f1b3e72cc1324d27a2c4f7",
+      "source": "3f030934f0a5d908e27c403a64196fc1675120a12b79731ca5ede79e72dc2490",
+      "text_bytes": 17,
+      "text_sha": "f7d6e3852aa49291d0486bf833ef9e2e38d7b30ac7f6ed9891484e3bcc6d3789",
+      "version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+    },
+    "mul_imm8": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13160,
+      "artifact_sha": "1e732f2175ddd75041f33f8758d61cab0848e75143ab255f4d02ed14c0580b8e",
+      "emitter_match": true,
+      "object_bytes": 696,
+      "object_sha": "994730c77c1fd515872c2ff6b95ee04040d581b2b9cc82a881a62772e3c87f36",
+      "plan": [
+        [
+          "rdx",
+          "r8",
+          "r9",
+          "rdx",
+          "r8"
+        ],
+        [
+          "materialize64",
+          "register",
+          "embedded_only",
+          "rhs_simm8"
+        ]
+      ],
+      "proof": {
+        "core": "7cf6b5a41aef8df94bcb1cec4d18885ac0ebe84818b45b86d3a6b24060961ee9",
+        "layout": "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1",
+        "negative": "sat",
+        "producer_reemission": false,
+        "profile": "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1",
+        "queries": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+        ],
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "stack": 0
+      },
+      "rechecked_after_calls": true,
+      "rx": "3d01ea415c50f75b247e4ab5161f83b38cfe9d0a24b0e925ff02b1a7f6d12972",
+      "source": "1bb96a7a7426189205a2d7707a556dbd5d504cfb3d1d8816ed1431894edb24a9",
+      "text_bytes": 38,
+      "text_sha": "3d01ea415c50f75b247e4ab5161f83b38cfe9d0a24b0e925ff02b1a7f6d12972"
+    },
+    "multiply": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13160,
+      "artifact_sha": "5d17a206c6846a54d30f141231a6679fcdbee90cf46a55f10525feb6cb937c63",
+      "emitter_match": false,
+      "object_bytes": 832,
+      "object_sha": "3c5f257a6ccffb27a465974ac080a3ca31cce88388163f9ddcd2c47e98086cba",
+      "plan": null,
+      "proof": {
+        "core": "40bab3833b1e87b06a9c088d75f5c6c5a0753e4e28d44a221269b6620c451fe9",
+        "layout": "hia.safe-core.pure-u8-selfhost-scalar.elf.x86_64.v1",
+        "negative": "sat",
+        "producer_reemission": false,
+        "profile": "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1",
+        "queries": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "53cc93304e7fde798a0a0385a5d73ab84c4a766451fa6d583df9f1561bf252f1",
+          "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+        ],
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "stack": 776
+      },
+      "rechecked_after_calls": true,
+      "rx": "99fec68bea66daea0c4592e1f6f46128a1b632559d1f1b0ae60d2d37b4a41b63",
+      "source": "99e61b1970668ccc7dae17d7b60897975c3ca2739e35978d570654c3b9e61481",
+      "text_bytes": 173,
+      "text_sha": "99fec68bea66daea0c4592e1f6f46128a1b632559d1f1b0ae60d2d37b4a41b63"
+    },
+    "rust": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13480,
+      "artifact_sha": "af973bdfd9c3e1d5aeb0511e28d6a75a61f225c9ff4d93819577130b22ed49fa",
+      "flags": [
+        "rustc",
+        "--crate-type=lib",
+        "--emit=obj",
+        "-C",
+        "panic=abort",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "relocation-model=pic",
+        "affine.rs"
+      ],
+      "object_bytes": 976,
+      "object_sha": "fad48e7d48e7667d0ffb1f19161cd06c8f1d76ff7c73a91dfdac8b9c90a3ef43",
+      "source": "dafcbb9db56faee4f26966195b2b8c76c399dcd7a73861da9a2ba8fba9bcb86f",
+      "text_bytes": 9,
+      "text_sha": "681c408f09de42607c71c7c8d69e6c2666016cd3edadbb5d08798aa76c774def",
+      "version": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+    },
+    "standard": {
+      "abi": {
+        "calls": 1280,
+        "observed": "4f71bd722e247729954a0ca013eb4c046c6272ec641827292f3eb952d56b10c0"
+      },
+      "artifact_bytes": 13160,
+      "artifact_sha": "f2fd33109a71b47568b93d0bd8f2f90a1b0e7971c4c551be8a6693d200fbc433",
+      "emitter_match": false,
+      "object_bytes": 848,
+      "object_sha": "d86f540e35c8ec6c90c50c2a185ce5b28dd014c930fc3becf6dd2b6b5c4efc7d",
+      "plan": null,
+      "proof": {
+        "core": "21dd67bf4f9cc73e093082ac9cdd761067c4591c123c9907ac76e69f2fb44372",
+        "layout": "hia.safe-core.pure-u8-selfhost-scalar.elf.x86_64.v1",
+        "negative": "sat",
+        "producer_reemission": false,
+        "profile": "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1",
+        "queries": [
+          "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "53cc93304e7fde798a0a0385a5d73ab84c4a766451fa6d583df9f1561bf252f1",
+          "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "8a883d78de592ec398264142f874adc07305802197e750157915a90ab59d519a"
+        ],
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "stack": 776
+      },
+      "rechecked_after_calls": true,
+      "rx": "c8be970cc0e7f63728b5b17521386545a2f9c111d6e5d0d264ecf39e7cfac6bc",
+      "source": "f49356d637cf9706334c473652213ec47868a04d0319ef4710045d4c979875f0",
+      "text_bytes": 192,
+      "text_sha": "c8be970cc0e7f63728b5b17521386545a2f9c111d6e5d0d264ecf39e7cfac6bc"
+    }
+  },
+  "timing": {
+    "blocks": 31,
+    "calls": 2097176,
+    "loops": 262147,
+    "rows": [
+      {
+        "block": 0,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2520555,
+          "add_register": 2517209,
+          "clang": 2525484,
+          "gcc": 2518451,
+          "mul_imm8": 2484117,
+          "multiply": 4168417,
+          "rust": 2402053,
+          "standard": 4591789
+        },
+        "order": [
+          "clang",
+          "standard",
+          "add_imm8",
+          "rust",
+          "gcc",
+          "multiply",
+          "add_register",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 0,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2453038,
+          "add_register": 2453991,
+          "clang": 2578864,
+          "gcc": 2675695,
+          "mul_imm8": 2499426,
+          "multiply": 4171473,
+          "rust": 2661890,
+          "standard": 5760185
+        },
+        "order": [
+          "add_imm8",
+          "multiply",
+          "add_register",
+          "mul_imm8",
+          "gcc",
+          "standard",
+          "rust",
+          "clang"
+        ]
+      },
+      {
+        "block": 1,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2519754,
+          "add_register": 2421269,
+          "clang": 2522879,
+          "gcc": 2530313,
+          "mul_imm8": 2575097,
+          "multiply": 4165552,
+          "rust": 2523931,
+          "standard": 4611817
+        },
+        "order": [
+          "mul_imm8",
+          "clang",
+          "standard",
+          "gcc",
+          "add_imm8",
+          "add_register",
+          "multiply",
+          "rust"
+        ]
+      },
+      {
+        "block": 1,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2515476,
+          "add_register": 2476593,
+          "clang": 2509193,
+          "gcc": 2262603,
+          "mul_imm8": 2529171,
+          "multiply": 4117452,
+          "rust": 2512049,
+          "standard": 4594484
+        },
+        "order": [
+          "gcc",
+          "multiply",
+          "add_register",
+          "standard",
+          "mul_imm8",
+          "add_imm8",
+          "clang",
+          "rust"
+        ]
+      },
+      {
+        "block": 2,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2433883,
+          "add_register": 2511327,
+          "clang": 2527909,
+          "gcc": 2511678,
+          "mul_imm8": 2517029,
+          "multiply": 4168798,
+          "rust": 2478687,
+          "standard": 4590176
+        },
+        "order": [
+          "add_register",
+          "multiply",
+          "clang",
+          "gcc",
+          "add_imm8",
+          "standard",
+          "rust",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 2,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2456936,
+          "add_register": 2410269,
+          "clang": 2357911,
+          "gcc": 2454291,
+          "mul_imm8": 2310142,
+          "multiply": 4209053,
+          "rust": 2419887,
+          "standard": 4465714
+        },
+        "order": [
+          "add_register",
+          "mul_imm8",
+          "add_imm8",
+          "gcc",
+          "rust",
+          "standard",
+          "multiply",
+          "clang"
+        ]
+      },
+      {
+        "block": 3,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2503403,
+          "add_register": 1999521,
+          "clang": 2535453,
+          "gcc": 2515416,
+          "mul_imm8": 2206908,
+          "multiply": 4034337,
+          "rust": 2186079,
+          "standard": 4583594
+        },
+        "order": [
+          "multiply",
+          "add_register",
+          "mul_imm8",
+          "standard",
+          "clang",
+          "gcc",
+          "add_imm8",
+          "rust"
+        ]
+      },
+      {
+        "block": 3,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2467867,
+          "add_register": 2465472,
+          "clang": 2465953,
+          "gcc": 2531114,
+          "mul_imm8": 2412232,
+          "multiply": 4120167,
+          "rust": 2477745,
+          "standard": 4480001
+        },
+        "order": [
+          "standard",
+          "gcc",
+          "clang",
+          "add_register",
+          "multiply",
+          "mul_imm8",
+          "rust",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 4,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2471223,
+          "add_register": 2531275,
+          "clang": 2474339,
+          "gcc": 2453940,
+          "mul_imm8": 2535052,
+          "multiply": 4060937,
+          "rust": 2483846,
+          "standard": 4589605
+        },
+        "order": [
+          "multiply",
+          "clang",
+          "add_imm8",
+          "standard",
+          "mul_imm8",
+          "rust",
+          "add_register",
+          "gcc"
+        ]
+      },
+      {
+        "block": 4,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2359274,
+          "add_register": 2545441,
+          "clang": 2425667,
+          "gcc": 2504625,
+          "mul_imm8": 2339557,
+          "multiply": 4269516,
+          "rust": 2422221,
+          "standard": 4500648
+        },
+        "order": [
+          "gcc",
+          "add_imm8",
+          "multiply",
+          "rust",
+          "clang",
+          "standard",
+          "add_register",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 5,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2548177,
+          "add_register": 2380653,
+          "clang": 2418033,
+          "gcc": 2477395,
+          "mul_imm8": 2486632,
+          "multiply": 4059484,
+          "rust": 2449482,
+          "standard": 4666009
+        },
+        "order": [
+          "multiply",
+          "add_imm8",
+          "mul_imm8",
+          "gcc",
+          "standard",
+          "clang",
+          "rust",
+          "add_register"
+        ]
+      },
+      {
+        "block": 5,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2433863,
+          "add_register": 2302197,
+          "clang": 2351398,
+          "gcc": 2377367,
+          "mul_imm8": 2477925,
+          "multiply": 4005923,
+          "rust": 2336470,
+          "standard": 4627255
+        },
+        "order": [
+          "add_imm8",
+          "standard",
+          "mul_imm8",
+          "clang",
+          "gcc",
+          "add_register",
+          "rust",
+          "multiply"
+        ]
+      },
+      {
+        "block": 6,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2326642,
+          "add_register": 2541594,
+          "clang": 2497862,
+          "gcc": 2553867,
+          "mul_imm8": 2515355,
+          "multiply": 4095882,
+          "rust": 2401773,
+          "standard": 4650279
+        },
+        "order": [
+          "add_imm8",
+          "rust",
+          "multiply",
+          "standard",
+          "mul_imm8",
+          "add_register",
+          "gcc",
+          "clang"
+        ]
+      },
+      {
+        "block": 6,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2568354,
+          "add_register": 2458279,
+          "clang": 2496801,
+          "gcc": 2533930,
+          "mul_imm8": 2503293,
+          "multiply": 4211297,
+          "rust": 2469339,
+          "standard": 4655158
+        },
+        "order": [
+          "clang",
+          "standard",
+          "rust",
+          "gcc",
+          "add_imm8",
+          "add_register",
+          "multiply",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 7,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2587119,
+          "add_register": 2496851,
+          "clang": 2590536,
+          "gcc": 2374372,
+          "mul_imm8": 2404297,
+          "multiply": 4218821,
+          "rust": 2582811,
+          "standard": 4723706
+        },
+        "order": [
+          "add_imm8",
+          "standard",
+          "mul_imm8",
+          "rust",
+          "clang",
+          "gcc",
+          "multiply",
+          "add_register"
+        ]
+      },
+      {
+        "block": 7,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2533519,
+          "add_register": 2590245,
+          "clang": 2443371,
+          "gcc": 2460833,
+          "mul_imm8": 2408275,
+          "multiply": 4281799,
+          "rust": 2531014,
+          "standard": 4680004
+        },
+        "order": [
+          "mul_imm8",
+          "gcc",
+          "rust",
+          "add_imm8",
+          "clang",
+          "standard",
+          "multiply",
+          "add_register"
+        ]
+      },
+      {
+        "block": 8,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2573935,
+          "add_register": 2506709,
+          "clang": 2432049,
+          "gcc": 2482443,
+          "mul_imm8": 2576039,
+          "multiply": 4210175,
+          "rust": 2536885,
+          "standard": 4700642
+        },
+        "order": [
+          "mul_imm8",
+          "clang",
+          "gcc",
+          "add_register",
+          "multiply",
+          "rust",
+          "standard",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 8,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2434374,
+          "add_register": 2560539,
+          "clang": 2558786,
+          "gcc": 2556993,
+          "mul_imm8": 2559418,
+          "multiply": 4256442,
+          "rust": 2558947,
+          "standard": 4675776
+        },
+        "order": [
+          "standard",
+          "multiply",
+          "rust",
+          "mul_imm8",
+          "gcc",
+          "clang",
+          "add_register",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 9,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2413184,
+          "add_register": 2587560,
+          "clang": 2510105,
+          "gcc": 2563315,
+          "mul_imm8": 2484146,
+          "multiply": 4258255,
+          "rust": 2565439,
+          "standard": 4685485
+        },
+        "order": [
+          "gcc",
+          "mul_imm8",
+          "multiply",
+          "standard",
+          "add_register",
+          "rust",
+          "add_imm8",
+          "clang"
+        ]
+      },
+      {
+        "block": 9,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2363281,
+          "add_register": 2549840,
+          "clang": 2457086,
+          "gcc": 2463889,
+          "mul_imm8": 2466333,
+          "multiply": 4208923,
+          "rust": 2471032,
+          "standard": 4646852
+        },
+        "order": [
+          "standard",
+          "add_register",
+          "multiply",
+          "add_imm8",
+          "clang",
+          "rust",
+          "gcc",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 10,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2258845,
+          "add_register": 2391664,
+          "clang": 2477534,
+          "gcc": 2453018,
+          "mul_imm8": 2379220,
+          "multiply": 4119216,
+          "rust": 2532247,
+          "standard": 4514124
+        },
+        "order": [
+          "multiply",
+          "add_imm8",
+          "mul_imm8",
+          "standard",
+          "gcc",
+          "rust",
+          "clang",
+          "add_register"
+        ]
+      },
+      {
+        "block": 10,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2466193,
+          "add_register": 2488726,
+          "clang": 1648514,
+          "gcc": 2461856,
+          "mul_imm8": 2461996,
+          "multiply": 4093157,
+          "rust": 2479478,
+          "standard": 5493626
+        },
+        "order": [
+          "clang",
+          "add_imm8",
+          "rust",
+          "mul_imm8",
+          "gcc",
+          "multiply",
+          "add_register",
+          "standard"
+        ]
+      },
+      {
+        "block": 11,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2619400,
+          "add_register": 2661940,
+          "clang": 2410178,
+          "gcc": 2679442,
+          "mul_imm8": 2683921,
+          "multiply": 5227889,
+          "rust": 2725037,
+          "standard": 5891440
+        },
+        "order": [
+          "clang",
+          "mul_imm8",
+          "add_register",
+          "add_imm8",
+          "standard",
+          "multiply",
+          "rust",
+          "gcc"
+        ]
+      },
+      {
+        "block": 11,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2836055,
+          "add_register": 2680184,
+          "clang": 2757108,
+          "gcc": 2716372,
+          "mul_imm8": 2720499,
+          "multiply": 5270299,
+          "rust": 2729446,
+          "standard": 5293992
+        },
+        "order": [
+          "standard",
+          "rust",
+          "add_register",
+          "gcc",
+          "mul_imm8",
+          "clang",
+          "multiply",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 12,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2730117,
+          "add_register": 2711782,
+          "clang": 2899825,
+          "gcc": 2702745,
+          "mul_imm8": 2796310,
+          "multiply": 5200659,
+          "rust": 2717644,
+          "standard": 5873927
+        },
+        "order": [
+          "mul_imm8",
+          "clang",
+          "add_imm8",
+          "add_register",
+          "gcc",
+          "standard",
+          "multiply",
+          "rust"
+        ]
+      },
+      {
+        "block": 12,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2709047,
+          "add_register": 2703116,
+          "clang": 2602438,
+          "gcc": 2638035,
+          "mul_imm8": 2487954,
+          "multiply": 5166504,
+          "rust": 2695342,
+          "standard": 5156195
+        },
+        "order": [
+          "standard",
+          "multiply",
+          "add_register",
+          "gcc",
+          "add_imm8",
+          "rust",
+          "clang",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 13,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2516678,
+          "add_register": 2541283,
+          "clang": 2545061,
+          "gcc": 2545141,
+          "mul_imm8": 2519022,
+          "multiply": 4181452,
+          "rust": 2520545,
+          "standard": 4626294
+        },
+        "order": [
+          "add_imm8",
+          "add_register",
+          "rust",
+          "mul_imm8",
+          "multiply",
+          "clang",
+          "standard",
+          "gcc"
+        ]
+      },
+      {
+        "block": 13,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2538719,
+          "add_register": 2569065,
+          "clang": 2562193,
+          "gcc": 2560189,
+          "mul_imm8": 2571951,
+          "multiply": 4203002,
+          "rust": 2542777,
+          "standard": 4644397
+        },
+        "order": [
+          "multiply",
+          "add_imm8",
+          "rust",
+          "standard",
+          "gcc",
+          "clang",
+          "add_register",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 14,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2571691,
+          "add_register": 2574556,
+          "clang": 2573314,
+          "gcc": 2570468,
+          "mul_imm8": 2566150,
+          "multiply": 4254138,
+          "rust": 2568896,
+          "standard": 4658865
+        },
+        "order": [
+          "rust",
+          "add_register",
+          "clang",
+          "multiply",
+          "standard",
+          "mul_imm8",
+          "gcc",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 14,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2567482,
+          "add_register": 2570759,
+          "clang": 2585707,
+          "gcc": 2570338,
+          "mul_imm8": 2567182,
+          "multiply": 4250030,
+          "rust": 2565208,
+          "standard": 4682849
+        },
+        "order": [
+          "add_imm8",
+          "rust",
+          "add_register",
+          "clang",
+          "standard",
+          "gcc",
+          "mul_imm8",
+          "multiply"
+        ]
+      },
+      {
+        "block": 15,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2565099,
+          "add_register": 2572021,
+          "clang": 2572342,
+          "gcc": 2575467,
+          "mul_imm8": 2570829,
+          "multiply": 4255470,
+          "rust": 2575258,
+          "standard": 4669314
+        },
+        "order": [
+          "add_imm8",
+          "multiply",
+          "clang",
+          "gcc",
+          "standard",
+          "add_register",
+          "mul_imm8",
+          "rust"
+        ]
+      },
+      {
+        "block": 15,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2578974,
+          "add_register": 2576529,
+          "clang": 2576099,
+          "gcc": 2569777,
+          "mul_imm8": 2571881,
+          "multiply": 4261391,
+          "rust": 2581319,
+          "standard": 4679744
+        },
+        "order": [
+          "standard",
+          "mul_imm8",
+          "add_register",
+          "clang",
+          "rust",
+          "add_imm8",
+          "multiply",
+          "gcc"
+        ]
+      },
+      {
+        "block": 16,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2544650,
+          "add_register": 2575217,
+          "clang": 2574776,
+          "gcc": 2564678,
+          "mul_imm8": 2553065,
+          "multiply": 4207901,
+          "rust": 2534090,
+          "standard": 4645660
+        },
+        "order": [
+          "clang",
+          "add_register",
+          "gcc",
+          "add_imm8",
+          "multiply",
+          "standard",
+          "mul_imm8",
+          "rust"
+        ]
+      },
+      {
+        "block": 16,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2521045,
+          "add_register": 2522699,
+          "clang": 2767597,
+          "gcc": 2526536,
+          "mul_imm8": 2523551,
+          "multiply": 4914893,
+          "rust": 2527758,
+          "standard": 4609753
+        },
+        "order": [
+          "mul_imm8",
+          "add_register",
+          "add_imm8",
+          "gcc",
+          "rust",
+          "standard",
+          "multiply",
+          "clang"
+        ]
+      },
+      {
+        "block": 17,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2647022,
+          "add_register": 2651740,
+          "clang": 2645399,
+          "gcc": 2153599,
+          "mul_imm8": 2642753,
+          "multiply": 5121791,
+          "rust": 2652552,
+          "standard": 5822040
+        },
+        "order": [
+          "gcc",
+          "add_register",
+          "clang",
+          "rust",
+          "add_imm8",
+          "mul_imm8",
+          "multiply",
+          "standard"
+        ]
+      },
+      {
+        "block": 17,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2683489,
+          "add_register": 2747119,
+          "clang": 2753030,
+          "gcc": 2599943,
+          "mul_imm8": 2765012,
+          "multiply": 5299393,
+          "rust": 2775362,
+          "standard": 6013058
+        },
+        "order": [
+          "gcc",
+          "add_imm8",
+          "standard",
+          "mul_imm8",
+          "clang",
+          "multiply",
+          "rust",
+          "add_register"
+        ]
+      },
+      {
+        "block": 18,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2661329,
+          "add_register": 2543387,
+          "clang": 2515886,
+          "gcc": 2521557,
+          "mul_imm8": 2549248,
+          "multiply": 5151597,
+          "rust": 2072738,
+          "standard": 4624792
+        },
+        "order": [
+          "rust",
+          "add_imm8",
+          "multiply",
+          "mul_imm8",
+          "standard",
+          "add_register",
+          "gcc",
+          "clang"
+        ]
+      },
+      {
+        "block": 18,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2485058,
+          "add_register": 2546674,
+          "clang": 2474499,
+          "gcc": 2487834,
+          "mul_imm8": 2364133,
+          "multiply": 4130797,
+          "rust": 2535532,
+          "standard": 4639388
+        },
+        "order": [
+          "mul_imm8",
+          "multiply",
+          "standard",
+          "add_register",
+          "rust",
+          "clang",
+          "add_imm8",
+          "gcc"
+        ]
+      },
+      {
+        "block": 19,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2537367,
+          "add_register": 2538258,
+          "clang": 2523941,
+          "gcc": 2520906,
+          "mul_imm8": 2452648,
+          "multiply": 4184748,
+          "rust": 2519523,
+          "standard": 4579637
+        },
+        "order": [
+          "multiply",
+          "add_imm8",
+          "gcc",
+          "rust",
+          "clang",
+          "mul_imm8",
+          "standard",
+          "add_register"
+        ]
+      },
+      {
+        "block": 19,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2330038,
+          "add_register": 2479638,
+          "clang": 2477965,
+          "gcc": 2483797,
+          "mul_imm8": 2465352,
+          "multiply": 4166183,
+          "rust": 2459631,
+          "standard": 4545873
+        },
+        "order": [
+          "clang",
+          "add_register",
+          "gcc",
+          "add_imm8",
+          "mul_imm8",
+          "rust",
+          "standard",
+          "multiply"
+        ]
+      },
+      {
+        "block": 20,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2539820,
+          "add_register": 2520264,
+          "clang": 2460683,
+          "gcc": 2544871,
+          "mul_imm8": 2469149,
+          "multiply": 4194326,
+          "rust": 2530353,
+          "standard": 4606056
+        },
+        "order": [
+          "standard",
+          "add_register",
+          "gcc",
+          "clang",
+          "rust",
+          "mul_imm8",
+          "add_imm8",
+          "multiply"
+        ]
+      },
+      {
+        "block": 20,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2488204,
+          "add_register": 2521797,
+          "clang": 2430617,
+          "gcc": 2463057,
+          "mul_imm8": 2498864,
+          "multiply": 4151797,
+          "rust": 2537617,
+          "standard": 4611045
+        },
+        "order": [
+          "rust",
+          "clang",
+          "add_imm8",
+          "add_register",
+          "standard",
+          "gcc",
+          "multiply",
+          "mul_imm8"
+        ]
+      },
+      {
+        "block": 21,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2496851,
+          "add_register": 2477694,
+          "clang": 2555069,
+          "gcc": 2484107,
+          "mul_imm8": 2482855,
+          "multiply": 4133522,
+          "rust": 2484708,
+          "standard": 4632355
+        },
+        "order": [
+          "gcc",
+          "rust",
+          "add_register",
+          "multiply",
+          "add_imm8",
+          "mul_imm8",
+          "standard",
+          "clang"
+        ]
+      },
+      {
+        "block": 21,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2525764,
+          "add_register": 2525193,
+          "clang": 2507901,
+          "gcc": 2548657,
+          "mul_imm8": 2537076,
+          "multiply": 4182464,
+          "rust": 2534602,
+          "standard": 4618580
+        },
+        "order": [
+          "mul_imm8",
+          "add_register",
+          "standard",
+          "gcc",
+          "rust",
+          "add_imm8",
+          "multiply",
+          "clang"
+        ]
+      },
+      {
+        "block": 22,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2530573,
+          "add_register": 2532036,
+          "clang": 2518581,
+          "gcc": 2527768,
+          "mul_imm8": 2526056,
+          "multiply": 4161063,
+          "rust": 2523230,
+          "standard": 4623398
+        },
+        "order": [
+          "mul_imm8",
+          "clang",
+          "rust",
+          "add_imm8",
+          "gcc",
+          "multiply",
+          "add_register",
+          "standard"
+        ]
+      },
+      {
+        "block": 22,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2518311,
+          "add_register": 2457958,
+          "clang": 2491530,
+          "gcc": 2504865,
+          "mul_imm8": 2529031,
+          "multiply": 4158619,
+          "rust": 2522088,
+          "standard": 4651701
+        },
+        "order": [
+          "add_register",
+          "mul_imm8",
+          "gcc",
+          "add_imm8",
+          "standard",
+          "multiply",
+          "clang",
+          "rust"
+        ]
+      },
+      {
+        "block": 23,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2538499,
+          "add_register": 2419636,
+          "clang": 2531936,
+          "gcc": 2477384,
+          "mul_imm8": 2539570,
+          "multiply": 4187953,
+          "rust": 2522779,
+          "standard": 4571000
+        },
+        "order": [
+          "gcc",
+          "standard",
+          "rust",
+          "clang",
+          "multiply",
+          "add_register",
+          "mul_imm8",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 23,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2565920,
+          "add_register": 2442509,
+          "clang": 2550561,
+          "gcc": 2549479,
+          "mul_imm8": 2519964,
+          "multiply": 4244620,
+          "rust": 2563425,
+          "standard": 4650158
+        },
+        "order": [
+          "standard",
+          "mul_imm8",
+          "gcc",
+          "clang",
+          "rust",
+          "add_imm8",
+          "multiply",
+          "add_register"
+        ]
+      },
+      {
+        "block": 24,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2545662,
+          "add_register": 2478897,
+          "clang": 2566841,
+          "gcc": 2531495,
+          "mul_imm8": 2537647,
+          "multiply": 4147789,
+          "rust": 2554599,
+          "standard": 4665658
+        },
+        "order": [
+          "rust",
+          "multiply",
+          "add_register",
+          "gcc",
+          "add_imm8",
+          "mul_imm8",
+          "standard",
+          "clang"
+        ]
+      },
+      {
+        "block": 24,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2422090,
+          "add_register": 2496560,
+          "clang": 2504355,
+          "gcc": 2505086,
+          "mul_imm8": 2526015,
+          "multiply": 4183786,
+          "rust": 2436087,
+          "standard": 4660909
+        },
+        "order": [
+          "mul_imm8",
+          "add_imm8",
+          "rust",
+          "clang",
+          "add_register",
+          "gcc",
+          "multiply",
+          "standard"
+        ]
+      },
+      {
+        "block": 25,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2567523,
+          "add_register": 2562783,
+          "clang": 2542426,
+          "gcc": 2551302,
+          "mul_imm8": 2547416,
+          "multiply": 4233640,
+          "rust": 2541484,
+          "standard": 4659015
+        },
+        "order": [
+          "rust",
+          "mul_imm8",
+          "add_register",
+          "add_imm8",
+          "standard",
+          "gcc",
+          "clang",
+          "multiply"
+        ]
+      },
+      {
+        "block": 25,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2549079,
+          "add_register": 2547635,
+          "clang": 2553627,
+          "gcc": 2533098,
+          "mul_imm8": 2446637,
+          "multiply": 4235293,
+          "rust": 2551753,
+          "standard": 4647764
+        },
+        "order": [
+          "multiply",
+          "mul_imm8",
+          "clang",
+          "add_register",
+          "rust",
+          "gcc",
+          "add_imm8",
+          "standard"
+        ]
+      },
+      {
+        "block": 26,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2565669,
+          "add_register": 2497071,
+          "clang": 2558977,
+          "gcc": 2575678,
+          "mul_imm8": 2494997,
+          "multiply": 4234812,
+          "rust": 2493514,
+          "standard": 4668773
+        },
+        "order": [
+          "multiply",
+          "add_imm8",
+          "gcc",
+          "add_register",
+          "clang",
+          "standard",
+          "mul_imm8",
+          "rust"
+        ]
+      },
+      {
+        "block": 26,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2524002,
+          "add_register": 2413675,
+          "clang": 2458950,
+          "gcc": 2501279,
+          "mul_imm8": 2483886,
+          "multiply": 4181412,
+          "rust": 2532547,
+          "standard": 4593562
+        },
+        "order": [
+          "add_imm8",
+          "rust",
+          "mul_imm8",
+          "clang",
+          "multiply",
+          "gcc",
+          "add_register",
+          "standard"
+        ]
+      },
+      {
+        "block": 27,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2488896,
+          "add_register": 2455924,
+          "clang": 2523841,
+          "gcc": 2559398,
+          "mul_imm8": 2559548,
+          "multiply": 4207881,
+          "rust": 2331952,
+          "standard": 4649637
+        },
+        "order": [
+          "mul_imm8",
+          "multiply",
+          "gcc",
+          "standard",
+          "add_imm8",
+          "clang",
+          "rust",
+          "add_register"
+        ]
+      },
+      {
+        "block": 27,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2555590,
+          "add_register": 2503944,
+          "clang": 2575578,
+          "gcc": 2553406,
+          "mul_imm8": 2544700,
+          "multiply": 4251653,
+          "rust": 2505306,
+          "standard": 4662211
+        },
+        "order": [
+          "add_register",
+          "standard",
+          "rust",
+          "multiply",
+          "gcc",
+          "mul_imm8",
+          "add_imm8",
+          "clang"
+        ]
+      },
+      {
+        "block": 28,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2521527,
+          "add_register": 2453089,
+          "clang": 2535443,
+          "gcc": 2530513,
+          "mul_imm8": 2490990,
+          "multiply": 4253827,
+          "rust": 2332784,
+          "standard": 4658273
+        },
+        "order": [
+          "mul_imm8",
+          "add_imm8",
+          "rust",
+          "gcc",
+          "clang",
+          "add_register",
+          "standard",
+          "multiply"
+        ]
+      },
+      {
+        "block": 28,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2564256,
+          "add_register": 2557334,
+          "clang": 2515495,
+          "gcc": 2548136,
+          "mul_imm8": 2574596,
+          "multiply": 4263866,
+          "rust": 2600515,
+          "standard": 4656580
+        },
+        "order": [
+          "clang",
+          "standard",
+          "add_imm8",
+          "add_register",
+          "multiply",
+          "rust",
+          "mul_imm8",
+          "gcc"
+        ]
+      },
+      {
+        "block": 29,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2545742,
+          "add_register": 2490008,
+          "clang": 2559127,
+          "gcc": 2433042,
+          "mul_imm8": 2573694,
+          "multiply": 4200167,
+          "rust": 2551272,
+          "standard": 4656139
+        },
+        "order": [
+          "rust",
+          "mul_imm8",
+          "standard",
+          "clang",
+          "add_imm8",
+          "gcc",
+          "multiply",
+          "add_register"
+        ]
+      },
+      {
+        "block": 29,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2576550,
+          "add_register": 2562423,
+          "clang": 2534270,
+          "gcc": 2564257,
+          "mul_imm8": 2519092,
+          "multiply": 4170341,
+          "rust": 2538939,
+          "standard": 4660557
+        },
+        "order": [
+          "rust",
+          "clang",
+          "multiply",
+          "mul_imm8",
+          "standard",
+          "add_register",
+          "gcc",
+          "add_imm8"
+        ]
+      },
+      {
+        "block": 30,
+        "mode": 0,
+        "ns": {
+          "add_imm8": 2562814,
+          "add_register": 2565779,
+          "clang": 2534101,
+          "gcc": 2525253,
+          "mul_imm8": 2552284,
+          "multiply": 4239170,
+          "rust": 2574245,
+          "standard": 4668493
+        },
+        "order": [
+          "rust",
+          "add_register",
+          "multiply",
+          "standard",
+          "add_imm8",
+          "mul_imm8",
+          "gcc",
+          "clang"
+        ]
+      },
+      {
+        "block": 30,
+        "mode": 1,
+        "ns": {
+          "add_imm8": 2564487,
+          "add_register": 2572793,
+          "clang": 2489748,
+          "gcc": 2505887,
+          "mul_imm8": 2476583,
+          "multiply": 4257103,
+          "rust": 2430556,
+          "standard": 4672961
+        },
+        "order": [
+          "gcc",
+          "clang",
+          "rust",
+          "standard",
+          "add_imm8",
+          "mul_imm8",
+          "add_register",
+          "multiply"
+        ]
+      }
+    ],
+    "seed": 431827
+  },
+  "wire": {
+    "compared": 5,
+    "counterexample": {
+      "baseline": 1,
+      "candidate": 2,
+      "input": 0
+    },
+    "discovery": [
+      "hia_guide",
+      "hia_check_assembly",
+      "hia_assemble",
+      "hia_compare_u8",
+      "hia_plan_u8"
+    ],
+    "reply": "f581bc1e76f52c3fd575c8031bbf5f4b058f9788355ee3e1162169d55b302019",
+    "request": "7f4e213dffc0b131a1ec313bf25bc22d3316dcc0046008c6a9331f46954b8a24"
+  }
+}
