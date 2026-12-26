@@ -760,6 +760,13 @@ SOURCE_FILES = (
     'docs/HIA_NOMINAL_IMPORT.md',
     'formal/HiaNominal.lean',
     'formal/HiaTask.lean',
+    'formal/HiaAgentTools.lean',
+    'tools/generate_hia_agent_tools.py',
+    'tools/build_hia_agent_tools.py',
+    'examples/hia_bootstrap/agent_tools.hepta',
+    'examples/hia_bootstrap/agent_tools_link.hepta',
+    'tests/test_hia_agent_tools.py',
+    'docs/HIA_AGENT_TOOLS.md',
     'tools/generate_hia_task_import.py',
     'examples/hia_bootstrap/task_import.hepta',
     'examples/hia_bootstrap/task_cli_packer.hepta',
@@ -1288,6 +1295,20 @@ def _source_metadata(root):
 
 def support_contract(root=ROOT):
     return {
+        'explicit_agent_tools': {
+            'schema': 'hepta.hia.tools.v1',
+            'build': 'tools/build_hia_agent_tools.py',
+            'source': 'examples/hia_bootstrap/agent_tools.hepta',
+            'linker': 'examples/hia_bootstrap/agent_tools_link.hepta',
+            'selection': 'hia-tools ROLE [ACTION], discovery with hia-tools tools',
+            'roles': ['flat', 'elf', 'syntax', 'scalar', 'borrow', 'wide', 'record', 'enum', 'task', 'asm-elf', 'large'],
+            'components': 14, 'max_component_bytes': 1048576, 'max_link_bytes': 8388608,
+            'formal_model': 'formal/HiaAgentTools.lean',
+            'scope': 'docs/HIA_AGENT_TOOLS.md',
+            'production_activated': False,
+            'default_compiler_changed': False,
+            'whole_compiler_correctness_proved': False,
+        },
         'explicit_task_import': {
             'profile': 'hepta.hia.nominal-import.v1',
             'source': 'examples/hia_bootstrap/task_import.hepta',

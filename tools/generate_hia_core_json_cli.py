@@ -26,7 +26,7 @@ MAPPING_BYTES = ARENA_OFFSET + ARENA_BYTES
 
 
 def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=False,
-             legacy_frontend_errors=True):
+             legacy_frontend_errors=True, assembly_input=False):
     """Fixed x86 syscall entry; relative labels resolved only while authoring.
 
     The two image-call displacements and selected frontend profile are holes
@@ -34,6 +34,10 @@ def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=
     """
     arena_offset=OUTPUT_OFFSET+output_bytes
     mapping_bytes=arena_offset+arena_bytes
+    syntax_offset = mapping_bytes
+    syntax_workspace = syntax_offset + WIRE_LIMIT
+    if assembly_input:
+        mapping_bytes = syntax_workspace + (16 << 20)
     code, labels, branches, holes = bytearray(), {}, [], {}
     def emit(hexadecimal): code.extend(bytes.fromhex(hexadecimal))
     def word(value): code.extend(struct.pack('<I', value))
@@ -60,7 +64,21 @@ def template(*, output_bytes=OUTPUT_BYTES, arena_bytes=ARENA_BYTES, require_elf=
     branch('0f 87', 'space')
     branch('e9', 'read')
     label('frontend')
-    emit('4c 89 e7 4c 89 ee 49 8d 94 24'); word(OUTPUT_OFFSET)
+    if assembly_input:
+        # assembly_core_frontend uses its own zeroed workspace and JSON
+        # output. The normal primitive importer consumes that exact span.
+        emit('4c 89 e7 4c 89 ee 49 8d 94 24'); word(syntax_offset)
+        emit('b9'); word(WIRE_LIMIT)
+        emit('4d 8d 84 24'); word(syntax_workspace)
+        emit('41 b9'); word(16 << 20)
+        emit('e8'); hole('syntax')
+        emit('83 f8 fe'); branch('0f 84', 'space')
+        emit('85 c0'); branch('0f 84', 'invalid')
+        emit('3d'); word(WIRE_LIMIT); branch('0f 87', 'invalid')
+        emit('49 8d bc 24'); word(syntax_offset)
+        emit('89 c6 49 8d 94 24'); word(OUTPUT_OFFSET)
+    else:
+        emit('4c 89 e7 4c 89 ee 49 8d 94 24'); word(OUTPUT_OFFSET)
     emit('b9'); word(output_bytes)
     emit('4d 8d 84 24'); word(arena_offset)
     emit('41 b9'); word(arena_bytes)
