@@ -45,6 +45,8 @@ ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.suppl
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
+LEAF_SCALED_POLICY = "hia.safe-core.pure-u8-scalar-leaf.scaled-address.v1"
+LEAF_SCALED_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.scaled-address.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
@@ -423,6 +425,19 @@ def _hia_source_u32_call_core_profile(checked, fn, blocks):
 def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
     """Check every instruction, including unused work; no calls/stack/memory."""
     rows = list(machine.code.items())
+    if scalar_instruction_profile == LEAF_SCALED_POLICY:
+        require(len(rows) == 3 and [pc for pc, _ in rows] == [0, 5, 8] and
+                [i.op for _, i in rows] == ["lea_scaled", "normalize_rax_u8", "ret"] and
+                [i.size for _, i in rows] == [5, 3, 1] and len(binding["text"]) == 9,
+                "scaled leaf must be the complete LEA/MOVZX/RET function")
+        arguments = rows[0][1].args
+        require(type(arguments) is tuple and len(arguments) == 5 and
+                all(type(value) is int for value in arguments) and
+                arguments[:3] == (0, 7, 7) and arguments[3] in (1, 2, 4, 8) and
+                -128 <= arguments[4] <= 127 and
+                rows[1][1].args == rows[2][1].args == (),
+                "scaled leaf decoded register, width, normalization or range differs")
+        return
     require(len(rows) >= 3 and rows[-1][1].op == "ret" and
             rows[-2][1].op == "immediate_alu" and rows[-2][1].args == ("and", 0, 255),
             "leaf machine must normalize full RAX once immediately before RET")
@@ -651,7 +666,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
-            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            scalar_instruction_profile in {LEAF_IMMEDIATE_POLICY, LEAF_SCALED_POLICY},
             "unknown scalar instruction policy")
     require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
             "a scalar instruction policy requires the explicit leaf layout")
@@ -689,7 +704,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                     "selfhost scalar proof requires explicit primitive Core v8")
             artifact_profile = SELFHOST_SCALAR_ARTIFACT_PROFILE
         else:
-            artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
+            artifact_profile = (LEAF_SCALED_ARTIFACT_PROFILE if scalar_instruction_profile == LEAF_SCALED_POLICY
+                                else LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
                                 else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
@@ -717,7 +733,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
-                       selfhost_u32_arithmetic_forms=hia_source_u32_calls)
+                       selfhost_u32_arithmetic_forms=hia_source_u32_calls,
+                       scalar_leaf_scaled_forms=scalar_instruction_profile == LEAF_SCALED_POLICY)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()

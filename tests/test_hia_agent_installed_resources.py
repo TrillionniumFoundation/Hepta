@@ -13,6 +13,8 @@ SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'docs/HIA_SCALAR_LEAF_SCALED_DRAFT.md',
+    'tests/test_hia_scalar_leaf_scaled.py',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',
