@@ -188,8 +188,8 @@ This source inventory is generated from the current checked-in assembly; it is s
 
 | Source | Functions / limit | Blocks / limit | Operations / limit | Source SHA-256 |
 | --- | --- | --- | --- | --- |
-| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 128 | 1,520 / 1,536 | 8,057 / 10,240 | `f7e4622a924fabca0d660e5de1bf004564a11e3f484c8de77c485ee89caf64c6` |
-| [Keyword semantic compiler](../examples/hia_bootstrap/selfhost_keyword_core.hepta) | 126 / 128 | 1,509 / 1,536 | 7,615 / 10,240 | `e4df856b4a19fa85aac722b5f8feb800d6acd67b32becd18377cdb9fcf70951c` |
+| [Classic compiler](../examples/hia_bootstrap/selfhost.hepta) | 126 / 160 | 1,520 / 1,600 | 8,057 / 10,240 | `4e6059cf0e6c84074910fdec9ebc812af9c621afba4cd731fc94a59d9f4e616c` |
+| [Keyword semantic compiler](../examples/hia_bootstrap/selfhost_keyword_core.hepta) | 126 / 160 | 1,509 / 1,600 | 7,615 / 10,240 | `7f04a8867782a7eab179499cc774bd7b5812d99dd97938704763fb57ba17ce85` |
 
 Limits are per compiler image. Counts describe source capacity, not self-generation, compiler correctness or current installed qualification. Run `python tools/generate_hia_language_registry.py --check` to detect source/statistic drift.
 <!-- END GENERATED HIA COMPILER CAPACITY -->

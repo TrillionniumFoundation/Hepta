@@ -505,6 +505,8 @@ def boolean_equality_input_fixtures():
 
 
 def positive_fixtures():
+    from tools.hia_selfhost_cases import backward_chain_source, scalar_function
+    from tools.hia_selfhost_capacity import function_slot_capacity_source, block_slot_capacity_source
     rows = scalar_cases()
     groups = list(dict.fromkeys(row["group"] for row in rows))
     fixtures = [scalar_fixture(group, [row for row in rows if row["group"] == group])
@@ -556,6 +558,14 @@ def positive_fixtures():
                  boundary_fixture("blocks-total-1536", block_source([256] * 6)),
                  boundary_fixture("ssa-index-2047", simple_source(variable=2047)),
                  boundary_fixture("ssa-index-2048", simple_source(variable=2048))]
+    # Keep the exact old slot-limit refusal inputs and their identifiers. Only
+    # the current v97 profile admits them; the retained profile still rejects.
+    fixtures += [boundary_fixture("blocks-total-1537", block_source([256] * 6 + [1])),
+                 boundary_fixture("functions-129", backward_chain_source() + scalar_function(128).encode(), 127)]
+    for label, (source, expected) in (
+            ("functions-160", function_slot_capacity_source(160)),
+            ("blocks-total-1600", block_slot_capacity_source(1600))):
+        fixtures.append(boundary_fixture(label, source, expected))
     # Preserve both original valid-Core/profile refusals as admitted witnesses.
     fixtures += [boundary_fixture("noncontiguous-function", simple_source().replace(b"fn f0(", b"fn f1(", 1)),
                  boundary_fixture("unsupported-arbitrary-function-name", simple_source().replace(b"f0(", b"named("))]
@@ -617,8 +627,11 @@ def u16_flow_fixtures():
             boundary_fixture("u16-tail-call-swap-and-wrap", tail, 65531)]
 
 
-def rejected_fixtures():
-    """Invalid Core is distinct from valid Core outside the bounded profile."""
+def rejected_fixtures(*, slot_profile="current-160-1600"):
+    """Invalid Core stays distinct from the explicitly selected slot profile."""
+    if slot_profile not in ("current-160-1600", "retained-128-1536"):
+        raise ValueError("unknown slot-limit fixture profile")
+    from tools.hia_selfhost_capacity import function_slot_capacity_source, block_slot_capacity_source
     from tools.qualify_hia_selfhost import SAMPLE, invalid_sources
     from tools.hia_selfhost_cases import (backward_chain_source, scalar_function,
                                          call_graph_invalid_sources, recursion_refusals)
@@ -669,8 +682,6 @@ def rejected_fixtures():
     additions = (
         ("parameters-17", parameter_source(17), "16 parameters/arguments"),
         ("blocks-per-function-257", block_source([257]), "256 blocks per function"),
-        ("blocks-total-1537", block_source([256] * 6 + [1]), "1536 total blocks"),
-        ("functions-129", backward_chain_source() + scalar_function(128).encode(), "128 functions"),
         ("entry-signature-name", seed.replace(b"block b0(v0:", b"block b0(v3:", 1), "entry signature names/types"),
         ("non-u32-public-entry-i16", seed.replace(b"v3:u32", b"v3:i16").replace(b"-> (u32)", b"-> (i16)"), "public entry remains u32 despite internal signed scalar support"),
         ("tab-whitespace", seed.replace(b"  v3", b"\tv3"), "ASCII space and LF only"),
@@ -695,6 +706,14 @@ def rejected_fixtures():
     )
     for name, source, boundary in additions:
         add(name, source, boundary)
+    if slot_profile == "retained-128-1536":
+        # The old negative subjects, boundaries and expected native refusals
+        # remain available verbatim for the separately pinned old image.
+        add("blocks-total-1537", block_source([256] * 6 + [1]), "1536 total blocks")
+        add("functions-129", backward_chain_source() + scalar_function(128).encode(), "128 functions")
+    else:
+        add("blocks-total-1601", block_slot_capacity_source(1601)[0], "1600 total blocks", "accepted")
+        add("functions-161", function_slot_capacity_source(161)[0], "160 functions", "accepted")
     equality = (HEADER + '  v3:bool = const() {"value":true}\n'
         '  v4:bool = const() {"value":false}\n  v5:bool = compare.eq(v3,v4)\n'
         '  v6:u32 = const() {"value":0}\n  ret(v6)\nend\n').encode()
@@ -1120,8 +1139,14 @@ def coverage_manifest():
         "limits": {"contract": contract["limits"],
                    "new_boundaries": ["parameters-16", "parameters-17", "blocks-per-function-256",
                                       "blocks-per-function-257", "blocks-total-1536", "blocks-total-1537",
-                                      "functions-129", "ssa-index-2047", "ssa-index-2048",
+                                      "functions-129", "functions-160", "functions-161",
+                                      "blocks-total-1600", "blocks-total-1601",
+                                      "ssa-index-2047", "ssa-index-2048",
                                       "source-bytes-1048576"],
+                   "retained_slot_refusals": [
+                       {"id": row["id"], "boundary": row["boundary"], "source_sha256": digest(row["source"])}
+                       for row in rejected_fixtures(slot_profile="retained-128-1536")
+                       if row["id"] in ("blocks-total-1537", "functions-129")],
                    "existing_evidence": ["tools.hia_selfhost_cases.backward_chain_source",
                        "tools.hia_selfhost_capacity.qualify_capacity",
                        "tools.hia_selfhost_tailcalls.qualify_tailcalls",
@@ -1404,6 +1429,25 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
         self.assertEqual({op for op in observed if op.startswith("chain.")}, set(ELF_CHAIN_OPCODES))
         self.assertTrue(observed <= set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES) | set(ELF_CHAIN_OPCODES))
 
+    def test_slot_profile_migration_retains_old_negative_bytes_and_other_refusals(self):
+        from tools.hia_selfhost_cases import backward_chain_source, scalar_function
+        old = {row["id"]: row for row in rejected_fixtures(slot_profile="retained-128-1536")}
+        current = {row["id"]: row for row in rejected_fixtures()}
+        promoted = {"blocks-total-1537", "functions-129"}
+        added = {"blocks-total-1601", "functions-161"}
+        self.assertEqual(set(old) - set(current), promoted)
+        self.assertEqual(set(current) - set(old), added)
+        for name in set(old) & set(current):
+            self.assertEqual(old[name], current[name])
+        self.assertEqual(old["blocks-total-1537"]["source"], block_source([256] * 6 + [1]))
+        self.assertEqual(old["functions-129"]["source"], backward_chain_source() + scalar_function(128).encode())
+        accepted = {row["id"]: row for row in positive_fixtures()}
+        for name in promoted:
+            self.assertEqual(old[name]["source"], accepted[name]["source"])
+        self.assertEqual(accepted["functions-129"]["expected_result"], 127)
+        with self.assertRaisesRegex(ValueError, "unknown slot-limit"):
+            rejected_fixtures(slot_profile="unbounded")
+
     def test_rejections_retain_invalid_core_and_valid_outside_profile_distinction(self):
         reference = independent_references()
         rows = {row["id"]: row for row in reference["negative"]}
@@ -1508,7 +1552,7 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
         self.assertFalse(manifest["owned_buffer_scope"]["general_multi_result_call_return_abi_supported"])
         self.assertFalse(manifest["owned_buffer_scope"]["finite_witnesses_are_all_input_correctness_proof"])
         self.assertEqual(manifest["limits"]["unreachable_relocation_ceiling"],
-                         {"configured": 13570, "derived_maximum_with_other_limits": 13570})
+                         {"configured": 13762, "derived_maximum_with_other_limits": 13762})
 
 
 @unittest.skipUnless(NATIVE, "Linux x86-64 and GNU ld seed linker required")

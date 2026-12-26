@@ -223,20 +223,20 @@ end
         # fields. It does not extend the scanner whitelist or narrow target64.
         relocation_calls={
             'relocation': (
-                'state_put32(w, 570368 + n * 16, state_get32(w, 56))',
-                'state_put32(w, 570368 + n * 16 + 4, kind)'),
-            'fix_all': ('state_get32(w, 570368 + i * 16)',
-                        'state_get32(w, 570368 + i * 16 + 4)'),
-            'owned_elf_relocations': ('state_get32(w, 570368 + i * 16 + 4)',
-                                      'state_get32(w, 570368 + i * 16)'),
+                'state_put32(w, 601088 + n * 16, state_get32(w, 56))',
+                'state_put32(w, 601088 + n * 16 + 4, kind)'),
+            'fix_all': ('state_get32(w, 601088 + i * 16)',
+                        'state_get32(w, 601088 + i * 16 + 4)'),
+            'owned_elf_relocations': ('state_get32(w, 601088 + i * 16 + 4)',
+                                      'state_get32(w, 601088 + i * 16)'),
         }
         expected_relocations={name: sorted(ast.dump(ast.parse(call,mode='eval').body)
                                           for call in calls)
                               for name,calls in relocation_calls.items()}
         full_target_calls={
-            'relocation': 'put(w, 570368 + n * 16 + 8, target)',
-            'fix_all': 'get(w, 570368 + i * 16 + 8)',
-            'owned_elf_relocations': 'get(w, 570368 + i * 16 + 8)',
+            'relocation': 'put(w, 601088 + n * 16 + 8, target)',
+            'fix_all': 'get(w, 601088 + i * 16 + 8)',
+            'owned_elf_relocations': 'get(w, 601088 + i * 16 + 8)',
         }
 
         def check_inventory(functions):
@@ -303,13 +303,13 @@ end
                 mutations.append((function,call,call.replace('* 16','* 24',1)))
         mutations.extend((
             ('relocation',relocation_calls['relocation'][1],
-             'state_put32(w, 570368 + n * 16 + 8, kind)'),
+             'state_put32(w, 601088 + n * 16 + 8, kind)'),
             ('relocation',relocation_calls['relocation'][1],
-             'state_put32(w, 570368 + n * 16 + 4, target)'),
+             'state_put32(w, 601088 + n * 16 + 4, target)'),
             ('fix_all',relocation_calls['fix_all'][1],
-             'state_put32(w, 570368 + i * 16 + 4, 0)'),
+             'state_put32(w, 601088 + i * 16 + 4, 0)'),
             ('owned_elf_relocations',relocation_calls['owned_elf_relocations'][0],
-             'state_get32(w, 570368 + i * 16 + 8)'),
+             'state_get32(w, 601088 + i * 16 + 8)'),
         ))
         mutations.extend((function,call,call.replace('put(', 'state_put32(',1)
                           if call.startswith('put(') else call.replace('get(', 'state_get32(',1))
@@ -1054,6 +1054,9 @@ def disguised(x:u64) -> u64:
             for f in doc["functions"] for b in f["blocks"] for o in b["ops"] if o["op"] == "call"))
         self.assertGreater(len(source), 200000)
         self.assertLess(sum(len(b["ops"]) for f in doc["functions"] for b in f["blocks"]), MAX_INSTRUCTIONS)
+        # This successor must itself still fit the retained f8 compiler,
+        # independently of the larger limit it admits in later inputs.
+        self.assertLessEqual(len(doc["functions"]), 128)
         self.assertLessEqual(sum(len(f["blocks"]) for f in doc["functions"]), 1536)
         self.assertLessEqual(max(len(f["blocks"]) for f in doc["functions"]), 256)
         import re

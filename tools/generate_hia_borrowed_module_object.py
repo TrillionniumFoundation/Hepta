@@ -12,7 +12,7 @@ import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
-from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, LEGACY_MODULE_LAYOUT
 from tools import generate_hia_scalar_module_object as v1
 from tools import generate_hia_scalar_helper_module_object as helper
 
@@ -224,8 +224,7 @@ def source_program():
         own = own.replace(key, str(globals()[key]))
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS'):
-        value = {'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
-                 'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS}.get(key, getattr(base, key))
+        value = LEGACY_MODULE_LAYOUT.get(key, getattr(base, key))
         own = own.replace(key, str(value))
     for key, value in base.W.items():
         own = own.replace('@' + key + '@', str(value))

@@ -12,7 +12,8 @@ import json
 
 from tools.hia_selfhost_cases import HEADER
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
-    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, MODULE_MAX_RELOCATIONS)
+    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, MODULE_MAX_RELOCATIONS,
+    MODULE_MAX_FUNCTIONS, MODULE_MAX_BLOCKS)
 
 
 def count_nodes(value):
@@ -105,6 +106,8 @@ def dense_relocation_source(*, allocating=False):
 
 
 def dense_relocation_reference(*, allocating=False):
+    # Keep the original >12000-record witnesses at exactly 1536 blocks.
+    # Slot growth has separate new inputs and must not silently rewrite them.
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import execute_program
     source, expected = dense_relocation_source(allocating=allocating)
@@ -127,7 +130,7 @@ def dense_relocation_reference(*, allocating=False):
     wrapper_relocations = 1
     entry_relocations = sum(fn["entry"] != fn["blocks"][0]["id"] for fn in functions)
     relocations = calls + edges + external_calls + wrapper_relocations + entry_relocations
-    if (len(functions) > MAX_FUNCTIONS or len(blocks) != MAX_BLOCKS
+    if (len(functions) > MAX_FUNCTIONS or len(blocks) != 1536
             or len(ops) > MAX_INSTRUCTIONS or any(row["blocks"] > 256 or row["ssa_names"] > 2048 for row in per_function)
             or not MODULE_MAX_RELOCATIONS < relocations <= MAX_RELOCATIONS):
         raise AssertionError("dense fixture does not cross only the intended old relocation boundary")
@@ -280,6 +283,7 @@ def independent_capacity_reference():
             entry.update(general_core="accepted", core_sha256=checked.sha256)
         observations.append(entry)
     observations.extend(dense_relocation_reference(allocating=allocating) for allocating in (False, True))
+    observations.extend(slot_capacity_reference())
     return {"profile_instruction_limit": MAX_INSTRUCTIONS, "core_node_limit": MAX_CORE_NODES,
             "observations": observations}
 
@@ -320,6 +324,7 @@ def qualify_capacity(directory, compilers, checks, reference):
             and rejected.get("output_unchanged") and rejected.get("source_unchanged")
             and rejected.get("workspace_header", {}).get("40") == 54)
         observations.append(rejected)
+        observations.extend(qualify_slot_capacity(directory, label, compiler, checks, reference))
         for allocating in (False, True):
             key = "dense-relocations-owned-elf" if allocating else "dense-relocations-flat"
             case = label + "-" + key
@@ -375,4 +380,263 @@ def qualify_capacity(directory, compilers, checks, reference):
                 and result.get("workspace_header", {}).get("248") == MAX_CORE_NODES + int(over)
                 and result.get("workspace_header", {}).get("40") == (58 if over else 0))
             observations.append(result)
+    return observations
+
+
+def function_slot_capacity_source(function_count):
+    """Exercise the last function name, a backward call and the entire DAG."""
+    if type(function_count) is not int or not 2 <= function_count <= MAX_FUNCTIONS + 1:
+        raise ValueError("function-slot fixture is outside its explicit boundary domain")
+    source = (HEADER + '  v3:u32 = const() {"value":1}\n'
+              f'  v4:u32 = call(v3) {{"function":"slot_fn{function_count - 1}"}}\n'
+              "  ret(v4)\nend\n")
+    source += "fn slot_fn1(v0:u32) -> (u32) effects(read,write,trap) entry(b0)\n"
+    source += "block b0(v0:u32)\n  ret(v0)\nend\n"
+    for number in range(2, function_count):
+        source += (f"fn slot_fn{number}(v0:u32) -> (u32) effects(read,write,trap) entry(b0)\n"
+                   "block b0(v0:u32)\n"
+                   '  v1:u32 = const() {"value":1}\n'
+                   "  v2:u32 = int.add.wrap(v0,v1)\n"
+                   f'  v3:u32 = call(v2) {{"function":"slot_fn{number - 1}"}}\n'
+                   "  ret(v3)\nend\n")
+    return source.encode(), function_count - 1
+
+
+def block_slot_capacity_source(total_blocks):
+    """Visit every block across <=256-block functions and return the count."""
+    if type(total_blocks) is not int or not 2 <= total_blocks <= MAX_BLOCKS + 1:
+        raise ValueError("block-slot fixture is outside its explicit boundary domain")
+    lines = [HEADER, '  v3:u32 = const() {"value":0}\n',
+             '  v4:u32 = call(v3) {"function":"f1"}\n', "  ret(v4)\nend\n"]
+    remaining, number = total_blocks - 1, 1
+    while remaining:
+        blocks = min(remaining, 256)
+        remaining -= blocks
+        lines.append(f"fn f{number}(v0:u32) -> (u32) effects(read,write,trap) entry(b0)\n")
+        for block in range(blocks):
+            current = 3 * block
+            lines.extend([f"block b{block}(v{current}:u32)\n",
+                          f'  v{current + 1}:u32 = const() {{"value":1}}\n',
+                          f"  v{current + 2}:u32 = int.add.wrap(v{current},v{current + 1})\n"])
+            if block + 1 < blocks:
+                lines.append(f"  jump b{block + 1}(v{current + 2})\n")
+            elif remaining:
+                lines.extend([f'  v{current + 3}:u32 = call(v{current + 2}) {{"function":"f{number + 1}"}}\n',
+                              f"  ret(v{current + 3})\n"])
+            else:
+                lines.append(f"  ret(v{current + 2})\n")
+        lines.append("end\n")
+        number += 1
+    return "".join(lines).encode(), total_blocks - 1
+
+
+def block_definition_overflow_source(block_limit):
+    """Reach exactly the chosen table limit, then define one extra block.
+
+    All jumps stay below the chosen limit. A forward function call reaches
+    the extra one-block function, so its definition is the first overflow.
+    """
+    if type(block_limit) is not int or block_limit not in (MODULE_MAX_BLOCKS, MAX_BLOCKS):
+        raise ValueError("definition-overflow fixture requires a declared slot profile")
+    source, expected = block_slot_capacity_source(block_limit)
+    functions = 1 + (block_limit - 1 + 255) // 256
+    last_blocks = (block_limit - 2) % 256 + 1
+    result = 3 * (last_blocks - 1) + 2
+    suffix = f"  ret(v{result})\nend\n".encode()
+    if not source.endswith(suffix) or expected != block_limit - 1:
+        raise AssertionError("base block-chain final return differs")
+    tail = (f'  v{result + 1}:u32 = call(v{result}) {{"function":"f{functions}"}}\n'
+            f"  ret(v{result + 1})\nend\n"
+            f"fn f{functions}(v0:u32) -> (u32) effects(read,write,trap) entry(b0)\n"
+            "block b0(v0:u32)\n"
+            '  v1:u32 = const() {"value":1}\n'
+            "  v2:u32 = int.add.wrap(v0,v1)\n"
+            "  ret(v2)\nend\n")
+    return source[:-len(suffix)] + tail.encode(), block_limit
+
+
+def block_definition_capacity_reference():
+    """Independently check and execute both definition-first overflow inputs."""
+    from hepta.hia_agent_assembly import assemble_program
+    from hepta.hia_program import execute_program
+    rows = []
+    for limit in (MODULE_MAX_BLOCKS, MAX_BLOCKS):
+        source, expected = block_definition_overflow_source(limit)
+        checked = assemble_program(source)
+        document = checked.as_dict()
+        functions = document["functions"]
+        blocks = [block for function in functions for block in function["blocks"]]
+        operations = [op for block in blocks for op in block["ops"]]
+        calls = sum(op["op"] == "call" for op in operations)
+        expected_functions = 2 + (limit - 1 + 255) // 256
+        expected_blocks = limit + 1
+        per_function = [{"function": fn["name"], "blocks": len(fn["blocks"]),
+            "ssa_names": len({p["name"] for block in fn["blocks"]
+                              for p in [*block["params"], *(v for op in block["ops"] for v in op["out"]) ]})}
+            for fn in functions]
+        before_extra = sum(len(fn["blocks"]) for fn in functions[:-1])
+        last_term = functions[-2]["blocks"][-1]
+        last_call = last_term["ops"][-1]
+        if (len(functions) != expected_functions or len(blocks) != expected_blocks
+                or len(operations) != 2 * expected_blocks + expected_functions - 2
+                or calls != expected_functions - 1 or before_extra != limit
+                or len(functions[-1]["blocks"]) != 1
+                or last_call["op"] != "call" or last_call["attrs"]["function"] != functions[-1]["name"]
+                or last_term["term"] != {"op": "ret", "values": [last_call["out"][0]["name"]]}
+                or len(source) > 1 << 20 or count_nodes(document) > MAX_CORE_NODES
+                or len(checked.canonical_bytes) > 8 << 20
+                or any(row["blocks"] > 256 or row["ssa_names"] > 2048 for row in per_function)):
+            raise AssertionError("definition-overflow input crosses another limit or earlier edge")
+        scalar = deepcopy(document)
+        scalar["functions"][0]["params"] = []
+        scalar["functions"][0]["blocks"][0]["params"] = []
+        execution = execute_program(scalar, "f0", [], max_call_depth=expected_functions)
+        if execution["result"] != expected:
+            raise AssertionError("definition-overflow independent execution differs")
+        rows.append({"case": "slots-block-definition-" + str(limit + 1), "slot_kind": "block-definition",
+            "slot_count": limit + 1, "definition_limit": limit, "source_sha256": sha256(source).hexdigest(),
+            "source_bytes": len(source), "core_sha256": checked.sha256, "core_nodes": count_nodes(document),
+            "canonical_bytes": len(checked.canonical_bytes), "functions": len(functions), "blocks": len(blocks),
+            "instructions": len(operations), "calls": calls, "per_function": per_function,
+            "expected_result": expected, "general_core": "accepted", "reference_result": execution,
+            "blocks_before_extra_function": before_extra, "extra_function": functions[-1]["name"],
+            "native_refusal_error_for_matching_limit": 11,
+            "selfhost_profile_expected": "accepted" if limit + 1 <= MAX_BLOCKS else "slot_limit_rejected",
+            "retained_slot_profile_expected": "accepted" if limit + 1 <= MODULE_MAX_BLOCKS else "slot_limit_rejected",
+            "scalar_reference_change": "remove three unused borrowed entry parameters; all operations and control flow unchanged"})
+    return rows
+
+
+def slot_capacity_cases():
+    # Historical limits/+1 remain distinct source inputs. The new profile
+    # admits them; the retained old compiler keeps its original refusals.
+    return tuple(("functions", count) for count in
+                 dict.fromkeys((MODULE_MAX_FUNCTIONS, MODULE_MAX_FUNCTIONS + 1,
+                                MAX_FUNCTIONS, MAX_FUNCTIONS + 1))) + tuple(
+                 ("blocks", count) for count in
+                 dict.fromkeys((MODULE_MAX_BLOCKS, MODULE_MAX_BLOCKS + 1,
+                                MAX_BLOCKS, MAX_BLOCKS + 1)))
+
+
+def slot_capacity_reference():
+    """Independent Core counts/execution; not native capacity admission."""
+    from hepta.hia_agent_assembly import assemble_program
+    from hepta.hia_program import execute_program
+    rows = []
+    for kind, count in slot_capacity_cases():
+        source, expected = (function_slot_capacity_source(count) if kind == "functions"
+                            else block_slot_capacity_source(count))
+        checked = assemble_program(source)
+        document = checked.as_dict()
+        functions = document["functions"]
+        blocks = [block for function in functions for block in function["blocks"]]
+        operations = [op for block in blocks for op in block["ops"]]
+        expected_functions = count if kind == "functions" else 1 + (count - 1 + 255) // 256
+        expected_blocks = count
+        expected_operations = 3 * count - 4 if kind == "functions" else 2 * count + expected_functions - 2
+        calls = sum(op["op"] == "call" for op in operations)
+        per_function = [{"function": fn["name"], "blocks": len(fn["blocks"]),
+            "ssa_names": len({p["name"] for block in fn["blocks"]
+                              for p in [*block["params"], *(v for op in block["ops"] for v in op["out"]) ]})}
+            for fn in functions]
+        if (len(functions) != expected_functions or len(blocks) != expected_blocks
+                or len(operations) != expected_operations or calls != expected_functions - 1
+                or len(source) > 1 << 20 or count_nodes(document) > MAX_CORE_NODES
+                or len(checked.canonical_bytes) > 8 << 20
+                or any(row["blocks"] > 256 or row["ssa_names"] > 2048 for row in per_function)):
+            raise AssertionError("slot fixture crosses an unrelated independent limit")
+        scalar = deepcopy(document)
+        scalar["functions"][0]["params"] = []
+        scalar["functions"][0]["blocks"][0]["params"] = []
+        # This existing VM option is within its unchanged 1..256 contract.
+        # Its explicit depth matches the actual acyclic input, not a new VM cap.
+        execution = execute_program(scalar, "f0", [], max_call_depth=expected_functions)
+        if execution["result"] != expected:
+            raise AssertionError("slot fixture independent execution differs")
+        rows.append({"case": "slots-" + kind + "-" + str(count), "slot_kind": kind,
+            "slot_count": count, "source_sha256": sha256(source).hexdigest(), "source_bytes": len(source),
+            "core_sha256": checked.sha256, "core_nodes": count_nodes(document),
+            "canonical_bytes": len(checked.canonical_bytes), "functions": len(functions),
+            "blocks": len(blocks), "instructions": len(operations), "calls": calls,
+            "per_function": per_function, "expected_result": expected, "general_core": "accepted",
+            "reference_result": execution,
+            "selfhost_profile_expected": "accepted" if count <= (MAX_FUNCTIONS if kind == "functions" else MAX_BLOCKS) else "slot_limit_rejected",
+            "retained_slot_profile_expected": "accepted" if count <= (MODULE_MAX_FUNCTIONS if kind == "functions" else MODULE_MAX_BLOCKS) else "slot_limit_rejected",
+            "scalar_reference_change": "remove three unused borrowed entry parameters; all operations and control flow unchanged"})
+    rows.extend(block_definition_capacity_reference())
+    return rows
+
+
+def qualify_slot_capacity(directory, label, compiler, checks, reference, *,
+                          function_limit=MAX_FUNCTIONS, block_limit=MAX_BLOCKS):
+    """Use actual supplied compiler bytes; profile expectations never alter it.
+
+    The retained 128/1536 choice is for separately pinned old-parent controls,
+    not permission to give a module producer a new source/image identity.
+    """
+    from tools.qualify_hia_selfhost import (INVALID, NO_SPACE, compile_stage, invoke,
+                                          inspect_selfhost_object, digest)
+    if (function_limit, block_limit) not in ((MAX_FUNCTIONS, MAX_BLOCKS),
+                                            (MODULE_MAX_FUNCTIONS, MODULE_MAX_BLOCKS)):
+        raise ValueError("slot qualification accepts only the current or retained slot profile")
+    observations = []
+    refs = {row["case"]: row for row in reference["observations"]}
+    for kind, count in slot_capacity_cases():
+        source, expected = (function_slot_capacity_source(count) if kind == "functions"
+                            else block_slot_capacity_source(count))
+        ref = refs["slots-" + kind + "-" + str(count)]
+        if sha256(source).hexdigest() != ref["source_sha256"] or expected != ref["expected_result"]:
+            raise AssertionError("slot native input differs from its independent reference")
+        case = label + "-slots-" + kind + "-" + str(count)
+        limit = function_limit if kind == "functions" else block_limit
+        if count > limit:
+            # The block chain reaches the first out-of-range jump target
+            # before defining it. edge() must reject this exact path with 18.
+            result, _ = invoke(directory, case, compiler, source, workspace_fill=0xa7)
+            checks[case + "-refusal"] = (result.get("status") == "returned"
+                and result.get("core_u32") == INVALID and result.get("source_unchanged") is True
+                and result.get("output_unchanged") is True
+                and result.get("workspace_header", {}).get("40") == (2 if kind == "functions" else 18)
+                and (kind == "functions" or result.get("workspace_header", {}).get("80") == block_limit))
+            observations.append(result)
+            continue
+        image, build = compile_stage(directory, case, compiler, source, workspace_fill=0xa7)
+        header = build["workspace_header"]
+        checks[case + "-counts"] = (header["1024"] == ref["functions"]
+            and header["80"] == ref["blocks"] and header["112"] == ref["instructions"]
+            and header["248"] == ref["core_nodes"])
+        observations.append(build)
+        run, _ = invoke(directory, case + "-run", image, b"", capacity=0, workspace_size=0)
+        checks[case + "-behavior"] = (run.get("status") == "returned"
+            and run.get("core_u32") == expected and run.get("source_unchanged") is True)
+        observations.append(run)
+        if count == limit:
+            obj, obj_build = compile_stage(directory, case + "-elf", compiler,
+                source.replace(b"v8 selfhost\n", b"v8 selfhost_elf\n", 1), output_extension=".o")
+            inspection = inspect_selfhost_object(obj.read_bytes())
+            checks[case + "-elf-text"] = inspection["text_sha256"] == digest(image.read_bytes())
+            observations.append({**obj_build, "object_inspection": inspection})
+            short, _ = invoke(directory, case + "-short-output", compiler, source,
+                              capacity=build["produced_bytes"] - 1, workspace_fill=0xa7)
+            checks[case + "-preflight"] = (short.get("status") == "returned"
+                and short.get("core_u32") == NO_SPACE and short.get("output_unchanged") is True
+                and short.get("source_unchanged") is True
+                and short.get("workspace_header", {}).get("224") == header["224"])
+            observations.append(short)
+    # This separate input is split at this compiler's actual selected limit.
+    # The extra function's first definition, rather than an earlier edge,
+    # must be the event that rejects the additional block with error 11.
+    source, expected = block_definition_overflow_source(block_limit)
+    name = "slots-block-definition-" + str(block_limit + 1)
+    ref = refs[name]
+    if sha256(source).hexdigest() != ref["source_sha256"] or expected != ref["expected_result"]:
+        raise AssertionError("definition-overflow input differs from its independent reference")
+    case = label + "-" + name
+    result, _ = invoke(directory, case, compiler, source, workspace_fill=0xa7)
+    checks[case + "-refusal"] = (result.get("status") == "returned"
+        and result.get("core_u32") == INVALID and result.get("source_unchanged") is True
+        and result.get("output_unchanged") is True
+        and result.get("workspace_header", {}).get("40") == 11
+        and result.get("workspace_header", {}).get("80") == block_limit)
+    observations.append(result)
     return observations

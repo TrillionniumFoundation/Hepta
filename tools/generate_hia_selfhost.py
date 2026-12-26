@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hepta.hia_agent_assembly import render_assembly
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
-    MAX_RELOCATIONS, RELOCATION_STRIDE, MODULE_MAX_INSTRUCTIONS,
-    MODULE_MAX_RELOCATIONS)
+    MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_STRIDE,
+    SELFHOST_LAYOUT, LEGACY_MODULE_LAYOUT)
 from tools.hia_selfhost_owned_elf import SOURCE as OWNED_ELF_SOURCE
 from tools.hia_selfhost_chain_elf import SOURCE as CHAIN_ELF_SOURCE
 from tools.hia_selfhost_effects import source as effect_source
@@ -48,19 +48,21 @@ W = {s: i + 300 for i,s in enumerate(WORDS)}
 TYPE_CODE_BIAS = W['u64'] - 1
 # Scratch ABI: state 0..2047; function records; block records; local SSA types;
 # argument vector; relative relocation records; bounded call graph and marks.
-# All are ordinary borrowed bytes. The graph occupies previously unused scratch
-# after the complete relocation table, so this profile keeps the 1 MiB limit.
-FBASE, FSTRIDE, BBASE, BSTRIDE, VBASE, ARGS, FIXBASE = 4096, 320, 45056, 320, 536576, 569344, 570368
-CBASE, CSTATE = 858368, 874752
-assert FIXBASE + MAX_RELOCATIONS * RELOCATION_STRIDE <= CBASE
+# All are ordinary borrowed bytes. The larger function/block records and the
+# moved loan tables occupy previously unused relocation slack, still within 1 MiB.
+FBASE, FSTRIDE, BBASE, BSTRIDE, VBASE, ARGS, FIXBASE = (SELFHOST_LAYOUT[key]
+    for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE'))
+CBASE, CSTATE, CALL_GRAPH_BYTES = (SELFHOST_LAYOUT[key]
+    for key in ('CBASE', 'CSTATE', 'CALL_GRAPH_BYTES'))
 # The existing block record has sixteen trailing bytes. Each parameter's
 # resource graph fits root-index | parent-index << 4; self/self is external.
-# Current-block capability records use previously unused workspace. No public
-# source, output, workspace, block or SSA ceiling changes.
-CAPBASE, KBASE, CAPTMP, QBASE = 875776, 924928, 926464, 926480
+# Current-block capability records, source/output bytes and per-function SSA
+# limits stay fixed. Total function/block capacity is separately versioned.
+CAPBASE, KBASE, CAPTMP, QBASE = (SELFHOST_LAYOUT[key]
+    for key in ('CAPBASE', 'KBASE', 'CAPTMP', 'QBASE'))
 # One-byte original formal identities; 0 means no external borrowed origin.
 # Separate from block identity and resource parent/root, including at CFG joins.
-ORIGINBASE, BLOCKORIGIN = 928528, 930576
+ORIGINBASE, BLOCKORIGIN = (SELFHOST_LAYOUT[key] for key in ('ORIGINBASE', 'BLOCKORIGIN'))
 # Scalar literal metadata follows the separate keyword table, which ends at
 # 1022128. A validated SSA definition may hold one exact u64 bit pattern and
 # one presence byte. These private regions end at 1040560, before the schema
@@ -69,7 +71,7 @@ LITERAL_VALUES, LITERAL_FLAGS = 1022128, 1038512
 # A stored SSA word remains in RAX only until another machine byte is emitted.
 # Reset at every source block so no fact crosses a runtime control-flow join.
 RAX_VALUE, RAX_POSITION = 1040560, 1040568
-# BLOCKORIGIN ends at 955152; a per-function 2048-slot exact-name table
+# The per-function 2048-slot exact-name table keeps its original address and
 # occupies [955152, 1004304); the 256-entry block-name map occupies
 # [1004304, 1010448), still within the unchanged 1 MiB workspace.
 SOURCE = r'''
@@ -82,8 +84,8 @@ def compile(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 4294967295
     if length(o) > 1048576:
         return 4294967294
-    fill_range(w, CBASE, 17408, 0)
-    fill_range(w, KBASE, 1536, 0)
+    fill_range(w, CBASE, CALL_GRAPH_BYTES, 0)
+    fill_range(w, KBASE, MAX_BLOCKS, 0)
     put(w, 432, 1)
     while phase < 3:
         fill_range(w, 0, 256, 0)
@@ -169,7 +171,7 @@ def parse_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         fail(w, 49)
     f = read_function_name(s, w, 1)
     adjacent(w)
-    if f != get(w, 64) or f >= 128:
+    if f != get(w, 64) or f >= MAX_FUNCTIONS:
         return fail(w, 2)
     put(w, 72, f)
     put(w, 64, f + 1)
@@ -287,7 +289,7 @@ def parse_block(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     separated(w)
     b = expect(s, w, 258)
     adjacent(w)
-    if b != get(w, 96) or b >= 256 or get(w, 80) >= 1536:
+    if b != get(w, 96) or b >= 256 or get(w, 80) >= MAX_BLOCKS:
         return fail(w, 11)
     put(w, 88, get(w, 80))
     put(w, 80, get(w, 80) + 1)
@@ -376,7 +378,7 @@ def edge(s:readbuf, o:mutbuf, w:mutbuf, arm:u64) -> u64:
     adjacent(w)
     fbase = FBASE + get(w, 72) * FSTRIDE
     bid = get(w, fbase + 8) + b
-    if b == get(w, fbase + 264) or b >= 256 or bid >= 1536:
+    if b == get(w, fbase + 264) or b >= 256 or bid >= MAX_BLOCKS:
         return fail(w, 18)
     bb = BBASE + bid * BSTRIDE
     n = args(s, w, 1)
@@ -473,7 +475,7 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 fail(w, 49)
             x = read_function_name(s, w, 0)
             expect(s, w, 125)
-            if x >= 128:
+            if x >= MAX_FUNCTIONS:
                 fail(w, 23)
             else:
                 if get(w, 432) == 0:
@@ -481,7 +483,7 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                         put(w, 256, v + 1)
                     else:
                         if get(w, 48) == 0:
-                            store(w, CBASE + get(w, 72) * 128 + x, 1)
+                            store(w, CBASE + get(w, 72) * MAX_FUNCTIONS + x, 1)
             if get(w, 48) > 0:
                 if x >= get(w, 1024):
                     fail(w, 23)
@@ -814,8 +816,8 @@ def check_calls(w:mutbuf) -> u64:
             if step == 0 or get(w, CSTATE + f * 8) == 0:
                 ready = 1
                 target = 0
-                while target < 128:
-                    if byte(w, CBASE + f * 128 + target) != 0:
+                while target < MAX_FUNCTIONS:
+                    if byte(w, CBASE + f * MAX_FUNCTIONS + target) != 0:
                         if target >= n:
                             return fail(w, 55)
                         if get(w, CSTATE + target * 8) == 0:
@@ -1814,10 +1816,9 @@ def get(w:mutbuf, at:u64) -> u64:
 def source_program(*, byte_word_io=False, module_profile=False):
     if type(byte_word_io) is not bool or type(module_profile) is not bool:
         raise ValueError('word-I/O and module-profile authoring selections must be explicit bool')
-    # Module owners have their own relocation writers/readers. Their reused
-    # instruction parser must retain the separately versioned 8192 admission.
-    limits = ({'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
-               'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS} if module_profile else {})
+    # Module owners keep their own 24-byte writers/readers. Every retained
+    # parser/table helper also receives the original 128/1536/8192 geometry.
+    limits = LEGACY_MODULE_LAYOUT if module_profile else {}
     # The scanner shortcut excludes only these exact first two ASCII bytes.
     # Fail authoring if future keywords would make that exclusion unsound.
     for word in W:
@@ -1833,12 +1834,13 @@ def source_program(*, byte_word_io=False, module_profile=False):
                 raise ValueError('missing private word authoring helper: ' + node.name)
     for k,v in W.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','CBASE','CSTATE','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
+                'MAX_FUNCTIONS', 'MAX_BLOCKS', 'CALL_GRAPH_BYTES',
                 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'RELOCATION_STRIDE', 'TYPE_CODE_BIAS', 'SCHEMA_STATE',
                 'LITERAL_VALUES', 'LITERAL_FLAGS', 'RAX_VALUE', 'RAX_POSITION']:
         text = text.replace(key, str(limits.get(key, globals()[key])))
     # These private header words are cleared in full before each semantic
-    # pass. Their only writes are quote0/1, phase0..2, function counts0..128,
-    # function ordinal0..127 and output profile0..2. Higher bytes remain zero.
+    # pass. Their only writes are quote0/1, phase0..2, function counts0..160,
+    # function ordinal0..159 and output profile0..2. Higher bytes remain zero.
     # Use byte accesses for those internal state fields without narrowing any
     # input, public scalar value, counter, table extent or generic get/put ABI.
     for at in (32, 48, 64, 72, 232):
@@ -1848,7 +1850,7 @@ def source_program(*, byte_word_io=False, module_profile=False):
     # Source positions are bounded by the <=1MiB input; token kinds/errors are
     # a closed inventory, blocks/SSA/arguments/relocations/nodes have the above
     # fixed admission limits. Output positions count only fixed templates for
-    # <=10240 instructions/1536 blocks/128 functions, never user-sized emission.
+    # <=10240 instructions/1600 blocks/160 functions, never user-sized emission.
     # Full header clearing leaves these words' high four bytes zero every pass.
     # Do not narrow numeric token payloads (word16), arbitrary SSA constants,
     # table entries, public values or the generic get/put helper semantics.
@@ -1861,13 +1863,15 @@ def source_program(*, byte_word_io=False, module_profile=False):
     for at in (264, 360, 432):
         text = text.replace(f'get(w, {at})', f'byte(w, {at})')
     # VBASE is fully cleared before use, then define writes only types 1..16
-    # and full-width block+1 <=1536. Capability live words are initialized by define and
+    # and full-width block+1 <=1600. Capability live words are initialized by define and
     # thereafter written only 0/1. Reads still occur at the same CFG point;
     # all original name/type/owner/provenance checks and writes remain.
-    text = re.sub(rf'get\(w, {VBASE} \+ ([A-Za-z_][A-Za-z_0-9]*) \* 16\)',
-                  rf'byte(w, {VBASE} + \1 * 16)', text)
-    text = re.sub(rf'get\(w, {CAPBASE} \+ ([A-Za-z_][A-Za-z_0-9]*) \* 24 \+ 16\)',
-                  rf'byte(w, {CAPBASE} + \1 * 24 + 16)', text)
+    profile_vbase = limits.get('VBASE', VBASE)
+    profile_capbase = limits.get('CAPBASE', CAPBASE)
+    text = re.sub(rf'get\(w, {profile_vbase} \+ ([A-Za-z_][A-Za-z_0-9]*) \* 16\)',
+                  rf'byte(w, {profile_vbase} + \1 * 16)', text)
+    text = re.sub(rf'get\(w, {profile_capbase} \+ ([A-Za-z_][A-Za-z_0-9]*) \* 24 \+ 16\)',
+                  rf'byte(w, {profile_capbase} + \1 * 24 + 16)', text)
     return text
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
-from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, LEGACY_MODULE_LAYOUT
 from tools import generate_hia_scalar_helper_module_object as prior
 from tools import generate_hia_scalar_module_object as first
 from tools.hia_authoring_return_tails import share_authoring_return_tails
@@ -345,7 +345,7 @@ def source_program():
     text=text.replace("NAMESPACE_PREFIX_SIZE",str(len(NAMESPACE_PREFIX)))
     text=text.replace("NAMESPACE_PREFIX_EMIT",first._emissions(NAMESPACE_PREFIX))
     text=text.replace("SECTION_NAMES_EMIT",first._emissions(first.SECTION_NAMES))
-    values={key:getattr(base,key) for key in ("FBASE","FSTRIDE","BBASE","BSTRIDE","FIXBASE","MAX_RELOCATIONS")}
+    values={key:LEGACY_MODULE_LAYOUT.get(key,getattr(base,key)) for key in ("FBASE","FSTRIDE","BBASE","BSTRIDE","FIXBASE","MAX_RELOCATIONS")}
     values["MAX_RELOCATIONS"]=MODULE_MAX_RELOCATIONS
     values.update(MBASE=MBASE,IMPORTS=IMPORTS,EXPORTS=EXPORTS,WRAPPERS=WRAPPERS,MAGIC=MAGIC,ELF_FLAGS=ELF_FLAGS)
     for key,value in values.items():text=re.sub(r"\b"+key+r"\b",str(value),text)

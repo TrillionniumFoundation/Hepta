@@ -19,7 +19,7 @@ import generate_compiler_module_v4 as v4
 from hepta.hia_agent_assembly import render_assembly
 from hepta.hia_program import verify_program
 from tools.hia_authoring_cfg import thread_authoring_branches
-from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, LEGACY_MODULE_LAYOUT
 
 PROFILE = 'hia.classic-compiler-slots.v5-linux-x86_64'
 MAGIC = int.from_bytes(b'HIACMPC5', 'little')
@@ -375,11 +375,10 @@ def module_operation''')
 
 def source_program():
     original = base.source_program(byte_word_io=True, module_profile=True)
-    definitions = {node.name: node for node in ast.parse(original).body}
     retained = prior.REUSED + ('select_scalar', 'bulk_range_guard')
     if len(retained) != len(set(retained)):
         raise ValueError('retained helper set is not unique')
-    fragments = [ast.get_source_segment(original, definitions[name]) + '\n' for name in retained]
+    fragments = v4.retained_helpers(original, retained)
     own = pseudo_source().replace('NAMESPACE_PREFIX_SIZE', str(len(NAMESPACE_PREFIX)))
     own = own.replace('PUBLIC_PREFIX_SIZE', str(len(PUBLIC_PREFIX)))
     own = own.replace('PUBLIC_PREFIX_EMIT', scalar._emissions(PUBLIC_PREFIX))
@@ -390,8 +389,7 @@ def source_program():
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES',
                 'MAX_RELOCATIONS', 'QBASE', 'RAX_VALUE'):
-        value = {'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
-                 'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS}.get(key, getattr(base, key))
+        value = LEGACY_MODULE_LAYOUT.get(key, getattr(base, key))
         own = own.replace(key, str(value))
     for key, value in base.W.items():
         own = own.replace('@' + key + '@', str(value))

@@ -445,11 +445,11 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(contract["limits"]["core_structural_nodes"], MAX_NODES)
         self.assertEqual(MAX_CORE_NODES, MAX_NODES)
         self.assertEqual(MAX_INSTRUCTIONS, 10240)
-        self.assertEqual(RELOCATION_UPPER_BOUND, 13570)
-        self.assertEqual(MAX_RELOCATIONS, 13570)
+        self.assertEqual(RELOCATION_UPPER_BOUND, 13762)
+        self.assertEqual(MAX_RELOCATIONS, 13762)
         self.assertEqual(RELOCATION_STRIDE, 16)
-        self.assertEqual(contract["limits"]["private_relocation_workspace_bytes"], [570368, 787488])
-        self.assertLessEqual(570368 + MAX_RELOCATIONS * RELOCATION_STRIDE, 858368)
+        self.assertEqual(contract["limits"]["private_relocation_workspace_bytes"], [601088, 821280])
+        self.assertEqual(601088 + MAX_RELOCATIONS * RELOCATION_STRIDE, 821280)
         self.assertFalse(contract["limits"]["block_entry_must_be_first_in_source"])
         self.assertEqual(contract["limits"]["function_entry_block_index_record_offset"], 264)
         self.assertLessEqual(RELOCATION_UPPER_BOUND, MAX_RELOCATIONS)
@@ -457,6 +457,66 @@ class SelfhostContractTests(unittest.TestCase):
         for key in ("source_bytes", "output_capacity_bytes", "workspace_required_bytes"):
             self.assertEqual(contract["limits"][key], 1 << 20)
         self.assertFalse(contract["capacity_derivation"]["capacity_growth_changes_source_output_workspace_bytes"])
+
+    def test_slot_capacity_reference_keeps_both_profiles_and_every_old_limit(self):
+        from tools.hia_selfhost_capacity import slot_capacity_reference
+        rows = slot_capacity_reference()
+        expected = (("functions", 128, 128, 128, 380, 127, True, True),
+                    ("functions", 129, 129, 129, 383, 128, True, False),
+                    ("functions", 160, 160, 160, 476, 159, True, False),
+                    ("functions", 161, 161, 161, 479, 160, False, False),
+                    ("blocks", 1536, 7, 1536, 3077, 1535, True, True),
+                    ("blocks", 1537, 7, 1537, 3079, 1536, True, False),
+                    ("blocks", 1600, 8, 1600, 3206, 1599, True, False),
+                    ("blocks", 1601, 8, 1601, 3208, 1600, False, False),
+                    ("block-definition", 1537, 8, 1537, 3080, 1536, True, False),
+                    ("block-definition", 1601, 9, 1601, 3209, 1600, False, False))
+        self.assertEqual(len(rows), len(expected))
+        for row, (kind, count, functions, blocks, operations, result, current, retained) in zip(rows, expected):
+            with self.subTest(case=row["case"]):
+                self.assertEqual((row["slot_kind"], row["slot_count"], row["functions"],
+                                  row["blocks"], row["instructions"], row["expected_result"]),
+                                 (kind, count, functions, blocks, operations, result))
+                self.assertEqual(row["reference_result"]["result"], result)
+                self.assertEqual(row["general_core"], "accepted")
+                self.assertEqual(row["calls"], functions - 1)
+                self.assertEqual(row["selfhost_profile_expected"], "accepted" if current else "slot_limit_rejected")
+                self.assertEqual(row["retained_slot_profile_expected"], "accepted" if retained else "slot_limit_rejected")
+                self.assertLessEqual(row["source_bytes"], 1 << 20)
+                self.assertLessEqual(row["core_nodes"], 262144)
+                self.assertLessEqual(row["canonical_bytes"], 8 << 20)
+                self.assertTrue(all(item["blocks"] <= 256 and item["ssa_names"] <= 2048
+                                    for item in row["per_function"]))
+
+    def test_versioned_geometry_preserves_old_module_and_independent_names(self):
+        from tools.hia_selfhost_limits import (MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS,
+            MAX_RELOCATIONS, RELOCATION_STRIDE, MODULE_MAX_FUNCTIONS, MODULE_MAX_BLOCKS,
+            MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE,
+            SELFHOST_LAYOUT, LEGACY_MODULE_LAYOUT)
+        from tools.generate_hia_selfhost import source_program
+        self.assertEqual((MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS, MAX_RELOCATIONS, RELOCATION_STRIDE),
+                         (160, 1600, 10240, 13762, 16))
+        self.assertEqual((MODULE_MAX_FUNCTIONS, MODULE_MAX_BLOCKS, MODULE_MAX_INSTRUCTIONS,
+                          MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE), (128, 1536, 8192, 12000, 24))
+        self.assertEqual(SELFHOST_LAYOUT["CSTATE"] + 160 * 8, SELFHOST_LAYOUT["CAPBASE"])
+        self.assertEqual(LEGACY_MODULE_LAYOUT["CSTATE"] + 128 * 8, LEGACY_MODULE_LAYOUT["CAPBASE"])
+        self.assertEqual(LEGACY_MODULE_LAYOUT["VBASE"], 536576)
+        self.assertEqual(SELFHOST_LAYOUT["VBASE"], 567296)
+        current = source_program()
+        old = source_program(byte_word_io=True, module_profile=True)
+        for value, fmax, bmax, graph, vbase in ((current, 160, 1600, 848896, 567296),
+                                               (old, 128, 1536, 858368, 536576)):
+            self.assertIn(f"if f != byte(w, 64) or f >= {fmax}:", value)
+            self.assertIn(f"get(w, 80) >= {bmax}".replace("get", "state_get32"), value)
+            self.assertIn(f"while target < {fmax}:", value)
+            self.assertIn(f"byte(w, {graph} + f * {fmax} + target)", value)
+            self.assertIn(f"byte(w, {vbase} + v * 16)", value)
+            # These are independent ASCII/name, SSA, block-name and export
+            # limits. They must not track the number of function records.
+            self.assertIn("if size == 0 or size > 128:", value)
+            self.assertIn("while probes < 2048:", value)
+            self.assertIn("if index != count or count >= 256:", value)
+            self.assertIn("if n >= 128 or byte(w, 32) != 0:", value)
 
     def test_upgrade_refuses_an_unpinned_historical_image_before_execution(self):
         from tools.replay_hia_selfhost_upgrade import upgrade_replay

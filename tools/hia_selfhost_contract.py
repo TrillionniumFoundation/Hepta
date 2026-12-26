@@ -11,14 +11,15 @@ from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND,
-    RELOCATION_STRIDE, MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE)
+    RELOCATION_STRIDE, MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE,
+    SELFHOST_LAYOUT)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
 from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-PROFILE = 'selfhost-core-linux-x86_64-v96-core-json-v9-compact-relocations-capacity10240'
+PROFILE = 'selfhost-core-linux-x86_64-v97-core-json-v9-functions160-blocks1600'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'Makefile',
@@ -2669,7 +2670,8 @@ def support_contract(root=ROOT):
         "compiler_function_observation": {
             "schema": "hepta.hia.compiler-function-observation.v1",
             "workspace_bytes": 1048576, "word_bytes": 8,
-            "function_base": 4096, "function_stride": 320, "maximum_functions": 128,
+            "function_base": SELFHOST_LAYOUT["FBASE"], "function_stride": SELFHOST_LAYOUT["FSTRIDE"],
+            "maximum_functions": MAX_FUNCTIONS,
             "function_count_offset": 1024, "current_function_count_offset": 64,
             "output_end_offset": 56, "error_offset": 40, "output_mode_offset": 232,
             "exports_offset": 640,
@@ -2692,8 +2694,9 @@ def support_contract(root=ROOT):
             "private_relocation_fields": {"position": {"offset": 0, "bits": 32},
                                            "kind": {"offset": 4, "bits": 32},
                                            "target": {"offset": 8, "bits": 64}},
-            "private_relocation_workspace_bytes": [570368, 570368 + MAX_RELOCATIONS * RELOCATION_STRIDE],
-            "acyclic_call_depth_max": 128,
+            "private_relocation_workspace_bytes": [SELFHOST_LAYOUT["FIXBASE"],
+                SELFHOST_LAYOUT["FIXBASE"] + MAX_RELOCATIONS * RELOCATION_STRIDE],
+            "acyclic_call_depth_max": MAX_FUNCTIONS,
             "tail_self_call_additional_frames": 0,
             "resource_graph_parse_rounds_max": 1,
             "resource_graph_queued_replays_per_block_max": 1,
@@ -2701,7 +2704,8 @@ def support_contract(root=ROOT):
             "resource_graph_queue_workspace_start": 926480,
             "resource_graph_queue_workspace_end_exclusive": 928528,
             "formal_origin_value_bytes": [928528, 930576],
-            "formal_origin_block_bytes": [930576, 955152],
+            "formal_origin_block_bytes": [SELFHOST_LAYOUT["BLOCKORIGIN"],
+                SELFHOST_LAYOUT["BLOCKORIGIN"] + MAX_BLOCKS * 16],
             "signature_prepasses": 1,
             "function_name_bytes": 128,
             "explicit_exports": 128,
@@ -2727,16 +2731,20 @@ def support_contract(root=ROOT):
             "block_name_discovery": "source-order label discovery before full semantic parsing; forward/backward exact lookup",
             "block_entry_must_be_first_in_source": False,
             "function_entry_block_index_record_offset": 264,
-            "function_name_resolution": "bounded 128-entry hash filter plus mandatory length and every-source-byte equality",
+            "function_name_resolution": f"bounded {MAX_FUNCTIONS}-entry hash filter plus mandatory length and every-source-byte equality",
             "semantic_call_graph_checked_after_all_names_and_signatures": True,
         },
         "capacity_derivation": {
             "relative_relocations_upper_bound": RELOCATION_UPPER_BOUND,
-            "relative_relocations_workspace_next_region": 858368,
-            "relative_relocations_workspace_slack_bytes": 858368 - 570368 - MAX_RELOCATIONS * RELOCATION_STRIDE,
+            "relative_relocations_workspace_next_region": SELFHOST_LAYOUT["KBASE"],
+            "relative_relocations_workspace_next_region_name": "loan_pending",
+            "relative_relocations_workspace_slack_bytes": SELFHOST_LAYOUT["KBASE"] - SELFHOST_LAYOUT["FIXBASE"] - MAX_RELOCATIONS * RELOCATION_STRIDE,
+            "private_layout": dict(SELFHOST_LAYOUT),
+            "function_count_private_byte_max": MAX_FUNCTIONS,
+            "legacy_module_geometry_changed": False,
             "private_relocation_position_narrowing": "phase-2 writes only after unchanged phase-1 output-capacity check; output capacity remains 1MiB",
             "private_relocation_kind_narrowing": "closed internal kinds 1,2,3,4; target remains full u64",
-            "relative_relocations_formula": "at most 128 public wrapper calls + instructions + two edges per block + one entry jump per function + two calls in the optional shared chain destructor",
+            "relative_relocations_formula": "conservative function-count allowance of 160 for wrappers (actual public export limit remains 128) + instructions + two edges per block + one entry jump per function + two calls in the optional shared chain destructor",
             "canonical_core_bytes_upper_bound": CORE_BYTES_UPPER_BOUND,
             "canonical_core_bytes_formula": "1MiB complete assembly payload +1024 fixed header +1024 per function +1024 per block +512 per instruction; ASCII identifiers require no JSON escaping",
             "canonical_core_byte_budget": 8388608,
