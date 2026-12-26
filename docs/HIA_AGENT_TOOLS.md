@@ -15,7 +15,7 @@
 | record、enum、task | 各自支持的复合 JSON | 展开后经 W4 汇编得到标量 ELF 对象 |
 | large | 大型缓冲区 ABI 模块 | 平坦机器码或指定自举 CLI 的 ELF |
 | mcp | 本地 MCP 标准输入和输出 | 每行一份 JSON-RPC 报文 |
-| rebuild | 17 份按序连接的 HIA 源文件 | 下一代静态工具 ET_EXEC |
+| rebuild | 18 份按序连接的 HIA 源文件 | 下一代静态工具 ET_EXEC |
 
 约束见[记录和枚举](HIA_NOMINAL_IMPORT.md)、[协作任务](HIA_TASK_IMPORT.md)、[多返回值](HIA_FIVE_RESULT.md)与[大模块](HIA_LARGE_BUFFER.md)。同一输入可能满足多个分支的条件，选择直接影响调用约定。当前没有动态代码优化、远程执行或自动选型。
 
@@ -24,7 +24,7 @@
 本地 MCP 客户端的程序路径指向构建并核对过的 `hia-tools`，参数数组为 `["mcp"]`。这个入口可以独立于 hepta-runtime 运行。工具名与 hepta-runtime 的 hia_verify 等有状态作业分开。只支持标准输入输出、单会话、有状态且逐条处理的 JSON-RPC。没有网络监听、主机选择、文件路径、作业提交、执行或自动发布接口。运行时不加载 Python。宿主生成初始构建所用的源码、旧版 MCP 服务和完整 hepta-runtime 仍各有独立的构建及验证范围。
 
 1. 发送 initialize，包含 protocolVersion、capabilities 和 clientInfo。支持 2024-11-05、2025-03-26、2025-06-18 和 2025-11-25，未知版本返回 2025-11-25 供客户端判断。收到回复后发 notifications/initialized。
-2. 用 tools/list 获取四个工具的输入定义。先用空参数调用 hia_guide，把返回的文本解析为 JSON，取 source 和 target 作为下一次调用的 arguments。
+2. 用 tools/list 获取五个工具的输入定义。先用空参数调用 hia_guide，把返回的文本解析为 JSON，取 source 和 target 作为下一次调用的 arguments。
 3. hia_check_assembly 通过真实汇编并检查目标格式来决定是否接受。hia_assemble 对相同输入返回小写十六进制机器码或对象字节。flat 对应缓冲区 ABI，elf 对应 Linux x86-64 可重定位标量对象。语法和目标限制与 CLI 的 flat assemble、elf assemble 相同。
 4. agent 可从上下文提出修改，给 hia_compare_u8 传入两个汇编字符串 baseline 和 candidate。成功后将文本作为 JSON 读取。工具独立汇编两份输入，给出两个 ELF 对象各自的字节数，再按源码比较全部字节输入。使用 hia_guide 返回的源码作为两项参数即可试用。
 5. 采用前还需独立核对机器码、资源和成本。汇编通过不证明业务语义与内存安全。比较工具没有执行、采用或替换当前程序的权限。
@@ -41,6 +41,20 @@
 
 工具只使用已链接的汇编器、语法前端和 HIA 求值器。接口返回 machine_proof 为 false。对象字节数不代表链接后文件大小、延迟或能耗。[有限域模型](../formal/HiaU8Table.lean) 证明从两个已正确求出的结果表判断等价和首个差异的性质，以及本仓仿射示例的代数关系。解析、每条操作的执行语义与机器码仍需单独验证。
 
+### 由 agent 指定机器码
+
+对上述纯字节函数，agent 可直接发出 hia_plan_u8 请求。hia_guide 的 source 和 plan 给出可运行的入门示例。将 source、plan.registers 和 plan.forms 作为三个同级字段发送。
+
+| 参数 | 约定 |
+| --- | --- |
+| source | 一份汇编源码。受上述单个输入的限制 |
+| registers | 先为输入选择寄存器，再按源码顺序为每条定义选择一个。可选 rdx、r8、r9。末次使用和定义在同一条指令上仍视为同时存活。嵌入常量也需要分配 |
+| forms | 每条定义对应一项，顺序与源码一致。常量选 materialize64 或 embedded_only。运算选 register、rhs_simm8 或 rhs_simm32 |
+
+只有加、减、与、或、异或能用常量右操作数。8 位带符号立即数只接受 0 到 127。128 到 255 可用 32 位立即数。embedded_only 要求所有使用位置都能显式内嵌常量。编码器校验每一项，拒绝不一致的方案。工具不会替 agent 改选寄存器或指令。
+
+普通汇编和 Core 语法检查通过后，HIA 将操作数、返回值与显式方案合并为 HIALFV02 帧，交给内置的 HIA 标量编码器。成功响应包含小写十六进制的 Linux x86-64 可重定位 ELF，最多 4096 字节。接口不负责加载、执行、评测或部署。[方案模型](../formal/HiaBytePlan.lean) 证明帧区间、立即数范围和生存期不相交时的寄存器保存性质。操作数语义、末次使用分析和最终机器码要另行检查。
+
 下面的请求在握手后发送。每行一个 JSON 对象，以 LF 结束，源代码换行在 JSON 字符串内转义。
 
 ```json
@@ -54,7 +68,7 @@
 
 ## 初次构建与验证
 
-使用固定源码和项目 Python 的绝对路径 PY。冷构建提供清单和 B3。构建器核对 B3 复编、W2 至 W4、G2 至 G4 和大模块 CLI 的固定点。单独生成的 HIA 链接器接收严格有序的 19 个已知组件，写出 Linux ELF 和内部相对目标。宿主逐字节核对固定适配器、每个组件和所有 40 个外部调用或分支位置，再核对独立工具目录。
+使用固定源码和项目 Python 的绝对路径 PY。冷构建提供清单和 B3。构建器核对 B3 复编、W2 至 W4、G2 至 G4 和大模块 CLI 的固定点。单独生成的 HIA 链接器接收严格有序的 20 个已知组件，写出 Linux ELF 和内部相对目标。宿主逐字节核对固定适配器、每个组件和所有 41 个外部调用或分支位置，再核对独立工具目录。
 
 ```bash
 set -euo pipefail
@@ -87,13 +101,14 @@ umask 077
         agent_stdio_dispatch.hepta core_json_frontend.hepta assembly_v2_frontend.hepta \
         selfhost.hepta assembly_core_frontend.hepta primitive_import.hepta \
         borrowed_import.hepta record_import.hepta enum_import.hepta task_import.hepta \
-        selfhost_five.hepta agent_tools_mcp.hepta agent_u8_table.hepta selfhost_large.hepta
+        selfhost_five.hepta agent_tools_mcp.hepta agent_u8_table.hepta
+        scalar_leaf_immediates_native.hepta selfhost_large.hepta
 ) > "$work/sources.hia"
 env -i PATH= LANG=C "$tool" rebuild < "$work/sources.hia" > "$work/successor"
 cmp "$tool" "$work/successor"
 ```
 
-17 个独立源文件共生成 19 个组件。primitive_import 由普通后端和五返回值后端分别汇编。大模块后端产生独立程序，其固定入口与 G4 主体作为两个相邻区段链接。rebuild 不接受文件路径、预制机器码、目标列表或动态加载选项。每个模块最多 1 MiB，整份输入最多 8 MiB。使用检查过的项目原文，保留文件末尾换行。更换协议布局或入口长度需要版本迁移。
+18 个独立源文件共生成 20 个组件。primitive_import 由普通后端和五返回值后端分别汇编。大模块后端产生独立程序，其固定入口与 G4 主体作为两个相邻区段链接。rebuild 不接受文件路径、预制机器码、目标列表或动态加载选项。每个模块最多 1 MiB，整份输入最多 8 MiB。使用检查过的项目原文，保留文件末尾换行。更换协议布局或入口长度需要版本迁移。
 
 上一代中的 HIA 协调器识别模块边界、检查头部、选择 B3、W4 或 G4，并将每次的结果送入构建帧。ABI 适配器只调用上一代中固定的 HIA 组件。原生链接器同样来自上一代。整个过程不调用 Python、Rust、C 编译器、外部汇编器或链接器。它不会执行刚刚生成的内容。初始种子、用于编写检入源码的生成器、发行资格校验和独立参考解释器仍有宿主依赖。工具自举的结论限于这里的源集合和架构。
 
@@ -109,6 +124,6 @@ pin=$(sha256sum "$manifest" | cut -d' ' -f1)
 lean formal/HiaRebuild.lean
 ```
 
-首次生成 T1、T2、T3 时逐字节比较完整产物。接着在 B3 的 HIA 代码生成规则中将包装函数的栈保留量由 64 字节换成 80 字节。这保留了 16 字节对齐。M1 应只改变 B3。M2 应只再改变 12 个由 B3 生成的组件入口，M3 等于 M2。恢复原文后 R1 保留旧包装，R2 还原全部初始文件字节。每一步都要求完整文件与预期一致才使用它生成下一代。检查器还核对 8 个拒绝样例。
+首次生成 T1、T2、T3 时逐字节比较完整产物。接着在 B3 的 HIA 代码生成规则中将包装函数的栈保留量由 64 字节换成 80 字节。这保留了 16 字节对齐。M1 应只改变 B3。M2 应只再改变 13 个由 B3 生成的组件入口，M3 等于 M2。恢复原文后 R1 保留旧包装，R2 还原全部初始文件字节。每一步都要求完整文件与预期一致才使用它生成下一代。检查器还核对 8 个拒绝样例。
 
 Lean 文件证明给定约束下的帧区间、分段位置和源到组件的计数。代际规律依赖确定性编译和包装规则的简化模型。实际对照采用完整产物和独立固定的修改版编译器摘要。不会由此得到任意源的语义等价、无条件的内存安全或生产部署许可。

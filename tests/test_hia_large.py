@@ -7,6 +7,7 @@ import re
 import signal
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.build_hia_large import MODULE, ROOT, bootstrap, build, run_image
@@ -165,6 +166,18 @@ class LargeAssemblyTests(unittest.TestCase):
                 dirty,_ = compile_stage(self.work,"dirty",self.compiler,raw,workspace_fill=255)
                 self.assertEqual(clean.read_bytes(),dirty.read_bytes())
                 self.refuse(gen(limit+1).encode())
+
+    def test_failure_preserves_owner_status_and_counts(self):
+        receipt = dict(status="QUALIFICATION_FAILED", cleanup={"complete": False},
+                       returncode=3, stderr_hex="64696167", runtime_path="")
+        with patch("tools.build_hia_large.execute", return_value=(receipt, b"out")):
+            with self.assertRaises(ValueError) as raised:
+                run_image(self.work, "example", None, b"source")
+        reason = str(raised.exception)
+        for item in ('"status": "QUALIFICATION_FAILED"', '"cleanup": false',
+                     '"returncode": 3', '"output_bytes": 3', '"stderr_bytes": 4'):
+            self.assertIn(item, reason)
+        self.assertNotIn(receipt["stderr_hex"], reason)
 
     def test_all_six_direct(self):
         for name in ("agent_response_schema","agent_schema","agent_verify_response_schema",

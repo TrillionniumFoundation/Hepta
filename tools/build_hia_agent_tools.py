@@ -27,7 +27,8 @@ from tools.qualify_hia_selfhost_cli import inspect_executable
 
 ORDINARY = ("agent_tools", "agent_tools_link", "agent_tools_rebuild", "native_filter_packer", "agent_stdio_dispatch",
             "core_json_frontend", "assembly_v2_frontend", "assembly_core_frontend",
-            "primitive_import", "borrowed_import", "agent_tools_mcp", "agent_u8_table")
+            "primitive_import", "borrowed_import", "agent_tools_mcp", "agent_u8_table",
+            "scalar_leaf_immediates_native")
 WIDE = ("wide_import", "record_import", "enum_import", "task_import")
 
 

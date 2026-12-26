@@ -12,7 +12,7 @@ def sourcePos : Nat := 4096
 def resultPos : Nat := sourcePos + limit
 def packetPos : Nat := resultPos + limit
 def staging : Nat := packetPos + wire
-def prefixBytes : Nat := 16 + 19*16
+def prefixBytes : Nat := 16 + 20*16
 
 theorem disjoint (inBytes outBytes frameBytes : Nat)
     (a : inBytes ≤ limit) (b : outBytes ≤ limit) (c : frameBytes ≤ wire) :
@@ -21,7 +21,7 @@ theorem disjoint (inBytes outBytes frameBytes : Nat)
   unfold staging packetPos resultPos sourcePos
   omega
 
-theorem record (index : Fin 19) (atByte : Fin 16) :
+theorem record (index : Fin 20) (atByte : Fin 16) :
     16 ≤ 16 + 16*index.val + atByte.val ∧
     16 + 16*index.val + atByte.val < prefixBytes := by
   unfold prefixBytes
@@ -43,20 +43,20 @@ theorem splitLarge (total length : Nat)
     0 < length - 542 ∧ 366 + (length - 542) = length - 176 ∧
     resultPos + 176 + (length - 176) ≤ packetPos ∧
     packetPos + total + 366 + (length - 542) ≤ staging ∧
-    16 + 17*16 + 32 = prefixBytes := by
+    16 + 18*16 + 32 = prefixBytes := by
   unfold prefixBytes at start
   unfold staging packetPos resultPos prefixBytes
   omega
 
 -- The assembly source for slot eight is consumed once and read again for
--- the wide importer in slot nine. Slot seventeen emits two parts.
+-- the wide importer in slot nine. Slot eighteen emits two parts.
 def filesRead (k : Nat) := if k ≤ 9 then k else k - 1
-def partsReady (k : Nat) := if k ≤ 17 then k else k + 1
+def partsReady (k : Nat) := if k ≤ 18 then k else k + 1
 
-theorem schedule (k : Fin 18) :
+theorem schedule (k : Fin 19) :
     filesRead (k.val+1) = filesRead k.val + (if k.val = 9 then 0 else 1) ∧
-    partsReady (k.val+1) = partsReady k.val + (if k.val = 17 then 2 else 1) ∧
-    filesRead 18 = 17 ∧ partsReady 18 = 19 := by
+    partsReady (k.val+1) = partsReady k.val + (if k.val = 18 then 2 else 1) ∧
+    filesRead 19 = 18 ∧ partsReady 19 = 20 := by
   unfold filesRead partsReady
   (repeat' split) <;> omega
 

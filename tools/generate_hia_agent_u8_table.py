@@ -77,7 +77,39 @@ def table(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             i = i + 1
         store(o, 136 + x, byte(w, 528384 + result))
         x = x + 1
-    return 392
+    return frame_data(o, w, index - 1, result, size)
+
+def frame_data(o:mutbuf, w:mutbuf, total:u64, result:u64, size:u64) -> u64:
+    # Keep the 392-byte table first. The following HIALFV02 frame contains
+    # only semantic operands. Agent choices are filled separately by HIA.
+    put(o, 392, 3616485360705554760)
+    put(o, 400, 2)
+    put(o, 408, total)
+    put(o, 416, result)
+    put(o, 424, size)
+    put(o, 432, 0)
+    put(o, 440, 0)
+    put(o, 448, 0)
+    i = 0
+    while i < total:
+        base = 456 + i * 64
+        slot = 524288 + (i + 1) * 32
+        op = get(w, slot + 8)
+        first = get(w, slot + 16)
+        put(o, base, op)
+        put(o, base + 8, 0)
+        put(o, base + 16, choose(op == 1, 0, first))
+        put(o, base + 24, get(w, slot + 24))
+        put(o, base + 32, choose(op == 1, first, 0))
+        put(o, base + 40, 0)
+        put(o, base + 48, 0)
+        put(o, base + 56, 0)
+        i = i + 1
+    i = 0
+    while i < size:
+        store(o, 456 + total * 64 + i, byte(o, 8 + i))
+        i = i + 1
+    return 456 + total * 64 + size
 
 def single(w:mutbuf, node:u64) -> u64:
     if kind(w, node) != 5 or count(w, node) != 1:

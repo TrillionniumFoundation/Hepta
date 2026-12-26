@@ -166,7 +166,7 @@ class AgentToolsTests(unittest.TestCase):
                             for k in INPUTS))
         self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
         self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
-        self.assertEqual(len(self.parts), 19)
+        self.assertEqual(len(self.parts), 20)
         stream = source_stream(sources)
         for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
                        sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
@@ -219,8 +219,9 @@ class AgentToolsTests(unittest.TestCase):
                 call(READY)
                 catalog = call(request(1, "tools/list"))
                 self.assertEqual(catalog["tools"], mcp.descriptions())
-                guide, verify, assemble, compare = [t["name"] for t in catalog["tools"]]
+                guide, verify, assemble, compare, leaf = [t["name"] for t in catalog["tools"]]
                 self.assertEqual(compare, "hia_compare_u8")
+                self.assertEqual(leaf, "hia_plan_u8")
                 example = json.loads(call(tool(2, guide, {}))["content"][0]["text"])
                 args = {k: example[k] for k in ("source", "target")}
                 self.assertFalse(call(tool(3, verify, args))["isError"])
@@ -302,6 +303,89 @@ class AgentToolsTests(unittest.TestCase):
                                  (["mcp"], exact + b" \n", 3), (["mcp", "extra"], b"", 64)):
             response = self.invoke(args, data)
             self.assertEqual((response.returncode, response.stdout, response.stderr), (code,b"",b""))
+
+    def test_mcp_plan_register_and_form_choices(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_scalar_leaf import emit_scalar_leaf, PLAN_SCHEMA_V2, PROFILE_V2
+
+        guide = self.rpc([initialize(), READY, tool(1, "hia_guide", {})])[1]
+        usage = json.loads(guide["result"]["content"][0]["text"])
+        plan = usage["plan"]
+        self.assertEqual(plan["tool"], "hia_plan_u8")
+        rows = []
+
+        def case(source, registers, forms):
+            program = assemble_program(source)
+            ops = program.as_dict()["functions"][0]["blocks"][0]["ops"]
+            names = ["x"] + [op["out"][0]["name"] for op in ops]
+            machine = dict(schema=PLAN_SCHEMA_V2, profile=PROFILE_V2,
+                           core_sha256=program.sha256,
+                           value_registers=dict(zip(names, registers, strict=True)),
+                           constant_forms={}, operation_forms={})
+            for op, name, form in zip(ops, names[1:], forms, strict=True):
+                field = "constant_forms" if op["op"] == "const" else "operation_forms"
+                machine[field][name] = form
+            expected = emit_scalar_leaf(program, machine_plan=machine)
+            rows.append((dict(source=source, registers=registers, forms=forms), expected.object_bytes))
+
+        case(usage["source"], plan["registers"], plan["forms"])
+        for op in ("int.add.wrap", "int.sub.wrap", "bit.and", "bit.or", "bit.xor"):
+            for value, form in ((0, "rhs_simm8"), (127, "rhs_simm8"), (128, "rhs_simm32"),
+                                (255, "rhs_simm32")):
+                src = mcp.EXAMPLE.replace("int.add.wrap", op).replace('":1}', '":%d}' % value)
+                case(src, ["r8", "r9", "rdx"], ["embedded_only", form])
+        case(mcp.EXAMPLE.replace("int.add.wrap", "int.mul.wrap"),
+             ["r9", "rdx", "r8"], ["materialize64", "register"])
+        start = mcp.EXAMPLE.partition("  one:")[0]
+        case(start+"  ret(x)\nend\n", ["rdx"], [])
+        lines = ["  v%d:u8 = bit.not(%s)\n" % (i, "x" if i == 0 else "v%d" % (i-1))
+                 for i in range(64)]
+        case(start+"".join(lines)+"  ret(v63)\nend\n", ["rdx"]+["r8","rdx"]*32, ["register"]*64)
+        replies = self.rpc([initialize(), READY] + [
+            tool(i, plan["tool"], args) for i, (args, _) in enumerate(rows, 1)])[1:]
+        self.assertEqual(len(replies), len(rows))
+        for i, (reply, (_, product)) in enumerate(zip(replies, rows), 1):
+            with self.subTest(i=i):
+                self.assertEqual(reply["id"], i)
+                result = reply["result"]
+                self.assertFalse(result["isError"], result)
+                self.assertEqual(result["content"][0]["text"], product.hex())
+
+    def test_mcp_plan_refusals_leave_session_ready(self):
+        valid = dict(source=mcp.EXAMPLE, registers=["rdx", "r8", "r9"],
+                     forms=["embedded_only", "rhs_simm8"])
+        invalid = [
+            {}, dict(valid, extra=1), dict(valid, source=""), dict(valid, forms="register"),
+            dict(valid, registers=["rdx", "r8", "r8"]),
+            dict(valid, registers=["rdx", "rdx", "r9"]),
+            dict(valid, registers=["rax", "r8", "r9"]),
+            dict(valid, registers=["rdx", "r8", 9]),
+            dict(valid, registers=["rdx", "r8"]),
+            dict(valid, registers=["rdx"], forms=[]),
+            dict(valid, registers=["rdx"]*66, forms=["register"]*65),
+            dict(valid, forms=["register", "rhs_simm8"]),
+            dict(valid, forms=["embedded_only", "embedded_only"]),
+            dict(valid, forms=["embedded_only", "register"]),
+            dict(valid, forms=["embedded_only", "rhs_simm16"]),
+            dict(valid, forms=["materialize64", 1]),
+            dict(valid, source=mcp.EXAMPLE.replace('":1}', '":128}')),
+            dict(valid, source=mcp.EXAMPLE.replace("int.add.wrap", "int.mul.wrap")),
+            dict(valid, source=mcp.EXAMPLE.replace("u8", "u32")),
+            dict(valid, source=mcp.EXAMPLE.replace("x,one", "one,x")),
+        ]
+        args = [valid] + invalid + [valid]
+        replies = self.rpc([initialize(), READY] + [
+            tool(i, "hia_plan_u8", obj) for i, obj in enumerate(args, 1)])[1:]
+        self.assertEqual(len(replies), len(args))
+        for i, reply in enumerate(replies, 1):
+            self.assertEqual(reply["id"], i)
+            if i in (2, 3, 4, 5, 8, 9, 10, 12, 16, 17):
+                self.assertEqual(reply["error"]["code"], -32602, i)
+                self.assertNotIn("result", reply)
+            else:
+                self.assertNotIn("error", reply, i)
+                self.assertEqual(reply["result"]["isError"], 1 < i < len(args), i)
+        self.assertEqual(replies[0]["result"], replies[-1]["result"])
 
     def test_mcp_comparison_and_first_difference(self):
         base = ROOT / "docs/evidence/hia-audit-20261206/mcp-cold-onboarding"

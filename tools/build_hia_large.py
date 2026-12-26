@@ -32,7 +32,14 @@ def run_image(work, label, exe, raw):
     if (receipt["status"]!="OWNED_PROCESS_COMPLETED" or not receipt["cleanup"]["complete"]
             or receipt["returncode"]!=0 or receipt["stderr_hex"] or receipt["runtime_path"]!=""
             or not 0<len(output)<=LIMITS["output_bytes"]):
-        raise ValueError("direct execution failed "+label)
+        # Keep enough evidence to distinguish an owner deadline from a
+        # compiler refusal after the temporary execution directory is gone.
+        details = dict(status=receipt["status"], returncode=receipt["returncode"],
+                       cleanup=receipt["cleanup"]["complete"], output_bytes=len(output),
+                       stderr_bytes=len(receipt["stderr_hex"]) // 2,
+                       empty_path=receipt["runtime_path"] == "")
+        raise ValueError("direct execution failed " + label + " " +
+                         json.dumps(details, sort_keys=True))
     return output
 
 

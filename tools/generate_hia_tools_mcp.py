@@ -27,8 +27,10 @@ SAVED = TABLE + PAIR_MAX
 WORK = SAVED + 4096
 METHODS = ("initialize", "notifications/initialized", "ping", "tools/list", "tools/call")
 KEYS = ("jsonrpc", "method", "id", "params", "name", "arguments", "source", "target",
-        "protocolVersion", "clientInfo", "capabilities", "version", "cursor", "baseline", "candidate")
-NAMES = ("hia_guide", "hia_check_assembly", "hia_assemble", "hia_compare_u8")
+        "protocolVersion", "clientInfo", "capabilities", "version", "cursor", "baseline", "candidate", "registers", "forms")
+NAMES = ("hia_guide", "hia_check_assembly", "hia_assemble", "hia_compare_u8", "hia_plan_u8")
+REGISTERS = ("rdx", "r8", "r9")
+FORMS = ("materialize64", "embedded_only", "register", "rhs_simm8", "rhs_simm32")
 # This is the stateful stdio profile, without the newer stateless extensions.
 PROTOCOLS = (LEGACY_FALLBACK,) + tuple(x for x in VERSIONS if x < LEGACY_FALLBACK)
 EXAMPLE = """hia-asm.v1 hepta.hia.program.v8 increment
@@ -53,7 +55,15 @@ def descriptions():
     pair = dict(type="object", properties={key:dict(type="string", minLength=1, maxLength=PAIR_MAX)
                                             for key in ("baseline", "candidate")},
                 required=["baseline", "candidate"], additionalProperties=False)
-    return [dict(name=n, description=d, inputSchema=(empty, args, args, pair)[i],
+    plan = dict(type="object", properties={
+        "source": pair["properties"]["baseline"],
+        "registers": dict(type="array", minItems=1, maxItems=65,
+                          items=dict(type="string", enum=list(REGISTERS)),
+                          description="Input first, then each SSA definition including embedded constants."),
+        "forms": dict(type="array", maxItems=64, items=dict(type="string", enum=list(FORMS)),
+                      description="One per definition. First two choices for constants, rest for ALU."),
+    }, required=["source", "registers", "forms"], additionalProperties=False)
+    return [dict(name=n, description=d, inputSchema=(empty, args, args, pair, plan)[i],
                  annotations=dict(readOnlyHint=True, destructiveHint=False,
                                   idempotentHint=True, openWorldHint=False))
             for i, (n, d) in enumerate(zip(NAMES, (
@@ -63,6 +73,8 @@ def descriptions():
                 "Compare pure u8 to u8 v8 assembly with the same export for every input. One block, "
                 "up to 64 constants, wrapping add/sub/mul or bit and/or/xor/not, 65536 bytes each. "
                 "Reports Core behavior and object sizes. No machine-code proof or execution.",
+                "Assemble one pure u8 function with your explicit register and instruction choices. "
+                "See hia_guide for an example. Returns Linux x86-64 ELF hex without executing it.",
             )))]
 
 
@@ -88,6 +100,11 @@ def fragments():
              listing=reply(dict(tools=descriptions())),
              guide=reply(result(encode(dict(
                  target="elf", source=EXAMPLE, machine="linux-x86_64",
+                 plan=dict(tool="hia_plan_u8", registers=["rdx", "r8", "r9"],
+                           forms=["embedded_only", "rhs_simm8"],
+                           usage="Send source, registers and forms. Live intervals include last use. "
+                           "Immediate forms require a constant right operand of add/sub/and/or/xor. "
+                           "Use rhs_simm32 for bytes above 127. Embedded constants need only immediate uses."),
                  usage="Send source and target to hia_check_assembly, then hia_assemble. Keep the final newline.",
                  limits=dict(frameBytes=LINE, sourceBytes=MIB, productBytes=MIB),
                  syntax=["hia-asm.v1", "hia-asm.v2"],
@@ -101,7 +118,8 @@ def fragments():
     def text_part(value):
         return encode(value)[1:-1]
 
-    d.update(unsupported=reply(result("Comparison requires one pure u8 export, one block and up to 64 supported operations.", True)),
+    d.update(invalid_plan=reply(result("Invalid register or form plan for this function.", True)),
+             unsupported=reply(result("This tool requires one pure u8 export, one block and up to 64 supported operations.", True)),
              different=reply(result("Comparison requires identical export names.", True)),
              compare_start=d["begin_hex"] + text_part('{"domain":"u8","machine_proof":false,"baseline_bytes":'),
              compare_candidate=text_part(',"candidate_bytes":'),
@@ -129,13 +147,14 @@ def literals():
     return "\n".join(lines)
 
 # On entry the session word is 0 (new), 1 (waiting for initialized) or 2
-# (ready). The phase word can be 1 only inside a synchronous compiler call.
-# Return 0 for silence, 1 for a compiler request, otherwise the reply length.
+# (ready). A synchronous request can call the normal assembler (phase 1)
+# then a leaf producer (phase 2). Reply frames are always longer than 2.
+# Return 0 for silence, 1 or 2 for the next phase, else the reply length.
 ROUTE = """
 def frame(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) < WORK or length(o) < REPLY or length(s) > LINE:
         return 4294967295
-    if get(w, STATE + 24) == 1:
+    if get(w, STATE + 24) == 1 or get(w, STATE + 24) == 2:
         return finish(o, w)
     put(o, 48, NODES)
     put(o, 56, DEPTH)
@@ -212,6 +231,8 @@ def frame(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return emit_guide(o, at)
     if object_at(w, args) == 0:
         return emit_wrong(o, at)
+    if tool == 5:
+        return plan(o, w, args, at)
     if get(w, args + 32) != 2:
         return emit_wrong(o, at)
     if tool == 4:
@@ -287,11 +308,15 @@ def initialize(o:mutbuf, w:mutbuf, p:u64, at:u64) -> u64:
 """
 FINISH = """
 def finish(o:mutbuf, w:mutbuf) -> u64:
+    phase = get(w, STATE + 24)
     put(w, STATE + 24, 0)
     size = get(w, STATE + 32)
     at = get(w, STATE + 40)
     if at > ID_BYTES + 64 or at < 1 or get(w, STATE) != 2:
         return 4294967295
+    if phase == 2:
+        if size == 0 or size > 4096 or get(w, STATE + 48) != 5:
+            return emit_invalid_plan(o, at)
     if size == 0 or size > MIB:
         return emit_rejected(o, at)
     iself = 0
@@ -303,6 +328,8 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
     if iself == 1:
         if size < 64 or match_word(w, PRODUCT + 4, 3) != 65794 or match_word(w, PRODUCT + 16, 4) != 4063233:
             return emit_mismatch(o, at)
+    if get(w, STATE + 48) == 5 and phase == 1:
+        return select_leaf(o, w, at)
     if get(w, STATE + 48) == 4:
         return compare(o, w, at, size)
     if get(w, STATE + 48) == 2:
@@ -316,6 +343,100 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
         at = at + 2
         i = i + 1
     return emit_end_hex(o, at)
+
+def plan(o:mutbuf, w:mutbuf, args:u64, at:u64) -> u64:
+    if get(w, args + 32) != 3:
+        return emit_wrong(o, at)
+    source = lookup(w, args, 7)
+    registers = lookup(w, args, 16)
+    forms = lookup(w, args, 17)
+    if string_at(w, source) == 0 or registers == NONE or forms == NONE:
+        return emit_wrong(o, at)
+    if get(w, registers) != 5 or get(w, forms) != 5:
+        return emit_wrong(o, at)
+    size = get(w, source + 32)
+    start = get(w, source + 24)
+    count = get(w, forms + 32)
+    if size == 0 or size > PAIR_MAX or start + size > STATE:
+        return emit_wrong(o, at)
+    if count > 64 or get(w, registers + 32) != count + 1:
+        return emit_wrong(o, at)
+    reg = get(w, registers + 24)
+    form = get(w, forms + 24)
+    i = 0
+    while i <= count:
+        if reg == NONE:
+            return emit_wrong(o, at)
+        record = 64 + 72 * reg
+        if get(w, record) != 4:
+            return emit_wrong(o, at)
+        tag = register_id(w, get(w, record + 24), get(w, record + 32))
+        if tag == 0:
+            return emit_wrong(o, at)
+        store(w, STATE + 128 + i, choose(tag == 1, 2, tag + 6))
+        reg = get(w, record + 16)
+        if i < count:
+            if form == NONE:
+                return emit_wrong(o, at)
+            item = 64 + 72 * form
+            if get(w, item) != 4:
+                return emit_wrong(o, at)
+            role = form_id(w, get(w, item + 24), get(w, item + 32))
+            if role == 0:
+                return emit_wrong(o, at)
+            store(w, STATE + 256 + i, role)
+            form = get(w, item + 16)
+        i = i + 1
+    transfer(w, start, SOURCE, size)
+    put(w, STATE + 8, size)
+    put(w, STATE + 16, 1)
+    put(w, STATE + 24, 1)
+    put(w, STATE + 32, 0)
+    put(w, STATE + 40, at)
+    put(w, STATE + 48, 5)
+    put(w, STATE + 80, 0)
+    put(w, STATE + 96, count)
+    return 1
+
+def valid_table(w:mutbuf) -> u64:
+    size = get(w, STATE + 80)
+    if size < 457 or size > 4680:
+        return 0
+    namesize = get(w, TABLE)
+    count = get(w, TABLE + 408)
+    if count > 64 or namesize == 0 or namesize > 128:
+        return 0
+    if get(w, TABLE + 392) != 3616485360705554760 or get(w, TABLE + 400) != 2:
+        return 0
+    if get(w, TABLE + 424) != namesize or size != 456 + 64 * count + namesize:
+        return 0
+    return 1
+
+def select_leaf(o:mutbuf, w:mutbuf, at:u64) -> u64:
+    if valid_table(w) != 1:
+        return emit_unsupported(o, at)
+    count = get(w, STATE + 96)
+    if count != get(w, TABLE + 408):
+        return emit_invalid_plan(o, at)
+    put(w, TABLE + 432, byte(w, STATE + 128))
+    i = 0
+    while i < count:
+        base = TABLE + 456 + 64 * i
+        role = byte(w, STATE + 256 + i)
+        if get(w, base) == 1:
+            if role == 0 or role > 2:
+                return emit_invalid_plan(o, at)
+            put(w, base + 40, role - 1)
+        else:
+            if role < 3 or role > 5:
+                return emit_invalid_plan(o, at)
+            put(w, base + 40, role - 3)
+        put(w, base + 8, byte(w, STATE + 129 + i))
+        i = i + 1
+    put(w, STATE + 24, 2)
+    put(w, STATE + 32, 0)
+    put(w, STATE + 104, get(w, STATE + 80) - 392)
+    return 2
 
 def transfer(w:mutbuf, start:u64, dest:u64, size:u64) -> u64:
     i = 0
@@ -345,7 +466,7 @@ def decimal(o:mutbuf, at:u64, n:u64) -> u64:
     return at
 
 def compare(o:mutbuf, w:mutbuf, at:u64, size:u64) -> u64:
-    if get(w, STATE + 80) != 392:
+    if valid_table(w) != 1:
         return emit_unsupported(o, at)
     if get(w, STATE + 64) == 0:
         second_size = get(w, STATE + 56)
@@ -408,6 +529,7 @@ def source_program():
         body = body.replace(name, str(value))
     return "\n".join((body, comparison_table("method_id", METHODS), comparison_table("key_id", KEYS),
                       comparison_table("tool_id", NAMES), comparison_table("target_id", ("flat", "elf")),
+                      comparison_table("register_id", REGISTERS), comparison_table("form_id", FORMS),
                       comparison_table("protocol_id", PROTOCOLS), literals(), mcp_line_json_decoder()))
 
 
@@ -506,6 +628,8 @@ def template():
     emit("4c 89 e7 4c 89 ee")
     output(out, REPLY, arena, WORK)
     call("agent_tools_mcp")
+    emit("83 f8 02")
+    jump("0f 84", "leaf")
     emit("83 f8 01")
     jump("0f 85", "reply")
     # A pending HIA request can only expand the submitted assembly and call
@@ -535,7 +659,7 @@ def template():
     emit("49 83 bc 24")
     word(arena + STATE + 48)
     emit("04")
-    jump("0f 85", "route")
+    jump("0f 82", "route")
     emit("89 c6")
     bounded()
     clear(scratch)
@@ -558,6 +682,23 @@ def template():
     word(arena + STATE + 80)
     # The size is initialized to zero by HIA before each request.
     mark("refused")
+    jump("e9", "route")
+
+    # Request type 2 passes exactly the checked record span to the
+    # resident HIA encoder. No submitted bytes can be a call address.
+    mark("leaf")
+    emit("49 8d bc 24")
+    word(arena + TABLE + 392)
+    emit("49 8b b4 24")
+    word(arena + STATE + 104)
+    emit("48 81 fe")
+    word(4288)
+    jump("0f 87", "refused")
+    bounded()
+    output(arena + PRODUCT, 4096, scratch, 4096)
+    call("scalar_leaf_immediates_native")
+    emit("89 c0 49 89 84 24")
+    word(arena + STATE + 32)
     jump("e9", "route")
 
     mark("reply")
