@@ -11,7 +11,7 @@ inductive Session where
   deriving DecidableEq
 
 inductive Event where
-  | beginSession | initialized | verify | assemble | other
+  | beginSession | initialized | verify | assemble | compareByte | other
   deriving DecidableEq, BEq
 
 open Session Event
@@ -22,7 +22,7 @@ def step : Session → Event → Session
   | s, _ => s
 
 def active (s : Session) (e : Event) : Bool :=
-  decide (s = ready ∧ (e = verify ∨ e = assemble))
+  decide (s = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte))
 
 -- Proof over chronological traces, by induction on the reversed history.
 theorem activatedRev (xs : List Event) :
@@ -51,9 +51,9 @@ theorem activatedRev (xs : List Event) :
 def consume (xs : List Event) := xs.foldl step start
 
 theorem compileRequiresHandshake (xs : List Event) (e : Event) (h : active (consume xs) e = true) :
-    (e = verify ∨ e = assemble) ∧
+    (e = verify ∨ e = assemble ∨ e = compareByte) ∧
     ∃ pre post, xs = pre ++ initialized :: post ∧ beginSession ∈ pre := by
-  have hs : consume xs = ready ∧ (e = verify ∨ e = assemble) := by
+  have hs : consume xs = ready ∧ (e = verify ∨ e = assemble ∨ e = compareByte) := by
     simpa [active] using h
   have trace := (activatedRev xs.reverse).2
   rw [List.reverse_reverse] at trace
@@ -63,15 +63,19 @@ def mib : Nat := 1048576
 def state : Nat := 3*mib
 def source : Nat := state + 4096
 def product : Nat := source + mib
-def work : Nat := product + mib
+def secondInput : Nat := product + mib
+def table : Nat := secondInput + 65536
+def saved : Nat := table + 65536
+def work : Nat := saved + 4096
 def reply : Nat := 2*mib + 8192
 
 theorem memory (nodes wire n : Nat) (hn : nodes ≤ 8192) (hw : wire ≤ 2*mib)
     (hp : n ≤ mib) :
-    64 + nodes*72 + wire ≤ state ∧ state + 56 ≤ source ∧
-    source + n ≤ product ∧ product + n ≤ work ∧
-    2*mib + reply + work + 2*mib + 65536 < 2^31 := by
-  unfold work product source state reply
+    64 + nodes*72 + wire ≤ state ∧ state + 96 ≤ source ∧
+    source + n ≤ product ∧ product + n ≤ secondInput ∧
+    secondInput + 65536 ≤ table ∧ table + 65536 ≤ saved ∧ saved + 392 ≤ work ∧
+    2*mib + reply + work + 2*mib + 262144 + 65536 < 2^31 := by
+  unfold work saved table secondInput product source state reply
   unfold mib at *
   omega
 

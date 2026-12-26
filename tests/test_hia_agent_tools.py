@@ -166,7 +166,7 @@ class AgentToolsTests(unittest.TestCase):
                             for k in INPUTS))
         self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
         self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
-        self.assertEqual(len(self.parts), 18)
+        self.assertEqual(len(self.parts), 19)
         stream = source_stream(sources)
         for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
                        sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
@@ -219,7 +219,8 @@ class AgentToolsTests(unittest.TestCase):
                 call(READY)
                 catalog = call(request(1, "tools/list"))
                 self.assertEqual(catalog["tools"], mcp.descriptions())
-                guide, verify, assemble = [t["name"] for t in catalog["tools"]]
+                guide, verify, assemble, compare = [t["name"] for t in catalog["tools"]]
+                self.assertEqual(compare, "hia_compare_u8")
                 example = json.loads(call(tool(2, guide, {}))["content"][0]["text"])
                 args = {k: example[k] for k in ("source", "target")}
                 self.assertFalse(call(tool(3, verify, args))["isError"])
@@ -301,6 +302,94 @@ class AgentToolsTests(unittest.TestCase):
                                  (["mcp"], exact + b" \n", 3), (["mcp", "extra"], b"", 64)):
             response = self.invoke(args, data)
             self.assertEqual((response.returncode, response.stdout, response.stderr), (code,b"",b""))
+
+    def test_mcp_comparison_and_first_difference(self):
+        base = ROOT / "docs/evidence/hia-audit-20261206/mcp-cold-onboarding"
+        source = (base / "baseline.hepta").read_text()
+        shorter = source.replace("  twice:u8 = int.add.wrap(x,x)", '  three:u8 = const() {"value":3}')
+        shorter = shorter.replace("int.add.wrap(twice,x)", "int.mul.wrap(x,three)")
+        args = [source, (base / "candidate.hepta").read_text(),
+                (base / "negative.hepta").read_text(), shorter]
+        messages = [initialize(), READY] + [tool(i+1, "hia_compare_u8", dict(
+            baseline=source, candidate=other)) for i,other in enumerate(args)]
+        observations = self.rpc(messages)[1:]
+        self.assertEqual(len(observations), 4)
+        for i, (row, text) in enumerate(zip(observations,args)):
+            self.assertEqual(row["id"], i+1)
+            self.assertFalse(row["result"]["isError"])
+            data = json.loads(row["result"]["content"][0]["text"])
+            self.assertFalse(data["machine_proof"])
+            self.assertEqual((data["domain"], data["baseline_bytes"]), ("u8",848))
+            self.assertEqual(data["candidate_bytes"], len(self.get(["elf","assemble"],text.encode())))
+            if i == 2:
+                self.assertEqual((data["status"], data["checked"]), ("refuted",1))
+                self.assertEqual(data["counterexample"], {"input":0,"baseline":1,"candidate":2})
+            else:
+                self.assertEqual((data["status"], data["checked"]), ("equivalent",256))
+                self.assertNotIn("counterexample", data)
+
+    def test_mcp_u8_ops_and_boundaries(self):
+        front = mcp.EXAMPLE.split("  one:")[0]
+
+        def fn(body, name):
+            return front + body + "  ret(" + name + ")\nend\n"
+
+        identity = fn("", "x")
+        zero = fn('  z:u8 = const() {"value":0}\n', "z")
+        # (x | ~x) xor (x & ~x) is all ones. Two's complement subtraction
+        # of 255, then addition of 255, gives identity for all byte inputs.
+        alternate = fn("""  nx:u8 = bit.not(x)
+  ones:u8 = bit.or(x,nx)
+  z:u8 = bit.and(x,nx)
+  m:u8 = bit.xor(ones,z)
+  t:u8 = int.sub.wrap(x,m)
+  r:u8 = int.add.wrap(t,m)
+""", "r")
+        last = fn("""  one:u8 = const() {"value":1}
+  next:u8 = int.add.wrap(x,one)
+  shifted:u8 = bit.not(next)
+  a:u8 = bit.and(x,shifted)
+  mask:u8 = const() {"value":128}
+  h:u8 = bit.and(a,mask)
+""", "h")
+        # The high bit changes from one to zero only on 255 -> 0.
+        def chain(n):
+            body, prev = "", "x"
+            for i in range(n):
+                body += f"  a{i}:u8 = bit.not({prev})\n"
+                prev = f"a{i}"
+            return fn(body, prev)
+
+        good = [(identity,alternate), (zero,last), (identity,chain(64))]
+        invalid = [(identity,identity.replace("inc","other")), (identity,chain(65)),
+                   (identity.replace("u8","u32"),identity), (identity,"x"),
+                   (identity,identity.replace("u8","u32"))]
+        cases = good+invalid+[(identity,alternate)]
+        replies = self.rpc([initialize(), READY] + [
+            tool(i+1,"hia_compare_u8",dict(baseline=a,candidate=b))
+            for i,(a,b) in enumerate(cases)])[1:]
+        self.assertEqual(len(replies), len(cases))
+        for i, row in enumerate(replies):
+            self.assertEqual(row["id"], i+1)
+            refusal = len(good) <= i < len(good)+len(invalid)
+            self.assertEqual(row["result"]["isError"], refusal)
+            if not refusal:
+                data = json.loads(row["result"]["content"][0]["text"])
+                self.assertEqual(data["checked"],256)
+                if i == 1:
+                    self.assertEqual(data["status"], "refuted")
+                    self.assertEqual(data["counterexample"], dict(input=255,baseline=0,candidate=128))
+                else:
+                    self.assertEqual(data["status"], "equivalent")
+
+    def test_mcp_compare_request_bounds(self):
+        compare = "hia_compare_u8"
+        missing = {"baseline":mcp.EXAMPLE}
+        too_long = {"baseline":" "*65537,"candidate":mcp.EXAMPLE}
+        excess = dict(too_long, extra=True)
+        self.assertEqual([r["error"]["code"] for r in self.rpc(
+            [initialize(),READY,tool(1,compare,missing),tool(2,compare,too_long),tool(3,compare,excess)]
+        )[1:]], [-32602]*3)
 
     def test_unqualified(self):
         cold = self.work / "empty.json"

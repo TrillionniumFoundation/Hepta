@@ -26,7 +26,7 @@ SLOTS = (
     "agent_tools", "agent_tools_link", "agent_tools_rebuild", "agent_stdio_dispatch",
     "core_json_frontend", "assembly_v2_frontend", "selfhost", "assembly_core_frontend",
     "primitive_import", "wide_import", "borrowed_import", "record_import", "enum_import",
-    "task_import", "selfhost_five", "agent_tools_mcp", "large_entry", "selfhost_large",
+    "task_import", "selfhost_five", "agent_tools_mcp", "agent_u8_table", "large_entry", "selfhost_large",
 )
 INPUTS = tuple(name for name in SLOTS if name not in ("wide_import", "large_entry"))
 V9 = {"selfhost", "selfhost_five", "selfhost_large", "selfhost_exec", "assembly_core_frontend", "assembly_v2_frontend"}
@@ -156,9 +156,17 @@ def boundary(s:readbuf, start:u64) -> u64:
 
 def check(s:readbuf, at:u64, index:u64) -> u64:
 """
-    for i, name in enumerate(STEPS):
-        body += check_heading(i, source_name(name))
-    body += "    return 0\n\ndef executable(o:mutbuf) -> u64:\n"
+    # Split the per-source checks into small functions. Keep each group's
+    # exact original order and indices, including the reused source.
+    groups = ""
+    for base in range(0, len(STEPS), 6):
+        stop = min(len(STEPS), base + 6)
+        body += f"    if index < {stop}:\n        return group{base}(s, at, index)\n"
+        groups += f"\ndef group{base}(s:readbuf, at:u64, index:u64) -> u64:\n"
+        for i in range(base, stop):
+            groups += check_heading(i, source_name(STEPS[i]))
+        groups += "    return 0\n"
+    body += "    return 0\n" + groups + "\ndef executable(o:mutbuf) -> u64:\n"
     raw = heading("selfhost_exec")
     for i in range(0, len(raw), 8):
         chunk = raw[i:i+8]

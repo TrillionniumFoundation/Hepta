@@ -20,11 +20,15 @@ LINE, REPLY = 2*MIB, 2*MIB + 8192
 NODES, DEPTH, ID_BYTES = 8192, 64, 1024
 STATE = 3*MIB  # past 64 + 72*NODES + LINE bytes of wire arena
 SOURCE, PRODUCT = STATE + 4096, STATE + 4096 + MIB
-WORK = PRODUCT + MIB
+PAIR_MAX = 65536
+SECOND = PRODUCT + MIB
+TABLE = SECOND + PAIR_MAX
+SAVED = TABLE + PAIR_MAX
+WORK = SAVED + 4096
 METHODS = ("initialize", "notifications/initialized", "ping", "tools/list", "tools/call")
 KEYS = ("jsonrpc", "method", "id", "params", "name", "arguments", "source", "target",
-        "protocolVersion", "clientInfo", "capabilities", "version", "cursor")
-NAMES = ("hia_guide", "hia_check_assembly", "hia_assemble")
+        "protocolVersion", "clientInfo", "capabilities", "version", "cursor", "baseline", "candidate")
+NAMES = ("hia_guide", "hia_check_assembly", "hia_assemble", "hia_compare_u8")
 # This is the stateful stdio profile, without the newer stateless extensions.
 PROTOCOLS = (LEGACY_FALLBACK,) + tuple(x for x in VERSIONS if x < LEGACY_FALLBACK)
 EXAMPLE = """hia-asm.v1 hepta.hia.program.v8 increment
@@ -46,13 +50,19 @@ def descriptions():
                        description="elf for exported scalar functions, flat for the buffer ABI."),
     }, required=["source", "target"], additionalProperties=False)
     empty = dict(type="object", properties={}, additionalProperties=False)
-    return [dict(name=n, description=d, inputSchema=empty if i == 0 else args,
+    pair = dict(type="object", properties={key:dict(type="string", minLength=1, maxLength=PAIR_MAX)
+                                            for key in ("baseline", "candidate")},
+                required=["baseline", "candidate"], additionalProperties=False)
+    return [dict(name=n, description=d, inputSchema=(empty, args, args, pair)[i],
                  annotations=dict(readOnlyHint=True, destructiveHint=False,
                                   idempotentHint=True, openWorldHint=False))
             for i, (n, d) in enumerate(zip(NAMES, (
                 "Get the HIA assembly contract and a complete example that can be assembled.",
                 "Check a source module and its target using native assembly. No bytes are run.",
                 "Return assembled Linux x86-64 bytes as lowercase hexadecimal text. No execution.",
+                "Compare pure u8 to u8 v8 assembly with the same export for every input. One block, "
+                "up to 64 constants, wrapping add/sub/mul or bit and/or/xor/not, 65536 bytes each. "
+                "Reports Core behavior and object sizes. No machine-code proof or execution.",
             )))]
 
 
@@ -88,6 +98,18 @@ def fragments():
              mismatch=reply(result("The emitted object does not match the requested target.", True)),
              begin_hex=',"result":{"content":[{"type":"text","text":"',
              end_hex='"}],"isError":false}}\n')
+    def text_part(value):
+        return encode(value)[1:-1]
+
+    d.update(unsupported=reply(result("Comparison requires one pure u8 export, one block and up to 64 supported operations.", True)),
+             different=reply(result("Comparison requires identical export names.", True)),
+             compare_start=d["begin_hex"] + text_part('{"domain":"u8","machine_proof":false,"baseline_bytes":'),
+             compare_candidate=text_part(',"candidate_bytes":'),
+             compare_positive=text_part(',"status":"equivalent","checked":256}'),
+             compare_negative=text_part(',"status":"refuted","checked":'),
+             compare_x=text_part(',"counterexample":{"input":'),
+             compare_expected=text_part(',"baseline":'),
+             compare_actual=text_part(',"candidate":'), compare_end="}}")
     for i, version in enumerate(PROTOCOLS, 1):
         d[f"init{i}"] = reply(dict(protocolVersion=version, capabilities=dict(tools=dict(listChanged=False)),
                                    serverInfo=dict(name="hia-tools", version="1.0.0")))
@@ -192,6 +214,32 @@ def frame(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return emit_wrong(o, at)
     if get(w, args + 32) != 2:
         return emit_wrong(o, at)
+    if tool == 4:
+        before = lookup(w, args, 14)
+        after = lookup(w, args, 15)
+        if string_at(w, before) == 0 or string_at(w, after) == 0:
+            return emit_wrong(o, at)
+        left = get(w, before + 32)
+        right = get(w, after + 32)
+        begin = get(w, before + 24)
+        end = get(w, after + 24)
+        if left == 0 or right == 0 or left > PAIR_MAX or right > PAIR_MAX:
+            return emit_wrong(o, at)
+        if begin + left > STATE or end + right > STATE:
+            return emit_wrong(o, at)
+        transfer(w, begin, SOURCE, left)
+        transfer(w, end, SECOND, right)
+        put(w, STATE + 8, left)
+        put(w, STATE + 16, 1)
+        put(w, STATE + 24, 1)
+        put(w, STATE + 32, 0)
+        put(w, STATE + 40, at)
+        put(w, STATE + 48, 4)
+        put(w, STATE + 56, right)
+        put(w, STATE + 64, 0)
+        put(w, STATE + 72, 0)
+        put(w, STATE + 80, 0)
+        return 1
     source = lookup(w, args, 7)
     target = lookup(w, args, 8)
     if string_at(w, source) == 0 or string_at(w, target) == 0:
@@ -255,6 +303,8 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
     if iself == 1:
         if size < 64 or match_word(w, PRODUCT + 4, 3) != 65794 or match_word(w, PRODUCT + 16, 4) != 4063233:
             return emit_mismatch(o, at)
+    if get(w, STATE + 48) == 4:
+        return compare(o, w, at, size)
     if get(w, STATE + 48) == 2:
         return emit_verified(o, at)
     at = emit_begin_hex(o, at)
@@ -265,6 +315,77 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
         store(o, at + 1, digit(value & 15))
         at = at + 2
         i = i + 1
+    return emit_end_hex(o, at)
+
+def transfer(w:mutbuf, start:u64, dest:u64, size:u64) -> u64:
+    i = 0
+    while i < size:
+        store(w, dest + i, byte(w, start + i))
+        i = i + 1
+    return 0
+
+def decimal(o:mutbuf, at:u64, n:u64) -> u64:
+    remaining = 7
+    started = 0
+    while remaining > 0:
+        remaining = remaining - 1
+        place = 1
+        i = 0
+        while i < remaining:
+            place = place * 10
+            i = i + 1
+        numeral = 0
+        while n >= place:
+            n = n - place
+            numeral = numeral + 1
+        if numeral > 0 or started == 1 or remaining == 0:
+            store(o, at, 48 + numeral)
+            started = 1
+            at = at + 1
+    return at
+
+def compare(o:mutbuf, w:mutbuf, at:u64, size:u64) -> u64:
+    if get(w, STATE + 80) != 392:
+        return emit_unsupported(o, at)
+    if get(w, STATE + 64) == 0:
+        second_size = get(w, STATE + 56)
+        if second_size < 1 or second_size > PAIR_MAX:
+            return emit_wrong(o, at)
+        transfer(w, TABLE, SAVED, 392)
+        transfer(w, SECOND, SOURCE, second_size)
+        put(w, STATE + 8, second_size)
+        put(w, STATE + 24, 1)
+        put(w, STATE + 32, 0)
+        put(w, STATE + 64, 1)
+        put(w, STATE + 72, size)
+        put(w, STATE + 80, 0)
+        return 1
+    i = 0
+    while i < 136:
+        if byte(w, SAVED + i) != byte(w, TABLE + i):
+            return emit_different(o, at)
+        i = i + 1
+    at = emit_compare_start(o, at)
+    at = decimal(o, at, get(w, STATE + 72))
+    at = emit_compare_candidate(o, at)
+    at = decimal(o, at, size)
+    x = 0
+    while x < 256:
+        expected = byte(w, SAVED + 136 + x)
+        actual = byte(w, TABLE + 136 + x)
+        if expected != actual:
+            at = emit_compare_negative(o, at)
+            at = decimal(o, at, x + 1)
+            at = emit_compare_x(o, at)
+            at = decimal(o, at, x)
+            at = emit_compare_expected(o, at)
+            at = decimal(o, at, expected)
+            at = emit_compare_actual(o, at)
+            at = decimal(o, at, actual)
+            at = emit_compare_end(o, at)
+            return emit_end_hex(o, at)
+        x = x + 1
+    at = emit_compare_positive(o, at)
     return emit_end_hex(o, at)
 
 def digit(value:u64) -> u64:
@@ -282,7 +403,8 @@ def source_program():
     body = route + FINISH + WIRE_HELPERS
     for name, value in dict(WORK=WORK, REPLY=REPLY, LINE=LINE, STATE=STATE,
                             DEPTH=DEPTH, NODES=NODES, ID_BYTES=ID_BYTES,
-                            MIB=MIB, SOURCE=SOURCE, PRODUCT=PRODUCT, NONE=2**64-1).items():
+                            MIB=MIB, SOURCE=SOURCE, PRODUCT=PRODUCT,
+                            PAIR_MAX=PAIR_MAX, SECOND=SECOND, TABLE=TABLE, SAVED=SAVED, NONE=2**64-1).items():
         body = body.replace(name, str(value))
     return "\n".join((body, comparison_table("method_id", METHODS), comparison_table("key_id", KEYS),
                       comparison_table("tool_id", NAMES), comparison_table("target_id", ("flat", "elf")),
@@ -300,7 +422,8 @@ def template():
     arena = out + REPLY
     expanded = arena + WORK
     scratch = expanded + MIB
-    block = scratch + MIB
+    core = scratch + MIB
+    block = core + 262144
     block_size = 65536
     code, labels, fixups, calls = bytearray(176), {}, [], {}
 
@@ -394,6 +517,8 @@ def template():
     bounded()
     output(expanded, MIB, scratch, MIB)
     call("assembly_v2_frontend")
+    emit("89 c0 49 89 84 24")
+    word(arena + STATE + 88)
     emit("89 c6")
     bounded()
     clear(scratch)
@@ -404,6 +529,33 @@ def template():
     call("selfhost")
     emit("89 c0 49 89 84 24")
     word(arena + STATE + 32)
+    # The comparison profile needs a syntax-derived table in addition to
+    # compiler acceptance. Never execute the returned object. Reading the
+    # expanded source again avoids a second interpretation of v2 sugar.
+    emit("49 83 bc 24")
+    word(arena + STATE + 48)
+    emit("04")
+    jump("0f 85", "route")
+    emit("89 c6")
+    bounded()
+    clear(scratch)
+    emit("49 8d bc 24")
+    word(expanded)
+    emit("49 8b b4 24")
+    word(arena + STATE + 88)
+    bounded()
+    output(core, 262144, scratch, MIB)
+    call("assembly_core_frontend")
+    emit("89 c6 81 fe")
+    word(262144)
+    jump("0f 87", "refused")
+    bounded()
+    emit("49 8d bc 24")
+    word(core)
+    output(arena + TABLE, PAIR_MAX, scratch, MIB)
+    call("agent_u8_table")
+    emit("89 c0 49 89 84 24")
+    word(arena + STATE + 80)
     # The size is initialized to zero by HIA before each request.
     mark("refused")
     jump("e9", "route")

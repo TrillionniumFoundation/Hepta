@@ -21,6 +21,7 @@ from tools.generate_hia_agent_rebuild import (
 )
 from tools.generate_hia_native_filter import template as syntax_template
 from tools import generate_hia_tools_mcp as mcp
+from tools.generate_hia_agent_u8_table import comparison_document
 
 
 BOOT = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap"
@@ -260,6 +261,7 @@ def author():
                          ("agent_tools_rebuild", coordinator(MAGIC)),
                          ("agent_tools_mcp", mcp.source_program())):
         yield BOOT / (name + ".hepta"), render_assembly(document(source, name)).encode()
+    yield BOOT / "agent_u8_table.hepta", render_assembly(comparison_document()).encode()
 
 
 if __name__ == "__main__":
