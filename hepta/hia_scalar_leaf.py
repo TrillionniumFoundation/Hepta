@@ -28,6 +28,9 @@ PROFILE = "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"
 PLAN_SCHEMA_V2 = "hepta.hia.scalar-leaf-plan.v2"
 PROFILE_V2 = "hepta.hia.pure-u8-sysv-leaf.x86_64.v2"
 INSTRUCTION_PROFILE_V2 = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
+PLAN_SCHEMA_V3 = "hepta.hia.scalar-leaf-plan.v3"
+PROFILE_V3 = "hepta.hia.pure-u8-sysv-scaled-leaf.x86_64.v3"
+INSTRUCTION_PROFILE_V3 = "hia.safe-core.pure-u8-scalar-leaf.scaled-address.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 VALUE_REGISTERS = ("r8", "r9", "rdx")
 OPERATIONS = frozenset({"const", "int.add.wrap", "int.sub.wrap", "int.mul.wrap",
@@ -100,6 +103,8 @@ def _plan(checked, supplied, block):
     except HIAProgramRejected as exc:
         raise ScalarLeafRejected("E_HIA_SCALAR_LEAF: bounded plain JSON plan required") from exc
     require(type(plan) is dict, "leaf plan must be a plain JSON object")
+    if plan.get("schema") == PLAN_SCHEMA_V3:
+        return _scaled_address_plan(checked, plan, block)
     version2 = plan.get("schema") == PLAN_SCHEMA_V2
     fields = {"schema", "profile", "core_sha256", "value_registers"}
     if version2:
@@ -163,6 +168,34 @@ def _instruction_choices(plan, block):
                             "every embedded constant use must be an explicitly selected immediate RHS")
 
 
+def _scaled_address_plan(checked, plan, block):
+    """The agent supplies the whole affine instruction; no Core pattern search."""
+    require(set(plan) == {"schema", "profile", "core_sha256", "entry", "lea", "return"},
+            "v3 requires the complete entry, scaled-address and return plan")
+    require(plan["schema"] == PLAN_SCHEMA_V3 and plan["profile"] == PROFILE_V3 and
+            plan["core_sha256"] == checked.sha256, "v3 profile or Core identity differs")
+    entry, operation, result = plan["entry"], plan["lea"], plan["return"]
+    require(type(entry) is dict and set(entry) == {"value", "register", "word_bits"} and
+            entry["value"] == block["params"][0]["name"] and entry["register"] == "rdi" and
+            type(entry["word_bits"]) is int and entry["word_bits"] == 64,
+            "v3 entry is the arbitrary full RDI word for the single u8 Core parameter")
+    require(type(operation) is dict and set(operation) == {
+            "width", "destination", "base", "index", "scale", "displacement", "displacement_bits"},
+            "v3 LEA needs every fixed-width addressing choice")
+    require(type(operation["width"]) is int and operation["width"] == 64 and
+            operation["destination"] == "rax" and operation["base"] == operation["index"] == "rdi" and
+            type(operation["scale"]) is int and operation["scale"] in (1, 2, 4, 8) and
+            type(operation["displacement"]) is int and -128 <= operation["displacement"] <= 127 and
+            type(operation["displacement_bits"]) is int and operation["displacement_bits"] == 8,
+            "v3 only admits RAX = RDI + RDI*{1,2,4,8} + signed disp8 in 64 bits")
+    require(type(result) is dict and set(result) == {"value", "register", "normalization", "result_bits"} and
+            result["value"] == block["term"]["values"][0] and result["register"] == "rax" and
+            result["normalization"] == "movzx_eax_al" and
+            type(result["result_bits"]) is int and result["result_bits"] == 8,
+            "v3 requires full RAX normalization from AL before RET")
+    return plan
+
+
 @dataclass(frozen=True)
 class ScalarLeafMachine:
     object_bytes: bytes
@@ -177,6 +210,23 @@ class ScalarLeafMachine:
     scalar_instruction_profile: str | None = None
 
 
+def _emit_scaled_address_leaf(checked, fn, plan, identity):
+    """Encode the explicit three-instruction plan; equivalence is not assumed."""
+    operation = plan["lea"]
+    sib = ((1, 2, 4, 8).index(operation["scale"]) << 6) | (7 << 3) | 7
+    # REX.W; LEA RAX,[RDI+RDI*scale+disp8]; MOVZX EAX,AL; RET.
+    # This code does not modify or select any ordinary Code encoder policy.
+    text = bytes((0x48, 0x8d, 0x44, sib, operation["displacement"] & 255,
+                  0x0f, 0xb6, 0xc0, 0xc3))
+    obj = write_elf_object(text, [{"name": fn["name"], "offset": 0,
+                                 "size": len(text), "global": True}], [])
+    _hosted_producer()
+    require(identity == _implementation_hash(), "leaf producer source changed during emission")
+    return ScalarLeafMachine(obj, text, checked.sha256, checked.input_sha256,
+        json.dumps(plan, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+        identity, fn["name"], profile=PROFILE_V3, scalar_instruction_profile=INSTRUCTION_PROFILE_V3)
+
+
 def emit_scalar_leaf(program, *, machine_plan):
     """Emit one explicitly assigned, relocation-free function; no proof claim."""
     _hosted_producer()
@@ -184,6 +234,8 @@ def emit_scalar_leaf(program, *, machine_plan):
     fn, block = _scope(checked)
     plan = _plan(checked, machine_plan, block)
     identity = _implementation_hash()
+    if plan["schema"] == PLAN_SCHEMA_V3:
+        return _emit_scaled_address_leaf(checked, fn, plan, identity)
     registers = plan["value_registers"]
     version2 = plan["schema"] == PLAN_SCHEMA_V2
     constants = {op["out"][0]["name"]: op["attrs"]["value"] for op in block["ops"] if op["op"] == "const"}
@@ -317,4 +369,9 @@ def build_verified_scalar_leaf(program, output, *, machine_plan, linker="ld", ti
     if image.scalar_instruction_profile is not None:
         report["scalar_instruction_profile"] = image.scalar_instruction_profile
         report["claims"]["explicit_complete_instruction_plan"] = True
+    if image.profile == PROFILE_V3:
+        report["schema"] = "hepta.hia.scalar-leaf-build.v3"
+        report["claims"]["explicit_complete_register_plan"] = False
+        report["claims"]["explicit_complete_entry_instruction_and_return_plan"] = True
+        report["claims"]["source_ssa_intermediates_materialized"] = False
     return report

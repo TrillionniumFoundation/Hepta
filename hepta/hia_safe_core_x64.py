@@ -27,8 +27,29 @@ class Instruction:
     size: int
 
 
+def _decode_scaled_leaf(data):
+    """Independent bytes-only grammar for one explicit nine-byte scalar leaf.
+
+    This parser imports no plan or producer. SIB scale/index/base and signed
+    displacement are read from the final image. No memory operation is admitted.
+    """
+    require(len(data) == 9, "scaled leaf requires exactly three complete instructions")
+    rex, opcode, modrm, sib = data[:4]
+    require(rex == 0x48 and opcode == 0x8d, "scaled leaf requires exactly 64-bit LEA")
+    mode, destination, address = modrm >> 6, (modrm >> 3) & 7, modrm & 7
+    require(mode == 1 and destination == 0 and address == 4,
+            "scaled leaf requires RAX and a SIB with signed disp8")
+    scale, index, base = 1 << (sib >> 6), (sib >> 3) & 7, sib & 7
+    require(index == base == 7, "scaled leaf only reads the full RDI input")
+    displacement = int.from_bytes(data[4:5], "little", signed=True)
+    require(data[5:8] == b"\x0f\xb6\xc0" and data[8] == 0xc3,
+            "scaled leaf requires MOVZX EAX,AL followed by RET")
+    return {0: Instruction("lea_scaled", (destination, base, index, scale, displacement), 5),
+            5: Instruction("normalize_rax_u8", (), 3), 8: Instruction("ret", (), 1)}
+
+
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, scalar_leaf_scaled_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
@@ -38,6 +59,12 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     require(type(selfhost_u32_arithmetic_forms) is bool and
             (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
             "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
+    require(type(scalar_leaf_scaled_forms) is bool, "explicit scaled-leaf instruction profile required")
+    if scalar_leaf_scaled_forms:
+        require(not any((selfhost_scalar_forms, word_memory_forms, selfhost_u32_forms,
+                         selfhost_u32_arithmetic_forms)),
+                "scaled-leaf instructions cannot mix with other machine profiles")
+        return _decode_scaled_leaf(data)
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -223,13 +250,16 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, scalar_leaf_scaled_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           scalar_leaf_scaled_forms=scalar_leaf_scaled_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
+        require(not scalar_leaf_scaled_forms or not acyclic_scalar_calls,
+                "scaled-leaf instructions cannot use a scalar-call profile")
         self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
@@ -371,6 +401,14 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "lea_scaled":
+                    destination, base, index, scale, displacement = args
+                    # LEA performs word arithmetic without reading memory or flags.
+                    regs[destination] = z.simplify(regs[base] + regs[index] * self.value(scale) +
+                                                   self.value(displacement))
+                elif op == "normalize_rax_u8":
+                    # MOVZX EAX,AL zero-extends its byte; a 32-bit write also clears RAX[63:32].
+                    regs[0] = z.ZeroExt(56, z.Extract(7, 0, regs[0]))
                 elif op == "normalize_rax_u32":
                     regs[0] = z.ZeroExt(32, z.Extract(31, 0, regs[0]))
                 elif op == "alu_rax_u32":

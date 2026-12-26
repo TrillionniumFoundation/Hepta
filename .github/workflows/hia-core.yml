@@ -774,6 +774,8 @@ jobs:
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_scalar_leaf_immediates_native
           tests.test_hia_agent_native_scalar_leaf
+      - name: Explicit scaled-address scalar leaf independent bytes and full-RAX gates
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_leaf_scaled
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'
