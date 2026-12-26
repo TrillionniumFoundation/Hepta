@@ -10,6 +10,25 @@ its source inventory.
 | Scalar plans, primary transport, Android | [3f622ab](https://github.com/TrillionniumFoundation/Hepta/tree/3f622aba742181d329ff87e59e1868bad097c658) | [9db1a70](https://github.com/TrillionniumFoundation/hepta-runtime/tree/9db1a70606c6710b77e4b4fcb53a6b59995e623d) |
 | Capacity v97 | [13e4401](https://github.com/TrillionniumFoundation/Hepta/tree/13e44015971731d0e0e2efe6ef74fc8e868eb507) | [37b0be9](https://github.com/TrillionniumFoundation/hepta-runtime/tree/37b0be91a5c20335a60bcbe6df870b1fb3825037) |
 
+## Six fewer HIA operations
+
+The [short HIA implementation](compact/choose_short.hepta) changes two eligibility
+checks and a gain check using unsigned-width identities. The independent
+[scalar CFG check](compact/equivalence.py) at Hepta
+[b190976](https://github.com/TrillionniumFoundation/Hepta/tree/b190976c89de8ff552c8b501d6d7f032986f2e23)
+verified the two Core programs and rejected four incorrect comparisons.
+The [v97 bootstrap](choose/CHOOSE_V97.md) emitted the exact 1,624-byte
+baseline object after explicit normalization and export. The new object is
+1,448 bytes. The [static checks](compact/README.md) cover both the
+implementation and the independent integer objective for the short function.
+
+The retained objects are fixed hex data. Review all 60 pairs without loading
+them via `python3 -I -S -B compact/timing/benchmark.py --review compact/timing/paired.json`.
+The [paired measurements](compact/timing/README.md) found median reductions of
+15.86% and 24.24% on two logical CPUs of one host. These time the decision
+function itself. The three-kernel lifecycle measurements below use a different,
+earlier v3 plan and already include the effect of selecting an implementation.
+
 ## Decision
 
 Reuse an admissible verified image first. For an unavailable implementation,
@@ -29,6 +48,15 @@ the input cost estimates generalize.
 | [Primary transport](observations/transport-3f622ab.json) | Three private loopback SSH sessions, 155 MCP calls and no generated-object executions. |
 | [v97 local trials](observations/v97-local-comparison.json) | Capacity boundaries and the observed local 180 s timeout. |
 | [v97 second machine](observations/v97-remote.json) | Source-only cold replay, M0, core, admission and worker observations on another machine. |
+
+[Second host observations](observations/v97-second-host.json) include the
+repeated cold run, both opt-in v97 profiles over private localhost SSH and
+two feature modes of the Rust provider tests. The first machine's simultaneous
+transport trials went on hold. In the second machine's fresh environment,
+106 calls across 19 checks and 109 calls across 23 checks completed with
+zero cleanup errors, leaving emitted-object execution disabled. The
+[separate reconciliation](observations/v97-second-reconciliation.json)
+checks a second 175-call chain against that installation.
 
 The receipt summaries in [observations](observations) omit private paths,
 commands and raw process records. They cannot authorize installation, identify

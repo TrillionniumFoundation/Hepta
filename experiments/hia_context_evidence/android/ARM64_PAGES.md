@@ -10,8 +10,8 @@ repository checkout is required.
 From the directory containing the script, run the following commands.
 
 ```sh
-python -B emulate_affine_pages.py > replay.json
-cmp replay.json emulate_affine_pages.json
+python -B emulate_affine_pages.py > ../../pages-replay.json
+cmp ../../pages-replay.json emulate_affine_pages.json
 ```
 
 The script creates separate AArch64 Unicorn engines and explicitly sets

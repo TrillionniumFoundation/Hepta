@@ -140,4 +140,3 @@ if __name__ == "__main__":
     packaged = len(sys.argv) == 3
     folder = (cached.HERE if reuse else HERE) / "observations" if packaged else Path(sys.argv[3])
     print(json.dumps(audit(folder, packaged), sort_keys=True, indent=2, allow_nan=False))
-
