@@ -1,0 +1,10 @@
+hia-asm.v1 hepta.hia.program.v8 cold_affine_multiply
+exports(affine)
+fn affine(x:u8) -> (u8) effects() entry(entry)
+block entry(x:u8)
+  three:u8 = const() {"value":3}
+  one:u8 = const() {"value":1}
+  triple:u8 = int.mul.wrap(x,three)
+  answer:u8 = int.add.wrap(triple,one)
+  ret(answer)
+end

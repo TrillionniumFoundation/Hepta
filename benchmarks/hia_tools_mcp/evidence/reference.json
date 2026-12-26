@@ -1,0 +1,197 @@
+{
+  "candidates": {
+    "baseline": {
+      "backend": "hia-direct",
+      "checks": [
+        "proved"
+      ],
+      "emitted": true,
+      "linked": "0eddb8cf1befbe33096dacdd33ab849319f915d694ac31c33fe84d2e9bb423ee",
+      "linked_bytes": 13712,
+      "proof": "encoding_check"
+    },
+    "candidate": {
+      "backend": "hia-direct",
+      "checks": [
+        "proved",
+        "proved"
+      ],
+      "emitted": true,
+      "equivalence": {
+        "checked": 256,
+        "complete": true,
+        "required": 256,
+        "transcript_sha256": "9cde063c63f81567fcdf0743f9a6c86217af1f1cbef92d33e3c9146579d0435d"
+      },
+      "evaluation": "unchanged",
+      "linked": "bf2093a9ca1fa51aa16a8cf107d6770b9327df32ba11f5bbb61abebb1d829ac7",
+      "linked_bytes": 13712,
+      "net_benefit_proved": false,
+      "proof": "encoding_check",
+      "reference_cases": 256,
+      "workload_complete": true
+    },
+    "multiply": {
+      "backend": "hia-direct",
+      "checks": [
+        "proved",
+        "proved"
+      ],
+      "emitted": true,
+      "equivalence": {
+        "checked": 256,
+        "complete": true,
+        "required": 256,
+        "transcript_sha256": "9cde063c63f81567fcdf0743f9a6c86217af1f1cbef92d33e3c9146579d0435d"
+      },
+      "evaluation": "unchanged",
+      "linked": "882c1e80fdc99c61bf9c5871286bbcaf1a1435685b3426e866f71b4e9f4df680",
+      "linked_bytes": 13712,
+      "net_benefit_proved": false,
+      "proof": "encoding_check",
+      "reference_cases": 256,
+      "workload_complete": true
+    },
+    "negative": {
+      "checks": [
+        "proved",
+        "refuted"
+      ],
+      "emitted": false,
+      "equivalence": {
+        "after": {
+          "first_trap": null,
+          "resources": {
+            "allocation_attempts": 0,
+            "allocations": 0,
+            "chain_nodes_created": 0,
+            "chain_nodes_dropped": 0,
+            "chains_consumed": 0,
+            "chains_created": 0,
+            "frees": 0,
+            "live_bytes": 0,
+            "live_chain_nodes": 0,
+            "live_chains": 0,
+            "live_local_loans": 0,
+            "live_owners": 0,
+            "loans_ended": 0,
+            "loans_started": 0,
+            "owners_created": 0,
+            "owners_dropped": 0,
+            "peak_bytes": 0
+          },
+          "status": "returned",
+          "values": [
+            2
+          ]
+        },
+        "before": {
+          "first_trap": null,
+          "resources": {
+            "allocation_attempts": 0,
+            "allocations": 0,
+            "chain_nodes_created": 0,
+            "chain_nodes_dropped": 0,
+            "chains_consumed": 0,
+            "chains_created": 0,
+            "frees": 0,
+            "live_bytes": 0,
+            "live_chain_nodes": 0,
+            "live_chains": 0,
+            "live_local_loans": 0,
+            "live_owners": 0,
+            "loans_ended": 0,
+            "loans_started": 0,
+            "owners_created": 0,
+            "owners_dropped": 0,
+            "peak_bytes": 0
+          },
+          "status": "returned",
+          "values": [
+            1
+          ]
+        },
+        "checked": 1,
+        "complete": false,
+        "counterexample": {
+          "arguments": [
+            0
+          ],
+          "function": "affine"
+        },
+        "required": 256
+      }
+    }
+  },
+  "counts": {
+    "hia_adopt": 2,
+    "hia_artifact": 11,
+    "hia_candidate": 4,
+    "hia_context": 2,
+    "hia_describe": 1,
+    "hia_emit": 3,
+    "hia_evaluate": 2,
+    "hia_read": 46,
+    "hia_rollback": 1,
+    "hia_slot_status": 1,
+    "hia_verify": 7
+  },
+  "native_mcp": false,
+  "objective": {
+    "allow_unchanged": true,
+    "metric": "artifact_bytes",
+    "min_improvement_ratio": 0,
+    "require_net_benefit": false,
+    "required_claims": [
+      "core_admission",
+      "behavior_equivalence",
+      "encoding_check"
+    ],
+    "schema": "hepta.hia.agent.objective.v1"
+  },
+  "producer": "hosted",
+  "production": false,
+  "schema": "hepta.audit.affine-assembly.v1",
+  "slot": "private-disposable",
+  "slot_test": {
+    "activated": {
+      "epoch": "1",
+      "generation": "1"
+    },
+    "calls": [
+      [
+        "1",
+        255,
+        254
+      ],
+      [
+        "0",
+        0,
+        1
+      ],
+      [
+        "1",
+        128,
+        129
+      ]
+    ],
+    "reopened_state": {
+      "argument": 254,
+      "generation": "0",
+      "returned": 251
+    },
+    "restored": {
+      "epoch": "2",
+      "generation": "0"
+    },
+    "selected": "multiply",
+    "stale_request": "rejected"
+  },
+  "sources": {
+    "baseline": "f49356d637cf9706334c473652213ec47868a04d0319ef4710045d4c979875f0",
+    "candidate": "e4d72e550a80d6ef79c7c08165af5c134afe661daafb09ba2d602f55fd85d8b0",
+    "multiply": "54eb78f0e6acfc0c4d21e76f68499034f851f4fd33844a7d26e292740cd5b8e7",
+    "negative": "2a7409d61fb9dc718434f4ad34dc4e74de1053f8187a6d854c391c70eafb235c"
+  },
+  "workload": "68a9e691f46760d152c1e7f380a3533f570b7cc1cc0be749ebb693025566f763"
+}

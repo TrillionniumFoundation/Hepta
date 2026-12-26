@@ -1,0 +1,289 @@
+{
+  "catalog": {
+    "automatic_optimization": false,
+    "automatic_profile_selection": false,
+    "discovery": "hia-tools tools",
+    "executes_generated_programs": false,
+    "object_kind": "ET_REL",
+    "runtime_python_required": false,
+    "schema": "hepta.hia.tools.v1",
+    "target": "linux-x86_64",
+    "tools": [
+      {
+        "actions": [
+          "capabilities",
+          "compile",
+          "assemble",
+          "verify",
+          "render-assembly",
+          "check-assembly"
+        ],
+        "role": "flat",
+        "stdin": "Core v8/v9 JSON or HIA assembly",
+        "stdout": "flat or diagnostic"
+      },
+      {
+        "actions": [
+          "capabilities",
+          "compile",
+          "assemble",
+          "verify",
+          "render-assembly",
+          "check-assembly"
+        ],
+        "role": "elf",
+        "stdin": "Core v8/v9 JSON or HIA assembly",
+        "stdout": "scalar ELF or diagnostic"
+      },
+      {
+        "role": "syntax",
+        "stdin": "HIA assembly",
+        "stdout": "Core JSON syntax only"
+      },
+      {
+        "role": "scalar",
+        "stdin": "primitive JSON",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "borrow",
+        "stdin": "borrowed v8/v9 JSON",
+        "stdout": "buffer ABI ELF"
+      },
+      {
+        "role": "wide",
+        "stdin": "primitive JSON with up to five results",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "record",
+        "stdin": "composite v1/v3 flat record",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "enum",
+        "stdin": "composite v1 owned enum",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "task",
+        "stdin": "composite v1/v2 cooperative task",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "asm-elf",
+        "stdin": "primitive HIA assembly",
+        "stdout": "scalar ELF"
+      },
+      {
+        "role": "large",
+        "stdin": "large buffer ABI assembly",
+        "stdout": "flat or selfhost executable"
+      },
+      {
+        "input_bytes_max": 8388608,
+        "previous_generation_only": true,
+        "role": "rebuild",
+        "sources": [
+          "agent_tools.hepta",
+          "agent_tools_link.hepta",
+          "agent_tools_rebuild.hepta",
+          "agent_stdio_dispatch.hepta",
+          "core_json_frontend.hepta",
+          "assembly_v2_frontend.hepta",
+          "selfhost.hepta",
+          "assembly_core_frontend.hepta",
+          "primitive_import.hepta",
+          "borrowed_import.hepta",
+          "record_import.hepta",
+          "enum_import.hepta",
+          "task_import.hepta",
+          "selfhost_five.hepta",
+          "agent_tools_mcp.hepta",
+          "selfhost_large.hepta"
+        ],
+        "stdin": "ordered HIA source concatenation",
+        "stdout": "successor ET_EXEC"
+      },
+      {
+        "frame_bytes_max": 2097152,
+        "protocols": [
+          "2025-11-25",
+          "2024-11-05",
+          "2025-03-26",
+          "2025-06-18"
+        ],
+        "role": "mcp",
+        "stdin": "local MCP stdio requests",
+        "stdout": "newline-delimited JSON-RPC replies",
+        "tools": [
+          "hia_guide",
+          "hia_check_assembly",
+          "hia_assemble"
+        ]
+      }
+    ],
+    "usage": "hia-tools ROLE [ACTION]"
+  },
+  "catalog_sha256": "ba2944b24fa1e2ca6cd1cfb3e7cde12e953635b3656e56046bb19cdf8e02cfba",
+  "cold": "836c9a077ba5fcaac1f795d62e6ec8edd505a9fab9960635f999267b80ebccbc",
+  "compiler": "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638",
+  "components": {
+    "agent_stdio_dispatch": {
+      "bytes": 39489,
+      "offset": 255790,
+      "sha256": "b23400c247f65dac1b29251dae4c929ae8268f9f039dec4fcbd917b24e8fef7e"
+    },
+    "agent_tools": {
+      "bytes": 35959,
+      "offset": 8333,
+      "sha256": "a99224252ce1fd89c6b100a0abcbb774f755b9aff911c3c9142d9b93a9f5e2c4"
+    },
+    "agent_tools_link": {
+      "bytes": 139084,
+      "offset": 44292,
+      "sha256": "fd1faadd2324f71105a60b66da7f87e8d930a7095daf501d85e0eeb8ea0fe3d8"
+    },
+    "agent_tools_mcp": {
+      "bytes": 266095,
+      "offset": 4273925,
+      "sha256": "a8516f2b0c180cd3b3d0faa66947e4b2926637a924e148c32a4a5eafdcccf8d4"
+    },
+    "agent_tools_rebuild": {
+      "bytes": 72414,
+      "offset": 183376,
+      "sha256": "6d3099c46bb36a72701eabd4c3c3f868a4cc2aea3ce431be9a0ca1286218df13"
+    },
+    "assembly_core_frontend": {
+      "bytes": 303074,
+      "offset": 1287684,
+      "sha256": "bf493b94b0ff3fe54757dd34632185a5675f8901a5d0b630dda67ac82aead323"
+    },
+    "assembly_v2_frontend": {
+      "bytes": 136038,
+      "offset": 520671,
+      "sha256": "0c6b3d173378745a9f568e69a4020f76e048b5e7c0efeea30fec32eadaaf1ffe"
+    },
+    "borrowed_import": {
+      "bytes": 267621,
+      "offset": 2113430,
+      "sha256": "be94d049445ca28e346392b0f2882e268b97ef608decc5805f9f1aad78c14b18"
+    },
+    "core_json_frontend": {
+      "bytes": 225392,
+      "offset": 295279,
+      "sha256": "d4aadf3c6639cdf9b1d77a314c70b15deb9073b9da3692b2d332157a769792ef"
+    },
+    "enum_import": {
+      "bytes": 352961,
+      "offset": 2745506,
+      "sha256": "e259cc83de7dad2c98e18b40f50732d120e2d7199c29a1d2efd09374addce160"
+    },
+    "large_entry": {
+      "bytes": 366,
+      "offset": 4540020,
+      "sha256": "ad468c7f4dcad05e0991a42e4c25a72fec2ea5b78df5f36a573d94569bd79bde"
+    },
+    "primitive_import": {
+      "bytes": 261336,
+      "offset": 1590758,
+      "sha256": "a8f2a0096f8e6566fd7d83dedcdf91c560bec88974e03c549a964707d95620e8"
+    },
+    "record_import": {
+      "bytes": 364455,
+      "offset": 2381051,
+      "sha256": "57c44436cc7cb8d3ee703b17fdfb856ffa665b91164fcaf9e1a40ebea940a1ae"
+    },
+    "selfhost": {
+      "bytes": 630975,
+      "offset": 656709,
+      "sha256": "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638"
+    },
+    "selfhost_five": {
+      "bytes": 632814,
+      "offset": 3641111,
+      "sha256": "682247bdc8bc15ab94a6e64b7215e5c783d7117dd5a5d868681d7935c5d0860c"
+    },
+    "selfhost_large": {
+      "bytes": 637263,
+      "offset": 4540386,
+      "sha256": "ee33bf90bde3aa486dd40175f1930cca660a00167c081221c22938897e6b74bd"
+    },
+    "task_import": {
+      "bytes": 542644,
+      "offset": 3098467,
+      "sha256": "d7c913876fea9aced30fd31dfc51ecf7b99f3ff03047e94d9fea3bf590db318a"
+    },
+    "wide_import": {
+      "bytes": 261336,
+      "offset": 1852094,
+      "sha256": "ed06d831e2f61564937e032a351baba7e70f88bc247d403b3016dbdf44b6fcc3"
+    }
+  },
+  "default_compiler_changed": false,
+  "executable": {
+    "bytes": 5177649,
+    "dynamic_loader": false,
+    "elf_type": "ET_EXEC",
+    "entry": 4194480,
+    "interpreter": null,
+    "libc": false,
+    "machine": "EM_X86_64",
+    "program_headers": [
+      "PT_LOAD_RX",
+      "PT_GNU_STACK_RW"
+    ],
+    "sha256": "c5193a25fed0367e8686402c757f29e4545091025897039d4b86c44b400c4423"
+  },
+  "images": {
+    "G1": "da1b9580ea94a8e6fdc6552a4ac46597e0557b54f577c29ab8e6774c5cbf4dd1",
+    "G2": "ee33bf90bde3aa486dd40175f1930cca660a00167c081221c22938897e6b74bd",
+    "G3": "ee33bf90bde3aa486dd40175f1930cca660a00167c081221c22938897e6b74bd",
+    "G4": "ee33bf90bde3aa486dd40175f1930cca660a00167c081221c22938897e6b74bd",
+    "W1": "1b845c2c4c23471d68f7ca89d4e3cd128c8dfc4f67d7954b641964fa7eb1b81f",
+    "W2": "682247bdc8bc15ab94a6e64b7215e5c783d7117dd5a5d868681d7935c5d0860c",
+    "W3": "682247bdc8bc15ab94a6e64b7215e5c783d7117dd5a5d868681d7935c5d0860c",
+    "W4": "682247bdc8bc15ab94a6e64b7215e5c783d7117dd5a5d868681d7935c5d0860c",
+    "agent_stdio_dispatch": "b23400c247f65dac1b29251dae4c929ae8268f9f039dec4fcbd917b24e8fef7e",
+    "agent_tools": "a99224252ce1fd89c6b100a0abcbb774f755b9aff911c3c9142d9b93a9f5e2c4",
+    "agent_tools_link": "fd1faadd2324f71105a60b66da7f87e8d930a7095daf501d85e0eeb8ea0fe3d8",
+    "agent_tools_mcp": "a8516f2b0c180cd3b3d0faa66947e4b2926637a924e148c32a4a5eafdcccf8d4",
+    "agent_tools_rebuild": "6d3099c46bb36a72701eabd4c3c3f868a4cc2aea3ce431be9a0ca1286218df13",
+    "assembly_core_frontend": "bf493b94b0ff3fe54757dd34632185a5675f8901a5d0b630dda67ac82aead323",
+    "assembly_v2_frontend": "0c6b3d173378745a9f568e69a4020f76e048b5e7c0efeea30fec32eadaaf1ffe",
+    "borrowed_import": "be94d049445ca28e346392b0f2882e268b97ef608decc5805f9f1aad78c14b18",
+    "core_json_frontend": "d4aadf3c6639cdf9b1d77a314c70b15deb9073b9da3692b2d332157a769792ef",
+    "enum_import": "e259cc83de7dad2c98e18b40f50732d120e2d7199c29a1d2efd09374addce160",
+    "linker": "9c45dfaa11c2bd790b1d5c07ead4573bbdc2d684efbf85a2c7c140743a32de36",
+    "native_filter_packer": "7339de36771677f5bfc30309a147ca95ca81590184a898938c4a17d3127c81f7",
+    "primitive_import": "a8f2a0096f8e6566fd7d83dedcdf91c560bec88974e03c549a964707d95620e8",
+    "record_import": "57c44436cc7cb8d3ee703b17fdfb856ffa665b91164fcaf9e1a40ebea940a1ae",
+    "selfhost": "cc1db1d9129abef63c5e5690f4f8edd1e2e2cc3fd74df5c0b037ad9df59c2638",
+    "task_import": "d7c913876fea9aced30fd31dfc51ecf7b99f3ff03047e94d9fea3bf590db318a",
+    "wide_import": "ed06d831e2f61564937e032a351baba7e70f88bc247d403b3016dbdf44b6fcc3"
+  },
+  "large_executable_sha256": "5c331f5acbc740db8f3c2f9df61b3f29bbfc41047e004657a9ab76631e5f9a35",
+  "packet_sha256": "97652fb8874ad09fafe830aa9ac5b3dc1794b52a2fcbf6eaf8b84100d81572da",
+  "production_activated": false,
+  "schema": "hepta.hia.tools-build.v1",
+  "sources": {
+    "agent_stdio_dispatch": "e93b7422f4dc3383b9b0aa7071845a9673d0d5bc16db1b0e01afdc8d2e1a3e70",
+    "agent_tools": "42995475059b07485bbac468f929e54bc8b234636e40fba73485b00013de5c8f",
+    "agent_tools_link": "b76426e864343d28bb538cb5ea053312ffe483330525c92781c62fcc8885e69c",
+    "agent_tools_mcp": "832bcd037518fd0fe6f362199105ef4bc0a3890eb83eae36d2647f6afeeb45af",
+    "agent_tools_rebuild": "6ad1f05aac6ca44993afcbca1eea0b26e9a281cb745888c5ed2f383f31277c37",
+    "assembly_core_frontend": "645052056e0678a871a88e35fe2423c7ab06530bb4a30e95668e7445fd08fc2e",
+    "assembly_v2_frontend": "ef9a3980d0025299bddd42739472308ac8fea8a5c4cc0a233432a376d0bb09ad",
+    "borrowed_import": "99f0b80a7b08bc6e48da33f02cbd2ef5464732fecfb4f3e573731097ce63a79a",
+    "core_json_frontend": "10c996531630399d1c635c83bdbcd2fe684c68b23c62d5acd5ab60bb28d1fd65",
+    "enum_import": "5b964a4ebd896a5b4607cb01693c738c5cac87ef28348ff37f74efb266c1bd74",
+    "native_filter_packer": "63ec799f8b427e089c2a66bc345c1ca1ed6b022c12e6af5bfebd6953d66b4c2d",
+    "primitive_import": "dd2b421d1cd9ff9b0c0c1daff2f57905910d69d7965576d5389e2de4a3fbf91a",
+    "record_import": "500f1861aad89243a156e1430051ff0a3d1412a76485d3aae36a42dcfb4cd853",
+    "selfhost": "6341570fdc4dd265c6297ac3fbe0e8743243624eb50eb38bd6a370e13975bc22",
+    "selfhost_five": "34722d9c13e50da73c2151bba8083c6e540a56947c0c5d57ee5836b726325547",
+    "selfhost_large": "80e7e7397552eb885cb86a6bbb7a62877b0b2b40235d124ca54cd318fd84b9d5",
+    "task_import": "dea56dfe49d0458dce57de99ffb4c01062cd7a8fb788bbb951594f37c412ed55"
+  },
+  "whole_compiler_correctness_proved": false
+}
