@@ -233,6 +233,7 @@ MACHINE_OBJECT_BUILD_FILES = (
     'examples/hia_bootstrap/machine_object_010.hepta',
     'examples/hia_bootstrap/machine_object_011.hepta',
     'examples/hia_bootstrap/object_fields.hepta',
+    'examples/hia_bootstrap/object_arena.hepta',
 )
 
 # Build-input custody assets, not loadable native image adapters. The streaming

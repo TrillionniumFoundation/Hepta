@@ -157,3 +157,48 @@ This is an acceptance requirement, not a declaration that the new control has
 passed. The original source/VM checks and seven native controls remain unchanged.
 The new control is the eighth native method and does not retire the hosted
 18-operation bridge or add default/Worker selection.
+
+## Complete original callers with native ELF fields
+
+This is an explicit qualification mode for the fixed four-layout HIA field image.
+It does not change the default selector or install the image in a Worker.
+
+Run the original complete caller qualifier with `--with-object-fields` and a
+completed matching-source `--cold-report`. It always retains all three original
+groups: 11 component methods, 56 machine methods and 55 Core methods. Development
+manifests and one-group runs cannot select this mode. The original tests, guards,
+method identities, native object-unit observations and cleanup remain in force.
+
+The component group continues to test the original object owner. For the two
+original caller groups, the parent qualification process explicitly enters
+`native_object_fields_scope` with the actual object bundle, independently built
+field manifest and its exact digest. The observer wraps the selected owner's
+actual native entry and records each returned mode, status and mapped-image
+digest. It requires all four successful layout pairs in each caller group:
+`(1, 24)`, `(2, 24)`, `(3, 64)` and `(4, 64)`. An attempted `struct.pack` target
+through either original object CALL bridge fails the qualification. The fixed
+field source, manifest, build receipt and image remain bound to the matching
+cold compilation; the actual scope identity and unchanged input bytes are
+retained in the final report.
+
+The same flag composes with the existing explicit `--with-core-lowering`,
+`--with-core-emitter` and `--with-byte-wrapper` choices. Each existing paired
+family must still return real native steps in both original caller groups.
+
+The new observation covers the two caller groups in the qualification process.
+It does not promote subprocesses to field-native execution merely because they
+inherit the original object selector. The existing installed-field test
+separately exercises the actual field image and full ELF entry from an installed
+sdist/wheel without checkout tools. Eighteen general object primitives and their
+Python bridge remain outside the fixed field image. Neither result establishes
+whole-native Core or production admission.
+
+### Admission and result
+
+The admission regression checks that unqualified development selections and
+partial groups are rejected before creating an evidence directory. The complete
+native run must additionally retain the original 122 method identities and
+strict pass result, the actual cold/compiler/source identities, all original
+object and paired-family observations, all four field layouts in each caller
+group, no host packing attempt and stable actual field files. A prepared source
+patch or a passing admission-only test is not a complete caller result.

@@ -15,6 +15,7 @@ SDIST_SUPPORT_FILES=(
     'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
     'docs/HIA_NATIVE_SCALAR_LEAF_SCALED_ADDRESS_V3.md',
     'docs/HIA_OBJECT_FIELDS_NATIVE_V1.md',
+    'docs/HIA_OBJECT_ARENA_NATIVE_V1.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
     'tests/fixtures/hia_arm64_linked_retained.json.gz',

@@ -102,6 +102,10 @@ jobs:
           tests.test_hia_scalar_leaf_scaled_address_native.NativeScaledAddressSourceTests
           tests.test_hia_object_fields_native.ObjectFieldSourceTests
           tests.test_hia_object_fields_native.ObjectFieldVMTests
+          tests.test_hia_object_fields_callers
+          tests.test_hia_object_arena_callers
+          tests.test_hia_object_arena_native.ObjectArenaSourceTests
+          tests.test_hia_object_arena_native.ObjectArenaVMTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
@@ -881,6 +885,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromNames([
               'tests.test_hia_machine_object_native',
               'tests.test_hia_object_fields_native.ObjectFieldNativeTests',
+              'tests.test_hia_object_arena_native.ObjectArenaNativeTests',
           ])
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -894,10 +899,15 @@ jobs:
           HEPTA_HIA_MACHINE_OBJECT_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-object-fixture
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_OBJECT_FIELDS_FIXTURE_EVIDENCE: ${{ runner.temp }}/object-fields-fixture
+          HEPTA_HIA_OBJECT_ARENA_FIXTURE_EVIDENCE: ${{ runner.temp }}/object-arena-fixture
       - name: Actual original machine and Core callers with complete HIA ELF object control
         run: python -B tools/qualify_hia_machine_object_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-object-callers"
       - name: Actual original callers with native ELF byte wrapper Emitter and Function control together
         run: python -B tools/qualify_hia_machine_object_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --with-core-lowering --with-core-emitter --with-byte-wrapper --evidence "$RUNNER_TEMP/machine-object-composed-callers"
+      - name: Original callers through native ELF fields with byte wrapper Emitter and Function control
+        run: python -B tools/qualify_hia_machine_object_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --with-object-fields --with-core-lowering --with-core-emitter --with-byte-wrapper --evidence "$RUNNER_TEMP/machine-object-native-field-callers"
+      - name: Original callers through complete native ELF arena with byte wrapper Emitter and Function control
+        run: python -B tools/qualify_hia_machine_object_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --with-object-arena --with-core-lowering --with-core-emitter --with-byte-wrapper --evidence "$RUNNER_TEMP/machine-object-native-arena-callers"
       - name: Native byte wrapper and actual source-bound installed controls
         run: |
           python -B - <<'PYMACHINE'
@@ -1673,8 +1683,11 @@ jobs:
             ${{ runner.temp }}/machine-instructions-fixture/
             ${{ runner.temp }}/machine-object-callers/
             ${{ runner.temp }}/machine-object-composed-callers/
+            ${{ runner.temp }}/machine-object-native-field-callers/
+            ${{ runner.temp }}/machine-object-native-arena-callers/
             ${{ runner.temp }}/machine-object-fixture/
             ${{ runner.temp }}/object-fields-fixture/
+            ${{ runner.temp }}/object-arena-fixture/
             ${{ runner.temp }}/machine-plan-callers/
             ${{ runner.temp }}/machine-plan-callers.json
             ${{ runner.temp }}/machine-plan-fixture/

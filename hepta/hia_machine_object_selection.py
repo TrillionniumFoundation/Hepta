@@ -220,4 +220,7 @@ def native_implementation_identity(namespace):
     fields = getattr(owner, '_native_object_fields_identity', None)
     if fields is not None:
         values.append(fields().hex())
+    arena = getattr(owner, '_native_object_arena_identity', None)
+    if arena is not None:
+        values.append(arena().hex())
     return ('\0'.join(values)).encode('ascii')
