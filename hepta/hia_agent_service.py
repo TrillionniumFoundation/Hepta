@@ -1674,6 +1674,8 @@ class HIAAgentService:
         change, base, native_payloads = args["change"], None, None
         raw_intake = None
         assembly_mapping = None
+        assembly_origin = None
+        origin_deadline = None
         if change["kind"] == "import":
             data, _ = self.store.get(change["source"])
             if change["format"] in {"hia-asm.v1", "hia-asm.v2"}:
@@ -1693,8 +1695,15 @@ class HIAAgentService:
             diagnostics = {"schema": "hepta.hia.agent.candidate-diagnostics.v1", "whole_program_checked": True,
                            "input_sha256": program.input_sha256, "core_sha256": program.sha256}
             if assembly_mapping is not None:
+                origin_deadline = time.monotonic() + self._remaining_ms(self._context(args["context"])) / 1000
+                self._source_map_check(origin_deadline)
                 from .hia_source_map import publish_source_map
                 diagnostics["source_map"] = publish_source_map(self.store, assembly_mapping)
+                from .hia_agent_source_map import issue_origin
+                assembly_origin = issue_origin(self.store, change["source"], change["format"],
+                    program, assembly_mapping, diagnostics["source_map"], self.identities, args["context"])
+                diagnostics["assembly_origin"] = assembly_origin
+                self._source_map_check(origin_deadline)
         else:
             base = change["base_program"]
             selected = os.environ.get('HEPTA_HIA_CORE_PATCH_MANIFEST')
@@ -1720,10 +1729,15 @@ class HIAAgentService:
         if (self._module_json_intake() or self.hosted_scalar is not None
                 and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE):
             self._raw_intake_budget(self._context(args["context"]))
+        candidate_metadata = {"context": args["context"]}
+        if assembly_origin is not None:
+            candidate_metadata["assembly_origin"] = assembly_origin
         candidate = self.store.put(native_payloads[0] if native_payloads is not None else program.canonical_bytes,
-                                   "core", {"context": args["context"]})
+                                   "core", candidate_metadata)
         diagnostic_artifact = (self.store.put(native_payloads[1], "candidate-diagnostics") if native_payloads is not None
                                else self.store.json(diagnostics, "candidate-diagnostics"))
+        if origin_deadline is not None:
+            self._source_map_check(origin_deadline)
         return {"candidate": candidate, "base_program": base,
             "diagnostics": diagnostic_artifact, "core_admitted": True,
             "behavior_equivalence_proved": False, "adopted": False}
@@ -2249,7 +2263,13 @@ class HIAAgentService:
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
-    def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+    @staticmethod
+    def _source_map_check(deadline):
+        if time.monotonic() >= deadline:
+            reject("E_HIA_BUDGET", "original context deadline expired during source mapping", "codegen")
+
+    def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=(),
+                 assembly_origin=None, source_map_context=None, source_map_deadline=None):
         if self.complete_pipeline_source is not None:
             reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline requires its retained candidate; no direct-emitter fallback", "codegen")
         if self.typed_workspace is not None:
@@ -2271,7 +2291,29 @@ class HIAAgentService:
                                           foreign_buffer_exports=foreign_buffer_exports)
         from .hia_program_native import emit_program_machine, compile_program_machine
         deadline = time.monotonic() + timeout_ms / 1000
-        image = emit_program_machine(program, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+        if source_map_deadline is not None:
+            deadline = min(deadline, source_map_deadline)
+        check = lambda: self._source_map_check(deadline)
+        mapping = None
+        if assembly_origin is None:
+            image = emit_program_machine(program, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+        else:
+            from .hia_agent_assembly import canonicalize_assembly
+            from .hia_agent_source_map import require
+            from .hia_program_native import _emit_admitted_program_with_source_map
+            require(assembly_origin["reference"] is not None
+                    and assembly_origin["current_installation"] and source_map_context is not None,
+                    "source map has no current issued origin or emit context")
+            check()
+            normalized = canonicalize_assembly(assembly_origin["source"],
+                source_name=assembly_origin["document"]["source"]["uri"], include_provenance=True)
+            require(normalized["core_sha256"] == program.sha256,
+                    "original source no longer denotes the admitted Core")
+            check()
+            image, mapping = _emit_admitted_program_with_source_map(program,
+                normalized["normalization_provenance"], machine_plan=machine_plan,
+                foreign_buffer_exports=foreign_buffer_exports)
+            check()
         object_bytes = image.object_bytes
         if type(object_bytes) is not bytes:
             reject("E_HIA_RECEIPT_BINDING", "emission did not produce immutable object bytes", "codegen")
@@ -2289,9 +2331,20 @@ class HIAAgentService:
                 or result.get("artifact_sha256") != sha256(data).hexdigest()
                 or kind == "object" and data != object_bytes):
             reject("E_HIA_RECEIPT_BINDING", "native build metadata differs from the actual emitted bytes", "codegen")
-        result["object_artifact"] = self.store.put(object_bytes, "build-object", {
+        object_metadata = {
             "schema": "hepta.hia.agent.build-object.v1", "core_sha256": program.sha256,
-            "machine_plan_sha256": result["machine_plan_sha256"], "installation": self.identities})
+            "machine_plan_sha256": result["machine_plan_sha256"], "installation": self.identities}
+        if mapping is not None:
+            from .hia_agent_source_map import mapping_digest
+            result["object_source_map_sha256"] = mapping_digest(mapping)
+            object_metadata.update(schema="hepta.hia.agent.build-object-with-source-map.v1",
+                                   object_source_map_sha256=result["object_source_map_sha256"])
+        result["object_artifact"] = self.store.put(object_bytes, "build-object", object_metadata)
+        if mapping is not None:
+            from .hia_agent_source_map import publish_mapping
+            result["_object_source_mapping"] = publish_mapping(self.store, assembly_origin,
+                source_map_context, mapping, object_bytes, result, self.identities, check)
+            check()
         return data, result
 
     def _compile_hosted_scalar(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
@@ -2383,13 +2436,31 @@ class HIAAgentService:
             "object_artifact": object_artifact, "object_sha256": sha256(object_bytes).hexdigest(),
             "artifact_sha256": sha256(data).hexdigest(), "commands": linked["commands"]}
 
+    def _source_map_unsupported_result(self, result, args, deadline):
+        """Keep unsupported producer receipts explicit without changing their native metadata."""
+        from .hia_agent_source_map import unavailable
+        self._source_map_check(deadline)
+        _, candidate_metadata = self.store.get(args["candidate"])
+        origin = {"reference": candidate_metadata.get("assembly_origin"),
+                  "import_context": candidate_metadata.get("context")}
+        record, metadata = self.store.get_json(result["build_receipt"], kind="build-receipt")
+        record = {**record, "source_mapping": unavailable(origin, args["context"],
+            "selected_backend_has_no_object_source_observer")}
+        receipt = self.store.json(record, "build-receipt", metadata)
+        self._source_map_check(deadline)
+        return {**result, "build_receipt": receipt}
+
     def _hia_emit(self, args):
+        context = self._context(args["context"])
+        source_map_deadline = time.monotonic() + self._remaining_ms(context) / 1000
+        source_map_check = lambda: self._source_map_check(source_map_deadline)
+        source_map_check()
         if self.complete_pipeline_source is not None:
             from .hia_complete_pipeline_agent import emit_candidate
-            return emit_candidate(self, args)
+            return self._source_map_unsupported_result(emit_candidate(self, args), args, source_map_deadline)
         if self.typed_workspace is not None:
             from .hia_typed_workspace_agent import emit_candidate
-            return emit_candidate(self, args)
+            return self._source_map_unsupported_result(emit_candidate(self, args), args, source_map_deadline)
         if args["output_kind"] == "executable":
             reject("E_HIA_TYPED_WORKSPACE_PROFILE", "executable output requires the explicit Typed workspace producer", "codegen")
         self._profile(args["backend_profile"], "backend")
@@ -2438,8 +2509,23 @@ class HIAAgentService:
             if receipt["subject"] != expected_subject or not any(c["claim"] == "lowering_refinement" and c["status"] == "proved" for c in receipt["checks"]):
                 reject("E_HIA_PLAN_RECEIPT", "plan lacks an exact subject-bound qualified layout receipt", "codegen")
         exports = tuple(map(tuple, context.get("foreign_buffer_exports", [])))
+        from .hia_agent_source_map import retained_origin, unavailable_reason, unavailable, require
+        origin = retained_origin(self.store, args["candidate"], program, self.identities, source_map_check)
+        direct = self.producer is None and self.hosted_scalar is None
+        map_reason = unavailable_reason(origin, direct)
+        compile_options = {"foreign_buffer_exports": exports} if exports else {}
+        if map_reason is None:
+            compile_options.update(assembly_origin=origin, source_map_context=args["context"],
+                                   source_map_deadline=source_map_deadline)
         data, native_build = self._compile(program, args["output_kind"], plan, self._remaining_ms(context),
-                                          **({"foreign_buffer_exports": exports} if exports else {}))
+                                          **compile_options)
+        source_mapping = native_build.pop("_object_source_mapping", None)
+        if map_reason is None:
+            require(source_mapping is not None, "actual emission did not retain its source observer")
+        else:
+            require(source_mapping is None, "unsupported emission unexpectedly published a source observer")
+            source_mapping = unavailable(origin, args["context"], map_reason)
+        source_map_check()
         if (self._scalar_delivery() or self.hosted_scalar is not None) and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before artifact publication", "codegen")
         metadata = {"context": args["context"], "candidate": args["candidate"],
@@ -2469,12 +2555,14 @@ class HIAAgentService:
                                              else "hepta.hia.agent.build.v3" if self._scalar_delivery()
                                              else "hepta.hia.agent.build.v2"), **metadata,
             "native_artifact": artifact, "native_build": native_build,
+            "source_mapping": source_mapping,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "verification_receipts": args["verification_receipts"]}, "build-receipt")
         if self._scalar_delivery() or self.hosted_scalar is not None:
             self._build_inputs(receipt, args["context"], artifact)
         if (self._scalar_delivery() or self.hosted_scalar is not None) and self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "frozen shared-delivery deadline expired before result publication", "codegen")
+        source_map_check()
         return {"candidate": args["candidate"], "native_artifact": artifact, "build_receipt": receipt,
             "backend_profile": args["backend_profile"], "target_profile": context["target_profile"],
             "codegen_backend": (self.hosted_scalar.codegen_backend if self.hosted_scalar is not None else
@@ -2517,6 +2605,8 @@ class HIAAgentService:
         data, metadata, program = self._native(artifact, context,
             **({"program_reader": program_reader} if program_reader is not None else {}))
         object_bytes = self._validate_native_build(record, data, metadata, program)
+        if "object_source_map_sha256" in record["native_build"] and "source_mapping" not in record:
+            reject("E_HIA_RECEIPT_BINDING", "mapped build receipt lost its retained source descriptor")
         if self._selfhost_shared():
             self._check_selfhost_shared_build(ref, record, program, object_bytes, data)
         elif self._selfhost_leaf():
@@ -2527,7 +2617,9 @@ class HIAAgentService:
     def _validate_native_build(self, record, data, metadata, program):
         if self._selfhost_leaf():
             from .hia_agent_leaf_service import validate_build
-            return validate_build(self, record, data, metadata, program)
+            object_bytes = validate_build(self, record, data, metadata, program)
+            self._validate_record_source_map(record, program, object_bytes)
+            return object_bytes
         """Validate exact immutable build inputs, without inventing a receipt."""
         if any(record.get(name) != value for name, value in metadata.items()):
             reject("E_HIA_RECEIPT_BINDING", "build record differs from retained native metadata")
@@ -2551,6 +2643,11 @@ class HIAAgentService:
         object_bytes, object_metadata = self.store.get(record["object_artifact"], kind="build-object")
         expected_metadata = {"schema": "hepta.hia.agent.build-object.v1", "core_sha256": program.sha256,
             "machine_plan_sha256": built.get("machine_plan_sha256"), "installation": self.identities}
+        if "object_source_map_sha256" in built:
+            if self.producer is not None or self.hosted_scalar is not None:
+                reject("E_HIA_RECEIPT_BINDING", "selected producer has no direct source observation")
+            expected_metadata.update(schema="hepta.hia.agent.build-object-with-source-map.v1",
+                                     object_source_map_sha256=built["object_source_map_sha256"])
         if self.producer is not None:
             producer = self.producer.description()
             shared = self._selfhost_shared()
@@ -2593,7 +2690,22 @@ class HIAAgentService:
                 or record["object_artifact"]["sha256"] != record["object_sha256"]
                 or record["output_kind"] == "object" and object_bytes != data):
             reject("E_HIA_RECEIPT_BINDING", "retained object differs from its exact build binding")
+        self._validate_record_source_map(record, program, object_bytes)
         return object_bytes
+
+    def _validate_record_source_map(self, record, program, object_bytes):
+        # Historical receipts and execution subjects remain valid without this
+        # optional observation. No source map becomes an execution credential.
+        if "source_mapping" not in record:
+            return
+        from .hia_agent_source_map import validate_retained_mapping
+        # This consumes already retained observations, including completed
+        # replay/recovery paths. Do not introduce a fresh compilation budget or
+        # add expiry admission to paths whose original contract has none.
+        validate_retained_mapping(self.store, record["candidate"], program, self.identities,
+            record["context"], record["source_mapping"], record["native_build"], object_bytes,
+            self.producer is None and self.hosted_scalar is None,
+            lambda: None)
 
     def _execution_inputs(self, artifact, context=None):
         if self.scalar_call_execution is not None:

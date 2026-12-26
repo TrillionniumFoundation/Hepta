@@ -109,3 +109,51 @@ hia_describe, hia_artifact, hia_read, hia_context, hia_inspect, hia_candidate, h
 ## Machine plans
 
 Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes redundant stack slots for already validated scalar register assignments; it does not infer assignments or add an automatic optimizer. Earlier plan schemas retain their existing stack layout.
+
+## Following an Agent source to its emitted object
+
+An assembly `hia_candidate` diagnostic retains an `assembly_origin` artifact in
+addition to its original complete `source_map` index. Read these through
+`hia_read`. The origin binds the full original source reference, original
+parser map, canonical Core identity, installation and import context. Two
+original spellings may denote identical Core and still retain distinct origins.
+
+For the existing direct x86-64 backend, `hia_emit` adds a `source_mapping`
+observation to its existing build-receipt artifact. A mapped observation points
+to an `object_map` artifact and records both the import context and the emit
+context; valid reuse in a different context remains supported. Read the complete
+object-map artifact through the normal `hia_read` cursors. Its `mapping` is the
+default `hepta.hia.assembly-object-source-map.v1` document. The existing catalog,
+tool names and explicit plan selection are unchanged.
+
+The map observes the same already admitted program, selected lowering owner,
+machine plan, foreign buffer exports and image passed to the actual object
+publisher/linker. It does not substitute another `hia_inspect` result. The
+retained build object binds the complete observation fingerprint. Range hashes
+alone cannot prove which Core path emitted a range: that association comes from
+the trusted same-invocation observer and its immutable custody chain. This is
+not an independent machine-level semantic refinement proof.
+
+Core JSON, patches and historical candidates without an issued origin report
+`unavailable`; they receive no invented source positions. An origin from a
+different installation also remains unavailable. Producers without this
+observer, including the separate Typed/complete-pipeline/hosted/selfhost
+producer routes, report unavailable rather than invoking a reference fallback.
+An explicitly selected native lowering owner inside the direct emitter is
+observed by that emitter's existing owner scope. No backend is selected on the
+Agent's behalf. Historical receipts without a `source_mapping` observation do
+not provide object-source locations.
+
+Mapped positions are offsets in the actual retained ELF64 ET_REL object and its
+`.text` section. For shared output they still name that input object, not the
+linked library or a loaded address. Zero-code operations have no location;
+terminators, prologues, alignment padding, ABI wrappers and trap stubs remain
+outside the default v1 operation ranges. Unresolved relocations and all existing
+unsupported origin/address domains remain explicit. No source map grants
+admission, execution authority, absolute safety or a backend-refinement proof.
+
+Origin capture, mapping and publication use the original context deadline. Pure
+consumption of retained observations does not restart compilation or introduce
+a new context-expiry rule into recovery/completed-replay paths. Choosing the
+hosted v2 terminator API remains a separate explicit choice; these Agent calls
+do not silently opt into it.

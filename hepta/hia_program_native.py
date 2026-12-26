@@ -802,6 +802,27 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
             foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture)
 
 
+def _emit_admitted_program_with_source_map(program, normalization, *, target=TARGET,
+                                          machine_plan=None, foreign_buffer_exports=()):
+    """Observe the caller's admitted program in its one actual v1 emission.
+
+    Normalization describes parser provenance only. It does not substitute a
+    second program, select a backend, grant admission or trigger a second emit.
+    """
+    from .hia_source_map import _MachineSourceCapture, MachineSourceMapRejected
+    if (type(normalization) is not dict
+            or normalization.get("core_sha256") != program.sha256):
+        raise MachineSourceMapRejected("source provenance differs from the admitted Core")
+    capture = _MachineSourceCapture(program, normalization)
+    try:
+        image = _emit_program_machine_scoped(program, target=target, machine_plan=machine_plan,
+                                            foreign_buffer_exports=foreign_buffer_exports,
+                                            source_capture=capture)
+        return image, capture.document(image)
+    finally:
+        capture.close()
+
+
 def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET,
                                    machine_plan=None, include_terminators=False):
     """Emit primitive assembly and observe instruction ranges in that exact object.
