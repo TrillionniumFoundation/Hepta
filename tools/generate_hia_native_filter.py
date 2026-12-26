@@ -19,7 +19,7 @@ WORKSPACE_BYTES=16<<20
 MAPPING_BYTES=WORKSPACE_OFFSET+WORKSPACE_BYTES
 
 
-def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
+def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, composition=None):
     workspace_offset=OUTPUT_OFFSET+output_bytes
     mapping_bytes=workspace_offset+workspace_bytes
     code=bytearray();labels={};branches=[]
@@ -36,11 +36,21 @@ def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
     emit('48 85 c0');branch('0f 88','io');branch('0f 84','invoke')
     emit('49 01 c5 49 81 fd');word(WIRE_BYTES);branch('0f 87','space');branch('e9','read')
     label('invoke')
-    emit('4c 89 e7 4c 89 ee 49 8d 94 24');word(OUTPUT_OFFSET)
-    emit('b9');word(output_bytes)
-    emit('4d 8d 84 24');word(workspace_offset)
-    emit('41 b9');word(workspace_bytes)
-    emit('e8');hole=len(code);word(0)
+    if composition is None:
+        emit('4c 89 e7 4c 89 ee 49 8d 94 24');word(OUTPUT_OFFSET)
+        emit('b9');word(output_bytes)
+        emit('4d 8d 84 24');word(workspace_offset)
+        emit('41 b9');word(workspace_bytes)
+        emit('e8');hole=len(code);word(0)
+    else:
+        hole = {}
+
+        def call(target):
+            emit("e8")
+            hole[target] = len(code)
+            word(0)
+
+        composition(OUTPUT_OFFSET, workspace_offset, emit, word, label, branch, call)
     emit('83 f8 fe');branch('0f 84','space')
     emit('3d');word(output_bytes);branch('0f 87','invalid')
     emit('41 89 c6 4d 8d bc 24');word(OUTPUT_OFFSET)
@@ -56,6 +66,8 @@ def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
         +struct.pack('<IIQQQQQQ',1,5,0,0x400000,0x400000,0,0,4096)
         +struct.pack('<IIQQQQQQ',0x6474e551,6,0,0,0,0,0,16))
     assert len(head)==176
+    if composition is not None:
+        return head+code, {key: 176+value for key, value in hole.items()}
     return head+code,176+hole
 
 

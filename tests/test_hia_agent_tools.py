@@ -14,6 +14,8 @@ from tools.build_hia_agent_tools import (
     BOOT, ROOT, SLOTS, bootstrap, build, capture, frame, inspect_layout, link,
 )
 from tools.build_hia_primitive_import import digest
+from tools.check_hia_agent_rebuild import source_stream
+from tools.generate_hia_agent_rebuild import INPUTS, LARGE_START, MAXIMUM, heading
 from tools.generate_hia_agent_tools import ROLES, adapter, author, catalog_bytes
 from tools.qualify_hia_selfhost import build_seed, compile_stage
 
@@ -130,6 +132,33 @@ class AgentToolsTests(unittest.TestCase):
             changed[at] ^= 1
             with self.subTest(at=at), self.assertRaises(ValueError):
                 inspect_layout(bytes(changed), self.parts)
+
+    def test_rebuild_source_contract(self):
+        sources = capture()
+        details = json.loads(self.get(["tools"]))["tools"]
+        item = next(x for x in details if x["role"] == "rebuild")
+        self.assertEqual(item["sources"], [name + ".hepta" for name in INPUTS])
+        self.assertEqual(set(INPUTS), set(sources) - {"native_filter_packer"})
+        self.assertTrue(all(sources[k].startswith(heading(k)) and sources[k].endswith(b"end\n")
+                            for k in INPUTS))
+        self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
+        self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
+        self.assertEqual(len(self.parts), 17)
+        stream = source_stream(sources)
+        for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
+                       sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
+            with self.subTest(size=len(sample)):
+                bad = self.invoke(["rebuild"], sample)
+                self.assertIn(bad.returncode, (2, 3))
+                self.assertEqual((bad.stdout, bad.stderr), (b"", b""))
+
+    def test_native_successor(self):
+        proc = subprocess.run([self.exe, "rebuild"], input=source_stream(capture()),
+                              capture_output=True, cwd=self.box, timeout=120,
+                              env={"LANG": "C", "PATH": ""})
+        self.assertEqual((proc.returncode, proc.stderr), (0, b""))
+        self.assertEqual(proc.stdout, self.data)
+        self.assertEqual(list(self.box.iterdir()), [self.exe])
 
     def test_unqualified(self):
         cold = self.work / "empty.json"

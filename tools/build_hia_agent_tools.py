@@ -19,12 +19,13 @@ from tools.build_hia_primitive_import import digest
 from tools.generate_hia_agent_tools import (
     BOOT, MAGIC, SLOTS, HEADER, FRAME, LIMIT, MAXIMUM, adapter, catalog_bytes, catalog,
 )
+from tools.generate_hia_agent_rebuild import LARGE_CODE
 from tools.generate_hia_native_filter import MAGIC as FILTER_MAGIC
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
 
-ORDINARY = ("agent_tools", "agent_tools_link", "native_filter_packer", "agent_stdio_dispatch",
+ORDINARY = ("agent_tools", "agent_tools_link", "agent_tools_rebuild", "native_filter_packer", "agent_stdio_dispatch",
             "core_json_frontend", "assembly_v2_frontend", "assembly_core_frontend",
             "primitive_import", "borrowed_import")
 WIDE = ("wide_import", "record_import", "enum_import", "task_import")
@@ -108,10 +109,13 @@ def bootstrap(work, compiler, sources):
         compile_one(key, prior, sources[src])
     large = work / "large"
     large.mkdir(mode=0o700)
-    standalone, _, g = bootstrap_large(large, compiler, sources["selfhost_large"])
+    standalone, large_image, g = bootstrap_large(large, compiler, sources["selfhost_large"])
     inspect_executable(standalone)
     parts = {key: images[key] for key in (*ORDINARY, *WIDE) if key in SLOTS}
-    parts.update(selfhost=original, selfhost_five=images["W4"], large_entry=standalone[HEADER:])
+    if standalone[LARGE_CODE:] != large_image or not large_image:
+        raise ValueError("G4 standalone entry layout")
+    parts.update(selfhost=original, selfhost_five=images["W4"],
+                 large_entry=standalone[HEADER:LARGE_CODE], selfhost_large=large_image)
     packet = frame(parts)
     linker = images["agent_tools_link"]
     request = struct.pack("<2Q", FILTER_MAGIC, len(linker)) + linker

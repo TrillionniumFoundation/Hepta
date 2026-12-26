@@ -16,6 +16,9 @@ from tools.generate_hia_agent_stdio import (
 )
 from tools.generate_hia_core_json_cli import template as import_template
 from tools.generate_hia_elf_linker import SOURCE as LINK_HELPERS
+from tools.generate_hia_agent_rebuild import (
+    INPUTS, SLOTS, REBUILD_WORKSPACE, coordinator, rebuild_calls,
+)
 from tools.generate_hia_native_filter import template as syntax_template
 
 
@@ -24,10 +27,6 @@ MAGIC = int.from_bytes(b"HIATOOL1", "little")
 LIMIT = 1 << 20
 MAXIMUM = 8 << 20
 HEADER = 176
-SLOTS = ("agent_tools", "agent_stdio_dispatch", "core_json_frontend", "assembly_v2_frontend",
-         "selfhost", "assembly_core_frontend", "primitive_import", "borrowed_import",
-         "wide_import", "record_import", "enum_import", "task_import", "selfhost_five",
-         "large_entry")
 FRAME = 16 + 16 * len(SLOTS)
 PROFILES = {
     "scalar": ("primitive_import", "selfhost"),
@@ -38,7 +37,7 @@ PROFILES = {
     "task": ("task_import", "selfhost_five"),
     "asm-elf": ("primitive_import", "selfhost"),
 }
-ROLES = ("flat", "elf", "syntax", *PROFILES, "large")
+ROLES = ("flat", "elf", "syntax", *PROFILES, "large", "rebuild")
 
 
 def catalog():
@@ -53,6 +52,7 @@ def catalog():
         "enum": ("composite v1 owned enum", "scalar ELF"),
         "task": ("composite v1/v2 cooperative task", "scalar ELF"),
         "asm-elf": ("primitive HIA assembly", "scalar ELF"),
+        "rebuild": ("ordered HIA source concatenation", "successor ET_EXEC"),
         "large": ("large buffer ABI assembly", "flat or selfhost executable"),
     }
     tools = []
@@ -61,11 +61,15 @@ def catalog():
         if role in ("flat", "elf"):
             item["actions"] = ["capabilities", "compile", "assemble", "verify",
                                "render-assembly", "check-assembly"]
+        if role == "rebuild":
+            item["sources"] = [name + ".hepta" for name in INPUTS]
+            item["input_bytes_max"] = MAXIMUM
+            item["previous_generation_only"] = True
         tools.append(item)
     return dict(schema="hepta.hia.tools.v1", target="linux-x86_64", usage="hia-tools ROLE [ACTION]",
                 discovery="hia-tools tools", tools=tools, runtime_python_required=False,
                 executes_generated_programs=False, automatic_optimization=False,
-                automatic_profile_selection=False, elf_kind="ET_REL")
+                automatic_profile_selection=False, object_kind="ET_REL")
 
 
 def catalog_bytes():
@@ -194,6 +198,8 @@ def adapter():
     for role, (front, backend) in PROFILES.items():
         add(role, *import_template(require_elf=True, assembly_input=role == "asm-elf"),
             dict(frontend=front, compiler=backend, syntax="assembly_core_frontend"), 1)
+    body, targets = syntax_template(workspace_bytes=REBUILD_WORKSPACE, composition=rebuild_calls)
+    add("rebuild", body, targets, {key: key for key in targets}, 0)
     for pos, name in branches:
         struct.pack_into("<i", code, pos, labels[name] - pos - 4)
     return bytes(code), calls
@@ -244,7 +250,8 @@ def linker_source():
 
 
 def author():
-    for name, source in (("agent_tools", selection_source()), ("agent_tools_link", linker_source())):
+    for name, source in (("agent_tools", selection_source()), ("agent_tools_link", linker_source()),
+                         ("agent_tools_rebuild", coordinator(MAGIC))):
         yield BOOT / (name + ".hepta"), render_assembly(document(source, name)).encode()
 
 
