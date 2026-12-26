@@ -14,10 +14,21 @@ PREVIOUS = 'def check_calls(w:mutbuf) -> u64:\n    n = get(w, 64)\n    step = 0\
 CBASE, CSTATE, WORKSPACE = 858368, 874752, 1 << 20
 
 
-def sources():
-    text = source_program()
+def graph_layout(module_profile):
+    if type(module_profile) is not bool:
+        raise ValueError('graph fixture profile must be an explicit bool')
+    return (128, CBASE, CSTATE) if module_profile else (160, 848896, 874496)
+
+
+def sources(*, module_profile=True):
+    # Preserve the original 128-function oracle and fixture geometry. The
+    # current profile changes only its capacity and the two table addresses.
+    limit, graph_base, ready_base = graph_layout(module_profile)
+    text = source_program(module_profile=module_profile)
     nodes = {n.name:n for n in ast.parse(text).body}
-    previous = PREVIOUS.replace('CBASE',str(CBASE)).replace('CSTATE',str(CSTATE))
+    previous = PREVIOUS.replace('CBASE',str(graph_base)).replace('CSTATE',str(ready_base))
+    previous = previous.replace('while target < 128:', f'while target < {limit}:')
+    previous = previous.replace('f * 128 + target', f'f * {limit} + target')
     previous = previous.replace('get(w, 64)', 'byte(w, 64)')
     result = {}
     entry = ast.parse('def probe(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    check_calls(w)\n    return 0\n').body[0]
@@ -35,13 +46,14 @@ def sources():
     return result
 
 
-def state(count,edges,marked=False):
+def state(count,edges,marked=False,*,module_profile=True):
+    limit, graph_base, ready_base = graph_layout(module_profile)
     work=bytearray(WORKSPACE)
     work[64:72]=count.to_bytes(8,'little')
     work[24:32]=(123).to_bytes(8,'little')
-    for a,b in edges:work[CBASE+a*128+b]=255
+    for a,b in edges:work[graph_base+a*limit+b]=255
     if marked:
-        for i in range(count):work[CSTATE+i*8:CSTATE+i*8+8]=(1).to_bytes(8,'little')
+        for i in range(count):work[ready_base+i*8:ready_base+i*8+8]=(1).to_bytes(8,'little')
     return bytes(work)
 
 
@@ -55,6 +67,18 @@ def vm(source,work):
 
 
 class CallGraphSourceTests(unittest.TestCase):
+    def test_current_VM_late_invalid_edges_cycles_and_opposite_topological_orders(self):
+        programs = sources(module_profile=False)
+        cases = [(0, []), (1, []), (1, [(0, 0)]), (2, [(0, 1)]), (2, [(1, 0)]),
+                 (2, [(0, 1), (1, 0)]), (3, [(0, 1), (1, 2)]),
+                 (3, [(2, 1), (1, 0)]), (3, [(0, 0)]),
+                 (3, [(2, 127)]), (3, [(2, 159)])]
+        for count, edges in cases:
+            for marked in (False, True):
+                with self.subTest(count=count, edges=edges, marked=marked):
+                    work = state(count, edges, marked, module_profile=False)
+                    self.assertEqual(vm(programs['previous'], work), vm(programs['candidate'], work))
+
     def test_scanner_exact_ASCII_membership_and_full_u64_non_ASCII_refusal(self):
         from hepta.hia_program import execute_program
         node=next(n for n in ast.parse(source_program()).body if n.name=='is_word')
@@ -89,6 +113,11 @@ class CallGraphNativeTests(unittest.TestCase):
         for label,source in sources().items():
             image,_=compile_stage(cls.folder,label,seed,source,image_format='seed-shared')
             raw=image.read_bytes();cls.images[label]=NativeHiaJsonImage(raw,sha256(raw).hexdigest())
+        cls.current_images = {}
+        for label, source in sources(module_profile=False).items():
+            image, _ = compile_stage(cls.folder, 'current-' + label, seed, source, image_format='seed-shared')
+            raw = image.read_bytes()
+            cls.current_images[label] = NativeHiaJsonImage(raw, sha256(raw).hexdigest())
 
     def compare(self,work):
         observations=[]
@@ -113,6 +142,38 @@ class CallGraphNativeTests(unittest.TestCase):
             for edges in graphs:
                 for marked in (False,True):
                     with self.subTest(count=count,edges=edges,marked=marked):self.compare(state(count,edges,marked))
+
+
+    def compare_current(self, work):
+        observations = []
+        for label in ('previous', 'candidate'):
+            source = ctypes.create_string_buffer(b'Q')
+            output = ctypes.create_string_buffer(b'Z')
+            buffer = ctypes.create_string_buffer(work, len(work))
+            result = self.current_images[label]._entry(source, 0, output, 0, buffer, len(work))
+            observations.append((result, source.raw, output.raw, buffer.raw))
+        self.assertEqual(observations[0], observations[1])
+
+    def test_current_all_directed_graphs_up_to_three_functions(self):
+        for count in range(4):
+            for mask in range(1 << (count * count)):
+                edges = [(a, b) for a in range(count) for b in range(count)
+                         if mask & (1 << (a * count + b))]
+                with self.subTest(count=count, mask=mask):
+                    self.compare_current(state(count, edges, module_profile=False))
+
+    def test_current_160_function_domain_and_marked_invalid_last_row(self):
+        for count in (4, 16, 64, 128, 129, 160):
+            graphs = [[], [(i, i + 1) for i in range(count - 1)],
+                      [(i + 1, i) for i in range(count - 1)],
+                      [(0, i) for i in range(1, count)],
+                      [(i, (i + 1) % count) for i in range(count)]]
+            if count < 160:
+                graphs.append([(count - 1, 159)])
+            for edges in graphs:
+                for marked in (False, True):
+                    with self.subTest(count=count, edges=edges, marked=marked):
+                        self.compare_current(state(count, edges, marked, module_profile=False))
 
 
 if __name__=='__main__':unittest.main()

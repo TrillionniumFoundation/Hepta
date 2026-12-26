@@ -22,6 +22,36 @@ CAPACITY = qualification.CAPACITY
 
 
 class CompilerFunctionObservationSourceTests(unittest.TestCase):
+    def test_current_function_boundary_and_legacy_layout_substitution(self):
+        compiler = b'nonexecutable current-layout boundary fixture'
+
+        def source(count):
+            rows = ['hia-asm.v1 hepta.hia.program.v8 observation_boundary']
+            for index in range(count):
+                params = 'v0:readbuf,v1:mutbuf,v2:mutbuf' if index == 0 else ''
+                value = 'v3' if index == 0 else 'v0'
+                rows.extend((f'fn f{index}({params}) -> (u32) effects(read,write,trap) entry(b0)',
+                             f'block b0({params})',
+                             f'  {value}:u32 = const() {{"value":0}}',
+                             f'  ret({value})', 'end'))
+            return ('\n'.join(rows) + '\n').encode()
+
+        accepted = source(160)
+        captured = observation.capture(compiler, accepted)
+        self.assertEqual(len(captured.functions), 160)
+        self.assertEqual(captured.functions[-1], ('f159', 0, 1, 1))
+        self.assertEqual(captured.request['layout']['maximum_functions'], 160)
+        observation.validate_capture(captured, compiler, accepted,
+                                     'flat-x86-64', CAPACITY, CAPACITY)
+        with self.assertRaisesRegex(ValueError, 'function inventory exceeds the fixed limit'):
+            observation.capture(compiler, source(161))
+        changed = captured.request
+        changed['layout']['maximum_functions'] = 128
+        rebound = replace(captured, request_bytes=observation.encoded(changed))
+        with self.assertRaisesRegex(ValueError, 'layout or captured source identity differs'):
+            observation.validate_capture(rebound, compiler, accepted,
+                                         'flat-x86-64', CAPACITY, CAPACITY)
+
     def test_closed_selection_refuses_arbitrary_offsets_and_non_boolean_values(self):
         with patch.object(qualification, 'invoke') as invoke:
             for value in (None, 0, 1, (), [], {}, 'true'):

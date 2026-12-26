@@ -226,9 +226,9 @@ class CoreWorkspaceMaterializerNativeTests(unittest.TestCase):
             '-e','inject=write:error=EINTR:when=1',str(self.executable)],input=wire,capture_output=True,env={'PATH':''},timeout=20)
         self.assertEqual((result.returncode,result.stdout,result.stderr),(0,expected,b''));self.assertEqual(trace.read_bytes().count(b'(INJECTED)'),2)
         doc=project()
-        # Two project functions plus 126 unused functions reach the existing
-        # native compiler's 128-function profile without broadening that cap.
-        for n in range(126):doc['modules'][1]['core']['functions'].append(f('unused_'+str(n),[],['u32'],[],[b('entry',[],[c('v','u32',n)],ret('v'))]))
+        # Two project functions plus 158 unused functions reach the current
+        # selfhost compiler's 160-function profile; one more must be refused.
+        for n in range(158):doc['modules'][1]['core']['functions'].append(f('unused_'+str(n),[],['u32'],[],[b('entry',[],[c('v','u32',n)],ret('v'))]))
         wire=json.dumps(doc).encode();r=self.run_cli(wire);self.assertEqual(r.returncode,0);expected=r.stdout
         self.assertGreater(len(expected),4096)
         over=copy.deepcopy(doc);over['modules'][1]['core']['functions'].append(f('one_past',[],['u32'],[],[b('entry',[],[c('v','u32',0)],ret('v'))]))
