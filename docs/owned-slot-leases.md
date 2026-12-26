@@ -48,6 +48,28 @@ safe. Closing the shared service itself remains the caller's responsibility.
 No method infers termination from a dead PID, performs forced release, or adopts
 unbound legacy leases by comparing database rows.
 
+## Ordinary invocation diagnostics
+
+Ordinary `invoke_lease` and owned `invoke` results include the additive
+`execution_diagnostics` object, schema
+`hepta.hia.agent.native-execution-diagnostics.v1`. It retains the runner's
+`status`, `started`, `returncode`, `wall_ns`, `termination_confirmed`, and any
+available `stdout_sha256` / `stderr_sha256`. Runner status describes the child
+process/report; the top-level status can instead describe an individual ABI
+observation. A pre-start budget refusal has `started: false`, `returncode: null`,
+and no stream digests. The service does not invent digests for absent streams.
+
+The object contains no raw stdout/stderr, arguments, report or buffer payloads.
+It is diagnostic metadata, not execution permission, proof of model quality,
+or evidence that an UNKNOWN attempt completed. Existing buffer artifacts remain
+in their original response field. Checked execution profiles keep their existing
+`execution_receipt` without a second diagnostic object.
+
+For owned calls the existing journal retains and replays this object with the
+whole confirmed response. It does not backfill diagnostics for old responses.
+Exceptions and unconfirmed termination still retain a pending call and active
+lease; diagnostics cannot authorize replay, release or cleanup.
+
 ## Integration limits
 
 This API does not register a Runtime Weight provider, enforce its total compute

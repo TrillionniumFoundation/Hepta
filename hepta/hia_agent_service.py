@@ -3564,6 +3564,16 @@ class HIAAgentService:
                     "lease": lease, "function": function, "arguments": arguments, "outcome": result,
                     "budget_scope": "one future invocation; proof, load, ABI probes and call share the existing native call cap"},
                     "lease-execution-receipt"))
+        else:
+            # Retain only the runner's bounded process summary. Raw output,
+            # reports, arguments and buffer bytes are not diagnostics. Missing
+            # stream digests mean no captured stream; never invent empty ones.
+            external["execution_diagnostics"] = {
+                "schema": "hepta.hia.agent.native-execution-diagnostics.v1",
+                **{name: result[name] for name in (
+                    "status", "started", "returncode", "wall_ns",
+                    "termination_confirmed", "stdout_sha256", "stderr_sha256")
+                   if name in result}}
         if result["status"] == "returned":
             observation = result["report"]["observations"][0]
             if observation["status"] == "returned":
