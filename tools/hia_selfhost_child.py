@@ -13,7 +13,6 @@ from hashlib import sha256
 import json
 import mmap
 import os
-from pathlib import Path
 import resource
 import sys
 import time
@@ -21,8 +20,44 @@ import time
 MAX_BYTES = 1 << 20
 
 
+# Parent-created requests use absolute, normalized path strings. Open only
+# those directly, avoiding pathlib initialization in each disposable loader.
+# Other spellings and non-string values retain Path's original normalization
+# and refusal (an integer must never become an inherited file descriptor).
+def _plain_path(path):
+    return (type(path) is str and path.startswith("/") and not path.endswith("/")
+            and "//" not in path and "/./" not in path and "/../" not in path
+            and not path.endswith(("/.", "/..")))
+
+
+def _read_bytes(path):
+    if not _plain_path(path):
+        from pathlib import Path
+        return Path(path).read_bytes()
+    with open(path, "rb") as stream:
+        return stream.read()
+
+
+def _read_text(path):
+    if not _plain_path(path):
+        from pathlib import Path
+        return Path(path).read_text()
+    with open(path, "r") as stream:
+        return stream.read()
+
+
+def _write_bytes(path, data):
+    if not _plain_path(path):
+        from pathlib import Path
+        return Path(path).write_bytes(data)
+    view = memoryview(data)
+    with open(path, "wb") as stream:
+        return stream.write(view)
+
+
+
 def main():
-    request_text = Path(sys.argv[1]).read_text()
+    request_text = _read_text(sys.argv[1])
     request = json.loads(request_text)
     if "compiler_function_offsets" in request:
         raise ValueError("caller-selected compiler workspace offsets are not supported")
@@ -40,8 +75,8 @@ def main():
     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
-    image = Path(request["image"]).read_bytes()
-    source = Path(request["source"]).read_bytes()
+    image = _read_bytes(request["image"])
+    source = _read_bytes(request["source"])
     assert sha256(image).hexdigest() == request["image_sha256"]
     assert sha256(source).hexdigest() == request["source_sha256"]
     assert 0 < len(image) <= 4 * MAX_BYTES and len(source) <= MAX_BYTES
@@ -50,6 +85,7 @@ def main():
     assert type(workspace_size) is int and 0 <= workspace_size <= MAX_BYTES
     observation = request.get("compiler_function_observation")
     if observation is not None:
+        from pathlib import Path
         # This child never accepts caller-selected offsets. It retains the
         # complete original private workspace for the parent's independent
         # fixed-layout check, under the unchanged byte ABI and file limit.
@@ -68,7 +104,7 @@ def main():
                 or observation["compiler_source_sha256"] != sha256((root / "examples/hia_bootstrap/selfhost.hepta").read_bytes()).hexdigest()
                 or observation["generator_source_sha256"] != sha256((root / "tools/generate_hia_selfhost.py").read_bytes()).hexdigest()):
             raise ValueError("compiler observation layout or source identity differs")
-        request_raw = Path(sys.argv[1]).read_bytes()
+        request_raw = _read_bytes(sys.argv[1])
         if request_raw.decode("utf-8") != request_text:
             raise ValueError("compiler observation request changed before invocation")
     signature = [ctypes.c_void_p, ctypes.c_uint64] * 3
@@ -127,7 +163,7 @@ def main():
     if request.get("observe_trap_writes", False):
         shared_output.flush()
     else:
-        Path(request["output"]).write_bytes(output_bytes)
+        _write_bytes(request["output"], output_bytes)
     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
               if workspace_size >= i + 8}

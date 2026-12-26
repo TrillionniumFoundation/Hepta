@@ -336,15 +336,19 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
                 "source_sha256": CORE_SOURCE_SHA, "image_sha256": self.composition.core_manifest["image_sha256"]},
             "current mapped HIA Core owner differs from the captured composition")
 
-    def description(self):
-        # The composition owns this exact child selection. Assemble its pure
-        # fields once between complete source, package and mapped-owner checks;
-        # do not re-admit the same child separately for each nested identity.
-        self.check_selection()
+    def _description_fields(self):
+        """Collect nested identities inside the caller's two selection checks."""
         value = module.SelfhostProducer.description(self)
         module_identity = self.module_selection._identity_fields()
         value["module_installation"] = module_identity
         value["native_core_installation"] = self.composition._identity_fields(module_identity)
+        return value
+
+    def description(self):
+        # A subclass may add fields only inside these complete checks. Each
+        # request takes a fresh snapshot, including the mapped owners.
+        self.check_selection()
+        value = self._description_fields()
         self.check_selection()
         return value
 
