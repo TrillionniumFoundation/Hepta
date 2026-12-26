@@ -1,0 +1,9 @@
+hia-asm.v2 hepta.hia.program.v8 affine
+fn calculate(x:u8) -> (u8) effects() entry(entry)
+block entry(*)
+  factor:u8 = const 3
+  product:u8 = int.mul.wrap(x,factor)
+  bias:u8 = const 1
+  result:u8 = int.add.wrap(product,bias)
+  ret(result)
+end

@@ -1,0 +1,168 @@
+# HIA backend and agent integration audit, 26 December 2026
+
+HIA defines its own typed assembly language and can generate machine code directly.
+Its Linux x86-64 compiler can compile itself in a bounded profile. An operator still
+needs a host for parts of the ordinary toolchain, validation, deployment and state
+management. Keep those owners until a source-matched replacement passes the same
+acceptance tests.
+
+## What was reviewed
+
+| Snapshot | Coverage |
+| --- | --- |
+| Hepta `e8e4620c38ddad64a57a8fc54aed027fb85b82b7` | 4,515 tracked paths, including 399 HIA sources and 1,935 Python paths, 311 under hepta. Source gates, selected formal checks, object generation and execution. |
+| Hepta remote heads before this work | 1,612 refs with 1,609 distinct tips. Two matched main, 27 were strict ancestors, 10 strict descendants and 1,573 had diverged. We compared histories and trees. We did not execute every branch. |
+| hepta-runtime `ffc085a6bd719bad530e5b6ff3f2c7d221597a01` | Exact source pair, Rust 1.95 locked build, tool discovery, local domain, CI records and rewrite registry. |
+| [Implementation candidate](https://github.com/TrillionniumFoundation/Hepta/commit/8f2d791e23e6fca42084f17267683eaa144d2a9a) | Tree `60ff02927f5b86c7a568f391409d6ce10555b582`. New checks below refer to this tree where indicated. No installed service was replaced. |
+
+Path counts include evidence and third-party code. They cannot measure the fraction
+of the compiler that is self-hosted. History and tree comparisons cover reachability
+and changes. Semantic review concentrated on the parser, verifier, lowering,
+object writer, bootstrap, worker, publication, agent and platform paths.
+
+## Language, instruction selection and self-hosting
+
+[Assembly](HIA_AGENT_ASSEMBLY.md) has named SSA values, block arguments, exact
+types, control flow, traps, explicit effects, arithmetic modes, ownership and loan
+origins. The [registry](HIA_LANGUAGE_REGISTRY.md) publishes two text forms over
+primitive Core v6 through v9. The syntax has a meaning independent of any AI
+model. Several instructions can implement one HIA operation. Lowering still has
+to assign storage, obey the ABI, check bounds, encode instructions and resolve
+relocations. A checked plan can make these decisions visible to the agent.
+
+* The ordinary direct x86-64 backend writes machine bytes and relocatable ELF
+  itself. This path needs neither LLVM code generation nor an external assembler.
+  Shared output additionally uses a linker. Other selectable backends have their
+  own dependencies.
+* The [explicit selfhost build](HIA_PROGRAM_SELFHOST_BUILD.md) emits objects
+  through an HIA frontend and native compiler for primitive v8/v9. The cold
+  builder starts with a trusted seed. The successors run native HIA code.
+  Source verification, process control, persistence and publication still rely on
+  hosted components. The [standalone application](HIA_AGENT_STDIO_NATIVE.md)
+  and the default installed worker have separate selection contracts.
+* The [v95 compiler](../examples/hia_bootstrap/agent_store_compiler_v95.hepta)
+  uses 126 of 128 functions, 1,520 of 1,536 blocks and 8,057 of 8,192 operations.
+  The remaining 16 blocks constrain additions. These are compiler profile limits,
+  separate from the public parser's limits.
+
+### Candidate observations
+
+A clean x86-64 Linux machine with Python 3.14.4 completed 11/11 source-only cold
+checks in 73.998 seconds under the unchanged 180-second limit. B1, B2 and B3 each
+had 628,108 bytes and digest
+`b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96`.
+A changed compiler source produced a distinct first generation. Its second and
+third generations agreed at
+`3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83`.
+The outer report digest was
+`e5eb859a5686d84deebb72fc2fedce083d845f10d5bf34789a33a1ea03a58322`.
+Two other environments exceeded the wall limit, with only 6/11 checks confirmed.
+Partial observations do not count toward a pass.
+
+The separate [modular experiment](../experiments/hia_compiler_modules_v9_generations/)
+built M0 with 38 native calls, ran 19 stages and 175 native calls across three
+transitions, and produced a passing generation report
+`e5e9a15e140c195cc1731034d02b708ac49dd26517a9747a4e29eca0aa7ad979`.
+We deliberately interrupted the M3 installation, Core composition and JSON/Core
+composition. All three returned HOLD with no published installation. The process
+owner reconciled guarded storage after ECHILD. Fresh builds passed. The fifth
+profile passed five native cases, two package positives and twelve rejections.
+It is an explicit canonical-object development profile. Producing the complete
+compiler object does not demonstrate execution of that object by the worker.
+
+The [v97 proposal](https://github.com/TrillionniumFoundation/Hepta/pull/2323)
+expands the monolithic capacity to 160 functions, 1,600 blocks and 10,240
+operations. On `13e440159`, v97 source capture succeeded while the older M3
+and JSON/Core producers refused a mismatched compiler identity. The separate
+[partition experiment](https://github.com/TrillionniumFoundation/Hepta/tree/040697f210fc549c59bf5e7da30d84416ac6a73b/experiments/hia_partition_owner)
+matched all 69 replayed VM cases. The compiler graph split into 40, 43, 20 and
+23 functions. The host still assembles and checks the split. Each module needs
+room for imports. Rebuild the whole chain for each version before switching
+the source pin. Relaxing the identity check would invalidate that comparison.
+
+The same machine passed again under Python 3.12.3 in 122.049 seconds. A second
+physical machine running Python 3.12.3 hit the 180-second timeout. Its alternate
+3.13.12 interpreter lacked os.memfd_create and was rejected before native loading.
+
+The fifth installation passed 19 direct worker checks across 73 worker processes.
+The report digest was
+`e618a4f4e8a7728b31a4fb32344e8afc24f215f64b37813992f0b1408c64d5bd`.
+The worker did not execute the generated objects or use Rust MCP or SSH.
+The [earlier Runtime CI attempt](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/51889130184/job/160426172021)
+reached the MCP stage, then hit the job limit. The other four profiles passed.
+Full fifth-profile transport remains a separate criterion.
+
+## What an agent can decide
+
+Use the model to propose changes informed by the source, target, telemetry
+and objective. Expose the verified Core and [machine plans](HIA_AGENT_MACHINE_PLANS.md)
+to agents. Keep deterministic encoding and independent replay. Replacing
+verified bytes afterward would sever the proof binding.
+
+1. Discover the installation, catalog, syntax examples, targets and profiles.
+2. Freeze the workload, metric, baseline, cost policy and permitted effects.
+3. Verify source changes and bind explicit plan choices to the admitted Core.
+   Check frames, registers, order, instructions, objects and loaded mappings.
+4. Test on held-out inputs. Count model, tool, verification and recovery costs.
+5. Require a reproducible gain and a recoverable prior version before adoption.
+   Observe ambiguous operations under their original identities.
+
+The source pair exposed 12 HIA tools. Rust stdio listed 114 tools with HIA
+disabled and 126 with it enabled. The installed endpoint advertised an older
+11-tool family with assembly v1 and plans through v4.
+
+| Test on wrapping byte addition by seven | Observations |
+| --- | --- |
+| Installed MCP v4 plan | Core, plan and both encoding checks passed. Both images returned correct results on all 256 inputs. Both frames were 96 bytes and both linked artifacts were 13,720 bytes. The frozen size outcome was unchanged. No adoption. |
+| Source-paired local domain with v2 syntax and v5 plan | Assigning two values to r8 and r9 reduced the frame from 96 to 80 bytes and the object from 976 to 952 bytes. Both shared images were 13,720 bytes. All 256 inputs agreed. |
+
+The installed run lacked complete external costs. The ctypes measurement
+includes foreign call overhead. Net utility remains open. Runtime recorded
+39 registered routes among 138 tool declarations. Registration alone cannot
+establish native ownership end to end.
+
+## Proof boundary and performance
+
+[Selected x86 verification](HIA_SELECTED_X64.md) connects named SSA arithmetic
+to a decoder over bytes extracted from linked ELF. The Lean result quantifies
+over both u32 inputs under this model. Six linked bodies passed in three pairs.
+All three swapped controls failed at the intended equality. Extraction, the
+host projection, wrapper, full ISA, external calls, memory model, loader, OS
+and hardware remain assumptions or additional proof obligations. The baseline
+physical heap extension for counted_call_cfg case_0 exceeded its shared 60-second
+limit. Comparing safety with Rust requires matched APIs, FFI, unsafe boundaries,
+concurrency models and failure properties. Absolute safety remains unsupported.
+
+The [timing study](../benchmarks/hia_scalar_comparison/README.md) used three
+byte kernels, five implementations, 30 paired rounds and 2,097,152 calls per
+batch on two logical CPUs of one host. The default took 2.03–2.88 times the
+Rust or C++ time. Explicit leaf v2 median ratios were 0.987–1.003 against Rust
+and 0.926–1.009 against C++. All twelve paired interquartile intervals included
+one. The benchmark excludes inlining, LTO and vectorized callers. A
+[finite search](HIA_X86_SEARCH.md) can minimize size within 146 recipes.
+Global speed optimality does not follow from a bounded search or equivalence.
+
+## Portability and next acceptance tests
+
+The [portable builder](HIA_PORTABLE_SCALAR.md) generates four registered
+objects and one experimental iOS device object from one restricted source.
+The [paired check](../experiments/hia_scalar_pair/README.md) reproduced the
+[recorded result](../experiments/hia_scalar_pair/observed-8f2d791.json)
+for 22 shared files, 11 programs and 868 matched results on Linux x86-64
+and macOS arm64. The Mac run bound integer ABI observations and loaded bytes.
+The Linux reference covered functional results. GitHub macOS jobs cancelled
+without runner steps remain unqualified. Emulation and unsigned cross-linking
+leave mobile device execution, signing and lifecycle open.
+
+| Order | Required result |
+| --- | --- |
+| 1. Reproducible compiler | Preserve v95. Qualify v97 separately through boundary cases, interruption, packaged cold bootstrap and full worker transport within budget. |
+| 2. Native ownership | Replace one hosted responsibility at a time. Exercise ordinary build, update, refusal and cold restart without loading that owner. Rebuild with an independent seed. |
+| 3. Authoring | Keep v2 for writing and canonical v1 for replay. Add registry-driven completions, feature diagnostics and source-to-byte locations. Require exact Core round trips for new syntax. |
+| 4. Verification | Extend decoding to control flow, calls and heap effects. Check relocations, wrappers, memory permissions and loaded bytes per target. |
+| 5. Optimization | Compare context-selected plans to default and the strongest fixed plan with identical data and cost limits. Include calls, branches, vector kernels, memory and application workloads. |
+| 6. Devices | Negotiate OS, ISA, ABI, features and policy per device. Bind signed target manifests to the same Core. Test Android JNI/Bionic, signed iOS apps, suspension, upgrades, rollback, offline recovery and incompatible-device refusal. |
+
+A LAN can connect a device to an execution host. Local execution needs a
+compatible target and packaging on each device. No single executable here
+covers arbitrary LAN devices.
