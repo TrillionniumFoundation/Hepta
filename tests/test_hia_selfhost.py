@@ -219,9 +219,30 @@ end
                                     for call in calls)
                         for name,calls in name_calls.items()}
 
+        # The v96 relocation table has separate, exact position32/kind32
+        # fields. It does not extend the scanner whitelist or narrow target64.
+        relocation_calls={
+            'relocation': (
+                'state_put32(w, 570368 + n * 16, state_get32(w, 56))',
+                'state_put32(w, 570368 + n * 16 + 4, kind)'),
+            'fix_all': ('state_get32(w, 570368 + i * 16)',
+                        'state_get32(w, 570368 + i * 16 + 4)'),
+            'owned_elf_relocations': ('state_get32(w, 570368 + i * 16 + 4)',
+                                      'state_get32(w, 570368 + i * 16)'),
+        }
+        expected_relocations={name: sorted(ast.dump(ast.parse(call,mode='eval').body)
+                                          for call in calls)
+                              for name,calls in relocation_calls.items()}
+        full_target_calls={
+            'relocation': 'put(w, 570368 + n * 16 + 8, target)',
+            'fix_all': 'get(w, 570368 + i * 16 + 8)',
+            'owned_elf_relocations': 'get(w, 570368 + i * 16 + 8)',
+        }
+
         def check_inventory(functions):
             reads=0;writes=0
             observed_names={name: [] for name in name_calls}
+            observed_relocations={name: [] for name in relocation_calls}
             for name,function in functions.items():
                 for node in ast.walk(function):
                     if not (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
@@ -231,11 +252,20 @@ end
                         self.assertEqual(node.func.id,'state_get32')
                         observed_names[name].append(ast.dump(node))
                         continue
+                    if name in relocation_calls and not isinstance(node.args[1],ast.Constant):
+                        observed_relocations[name].append(ast.dump(node))
+                        continue
                     self.assertIsInstance(node.args[1],ast.Constant)
                     self.assertIn(node.args[1].value,allowed)
                     reads+=node.func.id=='state_get32';writes+=node.func.id=='state_put32'
             self.assertEqual({name: sorted(calls) for name,calls in observed_names.items()},
                              expected_names)
+            self.assertEqual({name: sorted(calls) for name,calls in observed_relocations.items()},
+                             expected_relocations)
+            for name,call in full_target_calls.items():
+                expected=ast.dump(ast.parse(call,mode='eval').body)
+                self.assertEqual(sum(isinstance(node,ast.Call) and ast.dump(node)==expected
+                                     for node in ast.walk(functions[name])),1)
             self.assertGreater(reads,40);self.assertGreater(writes,10)
 
         check_inventory(nodes)
@@ -263,12 +293,60 @@ end
             matching[0].func=substitute.func;matching[0].args=substitute.args
             with self.assertRaises(AssertionError,msg=(function,before,after)):
                 check_inventory(changed)
+        # Each of the six record calls is a closed function/buffer/index/field
+        # binding. Reject a different buffer, stride, read/write form or target
+        # width without weakening any of the preceding scanner/name controls.
+        mutations=[]
+        for function,calls in relocation_calls.items():
+            for call in calls:
+                mutations.append((function,call,call.replace('(w,','(o,',1)))
+                mutations.append((function,call,call.replace('* 16','* 24',1)))
+        mutations.extend((
+            ('relocation',relocation_calls['relocation'][1],
+             'state_put32(w, 570368 + n * 16 + 8, kind)'),
+            ('relocation',relocation_calls['relocation'][1],
+             'state_put32(w, 570368 + n * 16 + 4, target)'),
+            ('fix_all',relocation_calls['fix_all'][1],
+             'state_put32(w, 570368 + i * 16 + 4, 0)'),
+            ('owned_elf_relocations',relocation_calls['owned_elf_relocations'][0],
+             'state_get32(w, 570368 + i * 16 + 8)'),
+        ))
+        mutations.extend((function,call,call.replace('put(', 'state_put32(',1)
+                          if call.startswith('put(') else call.replace('get(', 'state_get32(',1))
+                         for function,call in full_target_calls.items())
+        for function,before,after in mutations:
+            changed=deepcopy(nodes)
+            matching=[node for node in ast.walk(changed[function])
+                      if isinstance(node,ast.Call)
+                      and ast.dump(node)==ast.dump(ast.parse(before,mode='eval').body)]
+            self.assertEqual(len(matching),1)
+            substitute=ast.parse(after,mode='eval').body
+            matching[0].func=substitute.func;matching[0].args=substitute.args
+            with self.assertRaises(AssertionError,msg=(function,before,after)):
+                check_inventory(changed)
         for function in ('same_identifier','get'):
             changed=deepcopy(nodes)
             changed[function].body.append(ast.Expr(
                 value=ast.parse('state_get32(w, 456)',mode='eval').body))
             with self.assertRaises(AssertionError,msg=function):
                 check_inventory(changed)
+        for function,calls in relocation_calls.items():
+            changed=deepcopy(nodes)
+            changed[function].body.append(ast.Expr(value=ast.parse(calls[0],mode='eval').body))
+            with self.assertRaises(AssertionError,msg=('duplicate',function)):
+                check_inventory(changed)
+            changed=deepcopy(nodes)
+            matching=[node for node in ast.walk(changed[function])
+                      if isinstance(node,ast.Call)
+                      and ast.dump(node)==ast.dump(ast.parse(calls[0],mode='eval').body)]
+            self.assertEqual(len(matching),1)
+            matching[0].func=ast.Name(id='get',ctx=ast.Load())
+            with self.assertRaises(AssertionError,msg=('missing',function)):
+                check_inventory(changed)
+        changed=deepcopy(nodes)
+        changed['get'].body.append(ast.Expr(value=ast.parse(relocation_calls['fix_all'][0],mode='eval').body))
+        with self.assertRaises(AssertionError,msg='unrelated relocation caller'):
+            check_inventory(changed)
         # Numeric tokens retain the ordinary full-width word at offset16.
         self.assertIn('put(w, 16, value)',source_program())
 
@@ -1088,8 +1166,11 @@ def disguised(x:u64) -> u64:
         from tools.hia_selfhost_limits import MAX_CORE_NODES
         rows = {row["case"]: row for row in independent_capacity_reference()["observations"]}
         maximum = rows["instructions-" + str(MAX_INSTRUCTIONS)]
-        self.assertEqual(maximum["expected_result"], 8176)
-        self.assertEqual(maximum["reference_result"]["result"], 8176)
+        self.assertEqual(MAX_INSTRUCTIONS, 10240)
+        self.assertEqual(maximum["expected_result"], 10220)
+        self.assertEqual(maximum["reference_result"]["result"], 10220)
+        self.assertEqual(rows["instructions-8192"]["expected_result"], 8176)
+        self.assertEqual(rows["instructions-8192"]["reference_result"]["result"], 8176)
         self.assertEqual(rows["instructions-" + str(MAX_INSTRUCTIONS + 1)]["general_core"], "accepted")
         self.assertEqual(rows["structural-nodes-" + str(MAX_CORE_NODES)]["general_core"], "accepted")
         self.assertEqual(rows["structural-nodes-" + str(MAX_CORE_NODES + 1)]["code"], "E_HIA_LIMIT")
