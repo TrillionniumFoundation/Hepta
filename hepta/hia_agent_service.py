@@ -3149,10 +3149,30 @@ class HIAAgentService:
         return objective
 
     def _cost_ledger(self, context, evaluation_wall_ns, native_wall_ns):
-        rows = self.store.db.execute("SELECT * FROM costs WHERE context_id=? OR context_id IS NULL ORDER BY sequence LIMIT 10001",
-                                     (context["ref"]["id"],)).fetchall()
-        truncated = len(rows) > 10000
-        rows = rows[:10000]
+        # A long unscoped discovery history must not consume the bounded
+        # report before this context\'s own attempts are considered.
+        # Both bounded categories come from one SQLite statement and therefore
+        # one read snapshot, including when another WAL connection appends costs.
+        rows = self.store.db.execute("""
+            WITH context_rows AS (
+                SELECT * FROM costs WHERE context_id=? ORDER BY sequence LIMIT 10001
+            )
+            SELECT * FROM context_rows
+            UNION ALL
+            SELECT * FROM (
+                SELECT * FROM costs WHERE context_id IS NULL ORDER BY sequence
+                LIMIT 10001 - min((SELECT count(*) FROM context_rows), 10000)
+            )
+            """, (context["ref"]["id"],)).fetchall()
+        context_rows = [row for row in rows if row["context_id"] is not None]
+        unscoped_rows = [row for row in rows if row["context_id"] is None]
+        context_truncated = len(context_rows) > 10000
+        context_rows = context_rows[:10000]
+        unscoped_limit = 10000 - len(context_rows)
+        unscoped_truncated = len(unscoped_rows) > unscoped_limit
+        rows = sorted(context_rows + unscoped_rows[:unscoped_limit],
+                      key=lambda row: row["sequence"])
+        truncated = context_truncated or unscoped_truncated
         entries = [{"sequence": row["sequence"], "tool": row["tool"], "request_id": row["request_id"],
                     "context_id": row["context_id"], "wall_ns": row["wall_ns"], "status": row["status"],
                     "details": decode_data(row["details"])} for row in rows]
@@ -3166,6 +3186,10 @@ class HIAAgentService:
         unscoped = sum(int(row["wall_ns"]) for row in rows if row["context_id"] is None)
         return {"schema": "hepta.hia.agent.cost-ledger.v1", "context": context["ref"],
             "entries": entries, "entries_truncated": truncated,
+            "context_entries_truncated": context_truncated,
+            "unattributed_entries_truncated": unscoped_truncated,
+            "context_tool_wall_ns_complete": not context_truncated,
+            "unattributed_discovery_artifact_read_wall_ns_complete": not unscoped_truncated,
             "context_tool_wall_ns_before_evaluation": str(attributed),
             "unattributed_discovery_artifact_read_wall_ns": str(unscoped),
             "evaluation_wall_ns_through_report": str(evaluation_wall_ns),
@@ -3175,7 +3199,7 @@ class HIAAgentService:
             "adoption_wall_ns": None, "future_execution_count": policy["expected_invocations"],
             "failed_attempts_retained": True, "full_search_cost_complete": False,
             "net_optimization_benefit_proved": False,
-            "scope": "observed request prefix; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"}
+            "scope": "bounded context-attributed prefix with separately bounded unscoped history; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"}
 
     def _hia_evaluate(self, args):
         self._reject_hosted_execution()

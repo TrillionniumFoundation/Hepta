@@ -2,13 +2,17 @@
 from __future__ import annotations
 import argparse
 from collections import Counter
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager, nullcontext
+from threading import RLock
+from contextvars import ContextVar
+import ctypes
 from hashlib import sha256
 import inspect
 import json
 import os
 from pathlib import Path
 import sys
+import struct
 import time
 import traceback
 import unittest
@@ -202,6 +206,475 @@ def copy_bundle(original, destination):
     return path
 
 
+class _ArenaCallerAttribution:
+    """Bind native rows to actual test or fixture calls within one suite run."""
+    SCHEMA = 'hepta.hia.object-arena-caller-attribution.v1'
+    FIXTURES = {
+        'class_setup': 'setUpClass', 'class_teardown': 'tearDownClass',
+        'class_cleanup': 'doClassCleanups',
+        'module_setup': 'setUpModule', 'module_teardown': 'tearDownModule',
+        'module_cleanup': 'doModuleCleanups',
+    }
+
+    def __init__(self, group, tests):
+        if group not in ('original-machine', 'original-core'):
+            raise AssertionError('unknown original caller group')
+        self.group = group
+        self.events, self.violations, self._frames = [], [], []
+        self._tests, self._classes, self._modules = {}, {}, {}
+        self.declared_tests = []
+        self._test_frames = {}
+        self._next_event = 1
+        self._running = self.complete = False
+        self._module_owner = None
+        self._lock = RLock()
+        for test in tests:
+            name, cls = test.id(), type(test)
+            owner = cls.__module__ + '.' + cls.__qualname__
+            module = sys.modules.get(cls.__module__)
+            if (type(name) is not str or not name.startswith(owner + '.')
+                    or module is None or id(test) in self._tests):
+                raise AssertionError('ambiguous actual caller identity')
+            self._tests[id(test)] = (test, name, cls)
+            self._classes[cls] = owner
+            self._modules[cls.__module__] = module
+            self.declared_tests.append({
+                'test': name, 'class': owner, 'module': cls.__module__})
+        if len({row['test'] for row in self.declared_tests}) != len(self.declared_tests):
+            raise AssertionError('duplicate actual caller identity')
+
+    def _refuse(self, reason):
+        self.violations.append(reason)
+        raise AssertionError('native caller attribution: ' + reason)
+
+    def _record(self, kind, **fields):
+        sequence = len(self.events)
+        self.events.append(dict(sequence=sequence, kind=kind, **fields))
+        return sequence
+
+    def _begin(self, phase, owner, module, test, via):
+        with self._lock:
+            if not self._running:
+                self._refuse('event outside the actual suite run')
+            if phase == 'group':
+                if self._frames or owner != self.group or module is not None or test is not None:
+                    self._refuse('invalid group boundary')
+            elif not self._frames or self._frames[0]['phase'] != 'group':
+                self._refuse('event has no group boundary')
+            elif phase == 'test':
+                if (len(self._frames) != 1 or test is None
+                        or not any(row == {'test': test, 'class': owner, 'module': module}
+                                   for row in self.declared_tests)):
+                    self._refuse('test is not an actual case in this group')
+            elif phase in self.FIXTURES:
+                if test is not None or module not in self._modules:
+                    self._refuse('fixture has an unknown module or a test alias')
+                if phase.startswith('class_'):
+                    if owner not in self._classes.values() or not owner.startswith(module + '.'):
+                        self._refuse('fixture class is not in this group')
+                elif owner != module:
+                    self._refuse('module fixture owner differs')
+            else:
+                self._refuse('unknown event phase')
+            frame = dict(event_id=self._next_event,
+                parent_id=self._frames[-1]['event_id'] if self._frames else None,
+                group=self.group, phase=phase, owner=owner, module=module,
+                test=test, via=via)
+            self._next_event += 1
+            self._record('begin', **frame)
+            self._frames.append(frame)
+            if module is not None:
+                self._module_owner = module
+            return frame
+
+    def _end(self, frame, outcome):
+        with self._lock:
+            if not self._frames or self._frames[-1] is not frame:
+                self._refuse('unbalanced event closure')
+            self._record('end', event_id=frame['event_id'], outcome=outcome)
+            self._frames.pop()
+
+    @contextmanager
+    def _event(self, phase, owner, module, test, via):
+        frame = self._begin(phase, owner, module, test, via)
+        propagating = False
+        try:
+            yield frame
+        except BaseException:
+            propagating = True
+            raise
+        finally:
+            try:
+                self._end(frame, 'raised' if propagating else 'returned')
+            except BaseException:
+                # Preserve the exact original fixture exception. The retained
+                # violation and incomplete stack still refuse qualification.
+                if not propagating:
+                    raise
+
+    @contextmanager
+    def run(self):
+        if self._running or self.complete or self._frames:
+            self._refuse('suite run reused')
+        self._running = True
+        try:
+            with self._event('group', self.group, None, None, 'TextTestRunner.run'):
+                yield
+        finally:
+            self._running = False
+            self.complete = not self._frames and not self._test_frames and not self.violations
+
+    def start_test(self, test, name):
+        saved = self._tests.get(id(test))
+        if saved is None or saved[0] is not test or saved[1] != name or id(test) in self._test_frames:
+            self._refuse('startTest is not the declared actual case')
+        cls = saved[2]
+        frame = self._begin('test', self._classes[cls], cls.__module__,
+                            name, 'TestResult.startTest')
+        self._test_frames[id(test)] = (test, frame)
+
+    def stop_test(self, test):
+        saved = self._test_frames.get(id(test))
+        if saved is None or saved[0] is not test:
+            self._refuse('stopTest has no matching actual case')
+        self._end(saved[1], 'returned')
+        del self._test_frames[id(test)]
+
+    def capture(self):
+        with self._lock:
+            if not self._running or not self._frames or self._frames[-1]['phase'] == 'group':
+                self._refuse('native writer called outside a test or fixture')
+            return dict(self._frames[-1])
+
+    def mark(self, kind, frame, index, entry_index=None):
+        with self._lock:
+            if (kind not in ('native_entry', 'writer_return') or not self._running
+                    or not self._frames or self._frames[-1]['event_id'] != frame['event_id']):
+                self._refuse('native row escaped its invocation event')
+            fields = dict(event_id=frame['event_id'], index=index)
+            if kind == 'writer_return':
+                if type(entry_index) is not int or entry_index < 0:
+                    self._refuse('writer return has no native entry')
+                fields['entry_index'] = entry_index
+            return self._record(kind, **fields)
+
+    def ledger(self):
+        return dict(schema=self.SCHEMA, group=self.group,
+                    declared_tests=[dict(row) for row in self.declared_tests],
+                    events=[dict(row) for row in self.events],
+                    violations=list(self.violations), complete=self.complete)
+
+    def _module_identity(self, name):
+        module = self._modules.get(name)
+        if module is None or sys.modules.get(name) is not module:
+            self._refuse('fixture module identity changed')
+        return module
+
+    def _class_fixture(self, descriptor, phase):
+        def observed(actual_class, *arguments, **keywords):
+            if actual_class not in self._classes:
+                self._refuse('fixture invoked for an undeclared actual class')
+            module = actual_class.__module__
+            self._module_identity(module)
+            owner = self._classes[actual_class]
+            with self._event(phase, owner, module, None, self.FIXTURES[phase]):
+                # Bind the retained descriptor to the actual class, including
+                # inherited classmethods and explicit super() calls.
+                original = descriptor.__get__(None, actual_class) if hasattr(descriptor, '__get__') else descriptor
+                return original(*arguments, **keywords)
+        return classmethod(observed)
+
+    def _module_fixture(self, original, module, phase):
+        def observed(*arguments, **keywords):
+            self._module_identity(module)
+            with self._event(phase, module, module, None, self.FIXTURES[phase]):
+                return original(*arguments, **keywords)
+        return observed
+
+    def _module_cleanup(self, original):
+        def observed(*arguments, **keywords):
+            with self._lock:
+                active = self._frames[-1]['module'] if self._frames else None
+                module = active if active is not None else self._module_owner
+                self._module_identity(module)
+            with self._event('module_cleanup', module, module, None, 'doModuleCleanups'):
+                return original(*arguments, **keywords)
+        return observed
+
+    def install(self, stack):
+        # Snapshot every original descriptor before installing any wrapper, so
+        # an inherited descriptor cannot accidentally capture another wrapper.
+        class_slots = []
+        for cls in self._classes:
+            for phase in ('class_setup', 'class_teardown', 'class_cleanup'):
+                name = self.FIXTURES[phase]
+                try:
+                    descriptor = inspect.getattr_static(cls, name)
+                except AttributeError:
+                    continue
+                if descriptor is None:
+                    continue
+                class_slots.append((cls, name, descriptor, phase))
+        module_slots = []
+        for name, module in self._modules.items():
+            for phase in ('module_setup', 'module_teardown'):
+                method = self.FIXTURES[phase]
+                original = vars(module).get(method)
+                if callable(original):
+                    module_slots.append((module, method, original, name, phase))
+        cleanup_slots = [(unittest.case, unittest.case.doModuleCleanups),
+                         (unittest, unittest.doModuleCleanups)]
+        for cls, name, descriptor, phase in class_slots:
+            stack.enter_context(patch.object(cls, name, self._class_fixture(descriptor, phase)))
+        for module, method, original, name, phase in module_slots:
+            stack.enter_context(patch.object(module, method, self._module_fixture(original, name, phase)))
+        for module, original in cleanup_slots:
+            stack.enter_context(patch.object(module, 'doModuleCleanups', self._module_cleanup(original)))
+
+
+def verify_arena_caller_attribution(report):
+    """Require an unbroken actual test/fixture event trace for every native row."""
+    wanted = {'original-machine', 'original-core'}
+    group_rows = report['groups']
+    assert type(group_rows) is list and all(type(row) is dict for row in group_rows)
+    labels = [row['label'] for row in group_rows]
+    assert all(type(label) is str for label in labels)
+    assert len(labels) == len(set(labels))
+    assert wanted <= set(labels) <= wanted | {'component'}
+    groups = {row['label']: row for row in group_rows}
+    ledgers = report['object_arena_caller_attribution']
+    assert type(ledgers) is dict and set(ledgers) == wanted
+    all_entries = report['object_arena_native_entry_returns']
+    all_returns = report['object_arena_complete_writer_returns']
+    assert type(all_entries) is list and type(all_returns) is list
+    assert all(type(row) is dict and row.get('group') in wanted for row in all_entries)
+    assert all(type(row) is dict and row.get('group') in wanted for row in all_returns)
+    accepted = {}
+    consumed_entries = consumed_returns = 0
+    fixture_via = {
+        'class_setup': 'setUpClass', 'class_teardown': 'tearDownClass',
+        'class_cleanup': 'doClassCleanups',
+        'module_setup': 'setUpModule', 'module_teardown': 'tearDownModule',
+        'module_cleanup': 'doModuleCleanups',
+    }
+    begin_keys = {'sequence', 'kind', 'event_id', 'parent_id', 'group',
+                  'phase', 'owner', 'module', 'test', 'via'}
+    for group in sorted(wanted):
+        executed = groups[group]['executed_ids']
+        assert groups[group]['strict_pass'] is True
+        assert groups[group]['tests_run'] == len(executed)
+        assert all(groups[group][key] == [] for key in
+                   ('errors', 'failures', 'skipped', 'expectedFailures', 'unexpectedSuccesses'))
+        assert executed == groups[group]['loaded_ids'] and len(set(executed)) == len(executed)
+        declared = []
+        for test in executed:
+            assert type(test) is str
+            owner = test.rsplit('.', 1)[0]
+            module = owner.rsplit('.', 1)[0]
+            declared.append({'test': test, 'class': owner, 'module': module})
+        ledger = ledgers[group]
+        assert set(ledger) == {'schema', 'group', 'declared_tests', 'events', 'violations', 'complete'}
+        assert ledger['schema'] == 'hepta.hia.object-arena-caller-attribution.v1'
+        assert ledger['group'] == group and ledger['declared_tests'] == declared
+        assert ledger['violations'] == [] and ledger['complete'] is True
+        class_modules = {row['class']: row['module'] for row in declared}
+        modules = set(class_modules.values())
+        test_owners = {row['test']: (row['class'], row['module']) for row in declared}
+        entries = [row for row in all_entries if row['group'] == group]
+        returned = [row for row in all_returns if row['group'] == group]
+        assert entries and returned
+        events = ledger['events']
+        assert type(events) is list and events
+        stack, started, stopped = [], [], []
+        entry_events, returned_entries = {}, set()
+        next_event_id = 1
+        entry_count = return_count = 0
+        module_owner = None
+        group_closed = False
+        for sequence, event in enumerate(events):
+            assert type(event) is dict
+            assert type(event['sequence']) is int and event['sequence'] == sequence
+            kind = event['kind']
+            assert not group_closed
+            if kind == 'begin':
+                assert set(event) == begin_keys
+                assert type(event['event_id']) is int and event['event_id'] == next_event_id
+                next_event_id += 1
+                assert event['group'] == group
+                parent = stack[-1]['event_id'] if stack else None
+                assert event['parent_id'] is None or type(event['parent_id']) is int
+                assert event['parent_id'] == parent
+                phase, owner, module, test = event['phase'], event['owner'], event['module'], event['test']
+                if phase == 'group':
+                    assert sequence == 0 and not stack and event['event_id'] == 1
+                    assert owner == group and module is None and test is None
+                    assert event['via'] == 'TextTestRunner.run'
+                else:
+                    assert stack and stack[0]['phase'] == 'group'
+                    if phase == 'test':
+                        assert len(stack) == 1 and test in test_owners
+                        assert (owner, module) == test_owners[test]
+                        assert test not in started and event['via'] == 'TestResult.startTest'
+                        started.append(test)
+                    else:
+                        assert phase in fixture_via and event['via'] == fixture_via[phase]
+                        assert test is None and module in modules
+                        if phase.startswith('class_'):
+                            assert class_modules.get(owner) == module
+                        else:
+                            assert owner == module
+                        if phase == 'module_cleanup':
+                            active_module = stack[-1]['module']
+                            actual_module = active_module if active_module is not None else module_owner
+                            assert module == actual_module
+                stack.append(event)
+                if module is not None:
+                    module_owner = module
+            elif kind == 'end':
+                assert set(event) == {'sequence', 'kind', 'event_id', 'outcome'}
+                assert stack and type(event['event_id']) is int
+                frame = stack[-1]
+                assert event['event_id'] == frame['event_id']
+                if frame['phase'] in fixture_via:
+                    assert event['outcome'] in ('returned', 'raised')
+                else:
+                    assert event['outcome'] == 'returned'
+                if frame['phase'] == 'test':
+                    stopped.append(frame['test'])
+                if frame['phase'] == 'group':
+                    assert len(stack) == 1 and sequence == len(events) - 1
+                    group_closed = True
+                stack.pop()
+            elif kind == 'native_entry':
+                assert set(event) == {'sequence', 'kind', 'event_id', 'index'}
+                assert stack and stack[-1]['phase'] != 'group'
+                frame = stack[-1]
+                assert type(event['event_id']) is int and event['event_id'] == frame['event_id']
+                assert type(event['index']) is int and event['index'] == entry_count
+                assert entry_count < len(entries)
+                row = entries[entry_count]
+                expected = dict(event_id=frame['event_id'], phase=frame['phase'],
+                                owner=frame['owner'], entry_sequence=sequence)
+                assert row['group'] == group and row['test'] == frame['test']
+                assert type(row['attribution']) is dict
+                assert type(row['attribution']['event_id']) is int
+                assert type(row['attribution']['entry_sequence']) is int
+                assert row['attribution'] == expected
+                if frame['phase'] == 'test':
+                    assert row['test'] in executed
+                else:
+                    assert frame['phase'] in fixture_via and row['test'] is None
+                accepted[(group, sequence)] = expected
+                entry_events[entry_count] = frame['event_id']
+                entry_count += 1
+            elif kind == 'writer_return':
+                assert set(event) == {'sequence', 'kind', 'event_id', 'index', 'entry_index'}
+                assert stack and stack[-1]['phase'] != 'group'
+                frame = stack[-1]
+                assert type(event['event_id']) is int and event['event_id'] == frame['event_id']
+                assert type(event['index']) is int and event['index'] == return_count
+                index = event['entry_index']
+                assert type(index) is int and index in entry_events and index not in returned_entries
+                assert entry_events[index] == frame['event_id'] and return_count < len(returned)
+                assert returned[return_count] == entries[index]
+                returned_entries.add(index)
+                return_count += 1
+            else:
+                raise AssertionError('unknown native caller attribution event')
+        assert group_closed and not stack
+        assert started == stopped == executed
+        assert entry_count == len(entries) and return_count == len(returned)
+        consumed_entries += entry_count
+        consumed_returns += return_count
+    assert consumed_entries == len(accepted) == len(all_entries)
+    assert consumed_returns == len(all_returns)
+    return accepted
+
+
+class _ArenaWriterObservation:
+    """Observe a selected writer while allowing oracle calls outside it."""
+    def __init__(self, owner, group, current_test, packet_limit, attribution):
+        self.owner, self.group, self.current_test = owner, group, current_test
+        self.attribution = attribution
+        self.image = owner._arena_image
+        self.packet_limit = packet_limit
+        self._original_invoke = owner.invoke
+        self._original_entry = self.image._entry
+        self._active = ContextVar('hia_complete_arena_writer_observation', default=None)
+        self.entries, self.returns, self.guard_attempts = [], [], []
+
+    def guard(self, name, original):
+        def guarded(*arguments, **keywords):
+            call = self._active.get()
+            if call is not None:
+                self.guard_attempts.append({'group':self.group,'test':call['test'],'entry':name})
+                raise AssertionError('host or generic object operation entered the native arena writer: ' + name)
+            return original(*arguments, **keywords)
+        return guarded
+
+    def entry(self, source, size, output, output_capacity, workspace, workspace_capacity):
+        call = self._active.get()
+        if call is None:
+            self.guard_attempts.append({'group':self.group,'test':None,
+                                        'entry':'native_entry_outside_selected_writer'})
+            raise AssertionError('native arena entry has no selected writer invocation')
+        if type(size) is not int or not 80 <= size <= self.packet_limit:
+            raise AssertionError('native arena entry has a different packet extent')
+        wire = ctypes.string_at(source, size)
+        status = self._original_entry(source, size, output, output_capacity, workspace, workspace_capacity)
+        successful_extent = type(status) is int and 64 <= status <= output_capacity
+        emitted = ctypes.string_at(output, status) if successful_extent else None
+        row = {'group':self.group,'test':call['test'],'image_sha256':self.image.image_sha256,
+               'input_bytes':size,'input_sha256':sha256(wire).hexdigest(),
+               'output_capacity':output_capacity,'workspace_capacity':workspace_capacity,
+               'status':status,'output_bytes':len(emitted) if emitted is not None else None,
+               'output_sha256':sha256(emitted).hexdigest() if emitted is not None else None,
+               'ELF_magic':emitted.startswith(b'\x7fELF') if emitted is not None else False}
+        # A native return can still be followed by a bridge refusal.
+        with self.attribution._lock:
+            index = len(self.entries)
+            sequence = self.attribution.mark('native_entry', call['frame'], index)
+            frame = call['frame']
+            row['attribution'] = dict(event_id=frame['event_id'], phase=frame['phase'],
+                                     owner=frame['owner'], entry_sequence=sequence)
+            self.entries.append(row)
+            call['entries'].append(row)
+            call['entry_indexes'].append(index)
+        return status
+
+    def invoke(self, name, arguments):
+        if name != 'write_elf_object':
+            return self._original_invoke(name, arguments)
+        frame = self.attribution.capture()
+        if frame['group'] != self.group:
+            self.attribution._refuse('writer observer and actual event groups differ')
+        call = {'test':frame['test'],'frame':frame,'entries':[],'entry_indexes':[]}
+        token = self._active.set(call)
+        try:
+            result = self._original_invoke(name, arguments)
+            if type(result) is not bytes or len(call['entries']) != 1:
+                raise AssertionError('selected complete writer did not return one actual native output')
+            entry = call['entries'][0]
+            if (not entry['ELF_magic'] or entry['output_bytes'] != len(result)
+                    or entry['status'] != len(result)
+                    or entry['output_sha256'] != sha256(result).hexdigest()):
+                raise AssertionError('returned complete object differs from its actual native entry output')
+            with self.attribution._lock:
+                self.attribution.mark('writer_return', frame, len(self.returns), call['entry_indexes'][0])
+                self.returns.append(dict(entry))
+            return result
+        finally:
+            self._active.reset(token)
+
+    def require_complete(self):
+        if self.guard_attempts or not self.entries or not self.returns:
+            raise AssertionError('complete native arena writer evidence is missing or a forbidden path was attempted')
+        if any(row['image_sha256'] != self.image.image_sha256 for row in self.entries):
+            raise AssertionError('native arena entry returned from a different admitted image')
+        if not self.attribution.complete or self.attribution.violations:
+            raise AssertionError('native arena caller event boundaries are incomplete')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
@@ -219,10 +692,19 @@ def main():
                         help='Also require the independent native byte-wrapper owner for original callers.')
     parser.add_argument('--byte-development-manifest', type=Path,
                         help='Explicit development-only byte bundle; requires --with-byte-wrapper.')
+    object_owner = parser.add_mutually_exclusive_group()
+    object_owner.add_argument('--with-object-fields', action='store_true',
+                        help='Require actual native ELF field entries in both complete original caller groups.')
+    object_owner.add_argument('--with-object-arena', action='store_true',
+                        help='Require complete native ELF arena output in both original caller groups.')
     parser.add_argument('--evidence', type=Path, required=True)
     parser.add_argument('--development-group', choices=('component', 'original-machine', 'original-core'),
                         help='Run exactly one complete development group; never establishes whole qualification.')
     args = parser.parse_args()
+    if args.with_object_fields and (not args.cold_report or args.development_group):
+        parser.error('native object fields require a matching cold report and all three original groups')
+    if args.with_object_arena and (not args.cold_report or args.development_group):
+        parser.error('native object arena requires a matching cold report and all three original groups')
     if args.development_group and args.cold_report:
         parser.error('--development-group is forbidden with --cold-report')
     if args.paired_development_manifest and (not args.with_core_lowering or args.cold_report):
@@ -257,6 +739,16 @@ def main():
         'original_core_denominator': 55, 'original_methods_modified': False,
         'hosted_primitive_kinds': 18, 'machine_object_control_still_hosted': False, 'object_runtime_and_ELF_wrapper_still_hosted': True,
         'default_activated': False, 'whole_native_claimed': False,
+        'object_fields_selected': args.with_object_fields,
+        'object_fields_scope': ('IN_PROCESS_ORIGINAL_MACHINE_AND_CORE_GROUPS'
+                                if args.with_object_fields else None),
+        'object_arena_selected': args.with_object_arena,
+        'object_arena_scope': ('IN_PROCESS_ORIGINAL_MACHINE_AND_CORE_GROUPS'
+                               if args.with_object_arena else None),
+        'object_arena_entry_semantics': 'Actual native return and complete returned ELF bytes; generic object primitives remain available outside the captured writer.',
+        'child_process_native_arena_qualified': False,
+        'component_uses_original_object_owner': True,
+        'child_process_native_fields_qualified': False,
     }
     started = time.monotonic()
     before = source_pins()
@@ -299,6 +791,12 @@ def main():
     emitter_inputs, emitter_steps = [], Counter()
     byte_manifest = byte_owner = None
     byte_inputs, byte_steps = [], Counter()
+    field_manifest = field_image = None
+    field_inputs, field_steps = [], Counter()
+    field_host_pack_attempts = []
+    field_scope_identities = {}
+    arena_manifest = arena_image = None
+    arena_inputs, arena_observers, arena_scope_identities = [], {}, {}
     mode_returns, group_attempts, step_returns = Counter(), Counter(), Counter()
     current = ['outside-test']
     current_group = ['outside-group']
@@ -372,7 +870,75 @@ def main():
                 return forbid(name)(*arguments, **keywords)
             return original(*arguments, **keywords)
         return guarded
+    original_primitive = LoweringSession._primitive
+
+    def field_primitive(session, opcode, arguments, vector):
+        # Only the original machine-object bridge is under this field scope.
+        # Other admitted families retain their original primitive semantics.
+        if isinstance(session.owner, NativeMachineObject) and opcode == 6:
+            from hepta.hia_machine_object_native import _call_arguments
+            target = session.value(arguments[0])
+            if (target is struct.pack or
+                    (target is _call_arguments and session.value(arguments[2]) is struct.pack)):
+                field_host_pack_attempts.append({'group': current_group[0], 'test': current[0]})
+                raise AssertionError('host struct.pack entered the selected native object-field scope')
+        return original_primitive(session, opcode, arguments, vector)
+
+    def observed_field_entry(owner, group):
+        image = owner._fields_image
+        original_entry = image._entry
+
+        def entry(source, size, *arguments):
+            if size != object_fields.FRAME_BYTES:
+                raise AssertionError('selected native field entry received a different frame')
+            wire = ctypes.string_at(source, size)
+            mode = int.from_bytes(wire[8:16], 'little')
+            status = original_entry(source, size, *arguments)
+            field_steps[(group, mode, status, image.image_sha256)] += 1
+            return status
+        return entry
+
     try:
+        if args.with_object_arena:
+            from hepta import hia_object_arena_native as object_arena
+            from tools.build_hia_object_arena import build as build_arena
+            outer = json.loads(args.cold_report.read_bytes())
+            nested = json.loads(Path(outer['nested_report']).read_bytes())
+            arena_manifest = build_arena(directory / 'object-arena-build',
+                Path(nested['generations'][-1]['produced_image']), args.cold_report)
+            arena_raw = arena_manifest.read_bytes()
+            arena_pin = sha256(arena_raw).hexdigest()
+            arena_image = object_arena.installed_object_arena(arena_manifest, arena_pin)
+            arena_doc = json.loads(arena_raw)
+            arena_image_path = (arena_manifest.parent / arena_doc['image_path']).resolve(strict=True)
+            arena_inputs = [(arena_manifest, arena_raw),
+                            (arena_image_path, arena_image_path.read_bytes()),
+                            (arena_manifest.parent / 'build.json',
+                             (arena_manifest.parent / 'build.json').read_bytes())]
+            report['object_arena_bundle'] = dict(manifest=str(arena_manifest),
+                manifest_sha256=arena_pin, image_sha256=arena_image.image_sha256,
+                source_sha256=arena_image.admitted_source_sha256,
+                input_bindings_before=bindings(arena_inputs))
+        if args.with_object_fields:
+            from hepta import hia_object_fields_native as object_fields
+            from tools.build_hia_object_fields import build as build_fields
+            outer = json.loads(args.cold_report.read_bytes())
+            nested = json.loads(Path(outer['nested_report']).read_bytes())
+            field_manifest = build_fields(directory / 'object-fields-build',
+                Path(nested['generations'][-1]['produced_image']), args.cold_report)
+            field_raw = field_manifest.read_bytes()
+            field_pin = sha256(field_raw).hexdigest()
+            field_image = object_fields.installed_object_fields(field_manifest, field_pin)
+            field_doc = json.loads(field_raw)
+            field_image_path = (field_manifest.parent / field_doc['image_path']).resolve(strict=True)
+            field_inputs = [(field_manifest, field_raw),
+                            (field_image_path, field_image_path.read_bytes()),
+                            (field_manifest.parent / 'build.json',
+                             (field_manifest.parent / 'build.json').read_bytes())]
+            report['object_fields_bundle'] = dict(manifest=str(field_manifest),
+                manifest_sha256=field_pin, image_sha256=field_image.image_sha256,
+                source_sha256=field_image.admitted_source_sha256,
+                input_bindings_before=bindings(field_inputs))
         if args.with_byte_wrapper:
             from hepta import hia_native_byte_abi as byte_abi
             from hepta.hia_byte_wrapper_selection import installed_byte_wrapper
@@ -450,14 +1016,20 @@ def main():
                 if label not in expected_groups:
                     continue
                 current_group[0] = label
+                if args.with_object_arena:
+                    current[0] = 'outside-test'
                 loader = unittest.TestLoader()
                 suite = loader.loadTestsFromNames(modules)
-                loaded = [test.id() for test in flatten(suite)]
+                loaded_tests = list(flatten(suite))
+                loaded = [test.id() for test in loaded_tests]
                 executed = []
+                attribution = None
                 class Result(unittest.TextTestResult):
                     def startTest(self, test):
                         current[0] = test.id()
                         executed.append(test.id())
+                        if attribution is not None:
+                            attribution.start_test(test, current[0])
                         # unittest has completed this class's single actual
                         # setUpClass before startTest. Capture its build once
                         # before any method; never call setUpClass again.
@@ -471,6 +1043,14 @@ def main():
                             report['bundle_observations']['component'] = describe_bundle(
                                 component_manifest, type(test).owner, component_inputs, type(test).scope)
                         super().startTest(test)
+                    def stopTest(self, test):
+                        try:
+                            super().stopTest(test)
+                        finally:
+                            if attribution is not None:
+                                attribution.stop_test(test)
+                            if args.with_object_arena:
+                                current[0] = 'outside-test'
                 row = {'label': label, 'modules': list(modules), 'expected_methods': count,
                        'loaded_ids': loaded, 'loader_errors': list(loader.errors),
                        'frozen_original_ids': list(expected_ids) if expected_ids is not None else None}
@@ -481,9 +1061,39 @@ def main():
                 with ExitStack() as stack:
                     if guard_reference:
                         stack.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
+                        if args.with_object_fields:
+                            field_owner = stack.enter_context(object_fields.native_object_fields_scope(
+                                manifest, field_manifest, field_pin, vars(elf)))
+                            if (field_owner._admitted_bundle.bundle_sha256 != native._admitted_bundle.bundle_sha256
+                                    or field_owner._fields_image.image_sha256 != field_image.image_sha256):
+                                raise AssertionError('selected native field owner differs from the admitted images')
+                            field_scope_identities[label] = field_owner._native_object_fields_identity().hex()
+                            stack.enter_context(patch.object(field_owner._fields_image, '_entry',
+                                observed_field_entry(field_owner, label)))
+                            stack.enter_context(patch.object(LoweringSession, '_primitive', field_primitive))
+                        if args.with_object_arena:
+                            arena_owner = stack.enter_context(object_arena.native_object_arena_scope(
+                                manifest, arena_manifest, arena_pin, vars(elf)))
+                            if (arena_owner._admitted_bundle.bundle_sha256 != native._admitted_bundle.bundle_sha256
+                                    or arena_owner._arena_image.image_sha256 != arena_image.image_sha256):
+                                raise AssertionError('selected native arena owner differs from the admitted images')
+                            arena_scope_identities[label] = arena_owner._native_object_arena_identity().hex()
+                            attribution = _ArenaCallerAttribution(label, loaded_tests)
+                            attribution.install(stack)
+                            arena_observer = _ArenaWriterObservation(arena_owner, label, current,
+                                                                    object_arena.MAX_PACKET_BYTES, attribution)
+                            arena_observers[label] = arena_observer
+                            stack.enter_context(patch.object(arena_owner, 'invoke', arena_observer.invoke))
+                            stack.enter_context(patch.object(arena_owner._arena_image, '_entry', arena_observer.entry))
+                            stack.enter_context(patch.object(struct, 'pack',
+                                arena_observer.guard('struct.pack', struct.pack)))
+                            stack.enter_context(patch.object(LoweringSession, '_primitive',
+                                arena_observer.guard('LoweringSession._primitive', original_primitive)))
                         for name in ('_name', '_exact_int', 'write_elf_object'):
-                            stack.enter_context(patch.object(elf, ('_reference' + name if name.startswith('_') else '_reference_' + name),
-                                forbid('elf.' + name)))
+                            target = '_reference' + name if name.startswith('_') else '_reference_' + name
+                            replacement = (arena_observer.guard('elf.' + name, getattr(elf, target))
+                                           if args.with_object_arena else forbid('elf.' + name))
+                            stack.enter_context(patch.object(elf, target, replacement))
                         for name in HELPERS:
                             legacy = '_reference' + name
                             stack.enter_context(patch.object(backend, legacy,
@@ -525,7 +1135,8 @@ def main():
                             'HEPTA_HIA_MACHINE_OBJECT_FIXTURE_EVIDENCE': str(directory / 'component-fixture')}))
                     at = time.monotonic()
                     with (directory / (label + '.unittest.log')).open('x') as log:
-                        result = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=Result).run(suite)
+                        with (attribution.run() if attribution is not None else nullcontext()):
+                            result = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=Result).run(suite)
                     row['seconds'] = time.monotonic() - at
                 row.update(executed_ids=executed, tests_run=result.testsRun)
                 for key in ('errors', 'failures', 'skipped', 'expectedFailures'):
@@ -537,6 +1148,12 @@ def main():
         required = set(native.modes)
         observed_modes = {row[1] for row, count in step_returns.items() if count > 0}
         observed_groups = {row[0] for row, count in step_returns.items() if count > 0}
+        report['actual_original_object_step_groups'] = sorted(observed_groups)
+        if args.with_object_arena:
+            for label in ('original-machine', 'original-core'):
+                arena_observers[label].require_complete()
+            report['actual_complete_arena_writer_groups'] = sorted(arena_observers)
+            observed_groups |= set(arena_observers)
         if report['retained_owner_entries'] or observed_groups != expected_groups or not step_returns:
             raise AssertionError('selected complete group did not enter actual HIA lowering')
         report['all_required_modes_attempted'] = required <= set(entries)
@@ -569,11 +1186,42 @@ def main():
             for group in expected_groups - {'component'}:
                 if not any(key[0] == group and count for key, count in byte_steps.items()):
                     raise AssertionError('paired byte owner did not return native steps: ' + group)
+        if args.with_object_fields:
+            for group in ('original-machine', 'original-core'):
+                observed = {mode for (label, mode, status, digest), count in field_steps.items()
+                            if label == group and (mode, status) in ((1, 24), (2, 24), (3, 64), (4, 64)) and count > 0
+                            and digest == field_image.image_sha256}
+                if observed != {1, 2, 3, 4}:
+                    raise AssertionError('complete caller group did not return all four native field layouts: ' + group)
+            if field_host_pack_attempts:
+                raise AssertionError('retained host field packing was attempted')
+            report['all_original_caller_groups_returned_all_four_native_field_layouts'] = True
+        if args.with_object_arena:
+            report['all_original_caller_groups_returned_complete_native_arena_objects'] = True
         report['status'] = 'DEVELOPMENT_GROUP_PASS' if args.development_group else 'PASS'
     except BaseException:
         report['status'] = 'FAIL'
         report['exception'] = traceback.format_exc()
     finally:
+        if args.with_object_arena:
+            report['object_arena_native_entry_returns'] = [row for observer in arena_observers.values() for row in observer.entries]
+            report['object_arena_complete_writer_returns'] = [row for observer in arena_observers.values() for row in observer.returns]
+            report['object_arena_forbidden_path_attempts'] = [row for observer in arena_observers.values() for row in observer.guard_attempts]
+            report['object_arena_scope_identities'] = arena_scope_identities
+            report['object_arena_caller_attribution'] = {
+                label: observer.attribution.ledger() for label, observer in arena_observers.items()}
+            if report['status'] == 'PASS':
+                try:
+                    verify_arena_caller_attribution(report)
+                except BaseException:
+                    report['status'] = 'FAIL'
+                    report['attribution_validation_error'] = traceback.format_exc()
+        if args.with_object_fields:
+            report['object_fields_native_entry_returns'] = [
+                dict(group=group, mode=mode, status=status, image_sha256=digest, count=count)
+                for (group, mode, status, digest), count in sorted(field_steps.items())]
+            report['object_fields_host_pack_attempts'] = field_host_pack_attempts
+            report['object_fields_scope_identities'] = field_scope_identities
         report['native_mode_entries'] = dict(entries)
         report['actual_native_step_statuses'] = dict(actual_steps)
         report['per_test_native_mode_entries'] = dict(per_test)
@@ -629,6 +1277,22 @@ def main():
                     path == current_path and raw == current_raw
                     for (path, raw), (current_path, current_raw) in zip(byte_inputs, after))
                 if not report['paired_byte_bundle']['stable']:
+                    report['status'] = 'FAIL'
+            if arena_image is not None:
+                after = [(path, path.read_bytes()) for path, _ in arena_inputs]
+                report['object_arena_bundle']['input_bindings_after'] = bindings(after)
+                report['object_arena_bundle']['stable'] = bool(arena_inputs) and all(
+                    path == current_path and raw == current_raw
+                    for (path, raw), (current_path, current_raw) in zip(arena_inputs, after))
+                if not report['object_arena_bundle']['stable']:
+                    report['status'] = 'FAIL'
+            if field_image is not None:
+                after = [(path, path.read_bytes()) for path, _ in field_inputs]
+                report['object_fields_bundle']['input_bindings_after'] = bindings(after)
+                report['object_fields_bundle']['stable'] = bool(field_inputs) and all(
+                    path == current_path and raw == current_raw
+                    for (path, raw), (current_path, current_raw) in zip(field_inputs, after))
+                if not report['object_fields_bundle']['stable']:
                     report['status'] = 'FAIL'
         except BaseException:
             report['status'] = 'FAIL'
