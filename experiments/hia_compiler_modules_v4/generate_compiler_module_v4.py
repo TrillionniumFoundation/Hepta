@@ -19,6 +19,7 @@ from tools import generate_hia_selfhost as base
 from tools import generate_hia_scalar_module_object as scalar
 from tools import generate_hia_borrowed_cfg_module_object as prior
 from tools.hia_authoring_cfg import thread_authoring_branches
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS, MODULE_MAX_RELOCATIONS
 
 PROFILE = "hia.compiler-closure-slots.v4-linux-x86_64"
 MAGIC = int.from_bytes(b"HIACMPC4", "little")
@@ -387,7 +388,7 @@ def pseudo_source():
 
 
 def source_program():
-    original = base.source_program(byte_word_io=True)
+    original = base.source_program(byte_word_io=True, module_profile=True)
     original_nodes = ast.parse(original).body
     definitions = {node.name: node for node in original_nodes}
     retained = prior.REUSED + ('select_scalar',)
@@ -405,7 +406,9 @@ def source_program():
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES',
                 'MAX_RELOCATIONS', 'QBASE', 'RAX_VALUE'):
-        own = own.replace(key, str(getattr(base, key)))
+        value = {'MAX_INSTRUCTIONS': MODULE_MAX_INSTRUCTIONS,
+                 'MAX_RELOCATIONS': MODULE_MAX_RELOCATIONS}.get(key, getattr(base, key))
+        own = own.replace(key, str(value))
     for key, value in base.W.items():
         own = own.replace('@' + key + '@', str(value))
     text = own + '\n' + '\n'.join(fragments)
