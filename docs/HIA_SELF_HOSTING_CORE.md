@@ -196,8 +196,10 @@ end
 
 Integer operations use all ten Core integer types; booleans and `unit` remain
 separate. `bit.not` complements exactly the declared width. Checked addition
-traps when the mathematical sum leaves the declared type's range, and
-checked subtraction traps when the left operand is smaller than the right.
+and subtraction trap when the mathematical result leaves the declared type's
+range. For unsigned subtraction this includes a left operand smaller than the
+right; signed subtraction permits a representable negative result. For example,
+`i8` subtraction `1 - 2` produces `-1`, while `-128 - 1` traps.
 An arithmetic trap uses `UD2`, as do bounds and shift traps. A trap occurs
 before later effects; stores completed before it remain observable. Arbitrary
 program execution has no rollback guarantee.
