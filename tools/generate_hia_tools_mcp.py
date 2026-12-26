@@ -29,6 +29,7 @@ METHODS = ("initialize", "notifications/initialized", "ping", "tools/list", "too
 KEYS = ("jsonrpc", "method", "id", "params", "name", "arguments", "source", "target",
         "protocolVersion", "clientInfo", "capabilities", "version", "cursor", "baseline", "candidate", "registers", "forms", "factor", "bias")
 NAMES = ("hia_guide", "hia_check_assembly", "hia_assemble", "hia_compare_u8", "hia_plan_u8", "hia_affine_u8")
+TARGETS = ("flat", "elf", "aarch64-linux-android", "arm64-apple-macos13")
 REGISTERS = ("rdx", "r8", "r9")
 FORMS = ("materialize64", "embedded_only", "register", "rhs_simm8", "rhs_simm32")
 # This is the stateful stdio profile, without the newer stateless extensions.
@@ -48,8 +49,8 @@ def descriptions():
     args = dict(type="object", properties={
         "source": dict(type="string", minLength=1, maxLength=MIB,
                        description="One HIA assembly module, at most 1048576 UTF-8 bytes."),
-        "target": dict(type="string", enum=["elf", "flat"],
-                       description="elf for exported scalar functions, flat for the buffer ABI."),
+        "target": dict(type="string", enum=list(TARGETS),
+                       description="elf and flat for Linux x86-64. Arm64 targets accept one v8 exported u8, u32 or u64 function with at most six parameters, one block and 64 constants or wrapping add/sub/mul ops."),
     }, required=["source", "target"], additionalProperties=False)
     empty = dict(type="object", properties={}, additionalProperties=False)
     pair = dict(type="object", properties={key:dict(type="string", minLength=1, maxLength=PAIR_MAX)
@@ -74,7 +75,7 @@ def descriptions():
             for i, (n, d) in enumerate(zip(NAMES, (
                 "Get the HIA assembly contract and a complete example that can be assembled.",
                 "Check a source module and its target using native assembly. No bytes are run.",
-                "Return assembled Linux x86-64 bytes as lowercase hexadecimal text. No execution.",
+                "Return assembled target bytes as lowercase hexadecimal text. No execution.",
                 "Compare pure u8 to u8 v8 assembly with the same export for every input. One block, "
                 "up to 64 constants, wrapping add/sub/mul or bit and/or/xor/not, 65536 bytes each. "
                 "Reports Core behavior and object sizes. No machine-code proof or execution.",
@@ -107,6 +108,8 @@ def fragments():
              listing=reply(dict(tools=descriptions())),
              guide=reply(result(encode(dict(
                  target="elf", source=EXAMPLE, machine="linux-x86_64",
+                 targets=list(TARGETS), arm64="Use the same source with aarch64-linux-android for ELF "
+                 "or arm64-apple-macos13 for Mach-O. The worker itself runs on Linux x86-64.",
                  plan=dict(tool="hia_plan_u8", registers=["rdx", "r8", "r9"],
                            forms=["embedded_only", "rhs_simm8"],
                            usage="Send source, registers and forms. Live intervals include last use. "
@@ -127,7 +130,8 @@ def fragments():
     def text_part(value):
         return encode(value)[1:-1]
 
-    d.update(affine_error=reply(result("The source does not admit this affine leaf plan.", True)),
+    d.update(arm_error=reply(result("Source exceeds the ARM scalar object profile.", True)),
+             affine_error=reply(result("The source does not admit this affine leaf plan.", True)),
              invalid_plan=reply(result("Invalid register or form plan for this function.", True)),
              unsupported=reply(result("This tool requires one pure u8 export, one block and up to 64 supported operations.", True)),
              different=reply(result("Comparison requires identical export names.", True)),
@@ -158,8 +162,8 @@ def literals():
 
 # On entry the session word is 0 (new), 1 (waiting for initialized) or 2
 # (ready). A synchronous request can call the normal assembler (phase 1)
-# then a leaf producer (phase 2 or 3). Replies are always longer than 3.
-# Return 0 for silence, 1 to 3 for the next phase, else the reply length.
+# then a leaf producer (2 or 3) or an ARM object writer (4). Replies exceed 4 bytes.
+# Return 0 for silence, 1 to 4 for the next phase, else the reply length.
 ROUTE = """
 def frame(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) < WORK or length(o) < REPLY or length(s) > LINE:
@@ -292,6 +296,12 @@ def frame(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, STATE + 32, 0)
     put(w, STATE + 40, at)
     put(w, STATE + 48, tool)
+    if profile >= 3:
+        put(w, STATE + 16, 1)
+        put(w, STATE + 48, 7)
+        put(w, STATE + 80, 0)
+        put(w, STATE + 112, profile - 2)
+        put(w, STATE + 120, tool)
     return 1
 
 def string_at(w:mutbuf, node:u64) -> u64:
@@ -326,6 +336,10 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
     at = get(w, STATE + 40)
     if at > ID_BYTES + 64 or at < 1 or get(w, STATE) != 2:
         return 4294967295
+    if get(w, STATE + 48) == 7 and phase == 1:
+        return prepare_arm(o, w, at)
+    if phase == 4:
+        return arm_result(o, w, at)
     if phase == 3:
         if size == 0 or size > 4096 or get(w, STATE + 48) != 6:
             return emit_affine_error(o, at)
@@ -351,10 +365,66 @@ def finish(o:mutbuf, w:mutbuf) -> u64:
         return compare(o, w, at, size)
     if get(w, STATE + 48) == 2:
         return emit_verified(o, at)
+    return render_product(o, w, at, PRODUCT, size)
+
+def prepare_arm(o:mutbuf, w:mutbuf, at:u64) -> u64:
+    if get(w, STATE + 80) != 1:
+        return emit_arm_error(o, at)
+    target = get(w, STATE + 112)
+    name = get(w, TABLE + 30432)
+    code = get(w, SECOND)
+    frame = get(w, SECOND + 8)
+    if target < 1 or target > 2 or name < 1 or name > 128:
+        return emit_arm_error(o, at)
+    if code < 4 or code > 2464 or (code & 3) != 0:
+        return emit_arm_error(o, at)
+    if frame < 16 or frame > 560 or (frame & 15) != 0:
+        return emit_arm_error(o, at)
+    put(w, SAVED, 3553116038646286664)
+    put(w, SAVED + 8, target)
+    put(w, SAVED + 16, name)
+    put(w, SAVED + 24, code)
+    put(w, SAVED + 32, 0)
+    put(w, SAVED + 40, 0)
+    put(w, SAVED + 48, 0)
+    put(w, SAVED + 56, 0)
+    transfer(w, TABLE + 30440, SAVED + 64, name)
+    transfer(w, SECOND + 16, SAVED + 64 + name, code)
+    put(w, STATE + 104, 64 + name + code)
+    put(w, STATE + 32, 4294967295)
+    put(w, STATE + 24, 4)
+    return 4
+
+def arm_result(o:mutbuf, w:mutbuf, at:u64) -> u64:
+    if get(w, STATE + 48) != 7 or get(w, STATE + 32) != 0:
+        return emit_arm_error(o, at)
+    target = get(w, STATE + 112)
+    size = get(w, PRODUCT)
+    if size < 64 or size > 4096:
+        return emit_mismatch(o, at)
+    if target == 1:
+        if match_word(w, PRODUCT + 8, 4) != 1179403647 or match_word(w, PRODUCT + 12, 3) != 65794:
+            return emit_mismatch(o, at)
+        if match_word(w, PRODUCT + 24, 4) != 11993089:
+            return emit_mismatch(o, at)
+    elif target == 2:
+        if match_word(w, PRODUCT + 8, 4) != 4277009103 or match_word(w, PRODUCT + 12, 4) != 16777228:
+            return emit_mismatch(o, at)
+        if match_word(w, PRODUCT + 20, 4) != 1:
+            return emit_mismatch(o, at)
+    else:
+        return emit_arm_error(o, at)
+    if get(w, STATE + 120) == 2:
+        return emit_verified(o, at)
+    if get(w, STATE + 120) != 3:
+        return emit_arm_error(o, at)
+    return render_product(o, w, at, PRODUCT + 8, size)
+
+def render_product(o:mutbuf, w:mutbuf, at:u64, base:u64, size:u64) -> u64:
     at = emit_begin_hex(o, at)
     i = 0
     while i < size:
-        value = byte(w, PRODUCT + i)
+        value = byte(w, base + i)
         store(o, at, digit(value >> 4))
         store(o, at + 1, digit(value & 15))
         at = at + 2
@@ -599,7 +669,7 @@ def source_program():
                             PAIR_MAX=PAIR_MAX, SECOND=SECOND, TABLE=TABLE, SAVED=SAVED, NONE=2**64-1).items():
         body = body.replace(name, str(value))
     return "\n".join((body, comparison_table("method_id", METHODS), comparison_table("key_id", KEYS),
-                      comparison_table("tool_id", NAMES), comparison_table("target_id", ("flat", "elf")),
+                      comparison_table("tool_id", NAMES), comparison_table("target_id", TARGETS),
                       comparison_table("register_id", REGISTERS), comparison_table("form_id", FORMS),
                       comparison_table("protocol_id", PROTOCOLS), literals(), mcp_line_json_decoder()))
 
@@ -666,7 +736,8 @@ def template():
     emit("48 83 3c 24 01")
     jump("0f 85", "usage")
     emit("31 ff be")
-    word(block + block_size)
+    arm_state = block + block_size
+    word(arm_state + 2*MIB)
     emit("ba 03 00 00 00 41 ba 22 00 00 00 49 c7 c0 ff ff ff ff 45 31 c9")
     emit("b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff")
     jump("0f 83", "io")
@@ -699,6 +770,8 @@ def template():
     emit("4c 89 e7 4c 89 ee")
     output(out, REPLY, arena, WORK)
     call("agent_tools_mcp")
+    emit("83 f8 04")
+    jump("0f 84", "arm_container")
     emit("83 f8 03")
     jump("0f 84", "affine")
     emit("83 f8 02")
@@ -720,6 +793,12 @@ def template():
     bounded()
     clear(scratch)
     clear(arena + PRODUCT)
+    # Arm uses whole Core admission. It has no x86 application object
+    # prerequisite. Both paths consume the same expanded assembly.
+    emit("49 83 bc 24")
+    word(arena + STATE + 48)
+    emit("07")
+    jump("0f 84", "parse_core")
     emit("49 8d bc 24")
     word(expanded)
     output(arena + PRODUCT, MIB, scratch, MIB)
@@ -735,6 +814,7 @@ def template():
     jump("0f 82", "route")
     emit("89 c6")
     bounded()
+    mark("parse_core")
     clear(scratch)
     emit("49 8d bc 24")
     word(expanded)
@@ -749,6 +829,10 @@ def template():
     bounded()
     emit("49 8d bc 24")
     word(core)
+    emit("49 83 bc 24")
+    word(arena + STATE + 48)
+    emit("07")
+    jump("0f 84", "arm_packet")
     output(arena + TABLE, PAIR_MAX, scratch, MIB)
     call("agent_u8_table")
     emit("89 c0 49 89 84 24")
@@ -781,6 +865,53 @@ def template():
     word(408)
     output(arena + PRODUCT, 4096, scratch, 4096)
     call("agent_affine_leaf")
+    emit("89 c0 49 89 84 24")
+    word(arena + STATE + 32)
+    jump("e9", "route")
+
+    # The packet owner preserves the exported symbol in a separate slot.
+    # Only the counted HIALOW01 bytes are handed to the A64 lowerer.
+    mark("arm_packet")
+    emit("49 89 b4 24")
+    word(arena + STATE + 96)
+    output(arm_state, 2*MIB, scratch, MIB)
+    call("core_admission")
+    emit("85 c0")
+    jump("0f 85", "refused")
+    emit("49 8d bc 24")
+    word(core)
+    emit("49 8b b4 24")
+    word(arena + STATE + 96)
+    output(arena + TABLE, PAIR_MAX, scratch, MIB)
+    call("agent_arm_packet")
+    emit("89 c6 81 fe")
+    word(30432)
+    jump("0f 87", "refused")
+    emit("81 fe")
+    word(192)
+    jump("0f 82", "refused")
+    emit("49 8d bc 24")
+    word(arena + TABLE)
+    output(arena + SECOND, 2480, scratch, 8)
+    call("arm64_scalar_lowering")
+    emit("85 c0")
+    jump("0f 85", "refused")
+    emit("49 c7 84 24")
+    word(arena + STATE + 80)
+    word(1)
+    jump("e9", "route")
+
+    mark("arm_container")
+    emit("49 8d bc 24")
+    word(arena + SAVED)
+    emit("49 8b b4 24")
+    word(arena + STATE + 104)
+    emit("48 81 fe")
+    word(2656)
+    jump("0f 87", "refused")
+    bounded()
+    output(arena + PRODUCT, 4104, scratch, 8)
+    call("arm64_object_container")
     emit("89 c0 49 89 84 24")
     word(arena + STATE + 32)
     jump("e9", "route")

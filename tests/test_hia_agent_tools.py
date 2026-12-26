@@ -166,7 +166,7 @@ class AgentToolsTests(unittest.TestCase):
                             for k in INPUTS))
         self.assertEqual(len(self.parts["large_entry"]), LARGE_START)
         self.assertEqual(digest(self.parts["selfhost_large"]), self.record["images"]["G4"])
-        self.assertEqual(len(self.parts), 21)
+        self.assertEqual(len(self.parts), 25)
         stream = source_stream(sources)
         for sample in (stream[:20], sources[INPUTS[1]], stream.replace(b"fn f0(", b"fn -0(", 1),
                        sources[INPUTS[0]]*2, b" " * (MAXIMUM+1)):
@@ -450,6 +450,68 @@ end
             else:
                 self.assertEqual(reply["result"]["isError"],0 < i < len(cases)-1,i)
         self.assertEqual(replies[0]["result"],replies[-1]["result"])
+
+    def test_mcp_portable_scalar_objects(self):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        from hepta.hia_arm64_scalar import emit_macos_arm64_scalar_object
+        from tools.qualify_hia_macos_arm64_scalar import fixtures
+
+        expected = []
+        messages = [initialize(), READY]
+        for fixture in fixtures():
+            source = render_assembly(fixture["document"])
+            explicit = render_assembly(dict(fixture["document"], exports=[fixture["name"]]))
+            # Both spellings designate the same unique exported scalar.
+            program = assemble_program(source)
+            for target, emitter in zip(mcp.TARGETS[2:], (emit_android_arm64_scalar_object,
+                                                         emit_macos_arm64_scalar_object), strict=True):
+                expected.append((target,fixture["name"],emitter(program).object_bytes))
+                for verb, src in [("hia_check_assembly",source),("hia_assemble",source),
+                                  ("hia_assemble",explicit)]:
+                    messages.append(tool(len(messages),verb,dict(source=src,target=target)))
+        replies = self.rpc(messages)[1:]
+        self.assertEqual(len(expected),22)
+        self.assertEqual(len(replies),66)
+        for i,(target,name,reference) in enumerate(expected):
+            with self.subTest(target=target,name=name):
+                check, implicit, explicit = replies[i*3:i*3+3]
+                self.assertEqual([r["id"] for r in (check,implicit,explicit)],
+                                 [2+3*i,3+3*i,4+3*i])
+                self.assertFalse(check["result"]["isError"],check)
+                self.assertFalse(implicit["result"]["isError"],implicit)
+                self.assertEqual(implicit["result"],explicit["result"])
+                self.assertEqual(implicit["result"]["content"][0]["text"],reference.hex())
+
+    def test_mcp_arm_target_scope_and_sequential_reuse(self):
+        source = mcp.EXAMPLE
+        invalid = [
+            source.replace("inc(", "__internal(").replace("exports(inc)", "exports(__internal)"),
+            source.replace("inc(", "main(").replace("exports(inc)", "exports(main)"),
+            source.replace("exports(inc)", "exports(other)"),
+            source.replace("effects()", "effects(trap)"),
+            source.replace("int.add.wrap","bit.xor"),
+            source.replace("int.add.wrap(x,one)", "int.add.wrap(x,missing)"),
+            source.replace("u8", "u16"),
+            source.replace("answer:u8", "x:u8"),
+            source.replace("ret(answer)", "ret(one,answer)"),
+            source.replace('":1}', '":256}'),
+        ]
+        args = [dict(source=src,target=target) for target in mcp.TARGETS[2:]
+                for src in [source]+invalid+[source]]
+        messages = [initialize(), READY] + [
+            tool(i,"hia_assemble",item) for i,item in enumerate(args)]
+        messages.append(tool("original","hia_assemble",dict(source=source,target="elf")))
+        rows = self.rpc(messages)[1:]
+        self.assertEqual(len(rows),len(args)+1)
+        step = 2+len(invalid)
+        for i,item in enumerate(args):
+            self.assertEqual(rows[i]["id"],i)
+            self.assertEqual(rows[i]["result"]["isError"],item["source"]!=source,i)
+        for n in (0,step):
+            self.assertEqual(rows[n]["result"],rows[n+step-1]["result"])
+        original = bytes.fromhex(rows[-1]["result"]["content"][0]["text"])
+        self.assertEqual(original,self.get(["elf","assemble"],source.encode()))
 
     def test_mcp_comparison_and_first_difference(self):
         base = ROOT / "docs/evidence/hia-audit-20261206/mcp-cold-onboarding"

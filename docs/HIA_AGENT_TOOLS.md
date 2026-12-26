@@ -15,7 +15,7 @@
 | record、enum、task | 各自支持的复合 JSON | 展开后经 W4 汇编得到标量 ELF 对象 |
 | large | 大型缓冲区 ABI 模块 | 平坦机器码或指定自举 CLI 的 ELF |
 | mcp | 本地 MCP 标准输入和输出 | 每行一份 JSON-RPC 报文 |
-| rebuild | 19 份按序连接的 HIA 源文件 | 下一代静态工具 ET_EXEC |
+| rebuild | 23 份按序连接的 HIA 源文件 | 下一代静态工具 ET_EXEC |
 
 约束见[记录和枚举](HIA_NOMINAL_IMPORT.md)、[协作任务](HIA_TASK_IMPORT.md)、[多返回值](HIA_FIVE_RESULT.md)与[大模块](HIA_LARGE_BUFFER.md)。同一输入可能满足多个分支的条件，选择直接影响调用约定。当前没有动态代码优化、远程执行或自动选型。
 
@@ -25,9 +25,23 @@
 
 1. 发送 initialize，包含 protocolVersion、capabilities 和 clientInfo。支持 2024-11-05、2025-03-26、2025-06-18 和 2025-11-25，未知版本返回 2025-11-25 供客户端判断。收到回复后发 notifications/initialized。
 2. 用 tools/list 获取六个工具的输入定义。先用空参数调用 hia_guide，把返回的文本解析为 JSON，取 source 和 target 作为下一次调用的 arguments。
-3. hia_check_assembly 通过真实汇编并检查目标格式来决定是否接受。hia_assemble 对相同输入返回小写十六进制机器码或对象字节。flat 对应缓冲区 ABI，elf 对应 Linux x86-64 可重定位标量对象。语法和目标限制与 CLI 的 flat assemble、elf assemble 相同。
+3. hia_check_assembly 通过真实汇编并检查目标格式来决定是否接受。hia_assemble 对相同输入返回小写十六进制机器码或对象字节。flat 对应缓冲区 ABI，elf 对应 Linux x86-64 可重定位标量对象。这两个目标的语法和限制与 CLI 的 flat assemble、elf assemble 相同。ARM 目标通过同一个 MCP 接口选择。
 4. agent 可从上下文提出修改，给 hia_compare_u8 传入两个汇编字符串 baseline 和 candidate。成功后将文本作为 JSON 读取。工具独立汇编两份输入，给出两个 ELF 对象各自的字节数，再按源码比较全部字节输入。使用 hia_guide 返回的源码作为两项参数即可试用。
 5. 采用前还需独立核对机器码、资源和成本。汇编通过不证明业务语义与内存安全。比较工具没有执行、采用或替换当前程序的权限。
+
+### 用一份源码生成不同架构的对象
+
+在握手后从 hia_guide 读取 source。原样保留字符串及末尾换行，依次改用下表中的 target。把同一组参数传给 hia_check_assembly、hia_assemble 即可检查和生成结果。成功响应是十六进制文本，产物不能混用。
+
+| target | 输出 |
+| --- | --- |
+| elf | Linux x86-64 可重定位 ELF |
+| aarch64-linux-android | Android ARM64 可重定位 ELF |
+| arm64-apple-macos13 | macOS 13 ARM64 可重定位 Mach-O |
+
+ARM 目标只接受原始 v8 程序中的一个公开标量函数。可省略唯一导出，也可显式写出。该函数无副作用、单基本块，最多 6 个参数，单返回，类型为 u8、u32 或 u64。支持常量和回绕加、减、乘，最多 64 个操作。Core JSON 上限 262,144 字节，ARM 打包器接受至多 4,096 个节点。保留导出名限 128 字节，目标代码上限 2,464 字节，对象上限 4,096 字节。
+
+HIA 先展开语法、生成 Core 并调用整程序准入检查。打包器把导出名与 HIALOW01 操作数包分开保留。随后 HIA 解析 SSA、分配帧位置、发出 A64 字节并封装对象。ARM 生成不要求先产生 x86 应用代码。[区间证明](../formal/HiaArmObject.lean) 覆盖限定输入规模下的各段大小。MCP 工具本身运行在 Linux x86-64。链接、系统 ABI、签名、真机验证、网络接入和发布仍为独立步骤。macOS 对象不可当作 iOS 发布物。
 
 ### 字节函数等价检查
 
@@ -76,7 +90,7 @@
 
 ## 初次构建与验证
 
-使用固定源码和项目 Python 的绝对路径 PY。冷构建提供清单和 B3。构建器核对 B3 复编、W2 至 W4、G2 至 G4 和大模块 CLI 的固定点。单独生成的 HIA 链接器接收严格有序的 21 个已知组件，写出 Linux ELF 和内部相对目标。宿主逐字节核对固定适配器、每个组件和所有 42 个外部调用或分支位置，再核对独立工具目录。
+使用固定源码和项目 Python 的绝对路径 PY。冷构建提供清单和 B3。构建器核对 B3 复编、W2 至 W4、G2 至 G4 和大模块 CLI 的固定点。单独生成的 HIA 链接器接收严格有序的 25 个已知组件，写出 Linux ELF 和内部相对目标。宿主逐字节核对固定适配器、每个组件和所有 46 个外部调用或分支位置，再核对独立工具目录。
 
 ```bash
 set -euo pipefail
@@ -110,13 +124,14 @@ umask 077
         selfhost.hepta assembly_core_frontend.hepta primitive_import.hepta \
         borrowed_import.hepta record_import.hepta enum_import.hepta task_import.hepta \
         selfhost_five.hepta agent_tools_mcp.hepta agent_u8_table.hepta
-        scalar_leaf_immediates_native.hepta agent_affine_leaf.hepta selfhost_large.hepta
+        scalar_leaf_immediates_native.hepta agent_affine_leaf.hepta core_admission.hepta
+        agent_arm_packet.hepta arm64_scalar_lowering.hepta arm64_object_container.hepta selfhost_large.hepta
 ) > "$work/sources.hia"
 env -i PATH= LANG=C "$tool" rebuild < "$work/sources.hia" > "$work/successor"
 cmp "$tool" "$work/successor"
 ```
 
-19 个独立源文件共生成 21 个组件。primitive_import 由普通后端和五返回值后端分别汇编。大模块后端产生独立程序，其固定入口与 G4 主体作为两个相邻区段链接。rebuild 不接受文件路径、预制机器码、目标列表或动态加载选项。每个模块最多 1 MiB，整份输入最多 8 MiB。使用检查过的项目原文，保留文件末尾换行。更换协议布局或入口长度需要版本迁移。
+23 个独立源文件共生成 25 个组件。primitive_import 由普通后端和五返回值后端分别汇编。大模块后端产生独立程序，其固定入口与 G4 主体作为两个相邻区段链接。rebuild 不接受文件路径、预制机器码、目标列表或动态加载选项。每个模块最多 1 MiB，整份输入最多 8 MiB。使用检查过的项目原文，保留文件末尾换行。更换协议布局或入口长度需要版本迁移。
 
 上一代中的 HIA 协调器识别模块边界、检查头部、选择 B3、W4 或 G4，并将每次的结果送入构建帧。ABI 适配器只调用上一代中固定的 HIA 组件。原生链接器同样来自上一代。整个过程不调用 Python、Rust、C 编译器、外部汇编器或链接器。它不会执行刚刚生成的内容。初始种子、用于编写检入源码的生成器、发行资格校验和独立参考解释器仍有宿主依赖。工具自举的结论限于这里的源集合和架构。
 
@@ -132,6 +147,6 @@ pin=$(sha256sum "$manifest" | cut -d' ' -f1)
 lean formal/HiaRebuild.lean
 ```
 
-首次生成 T1、T2、T3 时逐字节比较完整产物。接着在 B3 的 HIA 代码生成规则中将包装函数的栈保留量由 64 字节换成 80 字节。这保留了 16 字节对齐。M1 应只改变 B3。M2 应只再改变 14 个由 B3 生成的组件入口，M3 等于 M2。恢复原文后 R1 保留旧包装，R2 还原全部初始文件字节。每一步都要求完整文件与预期一致才使用它生成下一代。检查器还核对 8 个拒绝样例。
+首次生成 T1、T2、T3 时逐字节比较完整产物。接着在 B3 的 HIA 代码生成规则中将包装函数的栈保留量由 64 字节换成 80 字节。这保留了 16 字节对齐。M1 应只改变 B3。M2 应只再改变 18 个由 B3 生成的组件入口，M3 等于 M2。恢复原文后 R1 保留旧包装，R2 还原全部初始文件字节。每一步都要求完整文件与预期一致才使用它生成下一代。检查器还核对 8 个拒绝样例。
 
 Lean 文件证明给定约束下的帧区间、分段位置和源到组件的计数。代际规律依赖确定性编译和包装规则的简化模型。实际对照采用完整产物和独立固定的修改版编译器摘要。不会由此得到任意源的语义等价、无条件的内存安全或生产部署许可。

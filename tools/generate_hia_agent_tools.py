@@ -23,6 +23,7 @@ from tools.generate_hia_native_filter import template as syntax_template
 from tools import generate_hia_tools_mcp as mcp
 from tools.generate_hia_agent_u8_table import comparison_document
 from tools.generate_hia_agent_affine import source_program as affine_source
+from tools.generate_hia_agent_arm import source_program as arm_source
 
 
 BOOT = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap"
@@ -261,7 +262,8 @@ def author():
     for name, source in (("agent_tools", selection_source()), ("agent_tools_link", linker_source()),
                          ("agent_tools_rebuild", coordinator(MAGIC)),
                          ("agent_tools_mcp", mcp.source_program()),
-                         ("agent_affine_leaf", affine_source())):
+                         ("agent_affine_leaf", affine_source()),
+                         ("agent_arm_packet", arm_source())):
         yield BOOT / (name + ".hepta"), render_assembly(document(source, name)).encode()
     yield BOOT / "agent_u8_table.hepta", render_assembly(comparison_document()).encode()
 

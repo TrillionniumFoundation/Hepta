@@ -73,8 +73,8 @@ theorem memory (nodes wire n : Nat) (hn : nodes ≤ 8192) (hw : wire ≤ 2*mib)
     (hp : n ≤ mib) :
     64 + nodes*72 + wire ≤ state ∧ state + 320 ≤ source ∧
     source + n ≤ product ∧ product + n ≤ secondInput ∧
-    secondInput + 65536 ≤ table ∧ table + 65536 ≤ saved ∧ saved + 392 ≤ work ∧
-    2*mib + reply + work + 2*mib + 262144 + 65536 < 2^31 := by
+    secondInput + 65536 ≤ table ∧ table + 65536 ≤ saved ∧ saved + 2656 ≤ work ∧
+    2*mib + reply + work + 2*mib + 262144 + 65536 + 2*mib < 2^31 := by
   unfold work saved table secondInput product source state reply
   unfold mib at *
   omega
