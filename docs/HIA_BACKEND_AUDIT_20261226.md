@@ -192,3 +192,52 @@ same 1,124 files, the number of file reads for a recheck fell from 3,372 to
 1,124. The median fell from 541 to 236 ms. These measurements omit the rest
 of the installed worker, transport and journal. Later implementation changes
 require their own full replay and matching Runtime source pin.
+
+### Fifth composition and selfhost selector
+
+The following measurements use fixed revisions. A later change to the checkpoint
+writer or to the source closure requires another run. The reported hashes let an
+operator compare the original private records. They are not public attestations.
+
+* [Hepta 46d9136](https://github.com/TrillionniumFoundation/Hepta/commit/46d9136b1764351053d092ed17b5525b01f2be59)
+  and [Runtime 22f1188](https://github.com/TrillionniumFoundation/hepta-runtime/commit/22f1188653f55c8ef5f3a7b4f6f13d9e8e3fbf38)
+  were checked out separately. One Linux x86-64 host passed the eleven original
+  cold checks in 87.351 s. Another reached the unchanged 180 s limit twice,
+  including after the Rust build finished. Both failures retained six checks.
+* The successful host completed 38 M0 and 175 generational calls. Each of M3,
+  native Core and native JSON/Core withheld publication on controlled interruption,
+  then published on fresh recovery. Five native cases, two positive packages
+  and twelve rejection cases passed. The direct worker passed 19 checks across
+  73 processes. Worker report SHA-256
+  `b958cd3a138b753742836df0c3b0ab60b2b986c04118fe8671d5c0ed5b44ae58`.
+* The actual fifth-profile Rust stdio MCP client reached a Python worker through
+  private loopback SSH in three sessions. All 30 checks passed, including
+  controller restart, fresh worker replay, fresh refusals and preserved source
+  identity. There were 155 tool calls in 506.692 s and no cleanup errors.
+  The 104 hia_read calls accounted for 261.761 s. We also reran the original
+  Runtime selection functions through mcp_owner_binding against the retained
+  records. The transport report was 30,894,251 bytes with SHA-256
+  `7be47bc5e641a5164f1209f594b892855397e34d4f77837250f08dfe9642d822`.
+  This development profile produced the expected 7,496 and 629,272 byte objects.
+  It executed neither. Neither GitHub CI nor a production service was qualified.
+* Separately, the cold B3 compiler generated the [HIA decision function](../experiments/hia_plan_selection/choose.hepta).
+  [Runtime 8905d15](https://github.com/TrillionniumFoundation/hepta-runtime/blob/8905d1578b04078c78391867e5159b5d65bc933d/docs/HIA_SELFHOST_SELECTOR.md)
+  reproduced the same 1,624 byte object. All 155 test invocations matched the VM
+  and integer oracle. These invocations are independent of the 155 MCP requests.
+  The 968 bytes of machine text cover 176 instructions. Z3 4.15.4 and cvc5 1.3.1
+  both returned unsat for the six-word machine/Core and Core/objective
+  disagreement queries. This result depends on the fixed object and model
+  assumptions. It does not cover the production loader or all B3 emissions.
+* On Hepta `6ea8a58`, the original counted-call Lean 4.19 gate completed both
+  cases and all six principal rejection checks on a separate Linux host in
+  531.16 s. Report SHA-256
+  `fe45d524d581bfb13b5cb6a9a4047974fd3b4155aeefb917176fd8cc8b543fbe`.
+  Local physical-heap replay on `46d9136` hit the shared 60 s limit in
+  all three samples. Neither changing the time limit nor combining smaller
+  diagnostic runs is a substitute for that check.
+
+The [Android JNI experiment](../experiments/hia_android_affine/README.md)
+now packages a Java API and a single arm64 JNI library in an AAR. One desktop
+JVM using a Linux counterpart and a CPU emulator executing the Android library
+passed 41 vectors and four smoke checks. Android installation, ART and Bionic,
+physical devices and LAN behavior remain untested.

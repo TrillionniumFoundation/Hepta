@@ -13,6 +13,7 @@ import argparse
 from copy import deepcopy
 from hashlib import sha1, sha256
 import importlib.util
+import inspect
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 
@@ -52,6 +54,26 @@ PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def publish_report(path, report, write_json, *, final=False):
+    """Publish only complete, file-synced snapshots from the selected writer."""
+    # close_transport() also checkpoints while final cleanup is pending. A
+    # successful domain check alone must never publish a terminal qualification.
+    if report['status'] == 'PASS':
+        if not final:
+            report = {**report, 'status': 'STARTED'}
+        else:
+            require(report.get('cleanup_errors') == [], 'successful cleanup required before PASS')
+    with tempfile.TemporaryDirectory(prefix='.report-', dir=path.parent) as directory:
+        staged = Path(directory) / path.name
+        # New Runtime fixtures expose a compact encoder that retains all
+        # observations and fsync. Keep the original final and older writer bytes.
+        if not final and 'compact' in inspect.signature(write_json).parameters:
+            write_json(staged, report, compact=True)
+        else:
+            write_json(staged, report)
+        os.replace(staged, path)
 
 
 def checked_wire_catalog(source_bytes, runtime_bytes, installed_sha256):
@@ -684,11 +706,11 @@ def main(argv=None):
         env = helper.clean_environment()
         env['PYTHONDONTWRITEBYTECODE'] = '1'
 
-    def save():
+    def save(*, final=False):
         report['elapsed_ns'] = str(time.monotonic_ns() - started)
         if client is not None:
             report['calls'] = client.records
-        helper.write_json(output / 'report.json', report)
+        publish_report(output / 'report.json', report, helper.write_json, final=final)
 
     def check_sources():
         require([helper.source_import_inventory(root) for root in (hepta, runtime_source)]
@@ -1286,7 +1308,7 @@ def main(argv=None):
         report['cleanup_errors'] = cleanup_errors
         if cleanup_errors:
             report['status'] = 'HOLD'
-        save()
+        save(final=True)
         journal.close()
     print(json.dumps({'status': report['status'], 'checks': report['checks'], 'output': str(output / 'report.json')}))
     return 0 if report['status'] == 'PASS' else 1
