@@ -152,7 +152,6 @@ def _materialize_with_origins(definitions, function_origins, linked_names):
 def installed_module_graph(path):
     return _installed_json_image(path, SOURCE, SCHEMA, NativeCoreModuleGraph)
 
-
 def _bind_workspace_input(error, raw, schema):
     """Retain each captured workspace input; these positions grant no admission."""
     context = error.location
@@ -284,17 +283,28 @@ def link_workspace(document, *, native, include_provenance=False):
             })
     public = [linked_names[t] for t in public_indexes]
     candidate = {'schema': doc['modules'][0]['core']['schema'], 'module': 'core_workspace', 'functions': linked, 'exports': public}
+    function_names = [
+        {'module_index': row[0], 'source_name': fn['name'], 'linked_name': linked_names[i]}
+        for i, (row, fn) in enumerate(zip(struct.iter_unpack(
+            '<4Q', wire[80 + nm * 32:80 + (nm + nf) * 32]), definitions))]
     try:
         verified = verify_program(candidate)
     except HIAProgramRejected as error:
         _locate_workspace_refusal(error, doc, source_raw, linked_names)
+        # Preserve the actual checker refusal and the origin inventory of this
+        # materialization. A mapped caller can locate global Core IDs without
+        # rerunning the graph or independently resolving an import spelling.
+        error.workspace_source_origins = {
+            'workspace_sha256': sha256(source_raw).hexdigest(),
+            'native_image_sha256': native.image_sha256,
+            'function_names': copy.deepcopy(function_names),
+        }
         raise
     receipt = {
         'schema': 'hepta.hia.core-workspace-link.v1', 'status': 'VERIFIED_UNPUBLISHED',
         'workspace_sha256': sha256(source_raw).hexdigest(), 'linked_core_sha256': verified.sha256,
         'module_order': list(order), 'entry_module_index': entry, 'native_image_sha256': native.image_sha256,
-        'function_names': [{'module_index': row[0], 'source_name': fn['name'], 'linked_name': linked_names[i]}
-                           for i, (row, fn) in enumerate(zip(struct.iter_unpack('<4Q', wire[80 + nm * 32:80 + (nm + nf) * 32]), definitions))],
+        'function_names': function_names,
         'public_export_names': public,
         'original_external_export_names_preserved': True,
         'host_JSON_Core_materialization_verification_and_build_bridge': True,

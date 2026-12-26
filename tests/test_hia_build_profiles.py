@@ -128,19 +128,38 @@ class AuthoringDiscoverySourceTests(unittest.TestCase):
 
     def test_installed_document_resolution_keeps_existing_resource_boundary(self):
         import hepta.hia_json_preflight_native as resources
+        import hepta.hia_agent_contract as contract
+        from hepta.hia_macos_scalar_profile import CATALOG_FILE
+        from hepta.hia_language_registry import ordinary_execution_modes
         names = ("HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md")
+        catalogs = tuple(contract._catalog_filename(mode) for mode in
+                         (None, *(item["execution_mode"] for item in ordinary_execution_modes())))
         with tempfile.TemporaryDirectory(prefix="hia-authoring-resources-") as folder:
             installed = Path(folder) / "installed"
             docs = installed / "hepta/_data/docs"
             docs.mkdir(parents=True)
-            for name in names:
+            for name in (*names, *catalogs):
                 (docs / name).write_bytes((ROOT / "docs" / name).read_bytes())
-            with patch.object(resources, "__file__", str(installed / "hepta/hia_json_preflight_native.py")):
+            with (patch.object(resources, "__file__", str(installed / "hepta/hia_json_preflight_native.py")),
+                  patch.object(contract, "CATALOG_PATH", docs / catalogs[0])):
                 described = agent_capabilities()["authoring"]["documents"]
                 self.assertEqual({Path(item["path"]) for item in described.values()},
                                  {docs / name for name in names})
                 for item in described.values():
                     self.assertEqual(item["sha256"], sha256(Path(item["path"]).read_bytes()).hexdigest())
+                # Discovery resolves all declared catalogs from this same
+                # installed resource root and must not borrow a checkout copy.
+                (docs / CATALOG_FILE).unlink()
+                with self.assertRaises(FileNotFoundError):
+                    agent_capabilities()
+                (docs / CATALOG_FILE).write_bytes((ROOT / "docs" / CATALOG_FILE).read_bytes())
+                for name in catalogs:
+                    if name == CATALOG_FILE:
+                        continue
+                    (docs / name).unlink()
+                    with self.assertRaises(FileNotFoundError):
+                        agent_capabilities()
+                    (docs / name).write_bytes((ROOT / "docs" / name).read_bytes())
                 (docs / "HIA_PROGRAM.md").unlink()
                 with self.assertRaises(FileNotFoundError):
                     agent_capabilities()

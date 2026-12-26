@@ -4,6 +4,55 @@ This opt-in development profile composes the complete installed M3 module
 compiler and the existing complete HIA Core admission program. It leaves the
 first three worker profiles distinct.
 
+## Related M0 Core composition source-count contracts
+
+The M0 Core composition builder at
+`experiments/hia_compiler_modules_v9_worker/build_core_profile.py` has three
+explicit source-count contracts. Its retained `cold-source-members-v1` contract
+still refuses more than 2,048 complete cold source members. The one fixed
+generated `docs/HIA_SELFHOST_CORE_SUPPORT.json` remains outside that cold member
+count and is captured and pinned. A larger current checkout cannot enter v1.
+
+The retained `module-and-cold-source-domains-v2` contract composes the complete
+independently validated cold source identity, the original module source member
+set, and the unique generated support contract. Its cold bound remains the
+single 1 MiB complete source map; v2 does not acquire a new file-count limit.
+
+New current M0 Core builds must pass
+`--source-count-contract module-and-cold-source-domains-v3`. This selects the
+v3 installation, source-map and build schemas and the
+`hia.current-v9-module-native-core-compiler-linux-x86_64.v3` profile. V3 adds a
+4,096-file bound on the complete capture, including the unique generated
+support contract exactly once. The bound is checked against the same
+validated snapshot before opening source members. The complete graph records
+the selected contract, both member sets, their exact overlap, source counts and
+byte totals. No source is removed to fit the bound.
+
+Module members remain bounded at 2,048 in all three contracts, including the
+support contract already present in that module set. The complete v2 or v3
+graph, including all pins and both member lists, must fit in the original
+single 1 MiB map. Individual source files retain their original 4 MiB limit and
+the installation manifest retains its 65,536-byte limit. Every captured member
+is read and rechecked; neither version splits the map into separately admitted
+parts.
+
+The public Worker selector remains explicit and operator-pinned. It chooses
+the contract from the already admitted manifest and never falls back to a
+different version. The builder's omitted flag continues to select v1. The
+manifest carries the full selected contract, and the registry and generated
+support document project the same three declarations and current v3 arguments.
+
+Source controls retain the v1 2,048/2,049 boundary and distinguish the v3
+4,096/4,097 complete-capture boundary from v2's byte-only cold bound. The
+complete retained v1 source domain is checked separately; no current files are
+removed to simulate it. All original compilation, native execution and
+cleanup budgets remain in force. No source-count contract conveys native
+qualification.
+
+The later M3-generation Core and private-JSON compositions retain their own
+existing module-source graphs and original generation records. They are not
+relabeled as this M0 Core v3 installation.
+
 ## Identity and authority
 
 The worker profile is
@@ -119,3 +168,42 @@ Implementation and pure controls alone do not claim a completed native run.
 Hosted strict decoding, snapshots, normalization, VerifiedProgram custody,
 allocation, process ownership, publication and worker journal remain. This
 development composition supplies no independent all-input refinement proof.
+
+## Catalog source binding for a current pair
+
+The MCP observer binds the complete catalog to the explicitly selected Core
+and Runtime Git commits. Both files must have identical bytes, and the worker's
+installation catalog digest must identify those same bytes. A digest from a
+historical catalog is not a substitute for this source relation.
+
+Before worker installation or MCP transport starts, the observer executes the
+original `tools/generate_hia_agent_native_contract.py --check` in the selected
+Core checkout. The author still executes all original schema and rejection
+checks. It compares both the complete catalog and the complete schema report,
+including the author and contract-document identities, without writing either
+output. The separate source-check owner uses 20 seconds and 3 seconds cleanup;
+a failure, timeout, or unconfirmed cleanup stops the observation. This owner
+adds no native call or execution authority and changes none of the original
+M0, generation, installation, Worker, or MCP budgets.
+
+The observer retains the exact author request, original owner receipt, stdout,
+stderr, selected Git identities, and captured file bytes. It rechecks the
+catalog inputs throughout the observation and both complete source identities
+in `finally`. The source controls include a successful complete author replay
+with zero source-file changes, and rejection after both catalogs, their
+digests, and the schema report are changed together. An updated catalog must
+come from the original author on the selected source; changing labels or
+accepting several unrelated digests does not qualify a pair.
+
+## Current whole Core source
+
+Both current module/Core profiles bind the complete output of
+`tools/generate_hia_core_admission.py`, including the existing
+`instrument_diagnostics(..., core=True)` transformation. The source closure
+includes that author, `tools/hia_native_diagnostic_codegen.py`, and the native
+diagnostic protocol. A source control independently replays the original
+author without writes and compares its complete bytes with the checked-in HIA
+and both producer source maps. A second control changes the Core input and
+rebinds all request and native-observation source pins; the fixed current Core
+source still rejects it. These source checks do not replace the separate
+actual M0 or M3 Core compilation and original functional qualification.

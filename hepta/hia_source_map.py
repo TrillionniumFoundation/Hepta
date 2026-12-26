@@ -36,7 +36,21 @@ def locate_diagnostic(error, locations, source_name):
         matching = [row for row in matching if row.get("block") == context["block"]]
     kind = context.get("kind")
     definition_prefix = None
-    if kind == "duplicate_definition" and "definition_list" in context and "function_index" in context:
+    structural_path = context.get("path")
+    previous_path = context.get("previous_path")
+    if "relative_path" in context and "function_index" in context:
+        prefix = "/functions/" + str(context["function_index"])
+        structural_path = prefix + context["relative_path"]
+        if "previous_relative_path" in context:
+            previous_path = prefix + context["previous_relative_path"]
+    if structural_path is not None:
+        structural_kind = {"duplicate_definition": "value_definition",
+                           "duplicate_function": "function", "duplicate_block": "block"}.get(kind, kind)
+        kinds = {structural_kind}
+        if structural_kind == "value_definition":
+            kinds.add("expanded_value_definition")
+        candidates = [row for row in locations if row["path"] == structural_path and row["kind"] in kinds]
+    elif kind == "duplicate_definition" and "definition_list" in context and "function_index" in context:
         definition_prefix = "/functions/" + str(context["function_index"]) + context["definition_list"] + "/"
         path = definition_prefix + str(context["definition_index"])
         candidates = [row for row in matching if row["kind"] == "value_definition" and row["path"] == path]
@@ -76,7 +90,7 @@ def locate_diagnostic(error, locations, source_name):
     related_names = set(getattr(error, "related_values", ()))
     related_locations = function_locations
     related_kinds = {"value_definition"}
-    if kind == "duplicate_definition" and definition_prefix is None:
+    if kind == "duplicate_definition" and definition_prefix is None and structural_path is None:
         function_path = primary["path"].split("/blocks/", 1)[0] + "/"
         related_locations = [row for row in locations[:locations.index(primary)]
                              if row["path"].startswith(function_path)]
@@ -84,7 +98,12 @@ def locate_diagnostic(error, locations, source_name):
     related = [deepcopy(row) for row in related_locations
                if row["kind"] in related_kinds and row.get("value") in related_names
                and row.get("function") == context.get("function") and row != primary]
-    if definition_prefix is not None:
+    if previous_path is not None and structural_path is not None:
+        related = [deepcopy(row) for row in locations
+                   if row["path"] == previous_path and row["kind"] in kinds]
+    elif structural_path is not None:
+        pass
+    elif definition_prefix is not None:
         previous_path = definition_prefix + str(context["previous_definition_index"])
         related = [deepcopy(row) for row in function_locations
                    if row["kind"] == "value_definition" and row["path"] == previous_path]
@@ -106,9 +125,16 @@ def publish_source_map(store, mapping):
     """Publish all spans with the complete JSON page inside its byte budget."""
     pages, nodes = [], []
     limit = 256 * 1024
+    schemas = {'hepta.hia.assembly-source-map.v1': 'hepta.hia.assembly-source-map',
+               'hepta.hia.core-source-map.v1': 'hepta.hia.core-source-map',
+               'hepta.hia.module-source-map.v1': 'hepta.hia.module-source-map',
+               'hepta.hia.migration-source-map.v1': 'hepta.hia.migration-source-map'}
+    if mapping.get('schema') not in schemas:
+        raise ValueError('unknown source-map schema')
+    schema = schemas[mapping['schema']]
 
     def document(rows):
-        return {"schema": "hepta.hia.assembly-source-map-page.v1",
+        return {"schema": schema + "-page.v1",
                 "source_sha256": mapping["source_sha256"],
                 "core_sha256": mapping["core_sha256"], "nodes": rows}
 
@@ -139,7 +165,7 @@ def publish_source_map(store, mapping):
     if nodes:
         pages.append(publish(nodes))
     index = {key: deepcopy(value) for key, value in mapping.items() if key != "nodes"}
-    index.update(schema="hepta.hia.assembly-source-map-index.v1", pages=pages,
+    index.update(schema=schema + "-index.v1", pages=pages,
                  node_count=len(mapping["nodes"]), complete=True)
     if wire_size(index) > limit:
         raise ValueError("source-map index exceeds its bounded artifact size")

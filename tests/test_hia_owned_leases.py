@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from hepta.hia_agent_service import HIAAgentService
 from hepta.hia_agent_store import AgentRejected, AgentStore, wire
+from hepta.hia_owned_leases import OwnedSlotLeases
 ARTIFACT = {'id': 'qualification-fixture', 'sha256': '0' * 64, 'uri': 'fixture://not-an-admitted-image'}
 BINDING = {'fixture': 'owned-slot-lease-regression', 'protocol_revision': 1}
 _selected_manifest = os.environ.get('HEPTA_OWNED_LEASE_TEST_NATIVE_MANIFEST')
@@ -54,6 +55,7 @@ def event(phase):
 class FixtureService(HIAAgentService):
 
     def __init__(self, state):
+        self._macos = None
         self.store = AgentStore(state)
         self.producer = self.complete_pipeline_source = self.typed_workspace = self.hosted_scalar = None
         self.scalar_call_execution = self._slot_ledger = self._candidate_budget = None
@@ -372,6 +374,221 @@ class OwnedSlotLeaseTests(OwnedSlotLeaseTestBase):
     def test_exception_or_unconfirmed_result_retains_lease(self):
         test_unknown_return_and_exception(self.root / 'unconfirmed')
 
+    @staticmethod
+    def _recovery_plan(*keys):
+        return {key: {'target_slot': 'qualified-slot', 'expected_generation': '1',
+                      'expected_artifact': dict(ARTIFACT)} for key in keys}
+
+    @contextmanager
+    def _read_only_journal(self, service):
+        before = tuple(service.store.db.iterdump())
+        statements = []
+        service.store.db.set_trace_callback(statements.append)
+        try:
+            yield statements
+        finally:
+            service.store.db.set_trace_callback(None)
+            self.assertEqual(tuple(service.store.db.iterdump()), before)
+            self.assertFalse(service.store.db.in_transaction)
+            self.assertTrue(all(statement.lstrip().upper().startswith(
+                ('SELECT', 'BEGIN', 'COMMIT', 'ROLLBACK')) for statement in statements),
+                statements)
+
+    def test_observe_missing_owner_does_not_create_schema_or_closed_success(self):
+        service = FixtureService(self.root / 'observe-missing')
+        try:
+            with self._read_only_journal(service), patch.object(
+                    OwnedSlotLeases, '__init__', side_effect=AssertionError('observation called constructor')):
+                observed = OwnedSlotLeases.observe(service, 'missing-session', BINDING)
+            self.assertEqual(observed, {
+                'owner': 'missing-session', 'exists': False, 'state': 'missing',
+                'closed': False, 'leases': [], 'pending_invocations': [],
+                'completed_invocations': 0, 'read_only': True,
+                'native_execution_performed': False})
+            self.assertFalse(service.count_file.exists())
+            self.assertEqual(service.store.db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hia_owned_%'"
+            ).fetchall(), [])
+        finally:
+            service.close()
+
+    def test_close_existing_missing_owner_refuses_without_initialization(self):
+        service, _other = setup(self.root / 'close-missing')
+        try:
+            with self._read_only_journal(service), patch.object(
+                    OwnedSlotLeases, '__init__', side_effect=AssertionError('recovery called constructor')):
+                with self.assertRaises(AgentRejected) as caught:
+                    OwnedSlotLeases.close_existing(service, 'missing-session', BINDING,
+                                                    expected_acquisitions={})
+                self.assertEqual(caught.exception.code, 'E_HIA_OWNED_LEASE_BINDING')
+                observed = OwnedSlotLeases.observe(service, 'missing-session', BINDING)
+            self.assertFalse(observed['exists'])
+            self.assertFalse(observed['closed'])
+            self.assertEqual(observed['state'], 'missing')
+            self.assertEqual(count(service)['owned'], 0)
+            self.assertFalse(service.count_file.exists())
+        finally:
+            service.close()
+
+    def test_observe_and_close_existing_reject_changed_binding_before_mutation(self):
+        service, owner = setup(self.root / 'wrong-binding')
+        acquire(owner, 'a')
+        changed = {**BINDING, 'protocol_revision': 2}
+        try:
+            operations = (
+                lambda: OwnedSlotLeases.observe(service, 'runtime-session', changed),
+                lambda: OwnedSlotLeases.close_existing(service, 'runtime-session', changed,
+                                                       expected_acquisitions=self._recovery_plan('a')))
+            for number, operation in enumerate(operations):
+                with self.subTest(operation=number), self._read_only_journal(service):
+                    with self.assertRaises(AgentRejected) as caught:
+                        operation()
+                    self.assertEqual(caught.exception.code, 'E_HIA_OWNED_LEASE_BINDING')
+            with self._read_only_journal(service):
+                observed = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertEqual((observed['state'], observed['closed']), ('open', False))
+            self.assertEqual([row['state'] for row in observed['leases']], ['active'])
+            self.assertEqual(count(service)['active'], 1)
+            self.assertEqual(count(service)['native_fixture_calls'], 0)
+            self.assertTrue(owner.close()['closed'])
+        finally:
+            service.close()
+
+    def test_close_existing_checks_all_frozen_acquisitions_before_fencing(self):
+        service, owner = setup(self.root / 'close-plan')
+        acquire(owner, 'a')
+        acquire(owner, 'b')
+        plans = [{}, self._recovery_plan('a')]
+        for field, value in (('target_slot', 'another-slot'),
+                             ('expected_generation', '2'),
+                             ('expected_artifact', {**ARTIFACT, 'sha256': '1' * 64})):
+            plan = self._recovery_plan('a', 'b')
+            plan['a'][field] = value
+            plans.append(plan)
+        receiver = service._slot_ledger if service._slot_ledger is not None else service
+        release_method = 'release' if service._slot_ledger is not None else '_reference_slot_release'
+        try:
+            with patch.object(receiver, release_method,
+                              side_effect=AssertionError('invalid plan reached a lease release')):
+                for number, plan in enumerate(plans):
+                    with self.subTest(plan=number), self._read_only_journal(service):
+                        with self.assertRaises(AgentRejected) as caught:
+                            OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                                                           expected_acquisitions=plan)
+                        self.assertEqual(caught.exception.code, 'E_HIA_OWNED_LEASE_BINDING')
+                with self._read_only_journal(service):
+                    with self.assertRaises(AgentRejected) as caught:
+                        OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                                                       expected_acquisitions={'a': {}})
+                    self.assertEqual(caught.exception.code, 'E_HIA_OWNED_LEASE_ARGUMENT')
+            observed = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertEqual(observed['state'], 'open')
+            self.assertEqual([row['state'] for row in observed['leases']], ['active', 'active'])
+            self.assertEqual(count(service)['native_fixture_calls'], 0)
+            self.assertTrue(owner.close()['closed'])
+        finally:
+            service.close()
+
+    def test_close_existing_retains_unknown_call_and_releases_other_safe_lease(self):
+        state = self.root / 'recover-unknown'
+        service, owner = setup(state)
+        try:
+            acquire(owner, 'a')
+            acquire(owner, 'safe-b')
+            service.behavior = 'raise'
+            with self.assertRaisesRegex(RuntimeError, 'without a terminal receipt'):
+                owner.invoke('a', 'call-unknown', 'fixture', [])
+            self.assertEqual(count(service)['native_fixture_calls'], 1)
+        finally:
+            service.close()
+        service = FixtureService(state)
+        try:
+            with self._read_only_journal(service):
+                before = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertEqual(before['pending_invocations'],
+                             [{'request_id': 'call-unknown', 'acquire_request_id': 'a'}])
+            with patch.object(OwnedSlotLeases, '__init__',
+                              side_effect=AssertionError('recovery called constructor')):
+                closed = OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                    expected_acquisitions=self._recovery_plan('a', 'safe-b'))
+            self.assertEqual(closed, {
+                'owner': 'runtime-session', 'closed': False, 'state': 'closing',
+                'released': ['safe-b'], 'active': ['a'],
+                'blocked': [{'request_id': 'a', 'code': 'E_HIA_OWNED_INVOCATION_UNKNOWN'}]})
+            with self._read_only_journal(service):
+                after = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertEqual(after['pending_invocations'], before['pending_invocations'])
+            self.assertEqual((after['state'], after['closed']), ('closing', False))
+            self.assertEqual([(row['request_id'], row['state']) for row in after['leases']],
+                             [('a', 'active'), ('safe-b', 'released')])
+            again = OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                expected_acquisitions=self._recovery_plan('a', 'safe-b'))
+            self.assertFalse(again['closed'])
+            self.assertEqual((again['active'], again['released']), (['a'], []))
+            rows = count(service)
+            self.assertEqual((rows['active'], rows['pending'], rows['native_fixture_calls']), (1, 1, 1))
+        finally:
+            service.close()
+
+    def test_close_existing_recovers_safe_leases_after_restart_without_constructor(self):
+        state = self.root / 'recover-confirmed'
+        service, owner = setup(state)
+        try:
+            acquire(owner, 'a')
+            acquire(owner, 'b')
+            result = owner.invoke('a', 'confirmed-call', 'fixture', [1])
+            self.assertTrue(result['termination_confirmed'])
+            self.assertEqual(count(service)['native_fixture_calls'], 1)
+        finally:
+            service.close()
+        service = FixtureService(state)
+        try:
+            with self._read_only_journal(service):
+                observed = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertEqual((observed['state'], observed['completed_invocations']), ('open', 1))
+            self.assertEqual(observed['pending_invocations'], [])
+            with patch.object(OwnedSlotLeases, '__init__',
+                              side_effect=AssertionError('recovery called constructor')):
+                closed = OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                    expected_acquisitions=self._recovery_plan('a', 'b', 'planned-but-not-acquired'))
+            self.assertEqual(closed, {
+                'owner': 'runtime-session', 'closed': True, 'state': 'closed',
+                'released': ['a', 'b'], 'active': [], 'blocked': []})
+            with self._read_only_journal(service):
+                terminal = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+            self.assertTrue(terminal['closed'])
+            self.assertEqual(terminal['completed_invocations'], 1)
+            self.assertEqual([row['request_id'] for row in terminal['leases']], ['a', 'b'])
+            self.assertTrue(all(row['state'] == 'released' and row['release_result']['released']
+                                and row['release_result']['generation'] == '1'
+                                for row in terminal['leases']))
+            again = OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                expected_acquisitions=self._recovery_plan('a', 'b'))
+            self.assertEqual(again, {**closed, 'released': []})
+            rows = count(service)
+            self.assertEqual((rows['active'], rows['owned'], rows['native_fixture_calls']), (0, 2, 1))
+        finally:
+            service.close()
+
+    def test_observe_and_close_existing_keep_macos_profile_outside_owned_journal(self):
+        service = FixtureService(self.root / 'mac-recovery-boundary')
+        service._macos = object()
+        try:
+            operations = (
+                lambda: OwnedSlotLeases.observe(service, 'mac-owner', BINDING),
+                lambda: OwnedSlotLeases.close_existing(service, 'mac-owner', BINDING,
+                                                       expected_acquisitions={}))
+            for number, operation in enumerate(operations):
+                with self.subTest(operation=number), self._read_only_journal(service) as statements:
+                    with self.assertRaises(AgentRejected) as caught:
+                        operation()
+                    self.assertEqual(caught.exception.code, 'E_HIA_EXECUTION_PROFILE')
+                self.assertEqual(statements, [])
+            self.assertFalse(service.count_file.exists())
+        finally:
+            service._macos = None
+            service.close()
+
 @unittest.skipUnless(sys.platform.startswith('linux') and platform.machine() == 'x86_64' and shutil.which('cc'), 'actual HIA native execution requires Linux x86-64 and cc')
 class ActualNativeOwnedSlotLeaseTests(OwnedSlotLeaseTestBase):
 
@@ -427,6 +644,41 @@ class ActualNativeOwnedSlotLeaseTests(OwnedSlotLeaseTestBase):
         finally:
             if service is not None:
                 service.close()
+
+class OwnedSlotLeaseProfileBoundaryTests(OwnedSlotLeaseTestBase):
+
+    def test_macos_selection_refuses_before_owner_journal_changes(self):
+        from hepta.hia_owned_leases import OwnedSlotLeases
+        for direct in (False, True):
+            with self.subTest(direct_constructor=direct):
+                service = FixtureService(self.root / ("direct" if direct else "service"))
+                # The selected Mac adapter is an object, not a persistent dict
+                # lease. Exercise this service-mode boundary without claiming
+                # a Darwin native invocation in a source control.
+                service._macos = object()
+                before = tuple(service.store.db.iterdump())
+                statements = []
+                service.store.db.set_trace_callback(statements.append)
+                code = None
+                try:
+                    try:
+                        if direct:
+                            OwnedSlotLeases(service, "mac-owner", BINDING)
+                        else:
+                            service.owned_slot_leases("mac-owner", BINDING)
+                    except AgentRejected as error:
+                        code = error.code
+                    after = tuple(service.store.db.iterdump())
+                finally:
+                    service.store.db.set_trace_callback(None)
+                    service._macos = None
+                    service.close()
+                self.assertEqual(code, "E_HIA_EXECUTION_PROFILE")
+                self.assertEqual(after, before)
+                writes = [s for s in statements if s.lstrip().upper().startswith(
+                    ("BEGIN", "COMMIT", "CREATE", "INSERT", "UPDATE", "DELETE", "REPLACE"))]
+                self.assertEqual(writes, [])
+
 if __name__ == '__main__':
     if '--child' in sys.argv:
         parser = argparse.ArgumentParser()

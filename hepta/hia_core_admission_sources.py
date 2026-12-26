@@ -9,7 +9,11 @@ Worker bundle construction is an external custody boundary; its constructor
 imports are not part of Core admission. The import-closure regression records
 those entry points explicitly. The v4 artifact owner's checks are included;
 its construction and independent artifact-store calls remain separate entry
-points. Selected native source/image manifests retain
+points. The hosted mapping_for_migrated_core entry in the shared JSON map
+module is also an independent consumer; admission and same-call position
+mapping do not invoke it. The entire shared module stays byte/hash-bound.
+Its migration adapter, selected execution owners and behavior-equivalence
+claims do not inherit this admission-source scope. Selected native source/image manifests retain
 their existing custody checks; these source hashes do not attest loaded memory
 or prove checker, solver, producer, or ISA correctness.
 
@@ -34,8 +38,12 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_composite_types_native.py",
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
+    "hia_core_diagnostic_protocol.py",
+    "hia_core_json_decode_positions_native.py",
     "hia_core_json_frontend_native.py",
     "hia_core_json_intake_native.py",
+    "hia_core_json_source_map.py",
+    "hia_core_json_source_map_intake.py",
     "hia_core_module_graph_image.py",
     "hia_function_shape_native.py",
     "hia_instruction_policy_native.py",
@@ -44,6 +52,8 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_json_decode_native.py",
     "hia_json_preflight.py",
     "hia_json_preflight_native.py",
+    "hia_json_source_positions.py",
+    "hia_json_source_positions_native.py",
     "hia_loaded_source.py",
     "hia_module_core_json_intake.py",
     "hia_native_admission_io.py",
@@ -58,8 +68,10 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_schema.py",
     "hia_sha256_native.py",
     "hia_sha256_stream_native.py",
+    "hia_source_map.py",
     "hia_task_helpers_native.py",
     "hia_worker_artifact_bundle.py",
     "hia_worker_bundle.py",
     "hia_worker_scheduling_bundle.py",
+    "object_structure.py",
 )

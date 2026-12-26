@@ -13,13 +13,18 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
     MAX_FUNCTIONS, MAX_BLOCKS, MAX_RELOCATIONS, RELOCATION_UPPER_BOUND, CORE_BYTES_UPPER_BOUND)
 from tools.hia_mcp_author_closure import SOURCE_FILES as MCP_AUTHOR_SOURCE_FILES
 from tools.hia_native_store_contract import SOURCE_FILES as NATIVE_STORE_SOURCE_FILES
-from hepta.hia_current_module_sources import DIRECTORIES as CURRENT_MODULE_DIRECTORIES, EXTRA as CURRENT_MODULE_FILES
+from hepta.hia_current_module_sources import (DIRECTORIES as CURRENT_MODULE_DIRECTORIES,
+    EXTRA as CURRENT_MODULE_FILES, module_native_core_source_count_contract,
+    MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2, MODULE_CORE_SOURCE_COUNT_V3)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'tools/refresh_hia_derived.py',
+    'tests/test_hia_derived_refresh.py',
+    'docs/HIA_DERIVED_SOURCE_REFRESH.md',
     'Makefile',
     'tools/check_hia_agent_schema_sources.py',
     'tests/test_hia_agent_schema_sources.py',
@@ -40,6 +45,11 @@ SOURCE_FILES = (
     'tests/test_hia_v9_interface_context.py',
     'tests/test_hia_language_registry.py',
     'tests/test_hia_source_map.py',
+    'tools/generate_hia_json_source_positions.py',
+    'examples/hia_bootstrap/json_source_positions.hepta',
+    'tests/test_hia_json_source_positions.py',
+    'tests/test_hia_core_json_source_map.py',
+    'docs/HIA_CORE_JSON_SOURCE_MAP.md',
     'tests/test_hia_machine_source_map.py',
     'tests/test_hia_rejection_diagnostics.py',
     'tests/test_hia_assembly_v2.py',
@@ -64,8 +74,13 @@ SOURCE_FILES = (
     'docs/HIA_NATIVE_PLATFORM_CI.md',
     '.github/workflows/hia-native-platforms.yml',
     'tests/test_hia_module_interface.py',
+    'tests/test_hia_module_workspace_agent.py',
+    'tests/test_hia_safe_core_observability.py',
+    'tests/test_hia_safe_core_partitions.py',
+    '.github/workflows/hia-module-mcp.yml',
     'tests/test_hia_module_origin.py',
     'tests/test_hia_module_machine_map.py',
+    'tests/test_hia_module_mapping_interaction.py',
     'tests/test_hia_composite_source_origins.py',
     'tests/test_hia_composite_module_source_map.py',
     'tests/test_hia_optimization_scalar_cfg.py',
@@ -102,10 +117,13 @@ SOURCE_FILES = (
     'tests/test_hia_authoring_cfg_review.py',
     'docs/HIA_SAFE_CORE_WORD_MEMORY_V3.md',
     'tests/test_hia_safe_core_word_memory.py',
+    'tests/test_hia_safe_core_word_calls.py',
     'docs/HIA_SAFE_CORE_SCALAR_CALLS_V1.md',
     'docs/HIA_AGENT_SCALAR_CALL_EXECUTION_V1.md',
     'tests/test_hia_safe_core_calls.py',
     'tests/test_hia_agent_scalar_call_proof.py',
+    'tests/test_hia_agent_word64_proof.py',
+    'tests/test_hia_agent_word64_calls_proof.py',
     'tests/test_hia_scalar_call_semantic_acceptance.py',
     'tools/qualify_hia_agent_scalar_call_execution.py',
     'tests/test_hia_agent_scalar_call_execution.py',
@@ -390,6 +408,8 @@ SOURCE_FILES = (
     'tests/test_hia_core_arm64_composition_native.py',
     'tests/test_hia_core_json_arm64_composition.py',
     'tests/test_hia_core_json_arm64_composition_native.py',
+    'tests/test_hia_core_json_position_intake.py',
+    'tests/test_hia_core_json_position_intake_native.py',
     'tools/build_hia_arm64_scalar_lowering.py',
     'docs/HIA_ARM64_NATIVE_SCALAR_PACKET.md',
     'examples/hia_bootstrap/arm64_scalar_packet.hepta',
@@ -663,6 +683,8 @@ SOURCE_FILES = (
     'tools/build_hia_agent_snapshot_json.py',
     'tests/test_hia_agent_snapshot_json_native.py',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+    'docs/HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json',
+    'docs/HIA_AGENT_LINUX_OWNED_TOOL_CATALOG.json',
     'docs/HIA_AGENT_ASSEMBLY.md',
     'docs/HIA_PROGRAM.md',
     'docs/HIA_AGENT_MACHINE_PLANS.md',
@@ -671,6 +693,7 @@ SOURCE_FILES = (
     'docs/HIA_DIRECT_BYTE_BOOTSTRAP.md',
     'docs/HIA_AGENT_PROOF_RESULTS.md',
     'tests/test_hia_agent_tool_discovery.py',
+    'tests/test_hia_linux_owned_mcp.py',
     'tests/test_hia_agent_slot_observation.py',
     'docs/HIA_SAFE_CORE_MACHINE_VALIDATION.md',
     'docs/HIA_AGENT_BUFFER_LIFECYCLE.md',
@@ -734,6 +757,7 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/json_canonical.hepta',
     'tools/generate_hia_json_decode.py',
     'tools/build_hia_json_decode.py',
+    'tools/build_hia_core_json_decode_positions.py',
     'tests/test_hia_json_decode_native.py',
     'examples/hia_bootstrap/json_decode.hepta',
     'tools/generate_hia_json_preflight.py',
@@ -1099,6 +1123,8 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_admission.hepta',
     'tools/build_hia_core_admission.py',
     'tests/test_hia_core_admission_native.py',
+    'tools/hia_native_diagnostic_codegen.py',
+    'tests/test_hia_native_structural_diagnostics.py',
     'tests/test_hia_capability_flow.py',
     'docs/HIA_CORE_ADMISSION_NATIVE.md',
     'tools/generate_hia_agent_binary64_format.py',
@@ -2845,6 +2871,14 @@ def support_contract(root=ROOT):
              "items": ["arbitrary external symbols and relocations", "resource-bearing public signatures",
                        "general linker", "additional ELF targets"]},
         ],
+        "native_core_composition_source_counts": {
+            "builder": "experiments/hia_compiler_modules_v9_worker/build_core_profile.py",
+            "current_build_arguments": ["--source-count-contract", MODULE_CORE_SOURCE_COUNT_V3],
+            "contracts": [module_native_core_source_count_contract(selection) for selection in
+                          (MODULE_CORE_SOURCE_COUNT_V1, MODULE_CORE_SOURCE_COUNT_V2,
+                           MODULE_CORE_SOURCE_COUNT_V3)],
+            "native_build_budgets_changed": False,
+            "previous_native_qualification_inherited": False},
         "required_replay": {
             "generation_order": ["B0", "B1", "B2", "B3"],
             "fixed_point": "B1 == B2 == B3 bytes",

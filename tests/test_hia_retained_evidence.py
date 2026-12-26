@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from tools import verify_hia_retained_evidence as evidence
 
@@ -203,7 +204,57 @@ class RetainedGitEvidenceTests(unittest.TestCase):
         self.assertEqual(result["bytes_checked"], 0)
         self.assertEqual(objects(), before)
 
+    def test_failed_metadata_command_preserves_all_rows_without_reading_payloads(self):
+        calls, original = [], evidence._git_output
+        unavailable = evidence._GitEvidenceUnavailable("metadata command unavailable")
+        rows = self.rows + [identity("not-in-selected-tree.bin", b"required")]
+        def read(root, args, limit, input_bytes=None):
+            calls.append(tuple(args))
+            if args == ["cat-file", "--batch-check"]:
+                raise unavailable
+            return original(root, args, limit, input_bytes)
+        with patch.object(evidence, "_git_output", side_effect=read):
+            result = evidence.verify_git_rows(self.root, rows, self.first)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["files_checked"], 3)
+        self.assertEqual(result["bytes_checked"], 0)
+        self.assertEqual({row["path"] for row in result["failures"]},
+                         {row["path"] for row in rows})
+        self.assertEqual(len(result["failures"]), 3)
+        self.assertNotIn(("cat-file", "--batch"), calls)
 
+    def test_metadata_output_and_deadline_errors_are_not_reclassified(self):
+        original = evidence._git_output
+        for failure in (ValueError("Git evidence output exceeds its admitted byte bound"),
+                        ValueError("Git evidence command exceeded its deadline"),
+                        subprocess.TimeoutExpired("git", evidence.GIT_COMMAND_SECONDS)):
+            with self.subTest(error=type(failure).__name__):
+                calls = []
+                def read(root, args, limit, input_bytes=None):
+                    calls.append(tuple(args))
+                    if args == ["cat-file", "--batch-check"]:
+                        raise failure
+                    return original(root, args, limit, input_bytes)
+                with patch.object(evidence, "_git_output", side_effect=read):
+                    with self.assertRaises(type(failure)) as observed:
+                        evidence.verify_git_rows(self.root, self.rows, self.first)
+                self.assertIs(observed.exception, failure)
+                self.assertNotIn(("cat-file", "--batch"), calls)
+
+    def test_failed_payload_command_remains_an_explicit_refusal(self):
+        calls, original = [], evidence._git_output
+        unavailable = evidence._GitEvidenceUnavailable("payload command unavailable")
+        def read(root, args, limit, input_bytes=None):
+            calls.append(tuple(args))
+            if args == ["cat-file", "--batch"]:
+                raise unavailable
+            return original(root, args, limit, input_bytes)
+        with patch.object(evidence, "_git_output", side_effect=read):
+            with self.assertRaises(evidence._GitEvidenceUnavailable) as observed:
+                evidence.verify_git_rows(self.root, self.rows, self.first)
+        self.assertIs(observed.exception, unavailable)
+        self.assertIn(("cat-file", "--batch-check"), calls)
+        self.assertIn(("cat-file", "--batch"), calls)
 
 
 if __name__ == "__main__":

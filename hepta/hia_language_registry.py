@@ -16,13 +16,22 @@ def assembly_input_formats():
     return list(assembly_language_profile()["accepted_headers"])
 
 
-def mcp_schema_projection():
-    """Preserve every installed application schema and transport declaration."""
+def typed_workspace_input_formats():
+    """Explicit workspace formats accepted by the fixed Typed producer."""
+    from .hia_typed_workspace_producer import INPUT_FORMATS
+    return list(INPUT_FORMATS)
+
+
+def mcp_schema_projection(*, execution_mode=None):
+    """Project the complete explicitly selected catalog; None preserves the native contract."""
     from .hia_agent_contract import catalog
-    value, digest = catalog()
-    return _json_value({"schema": "hepta.hia.mcp-schema-projection.v1",
+    value, digest = catalog(execution_mode=execution_mode)
+    result = {"schema": "hepta.hia.mcp-schema-projection.v1",
         "catalog_schema": value["schema"], "catalog_sha256": digest,
-        "tools": value["tools"], "transport": value["transport"]})
+        "tools": value["tools"], "transport": value["transport"]}
+    if execution_mode is not None:
+        result["execution_mode"] = execution_mode
+    return _json_value(result)
 
 
 def _import_formats(tools):
@@ -123,9 +132,21 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     authority; no registry-wide language version enlarges a selected producer.
     """
     backend, grammar = bodies["backend"], registry["grammar"]
-    source_formats = ([backend["candidate_import_format"]]
-                      if "candidate_import_format" in backend
-                      else ["core-json", *grammar["accepted_headers"]])
+    if "candidate_import_formats" in backend:
+        declared_formats = backend["candidate_import_formats"]
+        if (type(declared_formats) is not list or not declared_formats
+                or any(type(value) is not str or not value for value in declared_formats)
+                or len(set(declared_formats)) != len(declared_formats)):
+            raise RuntimeError("selected frontend formats must be a nonempty ordered list of unique strings")
+        source_formats = list(declared_formats)
+        if ("candidate_import_format" in backend
+                and (type(backend["candidate_import_format"]) is not str
+                     or backend["candidate_import_format"] not in source_formats)):
+            raise RuntimeError("selected frontend formats differ from the compatibility import format")
+    else:
+        source_formats = ([backend["candidate_import_format"]]
+                          if "candidate_import_format" in backend
+                          else ["core-json", *grammar["accepted_headers"]])
     if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
         raise RuntimeError("selected frontend formats differ from the MCP import contract")
     declarations = {name: {key: value for key, value in body.items()
@@ -184,15 +205,27 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     })
 
 
+def ordinary_execution_modes():
+    """Project the finite implementation declaration; no admission or execution."""
+    from .hia_macos_scalar_profile import declaration
+    from .hia_linux_owned_profile import declaration as linux_owned_declaration
+    return [declaration(), linux_owned_declaration()]
+
+
 def language_registry():
     """Read declarations without compiling, solving or granting execution."""
     from .hia_agent_assembly import assembly_language_profile
     from .hia_core_api import build_profiles
+    from .hia_current_module_sources import module_build_profile_registry
+    from .hia_core_json_source_map import core_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5
+    from .hia_module_interface import module_interface_profile
     from .hia_composite_origin import composite_origin_profile
-    from .hia_optimization import optimization_profiles
+    from .hia_optimization import optimization_profiles, optimized_direct_build_profile
     from .hia_schema import schema_registry
-    from .hia_safe_core_discovery import scalar_call_validation_description
+    from .hia_core_upgrade import migration_declaration
+    from .hia_safe_core_discovery import (scalar_call_validation_description,
+        borrowed_word64_validation_description, borrowed_word64_call_validation_description)
     from .hia_module_package import module_package_profile
     tools = mcp_schema_projection()
     grammar = assembly_language_profile()
@@ -203,11 +236,20 @@ def language_registry():
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
         "grammar": grammar, "versions": schema_registry(),
+        "migrations": migration_declaration(),
         "build_profiles": build_profiles(), "module_interfaces": modules,
+        "ordinary_execution_modes": ordinary_execution_modes(),
+        "ordinary_execution_catalogs": {mode["execution_mode"]: mcp_schema_projection(
+            execution_mode=mode["execution_mode"]) for mode in ordinary_execution_modes()},
+        "module_build_profiles": module_build_profile_registry(),
+        "core_source_maps": core_source_map_profile(),
         "module_packages": module_package_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
-        "machine_proof_profiles": [scalar_call_validation_description()],
+        "optimized_direct_build": optimized_direct_build_profile(),
+        "machine_proof_profiles": [scalar_call_validation_description(),
+                                   borrowed_word64_validation_description(),
+                                   borrowed_word64_call_validation_description()],
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
             "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],
@@ -246,6 +288,34 @@ def render_language_reference():
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Explicit ordinary execution modes", "",
+              "| Mode | Target | Contract |", "| --- | --- | --- |"]
+    for mode in data["ordinary_execution_modes"]:
+        encoded = json.dumps(mode, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + mode["execution_mode"] + " | " + mode["target"] + " | " + encoded + " |")
+    lines += ["", "## Explicit hosted migrations", "",
+        "The same declaration selects the SDK, hosted CLI and ordinary Agent candidate route. "
+        "Original source and target admission, the adapter's own payload relation, and any "
+        "separate behavioral proof are distinct. No behavioral proof is inferred here. "
+        "The original native CLI grammar and selected native/producer Workers do not implement "
+        "this migration path and never fall back to the hosted dispatcher.", "",
+        "| Adapter | Target canonical Core | Explicit selection and relation |",
+        "| --- | --- | --- |"]
+    for migration in data["migrations"]["adapters"]:
+        encoded = json.dumps(migration, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + migration["adapter"] + " | " + migration["target_core_schema"]
+                     + " | " + encoded + " |")
+    lines += ["", "Hosted responsibility remaining: " + json.dumps(
+        data["migrations"]["self_hosting_remaining"], sort_keys=True), "",
+        "Entry parameters and help: " + json.dumps(data["migrations"]["entrypoints"], sort_keys=True)]
+    lines += ["", "## Original JSON Core positions", "",
+        "The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. "
+        "Function, block and value IDs retain their structural paths, including duplicate "
+        "declarations and related loans. Mapping leaves canonical Core unchanged.", "",
+        "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in data["core_source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
     native = data["capability_layers"]["frontend"]["native_stdio"]
     lines += ["", "## Separate native assembly frontend", "",
         "The public assembly API above remains hosted. The explicit native stdio build "
@@ -266,11 +336,45 @@ def render_language_reference():
                      + " | " + ", ".join(row["kinds"]) + " | " + row["producer"] + " |")
     lines += ["", "Object generation and local-device execution have separate "
         "qualification. ARM objects alone do not establish installation, JNI/Bionic, "
-        "GPU/NPU use or recovery.", "", "## Optimization validation", "",
+        "GPU/NPU use or recovery."]
+    module_builds = data["module_build_profiles"]
+    lines += ["", "## Explicit module Worker profiles", "",
+        "The same source declaration selects the Worker route and each producer identity. "
+        "These operator-selected profiles require their own pinned installation manifests. "
+        "Source availability does not verify an installation, probe a target or grant execution. "
+        "They are separate from the ordinary build_core selections above.", "",
+        "| Worker profile | Target | Core schemas | Output | Producer |",
+        "| --- | --- | --- | --- | --- |"]
+    for row in module_builds["profiles"]:
+        schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
+        lines.append("| " + row["profile"] + " | " + row["target"] + " | " + schemas
+            + " | " + ", ".join(row["kinds"]) + " | hepta." + row["producer_module"]
+            + "." + row["producer_class"] + " |")
+    lines += ["", "Retained legacy Worker selector: `"
+        + "`, `".join(module_builds["legacy_worker_profiles"]) + "`.",
+        "", "## Optimization validation", "",
         "| Profile | Core schemas | Scope |", "| --- | --- | --- |"]
     for row in data["optimization_profiles"]:
         schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
         lines.append("| " + row["profile"] + " | " + schemas + " | " + row["scope"] + " |")
+    direct = data["optimized_direct_build"]
+    lines += ["", "## Optimized direct build selections", "",
+        "The explicit Python/SDK builder selects `machine_validation` from the same "
+        "closed declaration used by live discovery. Structural CFG/resource support "
+        "does not imply support in an independent final-image model. Every required "
+        "machine check binds the actual emitted object and final shared ELF before "
+        "publication; no build selection loads code or grants execution authority.", "",
+        "| Selection | Outputs | Independent final-image check required | Scope |",
+        "| --- | --- | --- | --- |"]
+    for row in direct["selections"]:
+        lines.append("| " + row["machine_validation"] + " | " + ", ".join(row["kinds"])
+                     + " | " + str(row["independent_final_image_check_required"]).lower()
+                     + " | " + row["scope"] + " |")
+    lines += ["", "Default: `" + direct["default"] + "`. API: `" + direct["python_api"]
+              + "`; SDK: `" + direct["sdk_api"] + "`. The scalar-call selection reuses "
+              "the existing call checker's exact v8/v9 scope, limits, five obligations "
+              "and source-bound description in HIA_LANGUAGE_REGISTRY.json. "
+              "See HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md and HIA_SAFE_CORE_SCALAR_CALLS_V1.md."]
     modules = data["module_interfaces"]
     module_import = modules["MCP_import"]
     packages = data["module_packages"]
@@ -286,6 +390,14 @@ def render_language_reference():
         "builds on `" + module_import["target"] + "`, with at most "
         + str(module_import["max_modules"]) + " modules. This availability does not "
         "select the producer or grant target execution. See HIA_MODULE_INTERFACES.md.",
+        "", "### Original module source positions", "",
+        "The mapped SDK uses that same link invocation. Global function, block and value "
+        "paths point to original wrapper tokens, with source namespaces and related loan positions.",
+        "", "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in modules["source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += [
         "", "Module operation object locations: " + modules["object_source_map"]["api"] + ".",
         "Original module locations are structural paths. Assembly spans name generated "
         "canonical text; observed offsets name actual ELF64 ET_REL instruction bytes. "
@@ -316,7 +428,14 @@ def render_language_reference():
         "", "## Agent tools", "",
         "Exact application schemas are generated in HIA_MCP_SCHEMA_PROJECTION.json. "
         "hia_describe exposes the registry as an immutable language resource.", "",
-        ", ".join(data["mcp"]["tool_names"]), "", "## Machine plans", "",
+        ", ".join(data["mcp"]["tool_names"]), "",
+        "Each explicit ordinary mode has a separate complete catalog and digest; "
+        "the default tool-name inventory and private ordinals remain unchanged. Candidate "
+        "input schemas are projected from the same explicit migration declarations.", "",
+        "| Explicit mode | Declared tools |", "| --- | --- |"]
+    for mode, projection in data["ordinary_execution_catalogs"].items():
+        lines.append("| " + mode + " | " + ", ".join(tool["name"] for tool in projection["tools"]) + " |")
+    lines += ["", "## Machine plans", "",
         "Portable Core contains no physical-register or layout selection. Explicit "
         "target-bound machine plans are checked separately. Current x86-64 register "
         "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "

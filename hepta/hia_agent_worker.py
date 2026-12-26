@@ -14,7 +14,11 @@ import sys
 import uuid
 
 from .hia_agent_contract import VERSION, installation_manifest
+from .hia_macos_scalar_profile import MODE as MACOS_SCALAR_MODE
 from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys, wire
+from .hia_current_module_sources import (
+    LEGACY_MODULE_WORKER_PROFILE, current_module_profile, module_worker_profiles,
+)
 
 
 def main(argv=None):
@@ -31,19 +35,22 @@ def main(argv=None):
     parser.add_argument("--selfhost-compiler-manifest")
     parser.add_argument("--selfhost-compiler-sha256")
     parser.add_argument("--selfhost-module-profile",
-                        choices=("module-built-classic-object-development-v1",
-                                 "module-built-classic-v9-object-development-v1",
-                                 "module-built-classic-v9-native-core-object-development-v1",
-                                 "module-built-classic-v9-generational-object-development-v1",
-                                 "module-built-classic-v9-generational-native-core-object-development-v1",
-                                 "module-built-classic-v9-generational-native-json-core-object-development-v1"))
+                        choices=module_worker_profiles())
     parser.add_argument("--selfhost-delivery-profile")
     parser.add_argument("--selfhost-execution-profile")
     from .hia_scalar_call_execution_scope import PROFILE as SCALAR_CALL_EXECUTION, scalar_call_execution_scope
     parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
+    from .hia_language_registry import ordinary_execution_modes
+    parser.add_argument("--execution-mode", choices=tuple(row["execution_mode"] for row in ordinary_execution_modes()))
+    parser.add_argument("--linux-owned-owner")
+    parser.add_argument("--linux-owned-namespace")
+    parser.add_argument("--linux-owned-binding-sha256")
+    parser.add_argument("--linux-owned-access", choices=("observe_only", "mutate"))
+    parser.add_argument("--macos-clang")
+    parser.add_argument("--macos-sdk")
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
-        JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
+        JSON_CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILES, CORE_NATIVE_OWNER_PROFILES,
         hosted_scalar_producer_scope,
     )
     parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
@@ -108,6 +115,41 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE
+        owned_fields = (args.linux_owned_owner, args.linux_owned_namespace,
+                        args.linux_owned_binding_sha256, args.linux_owned_access)
+        if args.execution_mode == LINUX_OWNED_MODE or any(value is not None for value in owned_fields):
+            if args.execution_mode != LINUX_OWNED_MODE or not args.state_root or not all(
+                    type(value) is str and value for value in owned_fields):
+                raise ValueError("Linux owned mode requires its complete fixed operator configuration")
+            other = (args.macos_clang, args.macos_sdk,
+                args.scalar_call_execution_profile, args.native_helpers_manifest,
+                args.expected_native_helpers_sha256, args.selfhost_compiler_manifest,
+                args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("Linux owned mode is exclusive with all other producers and helpers")
+            from .hia_linux_owned_scope import linux_owned_execution_scope
+            with linux_owned_execution_scope(args.execution_mode, owner=args.linux_owned_owner,
+                    namespace=args.linux_owned_namespace, binding_sha256=args.linux_owned_binding_sha256,
+                    access=args.linux_owned_access, state_root=args.state_root):
+                return _reference_run(parser, args)
+        if args.execution_mode is not None or args.macos_clang is not None or args.macos_sdk is not None:
+            if not all(type(value) is str and value for value in (args.execution_mode, args.macos_clang, args.macos_sdk)):
+                raise ValueError("ordinary Mac execution requires explicit mode, clang and SDK")
+            other = (args.scalar_call_execution_profile, args.native_helpers_manifest,
+                args.expected_native_helpers_sha256, args.selfhost_compiler_manifest,
+                args.selfhost_compiler_sha256, args.selfhost_module_profile,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
+            if any(value is not None for value in other):
+                raise ValueError("ordinary Mac execution is exclusive with all other producers and helpers")
+            from .hia_macos_scalar_scope import macos_scalar_execution_scope
+            with macos_scalar_execution_scope(args.execution_mode, clang=args.macos_clang, sdk=args.macos_sdk):
+                return _reference_run(parser, args)
         if args.scalar_call_execution_profile is not None:
             other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
@@ -156,11 +198,11 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("typed workspace selection is exclusive with all other producer and helper selections")
-        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if args.hosted_scalar_object_owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in json_fields + packet_fields):
-                raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
+                raise ValueError("native Core JSON ARM64 v3/v4 requires all six JSON and packet manifest fields")
         elif any(value is not None for value in json_fields + packet_fields):
-            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3 profile")
+            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3/v4 profile")
         if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in core_fields):
                 raise ValueError("native Core ARM64 v2 requires both Core admission manifest fields")
@@ -189,32 +231,21 @@ def main(argv=None):
             ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("module compiler selection is exclusive with other producer, helper, delivery and execution selections")
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-native-json-core-object-development-v1":
-                from .hia_module_compiler_v9_generation_json_producer import module_compiler_v9_generation_json_scope
-                with module_compiler_v9_generation_json_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-native-core-object-development-v1":
-                from .hia_module_compiler_v9_generation_core_producer import module_compiler_v9_generation_core_scope
-                with module_compiler_v9_generation_core_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            if args.selfhost_module_profile == "module-built-classic-v9-native-core-object-development-v1":
-                from .hia_module_compiler_v9_core_producer import module_compiler_v9_core_scope
-                # The one paired administrator manifest owns the internal Core
-                # helper scope; separately supplied helpers remain rejected.
-                with module_compiler_v9_core_scope(
-                        args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
-                    return _reference_run(parser, args)
-            # Import the repository-only experiment only on explicit selection.
-            # The default worker and its existing cold-qualified paths retain
-            # their original selector and exact manifest admission.
-            if args.selfhost_module_profile == "module-built-classic-v9-generational-object-development-v1":
-                from .hia_module_compiler_v9_generation_producer import module_compiler_v9_generation_scope as module_compiler_scope
-            elif args.selfhost_module_profile == "module-built-classic-v9-object-development-v1":
-                from .hia_module_compiler_v9_producer import module_compiler_v9_scope as module_compiler_scope
-            else:
+            if args.selfhost_module_profile == LEGACY_MODULE_WORKER_PROFILE:
                 from .hia_module_compiler_producer import module_compiler_scope
+            else:
+                # Import only the implementation named by the closed declaration.
+                # The operator selector is never used as a module path.
+                from importlib import import_module
+                declaration = current_module_profile(args.selfhost_module_profile)
+                implementation = import_module("." + declaration["producer_module"], __package__)
+                module_compiler_scope = getattr(implementation, declaration["scope_function"])
+                if declaration["worker_dispatch"] == "paired-native-core":
+                    # The paired manifest owns the internal Core helper scope;
+                    # all separately supplied helper selections remain rejected.
+                    with module_compiler_scope(
+                            args.selfhost_compiler_manifest, args.selfhost_compiler_sha256):
+                        return _reference_run(parser, args)
             compiler_scope = module_compiler_scope(
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256)
         else:
@@ -227,7 +258,7 @@ def main(argv=None):
                     if args.hosted_scalar_object_owner_profile == NATIVE_OWNER_PROFILE else None),
                 core_arm64_object_owner=(owner_fields + core_fields + (
                         json_fields + packet_fields
-                        if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
+                        if args.hosted_scalar_object_owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else ())
                     if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
                 typed_workspace_owner=(typed_fields if typed_selected else None)),
               compiler_scope,
@@ -271,7 +302,7 @@ def _run(parser, args):
 
 
 def _reference_run(parser, args):
-    identities = installation_manifest()
+    identities = installation_manifest(execution_mode=args.execution_mode)
     if args.installation_manifest:
         if args.request_json_stdin:
             parser.error("manifest read and request execution are distinct modes")
@@ -310,14 +341,27 @@ def _reference_run(parser, args):
                 raise AgentRejected("E_HIA_CATALOG_STALE", "worker request catalog differs from installed bytes")
             if type(request["tool"]) is not str or len(request["tool"]) > 128:
                 raise AgentRejected("E_HIA_WORKER_TOOL", "invalid worker tool name")
+        from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE, OBSERVE_TOOL
+        if args.execution_mode == LINUX_OWNED_MODE and request["tool"] == OBSERVE_TOOL:
+            from .hia_linux_owned_scope import require_existing_namespace
+            require_existing_namespace(args.state_root)
         from .hia_agent_service import HIAAgentService
         service = HIAAgentService(args.state_root, artifact_roots=args.artifact_root)
+        primary = None
         try:
             service_entered = True
             response = service.call(request["tool"], request["arguments"])
+        except BaseException as error:
+            primary = error
+            raise
         finally:
-            service.close()
-        after = installation_manifest()
+            try:
+                service.close()
+            except BaseException as close_error:
+                if primary is None or args.execution_mode != MACOS_SCALAR_MODE:
+                    raise
+                primary.add_note("Worker service close also failed: " + repr(close_error))
+        after = installation_manifest(execution_mode=args.execution_mode)
         if after != identities:
             identities = after
             raise AgentRejected("E_HIA_IMPLEMENTATION_STALE", "installed source changed during operation; observe original job", retry_action="observe_original")

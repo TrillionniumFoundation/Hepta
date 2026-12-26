@@ -47,7 +47,13 @@ JSON_CORE_NATIVE_IDENTITY_SCHEMA = "hepta.hia.agent.native-arm64-object-producer
 JSON_CORE_NATIVE_BUILD_SCHEMA = "hepta.hia.agent.native-arm64-object-build.v3"
 JSON_CORE_NATIVE_RECEIPT_SCHEMA = "hepta.hia.agent.build.native-arm64-object.v3"
 JSON_CORE_NATIVE_OBJECT_SCHEMA = "hepta.hia.agent.build-object.native-arm64.v3"
-CORE_NATIVE_OWNER_PROFILES = (CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILE)
+POSITION_CORE_NATIVE_OWNER_PROFILE = "hepta.hia.program.arm64-scalar-hia-lowering-object.v4"
+POSITION_CORE_NATIVE_IDENTITY_SCHEMA = "hepta.hia.agent.native-arm64-object-producer.v4"
+POSITION_CORE_NATIVE_BUILD_SCHEMA = "hepta.hia.agent.native-arm64-object-build.v4"
+POSITION_CORE_NATIVE_RECEIPT_SCHEMA = "hepta.hia.agent.build.native-arm64-object.v4"
+POSITION_CORE_NATIVE_OBJECT_SCHEMA = "hepta.hia.agent.build-object.native-arm64.v4"
+JSON_CORE_NATIVE_OWNER_PROFILES = (JSON_CORE_NATIVE_OWNER_PROFILE, POSITION_CORE_NATIVE_OWNER_PROFILE)
+CORE_NATIVE_OWNER_PROFILES = (CORE_NATIVE_OWNER_PROFILE, *JSON_CORE_NATIVE_OWNER_PROFILES)
 from .hia_producer_scope_state import HOSTED_SCALAR_PRODUCER as _ACTIVE
 
 
@@ -93,11 +99,11 @@ class HostedScalarObjectProducer:
         json_fields = (self.json_decode_manifest, self.json_decode_manifest_sha256,
                        self.json_canonical_manifest, self.json_canonical_manifest_sha256)
         packet_fields = (self.packet_manifest, self.packet_manifest_sha256)
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in json_fields + packet_fields):
-                raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
+                raise ValueError("native Core JSON ARM64 v3/v4 requires all six JSON and packet manifest fields")
         elif any(value is not None for value in json_fields + packet_fields):
-            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3 profile")
+            raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3/v4 profile")
         core_fields = (self.core_admission_manifest, self.core_admission_manifest_sha256)
         if self.owner_profile in CORE_NATIVE_OWNER_PROFILES:
             if not all(type(value) is str and value for value in core_fields):
@@ -127,11 +133,13 @@ class HostedScalarObjectProducer:
                 admission = CoreAdmissionSelection(
                     self.core_admission_manifest, self.core_admission_manifest_sha256)
                 object.__setattr__(self, "_core_admission_selection", admission)
-            if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 from .hia_core_json_intake_native import (
-                    CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+                    CoreJsonDecoderSelection, CoreJsonCanonicalSelection, CoreJsonPositionDecoderSelection,
                 )
-                object.__setattr__(self, "_json_decode_selection", CoreJsonDecoderSelection(
+                decoder_type = (CoreJsonPositionDecoderSelection
+                    if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE else CoreJsonDecoderSelection)
+                object.__setattr__(self, "_json_decode_selection", decoder_type(
                     self.json_decode_manifest, self.json_decode_manifest_sha256))
                 object.__setattr__(self, "_json_canonical_selection", CoreJsonCanonicalSelection(
                     self.json_canonical_manifest, self.json_canonical_manifest_sha256))
@@ -146,7 +154,9 @@ class HostedScalarObjectProducer:
 
     @property
     def build_schema(self):
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+            return POSITION_CORE_NATIVE_BUILD_SCHEMA
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             return JSON_CORE_NATIVE_BUILD_SCHEMA
         if self.owner_profile in CORE_NATIVE_OWNER_PROFILES:
             return CORE_NATIVE_BUILD_SCHEMA
@@ -154,7 +164,9 @@ class HostedScalarObjectProducer:
 
     @property
     def receipt_schema(self):
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+            return POSITION_CORE_NATIVE_RECEIPT_SCHEMA
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             return JSON_CORE_NATIVE_RECEIPT_SCHEMA
         if self.owner_profile in CORE_NATIVE_OWNER_PROFILES:
             return CORE_NATIVE_RECEIPT_SCHEMA
@@ -162,7 +174,9 @@ class HostedScalarObjectProducer:
 
     @property
     def object_schema(self):
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+            return POSITION_CORE_NATIVE_OBJECT_SCHEMA
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             return JSON_CORE_NATIVE_OBJECT_SCHEMA
         if self.owner_profile in CORE_NATIVE_OWNER_PROFILES:
             return CORE_NATIVE_OBJECT_SCHEMA
@@ -172,7 +186,7 @@ class HostedScalarObjectProducer:
         base = (self.owner_profile, self.lowering_manifest, self.lowering_manifest_sha256,
                 self.container_manifest, self.container_manifest_sha256,
                 self.core_admission_manifest, self.core_admission_manifest_sha256)
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             return base + (self.json_decode_manifest, self.json_decode_manifest_sha256,
                            self.json_canonical_manifest, self.json_canonical_manifest_sha256,
                            self.packet_manifest, self.packet_manifest_sha256)
@@ -198,7 +212,7 @@ class HostedScalarObjectProducer:
                 _reject("the selected native Core admission owner has not been admitted")
             self._core_admission_selection.check()
             result["core_admission_identity"] = dict(self._core_admission_selection.identity)
-            if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+            if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
                 if (self._json_decode_selection is None or self._json_canonical_selection is None
                         or self._packet_selection is None):
                     _reject("both selected JSON owners and the fixed packet owner must be admitted")
@@ -240,9 +254,9 @@ class HostedScalarObjectProducer:
                 "adopt_supported": False, "rollback_supported": False,
                 "worker_host": "Linux; object target is not executed by this adapter"}
         if self.owner_profile is not None:
-            if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
-                from .hia_arm64_scalar_core_json_native import arm64_scalar_core_json_native_profile
-                native = arm64_scalar_core_json_native_profile(result["target"])
+            if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
+                from .hia_arm64_scalar_core_json_native import _core_json_profile
+                native = _core_json_profile(result["target"], self.owner_profile)
             elif self.owner_profile == CORE_NATIVE_OWNER_PROFILE:
                 from .hia_arm64_scalar_core_native import arm64_scalar_core_native_profile
                 native = arm64_scalar_core_native_profile(result["target"])
@@ -250,16 +264,20 @@ class HostedScalarObjectProducer:
                 from .hia_arm64_scalar_native_lowering import arm64_scalar_native_lowering_profile
                 native = arm64_scalar_native_lowering_profile(result["target"])
             result.update(native)
-            result.update(schema=(JSON_CORE_NATIVE_IDENTITY_SCHEMA
-                                   if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else
+            result.update(schema=(POSITION_CORE_NATIVE_IDENTITY_SCHEMA
+                                   if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE else
+                                   JSON_CORE_NATIVE_IDENTITY_SCHEMA
+                                   if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else
                                    CORE_NATIVE_IDENTITY_SCHEMA
                                    if self.owner_profile == CORE_NATIVE_OWNER_PROFILE
                                    else NATIVE_IDENTITY_SCHEMA), kind="native-arm64-object",
                           profile=self.profile, mcp_producer_available=True,
                           administrator_selected=True, codegen_backend=self.codegen_backend,
                           lowering_selection="canonical",
-                          source_identity_scope=("installed-worker-source-and-six-native-owner-selections.v3"
-                            if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else
+                          source_identity_scope=("installed-worker-source-and-six-native-owner-selections.v4"
+                            if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE else
+                            "installed-worker-source-and-six-native-owner-selections.v3"
+                            if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else
                             "installed-worker-source-and-three-native-owner-selections.v2"
                             if self.owner_profile == CORE_NATIVE_OWNER_PROFILE else
                             "installed-worker-source-and-two-native-owner-selections.v1"),
@@ -316,12 +334,15 @@ class HostedScalarObjectProducer:
 
     def check_raw_core_intake(self, observation, raw, program, artifact_ref):
         """Bind the original raw intake; never relabel a current admission as it."""
-        if self.owner_profile != JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile not in JSON_CORE_NATIVE_OWNER_PROFILES:
             if observation is not None:
                 _reject("raw Core intake observations require the explicit six-owner profile")
             return
         self.check_selection()
         from .hia_arm64_scalar_core_json_native import validate_retained_json_intake
+        if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+            from .hia_arm64_scalar_core_json_positions_native import (
+                validate_retained_positioned_json_intake as validate_retained_json_intake)
         owners = {key: value for key, value in self.owner_binding().items()
                   if key != "hosted_scalar_object_owner_profile"}
         try:
@@ -344,8 +365,11 @@ class HostedScalarObjectProducer:
                            (build_android_arm64_scalar_object, ANDROID_TARGET))
         if self.owner_profile is None:
             receipt = builder(checked.as_dict(), output, target=target)
-        elif self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        elif self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             from .hia_arm64_scalar_core_json_native import build_arm64_scalar_object_with_native_core_json
+            if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE:
+                from .hia_arm64_scalar_core_json_positions_native import (
+                    build_arm64_scalar_object_with_native_core_json_positions as build_arm64_scalar_object_with_native_core_json)
             receipt = build_arm64_scalar_object_with_native_core_json(
                 checked.as_dict(), output, target=target,
                 lowering_manifest=self.lowering_manifest,
@@ -438,9 +462,9 @@ class HostedScalarObjectProducer:
                 _source_snapshot as composition_source_snapshot,
             )
             profile = arm64_scalar_core_native_profile(target)
-            if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
-                from .hia_arm64_scalar_core_json_native import arm64_scalar_core_json_native_profile
-                profile = arm64_scalar_core_json_native_profile(target)
+            if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
+                from .hia_arm64_scalar_core_json_native import _core_json_profile
+                profile = _core_json_profile(target, self.owner_profile)
         else:
             profile = arm64_scalar_native_lowering_profile(target)
         owners = self.owner_binding()
@@ -450,12 +474,14 @@ class HostedScalarObjectProducer:
         parsed = bind_arm64_scalar_object(data, exports[0], target)
         inventory = inspect_object_symbols(data, profile["format"], profile["machine"])
         expected = {**profile,
-            "schema": ("hepta.hia.arm64-scalar-native-lowering-object-build.v3"
-                       if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else
+            "schema": ("hepta.hia.arm64-scalar-native-lowering-object-build.v4"
+                       if self.owner_profile == POSITION_CORE_NATIVE_OWNER_PROFILE else
+                       "hepta.hia.arm64-scalar-native-lowering-object-build.v3"
+                       if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else
                        "hepta.hia.arm64-scalar-native-lowering-object-build.v2" if composed
                        else "hepta.hia.arm64-scalar-native-lowering-object-build.v1"),
             "status": ("native_core_json_selected_arm64_scalar_object_published"
-                       if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else
+                       if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES else
                        "native_core_lowered_arm64_scalar_object_published" if composed
                        else "native_lowered_arm64_scalar_object_published"),
             "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
@@ -469,7 +495,7 @@ class HostedScalarObjectProducer:
             "native_owners_share_compiler_sha256": True,
             "ok": True, "source_files_stable": True,
             "publication_receipt": {"sha256": sha256(data).hexdigest(), "bytes": len(data)}}
-        if self.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if self.owner_profile in JSON_CORE_NATIVE_OWNER_PROFILES:
             expected.update(json_decode_identity=owners["json_decode_identity"],
                             json_canonical_identity=owners["json_canonical_identity"],
                             packet_identity=owners["packet_identity"],

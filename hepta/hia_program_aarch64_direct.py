@@ -705,6 +705,13 @@ def _reject_native_helper_selections():
     if selected:
         _reject("this hosted profile does not accept native helper selections: " + ", ".join(selected))
 
+    from .hia_native_helpers import core_arm64_composition_selected
+    if core_arm64_composition_selected():
+        _reject("this hosted profile does not accept the native Core ARM64 composition")
+    from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
+    if MODULE_CORE_JSON_INTAKE.get() is not None:
+        _reject("this hosted profile does not accept private module Core JSON intake")
+
 
 def _declared_source_identity():
     """Identify the current main source closure, not loaded-memory attestation.

@@ -17,14 +17,36 @@ from jsonschema import Draft202012Validator, ValidationError
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from hepta.hia_language_registry import assembly_input_formats
+from hepta.hia_language_registry import assembly_input_formats, typed_workspace_input_formats
+from hepta.hia_core_upgrade import migration_change_schemas
+from hepta.hia_word64_proof import METHOD as WORD64_METHOD
 
 ROOT = Path(__file__).resolve().parents[1] / 'docs'
 DIALECT = 'https://json-schema.org/draft/2020-12/schema'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--runtime-checkout', type=Path,
                     help='Read the reviewed runtime catalog checker from its pinned Git object')
+parser.add_argument('--runtime-report', type=Path,
+                    help='Create a separate external Runtime replay report outside this source tree')
+parser.add_argument('--check', action='store_true',
+                    help='Replay every original schema check and compare both outputs without writing')
 options = parser.parse_args()
+if options.runtime_report is not None:
+    if options.runtime_checkout is None:
+        parser.error('--runtime-report requires --runtime-checkout')
+    if options.runtime_report.resolve().is_relative_to(ROOT.parent):
+        parser.error('--runtime-report must be outside this source tree')
+    if options.runtime_report.exists() or options.runtime_report.is_symlink():
+        parser.error('--runtime-report must be a new file')
+stale_outputs = []
+
+
+def publish_or_check(path, raw):
+    if options.check:
+        if path.read_bytes() != raw:
+            stale_outputs.append(str(path))
+    else:
+        path.write_bytes(raw)
 
 
 def obj(properties, required=None, **extra):
@@ -95,16 +117,20 @@ def result_schema(result):
 tools = []
 
 
+def tool_spec(name, description, inputs, result, readonly=False):
+    return {'name': name, 'description': description,
+            'inputSchema': {'$schema': DIALECT, **inputs},
+            'outputSchema': result_schema(result),
+            'annotations': {'readOnlyHint': readonly,
+                            'destructiveHint': name in {'hia_adopt', 'hia_rollback'},
+                            'idempotentHint': True,
+                            'openWorldHint': name in {'hia_context', 'hia_artifact',
+                                                     'hia_emit', 'hia_evaluate',
+                                                     'hia_adopt', 'hia_rollback'}}}
+
+
 def tool(name, description, inputs, result, readonly=False):
-    tools.append({'name': name, 'description': description,
-                  'inputSchema': {'$schema': DIALECT, **inputs},
-                  'outputSchema': result_schema(result),
-                  'annotations': {'readOnlyHint': readonly,
-                                  'destructiveHint': name in {'hia_adopt', 'hia_rollback'},
-                                  'idempotentHint': True,
-                                  'openWorldHint': name in {'hia_context', 'hia_artifact',
-                                                           'hia_emit', 'hia_evaluate',
-                                                           'hia_adopt', 'hia_rollback'}}})
+    tools.append(tool_spec(name, description, inputs, result, readonly))
 
 
 tool('hia_describe',
@@ -190,25 +216,29 @@ tool('hia_inspect',
      obj({'program': ARTIFACT, 'view_artifact': ARTIFACT,
           'query_artifact': nullable(ARTIFACT), 'next_cursor': nullable(text(512))}), True)
 
-IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', 'core-workspace-json.v1', 'module-workspace-json.v1'),
+IMPORT = obj({'kind': {'const': 'import'}, 'format': enum(*assembly_input_formats(), 'core-json', *typed_workspace_input_formats()),
               'source': ARTIFACT})
 PATCH = obj({'kind': {'const': 'patch'}, 'base_program': ARTIFACT,
              'patch_schema': enum('hepta.hia.patch.v1', 'hepta.hia.patch.v2'),
              'patch': ARTIFACT})
 
 tool('hia_candidate',
-     'Create an isolated candidate by importing source or applying an exact-base structured Core '
+     'Create an isolated candidate by importing source, explicitly migrating through a declared '
+     'hosted adapter, or applying an exact-base structured Core '
      'patch from a retained artifact. Existing HIA patch schemas define permitted edits and '
      'interface policy. Recheck the whole resulting Core. Success means admission only; it does '
      'not prove equivalence, execute native code, or adopt the candidate. Reuse a request key '
-     'only with identical arguments. An explicitly selected Typed workspace producer accepts '
+     'only with identical arguments. Migration binds the exact original source artifact, adapter, '
+     'legacy profile and target canonical Core version. It retains the original adapter relation '
+     'separately from admission and proves no behavioral equivalence. Selected native or producer '
+     'modes reject migration without fallback. An explicitly selected Typed workspace producer accepts '
      'core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module '
      'form checks exact interfaces through the same native graph and retains its original wrapper '
      'and deterministic legacy projection separately. It retains the original workspace separately from '
      'canonical Core, binds the compile-only context entry and actual installed three-owner '
      'identity, and invokes no module-object or linker entry during admission. Other producers '
      'reject those formats; patches do not carry authority to replace this binding.',
-     obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH]})),
+     obj(common(request_key=IDENT, change={'oneOf': [IMPORT, PATCH, *migration_change_schemas(ARTIFACT)]})),
      obj({'candidate': ARTIFACT, 'base_program': nullable(ARTIFACT),
           'diagnostics': ARTIFACT, 'core_admitted': {'const': True},
           'behavior_equivalence_proved': {'const': False}, 'adopted': {'const': False}}))
@@ -241,7 +271,7 @@ PROOF_CHECKER = obj({
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
-                   'independent_scalar_call_supplied_elf_validation',
+                   'independent_scalar_call_supplied_elf_validation', WORD64_METHOD,
                    'independent_scalar_call_core_equivalence',
                    'independent_selfhost_scalar_shared_validation',
                    'independent_selfhost_scalar_leaf_validation',
@@ -285,8 +315,9 @@ ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
 ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
 ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
 ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_POSITION_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
 ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
-    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER, ARM_POSITION_CORE_NATIVE_OWNER)}
 ARM_PROOF_FIELDS = {
     'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
     'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
@@ -668,7 +699,7 @@ catalog = {
 
 catalog_path = ROOT / 'HIA_AGENT_NATIVE_TOOL_CATALOG.json'
 catalog_bytes = (json.dumps(catalog, ensure_ascii=False, indent=2) + '\n').encode()
-catalog_path.write_bytes(catalog_bytes)
+publish_or_check(catalog_path, catalog_bytes)
 
 by_name = {t['name']: t for t in tools}
 checks = []
@@ -843,7 +874,11 @@ for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_emit', 'outputSchema', json_owner, True,
                       'emit.json_core_native_owner_' + label + '_' + fmt)
-    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', positioned_owner, True,
+                      'emit.position_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'),
                        ('codegen_backend', 'hia-direct'), ('linker_used', True),
                        ('native_execution_observed', True)):
         bad = copy.deepcopy(composed_owner)
@@ -980,18 +1015,26 @@ for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android'
         json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
         validate_case('hia_verify', 'outputSchema', json_owner, True,
                       'verify.json_core_native_owner_' + label + '_' + fmt)
+        positioned_owner = copy.deepcopy(json_owner)
+        positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', positioned_owner, True,
+                      'verify.position_core_native_owner_' + label + '_' + fmt)
     json_owner = copy.deepcopy(owner_proof)
     json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
     del json_owner['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', json_owner, False,
                   'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    positioned_owner = copy.deepcopy(json_owner)
+    positioned_owner['result']['hosted_scalar_object_owner_profile'] = ARM_POSITION_CORE_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', positioned_owner, False,
+                  'verify.position_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_proof)
     composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
     del composed['result']['hosted_scalar_object_proof_profile']
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
     composed = copy.deepcopy(owner_core)
-    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v5'
     validate_case('hia_verify', 'outputSchema', composed, False,
                   'verify.core_native_owner_' + fmt + '_reject_unknown_version')
     for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):
@@ -1057,11 +1100,34 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
     bad['result']['checks'][0][key] = None
     validate_case('hia_verify', 'outputSchema', bad, False, 'verify.retained_' + key + '_required')
 
+
+# Exact migration selections come from the same adapter declaration as SDK/CLI.
+from hepta.hia_core_upgrade import migration_declaration
+for migration in migration_declaration()["adapters"]:
+    migrated = copy.deepcopy(samples["hia_candidate"])
+    migrated["change"] = {"kind": "migrate", "adapter": migration["adapter"],
+        "target_core_schema": migration["target_core_schema"], "source": ref,
+        "legacy_profile": None}
+    validate_case("hia_candidate", "inputSchema", migrated, True,
+                  "candidate.migrate." + migration["adapter"])
+    for field, value in (("adapter", "infer"), ("target_core_schema", "hepta.hia.program.v9"),
+                         ("legacy_profile", "trusted"), ("behavior_equivalence_proved", True)):
+        rejected = copy.deepcopy(migrated)
+        rejected["change"][field] = value
+        validate_case("hia_candidate", "inputSchema", rejected, False,
+                      "candidate.migrate." + migration["adapter"] + ".reject_" + field)
+
 # These are wire-shape fixtures only; selected owner admission remains a
 # service/operator check and is not inferred from JSON Schema acceptance.
 typed_import = copy.deepcopy(samples['hia_candidate'])
 typed_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
 validate_case('hia_candidate', 'inputSchema', typed_import, True, 'candidate.typed_workspace_shape')
+module_import = copy.deepcopy(typed_import)
+module_import['change']['format'] = 'module-workspace-json.v1'
+validate_case('hia_candidate', 'inputSchema', module_import, True, 'candidate.module_workspace_shape')
+bad_module = copy.deepcopy(module_import)
+bad_module['change']['native'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad_module, False, 'candidate.module_reject_caller_owner')
 bad = copy.deepcopy(typed_import)
 bad['change']['typed_scalar_workspace_graph_manifest'] = '/caller/cannot/select'
 validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.typed_reject_caller_owner')
@@ -1189,39 +1255,6 @@ for component, field, value in (('journal', 'tool_ordinal', 12), ('journal', 'st
     bad['result']['native_observation'][component][field] = value
     validate_case('hia_slot_status', 'outputSchema', bad, False, 'slot_status.no_foreign_' + component + '_' + field)
 
-runtime_check = {'status': 'not_run'}
-if options.runtime_checkout is not None:
-    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
-    runtime_path = 'deploy/mcp_tool_contract.py'
-    original = subprocess.run(
-        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
-        check=True, capture_output=True, timeout=10).stdout
-    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
-    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
-    contract = namespace['ToolContract'](namespace['make_contract'](tools))
-    contract.verify(copy.deepcopy(tools))
-    checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
-    missing_annotation = copy.deepcopy(tools)
-    del missing_annotation[0]['annotations']['openWorldHint']
-    try:
-        namespace['catalog'](missing_annotation)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted missing annotation')
-    changed = copy.deepcopy(tools)
-    changed[0]['description'] += ' fixture drift'
-    try:
-        contract.verify(changed)
-    except ValueError:
-        checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
-    else:
-        raise AssertionError('runtime checker accepted catalog drift')
-    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
-                     'source_path': runtime_path,
-                     'source_sha256': hashlib.sha256(original).hexdigest(),
-                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
-
 # Closed complete-pipeline result branch and caller-selection refusal controls.
 pipeline_emit = copy.deepcopy(completed)
 pipeline_emit['result'].update(
@@ -1290,7 +1323,7 @@ report = {
     'document_sha256': hashlib.sha256((ROOT / 'HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md').read_bytes()).hexdigest(),
     'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     'jsonschema_version': importlib.metadata.version('jsonschema'),
-    'runtime_catalog_check': runtime_check,
+    'runtime_catalog_check': {'status': 'not_run'},
     'tool_count': len(tools),
     'schema_count': len(tools) * 2,
     'check_count': len(checks),
@@ -1299,5 +1332,298 @@ report = {
                'runtime_integration_tested': False, 'direct_native_execution_tested': False,
                'agent_cold_start_tested': False, 'net_optimization_gain_measured': False},
 }
-(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json').write_text(json.dumps(report, indent=2) + '\n')
-print(json.dumps({k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}))
+canonical_report_bytes = (json.dumps(report, indent=2) + '\n').encode()
+publish_or_check(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json', canonical_report_bytes)
+
+# A separate complete byte projection for the explicitly selected ordinary mode.
+# The default catalog above and every original native schema fixture are unchanged.
+from hepta import hia_macos_scalar_profile as ordinary_profile
+ordinary_capability = ordinary_profile.declaration()
+ordinary_input, ordinary_result = ordinary_profile.tool_shapes(
+    ARTIFACT, PROFILE, SHA, IDENT, CURRENT, DECIMAL_U64)
+ordinary_tool = tool_spec(ordinary_profile.TOOL,
+    'Operate the explicitly selected finite ordinary scalar execution mode. '
+    'Install and publish use canonical Core and the declared proofs; publication requires generation/epoch CAS. '
+    'Selection and the exact request result commit in one actual AgentStore transaction. '
+    'Invoke holds a real bounded lease; rollback selects baseline zero; status is observation only. '
+    'No caller-supplied binary, platform selector, detached pointer or serialized lease is accepted. '
+    'Unsupported execution modes remain refused; an unknown request is never automatically replayed.',
+    ordinary_input, ordinary_result)
+ordinary_tool['annotations'].update(destructiveHint=True, openWorldHint=True)
+ordinary_tools = [copy.deepcopy(by_name[name])
+                  for name in ordinary_capability['agent']['common_tools']] + [ordinary_tool]
+assert [row['name'] for row in ordinary_tools] == ordinary_capability['agent']['catalog_tools']
+assert len({row['name'] for row in ordinary_tools}) == len(ordinary_tools)
+ordinary_catalog = {
+    'schema': catalog['schema'],
+    'status': catalog['status'],
+    'execution_mode': ordinary_capability['execution_mode'],
+    'execution_declaration': ordinary_capability,
+    'source_scope': {
+        'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+        'declaration': 'hepta.hia_macos_scalar_profile.declaration',
+        'declaration_source_sha256': hashlib.sha256(Path(ordinary_profile.__file__).read_bytes()).hexdigest(),
+    },
+    'requirements': {
+        'explicit_execution_mode': ordinary_capability['execution_mode'],
+        'canonical_core': ordinary_capability['core_admission'],
+        'execution_profile': ordinary_capability['execution_profile'],
+        'proof_scope': ordinary_capability['proof'],
+        'registry_grants_execution': ordinary_capability['registry_grants_execution'],
+    },
+    'transport': {
+        **copy.deepcopy(catalog['transport']),
+        'protocol': 'HIA application contract through an explicitly selected Core Agent/Worker mode',
+        'mcp_adapter': ordinary_capability['entrypoints']['mcp'],
+        'mcp_qualification_inherited': False,
+    },
+    'tools': ordinary_tools,
+}
+ordinary_bytes = (json.dumps(ordinary_catalog, ensure_ascii=False, indent=2) + '\n').encode()
+publish_or_check(ROOT / ordinary_profile.CATALOG_FILE, ordinary_bytes)
+ordinary_by_name = {row['name']: row for row in ordinary_tools}
+ordinary_checks = []
+for row in ordinary_tools:
+    for field in ('inputSchema', 'outputSchema'):
+        Draft202012Validator.check_schema(row[field])
+        ordinary_checks.append({'case': row['name'] + '.' + field + '.well_formed', 'passed': True})
+
+
+def ordinary_case(name, field, value, accept, label):
+    actual = Draft202012Validator(ordinary_by_name[name][field]).is_valid(value)
+    if actual is not accept:
+        raise AssertionError('explicit ordinary catalog fixture differs: ' + label)
+    ordinary_checks.append({'case': label, 'passed': True})
+
+
+for name in ordinary_capability['agent']['common_tools']:
+    ordinary_case(name, 'inputSchema', samples[name], True, name + '.original_common_request')
+action_fields = {
+    'install': {'program': ref, 'format': 'core-json', 'max_prepare_ms': 60000, 'max_live_generations': 8},
+    'publish': {'program': ref, 'format': 'core-json', 'max_prepare_ms': 60000,
+                'expected_current': {'generation': '0', 'epoch': '0'}},
+    'invoke': {'expected_current': {'generation': '0', 'epoch': '0'}, 'max_prepare_ms': 60000,
+               'function': 'scalar_u64', 'arguments': ['7', '3'], 'timeout_ms': 20000},
+    'rollback': {'expected_current': {'generation': '0', 'epoch': '0'}},
+    'recover': {'max_prepare_ms': 60000},
+    'status': {},
+}
+assert tuple(action_fields) == tuple(ordinary_capability['agent']['actions'])
+for action, fields in action_fields.items():
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:ordinary-' + action,
+               'execution_profile': profile, 'action': action, **copy.deepcopy(fields)}
+    ordinary_case(ordinary_profile.TOOL, 'inputSchema', request, True, action + '.complete_request')
+    for key, injected in (('execution_mode', ordinary_profile.MODE), ('path', '/tmp/caller-image'),
+                          ('lease', {'generation': '0'}), ('memory_bytes', 268435456)):
+        rejected = {**copy.deepcopy(request), key: injected}
+        ordinary_case(ordinary_profile.TOOL, 'inputSchema', rejected, False, action + '.reject_' + key)
+    response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:ordinary-' + action,
+        'status': 'completed', 'result': {
+            'execution_mode': ordinary_profile.MODE, 'action': action, 'state': 'selected',
+            'current': {'generation': '0', 'epoch': '0'}, 'core_sha256': 'a' * 64,
+            'image_sha256': 'b' * 64, 'receipt': ref, 'native_result': '3' if action == 'invoke' else None,
+            'native_termination_confirmed': action == 'invoke', 'selection_and_journal_atomic': True,
+            'external_lease_serialized': False}}
+    ordinary_case(ordinary_profile.TOOL, 'outputSchema', response, True, action + '.complete_response')
+    for field, changed in (('execution_mode', 'linux-shared'), ('selection_and_journal_atomic', False),
+                           ('external_lease_serialized', True)):
+        rejected = copy.deepcopy(response);rejected['result'][field] = changed
+        ordinary_case(ordinary_profile.TOOL, 'outputSchema', rejected, False, action + '.reject_result_' + field)
+ordinary_report = {
+    'schema': 'hepta.hia.explicit-execution-catalog-schema-check.v1',
+    'scope': 'Design-time full mode catalog and schema fixtures only; no owner or Runtime adapter executed',
+    'execution_mode': ordinary_profile.MODE,
+    'catalog_sha256': hashlib.sha256(ordinary_bytes).hexdigest(),
+    'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+    'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    'declaration_source_sha256': ordinary_catalog['source_scope']['declaration_source_sha256'],
+    'jsonschema_version': importlib.metadata.version('jsonschema'),
+    'tool_count': len(ordinary_tools), 'schema_count': 2 * len(ordinary_tools),
+    'check_count': len(ordinary_checks), 'checks': ordinary_checks,
+    'claims': {'wire_schema_checks_passed': True, 'runtime_tools_registered': False,
+               'runtime_integration_tested': False, 'direct_native_execution_tested': False},
+}
+publish_or_check(ROOT / ordinary_profile.CATALOG_CHECK_FILE,
+                 (json.dumps(ordinary_report, indent=2) + '\n').encode())
+
+# Linux owned operations are an independent administrator-selected projection.
+# The default twelve tools above retain their complete schemas and bytes.
+from hepta import hia_linux_owned_profile as linux_profile
+linux_capability = linux_profile.declaration()
+linux_shapes = linux_profile.tool_shapes(ARTIFACT, PROFILE, SHA, IDENT, DECIMAL_U64)
+linux_descriptions = (
+    'Operate an existing explicitly prepared Linux shared scalar slot under the fixed operator owner. '
+    'Acquire binds the current generation; invoke commits an original request key before native work. '
+    'A completed old key replays its receipt; UNKNOWN retains and fences its lease. '
+    'Restart permits a new key only in an explicitly authorized mutate scope on the same open owner. '
+    'Release and close preserve the original durable owner rules. No implicit Context is created.',
+    'Observe an existing owner, acquisition or original invocation key in the fixed Linux namespace. '
+    'This operation never creates an owner or lease, never dispatches native work and grants no execution authority. '
+    'Missing namespaces and owners are refused; pending calls remain UNKNOWN and retained.',
+)
+linux_extra = []
+for name, shapes, description in zip(
+        (linux_profile.TOOL, linux_profile.OBSERVE_TOOL), linux_shapes, linux_descriptions):
+    row = tool_spec(name, description, *shapes)
+    row['annotations'].update(readOnlyHint=name == linux_profile.OBSERVE_TOOL,
+        destructiveHint=name == linux_profile.TOOL, openWorldHint=name == linux_profile.TOOL)
+    linux_extra.append(row)
+linux_tools = [copy.deepcopy(by_name[name]) for name in linux_profile.DEFAULT_TOOLS] + linux_extra
+assert [row['name'] for row in linux_tools] == linux_capability['agent']['catalog_tools']
+linux_catalog = {
+    'schema': catalog['schema'], 'status': catalog['status'],
+    'execution_mode': linux_profile.MODE, 'execution_declaration': linux_capability,
+    'source_scope': {'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+        'declaration': 'hepta.hia_linux_owned_profile.declaration',
+        'declaration_source_sha256': hashlib.sha256(Path(linux_profile.__file__).read_bytes()).hexdigest()},
+    'requirements': {'explicit_execution_mode': linux_profile.MODE,
+        'execution_profile': linux_profile.EXECUTION_PROFILE,
+        'operator_fields': linux_capability['operator']['fields'], 'registry_grants_execution': False},
+    'transport': {**copy.deepcopy(catalog['transport']),
+        'protocol': 'HIA application contract through an explicitly selected Core Agent/Worker mode',
+        'mcp_adapter': linux_capability['entrypoints']['mcp'], 'mcp_qualification_inherited': False},
+    'tools': linux_tools,
+}
+linux_bytes = (json.dumps(linux_catalog, ensure_ascii=False, indent=2) + '\n').encode()
+publish_or_check(ROOT / linux_profile.CATALOG_FILE, linux_bytes)
+linux_by_name = {row['name']: row for row in linux_tools}
+linux_checks = []
+for row in linux_tools:
+    for field in ('inputSchema', 'outputSchema'):
+        Draft202012Validator.check_schema(row[field])
+        linux_checks.append({'case': row['name'] + '.' + field + '.well_formed', 'passed': True})
+
+
+def linux_case(name, field, value, accept, label):
+    actual = Draft202012Validator(linux_by_name[name][field]).is_valid(value)
+    if actual is not accept:
+        raise AssertionError('Linux owned catalog fixture differs: ' + label)
+    linux_checks.append({'case': label, 'passed': True})
+
+
+for name in linux_profile.DEFAULT_TOOLS:
+    assert linux_by_name[name] == by_name[name]
+    linux_case(name, 'inputSchema', samples[name], True, name + '.original_common_request')
+linux_fields = {
+    'acquire': {'target_slot': 'fixture:slot', 'expected_generation': '1', 'expected_artifact': ref},
+    'invoke': {'acquire_request_key': 'fixture:acquire', 'function': 'scalar_u64', 'arguments': ['1', '2']},
+    'release': {'acquire_request_key': 'fixture:acquire'},
+    'close': {},
+}
+for action, fields in linux_fields.items():
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:' + action,
+               'execution_profile': profile, 'action': action, **fields}
+    linux_case(linux_profile.TOOL, 'inputSchema', request, True, action + '.complete')
+    for key, value in (('owner', 'forged'), ('namespace', 'other'), ('binding_sha256', 'f' * 64),
+                       ('access', 'mutate'), ('context', ref), ('lease', {}), ('path', '/tmp/image')):
+        linux_case(linux_profile.TOOL, 'inputSchema', {**request, key: value}, False,
+                   action + '.reject_caller_' + key)
+for kind, fields in (
+        ('owner', {}), ('lease', {'acquire_request_key': 'fixture:acquire'}),
+        ('invocation', {'acquire_request_key': 'fixture:acquire', 'invocation_request_key': 'fixture:invoke'})):
+    request = {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:observe-' + kind,
+               'execution_profile': profile, 'kind': kind, **fields}
+    linux_case(linux_profile.OBSERVE_TOOL, 'inputSchema', request, True, kind + '.observe_complete')
+    for key, value in (('action', 'invoke'), ('access', 'mutate'), ('owner', 'forged')):
+        linux_case(linux_profile.OBSERVE_TOOL, 'inputSchema', {**request, key: value}, False,
+                   kind + '.observe_reject_' + key)
+base = {'execution_mode': linux_profile.MODE, 'owner': 'fixture:owner',
+        'namespace': 'fixture:namespace', 'binding_sha256': 'b' * 64, 'owner_state': 'open'}
+for name, result in (
+        (linux_profile.TOOL, {**base, 'action': 'invoke', 'lease': None,
+            'invocation_request_key': 'fixture:invoke', 'native_status': 'returned',
+            'native_values': ['1602885'], 'termination_confirmed': True,
+            'released': False, 'closed': False, 'receipt': ref}),
+        (linux_profile.OBSERVE_TOOL, {**base, 'kind': 'owner', 'lease': None,
+            'invocation_request_key': None, 'invocation_state': None, 'native_status': None,
+            'native_values': None, 'termination_confirmed': False, 'active_acquisitions': '1',
+            'pending_invocations': [], 'read_only': True, 'execution_authority_granted': False})):
+    response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:result',
+                'status': 'completed', 'result': result}
+    linux_case(name, 'outputSchema', response, True, name + '.result_complete')
+    for field in result:
+        changed = copy.deepcopy(response);del changed['result'][field]
+        linux_case(name, 'outputSchema', changed, False, name + '.result_requires_' + field)
+response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:result',
+            'status': 'completed', 'result': result}
+for field in ('read_only', 'execution_authority_granted'):
+    changed = copy.deepcopy(response);changed['result'][field] = not changed['result'][field]
+    linux_case(linux_profile.OBSERVE_TOOL, 'outputSchema', changed, False, 'observation_reject_' + field)
+linux_report = {
+    'schema': 'hepta.hia.explicit-execution-catalog-schema-check.v1',
+    'scope': 'Design-time selected catalog fixtures; no native execution or Runtime qualification',
+    'execution_mode': linux_profile.MODE, 'catalog_sha256': hashlib.sha256(linux_bytes).hexdigest(),
+    'default_catalog_sha256': hashlib.sha256(catalog_bytes).hexdigest(),
+    'generator_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    'declaration_source_sha256': linux_catalog['source_scope']['declaration_source_sha256'],
+    'jsonschema_version': importlib.metadata.version('jsonschema'),
+    'tool_count': len(linux_tools), 'schema_count': 2 * len(linux_tools),
+    'check_count': len(linux_checks), 'checks': linux_checks,
+    'claims': {'wire_schema_checks_passed': True, 'runtime_tools_registered': False,
+               'runtime_integration_tested': False, 'direct_native_execution_tested': False},
+}
+publish_or_check(ROOT / linux_profile.CATALOG_CHECK_FILE,
+                 (json.dumps(linux_report, indent=2) + '\n').encode())
+
+if stale_outputs:
+    raise SystemExit('current catalog author outputs differ: ' + ', '.join(stale_outputs))
+
+# External checker replay is evidence for this invocation, never a canonical
+# source artifact. Its original three checks still fail the command on refusal.
+runtime_checks = []
+runtime_check = {'status': 'not_run'}
+if options.runtime_checkout is not None:
+    runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
+    runtime_path = 'deploy/mcp_tool_contract.py'
+    original = subprocess.run(
+        ['git', '-C', str(options.runtime_checkout), 'show', runtime_commit + ':' + runtime_path],
+        check=True, capture_output=True, timeout=10).stdout
+    namespace = {'__name__': 'hia_reviewed_runtime_tool_contract'}
+    exec(compile(original.decode('utf-8'), runtime_commit + ':' + runtime_path, 'exec'), namespace)
+    contract = namespace['ToolContract'](namespace['make_contract'](tools))
+    contract.verify(copy.deepcopy(tools))
+    runtime_checks.append({'case': 'runtime_catalog.reviewed_checker_accepts_catalog', 'passed': True})
+    missing_annotation = copy.deepcopy(tools)
+    del missing_annotation[0]['annotations']['openWorldHint']
+    try:
+        namespace['catalog'](missing_annotation)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.missing_annotation_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted missing annotation')
+    changed = copy.deepcopy(tools)
+    changed[0]['description'] += ' fixture drift'
+    try:
+        contract.verify(changed)
+    except ValueError:
+        runtime_checks.append({'case': 'runtime_catalog.schema_drift_rejected', 'passed': True})
+    else:
+        raise AssertionError('runtime checker accepted catalog drift')
+    runtime_check = {'status': 'passed', 'source_commit': runtime_commit,
+                     'source_path': runtime_path,
+                     'source_sha256': hashlib.sha256(original).hexdigest(),
+                     'scope': 'Catalog shape/integrity only; no runtime tools registered'}
+
+summary = {k: report[k] for k in ['catalog_sha256', 'tool_count', 'schema_count', 'check_count', 'claims']}
+if options.runtime_checkout is not None:
+    runtime_report = {
+        'schema': 'hepta.hia.agent-native-runtime-catalog-replay.v1',
+        'scope': 'Pinned Runtime catalog checker replay only; no runtime tools registered',
+        'catalog_sha256': report['catalog_sha256'],
+        'canonical_report_sha256': hashlib.sha256(canonical_report_bytes).hexdigest(),
+        'generator_sha256': report['generator_sha256'],
+        'runtime_catalog_check': runtime_check,
+        'check_count': len(runtime_checks),
+        'checks': runtime_checks,
+        'claims': {
+            'runtime_catalog_checker_replayed': True,
+            'runtime_tools_registered': False,
+            'runtime_integration_tested': False,
+            'direct_native_execution_tested': False,
+        },
+    }
+    if options.runtime_report is not None:
+        with options.runtime_report.open('xb') as destination:
+            destination.write((json.dumps(runtime_report, indent=2) + '\n').encode())
+    summary['runtime_catalog_replay'] = runtime_report
+print(json.dumps(summary))

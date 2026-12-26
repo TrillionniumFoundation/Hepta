@@ -4,6 +4,7 @@ from __future__ import annotations
 from tools.qualify_hia_capability_trace import lean_failure_message
 from copy import deepcopy
 import json
+import re
 import time
 
 from hepta import hia_program_runtime as runtime
@@ -145,6 +146,153 @@ def negative_controls(proof, manifest):
              "declaration_start": start + 1, "declaration_stop_exclusive": stop + 1, "mutation": mutation}
             for label, lines, start, stop, mutation in controls]
 
+def _counted_resource_dag(raw, model_sources):
+    """Keep the common capability trace before independent control and heap."""
+    boundaries, dependencies = modules.resource_declaration_dag(
+        raw, model_sources, "HiaObservedVmComplete")
+
+    def position(token):
+        require(raw.count(token) == 1, "one original counted declaration marker is required")
+        return raw.index(token)
+
+    common = position(b"namespace HiaActualCallCfgBorrowTrace\n")
+    common_end = position(b"end HiaActualCallCfgBorrowTrace\n") + len(
+        b"end HiaActualCallCfgBorrowTrace\n")
+    cut = position(b"namespace HiaActualCountedLoopControl\n")
+    observed = position(b"namespace HiaObservedVmCountedControl\n")
+    complete_at = position(b"namespace HiaObservedVmComplete\n")
+    heap_at = position(b"namespace HiaActualObservedHeap\n")
+    bridge = position(b"theorem observed_same_run_complete_and_heap :")
+    require(common < common_end <= cut < observed < complete_at < heap_at < bridge,
+            "original counted shared/control/heap order differs")
+    require(0 < cut < boundaries[1], "counted shared prefix must precede the first control unit")
+    old_heap_index = boundaries.index(heap_at)
+    require(dependencies[0] == [] and dependencies[old_heap_index] == [],
+            "original control and heap roots differ")
+    boundaries = [0, cut, *boundaries[1:]]
+    dependencies = [[]] + [[dependency + 1 for dependency in row] for row in dependencies]
+    dependencies[1] = [0]
+    dependencies[old_heap_index + 1] = [0]
+    plan = modules.plan_case(raw, model_sources, boundaries=boundaries)
+    require(len(plan["units"][0]["after"]) == 1,
+            "counted shared prefix must close its original namespace")
+    controls = ("HiaActualCountedLoopControl", "HiaObservedVmCountedControl",
+                "HiaObservedVmComplete")
+    independent = [plan["units"][0]] + [
+        unit for unit in plan["units"] if heap_at <= unit["start"] < bridge]
+    for unit in independent:
+        visible = modules._visible(unit["body"]).decode()
+        restored = "".join(text for _, directives in unit["before"] for text in directives)
+        require(all(name not in visible and name not in restored for name in controls),
+                "shared prefix or heap references independent control declarations")
+    prefix_names = re.findall(r"^namespace ([A-Za-z_][A-Za-z0-9_.]*)$",
+                              modules._visible(plan["units"][0]["body"]).decode(), re.M)
+    require(prefix_names == ["HiaActualCallCfgBorrowTrace"],
+            "counted shared prefix contains another case namespace")
+    modules.validate_dependencies(dependencies, len(plan["units"]))
+    final = len(dependencies) - 1
+    ancestors, pending = set(dependencies[final]), list(dependencies[final])
+    while pending:
+        for dependency in dependencies[pending.pop()]:
+            if dependency not in ancestors:
+                ancestors.add(dependency)
+                pending.append(dependency)
+    require(ancestors == set(range(final)),
+            "final counted axiom audit must import every original unit")
+    return _counted_memory_witness_dag(raw, model_sources, plan, dependencies)
+
+
+def _counted_declaration_dependencies(plan, fixed_prefix):
+    """Conservatively retain every earlier visible case-declaration reference."""
+    visible = [modules._visible(unit["body"]).decode() for unit in plan["units"]]
+    declaration = r"(?m)^(?:noncomputable )?(?:def|theorem|abbrev)\s+([A-Za-z_][A-Za-z_0-9']*)"
+    owners = {}
+    for index, text in enumerate(visible):
+        require(re.search(r"(?m)^(?:structure|inductive|example)(?:\s|:)", text) is None,
+                "counted witness organization requires explicit named scalar declarations")
+        for name in re.findall(declaration, text):
+            owners.setdefault(name, set()).add(index)
+    dependencies, ancestors = [], []
+    for index, (unit, text) in enumerate(zip(plan["units"], visible)):
+        restored = "".join(line for _, directives in unit["before"] for line in directives)
+        names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9']*", text + restored))
+        direct = {owner for name in names for owner in owners.get(name, ())
+                  if owner < index}
+        if index < len(fixed_prefix):
+            direct.update(fixed_prefix[index])
+        if index == len(plan["units"]) - 1:
+            direct.update(range(index))
+        complete = set(direct)
+        for owner in direct:
+            complete.update(ancestors[owner])
+        reduced = set(direct)
+        for owner in direct:
+            reduced.difference_update(ancestors[owner])
+        dependencies.append(sorted(reduced))
+        ancestors.append(complete)
+    modules.validate_dependencies(dependencies, len(plan["units"]))
+    require(ancestors[-1] == set(range(len(plan["units"]) - 1)),
+            "final counted axiom audit must retain every witness unit")
+    return dependencies
+
+
+def _counted_memory_witness_dag(raw, model_sources, original, dependencies):
+    """Separate explicit witness families without rewriting any Lean declaration."""
+    if b"namespace HiaActualReturnedLoans\n" not in raw:
+        return [unit["start"] for unit in original["units"]] + [len(raw)], dependencies
+
+    visible = modules._visible(b"".join(unit["body"] for unit in original["units"]))
+    def position(token):
+        require(visible.count(token) == 1, "one original counted witness marker is required")
+        return visible.index(token)
+
+    memory = position(b"namespace HiaActualMemoryEvents\n")
+    returned = position(b"namespace HiaActualReturnedLoans\n")
+    first = position(b"def sample_0_events_prefix_0 :")
+    actions = position(b"theorem sample_0_action_length_0 :")
+    samples = [int(value) for value in re.findall(
+        rb"(?m)^theorem sample_([0-9]+)_action_length_0 :", visible[memory:returned])]
+    require(samples == list(range(len(samples))) and len(samples) >= 2,
+            "complete ordered counted sample families are required")
+    sample = str(samples[-1]).encode()
+    last_actions = position(b"theorem sample_" + sample + b"_action_length_0 :")
+    aggregate = position(b"def sample_" + sample + b"_memory_prefix_0 :")
+    occurrences = [match.start() for match in re.finditer(
+        rb"(?m)^theorem sample_" + sample + rb"_events_at_[0-9]+ :", visible)
+        if last_actions < match.start() < aggregate]
+    require(len(occurrences) >= 3, "counted memory occurrence families are incomplete")
+    middle = min(occurrences[2:], key=lambda point: abs(
+        2 * point - occurrences[1] - aggregate))
+    model = [item for item in original["models"] if item["name"] == "HiaObservedReturnedLoans"]
+    require(len(model) == 1, "original returned-loan model is required")
+    # The exact model body is masked; its following case namespace is a legal cut.
+    suffix = returned
+    join = position(b"theorem observed_complete_walk_memory_returns :")
+    bridge = position(b"theorem observed_same_run_complete_and_heap :")
+    prefix = [unit["start"] for unit in original["units"] if unit["start"] < bridge]
+    boundaries = prefix + [bridge, first, actions, last_actions, occurrences[0],
+                           occurrences[1], middle, aggregate, suffix, join, len(raw)]
+    require(all(a < b for a, b in zip(boundaries, boundaries[1:])),
+            "counted witness families are not in original source order")
+    planned = modules.plan_case(raw, model_sources, boundaries=boundaries)
+    require(planned["models"] == original["models"]
+            and planned["queries"] == original["queries"]
+            and planned["source_sha256"] == original["source_sha256"]
+            and b"".join(raw[a:b] for a, b in zip(boundaries, boundaries[1:])) == raw,
+            "counted witness organization changed original proof inventory")
+    graph = _counted_declaration_dependencies(planned, dependencies[:len(prefix)])
+    return boundaries, graph
+
+
+def _check_counted_resource_case(kernel_modules, path):
+    started = time.monotonic()
+    raw = path.read_bytes()
+    boundaries, dependencies = _counted_resource_dag(raw, kernel_modules.model_sources)
+    return kernel_modules.check_dag_case(
+        path, boundaries=boundaries, dependencies=dependencies,
+        case_started=started, expected_source=raw)
+
+
 def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, dependencies,
             overall_deadline, kernel_sha256, support):
     require(len(sources) == 2, "both original counted source cases remain mandatory")
@@ -158,7 +306,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
     # and original axiom queries share one deadline and one output allowance.
     models = [modules.Model((ROOT / name).stem, ROOT / name, modules.digest((ROOT / name).read_bytes()))
               for name in MODEL_SOURCES]
-    kernel_modules = modules.ColdModules(lean, directory / "kernel-modules", models,
+    kernel_modules = modules.DagColdModules(lean, directory / "kernel-modules", models,
         expected_kernel_sha256=kernel_sha256, support=support, overall_deadline=overall_deadline)
     result["cold_models"] = kernel_modules.cold_compile()
     original_observations, original_complete_manifests, original_entry_bases = [], [], []
@@ -227,7 +375,7 @@ def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, depen
         endpoint_fact = retain_json(case / "call-return-endpoint-bridge.json", endpoint_manifest, retained)
         binding_fact = retain_json(case / "call-resource-binding-bridge.json", binding_manifest, retained)
         entry_fact = retain_json(case / "call-entry-prefix-bridge.json", entry_manifest, retained)
-        start = time.monotonic(); process = kernel_modules.check_case(path, append_audit=True); elapsed = time.monotonic() - start
+        start = time.monotonic(); process = _check_counted_resource_case(kernel_modules, path); elapsed = time.monotonic() - start
         process_fact = retain_json(case / "process.json", process, retained)
         require(not process["timed_out"],
                 lean_failure_message(process, "same-run physical heap replay exhausted its shared case/whole-gate deadline: " + label))

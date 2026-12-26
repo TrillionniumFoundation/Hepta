@@ -674,6 +674,7 @@ def main(argv=None):
     journal = (output / 'calls.jsonl').open('xb')
     ssh = transport = client = None
     active_config = None
+    catalog_binding = None
     cleanup_errors = []
     started = time.monotonic_ns()
     if args.environment_profile == EXISTING_DEV_ENVIRONMENT:
@@ -691,6 +692,8 @@ def main(argv=None):
         helper.write_json(output / 'report.json', report)
 
     def check_sources():
+        if catalog_binding is not None:
+            catalog_binding.check()
         require([helper.source_import_inventory(root) for root in (hepta, runtime_source)]
                 == report['python_source_imports'], 'selected Python import bytes changed')
         require(experiment_import_inventory(hepta) == report['experiment_imports'],
@@ -971,6 +974,16 @@ def main(argv=None):
         from hepta.hia_agent_store import wire
         from tools.hia_word_memory_cases import owned_program, expected
         from tools.hia_selfhost_process_owner import run_owned
+        from experiments.hia_compiler_modules_v9_worker.catalog_binding import (
+            capture_catalog_sources, check_catalog_author)
+        catalog_binding = capture_catalog_sources(hepta, runtime_source,
+            args.expected_hepta_source, args.expected_runtime_source)
+        report['catalog_source_binding'] = catalog_binding.evidence()
+        report['catalog_author'] = {}
+        check_catalog_author(catalog_binding, output,
+            {'PATH': os.defpath, 'TMPDIR': str(private), 'PYTHONDONTWRITEBYTECODE': '1'},
+            run_owned, policy.completed_owner, report['catalog_author'])
+        check_sources()
         composition = generation = json_composition = None
         native_json = args.worker_profile == GENERATION_NATIVE_JSON_CORE_PROFILE
         generation_core = args.worker_profile in (GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE)
@@ -1038,6 +1051,7 @@ def main(argv=None):
         pins = json.loads((output / 'installation.stdout.json').read_bytes())
         operator_pins = operator_worker_pins(pins, composition)
         catalog_path = hepta / 'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json'
+        catalog_binding.check_installation(pins)
         catalog_bytes = catalog_path.read_bytes()
         catalog = checked_wire_catalog(catalog_bytes,
             (runtime_source / 'src/mcp/hia_tool_catalog.json').read_bytes(), pins['catalog_sha256'])
@@ -1283,6 +1297,16 @@ def main(argv=None):
                 cleanup_errors.extend(ssh.close())
             except Exception as exc:
                 cleanup_errors.append('SSH: ' + str(exc))
+        if catalog_binding is not None:
+            try:
+                catalog_binding.check()
+                final_sources = {'runtime': helper.source_identity(runtime_source, args.expected_runtime_source),
+                                 'hepta': helper.source_identity(hepta, args.expected_hepta_source)}
+                require(final_sources == report['sources'], 'selected source changed during catalog/MCP observation')
+                report['catalog_and_complete_sources_finally_unchanged'] = True
+            except BaseException as exc:
+                report['catalog_and_complete_sources_finally_unchanged'] = False
+                cleanup_errors.append('catalog/source final recheck: ' + repr(exc))
         report['cleanup_errors'] = cleanup_errors
         if cleanup_errors:
             report['status'] = 'HOLD'

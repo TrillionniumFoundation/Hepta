@@ -177,3 +177,241 @@ def import_legacy_composite_v2(document: object) -> tuple[VerifiedProgram, dict]
             "backend_refinement_proved": False,
         },
     }
+
+
+def _migration_implementations():
+    """The closed adapter/target table used by discovery and every new entry."""
+    from .hia_schema import SCHEMA_V7
+    common = sorted(_SAFE_UPGRADE_SOURCES | {SCHEMA_V2})
+    return (
+        (upgrade_core_to_v6, SCHEMA_V6, common, [None, PROFILE_V2]),
+        (upgrade_core_to_v7, SCHEMA_V7, sorted(set(common) | {SCHEMA_V7}), [None, PROFILE_V2]),
+        (import_legacy_composite_v2, SCHEMA_V6, [SCHEMA], [None]),
+    )
+
+
+def migration_declaration() -> dict:
+    """Detached availability, grammar and relation metadata; never a receipt."""
+    rows = []
+    for function, target, sources, profiles in _migration_implementations():
+        nominal = function is import_legacy_composite_v2
+        rows.append({
+            "adapter": function.__name__,
+            "target_core_schema": target,
+            "target_core_profile": profile_for_schema(target),
+            "source_core_schemas": list(sources),
+            "source_input": (
+                "explicit historical nominal-v2; its original primitive-v1 expansion is reverified"
+                if nominal else
+                "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas"
+            ),
+            "legacy_profiles": list(profiles),
+            "ambiguous_primitive_v2_requires": None if nominal else PROFILE_V2,
+            "adapter_source_profile": LEGACY_COMPOSITE_PROFILE if nominal else None,
+            "adapter_relation": (
+                "primitive_payload_unchanged_excluding_schema" if nominal
+                else "operational_payload_unchanged_excluding_schema"
+            ),
+            "source_mapping": {
+                "supported": not nominal,
+                "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+                "nominal_expansion_origins_supported": False,
+            },
+            "behavior_equivalence_proved": False,
+        })
+    return {
+        "schema": "hepta.hia.explicit-migration-declaration.v1",
+        "adapters": rows,
+        "selection": {
+            "adapter_required": True, "target_core_schema_required": True,
+            "legacy_profile_default": None, "implicit_adapter_selection": False,
+            "input_digest": "SHA256 of submitted UTF-8 bytes, or detached canonical JSON for object inputs",
+            "adapter_input_digest": "the original adapter receipt retains its separate normalized input digest",
+        },
+        "source_mapping": {
+            "option": "source_map", "default": False, "input_schema": {"type": "boolean"},
+            "map_schema": "hepta.hia.migration-source-map.v1",
+            "index_schema": "hepta.hia.migration-source-map-index.v1",
+            "source_and_target_position_arenas": "independently bound original UTF-8 and canonical Core JSON",
+            "schema_token_origin": "explicit adapter target; not an unchanged source token",
+            "scope": "existing primitive structural locations with identical subtrees excluding the schema",
+            "full_json_token_coverage": False, "mapping_grants_admission": False,
+            "original_wire_required": True, "nominal_expansion_origins_supported": False,
+        },
+        "entrypoints": {
+            "sdk": {"supported": True, "function": "hepta.hia_core_api.migrate_core",
+                    "implementation": "hosted-reference"},
+            "cli": {"supported": True, "action": "migrate",
+                    "command": ["hia", "migrate", "INPUT", "--adapter", "ADAPTER",
+                                "--target-core-schema", "SCHEMA"],
+                    "help_command": ["hia", "migrate", "--help"],
+                    "optional_arguments": ["--legacy-profile", "--output", "--source-map"],
+                    "implementation": "hosted-reference"},
+            "mcp": {"supported": True, "tool": "hia_candidate", "change_kind": "migrate",
+                    "implementation": "hosted-reference",
+                    "operator_selected_native_or_producer_modes_supported": False},
+            "native_cli": {"supported": False, "fallback": False,
+                           "original_action_grammar_unchanged": True},
+        },
+        "guarantees": {
+            "source_and_target_reverified": True,
+            "relation": "the selected original adapter's retained receipt, checked independently of target admission",
+            "behavior_relation": "not_performed",
+            "schema_header_relabel_is_migration": False,
+            "context_supplies_overflow_effects_ownership_or_release": False,
+            "original_nominal_input_rewritten": False,
+            "registry_grants_admission": False, "registry_grants_execution": False,
+        },
+        "unsupported": [
+            "automatic adapter inference for the historical v2 collision",
+            "upgrades to Core v8/v9 or arbitrary target versions",
+            "native CLI migration and selected native/producer Worker migration",
+            "machine-code, backend or whole-language equivalence from target admission",
+            "exact migration origins for nominal expansion or object-only inputs without original wire",
+        ],
+        "self_hosting_remaining": {
+            "responsibility": "explicit migration dispatch, original adapters and result publication",
+            "owner": "hosted Python",
+            "native_migration_implemented": False,
+            "native_migration_qualified": False,
+        },
+    }
+
+
+def migration_change_schemas(artifact_schema: dict) -> list[dict]:
+    """Project the same closed selections into the existing candidate tool."""
+    from copy import deepcopy
+    schemas = []
+    for row in migration_declaration()["adapters"]:
+        profiles = [value for value in row["legacy_profiles"] if value is not None]
+        legacy = ({"anyOf": [{"type": "string", "enum": profiles}, {"type": "null"}]}
+                  if profiles else {"type": "null"})
+        schemas.append({
+            "type": "object",
+            "properties": {
+                "kind": {"const": "migrate"},
+                "adapter": {"const": row["adapter"]},
+                "source": deepcopy(artifact_schema),
+                "target_core_schema": {"const": row["target_core_schema"]},
+                "legacy_profile": legacy,
+                "source_map": deepcopy(migration_declaration()["source_mapping"]["input_schema"]),
+            },
+            "required": ["kind", "adapter", "source", "target_core_schema"],
+            "additionalProperties": False,
+        })
+    return schemas
+
+
+def select_migration(*, adapter, target_core_schema, legacy_profile=None) -> dict:
+    """Validate explicit selectors before parsing, publishing or executing input."""
+    if type(adapter) is not str or type(target_core_schema) is not str:
+        raise HIAProgramRejected("explicit migration adapter and target are required",
+                                 "E_HIA_MIGRATION_SELECTION")
+    rows = [row for row in migration_declaration()["adapters"] if row["adapter"] == adapter]
+    if len(rows) != 1 or rows[0]["target_core_schema"] != target_core_schema:
+        raise HIAProgramRejected("unsupported migration adapter/target pair",
+                                 "E_HIA_MIGRATION_SELECTION")
+    if (legacy_profile is not None and type(legacy_profile) is not str
+            or legacy_profile not in rows[0]["legacy_profiles"]):
+        raise HIAProgramRejected("legacy profile does not match the selected adapter",
+                                 "E_HIA_VERSION_COLLISION")
+    return rows[0]
+
+
+def require_hosted_migration() -> None:
+    """An unsupported selected owner is a refusal, never a hosted fallback."""
+    from .hia_scalar_call_execution_scope import (
+        require_reference_selection, selected_scalar_call_execution,
+    )
+    from .hia_macos_scalar_scope import selected_macos_scalar_execution
+    try:
+        require_reference_selection()
+        if selected_scalar_call_execution() is not None or selected_macos_scalar_execution() is not None:
+            raise ValueError("an execution owner is already selected")
+    except ValueError as error:
+        raise HIAProgramRejected("migration requires the explicit hosted reference entry",
+                                 "E_HIA_MIGRATION_PROFILE") from error
+
+
+def _migration_input_bytes(document: object) -> tuple[bytes, str]:
+    """Freeze one bounded input before the original adapter sees it."""
+    from .hia_program import MAX_BYTES, _bounded_input_utf8_bytes
+    if type(document) is bytes:
+        if len(document) > MAX_BYTES:
+            raise HIAProgramRejected("program exceeds byte budget", "E_HIA_LIMIT")
+        return document, "submitted-utf8"
+    if type(document) is str:
+        try:
+            _bounded_input_utf8_bytes(document)
+            return document.encode("utf-8"), "submitted-utf8"
+        except UnicodeError as error:
+            raise HIAProgramRejected("invalid/deep UTF-8 JSON", "E_HIA_FORMAT") from error
+    # A mutable object has no submitted wire. Capture the original verifier's
+    # bounded detached canonical representation exactly once and pass those
+    # same immutable bytes to the unchanged adapter.
+    _, raw = _decode(document)
+    return raw, "detached-canonical-json"
+
+
+def migrate_program(document: object, *, adapter, target_core_schema,
+                    legacy_profile=None, source_map=False,
+                    source_name="<memory>") -> tuple[VerifiedProgram, dict]:
+    """Dispatch an original adapter; optionally map only unchanged primitive locations."""
+    selected = select_migration(adapter=adapter, target_core_schema=target_core_schema,
+                                legacy_profile=legacy_profile)
+    require_hosted_migration()
+    if type(source_map) is not bool:
+        raise HIAProgramRejected("source_map must be an explicit boolean",
+                                 "E_HIA_MIGRATION_SELECTION")
+    raw, representation = _migration_input_bytes(document)
+    if source_map and (representation != "submitted-utf8"
+                       or not selected["source_mapping"]["supported"]):
+        raise HIAProgramRejected("exact migration spans require original primitive JSON bytes",
+                                 "E_HIA_MIGRATION_MAP_UNSUPPORTED")
+    function = next(function for function, _, _, _ in _migration_implementations()
+                    if function.__name__ == adapter)
+    if function is import_legacy_composite_v2:
+        program, receipt = function(raw)
+        source_core_schema = receipt["source_primitive_schema"]
+        source_core_sha256 = receipt["source_primitive_sha256"]
+    else:
+        program, receipt = function(raw, legacy_profile=legacy_profile)
+        source_core_schema = receipt["source_schema"]
+        source_core_sha256 = receipt["source_program_sha256"]
+    if program.as_dict()["schema"] != target_core_schema:
+        raise HIAProgramRejected("adapter result differs from the explicit target",
+                                 "E_HIA_MIGRATION_SELECTION")
+    report = {
+        "schema": "hepta.hia.explicit-migration.v1", "ok": True,
+        "selection": {"adapter": adapter, "target_core_schema": target_core_schema,
+                      "legacy_profile": legacy_profile},
+        "source": {
+            "input_schema": receipt.get("source_input_schema", receipt["source_schema"]),
+            "input_sha256": sha256(raw).hexdigest(),
+            "input_representation": representation,
+            "adapter_source_input_sha256": receipt["source_input_sha256"],
+            "adapter_source_profile": receipt["source_profile"],
+            "canonical_core_schema": source_core_schema,
+            "canonical_core_sha256": source_core_sha256,
+        },
+        "target": {
+            "core_schema": target_core_schema, "core_profile": profile_for_schema(target_core_schema),
+            "core_sha256": program.sha256,
+            "retained_input_schema": program.normalization_report["input_schema"],
+            "retained_input_sha256": program.input_sha256,
+        },
+        "admission": {"source_reverified": True, "target_reverified": True,
+                      "verifier": "hepta.hia_program.verify_program"},
+        "adapter_relation": {"status": "checked_by_original_adapter", "receipt": receipt},
+        "behavior_relation": {"status": "not_performed", "behavior_equivalence_proved": False},
+        "claims": {"execution_authority_granted": False, "installation_qualified": False,
+                   "backend_refinement_proved": False, "whole_language_soundness_proved": False},
+    }
+    if source_map:
+        from .hia_core_json_source_map import mapping_for_migrated_core
+        mapping = mapping_for_migrated_core(program, raw, source_name,
+            adapter=adapter, target_core_schema=target_core_schema,
+            legacy_profile=legacy_profile, adapter_receipt=receipt)
+        report["selection"]["source_map"] = True
+        report["source_map"] = mapping
+    return program, report

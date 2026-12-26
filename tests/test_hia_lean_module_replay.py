@@ -672,5 +672,224 @@ class OriginalKernelDeadline(unittest.TestCase):
                          "semantic boundary differs")
 
 
+
+import pathlib, signal, subprocess
+from unittest import mock
+module = replay
+
+class BatchControls(unittest.TestCase):
+ def setUp(self):
+  self.directory=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.directory.name)
+  self.env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","PYTHONDONTWRITEBYTECODE":"1"}
+ def tearDown(self):self.directory.cleanup()
+ def command(self,body):return [sys.executable,"-I","-S","-B","-c",body]
+ def execute(self,bodies,seconds=3.0,limit=1048576):
+  return module.run_batch([self.command(body) for body in bodies],self.root,self.env,time.monotonic()+seconds,limit)
+ def assert_reaped(self,rows):
+  for row in rows:
+   if row["launched"]:
+    self.assertTrue(row["child_reaped"])
+    with self.assertRaises(ChildProcessError):os.waitpid(row["child_pid"],os.WNOHANG)
+ def test_success_preserves_command_order_and_streams(self):
+  rows=self.execute(["import sys,time;time.sleep(.08);print('first');print('err1',file=sys.stderr)","import sys;print('second');print('err2',file=sys.stderr)"])
+  self.assertEqual([r["stdout"] for r in rows],["first\n","second\n"])
+  self.assertEqual([r["stderr"] for r in rows],["err1\n","err2\n"])
+  self.assertEqual([r["returncode"] for r in rows],[0,0]);self.assert_reaped(rows)
+ def test_both_children_start_before_either_completes(self):
+  paths=[str(self.root/"a"),str(self.root/"b")];bodies=[]
+  for own,peer in ((paths[0],paths[1]),(paths[1],paths[0])):
+   bodies.append("import pathlib,time;pathlib.Path("+repr(own)+").write_text('ready');end=time.monotonic()+1\nwhile not pathlib.Path("+repr(peer)+").exists():\n assert time.monotonic()<end\n time.sleep(.005)\nprint('ready')")
+  rows=self.execute(bodies);self.assertEqual([r["returncode"] for r in rows],[0,0]);self.assert_reaped(rows)
+ def test_exact_shared_output_limit(self):
+  rows=self.execute(["import os;os.write(1,b'a'*10)","import os;os.write(2,b'b'*10)"],limit=20)
+  self.assertEqual(sum(r["captured_output_bytes"] for r in rows),20);self.assertEqual([r["returncode"] for r in rows],[0,0]);self.assert_reaped(rows)
+ def test_combined_output_excess_retires_both(self):
+  rows=self.execute(["import os,time;os.write(1,b'a'*12);time.sleep(2)","import os,time;os.write(2,b'b'*12);time.sleep(2)"],limit=20)
+  self.assertEqual(sum(r["captured_output_bytes"] for r in rows),20)
+  self.assertTrue(any(r["output_limit_exceeded"] for r in rows));self.assertTrue(all(r["returncode"]!=0 for r in rows));self.assert_reaped(rows)
+ def test_nonzero_retires_sibling_and_retains_error(self):
+  start=time.monotonic();rows=self.execute(["import sys,time;time.sleep(.1);print('specific',file=sys.stderr);sys.exit(7)","import time;time.sleep(10)"])
+  self.assertLess(time.monotonic()-start,1.5);self.assertEqual(rows[0]["raw_returncode"],7);self.assertEqual(rows[0]["stderr"],"specific\n")
+  self.assertEqual(rows[1]["raw_returncode"],-signal.SIGKILL);self.assertTrue(rows[1]["sibling_failure_retirement"]);self.assert_reaped(rows)
+ def test_shared_deadline_retires_all(self):
+  rows=self.execute(["import time;time.sleep(10)","import time;time.sleep(10)"],seconds=.5)
+  self.assertTrue(all(r["timed_out"] and r["raw_returncode"]==-signal.SIGKILL for r in rows));self.assert_reaped(rows)
+ def test_insufficient_reserve_does_not_spawn(self):
+  with mock.patch.object(module.subprocess,"Popen",side_effect=AssertionError("must not spawn")):
+   rows=self.execute(["pass","pass"],seconds=.1)
+  self.assertTrue(all(not r["launched"] and r["timed_out"] for r in rows))
+ def test_invalid_utf8_refused(self):
+  rows=self.execute(["import os;os.write(1,b'\\xff')","print('valid')"])
+  self.assertTrue(rows[0]["output_decode_error"]);self.assertIsNone(rows[0]["returncode"]);self.assert_reaped(rows)
+ def test_second_spawn_failure_retires_first(self):
+  actual=module.subprocess.Popen;children=[];failure=OSError("second spawn")
+  def spawn(*args,**kwargs):
+   if children:raise failure
+   child=actual(*args,**kwargs);children.append(child);return child
+  with mock.patch.object(module.subprocess,"Popen",side_effect=spawn):
+   with self.assertRaises(OSError) as got:self.execute(["import time;time.sleep(10)","pass"])
+  self.assertIs(got.exception,failure);self.assertEqual(children[0].returncode,-signal.SIGKILL)
+  with self.assertRaises(ChildProcessError):os.waitpid(children[0].pid,os.WNOHANG)
+ def test_silent_zero_allowance(self):
+  rows=self.execute(["pass","pass"],limit=0);self.assertEqual([r["returncode"] for r in rows],[0,0]);self.assert_reaped(rows)
+ def test_one_child_original_budget(self):
+  rows=self.execute(["print('only')"]);self.assertEqual(rows[0]["stdout"],"only\n");self.assertEqual(rows[0]["returncode"],0);self.assert_reaped(rows)
+ def test_third_child_rejected(self):
+  with mock.patch.object(module.subprocess,"Popen",side_effect=AssertionError("must not spawn")):
+   with self.assertRaises(ValueError):self.execute(["pass","pass","pass"])
+ def test_negative_allowance_rejected(self):
+  with mock.patch.object(module.subprocess,"Popen",side_effect=AssertionError("must not spawn")):
+   with self.assertRaises(ValueError):self.execute(["pass"],limit=-1)
+ def test_partial_reads_no_loss_or_duplication(self):
+  read=module.os.read
+  with mock.patch.object(module.os,"read",side_effect=lambda fd,n:read(fd,min(n,3))):
+   rows=self.execute(["print('abcdefghijk')","print('lmnopqrstuv')"])
+  self.assertEqual([r["stdout"] for r in rows],["abcdefghijk\n","lmnopqrstuv\n"]);self.assert_reaped(rows)
+ def test_cleanup_all_and_primary(self):
+  order=[];primary=RuntimeError("original")
+  class Bad:
+   def __init__(self,label):self.label=label
+   def close(self):order.append(self.label);raise OSError(self.label)
+  module._close_all([Bad("a"),Bad("b")],primary)
+  self.assertEqual(order,["a","b"]);self.assertEqual(len(primary.__notes__),2)
+ def test_cleanup_first_error_preserved(self):
+  first=OSError("first");second=OSError("second");order=[]
+  class Bad:
+   def __init__(self,error):self.error=error
+   def close(self):order.append(str(self.error));raise self.error
+  with self.assertRaises(OSError) as got:module._close_all([Bad(first),Bad(second)])
+  self.assertIs(got.exception,first);self.assertEqual(order,["first","second"]);self.assertEqual(len(first.__notes__),1)
+class DependencyControls(unittest.TestCase):
+ def test_reviewed_dag(self):self.assertEqual(module.validate_dependencies([[],[],[0,1],[0,1],[2,3]],5),[[],[],[0,1],[0,1],[2,3]])
+ def test_forward_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[1],[]],2)
+ def test_cycle_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[],[1]],2)
+ def test_duplicate_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[],[0,0]],2)
+ def test_reordering_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[],[],[1,0]],3)
+ def test_bool_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[],[False]],2)
+ def test_missing_unit_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[]],2)
+ def test_negative_rejected(self):
+  with self.assertRaises(ValueError):module.validate_dependencies([[],[-1]],2)
+
+class ResourceDagOrganization(unittest.TestCase):
+    def source(self, suffix=""):
+        return MODEL + b"""namespace HiaMiniControl
+def marker : Nat := 1
+end HiaMiniControl
+namespace HiaActualObservedHeap
+def heap_marker : Nat := 1
+theorem observed_same_run_complete_and_heap : HiaMiniControl.marker = heap_marker := rfl
+end HiaActualObservedHeap
+namespace HiaActualMemoryEvents
+def memory_marker : Nat := HiaMiniControl.marker
+end HiaActualMemoryEvents
+#print axioms HiaMiniBase.step_zero
+#print axioms HiaActualObservedHeap.observed_same_run_complete_and_heap
+""" + suffix.encode()
+
+    def test_complete_bytes_models_and_queries_remain(self):
+        source = self.source()
+        boundaries, dependencies = replay.resource_declaration_dag(source, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+        old = replay.plan_case(source, {"HiaMiniBase":MODEL})
+        planned = replay.plan_case(source, {"HiaMiniBase":MODEL}, boundaries=boundaries)
+        self.assertEqual(b"".join(source[a:b] for a,b in zip(boundaries,boundaries[1:])), source)
+        self.assertEqual(planned["models"], old["models"])
+        self.assertEqual(planned["queries"], old["queries"])
+        self.assertEqual(dependencies, [[], [], [0,1], [2]])
+
+    def test_missing_region_is_refused(self):
+        source = self.source().replace(b"namespace HiaActualMemoryEvents", b"namespace DifferentMemory")
+        source = source.replace(b"end HiaActualMemoryEvents", b"end DifferentMemory")
+        with self.assertRaises(ValueError):
+            replay.resource_declaration_dag(source, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+
+    def test_duplicate_region_is_refused(self):
+        source = self.source("namespace HiaActualMemoryEvents\nend HiaActualMemoryEvents\n")
+        with self.assertRaises(ValueError):
+            replay.resource_declaration_dag(source, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+
+    def test_dependent_heap_is_refused(self):
+        source = self.source().replace(b"def heap_marker : Nat := 1", b"def heap_marker : Nat := HiaMiniControl.marker")
+        with self.assertRaises(ValueError):
+            replay.resource_declaration_dag(source, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+
+    def test_unknown_control_namespace_is_refused(self):
+        for namespace in ("OtherControl", True, "", "HiaMiniControl\nimport Foreign"):
+            with self.subTest(namespace=namespace), self.assertRaises(ValueError):
+                replay.resource_declaration_dag(self.source(), {"HiaMiniBase":MODEL}, namespace)
+
+    def test_original_incomplete_declaration_is_not_split(self):
+        source = self.source().replace(b"def memory_marker : Nat := HiaMiniControl.marker",
+                                       b"def memory_marker : Nat := (HiaMiniControl.marker")
+        with self.assertRaises(ValueError):
+            replay.resource_declaration_dag(source, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+
+class HeldLeaderGroupControl(unittest.TestCase):
+    setUp = BatchControls.setUp
+    tearDown = BatchControls.tearDown
+    command = BatchControls.command
+    execute = BatchControls.execute
+    assert_reaped = BatchControls.assert_reaped
+    def test_exited_leader_with_live_pipe_descendant_keeps_owned_group(self):
+        body = ("import os,sys,time\n"
+                "pid=os.fork()\n"
+                "if pid:os._exit(0)\n"
+                "os.write(1,b'descendant-ready\\n')\n"
+                "time.sleep(30)\n")
+        rows = self.execute([body], seconds=0.65)
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertTrue(row["timed_out"])
+        self.assertIsNone(row["returncode"])
+        self.assertEqual(row["raw_returncode"], 0)
+        self.assertEqual(row["stdout"], "descendant-ready\n")
+        self.assertTrue(row["output_capture_complete"])
+        self.assert_reaped(rows)
+
+class SharedOrganizationDeadline(unittest.TestCase):
+    def engine(self, root):
+        engine = replay.DagColdModules.__new__(replay.DagColdModules)
+        engine.overall_deadline = 500.0
+        engine.report = {"status":"PASS"}
+        engine.model_sources = {"HiaMiniBase":MODEL}
+        engine.models = (replay.Model("HiaMiniBase", root/"model.lean", replay.digest(MODEL)),)
+        engine.directory = root/"evidence"; engine.directory.mkdir()
+        engine.model_directory = root/"models"; engine.model_directory.mkdir()
+        engine.sysroot = root
+        engine.executable = Path(sys.executable)
+        engine.compiled = {}; engine.case_index = 0
+        engine._unchanged = lambda: None
+        return engine
+
+    def test_planning_time_cannot_reset_original_case_deadline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); source = root/"case.lean"
+            raw = ResourceDagOrganization().source(); source.write_bytes(raw)
+            boundaries, dependencies = replay.resource_declaration_dag(raw, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+            engine = self.engine(root)
+            with patch.object(replay.time, "monotonic", return_value=100.0), patch.object(replay.subprocess, "Popen") as spawn:
+                result = engine.check_dag_case(source, boundaries=boundaries, dependencies=dependencies,
+                                               case_started=1.0, expected_source=raw)
+            spawn.assert_not_called()
+            self.assertEqual(result["shared_deadline_monotonic"], 61.0)
+            self.assertTrue(result["timed_out"])
+            self.assertEqual(result["status"], "FAILED")
+
+    def test_source_changed_after_planning_is_refused_before_spawn(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp); source = root/"case.lean"
+            raw = ResourceDagOrganization().source(); source.write_bytes(raw)
+            boundaries, dependencies = replay.resource_declaration_dag(raw, {"HiaMiniBase":MODEL}, "HiaMiniControl")
+            engine = self.engine(root)
+            with patch.object(replay.subprocess, "Popen") as spawn, self.assertRaisesRegex(ValueError, "after dependency planning"):
+                engine.check_dag_case(source, boundaries=boundaries, dependencies=dependencies,
+                                      expected_source=raw+b" ")
+            spawn.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()

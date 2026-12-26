@@ -55,6 +55,20 @@ bytes. They cover original JSON identity, module/block/function order, native
 dependency order versus machine order, same spellings, returned loans, refused
 admission, corrupted provenance, changed objects and incorrect byte ranges.
 
+## Original JSON positions and existing MCP producer
+
+The separately selected `link_module_workspace_with_map` API retains original
+module JSON token spans and related loan positions. Its map uses
+`hepta.hia.module-source-map.v1`; the object map described here uses
+`hepta.hia.module-object-source-map.v1`. Both use the existing native graph and
+whole-Core admission. Generated assembly spans are not original JSON spans.
+The existing explicitly selected Typed scalar MCP producer retains its JSON
+source maps and three-owner boundary. Object-location APIs remain SDK-only.
+Neither mapping grants execution authority or a backend refinement proof.
+The object-map entry refuses a selected closed six-owner Core intake before
+workspace decoding or graph execution; it cannot add a graph or position owner
+to that profile.
+
 ## Separate composite-provider join
 
 A caller that also retains original closed composite inputs can explicitly use

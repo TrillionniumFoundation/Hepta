@@ -89,6 +89,19 @@ class ClosedModuleInterfaceTests(unittest.TestCase):
             with self.subTest(origin=origin), self.assertRaises(ModuleInterfaceRejected):
                 validate_module_interface(document, changed)
 
+    def test_descriptor_is_detached_and_keeps_mcp_scalar_scope_separate_from_machine_proof(self):
+        profile = module_interface_profile()
+        self.assertEqual(profile["workspace_schema"], WORKSPACE_SCHEMA)
+        self.assertEqual(profile["legacy_workspace_schema"], "hepta.hia.core-workspace.v1")
+        self.assertTrue(profile["MCP_available"])
+        self.assertEqual(profile["MCP_producer"]["core_schemas"], ["hepta.hia.program.v8"])
+        self.assertFalse(profile["MCP_producer"]["resource_modules_supported"])
+        self.assertFalse(profile["existing_typed_producer_format_changed"])
+        self.assertFalse(profile["backend_refinement_proved"])
+        profile["targets"].clear()
+        self.assertEqual(module_interface_profile()["targets"], [TARGET])
+
+
     def test_descriptor_names_explicit_compile_only_mcp_without_machine_proof(self):
         profile = module_interface_profile()
         self.assertEqual(profile["workspace_schema"], WORKSPACE_SCHEMA)
@@ -109,6 +122,24 @@ _NATIVE = platform.system() == "Linux" and platform.machine() == "x86_64" and sh
 
 @unittest.skipUnless(_NATIVE, "actual native graph requires Linux x86-64 and ld")
 class NativeModuleInterfaceTests(unittest.TestCase):
+    def test_adapted_source_map_entry_keeps_pair_and_one_native_graph(self):
+        from hepta.hia_module_interface import _adapt_typed, _link_adapted_workspace
+        wrapper = self.typed()
+        legacy, interfaces, raw = _adapt_typed(wrapper, TARGET)
+        with patch.object(self.native, "_entry", wraps=self.native._entry) as entry:
+            result = _link_adapted_workspace(
+                legacy, interfaces, raw, native=self.native, target=TARGET,
+                include_provenance=True)
+            self.assertEqual(entry.call_count, 1)
+        self.assertIsInstance(result, tuple)
+        self.assertEqual(len(result), 2)
+        checked, receipt = result
+        self.assertEqual(receipt["linked_core_sha256"], checked.sha256)
+        self.assertEqual(receipt["structural_origin"]["source_schema"], WORKSPACE_SCHEMA)
+        self.assertEqual(receipt["structural_origin"]["workspace_input_sha256"], sha256(raw).hexdigest())
+        self.assertTrue(receipt["claims"]["returned_loan_parameter_positions_checked"])
+        self.assertFalse(receipt["claims"]["fallback_used"])
+
     def test_installed_projection_retains_one_graph_and_rejects_detached_bindings(self):
         from hepta.hia_module_interface import _link_module_workspace_with_projection
         from hepta.hia_installed_module_workspace import check_module_workspace_receipt
@@ -327,6 +358,31 @@ class NativeModuleInterfaceTests(unittest.TestCase):
         self.assertEqual(report["graph"]["native_graph_input_sha256"],
                          sha256(observed.call_args.args[0]).hexdigest())
         self.assertTrue(report["claims"]["declared_module_contracts_checked"])
+
+    def test_original_module_receipt_readback_checks_contracts_without_graph_entry(self):
+        from hepta.hia_module_interface import check_module_workspace_receipt, module_workspace_projection
+        wrapper = self.typed()
+        checked, report = link_module_workspace(wrapper, native=self.native, target=TARGET)
+        graph = {k: v for k, v in report["graph"].items()
+                 if k not in {"native_graph_input_sha256", "native_graph_result_sha256"}}
+        projected, _interfaces, _raw = module_workspace_projection(wrapper, target=TARGET)
+        with patch.object(self.native, "run", side_effect=AssertionError("readback called graph")):
+            self.assertEqual(check_module_workspace_receipt(wrapper, checked.canonical_bytes,
+                                                           graph, report, target=TARGET), projected)
+            for field, value in (("workspace_input_sha256", "0" * 64),
+                                 ("linked_core_sha256", "0" * 64), ("target", "aarch64-linux-android")):
+                changed = deepcopy(report)
+                changed[field] = value
+                with self.subTest(field=field), self.assertRaises(ModuleInterfaceRejected):
+                    check_module_workspace_receipt(wrapper, checked.canonical_bytes, graph, changed, target=TARGET)
+            changed = deepcopy(wrapper)
+            changed["modules"][0]["interface"]["imports"][0]["effects"] = ["trap"]
+            with self.assertRaises(ModuleInterfaceRejected):
+                check_module_workspace_receipt(changed, checked.canonical_bytes, graph, report, target=TARGET)
+            changed = deepcopy(report)
+            changed["imports"][0]["native_function_index"] = True
+            with self.assertRaises(ModuleInterfaceRejected):
+                check_module_workspace_receipt(wrapper, checked.canonical_bytes, graph, changed, target=TARGET)
 
     def test_actual_cross_module_parameter_result_and_effect_contracts_are_checked(self):
         for field, value in (("params", ["u64"]), ("results", ["u64"]), ("effects", ["trap"])):

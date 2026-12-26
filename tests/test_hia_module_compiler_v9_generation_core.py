@@ -151,6 +151,35 @@ class ClosedCompositionTests(unittest.TestCase):
             self.assertEqual(value["files"][name]["sha256"], policy.digest((policy.ROOT / name).read_bytes()))
         self.assertTrue(captures)
 
+    def test_complete_current_core_author_output_is_bound_by_both_producers(self):
+        from tools import generate_hia_core_admission as author
+
+        with (patch.object(Path, "write_bytes", side_effect=AssertionError("source author wrote bytes")),
+              patch.object(Path, "write_text", side_effect=AssertionError("source author wrote text"))):
+            original_output = author.render_assembly(author.document()).encode("utf-8")
+        actual = policy.capture_original(policy.ROOT / policy.CORE_SOURCE,
+                                         policy.module.SOURCE_FILE_LIMIT)
+        self.assertEqual(actual.raw, original_output)
+        self.assertEqual(policy.digest(original_output), policy.CORE_SOURCE_SHA)
+        for producer in (policy.core_policy, policy):
+            with self.subTest(producer=producer.__name__):
+                if producer is policy.core_policy:
+                    source_raw, captures = producer.capture_sources(
+                        source_count_contract=producer.SOURCE_COUNT_V2)
+                else:
+                    source_raw, captures = producer.capture_sources()
+                files = policy.decode(source_raw)["files"]
+                self.assertEqual(files[policy.CORE_SOURCE], {
+                    "bytes": len(original_output), "sha256": policy.CORE_SOURCE_SHA})
+                for name in ("tools/generate_hia_core_admission.py",
+                             "tools/hia_native_diagnostic_codegen.py",
+                             "hepta/hia_core_diagnostic_protocol.py"):
+                    self.assertIn(name, files)
+                    self.assertEqual(files[name]["sha256"],
+                                     policy.digest((policy.ROOT / name).read_bytes()))
+                self.assertTrue(captures)
+        actual.recheck()
+
 
 class NativeRecordWireTests(unittest.TestCase):
     def setUp(self):
@@ -198,6 +227,25 @@ class NativeRecordWireTests(unittest.TestCase):
     def test_wire_validation_does_not_map_or_claim_native_qualification(self):
         with patch.object(policy.core.NativeCoreAdmission, "__init__", side_effect=AssertionError("wire mapped code")):
             self.assertEqual(self.check()["core_u32"], len(self.image))
+
+    def test_changed_core_source_cannot_be_admitted_by_rebinding_all_request_pins(self):
+        files, request, native = dict(self.files), deepcopy(self.request), deepcopy(self.native)
+        changed = files["core-admission.input.bin"] + b"\n"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "changed-core-source.hepta"
+            path.write_bytes(changed)
+            path.chmod(0o600)
+            original = policy.capture_original(path, policy.module.SOURCE_FILE_LIMIT)
+            request["core_source_pin"] = policy.original_pin(original)
+            request_raw = policy.wire(request)
+            native["core_source_pin"] = deepcopy(request["core_source_pin"])
+            native["request_sha256"] = policy.digest(request_raw)
+            native["observations"][0]["source_sha256"] = policy.digest(changed)
+            files["core-admission.input.bin"] = changed
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected,
+                                        "complete original Core owner source"):
+                policy.check_native(native, request, request_raw, self.process, files)
+            original.recheck()
 
     def test_actual_interval_must_be_strictly_inside_owner_window(self):
         for field, value in (("native_started_ns", 99), ("native_started_ns", 200),

@@ -33,6 +33,7 @@ AVAILABLE = (platform.system() == "Linux"
 # The v4 artifact store is an independent consumer of that constructed binding.
 IMPORT_BOUNDARIES = {
     ("hia_program.py", ("execute_program",)),
+    ("hia_core_json_source_map.py", ("mapping_for_migrated_core",)),
     ("hia_opcodes.py", ("validate_execution_observation",)),
     ("hia_worker_artifact_bundle.py", ("ArtifactBundleInputs", "__init__")),
     ("hia_worker_artifact_bundle.py", ("NativeWorkerArtifactBinding", "__init__")),
@@ -46,9 +47,12 @@ COMMENT_TARGETS = (
     "hia_json_decode.py",
     "hia_core_admission_native.py",
     "hia_core_admission_sources.py",
+    "hia_core_diagnostic_protocol.py",
+    "hia_core_json_source_map.py",
     "hia_loaded_source.py",
     "hia_native_admission_io.py",
     "hia_worker_artifact_bundle.py",
+    "object_structure.py",
 )
 
 
@@ -153,6 +157,83 @@ class CoreAdmissionSourceInventoryTests(unittest.TestCase):
                 binding.owner = (-1, -1)
                 with self.assertRaisesRegex(ValueError, "original process and thread"):
                     authority.pinned_image(str(manifest), source, "schema", factory)
+
+
+    def test_migration_map_has_only_its_explicit_hosted_caller(self):
+        references = []
+
+        def visit(node, filename, context=()):
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                context += (node.name,)
+            if (isinstance(node, ast.ImportFrom) and node.level == 1
+                    and node.module == "hia_core_json_source_map"
+                    and any(alias.name == "mapping_for_migrated_core" for alias in node.names)):
+                references.append((filename, context, "import"))
+            if ((isinstance(node, ast.Name) and node.id == "mapping_for_migrated_core")
+                    or (isinstance(node, ast.Attribute) and node.attr == "mapping_for_migrated_core")):
+                references.append((filename, context, "use"))
+            for child in ast.iter_child_nodes(node):
+                visit(child, filename, context)
+
+        for path in sorted((ROOT / "hepta").glob("*.py")):
+            visit(ast.parse(path.read_text(encoding="utf-8")), path.name)
+        self.assertEqual(references, [
+            ("hia_core_upgrade.py", ("migrate_program",), "import"),
+            ("hia_core_upgrade.py", ("migrate_program",), "use"),
+        ])
+        self.assertNotIn("hia_core_upgrade.py", CORE_ADMISSION_SOURCE_FILES)
+        self.assertIn("hia_core_json_source_map.py", CORE_ADMISSION_SOURCE_FILES)
+
+    def test_only_exact_migration_entry_is_an_import_boundary(self):
+        missing = "from .hia_unlisted_missing_migration_probe import value"
+        with self.admission_source_copy() as directory:
+            path = directory / "hia_core_json_source_map.py"
+            source = path.read_text()
+            needle = "    from .hia_core_upgrade import require_hosted_migration, select_migration\n"
+            self.assertEqual(source.count(needle), 1)
+            path.write_text(source.replace(needle, needle + "    " + missing + "\n"))
+            self.assert_inventory(directory)
+
+        for location in ("top_level", "admitted_helper", "neighbor_function", "class_method"):
+            with self.subTest(location=location), self.admission_source_copy() as directory:
+                path = directory / "hia_core_json_source_map.py"
+                source = path.read_text()
+                if location == "top_level":
+                    source += "\n" + missing + "\n"
+                elif location == "admitted_helper":
+                    needle = "def _map_from_positions(checked, raw, source_name, positioned):\n"
+                    self.assertEqual(source.count(needle), 1)
+                    source = source.replace(needle, needle + "    " + missing + "\n")
+                elif location == "neighbor_function":
+                    source += "\ndef mapping_for_migrated_core_neighbor():\n    " + missing + "\n"
+                else:
+                    source += ("\nclass MigrationMapNeighbor:\n"
+                               "    def mapping_for_migrated_core(self):\n        " + missing + "\n")
+                path.write_text(source)
+                with self.assertRaises(FileNotFoundError):
+                    self.relative_import_closure(directory)
+
+    def test_real_admission_and_source_map_do_not_call_hosted_migration(self):
+        import json
+        from hepta import hia_core_json_source_map as maps
+        from hepta import hia_core_upgrade as migration
+        from hepta.hia_program import verify_program
+        from tests.test_hia_program import arithmetic
+
+        raw = json.dumps(arithmetic("int.add.wrap", "u32"),
+                         sort_keys=True, separators=(",", ":")).encode("utf-8")
+        with (patch.object(maps, "mapping_for_migrated_core",
+                           side_effect=AssertionError("independent migration map reached")),
+              patch.object(migration, "migrate_program",
+                           side_effect=AssertionError("hosted migration dispatcher reached")),
+              patch.object(maps, "_map_from_positions", wraps=maps._map_from_positions) as original_map):
+            checked = verify_program(raw)
+            mapped = maps.mapping_for_admitted_core(checked, raw, "<admission-boundary>")
+        original_map.assert_called_once()
+        self.assertEqual(mapped["core_sha256"], checked.sha256)
+        self.assertEqual(mapped["source_sha256"], sha256(raw).hexdigest())
+        self.assertEqual(mapped["source_bytes"], len(raw))
+        self.assertFalse(mapped["mapping_grants_admission"])
 
 
 @unittest.skipUnless(AVAILABLE, "Linux x86-64, GNU ld and pinned z3-solver are required")

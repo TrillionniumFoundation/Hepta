@@ -222,6 +222,9 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                 self.assertEqual(formats, {"type": "string", "enum": [
                     *assembly_formats, "core-json", "core-workspace-json.v1", "module-workspace-json.v1"]})
                 historical = deepcopy(schemas)
+                from tests.test_hia_core_arm64_composition import restore_pre_migration_candidate
+                historical["hia_candidate"] = restore_pre_migration_candidate(
+                    self, service.tools["hia_candidate"])["inputSchema"]
                 # The keyed discovery extension adds only this optional input.
                 # Check it completely before applying the original historical hash.
                 describe = historical["hia_describe"]
@@ -240,6 +243,95 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                     bridge.check_current(service)
             finally:
                 service.close()
+        self.process_guard.assert_not_called()
+
+    def test_actual_core_refusals_keep_details_without_entering_the_pipeline_process(self):
+        from tests.test_hia_rejection_diagnostics import actual_core_refusal, core_refusal_documents
+        for name, document in core_refusal_documents():
+            with self.subTest(context=name), self.selected_service() as (service, selected, fixture):
+                expected = actual_core_refusal(document)
+                context = self.call(service, "hia_context", self.context_request(
+                    service, "core-details-" + name, entry="calculate"))["result"]["context"]
+                raw = _canonical(document)
+                source = service.store.put(raw, "input")
+                request = {"catalog_sha256": service.catalog_sha256,
+                    "request_key": "core-details-import-" + name, "context": context,
+                    "change": {"kind": "import", "format": "core-json", "source": source}}
+                response = self.call(service, "hia_candidate", request, status="rejected")
+                contract.validate(response, service.tools["hia_candidate"]["outputSchema"])
+                self.assertEqual(response["error"]["code"], expected.code)
+                self.assertEqual(response["error"]["message"], str(expected))
+                self.assertEqual(response["error"]["phase"], "admission")
+                reference = response["error"]["details_artifact"]
+                details, _ = service.store.get_json(reference)
+                readback = self.call(service, "hia_read", {
+                    "catalog_sha256": service.catalog_sha256, "artifact": reference,
+                    "max_bytes": 65536})
+                self.assertEqual(json.loads(readback["result"]["content"]), details)
+                self.assertEqual(details["schema"], "hepta.hia.core-diagnostic.v1")
+                self.assertEqual(details["source_artifact"], source)
+                self.assertEqual(details["diagnostic"]["core_location"], expected.location)
+                self.assertEqual(details["diagnostic"]["core_related_values"], list(expected.related_values))
+                # These canonical, single-line fixtures retain their exact
+                # original JSON tokens, including the earlier declarations
+                # related to duplicate names and outstanding loans.
+                expected_tokens = {
+                    "function": [
+                        ("function", "/functions/1", "/functions/1/name",
+                         366, b'"calculate"', {}),
+                        ("function", "/functions/0", "/functions/0/name",
+                         157, b'"calculate"', {}),
+                    ],
+                    "value": [
+                        ("value_definition", "/functions/0/blocks/0/ops/0/out/0",
+                         "/functions/0/blocks/0/ops/0/out/0/name", 105, b'"x"',
+                         {"block": "entry", "value": "x"}),
+                        ("value_definition", "/functions/0/params/0",
+                         "/functions/0/params/0/name", 264, b'"x"', {"value": "x"}),
+                        ("value_definition", "/functions/0/blocks/0/params/0",
+                         "/functions/0/blocks/0/params/0/name", 143, b'"x"',
+                         {"block": "entry", "value": "x"}),
+                    ],
+                    "loan": [
+                        ("instruction", "/functions/0/blocks/0/ops/2",
+                         "/functions/0/blocks/0/ops/2", 223,
+                         b'{"args":["owner"],"attrs":{},"op":"owner.drop","out":[]}',
+                         {"block": "entry"}),
+                        ("value_definition", "/functions/0/blocks/0/ops/0/out/0",
+                         "/functions/0/blocks/0/ops/0/out/0/name", 104, b'"owner"',
+                         {"block": "entry", "value": "owner"}),
+                        ("value_definition", "/functions/0/blocks/0/ops/1/out/0",
+                         "/functions/0/blocks/0/ops/1/out/0/name", 194, b'"reader"',
+                         {"block": "entry", "value": "reader"}),
+                    ],
+                }[name]
+                self.assertTrue(raw.isascii())
+                self.assertNotIn(b"\n", raw)
+                locations = []
+                for kind, path, source_path, begin, token, fields in expected_tokens:
+                    end = begin + len(token)
+                    self.assertEqual(raw[begin:end], token)
+                    locations.append({
+                        "kind": kind, "path": path, "source_path": source_path,
+                        "function": "calculate", "byte_start": begin, "byte_end": end,
+                        "line": 1, "column": begin + 1,
+                        "end_line": 1, "end_column": end + 1, **fields})
+                diagnostic = details["diagnostic"]
+                self.assertEqual(details["source_format"], "core-json")
+                self.assertEqual(diagnostic["source_name"], source["uri"])
+                self.assertEqual(diagnostic["source_sha256"], sha256(raw).hexdigest())
+                self.assertEqual(diagnostic["source_bytes"], len(raw))
+                self.assertEqual(diagnostic["source_mapping"],
+                                 {"status": "located", "source_format": "core-json"})
+                self.assertEqual(diagnostic["span"], locations[0])
+                self.assertEqual(diagnostic["related"], locations[1:])
+                self.assertEqual((diagnostic["line"], diagnostic["column"]),
+                                 (locations[0]["line"], locations[0]["column"]))
+                self.assertFalse(details["accepted"])
+                self.assertFalse(details["native_artifact_created"])
+                self.assertEqual(self.call(service, "hia_candidate", deepcopy(request),
+                                           status="rejected"), response)
+                self.assertEqual(service.store.get_json(reference)[0], details)
         self.process_guard.assert_not_called()
 
     def test_installation_identity_rejects_original_changes_during_worker_hash(self):
