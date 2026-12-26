@@ -802,11 +802,14 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
             foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture)
 
 
-def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET, machine_plan=None):
+def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TARGET,
+                                   machine_plan=None, include_terminators=False):
     """Emit primitive assembly and observe instruction ranges in that exact object.
 
     The separate map grants no admission. It names ET_REL section/file offsets,
-    never linked or loaded addresses. Unsupported origins are not reconstructed.
+    never linked or loaded addresses. The optional v2 view also observes the
+    existing renderer's block-tail terminator ranges. Unsupported origins are
+    not reconstructed.
     """
     from .hia_agent_assembly import assemble_program, canonicalize_assembly
     from .hia_source_map import _MachineSourceCapture, MachineSourceMapRejected
@@ -814,7 +817,8 @@ def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TAR
     checked = assemble_program(normalized["source"], source_name="<canonical>")
     if checked.sha256 != normalized["core_sha256"]:
         raise MachineSourceMapRejected("machine source canonical parser changed the Core")
-    capture = _MachineSourceCapture(checked, normalized["normalization_provenance"])
+    capture = _MachineSourceCapture(checked, normalized["normalization_provenance"],
+                                    include_terminators=include_terminators)
     try:
         image = _emit_program_machine_scoped(checked, target=target,
                                             machine_plan=machine_plan, source_capture=capture)
@@ -824,20 +828,23 @@ def emit_assembly_machine_with_map(source, *, source_name="<memory>", target=TAR
 
 
 def locate_assembly_object_instruction(source, object_bytes, core_path, *,
-                                       source_name="<memory>", target=TARGET, machine_plan=None):
+                                       source_name="<memory>", target=TARGET, machine_plan=None,
+                                       include_terminators=False):
     """Re-emit and compare actual bytes before returning one observed location."""
     from copy import deepcopy
     from .hia_source_map import MachineSourceMapRejected
     if type(object_bytes) is not bytes or type(core_path) is not str:
         raise MachineSourceMapRejected("immutable object bytes and a structural Core path are required")
     image, mapping = emit_assembly_machine_with_map(
-        source, source_name=source_name, target=target, machine_plan=machine_plan)
+        source, source_name=source_name, target=target, machine_plan=machine_plan,
+        include_terminators=include_terminators)
     if object_bytes != image.object_bytes:
         raise MachineSourceMapRejected("object bytes differ from this source and machine plan")
     rows = [row for row in mapping["nodes"] if row["path"] == core_path]
     if len(rows) != 1 or rows[0]["status"] != "mapped":
         raise MachineSourceMapRejected("source path has no observed instruction bytes in this profile")
-    return {"schema": "hepta.hia.assembly-object-source-location.v1",
+    return {"schema": ("hepta.hia.assembly-object-source-location.v2" if include_terminators
+                       else "hepta.hia.assembly-object-source-location.v1"),
             "source_sha256": mapping["source_sha256"],
             "canonical_source_sha256": mapping["canonical_source_sha256"],
             "core_sha256": image.core_sha256, "object_sha256": image.sha256,

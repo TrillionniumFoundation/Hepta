@@ -41,6 +41,8 @@ SOURCE_FILES = (
     'tests/test_hia_language_registry.py',
     'tests/test_hia_source_map.py',
     'tests/test_hia_machine_source_map.py',
+    'tests/test_hia_machine_control_source_map.py',
+    'docs/HIA_OBJECT_CONTROL_MAP_V2.md',
     'tests/test_hia_rejection_diagnostics.py',
     'tests/test_hia_assembly_v2.py',
     'tests/test_hia_assembly_v2_native.py',
