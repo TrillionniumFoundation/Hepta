@@ -35,7 +35,7 @@ def encoded(value):
 
 def closed_layout():
     return {"schema": SCHEMA, "workspace_bytes": CAPACITY, "word_bytes": 8,
-            "function_base": 4096, "function_stride": 320, "maximum_functions": 128,
+            "function_base": 4096, "function_stride": 320, "maximum_functions": 160,
             "function_count_offset": 1024, "current_function_count_offset": 64,
             "output_end_offset": 56, "error_offset": 40, "output_mode_offset": 232,
             "exports_offset": 640,
@@ -123,7 +123,7 @@ def capture(image_bytes, source):
                       "function_record_writer": names["function_start"],
                       "word_reader": names["get"], "word_writer": names["put"]}
     if (contract.get("compiler_function_observation") != layout
-            or (FBASE, FSTRIDE, MAX_FUNCTIONS) != (4096, 320, 128)
+            or (FBASE, FSTRIDE, MAX_FUNCTIONS) != (4096, 320, 160)
             or actual_symbols != layout["source_symbols"]
             or contract["compiler_symbols"]["entry"] != actual_symbols["entry"]
             or contract["compiler_symbols"]["mutation_wrapper"] != names["wrapper"]

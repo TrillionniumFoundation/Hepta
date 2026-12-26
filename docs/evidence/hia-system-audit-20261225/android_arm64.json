@@ -1,0 +1,105 @@
+{
+  "schema": "hepta.audit.android-scalar-observation.v1",
+  "observed_date": "2026-12-25",
+  "status": "PASS",
+  "mode": "android-arm64-scalar-object-hosted",
+  "source": {
+    "commit": "62649f3b05e84ef1309837de52958ca6df8fb923",
+    "manifest_sha256": "de67eba074fb1ac17a0546be483b9adf52a0014cc62ba23de6f1da87a9b0df80",
+    "tracked_files": 4456,
+    "tree": "189b18b3532ac745743e4deed2d560ec10250f27",
+    "stable_before_after": true
+  },
+  "shared_fixture_bundle_sha256": "5b3ac1d15b563571f528ff29b36064d249ab466548b3a950677ab45f58abba50",
+  "device": {
+    "manufacturer": "motorola",
+    "model": "XT2551-3",
+    "android_release": "16",
+    "android_api": 36,
+    "abi": "arm64-v8a"
+  },
+  "qualification": {
+    "whole_budget_seconds": 240,
+    "external_budget_seconds": 240,
+    "external_wall_seconds": 1.9174433024600148,
+    "exit_code": 0,
+    "native_requests": 1,
+    "native_invocations": 1,
+    "device_cleanup_confirmed": true,
+    "actual_loaded_bytes_equal_before_after": true,
+    "all_expected_results": true,
+    "android_integer_abi_observed": true,
+    "cases": 868,
+    "fp_simd_registers_observed": false,
+    "loaded_mapping_permissions_observed": true,
+    "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+    "mapping_records_per_phase": 11,
+    "observed_registers": [
+      "x0",
+      "x18",
+      "x19",
+      "x20",
+      "x21",
+      "x22",
+      "x23",
+      "x24",
+      "x25",
+      "x26",
+      "x27",
+      "x28",
+      "x29",
+      "sp"
+    ],
+    "programs": 11,
+    "whole_abi_formally_proved": false,
+    "mapping_parser_controls": {
+      "cases": 24,
+      "executable_sha256": "f4738f6d17ecfd91985240c61c030bd71732e4e8befbe290b3d35a2a0043ea23",
+      "scope": "operator-host C parser controls, not Android execution"
+    }
+  },
+  "process": {
+    "state": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true
+  },
+  "tool_executables": {
+    "adb": {
+      "sha256": "05a1a4435e436230931acd8737fd68f31542d652731d3ca8c464cab7a42be226"
+    },
+    "clang": {
+      "sha256": "7c19dc665abb898a09fe5976c44f7691d7c137534dd5fcf6a76dfaab334c90c8",
+      "version": "Ubuntu clang version 20.1.8 (2ubuntu8)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/lib/llvm-20/bin"
+    },
+    "linker": {
+      "sha256": "4739514e3484915747c34b35007cd990235cc6b490b2d0525a61ac402ca16af9",
+      "version": "LLD 23.1.1 (/checkout/src/llvm-project/llvm 1b9c0d5ff9bbe7634aead059efe6b11a7eeba145) (compatible with GNU linkers)"
+    }
+  },
+  "evidence": {
+    "original_archive_sha256": "db619d05bc57121de2b21b9e060e3be90719ac0cbe52535466af89941705ae3c",
+    "original_archive_bytes": 706787,
+    "terminal_sha256": "b14972a51da5f508edbfacea7edcf17a0a1e9fe8216dd3be87c1713d39a94d19",
+    "qualification_summary_sha256": "94c834f53c29dc45da1767933b98ff2cdff9b9e81025a0026fd4e0a0dd339576",
+    "stdout_sha256": "67ced55adf836e4e2986383b84cc33ed819e3d974743a8b9ca2953184f060c4d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "public_summary_is_complete_original_archive": false
+  },
+  "scope": {
+    "physical_android_cpu_observed": true,
+    "hosted_python_object_producer": true,
+    "installed_mcp_producer_qualified": false,
+    "full_backend_self_hosted": false,
+    "formal_refinement_proved": false,
+    "whole_language_qualified": false,
+    "whole_release_qualified": false,
+    "bionic_jni_app_delivery_qualified": false,
+    "ios_qualified": false,
+    "benchmark": false,
+    "universal_performance_rank": false,
+    "absolute_safety_claim": false
+  }
+}

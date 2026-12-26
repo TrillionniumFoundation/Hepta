@@ -116,10 +116,12 @@ def scalar_fixture(*, shift=False, sixteen=False):
 
 class BorrowedModuleSourceTests(unittest.TestCase):
     def test_official_documents_keep_original_compiler_and_JSON_limits(self):
-        from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+        from tools.hia_selfhost_limits import (MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES,
+                                               MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE)
         from hepta.hia_json_preflight_native import MAX_BYTES, MAX_NODES, MAX_DEPTH
-        self.assertEqual((MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS),
+        self.assertEqual((MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES, MODULE_MAX_RELOCATIONS),
                          (8192, 262144, 12000))
+        self.assertEqual(MODULE_RELOCATION_STRIDE, 24)
         self.assertEqual((MAX_BYTES, MAX_NODES, MAX_DEPTH), (8 << 20, 1048576, 128))
         for role, name in (('borrowed-object', 'object'),
                            ('borrowed-module-frontend', 'frontend'),

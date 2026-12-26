@@ -867,9 +867,19 @@ class HIAAgentService:
                 "evaluate both images within the original owner and aggregate budget; each child proves before loading and observes complete RX before/after calls",
                 "adopt with exact retained evidence and expected generation/epoch; every future lease repeats fresh proof and observation"]
         elif self.producer is None:
-            cold_start += ["emit using canonical lowering or a checked explicit machine plan",
-                "verify actual encoding and, when admitted, independent native refinement",
-                "evaluate baseline and candidate on the entire frozen workload",
+            cold_start = [
+                "read tool_catalog for complete inputSchema/outputSchema; its exact bytes hash to catalog_sha256",
+                "read verification_examples for request shapes; replace every unissued example reference with the indicated actual result",
+                "read assembly_grammar/core_language and an exact opcode catalog",
+                "retain workload, objective and cost-policy JSON as artifacts",
+                "if no admitted baseline Core is retained, freeze a bootstrap context with baseline_program=null and import the baseline; keep the returned Core reference",
+                "freeze one evaluation context with baseline_program set to that admitted baseline Core, the frozen workload/objective and explicit budget",
+                "import or patch the candidate in that evaluation context; verify baseline and candidate Core separately under that same context, binding any behavior_equivalence claim to the exact baseline",
+                "emit both baseline and candidate as output_kind=shared under that same evaluation context, using their same-context receipts and canonical lowering or checked explicit machine plans",
+                "verify actual candidate encoding with its native_artifact and build_receipt under the evaluation context; request independent native refinement only when supported",
+                "evaluate under that same context with both emitted native artifacts, the candidate build_receipt and required same-context verification_receipts on the entire frozen workload",
+                "matching bytes do not permit reuse of native artifacts or receipts from another context; after an explicit expired-context refusal, retain it and verify/emit both programs again under a fresh context with the same requested budgets",
+                "an observation timeout still requires recovery under the original operation identity; it does not authorize a replacement evaluation",
                 "adopt only with qualifying receipts and expected generation/epoch"]
         elif self._selfhost_execution():
             cold_start += ["read backend execution_profile and the separate execution selection in selfhost_shared_guide",
@@ -1575,7 +1585,11 @@ class HIAAgentService:
             if self.hosted_scalar is not None:
                 self.hosted_scalar.admit(baseline)
             baseline_sha = baseline.sha256
-        sampled = _now()
+        # The public frozen instant and durable budget origin are one sample.
+        # Publication and journal costs must not restart the context clock.
+        sampled_ns = time.time_ns()
+        sampled = datetime.fromtimestamp(sampled_ns // 1_000_000_000, timezone.utc).replace(
+            microsecond=(sampled_ns // 1_000) % 1_000_000).isoformat()
         record = {"schema": "hepta.hia.agent.context.v1", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "compiler_profile": args["compiler_profile"],
             "target_profile": args["target_profile"], "baseline_program": args["baseline_program"],
@@ -1604,7 +1618,7 @@ class HIAAgentService:
         manifest = self.store.json(record, "context")
         context = {"id": "ctx-" + uuid.uuid4().hex, "sha256": manifest["sha256"]}
         self.store.db.execute("INSERT INTO contexts VALUES (?,?,?,?,0)",
-            (context["id"], context["sha256"], wire(manifest).decode(), str(time.time_ns())))
+            (context["id"], context["sha256"], wire(manifest).decode(), str(sampled_ns)))
         self.store.execution_budgets.create(context["id"])
         return {"context": context, "manifest": manifest, "sampled_at": sampled,
             "compiler_profile": args["compiler_profile"], "target_profile": args["target_profile"],

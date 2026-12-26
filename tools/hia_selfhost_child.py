@@ -63,7 +63,7 @@ def main():
             raise ValueError("unsupported compiler workspace observation")
         layout = json.dumps(observation["layout"], sort_keys=True, separators=(",", ":")).encode()
         root = Path(__file__).resolve().parents[1]
-        if (sha256(layout).hexdigest() != "b0240e21dab5f1a58e297e6cccbabdb643bb255fb5a434c1a8104b867ec7100b"
+        if (sha256(layout).hexdigest() != "77fe09f5f8ab5e76f14edeaad46f597e46592f41ede673d6408af2243131e723"
                 or observation["compiler_symbols"] != {"entry": "f0", "mutation_wrapper": "f13", "call_graph_checker": "f12"}
                 or observation["compiler_source_sha256"] != sha256((root / "examples/hia_bootstrap/selfhost.hepta").read_bytes()).hexdigest()
                 or observation["generator_source_sha256"] != sha256((root / "tools/generate_hia_selfhost.py").read_bytes()).hexdigest()):

@@ -12,8 +12,9 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_scalar_helper_module_frontend as legacy
 from tools import generate_hia_core_json_frontend as frontend
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS
 from tools.generate_hia_selfhost import (
-    Builder, MAX_INSTRUCTIONS, compact_authoring_cfg, total_scalar_functions,
+    Builder, compact_authoring_cfg, total_scalar_functions,
 )
 
 SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/borrowed_module_frontend.hepta'
@@ -142,7 +143,7 @@ def document():
             or any(len({param['name'] for block in fn['blocks']
                         for param in [*block['params'], *(v for op in block['ops'] for v in op['out'])]})
                    > 2048 for fn in result['functions'])
-            or sum(len(block['ops']) for block in blocks) > MAX_INSTRUCTIONS):
+            or sum(len(block['ops']) for block in blocks) > MODULE_MAX_INSTRUCTIONS):
         raise ValueError('module frontend exceeds unchanged HIA compiler capacities')
     return result
 

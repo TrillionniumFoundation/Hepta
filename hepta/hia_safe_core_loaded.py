@@ -19,7 +19,9 @@ from .hia_safe_core_elf import _ELF, bind_final_artifact, bind_scalar_calls_arti
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
-                                             bind_hia_source_scalar_calls_artifact)
+                                             HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
+                                             bind_hia_source_scalar_calls_artifact,
+                                             bind_hia_source_u32_scalar_calls_artifact)
 from .native_mapping_identity import verify_loaded_symbols
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -78,6 +80,7 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     Leaf layouts must be explicitly selected. Each scalar-call layout requires
     the exact two-to-four internal function count. The original direct layout
     retains its abort import contract; the HIA-source layout has no imports.
+    The u8 and u32 HIA-source layouts remain separately selected profiles.
     This binding alone does not validate Core.
     """
     require(sys.platform == "linux", "Linux kernel mapping evidence is required")
@@ -88,12 +91,16 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
             "bounded immutable object and final bytes are required")
     require(artifact_layout is None or type(artifact_layout) is str and
             artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
-                                HIA_SOURCE_SCALAR_CALL_LAYOUT},
+                                HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown loaded-artifact layout")
-    if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
+    if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                           HIA_SOURCE_U32_SCALAR_CALL_LAYOUT}:
         require(type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
                 "scalar-call layout requires an exact two-to-four function count")
-        binder = (bind_hia_source_scalar_calls_artifact if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
+        binder = (bind_hia_source_u32_scalar_calls_artifact
+                  if artifact_layout == HIA_SOURCE_U32_SCALAR_CALL_LAYOUT
+                  else bind_hia_source_scalar_calls_artifact
+                  if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
                   else bind_scalar_calls_artifact)
         bound = binder(object_bytes, final_bytes, export, scalar_call_functions)
     else:
@@ -158,7 +165,8 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
                 "exact_sealed_file_bytes_observed": True, "exact_live_executable_bytes_observed": True,
                 "semantic_validation_performed": False, "native_function_invoked": False,
                 "whole_language_soundness_proved": False, "serialized_evidence_is_authority": False}
-        if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
+        if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                               HIA_SOURCE_U32_SCALAR_CALL_LAYOUT}:
             result.update(artifact_layout=artifact_layout, scalar_call_function_count=scalar_call_functions)
         return result
     except SafeCoreLoadedRejected:
@@ -199,16 +207,20 @@ def _validate_loaded_scalar_call_artifact(document, object_bytes, final_bytes, f
     from .hia_program import verify_program
     from .hia_safe_core import (
         ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE,
+        HIA_SOURCE_U32_SCALAR_CALL_ARTIFACT_PROFILE,
         _checker_source_identity,
         _solver_identity, validate_safe_core_artifact,
     )
     import importlib
 
-    require(artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT},
+    require(artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+                               HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "fresh loaded scalar calls require an explicit reviewed shared layout")
-    artifact_profile = (HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE
-                        if artifact_layout == HIA_SOURCE_SCALAR_CALL_LAYOUT
-                        else SCALAR_CALL_ARTIFACT_PROFILE)
+    artifact_profile = {
+        SCALAR_CALL_LAYOUT: SCALAR_CALL_ARTIFACT_PROFILE,
+        HIA_SOURCE_SCALAR_CALL_LAYOUT: HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE,
+        HIA_SOURCE_U32_SCALAR_CALL_LAYOUT: HIA_SOURCE_U32_SCALAR_CALL_ARTIFACT_PROFILE,
+    }[artifact_layout]
     sources = _loaded_checker_source_identity()
     checked = verify_program(document)
     core = checked.as_dict()
@@ -290,4 +302,18 @@ def validate_loaded_hia_source_scalar_call_artifact(document, object_bytes, fina
     """
     return _validate_loaded_scalar_call_artifact(
         document, object_bytes, final_bytes, fd, entry, artifact_layout=HIA_SOURCE_SCALAR_CALL_LAYOUT,
+        timeout_ms=timeout_ms, query_directory=query_directory, memory_fd=memory_fd)
+
+
+def validate_loaded_hia_source_u32_scalar_call_artifact(document, object_bytes, final_bytes, fd, entry, *,
+                                                         timeout_ms=15000, query_directory=None, memory_fd=None):
+    """Fresh HIA-source u32 call-layout proof and the exact live shared image.
+
+    The separately selected source/ISA profile checks u32 normalization and
+    wrapping ADD/SUB before the sealed file, exact entry and complete live RX
+    bytes are observed. Existing u8 and direct layouts retain their own gates.
+    This function neither loads an image nor invokes a native function.
+    """
+    return _validate_loaded_scalar_call_artifact(
+        document, object_bytes, final_bytes, fd, entry, artifact_layout=HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
         timeout_ms=timeout_ms, query_directory=query_directory, memory_fd=memory_fd)

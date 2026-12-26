@@ -354,6 +354,90 @@ class OwnedSlotLeaseTestBase(unittest.TestCase):
                 if stream is not None:
                     stream.close()
 
+
+class OwnedExistingClosePlanTests(OwnedSlotLeaseTestBase):
+
+    @staticmethod
+    def snapshot(service):
+        return {'sql': tuple(service.store.db.iterdump()),
+                'total_changes': service.store.db.total_changes,
+                'counts': count(service)}
+
+    @staticmethod
+    def observe_releases(service):
+        receiver = service if service._slot_ledger is None else service._slot_ledger
+        method = '_reference_slot_release' if service._slot_ledger is None else 'release'
+        return patch.object(receiver, method, wraps=getattr(receiver, method))
+
+    def test_invalid_existing_close_plan_refuses_before_owner_or_lease_effects(self):
+        from hepta.hia_owned_leases import OwnedSlotLeases
+        class MappingSubclass(dict):
+            pass
+        for index, plan in enumerate((None, False, 0, '', [], (), MappingSubclass())):
+            with self.subTest(plan_type=type(plan).__name__):
+                service, owner = setup(self.root / ('invalid-' + str(index)))
+                try:
+                    acquire(owner)
+                    before = self.snapshot(service)
+                    with self.observe_releases(service) as release:
+                        rejected('E_HIA_OWNED_LEASE_ARGUMENT', lambda:
+                                 OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                                                                expected_acquisitions=plan))
+                        release.assert_not_called()
+                    self.assertEqual(self.snapshot(service), before)
+                    observed = OwnedSlotLeases.observe(service, 'runtime-session', BINDING)
+                    self.assertEqual(observed['state'], 'open')
+                    self.assertFalse(observed['closed'])
+                    self.assertEqual(count(service)['active'], 1)
+                finally:
+                    service.close()
+
+    def test_empty_existing_close_plan_refuses_unplanned_lease_before_effects(self):
+        from hepta.hia_owned_leases import OwnedSlotLeases
+        service, owner = setup(self.root / 'unplanned')
+        try:
+            acquire(owner)
+            before = self.snapshot(service)
+            with self.observe_releases(service) as release:
+                rejected('E_HIA_OWNED_LEASE_BINDING', lambda:
+                         OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                                                        expected_acquisitions={}))
+                release.assert_not_called()
+            self.assertEqual(self.snapshot(service), before)
+            self.assertEqual(OwnedSlotLeases.observe(service, 'runtime-session', BINDING)['state'], 'open')
+            self.assertEqual(count(service)['active'], 1)
+        finally:
+            service.close()
+
+    def test_fixed_existing_plan_and_legacy_optional_close_release_once(self):
+        from hepta.hia_owned_leases import OwnedSlotLeases
+        for mode in ('fixed_existing', 'legacy_none', 'legacy_default'):
+            with self.subTest(mode=mode):
+                service, owner = setup(self.root / mode)
+                try:
+                    acquire(owner)
+                    plan = {'a': {'target_slot': 'qualified-slot', 'expected_generation': '1',
+                                  'expected_artifact': ARTIFACT}}
+                    def close():
+                        if mode == 'fixed_existing':
+                            return OwnedSlotLeases.close_existing(service, 'runtime-session', BINDING,
+                                                                  expected_acquisitions=plan)
+                        if mode == 'legacy_none':
+                            return owner.close(expected_acquisitions=None)
+                        return owner.close()
+                    with self.observe_releases(service) as release:
+                        result = close()
+                        self.assertTrue(result['closed'])
+                        self.assertEqual(result['released'], ['a'])
+                        self.assertEqual(release.call_count, 1)
+                        self.assertTrue(close()['closed'])
+                        self.assertEqual(release.call_count, 1)
+                    self.assertEqual(count(service)['active'], 0)
+                    self.assertEqual(count(service)['native_fixture_calls'], 0)
+                    self.assertTrue(OwnedSlotLeases.observe(service, 'runtime-session', BINDING)['closed'])
+                finally:
+                    service.close()
+
 @unittest.skipUnless(os.name == 'posix' and hasattr(signal, 'SIGKILL'), 'requires POSIX process death and private SQLite journals')
 class OwnedSlotLeaseTests(OwnedSlotLeaseTestBase):
 

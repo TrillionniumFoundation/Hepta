@@ -216,9 +216,9 @@ def owned_elf_relocations(o:mutbuf, w:mutbuf) -> u64:
             i = i + 1
     else:
         while i < get(w, 224):
-            if get(w, FIXBASE + i * 24 + 8) == 3:
-                emit8(o, w, get(w, FIXBASE + i * 24) - 64)
-                emit8(o, w, ((get(w, FIXBASE + i * 24 + 16) + symbol_base) << 32) | 4)
+            if state_get32(w, FIXBASE + i * RELOCATION_STRIDE + 4) == 3:
+                emit8(o, w, state_get32(w, FIXBASE + i * RELOCATION_STRIDE) - 64)
+                emit8(o, w, ((get(w, FIXBASE + i * RELOCATION_STRIDE + 8) + symbol_base) << 32) | 4)
                 emit8(o, w, 18446744073709551612)
             i = i + 1
     return 0

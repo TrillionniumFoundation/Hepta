@@ -17,6 +17,7 @@ import threading
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+from tests.test_hia_module_compiler_v9_producer import capture_source_roster
 
 from hepta import hia_module_compiler_v9_generation_json_producer as policy
 from hepta import hia_module_core_json_intake as intake
@@ -283,12 +284,27 @@ class SelectionAndPathTests(unittest.TestCase):
             self.assertFalse(args.output.exists())
 
     def test_actual_shared_roster_contains_both_json_sources_and_new_controls(self):
-        raw, captures = policy.capture_sources();files = policy.decode(raw)["files"]
-        for path in [spec[1] for spec in policy.ROLES.values()] + [policy.BUILDER,
-                "hepta/hia_module_core_json_intake.py", "hepta/hia_module_compiler_v9_generation_json_producer.py",
-                "tests/test_hia_module_compiler_v9_generation_json.py", "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md"]:
-            self.assertEqual(files[path]["sha256"], policy.digest((policy.ROOT / path).read_bytes()))
-        self.assertTrue(captures)
+        value, captures = capture_source_roster(self, policy.module, extra=policy.generation.SOURCE_EXTRA)
+        files = value["files"]
+        required = {spec[1] for spec in policy.ROLES.values()} | {policy.BUILDER,
+            "hepta/hia_module_core_json_intake.py", "hepta/hia_module_compiler_v9_generation_json_producer.py",
+            "tests/test_hia_module_compiler_v9_generation_json.py", "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md",
+            "experiments/hia_compiler_modules_v9_generations/run_json_core_controls.py",
+            "experiments/hia_compiler_modules_v9_generations/run_json_core_worker_qualification.py"}
+        self.assertTrue(required <= set(files))
+        for name in sorted(required):
+            self.assertEqual(files[name]["sha256"], policy.digest((policy.ROOT / name).read_bytes()))
+        self.assertEqual(len(captures), len(files))
+
+    def test_frozen_json_profile_refuses_the_new_capacity_compiler_source(self):
+        source = policy.module._read(policy.ROOT / "examples/hia_bootstrap/selfhost.hepta",
+                                     policy.module.SOURCE_FILE_LIMIT)
+        self.assertNotEqual(policy.digest(source.raw), policy.module.SOURCE_SHA)
+        with self.assertRaises(policy.module.SelfhostBuildRejected) as caught:
+            policy.capture_sources()
+        self.assertEqual(caught.exception.code, "E_HIA_MODULE_V9_INSTALLATION")
+        self.assertEqual(str(caught.exception), "E_HIA_MODULE_V9_INSTALLATION: "
+            "this explicit profile requires its complete current v9 compiler source")
 
 
 class RequestProgramReaderTests(unittest.TestCase):

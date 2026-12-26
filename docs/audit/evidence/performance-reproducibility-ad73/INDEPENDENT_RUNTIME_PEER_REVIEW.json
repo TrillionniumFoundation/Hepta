@@ -1,0 +1,139 @@
+{
+  "candidate_base": "ad73e2a6e6eedeb0f23d7fa95ef61e0455cf236c",
+  "documentation_and_evidence_files": [
+    {
+      "bytes": 3921,
+      "path": "docs/HIA_RELEASE_PARITY_OBSERVATIONS.md",
+      "sha256": "bbc8448cd88dda66e38e91459d176edc921dc8b57025e79c13c42a3cfb63504a"
+    },
+    {
+      "bytes": 1660,
+      "path": "docs/audit/evidence/performance-reproducibility-ad73/INDEX.json",
+      "sha256": "fde3becc6fca5898dfdfb9e5b23f07719e6d291a306931cbedcbe301b02a7842"
+    },
+    {
+      "bytes": 2013,
+      "path": "docs/audit/evidence/performance-reproducibility-ad73/ORIGINAL_LOCAL_VALIDATION.json",
+      "sha256": "ccf3e07228d94dffb2dfce37cc607814a67ec802fec3153e8966ae63193eebcc"
+    },
+    {
+      "bytes": 2736,
+      "path": "docs/audit/evidence/performance-reproducibility-ad73/SOURCE_RESTORATION.json",
+      "sha256": "e15ab4d5cefe46729e9602cad42285241b8ec39e00c95ec6c57e54c372538901"
+    },
+    {
+      "bytes": 2651,
+      "path": "docs/audit/evidence/performance-reproducibility-ad73/assessment-tests.stderr.log",
+      "sha256": "1cfb145ef3525c657039ca708a48367ba8480bb2fdaed8832c2d69ddf1a2b705"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/audit/evidence/performance-reproducibility-ad73/assessment-tests.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "eight_original_function_asts_equal": [
+    {
+      "name": "require",
+      "original_file": "native_ndu.py"
+    },
+    {
+      "name": "protocol",
+      "original_file": "native_ndu.py"
+    },
+    {
+      "name": "percentile",
+      "original_file": "native_ndu.py"
+    },
+    {
+      "name": "summary",
+      "original_file": "native_ndu.py"
+    },
+    {
+      "name": "training_registration",
+      "original_file": "rust_pgo.py"
+    },
+    {
+      "name": "specification",
+      "original_file": "release.py"
+    },
+    {
+      "name": "_validate_release_registration",
+      "original_file": "release.py"
+    },
+    {
+      "name": "assess",
+      "original_file": "release.py"
+    }
+  ],
+  "existing_actual_log_sha256": "1cfb145ef3525c657039ca708a48367ba8480bb2fdaed8832c2d69ddf1a2b705",
+  "existing_actual_test_pass_count": 13,
+  "explicit_limits": [
+    "The existing 13-case result tests synthetic observations, not native execution, compiler refinement or performance advantage.",
+    "Schema-free miniature cohorts deliberately do not bind native batch work; their result exposes native_batch_work_identity_checked=false.",
+    "Formal registrations validate axes, work counts and registered PGO/initialization/timing metadata. Raw timing provenance, artifact identity and functional correctness remain independent evidence obligations, as the new documentation states.",
+    "The frozen 1.1 median and 1.2 p95/p99 caps admit bounded slowdown; passing them is not strict or universal superiority.",
+    "Source-contract registration, packaging and a complete new-head gate remain outside this limited restoration review."
+  ],
+  "findings": [],
+  "historical_source_commit": "3ea2548b4cf3c5a5d0d6cb82baa351e39a045f4b",
+  "native_benchmark_or_candidate_tests_reexecuted": false,
+  "old_llvm_or_high_level_product_backend_restored": false,
+  "original_ad73_test_methods": 0,
+  "original_five_test_class_ast_equal": true,
+  "performance_advantage_established": false,
+  "protocols": [
+    {
+      "bytes": 4860,
+      "git_blob": "eb12b2dd2c03448f61e550b8b28c08594a7a7091",
+      "path": "benchmarks/hia_native_ndu/PROTOCOL.json",
+      "sha256": "02bcffc318eb8fb2bc4ec8bfb37e8113108cc44f65d573c3b3035ea75a6002d3",
+      "unchanged_from_ad73": true
+    },
+    {
+      "bytes": 8575,
+      "git_blob": "5681c64ef05fade02c3df095517b0b58d2afde89",
+      "path": "benchmarks/hia_native_ndu/PREPARED_GATE_PROTOCOL.json",
+      "sha256": "d693e7329147d56a5fd95fadc8024edc4b6bf5ab3bb8d511ec829ba6f9ee5c9b",
+      "unchanged_from_ad73": true
+    },
+    {
+      "bytes": 3623,
+      "git_blob": "8ff954a504e40ef81622a9d5551d0790f21a1ebd",
+      "path": "benchmarks/hia_native_ndu/INITIALIZED_RELEASE_TIMING_PROTOCOL.json",
+      "sha256": "88169ffdaaed95f5ebc3ac0a9ac476b828f4c1f52f95dc899b488bac2b15ad07",
+      "unchanged_from_ad73": true
+    }
+  ],
+  "qualification_sha256": "ccf3e07228d94dffb2dfce37cc607814a67ec802fec3153e8966ae63193eebcc",
+  "restored_rust_git_blob": "8de8547ac37eb2a5ccb043022f428ce88ea4b3bb",
+  "review_bookkeeping_note": "An initial static directory-set assertion expected only the four original code paths. Six documentation/evidence paths appeared during review; they were subsequently read and their original evidence hashes verified. This was not a candidate test failure or a native execution.",
+  "reviewer": "runtime_platform",
+  "schema": "hia.audit.performance-reproducibility-independent-source-review.v1",
+  "source": {
+    "benchmarks/hia_native_ndu/kernel.rs": {
+      "bytes": 799,
+      "sha256": "f9aed417efe04fd4f5c66cea9bee04ebed3b69cfe7ff4c28332f9ebb537e1784"
+    },
+    "tests/test_hia_release_parity_assessment.py": {
+      "bytes": 7238,
+      "sha256": "141f58872954c3e122bc3d97ebde5ac0a2d1c0d8cba124e1cca92ee19e79b427"
+    },
+    "tests/test_hia_release_parity_tail_gate.py": {
+      "bytes": 3856,
+      "sha256": "8225b0e932ae3122528daed7e3cd4d8697b08bab174d3b3ab29955b9de604046"
+    },
+    "tools/hia_release_parity_assessment.py": {
+      "bytes": 13311,
+      "sha256": "ae2d17e82670c0e2013076085e39d82c190c895c953ef11d96f36449673ec333"
+    }
+  },
+  "standard_library_imports_only": [
+    "__future__",
+    "json",
+    "math",
+    "pathlib",
+    "statistics"
+  ],
+  "status": "PASS_SCOPED_STATIC_AND_EXISTING_THIRTEEN_TEST_ORIGINALS"
+}
