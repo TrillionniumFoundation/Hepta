@@ -1585,7 +1585,11 @@ class HIAAgentService:
             if self.hosted_scalar is not None:
                 self.hosted_scalar.admit(baseline)
             baseline_sha = baseline.sha256
-        sampled = _now()
+        # The public frozen instant and durable budget origin are one sample.
+        # Publication and journal costs must not restart the context clock.
+        sampled_ns = time.time_ns()
+        sampled = datetime.fromtimestamp(sampled_ns // 1_000_000_000, timezone.utc).replace(
+            microsecond=(sampled_ns // 1_000) % 1_000_000).isoformat()
         record = {"schema": "hepta.hia.agent.context.v1", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "compiler_profile": args["compiler_profile"],
             "target_profile": args["target_profile"], "baseline_program": args["baseline_program"],
@@ -1614,7 +1618,7 @@ class HIAAgentService:
         manifest = self.store.json(record, "context")
         context = {"id": "ctx-" + uuid.uuid4().hex, "sha256": manifest["sha256"]}
         self.store.db.execute("INSERT INTO contexts VALUES (?,?,?,?,0)",
-            (context["id"], context["sha256"], wire(manifest).decode(), str(time.time_ns())))
+            (context["id"], context["sha256"], wire(manifest).decode(), str(sampled_ns)))
         self.store.execution_budgets.create(context["id"])
         return {"context": context, "manifest": manifest, "sampled_at": sampled,
             "compiler_profile": args["compiler_profile"], "target_profile": args["target_profile"],

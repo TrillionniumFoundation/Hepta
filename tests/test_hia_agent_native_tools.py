@@ -7,7 +7,7 @@ claim, an unrelated artifact, or an unbounded input domain.
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import datetime
+from datetime import datetime, timezone
 from hashlib import sha256
 import builtins
 import json
@@ -92,6 +92,61 @@ class ArtifactContractTests(AgentToolCase):
         self.assertEqual(support["limits"]["tail_self_call_additional_frames"], 0)
         backend = self.client.result("hia_describe", {"section": "backend"})
         self.assertIn(self.service.resources["self_hosting_core_support"], backend["resources"])
+
+    def test_context_publication_cannot_restart_the_frozen_budget_clock(self):
+        from hepta import hia_agent_service as service_module
+        from hepta.hia_agent_store import AgentRejected
+
+        seconds, microseconds = 1_798_243_200, 123456
+        sampled_ns = seconds * 1_000_000_000 + microseconds * 1_000
+        publication_ns = 25_000_000
+
+        class Clock:
+            current_ns = sampled_ns
+
+            def time_ns(self):
+                return self.current_ns
+
+            def __getattr__(self, name):
+                # Only the service wall sample is controlled. Real monotonic
+                # timing, SQLite and immutable artifact publication still run.
+                return getattr(time, name)
+
+        class FrozenDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls.fromtimestamp(seconds, tz).replace(microsecond=microseconds)
+
+        clock, publications = Clock(), []
+        original_json = self.service.store.json
+
+        def publish(value, kind, metadata=None):
+            if kind == "context":
+                publications.append(clock.current_ns)
+                # Deterministic publication cost, without a scheduling sleep.
+                # The original writer, fsyncs and SQL effects are retained.
+                clock.current_ns += publication_ns
+            return original_json(value, kind, metadata)
+
+        with patch.object(service_module, "time", clock), \
+             patch.object(service_module, "datetime", FrozenDateTime), \
+             patch.object(self.service.store, "json", side_effect=publish):
+            frozen = self.session.freeze(exhaustive_u8_workload(),
+                budget={"max_total_wall_ms": 20, "max_native_wall_ms": 10})
+            self.assertEqual(publications, [sampled_ns])
+            row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
+                (frozen["context"]["id"],)).fetchone()
+            self.assertEqual(int(row["created_ns"]), sampled_ns)
+            expected = datetime.fromtimestamp(seconds, timezone.utc).replace(
+                microsecond=microseconds).isoformat()
+            self.assertEqual(frozen["sampled_at"], expected)
+            record, _ = self.service.store.get_json(frozen["manifest"], kind="context")
+            self.assertEqual(record["sampled_at"], expected)
+            context = self.service._context(frozen["context"])
+            self.assertEqual(self.service._remaining_ms(context), 0)
+            with self.assertRaises(AgentRejected) as expired:
+                self.service._budget(context)
+            self.assertEqual(expired.exception.code, "E_HIA_BUDGET")
 
     def test_utf8_pagination_preserves_bytes_and_rejects_cross_artifact_cursor(self):
         content = "x" * 511 + "雪🧪" * 1200 + "end"
