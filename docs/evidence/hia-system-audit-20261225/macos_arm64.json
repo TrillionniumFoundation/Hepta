@@ -1,0 +1,111 @@
+{
+  "schema": "hepta.audit.macos-scalar-observation.v1",
+  "observed_date": "2026-12-25",
+  "status": "PASS",
+  "mode": "macos-arm64-scalar-object-hosted",
+  "source": {
+    "commit": "62649f3b05e84ef1309837de52958ca6df8fb923",
+    "manifest_sha256": "de67eba074fb1ac17a0546be483b9adf52a0014cc62ba23de6f1da87a9b0df80",
+    "tracked_files": 4456,
+    "tree": "189b18b3532ac745743e4deed2d560ec10250f27",
+    "stable_before_after": true
+  },
+  "shared_fixture_bundle_sha256": "5b3ac1d15b563571f528ff29b36064d249ab466548b3a950677ab45f58abba50",
+  "host": {
+    "system": "Darwin",
+    "kernel_release": "25.6.0",
+    "machine": "arm64",
+    "cpu": "Apple M5",
+    "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+    "python_binary_sha256": "cebfcc4ac431ff7a2179bc6eff7e5c6bdae48b564eeab2d504bef6173a2cfc13",
+    "compiler_version": "Apple clang version 21.0.0 (clang-2100.5.3.3)"
+  },
+  "qualification": {
+    "external_budget_seconds": 180,
+    "external_wall_seconds": 3.7726586250355467,
+    "exit_code": 0,
+    "all_expected_results": true,
+    "cases": 868,
+    "fp_simd_registers_observed": false,
+    "mac_actual_loaded_bytes_equal_before_after": true,
+    "mac_integer_abi_observed": true,
+    "mac_loaded_mapping_permissions_observed": true,
+    "mac_mapping_observation": {
+      "api": "mach_vm_region: VM_REGION_BASIC_INFO_64 and VM_REGION_EXTENDED_INFO",
+      "basic_shared_false": true,
+      "complete_function_ranges": true,
+      "current_read_execute_nonwritable": true,
+      "extended_share_mode_scope": "Darwin backing-object/page sharing fact; recorded in each phase",
+      "inheritance": "VM_INHERIT_COPY",
+      "linux_proc_maps_private_equivalence_claimed": false,
+      "maximum_protection_can_include_write": false,
+      "physical_page_exclusivity_proved": false,
+      "region_identity_equal_before_after": true,
+      "region_identity_fields": [
+        "function_address",
+        "image_base",
+        "region_start",
+        "region_size",
+        "protection",
+        "max_protection",
+        "basic_shared",
+        "inheritance",
+        "object_offset"
+      ]
+    },
+    "mac_observed_registers": [
+      "x0",
+      "x18",
+      "x19",
+      "x20",
+      "x21",
+      "x22",
+      "x23",
+      "x24",
+      "x25",
+      "x26",
+      "x27",
+      "x28",
+      "x29",
+      "sp"
+    ],
+    "programs": 11,
+    "whole_abi_formally_proved": false
+  },
+  "process": {
+    "state": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true
+  },
+  "evidence": {
+    "original_archive_sha256": "737379b3eb62d9e05b4c467af8ae01d5510002945bb80bb3141ed5e1bd96c334",
+    "original_archive_bytes": 681187,
+    "terminal_sha256": "23dd0162bb976276a277be2ab6c688218d4aeaa92ffc19d201bc2381b811b268",
+    "qualification_summary_sha256": "631962ff777779d2ba7a3ba0dee4eed2b991400b87390925f7c3de634afe2c33",
+    "stdout_sha256": "7853d16e80af922de7295fc154d42fce5a993edc126422065d58b998e6daf185",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "public_summary_is_complete_original_archive": false
+  },
+  "scope": {
+    "physical_macos_arm64_cpu_observed": true,
+    "hosted_python_object_producer": true,
+    "installed_mcp_producer_qualified": false,
+    "full_backend_self_hosted": false,
+    "formal_refinement_proved": false,
+    "whole_language_qualified": false,
+    "whole_release_qualified": false,
+    "lan_installation_recovery_qualified": false,
+    "ios_qualified": false,
+    "benchmark": false,
+    "universal_performance_rank": false,
+    "absolute_safety_claim": false
+  },
+  "source_transfer": {
+    "initial_github_fetch": "FAILED: original 120-second source-fetch timeout; retained as transport failure",
+    "subsequent_existing_lan_ssh_read": "SUCCESS: exact shallow source commit; verified complete tracked bytes and modes",
+    "initial_partial_upload_aborted": true
+  }
+}

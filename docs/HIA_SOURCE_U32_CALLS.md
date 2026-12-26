@@ -113,8 +113,11 @@ is refused at the fifth obligation. The existing read-only
 `tools/check_hia_safe_core.py` accepts the explicit u32 layout and retains all
 three pinned inputs and every query. No generated HIA program was executed in
 this production/proof run; the instruction witness is a separate normal CPU
-control. Live loading, actual HIA ABI consumption, Agent/MCP selection, leases
-and owner replay need their own explicit integration and qualification.
+control. The separate [u32 live-binding interface](HIA_SOURCE_U32_CALLS_LOADED.md)
+now revalidates these original artifacts, binds their complete live executable
+bytes, and observes the mapping before and after actual u32 ABI calls.
+Agent/MCP selection, leases and owner replay still need their own integration
+and qualification.
 
 The trusted independent Python Core/x86/ELF models, identified Z3, conforming
 loader and caller stack remain assumptions. This is a bounded model refinement,

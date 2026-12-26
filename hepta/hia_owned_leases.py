@@ -400,6 +400,8 @@ class OwnedSlotLeases:
         acquisition before fencing it. A missing or replaced owner is UNKNOWN
         to the caller, never a newly created empty cleanup success.
         """
+        if type(expected_acquisitions) is not dict:
+            reject("E_HIA_OWNED_LEASE_ARGUMENT", "expected acquisitions must be a fixed mapping")
         view = cls.__new__(cls)
         view.service, view.store = service, service.store
         view.owner = _identifier(owner, "owner")

@@ -292,6 +292,36 @@ An unimplemented machine-plan profile returns `unsupported`. It must not accept
 raw unchecked machine bytes as an optimization plan. Direct backend integration
 can begin with canonical lowering while the machine-plan checker is developed.
 
+### First evaluation with the direct backend
+
+This recipe applies to the ordinary direct-backend profile when discovery
+advertises shared evaluation. Compile-only and delivery-only selections keep
+their own restrictions. It follows `scripted_loop` in
+`tools/hia_agent_native_qualification.py`:
+
+1. If no admitted baseline Core is retained, freeze a bootstrap context with
+   `baseline_program=null`, import the baseline, and retain its issued Core
+   reference.
+2. Freeze one evaluation context with `baseline_program` set to that baseline
+   Core and the retained workload, objective and explicit budget.
+3. Import or patch the candidate in the evaluation context. Verify the baseline
+   and candidate Core separately under this same context. Bind any
+   `behavior_equivalence` claim to the exact baseline Core.
+4. Emit both programs with `output_kind=shared` under this same context, using
+   their same-context receipts. Verify the actual candidate encoding against
+   its emitted native artifact and build receipt; request independent native
+   refinement only when the discovered profile supports it.
+5. Call `hia_evaluate` with this context, both resulting native artifacts, the
+   candidate build receipt and the required same-context verification receipts.
+
+Matching bytes or digests do not make native artifacts or receipts transferable
+between contexts. A baseline imported during bootstrap is verified and emitted
+again under the evaluation context. After an explicit expired-context refusal,
+retain that attempt, freeze a fresh context with the same requested budgets,
+and verify and emit both programs again before evaluation. An observation
+timeout still requires recovery of the original operation; it does not
+authorize a replacement evaluation. Evaluation does not adopt the candidate.
+
 ## 7. Verification and diagnostics
 
 Verification results are separate records for:
