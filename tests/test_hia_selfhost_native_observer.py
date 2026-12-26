@@ -181,6 +181,20 @@ class NativeObserverTests(unittest.TestCase):
             with self.assertRaises(ValueError):frame(*values)
 
 
+    def test_disposable_compiler_observation_keeps_fixed_layout_and_full_capture(self):
+        import tools.qualify_hia_selfhost as q
+        source = q.SAMPLE.read_bytes()
+        path, receipt = q.compile_stage(self.root, "default-child-fixed-observation",
+                                       self.compiler, source,
+                                       compiler_function_observation=True)
+        self.assertTrue(path.is_file())
+        self.assertEqual(receipt["status"], "returned")
+        self.assertTrue(receipt["source_unchanged"])
+        self.assertIn("compiler_function_observation", receipt)
+        self.assertEqual(receipt["produced_bytes"], len(path.read_bytes()))
+        self.assertEqual(receipt["produced_sha256"], q.digest(path.read_bytes()))
+
+
 class NativeObserverFrameSourceTests(unittest.TestCase):
     """Wire and prelaunch controls; no native image is executed here."""
 
@@ -509,6 +523,135 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
                     child.assert_called_once()
                     self.assertFalse((root / (current["label"] + ".receipt.json")).exists())
                     self.assertTrue((root / (current["label"] + ".request.json")).is_file())
+
+
+
+class IndependentObserverReferenceAdmissionTests(unittest.TestCase):
+    @staticmethod
+    def scalar(value=17):
+        return (f"hia-asm.v1 hepta.hia.program.v8 observed\n"
+                f"fn reference_entry() -> (u32) effects() entry(b0)\n"
+                f"block b0()\n  result:u32 = const() {{\"value\":{value}}}\n"
+                f"  ret(result)\nend\n").encode()
+
+    def test_every_window_keeps_original_bytes_result_and_one_fresh_vm_admission(self):
+        from unittest.mock import patch
+        import hepta.hia_agent_assembly as assembly
+        import hepta.hia_program_runtime as runtime
+        from hepta.hia_program import execute_program
+        from tools import hia_selfhost_native_observer as observer
+        with patch.object(runtime, "verify_program", wraps=runtime.verify_program) as vm, \
+                patch.object(assembly, "verify_program", wraps=assembly.verify_program) as front:
+            actual = observer.independent_reference()
+        self.assertEqual(vm.call_count, len(actual["vm_windows"]))
+        self.assertEqual(front.call_count, 0)
+        self.assertEqual(len({id(call.args[0]) for call in vm.call_args_list}),
+                         len(actual["vm_windows"]))
+        for window in actual["vm_windows"]:
+            self.assertEqual(window["vm_core_sha256"], window["result"]["program_sha256"])
+        def original(source):
+            return execute_program(assembly.assemble_program(source), "reference_entry", [])
+        with patch.object(observer, "_execute_reference_window", side_effect=original):
+            expected = observer.independent_reference()
+        self.assertEqual(actual, expected)
+
+    def test_first_middle_and_last_mismatched_elf_byte_still_refused(self):
+        from unittest.mock import patch
+        from tools.generate_hia_native_observer import reference_image
+        from tools import hia_selfhost_native_observer as observer
+        image = reference_image()
+        for index in (0, len(image)//2, len(image)-1):
+            changed = bytearray(image); changed[index] ^= 1
+            with self.subTest(byte=index), \
+                    patch("tools.generate_hia_native_observer.reference_image", return_value=bytes(changed)):
+                with self.assertRaisesRegex(AssertionError, "exact observer ELF window"):
+                    observer.independent_reference()
+
+    def test_syntax_and_core_refusals_keep_public_assembler_diagnostic(self):
+        from hepta.hia_agent_assembly import assemble_program, HIAAssemblyRejected
+        from tools.hia_selfhost_native_observer import _execute_reference_window
+        bad_core = self.scalar().replace(b"ret(result)", b"ret(missing)")
+        for source in (b"not assembly\n", bad_core):
+            with self.subTest(source=source):
+                failures = []
+                for call in (assemble_program, _execute_reference_window):
+                    with self.assertRaises(HIAAssemblyRejected) as caught:
+                        call(source)
+                    failures.append(caught.exception)
+                for key in ("code", "phase", "location", "source_name", "related_values"):
+                    self.assertEqual(getattr(failures[0], key, None),
+                                     getattr(failures[1], key, None), key)
+                self.assertEqual(str(failures[0]), str(failures[1]))
+
+    def test_explicit_frontend_keeps_original_selection_and_refusal(self):
+        from unittest.mock import patch
+        from hepta.hia_agent_assembly import assemble_program
+        from tools.hia_selfhost_native_observer import _execute_reference_window
+        source = self.scalar()
+        checked = assemble_program(source)
+        with patch("hepta.hia_agent_assembly._native_assembly_selection", return_value=object()), \
+                patch("hepta.hia_agent_assembly.assemble_program", return_value=checked) as selected, \
+                patch("tools.hia_selfhost_references._execute_reference_assembly",
+                      side_effect=AssertionError("selected frontend bypassed")):
+            self.assertEqual(_execute_reference_window(source)["values"], [17])
+        selected.assert_called_once_with(source)
+        with patch("hepta.hia_agent_assembly._native_assembly_selection",
+                   side_effect=ValueError("selected frontend refused")), \
+                patch("tools.hia_selfhost_references._execute_reference_assembly") as construction:
+            with self.assertRaisesRegex(ValueError, "selected frontend refused"):
+                _execute_reference_window(source)
+        construction.assert_not_called()
+
+    def test_each_call_reconstructs_and_admits_changed_source(self):
+        from unittest.mock import patch
+        import hepta.hia_program_runtime as runtime
+        from tools.hia_selfhost_native_observer import _execute_reference_window
+        with patch.object(runtime, "verify_program", wraps=runtime.verify_program) as admission:
+            first = _execute_reference_window(self.scalar(17))
+            second = _execute_reference_window(self.scalar(29))
+        self.assertEqual(first["values"], [17])
+        self.assertEqual(second["values"], [29])
+        self.assertNotEqual(first["program_sha256"], second["program_sha256"])
+        self.assertEqual(admission.call_count, 2)
+        self.assertIsNot(admission.call_args_list[0].args[0],
+                         admission.call_args_list[1].args[0])
+
+
+
+class DisposableLoaderPathTests(unittest.TestCase):
+    def test_exact_bytes_text_and_path_normalization_are_preserved(self):
+        from tools import hia_selfhost_child as loader
+        with tempfile.TemporaryDirectory(prefix="hia-child-path-") as directory:
+            root = Path(directory)
+            raw = b"all-bytes\0\xff\n"
+            path = root / "bytes"
+            path.write_bytes(raw)
+            for spelling in (str(path), str(root) + "/./bytes",
+                             str(root) + "//bytes", str(path) + "/", path):
+                self.assertEqual(loader._read_bytes(spelling), Path(spelling).read_bytes())
+            text = root / "text"
+            text.write_text("Ω\nline\r\n", encoding="utf-8")
+            self.assertEqual(loader._read_text(str(text)), text.read_text())
+            for spelling in (str(root / "new"), root / "new-path"):
+                self.assertEqual(loader._write_bytes(spelling, memoryview(raw)), len(raw))
+                self.assertEqual(Path(spelling).read_bytes(), raw)
+
+    def test_nonstrings_never_become_fds_and_bad_write_keeps_old_bytes(self):
+        from unittest.mock import patch
+        from tools import hia_selfhost_child as loader
+        for value in (0, 1, True, None, b"/tmp/not-a-path"):
+            for function, tail in ((loader._read_bytes, ()), (loader._read_text, ()),
+                                   (loader._write_bytes, (b"x",))):
+                with self.subTest(value=repr(value), helper=function.__name__), \
+                     patch("builtins.open", side_effect=AssertionError("opened rejected path")), \
+                     self.assertRaises(TypeError):
+                    function(value, *tail)
+        with tempfile.TemporaryDirectory(prefix="hia-child-write-") as directory:
+            path = Path(directory) / "retained"
+            path.write_bytes(b"retained")
+            with self.assertRaises(TypeError):
+                loader._write_bytes(str(path), object())
+            self.assertEqual(path.read_bytes(), b"retained")
 
 
 if __name__=='__main__':

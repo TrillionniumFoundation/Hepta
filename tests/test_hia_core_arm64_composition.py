@@ -55,6 +55,28 @@ def canonical(value):
                       ensure_ascii=False, allow_nan=False).encode()
 
 
+def restore_pre_word64_validation(case, actual):
+    """Invert only the three declarations added by the word64 proof profile."""
+    actual = deepcopy(actual)
+    if actual["name"] != "hia_verify":
+        return actual
+    outer = actual["outputSchema"]["properties"]["result"]
+    legacy = outer["allOf"][0]["else"]
+    default = legacy["allOf"][0]["else"]
+    method = "independent_borrowed_word64_supplied_elf_validation"
+    for result in (outer, legacy, default):
+        methods = result["properties"]["checks"]["items"]["properties"]["checker"]["properties"]["method"]["enum"]
+        case.assertEqual(methods.count(method), 1)
+        index = methods.index(method)
+        case.assertEqual(methods[index - 1:index + 2], [
+            "independent_scalar_call_supplied_elf_validation",
+            method,
+            "independent_scalar_call_core_equivalence",
+        ])
+        methods.pop(index)
+    return actual
+
+
 def restore_pre_migration_candidate(case, actual):
     # Remove only the three exact hosted migration declarations. The
     # entire previous candidate remains bound after this inverse.
@@ -374,6 +396,9 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
 
     def test_migration_inverse_preserves_the_complete_prior_catalog(self):
         document, _ = catalog()
+        document = deepcopy(document)
+        document["tools"] = [restore_pre_word64_validation(self, tool)
+                             for tool in document["tools"]]
         restored = deepcopy(document)
         restored["tools"] = [restore_pre_migration_candidate(self, tool)
                              for tool in document["tools"]]
@@ -384,6 +409,46 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
         for current, previous in zip(document["tools"], restored["tools"], strict=True):
             if current["name"] != "hia_candidate":
                 self.assertEqual(canonical(current), canonical(previous))
+
+
+    def test_word64_inverse_preserves_the_complete_pre_word64_catalog(self):
+        document, _ = catalog()
+        original = canonical(document)
+        restored = deepcopy(document)
+        restored["tools"] = [restore_pre_word64_validation(self, tool)
+                             for tool in document["tools"]]
+        # Exact catalog from the parent of the declared word64 extension:
+        # 85274f6b439d49bb266f4c334a414f9146f9eaf9.
+        raw = (json.dumps(restored, ensure_ascii=False, indent=2) + "\n").encode()
+        self.assertEqual(len(raw), 458481)
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "26e19764ac8878faf97c5f901fa6b0265db436266a09243a3d917ba1a403f493")
+        self.assertEqual(canonical(document), original)
+        for current, previous in zip(document["tools"], restored["tools"], strict=True):
+            if current["name"] != "hia_verify":
+                self.assertEqual(canonical(current), canonical(previous))
+
+    def test_word64_inverse_refuses_missing_duplicate_or_misplaced_declarations(self):
+        document, _ = catalog()
+        original = next(tool for tool in document["tools"] if tool["name"] == "hia_verify")
+        method = "independent_borrowed_word64_supplied_elf_validation"
+        for projection in range(3):
+            for change in ("missing", "duplicate", "misplaced"):
+                tool = deepcopy(original)
+                result = tool["outputSchema"]["properties"]["result"]
+                for _ in range(projection):
+                    result = result["allOf"][0]["else"]
+                methods = result["properties"]["checks"]["items"]["properties"]["checker"]["properties"]["method"]["enum"]
+                index = methods.index(method)
+                if change == "missing":
+                    methods.pop(index)
+                elif change == "duplicate":
+                    methods.insert(index, method)
+                else:
+                    methods.insert(0, methods.pop(index))
+                with self.subTest(projection=projection, change=change):
+                    with self.assertRaises(AssertionError):
+                        restore_pre_word64_validation(self, tool)
 
     def test_migration_inverse_refuses_new_and_preexisting_schema_drift(self):
         document, _ = catalog()

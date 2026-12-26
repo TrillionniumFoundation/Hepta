@@ -1218,6 +1218,15 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+def _source_relative_path(path, root):
+    """Spell an enumerated child lexically; never cache or resolve membership."""
+    prefix, parts = root.parts, path.parts
+    if parts[:len(prefix)] != prefix:
+        # Preserve pathlib's rejection for a caller outside the declared root.
+        return path.relative_to(root).as_posix()
+    return "/".join(parts[len(prefix):]) or "."
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1229,12 +1238,12 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    current_module_sources = {path.relative_to(root).as_posix()
+    current_module_sources = {_source_relative_path(path, root)
         for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
     return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
-        p.relative_to(root).as_posix() for p in rust_sources
+        _source_relative_path(p, root) for p in rust_sources
     } | {
-        (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
+        _source_relative_path(shadow / name, root) for name in ("Cargo.toml", "Cargo.lock")
     }))
 
 
@@ -1243,7 +1252,7 @@ def _source_paths(root):
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
     return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
+        _source_relative_path(p, root) for p in (root / "hepta").rglob("*.py")
     })
 
 

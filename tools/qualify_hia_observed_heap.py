@@ -286,11 +286,14 @@ def _counted_memory_witness_dag(raw, model_sources, original, dependencies):
 
 def _check_counted_resource_case(kernel_modules, path):
     started = time.monotonic()
-    raw = path.read_bytes()
-    boundaries, dependencies = _counted_resource_dag(raw, kernel_modules.model_sources)
-    return kernel_modules.check_dag_case(
-        path, boundaries=boundaries, dependencies=dependencies,
-        case_started=started, expected_source=raw)
+    with modules._case_planning():
+        raw = path.read_bytes()
+        boundaries, dependencies = _counted_resource_dag(raw, kernel_modules.model_sources)
+        boundaries, dependencies = modules.refine_declaration_dag(
+            raw, kernel_modules.model_sources, boundaries, dependencies)
+        return kernel_modules.check_dag_case(
+            path, boundaries=boundaries, dependencies=dependencies,
+            case_started=started, expected_source=raw)
 
 
 def qualify(lean, output, sources, retained, *, retain_bytes, retain_json, dependencies,

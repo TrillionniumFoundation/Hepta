@@ -127,6 +127,8 @@ def _reference_hia_main(argv=None):
                                  help=BUILD_TARGET_HELP)
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
+            command.add_argument("--machine-plan",
+                                 help="Explicit layout-only JSON plan for hosted aarch64-direct")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
         if action=="edit-query":
             command.add_argument("--function", required=True)
@@ -144,6 +146,8 @@ def _reference_hia_main(argv=None):
             parser.error("--backend " + args.backend + " requires --selfhost-manifest and --selfhost-manifest-sha256")
         if args.backend not in PINNED_BUILD_BACKENDS and any(value is not None for value in selected):
             parser.error("native compiler options require --backend selfhost or complete-pipeline-source-object")
+        if args.machine_plan is not None and args.backend != "aarch64-direct":
+            parser.error("--machine-plan requires the explicit hosted --backend aarch64-direct")
     try:
         if args.hia_action == "build":
             from .hia_core_api import _validate_build_selection
@@ -233,10 +237,18 @@ def _reference_hia_main(argv=None):
             return 0
         if args.hia_action == 'build':
             from .hia_core_api import build_core
+            options = {}
+            if args.machine_plan is not None:
+                from .hia_machine_plan_aarch64 import MAX_PLAN_BYTES
+                plan = decode_json(read_bounded(args.machine_plan, limit=MAX_PLAN_BYTES))
+                if type(plan) is not dict:
+                    raise ValueError("--machine-plan requires a JSON object")
+                options["machine_plan"] = plan
             result = build_core(program, args.output, backend=args.backend,
                 kind=args.kind, target=args.target,
                 linker="cc" if args.backend == "native" else None,
-                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
+                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
+                **options)
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':

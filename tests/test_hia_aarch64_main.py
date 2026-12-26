@@ -638,13 +638,207 @@ class AArch64MachinePlanTests(unittest.TestCase):
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")
-        self.assertIsNone(descriptor["cli_option"])
+        self.assertEqual(descriptor["cli_option"], "--machine-plan")
+        self.assertEqual(descriptor["cli_owner"], "hosted-python")
+        self.assertFalse(descriptor["native_cli_supported"])
+        self.assertFalse(descriptor["native_cli_fallback"])
         self.assertIsNone(descriptor["default"])
         self.assertFalse(descriptor["register_assignment"])
         descriptor["schemas"].clear()
         self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
 
 
+
+
+
+class AArch64HostedMachinePlanCliTests(unittest.TestCase):
+    """Hosted argument wiring only; no selected owner or native execution."""
+
+    def setUp(self):
+        import os
+        clean = {name: value for name, value in os.environ.items()
+                 if not name.startswith("HEPTA_HIA_")}
+        environment = patch.dict(os.environ, clean, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+        self.document = json.loads(BASELINE.read_bytes())["rows"][-1]["document"]
+        self.checked = verify_program(self.document)
+
+    @staticmethod
+    def _cli(arguments):
+        import contextlib
+        import io
+        from hepta.cli import hia_main
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = hia_main(arguments)
+        return code, json.loads(stdout.getvalue()), stderr.getvalue()
+
+    @staticmethod
+    def _arguments(source, output, plan=None, *, backend="aarch64-direct", target=TARGET):
+        arguments = ["build", str(source), "--backend", backend,
+                     "--target", target, "--output", str(output)]
+        if plan is not None:
+            arguments.extend(["--machine-plan", str(plan)])
+        return arguments
+
+    def test_explicit_cli_plan_binds_the_actual_sdk_object_plan_and_layout(self):
+        plan = plan_for(self.checked)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source, plan_path = root / "core.json", root / "plan.json"
+            source.write_text(json.dumps(self.document))
+            plan_path.write_bytes(canonical(plan))
+            cli_output, sdk_output = root / "cli.o", root / "sdk.o"
+            with patch("subprocess.Popen",
+                       side_effect=AssertionError("hosted object started an external process")):
+                code, receipt, stderr = self._cli(self._arguments(source, cli_output, plan_path))
+                expected = build_core(self.document, sdk_output, backend="aarch64-direct",
+                                      target=TARGET, machine_plan=plan)
+            self.assertEqual((code, stderr), (0, ""))
+            self.assertEqual(cli_output.read_bytes(), sdk_output.read_bytes())
+            self.assertEqual(receipt["machine_plan"], plan)
+            self.assertEqual(receipt["machine_plan_sha256"], sha256(canonical(plan)).hexdigest())
+            for field in ("core_sha256", "target", "machine_plan", "machine_plan_sha256",
+                          "machine_layout", "claims"):
+                self.assertEqual(receipt[field], expected[field])
+            self.assertFalse(receipt["claims"]["native_execution_qualified"])
+            self.assertFalse(receipt["claims"]["backend_refinement_proved"])
+
+    def test_cli_without_plan_preserves_the_original_default_object(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source, output = root / "core.json", root / "default.o"
+            source.write_text(json.dumps(self.document))
+            expected = emit_program_aarch64_direct(self.checked)
+            code, receipt, stderr = self._cli(self._arguments(source, output))
+            self.assertEqual((code, stderr), (0, ""))
+            self.assertEqual(output.read_bytes(), expected.object_bytes)
+            self.assertIsNone(receipt.get("machine_plan"))
+            self.assertIsNone(receipt.get("machine_plan_sha256"))
+
+    def test_plan_wire_is_bounded_strict_json_and_an_explicit_object(self):
+        from hepta.hia_machine_plan_aarch64 import MAX_PLAN_BYTES
+        valid = canonical(plan_for(self.checked))
+        payloads = (b"null", b"[]", b"{}", b"{",
+                    b'{"schema":"duplicate",' + valid[1:],
+                    valid + b" " * (MAX_PLAN_BYTES + 1))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source, plan_path, output = root / "core.json", root / "plan.json", root / "refused.o"
+            source.write_text(json.dumps(self.document))
+            for payload in payloads:
+                with self.subTest(bytes=len(payload)):
+                    plan_path.write_bytes(payload)
+                    with patch.object(_Emitter, "render",
+                                      side_effect=AssertionError("invalid plan reached emission")):
+                        code, _receipt, _stderr = self._cli(self._arguments(source, output, plan_path))
+                    self.assertEqual(code, 2)
+                    self.assertFalse(output.exists())
+
+    def test_plan_file_symlink_and_directory_refuse_without_publication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source, plan_path, output = root / "core.json", root / "plan.json", root / "refused.o"
+            source.write_text(json.dumps(self.document))
+            plan_path.write_bytes(canonical(plan_for(self.checked)))
+            alias = root / "plan-link.json"
+            alias.symlink_to(plan_path)
+            for candidate in (alias, root):
+                with self.subTest(path=candidate):
+                    code, _receipt, _stderr = self._cli(self._arguments(source, output, candidate))
+                    self.assertEqual(code, 2)
+                    self.assertFalse(output.exists())
+
+    def test_cli_plan_uses_the_original_target_core_and_layout_refusals(self):
+        changes = (
+            lambda plan: plan.update(core_sha256="0" * 64),
+            lambda plan: plan.update(target="aarch64-linux-android"),
+            lambda plan: plan.update(schema="hepta.hia.agent.machine-plan.v4"),
+            lambda plan: plan.update(scratch_registers={"x9": "x10"}),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source, plan_path, output = root / "core.json", root / "plan.json", root / "refused.o"
+            source.write_text(json.dumps(self.document))
+            for change in changes:
+                plan = plan_for(self.checked)
+                change(plan)
+                plan_path.write_text(json.dumps(plan))
+                with self.subTest(plan=plan), patch.object(
+                        _Emitter, "render", side_effect=AssertionError("invalid plan reached emission")):
+                    code, receipt, _stderr = self._cli(self._arguments(source, output, plan_path))
+                self.assertEqual(code, 2)
+                self.assertIn("E_HIA_AARCH64_MACHINE_PLAN", json.dumps(receipt))
+                self.assertFalse(output.exists())
+
+    def test_other_backends_refuse_plan_before_core_or_plan_file_reads(self):
+        from hepta.hia_core_api import BUILD_BACKENDS, PINNED_BUILD_BACKENDS
+        from hepta import cli
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for backend in BUILD_BACKENDS:
+                if backend == "aarch64-direct":
+                    continue
+                arguments = self._arguments(root / "absent-core", root / "refused.o",
+                                            root / "absent-plan", backend=backend)
+                if backend in PINNED_BUILD_BACKENDS:
+                    arguments.extend(["--selfhost-manifest", "inert",
+                                      "--selfhost-manifest-sha256", "0" * 64])
+                with self.subTest(backend=backend), patch.object(
+                        cli, "_admit_program_input",
+                        side_effect=AssertionError("unselected Core admission")) as admit, patch(
+                        "hepta.hia_program_tools.read_bounded",
+                        side_effect=AssertionError("unselected file read")) as read:
+                    with self.assertRaises(SystemExit) as refused:
+                        self._cli(arguments)
+                    self.assertEqual(refused.exception.code, 2)
+                    admit.assert_not_called()
+                    read.assert_not_called()
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_wrong_cli_target_and_selected_helper_refuse_before_file_reads(self):
+        import os
+        from hepta import cli
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            for target, selected in (("x86_64-unknown-linux-gnu", {}),
+                                     (TARGET, {"HEPTA_HIA_UNREVIEWED_MANIFEST": "selected"})):
+                with self.subTest(target=target, selected=selected), patch.dict(
+                        os.environ, selected), patch.object(
+                        cli, "_admit_program_input",
+                        side_effect=AssertionError("unselected Core admission")) as admit, patch(
+                        "hepta.hia_program_tools.read_bounded",
+                        side_effect=AssertionError("unselected file read")) as read:
+                    code, _receipt, _stderr = self._cli(self._arguments(
+                        root / "absent-core", root / "refused.o", root / "absent-plan",
+                        target=target))
+                    self.assertEqual(code, 2)
+                    admit.assert_not_called()
+                    read.assert_not_called()
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_selected_native_cli_keeps_original_dispatch_without_hosted_fallback(self):
+        import os
+        from unittest.mock import Mock
+        from hepta import cli
+        arguments = self._arguments("inert-core", "inert-output", "inert-plan")
+        declared = cli.agent_capabilities()["language_registry"]["build_profiles"][
+            "aarch64-direct"]["machine_plan"]
+        self.assertEqual(declared, build_profiles()["aarch64-direct"]["machine_plan"])
+        self.assertEqual(declared["cli_owner"], "hosted-python")
+        self.assertFalse(declared["native_cli_supported"])
+        self.assertFalse(declared["native_cli_fallback"])
+        runner = Mock()
+        runner.run.return_value = 2
+        with patch.dict(os.environ, {"HEPTA_HIA_CLI_MANIFEST": "inert-selection"}), patch(
+                "hepta.hia_cli_native.installed_cli", return_value=runner) as selected, patch.object(
+                cli, "_reference_hia_main",
+                side_effect=AssertionError("selected native CLI fell back to hosted")) as hosted:
+            self.assertEqual(cli.hia_main(arguments), 2)
+        selected.assert_called_once_with("inert-selection")
+        runner.run.assert_called_once_with(arguments, cli)
+        hosted.assert_not_called()
 
 
 class AArch64HostedOwnerSelectionTests(unittest.TestCase):

@@ -153,7 +153,9 @@ def build_profiles():
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
             "machine_plan": {
                 "schemas": [aarch64_plan.SCHEMA], "api_option": "machine_plan",
-                "cli_option": None, "default": None, "scope": "layout only",
+                "cli_option": "--machine-plan", "default": None, "scope": "layout only",
+                "cli_owner": "hosted-python", "native_cli_supported": False,
+                "native_cli_fallback": False,
                 "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
                 "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
                 "complete_function_and_block_permutations": True,

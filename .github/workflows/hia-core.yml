@@ -116,7 +116,12 @@ jobs:
           hia_runtime_catalog_checkout="$RUNNER_TEMP/hia-reviewed-runtime-catalog"
           test ! -e "$hia_runtime_catalog_checkout"
           git init "$hia_runtime_catalog_checkout"
-          git -C "$hia_runtime_catalog_checkout" fetch --depth=1 --no-tags https://github.com/TrillionniumFoundation/hepta-runtime.git 02c390876d4681ddfb90bb9dd6269bbf4e6f6419
+          # The catalog replay consumes only this pinned Git object.
+          git -C "$hia_runtime_catalog_checkout" remote add origin https://github.com/TrillionniumFoundation/hepta-runtime.git
+          git -C "$hia_runtime_catalog_checkout" config remote.origin.promisor true
+          git -C "$hia_runtime_catalog_checkout" config remote.origin.partialclonefilter blob:none
+          git -C "$hia_runtime_catalog_checkout" sparse-checkout set --no-cone /deploy/mcp_tool_contract.py
+          git -C "$hia_runtime_catalog_checkout" fetch --filter=blob:none --depth=1 --no-tags origin 02c390876d4681ddfb90bb9dd6269bbf4e6f6419
           git -C "$hia_runtime_catalog_checkout" checkout --detach FETCH_HEAD
           python -B - "$hia_runtime_catalog_checkout" <<'PY'
           from hashlib import sha256

@@ -346,11 +346,22 @@ def _bounded_detached_snapshot(root):
             return result
 
 
+def _reference_json_wire_unselected():
+    """Capture the default path; selected/native intake keeps its old bridge."""
+    import os
+    from .hia_native_helpers import current_core_json_intake
+    # Be conservative about all explicit HIA selections, including empty or
+    # unrelated selectors. This is a fresh choice, never a decoded-value cache.
+    return (current_core_json_intake() is None
+            and not any(name.startswith("HEPTA_HIA_") for name in os.environ))
+
+
 def _decode(value):
     if isinstance(value, VerifiedProgram):
         value = value.canonical_bytes
     try:
         caller_owned = type(value) in (dict, list)
+        reference_wire = False
         submitted_text = None
         if type(value) is bytes:
             if len(value) > MAX_BYTES:
@@ -363,15 +374,32 @@ def _decode(value):
             # graph. An optional HIA value arena does not bypass the canonical
             # v7/composite Core verifier or rewrite its semantic checks.
             try:
-                value = decode_hia_json(value, max_nodes=MAX_NODES, max_depth=MAX_DEPTH,
-                                        object_pairs_hook=_unique_pairs, parse_constant=_bad_constant)
+                if _reference_json_wire_unselected():
+                    from .hia_json_preflight import _preflight_hia_json_reference
+                    _preflight_hia_json_reference(value, max_nodes=MAX_NODES,
+                                                  max_depth=MAX_DEPTH)
+                    value = json.loads(value, object_pairs_hook=_unique_pairs,
+                                       parse_constant=_bad_constant)
+                    reference_wire = True
+                else:
+                    value = decode_hia_json(value, max_nodes=MAX_NODES, max_depth=MAX_DEPTH,
+                                            object_pairs_hook=_unique_pairs, parse_constant=_bad_constant)
             except OverflowError as exc:
                 raise HIAProgramRejected(
                     "program exceeds structural budget before JSON allocation",
                     "E_HIA_LIMIT") from exc
         if caller_owned:
             value = _bounded_detached_snapshot(value)
-        _structure(value)
+        # Only our own fresh Python JSON value graph can use its just-completed
+        # full reference scan here. It already counted every value/depth and
+        # rejected duplicate keys, floats, controls and isolated surrogates.
+        # Canonical UTF-8 cannot grow: whitespace/escape spellings shrink,
+        # key sorting preserves length, and integer normalization only removes
+        # the minus from -0. The input and final canonical byte caps remain.
+        # Caller-owned graphs and every selected/native decoder still take the
+        # original complete structure pass and canonical object bridge.
+        if not reference_wire:
+            _structure(value)
         raw = (selected_canonical_wire(submitted_text, max_nodes=MAX_NODES, max_depth=MAX_DEPTH)
                if submitted_text is not None else None)
         if raw is None:

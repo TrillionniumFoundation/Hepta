@@ -891,5 +891,1073 @@ class SharedOrganizationDeadline(unittest.TestCase):
                                       expected_source=raw+b" ")
             spawn.assert_not_called()
 
+
+class RefinedDeclarationOrganization(unittest.TestCase):
+    def plan(self, raw, unit_bytes=1):
+        boundaries, graph = replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, [0, len(raw)], [[]], unit_bytes=unit_bytes)
+        plan = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=boundaries)
+        ancestors = []
+        for row in graph:
+            complete = set(row)
+            for owner in row:
+                complete.update(ancestors[owner])
+            ancestors.append(complete)
+        return boundaries, graph, plan, ancestors
+
+    def source(self, declarations):
+        return MODEL + b"namespace HiaRefined\n" + declarations + (
+            b"end HiaRefined\n#print axioms HiaMiniBase.step_zero\n")
+
+    def unit(self, plan, marker):
+        found = [index for index, unit in enumerate(plan["units"]) if marker in unit["body"]]
+        self.assertEqual(len(found), 1)
+        return found[0]
+
+    def test_every_original_interval_model_and_final_query_is_retained(self):
+        raw = self.source(b"def left : Nat := 1\ndef right : Nat := 2\n"
+                          b"theorem together : left + right = 3 := rfl\n")
+        cuts, graph, plan, ancestors = self.plan(raw)
+        original = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        self.assertEqual(b"".join(raw[a:b] for a, b in zip(cuts, cuts[1:])), raw)
+        self.assertEqual(plan["models"], original["models"])
+        self.assertEqual(plan["queries"], original["queries"])
+        self.assertEqual(plan["source_sha256"], original["source_sha256"])
+        self.assertEqual(ancestors[-1], set(range(len(graph) - 1)))
+
+    def test_independent_definitions_and_their_actual_join_are_preserved(self):
+        raw = self.source(b"def left : Nat := 1\ndef right : Nat := 2\n"
+                          b"theorem together : left + right = 3 := rfl\n")
+        _, _, plan, ancestors = self.plan(raw)
+        left, right, join = (self.unit(plan, token) for token in
+                            (b"def left ", b"def right ", b"theorem together "))
+        self.assertNotIn(left, ancestors[right])
+        self.assertTrue({left, right} <= ancestors[join])
+
+    def test_qualified_references_and_ambiguous_short_names_keep_all_owners(self):
+        raw = MODEL + b"""namespace HiaLeft
+def duplicate : Nat := 1
+end HiaLeft
+namespace HiaRight
+def duplicate : Nat := 1
+end HiaRight
+namespace HiaRefined
+def chosen : Nat := HiaRight.duplicate
+end HiaRefined
+#print axioms HiaMiniBase.step_zero
+"""
+        _, _, plan, ancestors = self.plan(raw)
+        owners = {index for index, unit in enumerate(plan["units"])
+                  if b"def duplicate " in unit["body"]}
+        self.assertEqual(len(owners), 2)
+        self.assertTrue(owners <= ancestors[self.unit(plan, b"def chosen ")])
+
+    def test_comments_and_string_contents_do_not_create_dependencies(self):
+        raw = self.source(b"def left : Nat := 1\n"
+                          b'def text : String := "left" -- left\n'
+                          b"def right : Nat := 2 /- left /- left -/ -/\n")
+        _, _, plan, ancestors = self.plan(raw)
+        left = self.unit(plan, b"def left ")
+        self.assertNotIn(left, ancestors[self.unit(plan, b"def text ")])
+        self.assertNotIn(left, ancestors[self.unit(plan, b"def right ")])
+
+
+    def test_restored_local_irreducibility_keeps_its_declaration(self):
+        raw = self.source(b"def left : Nat := 1\nattribute [local irreducible] left\n"
+                          b"def independent : Nat := 2\n")
+        _, _, plan, ancestors = self.plan(raw)
+        self.assertIn(self.unit(plan, b"def left "),
+                      ancestors[self.unit(plan, b"def independent ")])
+
+    def test_single_large_declaration_is_never_split_to_meet_target(self):
+        declaration = b"def large : Nat := (\n" + b"  1 +\n" * 40 + b"  1)\n"
+        raw = self.source(declaration)
+        cuts, _, plan, _ = self.plan(raw, unit_bytes=80)
+        begin = raw.index(declaration)
+        end = begin + len(declaration)
+        self.assertFalse(any(begin < cut < end for cut in cuts))
+        self.assertEqual(sum(declaration in unit["body"] for unit in plan["units"]), 1)
+
+    def test_refinement_does_not_repair_an_incomplete_original_audit_graph(self):
+        raw = self.source(b"def left : Nat := 1\n")
+        with self.assertRaisesRegex(ValueError, "original final axiom audit"):
+            replay.refine_declaration_dag(
+                raw, {"HiaMiniBase": MODEL}, [0, len(MODEL), len(raw)], [[], []],
+                unit_bytes=1)
+
+    def test_implicit_generated_names_cannot_be_assumed_independent(self):
+        for declaration in (b"structure Record where\n  field : Nat\n",
+                            b"inductive Choice where\n  | one\n",
+                            b"example : 1 = 1 := rfl\n"):
+            with self.subTest(declaration=declaration), self.assertRaisesRegex(
+                    ValueError, "explicit named scalar declarations"):
+                self.plan(self.source(declaration))
+
+    def test_unchanged_small_plan_retains_original_dependencies(self):
+        raw = ResourceDagOrganization().source()
+        cuts, graph = replay.resource_declaration_dag(raw, {"HiaMiniBase": MODEL}, "HiaMiniControl")
+        refined, actual = replay.refine_declaration_dag(raw, {"HiaMiniBase": MODEL}, cuts, graph)
+        self.assertEqual(refined, cuts)
+        self.assertEqual(actual, graph)
+
+
+class SampleDeclarationOrganization(unittest.TestCase):
+    def source(self):
+        return MODEL + b"""namespace HiaSampleOrganization
+def shared : Nat := 0
+def sample_0_first : Nat := shared
+theorem sample_0_last : sample_0_first = 0 := rfl
+def sample_1_first : Nat := shared
+theorem sample_1_last : sample_1_first = 0 := rfl
+theorem joined : sample_0_first = sample_1_first := rfl
+end HiaSampleOrganization
+#print axioms HiaMiniBase.step_zero
+"""
+
+    def test_contiguous_sample_bodies_are_never_cut_in_the_middle(self):
+        raw = self.source()
+        cuts = replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL})
+        for number in (0, 1):
+            begin = raw.index(("def sample_" + str(number) + "_first ").encode())
+            last = raw.index(("theorem sample_" + str(number) + "_last ").encode())
+            self.assertIn(begin, cuts)
+            self.assertFalse(any(begin < cut <= last for cut in cuts))
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])), raw)
+
+    def test_large_default_preserves_complete_models_queries_and_audit(self):
+        raw = b"/-" + b"padding " * 68000 + b"-/\n" + self.source()
+        original = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        cuts, graph = replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, [0,len(raw)], [[]])
+        planned = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        self.assertLess(len(cuts), 10)
+        self.assertEqual(planned["models"], original["models"])
+        self.assertEqual(planned["queries"], original["queries"])
+        self.assertEqual(planned["source_sha256"], original["source_sha256"])
+        ancestors = []
+        for row in graph:
+            complete = set(row)
+            for parent in row:
+                complete.update(ancestors[parent])
+            ancestors.append(complete)
+        self.assertEqual(ancestors[-1], set(range(len(graph)-1)))
+
+    def test_unlabelled_complete_case_keeps_original_dependency_organization(self):
+        raw = b"/-" + b"padding " * 68000 + b"-/\n" + ResourceDagOrganization().source()
+        cuts, graph = replay.resource_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, "HiaMiniControl")
+        self.assertIsNone(replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL}))
+        self.assertEqual(replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, cuts, graph), (cuts, graph))
+
+    def test_same_sample_label_in_distinct_namespaces_does_not_merge(self):
+        raw = MODEL + b"""namespace HiaLeft
+def sample_0_value : Nat := 1
+end HiaLeft
+namespace HiaRight
+def sample_0_value : Nat := 2
+end HiaRight
+#print axioms HiaMiniBase.step_zero
+"""
+        cuts = replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL})
+        self.assertIn(raw.index(b"def sample_0_value : Nat := 2"), cuts)
+        planned = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        self.assertEqual(b"".join(raw[x["start"]:x["stop"]] for x in planned["units"]),raw)
+
+    def test_schedule_prioritizes_complete_dependent_path_without_new_edges(self):
+        plan = {"units":[{"body":b"x"},{"body":b"short"},
+                         {"body":b"x"*100},{"body":b"join"}]}
+        dependencies = [[],[],[0],[1,2]]
+        before = [list(row) for row in dependencies]
+        costs = replay._declaration_schedule_costs(plan, dependencies)
+        self.assertGreater(costs[0], costs[1])
+        self.assertEqual(dependencies,before)
+        self.assertEqual(sorted([0,1],key=lambda index:(-costs[index],index)),[0,1])
+
+    def test_schedule_rejects_missing_or_forward_dependencies(self):
+        plan = {"units":[{"body":b"x"},{"body":b"y"}]}
+        for dependencies in ([[]], [[1],[]], [[],[True]]):
+            with self.subTest(dependencies=dependencies), self.assertRaises(ValueError):
+                replay._declaration_schedule_costs(plan,dependencies)
+
+
+class OpenedNamespaceDependencies(unittest.TestCase):
+    plan = RefinedDeclarationOrganization.plan
+    unit = RefinedDeclarationOrganization.unit
+
+    def test_restored_open_requires_earlier_namespace_declaration(self):
+        raw = MODEL + b"""namespace HiaEarlier
+def first : Nat := 1
+end HiaEarlier
+namespace HiaLater
+open HiaEarlier
+def unrelated : Nat := 2
+def last : Nat := unrelated
+end HiaLater
+#print axioms HiaMiniBase.step_zero
+"""
+        _, _, plan, ancestors = self.plan(raw)
+        self.assertIn(self.unit(plan, b"def first "),
+                      ancestors[self.unit(plan, b"def unrelated ")])
+
+    def test_open_only_needs_first_namespace_owner_not_every_later_constant(self):
+        raw = MODEL + b"""namespace HiaEarlier
+def first : Nat := 1
+def independent : Nat := 2
+end HiaEarlier
+namespace HiaLater
+open HiaEarlier
+def unrelated : Nat := 3
+def last : Nat := unrelated
+end HiaLater
+#print axioms HiaMiniBase.step_zero
+"""
+        _, _, plan, ancestors = self.plan(raw)
+        needed = ancestors[self.unit(plan, b"def unrelated ")]
+        self.assertIn(self.unit(plan, b"def first "), needed)
+        self.assertNotIn(self.unit(plan, b"def independent "), needed)
+
+    def test_qualified_open_keeps_nested_namespace_owner(self):
+        raw = MODEL + b"""namespace HiaOuter
+namespace HiaEarlier
+def first : Nat := 1
+end HiaEarlier
+end HiaOuter
+namespace HiaLater
+open HiaOuter.HiaEarlier
+def unrelated : Nat := 2
+def last : Nat := unrelated
+end HiaLater
+#print axioms HiaMiniBase.step_zero
+"""
+        _, _, plan, ancestors = self.plan(raw)
+        self.assertIn(self.unit(plan, b"def first "),
+                      ancestors[self.unit(plan, b"def unrelated ")])
+
+
+class BatchTimingObservation(unittest.TestCase):
+    setUp = BatchControls.setUp
+    tearDown = BatchControls.tearDown
+    command = BatchControls.command
+    execute = BatchControls.execute
+    assert_reaped = BatchControls.assert_reaped
+
+    def test_early_exit_and_closed_streams_are_recorded_before_batch_finishes(self):
+        rows = self.execute(["print('fast')", "import time;time.sleep(.6);print('slow')"])
+        self.assertEqual([row["returncode"] for row in rows], [0, 0])
+        fast = max(rows[0]["exit_observed_monotonic"], rows[0]["streams_eof_observed_monotonic"])
+        slow = max(rows[1]["exit_observed_monotonic"], rows[1]["streams_eof_observed_monotonic"])
+        self.assertLess(fast + .25, slow)
+        for row in rows:
+            self.assertLess(row["started_monotonic"], row["exit_observed_monotonic"])
+            self.assertLess(row["exit_observed_monotonic"], row["deadline_monotonic"])
+        self.assert_reaped(rows)
+
+
+class ContinuousDeclarationQueue(unittest.TestCase):
+    setUp = BatchControls.setUp
+    tearDown = BatchControls.tearDown
+    command = BatchControls.command
+    assert_reaped = BatchControls.assert_reaped
+
+    def queued(self, bodies, seconds=3.0, limit=1048576, callback=None):
+        pending = [self.command(body) for body in bodies]
+        initial, pending = pending[:2], pending[2:]
+        completed = []
+        def refill():
+            return pending.pop(0) if pending else None
+        def complete(index, row):
+            self.assertTrue(row["child_reaped"])
+            self.assertEqual(row["returncode"], 0)
+            self.assertIsNotNone(row["exit_observed_monotonic"])
+            self.assertIsNotNone(row["streams_eof_observed_monotonic"])
+            with self.assertRaises(ChildProcessError):
+                os.waitpid(row["child_pid"], os.WNOHANG)
+            completed.append(index)
+            if callback is not None:callback(index, row)
+        rows = replay.run_batch(initial, self.root, self.env, time.monotonic()+seconds,
+                                limit, refill=refill, completed=complete)
+        return rows, completed
+
+    def test_reaped_short_job_refills_while_long_sibling_is_live_and_bound_is_two(self):
+        done = str(self.root/"slow-finished")
+        bodies = ["print('fast')",
+                  "import pathlib,time;time.sleep(.6);pathlib.Path("+repr(done)+").write_text('done');print('slow')",
+                  "import pathlib;assert not pathlib.Path("+repr(done)+").exists();print('refilled')"]
+        actual = replay.subprocess.Popen; children = []; held = []
+        def spawn(*args, **kwargs):
+            child = actual(*args, **kwargs);children.append(child)
+            held.append(sum(process.returncode is None for process in children))
+            return child
+        with patch.object(replay.subprocess, "Popen", side_effect=spawn):
+            rows, completed = self.queued(bodies)
+        self.assertEqual([row["stdout"] for row in rows], ["fast\n","slow\n","refilled\n"])
+        self.assertEqual([row["returncode"] for row in rows], [0,0,0])
+        self.assertEqual(max(held), 2)
+        self.assertLess(rows[2]["started_monotonic"], rows[1]["exit_observed_monotonic"])
+        self.assertEqual(sorted(completed), [0,1,2]);self.assert_reaped(rows)
+
+    def test_all_refills_share_one_total_output_allowance(self):
+        rows, _ = self.queued(["import os;os.write(1,b'a'*6)",
+                              "import os,time;time.sleep(.2);os.write(2,b'b'*6)",
+                              "import os;os.write(1,b'c'*6)"], limit=15)
+        self.assertEqual(len(rows),3)
+        self.assertEqual(sum(row["captured_output_bytes"] for row in rows),15)
+        self.assertTrue(any(row["output_limit_exceeded"] for row in rows))
+        self.assert_reaped(rows)
+
+    def test_refilled_process_keeps_original_absolute_deadline(self):
+        rows, _ = self.queued(["print('fast')","import time;time.sleep(10)",
+                              "import time;time.sleep(10)"],seconds=.6)
+        self.assertEqual(len(rows),3)
+        self.assertEqual(len({row["deadline_monotonic"] for row in rows}),1)
+        self.assertEqual(rows[0]["returncode"],0)
+        self.assertTrue(all(row["timed_out"]and row["raw_returncode"]==-signal.SIGKILL
+                            for row in rows[1:]))
+        self.assert_reaped(rows)
+
+    def test_kernel_failure_cannot_release_a_dependency_or_launch_another_job(self):
+        forbidden=str(self.root/"must-not-launch")
+        rows, completed=self.queued(["import sys;sys.exit(7)","import time;time.sleep(10)",
+                                     "import pathlib;pathlib.Path("+repr(forbidden)+").write_text('bad')"])
+        self.assertEqual(len(rows),2);self.assertFalse(completed)
+        self.assertEqual(rows[0]["raw_returncode"],7)
+        self.assertEqual(rows[1]["raw_returncode"],-signal.SIGKILL)
+        self.assertFalse(Path(forbidden).exists());self.assert_reaped(rows)
+
+    def test_refill_spawn_failure_retires_the_other_live_original_group(self):
+        actual=replay.subprocess.Popen;children=[];failure=OSError("refill spawn")
+        def spawn(*args,**kwargs):
+            if len(children)==2:raise failure
+            child=actual(*args,**kwargs);children.append(child);return child
+        with patch.object(replay.subprocess,"Popen",side_effect=spawn):
+            with self.assertRaises(OSError)as observed:
+                self.queued(["pass","import time;time.sleep(10)","pass"])
+        self.assertIs(observed.exception,failure)
+        self.assertEqual([child.returncode for child in children],[0,-signal.SIGKILL])
+        for child in children:
+            with self.assertRaises(ChildProcessError):os.waitpid(child.pid,os.WNOHANG)
+
+    def test_completed_artifact_rejection_retires_sibling_and_keeps_primary_error(self):
+        actual=replay.subprocess.Popen;children=[];failure=RuntimeError("artifact changed")
+        def spawn(*args,**kwargs):
+            child=actual(*args,**kwargs);children.append(child);return child
+        def reject(index,row):raise failure
+        with patch.object(replay.subprocess,"Popen",side_effect=spawn):
+            with self.assertRaises(RuntimeError)as observed:
+                self.queued(["pass","import time;time.sleep(10)","pass"],callback=reject)
+        self.assertIs(observed.exception,failure)
+        self.assertEqual([child.returncode for child in children],[0,-signal.SIGKILL])
+        for child in children:
+            with self.assertRaises(ChildProcessError):os.waitpid(child.pid,os.WNOHANG)
+
+    def test_exited_leader_does_not_release_slot_until_descendant_streams_close(self):
+        marker=str(self.root/"descendant-streams-finished")
+        first=("import os,pathlib,time\n"
+               "pid=os.fork()\n"
+               "if pid:os._exit(0)\n"
+               "time.sleep(.3)\npathlib.Path("+repr(marker)+").write_text('done')\n"
+               "print('descendant')\n")
+        third="import pathlib;assert pathlib.Path("+repr(marker)+").exists();print('after-eof')"
+        rows,_=self.queued([first,"import time;time.sleep(.7)",third])
+        self.assertEqual([row["returncode"]for row in rows],[0,0,0])
+        self.assertGreater(rows[0]["streams_eof_observed_monotonic"]-
+                           rows[0]["exit_observed_monotonic"],.1)
+        self.assertGreaterEqual(rows[2]["started_monotonic"],rows[0]["streams_eof_observed_monotonic"])
+        self.assert_reaped(rows)
+
+    def test_incomplete_callback_pair_is_refused_before_spawn(self):
+        with patch.object(replay.subprocess,"Popen",side_effect=AssertionError("must not spawn")):
+            with self.assertRaises(ValueError):
+                replay.run_batch([self.command("pass")],self.root,self.env,time.monotonic()+3,
+                                 1048576,refill=lambda:None)
+
+
+class BoundedSampleDeclarationOrganization(unittest.TestCase):
+    def source(self, declarations, padding=0):
+        return (b"/-" + b"x" * padding + b"-/\n" + MODEL
+                + b"namespace HiaBoundedSamples\ndef shared : Nat := 1\n"
+                + declarations
+                + b"end HiaBoundedSamples\n#print axioms HiaMiniBase.step_zero\n")
+
+    def test_large_single_declaration_is_kept_whole_before_next_sample_chunk(self):
+        declaration = (b"def sample_0_first : Nat := (1\n"
+                       + b"  + 0\n" * 23000 + b")\n")
+        raw = self.source(declaration + b"def sample_0_second : Nat := shared\n")
+        cuts = replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL})
+        begin = raw.index(declaration); stop = begin + len(declaration)
+        self.assertIn(stop, cuts)
+        self.assertFalse(any(begin < cut < stop for cut in cuts))
+        planned = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        self.assertEqual(sum(declaration in unit["body"] for unit in planned["units"]), 1)
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])), raw)
+
+    def test_independent_large_chunks_keep_all_bytes_without_invented_order_edges(self):
+        declarations = b"".join(
+            ("def sample_0_value_" + str(i) + " : Nat := shared\n").encode()
+            + b"/-" + b"x" * (128 * 1024) + b"-/\n"
+            for i in range(4))
+        raw = self.source(declarations + b"theorem joined : shared = 1 := rfl\n")
+        cuts, graph = replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, [0,len(raw)], [[]])
+        plan = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        original = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        indices = [next(index for index,unit in enumerate(plan["units"])
+                        if ("def sample_0_value_" + str(i) + " ").encode() in unit["body"])
+                   for i in range(4)]
+        self.assertEqual(len(set(indices)),4)
+        for index in indices:
+            self.assertFalse((set(indices)-{index}) & set(graph[index]))
+        ancestors = []
+        for row in graph:
+            complete = set(row)
+            for owner in row:complete.update(ancestors[owner])
+            ancestors.append(complete)
+        self.assertEqual(ancestors[-1],set(range(len(graph)-1)))
+        self.assertEqual(plan["models"],original["models"])
+        self.assertEqual(plan["queries"],original["queries"])
+        self.assertEqual(plan["source_sha256"],original["source_sha256"])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])),raw)
+
+    def test_cross_sample_theorem_and_restored_attribute_still_require_exact_owner(self):
+        declarations = (b"def sample_2_prior : Nat := 1\n"
+                        b"attribute [local irreducible] sample_2_prior\n"
+                        b"def sample_3_first : Nat := shared\n"
+                        + b"/-" + b"x" * (128 * 1024) + b"-/\n"
+                        + b"theorem sample_3_second : sample_2_prior = 1 := by\n"
+                        b"  unfold sample_2_prior\n  rfl\n")
+        raw = self.source(declarations,padding=400000)
+        cuts,graph = replay.refine_declaration_dag(
+            raw,{"HiaMiniBase":MODEL},[0,len(raw)],[[]])
+        plan = replay.plan_case(raw,{"HiaMiniBase":MODEL},boundaries=cuts)
+        def owner(marker):
+            return next(index for index,unit in enumerate(plan["units"])
+                        if marker in unit["body"])
+        prior, first, second = map(owner,(b"def sample_2_prior ",b"def sample_3_first ",
+                                          b"theorem sample_3_second "))
+        ancestors = []
+        for row in graph:
+            complete=set(row)
+            for parent in row:complete.update(ancestors[parent])
+            ancestors.append(complete)
+        self.assertNotEqual(first,second)
+        self.assertIn(prior,ancestors[first])
+        self.assertIn(prior,ancestors[second])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])),raw)
+
+class ProofSampleChunkOrganization(unittest.TestCase):
+    def source(self, declaration_kind, padding):
+        first = (declaration_kind + " sample_0_first : "
+                 + ("1 = 1 := rfl\n" if declaration_kind == "theorem" else "Nat := 1\n")).encode()
+        second = (declaration_kind + " sample_0_second : "
+                  + ("1 = 1 := rfl\n" if declaration_kind == "theorem" else "Nat := 1\n")).encode()
+        return (MODEL + b"namespace HiaProofChunks\n" + first
+                + b"/-" + b"x" * padding + b"-/\n" + second
+                + b"end HiaProofChunks\n#print axioms HiaMiniBase.step_zero\n"), second
+
+    def test_theorem_led_sample_splits_at_complete_boundary_with_all_original_context(self):
+        raw, second = self.source("theorem", 64 * 1024)
+        cuts = replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL})
+        self.assertIn(raw.index(second), cuts)
+        planned = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        original = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        self.assertEqual(planned["models"], original["models"])
+        self.assertEqual(planned["queries"], original["queries"])
+        self.assertEqual(planned["source_sha256"], original["source_sha256"])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])),raw)
+
+    def test_definition_led_sample_retains_its_previous_target_and_single_declaration_bound(self):
+        raw, second = self.source("def", 64 * 1024)
+        cuts = replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL})
+        self.assertNotIn(raw.index(second), cuts)
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])),raw)
+        large = (MODEL + b"namespace HiaProofChunks\n"
+                 + b"theorem sample_0_large : (1\n" + b"  + 0\n" * 13000
+                 + b") = 1 := rfl\n"
+                 + b"theorem sample_0_next : 1 = 1 := rfl\n"
+                 + b"end HiaProofChunks\n#print axioms HiaMiniBase.step_zero\n")
+        cuts = replay._sample_declaration_boundaries(large, {"HiaMiniBase":MODEL})
+        begin=large.index(b"theorem sample_0_large")
+        end=large.index(b"theorem sample_0_next")
+        self.assertFalse(any(begin<cut<end for cut in cuts))
+        self.assertIn(end,cuts)
+
+class CaseScopedPlanningFacts(unittest.TestCase):
+    def test_one_case_reuses_the_full_scan_for_distinct_valid_partitions(self):
+        models = {"HiaMiniBase": MODEL}
+        expected_small = replay.plan_case(SOURCE, models, unit_bytes=200)
+        expected_whole = replay.plan_case(SOURCE, models, boundaries=[0, len(SOURCE)])
+        with patch.object(replay, "_scan_case_facts", wraps=replay._scan_case_facts) as scan:
+            with replay._case_planning():
+                self.assertEqual(replay.plan_case(SOURCE, models, unit_bytes=200), expected_small)
+                self.assertEqual(replay.plan_case(SOURCE, models, boundaries=[0, len(SOURCE)]), expected_whole)
+                self.assertEqual(scan.call_count, 1)
+            self.assertEqual(replay.plan_case(SOURCE, models, unit_bytes=200), expected_small)
+            self.assertEqual(scan.call_count, 2)
+
+    def test_exact_source_and_all_model_bytes_are_cache_identity(self):
+        models = {"HiaMiniBase": MODEL}
+        changed = SOURCE.replace(b"def expected : Nat := step 0", b"def expected : Nat := step 1")
+        self.assertEqual(len(changed), len(SOURCE))
+        with replay._case_planning():
+            first = replay.plan_case(SOURCE, models)
+            other = replay.plan_case(changed, models)
+            self.assertNotEqual(first["source_sha256"], other["source_sha256"])
+            altered_model = MODEL.replace(b"n + 1", b"n + 2")
+            absent = replay.plan_case(SOURCE, {"HiaMiniBase": altered_model})
+            self.assertEqual(absent["models"], [])
+            self.assertEqual(replay.plan_case(SOURCE, models), first)
+            mutable = bytearray(MODEL)
+            self.assertEqual(replay.plan_case(SOURCE, {"HiaMiniBase": mutable}), first)
+            mutable[mutable.index(b"n + 1") + 4] = ord("2")
+            self.assertEqual(replay.plan_case(SOURCE, {"HiaMiniBase": mutable})["models"], [])
+            with self.assertRaises(ValueError):
+                replay.plan_case(bytearray(SOURCE), models)
+
+    def test_returned_mutable_inventories_do_not_poison_reused_facts(self):
+        models = {"HiaMiniBase": MODEL}
+        expected = replay.plan_case(SOURCE, models, unit_bytes=200)
+        with replay._case_planning():
+            value = replay.plan_case(SOURCE, models, unit_bytes=200)
+            value["models"][0]["name"] = "Forged"
+            value["queries"][0]["name"] = "HiaForged.value"
+            value["queries"].clear()
+            value["units"][0]["body"] = b"omitted"
+            value["units"].clear()
+            self.assertEqual(replay.plan_case(SOURCE, models, unit_bytes=200), expected)
+
+    def test_scope_is_discarded_after_success_and_exception(self):
+        models = {"HiaMiniBase": MODEL}
+        with patch.object(replay, "_scan_case_facts", wraps=replay._scan_case_facts) as scan:
+            for fail in (False, True):
+                try:
+                    with replay._case_planning():
+                        replay.plan_case(SOURCE, models)
+                        replay.plan_case(SOURCE, models)
+                        if fail:
+                            raise RuntimeError("original case failure")
+                except RuntimeError as error:
+                    self.assertEqual(str(error), "original case failure")
+                self.assertIsNone(replay._CASE_PLANNING.get())
+            self.assertEqual(scan.call_count, 2)
+            replay.plan_case(SOURCE, models)
+            replay.plan_case(SOURCE, models)
+            self.assertEqual(scan.call_count, 4)
+
+    def test_nested_case_has_its_own_scan_and_restores_only_the_outer_scope(self):
+        models = {"HiaMiniBase": MODEL}
+        with patch.object(replay, "_scan_case_facts", wraps=replay._scan_case_facts) as scan:
+            with replay._case_planning():
+                replay.plan_case(SOURCE, models)
+                with replay._case_planning():
+                    replay.plan_case(SOURCE, models)
+                    self.assertEqual(scan.call_count, 2)
+                replay.plan_case(SOURCE, models)
+                self.assertEqual(scan.call_count, 2)
+            replay.plan_case(SOURCE, models)
+            self.assertEqual(scan.call_count, 3)
+
+    def test_warmed_facts_cannot_skip_original_boundary_or_source_refusals(self):
+        models = {"HiaMiniBase": MODEL}
+        with replay._case_planning():
+            replay.plan_case(SOURCE, models)
+            invalid = ([0, SOURCE.index(b"  rfl"), len(SOURCE)],
+                       [0, len(SOURCE) - 1], [0, len(SOURCE), len(SOURCE)])
+            for cuts in invalid:
+                with self.subTest(cuts=cuts), self.assertRaises(ValueError):
+                    replay.plan_case(SOURCE, models, boundaries=cuts)
+            for raw in (SOURCE + b"\r\n", SOURCE + b"#print axioms HiaMiniTrace.value\n",
+                        SOURCE.replace(b"end HiaMiniTrace\n", b"")):
+                with self.subTest(raw=raw[-60:]), self.assertRaises(ValueError):
+                    replay.plan_case(raw, models)
+
+    def test_case_origin_precedes_fact_creation_and_cannot_be_reset(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "case.lean"
+            source.write_bytes(ResourceDagOrganization().source())
+            engine = SharedOrganizationDeadline().engine(root)
+            clock = iter([1.0] + [100.0] * 1000)
+            with patch.object(replay.time, "monotonic", side_effect=lambda: next(clock)), \
+                    patch.object(replay.subprocess, "Popen") as spawn:
+                result = engine.check_resource_case(source, control_namespace="HiaMiniControl")
+            spawn.assert_not_called()
+            self.assertEqual(result["shared_deadline_monotonic"], 61.0)
+            self.assertEqual(result["status"], "FAILED")
+            self.assertTrue(result["timed_out"])
+            self.assertIsNone(replay._CASE_PLANNING.get())
+
+
+class ClosedStreamExitObservation(unittest.TestCase):
+    def observe(self, exit_code, dynamic):
+        clock = [100.0]
+        exit_at = 100.008
+        original_selector = replay.selectors.DefaultSelector
+        polls, completed, waits = [], [], []
+
+        class SelectorClock:
+            def __init__(self):
+                self.selector = original_selector()
+
+            def register(self, *args):
+                return self.selector.register(*args)
+
+            def unregister(self, *args):
+                return self.selector.unregister(*args)
+
+            def get_map(self):
+                return self.selector.get_map()
+
+            def close(self):
+                return self.selector.close()
+
+            def select(self, timeout):
+                polls.append(timeout)
+                events = self.selector.select(0)
+                clock[0] += 0.001 if events else timeout
+                return events
+
+        class HeldChild:
+            pid = 987654321
+            returncode = None
+
+            def __init__(self):
+                for name in ("stdout", "stderr"):
+                    reader, writer = os.pipe()
+                    os.close(writer)
+                    setattr(self, name, os.fdopen(reader, "rb", buffering=0))
+
+            def wait(self, timeout):
+                if clock[0] < exit_at:
+                    raise AssertionError("leader was reaped before its real exit observation")
+                waits.append(clock[0])
+                self.returncode = exit_code
+                return exit_code
+
+        child = HeldChild()
+        options = ({"refill": lambda: None, "completed": lambda index, row: completed.append((index, clock[0], row))}
+                   if dynamic else {})
+        try:
+            with patch.object(replay.time, "monotonic", side_effect=lambda: clock[0]), \
+                    patch.object(replay.selectors, "DefaultSelector", SelectorClock), \
+                    patch.object(replay.subprocess, "Popen", return_value=child), \
+                    patch.object(replay, "_exited_without_reap",
+                                 side_effect=lambda process: exit_code if clock[0] >= exit_at else None), \
+                    patch.object(replay.os, "killpg") as kill:
+                rows = replay.run_batch([["original-checked-child"]], Path("."), {}, 100.30, 0, **options)
+            if exit_code == 0:
+                kill.assert_not_called()
+            self.assertTrue(child.stdout.closed and child.stderr.closed)
+            self.assertEqual(len(rows), 1)
+            self.assertTrue(waits)
+            self.assertTrue(all(moment >= exit_at for moment in waits))
+            self.assertEqual(rows[0]["captured_output_bytes"], 0)
+            self.assertFalse(rows[0]["timed_out"])
+            self.assertTrue(rows[0]["child_reaped"])
+            self.assertLess(rows[0]["streams_eof_observed_monotonic"], exit_at)
+            self.assertGreaterEqual(rows[0]["exit_observed_monotonic"], exit_at)
+            self.assertTrue(all(0 <= timeout <= 0.05 for timeout in polls))
+            return rows[0], completed
+        finally:
+            child.stdout.close()
+            child.stderr.close()
+
+    def test_closed_streams_keep_original_leader_until_zero_exit_then_release(self):
+        for dynamic in (False, True):
+            with self.subTest(dynamic=dynamic):
+                row, completed = self.observe(0, dynamic)
+                self.assertEqual(row["returncode"], 0)
+                self.assertEqual(len(completed), int(dynamic))
+                if dynamic:
+                    self.assertGreaterEqual(completed[0][1], 100.008)
+
+    def test_closed_streams_do_not_hide_nonzero_exit_or_release_dependency(self):
+        for dynamic in (False, True):
+            with self.subTest(dynamic=dynamic):
+                row, completed = self.observe(17, dynamic)
+                self.assertEqual(row["raw_returncode"], 17)
+                self.assertEqual(row["returncode"], 17)
+                self.assertEqual(row["batch_stop_reason"], "kernel_exit")
+                self.assertEqual(completed, [])
+
+
+
+class JoinedSupportInventory(unittest.TestCase):
+    def context(self, root):
+        context = object.__new__(replay.ColdModules)
+        context.executable = root / "lean"
+        context.executable.write_bytes(b"exact kernel\n")
+        context.kernel_sha256 = replay.digest(context.executable.read_bytes())
+        context.sysroot = context.directory = root
+        context.support = {}
+        for index in range(6):
+            raw = bytes([index + 1]) * (96 * 1024)
+            name = "support_" + str(index) + ".olean"
+            (root / name).write_bytes(raw)
+            context.support[name] = replay.digest(raw)
+        model = root / "model.lean"
+        model.write_bytes(MODEL)
+        context.models = (replay.Model("HiaMiniBase", model, replay.digest(MODEL)),)
+        context.model_sources = {"HiaMiniBase": MODEL}
+        compiled = root / "model.olean"
+        compiled.write_bytes(b"complete checked module\n")
+        context.compiled = {compiled.name: replay.digest(compiled.read_bytes())}
+        return context
+
+    def test_every_support_byte_is_rehashed_with_at_most_two_active_reads(self):
+        import threading
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = self.context(root)
+            original = replay._file_digest
+            lock, barrier = threading.Lock(), threading.Barrier(2)
+            calls, active, peak = [], [0], [0]
+            support = set(context.support)
+
+            def observed(path):
+                name = Path(path).name
+                if name not in support:
+                    return original(path)
+                with lock:
+                    calls.append(name)
+                    active[0] += 1
+                    peak[0] = max(peak[0], active[0])
+                try:
+                    if name in ("support_0.olean", "support_1.olean"):
+                        barrier.wait(timeout=5)
+                    return original(path)
+                finally:
+                    with lock:
+                        active[0] -= 1
+
+            with patch.object(replay, "_file_digest", side_effect=observed):
+                context._unchanged()
+                context._unchanged()
+                target = root / "support_3.olean"
+                before = target.stat()
+                with target.open("r+b") as stream:
+                    stream.write(b"changed")
+                os.utime(target, ns=(before.st_atime_ns, before.st_mtime_ns))
+                self.assertEqual(target.stat().st_size, before.st_size)
+                self.assertEqual(target.stat().st_mtime_ns, before.st_mtime_ns)
+                with self.assertRaisesRegex(ValueError, "pinned Lean support changed: support_3.olean"):
+                    context._unchanged()
+            self.assertEqual(active[0], 0)
+            self.assertEqual(peak[0], 2)
+            for name in support:
+                self.assertEqual(calls.count(name), 3)
+
+    def test_failure_waits_for_all_reads_and_preserves_first_manifest_error(self):
+        import threading
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = self.context(root)
+            context.support["support_0.olean"] = "0" * 64
+            original = replay._file_digest
+            held, release, first_done, done = (threading.Event() for _ in range(4))
+            lock = threading.Lock()
+            visited, errors = [], []
+
+            def observed(path):
+                name = Path(path).name
+                if name not in context.support:
+                    return original(path)
+                with lock:
+                    visited.append(name)
+                if name == "support_0.olean":
+                    value = original(path)
+                    first_done.set()
+                    return value
+                if name == "support_1.olean":
+                    held.set()
+                    if not release.wait(5):
+                        raise RuntimeError("test release did not arrive")
+                    raise OSError("later support read failed")
+                return original(path)
+
+            def run():
+                try:
+                    context._unchanged()
+                except BaseException as error:
+                    errors.append(error)
+                finally:
+                    done.set()
+
+            with patch.object(replay, "_file_digest", side_effect=observed):
+                thread = threading.Thread(target=run)
+                thread.start()
+                try:
+                    self.assertTrue(held.wait(5))
+                    self.assertTrue(first_done.wait(5))
+                    self.assertFalse(done.wait(0.05))
+                finally:
+                    release.set()
+                    thread.join(5)
+                self.assertFalse(thread.is_alive())
+            self.assertEqual(set(visited), set(context.support))
+            self.assertEqual(len(visited), len(context.support))
+            self.assertEqual(len(errors), 1)
+            self.assertIsInstance(errors[0], ValueError)
+            self.assertEqual(str(errors[0]), "pinned Lean support changed: support_0.olean")
+
+    def test_first_read_error_is_not_hidden_by_later_digest_mismatch(self):
+        import threading
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = self.context(root)
+            (root / "support_0.olean").unlink()
+            context.support["support_1.olean"] = "0" * 64
+            original, visited, lock = replay._file_digest, [], threading.Lock()
+
+            def observed(path):
+                name = Path(path).name
+                if name in context.support:
+                    with lock:
+                        visited.append(name)
+                return original(path)
+
+            with patch.object(replay, "_file_digest", side_effect=observed):
+                with self.assertRaises(FileNotFoundError):
+                    context._unchanged()
+            self.assertEqual(set(visited), set(context.support))
+            self.assertEqual(len(visited), len(context.support))
+
+    def test_unsafe_support_name_is_rejected_before_any_outside_file_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = self.context(root)
+            for name in ("../outside.olean", str(root / "absolute.olean")):
+                with self.subTest(name=name):
+                    context.support = {name: "0" * 64}
+                    with patch.object(replay, "_file_digest", wraps=replay._file_digest) as read:
+                        with self.assertRaisesRegex(ValueError, "unsafe support manifest path"):
+                            context._unchanged()
+                    self.assertEqual(read.call_args_list, [unittest.mock.call(context.executable)])
+
+
+
+class JoinedSupportManifestErrors(unittest.TestCase):
+    def test_manifest_path_error_cannot_overtake_earlier_file_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = JoinedSupportInventory().context(root)
+            entries = (("support_0.olean", "0" * 64), ("../outside.olean", "0" * 64))
+            for ordered, message in ((entries, "pinned Lean support changed: support_0.olean"),
+                                     (entries[::-1], "unsafe support manifest path")):
+                with self.subTest(first=ordered[0][0]):
+                    context.support = dict(ordered)
+                    with patch.object(replay, "_file_digest", wraps=replay._file_digest) as read:
+                        with self.assertRaisesRegex(ValueError, message):
+                            context._unchanged()
+                    self.assertEqual({call.args[0] for call in read.call_args_list},
+                                     {context.executable, root / "support_0.olean"})
+
+
+
+class BoundedDeclarationCoalescing(unittest.TestCase):
+    def test_many_small_alternating_helpers_keep_all_declarations_under_original_cap(self):
+        declarations = b"".join(
+            ("def helper_" + str(index) + " : Nat := " + str(index) + "\n"
+             + "def sample_0_item_" + str(index) + " : Nat := helper_" + str(index) + "\n").encode()
+            + b"/-" + b"x" * 6144 + b"-/\n" for index in range(100))
+        raw = (MODEL + b"namespace HiaManyHelpers\n" + declarations
+               + b"theorem joined : sample_0_item_99 = 99 := rfl\nend HiaManyHelpers\n"
+               b"#print axioms HiaMiniBase.step_zero\n#print axioms HiaManyHelpers.joined\n")
+        cuts, graph = replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, [0, len(raw)], [[]])
+        self.assertGreater(len(cuts), 2)
+        self.assertLessEqual(len(cuts) - 1, 64)
+        planned = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        original = replay.plan_case(raw, {"HiaMiniBase": MODEL})
+        self.assertEqual(planned["models"], original["models"])
+        self.assertEqual(planned["queries"], original["queries"])
+        self.assertEqual(planned["source_sha256"], original["source_sha256"])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])), raw)
+        for index in range(100):
+            for prefix in ("def helper_", "def sample_0_item_"):
+                marker = (prefix + str(index) + " ").encode()
+                self.assertEqual(sum(marker in unit["body"] for unit in planned["units"]), 1)
+        ancestors = []
+        for row in graph:
+            complete = set(row)
+            for parent in row:
+                complete.update(ancestors[parent])
+            ancestors.append(complete)
+        self.assertEqual(ancestors[-1], set(range(len(graph) - 1)))
+
+    def test_many_distinct_namespace_scopes_keep_original_limit_and_fallback(self):
+        raw = (MODEL + b"".join(
+            ("namespace HiaScope" + str(index) + "\n"
+             + "def sample_0_value : Nat := " + str(index) + "\n"
+             + "end HiaScope" + str(index) + "\n").encode() for index in range(70))
+            + b"#print axioms HiaMiniBase.step_zero\n")
+        self.assertIsNone(replay._sample_declaration_boundaries(raw, {"HiaMiniBase": MODEL}))
+
+
+
+class CompleteMemoryWitnessBoundaries(unittest.TestCase):
+    def source(self):
+        opening = (b"namespace HiaActualMemoryEvents\n"
+                   b"theorem sample_0_action_length_0 : 0 = 0 := rfl\n"
+                   b"theorem sample_1_action_length_0 : 0 = 0 := rfl\n")
+        occurrences = b"".join(
+            ("theorem sample_1_events_at_" + str(index) + " : 0 = 0 := rfl\n"
+             + "def sample_1_memory_" + str(index) + " : Nat := " + str(index) + "\n").encode()
+            + b"/-" + b"x" * 40000 + b"-/\n"
+            + ("theorem sample_1_memory_" + str(index) + "_anchored : sample_1_memory_"
+               + str(index) + " = " + str(index) + " := rfl\n").encode()
+            for index in range(4))
+        return (MODEL + opening + occurrences
+                + b"def sample_1_memory_prefix_0 : Nat := 0\nend HiaActualMemoryEvents\n"
+                b"#print axioms HiaMiniBase.step_zero\n"
+                b"#print axioms HiaActualMemoryEvents.sample_1_memory_3_anchored\n")
+
+    def test_witness_regions_keep_all_bytes_queries_and_original_explicit_markers(self):
+        raw = self.source()
+        middle = raw.index(b"theorem sample_1_memory_2_anchored :")
+        original = [0, middle, len(raw)]
+        retained = raw.index(b"theorem sample_1_events_at_3 :")
+        cuts = replay._memory_witness_boundaries(
+            raw, {"HiaMiniBase": MODEL}, original, [0, retained, len(raw)])
+        self.assertNotIn(middle, cuts)
+        for marker in (b"theorem sample_1_action_length_0 :",
+                       b"theorem sample_1_events_at_0 :", b"theorem sample_1_events_at_1 :",
+                       b"theorem sample_1_events_at_3 :", b"def sample_1_memory_prefix_0 :"):
+            self.assertIn(raw.index(marker), cuts)
+        before = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=original)
+        after = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        for key in ("models", "queries", "source_sha256"):
+            self.assertEqual(after[key], before[key])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(cuts,cuts[1:])), raw)
+        for index in range(4):
+            tokens = [("theorem sample_1_events_at_" + str(index) + " :").encode(),
+                      ("theorem sample_1_memory_" + str(index) + "_anchored :").encode()]
+            self.assertEqual(sum(all(token in unit["body"] for token in tokens)
+                                 for unit in after["units"]), 1)
+
+    def test_unrecognized_or_reopened_family_keeps_the_original_complete_partition(self):
+        raw = self.source()
+        changed = raw.replace(b"sample_1_", b"sample_3_")
+        reopened = raw.replace(b"end HiaActualMemoryEvents\n",
+            b"end HiaActualMemoryEvents\nnamespace HiaActualMemoryEvents\nend HiaActualMemoryEvents\n")
+        for source in (changed, reopened):
+            with self.subTest(source_bytes=len(source)):
+                cuts = [0, len(source)]
+                self.assertEqual(replay._memory_witness_boundaries(
+                    source, {"HiaMiniBase": MODEL}, cuts, cuts), cuts)
+
+    def test_original_sixty_four_unit_limit_still_forces_complete_fallback(self):
+        original = self.source()
+        prefix = b"".join(("def outside_" + str(index) + " : Nat := 0\n").encode()
+                          for index in range(63))
+        raw = MODEL + prefix + original[len(MODEL):]
+        cuts = [0] + [raw.index(("def outside_" + str(index) + " :").encode())
+                      for index in range(63)] + [len(raw)]
+        self.assertEqual(len(cuts), 65)
+        self.assertEqual(replay._memory_witness_boundaries(
+            raw, {"HiaMiniBase": MODEL}, cuts, cuts), cuts)
+
+    def test_family_organization_cannot_skip_original_query_and_boundary_refusals(self):
+        raw = self.source()
+        duplicate = raw + b"#print axioms HiaMiniBase.step_zero\n"
+        with self.assertRaises(ValueError):
+            replay._memory_witness_boundaries(
+                duplicate, {"HiaMiniBase": MODEL}, [0, len(duplicate)], [0, len(duplicate)])
+        with self.assertRaises(ValueError):
+            replay._memory_witness_boundaries(
+                raw, {"HiaMiniBase": MODEL}, [0, len(MODEL) + 1, len(raw)], [0, len(raw)])
+
+
+
+class InitialDefinitionTableBoundaries(unittest.TestCase):
+    def source(self):
+        tables = b"".join(
+            ("def table_" + str(index) + " : Nat := " + str(index) + "\n").encode()
+            for index in range(180))
+        proofs = b"".join(
+            ("theorem proof_" + str(index) + " : table_" + str(index % 180)
+             + " = " + str(index % 180) + " := rfl\n").encode()
+            for index in range(800))
+        raw = (MODEL + b"namespace HiaTables\n" + tables + proofs + b"end HiaTables\n"
+               b"namespace HiaConsumer\n"
+               b"def sample_0_value : Nat := HiaTables.table_0\n"
+               b"theorem observed : sample_0_value = 0 := rfl\nend HiaConsumer\n"
+               b"namespace HiaFinal\n"
+               b"theorem finished : HiaConsumer.sample_0_value = 0 := HiaConsumer.observed\n"
+               b"end HiaFinal\n"
+               b"#print axioms HiaMiniBase.step_zero\n"
+               b"#print axioms HiaTables.proof_799\n"
+               b"#print axioms HiaConsumer.observed\n"
+               b"#print axioms HiaFinal.finished\n")
+        cuts = [0, raw.index(b"namespace HiaConsumer\n"),
+                raw.index(b"namespace HiaFinal\n"), len(raw)]
+        return raw, cuts, [[], [0], [0, 1]]
+
+    def test_initial_tables_and_proofs_both_remain_in_exact_complete_source(self):
+        raw, cuts, _ = self.source()
+        observed = replay._initial_definition_boundaries(raw, {"HiaMiniBase": MODEL}, cuts)
+        self.assertEqual(observed, sorted(cuts + [raw.index(b"theorem proof_0 :")]))
+        before = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=cuts)
+        after = replay.plan_case(raw, {"HiaMiniBase": MODEL}, boundaries=observed)
+        for key in ("models", "queries", "source_sha256"):
+            self.assertEqual(after[key], before[key])
+        self.assertEqual(b"".join(raw[a:b] for a,b in zip(observed, observed[1:])), raw)
+        for marker in (b"def table_179 :", b"theorem proof_799 :"):
+            self.assertEqual(sum(marker in unit["body"] for unit in after["units"]), 1)
+
+    def test_table_consumer_can_run_without_unrelated_proof_but_final_imports_both(self):
+        raw, cuts, graph = self.source()
+        observed, dependencies = replay.refine_declaration_dag(
+            raw, {"HiaMiniBase": MODEL}, cuts, graph)
+        self.assertEqual(observed, sorted(cuts + [raw.index(b"theorem proof_0 :")]))
+        self.assertEqual(dependencies[1], [0])
+        self.assertEqual(dependencies[2], [0])
+        self.assertNotIn(1, dependencies[2])
+        ancestors = []
+        for row in dependencies:
+            complete = set(row)
+            for parent in row:
+                complete.update(ancestors[parent])
+            ancestors.append(complete)
+        self.assertEqual(ancestors[-1], set(range(len(dependencies) - 1)))
+
+    def test_namespace_and_directive_changes_cannot_join_a_definition_run(self):
+        raw, _, _ = self.source()
+        for inserted in (b"open HiaMiniBase\n",
+                         b"end HiaTables\nnamespace HiaTables\n"):
+            with self.subTest(inserted=inserted):
+                changed = raw.replace(b"theorem proof_0 :", inserted + b"theorem proof_0 :", 1)
+                cuts = [0, changed.index(b"namespace HiaConsumer\n"),
+                        changed.index(b"namespace HiaFinal\n"), len(changed)]
+                self.assertEqual(replay._initial_definition_boundaries(
+                    changed, {"HiaMiniBase": MODEL}, cuts), cuts)
+
+    def test_small_prelude_and_original_sixty_four_units_keep_original_partition(self):
+        raw, _, _ = self.source()
+        short = raw.replace(b"table_", b"value_")
+        short = short[:short.index(b"theorem proof_0 :")] + (
+            b"theorem proof_799 : value_0 = 0 := rfl\n" +
+            short[short.index(b"end HiaTables\n"):])
+        short_cuts = [0, short.index(b"namespace HiaConsumer\n"),
+                      short.index(b"namespace HiaFinal\n"), len(short)]
+        self.assertEqual(replay._initial_definition_boundaries(
+            short, {"HiaMiniBase": MODEL}, short_cuts), short_cuts)
+        bounded = [0] + [raw.index(("theorem proof_" + str(index) + " :").encode())
+                           for index in range(600, 663)] + [len(raw)]
+        self.assertEqual(len(bounded), 65)
+        self.assertEqual(replay._initial_definition_boundaries(
+            raw, {"HiaMiniBase": MODEL}, bounded), bounded)
+
+    def test_initial_table_split_retains_original_duplicate_query_and_mid_declaration_rejections(self):
+        raw, cuts, _ = self.source()
+        duplicate = raw + b"#print axioms HiaMiniBase.step_zero\n"
+        with self.assertRaises(ValueError):
+            replay._initial_definition_boundaries(
+                duplicate, {"HiaMiniBase": MODEL}, [0, len(duplicate)])
+        with self.assertRaises(ValueError):
+            replay._initial_definition_boundaries(
+                raw, {"HiaMiniBase": MODEL}, [0, raw.index(b"theorem proof_0 :") + 1, len(raw)])
+
+
 if __name__ == "__main__":
     unittest.main()

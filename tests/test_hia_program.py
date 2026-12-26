@@ -475,5 +475,148 @@ class DispatchControls(unittest.TestCase):
                 self.assertEqual(internal.exception.code,"E_HIA_RUNTIME_INVARIANT")
 
 
+
+class FreshReferenceWireAdmissionTests(unittest.TestCase):
+    def clean_selection(self):
+        from contextlib import contextmanager
+        import os
+        from unittest.mock import patch
+        @contextmanager
+        def selected():
+            with patch.dict(os.environ, {k: v for k, v in os.environ.items()
+                                         if not k.startswith("HEPTA_HIA_")}, clear=True):
+                yield
+        return selected()
+
+    def test_each_default_text_scans_fresh_then_checks_the_whole_core(self):
+        from unittest.mock import patch
+        import hepta.hia_program as core
+        import hepta.hia_json_preflight as scanner
+        raw = json.dumps(arithmetic())
+        with self.clean_selection(), \
+             patch.object(scanner, "_preflight_hia_json_reference",
+                          wraps=scanner._preflight_hia_json_reference) as preflight, \
+             patch.object(core, "_structure", side_effect=AssertionError("duplicate default wire walk")):
+            self.assertEqual(execute_program(raw, "calculate", [8, 3])["result"], 11)
+            changed = json.loads(raw)
+            changed["functions"][0]["blocks"][0]["term"] = ret("absent")
+            with self.assertRaises(HIAProgramRejected) as caught:
+                execute_program(json.dumps(changed), "calculate", [8, 3])
+            self.assertEqual(caught.exception.code, "E_HIA_SSA")
+        self.assertGreaterEqual(preflight.call_count, 2)
+        self.assertTrue(all(call.kwargs["max_nodes"] == core.MAX_NODES
+                            and call.kwargs["max_depth"] == core.MAX_DEPTH
+                            for call in preflight.call_args_list))
+
+    def test_fresh_text_retains_canonical_bytes_and_a_detached_graph(self):
+        import hepta.hia_program as core
+        values = ({"z": [None, False, True, -42, "Ω𐐷\n\0/"], "a": {}},
+                  [], 0, -12, "\b\f\r\t\"\\", "plain")
+        with self.clean_selection():
+            for value in values:
+                for ascii_only in (False, True):
+                    wire = json.dumps(value, ensure_ascii=ascii_only, indent=1)
+                    observed, raw = core._decode(wire)
+                    expected = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                          separators=(",", ":")).encode()
+                    self.assertEqual(raw, expected)
+                    self.assertEqual(observed, value)
+                    self.assertLessEqual(len(raw), len(wire.encode()))
+            source = arithmetic()
+            wire = json.dumps(source)
+            observed, _ = core._decode(wire)
+            observed["functions"][0]["blocks"][0]["term"] = ret("absent")
+            self.assertEqual(execute_program(wire, "calculate", [8, 3])["result"], 11)
+
+    def test_reference_wire_keeps_budget_and_syntax_refusal_order(self):
+        from unittest.mock import patch
+        import hepta.hia_program as core
+        cases = (
+            ('{"a":0,"\\u0061":"\\ud800"}', 2, 1, "E_HIA_FORMAT", "invalid/deep UTF-8 JSON"),
+            ('{"a":"\\ud800"}', 1, 0, "E_HIA_LIMIT", "structural budget before JSON allocation"),
+            ('{"a":"\\ud800"}', 2, 1, "E_HIA_FORMAT", "invalid/deep UTF-8 JSON"),
+            ('{"a" true}', 1, 0, "E_HIA_FORMAT", "invalid/deep UTF-8 JSON"),
+            ('[0,0]', 2, 1, "E_HIA_LIMIT", "structural budget before JSON allocation"),
+            ('[[0]]', 3, 1, "E_HIA_LIMIT", "structural budget before JSON allocation"),
+        )
+        with self.clean_selection():
+            for wire, nodes, depth, code, message in cases:
+                with self.subTest(wire=wire, nodes=nodes, depth=depth), \
+                     patch.object(core, "MAX_NODES", nodes), patch.object(core, "MAX_DEPTH", depth), \
+                     self.assertRaises(HIAProgramRejected) as caught:
+                    core._decode(wire)
+                self.assertEqual(caught.exception.code, code)
+                self.assertIn(message, str(caught.exception))
+            for wire in ('"\\u0000"', '"Ω"', '"\\ud801\\udc37"', '-0'):
+                bound = len(wire.encode())
+                with patch.object(core, "MAX_BYTES", bound):
+                    _, canonical = core._decode(wire)
+                    self.assertLessEqual(len(canonical), bound)
+                with patch.object(core, "MAX_BYTES", bound - 1), \
+                     self.assertRaises(HIAProgramRejected) as caught:
+                    core._decode(wire)
+                self.assertEqual(caught.exception.code, "E_HIA_LIMIT")
+
+    def test_selected_decoder_and_native_intake_keep_the_original_bridge(self):
+        import os
+        from unittest.mock import patch
+        import hepta.hia_program as core
+        import hepta.hia_native_helpers as helpers
+        document = arithmetic()
+        raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+        class SelectedFailure(Exception):
+            pass
+        with self.clean_selection():
+            for selector in ("HEPTA_HIA_JSON_DECODE_MANIFEST",
+                             "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST",
+                             "HEPTA_HIA_JSON_CANONICAL_MANIFEST"):
+                with self.subTest(selector=selector), patch.dict(os.environ, {selector: "explicit"}), \
+                     patch.object(core, "decode_hia_json", return_value=copy.deepcopy(document)) as decode, \
+                     patch.object(core, "_structure", wraps=core._structure) as structure, \
+                     patch.object(core, "selected_canonical_wire", return_value=raw) as canonical, \
+                     patch.object(core, "decode_internal_canonical",
+                                  return_value=copy.deepcopy(document)) as bridge:
+                    self.assertEqual(core._decode(raw)[1], raw)
+                    decode.assert_called_once()
+                    structure.assert_called_once()
+                    canonical.assert_called_once()
+                    bridge.assert_called_once()
+                with patch.dict(os.environ, {selector: "broken"}), \
+                     patch.object(core, "decode_hia_json", side_effect=SelectedFailure), \
+                     self.assertRaises(SelectedFailure):
+                    core._decode(raw)
+            with patch.object(helpers, "current_core_json_intake", return_value=object()), \
+                 patch.object(core, "decode_hia_json", return_value=copy.deepcopy(document)) as decode, \
+                 patch.object(core, "_structure", wraps=core._structure) as structure, \
+                 patch.object(core, "selected_canonical_wire", return_value=raw), \
+                 patch.object(core, "decode_internal_canonical", return_value=copy.deepcopy(document)):
+                self.assertEqual(core._decode(raw)[1], raw)
+                decode.assert_called_once()
+                structure.assert_called_once()
+
+    def test_caller_owned_containers_keep_full_capture_structure_and_refusals(self):
+        from unittest.mock import patch
+        import hepta.hia_program as core
+        source = arithmetic()
+        with self.clean_selection(), \
+             patch.object(core, "_bounded_detached_snapshot",
+                          wraps=core._bounded_detached_snapshot) as capture, \
+             patch.object(core, "_structure", wraps=core._structure) as structure:
+            admitted = core.verify_program(source)
+            capture.assert_called_once()
+            structure.assert_called_once()
+            source["functions"][0]["blocks"][0]["term"] = ret("absent")
+            with self.assertRaises(HIAProgramRejected) as caught:
+                core.verify_program(source)
+            self.assertEqual(caught.exception.code, "E_HIA_SSA")
+            self.assertEqual(capture.call_count, 2)
+            self.assertEqual(structure.call_count, 2)
+            cycle = []; cycle.append(cycle)
+            with self.assertRaises(HIAProgramRejected) as caught:
+                core._decode(cycle)
+            self.assertEqual(caught.exception.code, "E_HIA_FORMAT")
+            self.assertEqual(structure.call_count, 2)
+        self.assertEqual(execute_program(admitted, "calculate", [8, 3])["result"], 11)
+
 if __name__ == "__main__":
     unittest.main()
