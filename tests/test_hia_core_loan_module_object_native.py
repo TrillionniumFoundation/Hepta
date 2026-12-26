@@ -23,6 +23,7 @@ from hepta.hia_core_loan_module_object_native import (
 from hepta import hia_core_loan_module_object_native as native_module
 from tools import generate_hia_core_loan_module_object as generator
 from tools import generate_hia_selfhost as original
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS
 
 OBSERVATIONS = []
 SCALARS = ((1, "u64"), (2, "usize"), (3, "u32"), (4, "u8"), (5, "bool"),
@@ -171,7 +172,7 @@ class CoreLoanModuleObjectTests(unittest.TestCase):
                           sum(len(b["ops"]) for b in blocks)), (120, 1448, 7643))
         self.assertLessEqual(len(document["functions"]), 128)
         self.assertLessEqual(len(blocks), 1536)
-        self.assertEqual(original.MODULE_MAX_INSTRUCTIONS, 8192)
+        self.assertEqual(MODULE_MAX_INSTRUCTIONS, 8192)
         self.assertLessEqual(sum(len(b["ops"]) for b in blocks), 8192)
         self.assertLessEqual(max(len(b["params"]) for b in blocks), 16)
         old = {n.name: n for n in ast.parse(original.source_program(module_profile=True)).body}

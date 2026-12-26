@@ -33,6 +33,7 @@ from tools import generate_hia_core_loan_module_linker as generator
 from tools import generate_hia_core_loan_module_object as object_generator
 from tools import generate_hia_elf_linker as legacy
 from tools import generate_hia_selfhost as original
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS
 
 OBSERVATIONS = []
 EXECUTIONS = []
@@ -289,7 +290,7 @@ class CoreLoanModuleLinkerTests(unittest.TestCase):
         blocks = [b for f in document["functions"] for b in f["blocks"]]
         self.assertEqual((len(document["functions"]), len(blocks),
                           sum(len(b["ops"]) for b in blocks)), (32, 588, 2704))
-        self.assertEqual(original.MODULE_MAX_INSTRUCTIONS, 8192)
+        self.assertEqual(MODULE_MAX_INSTRUCTIONS, 8192)
         self.assertLessEqual(max(len(b["params"]) for b in blocks), 16)
         self.assertEqual((native_module.WIRE_LIMIT, native_module.OUTPUT_LIMIT, native_module.WORKSPACE_BYTES),
                          (legacy.WIRE_LIMIT, legacy.OUTPUT_LIMIT, legacy.WORKSPACE_BYTES))
