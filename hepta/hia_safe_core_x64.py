@@ -28,11 +28,15 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, leaf_scaled_lea_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(leaf_scaled_lea_forms) is bool and
+            (not leaf_scaled_lea_forms or not (selfhost_scalar_forms or word_memory_forms or
+                                             selfhost_u32_forms or selfhost_u32_arithmetic_forms)),
+            "scaled LEA requires its separate leaf instruction profile")
     require(type(selfhost_u32_forms) is bool and (not selfhost_u32_forms or selfhost_scalar_forms),
             "u32 normalization requires its explicit selfhost instruction profile")
     require(type(selfhost_u32_arithmetic_forms) is bool and
@@ -52,8 +56,9 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
         opcode = take(1)[0]
         if 0x40 <= opcode <= 0x4f:
             rex = opcode
-            require(not rex & 2, "indexed memory addressing is outside the profile")
             opcode = take(1)[0]
+            require(not rex & 2 or (leaf_scaled_lea_forms and opcode == 0x8d),
+                    "indexed memory addressing is outside the profile")
         wide = rex is not None and bool(rex & 8)
         high_b = 8 if rex is not None and rex & 1 else 0
         high_r = 8 if rex is not None and rex & 4 else 0
@@ -151,6 +156,24 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
             # This separate gate does not widen the MOV-only u32 profile.
             take(1)
             op, args = "alu_rax_u32", ("add" if opcode == 0x01 else "sub",)
+        elif leaf_scaled_lea_forms and opcode == 0x8d:
+            # Admit only REX.W + LEA reg,[base + index*scale], with ModRM
+            # mode 00, a SIB byte, and no displacement.  These are arithmetic
+            # values: LEA neither accesses memory nor modifies any flags.
+            # Decode independently of the producer and reject special SIB
+            # bases/indices and every register outside this leaf's value set.
+            require(wide, "scaled LEA requires a 64-bit destination and address")
+            mod = take(1)[0]
+            require(mod >> 6 == 0 and mod & 7 == 4,
+                    "scaled LEA requires explicit no-displacement SIB operands")
+            sib = take(1)[0]
+            destination = ((mod >> 3) & 7) + high_r
+            base = (sib & 7) + high_b
+            index = ((sib >> 3) & 7) + (8 if rex & 2 else 0)
+            scale = 1 << (sib >> 6)
+            require(destination in {2, 8, 9} and base in {2, 8, 9} and index in {2, 8, 9},
+                    "scaled LEA operands must be explicit rdx/r8/r9 values")
+            op, args = "lea_scaled", (destination, base, index, scale)
         elif opcode in (0x89, 0x8b, 0x8d, 0x88):
             mode, reg, rm, disp, group = modrm()
             if opcode == 0x88:
@@ -223,11 +246,12 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, leaf_scaled_lea_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           leaf_scaled_lea_forms=leaf_scaled_lea_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -404,6 +428,11 @@ class Executor:
                     # ZF or deriving it from the product could prove false code.
                     state.flags = {"cf": full != z.SignExt(64, product),
                         "zf": z.Bool("imul_undefined_zf_step_" + str(self.steps), ctx=self.ctx)}
+                elif op == "lea_scaled":
+                    destination, base, index, scale = args
+                    # Read both pre-instruction values before assigning.  The
+                    # 64-bit bit-vector sum wraps, including input aliases.
+                    regs[destination] = z.simplify(regs[base] + regs[index] * self.value(scale))
                 elif op in ("load", "load8", "lea"):
                     dst, base, disp = args
                     address = z.simplify(regs[base] + self.value(disp))
