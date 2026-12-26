@@ -1,0 +1,77 @@
+{
+  "aar_sha256": "beabb8b265e4594f5709911156bdcd7850d98096a06e749e12726da57e87b8a4",
+  "android_execution": false,
+  "apk_checked": false,
+  "elf_sha256": "deb622e21c46c40c54cc5d26c1cec919450d7fa3cbb4314b2063da0021b17bcd",
+  "entry_rva": 17008,
+  "input_values": [
+    0,
+    1,
+    2,
+    2147483647,
+    2147483648,
+    2147483649,
+    4294967294,
+    4294967295
+  ],
+  "jni_export": "Java_org_hepta_scalar_NativeAffine_affine",
+  "lan_transport": false,
+  "library": "jni/arm64-v8a/libhia_affine.so",
+  "pyelftools": "0.32",
+  "register_checks": [
+    "SP",
+    "LR",
+    "X18-X29",
+    "D8-D15",
+    "return PC"
+  ],
+  "runs": [
+    {
+      "loads": [
+        {
+          "flags": 4,
+          "mapped_bytes": 4096,
+          "relative_start": 0
+        },
+        {
+          "flags": 5,
+          "mapped_bytes": 4096,
+          "relative_start": 16384
+        },
+        {
+          "flags": 6,
+          "mapped_bytes": 4096,
+          "relative_start": 32768
+        }
+      ],
+      "matched_calls": 512,
+      "unicorn_page_bytes": 4096,
+      "vectors_sha256": "d82c5deef78ad0787a37605b59c1686a81eed8ae3993e732512d39f653937356"
+    },
+    {
+      "loads": [
+        {
+          "flags": 4,
+          "mapped_bytes": 16384,
+          "relative_start": 0
+        },
+        {
+          "flags": 5,
+          "mapped_bytes": 16384,
+          "relative_start": 16384
+        },
+        {
+          "flags": 6,
+          "mapped_bytes": 16384,
+          "relative_start": 32768
+        }
+      ],
+      "matched_calls": 512,
+      "unicorn_page_bytes": 16384,
+      "vectors_sha256": "d82c5deef78ad0787a37605b59c1686a81eed8ae3993e732512d39f653937356"
+    }
+  ],
+  "schema": "hepta.affine-jni-unicorn-pages.v1",
+  "total_calls": 1024,
+  "unicorn": "2.1.4"
+}

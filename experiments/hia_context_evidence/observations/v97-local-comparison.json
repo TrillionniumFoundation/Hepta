@@ -1,0 +1,174 @@
+{
+  "scope": "Native generation and boundary diagnostics only. No cold PASS, Worker installation, module execution or selector admission is claimed.",
+  "full_cold_v97": {
+    "status": "FAIL",
+    "checks": 6,
+    "total": 11,
+    "owner": "QUALIFICATION_TIMEOUT",
+    "cleanup": true,
+    "duration_sec": 180.899814177
+  },
+  "source_reports": {
+    "generations/diagnostic.json": "24b8113757483f0f85ce86db4eb7fb1bbc9b08a97803eda37833a50f5b640b57",
+    "capacity-runs/diagnostic.json": "47ec7e4fa7f04bf63f927357da2c6946586c395c364ff437d7dd563816b86bca",
+    "classic-runs/diagnostic.json": "bbe7eb7e6ed8fc73f65c644d7def66e61695a91b0126d57e755f902ca3870f88",
+    "v97-cold.json": "f585e3ab9124df8da5913e3a38cc43c48aea5bda114ae2334055666492602103"
+  },
+  "profiles": {
+    "v97": {
+      "source_head": "13e44015971731d0e0e2efe6ef74fc8e868eb507",
+      "source_files": 4555,
+      "module_files": 1140,
+      "source_sha256": "4e6059cf0e6c84074910fdec9ebc812af9c621afba4cd731fc94a59d9f4e616c",
+      "elapsed_seconds": 106.92,
+      "counts": {
+        "blocks": 1520,
+        "functions": 126,
+        "instructions": 8057
+      },
+      "generation_sha256": {
+        "B1": "fef3bd6a2f5496375ef0db88975276d9a9b8ac384fe8959d69e6f8576190ee3c",
+        "B2": "fef3bd6a2f5496375ef0db88975276d9a9b8ac384fe8959d69e6f8576190ee3c",
+        "B3": "fef3bd6a2f5496375ef0db88975276d9a9b8ac384fe8959d69e6f8576190ee3c",
+        "M1": "1afb58eb9e8f33bf2babe029d87a7946140c618b7dc1a771b334ae94ce298f73",
+        "M2": "a178f5032d587273d1ca154c0f9d906c62c4c567cf193720570290b39b6a8341",
+        "M3": "a178f5032d587273d1ca154c0f9d906c62c4c567cf193720570290b39b6a8341"
+      },
+      "sample_checks": 6,
+      "owners": {
+        "frontend": "e2955dad49e0a8da783ac5cb6adfd7239527a2d6928185c76d0c8d39bd759bcb",
+        "graph": "b0c888d84dacf24ca391ec6dc36fcdf2e21005476fa3f570aa8c8edce62150b8",
+        "linker": "e2cddff198a4bbf3ef294e168a6c7e0fb3bb17991a78f54fadd41d02acb5582f",
+        "object": "9698433ca0cfcb5ac37d4400789138c03f31c164171bc8c3f1bb0d0910ecc904"
+      }
+    },
+    "classic": {
+      "source_head": "3f622aba742181d329ff87e59e1868bad097c658",
+      "source_files": 4564,
+      "module_files": 1124,
+      "source_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+      "elapsed_seconds": 31.295,
+      "counts": {
+        "blocks": 1520,
+        "functions": 126,
+        "instructions": 8057
+      },
+      "generation_sha256": {
+        "B1": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "B2": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "B3": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "M1": "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+        "M2": "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+        "M3": "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+      },
+      "sample_checks": 6,
+      "owners": {
+        "frontend": "e2955dad49e0a8da783ac5cb6adfd7239527a2d6928185c76d0c8d39bd759bcb",
+        "graph": "b0c888d84dacf24ca391ec6dc36fcdf2e21005476fa3f570aa8c8edce62150b8",
+        "linker": "e2cddff198a4bbf3ef294e168a6c7e0fb3bb17991a78f54fadd41d02acb5582f",
+        "object": "9698433ca0cfcb5ac37d4400789138c03f31c164171bc8c3f1bb0d0910ecc904"
+      }
+    }
+  },
+  "compared_boundaries": [
+    {
+      "case": "slots-functions-128",
+      "classic": "accepted_expected_value",
+      "source_sha256": "85f033f382a2eb01b968fb2bdeb240f081aebe037e11d592241d2c87bee52cb4",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-functions-129",
+      "classic": "rejected_limit_2",
+      "source_sha256": "bdc0dea73c1e3aff341b472be6803742216d70e8b5b1f74198b2e77be7b12dd3",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-functions-160",
+      "classic": "rejected_limit_2",
+      "source_sha256": "5af6d7f99e587bc845314104afa15ef44ce7608f3bf8222c8b1871d85eed1ad2",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-functions-161",
+      "classic": "rejected_limit_2",
+      "source_sha256": "f3591c6b1e024e3e730d5e298fd11d3b9d1fba94277be23d79d327aba06cbe4f",
+      "v97": "rejected_limit_2"
+    },
+    {
+      "case": "slots-blocks-1536",
+      "classic": "accepted_expected_value",
+      "source_sha256": "ff69ffa279e1fb4eb20c749dbb9b3a44fd51fd2795da12ce523798b8006f7219",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-blocks-1537",
+      "classic": "rejected_limit_18",
+      "source_sha256": "aa57e654abdfcc55a88cb3e4681cfc50ed80cc464294afc535b61afc06a24154",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-blocks-1600",
+      "classic": "rejected_limit_18",
+      "source_sha256": "f999aedb8f8655bd6fcee2ca23464d946de44ef532dba5ba4860326da5327d5d",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "slots-blocks-1601",
+      "classic": "rejected_limit_18",
+      "source_sha256": "fcda3d9ffd739b391fad919101adc3936f49acf686276c8b2f1e32776128fbba",
+      "v97": "rejected_limit_18"
+    },
+    {
+      "case": "instructions-8192",
+      "classic": "accepted_expected_value",
+      "source_sha256": "18e8e4df6ecea4cd9c07c26595c235018f3d2ef557403a508232a88d6728f67a",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "instructions-8193",
+      "classic": "rejected_limit_54",
+      "source_sha256": "f1232eb551e7f55f4fee42b536518d932fab0831a38d19bf972c22a9ca77888e",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "instructions-10240",
+      "classic": "rejected_limit_54",
+      "source_sha256": "051774ca5dec2a8a2aceefedef7f84674dc006a2dec6d9a6527c6f45a565c327",
+      "v97": "accepted_expected_value"
+    },
+    {
+      "case": "instructions-10241",
+      "classic": "rejected_limit_54",
+      "source_sha256": "1a358aba2b34f78c549b024336167718312fe02f398a274928313f72d4783d71",
+      "v97": "rejected_limit_54"
+    }
+  ],
+  "contract_sources": {
+    "v97_only": 34,
+    "classic_only": 3,
+    "different_common": 67
+  },
+  "pin_identity_match": {
+    "SOURCE_SHA": false,
+    "COLD_IMAGE_SHA": false,
+    "WORKSPACE_SHA": false,
+    "OWNER_ROLES": true,
+    "OBJECT_SHA": false,
+    "DESCRIPTOR_SHA": true,
+    "PAYLOAD_SHA": false,
+    "IMAGE_SHA": false,
+    "module_by_index": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "B3_comparison": {
+    "bytes_each": 628108,
+    "different_offsets": 154
+  },
+  "v97_capacity_checks_passed": 88,
+  "v97_independent_references": 22
+}
