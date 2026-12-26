@@ -25,11 +25,38 @@ Loops use structural block correspondence and equality of edge transfers. The ch
 
 The result records the profile, both actual admissions, scalar type inventory, call graph, callee order, obligations, exact Core digests, checker source identity and loaded solver identity. optimization_profiles() returns detached machine-readable descriptions. Descriptors and retained reports grant no authority.
 
+## Explicit installed CLI and SDK
+
+The installed hosted CLI and public Core SDK expose the same existing structural checker. Select one profile from `optimization_entrypoints()["profiles"]`; these are the three existing `optimization_profiles()` declarations. Selection restricts the relation admitted from the actual bodies. It cannot admit a program, choose a different model or turn `unknown` into `verified`.
+
+```sh
+hia verify-optimization before.core.json --candidate after.core.json \
+  --profile hia.optimization.scalar-cfg.v8-v9.v1
+```
+
+```python
+from hepta.hia_core_api import verify_core_optimization
+
+result = verify_core_optimization(
+    before_bytes,
+    after_bytes,
+    profile="hia.optimization.scalar-cfg.v8-v9.v1",
+)
+```
+
+The SDK requires an explicit profile. The CLI reads standalone Core JSON through the existing bounded, no-follow reader and optionally accepts the exact versioned policy with `--policy`. A verified result exits zero; rejected, unknown and timeout results exit nonzero. Different schemas, a selected profile inconsistent with the admitted bodies, missing or wrong solver identity, unsupported recursive scalar calls and exhausted limits do not produce proof.
+
+This action is hosted. An already selected native CLI keeps its own original grammar and never falls back here. The hosted action rejects native-helper selection at entry, after reads and before result publication; it does not claim an atomic environment lock.
+
+Ordinary Agent `hia_verify` already uses modern structural verification through its behavior-equivalence fallback, and the research CLI already has `verify-optimization`. Those routes remain unchanged. Legacy `validate_translation`, `verify-translation` and the finite cost-search action continue to use their separate v1-v7 scope. No new MCP tool or execution permission is introduced.
+
+An actual verification report binds the requested profile, independently admitted profile, structured/canonical input digests, canonical programs, checker and solver identities, and complete obligations. The existing `base_input_sha256` and `candidate_input_sha256` fields keep `VerifiedProgram.input_sha256` semantics: they do not hash incidental JSON whitespace. Retained reports do not replace fresh verification.
+
 ## Direct machine output
 
 build_optimized_direct(base, candidate, output, ...) and the Core API alias build_optimized_core_direct re-admit frozen inputs, require fresh equivalence and pass the exact candidate to the existing direct x86-64 emitter. This route supports x86_64-unknown-linux-gnu object or shared output. Objects use no external compiler or assembler. Shared output uses the selected linker.
 
-Publication binds both Core inputs, optimization report, emitted object, final artifact, target, backend implementation and linker identity. Source, solver and tool identity are rechecked before and after publication. Output must be a new path. A failed required check publishes no artifact.
+Publication binds both Core inputs, optimization report, emitted object, final artifact, target, backend implementation and linker identity. Source, solver and tool identity are rechecked before and after publication. Output must be a new path. A failed required check publishes no artifact. The optional `required_profile` argument restricts the fresh Core check before emission; `machine_validation` independently selects the final-image check and never widens its machine domain.
 
 Default machine_validation="none" checks Core equivalence and exact build bindings while leaving backend refinement open. Optional machine_validation="safe-core" requires shared output and the existing independent unsigned, acyclic, single-function final-ELF model. Unsupported profiles fail that requested build. Exact final bytes and candidate Core must match the independent result. v9 uses the existing v3 Safe Core semantics profile.
 

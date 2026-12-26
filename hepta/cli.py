@@ -22,7 +22,9 @@ def agent_capabilities():
     from .hia_schema import LATEST_CORE_SCHEMA
     from .hia_language_registry import language_registry
     from .hia_core_upgrade import migration_declaration
+    from .hia_optimization import optimization_entrypoints
     migrations = migration_declaration()
+    optimization = optimization_entrypoints()
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
                            ("core_language", "docs/HIA_PROGRAM.md")):
@@ -34,7 +36,8 @@ def agent_capabilities():
         "schema": "hepta.hia.agent-entry.v1",
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
         "actions": list(HIA_AGENT_ACTIONS),
-        "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"]],
+        "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"], optimization["cli"]["action"]],
+        "optimization_entrypoints": optimization,
         "migration": migrations,
         "high_level_hepta": "removed",
         "high_level_source_required": False,
@@ -308,6 +311,44 @@ def _migration_main(argv):
         output_json(driver_error_document(error, args))
         return 2
 
+def _optimization_main(argv):
+    """Explicit hosted verification; the selected native CLI never falls back."""
+    from .hia_optimization import optimization_entrypoints
+
+    def hosted():
+        from .hia_native_helpers import _manifest_environment, native_helpers_scope_active
+        if _manifest_environment() or native_helpers_scope_active():
+            raise ValueError("E_HIA_OPT_HOSTED: optimization verification requires no native helper selection")
+
+    declaration = optimization_entrypoints()
+    parser = argparse.ArgumentParser(
+        prog="hia " + declaration["cli"]["action"],
+        description="Check one explicit whole-Core structural relation; no execution or backend-refinement authority.")
+    parser.set_defaults(hia_action=declaration["cli"]["action"])
+    parser.add_argument("input", help="Original standalone Core JSON bytes")
+    parser.add_argument("--candidate", required=True, help="Proposed standalone Core JSON bytes, never a proof receipt")
+    parser.add_argument("--profile", required=True, choices=declaration["profiles"])
+    parser.add_argument("--policy", help="Exact versioned optimization policy JSON")
+    args = parser.parse_args(argv)
+    try:
+        hosted()
+        from .hia_core_api import verify_core_optimization
+        from .hia_program_tools import read_bounded, decode_json
+        original = read_bounded(args.input)
+        hosted()
+        candidate = read_bounded(args.candidate)
+        hosted()
+        policy = decode_json(read_bounded(args.policy)) if args.policy else None
+        hosted()
+        result = verify_core_optimization(original, candidate, profile=args.profile, policy=policy)
+        hosted()
+        output_json(result)
+        return 0 if result["status"] == "verified" else 1
+    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
+        output_json(driver_error_document(error, args))
+        return 2
+
+
 def hia_main(argv=None):
     selected = os.environ.get("HEPTA_HIA_CLI_MANIFEST")
     if selected is not None:
@@ -317,6 +358,9 @@ def hia_main(argv=None):
     from .hia_core_upgrade import migration_declaration
     if arguments and arguments[0] == migration_declaration()["entrypoints"]["cli"]["action"]:
         return _migration_main(arguments[1:])
+    from .hia_optimization import optimization_entrypoints
+    if arguments and arguments[0] == optimization_entrypoints()["cli"]["action"]:
+        return _optimization_main(arguments[1:])
     return _reference_hia_main(arguments)
 
 main = hia_main

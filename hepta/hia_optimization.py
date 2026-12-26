@@ -181,6 +181,48 @@ def optimization_profiles():
     return json.loads(_wire(rows))
 
 
+def optimization_entrypoints():
+    """Describe executable routes over the existing closed proof declarations.
+
+    The installed hosted action and SDK require one declared structural profile.
+    Agent verification already reaches this checker through its structural
+    fallback. Neither route selects a machine proof from a Core schema.
+    """
+    return json.loads(_wire({
+        "schema": "hepta.hia.optimization-entrypoints.v1",
+        "profiles": [row["profile"] for row in optimization_profiles()],
+        "sdk": {"entry": "hepta.hia_core_api.verify_core_optimization",
+                "profile_argument": "profile", "profile_required": True},
+        "cli": {"action": "verify-optimization", "owner": "hosted-python",
+                "profile_option": "--profile", "profile_required": True,
+                "native_cli_supported": False, "native_fallback": False,
+                "input_formats": ["standalone-core-json"],
+                "native_helper_selection": "rejected",
+                "selection_checks": "entry, after each input read, and before result publication",
+                "atomic_selection_lock_held": False},
+        "research_cli": "hia-reference verify-optimization",
+        "agent": {"tool": "hia_verify", "claim": "behavior_equivalence",
+                  "selection": "existing structural fallback",
+                  "new_mcp_tool": False},
+        "direct_build": {"sdk": "hepta.hia_core_api.build_optimized_core_direct",
+                         "profile_argument": "required_profile",
+                         "profile_required": False,
+                         "machine_selection": "machine_validation",
+                         "declaration": "hepta.hia_optimization.optimized_direct_build_profile"},
+        "success": "verified", "other_outcomes": ["rejected", "unknown", "timeout"],
+        "profile_selection_is_admission": False,
+        "core_equivalence_implies_backend_refinement": False,
+        "receipt_grants_admission": False, "receipt_grants_execution": False,
+    }))
+
+
+def _required_optimization_profile(value):
+    if value is not None and (type(value) is not str
+            or value not in {row["profile"] for row in optimization_profiles()}):
+        raise OptimizationRejected("E_HIA_OPT_PROFILE: an explicitly declared structural profile is required")
+    return value
+
+
 def _scalar_cfg_profile(checked):
     """Admit actual modern scalar bodies, effects, loans and a closed call DAG.
 
@@ -480,16 +522,18 @@ def _fresh(z3, name, typ, context=None):
             else z3.BitVec(name, WIDTHS[typ], ctx=context), typ)
 
 
-def verify_optimization(base, candidate, policy=None):
+def verify_optimization(base, candidate, policy=None, *, required_profile=None):
     """Return verified/rejected/unknown/timeout; only verified may be built.
 
     All modeled inputs are quantified by an UNSAT counterexample query. CFG,
     resource transitions, calls and all exits retain their order. VM ticks and
     solver/CPU costs are not language observables and are reported separately.
-    No profile supplied by a producer can turn UNKNOWN into VERIFIED.
+    A required_profile only restricts the independently admitted relation; it
+    cannot select a different model or turn UNKNOWN into VERIFIED.
     """
     started = time.monotonic_ns()
     policy = _policy(policy)
+    required_profile = _required_optimization_profile(required_profile)
     report = {"schema": SCHEMA, "status": "unknown", "target": policy["target"],
               "policy": policy, "policy_sha256": _digest(policy), "checker_sha256": checker_identity(),
               "preconditions": [], "obligations": [], "model_obligations": [], "resource_delta": {},
@@ -504,6 +548,8 @@ def verify_optimization(base, candidate, policy=None):
               "claims": {"whole_language_soundness_proved": False, "backend_refinement_proved": False,
                          "native_execution_qualified": False, "arbitrary_rewrites_supported": False,
                          "deployment_authority": False}}
+    if required_profile is not None:
+        report["required_profile"] = required_profile
 
     def finish(status, reason):
         report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
@@ -528,6 +574,8 @@ def verify_optimization(base, candidate, policy=None):
     report["profile"] = profiles[0]["profile"]
     report["domain"] = next(row["scope"] for row in optimization_profiles()
                             if row["profile"] == report["profile"])
+    if required_profile is not None and report["profile"] != required_profile:
+        return finish("unknown", "admitted structural profile differs from the explicit required profile")
     if _skeleton(left) != _skeleton(right):
         return finish("unknown", "CFG, interface, ordered effects or resource operations differ")
     if report["profile"] == RESOURCE_V89_PROFILE:
@@ -684,8 +732,9 @@ def verify_optimization(base, candidate, policy=None):
     return finish("verified", "all compositional scalar/effect/trap obligations are UNSAT")
 
 
-def require_verified(base, candidate, policy=None):
-    result = verify_optimization(base, candidate, policy)
+def require_verified(base, candidate, policy=None, *, required_profile=None):
+    options = {} if required_profile is None else {"required_profile": required_profile}
+    result = verify_optimization(base, candidate, policy, **options)
     if result["status"] != "verified":
         raise OptimizationRejected("E_HIA_OPT_NOT_VERIFIED: " + result["status"] + ": " + result["reason"])
     return result
@@ -775,7 +824,8 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
 
 
 def build_optimized_direct(base, candidate, output, *, policy=None, kind="object",
-                           linker="ld", machine_validation="none", timeout_seconds=60):
+                           linker="ld", machine_validation="none", timeout_seconds=60,
+                           required_profile=None):
     """Prove Core equivalence and publish exact direct x86-64 bytes.
 
     The legacy LLVM builder above keeps its existing API. This explicit route
@@ -787,7 +837,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     'safe-core-scalar-calls' selection uses the existing two-to-four unsigned,
     straight-line call-DAG model. Unsupported machine profiles and incomplete
     proofs fail, rather than dropping that requirement. No selection loads or
-    executes the resulting artifact.
+    executes the resulting artifact. An explicit required_profile restricts the
+    fresh Core proof before emission; it never changes the machine model.
     """
     import math
     started = time.monotonic()
@@ -806,6 +857,7 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     if kind not in selection[1]:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
     selected_policy = _policy(policy)
+    required_profile = _required_optimization_profile(required_profile)
     from .hia_program_native import (
         TARGET, compile_program_machine, emit_program_machine, _implementation_hash,
     )
@@ -822,7 +874,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         return seconds
 
     original, program = verify_program(base), verify_program(candidate)
-    verified = require_verified(original, program, selected_policy)
+    options = {} if required_profile is None else {"required_profile": required_profile}
+    verified = require_verified(original, program, selected_policy, **options)
     remaining()
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():

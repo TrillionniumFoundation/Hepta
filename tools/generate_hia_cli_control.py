@@ -25,7 +25,8 @@ ACTIONS = (
 )
 FIELDS = ("help", "version", "schema", "output", "backend", "kind", "target",
           "request", "function", "block", "value", "fields", "selections",
-          "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256")
+          "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256",
+          "machine_plan")
 OUTPUT_ACTIONS = frozenset((3, 4, 8, 9, 10, 12, 13, 14, 15))
 TOKENS = (
     ("-h", 0), ("--help", 0), ("--version", 1), ("--schema", 2),
@@ -34,6 +35,7 @@ TOKENS = (
     ("--value", 10), ("--fields", 11), ("--selections", 12),
     ("--query", 13), ("--response", 14),
     ("--selfhost-manifest", 17), ("--selfhost-manifest-sha256", 18),
+    ("--machine-plan", 19),
 )
 SCHEMAS = tuple(PRIMITIVE_PROFILES)
 DEFAULTS = {2: LATEST_CORE_SCHEMA, 4: "native", 5: "object",
@@ -46,6 +48,8 @@ LITERALS = tuple(dict.fromkeys(
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
     "SOURCE_PIPELINE_BACKEND": BUILD_BACKENDS.index(COMPLETE_PIPELINE_BACKEND),
+    "AARCH64_PLAN_BACKEND": BUILD_BACKENDS.index("aarch64-direct"),
+    "FIELD_COUNT": len(FIELDS),
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
     "RESULT_MAGIC": int.from_bytes(b"HCLIRES4", "little"),
     "STEP_MAGIC": int.from_bytes(b"HCLISTP4", "little"),
@@ -116,7 +120,7 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     put(w, 128, profile)
     put(w, 120, 1)
     field = 0
-    while field < 19:
+    while field < FIELD_COUNT:
         put(w, FIELD_BASE + field * FIELD_STRIDE + 24, field_literal(field))
         field = field + 1
     copy_at = 65536 + argc * 80
@@ -140,6 +144,9 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 if get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1:
                     put(w, 24, 0)
                     refusal(w, 9, 0, 0, 0, 0)
+            if get(w, 8) == 0 and get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1 and backend != AARCH64_PLAN_BACKEND:
+                put(w, 24, 0)
+                refusal(w, 11, 0, 0, 0, 0)
         if get(w, 8) == 0:
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
@@ -537,7 +544,7 @@ def allowed_fields(scope):
     if scope in OUTPUT_ACTIONS:
         result.append(3)
     if scope == 9:
-        result += [4, 5, 6, 17, 18]
+        result += [4, 5, 6, 17, 18, 19]
     if scope in (10, 11):
         result.append(7)
     if scope == 12:

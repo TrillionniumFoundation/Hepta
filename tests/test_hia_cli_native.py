@@ -1396,6 +1396,74 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
         self.assertTrue(report["original_sources_preserved"])
 
 
+    def test_machine_plan_namespace_and_option_forms_match_reference(self):
+        prefix = ["build", "source.core.hepta", "-o", "output.o",
+                  "--backend", "aarch64-direct",
+                  "--target", "aarch64-unknown-linux-gnu"]
+        for tail, expected in (
+                ([], None),
+                (["--machine-plan", "plan.json"], "plan.json"),
+                (["--machine-plan=plan.json"], "plan.json"),
+                (["--machine", "plan.json"], "plan.json"),
+                (["--machine-plan", ""], ""),
+                (["--machine-plan", "雪 plan.json"], "雪 plan.json"),
+                (["--machine-plan", "first", "--machine-plan=second"], "second")):
+            with self.subTest(tail=tail):
+                result = self.assert_parse_same(prefix + tail)
+                self.assertEqual(result[0][0], "namespace")
+                self.assertEqual(result[0][1]["machine_plan"], expected)
+        for tail in (["--machine-plan"], ["--machine-plan", "--"],
+                     ["--machine-plan", "--help"], ["--machine-plan=x", "--help"]):
+            with self.subTest(error_or_help=tail):
+                self.assert_parse_same(prefix + tail)
+
+    def test_machine_plan_wrong_backend_keeps_reference_error_precedence(self):
+        prefix = ["build", str(self.folder / "machine-plan-unread-source"),
+                  "-o", str(self.folder / "machine-plan-unpublished")]
+        for backend in cli.HIA_BUILD_BACKENDS:
+            if backend == "aarch64-direct":
+                continue
+            for plan in ("plan.json", ""):
+                argv = prefix + ["--backend", backend, "--machine-plan", plan]
+                if backend in cli.PINNED_BUILD_BACKENDS:
+                    argv += ["--selfhost-manifest", "compiler.json",
+                             "--selfhost-manifest-sha256", "c" * 64]
+                with self.subTest(backend=backend, plan=plan), \
+                        patch.dict(os.environ, environment(), clear=True):
+                    expected = entry_outcome(argv)
+                    actual = entry_outcome(argv, self.manifest)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("exit", 2))
+                self.assertIn("--machine-plan requires the explicit hosted --backend aarch64-direct",
+                              actual[2])
+                self.assertEqual(actual[1], "")
+        self.assertFalse(Path(prefix[3]).exists())
+
+    def test_machine_plan_selected_cli_refuses_before_input_and_backend(self):
+        from hepta import hia_program_tools
+        from hepta.hia_core_api import build_profiles
+        declaration = build_profiles()["aarch64-direct"]["machine_plan"]
+        self.assertEqual(declaration["cli_owner"], "hosted-python")
+        self.assertFalse(declaration["native_cli_supported"])
+        self.assertFalse(declaration["native_cli_fallback"])
+        for plan in ("unread-plan.json", "", "雪 plan.json"):
+            destination = self.folder / ("machine-plan-refused-" + str(len(plan)) + ".o")
+            argv = ["build", str(self.folder / "machine-plan-unread.core"),
+                    "-o", str(destination), "--backend", "aarch64-direct",
+                    "--target", "aarch64-unknown-linux-gnu", "--machine-plan", plan]
+            with self.subTest(plan=plan), \
+                    patch.dict(os.environ, environment(), clear=True), \
+                    patch.object(hia_program_tools, "decode_json",
+                                 side_effect=AssertionError("native plan decoded")) as decode:
+                actual = self._assert_selected_build_refused_before_input(
+                    argv, "--machine-plan requires the explicit hosted CLI without a native CLI selection")
+                decode.assert_not_called()
+            self.assertFalse(destination.exists())
+            self.observations.append({"test": self.id(), "argv": argv, "actual": actual,
+                                      "plan_read": False, "input_read": False,
+                                      "backend_called": False, "fallback_used": False})
+
+
 def _q(buffer, offset):
     return struct.unpack_from("<Q", buffer, offset)[0]
 

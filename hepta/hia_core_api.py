@@ -429,6 +429,18 @@ def build_scalar_record_pipeline_object(program, output_directory, *, source_roo
 
 
 
+def verify_core_optimization(base, candidate, *, profile, policy=None):
+    """Check the exact declared whole-Core structural relation over fresh inputs.
+
+    Selection restricts the existing checker; it grants neither Core admission
+    nor machine refinement. UNKNOWN and timeout remain non-proof outcomes.
+    """
+    from .hia_optimization import OptimizationRejected, verify_optimization
+    if profile is None:
+        raise OptimizationRejected("E_HIA_OPT_PROFILE: an explicit structural profile is required")
+    return verify_optimization(base, candidate, policy, required_profile=profile)
+
+
 def build_optimized_core_direct(base, candidate, output, **options):
     """Prove Core equivalence and bind an explicit direct x86-64 object/shared build."""
     from .hia_optimization import build_optimized_direct

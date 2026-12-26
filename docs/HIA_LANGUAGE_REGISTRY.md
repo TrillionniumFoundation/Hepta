@@ -137,6 +137,18 @@ Retained legacy Worker selector: `module-built-classic-object-development-v1`.
 | hia.optimization.scalar-cfg.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; scalar-only functions and CFG; checked/wrapping integer semantics; unchanged acyclic scalar calls |
 | hia.optimization.scalar-resource-relations.v8-v9.v1 | v8, v9 | explicit primitive v8/v9; unchanged CFG, returned-loan contracts and closed resource/call barriers; scalar rewrites only |
 
+### Explicit hosted verification
+
+The installed hosted CLI and public SDK require a declared structural profile. That selection only restricts the independently admitted relation; it cannot select a different model or turn unknown into verified. Both exact inputs are admitted again. No receipt is accepted as a Core input or as execution authority.
+
+SDK: `hepta.hia_core_api.verify_core_optimization(base, candidate, profile=..., policy=...)`.
+CLI: `hia verify-optimization BEFORE --candidate AFTER --profile PROFILE [--policy POLICY]`.
+The selected native CLI has no hosted fallback. Existing native-helper selection is rejected by the hosted action, including changes observed during input reads or before publishing its result.
+
+Ordinary Agent `hia_verify` already reaches this relation through its existing behavior-equivalence fallback; no new MCP tool is added. The research CLI's `verify-optimization` route is unchanged. Legacy `validate_translation`, `verify-translation` and the finite cost-search route retain their narrower v1-v7 contract.
+
+The direct SDK builder may additionally require `required_profile`; its `machine_validation` selection still has its own narrower domain and binds the actual final artifact. A Core equivalence result alone never establishes backend refinement, deployment or execution authority.
+
 ## Optimized direct build selections
 
 The explicit Python/SDK builder selects `machine_validation` from the same closed declaration used by live discovery. Structural CFG/resource support does not imply support in an independent final-image model. Every required machine check binds the actual emitted object and final shared ELF before publication; no build selection loads code or grants execution authority.

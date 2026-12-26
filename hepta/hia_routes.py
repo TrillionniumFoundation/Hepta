@@ -6,7 +6,7 @@ class RouteRejected(ValueError):
     pass
 
 def route_inventory():
-    from .hia_optimization import optimization_profiles, optimized_direct_build_profile
+    from .hia_optimization import optimization_profiles, optimized_direct_build_profile, optimization_entrypoints
     from .hia_agent_assembly import assembly_language_profile
     from .hia_language_registry import assembly_input_formats
     # Discovery is a detached description, never admission or a proof receipt.
@@ -38,6 +38,7 @@ def route_inventory():
                  "success":"proved", "other_outcomes":["disproved","unknown"],
                  "resource_or_call_rewrites":False, "receipt_grants_admission":False, "v8_qualified":False},
                 *optimization_profiles()],
+            "optimization_entrypoints": optimization_entrypoints(),
             "optimized_direct_build": optimized_direct_build_profile(),
             "authority":"hepta.hia_program.verify_program", "implicit_fallback_allowed":False,
             "backends":[

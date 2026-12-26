@@ -42,6 +42,7 @@ COMMAND_MAGIC = int.from_bytes(b"HCLICMD4", "little")
 ERROR_MAGIC = int.from_bytes(b"HCLIERR4", "little")
 OBSERVE_MAGIC = int.from_bytes(b"HCLIOBS4", "little")
 HIGH = 1 << 63
+NAMESPACE_FIELD_COUNT = 20
 DOMAIN_ERRORS = (OSError, ValueError, UnicodeError, subprocess.SubprocessError)
 
 
@@ -292,7 +293,7 @@ class CliSession:
 
     def _namespace(self):
         values = {}
-        for index in range(19):
+        for index in range(NAMESPACE_FIELD_COUNT):
             kind, begin, size, key = struct.unpack_from("<4Q", self.workspace, 256 + index * 32)
             if kind == 0:
                 continue
@@ -326,7 +327,7 @@ class CliSession:
         raise RuntimeError("unknown native CLI foreign or literal handle")
 
     def field(self, namespace, index):
-        if index >= 19:
+        if index >= NAMESPACE_FIELD_COUNT:
             raise RuntimeError("native CLI field index outside namespace")
         name = self._literal(_q(self.workspace, 256 + index * 32 + 24))
         return getattr(self.value(namespace), name)
@@ -490,6 +491,8 @@ class CliSession:
             if self.namespace.hia_action == "build":
                 from .hia_core_api import _validate_build_selection
                 arguments = self.namespace
+                if arguments.machine_plan is not None:
+                    raise ValueError("--machine-plan requires the explicit hosted CLI without a native CLI selection")
                 _validate_build_selection(backend=arguments.backend,
                     kind=arguments.kind, target=arguments.target,
                     linker="cc" if arguments.backend == "native" else None,

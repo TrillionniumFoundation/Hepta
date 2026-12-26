@@ -2737,6 +2737,57 @@
     "whole_linked_core_admission_required": true,
     "workspace_schema": "hepta.hia.module-workspace.v1"
   },
+  "optimization_entrypoints": {
+    "agent": {
+      "claim": "behavior_equivalence",
+      "new_mcp_tool": false,
+      "selection": "existing structural fallback",
+      "tool": "hia_verify"
+    },
+    "cli": {
+      "action": "verify-optimization",
+      "atomic_selection_lock_held": false,
+      "input_formats": [
+        "standalone-core-json"
+      ],
+      "native_cli_supported": false,
+      "native_fallback": false,
+      "native_helper_selection": "rejected",
+      "owner": "hosted-python",
+      "profile_option": "--profile",
+      "profile_required": true,
+      "selection_checks": "entry, after each input read, and before result publication"
+    },
+    "core_equivalence_implies_backend_refinement": false,
+    "direct_build": {
+      "declaration": "hepta.hia_optimization.optimized_direct_build_profile",
+      "machine_selection": "machine_validation",
+      "profile_argument": "required_profile",
+      "profile_required": false,
+      "sdk": "hepta.hia_core_api.build_optimized_core_direct"
+    },
+    "other_outcomes": [
+      "rejected",
+      "unknown",
+      "timeout"
+    ],
+    "profile_selection_is_admission": false,
+    "profiles": [
+      "hia.optimization.scalar-effects.v1-v7.v1",
+      "hia.optimization.scalar-cfg.v8-v9.v1",
+      "hia.optimization.scalar-resource-relations.v8-v9.v1"
+    ],
+    "receipt_grants_admission": false,
+    "receipt_grants_execution": false,
+    "research_cli": "hia-reference verify-optimization",
+    "schema": "hepta.hia.optimization-entrypoints.v1",
+    "sdk": {
+      "entry": "hepta.hia_core_api.verify_core_optimization",
+      "profile_argument": "profile",
+      "profile_required": true
+    },
+    "success": "verified"
+  },
   "optimization_profiles": [
     {
       "backend_refinement_proved": false,
@@ -18882,7 +18933,7 @@
       ]
     }
   ],
-  "registry_sha256": "51d5371f16431d585e532e64290ec2e49b18384f2cd4f1cabd81cf68219160fe",
+  "registry_sha256": "438d4547caa16d7be5248d789372009094fc1fd504d8828af1019c8ad597e301",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

@@ -20,6 +20,7 @@ SOURCE_PATH = "examples/hia_bootstrap/cli_format.hepta"
 SYMBOLS = {
     "ARGV_MAGIC": grammar.SYMBOLS["ARGV_MAGIC"],
     "RESULT_MAGIC": grammar.SYMBOLS["RESULT_MAGIC"],
+    "FIELD_COUNT": len(grammar.FIELDS), "TOKEN_COUNT": len(grammar.TOKENS),
     "OBSERVE_MAGIC": int.from_bytes(b"HCLIOBS4", "little"),
     "ERROR_MAGIC": int.from_bytes(b"HCLIERR4", "little"),
     "F_CURSOR": 1024, "F_SPLIT": 1032, "F_COLUMNS": 1040,
@@ -72,7 +73,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if cursor != length(s):
         return 199
     if get(w, 8) == 3:
-        if get(w, 32) < 1 or get(w, 32) > 10 or get(w, 40) > 18:
+        if get(w, 32) < 1 or get(w, 32) > 11 or get(w, 40) >= FIELD_COUNT:
             return 199
         if get(w, 48) > length(s) or get(w, 56) > (length(s) - get(w, 48)) >> 2:
             return 199
@@ -439,7 +440,7 @@ def wrap_text(s:readbuf, o:mutbuf, w:mutbuf, kind:u64, begin:u64, size:u64, widt
             end = end + 1
         word_size = end - index
         gap = choose(index != previous, 1, 0)
-        if used != 0 and used + gap + word_size > width:
+        if used != 0 and used + gap + word_size > width and (word_size <= width or used + gap >= width):
             point(o, w, 10)
             spaces(o, w, indent)
             used = 0
@@ -451,9 +452,35 @@ def wrap_text(s:readbuf, o:mutbuf, w:mutbuf, kind:u64, begin:u64, size:u64, widt
                 point(o, w, 10)
                 spaces(o, w, indent)
                 used = 0
-            point(o, w, text_point(s, w, kind, begin, index))
-            used = used + 1
-            index = index + 1
+            stop = end
+            if end - index > width:
+                stop = index + width - used
+                cursor = index
+                hyphen_end = index
+                non_hyphen = False
+                while cursor < stop:
+                    character = text_point(s, w, kind, begin, cursor)
+                    if character != 45:
+                        non_hyphen = True
+                    else:
+                        if cursor > index and non_hyphen:
+                            hyphen_end = cursor + 1
+                    cursor = cursor + 1
+                if hyphen_end > index:
+                    stop = hyphen_end
+            else:
+                if used + end - index > width:
+                    point(o, w, 10)
+                    spaces(o, w, indent)
+                    used = 0
+            while index < stop:
+                point(o, w, text_point(s, w, kind, begin, index))
+                used = used + 1
+                index = index + 1
+            if index < end:
+                point(o, w, 10)
+                spaces(o, w, indent)
+                used = 0
     return 0
 
 def ascii_letter(value:u64) -> bool:
@@ -654,7 +681,7 @@ def required_error(o:mutbuf, w:mutbuf) -> u64:
         literal(o, w, error_label(15))
         wrote = True
     field = 0
-    while field < 19:
+    while field < FIELD_COUNT:
         if field != 15 and (mask & (1 << field)) != 0:
             if wrote:
                 literal(o, w, L_COMMA_SPACE)
@@ -674,6 +701,8 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return literal(o, w, L_SELFHOST_BACKEND)
     if reason == 10:
         return literal(o, w, L_PIPELINE_REQUIRED)
+    if reason == 11:
+        return literal(o, w, L_MACHINE_PLAN_BACKEND)
     if reason == 1:
         return required_error(o, w)
     if reason == 7:
@@ -694,7 +723,7 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         literal(o, w, L_COULD_MATCH)
         token = 0
         wrote = False
-        while token < 19:
+        while token < TOKEN_COUNT:
             if (get(w, 64) & (1 << token)) != 0:
                 if wrote:
                     literal(o, w, L_COMMA_SPACE)
@@ -785,6 +814,7 @@ def _metadata():
         "L_SELFHOST_REQUIRED": "--backend selfhost requires --selfhost-manifest and --selfhost-manifest-sha256",
         "L_SELFHOST_BACKEND": "native compiler options require --backend selfhost or complete-pipeline-source-object",
         "L_PIPELINE_REQUIRED": "--backend complete-pipeline-source-object requires --selfhost-manifest and --selfhost-manifest-sha256",
+        "L_MACHINE_PLAN_BACKEND": "--machine-plan requires the explicit hosted --backend aarch64-direct",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",
@@ -795,7 +825,7 @@ def _metadata():
     }
     symbols = {name: intern(text) for name, text in fixed.items()}
     option_strings = {field: [text for text, number in grammar.TOKENS if number == field]
-                      for field in range(19) if field not in (15, 16)}
+                      for field in range(len(grammar.FIELDS)) if field not in (15, 16)}
     choice_values = {**grammar.CHOICES, 16: grammar.ACTIONS}
     def metavar(field):
         if field in choice_values:
@@ -845,6 +875,8 @@ def _metadata():
                     help_text = "Operator-selected native compiler manifest"
                 elif field == 18:
                     help_text = "Exact operator pin for that manifest"
+                elif field == 19:
+                    help_text = "Explicit layout-only JSON plan for hosted aarch64-direct"
                 elif field == 15:
                     help_text = "Explicit HIA assembly or standalone Core JSON"
                 if field == 15 or field == 16:
@@ -860,10 +892,10 @@ def _metadata():
     lookup.append(grammar._lookup("primary_literal", "field",
                                   ((field, intern(strings[0])) for field, strings in option_strings.items())))
     lookup.append(grammar._lookup("metavar_literal", "field",
-                                  ((field, intern(metavar(field))) for field in range(2, 19))))
+                                  ((field, intern(metavar(field))) for field in range(2, len(grammar.FIELDS)))))
     lookup.append(grammar._lookup("error_label", "field",
                                   ((field, intern("/".join(option_strings[field]) if field not in (15, 16)
-                                                  else grammar.FIELDS[field])) for field in range(19))))
+                                                  else grammar.FIELDS[field])) for field in range(len(grammar.FIELDS)))))
     lookup.append(grammar._lookup("token_text", "token",
                                   ((index, intern(text)) for index, (text, _) in enumerate(grammar.TOKENS))))
     lookup.append(grammar._lookup("choice_count", "field",

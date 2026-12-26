@@ -221,7 +221,7 @@ def language_registry():
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5
     from .hia_module_interface import module_interface_profile
     from .hia_composite_origin import composite_origin_profile
-    from .hia_optimization import optimization_profiles, optimized_direct_build_profile
+    from .hia_optimization import optimization_profiles, optimized_direct_build_profile, optimization_entrypoints
     from .hia_schema import schema_registry
     from .hia_core_upgrade import migration_declaration
     from .hia_safe_core_discovery import (scalar_call_validation_description,
@@ -246,6 +246,7 @@ def language_registry():
         "module_packages": module_package_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
+        "optimization_entrypoints": optimization_entrypoints(),
         "optimized_direct_build": optimized_direct_build_profile(),
         "machine_proof_profiles": [scalar_call_validation_description(),
                                    borrowed_word64_validation_description(),
@@ -357,6 +358,26 @@ def render_language_reference():
     for row in data["optimization_profiles"]:
         schemas = ", ".join(value.rsplit(".", 1)[-1] for value in row["core_schemas"])
         lines.append("| " + row["profile"] + " | " + schemas + " | " + row["scope"] + " |")
+    entries = data["optimization_entrypoints"]
+    lines += ["", "### Explicit hosted verification", "",
+        "The installed hosted CLI and public SDK require a declared structural profile. "
+        "That selection only restricts the independently admitted relation; it cannot select "
+        "a different model or turn unknown into verified. Both exact inputs are admitted "
+        "again. No receipt is accepted as a Core input or as execution authority.", "",
+        "SDK: `" + entries["sdk"]["entry"] + "(base, candidate, profile=..., policy=...)`.",
+        "CLI: `hia verify-optimization BEFORE --candidate AFTER --profile PROFILE [--policy POLICY]`.",
+        "The selected native CLI has no hosted fallback. Existing native-helper selection "
+        "is rejected by the hosted action, including changes observed during input reads "
+        "or before publishing its result.", "",
+        "Ordinary Agent `hia_verify` already reaches this relation through its existing "
+        "behavior-equivalence fallback; no new MCP tool is added. The research CLI's "
+        "`verify-optimization` route is unchanged. Legacy `validate_translation`, "
+        "`verify-translation` and the finite cost-search route retain their narrower "
+        "v1-v7 contract.", "",
+        "The direct SDK builder may additionally require `required_profile`; its "
+        "`machine_validation` selection still has its own narrower domain and binds "
+        "the actual final artifact. A Core equivalence result alone never establishes "
+        "backend refinement, deployment or execution authority."]
     direct = data["optimized_direct_build"]
     lines += ["", "## Optimized direct build selections", "",
         "The explicit Python/SDK builder selects `machine_validation` from the same "
