@@ -22,6 +22,7 @@ class CurrentModuleProfileTests(unittest.TestCase):
         from hepta.hia_agent_service import HIAAgentService
         from hepta.hia_agent_store import AgentRejected
         service = object.__new__(HIAAgentService)
+        service._macos = None
         service.producer = SimpleNamespace(object_only_runtime=True)
         service.complete_pipeline_source = service.typed_workspace = None
         actions = (lambda: service._hia_evaluate({}), lambda: service._hia_adopt({}),
