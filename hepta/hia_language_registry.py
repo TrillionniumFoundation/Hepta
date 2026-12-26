@@ -208,7 +208,8 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
 def ordinary_execution_modes():
     """Project the finite implementation declaration; no admission or execution."""
     from .hia_macos_scalar_profile import declaration
-    return [declaration()]
+    from .hia_linux_owned_profile import declaration as linux_owned_declaration
+    return [declaration(), linux_owned_declaration()]
 
 
 def language_registry():

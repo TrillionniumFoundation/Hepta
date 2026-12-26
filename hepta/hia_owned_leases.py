@@ -49,6 +49,24 @@ def reject_managed_lease(service, lease):
                    retry_action="inspect_owner_request")
 
 
+def _admit_selected_scalar(service, lease, function, arguments):
+    # Both SDK and wire selected calls enter here before a new durable intent.
+    # Completed replay returns earlier without reopening a retired image.
+    _data, metadata, _program = service._native(lease["artifact"])
+    signature = metadata["signatures"].get(function)
+    unsigned = {"u8", "u16", "u32", "u64"}
+    if (metadata["output_kind"] != "shared" or type(signature) is not dict
+            or set(signature) != {"params", "returns"}
+            or type(signature["params"]) is not list or len(signature["params"]) > 6
+            or not all(type(value) is str and value in unsigned for value in signature["params"])
+            or type(signature["returns"]) is not list or len(signature["returns"]) != 1
+            or type(signature["returns"][0]) is not str
+            or signature["returns"][0] not in unsigned):
+        reject("E_HIA_OWNED_ABI", "selected owned mode admits only the declared unsigned scalar ABI")
+    from .hia_agent_buffers import validate_arguments
+    validate_arguments(signature, arguments)
+
+
 class OwnedSlotLeases:
     """One immutable Runtime-session binding, with restart-safe request keys.
 
@@ -58,15 +76,30 @@ class OwnedSlotLeases:
     silently adopt a previous session. This object never closes a shared service.
     """
 
-    def __init__(self, service, owner, binding):
+    def __init__(self, service, owner, binding, *, create=True):
         self.service, self.store = service, service.store
         self.owner = _identifier(owner, "owner")
         if type(binding) is not dict or not binding:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
+        session = _frozen(binding)
+        self._session_binding = _text(session)
         self.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
-                              "owner": self.owner, "session": _frozen(binding),
+                              "owner": self.owner, "session": session,
                               "implementation": _frozen(service.identities)})
-        self._guard()
+        if type(create) is not bool:
+            reject("E_HIA_OWNED_LEASE_ARGUMENT", "create must be an explicit boolean")
+        self._guard(mutation=create)
+        if not create:
+            # Observation opens only a previously committed owner. No schema,
+            # owner, lease or invocation is created on this path.
+            with self.store.lock:
+                for table in (OWNERS, LEASES, CALLS):
+                    if self.store.db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                            (table,)).fetchone() is None:
+                        reject("E_HIA_OWNED_LEASE_BINDING", "owned journal is not initialized")
+                self._owner()
+            return
         with self.store.transaction():
             db = self.store.db
             db.execute("CREATE TABLE IF NOT EXISTS " + OWNERS + " ("
@@ -92,7 +125,47 @@ class OwnedSlotLeases:
             elif row["binding"] != self.binding:
                 reject("E_HIA_OWNED_LEASE_BINDING", "owner already belongs to a different immutable session")
 
-    def _guard(self):
+    @classmethod
+    def open_existing(cls, service, owner, binding):
+        """Open a committed owner without creating any owned journal state."""
+        return cls(service, owner, binding, create=False)
+
+    def observe_owner(self):
+        self._guard()
+        with self.store.lock:
+            owner = self._owner()
+            count = self.store.db.execute(
+                "SELECT COUNT(*) FROM " + LEASES + " WHERE owner=? AND state='active'",
+                (self.owner,)).fetchone()[0]
+            return {"owner": self.owner, "state": owner["state"], "active_acquisitions": count}
+
+    def observe_invocation(self, acquire_request_id, request_id):
+        """Read an original key; pending intent never authorizes dispatch."""
+        self._guard()
+        acquire_request_id = _identifier(acquire_request_id, "acquisition request_id")
+        request_id = _identifier(request_id, "invocation request_id")
+        with self.store.lock:
+            self._owner()
+            self._lease_row(acquire_request_id)
+            row = self.store.db.execute(
+                "SELECT * FROM " + CALLS + " WHERE owner=? AND request_id=?",
+                (self.owner, request_id)).fetchone()
+            if row is None:
+                return {"state": "absent", "request": None, "result": None}
+            if row["acquire_request_id"] != acquire_request_id:
+                reject("E_HIA_OWNED_LEASE_CONFLICT", "invocation key belongs to another acquisition")
+            return {"state": row["state"], "request": decode_data(row["request"]),
+                    "result": decode_data(row["result"]) if row["result"] is not None else None}
+
+    def _guard(self, *, mutation=False):
+        selected = self.service._linux_owned_sdk_selection()
+        if selected is not None:
+            from .hia_linux_owned_profile import TOOL, OBSERVE_TOOL
+            if (self.owner != selected.owner
+                    or self._session_binding != _text(selected.session_binding())):
+                reject("E_HIA_OWNED_LEASE_BINDING",
+                       "SDK owner and session must equal the fixed operator binding")
+            selected.authorize(TOOL if mutation else OBSERVE_TOOL)
         if self.service._macos is not None:
             reject("E_HIA_EXECUTION_PROFILE",
                    "macOS scalar execution does not provide durable owned-slot leases",
@@ -126,7 +199,7 @@ class OwnedSlotLeases:
         transport result, query this original key with ``lookup``. Creating a new
         key is a new explicit acquisition, not recovery of the previous one.
         """
-        self._guard()
+        self._guard(mutation=True)
         request_id = _identifier(request_id, "acquisition request_id")
         target_slot = _identifier(target_slot, "target_slot")
         uint64(expected_generation, "expected_generation")
@@ -176,7 +249,7 @@ class OwnedSlotLeases:
 
     def invoke(self, acquire_request_id, request_id, function, arguments):
         """Execute once, or replay a confirmed durable response without execution."""
-        self._guard()
+        self._guard(mutation=True)
         acquire_request_id = _identifier(acquire_request_id, "acquisition request_id")
         request_id = _identifier(request_id, "invocation request_id")
         function = _identifier(function, "function")
@@ -206,6 +279,8 @@ class OwnedSlotLeases:
                 if self._pending(acquire_request_id):
                     reject("E_HIA_OWNED_INVOCATION_UNKNOWN", "another unfinished invocation fences this lease",
                            retry_action="inspect_owner_request")
+                if self.service._linux_owned_sdk_selection() is not None:
+                    _admit_selected_scalar(self.service, lease, function, arguments)
                 self.store.db.execute("INSERT INTO " + CALLS + " VALUES (?,?,?,?,'pending',NULL,?,NULL)",
                                       (self.owner, request_id, acquire_request_id, request, str(time.time_ns())))
             # No retry or release in an exception path: even a raised exception
@@ -231,7 +306,7 @@ class OwnedSlotLeases:
 
     def release(self, acquire_request_id):
         """Idempotent, atomic release; unfinished calls always retain the lease."""
-        self._guard()
+        self._guard(mutation=True)
         acquire_request_id = _identifier(acquire_request_id, "acquisition request_id")
         with self.store.transaction():
             self._owner()
@@ -262,7 +337,7 @@ class OwnedSlotLeases:
         is a real unresolved state, not a successful close receipt. Reopening
         this owner cannot admit new calls, even after process restart.
         """
-        self._guard()
+        self._guard(mutation=True)
         with self.store.transaction():
             self._owner()
             self.store.db.execute("UPDATE " + OWNERS + " SET state='closing' WHERE owner=? AND state='open'",

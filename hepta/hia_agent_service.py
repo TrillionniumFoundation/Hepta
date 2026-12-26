@@ -185,7 +185,7 @@ class HIAAgentService:
         return self.scalar_call_execution if self.scalar_call_execution is not None else (self.producer.execution_profile if self._selfhost_execution() else None)
 
     def _build_implementation_identity(self):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.linux_owned is not None:
             from .hia_program_native import _implementation_hash
             return _implementation_hash()
         return self.identities["backend_sha256"]
@@ -257,6 +257,13 @@ class HIAAgentService:
                    "hosted ARM64 objects do not enable evaluation, adoption, rollback or slot execution",
                    "execution")
 
+    def _installation_identity(self):
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        selected = selected_linux_owned_execution()
+        if selected is not None:
+            return installation_manifest(execution_mode=selected.mode)
+        return installation_manifest()
+
     def _journal_request_binding(self, tool, arguments):
         """Bind explicit producer selection without changing the request owner.
 
@@ -273,7 +280,9 @@ class HIAAgentService:
                     and all(char.isalnum() or char in "_.:/-" for char in value)):
                 reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
-        if self.hosted_scalar is not None:
+        if getattr(self, "linux_owned", None) is not None:
+            binding["linux_owned_backend"] = self.identities["backend_sha256"]
+        elif self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
         elif self.complete_pipeline_source is not None:
             binding["complete_pipeline_source_backend"] = self.identities["backend_sha256"]
@@ -291,11 +300,19 @@ class HIAAgentService:
         from .hia_native_helpers import native_helpers_identity
         if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
             reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
-        if (self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
-                or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
+        if (getattr(self, "linux_owned", None) is not None
+                or self.complete_pipeline_source is not None or self.hosted_scalar is not None or self.typed_workspace is not None
+                or self._module_object_only() or self._checked_execution()) and self._installation_identity() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
     def __init__(self, state_root, *, artifact_roots=()):
+        from .hia_linux_owned_scope import selected_linux_owned_execution, require_existing_namespace
+        self.linux_owned = selected_linux_owned_execution()
+        if self.linux_owned is not None:
+            if Path(state_root) != self.linux_owned.state_root:
+                reject("E_HIA_OWNED_NAMESPACE", "service root differs from its fixed operator selection")
+            if self.linux_owned.access == "observe_only":
+                require_existing_namespace(state_root)
         from .hia_macos_scalar_scope import selected_macos_scalar_execution
         self._macos = None
         macos = selected_macos_scalar_execution()
@@ -326,10 +343,25 @@ class HIAAgentService:
         self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
-        self.catalog, self.catalog_sha256 = catalog()
+        self.catalog, self.catalog_sha256 = catalog(
+            execution_mode=self.linux_owned.mode if self.linux_owned is not None else None)
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
-        self.identities = installation_manifest()
-        self.store = AgentStore(state_root)
+        self.identities = self._installation_identity()
+        if self.linux_owned is not None and self.linux_owned.access == "observe_only":
+            from .hia_linux_owned_scope import existing_discovery_store, open_existing_observation_store
+            self._candidate_budget = self._slot_ledger = None
+            self.artifact_roots = tuple(Path(root).absolute().resolve(strict=True) for root in artifact_roots)
+            artifact_roots = self.artifact_roots
+            if any(not root.is_dir() for root in self.artifact_roots):
+                reject("E_HIA_PROFILE", "configured artifact roots must be directories")
+            with existing_discovery_store(state_root) as existing:
+                self.store = existing
+                self._profiles()
+            # Ordinary request/cost journaling remains the original service
+            # behavior after complete existing discovery has been admitted.
+        self.store = (open_existing_observation_store(state_root)
+                      if self.linux_owned is not None and self.linux_owned.access == "observe_only"
+                      else AgentStore(state_root))
         self._candidate_budget = None
         self._slot_ledger = None
         try:
@@ -703,6 +735,11 @@ class HIAAgentService:
                 future_calls="each lease repeats all original proof obligations before load and before/after calls within the unchanged native cap",
                 retained_receipt_authorizes_execution=False,
                 full_rax_observed=True, foreign_buffer_exports=False)
+        if self.linux_owned is not None:
+            from .hia_linux_owned_profile import EXECUTION_PROFILE, declaration
+            bodies["linux_owned"] = {**common, "schema": EXECUTION_PROFILE,
+                "declaration": declaration(), "operator_binding": self.linux_owned.session_binding(),
+                "context_grants_authority": False, "request_arguments_grant_authority": False}
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -710,7 +747,9 @@ class HIAAgentService:
         # Publish the exact bytes whose digest binds every request. A client
         # projection of JSON Schema (for example an opaque allOf type) is not
         # a substitute for the complete server-side input/output contract.
-        catalog_bytes = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json").read_bytes()
+        from .hia_agent_contract import _catalog_filename
+        filename = _catalog_filename(self.linux_owned.mode if self.linux_owned is not None else None)
+        catalog_bytes = _agent_resource_path("docs/" + filename).read_bytes()
         if sha256(catalog_bytes).hexdigest() != self.catalog_sha256:
             reject("E_HIA_CATALOG_STALE", "tool catalog changed before discovery publication")
         self.resources = {
@@ -958,6 +997,7 @@ class HIAAgentService:
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
                              else "unexecuted selfhost artifact only; no slot or execution consumer is enabled" if selfhost_delivery_only
+                             else "hia_owned_slot and hia_owned_observe under the fixed operator scope" if self.linux_owned is not None
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
             "initial_slot": ("unavailable in the complete pipeline source object profile" if self.complete_pipeline_source is not None
                              else "unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
@@ -1140,6 +1180,15 @@ class HIAAgentService:
                 "details_artifact": details}}
 
     def call(self, tool, arguments):
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        try:
+            selected_owned = selected_linux_owned_execution()
+            if selected_owned is not self.linux_owned:
+                reject("E_HIA_OWNED_PROFILE", "owned scope differs from this service")
+            if selected_owned is not None:
+                selected_owned.authorize(tool)
+        except ValueError as error:
+            return self._error("unadmitted-" + uuid.uuid4().hex, error)
         if self._macos is not None:
             return self._macos.call(tool, arguments)
         from .hia_compiler_producer import selected_compiler_producer
@@ -1272,7 +1321,7 @@ class HIAAgentService:
             validate(arguments, self.tools[tool]["inputSchema"])
             if tool != "hia_describe" and arguments["catalog_sha256"] != self.catalog_sha256:
                 reject("E_HIA_CATALOG_STALE", "tool catalog digest differs from installed catalog")
-            if installation_manifest() != self.identities:
+            if self._installation_identity() != self.identities:
                 reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during this service session")
             if tool == "hia_candidate" and arguments["change"]["kind"] == "migrate":
                 from .hia_core_upgrade import require_hosted_migration, select_migration
@@ -1487,6 +1536,14 @@ class HIAAgentService:
         row = self.store.db.execute("SELECT created_ns FROM contexts WHERE id=?", (context["ref"]["id"],)).fetchone()
         deadline = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
         return max(0, (deadline - time.time_ns()) // 1_000_000)
+
+    def _hia_owned_slot(self, args):
+        from .hia_linux_owned_agent import call
+        return call(self, args, read_only=False)
+
+    def _hia_owned_observe(self, args):
+        from .hia_linux_owned_agent import call
+        return call(self, args, read_only=True)
 
     def _hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
@@ -2375,7 +2432,7 @@ class HIAAgentService:
             validate(response, self.tools["hia_verify"]["outputSchema"], "replayed verification")
         except AgentRejected as exc:
             reject("E_HIA_PROOF_SCOPE", "cached proof lacks current scope; rerun verification with a fresh request key: " + str(exc), "verification")
-        if installation_manifest() != self.identities:
+        if self._installation_identity() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during verification replay")
         result = response["result"]
         retained = self._verification(result["verification_receipt"], arguments["context"], arguments["candidate"])
@@ -2746,7 +2803,7 @@ class HIAAgentService:
                                                    admit_inputs, source_identity)
         from .hia_compiler_producer import selected_compiler_producer
         if (not self._selfhost_execution() or selected_compiler_producer() is not self.producer
-                or installation_manifest() != self.identities):
+                or self._installation_identity() != self.identities):
             reject("E_HIA_EXECUTION_PROFILE", "the original operator execution selection and installation are required", "execution")
         data, metadata, program = self._native(artifact, context)
         subject_ref = metadata.get("execution_subject")
@@ -3696,12 +3753,30 @@ class HIAAgentService:
             (current["generation"], current["epoch"], args["context"]["id"], args["target_slot"]))
         return current, artifact
 
+    def _linux_owned_sdk_selection(self):
+        """Recheck the live operator scope before any public SDK lease access."""
+        from .hia_linux_owned_scope import selected_linux_owned_execution
+        current = selected_linux_owned_execution()
+        selected = getattr(self, "linux_owned", None)
+        if current is None and selected is None:
+            return None
+        if selected is None or current is not selected:
+            reject("E_HIA_OWNED_PROFILE", "SDK service belongs to another operator scope")
+        if self.store.root != selected.state_root:
+            reject("E_HIA_OWNED_NAMESPACE", "SDK journal is outside the fixed operator namespace")
+        return selected
+
     def owned_slot_leases(self, owner, binding):
         """Bind Runtime-owned acquisitions and calls to one durable session."""
         from .hia_owned_leases import OwnedSlotLeases
-        return OwnedSlotLeases(self, owner, binding)
+        selected = self._linux_owned_sdk_selection()
+        return OwnedSlotLeases(self, owner, binding,
+                               create=selected is None or selected.access != "observe_only")
 
     def acquire_slot(self, target_slot):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.acquire_slot(target_slot)
         """Pin the observed active generation for a real future native call."""
@@ -3740,6 +3815,9 @@ class HIAAgentService:
                 "artifact": decode_data(row["artifact"])}
 
     def invoke_lease(self, lease, function, arguments):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.invoke_lease(lease, function, arguments)
         self._reject_hosted_execution()
@@ -3797,6 +3875,9 @@ class HIAAgentService:
                 "termination_confirmed": result["termination_confirmed"], **external}
 
     def release_slot(self, lease):
+        if self._linux_owned_sdk_selection() is not None:
+            reject("E_HIA_OWNED_LEASE_REQUIRED",
+                   "Linux owned execution requires its durable owner API")
         if self._macos is not None:
             return self._macos.release_slot(lease)
         self._reject_hosted_execution()

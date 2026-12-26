@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG_PATH = _agent_resource_path("docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json")
 DISCOVERY_FILES = (
     "HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json",
+    "HIA_AGENT_LINUX_OWNED_TOOL_CATALOG.json",
     "HIA_LANGUAGE_REGISTRY.json", "HIA_LANGUAGE_REGISTRY.md", "HIA_MCP_SCHEMA_PROJECTION.json", "HIA_MODULE_INTERFACES.md", "HIA_MODULE_PACKAGES.md", "HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md",
     "HIA_V89_COMPOSITIONAL_OPTIMIZATION.md",
     "HIA_AGENT_NATIVE_TOOL_CATALOG.json", "HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md",
@@ -258,6 +259,9 @@ OBJECT_VALIDATION_FILES = (
 def _catalog_filename(execution_mode):
     if execution_mode is None:
         return "HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    from .hia_linux_owned_profile import MODE as LINUX_MODE, CATALOG_FILE as LINUX_CATALOG
+    if type(execution_mode) is str and execution_mode == LINUX_MODE:
+        return LINUX_CATALOG
     from .hia_macos_scalar_profile import MODE
     if type(execution_mode) is not str or execution_mode != MODE:
         raise ValueError("unsupported explicit execution catalog mode")
@@ -270,7 +274,11 @@ def catalog(*, execution_mode=None):
     data = path.read_bytes()
     value = json.loads(data)
     if execution_mode is not None:
-        from .hia_macos_scalar_profile import declaration
+        from .hia_linux_owned_profile import MODE as LINUX_MODE
+        if execution_mode == LINUX_MODE:
+            from .hia_linux_owned_profile import declaration
+        else:
+            from .hia_macos_scalar_profile import declaration
         capability = declaration()
         if (value.get("execution_mode") != execution_mode
                 or value.get("execution_declaration") != capability
@@ -358,8 +366,17 @@ def installation_manifest(*, execution_mode=None):
         raise ValueError("ordinary Mac installation requires its explicit catalog mode")
     if execution_mode == MACOS_EXECUTION_MODE and (producer is not None or scalar_execution is not None):
         raise ValueError("ordinary Mac execution cannot mix other producer identities")
+    from .hia_linux_owned_scope import selected_linux_owned_execution
+    from .hia_linux_owned_profile import MODE as LINUX_MODE
+    linux_execution = selected_linux_owned_execution()
+    if (linux_execution is not None) != (execution_mode == LINUX_MODE):
+        raise ValueError("Linux owned installation requires its exact operator selection and catalog")
+    if linux_execution is not None and any(
+            value is not None for value in (producer, scalar_execution, macos_execution)):
+        raise ValueError("Linux owned execution cannot mix producer identities")
     return {"worker_sha256": worker_sha256,
-            "backend_sha256": (macos_execution.backend_identity(worker_sha256, direct_backend) if macos_execution is not None else
+            "backend_sha256": (linux_execution.backend_identity(worker_sha256, direct_backend) if linux_execution is not None else
+                               macos_execution.backend_identity(worker_sha256, direct_backend) if macos_execution is not None else
                                backend_identity(worker_sha256, direct_backend) if scalar_execution is not None else
                                direct_backend if producer is None else
                                producer.backend_identity(worker_sha256)),
