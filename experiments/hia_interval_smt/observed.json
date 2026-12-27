@@ -1,0 +1,657 @@
+{
+  "controls_fixed_inputs": true,
+  "cvc5": "1.3.1",
+  "equivalence_input_bits": 192,
+  "equivalence_unrestricted": true,
+  "expected_sat": 24,
+  "expected_unsat": 7,
+  "inputs": {
+    "choices/arm23.plan": "0da06b49cc1c87327b13310f3f7a90366c4937e800acb3a15b2efe0e1d41b33e",
+    "choices/armmax.plan": "f24959f194bd06ae372c59279ba6b5afd3b3a67da50c265ea156a631545597cf",
+    "choices/model.py": "79ab3da56b1bd18d1c1ddcdb451ee036ee9fb8fbaf5e709d577913fdc1989a1c",
+    "choices/objects.json": "652f04e6ac436fcd7fd9e422774e7ab5e89cd1725471f22b8892eab6655f7375",
+    "choices/p26.plan": "16032087a1e402bd0fa4edfdd06cbc3b186da63b6181ac49a277280b4b9f152c",
+    "choices/p27.plan": "eb9f9e21e4ffe8edec6cf13387dcbb175e91cb598ace4ce6568996922d2004ca",
+    "source/INTERVAL_SELECTOR.core.json": "a21e9f6bfeb7f84c87303ce949474ac900e61a8c220442221673db79f44ac81a",
+    "source/interval27.hepta": "84bbf58135668d0e6686109f520bd0fca1ad91a65febc18e85b78f28bda53b3f",
+    "source/interval29.hepta": "1a48b1de78a91b4f7d34c1c131c64e2d4a4eb865560c5e799c5ec814b1b431e7",
+    "source/observed.json": "4a2df18adf64ad3fe67f1449c7ea25fc8cb344e1549c9d9ef2b4a728fddefb95"
+  },
+  "native_execution": false,
+  "qfbv_sha256": "e4022c4a4abd7d1be5dce20be483183b5dbc8fcad0a597a543cedcfec054669a",
+  "schema": "hia.interval-smt.v1",
+  "solver_invoked": true,
+  "standalone": true,
+  "tests": [
+    {
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "standalone_sha256": "a86cc2b7af8f45e747df2d2b6f938d8281b3bdf9b929ae5c04419b25ff8064c9",
+      "test": "core_rule",
+      "z3": "unsat"
+    },
+    {
+      "abi": "sysv",
+      "allowed": [
+        "r10",
+        "r11",
+        "r8",
+        "r9",
+        "rax",
+        "rcx",
+        "rdi",
+        "rdx",
+        "rsi"
+      ],
+      "bytes": 118,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "rdi",
+        "rsi",
+        "rdx"
+      ],
+      "instructions": 27,
+      "output": "rax",
+      "plan": "p27",
+      "standalone_sha256": "4672cda15e8fe1255c35bf7b6410b2da6305168eaf28289f5fffecbcb1d387a7",
+      "test": "sysv",
+      "text_sha256": "861550ce43e9bf2bdff44e8e8311aede2f5a3588c70af74f6e50cb8728981551",
+      "written": [
+        "r8",
+        "rax",
+        "rcx",
+        "rdx",
+        "rsi"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "2b8bd71416b5f772ca677663caecdc0fd85c2ff13bc0dd55ffab3d92464a1dd4",
+      "pc": 54,
+      "standalone_sha256": "c87c275d09bf978eac11a8374a4934e6b8a6bf54e7db09256f1fb5253ca100aa",
+      "test": "sysv_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "0c1276c1fdd1420b83b091ff373a206af4de8a0b9d192759eae033a927f71c51",
+      "pc": 36,
+      "standalone_sha256": "c21d222cf13ed0a1f5dcccdfc5e5deefbfca0b1ff36c9cfd2af530b33a06566f",
+      "test": "sysv_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "a81d4b31ab26265c05932fdb04605000ff2413bf2e035e863900919cc24afde3",
+      "pc": 113,
+      "standalone_sha256": "71a370faac8564db60ab722b0c484269828c46fcd46e8ab3496defa041dcb39d",
+      "test": "sysv_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "19298fdc744a191ee13b838dee7adb82f33f6b3fbc6ee23b474e5e60d4d6c866",
+      "pc": 100,
+      "standalone_sha256": "74c1fe592af6d3b6963497a56931fdff559983b38f46060e98c79ca3118976e0",
+      "test": "sysv_bounds_first",
+      "z3": "sat"
+    },
+    {
+      "abi": "win",
+      "allowed": [
+        "r10",
+        "r11",
+        "r8",
+        "r9",
+        "rax",
+        "rcx",
+        "rdx"
+      ],
+      "bytes": 119,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "rcx",
+        "rdx",
+        "r8"
+      ],
+      "instructions": 27,
+      "output": "rax",
+      "plan": "p27",
+      "standalone_sha256": "d592854c6fc0f41697f0c5d90fb78fef23770d8356c254adc69fc8af27ad1dc6",
+      "test": "win",
+      "text_sha256": "f87666565179fa927b639ea40e137b204627fd9e41ac9bd0a33b3b5dc7d5aa0a",
+      "written": [
+        "r10",
+        "r8",
+        "r9",
+        "rax",
+        "rdx"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "e0bf9ba1779b5f4581811563a5185e703cb3835c30d68d20bbfd89bf2bf40d1c",
+      "pc": 54,
+      "standalone_sha256": "2ff013474e69220fddf93725e5d7acb147636e286bb4a2a06b857eff5d908e1d",
+      "test": "win_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "32cf3e6fb95c50fa11abd5e89612c353e3a37693f65ab1cddf2d0e129f638a87",
+      "pc": 36,
+      "standalone_sha256": "93e53ff89aae346b6904d146e68831a46e8cb5c04ab303839d3417677456b4f5",
+      "test": "win_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "353eade93a7d31f9b4912d2d20d74e452a1e96c0fc0255a19e25b4ac045018fd",
+      "pc": 114,
+      "standalone_sha256": "a15a2f0a3f4a429cd5bda43ecf22feb8462e9c44d873c1d042459ccab7b5fb89",
+      "test": "win_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "b5b2013eeeed9fa60cc7a4b3b08fa99844407c45934ede38cc18f3b263f7dc5d",
+      "pc": 101,
+      "standalone_sha256": "c42a1335c332c95f6fa181d3b4b4fd592c21df31b4110312f8ce799d15bee528",
+      "test": "win_bounds_first",
+      "z3": "sat"
+    },
+    {
+      "abi": "sysv",
+      "allowed": [
+        "r10",
+        "r11",
+        "r8",
+        "r9",
+        "rax",
+        "rcx",
+        "rdi",
+        "rdx",
+        "rsi"
+      ],
+      "bytes": 113,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "rdi",
+        "rsi",
+        "rdx"
+      ],
+      "instructions": 26,
+      "output": "rax",
+      "plan": "p26",
+      "standalone_sha256": "cfe503215441af5a97fdcdeff58525f7f477cc72642d755b221e232843030810",
+      "test": "sysv26",
+      "text_sha256": "a0b0adc56c9c683364be1afc3a90a77cac371e6f903f8feb6b0145b79dc082f8",
+      "written": [
+        "r8",
+        "rax",
+        "rcx",
+        "rdx",
+        "rsi"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "9eda2db38e8f84b7e809161078fa4c68538002bf67cb71d02c7c154550885314",
+      "pc": 50,
+      "standalone_sha256": "de61b123b77126d198fc688bfa904be39c427e2061e5387cecfe5c42af3a9fd3",
+      "test": "sysv26_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "5282f3b44b779603bf84969255e57c7f8bab3833720885db636e9ee0b6218900",
+      "pc": 24,
+      "standalone_sha256": "1d5e04f7ecb3894ebc09b0081e4e2d50b0cd9e73b0a247a38311061ff1158018",
+      "test": "sysv26_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "6b5b487336777afde90cb95a4520a2b232c4cd18fb275724144b269553a164b7",
+      "pc": 108,
+      "standalone_sha256": "73b9f846e9c06b45fb0aee58954b5b6a84cf5986e0f1ad2225e2fc209f92a133",
+      "test": "sysv26_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "aab3852d2d3aed3580bca53e91afbd54457f5633f229bce8f53eeba15bf97a0d",
+      "pc": 96,
+      "standalone_sha256": "99e70bff6e51045ec425397b041f6fbaf1ed0ab30a9920b76b9145444abe2f98",
+      "test": "sysv26_bounds_first",
+      "z3": "sat"
+    },
+    {
+      "abi": "win",
+      "allowed": [
+        "r10",
+        "r11",
+        "r8",
+        "r9",
+        "rax",
+        "rcx",
+        "rdx"
+      ],
+      "bytes": 114,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "rcx",
+        "rdx",
+        "r8"
+      ],
+      "instructions": 26,
+      "output": "rax",
+      "plan": "p26",
+      "standalone_sha256": "fb86170195e3c1d92948957fd46270e5111d892baed026e2ae548e4737e99070",
+      "test": "win26",
+      "text_sha256": "71516cc54969ff92fa2ffe8f03e73b1935150e37199f3584ab2274965975b80e",
+      "written": [
+        "r10",
+        "r8",
+        "r9",
+        "rax",
+        "rdx"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "1a2fdbff8308a836893b20319b847db20a9b9bd9d93e25ee6b26bb901c778f54",
+      "pc": 50,
+      "standalone_sha256": "a4555fae81b5b4f147f711c5e622fa42c28928cc70f7203b70a7adcfee92701b",
+      "test": "win26_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "92eb011db5c5ea345c647c42a55a029d4cbfa00b8152092cd5af155d98bba29f",
+      "pc": 24,
+      "standalone_sha256": "2db8aeac1abbde2f46295f2d60128e9ddcdfbcec0c4b553ae1ca601e78861618",
+      "test": "win26_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "3502fc4954f5c434095a542216864757f979af1588afc754e67979379f0960ce",
+      "pc": 109,
+      "standalone_sha256": "fdf7358498aa58df6e641b7b1537a67cdea02b3d77ae0acae8b58eb6a5f248a1",
+      "test": "win26_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "a92404cf02e7576d91b6af630b0938c297e6a3eac44e00a5fcf275f29e46db41",
+      "pc": 97,
+      "standalone_sha256": "13a9bf17cbdda3b069ec593cd939ded99ab43b3fef36b21ed95882105b8005c2",
+      "test": "win26_bounds_first",
+      "z3": "sat"
+    },
+    {
+      "abi": "arm",
+      "allowed": [
+        "x0",
+        "x1",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15",
+        "x16",
+        "x17",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9"
+      ],
+      "bytes": 92,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "instructions": 23,
+      "output": "x0",
+      "plan": "arm23",
+      "standalone_sha256": "45800285d227e3e46c0a2868b633a6718c30b9c7b08b93628c51e27814e86396",
+      "test": "arm",
+      "text_sha256": "e1db770b9487f417283193adab138a62c6c64731b1a5b3af7e9165c246839a23",
+      "written": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x9"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "8945cf091760908bc8fca5e3f4020eafebb13edb7786e77ca58ef1492eba6b29",
+      "pc": 48,
+      "standalone_sha256": "e2f82d474258d626984509ed90c8cb1b2665f6337f216c329eaaa68622bab56f",
+      "test": "arm_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "88afd76d0af8db0d851652585a2e720072b98da9a0e13f45a299de1c56ab3d2d",
+      "pc": 24,
+      "standalone_sha256": "f6fde0b85869e17278e00903f1ee4ddf42407a4087888141fb8431c1e561be4f",
+      "test": "arm_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "0ce7fe22562ba3dc94a520f2e47fb62045bd2992142eebbba7e3fc661b988524",
+      "pc": 64,
+      "standalone_sha256": "bec45fe1e3c1df71edf74fd24b9ba4f9d7e2281da628c0907d2950828e2b8712",
+      "test": "arm_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "acaa24f7fa21315111e2fd2a42db0d8c2f5d04fc81643b7e69b94f706d8e4de5",
+      "pc": 68,
+      "standalone_sha256": "250ddebfabb9e176746a28e1b049f54c1f455b76b26ed3b795b90ed687ca378a",
+      "test": "arm_bounds_first",
+      "z3": "sat"
+    },
+    {
+      "abi": "arm",
+      "allowed": [
+        "x0",
+        "x1",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15",
+        "x16",
+        "x17",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9"
+      ],
+      "bytes": 92,
+      "cvc5": "unsat",
+      "expected": "unsat",
+      "input_gprs": [
+        "x0",
+        "x1",
+        "x2"
+      ],
+      "instructions": 23,
+      "output": "x0",
+      "plan": "armmax",
+      "standalone_sha256": "1b826a15ad0f13ccaacfd656c5be88338bd28717c07a93af5b32cdc4a00e6e25",
+      "test": "armmax",
+      "text_sha256": "f4a803baffca0c68c53d38a254b4fa2ecb582b7216bd9e7723cbedfa3953276e",
+      "written": [
+        "x0",
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x9"
+      ],
+      "z3": "unsat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "correct": 0,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "a34586d70f68813c4e0b37a59efaefc0022e214090d81762044ea2db186b44de",
+      "pc": 48,
+      "standalone_sha256": "846dc48c73cad553f133841fc1cef6e02268e96096a210f3f71756b593c398e4",
+      "test": "armmax_minus_zero",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000005",
+        "3fe0000000000000",
+        "3fe0000000000000"
+      ],
+      "correct": 5,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 4,
+      "mutated_sha256": "f58a4c07859d9e20d37d9af0944191e7461b839c03ac9bb9316970e0c922cc02",
+      "pc": 24,
+      "standalone_sha256": "e531c7f2077e7b6f11e30e897419f095f12d6a38d6cda8e180a238f01874c087",
+      "test": "armmax_half_equal",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000006",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 7,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 6,
+      "mutated_sha256": "e59722bce52364fb011ce7f5029fc0674a78a3b587f4f3a489851d6197baf6e8",
+      "pc": 76,
+      "standalone_sha256": "fcbc3ca8a7ac0f0ba5a88b5d1e7cbf3b492f361a3ec3574d24eff3205df49453",
+      "test": "armmax_action_first",
+      "z3": "sat"
+    },
+    {
+      "args": [
+        "0000000000000000",
+        "3ff0000000000001",
+        "0000000000000000"
+      ],
+      "correct": 6,
+      "cvc5": "sat",
+      "expected": "sat",
+      "mutated": 8,
+      "mutated_sha256": "d9f6b3790773d9eb84f93a308cffb97cab7a2dca053ca38a907ad7eb1b8d83e8",
+      "pc": 80,
+      "standalone_sha256": "75ebc287582cdd00823876dbad3d44e94bfb2015be35677e765915e2eca0f512",
+      "test": "armmax_bounds_first",
+      "z3": "sat"
+    }
+  ],
+  "z3": "4.15.4.0"
+}
