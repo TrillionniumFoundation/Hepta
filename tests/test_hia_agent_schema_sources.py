@@ -776,13 +776,13 @@ class SchemaAuthorCompactionTests(unittest.TestCase):
                 _share_constant_return_tails(document)
             self.assertEqual(document, frozen)
 
-    def execute_lowered_schema_rule(self, schema, memory, expected):
+    def execute_lowered_schema_rule(self, schema, memory, expected, *, compact_properties=False):
         """Lower real resource signatures, then call them from a scalar owner."""
         import ast
         from hepta.hia_opcodes import EFFECTS
         from hepta.hia_program import execute_program, verify_program
         from tools import generate_hia_agent_schema as author
-        catalog = author.Catalog()
+        catalog = author.Catalog(compact_properties=compact_properties)
         selected = catalog.add(schema)
         helpers = ("def get(w:mutbuf, offset:u64) -> u64:\n"
                    "    value = 0\n"
@@ -793,7 +793,11 @@ class SchemaAuthorCompactionTests(unittest.TestCase):
                    "    return value\n"
                    "def value_symbol(w:mutbuf, start:u64, size:u64) -> u64:\n"
                    "    return get(w, start)\n")
-        source = helpers + "\n".join(body for _, body in catalog.rules.values())
+        helpers += ("def property_key(w:mutbuf, start:u64, size:u64) -> u64:\n"
+                    "    return get(w, start)\n")
+        source = (helpers + author.SCHEMA_LEAF_PREDICATES
+                  + catalog.property_dispatch() + "\n".join(
+            body for _, body in catalog.rules.values()))
         nodes = ast.parse(source).body
         names = {node.name: f"f{index}" for index, node in enumerate(nodes)}
         signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
@@ -890,6 +894,209 @@ class SchemaAuthorCompactionTests(unittest.TestCase):
                 with self.subTest(predicate=predicate, nonarray_kind=kind):
                     self.execute_lowered_schema_rule({"contains": predicate},
                                                      {64: kind, 88: 65536}, 1)
+
+
+    def test_shared_leaf_lowering_retains_finite_masks_and_guarded_payload_access(self):
+        from tools import generate_hia_agent_schema as author
+        leaves = ({"type": "boolean"}, {"const": "first"},
+                  {"enum": ["first", "second", "first"]})
+        for schema in leaves:
+            catalog = author.Catalog()
+            expression = catalog._inline_leaf(schema, "node")
+            shared = author._share_schema_leaf_expression(expression, "node")
+            self.assertNotEqual(shared, expression)
+            self.assertIn("_schema_boolean(" if schema.get("type") == "boolean"
+                          else "_schema_string_symbols(", shared)
+            for kind in range(8):
+                for symbol in (0, 1, 2, 63):
+                    with self.subTest(schema=schema, kind=kind, symbol=symbol):
+                        reads, symbols = [], []
+                        def get(workspace, offset):
+                            reads.append(offset)
+                            if offset == 64:
+                                return kind
+                            self.assertEqual(kind, 4, "shared helper read a nonstring payload")
+                            self.assertIn(offset, (88, 96))
+                            return 1024 if offset == 88 else 5
+                        def value_symbol(workspace, start, size):
+                            self.assertEqual((kind, start, size), (4, 1024, 5))
+                            symbols.append(symbol)
+                            return symbol
+                        namespace = {"mutbuf": dict, "u64": int, "get": get,
+                                     "value_symbol": value_symbol,
+                                     "choose": lambda condition, yes, no: yes if condition else no}
+                        exec(compile(author.SCHEMA_LEAF_PREDICATES,
+                                     "<shared-finite-leaves>", "exec"), namespace)
+                        expected = eval(expression, namespace, {"w": {}, "node": 64})
+                        reads.clear()
+                        symbols.clear()
+                        actual = eval(shared, namespace, {"w": {}, "node": 64})
+                        self.assertEqual(actual, expected)
+                        self.assertIn(actual, (0, 1))
+                        self.assertEqual(reads.count(64), 1)
+                        if kind != 4 or schema.get("type") == "boolean":
+                            self.assertEqual(reads, [64])
+                            self.assertEqual(symbols, [])
+                        else:
+                            self.assertEqual(reads, [64, 88, 96])
+                            self.assertEqual(symbols, [symbol])
+        value = "value_symbol(w, get(w, node + 24), get(w, node + 32))"
+        refused = (
+            "foreign_value(w, node)",
+            f"choose(get(w, node) == 4 and ({value} == 64), 1, 0)",
+            f"choose(get(w, node) == 4 and (((1 >> {value}) & 1) != 0), 1, 0)",
+            f"choose(get(w, node) == 4 and (((18446744073709551616 >> {value}) & 1) != 0), 1, 0)",
+            f"choose(get(w, record) == 4 and ({value} == 1), 1, 0)",
+        )
+        for expression in refused:
+            with self.subTest(unchanged_expression=expression):
+                self.assertEqual(author._share_schema_leaf_expression(expression, "node"),
+                                 expression)
+
+    def test_schema_value_renaming_is_local_bijective_and_preserves_resource_arguments(self):
+        from copy import deepcopy
+        from hepta.hia_program import execute_program, verify_program
+        from tools import generate_hia_agent_schema as author
+        original = self.branch_document(resources=True, argument=True)
+        second = deepcopy(original["functions"][0])
+        second["name"] = "v9000"
+        original["functions"].append(second)
+        frozen = deepcopy(original)
+        dense = author._renumber_schema_values(original)
+        self.assertEqual(original, frozen)
+        self.assertIsNot(dense, original)
+        verify_program(dense)
+        for before, after in zip(original["functions"], dense["functions"]):
+            self.assertEqual(before["name"], after["name"])
+            self.assertEqual(before["returns"], after["returns"])
+            self.assertEqual(before["effects"], after["effects"])
+            self.assertEqual(before["entry"], after["entry"])
+            self.assertEqual([block["id"] for block in before["blocks"]],
+                             [block["id"] for block in after["blocks"]])
+            self.assertEqual([value["type"] for value in before["params"]],
+                             [value["type"] for value in after["params"]])
+            definitions = list(after["params"])
+            for block in after["blocks"]:
+                definitions.extend(block["params"])
+                definitions.extend(value for op in block["ops"] for value in op["out"])
+            names = set(value["name"] for value in definitions)
+            self.assertEqual(names, {"v" + str(index) for index in range(len(names))})
+            self.assertEqual(after["params"], after["blocks"][0]["params"])
+            for old_block, new_block in zip(before["blocks"], after["blocks"]):
+                self.assertEqual([value["type"] for value in old_block["params"]],
+                                 [value["type"] for value in new_block["params"]])
+                self.assertEqual([op["op"] for op in old_block["ops"]],
+                                 [op["op"] for op in new_block["ops"]])
+                self.assertEqual([op["attrs"] for op in old_block["ops"]],
+                                 [op["attrs"] for op in new_block["ops"]])
+            for arm in ("then", "else"):
+                edge = after["blocks"][0]["term"][arm]
+                self.assertEqual(edge["args"], [value["name"] for value in after["params"][1:]])
+                self.assertEqual(edge["target"], before["blocks"][0]["term"][arm]["target"])
+        self.assertEqual({key: value for key, value in dense["functions"][0].items() if key != "name"},
+                         {key: value for key, value in dense["functions"][1].items() if key != "name"})
+        scalar = self.branch_document()
+        compact = author._renumber_schema_values(scalar)
+        for flag in (False, True):
+            self.assertEqual(execute_program(scalar, "schema_tail", [flag])["values"],
+                             execute_program(compact, "schema_tail", [flag])["values"])
+
+
+    def test_property_dispatch_keeps_encounter_order_first_refusal_and_all_reads(self):
+        from copy import deepcopy
+        from tools import generate_hia_agent_schema as author
+        schemas = (
+            {"type": "object", "properties": {"a": {"type": "boolean"},
+              "b": {"enum": ["yes", "no"]}}, "required": ["a"],
+             "additionalProperties": False},
+            {"properties": {"a": {"type": "boolean"}, "b": {"const": "yes"}},
+             "required": ["a"], "additionalProperties": True},
+            {"type": "object", "properties": {"a": {"type": "boolean"}},
+             "required": ["missing"], "additionalProperties": False},
+            {"properties": {"a": {"type": "boolean"}},
+             "additionalProperties": {"enum": ["yes", "no"]}},
+        )
+        records_cases = ((), (("a", 1, 0),), (("a", 2, 0), ("b", 4, 1)),
+                         (("a", 4, 1), ("b", 4, 2)),
+                         (("a", 1, 0), ("b", 4, 0)),
+                         (("unknown", 1, 0),), (("unknown", 4, 2),),
+                         (("a", 1, 0), ("a", 2, 0)), (("missing", 1, 0),))
+        for schema in schemas:
+            original = deepcopy(schema)
+            reference = author.Catalog()
+            compact = author.Catalog(compact_properties=True)
+            names = (reference.add(schema), compact.add(schema))
+            self.assertEqual(schema, original)
+            self.assertEqual(reference.keys, compact.keys)
+            self.assertEqual(reference.symbols, compact.symbols)
+            self.assertEqual([row[0] for row in reference.rules.values()],
+                             [row[0] for row in compact.rules.values()])
+            for root_kind in (0, 4, 6):
+                for records in records_cases:
+                    with self.subTest(schema=schema, root_kind=root_kind, records=records):
+                        memory = {64: root_kind, 88: 1 if records else author.END}
+                        for index, (key, kind, symbol) in enumerate(records, 1):
+                            record = 64 + index * 56
+                            key_pointer, value_pointer = 1024 + index * 16, 2048 + index * 16
+                            memory.update({record: kind,
+                                record + 16: index + 1 if index < len(records) else author.END,
+                                record + 24: value_pointer if kind == 4 else 65536,
+                                record + 32: 1, record + 40: key_pointer, record + 48: 1,
+                                key_pointer: reference.keys.get(key, 0), value_pointer: symbol})
+                        observations = []
+                        for catalog, name in zip((reference, compact), names):
+                            reads = []
+                            def get(workspace, offset):
+                                reads.append(offset)
+                                self.assertIn(offset, workspace, "unexpected resource read")
+                                return workspace[offset]
+                            namespace = {"readbuf": dict, "mutbuf": dict, "u64": int,
+                                "get": get, "choose": lambda c, yes, no: yes if c else no,
+                                "property_key": lambda w, start, size: get(w, start),
+                                "value_symbol": lambda w, start, size: get(w, start)}
+                            source = (author.REQUIRED_PROPERTIES + author.SCHEMA_LEAF_PREDICATES
+                                      + catalog.property_dispatch() + "\n".join(
+                                          text for _, text in catalog.rules.values()))
+                            exec(compile(source, "<property-dispatch-read-equivalence>", "exec"),
+                                 namespace)
+                            actual = namespace[name]({}, memory, 64)
+                            self.assertIn(actual, (0, 1))
+                            observations.append((actual, tuple(reads)))
+                            if catalog is compact:
+                                reads.clear()
+                                self.assertEqual(namespace["_schema_property_dispatch"](
+                                    {}, memory, 64, len(catalog.property_predicates) + 1), 0)
+                                self.assertEqual(reads, [])
+                        self.assertEqual(observations[0], observations[1])
+        for invalid in (None, 0, 1, "true"):
+            with self.subTest(invalid_compaction_flag=invalid):
+                with self.assertRaises(ValueError):
+                    author.Catalog(compact_properties=invalid)
+
+    def test_property_dispatch_retains_owned_buffer_validation_and_cleanup(self):
+        from tools.generate_hia_agent_schema import END
+        schema = {"type": "object", "properties": {"a": {"type": "boolean"},
+                   "b": {"enum": ["yes"]}}, "required": ["a"], "additionalProperties": False}
+        cases = (((), 0), ((("a", 1, 0),), 1),
+                 ((("a", 2, 0), ("b", 4, 1)), 1),
+                 ((("a", 4, 1), ("b", 6, 0)), 0),
+                 ((("a", 1, 0), ("b", 4, 0)), 0),
+                 ((("unknown", 1, 0),), 0),
+                 ((("a", 1, 0), ("a", 2, 0)), 1))
+        for records, expected in cases:
+            for compact in (False, True):
+                with self.subTest(records=records, compact_properties=compact):
+                    memory = {64: 6, 88: 1 if records else END}
+                    for index, (key, kind, symbol) in enumerate(records, 1):
+                        record = 64 + index * 56
+                        key_pointer, value_pointer = 1024 + index * 16, 2048 + index * 16
+                        memory.update({record: kind,
+                            record + 16: index + 1 if index < len(records) else END,
+                            record + 24: value_pointer if kind == 4 else 65536,
+                            record + 32: 1, record + 40: key_pointer, record + 48: 1,
+                            key_pointer: {"a": 1, "b": 2}.get(key, 0), value_pointer: symbol})
+                    self.execute_lowered_schema_rule(schema, memory, expected,
+                                                     compact_properties=compact)
 
     def test_all_five_profiles_fit_the_original_structural_limits(self):
         from tools import generate_hia_agent_schema as author

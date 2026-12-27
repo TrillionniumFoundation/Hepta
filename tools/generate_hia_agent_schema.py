@@ -109,6 +109,53 @@ def _schema_required_properties(w:mutbuf, node:u64, key0:u64, key1:u64, key2:u64
     return choose((seen & mask) == mask, 1, 0)
 '''
 
+SCHEMA_LEAF_PREDICATES = r'''
+def _schema_boolean(w:mutbuf, node:u64) -> u64:
+    kind = get(w, node)
+    return choose(kind == 1 or kind == 2, 1, 0)
+
+def _schema_string_symbols(w:mutbuf, node:u64, bitmap:u64) -> u64:
+    if get(w, node) != 4:
+        return 0
+    symbol = value_symbol(w, get(w, node + 24), get(w, node + 32))
+    return (bitmap >> symbol) & 1
+'''
+
+
+def _share_schema_leaf_expression(expression, node):
+    """Factor only the exact finite expressions emitted by _inline_leaf.
+
+    The complete catalog already bounds value_symbol to 0..63. No string
+    payload is read before its type guard, and every symbol mask excludes zero.
+    Unrecognized expressions retain their original lowering.
+    """
+    if expression == f'choose(get(w, {node}) == 1 or get(w, {node}) == 2, 1, 0)':
+        return f'_schema_boolean(w, {node})'
+    prefix, suffix = f'choose(get(w, {node}) == 4 and (', '), 1, 0)'
+    if not expression.startswith(prefix) or not expression.endswith(suffix):
+        return expression
+    match = expression[len(prefix):-len(suffix)]
+    value = f'value_symbol(w, get(w, {node} + 24), get(w, {node} + 32))'
+    equality = value + ' == '
+    bitmap = None
+    if match.startswith(equality):
+        literal = match[len(equality):]
+        if literal.isascii() and literal.isdecimal():
+            symbol = int(literal)
+            if 1 <= symbol < 64 and match == f'{value} == {symbol}':
+                bitmap = 1 << symbol
+    elif match.startswith('(('):
+        tail = f' >> {value}) & 1) != 0'
+        if match.endswith(tail):
+            literal = match[2:-len(tail)]
+            if literal.isascii() and literal.isdecimal():
+                proposed = int(literal)
+                if (0 < proposed < 1 << 64 and proposed & 1 == 0
+                        and match == f'(({proposed} >> {value}) & 1) != 0'):
+                    bitmap = proposed
+    return (f'_schema_string_symbols(w, {node}, {bitmap})'
+            if bitmap is not None else expression)
+
 HELPERS = r'''
 def ascii_word(w:mutbuf, start:u64, size:u64) -> u64:
     word = 0
@@ -368,10 +415,33 @@ def table(name, entries):
 
 
 class Catalog:
-    def __init__(self):
+    def __init__(self, *, compact_properties=False):
+        if type(compact_properties) is not bool:
+            raise ValueError('schema property compaction must be an explicit boolean')
         self.rules = {}
         self.keys = {}
         self.symbols = {}
+        self.compact_properties = compact_properties
+        self.property_predicates = {}
+        self.uses_property_dispatch = False
+
+
+    def _property_predicate(self, expression):
+        # Zero is the exact accept-without-a-read predicate. Every other
+        # expression was produced by the original call() at its original site.
+        if expression == '1':
+            return 0
+        return self.property_predicates.setdefault(expression,
+                                                   len(self.property_predicates) + 1)
+
+    def property_dispatch(self):
+        if not self.uses_property_dispatch:
+            return ''
+        lines = ['def _schema_property_dispatch(s:readbuf, w:mutbuf, node:u64, predicate:u64) -> u64:',
+                 '    if predicate == 0:', '        return 1']
+        for expression, ordinal in self.property_predicates.items():
+            lines += [f'    if predicate == {ordinal}:', f'        return {expression}']
+        return '\n'.join(lines + ['    return 0']) + '\n'
 
     def add(self, schema):
         if type(schema) is not dict or set(schema) - KEYWORDS:
@@ -464,7 +534,8 @@ class Catalog:
 
         def call(sub, node='node'):
             inline = self._inline_leaf(sub, node)
-            return inline if inline is not None else f'{self.add(sub)}(s, w, {node})'
+            return (_share_schema_leaf_expression(inline, node) if inline is not None
+                    else f'{self.add(sub)}(s, w, {node})')
 
         kind = schema.get('type')
         enum = schema.get('enum')
@@ -551,25 +622,55 @@ class Catalog:
             add('member = property_key(w, get(w, record + 40), get(w, record + 48))', scope + 1)
             must = 0
             members = tuple(dict.fromkeys((*properties, *req)))
-            for position, key in enumerate(members):
-                code = self.symbol(self.keys, key)
-                add(('if' if position == 0 else 'elif') + f' member == {code}:', scope + 1)
-                if key in properties:
-                    reject(call(properties[key], 'record') + ' == 0', scope + 2)
-                elif extra is False:
-                    add('return 0', scope + 2)
-                if key in req:
-                    bit = 1 << position
-                    add(f'seen = seen | {bit}', scope + 2)
+            if self.compact_properties:
+                self.uses_property_dispatch = True
+                cases = []
+                for position, key in enumerate(members):
+                    code = self.symbol(self.keys, key)
+                    expression = (call(properties[key], 'node') if key in properties
+                                  else '0' if extra is False else '1')
+                    predicate = self._property_predicate(expression)
+                    bit = (1 << position) if key in req else 0
                     must |= bit
-            if extra is False:
-                if members:
-                    add('else:', scope + 1)
-                add('return 0', scope + (2 if members else 1))
-            elif type(extra) is dict:
-                if members:
-                    add('else:', scope + 1)
-                reject(call(extra, 'record') + ' == 0', scope + (2 if members else 1))
+                    cases.append((code, predicate, bit))
+                default = (self._property_predicate('0') if extra is False
+                           else self._property_predicate(call(extra, 'node'))
+                           if type(extra) is dict else 0)
+                # Distinct catalog key ordinals select exactly one original
+                # predicate. The selectors themselves read no resource.
+                add(f'predicate = {default}', scope + 1)
+                if must:
+                    add('mark = 0', scope + 1)
+                for code, predicate, bit in cases:
+                    if predicate != default or bit:
+                        add(f'matched = member == {code}', scope + 1)
+                        if predicate != default:
+                            add(f'predicate = choose(matched, {predicate}, predicate)', scope + 1)
+                        if bit:
+                            add(f'mark = choose(matched, {bit}, mark)', scope + 1)
+                reject('_schema_property_dispatch(s, w, record, predicate) == 0', scope + 1)
+                if must:
+                    add('seen = seen | mark', scope + 1)
+            else:
+                for position, key in enumerate(members):
+                    code = self.symbol(self.keys, key)
+                    add(('if' if position == 0 else 'elif') + f' member == {code}:', scope + 1)
+                    if key in properties:
+                        reject(call(properties[key], 'record') + ' == 0', scope + 2)
+                    elif extra is False:
+                        add('return 0', scope + 2)
+                    if key in req:
+                        bit = 1 << position
+                        add(f'seen = seen | {bit}', scope + 2)
+                        must |= bit
+                if extra is False:
+                    if members:
+                        add('else:', scope + 1)
+                    add('return 0', scope + (2 if members else 1))
+                elif type(extra) is dict:
+                    if members:
+                        add('else:', scope + 1)
+                    reject(call(extra, 'record') + ' == 0', scope + (2 if members else 1))
             add('item = get(w, record + 16)', scope + 1)
             if must:
                 reject(f'seen != {must}', scope)
@@ -661,7 +762,7 @@ def plan_dispatch(catalog):
 
 
 def source_program(raw, *, profile='input'):
-    catalog = Catalog()
+    catalog = Catalog(compact_properties=(profile == 'response'))
     receipt = ''
     if profile == 'plan':
         dispatch = plan_dispatch(catalog)
@@ -696,7 +797,10 @@ def source_program(raw, *, profile='input'):
     if max(catalog.symbols.values()) >= 64:
         raise ValueError('catalog enum exceeds uniqueness bitmap')
     rules = [rule for _, rule in catalog.rules.values()]
-    numeric = any('integer_between(' in rule or 'integer_u64_between(' in rule for rule in rules)
+    property_dispatch = catalog.property_dispatch()
+    referenced_bodies = (*rules, property_dispatch)
+    numeric = any('integer_between(' in rule or 'integer_u64_between(' in rule
+                  for rule in referenced_bodies)
     if not numeric:
         helpers = helpers[:helpers.index('\ndef integer_between(')]
     extra = {'payload': PAYLOAD_HELPERS, 'plan': PLAN_HELPERS}.get(profile, '')
@@ -705,8 +809,12 @@ def source_program(raw, *, profile='input'):
         table('pinned_catalog', [(1, sha256(raw).hexdigest())]),
         table('property_key', [(code, key) for key, code in catalog.keys.items()]),
         table('value_symbol', [(code, value) for value, code in catalog.symbols.items()]),
-        helpers, REQUIRED_PROPERTIES if any('_schema_required_properties(' in rule for rule in rules) else '',
-        extra, receipt, *rules, data_source(), decimal_program() if numeric else ''))
+        helpers, REQUIRED_PROPERTIES if any('_schema_required_properties(' in rule
+                                           for rule in referenced_bodies) else '',
+        SCHEMA_LEAF_PREDICATES if any('_schema_boolean(' in rule or '_schema_string_symbols(' in rule
+                                     for rule in referenced_bodies) else '',
+        property_dispatch, extra, receipt, *rules,
+        data_source(), decimal_program() if numeric else ''))
     return (source.replace('SCHEMA_AUXILIARY_BYTES', str(scratch))
             .replace('SCHEMA_MINIMUM_WORKSPACE', str(scratch + 128)))
 
@@ -794,6 +902,72 @@ def _share_constant_return_tails(document):
     return result
 
 
+def _renumber_schema_values(document):
+    """Use a dense per-function SSA spelling without changing any operation.
+
+    This schema-author-only bijection retains all blocks, instructions, types,
+    resource parameters, edge arguments, effects, function names and contracts.
+    Complete checking surrounds it, and applying its inverse must reconstruct
+    the entire input document exactly.
+    """
+    from copy import deepcopy
+    from hepta.hia_program import verify_program
+
+    verify_program(document)
+    if (document['schema'] != 'hepta.hia.program.v8'
+            or set(document) != {'schema', 'module', 'functions'}
+            or any(set(function) != {'name', 'params', 'returns', 'effects', 'entry', 'blocks'}
+                   for function in document['functions'])):
+        raise ValueError('outside the closed schema-author value-renaming domain')
+    result = deepcopy(document)
+    inverse_maps = []
+
+    def rewrite(function, names):
+        def definitions(values):
+            for value in values:
+                value['name'] = names[value['name']]
+        definitions(function['params'])
+        for block in function['blocks']:
+            definitions(block['params'])
+            for operation in block['ops']:
+                operation['args'] = [names[name] for name in operation['args']]
+                definitions(operation['out'])
+            term = block['term']
+            if term['op'] == 'ret':
+                term['values'] = [names[name] for name in term['values']]
+            elif term['op'] == 'jump':
+                term['args'] = [names[name] for name in term['args']]
+            elif term['op'] == 'branch':
+                term['cond'] = names[term['cond']]
+                for arm in ('then', 'else'):
+                    term[arm]['args'] = [names[name] for name in term[arm]['args']]
+            else:
+                raise ValueError('unsupported schema author terminator')
+
+    for function in result['functions']:
+        names = {}
+        definitions = list(function['params'])
+        for block in function['blocks']:
+            definitions.extend(block['params'])
+            definitions.extend(value for operation in block['ops']
+                               for value in operation['out'])
+        for value in definitions:
+            old = value['name']
+            if old not in names:
+                names[old] = f'v{len(names)}'
+        inverse_maps.append({new: old for old, new in names.items()})
+        rewrite(function, names)
+    restored = deepcopy(result)
+    for function, inverse in zip(restored['functions'], inverse_maps):
+        rewrite(function, inverse)
+    wire = lambda value: json.dumps(value, sort_keys=True, separators=(',', ':'),
+                                    ensure_ascii=False, allow_nan=False)
+    if wire(restored) != wire(document):
+        raise ValueError('schema SSA renaming is not a complete bijection')
+    verify_program(result)
+    return result
+
+
 def document(raw=None, *, profile='input'):
     nodes = ast.parse(source_program(CATALOG.read_bytes() if raw is None else raw,
                                      profile=profile)).body
@@ -811,8 +985,8 @@ def document(raw=None, *, profile='input'):
     module = {'input': SOURCE.stem, 'response': RESPONSE_SOURCE.stem,
               'verify': VERIFY_RESPONSE_SOURCE.stem, 'payload': PAYLOAD_SOURCE.stem,
               'plan': PLAN_SOURCE.stem}[profile]
-    return _share_constant_return_tails(compact_authoring_cfg({
-        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions}))
+    return _renumber_schema_values(_share_constant_return_tails(compact_authoring_cfg({
+        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions})))
 
 
 if __name__ == '__main__':
