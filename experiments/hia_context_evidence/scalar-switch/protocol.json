@@ -1,0 +1,73 @@
+{
+  "alternate": [
+    "dag06",
+    "dag08",
+    "dag13",
+    "dag19",
+    "dag22",
+    "dag23",
+    "dag25",
+    "reschedule"
+  ],
+  "baseline": "strong fixed body by previous pooled .95 rule. alternate fixed body adds dag23 at both widths.",
+  "calibration_sha256": "fc869e00f18b6079634634ee5ea6ac776928062bac8eaf92645c3742eaccc4fa",
+  "columns": [
+    "context",
+    "static",
+    "alternate"
+  ],
+  "identical_controls": [
+    0.95,
+    1.05
+  ],
+  "iterations": 262144,
+  "lanes": [
+    1,
+    8
+  ],
+  "layouts": 3,
+  "logical_cpus": [
+    3,
+    4,
+    6
+  ],
+  "new_input_seed": 65302826,
+  "primary": "On each CPU the median of 36 paired wall ratios for 8/dag23 vs static AND for 1/dag23 vs alternate must each be <=.98. Both 93 unchanged medians must be in [.95,1.05]. All CPUs must pass.",
+  "required_cpus": 3,
+  "rotation_seed": 65301967,
+  "rounds": 12,
+  "rule": "Start at static. Switch only if both calibration CPUs directly favour the alternative by at least a factor of 1/.95.",
+  "scope": "Exploratory after negative first holdout. Only one function changes. No online dispatch cost or architecture generalization.",
+  "secondary": "thread-time ratios and median over all 94 cells for each static comparison",
+  "selected": {
+    "1": [
+      "dag06",
+      "dag08",
+      "dag13",
+      "dag19",
+      "dag22",
+      "dag25",
+      "reschedule"
+    ],
+    "8": [
+      "dag06",
+      "dag08",
+      "dag13",
+      "dag19",
+      "dag22",
+      "dag23",
+      "dag25",
+      "reschedule"
+    ]
+  },
+  "static": [
+    "dag06",
+    "dag08",
+    "dag13",
+    "dag19",
+    "dag22",
+    "dag25",
+    "reschedule"
+  ],
+  "threshold": 0.98
+}
