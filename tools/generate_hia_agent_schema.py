@@ -87,6 +87,28 @@ def agent_schema(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return dispatch_schema(s, w, role)
 '''
 
+REQUIRED_PROPERTIES = r'''
+def _schema_required_properties(w:mutbuf, node:u64, key0:u64, key1:u64, key2:u64, key3:u64, mask:u64) -> u64:
+    # A required-only schema accepts nonobjects, just like the original rule.
+    if get(w, node) != 6:
+        return 1
+    item = get(w, node + 24)
+    seen = 0
+    while item != 18446744073709551615:
+        record = 64 + item * 56
+        member = property_key(w, get(w, record + 40), get(w, record + 48))
+        if member == key0:
+            seen = seen | 1
+        if member == key1:
+            seen = seen | 2
+        if member == key2:
+            seen = seen | 4
+        if member == key3:
+            seen = seen | 8
+        item = get(w, record + 16)
+    return choose((seen & mask) == mask, 1, 0)
+'''
+
 HELPERS = r'''
 def ascii_word(w:mutbuf, start:u64, size:u64) -> u64:
     word = 0
@@ -369,6 +391,67 @@ class Catalog:
             raise ValueError(f'unsupported catalog literal: {text!r}')
         return table.setdefault(text, len(table) + 1)
 
+    def _inline_leaf(self, schema, node):
+        """Return only the original finite leaf predicate, or keep its rule."""
+        if type(schema) is not dict or set(schema) - KEYWORDS:
+            return None
+        schema = {name: value for name, value in schema.items()
+                  if name not in ('$schema', 'description', 'title')}
+        fields = set(schema)
+        if fields == {'type'}:
+            kind = schema['type']
+            if kind == 'boolean':
+                return f'choose(get(w, {node}) == 1 or get(w, {node}) == 2, 1, 0)'
+            if type(kind) is str and kind in TYPES:
+                return f'choose(get(w, {node}) == {TYPES[kind]}, 1, 0)'
+            # Integer and number predicates retain their original numeric owner.
+            return None
+        if fields == {'required'}:
+            required = schema['required']
+            if type(required) is not list or any(type(key) is not str for key in required):
+                return None
+            required = tuple(dict.fromkeys(required))
+            if len(required) > 4:
+                return None
+            if not required:
+                return '1'
+            keys = [self.symbol(self.keys, key) for key in required]
+            mask = (1 << len(keys)) - 1
+            keys += [0] * (4 - len(keys))
+            arguments = ', '.join(str(key) for key in keys)
+            return f'_schema_required_properties(w, {node}, {arguments}, {mask})'
+        if fields == {'const'}:
+            value = schema['const']
+            if type(value) is bool or value is None:
+                tag = 0 if value is None else 2 if value else 1
+                return f'choose(get(w, {node}) == {tag}, 1, 0)'
+            if type(value) is int and 0 <= value <= (1 << 64) - 1:
+                # Preserve the actual decimal/integer checker and its 0/1 result.
+                return f'integer_u64_between(s, w, {node}, {value}, {value})'
+        if fields not in ({'const'}, {'enum'}, {'type', 'const'}, {'type', 'enum'}):
+            return None
+        if 'type' in schema and schema['type'] != 'string':
+            return None
+        values = [schema['const']] if 'const' in schema else schema['enum']
+        if type(values) is not list or not values or any(type(value) is not str for value in values):
+            return None
+        # Use the same encounter order and validation as Catalog.function.
+        symbols = [self.symbol(self.symbols, value) for value in values]
+        if max(symbols) >= 64:
+            raise ValueError('catalog enum exceeds uniqueness bitmap')
+        value = f'value_symbol(w, get(w, {node} + 24), get(w, {node} + 32))'
+        if len(symbols) == 1:
+            match = f'{value} == {symbols[0]}'
+        else:
+            bitmap = 0
+            for symbol in symbols:
+                bitmap |= 1 << symbol
+            # table(value_symbol) returns zero or one of these bounded catalog
+            # symbols. The final complete-catalog <64 guard remains in force.
+            match = f'(({bitmap} >> {value}) & 1) != 0'
+        # Do not touch string payload fields before the original type guard.
+        return f'choose(get(w, {node}) == 4 and ({match}), 1, 0)'
+
     def function(self, name, schema):
         lines = [f'def {name}(s:readbuf, w:mutbuf, node:u64) -> u64:']
 
@@ -380,7 +463,8 @@ class Catalog:
             add('return 0', depth + 1)
 
         def call(sub, node='node'):
-            return f'{self.add(sub)}(s, w, {node})'
+            inline = self._inline_leaf(sub, node)
+            return inline if inline is not None else f'{self.add(sub)}(s, w, {node})'
 
         kind = schema.get('type')
         enum = schema.get('enum')
@@ -617,9 +701,93 @@ def source_program(raw, *, profile='input'):
         table('pinned_catalog', [(1, sha256(raw).hexdigest())]),
         table('property_key', [(code, key) for key, code in catalog.keys.items()]),
         table('value_symbol', [(code, value) for value, code in catalog.symbols.items()]),
-        helpers, extra, receipt, *rules, data_source(), decimal_program() if numeric else ''))
+        helpers, REQUIRED_PROPERTIES if any('_schema_required_properties(' in rule for rule in rules) else '',
+        extra, receipt, *rules, data_source(), decimal_program() if numeric else ''))
     return (source.replace('SCHEMA_AUXILIARY_BYTES', str(scratch))
             .replace('SCHEMA_MINIMUM_WORKSPACE', str(scratch + 128)))
+
+
+def _share_constant_return_tails(document):
+    """Share only alpha-identical literal returns in this schema author's CFG.
+
+    This is not a compiler pass on submitted programs. Complete parameter
+    signatures, incoming arguments, entry blocks and function contracts remain
+    intact. No reads, checked operations, effects or parameter-derived values
+    participate. The input and the transformed document are both fully checked.
+    """
+    from copy import deepcopy
+    from hepta.hia_program import verify_program
+
+    verify_program(document)
+    result = deepcopy(document)
+    integers = frozenset(('u8', 'u16', 'u32', 'u64', 'usize',
+                          'i8', 'i16', 'i32', 'i64', 'isize'))
+    scalars = integers | {'bool'}
+
+    def literal_key(block):
+        term = block['term']
+        if term['op'] != 'ret' or not term['values'] or not block['ops']:
+            return None
+        local = {}
+        operations = []
+        for operation in block['ops']:
+            outputs = operation['out']
+            if len(outputs) != 1 or outputs[0]['type'] not in scalars:
+                return None
+            name, typ = outputs[0]['name'], outputs[0]['type']
+            if name in local:
+                return None
+            if operation['op'] == 'const':
+                if (operation['args'] or set(operation['attrs']) != {'value'}
+                        or type(operation['attrs']['value']) not in (int, bool)):
+                    return None
+            elif operation['op'] == 'int.cast':
+                if (operation['attrs'] != {'mode': 'wrap'} or typ not in integers
+                        or len(operation['args']) != 1 or operation['args'][0] not in local
+                        or local[operation['args'][0]][1] not in integers):
+                    return None
+            else:
+                return None
+            row = deepcopy(operation)
+            row['args'] = [local[value][0] for value in operation['args']]
+            row['out'][0]['name'] = len(local)
+            local[name] = (len(local), typ)
+            operations.append(row)
+        if any(value not in local for value in term['values']):
+            return None
+        returned = deepcopy(term)
+        returned['values'] = [local[value][0] for value in term['values']]
+        parameters = deepcopy(block['params'])
+        for index, parameter in enumerate(parameters):
+            parameter['name'] = index
+        # Serialize complete operation/terminator fields, including literal
+        # types and bool/int spelling; never compare values by Python equality.
+        return json.dumps({'params': parameters, 'ops': operations, 'term': returned},
+                          sort_keys=True, separators=(',', ':'), ensure_ascii=False,
+                          allow_nan=False)
+
+    for function in result['functions']:
+        retained, redirects = {}, {}
+        for block in function['blocks']:
+            if block['id'] == function['entry']:
+                continue
+            key = literal_key(block)
+            if key is None:
+                continue
+            if key in retained:
+                redirects[block['id']] = retained[key]
+            else:
+                retained[key] = block['id']
+        for block in function['blocks']:
+            term = block['term']
+            edges = ([term] if term['op'] == 'jump' else
+                     [term['then'], term['else']] if term['op'] == 'branch' else [])
+            for edge in edges:
+                edge['target'] = redirects.get(edge['target'], edge['target'])
+        function['blocks'] = [block for block in function['blocks']
+                              if block['id'] not in redirects]
+    verify_program(result)
+    return result
 
 
 def document(raw=None, *, profile='input'):
@@ -639,8 +807,8 @@ def document(raw=None, *, profile='input'):
     module = {'input': SOURCE.stem, 'response': RESPONSE_SOURCE.stem,
               'verify': VERIFY_RESPONSE_SOURCE.stem, 'payload': PAYLOAD_SOURCE.stem,
               'plan': PLAN_SOURCE.stem}[profile]
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': module,
-                                  'functions': functions})
+    return _share_constant_return_tails(compact_authoring_cfg({
+        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions}))
 
 
 if __name__ == '__main__':
