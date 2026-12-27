@@ -1,0 +1,519 @@
+{
+  "archives": {
+    "6": "dd53a340bd6d4a4bedbc9639fcb6210c8b33e4e23002b41b43fa9d591d288820",
+    "7": "5cae8a11b3008d9e49522c40b817616fe76ae94f1233dac6d426e3de2c504939"
+  },
+  "checked_files": 4608,
+  "checker_sha256": {
+    "machine.py": "2fc38a9dac62d313aa122868e38c20293503f027fb923b635710a36f79d98669",
+    "prove.py": "ca500af08ced3c75ddb0f1091c5e2b9c3c05fa393f4299ea398ac43359b5130a"
+  },
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "final_linked_image": false,
+  "hepta": "3a3ccca949ca6e4bf3a42240af62d63968a984bb",
+  "object_execution": false,
+  "pyelftools": "0.32",
+  "schema": "weighted-linux-entry.v1",
+  "six_qual_sha256": "e58c21f868e8eb0c5d6955b649ce45f51bb80fb67cd0cdbc95ff918f96b6c0c8",
+  "solvers": {
+    "cvc5": "1.3.1",
+    "z3": "4.15.4"
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "targets": {
+    "aarch64-unknown-linux-gnu": {
+      "abi": "AAPCS64",
+      "calls": [
+        {
+          "offset": 216,
+          "target": "abort"
+        },
+        {
+          "offset": 308,
+          "target": 0
+        }
+      ],
+      "controls": {
+        "bad_outer_ret": {
+          "cvc5": "sat",
+          "smt2_sha256": "c0881bdb4533c85fb94f711be588a919c524d7e8da20c891fef90e0504a0a25f",
+          "z3": "sat"
+        },
+        "below_sp_store": {
+          "cvc5": "sat",
+          "smt2_sha256": "fbf31bd47bfe960a908550f551fd0213245a80742da1b3ea07b9fe5f8da16f4a",
+          "z3": "sat"
+        },
+        "changed_rela_addend": "rejected",
+        "clobber_saved_gpr": {
+          "cvc5": "sat",
+          "smt2_sha256": "dd225d8d7f588d189f40215391fa5f1522600d564476ea0cb73faccfa2d9636b",
+          "z3": "sat"
+        },
+        "introduce_conditional_branch": "outside closed profile",
+        "less_stack_by_16": {
+          "cvc5": "sat",
+          "smt2_sha256": "3f671677cd9e2191db6b0bce91d4702348ff13d14916b11cd60626efd9f10d73",
+          "z3": "sat"
+        },
+        "retarget_body_branch": "reachable abort",
+        "sub_to_add": {
+          "cvc5": "sat",
+          "smt2_sha256": "0b868d173a3e3da2147b84c365ff9ef296a3d031d3790bd9117a394bcd0da049",
+          "z3": "sat"
+        },
+        "wrong_arg4": {
+          "cvc5": "sat",
+          "smt2_sha256": "808829c152c2028f1363697555ea2f27616d1f35d4bc1b613be5f58e840f2243",
+          "z3": "sat"
+        }
+      },
+      "entry": 228,
+      "object_sha256": "095fb89cdb5e3a2cc64bb4c77676778d6d25f91aae6f79c5004f114c02ff341e",
+      "obligations": {
+        "contract_nonempty": {
+          "cvc5": "sat",
+          "smt2_sha256": "ae495baa73f22497bb271b4ba9e3884170f189682d5e291086fa2d1e0539acef",
+          "z3": "sat"
+        },
+        "core_formula_mismatch": {
+          "cvc5": "unsat",
+          "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+          "z3": "unsat"
+        },
+        "violation_alignment": {
+          "cvc5": "unsat",
+          "smt2_sha256": "a05371dc31b9a9236288d2afa5f57c174769184edc310a36a6eb7e8fd3696990",
+          "z3": "unsat"
+        },
+        "violation_control": {
+          "cvc5": "unsat",
+          "smt2_sha256": "4ccd45efcd578bb2979a2760f33742ece213221ee7c4284fc0fdcbbb452d1556",
+          "z3": "unsat"
+        },
+        "violation_params": {
+          "cvc5": "unsat",
+          "smt2_sha256": "ca4dfa07b4cce3c63be87b357bba6f578fe1582818eaef16d3c609dc341ae700",
+          "z3": "unsat"
+        },
+        "violation_preserved": {
+          "cvc5": "unsat",
+          "smt2_sha256": "cf3b9a6cb912981c4f256c116076c65fbfd81ae66844d16fec98493e5754e24a",
+          "z3": "unsat"
+        },
+        "violation_result": {
+          "cvc5": "unsat",
+          "smt2_sha256": "ec202802fd7be26b76b4f49735e8ae41819208d674e43fae1630d2be61d380ff",
+          "z3": "unsat"
+        },
+        "violation_stack": {
+          "cvc5": "unsat",
+          "smt2_sha256": "df2876b8864e2f50d8257200ce7c059df20bf09cd1cdcb21e8698af4ab05088d",
+          "z3": "unsat"
+        }
+      },
+      "resolved_sha256": "b424b1d7e193e1dc5c8c8b052d542f6447304a87562cfc09948af23868099787",
+      "text_bytes": 336,
+      "text_sha256": "803452fa3491174ff666f2c6a77d1a753d38cabd15d45a8311dcc70c15b4f366",
+      "trace": {
+        "active_stack_bytes": 224,
+        "alignment_checks": 84,
+        "argument_slots": [
+          -64,
+          -56,
+          -48,
+          -40
+        ],
+        "callee_preserved": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29
+        ],
+        "caller_frame_transfers": [
+          [
+            "R",
+            -64
+          ],
+          [
+            "R",
+            -56
+          ],
+          [
+            "R",
+            -48
+          ],
+          [
+            "R",
+            -40
+          ],
+          [
+            "W",
+            -24
+          ]
+        ],
+        "decoded": 84,
+        "entry_sp_mod16": 0,
+        "flag_consumers": [],
+        "flag_writers": [
+          116,
+          144,
+          172
+        ],
+        "initial_stack_probes": [
+          [
+            240,
+            -64
+          ],
+          [
+            12,
+            -224
+          ]
+        ],
+        "nested_call": [
+          308,
+          0,
+          312
+        ],
+        "result_slot": -24,
+        "sp_after_ret_delta": 0,
+        "stack_checks": 274,
+        "stack_word_operations": {
+          "R": 19,
+          "W": 17
+        },
+        "unreachable": [
+          216,
+          220,
+          224
+        ],
+        "visited": 81,
+        "visited_offsets": [
+          228,
+          232,
+          236,
+          240,
+          244,
+          248,
+          252,
+          256,
+          260,
+          264,
+          268,
+          272,
+          276,
+          280,
+          284,
+          288,
+          292,
+          296,
+          300,
+          304,
+          308,
+          0,
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          92,
+          96,
+          100,
+          104,
+          108,
+          112,
+          116,
+          120,
+          124,
+          128,
+          132,
+          136,
+          140,
+          144,
+          148,
+          152,
+          156,
+          160,
+          164,
+          168,
+          172,
+          176,
+          180,
+          184,
+          188,
+          192,
+          196,
+          200,
+          204,
+          208,
+          212,
+          312,
+          316,
+          320,
+          324,
+          328,
+          332
+        ]
+      }
+    },
+    "x86_64-unknown-linux-gnu": {
+      "abi": "SysV AMD64",
+      "calls": [
+        {
+          "offset": 183,
+          "target": "abort"
+        },
+        {
+          "offset": 263,
+          "target": 0
+        }
+      ],
+      "controls": {
+        "bad_outer_ret": {
+          "cvc5": "sat",
+          "smt2_sha256": "7614f062827b74f66cc710c5496a60257fa0792333460c989bccad309ea4394c",
+          "z3": "sat"
+        },
+        "below_sp_store": {
+          "cvc5": "sat",
+          "smt2_sha256": "c1d5d9dc1578284b11826a7bccb50750e6ff2467a5784345772e1ad55c44fc04",
+          "z3": "sat"
+        },
+        "changed_rela_addend": "rejected",
+        "clobber_saved_gpr": {
+          "cvc5": "sat",
+          "smt2_sha256": "959200d9636cea601871484c4fbd055c0130beb13f4cfa6b24d796045927fee0",
+          "z3": "sat"
+        },
+        "introduce_conditional_branch": "outside closed profile",
+        "less_stack_by_16": {
+          "cvc5": "sat",
+          "smt2_sha256": "b4c066bf3f1e75e7457e7998088a1f0b3bce99cf921cb88fed894a39fffc937e",
+          "z3": "sat"
+        },
+        "retarget_body_branch": "reachable abort",
+        "sub_to_add": {
+          "cvc5": "sat",
+          "smt2_sha256": "78efe6f0cdab4d42aca77dad3e85413cd283ecf2896097b84953ef0d0e92f2bb",
+          "z3": "sat"
+        },
+        "wrong_arg4": {
+          "cvc5": "sat",
+          "smt2_sha256": "f1534d0ccb931805a763427b37a1044a6db4f926938affa29d7e3e3e95f44e43",
+          "z3": "sat"
+        }
+      },
+      "entry": 190,
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "obligations": {
+        "contract_nonempty": {
+          "cvc5": "sat",
+          "smt2_sha256": "cdb2faefc7fc2df7b0c85e7bb077dad4d287a09005189e28babde8bfdeea67d2",
+          "z3": "sat"
+        },
+        "core_formula_mismatch": {
+          "cvc5": "unsat",
+          "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+          "z3": "unsat"
+        },
+        "project_contract_nonempty": {
+          "cvc5": "sat",
+          "smt2_sha256": "222bd835849095e5c7165d515679eceedbd99df40bf5cc8b691cd192bc945492",
+          "z3": "sat"
+        },
+        "project_machine_violation": {
+          "cvc5": "unsat",
+          "smt2_sha256": "0b1dbfa90419f5a4efd76020bb1528c54172a72fe8151477c0f4a55caae9e314",
+          "z3": "unsat"
+        },
+        "violation_alignment": {
+          "cvc5": "unsat",
+          "smt2_sha256": "047fac4a3caf85f9d4a8f372513d9cc63b2d84992fd40a14a5b59bccb1611396",
+          "z3": "unsat"
+        },
+        "violation_control": {
+          "cvc5": "unsat",
+          "smt2_sha256": "7a5efe26f4a6ec6e0452c7b9b511cfbff6a3dc110ca5a0f11ea0da8f2815056b",
+          "z3": "unsat"
+        },
+        "violation_params": {
+          "cvc5": "unsat",
+          "smt2_sha256": "f541953cc3157ae447574789fbb37dbb6e41702cc931ddaaee2ab7cad354f62e",
+          "z3": "unsat"
+        },
+        "violation_preserved": {
+          "cvc5": "unsat",
+          "smt2_sha256": "eef6c62e8b4b181e6bacd1a9fd12a4f66fde85ed564b7d79cd3423a78f8dce39",
+          "z3": "unsat"
+        },
+        "violation_result": {
+          "cvc5": "unsat",
+          "smt2_sha256": "5d944176eddf28c1374557111420c94a9da99013a610fc1f1a5307079d6288b3",
+          "z3": "unsat"
+        },
+        "violation_stack": {
+          "cvc5": "unsat",
+          "smt2_sha256": "1c7f2ffa227497677e15224a87aefb5d11b825751e88756dab986383d6116761",
+          "z3": "unsat"
+        }
+      },
+      "resolved_sha256": "94db03cfe8b07d329ced3fc8c8bec80c0fb0a5c19742864c0f517b4f239fd3a5",
+      "text_bytes": 277,
+      "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994",
+      "trace": {
+        "active_stack_bytes": 216,
+        "alignment_checks": 52,
+        "argument_slots": [
+          -56,
+          -48,
+          -40,
+          -32
+        ],
+        "callee_preserved": [
+          3,
+          5,
+          12,
+          13,
+          14,
+          15
+        ],
+        "caller_frame_transfers": [
+          [
+            "R",
+            -56
+          ],
+          [
+            "R",
+            -48
+          ],
+          [
+            "R",
+            -40
+          ],
+          [
+            "R",
+            -32
+          ],
+          [
+            "W",
+            -16
+          ]
+        ],
+        "decoded": 51,
+        "entry_sp_mod16": 8,
+        "flag_consumers": [],
+        "flag_writers": [
+          4,
+          101,
+          126,
+          150,
+          194
+        ],
+        "initial_stack_probes": [
+          [
+            201,
+            -56
+          ],
+          [
+            11,
+            -216
+          ]
+        ],
+        "nested_call": [
+          263,
+          0,
+          268
+        ],
+        "result_slot": -16,
+        "sp_after_ret_delta": 8,
+        "stack_checks": 207,
+        "stack_word_operations": {
+          "R": 19,
+          "W": 16
+        },
+        "unreachable": [
+          183,
+          188
+        ],
+        "visited": 49,
+        "visited_offsets": [
+          190,
+          191,
+          194,
+          201,
+          209,
+          212,
+          219,
+          222,
+          229,
+          232,
+          239,
+          242,
+          249,
+          256,
+          263,
+          0,
+          1,
+          4,
+          11,
+          19,
+          26,
+          33,
+          40,
+          47,
+          54,
+          61,
+          68,
+          75,
+          82,
+          87,
+          94,
+          101,
+          105,
+          112,
+          119,
+          126,
+          129,
+          136,
+          143,
+          150,
+          153,
+          160,
+          167,
+          174,
+          181,
+          182,
+          268,
+          275,
+          276
+        ]
+      }
+    }
+  },
+  "tree": "98ce4d861bffe52626da7dd629cf62a9e09424e7"
+}

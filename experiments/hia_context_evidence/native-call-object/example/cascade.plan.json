@@ -1,0 +1,25 @@
+{
+  "core_sha256": "bee820c5192b67fc1d51007d0cd63c876b000b65265afe0a1d8d8665ed3be869",
+  "members": {
+    "identity": {
+      "core_sha256": "4c7a07122016da145a08ed32e53cedb00c993e6b2924da62fe990bd1a279588d",
+      "function": "identity",
+      "return_from": "rdi",
+      "schema": "hia.external.u64-register-plan.v1",
+      "steps": []
+    },
+    "outer": {
+      "callee": "step1",
+      "form": "call.add.wrap.imm32"
+    },
+    "step1": {
+      "callee": "step2",
+      "form": "call"
+    },
+    "step2": {
+      "callee": "identity",
+      "form": "call.add.wrap.imm32"
+    }
+  },
+  "schema": "hia.external.call-object.plan.v1"
+}

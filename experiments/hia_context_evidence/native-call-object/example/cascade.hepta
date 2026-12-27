@@ -1,0 +1,25 @@
+hia-asm.v2 hepta.hia.program.v9 cascade
+exports(outer)
+fn outer(x:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  raw:u64 = call step1(x)
+  minus:u64 = const 18446744071562067968
+  adjusted:u64 = int.add.wrap(raw,minus)
+  ret(adjusted)
+end
+fn step1(x:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  middle:u64 = call step2(x)
+  ret(middle)
+end
+fn step2(x:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  raw:u64 = call identity(x)
+  plus:u64 = const 2147483647
+  adjusted:u64 = int.add.wrap(raw,plus)
+  ret(adjusted)
+end
+fn identity(x0:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  ret(x0)
+end

@@ -1,0 +1,805 @@
+{
+  "cases": [
+    {
+      "linked": {
+        "image_bytes": 13216,
+        "image_sha256": "d70f68ff35666193226f589173235322c6e9372b75eda700a831f48815591abe",
+        "instructions": [
+          [
+            0,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            4,
+            5,
+            "call 1023 <weighted>"
+          ],
+          [
+            9,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            13,
+            7,
+            "add rax,0x7"
+          ],
+          [
+            20,
+            1,
+            "ret"
+          ],
+          [
+            21,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            25,
+            5,
+            "call 1023 <weighted>"
+          ],
+          [
+            30,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            34,
+            1,
+            "ret"
+          ],
+          [
+            35,
+            4,
+            "imul rdi,rsi"
+          ],
+          [
+            39,
+            3,
+            "add rdi,rdx"
+          ],
+          [
+            42,
+            3,
+            "mov rax,rdi"
+          ],
+          [
+            45,
+            3,
+            "sub rax,rcx"
+          ],
+          [
+            48,
+            1,
+            "ret"
+          ]
+        ],
+        "linked_readelf": "\nThere are no relocations in this file.\n",
+        "linked_text_hex": "4883ec08e81a0000004883c4084881c007000000c34883ec08e8050000004883c408c3480faffe4801d74889f84829c8c3",
+        "object_readelf": "\nRelocation section '.rela.text' at offset 0x78 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000005  0000000200000004 R_X86_64_PLT32         0000000000000023 weighted - 4\n000000000000001a  0000000200000004 R_X86_64_PLT32         0000000000000023 weighted - 4\n",
+        "text_sha256": "9cb96500541818936e7bd3267c6db9451f0e952411f850c1645c1702c49672b4",
+        "text_vaddr": 4096
+      },
+      "name": "pricing",
+      "object_sha256": "f355dc6d0cff28d0ae3d42ced520d37c8d9a6b65b6bb9f094aa35fcc0a9eba1b",
+      "proofs": [
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "a108a047e1954b5f1ec72af1fb2a3980d8764271fc547375a3c78bf19a5642bc",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "1b5e4a1575ac02771ebf5cfb216cf5ec62f38ea3d951151c94d51bd97af468ce",
+              "result": "unsat"
+            }
+          ],
+          "entry": "score",
+          "machine_steps": 10,
+          "minimum_stack_offset": -16,
+          "original_module_sha256": "e738719914f7257808a42893ff22d524beb24f3a1eb10acca1b884f868d73f01",
+          "reachable": [
+            "score",
+            "weighted"
+          ],
+          "reference_view_sha256": "d1546af411da22e3a1a4b19540916ce6be361772f49198e07ab2625557642cb4",
+          "vm_cases": 64,
+          "vm_results_sha256": "20b7ca0d06a1a5a0ff81c20bd782d3f5a553578239c3fffe5561b2edb160cb89"
+        },
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "a108a047e1954b5f1ec72af1fb2a3980d8764271fc547375a3c78bf19a5642bc",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "375a7df9777b596d4684a1280325afa777ceb26700ded3605389f9e16cb2dec2",
+              "result": "unsat"
+            }
+          ],
+          "entry": "forward",
+          "machine_steps": 9,
+          "minimum_stack_offset": -16,
+          "original_module_sha256": "e738719914f7257808a42893ff22d524beb24f3a1eb10acca1b884f868d73f01",
+          "reachable": [
+            "forward",
+            "weighted"
+          ],
+          "reference_view_sha256": "1503d9f545082352e0a3380f1f6de860d7ccc4f224828db39442605eeda640f7",
+          "vm_cases": 64,
+          "vm_results_sha256": "46c11e526c81cb83fe2a40fa1b239ff87e48aa2e285cc57395c1344ef70f33dc"
+        }
+      ],
+      "relocations": [
+        {
+          "addend": -4,
+          "caller": "score",
+          "displacement": 26,
+          "offset": 5,
+          "symbol_index": 2,
+          "target": "weighted",
+          "target_offset": 35,
+          "type": 4
+        },
+        {
+          "addend": -4,
+          "caller": "forward",
+          "displacement": 5,
+          "offset": 26,
+          "symbol_index": 2,
+          "target": "weighted",
+          "target_offset": 35,
+          "type": 4
+        }
+      ]
+    },
+    {
+      "linked": {
+        "image_bytes": 13248,
+        "image_sha256": "e3627cce1b1c7dd2aaf22d7cdb09f61c5dd5e141548ed6146830d58217c30445",
+        "instructions": [
+          [
+            0,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            4,
+            5,
+            "call 1015 <step1>"
+          ],
+          [
+            9,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            13,
+            7,
+            "add rax,0xffffffff80000000"
+          ],
+          [
+            20,
+            1,
+            "ret"
+          ],
+          [
+            21,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            25,
+            5,
+            "call 1023 <step2>"
+          ],
+          [
+            30,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            34,
+            1,
+            "ret"
+          ],
+          [
+            35,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            39,
+            5,
+            "call 1038 <identity>"
+          ],
+          [
+            44,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            48,
+            7,
+            "add rax,0x7fffffff"
+          ],
+          [
+            55,
+            1,
+            "ret"
+          ],
+          [
+            56,
+            3,
+            "mov rax,rdi"
+          ],
+          [
+            59,
+            1,
+            "ret"
+          ]
+        ],
+        "linked_readelf": "\nThere are no relocations in this file.\n",
+        "linked_text_hex": "4883ec08e80c0000004883c4084881c000000080c34883ec08e8050000004883c408c34883ec08e80c0000004883c4084881c0ffffff7fc34889f8c3",
+        "object_readelf": "\nRelocation section '.rela.text' at offset 0x80 contains 3 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000005  0000000300000004 R_X86_64_PLT32         0000000000000015 step1 - 4\n000000000000001a  0000000400000004 R_X86_64_PLT32         0000000000000023 step2 - 4\n0000000000000028  0000000200000004 R_X86_64_PLT32         0000000000000038 identity - 4\n",
+        "text_sha256": "51174a2d12abaf2613c90cbdbc757f398cab6f26ce50f99d560fe0134b591d97",
+        "text_vaddr": 4096
+      },
+      "name": "cascade",
+      "object_sha256": "0e888bdae0b2455da18d680a5938b87d0dbdec1abea05d3327c62e500466b846",
+      "proofs": [
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "5dfaa4ccf2dfaba03cff78261c9ce0c2cffc1f43e9074faadaa149e0f3a42fb1",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "a45b0c4599addb1661eefb852d29ae184a613675cd4e05f5f2edcbae8e9d4a67",
+              "result": "unsat"
+            }
+          ],
+          "entry": "outer",
+          "machine_steps": 16,
+          "minimum_stack_offset": -48,
+          "original_module_sha256": "bee820c5192b67fc1d51007d0cd63c876b000b65265afe0a1d8d8665ed3be869",
+          "reachable": [
+            "identity",
+            "outer",
+            "step1",
+            "step2"
+          ],
+          "reference_view_sha256": "bee820c5192b67fc1d51007d0cd63c876b000b65265afe0a1d8d8665ed3be869",
+          "vm_cases": 64,
+          "vm_results_sha256": "69adfa324b9aabca7446ee2cf3e996503a7698c126ef26a8eddd3eafa306a4af"
+        }
+      ],
+      "relocations": [
+        {
+          "addend": -4,
+          "caller": "outer",
+          "displacement": 12,
+          "offset": 5,
+          "symbol_index": 3,
+          "target": "step1",
+          "target_offset": 21,
+          "type": 4
+        },
+        {
+          "addend": -4,
+          "caller": "step1",
+          "displacement": 5,
+          "offset": 26,
+          "symbol_index": 4,
+          "target": "step2",
+          "target_offset": 35,
+          "type": 4
+        },
+        {
+          "addend": -4,
+          "caller": "step2",
+          "displacement": 12,
+          "offset": 40,
+          "symbol_index": 2,
+          "target": "identity",
+          "target_offset": 56,
+          "type": 4
+        }
+      ]
+    },
+    {
+      "linked": {
+        "image_bytes": 13248,
+        "image_sha256": "1cecade3dfb3cf49dffdd7b5f3ceeb32fb6efb161d666a8d84f0213b78496d49",
+        "instructions": [
+          [
+            0,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            4,
+            5,
+            "call 1023 <square>"
+          ],
+          [
+            9,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            13,
+            7,
+            "add rax,0xfffffffffffffff9"
+          ],
+          [
+            20,
+            1,
+            "ret"
+          ],
+          [
+            21,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            25,
+            5,
+            "call 102b <identity>"
+          ],
+          [
+            30,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            34,
+            1,
+            "ret"
+          ],
+          [
+            35,
+            3,
+            "mov rax,rdi"
+          ],
+          [
+            38,
+            4,
+            "imul rax,rdi"
+          ],
+          [
+            42,
+            1,
+            "ret"
+          ],
+          [
+            43,
+            3,
+            "mov rax,rdi"
+          ],
+          [
+            46,
+            1,
+            "ret"
+          ]
+        ],
+        "linked_readelf": "\nThere are no relocations in this file.\n",
+        "linked_text_hex": "4883ec08e81a0000004883c4084881c0f9ffffffc34883ec08e80d0000004883c408c34889f8480fafc7c34889f8c3",
+        "object_readelf": "\nRelocation section '.rela.text' at offset 0x70 contains 2 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000005  0000000300000004 R_X86_64_PLT32         0000000000000023 square - 4\n000000000000001a  0000000200000004 R_X86_64_PLT32         000000000000002b identity - 4\n",
+        "text_sha256": "78380d9b2be75eff6c696ff2cc1728f79696f32fc0b11fe82bf05f5578605ac4",
+        "text_vaddr": 4096
+      },
+      "name": "dispatch",
+      "object_sha256": "ebe573e571278a3a12f37a5234c5d147d289c00f9df9d44646da411d512d96bf",
+      "proofs": [
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "a108a047e1954b5f1ec72af1fb2a3980d8764271fc547375a3c78bf19a5642bc",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "8fedf7dde08fdd593973cb37ae4a9ad36414d37733c0b649aac8b8c712147712",
+              "result": "unsat"
+            }
+          ],
+          "entry": "first",
+          "machine_steps": 8,
+          "minimum_stack_offset": -16,
+          "original_module_sha256": "25ea67e0711aaabd39bbdb3d63c604e111820a7b8c863a55f9b23adf5e2e6d7c",
+          "reachable": [
+            "first",
+            "square"
+          ],
+          "reference_view_sha256": "45cd6523d35641c082cf80a777a93c3623c5b99b895167e1993c2f9f9220459e",
+          "vm_cases": 64,
+          "vm_results_sha256": "9da528e39fcd11352bafcac80790faaa5375da7bbf19b055edc5bbbcedaafab9"
+        },
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "a108a047e1954b5f1ec72af1fb2a3980d8764271fc547375a3c78bf19a5642bc",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "1e5041c8f810409b478e922235039789299aa38de2748f718f1b0a72977ff5db",
+              "result": "unsat"
+            }
+          ],
+          "entry": "second",
+          "machine_steps": 6,
+          "minimum_stack_offset": -16,
+          "original_module_sha256": "25ea67e0711aaabd39bbdb3d63c604e111820a7b8c863a55f9b23adf5e2e6d7c",
+          "reachable": [
+            "identity",
+            "second"
+          ],
+          "reference_view_sha256": "5e5933df7857c360badb21de2c5930cfdd2553ab53483c09938da354f96ffdfc",
+          "vm_cases": 64,
+          "vm_results_sha256": "6e47ad0d11bffa09399727437c0c3b2a08017f918cbcb9d81bc8c36556f9093e"
+        }
+      ],
+      "relocations": [
+        {
+          "addend": -4,
+          "caller": "first",
+          "displacement": 26,
+          "offset": 5,
+          "symbol_index": 3,
+          "target": "square",
+          "target_offset": 35,
+          "type": 4
+        },
+        {
+          "addend": -4,
+          "caller": "second",
+          "displacement": 13,
+          "offset": 26,
+          "symbol_index": 2,
+          "target": "identity",
+          "target_offset": 43,
+          "type": 4
+        }
+      ]
+    },
+    {
+      "linked": {
+        "image_bytes": 13184,
+        "image_sha256": "cf5a7ea05075a2bf3049b7c99f958ac30c9d21faa640924a83362ebe1e73a09b",
+        "instructions": [
+          [
+            0,
+            4,
+            "sub rsp,0x8"
+          ],
+          [
+            4,
+            5,
+            "call 100e <final_arg>"
+          ],
+          [
+            9,
+            4,
+            "add rsp,0x8"
+          ],
+          [
+            13,
+            1,
+            "ret"
+          ],
+          [
+            14,
+            3,
+            "mov rax,r9"
+          ],
+          [
+            17,
+            1,
+            "ret"
+          ]
+        ],
+        "linked_readelf": "\nThere are no relocations in this file.\n",
+        "linked_text_hex": "4883ec08e8050000004883c408c34c89c8c3",
+        "object_readelf": "\nRelocation section '.rela.text' at offset 0x58 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000005  0000000200000004 R_X86_64_PLT32         000000000000000e final_arg - 4\n",
+        "text_sha256": "f4d2bda725778f1e11e866fba3e865737ec86121b3457b698a47ec2baaf11d4f",
+        "text_vaddr": 4096
+      },
+      "name": "six",
+      "object_sha256": "c3d4709191e22813c382492e66409d9c4e3d62f2d32da6ccc7c9b85860e46243",
+      "proofs": [
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "a108a047e1954b5f1ec72af1fb2a3980d8764271fc547375a3c78bf19a5642bc",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "6b5545f4091290fbf4f507fd34d0567dbfc567932ed39da06d92204cd09bbe48",
+              "result": "unsat"
+            }
+          ],
+          "entry": "pick",
+          "machine_steps": 6,
+          "minimum_stack_offset": -16,
+          "original_module_sha256": "4d6725b7aa561a3f30a1837e827be4fc4093c2209694e2184c16ffa69af8741e",
+          "reachable": [
+            "final_arg",
+            "pick"
+          ],
+          "reference_view_sha256": "4d6725b7aa561a3f30a1837e827be4fc4093c2209694e2184c16ffa69af8741e",
+          "vm_cases": 64,
+          "vm_results_sha256": "1506d02793ff20ca56984f862f09e7579869fbe6fd1af8f095f020a97fb202d5"
+        }
+      ],
+      "relocations": [
+        {
+          "addend": -4,
+          "caller": "pick",
+          "displacement": 5,
+          "offset": 5,
+          "symbol_index": 2,
+          "target": "final_arg",
+          "target_offset": 14,
+          "type": 4
+        }
+      ]
+    },
+    {
+      "linked": {
+        "image_bytes": 13104,
+        "image_sha256": "d5e75a22420eb1c2f3c1d6ee5f513a9342d72559c6b413f4fd4725eb325beee1",
+        "instructions": [
+          [
+            0,
+            4,
+            "imul rdi,rsi"
+          ],
+          [
+            4,
+            3,
+            "add rdi,rdx"
+          ],
+          [
+            7,
+            3,
+            "mov rax,rdi"
+          ],
+          [
+            10,
+            3,
+            "sub rax,rcx"
+          ],
+          [
+            13,
+            1,
+            "ret"
+          ]
+        ],
+        "linked_readelf": "\nThere are no relocations in this file.\n",
+        "linked_text_hex": "480faffe4801d74889f84829c8c3",
+        "object_readelf": "\nThere are no relocations in this file.\n",
+        "text_sha256": "04676564b03be5b00206e2d75786071a5edd4005ee04dd40ade5cfbf619db4f9",
+        "text_vaddr": 4096
+      },
+      "name": "plain",
+      "object_sha256": "641fc809232f913b28a1f595a98bf79f03e7ec813ecc1d291be8dd55649042a4",
+      "proofs": [
+        {
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "375a7df9777b596d4684a1280325afa777ceb26700ded3605389f9e16cb2dec2",
+              "result": "unsat"
+            }
+          ],
+          "entry": "weighted",
+          "machine_steps": 5,
+          "minimum_stack_offset": 0,
+          "original_module_sha256": "962553c70f2f6ff4e0fbbedab9037996f5067482a91c4efebc2a01e91cc1765d",
+          "reachable": [
+            "weighted"
+          ],
+          "reference_view_sha256": "962553c70f2f6ff4e0fbbedab9037996f5067482a91c4efebc2a01e91cc1765d",
+          "vm_cases": 64,
+          "vm_results_sha256": "46c11e526c81cb83fe2a40fa1b239ff87e48aa2e285cc57395c1344ef70f33dc"
+        }
+      ],
+      "relocations": []
+    }
+  ],
+  "checker_sha256": "ead7ba918429861ffa495e344c52ddffd7ec3ec0cdf39ce5741d2e34170b66f8",
+  "checkout": {
+    "file_inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "files": 4604,
+    "head": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d"
+  },
+  "controlled_sha256": "e44c767021cc134b93b453eda2a21ba622d3f250b9b486cf11c925b6279a7a13",
+  "controls": {
+    "postlink_bad_alignment": {
+      "arguments": [
+        0
+      ],
+      "machine_u64": 18446744073709551609,
+      "name": "sysv_stack_alignment_and_preservation",
+      "query_sha256": "43d8911a620e0cd6333c92a0ae3002fdcaf70bbe4d6fd6471258a100ca293e57",
+      "result": "sat",
+      "source_u64": 18446744073709551609
+    },
+    "postlink_different_target": {
+      "arguments": [
+        8638294062614831724
+      ],
+      "machine_u64": 8638294062614831717,
+      "name": "core_to_final_image_return_abort_and_caller_bytes",
+      "query_sha256": "2d9f06566f2130648c70b8f140ca3f53eea12cdd020e14acf99f8aa6850487df",
+      "result": "sat",
+      "source_u64": 9808450011094769033
+    },
+    "prelink": [
+      {
+        "case": "wrong_place",
+        "refused": "relocation field"
+      },
+      {
+        "case": "wrong_type",
+        "refused": "relocation field"
+      },
+      {
+        "case": "wrong_symbol",
+        "refused": "binding, order or signature"
+      },
+      {
+        "case": "wrong_addend",
+        "refused": "relocation field"
+      },
+      {
+        "case": "nonempty_operand",
+        "refused": "wrapper layout"
+      },
+      {
+        "case": "wrong_opcode",
+        "refused": "wrapper layout"
+      }
+    ]
+  },
+  "generated_target_invoked": false,
+  "production_artifact_profile": false,
+  "schema": "hia.external.local-call-link-review.v1",
+  "solver": {
+    "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+    "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+    "name": "Z3",
+    "version": "4.15.4"
+  },
+  "tools": {
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  },
+  "whole_loop_smt_proved": false
+}

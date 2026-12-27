@@ -1,0 +1,23 @@
+hia-asm.v2 hepta.hia.program.v9 dispatch
+exports(first,second)
+fn first(x:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  raw:u64 = call square(x)
+  minus:u64 = const 18446744073709551609
+  shifted:u64 = int.add.wrap(raw,minus)
+  ret(shifted)
+end
+fn second(x:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  raw:u64 = call identity(x)
+  ret(raw)
+end
+fn square(x0:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  sq:u64 = int.mul.wrap(x0,x0)
+  ret(sq)
+end
+fn identity(x0:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  ret(x0)
+end

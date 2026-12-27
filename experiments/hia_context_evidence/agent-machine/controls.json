@@ -1,0 +1,564 @@
+{
+  "catalog": "1df7de9f9ac39396ade7701c2fe3ae340734eeb7ad7c7db180da6921361768d3",
+  "controls": {
+    "choice": "short",
+    "chosen_for_text_budget_bytes": 14,
+    "denied": {
+      "budget": -32602,
+      "bytes": -32602,
+      "core": {
+        "code": "E_PLAN_CORE",
+        "phase": "binding"
+      },
+      "execute": -32602,
+      "extent": -32602,
+      "extra": -32602,
+      "live": {
+        "code": "E_PLAN_REFUSED",
+        "controller_code": 7,
+        "output_unchanged": true,
+        "phase": "controller",
+        "reason": "live register interference"
+      },
+      "order": {
+        "code": "E_PLAN_REFUSED",
+        "controller_code": 6,
+        "output_unchanged": true,
+        "phase": "controller",
+        "reason": "use before definition"
+      },
+      "path": -32602,
+      "register": -32602,
+      "return": {
+        "code": "E_PLAN_REFUSED",
+        "controller_code": 11,
+        "output_unchanged": true,
+        "phase": "controller",
+        "reason": "return register"
+      },
+      "shell": -32602,
+      "source": {
+        "code": "E_SOURCE",
+        "phase": "binding"
+      },
+      "swap": {
+        "code": "E_PLAN_REFUSED",
+        "controller_code": 5,
+        "output_unchanged": true,
+        "phase": "controller",
+        "reason": "operation or swap"
+      },
+      "symbol": {
+        "code": "E_PLAN_PROFILE",
+        "phase": "serialization"
+      },
+      "target": -32602,
+      "wrong_type": -32602
+    },
+    "expanded_sha256": "155de56de83af9230032672c50e6f6338de3208ad74c4d30e1f0609d020453bf",
+    "explicit_long": {
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "function": "weighted",
+      "return_from": "rax",
+      "schema": "hia.external.u64-register-plan.v1",
+      "steps": [
+        {
+          "form": "reg",
+          "swap": false,
+          "target": "r10",
+          "value": "product"
+        },
+        {
+          "form": "reg",
+          "swap": false,
+          "target": "r11",
+          "value": "total"
+        },
+        {
+          "form": "reg",
+          "swap": false,
+          "target": "rax",
+          "value": "result"
+        }
+      ]
+    },
+    "long": {
+      "adopted": false,
+      "controller_core_sha256": "6da116ee379b9bcdf7c5fed48a0ab87b90eb50ff247c9d0e5d21c91bfef0e1d1",
+      "controller_vm_steps": 28062,
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "differential_text_equal": true,
+      "executed": false,
+      "frame_sha256": "db47af593cb528fb75ee39093d300ab984af712a87bb4dfe36c9ef1a76c7735c",
+      "identity": {
+        "assumed_call_and_return": true,
+        "coefficient_bits": 64,
+        "decoded_boundaries_equal": true,
+        "degree": 2,
+        "expression_equal": true,
+        "identity_sha256": "55250fb85a5983dd8a6b017429335fb1d68b0b545dd1f056ce2cc72d56366986",
+        "method": "modular-polynomial-identity-v1",
+        "no_body_memory_operands": true,
+        "terms": 3,
+        "whole_isa_proved": false
+      },
+      "linked": false,
+      "locations": [
+        {
+          "additional_sources": [],
+          "file": [
+            64,
+            67
+          ],
+          "role": "copy",
+          "sha256": "394e07d61af6800feaa942babd92aa411bbc92dbbc99bc71030ae767f564569f",
+          "source": {
+            "block": "entry",
+            "byte_end": 172,
+            "byte_start": 138,
+            "column": 3,
+            "end_column": 37,
+            "end_line": 4,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 4,
+            "path": "/functions/0/blocks/0/ops/0"
+          },
+          "text": [
+            0,
+            3
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            67,
+            71
+          ],
+          "role": "imul",
+          "sha256": "4cbb17ec2cee22334476479b3c4e738efbcd39daeaaabd980b7558499ec34081",
+          "source": {
+            "block": "entry",
+            "byte_end": 172,
+            "byte_start": 138,
+            "column": 3,
+            "end_column": 37,
+            "end_line": 4,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 4,
+            "path": "/functions/0/blocks/0/ops/0"
+          },
+          "text": [
+            3,
+            7
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            71,
+            74
+          ],
+          "role": "copy",
+          "sha256": "b3a601ab7c44ed97a70822a4eecc64a714be89f7a5d6bc3ecce21e90debd88c8",
+          "source": {
+            "block": "entry",
+            "byte_end": 213,
+            "byte_start": 175,
+            "column": 3,
+            "end_column": 41,
+            "end_line": 5,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 5,
+            "path": "/functions/0/blocks/0/ops/1"
+          },
+          "text": [
+            7,
+            10
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            74,
+            77
+          ],
+          "role": "add",
+          "sha256": "18142b7c785b46c7dc6abd66688e996d51c837b06c80854def695cb49ba4e040",
+          "source": {
+            "block": "entry",
+            "byte_end": 213,
+            "byte_start": 175,
+            "column": 3,
+            "end_column": 41,
+            "end_line": 5,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 5,
+            "path": "/functions/0/blocks/0/ops/1"
+          },
+          "text": [
+            10,
+            13
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            77,
+            80
+          ],
+          "role": "copy",
+          "sha256": "32c9306db63e2fc36d24d57c48a55be8693a8494a8708f91a7edf3fc70ae5fc6",
+          "source": {
+            "block": "entry",
+            "byte_end": 255,
+            "byte_start": 216,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          },
+          "text": [
+            13,
+            16
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            80,
+            83
+          ],
+          "role": "sub",
+          "sha256": "60fa3f3c75141a8b3aaba8f25ff10685e5e0d49c02c14fb62475d636c7e7f112",
+          "source": {
+            "block": "entry",
+            "byte_end": 255,
+            "byte_start": 216,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          },
+          "text": [
+            16,
+            19
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            83,
+            84
+          ],
+          "role": "ret",
+          "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+          "source": {
+            "block": "entry",
+            "byte_end": 269,
+            "byte_start": 258,
+            "column": 3,
+            "end_column": 14,
+            "end_line": 7,
+            "function": "weighted",
+            "kind": "terminator",
+            "line": 7,
+            "path": "/functions/0/blocks/0/term"
+          },
+          "text": [
+            19,
+            20
+          ]
+        }
+      ],
+      "object_bytes": 680,
+      "object_format": "ELF64 ET_REL",
+      "object_sha256": "679e55f4cb3ce46cd2c3ca771d89eff56216e71982ba0148d550f1141bdb4750",
+      "peak_live_registers": 4,
+      "plan_sha256": "513fe5811e5decf9c761669129c8c16a574a24b4a032ffb7b767cd8981359325",
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "symbol": "weighted",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 20,
+      "text_sha256": "efd316422018521e3d2f52f4245951be610ba0215b635683a89bbc672fe8af5b",
+      "whole_machine_proved": false
+    },
+    "profile": {
+      "abi": "SysV AMD64",
+      "backend_core": "6da116ee379b9bcdf7c5fed48a0ab87b90eb50ff247c9d0e5d21c91bfef0e1d1",
+      "backend_source": "2a55e85b61b0ca42c2f078807b26822dccb043d306a82ce525d807d9ce93ed85",
+      "controller": "object_loop",
+      "example": {
+        "arguments": {
+          "expected_source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+          "plan": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "function": "weighted",
+            "return_from": "rax",
+            "schema": "hia.external.u64-register-plan.v1",
+            "steps": [
+              {
+                "form": "reg",
+                "swap": false,
+                "target": "rdi",
+                "value": "product"
+              },
+              {
+                "form": "reg",
+                "swap": false,
+                "target": "rdi",
+                "value": "total"
+              },
+              {
+                "form": "reg",
+                "swap": false,
+                "target": "rax",
+                "value": "result"
+              }
+            ]
+          },
+          "source": "hia-asm.v2 hepta.hia.program.v8 weighted\nfn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x,gain)\n  total:u64 = int.add.wrap(product,bias)\n  result:u64 = int.sub.wrap(total,charge)\n  ret(result)\nend\n",
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        "name": "hia_plan_check"
+      },
+      "execution": false,
+      "identity_limits": {
+        "complete": false,
+        "degree": 64,
+        "product_pairs_shared_between_core_and_machine": 100000,
+        "terms": 256,
+        "undecided": "E_IDENTITY_UNESTABLISHED does not imply inequivalence"
+      },
+      "limits": {
+        "assignable": [
+          "rax",
+          "rcx",
+          "rdx",
+          "rsi",
+          "rdi",
+          "r8",
+          "r9",
+          "r10",
+          "r11"
+        ],
+        "blocks": 1,
+        "definitions": 64,
+        "effects": [],
+        "forms": [
+          "literal",
+          "mov32",
+          "mov64",
+          "reg",
+          "imm8",
+          "imm32"
+        ],
+        "functions": 1,
+        "imports": false,
+        "inputs": [
+          "rdi",
+          "rsi",
+          "rdx",
+          "rcx",
+          "r8",
+          "r9"
+        ],
+        "object_bytes": 1424,
+        "operations": [
+          "const",
+          "int.add.wrap",
+          "int.sub.wrap",
+          "int.mul.wrap"
+        ],
+        "parameters": [
+          1,
+          6
+        ],
+        "relocations": false,
+        "return_register": "rax",
+        "spills": false,
+        "swap_allowed": [
+          "int.add.wrap",
+          "int.mul.wrap"
+        ],
+        "text_bytes": 644,
+        "type": "u64"
+      },
+      "proof_claimed": false,
+      "schema": "hia.external.u64-register-plan.v1",
+      "target": "x86_64-unknown-linux-gnu",
+      "vm_steps_limit": 500000
+    },
+    "short": {
+      "adopted": false,
+      "controller_core_sha256": "6da116ee379b9bcdf7c5fed48a0ab87b90eb50ff247c9d0e5d21c91bfef0e1d1",
+      "controller_vm_steps": 27869,
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "differential_text_equal": true,
+      "executed": false,
+      "frame_sha256": "4c2732a388908e33cd1d395161b40089ef3a06be7f8dc2171fac0159bd73c877",
+      "identity": {
+        "assumed_call_and_return": true,
+        "coefficient_bits": 64,
+        "decoded_boundaries_equal": true,
+        "degree": 2,
+        "expression_equal": true,
+        "identity_sha256": "55250fb85a5983dd8a6b017429335fb1d68b0b545dd1f056ce2cc72d56366986",
+        "method": "modular-polynomial-identity-v1",
+        "no_body_memory_operands": true,
+        "terms": 3,
+        "whole_isa_proved": false
+      },
+      "linked": false,
+      "locations": [
+        {
+          "additional_sources": [],
+          "file": [
+            64,
+            68
+          ],
+          "role": "imul",
+          "sha256": "05e549c5c4ffeca578cb00ad4e1e069e6dde4038726e3388173cc8381a533e57",
+          "source": {
+            "block": "entry",
+            "byte_end": 172,
+            "byte_start": 138,
+            "column": 3,
+            "end_column": 37,
+            "end_line": 4,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 4,
+            "path": "/functions/0/blocks/0/ops/0"
+          },
+          "text": [
+            0,
+            4
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            68,
+            71
+          ],
+          "role": "add",
+          "sha256": "0c6168c1563564578cdaa6b48d161a2690a96d66e805a2e8f13e43a343398939",
+          "source": {
+            "block": "entry",
+            "byte_end": 213,
+            "byte_start": 175,
+            "column": 3,
+            "end_column": 41,
+            "end_line": 5,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 5,
+            "path": "/functions/0/blocks/0/ops/1"
+          },
+          "text": [
+            4,
+            7
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            71,
+            74
+          ],
+          "role": "copy",
+          "sha256": "c356f1e24087541a8a3896b244ffc9a9171cb1bfa398a1df982bd3702f50c8b0",
+          "source": {
+            "block": "entry",
+            "byte_end": 255,
+            "byte_start": 216,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          },
+          "text": [
+            7,
+            10
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            74,
+            77
+          ],
+          "role": "sub",
+          "sha256": "60fa3f3c75141a8b3aaba8f25ff10685e5e0d49c02c14fb62475d636c7e7f112",
+          "source": {
+            "block": "entry",
+            "byte_end": 255,
+            "byte_start": 216,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          },
+          "text": [
+            10,
+            13
+          ]
+        },
+        {
+          "additional_sources": [],
+          "file": [
+            77,
+            78
+          ],
+          "role": "ret",
+          "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+          "source": {
+            "block": "entry",
+            "byte_end": 269,
+            "byte_start": 258,
+            "column": 3,
+            "end_column": 14,
+            "end_line": 7,
+            "function": "weighted",
+            "kind": "terminator",
+            "line": 7,
+            "path": "/functions/0/blocks/0/term"
+          },
+          "text": [
+            13,
+            14
+          ]
+        }
+      ],
+      "object_bytes": 672,
+      "object_format": "ELF64 ET_REL",
+      "object_sha256": "641fc809232f913b28a1f595a98bf79f03e7ec813ecc1d291be8dd55649042a4",
+      "peak_live_registers": 4,
+      "plan_sha256": "c4ac410b8427612b0bef9a749bd62cb83d84549e155a38ede2055f96993661b9",
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "symbol": "weighted",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 14,
+      "text_sha256": "04676564b03be5b00206e2d75786071a5edd4005ee04dd40ade5cfbf619db4f9",
+      "whole_machine_proved": false
+    },
+    "timed_speedup_claimed": false
+  },
+  "service": "071e54d7ef444f23edbaa00f83f4332a687bff26651900287208cdcc104d845f"
+}

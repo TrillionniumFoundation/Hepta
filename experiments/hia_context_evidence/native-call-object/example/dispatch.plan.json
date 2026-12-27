@@ -1,0 +1,35 @@
+{
+  "core_sha256": "25ea67e0711aaabd39bbdb3d63c604e111820a7b8c863a55f9b23adf5e2e6d7c",
+  "members": {
+    "first": {
+      "callee": "square",
+      "form": "call.add.wrap.imm32"
+    },
+    "identity": {
+      "core_sha256": "4c7a07122016da145a08ed32e53cedb00c993e6b2924da62fe990bd1a279588d",
+      "function": "identity",
+      "return_from": "rdi",
+      "schema": "hia.external.u64-register-plan.v1",
+      "steps": []
+    },
+    "second": {
+      "callee": "identity",
+      "form": "call"
+    },
+    "square": {
+      "core_sha256": "57429f56a6f9615536b7a0fa4d0a1a79aad8eb7180b338267b2387a97b21d37f",
+      "function": "square",
+      "return_from": "rax",
+      "schema": "hia.external.u64-register-plan.v1",
+      "steps": [
+        {
+          "form": "reg",
+          "swap": false,
+          "target": "rax",
+          "value": "sq"
+        }
+      ]
+    }
+  },
+  "schema": "hia.external.call-object.plan.v1"
+}

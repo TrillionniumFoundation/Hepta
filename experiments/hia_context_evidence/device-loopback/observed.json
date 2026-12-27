@@ -1,0 +1,303 @@
+{
+  "channel": "anonymous-parent-child-pipes",
+  "clock_origin": 1798286400,
+  "events": [
+    {
+      "current": null,
+      "epoch": 1,
+      "event": "cold_start",
+      "lease_seconds": 20,
+      "sequence": 0,
+      "slot": "android-a",
+      "version": null
+    },
+    {
+      "current": null,
+      "epoch": 1,
+      "event": "cold_start",
+      "lease_seconds": 20,
+      "sequence": 0,
+      "slot": "android-b",
+      "version": null
+    },
+    {
+      "current": null,
+      "epoch": 1,
+      "event": "cold_start",
+      "lease_seconds": 20,
+      "sequence": 0,
+      "slot": "android-full",
+      "version": null
+    },
+    {
+      "current": null,
+      "epoch": 1,
+      "event": "cold_start",
+      "lease_seconds": 20,
+      "sequence": 0,
+      "slot": "ios",
+      "version": null
+    },
+    {
+      "event": "load_refresh",
+      "excluded": {
+        "android-full": "full",
+        "ios": "platform_or_tool"
+      },
+      "projected_load": {
+        "android-a": "1/4",
+        "android-b": "1/2"
+      },
+      "winner": "android-a"
+    },
+    {
+      "event": "load_refresh",
+      "excluded": {
+        "android-full": "full",
+        "ios": "platform_or_tool"
+      },
+      "projected_load": {
+        "android-a": "1",
+        "android-b": "1/2"
+      },
+      "winner": "android-b"
+    },
+    {
+      "action": "activate",
+      "event": "confirmed",
+      "excluded": {
+        "android-full": "full",
+        "ios": "platform_or_tool"
+      },
+      "projected_load": {
+        "android-a": "1",
+        "android-b": "1/2"
+      },
+      "slot": "android-b",
+      "state": {
+        "current": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+        "current_version": 1,
+        "highest_version": 1,
+        "previous": null,
+        "selection_sha256": "6d9610bbc529e83b337fab31f7d43a95e83998ead1cf6a2f20a447e751d3ff4a",
+        "sequence": 1
+      },
+      "target": "aarch64-linux-android",
+      "units": 2,
+      "version": 1
+    },
+    {
+      "action": "activate",
+      "event": "confirmed",
+      "excluded": {
+        "android-a": "platform_or_tool",
+        "android-b": "platform_or_tool",
+        "android-full": "platform_or_tool"
+      },
+      "projected_load": {
+        "ios": "1/4"
+      },
+      "slot": "ios",
+      "state": {
+        "current": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "current_version": 1,
+        "highest_version": 1,
+        "previous": null,
+        "selection_sha256": "4e81c0d0ee9f03e8e1a9ab71f2d4b19432d1e7c56f29b9d9e41ff5606edf1a5b",
+        "sequence": 1
+      },
+      "target": "arm64-apple-ios16",
+      "units": 1,
+      "version": 1
+    },
+    {
+      "action": "activate",
+      "event": "ack_lost",
+      "excluded": {
+        "android-a": "cursor",
+        "android-full": "full",
+        "ios": "platform_or_tool"
+      },
+      "last_confirmed": 1,
+      "projected_load": {
+        "android-b": "3/8"
+      },
+      "slot": "android-b",
+      "target": "aarch64-linux-android",
+      "units": 1,
+      "version": 2
+    },
+    {
+      "action": "activate",
+      "event": "confirmed",
+      "excluded": {
+        "android-a": "platform_or_tool",
+        "android-full": "platform_or_tool"
+      },
+      "projected_load": {
+        "ios": "1/4"
+      },
+      "slot": "ios",
+      "state": {
+        "current": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+        "current_version": 2,
+        "highest_version": 2,
+        "previous": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "selection_sha256": "d18de6265263dedf55aabc1dfcbe4895939aecd7755af28efbfe3d9943cad52a",
+        "sequence": 2
+      },
+      "target": "arm64-apple-ios16",
+      "units": 1,
+      "version": 2
+    },
+    {
+      "current": "a7d3fbbe9d263f33ad32bf22a8d1e3c88d7ee56d88b24d62d499cf3309cb22b5",
+      "epoch": 2,
+      "event": "recovered_committed",
+      "lease_seconds": 20,
+      "sequence": 2,
+      "slot": "android-b",
+      "version": 2
+    },
+    {
+      "action": "rollback",
+      "event": "confirmed",
+      "excluded": {
+        "android-a": "cursor",
+        "android-full": "full",
+        "ios": "platform_or_tool"
+      },
+      "projected_load": {
+        "android-b": "3/8"
+      },
+      "slot": "android-b",
+      "state": {
+        "current": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+        "current_version": 1,
+        "highest_version": 2,
+        "previous": "a7d3fbbe9d263f33ad32bf22a8d1e3c88d7ee56d88b24d62d499cf3309cb22b5",
+        "selection_sha256": "a50b65af561a91f131c3ab4a2eaa8546c43d776c8eb5daeb3e8ff30266bce6bb",
+        "sequence": 3
+      },
+      "target": "aarch64-linux-android",
+      "units": 1,
+      "version": 1
+    },
+    {
+      "event": "withdrawn",
+      "slot": "ios"
+    },
+    {
+      "current": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+      "epoch": 2,
+      "event": "resumed",
+      "lease_seconds": 20,
+      "sequence": 2,
+      "slot": "ios",
+      "version": 2
+    },
+    {
+      "action": "rollback",
+      "event": "confirmed",
+      "excluded": {
+        "android-a": "expired",
+        "android-b": "platform_or_tool",
+        "android-full": "expired"
+      },
+      "projected_load": {
+        "ios": "1/4"
+      },
+      "slot": "ios",
+      "state": {
+        "current": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "current_version": 1,
+        "highest_version": 2,
+        "previous": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+        "selection_sha256": "7f7c4b5507b3dee10075d5845764f557dea26f5db7328054deaf57b5f2d30227",
+        "sequence": 3
+      },
+      "target": "arm64-apple-ios16",
+      "units": 1,
+      "version": 1
+    },
+    {
+      "event": "withdrawn",
+      "slot": "ios"
+    },
+    {
+      "event": "withdrawn",
+      "slot": "android-b"
+    },
+    {
+      "current": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+      "epoch": 3,
+      "event": "resumed",
+      "lease_seconds": 20,
+      "sequence": 3,
+      "slot": "android-b",
+      "version": 1
+    },
+    {
+      "event": "withdrawn",
+      "slot": "android-b"
+    }
+  ],
+  "fresh_proof_run": false,
+  "installed": false,
+  "native_execution": false,
+  "negative": {
+    "aarch64-linux-android missing permit": "permit_required",
+    "aarch64-linux-android rejected before send": "baseline_equivalence",
+    "aarch64-linux-android signed wrong computation": "baseline_equivalence",
+    "aarch64-linux-android silent downgrade": "version_floor",
+    "aarch64-linux-android wrong permit": "permit_binding",
+    "all candidates overloaded": "no_eligible_worker",
+    "arm64-apple-ios16 missing permit": "permit_required",
+    "arm64-apple-ios16 rejected before send": "baseline_equivalence",
+    "arm64-apple-ios16 signed wrong computation": "baseline_equivalence",
+    "arm64-apple-ios16 silent downgrade": "version_floor",
+    "arm64-apple-ios16 wrong permit": "permit_binding",
+    "backdated expired lease": "lease",
+    "different ABI": "platform",
+    "different local OS": "platform",
+    "different owner version": "tools",
+    "different release version": "target_or_version",
+    "different signed target": "target_or_version",
+    "duplicate active registration": "already_active",
+    "execution request": "action",
+    "expired peer refuses": "lease",
+    "expired registration": "no_eligible_worker",
+    "floor survives restart": "version_floor",
+    "forged release signature": "signature",
+    "invitation declined": "declined",
+    "no blind retry on other worker": "no_eligible_worker",
+    "no volunteer": "no_eligible_worker",
+    "old lease replay": "session",
+    "old worker": "tools",
+    "oversubscribed worker": "load",
+    "stale current": "stale",
+    "substituted package": "package_digest",
+    "unsupported ABI": "platform",
+    "unsupported release version": "version",
+    "untrusted proof input": "fields",
+    "withdrawn participant": "no_eligible_worker",
+    "wrong checker version": "tools"
+  },
+  "negative_count": 36,
+  "network": false,
+  "physical_device": false,
+  "private_key_generation": false,
+  "proof_sha256": "1aeac0caf2c25a3d3866f80857dd8a6d00791322e5dcae72bf8144ff5e46246e",
+  "public_sha256": "f9fca41dd5452c4f955d2958d665378b2dbb33fe8dec6fde907b13fb4195e6f0",
+  "root_sha256": "ce1ce0fd60842525b96de37e36fd506130d8da7448a9a50da5023d2359cd9465",
+  "schema": "hia-weighted-local-ipc.v1",
+  "tools": {
+    "checker": "eee26bdbb00ac9a8c2e55806b9742ecc523e748de19426f86047e8fe333c9e06",
+    "cvc5": "1.3.1",
+    "hepta": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "proof_inventory": "1aeac0caf2c25a3d3866f80857dd8a6d00791322e5dcae72bf8144ff5e46246e",
+    "protocol": "offline-weighted-review.v1",
+    "z3": "4.15.4"
+  },
+  "workload": "simulated_slots"
+}

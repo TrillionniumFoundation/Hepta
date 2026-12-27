@@ -239,3 +239,18 @@ count physical devices or show phone, local network or peer discovery support.
   root. To replay delivery, first regenerate weighted-five.zip following
   [the six-target instructions](six-targets). No production keys or device
   authorization are included.
+
+## Replaying the unified pair and agent plans
+
+- [Unified pair](unified) records ten fresh qualifications on two Linux hosts.
+  These sessions each had their own server process.
+- [V2 context](agent-v2-context), [explicit machine plans](agent-machine) and
+  [independent review](identity-review) cover the ten-tool read-only stdio
+  experiment. The paired receipts bind exact text, Core, plan and object
+  bytes. This service does not change the Rust operator's tool allowlist.
+- [Multi-symbol objects](native-batch-object) and [internal call relocations](native-call-object)
+  extend the HIA writer. Host-side binding and final linking are separate.
+- [Six and seven target bundles](six-qual), [Linux wrapper proofs](six-linux-proof)
+  and [local rollout simulation](device-loopback) distinguish container,
+  machine model and scheduling evidence. No LAN discovery or physical device
+  result follows from an in-process or local-pipe experiment.
