@@ -260,7 +260,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             status, report = "invalid_report", None
         else:
             status = "returned" if admitted else "unproved"
-    if _execution_inputs is not None and time.monotonic_ns() >= deadline:
+    if time.monotonic_ns() >= deadline:
         status = "budget_exceeded"
     result = {"status": status, "termination_confirmed": True, "started": True,
             "wall_ns": str(time.monotonic_ns() - started), "returncode": proc.returncode,

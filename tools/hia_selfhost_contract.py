@@ -1209,6 +1209,24 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+SOURCE_FILES = (*SOURCE_FILES,
+    'docs/HIA_AGENT_CONTEXT_CLOCK.md',
+    'tests/hia_clock_controls/README.md',
+    'tests/hia_clock_controls/__init__.py',
+    'tests/hia_clock_controls/_hia_clock_atomic_fixture.py',
+    'tests/hia_clock_controls/_hia_clock_composition_fixture.py',
+    'tests/hia_clock_controls/_hia_clock_context_fixture.py',
+    'tests/hia_clock_controls/_hia_clock_runner_fixture.py',
+    'tests/hia_clock_controls/_hia_clock_transaction_fixture.py',
+    'tests/hia_clock_controls/test_hia_clock_atomic_regressions.py',
+    'tests/hia_clock_controls/test_hia_clock_atomic_scope.py',
+    'tests/hia_clock_controls/test_hia_clock_composition.py',
+    'tests/hia_clock_controls/test_hia_clock_context_composition.py',
+    'tests/hia_clock_controls/test_hia_clock_runner_terminal_deadline.py',
+    'tests/hia_clock_controls/test_hia_clock_store_bound.py',
+)
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)

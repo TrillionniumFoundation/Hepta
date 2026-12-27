@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from hashlib import sha256
 import itertools
@@ -24,7 +25,7 @@ import uuid
 from .hia_agent_contract import (VERSION, ROOT, COST_POLICY_SCHEMA, OBJECTIVE_SCHEMA,
     PLAN_SCHEMA, SCALAR_LEAF_PLAN_SCHEMA, WORKLOAD_SCHEMA, TYPED_COMPILE_WORKLOAD_SCHEMA,
     catalog, installation_manifest, validate)
-from .hia_agent_store import (AgentRejected, AgentStore, capture_path, digest, keys,
+from .hia_agent_store import (AgentRejected, AgentStore, AgentStoreTransactionUnknown, capture_path, digest, keys,
     reject, uint64, wire, decode_data, _agent_resource_path)
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import decode_json
@@ -283,7 +284,7 @@ class HIAAgentService:
                 or self._module_object_only() or self._checked_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
-    def __init__(self, state_root, *, artifact_roots=()):
+    def __init__(self, state_root, *, artifact_roots=(), context_clock=None):
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
         from .hia_scalar_call_execution_scope import selected_scalar_call_execution
@@ -314,6 +315,14 @@ class HIAAgentService:
         self._candidate_budget = None
         self._slot_ledger = None
         try:
+            from .hia_context_clock import LinuxBootClock
+            from .hia_context_clock_atomic import StoreBoundClockJournal, AtomicClockCoordinator
+            self._clock_call_identity = ContextVar('hia_clock_call_identity', default=None)
+            self._clock_request_binding = ContextVar('hia_clock_request_binding', default=None)
+            self._clock_effect_scope = ContextVar('hia_clock_effect_scope', default=None)
+            clock = LinuxBootClock() if context_clock is None else context_clock
+            self._context_clock = StoreBoundClockJournal(self.store, clock)
+            self._clock_coordinator = AtomicClockCoordinator(self.store, self._context_clock)
             self._candidate_budget = (NativeCandidateBudgetStore(self.store, candidate_budget_image)
                                       if candidate_budget_image is not None else None)
             self._slot_ledger = (NativeSlotLedgerStore(self.store, slot_ledger_image)
@@ -1081,38 +1090,77 @@ class HIAAgentService:
                 "details_artifact": details}}
 
     def call(self, tool, arguments):
-        from .hia_compiler_producer import selected_compiler_producer
-        if (selected_compiler_producer() is not self.producer or
-                selected_hosted_scalar_producer() is not self.hosted_scalar or
-                selected_typed_workspace_producer() is not self.typed_workspace or
-                selected_complete_pipeline_producer() is not self.complete_pipeline_source):
-            return self._error("unadmitted-" + uuid.uuid4().hex,
-                AgentRejected("E_HIA_PROFILE", "compiler producer scope differs from this service"))
-        if self.producer is not None and getattr(self.producer, "native_core_admission", False):
-            try:
-                self.producer.check_selection()
-            except ValueError as error:
-                return self._error("unadmitted-" + uuid.uuid4().hex, error)
-        if self.hosted_scalar is not None:
-            try:
-                self.hosted_scalar.check_selection()
-            except ValueError as error:
-                return self._error("unadmitted-" + uuid.uuid4().hex, error)
-        if self.typed_workspace is not None:
-            try:
-                self.typed_workspace.check_selection()
-            except ValueError as error:
-                return self._error("unadmitted-" + uuid.uuid4().hex, error)
-        if self.complete_pipeline_source is not None:
-            try:
-                self.complete_pipeline_source.check_selection()
-            except ValueError as error:
-                return self._error("unadmitted-" + uuid.uuid4().hex, error)
-        selected = os.environ.get('HEPTA_HIA_AGENT_JOURNAL_MANIFEST')
-        if selected:
-            from .hia_agent_journal_native import call_with_native_journal
-            return call_with_native_journal(self, tool, arguments, selected)
-        return self._reference_call(tool, arguments)
+        call_token = self._clock_call_identity.set(object())
+        request_token = self._clock_request_binding.set(None)
+        scope_token = self._clock_effect_scope.set(None)
+        try:
+            self.store._require_transaction_connection()
+            from .hia_compiler_producer import selected_compiler_producer
+            if (selected_compiler_producer() is not self.producer or
+                    selected_hosted_scalar_producer() is not self.hosted_scalar or
+                    selected_typed_workspace_producer() is not self.typed_workspace or
+                    selected_complete_pipeline_producer() is not self.complete_pipeline_source):
+                return self._error("unadmitted-" + uuid.uuid4().hex,
+                    AgentRejected("E_HIA_PROFILE", "compiler producer scope differs from this service"))
+            if self.producer is not None and getattr(self.producer, "native_core_admission", False):
+                try:
+                    self.producer.check_selection()
+                except ValueError as error:
+                    return self._error("unadmitted-" + uuid.uuid4().hex, error)
+            if self.hosted_scalar is not None:
+                try:
+                    self.hosted_scalar.check_selection()
+                except ValueError as error:
+                    return self._error("unadmitted-" + uuid.uuid4().hex, error)
+            if self.typed_workspace is not None:
+                try:
+                    self.typed_workspace.check_selection()
+                except ValueError as error:
+                    return self._error("unadmitted-" + uuid.uuid4().hex, error)
+            if self.complete_pipeline_source is not None:
+                try:
+                    self.complete_pipeline_source.check_selection()
+                except ValueError as error:
+                    return self._error("unadmitted-" + uuid.uuid4().hex, error)
+            selected = os.environ.get('HEPTA_HIA_AGENT_JOURNAL_MANIFEST')
+            if selected:
+                from .hia_agent_journal_native import call_with_native_journal
+                return call_with_native_journal(self, tool, arguments, selected)
+            return self._reference_call(tool, arguments)
+        finally:
+            self._clock_effect_scope.reset(scope_token)
+            self._clock_request_binding.reset(request_token)
+            self._clock_call_identity.reset(call_token)
+
+    @contextmanager
+    def _effect_transaction(self, tool, arguments, request_key, request_digest, *, inline_ack_required=False):
+        if tool != "hia_adopt":
+            with self.store.transaction():
+                yield None
+            return
+        # Preserve the original adoption profile refusals before claiming an
+        # atomic clock intent. The actual adoption method retains these checks.
+        self._reject_hosted_execution()
+        if self._scalar_delivery() and not self._selfhost_execution():
+            reject("E_HIA_EXECUTION_PROFILE", "this selfhost scalar shared delivery profile does not enable adoption", "adoption")
+        from .hia_context_clock_atomic import AtomicRequest, AtomicClockUsageError
+        identity = self._clock_call_identity.get()
+        if identity is None or type(request_key) is not str:
+            raise AtomicClockUsageError("atomic adoption requires its reserved public call")
+        reference = arguments["context"]
+        binding = AtomicRequest(request_key, request_digest,
+                                reference["id"], reference["sha256"],
+                                tool=tool, inline_ack_required=inline_ack_required)
+        request_token = self._clock_request_binding.set((identity, binding))
+        try:
+            with self._clock_coordinator.effect(binding) as scope:
+                scope_token = self._clock_effect_scope.set((identity, binding, scope))
+                try:
+                    yield scope
+                finally:
+                    self._clock_effect_scope.reset(scope_token)
+        finally:
+            self._clock_request_binding.reset(request_token)
 
     def _reference_call(self, tool, arguments):
         started = time.monotonic_ns()
@@ -1140,6 +1188,7 @@ class HIAAgentService:
             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
                 key = digest({"tool": tool,
                               "observation_key" if observation else "key": candidate_key})
+                cache_hit = False
                 with self.store.transaction():
                     previous = self.store.db.execute("SELECT * FROM requests WHERE key=?", (key,)).fetchone()
                     if previous is not None:
@@ -1147,67 +1196,73 @@ class HIAAgentService:
                             reject("E_HIA_REQUEST_CONFLICT", "request key is already bound to different arguments")
                         if previous["state"] == "completed":
                             cached = decode_data(previous["response"])
-                            self._check_journal_replay_identity()
-                            if tool == "hia_verify" and cached.get("status") == "completed":
-                                self._replay_verification(cached, arguments)
-                            if (self._module_object_only() and tool == "hia_emit"
-                                    and cached.get("status") == "completed"):
-                                result = cached["result"]
-                                if (result.get("candidate") != arguments.get("candidate")
-                                        or result.get("backend_profile") != self.profiles["backend"]
-                                        or result.get("target_profile") != self.profiles["target"]
-                                        or result.get("codegen_backend") != self.producer.codegen_backend):
-                                    reject("E_HIA_RECEIPT_BINDING", "cached object differs from the current v9 module producer")
-                                retained = self._build_inputs(result["build_receipt"],
-                                    arguments["context"], result["native_artifact"])[0]
-                                if (retained["codegen"] != arguments["codegen"]
-                                        or retained["output_kind"] != arguments["output_kind"]
-                                        or retained["verification_receipts"] != arguments["verification_receipts"]):
-                                    reject("E_HIA_RECEIPT_BINDING", "cached current-module object differs from its original request")
-                            if (self.hosted_scalar is not None and tool == "hia_emit"
-                                    and cached.get("status") == "completed"):
-                                result = cached["result"]
-                                if (result.get("candidate") != arguments.get("candidate") or
-                                        result.get("backend_profile") != self.profiles["backend"] or
-                                        result.get("target_profile") != self.profiles["target"] or
-                                        result.get("codegen_backend") != self.hosted_scalar.codegen_backend or
-                                        not self._hosted_scalar_fields_match(result)):
-                                    reject("E_HIA_RECEIPT_BINDING", "cached object differs from the selected hosted producer")
-                                self._build_inputs(result["build_receipt"], arguments["context"], result["native_artifact"])
-                            if (self.complete_pipeline_source is not None and cached.get("status") == "completed"):
-                                from .hia_complete_pipeline_agent import replay
-                                replay(self, tool, cached["result"], arguments)
-                            if (self.typed_workspace is not None and cached.get("status") == "completed"):
-                                from .hia_typed_workspace_agent import (
-                                    candidate_inputs, read_build, selection_fields,
-                                )
-                                result = cached["result"]
-                                if tool == "hia_candidate":
-                                    retained = candidate_inputs(self, result["candidate"],
-                                        arguments["context"], fresh_admission=False)
-                                    if (arguments["change"]["kind"] != "import"
-                                            or arguments["change"].get("format") != retained["input_format"]
-                                            or retained["record"]["workspace"] != arguments["change"]["source"]):
-                                        reject("E_HIA_RECEIPT_BINDING", "cached Typed candidate differs from its original workspace")
-                                elif tool == "hia_emit":
-                                    if (result.get("candidate") != arguments["candidate"]
-                                            or result.get("backend_profile") != self.profiles["backend"]
-                                            or result.get("target_profile") != self.profiles["target"]
-                                            or result.get("codegen_backend") != self.typed_workspace.codegen_backend
-                                            or any(result.get(name) != value for name, value in selection_fields(self).items())):
-                                        reject("E_HIA_RECEIPT_BINDING", "cached Typed ELF differs from the selected producer")
-                                    retained = read_build(self, result["build_receipt"], arguments["context"],
-                                        result["native_artifact"], arguments["candidate"])[0]
-                                    if (retained["codegen"] != arguments["codegen"]
-                                            or retained["output_kind"] != arguments["output_kind"]
-                                            or retained["verification_receipts"] != arguments["verification_receipts"]):
-                                        reject("E_HIA_RECEIPT_BINDING", "cached Typed build differs from the original request")
-                            return cached
-                        reject("E_HIA_REQUEST_UNKNOWN", "original request has durable intent but no confirmed terminal result",
-                               retry_action="observe_original")
-                    self.store.db.execute("INSERT INTO requests VALUES (?,?,?,?,?,?)",
-                        (key, request_digest, tool, "running", None, str(time.time_ns())))
-                    reserved = True
+                            cache_hit = True
+                        else:
+                            reject("E_HIA_REQUEST_UNKNOWN", "original request has durable intent but no confirmed terminal result",
+                                   retry_action="observe_original")
+                    else:
+                        self.store.db.execute("INSERT INTO requests VALUES (?,?,?,?,?,?)",
+                            (key, request_digest, tool, "running", None, str(time.time_ns())))
+                        reserved = True
+                # The retained response was copied under the lookup transaction.
+                # Proof consumers can now use their own durable admission journal.
+                if cache_hit:
+                    self._check_journal_replay_identity()
+                    if tool == "hia_verify" and cached.get("status") == "completed":
+                        self._replay_verification(cached, arguments)
+                    if (self._module_object_only() and tool == "hia_emit"
+                            and cached.get("status") == "completed"):
+                        result = cached["result"]
+                        if (result.get("candidate") != arguments.get("candidate")
+                                or result.get("backend_profile") != self.profiles["backend"]
+                                or result.get("target_profile") != self.profiles["target"]
+                                or result.get("codegen_backend") != self.producer.codegen_backend):
+                            reject("E_HIA_RECEIPT_BINDING", "cached object differs from the current v9 module producer")
+                        retained = self._build_inputs(result["build_receipt"],
+                            arguments["context"], result["native_artifact"])[0]
+                        if (retained["codegen"] != arguments["codegen"]
+                                or retained["output_kind"] != arguments["output_kind"]
+                                or retained["verification_receipts"] != arguments["verification_receipts"]):
+                            reject("E_HIA_RECEIPT_BINDING", "cached current-module object differs from its original request")
+                    if (self.hosted_scalar is not None and tool == "hia_emit"
+                            and cached.get("status") == "completed"):
+                        result = cached["result"]
+                        if (result.get("candidate") != arguments.get("candidate") or
+                                result.get("backend_profile") != self.profiles["backend"] or
+                                result.get("target_profile") != self.profiles["target"] or
+                                result.get("codegen_backend") != self.hosted_scalar.codegen_backend or
+                                not self._hosted_scalar_fields_match(result)):
+                            reject("E_HIA_RECEIPT_BINDING", "cached object differs from the selected hosted producer")
+                        self._build_inputs(result["build_receipt"], arguments["context"], result["native_artifact"])
+                    if (self.complete_pipeline_source is not None and cached.get("status") == "completed"):
+                        from .hia_complete_pipeline_agent import replay
+                        replay(self, tool, cached["result"], arguments)
+                    if (self.typed_workspace is not None and cached.get("status") == "completed"):
+                        from .hia_typed_workspace_agent import (
+                            candidate_inputs, read_build, selection_fields,
+                        )
+                        result = cached["result"]
+                        if tool == "hia_candidate":
+                            retained = candidate_inputs(self, result["candidate"],
+                                arguments["context"], fresh_admission=False)
+                            if (arguments["change"]["kind"] != "import"
+                                    or arguments["change"].get("format") != retained["input_format"]
+                                    or retained["record"]["workspace"] != arguments["change"]["source"]):
+                                reject("E_HIA_RECEIPT_BINDING", "cached Typed candidate differs from its original workspace")
+                        elif tool == "hia_emit":
+                            if (result.get("candidate") != arguments["candidate"]
+                                    or result.get("backend_profile") != self.profiles["backend"]
+                                    or result.get("target_profile") != self.profiles["target"]
+                                    or result.get("codegen_backend") != self.typed_workspace.codegen_backend
+                                    or any(result.get(name) != value for name, value in selection_fields(self).items())):
+                                reject("E_HIA_RECEIPT_BINDING", "cached Typed ELF differs from the selected producer")
+                            retained = read_build(self, result["build_receipt"], arguments["context"],
+                                result["native_artifact"], arguments["candidate"])[0]
+                            if (retained["codegen"] != arguments["codegen"]
+                                    or retained["output_kind"] != arguments["output_kind"]
+                                    or retained["verification_receipts"] != arguments["verification_receipts"]):
+                                reject("E_HIA_RECEIPT_BINDING", "cached Typed build differs from the original request")
+                    return cached
             validate(arguments, self.tools[tool]["inputSchema"])
             if tool != "hia_describe" and arguments["catalog_sha256"] != self.catalog_sha256:
                 reject("E_HIA_CATALOG_STALE", "tool catalog digest differs from installed catalog")
@@ -1221,7 +1276,7 @@ class HIAAgentService:
             # Slot effect and exact response journal commit together. A crash
             # cannot leave a changed slot with a replayable uncommitted result.
             if tool in {"hia_adopt", "hia_rollback"}:
-                with self.store.transaction():
+                with self._effect_transaction(tool, arguments, key, request_digest) as effect_clock:
                     result = getattr(self, "_" + tool)(arguments)
                     response = {"contract_version": VERSION, "request_id": request_id,
                                 "status": "completed", "result": result}
@@ -1229,24 +1284,41 @@ class HIAAgentService:
                     if reserved:
                         self.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
                                               (wire(response).decode(), key))
+                        if effect_clock is not None:
+                            effect_clock.bind_response(wire(response))
                         reserved = False
             else:
                 result = getattr(self, "_" + tool)(arguments)
                 response = {"contract_version": VERSION, "request_id": request_id,
                             "status": "completed", "result": result}
                 validate(response, self.tools[tool]["outputSchema"], "result")
+        except AgentStoreTransactionUnknown:
+            # COMMIT may have applied the effect and exact success together.
+            # Do not overwrite that unknown result or add a cost row here.
+            response, reserved = None, False
+            raise
         except (ValueError, TypeError, OSError, OverflowError, RecursionError, sqlite3.Error) as exc:
+            # Discard any tentative success before error publication can fail.
+            response = None
+            self.store._require_transaction_connection()
             response = self._error(request_id, exc)
+        except BaseException:
+            # In particular, an interrupt after the response UPDATE but before
+            # its acknowledgement must not finalize after SQL rolled back.
+            response, reserved = None, False
+            raise
         finally:
             if response is not None:
-                # Preserve every attempted request, including malformed, slower,
-                # timed-out and rejected candidates; exact replay costs no effect.
-                self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
-                    (context_id, str(tool), request_id, str(time.monotonic_ns() - started), response["status"],
-                     wire({"error": response.get("error"), "replayed": False}).decode()))
-                if reserved:
-                    self.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
-                                          (wire(response).decode(), key))
+                # Check usability under the official lock and commit terminal
+                # cost/response writes together. A concurrent invalidation or
+                # uncertain terminal COMMIT must propagate without a retry.
+                with self.store.transaction():
+                    self.store.db.execute("INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)",
+                        (context_id, str(tool), request_id, str(time.monotonic_ns() - started), response["status"],
+                         wire({"error": response.get("error"), "replayed": False}).decode()))
+                    if reserved:
+                        self.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
+                                              (wire(response).decode(), key))
         return response
 
     def _profile(self, ref, name):
@@ -1383,9 +1455,7 @@ class HIAAgentService:
         return context
 
     def _budget(self, context, *, candidate=False):
-        row = self.store.db.execute("SELECT * FROM contexts WHERE id=?", (context["ref"]["id"],)).fetchone()
-        limits = context["budget"]
-        if time.time_ns() - int(row["created_ns"]) > limits["max_total_wall_ms"] * 1_000_000:
+        if self._remaining_ms(context) <= 0:
             reject("E_HIA_BUDGET", "context total wall budget has expired", "context")
         if candidate:
             self._consume_attempt(context)
@@ -1402,9 +1472,21 @@ class HIAAgentService:
             reject("E_HIA_BUDGET", "candidate attempt budget exhausted", "context")
 
     def _remaining_ms(self, context):
-        row = self.store.db.execute("SELECT created_ns FROM contexts WHERE id=?", (context["ref"]["id"],)).fetchone()
-        deadline = int(row["created_ns"]) + context["budget"]["max_total_wall_ms"] * 1_000_000
-        return max(0, (deadline - time.time_ns()) // 1_000_000)
+        from .hia_context_clock_atomic import AtomicClockUsageError
+        reference = context["ref"]
+        active = self._clock_effect_scope.get()
+        if active is None:
+            return self._context_clock.remaining_ms(reference["id"], reference["sha256"])
+        bound = self._clock_request_binding.get()
+        identity = self._clock_call_identity.get()
+        if (type(active) is not tuple or len(active) != 3
+                or type(bound) is not tuple or len(bound) != 2
+                or identity is None or active[0] is not identity or bound[0] is not identity
+                or active[1] is not bound[1] or active[2].request is not bound[1]
+                or (reference["id"], reference["sha256"]) !=
+                   (bound[1].context_id, bound[1].context_sha256)):
+            raise AtomicClockUsageError("clock effect scope differs from this call/request/context")
+        return active[2].remaining_ms(reference["id"], reference["sha256"])
 
     def _hia_describe(self, args):
         from .hia_opcodes import opcode_catalog
@@ -1585,9 +1667,14 @@ class HIAAgentService:
             if self.hosted_scalar is not None:
                 self.hosted_scalar.admit(baseline)
             baseline_sha = baseline.sha256
-        # The public frozen instant and durable budget origin are one sample.
-        # Publication and journal costs must not restart the context clock.
-        sampled_ns = time.time_ns()
+        # The selected journal is explicitly supplied by the integration owner.
+        # Publication, external budget creation and readiness share this sample.
+        from .hia_context_clock import ClockSample, ContextAnchor
+        clock_sample = self._context_clock.clock.sample()
+        if type(clock_sample) is not ClockSample:
+            reject("E_HIA_CLOCK_SAMPLE", "a clock sample is required", "context")
+        clock_sample.checked()
+        sampled_ns = clock_sample.wall_ns
         sampled = datetime.fromtimestamp(sampled_ns // 1_000_000_000, timezone.utc).replace(
             microsecond=(sampled_ns // 1_000) % 1_000_000).isoformat()
         record = {"schema": "hepta.hia.agent.context.v1", "catalog_sha256": self.catalog_sha256,
@@ -1617,9 +1704,13 @@ class HIAAgentService:
                           compile_only=True, execution_workload=False)
         manifest = self.store.json(record, "context")
         context = {"id": "ctx-" + uuid.uuid4().hex, "sha256": manifest["sha256"]}
-        self.store.db.execute("INSERT INTO contexts VALUES (?,?,?,?,0)",
-            (context["id"], context["sha256"], wire(manifest).decode(), str(sampled_ns)))
+        anchor = ContextAnchor.freeze(context["id"], context["sha256"],
+            args["budget"]["max_total_wall_ms"], clock_sample)
+        self._context_clock.reserve_pending(anchor, wire(manifest).decode())
+        # The native budget adapter has its own connection to this journal.
+        # Failure or an unknown result leaves the original context pending.
         self.store.execution_budgets.create(context["id"])
+        self._context_clock.make_ready(context["id"], context["sha256"])
         return {"context": context, "manifest": manifest, "sampled_at": sampled,
             "compiler_profile": args["compiler_profile"], "target_profile": args["target_profile"],
             "resource_reservation_held": False, "context_is_execution_authority": False}
