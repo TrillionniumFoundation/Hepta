@@ -561,5 +561,99 @@ end
                 transform(source, *arguments)
 
 
+class ExportReferenceConstructionTests(unittest.TestCase):
+    def test_selected_word_helpers_and_all_boundary_cases_match_full_authoring(self):
+        from tools import generate_hia_selfhost as generator
+        from tools import hia_selfhost_exports_cases as exports
+
+        complete, names = generator.document()
+        expected = [fn for fn in complete['functions']
+                    if fn['name'] in (names['get'], names['put'])]
+        with patch.object(generator, 'document', side_effect=AssertionError('unused full compiler')):
+            selected, selected_names = exports._compiler_word_document()
+            actual = exports.compiler_word_cases()
+        self.assertEqual(selected_names, names)
+        self.assertEqual(selected['functions'], expected)
+        with patch.object(exports, '_compiler_word_document', return_value=(complete, names)):
+            original = exports.compiler_word_cases()
+        self.assertEqual(actual, original)
+        self.assertEqual(len(actual), 28)
+        self.assertEqual(sum('expected_trap' in row for row in actual), 22)
+        # Construction reads the actual authoring text each time. Neither the
+        # returned document nor its symbol table supplies cached authority.
+        selected['functions'].clear()
+        selected_names['get'] = 'changed'
+        following, following_names = exports._compiler_word_document()
+        self.assertEqual(following['functions'], expected)
+        self.assertEqual(following_names, names)
+
+    def test_all_export_reference_calls_keep_original_verified_wire_results(self):
+        from hepta import hia_program as program
+        from hepta import hia_program_runtime as runtime
+        from tools.qualify_hia_selfhost_exports import independent_reference
+
+        original_execute = program.execute_program
+        def original_wire(document, function, arguments):
+            # The previous path supplied the original canonical VerifiedProgram
+            # bytes, which public execute_program independently reverified.
+            raw = json.dumps(document, sort_keys=True, separators=(',', ':'),
+                             ensure_ascii=False, allow_nan=False).encode()
+            return original_execute(program.VerifiedProgram(raw), function, arguments)
+        with patch.object(program, 'execute_program', side_effect=original_wire):
+            expected = independent_reference()
+        admissions = []
+        verify = runtime.verify_program
+        def observe(document):
+            self.assertIs(type(document), dict)
+            checked = verify(document)
+            admissions.append(checked.sha256)
+            return checked
+        with patch.object(runtime, 'verify_program', side_effect=observe):
+            actual = independent_reference()
+        self.assertEqual(actual, expected)
+        self.assertEqual(len(admissions), 281)
+        self.assertEqual(sum(len(row['calls']) for row in actual['programs']), 281)
+        self.assertEqual(len(actual['compiler_words']), 28)
+
+    def test_changed_reference_document_keeps_core_refusal_and_trap_shape(self):
+        from hepta import hia_program as program
+        from hepta import hia_program_runtime as runtime
+        from tools.qualify_hia_selfhost_exports import independent_reference
+
+        original_execute = program.execute_program
+        for change in ('invalid-Core', 'explicit-trap'):
+            with self.subTest(change=change):
+                calls, changed = [], []
+                def mutate_between_calls(document, function, arguments):
+                    self.assertIs(type(document), dict)
+                    calls.append((function, list(arguments)))
+                    result = original_execute(document, function, arguments)
+                    if len(calls) == 1:
+                        target = next(fn for fn in document['functions']
+                                      if fn['name'] == 'identity_u8')
+                        if change == 'invalid-Core':
+                            target['blocks'][0]['term']['values'] = ['undefined_value']
+                        else:
+                            target['effects'] = ['trap']
+                            target['blocks'][0]['term'] = {'op': 'trap', 'code': 'user'}
+                        changed.append(deepcopy(document))
+                    return result
+                error_type = (program.HIAProgramRejected if change == 'invalid-Core'
+                              else runtime.HIAProgramTrap)
+                with patch.object(program, 'execute_program', side_effect=mutate_between_calls):
+                    with self.assertRaises(error_type) as actual:
+                        independent_reference()
+                self.assertEqual(calls, [('identity_u8', [0]), ('identity_u8', [1])])
+                raw = json.dumps(changed[0], sort_keys=True, separators=(',', ':'),
+                                 ensure_ascii=False, allow_nan=False).encode()
+                with self.assertRaises(error_type) as expected:
+                    original_execute(program.VerifiedProgram(raw), 'identity_u8', [1])
+                self.assertEqual(type(actual.exception), type(expected.exception))
+                self.assertEqual(actual.exception.code, expected.exception.code)
+                self.assertEqual(str(actual.exception), str(expected.exception))
+                if change == 'explicit-trap':
+                    self.assertEqual(actual.exception.report, expected.exception.report)
+
+
 if __name__ == '__main__':
     unittest.main()
