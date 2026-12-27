@@ -374,3 +374,13 @@ count physical devices or show phone, local network or peer discovery support.
   bind to a common 310-function document. Direct whole-program admission still refuses.
 - [Pair scheduling](native-borrow-schedule) verifies a fixed HIA function over
   view descriptors, with explicit allocation and lifetime assumptions.
+
+## Revised recovery and explicit instruction plans
+
+- [Single-server recovery](pf-runtime) rechecks all six trials on each host
+  with the revised source pair. [Batch admission](native-borrow-batch) proves
+  a bounded grouping rule under externally supplied permissions.
+- [Composition and linking](native-module-composed-link) checks cross-page
+  calls in a 310-function static image without running it.
+- [Instruction plan](v5-leaf-plan) binds 53 explicit plans to actual object
+  bytes and distinguishes direct assertions from indirect consumer attribution.

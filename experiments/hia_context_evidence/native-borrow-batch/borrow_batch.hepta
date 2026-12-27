@@ -1,0 +1,227 @@
+hia-asm.v2 hepta.hia.program.v9 borrow_batch_module
+exports(borrow_batch)
+
+fn borrow_pair(owner:u64,capacity:u64,a_start:u64,a_descriptor:u64,b_start:u64,b_descriptor:u64) -> (u32) effects() entry(check)
+block check(*)
+  zero:u64 = const 0
+  last_owner:u64 = const 4294967295
+  unit:u64 = const 4294967296
+  id_mask:u64 = const 18446744069414584320
+  flag_mask:u64 = const 4278190080
+  length_mask:u64 = const 16777215
+  maximum:u64 = const 1048576
+  reader:u64 = const 520093696
+  writer:u64 = const 4278190080
+  invalid:u32 = const 0
+  concurrent:u32 = const 1
+  conflict:u32 = const 2
+  assigned:bool = compare.ne(owner,zero)
+  narrow:bool = compare.le(owner,last_owner)
+  named:bool = bool.and(assigned,narrow)
+  expected:u64 = int.mul.wrap(owner,unit)
+  a_id:u64 = bit.and(a_descriptor,id_mask)
+  b_id:u64 = bit.and(b_descriptor,id_mask)
+  a_matches:bool = compare.eq(a_id,expected)
+  b_matches:bool = compare.eq(b_id,expected)
+  matches:bool = bool.and(a_matches,b_matches)
+  identity:bool = bool.and(named,matches)
+  a_flags:u64 = bit.and(a_descriptor,flag_mask)
+  b_flags:u64 = bit.and(b_descriptor,flag_mask)
+  a_read:bool = compare.eq(a_flags,reader)
+  b_read:bool = compare.eq(b_flags,reader)
+  a_write:bool = compare.eq(a_flags,writer)
+  b_write:bool = compare.eq(b_flags,writer)
+  a_rights:bool = bool.or(a_read,a_write)
+  b_rights:bool = bool.or(b_read,b_write)
+  rights:bool = bool.and(a_rights,b_rights)
+  a_size:u64 = bit.and(a_descriptor,length_mask)
+  b_size:u64 = bit.and(b_descriptor,length_mask)
+  a_small:bool = compare.le(a_size,maximum)
+  b_small:bool = compare.le(b_size,maximum)
+  small:bool = bool.and(a_small,b_small)
+  a_begins:bool = compare.le(a_start,capacity)
+  b_begins:bool = compare.le(b_start,capacity)
+  begins:bool = bool.and(a_begins,b_begins)
+  a_left:u64 = int.sub.wrap(capacity,a_start)
+  b_left:u64 = int.sub.wrap(capacity,b_start)
+  a_fits:bool = compare.le(a_size,a_left)
+  b_fits:bool = compare.le(b_size,b_left)
+  fits:bool = bool.and(a_fits,b_fits)
+  ranges:bool = bool.and(begins,fits)
+  views:bool = bool.and(ranges,small)
+  contract:bool = bool.and(identity,rights)
+  valid:bool = bool.and(contract,views)
+  a_empty:bool = compare.eq(a_size,zero)
+  b_empty:bool = compare.eq(b_size,zero)
+  empty:bool = bool.or(a_empty,b_empty)
+  a_end:u64 = int.add.wrap(a_start,a_size)
+  b_end:u64 = int.add.wrap(b_start,b_size)
+  before:bool = compare.le(a_end,b_start)
+  after:bool = compare.le(b_end,a_start)
+  ordered:bool = bool.or(before,after)
+  separate:bool = bool.or(empty,ordered)
+  readers:bool = bool.and(a_read,b_read)
+  compatible:bool = bool.or(readers,separate)
+  decision:u32 = select(compatible,concurrent,conflict)
+  answer:u32 = select(valid,decision,invalid)
+  ret(answer)
+end
+
+fn waves(m0:u32,m1:u32,m2:u32,m3:u32) -> (u32) effects() entry(group)
+block group(*)
+  zero:u32 = const 0
+  one:u32 = const 1
+  two:u32 = const 2
+  four:u32 = const 4
+  eight:u32 = const 8
+  w1:u32 = const 16
+  w2:u32 = const 256
+  w3:u32 = const 4096
+  common1:u32 = bit.and(m0,m1)
+  blocked1:bool = compare.ne(common1,zero)
+  next1:u32 = int.add.wrap(one,one)
+  level1:u32 = select(blocked1,next1,one)
+  own1:u32 = bit.and(m1,two)
+  alive1:bool = compare.ne(own1,zero)
+  rank1:u32 = select(alive1,level1,zero)
+  field1:u32 = int.mul.wrap(rank1,w1)
+  packed1:u32 = bit.or(m0,field1)
+  retained1:u32 = select(blocked1,zero,m0)
+  group1:u32 = bit.or(retained1,own1)
+  common2:u32 = bit.and(group1,m2)
+  blocked2:bool = compare.ne(common2,zero)
+  next2:u32 = int.add.wrap(level1,one)
+  level2:u32 = select(blocked2,next2,level1)
+  own2:u32 = bit.and(m2,four)
+  alive2:bool = compare.ne(own2,zero)
+  rank2:u32 = select(alive2,level2,zero)
+  field2:u32 = int.mul.wrap(rank2,w2)
+  packed2:u32 = bit.or(packed1,field2)
+  retained2:u32 = select(blocked2,zero,group1)
+  group2:u32 = bit.or(retained2,own2)
+  common3:u32 = bit.and(group2,m3)
+  blocked3:bool = compare.ne(common3,zero)
+  next3:u32 = int.add.wrap(level2,one)
+  level3:u32 = select(blocked3,next3,level2)
+  own3:u32 = bit.and(m3,eight)
+  alive3:bool = compare.ne(own3,zero)
+  rank3:u32 = select(alive3,level3,zero)
+  field3:u32 = int.mul.wrap(rank3,w3)
+  packed3:u32 = bit.or(packed2,field3)
+  ret(packed3)
+end
+
+fn dispatch(plan:u32,busy:u64) -> (u32) effects() entry(export)
+block export(*)
+  zero:u32 = const 0
+  one:u32 = const 1
+  two:u32 = const 2
+  four:u32 = const 4
+  eight:u32 = const 8
+  sixteen:u32 = const 16
+  page:u32 = const 256
+  top:u32 = const 4096
+  slots:u32 = const 15
+  mask1:u32 = const 240
+  mask2:u32 = const 3840
+  mask3:u32 = const 61440
+  wready:u32 = const 65536
+  wpending:u32 = const 1048576
+  winvalid:u32 = const 16777216
+  wexternal:u32 = const 268435456
+  failure:u32 = const 4294967295
+  limit:u64 = const 15
+  slice0:u32 = bit.and(plan,slots)
+  valid0:bool = compare.ne(slice0,zero)
+  head0:bool = compare.eq(slice0,one)
+  mark0:u32 = select(valid0,one,zero)
+  first0:u32 = select(head0,one,zero)
+  slice1:u32 = bit.and(plan,mask1)
+  valid1:bool = compare.ne(slice1,zero)
+  head1:bool = compare.eq(slice1,sixteen)
+  mark1:u32 = select(valid1,two,zero)
+  first1:u32 = select(head1,two,zero)
+  slice2:u32 = bit.and(plan,mask2)
+  valid2:bool = compare.ne(slice2,zero)
+  head2:bool = compare.eq(slice2,page)
+  mark2:u32 = select(valid2,four,zero)
+  first2:u32 = select(head2,four,zero)
+  slice3:u32 = bit.and(plan,mask3)
+  valid3:bool = compare.ne(slice3,zero)
+  head3:bool = compare.eq(slice3,top)
+  mark3:u32 = select(valid3,eight,zero)
+  first3:u32 = select(head3,eight,zero)
+  validlo:u32 = bit.or(mark0,mark1)
+  validhi:u32 = bit.or(mark2,mark3)
+  valid:u32 = bit.or(validlo,validhi)
+  headlo:u32 = bit.or(first0,first1)
+  headhi:u32 = bit.or(first2,first3)
+  head:u32 = bit.or(headlo,headhi)
+  ok:bool = compare.le(busy,limit)
+  hint:u32 = int.cast(busy) {"mode":"wrap"}
+  external:u32 = bit.and(valid,hint)
+  negative:u32 = int.sub.wrap(zero,external)
+  oldest:u32 = bit.and(external,negative)
+  prefix:u32 = int.sub.wrap(oldest,one)
+  ready:u32 = bit.and(head,prefix)
+  pending:u32 = bit.xor(valid,ready)
+  invalid:u32 = bit.xor(slots,valid)
+  readybits:u32 = int.mul.wrap(ready,wready)
+  waitbits:u32 = int.mul.wrap(pending,wpending)
+  badbits:u32 = int.mul.wrap(invalid,winvalid)
+  extbits:u32 = int.mul.wrap(external,wexternal)
+  low:u32 = bit.or(plan,readybits)
+  middle:u32 = bit.or(low,waitbits)
+  high:u32 = bit.or(badbits,extbits)
+  result:u32 = bit.or(middle,high)
+  answer:u32 = select(ok,result,failure)
+  ret(answer)
+end
+
+fn borrow_batch(owner:u64,capacity:u64,a0:u64,d0:u64,a1:u64,d1:u64,a2:u64,d2:u64,a3:u64,d3:u64,busy:u64) -> (u32) effects() entry(batch)
+block batch(*)
+  zero:u32 = const 0
+  one:u32 = const 1
+  two:u32 = const 2
+  four:u32 = const 4
+  eight:u32 = const 8
+  self0:u32 = call borrow_pair(owner,capacity,a0,d0,a0,d0)
+  good0:bool = compare.ne(self0,zero)
+  m0a:u32 = select(good0,one,zero)
+  self1:u32 = call borrow_pair(owner,capacity,a1,d1,a1,d1)
+  good1:bool = compare.ne(self1,zero)
+  m1a:u32 = select(good1,two,zero)
+  pair10:u32 = call borrow_pair(owner,capacity,a0,d0,a1,d1)
+  clash10:bool = compare.eq(pair10,two)
+  edge10:u32 = select(clash10,one,zero)
+  m1b:u32 = bit.or(m1a,edge10)
+  self2:u32 = call borrow_pair(owner,capacity,a2,d2,a2,d2)
+  good2:bool = compare.ne(self2,zero)
+  m2a:u32 = select(good2,four,zero)
+  pair20:u32 = call borrow_pair(owner,capacity,a0,d0,a2,d2)
+  clash20:bool = compare.eq(pair20,two)
+  edge20:u32 = select(clash20,one,zero)
+  m2b:u32 = bit.or(m2a,edge20)
+  pair21:u32 = call borrow_pair(owner,capacity,a1,d1,a2,d2)
+  clash21:bool = compare.eq(pair21,two)
+  edge21:u32 = select(clash21,two,zero)
+  m2c:u32 = bit.or(m2b,edge21)
+  self3:u32 = call borrow_pair(owner,capacity,a3,d3,a3,d3)
+  good3:bool = compare.ne(self3,zero)
+  m3a:u32 = select(good3,eight,zero)
+  pair30:u32 = call borrow_pair(owner,capacity,a0,d0,a3,d3)
+  clash30:bool = compare.eq(pair30,two)
+  edge30:u32 = select(clash30,one,zero)
+  m3b:u32 = bit.or(m3a,edge30)
+  pair31:u32 = call borrow_pair(owner,capacity,a1,d1,a3,d3)
+  clash31:bool = compare.eq(pair31,two)
+  edge31:u32 = select(clash31,two,zero)
+  m3c:u32 = bit.or(m3b,edge31)
+  pair32:u32 = call borrow_pair(owner,capacity,a2,d2,a3,d3)
+  clash32:bool = compare.eq(pair32,two)
+  edge32:u32 = select(clash32,four,zero)
+  m3d:u32 = bit.or(m3c,edge32)
+  plan:u32 = call waves(m0a,m1b,m2c,m3d)
+  result:u32 = call dispatch(plan,busy)
+  ret(result)
+end
