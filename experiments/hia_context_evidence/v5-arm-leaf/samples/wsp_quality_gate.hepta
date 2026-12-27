@@ -1,0 +1,52 @@
+hia-asm.v1 hepta.hia.program.v8 wsp_quality_gate
+exports(wsp_quality_gate)
+fn wsp_quality_gate(mean:u64,risk:u64,calls:u64,j:u64,margin:u64,scope:u64) -> (u64) effects() entry(entry)
+block entry(mean:u64,risk:u64,calls:u64,j:u64,margin:u64,scope:u64)
+  zero:u64 = const() {"value":0}
+  sign:u64 = const() {"value":9223372036854775808}
+  abs_mask:u64 = const() {"value":9223372036854775807}
+  infinity:u64 = const() {"value":9218868437227405312}
+  flag_nonfinite:u64 = const() {"value":1}
+  flag_mean_decline:u64 = const() {"value":2}
+  flag_risk_decline:u64 = const() {"value":4}
+  flag_calls_increase:u64 = const() {"value":8}
+  flag_insufficient_j:u64 = const() {"value":16}
+  flag_invalid_margin:u64 = const() {"value":32}
+  flag_unverified_holdout:u64 = const() {"value":64}
+  mean_abs:u64 = bit.and(mean,abs_mask)
+  mean_finite:bool = compare.lt(mean_abs,infinity)
+  risk_abs:u64 = bit.and(risk,abs_mask)
+  risk_finite:bool = compare.lt(risk_abs,infinity)
+  calls_abs:u64 = bit.and(calls,abs_mask)
+  calls_finite:bool = compare.lt(calls_abs,infinity)
+  j_abs:u64 = bit.and(j,abs_mask)
+  j_finite:bool = compare.lt(j_abs,infinity)
+  margin_abs:u64 = bit.and(margin,abs_mask)
+  margin_finite:bool = compare.lt(margin_abs,infinity)
+  finite_0:bool = bool.and(mean_finite,risk_finite)
+  finite_1:bool = bool.and(finite_0,calls_finite)
+  finite_2:bool = bool.and(finite_1,j_finite)
+  finite_3:bool = bool.and(finite_2,margin_finite)
+  status_finite:u64 = select(finite_3,zero,flag_nonfinite)
+  mean_nonnegative:bool = compare.le(mean,sign)
+  mean_flag:u64 = select(mean_nonnegative,zero,flag_mean_decline)
+  status_mean:u64 = bit.or(status_finite,mean_flag)
+  risk_nonnegative:bool = compare.le(risk,sign)
+  risk_flag:u64 = select(risk_nonnegative,zero,flag_risk_decline)
+  status_risk:u64 = bit.or(status_mean,risk_flag)
+  calls_nonnegative:bool = compare.le(calls,sign)
+  calls_flag:u64 = select(calls_nonnegative,zero,flag_calls_increase)
+  status_calls:u64 = bit.or(status_risk,calls_flag)
+  j_nonnegative:bool = compare.lt(j,sign)
+  j_exceeds_margin:bool = compare.gt(j,margin)
+  j_valid:bool = bool.and(j_nonnegative,j_exceeds_margin)
+  j_flag:u64 = select(j_valid,zero,flag_insufficient_j)
+  status_j:u64 = bit.or(status_calls,j_flag)
+  margin_nonnegative:bool = compare.lt(margin,sign)
+  margin_flag:u64 = select(margin_nonnegative,zero,flag_invalid_margin)
+  status_margin:u64 = bit.or(status_j,margin_flag)
+  scope_heldout:bool = compare.eq(scope,flag_mean_decline)
+  scope_flag:u64 = select(scope_heldout,zero,flag_unverified_holdout)
+  status:u64 = bit.or(status_margin,scope_flag)
+  ret(status)
+end

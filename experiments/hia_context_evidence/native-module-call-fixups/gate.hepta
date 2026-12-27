@@ -1,0 +1,53 @@
+hia-asm.v2 hepta.hia.program.v9 call_fixups
+# The only public experiment entry. The frozen caller owns five disjoint roots.
+fn reassemble(auth:readbuf,a:readbuf,b:readbuf,out:mutbuf,linked:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  no:usize = buffer.len(out)
+  nt:usize = buffer.len(linked)
+  limit:usize = const 4194304
+  first:bool = compare.le(no,limit)
+  second:bool = compare.le(nt,limit)
+  fits:bool = bool.and(first,second)
+  branch fits reserve(auth,a,b,out,linked,no,nt) huge()
+block huge()
+  bad:u32 = const 1
+  ret(bad)
+block reserve(manifest:readbuf,page0:readbuf,page1:readbuf,dest:mutbuf,mirror:mutbuf,os:usize,ts:usize)
+  state_size:usize = const 32768
+  x:buffer,allocated:bool = buffer.try_new(state_size)
+  y:buffer,ready:bool = buffer.try_new(os)
+  z:buffer,enough:bool = buffer.try_new(ts)
+  data:bool = bool.and(ready,enough)
+  valid:bool = bool.and(allocated,data)
+  branch valid prepare(manifest,page0,page1,dest,mirror,os,ts,x,y,z) unavailable(x,y,z)
+block unavailable(waste:buffer,drop1:buffer,drop2:buffer)
+  _ = owner.drop(waste)
+  oom:u32 = const 27
+  jump release(drop1,drop2,oom)
+block prepare(rules:readbuf,left:readbuf,right:readbuf,target1:mutbuf,target2:mutbuf,size1:usize,size2:usize,state:buffer,image:buffer,payload:buffer)
+  w:mutbuf = borrow.mut(state)
+  o:mutbuf = borrow.mut(image)
+  t:mutbuf = borrow.mut(payload)
+  code:u32 = call plan(rules,left,right,w,o,t)
+  _ = loan.end(t)
+  _ = loan.end(o)
+  _ = loan.end(w)
+  _ = owner.drop(state)
+  zero:u32 = const 0
+  good:bool = compare.eq(code,zero)
+  branch good publish(target1,target2,size1,size2,image,payload) release(image,payload,code)
+block publish(result:mutbuf,target:mutbuf,n:usize,m:usize,object:buffer,text:buffer)
+  obj:readbuf = borrow.read(object)
+  src:readbuf = borrow.read(text)
+  at:usize = const 0
+  _ = buffer.copy_range(result,obj,at,at,n)
+  _ = buffer.copy_range(target,src,at,at,m)
+  _ = loan.end(src)
+  _ = loan.end(obj)
+  ok:u32 = const 0
+  jump release(object,text,ok)
+block release(tmp1:buffer,tmp2:buffer,status:u32)
+  _ = owner.drop(tmp2)
+  _ = owner.drop(tmp1)
+  ret(status)
+end

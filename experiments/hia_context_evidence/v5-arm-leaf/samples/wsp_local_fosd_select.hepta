@@ -1,0 +1,35 @@
+hia-asm.v1 hepta.hia.program.v8 wsp_local_fosd_select
+exports(wsp_local_fosd_select)
+fn wsp_local_fosd_select(parent_action:u64,candidate_action:u64,cdf_margin:u64,mean_gain:u64,model_scope:u64) -> (u64) effects() entry(entry)
+block entry(parent_action:u64,candidate_action:u64,cdf_margin:u64,mean_gain:u64,model_scope:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  four:u64 = const() {"value":4}
+  five:u64 = const() {"value":5}
+  sign:u64 = const() {"value":9223372036854775808}
+  abs_mask:u64 = const() {"value":9223372036854775807}
+  infinity:u64 = const() {"value":9218868437227405312}
+  parent_ge_one:bool = compare.ge(parent_action,one)
+  parent_le_three:bool = compare.le(parent_action,three)
+  parent_valid:bool = bool.and(parent_ge_one,parent_le_three)
+  candidate_zero:bool = compare.eq(candidate_action,zero)
+  candidate_four:bool = compare.eq(candidate_action,four)
+  candidate_five:bool = compare.eq(candidate_action,five)
+  candidate_four_five:bool = bool.or(candidate_four,candidate_five)
+  candidate_valid:bool = bool.or(candidate_zero,candidate_four_five)
+  cdf_absolute:u64 = bit.and(cdf_margin,abs_mask)
+  cdf_finite:bool = compare.lt(cdf_absolute,infinity)
+  cdf_nonnegative:bool = compare.le(cdf_margin,sign)
+  cdf_valid:bool = bool.and(cdf_finite,cdf_nonnegative)
+  mean_above_zero:bool = compare.gt(mean_gain,zero)
+  mean_positive_finite:bool = compare.lt(mean_gain,infinity)
+  mean_valid:bool = bool.and(mean_above_zero,mean_positive_finite)
+  scope_valid:bool = compare.eq(model_scope,one)
+  actions_valid:bool = bool.and(parent_valid,candidate_valid)
+  bounds_valid:bool = bool.and(cdf_valid,mean_valid)
+  scoped_bounds_valid:bool = bool.and(scope_valid,bounds_valid)
+  take_candidate:bool = bool.and(actions_valid,scoped_bounds_valid)
+  selected_action:u64 = select(take_candidate,candidate_action,parent_action)
+  ret(selected_action)
+end

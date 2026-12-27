@@ -390,3 +390,11 @@ count physical devices or show phone, local network or peer discovery support.
 - [Runtime leaf MCP](https://github.com/TrillionniumFoundation/hepta-runtime/tree/d63f2221431a2dbe30f6c3b773888b77cee99ae4/experiments/hia_leaf_mcp)
   exposes diagnosis and repair with the official Python client, plus offline
   compatibility replay against all 53 instruction plans. No service was installed.
+- [HIA relocation and ELF assembly](native-module-call-fixups) generates both
+  merged ET_REL files and their relocated text in the Core VM. The two input
+  identity lists and PLT addresses remain trusted host inputs.
+- [HIA release policy](native-device-admit) checks typed version transitions
+  and routing decisions against signed fixtures, without installation.
+- [Arm leaf plans](v5-arm-leaf) emits six plans for five targets, including
+  two clock implementations from the same Core. The 30 target records bind
+  24 distinct files. This experiment checks models and bytes only.
