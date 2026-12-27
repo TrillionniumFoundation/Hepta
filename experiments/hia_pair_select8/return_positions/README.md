@@ -67,3 +67,40 @@ This is a source calculation. The checks here do not establish an
 installation, full cold qualification, Rust provider consumption or
 machine-code refinement. Keep old installation receipts with their
 original source pair.
+
+## Pinned Worker acceptance
+
+Two fresh source-layout runs at the d69bb17 installation identity produced
+the same [summary](worker.json). Each used a clean private state directory,
+a separate process to obtain the installation manifest, and 27 one-request
+Worker processes. The existing PinnedWorker adapter checks the Worker envelope,
+request and installation. ToolClient validates both schemas. The driver checks
+the service request ID and verifies every artifact page through Session.
+The published summary omits ephemeral paths, receipt identifiers and times.
+
+The temporary root had the 516 verified source and asset files plus the
+matching pyproject.toml for source layout, ten support modules for the test
+driver and the pinned online observation. The running Worker reported the
+predicted identity. The observed program and candidate retained their Core
+digests. Direct return of x was proved using the same distinguishing query
+as the independent test, while direct return of y was refuted. The test
+required a behavior proof in addition to admission and encoding. Supplying
+only admission and encoding for the right candidate failed evaluation with
+`E_HIA_CLAIM_REQUIRED`. With all three claims the evaluation completed.
+The eight cases gave matching results on both VMs and both native paths.
+Both shared artifacts were 13,720 bytes, so the size decision was unchanged.
+No adoption, rollback, production endpoint or Rust transport was used.
+
+On Linux x86-64 with the repository dependencies, jsonschema, pinned Z3,
+GNU ld, libc development inputs and executable sealed memfd support, run
+from a matching checkout. The script intentionally rejects a different
+Worker identity. Compare the request sequence and claims as well as the
+per-host sizes. The host linker can affect sizes.
+
+```sh
+python3 -I -B experiments/hia_pair_select8/return_positions/worker.py
+```
+
+These are separate executions of the Worker protocol. The earlier connected
+MCP observations and their original installation identity remain historical.
+The test grants no deployment authority or machine-refinement proof.
