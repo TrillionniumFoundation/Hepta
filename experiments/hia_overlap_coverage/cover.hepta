@@ -1,0 +1,265 @@
+hia-asm.v2 hepta.hia.program.v9 overlap_closure
+# Graph and stage IDs use little-endian u64 words.
+# Two masks in definition order, or status 1..6 without writing.
+fn cover(graph:readbuf,roots:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(start)
+block start(*)
+  length:usize = buffer.len(graph)
+  ids:usize = buffer.len(roots)
+  header:usize = const 16
+  has_header:bool = compare.ge(length,header)
+  two_ids:bool = compare.eq(ids,header)
+  ready:bool = bool.and(has_header,two_ids)
+  branch ready dimensions(graph,roots,out,length) malformed()
+block malformed()
+  err_header:u32 = const 1
+  ret(err_header)
+block dimensions(g:readbuf,r:readbuf,o:mutbuf,size:usize)
+  zero:usize = const 0
+  one:usize = const 1
+  n:usize = call word(g,zero)
+  m:usize = call word(g,one)
+  min_n:usize = const 3
+  min_m:usize = const 2
+  max_n:usize = const 1024
+  max_m:usize = const 65536
+  n_low:bool = compare.ge(n,min_n)
+  n_high:bool = compare.le(n,max_n)
+  m_low:bool = compare.ge(m,min_m)
+  m_high:bool = compare.le(m,max_m)
+  n_ok:bool = bool.and(n_low,n_high)
+  m_ok:bool = bool.and(m_low,m_high)
+  counts:bool = bool.and(n_ok,m_ok)
+  branch counts layout(g,r,o,n,m,size) malformed()
+block layout(input:readbuf,entry_ids:readbuf,dest:mutbuf,count:usize,edges:usize,bytes:usize)
+  three:usize = const 3
+  stride:usize = const 8
+  base:usize = int.add.wrap(count,three)
+  words:usize = int.add.wrap(base,edges)
+  required:usize = int.mul.wrap(words,stride)
+  equal:bool = compare.eq(required,bytes)
+  branch equal check(input,entry_ids,dest,count,edges,base) malformed()
+block check(src:readbuf,roots_in:readbuf,dst:mutbuf,num:usize,total:usize,targets:usize)
+  at_a:usize = const 0
+  at_b:usize = const 1
+  a:usize = call word(roots_in,at_a)
+  b:usize = call word(roots_in,at_b)
+  top:bool = call header_ok(src,num,total,targets,a,b)
+  width:usize = const 16
+  needed:usize = int.mul.wrap(num,width)
+  room:usize = buffer.len(dst)
+  fits:bool = compare.ge(room,needed)
+  branch top reserve(src,dst,num,total,a,b,needed,fits) bad_roots()
+block bad_roots()
+  err_stage:u32 = const 2
+  ret(err_stage)
+block reserve(table:readbuf,target:mutbuf,nn:usize,mm:usize,left:usize,right:usize,amount:usize,sized:bool)
+  branch sized build(table,target,nn,mm,left,right,amount) short_output()
+block short_output()
+  err_out:u32 = const 3
+  ret(err_out)
+block build(data:readbuf,external:mutbuf,nv:usize,ne:usize,first:usize,second:usize,extent:usize)
+  unit:usize = const 24
+  workspace:usize = int.mul.wrap(unit,nv)
+  owner:buffer,allocated:bool = buffer.try_new(workspace)
+  branch allocated run(data,external,owner,nv,ne,first,second,extent) oom(owner)
+block oom(empty:buffer)
+  _ = owner.drop(empty)
+  err_mem:u32 = const 4
+  ret(err_mem)
+block run(csr:readbuf,output:mutbuf,arena:buffer,vertices:usize,arcs:usize,pa:usize,pb:usize,used:usize)
+  w:mutbuf = borrow.mut(arena)
+  status:u32 = call pair(csr,w,vertices,arcs,pa,pb)
+  _ = loan.end(w)
+  success:u32 = const 0
+  ok:bool = compare.eq(status,success)
+  branch ok publish(output,arena,used) fail(arena,status)
+block fail(held:buffer,code:u32)
+  _ = owner.drop(held)
+  ret(code)
+block publish(result:mutbuf,completed:buffer,span:usize)
+  lo:usize = const 0
+  verified:readbuf = borrow.read(completed)
+  _ = buffer.copy_range(result,verified,lo,lo,span)
+  _ = loan.end(verified)
+  _ = owner.drop(completed)
+  written:u32 = int.cast(span) {"mode":"wrap"}
+  ret(written)
+end
+
+fn word(input:readbuf,index:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  width:usize = const 8
+  off:usize = int.mul.wrap(index,width)
+  bits:u64 = buffer.load.u64.le(input,off)
+  value:usize = int.cast(bits) {"mode":"wrap"}
+  ret(value)
+end
+
+fn get(input:mutbuf,index:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  width:usize = const 8
+  off:usize = int.mul.wrap(index,width)
+  bits:u64 = buffer.load.u64.le(input,off)
+  value:usize = int.cast(bits) {"mode":"wrap"}
+  ret(value)
+end
+
+fn header_ok(g:readbuf,n:usize,m:usize,base:usize,a:usize,b:usize) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  z:usize = const 0
+  one:usize = const 1
+  two:usize = const 2
+  three:usize = const 3
+  last:usize = int.add.wrap(n,two)
+  next:usize = int.add.wrap(base,one)
+  lo:usize = call word(g,two)
+  hi:usize = call word(g,three)
+  end_pos:usize = call word(g,last)
+  x:usize = call word(g,base)
+  y:usize = call word(g,next)
+  head:bool = compare.eq(lo,z)
+  arity:bool = compare.eq(hi,two)
+  terminal:bool = compare.eq(end_pos,m)
+  initial:bool = bool.and(head,arity)
+  bounds:bool = bool.and(initial,terminal)
+  xok:bool = compare.eq(x,a)
+  yok:bool = compare.eq(y,b)
+  ordered:bool = bool.and(xok,yok)
+  ax:bool = compare.gt(a,z)
+  ay:bool = compare.lt(a,n)
+  bx:bool = compare.gt(b,z)
+  by:bool = compare.lt(b,n)
+  valid_a:bool = bool.and(ax,ay)
+  valid_b:bool = bool.and(bx,by)
+  range:bool = bool.and(valid_a,valid_b)
+  different:bool = compare.ne(a,b)
+  pair_ok:bool = bool.and(range,different)
+  stage_ok:bool = bool.and(ordered,pair_ok)
+  result:bool = bool.and(bounds,stage_ok)
+  ret(result)
+end
+
+fn pair(g:readbuf,w:mutbuf,n:usize,m:usize,a:usize,b:usize) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  z:usize = const 0
+  left:bool = call reach(g,w,n,m,a,z)
+  branch left other(g,w,n,m,a,b) bad_edge()
+block other(h:readbuf,v:mutbuf,count:usize,arcs:usize,first:usize,second:usize)
+  right:bool = call reach(h,v,count,arcs,second,count)
+  branch right inspect(v,count,first,second) bad_edge()
+block bad_edge()
+  invalid:u32 = const 5
+  ret(invalid)
+block inspect(buf:mutbuf,num:usize,lr:usize,rr:usize)
+  two_sides:usize = int.add.wrap(lr,num)
+  cross_one:usize = call get(buf,rr)
+  cross_two:usize = call get(buf,two_sides)
+  zero:usize = const 0
+  p:bool = compare.eq(cross_one,zero)
+  q:bool = compare.eq(cross_two,zero)
+  separate:bool = bool.and(p,q)
+  one:usize = const 1
+  branch separate union(buf,num,one) bad_cover()
+block union(s:mutbuf,limit:usize,i:usize)
+  more:bool = compare.lt(i,limit)
+  branch more test(s,limit,i) complete(s,limit)
+block test(t:mutbuf,bound:usize,index:usize)
+  counterpart:usize = int.add.wrap(index,bound)
+  u:usize = call get(t,index)
+  v2:usize = call get(t,counterpart)
+  sum:usize = int.add.wrap(u,v2)
+  min:usize = const 1
+  covered:bool = compare.ge(sum,min)
+  after:usize = int.add.wrap(index,min)
+  branch covered union(t,bound,after) bad_cover()
+block bad_cover()
+  incomplete:u32 = const 6
+  ret(incomplete)
+block complete(done:mutbuf,size:usize)
+  begin:usize = const 0
+  stride:usize = const 8
+  off:usize = int.mul.wrap(size,stride)
+  flag:u64 = const 1
+  _ = buffer.store.u64.le(done,begin,flag)
+  _ = buffer.store.u64.le(done,off,flag)
+  success:u32 = const 0
+  ret(success)
+end
+
+# The queue occupies words 2*n..3*n. Each vertex enters at most once
+# per stage because the mark is set before the next edge is inspected.
+fn reach(g:readbuf,w:mutbuf,n:usize,m:usize,root:usize,lane:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(*)
+  base:usize = int.add.wrap(n,n)
+  mark:usize = int.add.wrap(root,lane)
+  stride:usize = const 8
+  seed_at:usize = int.mul.wrap(mark,stride)
+  queue_at:usize = int.mul.wrap(base,stride)
+  node:u64 = int.cast(root) {"mode":"wrap"}
+  flag:u64 = const 1
+  _ = buffer.store.u64.le(w,seed_at,flag)
+  _ = buffer.store.u64.le(w,queue_at,node)
+  one:usize = const 1
+  tail:usize = int.add.wrap(base,one)
+  jump queue(g,w,n,m,lane,base,tail)
+block queue(s:readbuf,t:mutbuf,count:usize,total:usize,row:usize,first:usize,last:usize)
+  more:bool = compare.lt(first,last)
+  branch more visit(s,t,count,total,row,first,last) success()
+block success()
+  yes:bool = const true
+  ret(yes)
+block visit(vg:readbuf,vw:mutbuf,vn:usize,vm:usize,vr:usize,head:usize,stop:usize)
+  item:usize = call get(vw,head)
+  two:usize = const 2
+  three:usize = const 3
+  offset_a:usize = int.add.wrap(item,two)
+  offset_b:usize = int.add.wrap(item,three)
+  lo:usize = call word(vg,offset_a)
+  hi:usize = call word(vg,offset_b)
+  ordered:bool = compare.le(lo,hi)
+  bounded:bool = compare.le(hi,vm)
+  valid:bool = bool.and(ordered,bounded)
+  inc:usize = const 1
+  ahead:usize = int.add.wrap(head,inc)
+  branch valid scan(vg,vw,vn,vm,vr,ahead,stop,lo,hi) error()
+block error()
+  no:bool = const false
+  ret(no)
+block scan(eg:readbuf,ew:mutbuf,en:usize,em:usize,er:usize,eh:usize,et:usize,k:usize,limit:usize)
+  active:bool = compare.lt(k,limit)
+  branch active edge(eg,ew,en,em,er,eh,et,k,limit) queue(eg,ew,en,em,er,eh,et)
+block edge(ig:readbuf,iw:mutbuf,num:usize,arcs:usize,side:usize,ih:usize,it:usize,i:usize,bound:usize)
+  header:usize = const 3
+  step:usize = const 1
+  zero:usize = const 0
+  targets:usize = int.add.wrap(num,header)
+  at:usize = int.add.wrap(targets,i)
+  id:usize = call word(ig,at)
+  nonzero:bool = compare.gt(id,zero)
+  inside:bool = compare.lt(id,num)
+  ok:bool = bool.and(nonzero,inside)
+  next:usize = int.add.wrap(i,step)
+  branch ok check(ig,iw,num,arcs,side,ih,it,next,bound,id) error()
+block check(cg:readbuf,cw:mutbuf,cn:usize,cm:usize,cr:usize,ch:usize,ct:usize,ci:usize,ce:usize,target:usize)
+  pos:usize = int.add.wrap(cr,target)
+  value:usize = call get(cw,pos)
+  empty:usize = const 0
+  fresh:bool = compare.eq(value,empty)
+  branch fresh add(cg,cw,cn,cm,cr,ch,ct,ci,ce,target,pos) scan(cg,cw,cn,cm,cr,ch,ct,ci,ce)
+block add(ag:readbuf,aw:mutbuf,an:usize,am:usize,ar:usize,ah:usize,qt:usize,ai:usize,ae:usize,vertex:usize,cell:usize)
+  cap0:usize = int.add.wrap(an,an)
+  cap:usize = int.add.wrap(cap0,an)
+  room:bool = compare.lt(qt,cap)
+  branch room push(ag,aw,an,am,ar,ah,qt,ai,ae,vertex,cell) error()
+block push(pg:readbuf,pw:mutbuf,pn:usize,pm:usize,pr:usize,ph:usize,pt:usize,pi:usize,pe:usize,to:usize,slot:usize)
+  width:usize = const 8
+  where:usize = int.mul.wrap(slot,width)
+  here:usize = int.mul.wrap(pt,width)
+  seen:u64 = const 1
+  word_id:u64 = int.cast(to) {"mode":"wrap"}
+  _ = buffer.store.u64.le(pw,where,seen)
+  _ = buffer.store.u64.le(pw,here,word_id)
+  plus:usize = const 1
+  after:usize = int.add.wrap(pt,plus)
+  jump scan(pg,pw,pn,pm,pr,ph,after,pi,pe)
+end
