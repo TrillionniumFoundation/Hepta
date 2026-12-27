@@ -1,0 +1,57 @@
+{
+  "cores": {
+    "weighted": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+    "wsp_clock_select": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+    "wsp_local_fosd_select": "f9f04c757370735ceb61648bfab0187c7de28e097ac04f0508247b04f10ee3b7",
+    "wsp_quality_gate": "d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132"
+  },
+  "fixed": {
+    "wsp_local_fosd_select": {
+      "aarch64_map": "58f1fd51da115816f33d213f1d207c2a888d49ec1d93a9084f42bd40222b9dca",
+      "aarch64_proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "7c462e98ae317627ac8ff42f8ed9d4ee5394336f16bfdefd0163af033c56f078",
+        "z3": "unsat",
+        "z3_query_sha256": "7c462e98ae317627ac8ff42f8ed9d4ee5394336f16bfdefd0163af033c56f078"
+      },
+      "aarch64_text": "5049df05075081d99e506ae033f54daee13039616b6d2d61823d98e285d96389",
+      "objects": {
+        "aarch64-linux-android": "b8cc1a3954bc4161aa684e2aabf3192acf22996cd031febf14214c15209d02b6",
+        "aarch64-unknown-linux-gnu": "b8cc1a3954bc4161aa684e2aabf3192acf22996cd031febf14214c15209d02b6",
+        "arm64-apple-ios16": "90cee95ffdc367520bdc9b3a18aacf970ffde929dee3199f65b71b3a3f0efcc4",
+        "arm64-apple-ios16-simulator": "59af342da032b215575d8ce9cbf4dfc3893e9f5c7fdbd74f995fcfee946dcb82",
+        "arm64-apple-macos13": "bb6a901cea369f3f72b25c76ed3d41bb322286365ab57f60ffe5277c82af8420",
+        "x86_64-unknown-linux-gnu": "27905b794237e4056100afcc59394386a8ff5c43a39265008f7fc0d2596689c7"
+      }
+    },
+    "wsp_quality_gate": {
+      "aarch64_map": "7061fcb19c34a190ac425ff84eb83b67e59892b83be0fb7b14de23e256461e3d",
+      "aarch64_proof": {
+        "assertions": 18,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "957557d44fdce68e48c4b82450fde233b39749a99aad5f83006664ba28e53497",
+        "z3": "unsat",
+        "z3_query_sha256": "957557d44fdce68e48c4b82450fde233b39749a99aad5f83006664ba28e53497"
+      },
+      "aarch64_text": "bc3b433a19aba9afcb7e0054ceaf5ecf72505f2e77d02118783c84f804d97173",
+      "objects": {
+        "aarch64-linux-android": "2234cbde45c9cb1f8f6b5aa7dd836952253916a500cfa09a45776483fb29054a",
+        "aarch64-unknown-linux-gnu": "2234cbde45c9cb1f8f6b5aa7dd836952253916a500cfa09a45776483fb29054a",
+        "arm64-apple-ios16": "3b8d929ec233bef20ed0c3daf25926f0df8862d44cb3a35f3f8baa5aa83be540",
+        "arm64-apple-ios16-simulator": "f84dcd5cfd9f96a105e00ec34b3ffabf7804b0a93f6c1f6fe2abe4c54c4959c4",
+        "arm64-apple-macos13": "e5b7de5c80a2ed1c8d16fe6b383ea8a30a6204978739c6534c9269d383ba8c32",
+        "x86_64-unknown-linux-gnu": "70175f5c3fbdbfb3c60d42ee61f80323736b68af124113f38521d5d6f465e7c7"
+      }
+    }
+  },
+  "hepta": "0785eef9cebb818efdf88cfb31617acaeb839466",
+  "legacy_clock_contract": "hia-leaf-contract.v1\ncore 877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144\neffects none\nstack-local 0\nx86_64 20 6\naarch64 16 4\nrequires all ule $actual_tick 6 ule $target_tick 6\nensures-return ite eq $actual_tick $target_tick $candidate_word $parent_word\nwitness 0 1 6 6\n",
+  "legacy_reply_sha256": "e285d932c9a8976d7f430d1b3a8d0c84eea49be753fc932e03d3cbbe69e23128",
+  "legacy_request_sha256": "79fa4ea809b7eb269493a5eea0da201270cfeb73434c34ea3b2c50dec12ea4ac",
+  "legacy_review_sha256": "c0761302fd558c93770b2beefbd77c72bb507236e98b40e0b0e5d53e0283cb72",
+  "prior_arm_sha256": "27ca5bbcc59b230a967cc52e66929a8a243ef7bd6412cc4085134593796d5ee1",
+  "weighted_contract": "hia-leaf-contract.v1\ncore e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d\neffects none\nstack-local 0\nx86_64 18 5\naarch64 12 3\nrequires true\nensures-return sub add mul $x $gain $bias $charge\nwitness 18446744073709551615 2 4 3\n"
+}

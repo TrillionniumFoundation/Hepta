@@ -412,3 +412,9 @@ count physical devices or show phone, local network or peer discovery support.
   cover two additional balanced 16,896-block rounds on Apple Silicon.
 - [Unified opt-in MCP](https://github.com/TrillionniumFoundation/hepta-runtime/tree/9021862e6c591c9e8b2637cf70df571dae6409e0/experiments/hia_leaf_mcp)
   adds contract discovery, checking and choices to the default six leaf tools.
+- [Complete WSP contracts](v5-arm-complete) check quality masks and FOSD
+  eligibility across explicit x86 and Arm plans on the same Core.
+- [Apple Silicon reference comparison](v5-arm-rust) uses identical HIA
+  objects and streams for the Rust and C++ counterparts.
+- [Native module facts](native-module-facts) derives definition, type,
+  effect and call metadata from canonical bytes in the HIA VM.

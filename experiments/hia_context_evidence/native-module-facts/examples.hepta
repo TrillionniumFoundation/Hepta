@@ -1,0 +1,14 @@
+hia-asm.v2 hepta.hia.program.v9 facts_example
+fn shared_prefix_1(source:readbuf,i:usize) -> (u32) effects(read,trap) entry(entry)
+block entry(*)
+  x:u8 = buffer.load(source,i)
+  y:u32 = int.cast(x) {"mode":"wrap"}
+  z:u32 = call shared_prefix_2(y)
+  ret(z)
+end
+fn shared_prefix_2(d:u32) -> (u32) effects(trap) entry(entry)
+block entry(*)
+  k:u32 = const 1
+  res:u32 = int.add.wrap(d,k)
+  ret(res)
+end
