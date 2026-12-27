@@ -423,3 +423,9 @@ count physical devices or show phone, local network or peer discovery support.
 - [Versioned batch admission](native-memory-grant) gives the 14-argument
   selection rule its own symbol and checks a distinct 22-argument grant entry.
   Publishing the proposed state atomically remains an external obligation.
+- [Four endpoint receipts](device-live) bind one signed, review-only package
+  to Linux and macOS observations. The HIA selector checks 1,296 replay cases.
+  No installation, unregistered discovery, or physical phone was exercised.
+- [HIA stage controller](native-module-resume) checks the order of work,
+  builds requests for the external digest service, validates replies and
+  resumes both real module inventories from disk in a fresh interpreter.
