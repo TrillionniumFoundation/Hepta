@@ -604,6 +604,65 @@ class CompleteSourceMapSelectionTests(unittest.TestCase):
         selected.run.assert_called_once_with(argv, cli)
 
 
+    def test_macos_context_selection_refuses_before_owner_or_file_contact(self):
+        from contextlib import ExitStack
+        from threading import get_ident
+        from hepta import hia_complete_source_map as complete
+        from hepta import hia_macos_scalar_scope as mac_scope
+        from hepta import hia_program as program
+        state = mac_scope._SELECTED
+        self.assertIsNone(state.get())
+        raw = wire(simple_program())
+        with no_target_processes():
+            baseline, expected = verify_source_with_map(raw)
+            # Populate the actual ContextVar without opening an execution scope.
+            selected = mac_scope.MacOSScalarSelection(
+                mac_scope.MODE, Path("/never-read-source-map/clang"),
+                Path("/never-read-source-map/sdk"), (1, "0" * 64, ()),
+                os.getpid(), get_ident())
+            token = state.set(selected)
+            try:
+                with ExitStack() as stack:
+                    guards = [
+                        stack.enter_context(patch.object(
+                            program, "_reference_json_wire_unselected",
+                            side_effect=AssertionError("Mac refusal reached reference intake"))),
+                        stack.enter_context(patch.object(
+                            mac_scope, "selected_macos_scalar_execution",
+                            side_effect=AssertionError("Mac public selector entered"))),
+                        stack.enter_context(patch.object(
+                            mac_scope.MacOSScalarSelection, "check_selection",
+                            side_effect=AssertionError("Mac execution owner validation entered"))),
+                        stack.enter_context(patch.object(
+                            complete, "_decode",
+                            side_effect=AssertionError("Mac selection used hosted parser"))),
+                    ]
+                    for name in ("builtins.open", "io.open", "os.open", "os.read",
+                                 "os.stat", "os.lstat"):
+                        guards.append(stack.enter_context(patch(
+                            name, side_effect=AssertionError("selected Mac route touched a file"))))
+                    for operation in (
+                            complete.require_hosted_source_map,
+                            lambda: verify_source_with_map(raw),
+                            lambda: complete._source_positions(raw)):
+                        with self.assertRaises(CompleteSourceMapUnavailable) as refused:
+                            operation()
+                        self.assertEqual(
+                            str(refused.exception),
+                            "complete source maps require the unselected hosted reference entry")
+                        self.assertIs(state.get(), selected)
+                    self.assertFalse(complete.complete_source_map_available())
+                    self.assertIs(state.get(), selected)
+                    for guard in guards:
+                        guard.assert_not_called()
+            finally:
+                state.reset(token)
+            self.assertIsNone(state.get())
+            checked, mapping = verify_source_with_map(raw)
+            self.assertEqual(checked.canonical_bytes, baseline.canonical_bytes)
+            self.assertEqual(checked.structured_bytes, baseline.structured_bytes)
+            self.assertEqual(mapping, expected)
+
 class AgentCompleteSourceMapTests(AgentToolCase):
     def freeze(self, function="calculate"):
         self.session.freeze({

@@ -104,7 +104,13 @@ def require_hosted_source_map():
     from .hia_typed_workspace_producer import selected_typed_workspace_producer
     from .hia_complete_pipeline_producer import selected_complete_pipeline_producer
     from .hia_scalar_call_execution_scope import selected_scalar_call_execution
-    from .hia_macos_scalar_scope import selected_macos_scalar_execution
+    from .hia_macos_scalar_scope import _SELECTED as MACOS_SCALAR_EXECUTION
+    # The public Mac selector validates its owner and reads the compiler.
+    # An unsupported map route must refuse before either operation.
+    if MACOS_SCALAR_EXECUTION.get() is not None:
+        raise CompleteSourceMapUnavailable(
+            "complete source maps require the unselected hosted reference entry"
+        )
     try:
         helpers._check_scope_owner()
         if (helpers._SCOPE_LOCK.locked() != (helpers._SCOPE_OWNER is not None)
@@ -120,7 +126,7 @@ def require_hosted_source_map():
         if any(selected() is not None for selected in (
                 selected_compiler_producer, selected_hosted_scalar_producer,
                 selected_typed_workspace_producer, selected_complete_pipeline_producer,
-                selected_scalar_call_execution, selected_macos_scalar_execution)):
+                selected_scalar_call_execution)):
             raise ValueError("producer or execution owner selected")
     except ValueError as error:
         raise CompleteSourceMapUnavailable(
