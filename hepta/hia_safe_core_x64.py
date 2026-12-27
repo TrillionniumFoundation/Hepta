@@ -28,7 +28,7 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, pair8_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
@@ -38,6 +38,23 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     require(type(selfhost_u32_arithmetic_forms) is bool and
             (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
             "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
+    require(type(pair8_forms) is bool, "explicit short pair instruction profile required")
+    if pair8_forms:
+        # This is a complete function grammar. It never adds a general narrow
+        # move, compare or CMOV to the other instruction profiles.
+        require(not selfhost_scalar_forms and not word_memory_forms,
+                "short pair instructions require a separate profile")
+        require(len(data) == 8 and data[0] == 0x89 and data[2:5] == b"\x39\xf7\x0f"
+                and 0x42 <= data[5] <= 0x47 and data[7] == 0xc3,
+                "short pair requires the complete MOV CMP CMOVcc RET body")
+        # MOV encodes its source in ModRM.reg, CMOV in ModRM.r/m.
+        # Both write EAX and must read opposite members of {EDI, ESI}.
+        require((data[1], data[6]) in ((0xf0, 0xc7), (0xf8, 0xc6)),
+                "unreviewed short pair register selection")
+        return {0: Instruction("mov_u32", (0, (data[1] >> 3) & 7), 2),
+                2: Instruction("cmp_u32", (7, 6), 2),
+                4: Instruction("cmovcc_u32", (data[5] & 15, 0, data[6] & 7), 3),
+                7: Instruction("ret", (), 1)}
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -223,15 +240,22 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, pair8_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           pair8_forms=pair8_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
+        if pair8_forms:
+            require(type(self.entry) is int and self.entry == 0 and self.calls == {}
+                    and not acyclic_scalar_calls and loan is None
+                    and type(words) in (list, tuple) and len(words) == 2
+                    and all(self.z.is_bv(w) and w.size() == 64 for w in words),
+                    "short pair requires a closed entry and two ABI words")
         require({pc for pc, op in self.code.items() if op.op == "call"} == set(self.calls),
                 "call instruction inventory differs from checked relocations")
         for pc, target in self.calls.items():
@@ -332,6 +356,23 @@ class Executor:
                 5: lambda: self.z.Not(zf), 6: lambda: self.z.Or(cf, zf),
                 7: lambda: self.z.And(self.z.Not(cf), self.z.Not(zf))}[code]()
 
+    def _cmp_u32(self, state, lhs, rhs):
+        # SUB r32 flags without a write. Bit 32 of the widened difference
+        # is the borrow, independent of the high halves of the ABI words.
+        z = self.z
+        left, right = (z.Extract(31, 0, state.registers[r]) for r in (lhs, rhs))
+        diff = z.ZeroExt(1, left) - z.ZeroExt(1, right)
+        state.flags = {"zf": z.Extract(31, 0, diff) == 0,
+                       "cf": z.Extract(32, 32, diff) == 1}
+
+    def _cmovcc_u32(self, state, code, destination, source):
+        # The unselected case keeps the old low word but still clears the
+        # high half of the destination. Neither path changes flags.
+        z, regs = self.z, state.registers
+        low = z.If(self.condition(state, code), z.Extract(31, 0, regs[source]),
+                   z.Extract(31, 0, regs[destination]))
+        regs[destination] = z.simplify(z.ZeroExt(32, low))
+
     def alu(self, state, action, destination, right):
         left = state.registers[destination]
         if action in ("add", "sub", "cmp"):
@@ -371,6 +412,12 @@ class Executor:
                     regs[args[0]] = self.value(args[1])
                 elif op == "mov":
                     regs[args[0]] = regs[args[1]]
+                elif op == "mov_u32":
+                    regs[args[0]] = z.ZeroExt(32, z.Extract(31, 0, regs[args[1]]))
+                elif op == "cmp_u32":
+                    self._cmp_u32(state, *args)
+                elif op == "cmovcc_u32":
+                    self._cmovcc_u32(state, *args)
                 elif op == "normalize_rax_u32":
                     regs[0] = z.ZeroExt(32, z.Extract(31, 0, regs[0]))
                 elif op == "alu_rax_u32":

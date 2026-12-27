@@ -16,6 +16,16 @@ from .hia_safe_core_elf import _ELF, _elf_hash, _functions, _gnu_hash, require
 
 LEAF_LAYOUT = "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1"
 PAIR_LAYOUT = "hia.safe-core.u32-pair-select.elf.x86_64.v1"
+PAIR8_LAYOUT = "hia.safe-core.u32-pair-select8.elf.x86_64.v1"
+
+
+def bind_pair8_artifact(object_bytes, final_bytes, export):
+    """Bind the compact profile, with a separate identity and one eight-byte symbol."""
+    bound = _bind_zero_import_scalar_artifact(object_bytes, final_bytes, export,
+                                             layout=PAIR8_LAYOUT)
+    require(bound["entry"] == 0 and len(bound["text"]) == 8,
+            "compact pair requires exactly eight text bytes")
+    return bound
 
 
 def bind_pair_artifact(object_bytes, final_bytes, export):

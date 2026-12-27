@@ -16,7 +16,8 @@ import sys
 
 from .hia_safe_core import SCALAR_CALL_LAYOUT
 from .hia_safe_core_elf import _ELF, bind_final_artifact, bind_scalar_calls_artifact
-from .hia_safe_core_leaf_elf import LEAF_LAYOUT, PAIR_LAYOUT, bind_pair_artifact, bind_scalar_leaf_artifact
+from .hia_safe_core_leaf_elf import (LEAF_LAYOUT, PAIR_LAYOUT, PAIR8_LAYOUT,
+                                     bind_pair8_artifact, bind_pair_artifact, bind_scalar_leaf_artifact)
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                              bind_hia_source_scalar_calls_artifact)
@@ -87,7 +88,7 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
             and 0 < len(object_bytes) <= MAX_INPUT_BYTES and 0 < len(final_bytes) <= MAX_INPUT_BYTES,
             "bounded immutable object and final bytes are required")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, PAIR_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+            artifact_layout in {LEAF_LAYOUT, PAIR_LAYOUT, PAIR8_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT},
             "unknown loaded-artifact layout")
     if artifact_layout in {SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT}:
@@ -99,6 +100,7 @@ def bind_loaded_safe_core_artifact(object_bytes, final_bytes, export, fd, entry,
     else:
         require(scalar_call_functions is None, "function count requires the explicit scalar-call layout")
         binder = (bind_selfhost_scalar_artifact if artifact_layout == SELFHOST_SCALAR_LAYOUT else
+                  bind_pair8_artifact if artifact_layout == PAIR8_LAYOUT else
                   bind_pair_artifact if artifact_layout == PAIR_LAYOUT else
                   bind_scalar_leaf_artifact if artifact_layout == LEAF_LAYOUT else bind_final_artifact)
         bound = binder(object_bytes, final_bytes, export)

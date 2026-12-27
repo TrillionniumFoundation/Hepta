@@ -707,7 +707,7 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
 
 def build_optimized_direct(base, candidate, output, *, policy=None, kind="object",
                            linker="ld", machine_validation="none", timeout_seconds=60,
-                           machine_plan=None):
+                           machine_plan=None, instruction_profile=None):
     """Prove Core equivalence and publish exact direct x86-64 bytes.
 
     The legacy LLVM builder above keeps its existing API. This explicit route
@@ -719,7 +719,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     profiles and incomplete proofs fail, rather than dropping that requirement.
     Explicit machine plans require that final proof. Plan admission alone
     establishes no semantic property of the emitted bytes. Neither route
-    loads or executes the resulting artifact.
+    loads or executes the resulting artifact. An explicit u32-pair-select8.v1
+    instruction profile selects a fixed HIA encoder instead of a machine plan.
+    It requires a shared image, GNU ld and a fresh independent Safe Core proof.
     """
     import math
     started = time.monotonic()
@@ -736,6 +738,11 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
     if machine_plan is not None and machine_validation != "safe-core":
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: an explicit plan requires safe-core validation")
+    if instruction_profile is not None and (
+            type(instruction_profile) is not str or instruction_profile != "u32-pair-select8.v1"
+            or machine_plan is not None or machine_validation != "safe-core"
+            or type(linker) is not str or linker != "ld"):
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROFILE: compact pairs require safe-core, ld and no other plan")
     selected_policy = _policy(policy)
     from .hia_program_native import (
         TARGET, compile_program_machine, emit_program_machine, _implementation_hash,
@@ -764,6 +771,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
             raise OptimizationRejected("E_HIA_OPT_DIRECT_PLAN: " + str(exc)) from exc
         plan_digest = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":"),
                                         ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+    if instruction_profile is not None:
+        from .hia_pair8_checked import _build_checked_pair8
+        return _build_checked_pair8(original, program, output, selected_policy, remaining, started)
     verified = require_verified(original, program, selected_policy)
     remaining()
     destination = Path(output).absolute()

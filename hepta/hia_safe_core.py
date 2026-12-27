@@ -20,7 +20,8 @@ import time
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
-from .hia_safe_core_leaf_elf import LEAF_LAYOUT, PAIR_LAYOUT, bind_pair_artifact, bind_scalar_leaf_artifact
+from .hia_safe_core_leaf_elf import (LEAF_LAYOUT, PAIR_LAYOUT, PAIR8_LAYOUT,
+                                     bind_pair8_artifact, bind_pair_artifact, bind_scalar_leaf_artifact)
 from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
 from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                             HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
@@ -44,6 +45,7 @@ PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
 ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 PAIR_ARTIFACT_PROFILE = "hia.safe-core.u32-pair-select.supplied-elf.x86_64.v1"
+PAIR8_ARTIFACT_PROFILE = "hia.safe-core.u32-pair-select8.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
@@ -384,6 +386,18 @@ def _pair_machine_profile(machine):
             and rows[9].op == "ret", "unreviewed pair instruction or operand")
 
 
+def _pair8_machine_profile(machine):
+    """Check all instruction boundaries and the closed register footprint before SMT."""
+    rows = tuple(machine.code.values())
+    require(tuple(machine.code) == (0, 2, 4, 7)
+            and [(ins.op, ins.size) for ins in rows] ==
+            [("mov_u32", 2), ("cmp_u32", 2), ("cmovcc_u32", 3), ("ret", 1)]
+            and rows[1].args == (7, 6) and rows[3].args == ()
+            and len(rows[2].args) == 3 and 2 <= rows[2].args[0] <= 7
+            and (rows[0].args, rows[2].args[1:]) in {((0, 6), (0, 7)), ((0, 7), (0, 6))},
+            "unreviewed compact pair instruction or operand")
+
+
 def _leaf_core_profile(fn, blocks):
     """Independent admission; the leaf producer/plan module is not imported."""
     require(len(fn["params"]) == 1 and fn["params"][0]["type"] == "u8" and
@@ -683,7 +697,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
             "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, PAIR_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+            artifact_layout in {LEAF_LAYOUT, PAIR_LAYOUT, PAIR8_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
@@ -716,12 +730,16 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                              profile_version=profile_version)
     leaf = artifact_layout == LEAF_LAYOUT
-    pair = artifact_layout == PAIR_LAYOUT
+    pair8 = artifact_layout == PAIR8_LAYOUT
+    pair = pair8 or artifact_layout == PAIR_LAYOUT
     if pair:
         require(profile_version == 3 and foreign_buffer_exports == (),
                 "pair select requires primitive v9 without borrowed ranges")
         _pair_core_profile(fn, blocks)
-        artifact_profile = PAIR_ARTIFACT_PROFILE
+        if pair8:
+            require(checked.as_dict().get("exports", [fn["name"]]) == [fn["name"]],
+                    "compact pair requires its public Core entry")
+        artifact_profile = PAIR8_ARTIFACT_PROFILE if pair8 else PAIR_ARTIFACT_PROFILE
     selfhost_scalar = artifact_layout == SELFHOST_SCALAR_LAYOUT
     if leaf or selfhost_scalar:
         require(profile_version == 1 and foreign_buffer_exports == (),
@@ -736,7 +754,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
-    binder = (bind_selfhost_scalar_artifact if selfhost_scalar else bind_pair_artifact if pair else
+    binder = (bind_selfhost_scalar_artifact if selfhost_scalar else
+              bind_pair8_artifact if pair8 else bind_pair_artifact if pair else
               bind_scalar_leaf_artifact if leaf else bind_final_artifact)
     call_binder = (bind_hia_source_static_calls_artifact if static_calls else
                    bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
@@ -759,12 +778,15 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
     machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
-                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
+                       word_memory_forms=profile_version == 3 and not pair8, acyclic_scalar_calls=scalar_calls,
+                       pair8_forms=pair8,
                        selfhost_u32_forms=hia_source_u32_calls,
                        selfhost_u32_arithmetic_forms=hia_source_u32_calls)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
-    if pair:
+    if pair8:
+        _pair8_machine_profile(machine)
+    elif pair:
         _pair_machine_profile(machine)
     observed = machine.run()
     # The abstract stack is keyed by exact offsets.  Foreign data is a separate
