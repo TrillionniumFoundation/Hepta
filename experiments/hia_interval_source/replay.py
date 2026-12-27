@@ -355,12 +355,15 @@ def controls(candidate, domain):
         row, = [op for op in ops(variant) if op["out"][0]["name"] == name]
         row.update(patch)
         for c in domain:
-            got, _ = evaluate(variant, c.words, c.lu)
-            if got == specification(c):
-                continue
+            # The proof domain belongs to the two pinned programs. A mutant may
+            # introduce a new cut inside an existing cell (e.g. replacing zero
+            # with four). Only a concrete counterexample is needed here.
             witness = c.example()
             want = ieee(witness)
-            require(concrete(variant, witness) == got != want, "bad counterexample")
+            got = concrete(variant, witness)
+            if got == want:
+                continue
+            require(specification(c) == want != got, "bad counterexample")
             examples[label] = {"args_hex": ["%016x" % x for x in witness],
                                "expected": want, "observed": got}
             break
