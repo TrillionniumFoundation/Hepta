@@ -1,0 +1,120 @@
+{
+  "base": "7e09c66e6487a3f5052c2eaf01d6f25d282584a2",
+  "child": "1f4cca1f35bd5ee2b93d5c3d8b9e92b676192636",
+  "plan_manifest": "9d7a044c30fe55e01ff44b28ba3d48fbb1bab7359454c898dc799dc95244bd51",
+  "probe": "ed461a7213d945363c48b30d8a113468443daabe5ca6308087931efc5a704876",
+  "lowering_manifest": "1a0e983d61beeb3133506ca80d097d5399b94faa1e964c2ae46fd85d716f26aa",
+  "cases": [
+    {
+      "case": "reorder",
+      "body_bytes": 528,
+      "nodes": 6,
+      "object_sha256": "6e71b032596b9b06729e865d5594dd7589851194735fb2301969a66e3a5d0355",
+      "calls": {
+        "_Function.__init__": 4,
+        "_Function.allocate": 30,
+        "_Function.block_label": 16,
+        "_Function.edge": 4,
+        "_Function.immediate": 4,
+        "_Function.label": 6,
+        "_Function.load": 26,
+        "_Function.narrow_result": 6,
+        "_Function.operation": 12,
+        "_Function.render": 4,
+        "_Function.store": 22,
+        "_normalize": 12,
+        "_prologue": 6,
+        "_words": 48,
+        "invoke": 200,
+        "validate": 3,
+        "witness": 6
+      }
+    },
+    {
+      "case": "loans",
+      "body_bytes": 324,
+      "nodes": 5,
+      "object_sha256": "36fea8548526a0a330ce1b88ebf00d68b814169c275b087ea208cb17bde95f62",
+      "calls": {
+        "_Function.__init__": 2,
+        "_Function.allocate": 16,
+        "_Function.allocate_buffer": 2,
+        "_Function.block_label": 4,
+        "_Function.compare_imm": 2,
+        "_Function.copy": 2,
+        "_Function.immediate": 4,
+        "_Function.label": 10,
+        "_Function.load": 14,
+        "_Function.operation": 10,
+        "_Function.render": 2,
+        "_Function.store": 16,
+        "_normalize": 4,
+        "_prologue": 4,
+        "_words": 16,
+        "invoke": 108,
+        "validate": 3,
+        "witness": 6
+      }
+    },
+    {
+      "case": "caller",
+      "body_bytes": 351,
+      "nodes": 4,
+      "object_sha256": "07d3e1a1858ecef108a542c91e6e1209080f652cd109cd35ce0c35b40251809d",
+      "calls": {
+        "_Function.__init__": 4,
+        "_Function.allocate": 28,
+        "_Function.block_label": 8,
+        "_Function.immediate": 2,
+        "_Function.label": 4,
+        "_Function.load": 14,
+        "_Function.narrow_result": 4,
+        "_Function.operation": 8,
+        "_Function.render": 4,
+        "_Function.store": 12,
+        "_normalize": 8,
+        "_prologue": 6,
+        "_words": 32,
+        "invoke": 134,
+        "validate": 3,
+        "witness": 6
+      }
+    },
+    {
+      "case": "borrowed",
+      "body_bytes": 308,
+      "nodes": 2,
+      "object_sha256": "53e25bf97ae7e34bb966b433893547cc7261a3141d645260678657a21c32788e",
+      "calls": {
+        "_Function.__init__": 2,
+        "_Function.allocate": 14,
+        "_Function.block_label": 4,
+        "_Function.label": 2,
+        "_Function.load": 6,
+        "_Function.operation": 4,
+        "_Function.render": 2,
+        "_Function.store": 8,
+        "_normalize": 8,
+        "_prologue": 4,
+        "_words": 12,
+        "invoke": 66,
+        "validate": 3,
+        "witness": 6
+      }
+    },
+    {
+      "case": "conflict",
+      "admissible": [
+        "stack",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "calls": {
+        "validate": 9,
+        "witness": 9
+      }
+    }
+  ]
+}

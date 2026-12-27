@@ -1,0 +1,261 @@
+hia-asm.v2 hepta.hia.program.v9 linux_argc
+# New external buffer entry. All image bytes come from HIA, never from a user image.
+fn argc(app:readbuf,lib:readbuf,plan:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  asize:usize = buffer.len(app)
+  bsize:usize = buffer.len(lib)
+  psize:usize = buffer.len(plan)
+  osize:usize = buffer.len(out)
+  amin:usize = const 256
+  amax:usize = const 3500
+  bmin:usize = const 64
+  bmax:usize = const 4096
+  plen:usize = const 136
+  olen:usize = const 16384
+  a:bool = compare.ge(asize,amin)
+  b:bool = compare.le(asize,amax)
+  c:bool = compare.ge(bsize,bmin)
+  d:bool = compare.le(bsize,bmax)
+  e:bool = compare.eq(psize,plen)
+  f:bool = compare.eq(osize,olen)
+  ab:bool = bool.and(a,b)
+  cd:bool = bool.and(c,d)
+  ef:bool = bool.and(e,f)
+  packets:bool = bool.and(ab,cd)
+  valid:bool = bool.and(packets,ef)
+  branch valid declaration(app,lib,plan,out) lengths()
+block lengths()
+  extent:u32 = const 10
+  ret(extent)
+block declaration(left:readbuf,right:readbuf,manifest:readbuf,dest:mutbuf)
+  zero:u64 = const 0
+  one:u64 = const 1
+  eight:u64 = const 8
+  sixteen:u64 = const 16
+  slot:u64 = const 48
+  max:u64 = const 255
+  marker:u64 = const 3544385972258095432
+  tag:u64 = call word(manifest,zero)
+  count:u64 = call word(manifest,eight)
+  position:u64 = call word(manifest,sixteen)
+  placeholder:u64 = call word(manifest,slot)
+  same:bool = compare.eq(tag,marker)
+  positive:bool = compare.ge(count,one)
+  small:bool = compare.le(count,max)
+  first:bool = compare.eq(position,zero)
+  empty:bool = compare.eq(placeholder,zero)
+  bounds:bool = bool.and(positive,small)
+  field_ok:bool = bool.and(first,empty)
+  options:bool = bool.and(bounds,field_ok)
+  exact:bool = bool.and(same,options)
+  branch exact params(left,right,manifest,dest,count) invalid()
+block invalid()
+  bad:u32 = const 11
+  ret(bad)
+block params(source:readbuf,provider:readbuf,contract:readbuf,sink:mutbuf,limit:u64)
+  cap:usize = const 112
+  owner:buffer = buffer.new(cap)
+  w:mutbuf = borrow.mut(owner)
+  nil:usize = const 0
+  startpos:usize = const 24
+  _ = buffer.copy_range(w,contract,nil,startpos,cap)
+  _ = loan.end(w)
+  planview:readbuf = borrow.read(owner)
+  status:u32 = call typed_entry(source,provider,planview,sink,limit)
+  _ = loan.end(planview)
+  _ = owner.drop(owner)
+  ret(status)
+end
+
+# Use the exact prior HSTART01 signature/unused-field rule and source prologue.
+# Unlike build-time specialization, keep the original app and wrapper arity.
+fn typed_entry(app:readbuf,lib:readbuf,plan:readbuf,out:mutbuf,limit:u64) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  at:u64 = const 8
+  n:u64 = call word(plan,at)
+  valid:bool = call signature(app,plan,n)
+  branch valid source(app,lib,plan,out,n,limit) invalid()
+block invalid()
+  error:u32 = const 11
+  ret(error)
+block source(a:readbuf,b:readbuf,values:readbuf,dest:mutbuf,count:u64,max:u64)
+  offset:u64 = const 40
+  length:u64 = call word(a,offset)
+  size:usize = buffer.len(a)
+  width:u64 = int.cast(size) {"mode":"wrap"}
+  from:u64 = int.sub.wrap(width,length)
+  extent:u64 = call match_header(a,from,length,count)
+  zero:u64 = const 0
+  exact:bool = compare.gt(extent,zero)
+  branch exact emit(a,b,values,dest,max) mismatch()
+block mismatch()
+  rejected:u32 = const 12
+  ret(rejected)
+block emit(left:readbuf,right:readbuf,params:readbuf,target:mutbuf,bound:u64)
+  cap:usize = const 16384
+  scratch:buffer = buffer.new(cap)
+  buf:mutbuf = borrow.mut(scratch)
+  code:u32 = call pair(left,right,buf)
+  _ = loan.end(buf)
+  private:readbuf = borrow.read(scratch)
+  answer:u32 = call install(private,params,target,bound,code)
+  _ = loan.end(private)
+  _ = owner.drop(scratch)
+  ret(answer)
+end
+
+fn install(raw:readbuf,plan:readbuf,out:mutbuf,limit:u64,status:u32) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  ok:u32 = const 0
+  complete:bool = compare.eq(status,ok)
+  branch complete frame(raw,plan,out,limit) failure(status)
+block failure(error:u32)
+  ret(error)
+block frame(data:readbuf,params:readbuf,result:mutbuf,bound:u64)
+  nil:u64 = const 0
+  eight:u64 = const 8
+  sixteen:u64 = const 16
+  low:u64 = const 1077
+  high:u64 = const 8245
+  page:u64 = const 4096
+  payload:u64 = call word(data,nil)
+  bytes:u64 = call word(data,eight)
+  startpos:u64 = int.add.wrap(payload,sixteen)
+  big:bool = compare.ge(payload,low)
+  small:bool = compare.le(payload,high)
+  full:bool = compare.eq(bytes,page)
+  range:bool = bool.and(big,small)
+  valid:bool = bool.and(full,range)
+  branch valid header_fields(data,params,result,bound,startpos) malformed()
+block malformed()
+  refused:u32 = const 13
+  ret(refused)
+block header_fields(source:readbuf,fields:readbuf,dst:mutbuf,maximum:u64,pos:u64)
+  offset:u64 = const 96
+  extent:u64 = const 104
+  patch:u64 = const 239
+  next:u64 = const 243
+  mask:u64 = const 4294967295
+  body:u64 = const 256
+  capacity:u64 = const 4016
+  n:u64 = call field(source,pos,offset)
+  m:u64 = call field(source,pos,extent)
+  word64:u64 = call field(source,pos,patch)
+  delta:u64 = bit.and(word64,mask)
+  target:u64 = int.add.wrap(next,delta)
+  fits:bool = compare.le(n,capacity)
+  identical:bool = compare.eq(n,m)
+  begins:bool = compare.ge(target,body)
+  inside:bool = compare.lt(target,n)
+  width:bool = bool.and(fits,identical)
+  located:bool = bool.and(begins,inside)
+  allowed:bool = bool.and(width,located)
+  branch allowed commit(source,fields,dst,maximum,pos,n,delta) malformed()
+block commit(src:readbuf,values:readbuf,output:mutbuf,max:u64,base:u64,size:u64,old_disp:u64)
+  # Preserve both ET_REL objects and the old body. Move all functions together by 80.
+  entry:u64 = const 232
+  old:u64 = const 256
+  new:u64 = const 336
+  increase:u64 = const 80
+  tail:usize = const 3760
+  prefix:u64 = int.add.wrap(base,entry)
+  first:u64 = int.add.wrap(base,old)
+  second:u64 = int.add.wrap(base,new)
+  bytes_before:usize = int.cast(prefix) {"mode":"wrap"}
+  former:usize = int.cast(first) {"mode":"wrap"}
+  after:usize = int.cast(second) {"mode":"wrap"}
+  zero:usize = const 0
+  _ = buffer.copy_range(output,src,zero,zero,bytes_before)
+  _ = buffer.copy_range(output,src,after,former,tail)
+  updated:u64 = int.add.wrap(size,increase)
+  filesz:u64 = const 96
+  memsz:u64 = const 104
+  _ = call put_word(output,base,filesz,updated)
+  _ = call put_word(output,base,memsz,updated)
+  _ = call launch_code(values,output,base,max,old_disp)
+  success:u32 = const 0
+  ret(success)
+end
+
+fn put_word(out:mutbuf,base:u64,offset:u64,value:u64) -> () effects(write,trap) entry(entry)
+block entry(*)
+  pos:u64 = int.add.wrap(base,offset)
+  location:usize = int.cast(pos) {"mode":"wrap"}
+  _ = buffer.store.u64.le(out,location,value)
+  ret()
+end
+
+# The launch interval [232,336) is fully initialized, including 11 alignment bytes.
+# Adjacent overlapping little-endian stores finalize each earlier opcode prefix.
+fn launch_code(plan:readbuf,out:mutbuf,base:u64,limit:u64,delta:u64) -> () effects(read,write,trap) entry(entry)
+block entry(*)
+  # xor ebp,ebp / mov rdi,[rsp] / cmp rdi,imm32 / ja 318 / and rsp,-16
+  pos0:u64 = const 232
+  pos1:u64 = const 240
+  pos2:u64 = const 248
+  unit:u64 = const 256
+  head:u64 = const 9315735671669321009
+  literal:u64 = const 5208262335960973567
+  upper:u64 = int.mul.wrap(limit,unit)
+  condition:u64 = int.add.wrap(literal,upper)
+  align:u64 = const 817267532931
+  _ = call put_word(out,base,pos0,head)
+  _ = call put_word(out,base,pos1,condition)
+  _ = call put_word(out,base,pos2,align)
+  # Five explicit MOVABS immediate operands for RSI, RDX, RCX, R8, R9.
+  # Unused slots are required zero by signature().
+  arg1:u64 = const 40
+  arg2:u64 = const 56
+  arg3:u64 = const 72
+  arg4:u64 = const 88
+  arg5:u64 = const 104
+  v1:u64 = call word(plan,arg1)
+  v2:u64 = call word(plan,arg2)
+  v3:u64 = call word(plan,arg3)
+  v4:u64 = call word(plan,arg4)
+  v5:u64 = call word(plan,arg5)
+  at1:u64 = const 253
+  at2:u64 = const 263
+  at3:u64 = const 273
+  at4:u64 = const 283
+  at5:u64 = const 293
+  prefix2:u64 = const 261
+  prefix3:u64 = const 271
+  prefix4:u64 = const 281
+  prefix5:u64 = const 291
+  rdx:u64 = const 47688
+  rcx:u64 = const 47432
+  r8:u64 = const 47177
+  r9:u64 = const 47433
+  _ = call put_word(out,base,at1,v1)
+  _ = call put_word(out,base,prefix2,rdx)
+  _ = call put_word(out,base,at2,v2)
+  _ = call put_word(out,base,prefix3,rcx)
+  _ = call put_word(out,base,at3,v3)
+  _ = call put_word(out,base,prefix4,r8)
+  _ = call put_word(out,base,at4,v4)
+  _ = call put_word(out,base,prefix5,r9)
+  _ = call put_word(out,base,at5,v5)
+  # Old return offset 243, new return offset 306, body moved by 80.
+  # call wrapper / mov rdi,rax / mov eax,60 / syscall / ud2
+  # refusal at 318: mov edi,125 / jmp 309
+  call_at:u64 = const 301
+  syscall_at:u64 = const 309
+  stop_at:u64 = const 317
+  adjustment:u64 = const 17
+  invocation:u64 = const 14378102450194219240
+  terminal:u64 = const 1082287778126904504
+  oversized:u64 = const 17359969188637949707
+  disp:u64 = int.add.wrap(delta,adjustment)
+  scaled:u64 = int.mul.wrap(disp,unit)
+  call_instruction:u64 = int.add.wrap(invocation,scaled)
+  _ = call put_word(out,base,call_at,call_instruction)
+  _ = call put_word(out,base,syscall_at,terminal)
+  _ = call put_word(out,base,stop_at,oversized)
+  pad1:u64 = const 325
+  pad2:u64 = const 328
+  empty:u64 = const 0
+  _ = call put_word(out,base,pad1,empty)
+  _ = call put_word(out,base,pad2,empty)
+  ret()
+end

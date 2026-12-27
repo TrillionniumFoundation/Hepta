@@ -318,3 +318,16 @@ count physical devices or show phone, local network or peer discovery support.
   before entry. No operating-system argument decoder is implied.
 - [External approval sequence](device-floor) reconciles dual local rollback
   while the third history survives. Simultaneous loss of all three is retained.
+
+## Explicit v5 plans and full module admission
+
+- [General stdio](general-stdio) exposes four plan tools. [Corpus replay](v5-corpus)
+  records the entry, capacity and plan for each of 405 sources. [ELF map](v5-byte-map)
+  traces instructions back to Core positions for a ten-object sample.
+- [Bootstrap](v5-bootstrap) isolates explicit placement in the initial seed
+  from the actual plan used by each succeeding generation.
+- [Paired recovery](paired-runtime) records cancellations before admission,
+  duplicate requests and cold recovery on two Linux machines.
+- [Module admission](native-module-admit) checks an entire program before
+  its object phase. [Runtime argc](native-entry-argc) models a separate entry
+  using the Linux initial stack. Neither experiment executes the output image.
