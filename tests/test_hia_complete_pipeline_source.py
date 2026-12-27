@@ -106,8 +106,10 @@ def _fixture(folder, *, now=100.0):
     # before freezing this fixture's deliberately limited loaded-source authority.
     # Production current_sources() binds the complete generated source domain.
     obj = _object()
+    from hepta.hia_complete_source_map import complete_source_map_profile
     from hepta.hia_core_upgrade import migration_declaration
     from hepta.hia_optimization import optimization_entrypoints
+    complete_source_map_profile()
     migration_declaration()
     optimization_entrypoints()
     # Only the authority lookup is controlled. Loaded product origins and
@@ -677,6 +679,132 @@ class CompletePipelineSourceTests(unittest.TestCase):
                               custody.MAX_OBJECT_BYTES, builder.BUNDLE_LIMIT),
                              (16384, 1048576, 1048576, 4198400))
 
+
+    def test_formal_source_authority_covers_actual_cli_dispatch_closure(self):
+        from hepta.hia_complete_source_map import complete_source_map_profile
+        profile = complete_source_map_profile()
+        self.assertEqual(profile["cli"]["action"], "source-map")
+        required = {
+            "hepta/hia_complete_source_map.py",
+            "hepta/hia_composite_origin.py",
+            "hepta/hia_program.py",
+            "hepta/hia_schema.py",
+            "hepta/hia_source_map.py",
+        }
+        # This is the actual validated generated authority, not the fixture's
+        # deliberately smaller observation of modules already imported.
+        authority = builder.current_sources()
+        contract_bytes = (ROOT / builder.CONTRACT_PATH).read_bytes()
+        declared = json.loads(contract_bytes)["source_identity"]["files"]
+        self.assertEqual(authority, {
+            **declared, builder.CONTRACT_PATH: sha256(contract_bytes).hexdigest()})
+        loaded = source._loaded_source_binding(ROOT, authority)
+        self.assertTrue(required <= set(loaded))
+        self.assertEqual(
+            {path: authority[path] for path in required},
+            {path: sha256((ROOT / path).read_bytes()).hexdigest() for path in required})
+        with patch.object(time, "monotonic", return_value=100.0), \
+                tempfile.TemporaryDirectory(prefix="hia-pipeline-formal-authority-") as temporary:
+            fixture = _fixture(temporary)
+            fixture.metadata["source_manifest"] = dict(authority)
+            fixture.metadata["source_sha256"] = {
+                path: authority[path] for path in builder.SOURCES}
+            fixture.manifest.write_bytes(
+                (json.dumps(fixture.metadata, sort_keys=True) + "\n").encode())
+            fixture.pin = sha256(fixture.manifest.read_bytes()).hexdigest()
+            input_path = fixture.root / "input.core.json"
+            input_path.write_bytes(
+                cli._admit_program_input(json.dumps(_program()).encode()).canonical_bytes)
+            output, errors = io.StringIO(), io.StringIO()
+            # Only the native child is a controlled observation. The public
+            # CLI, current_sources(), source identity and publication are real.
+            with patch.object(custody, "_run",
+                              return_value=(fixture.obj, _capture(fixture.wire, fixture.obj))) as run, \
+                    redirect_stdout(output), redirect_stderr(errors):
+                code = cli.hia_main([
+                    "build", str(input_path), "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                    "--output", str(fixture.output), "--selfhost-manifest", str(fixture.manifest),
+                    "--selfhost-manifest-sha256", fixture.pin])
+            self.assertEqual(code, 0, errors.getvalue() + output.getvalue())
+            result = json.loads(output.getvalue())
+            self.assertTrue(result["ok"])
+            self.assertEqual(run.call_count, 1)
+            receipt = json.loads((fixture.output / "workspace.receipt.json").read_bytes())
+            self.assertEqual(receipt["operator_manifest"]["source_manifest"], authority)
+            self.assertTrue(required <= receipt["source_export"]["loaded_source_sha256"].keys())
+            self.assertEqual(
+                {path: receipt["source_export"]["loaded_source_sha256"][path] for path in required},
+                {path: authority[path] for path in required})
+            self.assertEqual((fixture.output / "core.o").read_bytes(), fixture.obj)
+            for flag in ("generated_object_executed", "Agent_MCP_integrated",
+                         "installed_worker_qualified"):
+                self.assertFalse(receipt["source_export"][flag])
+            self.assertEqual({path.name for path in fixture.output.iterdir()},
+                             {"core.o", "workspace.receipt.json"})
+        self.process_guard.assert_not_called()
+
+    def test_shared_cli_dispatch_authority_omission_and_mixed_origin_refused(self):
+        from hepta.hia_complete_source_map import complete_source_map_profile
+        complete_source_map_profile()
+        authority = builder.current_sources()
+        required = (
+            "hepta/hia_complete_source_map.py",
+            "hepta/hia_composite_origin.py",
+            "hepta/hia_program.py",
+            "hepta/hia_schema.py",
+            "hepta/hia_source_map.py",
+        )
+        for name, defect in [(name, defect) for name in required
+                             for defect in ("omitted", "invalid-digest")] + [
+                                 ("hepta/hia_composite_origin.py", "foreign-origin")]:
+            with self.subTest(source=name, defect=defect), \
+                    patch.object(time, "monotonic", return_value=100.0), \
+                    tempfile.TemporaryDirectory(prefix="hia-pipeline-authority-refusal-") as temporary:
+                fixture = _fixture(temporary)
+                changed = dict(authority)
+                if defect == "omitted":
+                    changed.pop(name)
+                elif defect == "invalid-digest":
+                    changed[name] = "0" * 63
+                fixture.metadata["source_manifest"] = changed
+                fixture.metadata["source_sha256"] = {
+                    path: changed[path] for path in builder.SOURCES}
+                fixture.manifest.write_bytes(
+                    (json.dumps(fixture.metadata, sort_keys=True) + "\n").encode())
+                fixture.pin = sha256(fixture.manifest.read_bytes()).hexdigest()
+                input_path = fixture.root / "input.core.json"
+                input_path.write_bytes(
+                    cli._admit_program_input(json.dumps(_program()).encode()).canonical_bytes)
+                output, errors = io.StringIO(), io.StringIO()
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(builder, "current_sources", return_value=changed))
+                    seal = stack.enter_context(patch.object(custody, "_sealed_executable"))
+                    publish = stack.enter_context(patch.object(publication, "publish_verified"))
+                    if defect == "foreign-origin":
+                        stack.enter_context(patch.dict(sys.modules, {
+                            "hepta.hia_composite_origin": SimpleNamespace(
+                                __file__=str(fixture.root / "foreign.py"))}))
+                    with redirect_stdout(output), redirect_stderr(errors):
+                        code = cli.hia_main([
+                            "build", str(input_path), "--backend", api.COMPLETE_PIPELINE_BACKEND,
+                            "--output", str(fixture.output),
+                            "--selfhost-manifest", str(fixture.manifest),
+                            "--selfhost-manifest-sha256", fixture.pin])
+                    self.assertEqual(code, 2, errors.getvalue() + output.getvalue())
+                    self.assertEqual(errors.getvalue(), "")
+                    self.assertFalse(json.loads(output.getvalue())["ok"])
+                    self.assertIn("E_HIA_SELFHOST_SOURCE", output.getvalue())
+                    message = ("loaded source origin differs" if defect == "foreign-origin"
+                               else "registered wrapper and complete pipeline sources are required"
+                               if name in source.LOADED_SOURCE_PATHS
+                               else "loaded source is outside the registered authority")
+                    self.assertIn(message, output.getvalue())
+                    seal.assert_not_called()
+                    publish.assert_not_called()
+                self.process_guard.assert_not_called()
+                self.assertFalse(fixture.output.exists())
+                self.assertFalse(list(fixture.output.parent.glob(".hia-workspace-*")))
+        self.assertEqual(builder.current_sources(), authority)
 
 
 class CompletePipelineNativeTests(unittest.TestCase):
