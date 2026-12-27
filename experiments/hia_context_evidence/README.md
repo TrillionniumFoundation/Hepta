@@ -447,3 +447,14 @@ count physical devices or show phone, local network or peer discovery support.
 - [Mobile CPU replay](wsp-mobile-model) checks Android JNI under two page
   sizes and both Apple archive slices in Unicorn. It does not start ART,
   dyld, an operating-system simulator or a phone.
+- [Static segmented review](segmented-review) checks 310 real bodies with
+  two unit boundaries and a separately pinned 218-function control. It
+  rechecks client-proposed fixes without granting execution authority.
+- [Native control replay](native-resume-run) compares 59 real transitions
+  on the reviewed controller to fresh VM outputs, including process restart.
+- [Registered temporary files](wsp147-owned-temp) tests a forward-compatible
+  recovery extension under explicit ownership assumptions in a local lab.
+- [196-word transaction](wsp196-proof) checks the new 768-instruction path
+  and compares its recovery protocol with the 147-word version.
+- [Runtime d4c9c74](sync-runtime) repeats cold trials, all ten local MCP
+  paths and both Rust test configurations on the indicated source pair.
