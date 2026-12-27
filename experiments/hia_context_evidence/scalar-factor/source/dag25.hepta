@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v8 dag25
+fn dag25(x0:u64,x1:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  root:u64 = int.mul.wrap(x0,x1)
+  k1:u64 = const 1
+  inc:u64 = int.add.wrap(x0,k1)
+  k2:u64 = const 18446744073709551488
+  dec:u64 = int.add.wrap(x0,k2)
+  k3:u64 = const 127
+  scale:u64 = int.mul.wrap(dec,k3)
+  base:u64 = int.mul.wrap(inc,root)
+  k5:u64 = const 128
+  left:u64 = int.add.wrap(base,k5)
+  diff:u64 = int.sub.wrap(base,x0)
+  k7:u64 = const 1
+  right:u64 = int.add.wrap(diff,k7)
+  both:u64 = int.mul.wrap(left,right)
+  value:u64 = int.mul.wrap(both,scale)
+  result:u64 = int.add.wrap(value,x1)
+  ret(result)
+end

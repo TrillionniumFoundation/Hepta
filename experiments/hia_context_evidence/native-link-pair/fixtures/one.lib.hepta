@@ -1,0 +1,6 @@
+hia-asm.v1 hepta.hia.program.v8 lib
+fn square(x:u64) -> (u64) effects() entry(b0)
+block b0(x:u64)
+  r:u64 = int.mul.wrap(x,x)
+  ret(r)
+end

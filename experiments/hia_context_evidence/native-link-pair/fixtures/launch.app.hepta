@@ -1,0 +1,11 @@
+hia-asm.v1 hepta.hia.program.v8 app
+exports(entry)
+fn entry() -> (u64) effects() entry(b0)
+block b0()
+  x:u64 = const() {"value":30}
+  v:u64 = call(x) {"function":"use"}
+  fee:u64 = const() {"value":23}
+  paid:u64 = int.sub.wrap(v,fee)
+  r:u64 = int.add.wrap(paid,x)
+  ret(r)
+end

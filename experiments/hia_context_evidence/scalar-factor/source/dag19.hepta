@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 dag19
+fn dag19(x0:u64,x1:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  product:u64 = int.mul.wrap(x0,x1)
+  k1:u64 = const 127
+  offset:u64 = int.add.wrap(x1,k1)
+  k2:u64 = const 4294967295
+  scale:u64 = int.mul.wrap(offset,k2)
+  k3:u64 = const 18446744073709551489
+  left:u64 = int.add.wrap(product,k3)
+  right:u64 = int.mul.wrap(product,x1)
+  cross:u64 = int.mul.wrap(left,right)
+  k6:u64 = const 18446744073709551488
+  lo:u64 = int.add.wrap(cross,k6)
+  hi:u64 = int.sub.wrap(cross,x0)
+  both:u64 = int.mul.wrap(lo,hi)
+  weighted:u64 = int.mul.wrap(both,scale)
+  result:u64 = int.add.wrap(weighted,x1)
+  ret(result)
+end

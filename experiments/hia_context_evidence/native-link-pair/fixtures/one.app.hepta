@@ -1,0 +1,9 @@
+hia-asm.v1 hepta.hia.program.v8 app
+exports(entry)
+fn entry(x:u64) -> (u64) effects() entry(b0)
+block b0(x:u64)
+  v:u64 = call(x) {"function":"use"}
+  s:u64 = int.add.wrap(v,x)
+  r:u64 = int.mul.wrap(s,x)
+  ret(r)
+end

@@ -1,0 +1,15 @@
+hia-asm.v2 hepta.hia.program.v9 dag22
+fn dag22(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  k0:u64 = const 18446744071562067969
+  bias:u64 = int.add.wrap(x3,k0)
+  k1:u64 = const 18446744071562068097
+  other:u64 = int.add.wrap(x3,k1)
+  term:u64 = int.add.wrap(bias,x1)
+  product:u64 = int.mul.wrap(other,term)
+  k4:u64 = const 18446744073709551488
+  last:u64 = int.add.wrap(x3,k4)
+  twice:u64 = int.add.wrap(product,product)
+  result:u64 = int.add.wrap(twice,last)
+  ret(result)
+end

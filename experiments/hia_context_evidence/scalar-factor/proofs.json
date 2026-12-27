@@ -1,0 +1,2504 @@
+{
+  "baseline": {
+    "scalar-compare/comparison.json": "bb545accdc9c5d525319a3eb15b7fed1fc9d32bf1374ed79849f68d0f8ed42ce",
+    "scalar-general/campaign.json": "03e60ac1a8361910850557dbbcacb89f98438e2769e1b5fb7e9d2dac91b901be",
+    "scalar-simplify/held.json": "30e73558861a9302b0504ccac0c177cb1e2393bbe091b02e958924042a26ea20",
+    "scalar-simplify/summary.json": "ff31c848a4775cf017f801eb91cec634315687b8f3a71ab4bfa98c17d6715e64"
+  },
+  "cases": [
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 712,
+        "peak_live_registers": 3,
+        "plan_sha256": "3309fe72fc0df75751dc706af563c54d8c5d5f8c388fdfcdbed632503ecc8c5f",
+        "proof": {
+          "arguments": 1,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "cf982508de3f10bf6ab5d640a44311b2d63f3d4fb02115bee0ac3bb40f44f6f9",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "f2108d3ebe92e7f12e7847bc2d8ed6dff54808a6b841f77a14149016adfe0e85",
+          "entry": "dag06",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag06",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "aeead7f8bac6d64c86e3a1b2adfe6ee2f3d4155f2053a807ce551bb731196502",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "8543e997f74296529523e365f411d0aef10ee3d8d5b46f296f8d3016d3c9445e",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "5ffe1307a4b0ac16505df7b0ec8e340dd942bff8f40e65f0f672dc3d34ba4731",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rdi",
+            "imul rax,rdi",
+            "mov r10,rax",
+            "imul r10,rdi",
+            "add rax,0xffffffffffffff80",
+            "imul rax,r10",
+            "movabs r10,0x100000000",
+            "imul rax,r10",
+            "sub rax,rdi",
+            "imul rdi,rax",
+            "add rax,0xffffffffffffff80",
+            "imul rax,rdi",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 52
+        },
+        "text_hex": "4889f8480fafc74989c24c0fafd74883c080490fafc249ba0000000001000000490fafc24829f8480faff84883c080480fafc7c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a0))) (let ((_let_2 (bvsub (bvmul (bvmul (bvadd _let_1 #b1111111111111111111111111111111111111111111111111111111110000000) (bvmul _let_1 a0)) #b0000000000000000000000000000000100000000000000000000000000000000) a0))) (let ((_let_3 (bvadd _let_2 #b1111111111111111111111111111111111111111111111111111111110000000))) (distinct (bvmul _let_3 (bvmul _let_2 a0)) (bvmul _let_3 (bvmul a0 _let_2)))))))\n(check-sat)\n",
+        "smt2_sha256": "0dad524a75586bba889c73ae1fbe1689a7dfed755902dbc6aea188244bcacec6",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "f2108d3ebe92e7f12e7847bc2d8ed6dff54808a6b841f77a14149016adfe0e85",
+      "image_zlib_base64": "eNrtmztLA0EQx+fOaHwUUbEQBE2hhYVnChVB8IGvC6iglVZymmgsohBP0CoBK7+JXXor0UK/ga2NH0EJCOptbkY3S84HCCL8f5D7Z3ZnbjM72wRmi/NLC7ZlkdBAk/RhEU2znqf0sXGKB882aq36xiiaKbtWqT0UFdeo2aaOUK3qcdX1kjxuqokW16Tchtnd0HuqVYmzfxjXzLr64Gea6PtI+mtBXOwH61ma2potyJjkT1R6f6ixu+Ji4rPfpXw6VaWMulDG202NEQAAAAAAAACAf4J7VnET5Zv02dVSonznnl6W0onyVfpC/vspyx1UPhU1qXyvsWsAAAAAAAAAAAAAAAAAAAAAAAD+G9LbfsuN1Y8vrwdK79lu5Plx7m+Xnu9mtlvZjrO2sXaz9oo/6/Nr+H7rj/MOe8bj733ngsqnbj/45tzGysxyelYaw53Dk7zvbQXqF0LNybfd/SMn5x3myMmc7AduofoFcvzssU9ONre5U/Dy2eq4l9/b/oV8+rhWtlFP0S4ebzDqIfXvCT5PQW0kXuov2h8RLwxw7W3jfIimtPUsLV7OyRC/2zbOm2i8Tv10Rkm/A0CR9y3MaWGCPu4YVEkaamDmP89ry/5E3WuIGfHtWj52vYV441w2W9jP3L8WbW0dN1U/X3P/OiLi1zl+5Yv4N+S4Ygs=",
+      "initial_core": "d901c3460447569e31adff7ef97b2a6dea6c3fe886c35ee26257638f96fd1e1c",
+      "name": "dag06",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000000801000000000000000000004000000000004000070005004889f8480fafc74989c24c0fafd74883c080490fafc249ba0000000001000000490fafc24829f8480faff84883c080480fafc7c30000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000120001000000000000000000340000000000000000646167303600002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000340000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000078000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000780000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000c0000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000c7000000000000003c000000000000000000000000000000010000000000000000000000000000002c000000010000000000000000000000000000000000000003010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a0))) (let ((_let_2 (bvmul (bvadd _let_1 #b1111111111111111111111111111111111111111111111111111111110000000) (bvmul _let_1 a0)))) (let ((_let_3 (bvsub (bvmul _let_2 #b0000000000000000000000000000000100000000000000000000000000000000) a0))) (let ((_let_4 (bvadd (bvmul _let_2 #b0000000000000000000000000000000011111111111111111111111111111111) (bvsub _let_2 a0)))) (distinct (bvmul (bvadd _let_4 #b1111111111111111111111111111111111111111111111111111111110000000) (bvmul _let_4 a0)) (bvmul (bvadd _let_3 #b1111111111111111111111111111111111111111111111111111111110000000) (bvmul a0 _let_3))))))))\n(check-sat)\n",
+        "smt2_sha256": "a76131bc75cc2535b260fd0689037cf0878d8dd5d6208edc359474cf131f3af9",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 1,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "cf982508de3f10bf6ab5d640a44311b2d63f3d4fb02115bee0ac3bb40f44f6f9",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "d901c3460447569e31adff7ef97b2a6dea6c3fe886c35ee26257638f96fd1e1c",
+        "entry": "dag06",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag06",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "aeead7f8bac6d64c86e3a1b2adfe6ee2f3d4155f2053a807ce551bb731196502",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "8543e997f74296529523e365f411d0aef10ee3d8d5b46f296f8d3016d3c9445e",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "5ffe1307a4b0ac16505df7b0ec8e340dd942bff8f40e65f0f672dc3d34ba4731",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rdi",
+          "imul rax,rdi",
+          "mov r10,rax",
+          "imul r10,rdi",
+          "add rax,0xffffffffffffff80",
+          "imul rax,r10",
+          "movabs r10,0x100000000",
+          "imul rax,r10",
+          "sub rax,rdi",
+          "imul rdi,rax",
+          "add rax,0xffffffffffffff80",
+          "imul rax,rdi",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 52
+      },
+      "plan": {
+        "core_sha256": "f2108d3ebe92e7f12e7847bc2d8ed6dff54808a6b841f77a14149016adfe0e85",
+        "function": "dag06",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "square"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "cube"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k2"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rax",
+            "value": "lo"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "product"
+          },
+          {
+            "form": "mov64",
+            "swap": false,
+            "target": "r10",
+            "value": "k4"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "wide"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "diff"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rdi",
+            "value": "scaled"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k7"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rax",
+            "value": "left"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 50,
+      "reference_bytes": {
+        "cpp": 39,
+        "rust": 34
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v9 dag06\nfn dag06(x0:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  square:u64 = int.mul.wrap(x0,x0)\n  cube:u64 = int.mul.wrap(square,x0)\n  k2:u64 = const 18446744073709551488\n  lo:u64 = int.add.wrap(square,k2)\n  product:u64 = int.mul.wrap(lo,cube)\n  k4:u64 = const 4294967296\n  wide:u64 = int.mul.wrap(product,k4)\n  diff:u64 = int.sub.wrap(wide,x0)\n  scaled:u64 = int.mul.wrap(diff,x0)\n  k7:u64 = const 18446744073709551488\n  left:u64 = int.add.wrap(diff,k7)\n  result:u64 = int.mul.wrap(left,scaled)\n  ret(result)\nend\n",
+      "text_bytes": 52
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 688,
+        "peak_live_registers": 3,
+        "plan_sha256": "c884e874e41730c00ae4097da0eef93f639e84c3c314a21864302bc16821a510",
+        "proof": {
+          "arguments": 3,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "d1c286a57aaadf6c64282259d19a3a609e80d03a32085ccf93fdbb401b02f032",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "936f759ad8a86136551178669b916057c0d36ee0cd96e0dea0b48da295aa9a9a",
+          "entry": "dag08",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag08",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "a36dbb3963dc6d8ab5c0921adf945de5d4024bad045b7f6b0cca1a482a567bb4",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "cd0145ce2280f6c41debf5fa496178232f22a0c57cb0b1bb560915c5a7ccb14e",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "9c67d16b6b732a84fb4168c8e85d65d7d2786f954d6b4adde41e229781c312c2",
+            "relocations": []
+          },
+          "instructions": [
+            "imul rdi,rdi",
+            "add rdi,0xffffffffffffc000",
+            "movabs rax,0xffffffff80000002",
+            "imul rdi,rax",
+            "mov rax,rdi",
+            "sub rax,rdx",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 32
+        },
+        "text_hex": "480fafff4881c700c0ffff48b802000080ffffffff480faff84889f84829d0c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(assert (let ((_let_1 (bvsub (bvmul (bvadd (bvmul a0 a0) #b1111111111111111111111111111111111111111111111111100000000000000) #b1111111111111111111111111111111110000000000000000000000000000010) a2))) (distinct _let_1 _let_1)))\n(check-sat)\n",
+        "smt2_sha256": "f23a3fab58f38bced8041e6041029c40f7627c7d5a3ced10630a66a3f35a07dd",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "936f759ad8a86136551178669b916057c0d36ee0cd96e0dea0b48da295aa9a9a",
+      "image_zlib_base64": "eNrtm7tLxEAQxifx9HwUPrAQBL1CCwvjNcKB4ANfEVTQSiuJ3ulZnMIZQSu19D+xs7UULLS0tbPxT1AEwbgxM7pZEh8giPL94O673cyXzeykOZg9mJydsi2LhBoapvcR0SjrSV6fK1BWfTdR42tshtIZseNKLZGEvlptbGqO4qr7MkkBuZQH0Hx1YdgAhxt6S3EVn/1NXz3rwp1frKOvI+kvKl/mG+tZmtraWJA5yZ+nDsVzczDd/NFzhTFtYaWMulDR28gXCAAAAAAAAADAH8FtPg3co0s6DwL3TP0zPAwUavLRPX50+64vsEMAAAAAAAAAAAAAAAAAAAAAAAD+A9LbfsWN1ffPwXaotzyu5esF7m+Xnu96HjfyOMvaxNrB2iXxrE9BdH/rl/OOesazb33nQphPYj/4ysTy/NjczLg0hjs7+xXfW1XqVyMty6+NrV2n7O2UySnub6mwSP0qOX5pzyenVF5Zr3qV0uu8V9lc+4F8urlWtlFP0XaerzHqIfXvVJ8HVRvxS/1Fe1L8Qi/X3jbeD9G8tp6l+eU96ed728b7JppNqJ/OIMXOAKSetzAvC0P0fsYgZsgl77eZ/ySvLfuTdq4hY/hbtHzspIV441weNnCcuX8N2to6bj45X3P/WlP8S+yf/8T/AhkrXR0=",
+      "initial_core": "21aacb90dceed9207fe07f554946c31dc6d828f095da232b64e8c295ef6cb0b0",
+      "name": "dag08",
+      "object_hex": "7f454c4602010100000000000000000001003e000100000000000000000000000000000000000000f00000000000000000000000400000000000400007000500480fafff4881c700c0ffff48b802000080ffffffff480faff84889f84829d0c300000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000120001000000000000000000200000000000000000646167303800002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000200000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000060000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000600000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000a8000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000af000000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000eb000000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a2))) (let ((_let_2 (bvsub (bvmul _let_1 #b0000000000000000000000000000000000000000000000000000000010000000) (bvmul _let_1 a0)))) (let ((_let_3 (bvmul (bvadd _let_2 #b0000000000000000000000000000000000000000000000000000000000000000) (bvadd _let_2 a1)))) (let ((_let_4 (bvsub (bvsub _let_3 #b0000000000000000000000000000000000000000000000000000000010000000) (bvadd _let_3 a0)))) (let ((_let_5 (bvadd (bvmul _let_4 #b1111111111111111111111111111111111111111111111111111111110000000) (bvmul _let_4 a0)))) (distinct (bvsub (bvmul _let_5 #b0000000000000000000000000000000001111111111111111111111111111111) (bvadd _let_5 a2)) (bvsub (bvmul (bvadd (bvmul a0 a0) #b1111111111111111111111111111111111111111111111111100000000000000) #b1111111111111111111111111111111110000000000000000000000000000010) a2))))))))\n(check-sat)\n",
+        "smt2_sha256": "7cf79211af74a3bd26352634a273d0c826b7c9444f2a216ea7145ee673a57f49",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 3,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "6cb6ea8b9f99d998b097af263538fa1f97dac6324b304c1ea54bb04c13d8728a",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "21aacb90dceed9207fe07f554946c31dc6d828f095da232b64e8c295ef6cb0b0",
+        "entry": "dag08",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag08",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "a36dbb3963dc6d8ab5c0921adf945de5d4024bad045b7f6b0cca1a482a567bb4",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "cd0145ce2280f6c41debf5fa496178232f22a0c57cb0b1bb560915c5a7ccb14e",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "9c67d16b6b732a84fb4168c8e85d65d7d2786f954d6b4adde41e229781c312c2",
+          "relocations": []
+        },
+        "instructions": [
+          "imul rdi,rdi",
+          "add rdi,0xffffffffffffc000",
+          "movabs rax,0xffffffff80000002",
+          "imul rdi,rax",
+          "mov rax,rdi",
+          "sub rax,rdx",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 32
+      },
+      "plan": {
+        "core_sha256": "936f759ad8a86136551178669b916057c0d36ee0cd96e0dea0b48da295aa9a9a",
+        "function": "dag08",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdi",
+            "value": "square"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k1"
+          },
+          {
+            "form": "imm32",
+            "swap": false,
+            "target": "rdi",
+            "value": "offset"
+          },
+          {
+            "form": "mov64",
+            "swap": false,
+            "target": "rax",
+            "value": "k2"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdi",
+            "value": "weighted"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 49,
+      "reference_bytes": {
+        "cpp": 38,
+        "rust": 35
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v9 dag08\nfn dag08(x0:u64,x1:u64,x2:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  square:u64 = int.mul.wrap(x0,x0)\n  k1:u64 = const 18446744073709535232\n  offset:u64 = int.add.wrap(square,k1)\n  k2:u64 = const 18446744071562067970\n  weighted:u64 = int.mul.wrap(offset,k2)\n  result:u64 = int.sub.wrap(weighted,x2)\n  ret(result)\nend\n",
+      "text_bytes": 32
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 728,
+        "peak_live_registers": 5,
+        "plan_sha256": "6b884421f22e5d06984c0062197a158e35ff7e61e54aad1c72a0889b4d7f9afa",
+        "proof": {
+          "arguments": 2,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "333fe8ac88220c635bfbfbaaa689f5df4c7b857b39b3c8cc77b0b90247abc3a5",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "6601f25c34d3d9b435af16f8abaf24ac06947ed077f8fa3c9825a6f4413b2701",
+          "entry": "dag13",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag13",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "cb174cc0ac9ee889eb8f1527a46b32d76275fe64ddf04d4892470e6d0fca36de",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "1da9099d7377c66650592a7a4ac63ccbf8514edbadc83ed5307e5ee2964beed7",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "d291d42b0ed37d3c43e80ec2139a0c4e5a66d655024b1b0c5c0eaaebc669ca2e",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rdi",
+            "imul rax,rsi",
+            "mov r10d,0x80000000",
+            "add r10,rsi",
+            "movabs r11,0xffffffffffffff81",
+            "imul r11,rax",
+            "imul rax,rsi",
+            "imul r11,rax",
+            "add r10,r11",
+            "imul r10,r11",
+            "mov rax,r10",
+            "sub rax,rdi",
+            "imul r10,rax",
+            "movabs rax,0x100000000",
+            "imul rax,r10",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 70
+        },
+        "text_hex": "4889f8480fafc641ba000000804901f249bb81ffffffffffffff4c0fafd8480fafc64c0fafd84d01da4d0fafd34c89d04829f84c0fafd048b80000000001000000490fafc2c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a1))) (let ((_let_2 (bvmul _let_1 a1))) (let ((_let_3 (bvmul (bvmul #b1111111111111111111111111111111111111111111111111111111110000001 _let_1) _let_2))) (let ((_let_4 (bvmul (bvadd (bvadd #b0000000000000000000000000000000010000000000000000000000000000000 a1) _let_3) _let_3))) (let ((_let_5 (bvmul (bvmul _let_1 #b1111111111111111111111111111111111111111111111111111111110000001) _let_2))) (let ((_let_6 (bvmul (bvadd _let_5 (bvadd a1 #b0000000000000000000000000000000010000000000000000000000000000000)) _let_5))) (distinct (bvmul (bvmul _let_6 (bvsub _let_6 a0)) #b0000000000000000000000000000000100000000000000000000000000000000) (bvmul #b0000000000000000000000000000000100000000000000000000000000000000 (bvmul _let_4 (bvsub _let_4 a0)))))))))))\n(check-sat)\n",
+        "smt2_sha256": "7b80185baf6fdf291782a405df3b0559a8dac56bc66d19cd6a4da469c5adf5b8",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "6601f25c34d3d9b435af16f8abaf24ac06947ed077f8fa3c9825a6f4413b2701",
+      "image_zlib_base64": "eNrtm89LG1EQx2fXaKIe1hYPBaH1UA89dI2UgiD4A41uIBHqqT2FbZMaD1GIK+hJPfqf9Jar2FuF4lHwIj156T9QUASh6W52pr4MWW1AaAvfDyTffW/nuy/zZi+Bebu5wqJtWST00DTdjohmWT9lzblJSoffgzTQik1RMjN2u9JQLJGv1xhrXaR2NX2t9UZ5XqvG8PVFYeMcrvSC2lV8dpe+DOub70G5j/4cSX8l9KW6WM8y1DbGgsxJ/vy0PfFc7i45d/2uKOZxVClVFyr7qxOvCAAAAAAAAADAf4J3cO05ja9zR+H1Xt76kf+834wpOI3z6FakRetb0WmcFQ5OvRfX4cSpdyh/DvNO48sx9hEAAAAAAAAAAAAAAAAAAAAAAMC/jfS2n3Bj9eXP5kakFzzu5fuT3N8uPdYZHg/wOM06yPqE9anEs9404+dbfznvuGc8/bvvXIjy6dgPXlp4tzxXzM9LY7i7uVML/PehBvVYq3K1ur7lVv3NKrnlnfUwLNagTm5Q2Q7IrVRLH+t+rdKa92trHx4gn2dcK1vVU3SY53tUPaT+I+HnKqyN+KX+os8T/MIY195W74do1ljPMvzynrzkZ9vqfRNNd6ifyWtSZwASzlvo28IU3Z4xaDGqVKHzz/Hasj9J5xpSyj9k5GN3Wog3zuNhP8fp/es31jbxsp3z1fv3KMH/lv3L9/h/AXCvbEY=",
+      "initial_core": "c77d6332a4f57ce767024170788da4a5342129fa2063313ca58e104d3b230620",
+      "name": "dag13",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000001801000000000000000000004000000000004000070005004889f8480fafc641ba000000804901f249bb81ffffffffffffff4c0fafd8480fafc64c0fafd84d01da4d0fafd34c89d04829f84c0fafd048b80000000001000000490fafc2c3000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000120001000000000000000000460000000000000000646167313300002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000460000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000088000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000880000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000d0000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000d7000000000000003c000000000000000000000000000000010000000000000000000000000000002c000000010000000000000000000000000000000000000013010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a1))) (let ((_let_2 (bvmul _let_1 a1))) (let ((_let_3 (bvmul (bvmul #b1111111111111111111111111111111111111111111111111111111110000001 _let_1) _let_2))) (let ((_let_4 (bvmul (bvadd (bvadd #b0000000000000000000000000000000010000000000000000000000000000000 a1) _let_3) _let_3))) (let ((_let_5 (bvmul (bvmul _let_1 #b0000000000000000000000000000000000000000000000000000000000000001) _let_2))) (let ((_let_6 (bvadd (bvmul _let_5 #b1111111111111111111111111111111111111111111111111111111110000000) (bvadd _let_5 a1)))) (let ((_let_7 (bvmul (bvadd _let_6 #b0000000000000000000000000000000010000000000000000000000000000000) (bvsub _let_6 a1)))) (distinct (bvmul (bvmul _let_7 #b0000000000000000000000000000000100000000000000000000000000000000) (bvsub _let_7 a0)) (bvmul #b0000000000000000000000000000000100000000000000000000000000000000 (bvmul _let_4 (bvsub _let_4 a0))))))))))))\n(check-sat)\n",
+        "smt2_sha256": "5e7aa5dfe83104c415e85b877c23dcae38b3dce680e12f998e10695f1a10d1b1",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 2,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "333fe8ac88220c635bfbfbaaa689f5df4c7b857b39b3c8cc77b0b90247abc3a5",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "c77d6332a4f57ce767024170788da4a5342129fa2063313ca58e104d3b230620",
+        "entry": "dag13",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag13",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "cb174cc0ac9ee889eb8f1527a46b32d76275fe64ddf04d4892470e6d0fca36de",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "1da9099d7377c66650592a7a4ac63ccbf8514edbadc83ed5307e5ee2964beed7",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "d291d42b0ed37d3c43e80ec2139a0c4e5a66d655024b1b0c5c0eaaebc669ca2e",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rdi",
+          "imul rax,rsi",
+          "mov r10d,0x80000000",
+          "add r10,rsi",
+          "movabs r11,0xffffffffffffff81",
+          "imul r11,rax",
+          "imul rax,rsi",
+          "imul r11,rax",
+          "add r10,r11",
+          "imul r10,r11",
+          "mov rax,r10",
+          "sub rax,rdi",
+          "imul r10,rax",
+          "movabs rax,0x100000000",
+          "imul rax,r10",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 70
+      },
+      "plan": {
+        "core_sha256": "6601f25c34d3d9b435af16f8abaf24ac06947ed077f8fa3c9825a6f4413b2701",
+        "function": "dag13",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "product"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "r10",
+            "value": "k1"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "r10",
+            "value": "bias"
+          },
+          {
+            "form": "mov64",
+            "swap": false,
+            "target": "r11",
+            "value": "k2"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "r11",
+            "value": "scale"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "next"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r11",
+            "value": "low"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "r10",
+            "value": "high"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "both"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "diff"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "pair"
+          },
+          {
+            "form": "mov64",
+            "swap": false,
+            "target": "rax",
+            "value": "k9"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 75,
+      "reference_bytes": {
+        "cpp": 58,
+        "rust": 44
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v8 dag13\nfn dag13(x0:u64,x1:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x0,x1)\n  k1:u64 = const 2147483648\n  bias:u64 = int.add.wrap(x1,k1)\n  k2:u64 = const 18446744073709551489\n  scale:u64 = int.mul.wrap(product,k2)\n  next:u64 = int.mul.wrap(product,x1)\n  low:u64 = int.mul.wrap(scale,next)\n  high:u64 = int.add.wrap(low,bias)\n  both:u64 = int.mul.wrap(high,low)\n  diff:u64 = int.sub.wrap(both,x0)\n  pair:u64 = int.mul.wrap(both,diff)\n  k9:u64 = const 4294967296\n  result:u64 = int.mul.wrap(pair,k9)\n  ret(result)\nend\n",
+      "text_bytes": 70
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 720,
+        "peak_live_registers": 5,
+        "plan_sha256": "1d4c8386f5f051582c4bcbc51b53ecf3a708e5e97859f3d845978d79e3a2f904",
+        "proof": {
+          "arguments": 2,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "6050e0245bb5c836a4e609d318a6c65407143676aeda719e1a83dd0c1199b6b4",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "549dfee2120874ad94454fb69e57bcb99a9032ee4b5d98c43316291af629f6c1",
+          "entry": "dag19",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag19",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "860202b8a8f2d4545ca469acedf0fbc8dc8071a2dfc216bb16c04d0f0363f9ae",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "96846f7ac68897dc2fa708a122966ad92b8c221a3cee53aa542ab6ce0dbbf299",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "b0505f508cb3fd83c4e422480d224c17ed55fe919b7a397e4478b6a6ce8e8c66",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rdi",
+            "imul rax,rsi",
+            "mov r10,rsi",
+            "add r10,0x7f",
+            "mov r11d,0xffffffff",
+            "imul r10,r11",
+            "mov r11,rax",
+            "add r11,0xffffffffffffff81",
+            "imul rax,rsi",
+            "imul r11,rax",
+            "mov rax,r11",
+            "add rax,0xffffffffffffff80",
+            "sub r11,rdi",
+            "imul rax,r11",
+            "imul rax,r10",
+            "add rax,rsi",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 61
+        },
+        "text_hex": "4889f8480fafc64989f24983c27f41bbffffffff4d0fafd34989c34983c381480fafc64c0fafd84c89d84883c0804929fb490fafc3490fafc24801f0c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a1))) (let ((_let_2 (bvmul (bvadd _let_1 #b1111111111111111111111111111111111111111111111111111111110000001) (bvmul _let_1 a1)))) (let ((_let_3 (bvadd (bvmul (bvmul (bvadd _let_2 #b1111111111111111111111111111111111111111111111111111111110000000) (bvsub _let_2 a0)) (bvmul (bvadd a1 #b0000000000000000000000000000000000000000000000000000000001111111) #b0000000000000000000000000000000011111111111111111111111111111111)) a1))) (distinct _let_3 _let_3)))))\n(check-sat)\n",
+        "smt2_sha256": "b5ccfa7717d6921a737ba27d107783b6b8a96066e0e42dc3f748c6a634333371",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "549dfee2120874ad94454fb69e57bcb99a9032ee4b5d98c43316291af629f6c1",
+      "image_zlib_base64": "eNrtm89LG1EQx2fXaPxxWC0eCoXWgz300DUeBKWoldZ2F6LQntqTbE00HqIQV9BTlFya/6S3/AG9FAOl9148eum9FCpCwHQ3O1NfhmyrIIjw/cDmu+/tfPdl3uxxXnU5/8q2LBL6aIEuR0TPWT/lzLlZyka/IzTcic1QOot2t9JoIrGv3xhrnaduNX2d9SZ4XqvG8A3EYVMcrvSUulV89jV9g6xvfoSFAbo6kv7byJe5xnqWobYxFmRO8mc+iqdVfe3863/FMffiSqm6UCHYnJ4jAAAAAAAAAAB3BK9+7jmNr379l187ri59bkesOI3vfr3p15pH8bO80zjJ10+82pdD/0nLdxrN6Dr2rJ9NbB8AAAAAAAAAAAAAAAAAAAAAAIA7gvS2f+PG6t8X7Z1YT3ncz89nub9deqwHeTzM4yzrCOt91ocSz9pqJ++3bjnvpGc8+7fvXIjz6dkPvvby/erSiv9CGsPd3YNyGHyINKwkWpK7ze09txTslsgtHGxHYYmGFXLD4n5IbrG0tlEJysXOfFDeWr+BfB5xrWxVT9Fxnu9T9ZD6P4ius6g24pf6i06m+IXHXHtbfR+iOWM9y/DLd/KU322r700026N+JjOkzgCknLfQj4VndHnGoMOEUoXOf5nXlv1JO9eQUf5RIx+710K8cR4PhzhO79+QsbaJl+udr96/sRT/O/av/sf/BzCVbIE=",
+      "initial_core": "50b8c3893487e7e7746360e1e4a0c547bc6babbe3d2ee8dc20ab8f70a8ec426a",
+      "name": "dag19",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000001001000000000000000000004000000000004000070005004889f8480fafc64989f24983c27f41bbffffffff4d0fafd34989c34983c381480fafc64c0fafd84c89d84883c0804929fb490fafc3490fafc24801f0c3000000000000000000000000000000000000000000000000000000000000000300010000000000000000000000000000000000010000001200010000000000000000003d0000000000000000646167313900002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000003d0000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000080000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000800000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000c8000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000cf000000000000003c000000000000000000000000000000010000000000000000000000000000002c00000001000000000000000000000000000000000000000b010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a1))) (let ((_let_2 (bvmul _let_1 a1))) (let ((_let_3 (bvmul (bvadd _let_1 #b1111111111111111111111111111111111111111111111111111111110000001) _let_2))) (let ((_let_4 (bvmul (bvsub _let_1 #b0000000000000000000000000000000000000000000000000000000001111111) _let_2))) (let ((_let_5 (bvmul (bvsub _let_4 #b0000000000000000000000000000000000000000000000000000000010000000) (bvsub _let_4 a0)))) (let ((_let_6 (bvadd (bvmul _let_5 #b0000000000000000000000000000000000000000000000000000000001111111) (bvmul _let_5 a1)))) (distinct (bvsub (bvmul _let_6 #b0000000000000000000000000000000100000000000000000000000000000000) (bvsub _let_6 a1)) (bvadd (bvmul (bvmul (bvadd _let_3 #b1111111111111111111111111111111111111111111111111111111110000000) (bvsub _let_3 a0)) (bvmul (bvadd a1 #b0000000000000000000000000000000000000000000000000000000001111111) #b0000000000000000000000000000000011111111111111111111111111111111)) a1)))))))))\n(check-sat)\n",
+        "smt2_sha256": "6c8f7da113e17e82bf3a4dd058b2067303dab4c7b9319910cf544ce638cbaafd",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 2,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "837985d6930a46fa505510bc52a8cc2120d61cb00067d19dc6c62710d641dedb",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "50b8c3893487e7e7746360e1e4a0c547bc6babbe3d2ee8dc20ab8f70a8ec426a",
+        "entry": "dag19",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag19",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "860202b8a8f2d4545ca469acedf0fbc8dc8071a2dfc216bb16c04d0f0363f9ae",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "96846f7ac68897dc2fa708a122966ad92b8c221a3cee53aa542ab6ce0dbbf299",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "b0505f508cb3fd83c4e422480d224c17ed55fe919b7a397e4478b6a6ce8e8c66",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rdi",
+          "imul rax,rsi",
+          "mov r10,rsi",
+          "add r10,0x7f",
+          "mov r11d,0xffffffff",
+          "imul r10,r11",
+          "mov r11,rax",
+          "add r11,0xffffffffffffff81",
+          "imul rax,rsi",
+          "imul r11,rax",
+          "mov rax,r11",
+          "add rax,0xffffffffffffff80",
+          "sub r11,rdi",
+          "imul rax,r11",
+          "imul rax,r10",
+          "add rax,rsi",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 61
+      },
+      "plan": {
+        "core_sha256": "549dfee2120874ad94454fb69e57bcb99a9032ee4b5d98c43316291af629f6c1",
+        "function": "dag19",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "product"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k1"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "r10",
+            "value": "offset"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "r11",
+            "value": "k2"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "scale"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k3"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "r11",
+            "value": "left"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "right"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r11",
+            "value": "cross"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k6"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rax",
+            "value": "lo"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r11",
+            "value": "hi"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "both"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "weighted"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 71,
+      "reference_bytes": {
+        "cpp": 52,
+        "rust": 49
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v9 dag19\nfn dag19(x0:u64,x1:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x0,x1)\n  k1:u64 = const 127\n  offset:u64 = int.add.wrap(x1,k1)\n  k2:u64 = const 4294967295\n  scale:u64 = int.mul.wrap(offset,k2)\n  k3:u64 = const 18446744073709551489\n  left:u64 = int.add.wrap(product,k3)\n  right:u64 = int.mul.wrap(product,x1)\n  cross:u64 = int.mul.wrap(left,right)\n  k6:u64 = const 18446744073709551488\n  lo:u64 = int.add.wrap(cross,k6)\n  hi:u64 = int.sub.wrap(cross,x0)\n  both:u64 = int.mul.wrap(lo,hi)\n  weighted:u64 = int.mul.wrap(both,scale)\n  result:u64 = int.add.wrap(weighted,x1)\n  ret(result)\nend\n",
+      "text_bytes": 61
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 704,
+        "peak_live_registers": 4,
+        "plan_sha256": "347b324f74dbc5a107490278323c42443fc3c57b3719b0a2c9cc592d45f68604",
+        "proof": {
+          "arguments": 5,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "dfb7e273a58ea5b57c755a6933095fe815f25f94626a54cdeb0bdd06b6526a7c",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "3b68f7ce98ce0e084cd833ec7e2e45aa47f108ccbb3c741a7f4b30c936dc5957",
+          "entry": "dag22",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag22",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "9de467a0bfcd2abe2d84d3ac3c09af41c63d06782e8ddd9702cedd7b4188fb1e",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "45cb07db622230c85256b34820c3e4beb3ccfcdfb43733589d87aa734c0953da",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "517a4c0ce1c7a719a858aa78f0d82195d91ca252f8ce7447f424f31c2490e896",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rcx",
+            "add rax,0xffffffff80000001",
+            "mov r10,rcx",
+            "add r10,0xffffffff80000081",
+            "add rax,rsi",
+            "imul r10,rax",
+            "add rcx,0xffffffffffffff80",
+            "add r10,r10",
+            "mov rax,r10",
+            "add rax,rcx",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 41
+        },
+        "text_hex": "4889c84881c0010000804989ca4981c2810000804801f04c0fafd04883c1804d01d24c89d04801c8c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul (bvadd a3 #b1111111111111111111111111111111110000000000000000000000010000001) (bvadd (bvadd a3 #b1111111111111111111111111111111110000000000000000000000000000001) a1)))) (let ((_let_2 (bvadd (bvadd _let_1 _let_1) (bvadd a3 #b1111111111111111111111111111111111111111111111111111111110000000)))) (distinct _let_2 _let_2))))\n(check-sat)\n",
+        "smt2_sha256": "b0746fda6b63dc361fde5459495f12f2146845e16a8b1ba1ad93df649608e034",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "3b68f7ce98ce0e084cd833ec7e2e45aa47f108ccbb3c741a7f4b30c936dc5957",
+      "image_zlib_base64": "eNrtm89LG1EQx+et0ZjkECstCILmYA89dBsEIVBoK2rdQBKwp/Yk2yY1PUQhbqE5NaGn/Cfe/Bf8cQmepH9BLr33ohfBuD9mmpdHtm2gUITvB5LvztuZncybvQTmfd0qvbaUImGKXtDQInrFepTX1wqU9L8zlA59ExTPS2tUaS6SIG5as019QqOqx4X5crxuqokWNxO4PWN3Q/s0qhJnTRg3y7rzw6vO0N8j5b/x4xIT5FOaWpotyJrUr7SNCtYetbezv/tdgc980CmjL1R191ZXCQAAAAAAAADAPcHp9pzOif8vr13sXhQ7Zx3/ylE/S9njS+fbabusvpe6l47qnWOrAAAAAAAAAAAAAAAAAAAAAAAA3GNktr3Hg9VXt4ODQPtsT/P9As+3y8z3LNtptpOsGdYF1iXxZ70ZRM9X/7nuaGY8+WvuXAjqGTsPvrv5rrJeLm7IYLh92Gp47ntfvWakdbna2/9s193DOtnV1r7vFqnXJNurffHIrtV3PzbdRi1cdxufPvyDepa5V5bRT9GHvD5l9EP6v+h/rv3eSLz0X3QlJl54zL23jPdDNK/lU1q8vCdP+dmW8b6JJsf0T2eNhmcAQmLOW5i3hec0PGMQkjPUwKx/i3PL/sSda0gY8XNaPda4RLxxDpsp9jP3L6Xl1nHy4+s19+9BTPxbjq/8If4OuA1cBg==",
+      "initial_core": "09677199670e13afa8b8b26dd662c87751d18d40d481b7bf6b97d5bc7efe58e2",
+      "name": "dag22",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000000001000000000000000000004000000000004000070005004889c84881c0010000804989ca4981c2810000804801f04c0fafd04883c1804d01d24c89d04801c8c30000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000120001000000000000000000290000000000000000646167323200002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000290000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000070000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000700000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000b8000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000bf000000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000fb000000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul (bvadd a3 #b1111111111111111111111111111111110000000000000000000000010000001) (bvadd (bvadd a3 #b1111111111111111111111111111111110000000000000000000000000000001) a1)))) (let ((_let_2 (bvmul a0 a4))) (let ((_let_3 (bvsub (bvadd _let_2 #b0000000000000000000000000000000001111111111111111111111111111111) (bvsub _let_2 a0)))) (let ((_let_4 (bvsub (bvsub _let_3 #b0000000000000000000000000000000001111111111111111111111111111111) (bvsub _let_3 a3)))) (let ((_let_5 (bvmul (bvadd _let_4 #b0000000000000000000000000000000000000000000000000000000010000000) (bvadd _let_4 a1)))) (distinct (bvadd (bvadd _let_5 #b1111111111111111111111111111111111111111111111111111111110000000) (bvadd _let_5 a3)) (bvadd (bvadd _let_1 _let_1) (bvadd a3 #b1111111111111111111111111111111111111111111111111111111110000000)))))))))\n(check-sat)\n",
+        "smt2_sha256": "14029b85f581a64b040c8edd210ef19ac1247dfaf9cfb2407a5426bfed3beb1b",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 5,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "dfb7e273a58ea5b57c755a6933095fe815f25f94626a54cdeb0bdd06b6526a7c",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "09677199670e13afa8b8b26dd662c87751d18d40d481b7bf6b97d5bc7efe58e2",
+        "entry": "dag22",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag22",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "9de467a0bfcd2abe2d84d3ac3c09af41c63d06782e8ddd9702cedd7b4188fb1e",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "45cb07db622230c85256b34820c3e4beb3ccfcdfb43733589d87aa734c0953da",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "517a4c0ce1c7a719a858aa78f0d82195d91ca252f8ce7447f424f31c2490e896",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rcx",
+          "add rax,0xffffffff80000001",
+          "mov r10,rcx",
+          "add r10,0xffffffff80000081",
+          "add rax,rsi",
+          "imul r10,rax",
+          "add rcx,0xffffffffffffff80",
+          "add r10,r10",
+          "mov rax,r10",
+          "add rax,rcx",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 41
+      },
+      "plan": {
+        "core_sha256": "3b68f7ce98ce0e084cd833ec7e2e45aa47f108ccbb3c741a7f4b30c936dc5957",
+        "function": "dag22",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k0"
+          },
+          {
+            "form": "imm32",
+            "swap": false,
+            "target": "rax",
+            "value": "bias"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k1"
+          },
+          {
+            "form": "imm32",
+            "swap": false,
+            "target": "r10",
+            "value": "other"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "term"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "product"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k4"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rcx",
+            "value": "last"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "twice"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 61,
+      "reference_bytes": {
+        "cpp": 25,
+        "rust": 36
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v9 dag22\nfn dag22(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  k0:u64 = const 18446744071562067969\n  bias:u64 = int.add.wrap(x3,k0)\n  k1:u64 = const 18446744071562068097\n  other:u64 = int.add.wrap(x3,k1)\n  term:u64 = int.add.wrap(bias,x1)\n  product:u64 = int.mul.wrap(other,term)\n  k4:u64 = const 18446744073709551488\n  last:u64 = int.add.wrap(x3,k4)\n  twice:u64 = int.add.wrap(product,product)\n  result:u64 = int.add.wrap(twice,last)\n  ret(result)\nend\n",
+      "text_bytes": 41
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 728,
+        "peak_live_registers": 5,
+        "plan_sha256": "b5317423b6295087eb337c86a015ee7924c738e2c236c5b656de202ffe9a4f2f",
+        "proof": {
+          "arguments": 6,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "9cd8ba0ab5439b5d81116bf4c972ba7bd7d085e574c9b04b4fa67da3a016b490",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "cb8e20233710fa411bdb50cc83245a8d2810f5239992dfe19777398fc65dfb2e",
+          "entry": "dag23",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag23",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "be422805884fcb37819117d0eba16205438fad929eee6507c3befce56e1ebf70",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "bae02abab568e290c05e6f6c04b3ecea05170800ae6e1ef5b69794ed4f8620b5",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "95648a4401b8e3dff00e241435b6659b098746aacf405478285034762bdce1b1",
+            "relocations": []
+          },
+          "instructions": [
+            "imul rdi,r9",
+            "mov eax,0x80000000",
+            "mov r10,rdi",
+            "sub r10,rax",
+            "sub rdi,rsi",
+            "add r10,rdi",
+            "imul rcx,r10",
+            "add r10,rcx",
+            "mov rax,r10",
+            "imul rax,rdx",
+            "add r10,rax",
+            "mov eax,0x7fffffff",
+            "imul r10,rax",
+            "sub r10,rsi",
+            "imul rdx,r10",
+            "add r10,rdx",
+            "mov rax,r10",
+            "add rax,0xffffffffffffff81",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 65
+        },
+        "text_hex": "490faff9b8000000804989fa4929c24829f74901fa490fafca4901ca4c89d0480fafc24901c2b8ffffff7f4c0fafd04929f2490fafd24901d24c89d04883c081c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(declare-const a5 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a5))) (let ((_let_2 (bvadd (bvsub _let_1 #b0000000000000000000000000000000010000000000000000000000000000000) (bvsub _let_1 a1)))) (let ((_let_3 (bvadd _let_2 (bvmul a3 _let_2)))) (let ((_let_4 (bvsub (bvmul (bvadd _let_3 (bvmul _let_3 a2)) #b0000000000000000000000000000000001111111111111111111111111111111) a1))) (let ((_let_5 (bvadd _let_2 (bvmul _let_2 a3)))) (let ((_let_6 (bvsub (bvmul (bvadd _let_5 (bvmul _let_5 a2)) #b0000000000000000000000000000000001111111111111111111111111111111) a1))) (distinct (bvadd (bvadd _let_6 (bvmul _let_6 a2)) #b1111111111111111111111111111111111111111111111111111111110000001) (bvadd (bvadd _let_4 (bvmul a2 _let_4)) #b1111111111111111111111111111111111111111111111111111111110000001)))))))))\n(check-sat)\n",
+        "smt2_sha256": "aa856df2417ecff8bb4704477e394982a5396f9e0af5f696cd9a4d03b609ad91",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "cb8e20233710fa411bdb50cc83245a8d2810f5239992dfe19777398fc65dfb2e",
+      "image_zlib_base64": "eNrtm89LG1EQx+et0fjjEFuECoXWQ3vIoWtoKQiCVVrbPEiF9tSeZNukpoekEFfQk4on/xNvuXos6aV4Ev8CL/0HCq1oodu3uzPNyyNbFQoifD+QfDPvzexk3uxx3uZi5bmnFAkDNEddi2ieda9kr81Q3nyP0Wjim6Nsnni9SuOpxHGDlu3qAvWqHZfkm+J1V12suKHYbZrdHT2mXpU475Jxw6yvvoXVIbo4Uv5rE5e7RD5lqWfZgqxJ/Yo7Kn63tl4U/vW/Yr+bcaecvlA1WHn4iAAAAAAAAAAAXBN0oX26b3RL757pYqdcPNHqzCweaHVQ2T0sF9odrTr7URRtVgrtQ138bjaPtDqKN3c+b3/BEQIAAAAAAAAAAAAAAAAAAAAAALgGyGz7Vx6Y/vE7+hTrMduDvD/D8+0y8z3M9ijbedYx1knWO+LP+itKn6+uuO50Zjz/d+5ciOvpOw++/Ozt0sJL/VQGw/3VjUYYvDMatlKty6+V5ppfD1br5Fc3msYt1bBFflhbD8mv1Zc/tIJGLVkPGh/f/4d67nKvPKefohO8PuD0Q/p/23x+mt5IvPRf9F5GvHCfe+8574doycqnrHh5Tx7wsz3nfRPN9+mfzWPq3gFIyLhv4W4Ls9S9Y5Aw5aiDW/8i55bzybrXkHPix616vH6J+ODKbI6wn3t+I1Zum3Kpf73u+d3IiH/D8UvnxP8B7E5qOw==",
+      "initial_core": "d7b48eac8a66b334a2135bd33916f7a8869a1b32138b1a60611b5c2e2eb5643a",
+      "name": "dag23",
+      "object_hex": "7f454c4602010100000000000000000001003e000100000000000000000000000000000000000000180100000000000000000000400000000000400007000500490faff9b8000000804989fa4929c24829f74901fa490fafca4901ca4c89d0480fafc24901c2b8ffffff7f4c0fafd04929f2490fafd24901d24c89d04883c081c30000000000000000000000000000000000000000000000000000000000000000000000030001000000000000000000000000000000000001000000120001000000000000000000410000000000000000646167323300002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000410000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000088000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000880000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000d0000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000d7000000000000003c000000000000000000000000000000010000000000000000000000000000002c000000010000000000000000000000000000000000000013010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(declare-const a5 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a5))) (let ((_let_2 (bvadd (bvsub _let_1 #b0000000000000000000000000000000010000000000000000000000000000000) (bvsub _let_1 a1)))) (let ((_let_3 (bvadd _let_2 (bvmul a3 _let_2)))) (let ((_let_4 (bvsub (bvmul (bvadd _let_3 (bvmul _let_3 a2)) #b0000000000000000000000000000000001111111111111111111111111111111) a1))) (let ((_let_5 (bvadd (bvadd _let_2 #b0000000000000000000000000000000000000000000000000000000000000000) (bvmul _let_2 a3)))) (let ((_let_6 (bvadd (bvmul _let_5 #b0000000000000000000000000000000000000000000000000000000000000001) (bvmul _let_5 a2)))) (let ((_let_7 (bvsub (bvmul _let_6 #b0000000000000000000000000000000010000000000000000000000000000000) (bvadd _let_6 a1)))) (distinct (bvadd (bvsub _let_7 #b0000000000000000000000000000000000000000000000000000000001111111) (bvmul _let_7 a2)) (bvadd (bvadd _let_4 (bvmul a2 _let_4)) #b1111111111111111111111111111111111111111111111111111111110000001))))))))))\n(check-sat)\n",
+        "smt2_sha256": "2f422d523843185f6a2b5c933009d44b384cc686388b2de67cba0d518d9e25cd",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 6,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "9cd8ba0ab5439b5d81116bf4c972ba7bd7d085e574c9b04b4fa67da3a016b490",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "d7b48eac8a66b334a2135bd33916f7a8869a1b32138b1a60611b5c2e2eb5643a",
+        "entry": "dag23",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag23",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "be422805884fcb37819117d0eba16205438fad929eee6507c3befce56e1ebf70",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "bae02abab568e290c05e6f6c04b3ecea05170800ae6e1ef5b69794ed4f8620b5",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "95648a4401b8e3dff00e241435b6659b098746aacf405478285034762bdce1b1",
+          "relocations": []
+        },
+        "instructions": [
+          "imul rdi,r9",
+          "mov eax,0x80000000",
+          "mov r10,rdi",
+          "sub r10,rax",
+          "sub rdi,rsi",
+          "add r10,rdi",
+          "imul rcx,r10",
+          "add r10,rcx",
+          "mov rax,r10",
+          "imul rax,rdx",
+          "add r10,rax",
+          "mov eax,0x7fffffff",
+          "imul r10,rax",
+          "sub r10,rsi",
+          "imul rdx,r10",
+          "add r10,rdx",
+          "mov rax,r10",
+          "add rax,0xffffffffffffff81",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 65
+      },
+      "plan": {
+        "core_sha256": "cb8e20233710fa411bdb50cc83245a8d2810f5239992dfe19777398fc65dfb2e",
+        "function": "dag23",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdi",
+            "value": "p"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "rax",
+            "value": "c"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "lo"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdi",
+            "value": "hi"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "z"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rcx",
+            "value": "x"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "y"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "t"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "k"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "rax",
+            "value": "s"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "u"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "v"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rdx",
+            "value": "w"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "r"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "neg"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 60,
+      "reference_bytes": {
+        "cpp": 60,
+        "rust": 58
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v9 dag23\nfn dag23(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64,x5:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  p:u64 = int.mul.wrap(x0,x5)\n  c:u64 = const 2147483648\n  lo:u64 = int.sub.wrap(p,c)\n  hi:u64 = int.sub.wrap(p,x1)\n  z:u64 = int.add.wrap(lo,hi)\n  x:u64 = int.mul.wrap(z,x3)\n  y:u64 = int.add.wrap(z,x)\n  t:u64 = int.mul.wrap(y,x2)\n  k:u64 = int.add.wrap(y,t)\n  s:u64 = const 2147483647\n  u:u64 = int.mul.wrap(k,s)\n  v:u64 = int.sub.wrap(u,x1)\n  w:u64 = int.mul.wrap(v,x2)\n  r:u64 = int.add.wrap(v,w)\n  neg:u64 = const 18446744073709551489\n  result:u64 = int.add.wrap(r,neg)\n  ret(result)\nend\n",
+      "text_bytes": 65
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 720,
+        "peak_live_registers": 6,
+        "plan_sha256": "2bfed58c068f59852b68f49f751cf6305ff3538baa16287931d5c92f444287a8",
+        "proof": {
+          "arguments": 2,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "56864cb56f6d16d1ba62cfd5ba384b64df35938da1b140e138f21ad7ce15f885",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "e93886760188dac1bc821fe19c528ec6170c8a658a55e40c2c373fdc9a6479b8",
+          "entry": "dag25",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag25",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "896326507adeac17cf6a4033d9dcca471071eda28aacb7348b625aa30f2379a6",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "59501e282572f74ab3ac61517e1023f45b63d512b4de184aa5551151d3f66d78",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "765a625958533a9f6b60aaad101bf4f9c365d1e07acf06fc78b7bf9f165cff83",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rdi",
+            "imul rax,rsi",
+            "mov r10,rdi",
+            "add r10,0x1",
+            "mov r11,rdi",
+            "add r11,0xffffffffffffff80",
+            "mov edx,0x7f",
+            "imul r11,rdx",
+            "imul r10,rax",
+            "mov rax,r10",
+            "add rax,0x80",
+            "sub r10,rdi",
+            "add r10,0x1",
+            "imul rax,r10",
+            "imul rax,r11",
+            "add rax,rsi",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 63
+        },
+        "text_hex": "4889f8480fafc64989fa4983c2014989fb4983c380ba7f0000004c0fafda4c0fafd04c89d04881c0800000004929fa4983c201490fafc2490fafc34801f0c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul (bvadd a0 #b0000000000000000000000000000000000000000000000000000000000000001) (bvmul a0 a1)))) (let ((_let_2 (bvadd (bvmul (bvmul (bvadd _let_1 #b0000000000000000000000000000000000000000000000000000000010000000) (bvadd (bvsub _let_1 a0) #b0000000000000000000000000000000000000000000000000000000000000001)) (bvmul (bvadd a0 #b1111111111111111111111111111111111111111111111111111111110000000) #b0000000000000000000000000000000000000000000000000000000001111111)) a1))) (distinct _let_2 _let_2))))\n(check-sat)\n",
+        "smt2_sha256": "dec2145d9c711d9fe8005aa0cef118aa09b8faca0695eac9544a0495db46e71e",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "e93886760188dac1bc821fe19c528ec6170c8a658a55e40c2c373fdc9a6479b8",
+      "image_zlib_base64": "eNrtm79LHFEQx2fX0/NHcUZSKEK00CJF1iMgCEKM+GsXTkErU8nGu3gWd8K5glZesLr/xO56K/FALK2tbNKniYiC+nZ3JvfucZtEEILw/cDed+e9mX03b14573Aht2hbFgkd9ImaFtFn1uOsPjZFafXbR72Rb4qSmbFblfpjCeM6NdvUGWpVPS5ab5THTTXR4rpCtwl2N/SaWlXi7GfGdbOu/gjyXfTvSPprKi71jPUsTW3NFmRM8rfYRfyGqkuZP/2v0G8grJRRF8r7Wx8nCQAAAAAAAADAK8Gt3bqZ+rlXu/OOziyvdu8dNaonh2oml6lfqecyV7t0v59W1Yj3PnbK1M/U03Ctnw1sIAAAAAAAAAAAAAAAAAAAAAAAgFeB9LZfcMP0r4fHnVCv2e7k+Snub5ee7262e9lOs/axDrK+E3/W+8f4+9Z/zjvuGU//7jsXwnza9oNvzH9ZmV325qQx3Nk9KAX+V6VBJdaivG2V95yiv1skJ39QVm6xBhVygsJ+QE6huPGt4pcK0bhf2t58gXxGuFa2UU/RtzzeYdRD6j+snhtVG4mX+ouOJcQL41x72zgfolltPUuLl3Pygb9tG+dNNN2mfjqT1LwDEJFw38KcFqapeccgYtRQAzP/BV5b9ifpXkPKiO/X8rHbLcQb57LZw37m/vVoa+u42fb5mvv3JiF+neNX/hL/BDbAZtY=",
+      "initial_core": "acad78f986c10712a5e372af700b5669ebed997e1ab8ddad5ad31e30a21edda7",
+      "name": "dag25",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000001001000000000000000000004000000000004000070005004889f8480fafc64989fa4983c2014989fb4983c380ba7f0000004c0fafda4c0fafd04c89d04881c0800000004929fa4983c201490fafc2490fafc34801f0c300000000000000000000000000000000000000000000000000000000000300010000000000000000000000000000000000010000001200010000000000000000003f0000000000000000646167323500002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000003f0000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000080000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000800000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000c8000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000cf000000000000003c000000000000000000000000000000010000000000000000000000000000002c00000001000000000000000000000000000000000000000b010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a1))) (let ((_let_2 (bvmul (bvadd a0 #b0000000000000000000000000000000000000000000000000000000000000001) _let_1))) (let ((_let_3 (bvadd (bvsub _let_1 #b1111111111111111111111111111111111111111111111111111111111111111) (bvmul _let_1 a0)))) (let ((_let_4 (bvmul (bvadd _let_3 #b0000000000000000000000000000000000000000000000000000000001111111) (bvsub _let_3 a0)))) (let ((_let_5 (bvsub (bvmul _let_4 #b0000000000000000000000000000000000000000000000000000000010000000) (bvmul _let_4 a0)))) (distinct (bvadd (bvmul _let_5 #b1111111111111111111111111111111111111111111111111111111110000000) (bvadd _let_5 a1)) (bvadd (bvmul (bvmul (bvadd _let_2 #b0000000000000000000000000000000000000000000000000000000010000000) (bvadd (bvsub _let_2 a0) #b0000000000000000000000000000000000000000000000000000000000000001)) (bvmul (bvadd a0 #b1111111111111111111111111111111111111111111111111111111110000000) #b0000000000000000000000000000000000000000000000000000000001111111)) a1))))))))\n(check-sat)\n",
+        "smt2_sha256": "d4c31223450e39101fe6e110d6358f3cf77e26ed0919b8d217a16b73c3907213",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 2,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "f4b52873c414d7e41e5b40933ce883e6de5b9da94ea1cd470ff4b2d9b10d77f2",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "acad78f986c10712a5e372af700b5669ebed997e1ab8ddad5ad31e30a21edda7",
+        "entry": "dag25",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag25",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "896326507adeac17cf6a4033d9dcca471071eda28aacb7348b625aa30f2379a6",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "59501e282572f74ab3ac61517e1023f45b63d512b4de184aa5551151d3f66d78",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "765a625958533a9f6b60aaad101bf4f9c365d1e07acf06fc78b7bf9f165cff83",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rdi",
+          "imul rax,rsi",
+          "mov r10,rdi",
+          "add r10,0x1",
+          "mov r11,rdi",
+          "add r11,0xffffffffffffff80",
+          "mov edx,0x7f",
+          "imul r11,rdx",
+          "imul r10,rax",
+          "mov rax,r10",
+          "add rax,0x80",
+          "sub r10,rdi",
+          "add r10,0x1",
+          "imul rax,r10",
+          "imul rax,r11",
+          "add rax,rsi",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 63
+      },
+      "plan": {
+        "core_sha256": "e93886760188dac1bc821fe19c528ec6170c8a658a55e40c2c373fdc9a6479b8",
+        "function": "dag25",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "root"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k1"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "r10",
+            "value": "inc"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k2"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "r11",
+            "value": "dec"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "rdx",
+            "value": "k3"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r11",
+            "value": "scale"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "base"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k5"
+          },
+          {
+            "form": "imm32",
+            "swap": false,
+            "target": "rax",
+            "value": "left"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r10",
+            "value": "diff"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k7"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "r10",
+            "value": "right"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "both"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "value"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 65,
+      "reference_bytes": {
+        "cpp": 56,
+        "rust": 61
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v8 dag25\nfn dag25(x0:u64,x1:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  root:u64 = int.mul.wrap(x0,x1)\n  k1:u64 = const 1\n  inc:u64 = int.add.wrap(x0,k1)\n  k2:u64 = const 18446744073709551488\n  dec:u64 = int.add.wrap(x0,k2)\n  k3:u64 = const 127\n  scale:u64 = int.mul.wrap(dec,k3)\n  base:u64 = int.mul.wrap(inc,root)\n  k5:u64 = const 128\n  left:u64 = int.add.wrap(base,k5)\n  diff:u64 = int.sub.wrap(base,x0)\n  k7:u64 = const 1\n  right:u64 = int.add.wrap(diff,k7)\n  both:u64 = int.mul.wrap(left,right)\n  value:u64 = int.mul.wrap(both,scale)\n  result:u64 = int.add.wrap(value,x1)\n  ret(result)\nend\n",
+      "text_bytes": 63
+    },
+    {
+      "assessment": {
+        "image_bytes": 13160,
+        "object_bytes": 736,
+        "peak_live_registers": 7,
+        "plan_sha256": "9b6d720f1edc031d5a1c1071dfc34b97d767a1e4eb5ea9d6f4464b3d3a40c679",
+        "proof": {
+          "arguments": 3,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "35237be910fdf9b0905f7c83ccfcc329e88a40a622d39f7736654b032b13e700",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "669cd47b287eb4f359ce78f246a83b517b6ec2206f50795f1538468aadfde968",
+          "entry": "dag26",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "dag26",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "583d8d02d4184ab56d3bbd44c82fbf81c77abc2058e0ad12f1692ec4d902550d",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "b7b1daafc6e3419feb2be1a4c1e670d5ace37a7647f8c18432f12b4b88d3b8ba",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "928ebc1e3790f7657e9fa36fc881f9f0ba6fc2eb5e63eae631686db8816c4097",
+            "relocations": []
+          },
+          "instructions": [
+            "mov rax,rdi",
+            "imul rax,rdx",
+            "mov r10d,0xffffffff",
+            "mov r11d,0x80000000",
+            "mov rcx,rax",
+            "sub rcx,rdi",
+            "add rax,r10",
+            "imul rax,rcx",
+            "mov rcx,rax",
+            "imul rcx,rdx",
+            "imul rax,r10",
+            "add rax,rcx",
+            "add rdx,rax",
+            "add rax,rdx",
+            "imul rdi,rax",
+            "add rax,r11",
+            "add rax,rdi",
+            "imul rsi,rax",
+            "add rax,0xffffffffffffff7f",
+            "add rax,rsi",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 77
+        },
+        "text_hex": "4889f8480fafc241baffffffff41bb000000804889c14829f94c01d0480fafc14889c1480fafca490fafc24801c84801c24801d0480faff84c01d84801f8480faff04881c07fffffff4801f0c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a2))) (let ((_let_2 (bvmul (bvadd _let_1 #b0000000000000000000000000000000011111111111111111111111111111111) (bvsub _let_1 a0)))) (let ((_let_3 (bvadd (bvmul _let_2 #b0000000000000000000000000000000011111111111111111111111111111111) (bvmul _let_2 a2)))) (let ((_let_4 (bvadd _let_3 (bvadd a2 _let_3)))) (let ((_let_5 (bvadd (bvadd _let_4 #b0000000000000000000000000000000010000000000000000000000000000000) (bvmul a0 _let_4)))) (let ((_let_6 (bvadd _let_3 (bvadd _let_3 a2)))) (let ((_let_7 (bvadd (bvadd _let_6 #b0000000000000000000000000000000010000000000000000000000000000000) (bvmul _let_6 a0)))) (distinct (bvadd (bvadd _let_7 #b1111111111111111111111111111111111111111111111111111111101111111) (bvmul _let_7 a1)) (bvadd (bvadd _let_5 #b1111111111111111111111111111111111111111111111111111111101111111) (bvmul a1 _let_5)))))))))))\n(check-sat)\n",
+        "smt2_sha256": "6ced16c672e335464b47a23310e79e0ce0f407f6b9907e89e9c03c44d59ca0eb",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "669cd47b287eb4f359ce78f246a83b517b6ec2206f50795f1538468aadfde968",
+      "image_zlib_base64": "eNrtm79PFEEUx98sB8eP4sBQSEyUQgsL1wsJhoQEvCA6JAeJVlqRlTs4isPkWBOogJL/xI5eGtCGUFFa0tjTaDAmnjO773Fzk1uBhERNvp/k7nvv7fvu3Ju35ezWbPl5oBQJXTRFrYjoKeuHopuboLz5HqD+pDZH2UwH7UqDqVhftxP7Ok/t6vqS9UY576uP4+uxZY+53NNTalfxBdf09bK+/BpXeujqSPuvjC93jfWUo4ETC5KT/lWauvCMbL8o/Ol/2ZpbdlLeXKgSrYw9IQAAAAAAAAAA/wl691wX9j6VPjYNpX2T2da7h/rhj7I6MRcObVDYO54zNVodaWW+bf68rL5oZa1neudgy3i1OvuM7QQAAAAAAAAAAAAAAAAAAAAAAPCPImfbj/hg9bdfzXdWTznu5usTfKpaznz3ctzPcZ51gPU2612pZ/3ZTO+v/nLf6Znx/MW5c8H20/E8+OKzNwul+bkZORgerm/W4+it0biRak1+ray9D2vReo3CyuaaKUs1blAYVzdiCqu1xeVGVK8m+ai+unQD/dzjWQXePEWHOd/lzUPmf8d8vpvZiF/mL3o/wy884NkH3vMhWnTWU45fnpNHfO/Ae95E8x3m5zJOrXcAEjLet/AvC5PUescgYdRTD7//WV5b9ifrvYac5x90+gk6LcQbpzns4zp///qctV10sXO//v4NZfhfs3/hEv9vJ5xwww==",
+      "initial_core": "6d9c813ea65a7ef2464015e1cdf134687175dbfee39d09564c5cf7c81a3f2b54",
+      "name": "dag26",
+      "object_hex": "7f454c4602010100000000000000000001003e0001000000000000000000000000000000000000002001000000000000000000004000000000004000070005004889f8480fafc241baffffffff41bb000000804889c14829f94c01d0480fafc14889c1480fafca490fafc24801c84801c24801d0480faff84c01d84801f8480faff04881c07fffffff4801f0c3000000000000000000000000000000000000000000000000000000000000000300010000000000000000000000000000000000010000001200010000000000000000004d0000000000000000646167323600002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000010000000600000000000000000000000000000040000000000000004d0000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000090000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000900000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000d8000000000000000700000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000df000000000000003c000000000000000000000000000000010000000000000000000000000000002c00000001000000000000000000000000000000000000001b010000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul a0 a2))) (let ((_let_2 (bvmul (bvadd _let_1 #b0000000000000000000000000000000011111111111111111111111111111111) (bvsub _let_1 a0)))) (let ((_let_3 (bvadd (bvmul _let_2 #b0000000000000000000000000000000011111111111111111111111111111111) (bvmul _let_2 a2)))) (let ((_let_4 (bvadd _let_3 (bvadd a2 _let_3)))) (let ((_let_5 (bvadd (bvadd _let_4 #b0000000000000000000000000000000010000000000000000000000000000000) (bvmul a0 _let_4)))) (let ((_let_6 (bvadd (bvsub _let_3 #b0000000000000000000000000000000000000000000000000000000000000000) (bvadd _let_3 a2)))) (let ((_let_7 (bvadd (bvadd _let_6 #b0000000000000000000000000000000010000000000000000000000000000000) (bvmul _let_6 a0)))) (distinct (bvadd (bvadd _let_7 #b1111111111111111111111111111111111111111111111111111111101111111) (bvmul _let_7 a1)) (bvadd (bvadd _let_5 #b1111111111111111111111111111111111111111111111111111111101111111) (bvmul a1 _let_5)))))))))))\n(check-sat)\n",
+        "smt2_sha256": "946c75290819531e262741797c8273aa503f8beeb43eb5e3b397b2cfa9cbb635",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 3,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "35237be910fdf9b0905f7c83ccfcc329e88a40a622d39f7736654b032b13e700",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "6d9c813ea65a7ef2464015e1cdf134687175dbfee39d09564c5cf7c81a3f2b54",
+        "entry": "dag26",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "dag26",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "583d8d02d4184ab56d3bbd44c82fbf81c77abc2058e0ad12f1692ec4d902550d",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "b7b1daafc6e3419feb2be1a4c1e670d5ace37a7647f8c18432f12b4b88d3b8ba",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "928ebc1e3790f7657e9fa36fc881f9f0ba6fc2eb5e63eae631686db8816c4097",
+          "relocations": []
+        },
+        "instructions": [
+          "mov rax,rdi",
+          "imul rax,rdx",
+          "mov r10d,0xffffffff",
+          "mov r11d,0x80000000",
+          "mov rcx,rax",
+          "sub rcx,rdi",
+          "add rax,r10",
+          "imul rax,rcx",
+          "mov rcx,rax",
+          "imul rcx,rdx",
+          "imul rax,r10",
+          "add rax,rcx",
+          "add rdx,rax",
+          "add rax,rdx",
+          "imul rdi,rax",
+          "add rax,r11",
+          "add rax,rdi",
+          "imul rsi,rax",
+          "add rax,0xffffffffffffff7f",
+          "add rax,rsi",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 77
+      },
+      "plan": {
+        "core_sha256": "669cd47b287eb4f359ce78f246a83b517b6ec2206f50795f1538468aadfde968",
+        "function": "dag26",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v0"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "r10",
+            "value": "v1"
+          },
+          {
+            "form": "mov32",
+            "swap": false,
+            "target": "r11",
+            "value": "v10"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "v14"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rcx",
+            "value": "v3"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v2"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v4"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rcx",
+            "value": "v6"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v5"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v7"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rdx",
+            "value": "v8"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v9"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rdi",
+            "value": "v12"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v11"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v13"
+          },
+          {
+            "form": "reg",
+            "swap": true,
+            "target": "rsi",
+            "value": "v16"
+          },
+          {
+            "form": "imm32",
+            "swap": false,
+            "target": "rax",
+            "value": "v15"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "v17"
+          }
+        ]
+      },
+      "prior_bytes": 76,
+      "reference_bytes": {
+        "cpp": 68,
+        "rust": 72
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v8 dag26\nfn dag26(x0:u64,x1:u64,x2:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  v0:u64 = int.mul.wrap(x0,x2)\n  v1:u64 = const 4294967295\n  v10:u64 = const 2147483648\n  v14:u64 = const 18446744073709551487\n  v3:u64 = int.sub.wrap(v0,x0)\n  v2:u64 = int.add.wrap(v0,v1)\n  v4:u64 = int.mul.wrap(v2,v3)\n  v6:u64 = int.mul.wrap(v4,x2)\n  v5:u64 = int.mul.wrap(v4,v1)\n  v7:u64 = int.add.wrap(v5,v6)\n  v8:u64 = int.add.wrap(v7,x2)\n  v9:u64 = int.add.wrap(v7,v8)\n  v12:u64 = int.mul.wrap(v9,x0)\n  v11:u64 = int.add.wrap(v9,v10)\n  v13:u64 = int.add.wrap(v11,v12)\n  v16:u64 = int.mul.wrap(v13,x1)\n  v15:u64 = int.add.wrap(v13,v14)\n  v17:u64 = int.add.wrap(v15,v16)\n  ret(v17)\nend\n",
+      "text_bytes": 77
+    },
+    {
+      "assessment": {
+        "image_bytes": 13168,
+        "object_bytes": 696,
+        "peak_live_registers": 7,
+        "plan_sha256": "9059307d643ce088342994a7d8b45b89fd136dacebf6edf04a6fa781deba0415",
+        "proof": {
+          "arguments": 6,
+          "checks": [
+            {
+              "name": "caller_contract_nonvacuous",
+              "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+              "result": "sat"
+            },
+            {
+              "name": "machine_memory_access_bounds",
+              "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+              "result": "unsat"
+            },
+            {
+              "name": "sysv_stack_alignment_and_preservation",
+              "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+              "result": "unsat"
+            },
+            {
+              "name": "all_inputs_reach_a_terminal_model_outcome",
+              "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+              "result": "unsat"
+            },
+            {
+              "name": "core_to_final_image_return_abort_and_caller_bytes",
+              "query_sha256": "67423f24e4aaa71e97c9be3d27190d3a875ac821cfe69647c26b4093f2ca5f8d",
+              "result": "unsat"
+            }
+          ],
+          "core_sha256": "ef10873a104ff1f0eb3b5d072463e3322908e62cb2332014636e3c5b7be580cb",
+          "entry": "reschedule",
+          "executed": false,
+          "image_binding": {
+            "dynamic_binding": "NOW",
+            "dynamic_imports": [],
+            "effective_relro_vaddr": [
+              8192,
+              12288
+            ],
+            "entry_offset": 0,
+            "entry_symbol": "reschedule",
+            "external_semantics": "no imported calls or loader hooks",
+            "final_image_sha256": "797f9f6048f46d517c1777ebb5331bb792a85b6f12680f051c4b6dd22082ab1c",
+            "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+            "linked_text_file_offset": 4096,
+            "linked_text_sha256": "ad5cf2861336395a23a4e8845be04bc6f34bdc2247030eb995cf111a21ce1b89",
+            "linked_text_vaddr": 4096,
+            "object_sha256": "c7bbb9fd9eb65ab562ddc48fef47edfd7e20523ec8871180fbbd918da91ce98f",
+            "relocations": []
+          },
+          "instructions": [
+            "add rdi,rdx",
+            "sub rdx,r8",
+            "mov rax,rdi",
+            "add rax,0x1",
+            "add rdx,0x1",
+            "imul rax,rsi",
+            "imul rdx,rcx",
+            "add r8,r9",
+            "add r8,rdi",
+            "add rax,rdx",
+            "add rax,r8",
+            "ret"
+          ],
+          "release_qualified": false,
+          "runtime_authority": false,
+          "schema": "hia.external.u64-register-proof.v1",
+          "solver": "4.15.4",
+          "stack_frame_bytes": 0,
+          "text_bytes": 38
+        },
+        "text_hex": "4801d74c29c24889f84883c0014883c201480fafc6480fafd14d01c84901f84801d04c01c0c3"
+      },
+      "candidate_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(declare-const a5 (_ BitVec 64))\n(assert (let ((_let_1 (bvadd a0 a2))) (let ((_let_2 (bvadd (bvadd (bvmul (bvadd _let_1 #b0000000000000000000000000000000000000000000000000000000000000001) a1) (bvmul (bvadd (bvsub a2 a4) #b0000000000000000000000000000000000000000000000000000000000000001) a3)) (bvadd (bvadd a4 a5) _let_1)))) (distinct _let_2 _let_2))))\n(check-sat)\n",
+        "smt2_sha256": "0011b52db3dc137cc9d4ba63e5a5ab567b895b0f6d87c3c2cdfcf88ac2ec54b7",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "candidate_core": "ef10873a104ff1f0eb3b5d072463e3322908e62cb2332014636e3c5b7be580cb",
+      "image_zlib_base64": "eNrtm88rRFEUx899xm/lR5RSWKAsPDailMiP3tRQ7CykYR5PmVEzT7GysPLX8CeI0ixZ2dr4E0gpvDfvHO7c5vlRCvX91Mx3znnnvDvnnrs893AuNW8pRUIVTdK7RTTFejqi+8apNvhupIZSbILimbXKlVoiCfOqNdvUASpXPa+0Xi/7TTXR8mrCsGEON/SWylXyrG/m1bEu3fmZGvo6Uv5ykJf4xnpKU0uzBfFJ/YHjbadCX3KsePPR/wpj2sJOGX2hvFvY8NzM3o5LAAAAAAAAAAD+Po66SQ2eO8ePztGZco7OldN8chl8rhdUMakeHXWVUmcX2CcAAAAAAAAAAAAAAAAAAAAAAAD/G5ltL/Jg9f3zy26ot2xX8/Nxnm+Xme86thvYbmJtZO1k7ZZ41qeX6P3ql+uOZsZr3+bOhbCeivPga7Mri9MLyZmywXC7cJD10+uB+vlIPfm1lduzvXTBIztzkAvCIvXzZPvuvk+2661t5tNZt+RPZ7c3fqauHu6ZZfRVtJ39VUZf5Bx0BZ+HoEeSL+dAtC8mX+jnM2AZ50R0RFtPaflyXob43ZZx7kSbKvRRZ5S0uwAhMfcuzMfCBL3fNSjRa6iBWf8cry37E3e/IWHkt2j1WJUW4o1z2KznOHP/6rW1dRzO7/hk/1pj8lc5f/GT/Fe8aWEU",
+      "initial_core": "89e7e031760e52615f1fa153dbfdcaf43a973336e476f54e08ce25cfe0f2a8fa",
+      "name": "reschedule",
+      "object_hex": "7f454c4602010100000000000000000001003e000100000000000000000000000000000000000000f800000000000000000000004000000000004000070005004801d74c29c24889f84883c0014883c201480fafc6480fafd14d01c84901f84801d04c01c0c300000000000000000000000000000000000000000000000000000000000003000100000000000000000000000000000000000100000012000100000000000000000026000000000000000072657363686564756c6500002e74657874002e72656c612e74657874002e73796d746162002e737472746162002e7368737472746162002e6e6f74652e474e552d737461636b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000001000000060000000000000000000000000000004000000000000000260000000000000000000000000000001000000000000000000000000000000007000000040000000000000000000000000000000000000068000000000000000000000000000000030000000100000008000000000000001800000000000000120000000200000000000000000000000000000000000000680000000000000048000000000000000400000002000000080000000000000018000000000000001a0000000300000000000000000000000000000000000000b0000000000000000c00000000000000000000000000000001000000000000000000000000000000220000000300000000000000000000000000000000000000bc000000000000003c000000000000000000000000000000010000000000000000000000000000002c0000000100000000000000000000000000000000000000f8000000000000000000000000000000000000000000000001000000000000000000000000000000",
+      "original_check": {
+        "cvc5_direct": "unsat",
+        "cvc5_text": "unsat",
+        "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(declare-const a1 (_ BitVec 64))\n(declare-const a2 (_ BitVec 64))\n(declare-const a3 (_ BitVec 64))\n(declare-const a4 (_ BitVec 64))\n(declare-const a5 (_ BitVec 64))\n(assert (let ((_let_1 (bvadd a0 a2))) (distinct (bvadd (bvadd (bvadd (bvadd (bvadd (bvadd (bvadd (bvadd (bvmul a0 a1) (bvmul a1 a2)) (bvsub (bvmul a2 a3) (bvmul a3 a4))) a0) a1) a2) a3) a4) a5) (bvadd (bvadd (bvmul (bvadd _let_1 #b0000000000000000000000000000000000000000000000000000000000000001) a1) (bvmul (bvadd (bvsub a2 a4) #b0000000000000000000000000000000000000000000000000000000000000001) a3)) (bvadd (bvadd a4 a5) _let_1)))))\n(check-sat)\n",
+        "smt2_sha256": "1b39e371dfd9f3e81678b22c553cc2893637893ea1e3e10eb43af277cbd98963",
+        "source_and_machine_ast_equal_to_query": true,
+        "z3_text": "unsat"
+      },
+      "original_proof": {
+        "arguments": 6,
+        "checks": [
+          {
+            "name": "caller_contract_nonvacuous",
+            "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+            "result": "sat"
+          },
+          {
+            "name": "machine_memory_access_bounds",
+            "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+            "result": "unsat"
+          },
+          {
+            "name": "sysv_stack_alignment_and_preservation",
+            "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+            "result": "unsat"
+          },
+          {
+            "name": "all_inputs_reach_a_terminal_model_outcome",
+            "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+            "result": "unsat"
+          },
+          {
+            "name": "core_to_final_image_return_abort_and_caller_bytes",
+            "query_sha256": "f237b219855a32decccefddb792a51242330c899fa93629166c2293baf1d306f",
+            "result": "unsat"
+          }
+        ],
+        "core_sha256": "89e7e031760e52615f1fa153dbfdcaf43a973336e476f54e08ce25cfe0f2a8fa",
+        "entry": "reschedule",
+        "executed": false,
+        "image_binding": {
+          "dynamic_binding": "NOW",
+          "dynamic_imports": [],
+          "effective_relro_vaddr": [
+            8192,
+            12288
+          ],
+          "entry_offset": 0,
+          "entry_symbol": "reschedule",
+          "external_semantics": "no imported calls or loader hooks",
+          "final_image_sha256": "797f9f6048f46d517c1777ebb5331bb792a85b6f12680f051c4b6dd22082ab1c",
+          "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+          "linked_text_file_offset": 4096,
+          "linked_text_sha256": "ad5cf2861336395a23a4e8845be04bc6f34bdc2247030eb995cf111a21ce1b89",
+          "linked_text_vaddr": 4096,
+          "object_sha256": "c7bbb9fd9eb65ab562ddc48fef47edfd7e20523ec8871180fbbd918da91ce98f",
+          "relocations": []
+        },
+        "instructions": [
+          "add rdi,rdx",
+          "sub rdx,r8",
+          "mov rax,rdi",
+          "add rax,0x1",
+          "add rdx,0x1",
+          "imul rax,rsi",
+          "imul rdx,rcx",
+          "add r8,r9",
+          "add r8,rdi",
+          "add rax,rdx",
+          "add rax,r8",
+          "ret"
+        ],
+        "release_qualified": false,
+        "runtime_authority": false,
+        "schema": "hia.external.u64-register-proof.v1",
+        "solver": "4.15.4",
+        "stack_frame_bytes": 0,
+        "text_bytes": 38
+      },
+      "plan": {
+        "core_sha256": "ef10873a104ff1f0eb3b5d072463e3322908e62cb2332014636e3c5b7be580cb",
+        "function": "reschedule",
+        "return_from": "rax",
+        "schema": "hia.external.u64-register-plan.v1",
+        "steps": [
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdi",
+            "value": "left"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdx",
+            "value": "right"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k2"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rax",
+            "value": "a"
+          },
+          {
+            "form": "literal",
+            "swap": false,
+            "target": null,
+            "value": "k3"
+          },
+          {
+            "form": "imm8",
+            "swap": false,
+            "target": "rdx",
+            "value": "b"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "p"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rdx",
+            "value": "q"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r8",
+            "value": "base"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "r8",
+            "value": "total"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "pair"
+          },
+          {
+            "form": "reg",
+            "swap": false,
+            "target": "rax",
+            "value": "result"
+          }
+        ]
+      },
+      "prior_bytes": 47,
+      "reference_bytes": {
+        "cpp": 40,
+        "rust": 34
+      },
+      "source": "hia-asm.v2 hepta.hia.program.v8 reschedule\nfn reschedule(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64,x5:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  left:u64 = int.add.wrap(x0,x2)\n  right:u64 = int.sub.wrap(x2,x4)\n  k2:u64 = const 1\n  a:u64 = int.add.wrap(left,k2)\n  k3:u64 = const 1\n  b:u64 = int.add.wrap(right,k3)\n  p:u64 = int.mul.wrap(a,x1)\n  q:u64 = int.mul.wrap(b,x3)\n  base:u64 = int.add.wrap(x4,x5)\n  total:u64 = int.add.wrap(base,left)\n  pair:u64 = int.add.wrap(p,q)\n  result:u64 = int.add.wrap(pair,total)\n  ret(result)\nend\n",
+      "text_bytes": 38
+    }
+  ],
+  "checkout": {
+    "file_inventory_sha256": "4b4794a1a47d2d194e06fab7ba9886c75480186ab8f6b02560a53da56af6127b",
+    "files": 4564,
+    "head": "3f622aba742181d329ff87e59e1868bad097c658",
+    "tree": "23a07778528b1cc5f78b0940c1c3b2f848bc3617"
+  },
+  "executed": false,
+  "prior": "102ac8db48045565d0b8512f4b9600ae3a743f296c4cbe9c72762dfcd27b699f",
+  "runtime_authority": false,
+  "schema": "hia.scalar-factor.v1",
+  "tools": {
+    "cvc5": "1.3.1",
+    "cvc5_binding_sha256": "a23313d86a6fbfd2929f436e14217d8cd26aaf4f4203313cfaeb63f573074fc6",
+    "frozen_dependencies": {
+      "scalar-compare/arithmetic.py": "6cb2a4532f6a02a25cbeddfdae56bfe9c6f47718bb86d5ce31200c599c3559be",
+      "scalar-compare/comparison.json": "bb545accdc9c5d525319a3eb15b7fed1fc9d32bf1374ed79849f68d0f8ed42ce",
+      "scalar-compare/machine.py": "985d120aca6f5101c0978220fd3fc6b3439cbbd1ffa62a4c3932a93d2341e754",
+      "scalar-compare/references.py": "b739e230e8d11bf30c6b24d4e437aef1f54efbfc40376ff8e7c562e808c088f5",
+      "scalar-general/allocate.py": "c0478d5cd23b5d74a4d2efa3f10e6568fc2432bb4d80929a4166b563d94b15d0",
+      "scalar-general/campaign.json": "03e60ac1a8361910850557dbbcacb89f98438e2769e1b5fb7e9d2dac91b901be",
+      "scalar-general/crosscheck.py": "b0b335a456f45cccb3becba6b4374600061ae68af7dd6a7c5f5931d5da953a8e",
+      "scalar-general/prove.py": "1ac94abefa7f1c3cd38ce1df4ac5db65e71bf229ee89971ee2946c3b10d46a72",
+      "scalar-general/scalar.py": "34a67cf5a4e8eef2bde1f1d8a5a24242c523b39f239c68a954b1b89f26a1896a"
+    },
+    "primary": {
+      "ld": {
+        "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "version": "GNU ld (GNU Binutils for Debian) 2.44"
+      },
+      "objdump": {
+        "sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+        "version": "GNU objdump (GNU Binutils for Debian) 2.44"
+      },
+      "solver": {
+        "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+        "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+        "name": "Z3",
+        "version": "4.15.4"
+      },
+      "sources": {
+        "allocate.py": "c0478d5cd23b5d74a4d2efa3f10e6568fc2432bb4d80929a4166b563d94b15d0",
+        "campaign.py": "38fd2ec3a7fdb68f93a836cf772c765d0417de3fbe3c90832dc56273fa12e12f",
+        "fixtures.py": "0b93fa581e69edf038a1d4fda0d1df361bd9cbf8c24dbf7fe1ea0bee472388b7",
+        "prove.py": "1ac94abefa7f1c3cd38ce1df4ac5db65e71bf229ee89971ee2946c3b10d46a72",
+        "scalar.py": "34a67cf5a4e8eef2bde1f1d8a5a24242c523b39f239c68a954b1b89f26a1896a"
+      }
+    },
+    "sources": {
+      "held.json": "30e73558861a9302b0504ccac0c177cb1e2393bbe091b02e958924042a26ea20",
+      "rewrite.py": "1e305632344d23e082053d8bd560b52067f3ca8f5fea90f34578a1c8650653d5",
+      "simplify.py": "0904125a297b3f4c053688d1f82350de035457660b93c5c35ef80611799a713d"
+    }
+  }
+}

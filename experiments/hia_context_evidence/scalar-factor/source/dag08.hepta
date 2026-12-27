@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v9 dag08
+fn dag08(x0:u64,x1:u64,x2:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  square:u64 = int.mul.wrap(x0,x0)
+  k1:u64 = const 18446744073709535232
+  offset:u64 = int.add.wrap(square,k1)
+  k2:u64 = const 18446744071562067970
+  weighted:u64 = int.mul.wrap(offset,k2)
+  result:u64 = int.sub.wrap(weighted,x2)
+  ret(result)
+end

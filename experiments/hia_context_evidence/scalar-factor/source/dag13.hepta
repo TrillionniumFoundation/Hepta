@@ -1,0 +1,18 @@
+hia-asm.v2 hepta.hia.program.v8 dag13
+fn dag13(x0:u64,x1:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  product:u64 = int.mul.wrap(x0,x1)
+  k1:u64 = const 2147483648
+  bias:u64 = int.add.wrap(x1,k1)
+  k2:u64 = const 18446744073709551489
+  scale:u64 = int.mul.wrap(product,k2)
+  next:u64 = int.mul.wrap(product,x1)
+  low:u64 = int.mul.wrap(scale,next)
+  high:u64 = int.add.wrap(low,bias)
+  both:u64 = int.mul.wrap(high,low)
+  diff:u64 = int.sub.wrap(both,x0)
+  pair:u64 = int.mul.wrap(both,diff)
+  k9:u64 = const 4294967296
+  result:u64 = int.mul.wrap(pair,k9)
+  ret(result)
+end

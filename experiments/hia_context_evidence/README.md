@@ -277,3 +277,13 @@ count physical devices or show phone, local network or peer discovery support.
 - [Seven target links](six-linked-summary) collect nine real offline links
   and separate historical execution evidence. The included [Linux](six-linux-link)
   and [Android](six-android-link) drivers check the caller and final image.
+
+## Two-module output and a held-out policy
+
+- [HIA module pair](native-link-pair) reuses the typed module producer and static
+  linker in a single HIA entry. Six accepted cases yield complete 4 KiB ELF
+  images. No final image is run.
+- [Nine explicit alternatives](scalar-factor) record same-round comparison,
+  slower cases and prior proof timeouts. A [fixed policy](scalar-context/protocol.json)
+  specifies the next input seed, contexts, fixed baseline and acceptance rule
+  before the additional measurements.
