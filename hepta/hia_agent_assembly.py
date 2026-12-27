@@ -33,6 +33,8 @@ MAX_ATTRIBUTE_NODES = 2048
 MAX_ATTRIBUTE_DEPTH = 16
 
 _NAME = r"[A-Za-z_][A-Za-z_0-9]{0,127}"
+_VALUE_NAME = re.compile(_NAME)
+_PARAMETER = re.compile(rf"({_NAME})\s*:\s*({_NAME})")
 _OPCODE = r"[A-Za-z_][A-Za-z_0-9.]{0,127}"
 _HEADER = re.compile(rf"(?:{re.escape(WIRE_HEADER)}|{re.escape(AUTHORING_HEADER)})\s+(\S+)\s+({_NAME})")
 _FUNCTION = re.compile(
@@ -196,27 +198,31 @@ def _source(value):
 
 
 def _items(value, line):
-    if not value.strip():
+    stripped = value.strip()
+    if not stripped:
         return []
+    if "," not in stripped and MAX_LIST_ITEMS >= 1:
+        return [stripped]
     parts = [part.strip() for part in value.split(",")]
     if len(parts) > MAX_LIST_ITEMS:
         _reject("list exceeds item budget", line=line, limit=True)
-    if any(not part for part in parts):
+    if "" in parts:
         _reject("empty list item", line=line)
     return parts
 
 
 def _names(value, line):
     parts = _items(value, line)
-    if any(re.fullmatch(_NAME, part) is None for part in parts):
-        _reject("expected explicit ASCII names", line=line)
+    for part in parts:
+        if _VALUE_NAME.fullmatch(part) is None:
+            _reject("expected explicit ASCII names", line=line)
     return parts
 
 
 def _parameters(value, line):
     result = []
     for part in _items(value, line):
-        match = re.fullmatch(rf"({_NAME})\s*:\s*({_NAME})", part)
+        match = _PARAMETER.fullmatch(part)
         if match is None:
             _reject("expected name:type for every value", line=line)
         result.append({"name": match[1], "type": match[2]})
@@ -310,48 +316,50 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
     function = block = None
     blocks = operations = 0
     byte_offset = 0
+
+    def mark(path, kind, *, match=None, group=0, value=None, start=None, end=None):
+        if locations is None:
+            return
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        begin = indent + (match.start(group) if match is not None else 0) if start is None else start
+        finish = indent + (match.end(group) if match is not None else len(line)) if end is None else end
+        row = {"path": path, "kind": kind, "line": number, "column": begin + 1,
+               "end_line": number, "end_column": finish + 1,
+               "byte_start": line_offset + len(raw[:begin].encode("utf-8")),
+               "byte_end": line_offset + len(raw[:finish].encode("utf-8"))}
+        if function is not None:
+            row["function"] = function["name"]
+        if block is not None:
+            row["block"] = block["id"]
+        if value is not None:
+            row["value"] = value
+        locations.append(row)
+
+    def mark_parameters(path, match, group):
+        if locations is None:
+            return
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        for index, item in enumerate(_PARAMETER.finditer(match[group])):
+            begin = indent + match.start(group) + item.start(1)
+            end = indent + match.start(group) + item.end(1)
+            mark(path + "/" + str(index), "value_definition", value=item[1], start=begin, end=end)
+
+    def mark_names(path, match, group):
+        if locations is None:
+            return
+        indent = len(raw) - len(raw.lstrip(" \t"))
+        for index, item in enumerate(_VALUE_NAME.finditer(match[group])):
+            begin = indent + match.start(group) + item.start()
+            end = indent + match.start(group) + item.end()
+            mark(path + "/" + str(index), "value_use", value=item[0], start=begin, end=end)
+
     for number, raw in enumerate(lines, 1):
         line = raw.removesuffix("\r").strip(" \t")
         if authoring:
             line = _without_comment(line)
-        line_offset = byte_offset
-        byte_offset += len(raw.encode("utf-8")) + 1
-
-        def mark(path, kind, *, match=None, group=0, value=None, start=None, end=None):
-            if locations is None:
-                return
-            indent = len(raw) - len(raw.lstrip(" \t"))
-            begin = indent + (match.start(group) if match is not None else 0) if start is None else start
-            finish = indent + (match.end(group) if match is not None else len(line)) if end is None else end
-            row = {"path": path, "kind": kind, "line": number, "column": begin + 1,
-                   "end_line": number, "end_column": finish + 1,
-                   "byte_start": line_offset + len(raw[:begin].encode("utf-8")),
-                   "byte_end": line_offset + len(raw[:finish].encode("utf-8"))}
-            if function is not None:
-                row["function"] = function["name"]
-            if block is not None:
-                row["block"] = block["id"]
-            if value is not None:
-                row["value"] = value
-            locations.append(row)
-
-        def mark_parameters(path, match, group):
-            if locations is None:
-                return
-            indent = len(raw) - len(raw.lstrip(" \t"))
-            for index, item in enumerate(re.finditer(rf"({_NAME})\s*:\s*({_NAME})", match[group])):
-                begin = indent + match.start(group) + item.start(1)
-                end = indent + match.start(group) + item.end(1)
-                mark(path + "/" + str(index), "value_definition", value=item[1], start=begin, end=end)
-
-        def mark_names(path, match, group):
-            if locations is None:
-                return
-            indent = len(raw) - len(raw.lstrip(" \t"))
-            for index, item in enumerate(re.finditer(_NAME, match[group])):
-                begin = indent + match.start(group) + item.start()
-                end = indent + match.start(group) + item.end()
-                mark(path + "/" + str(index), "value_use", value=item[0], start=begin, end=end)
+        if locations is not None:
+            line_offset = byte_offset
+            byte_offset += len(raw.encode("utf-8")) + 1
         if not line:
             continue
         if document is None:
@@ -386,7 +394,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                 except (ValueError, OverflowError, HIAEditRejected) as exc:
                     raise HIAAssemblyRejected("return_loans requires bounded strict JSON", line=number) from exc
                 if (type(origins) is not list or len(origins) > MAX_LIST_ITEMS
-                        or any(x is not None and (type(x) is not str or re.fullmatch(_NAME, x) is None)
+                        or any(x is not None and (type(x) is not str or _VALUE_NAME.fullmatch(x) is None)
                                for x in origins)):
                     _reject("return_loans requires a list of formal names or null", line=number)
                 function["return_loans"] = origins
@@ -475,6 +483,8 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                 _reject("operation inventory exceeds budget", line=number, limit=True)
             block["ops"].append({"op": "const", "args": [],
                 "out": _parameters(match[1], number), "attrs": _attrs('{"value":' + match[2] + '}', number)})
+            if locations is None:
+                continue
             operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
@@ -486,6 +496,8 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             block["ops"].append({"op": "call", "args": _names(match[3], number),
                 "out": [] if match[1].strip() == "_" else _parameters(match[1], number),
                 "attrs": {"function": match[2]}})
+            if locations is None:
+                continue
             operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
@@ -499,6 +511,8 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             block["ops"].append({"op": match[2], "args": _names(match[3], number),
                                  "out": [] if match[1].strip() == "_" else _parameters(match[1], number),
                                  "attrs": _attrs(match[4], number)})
+            if locations is None:
+                continue
             operation_path = block_path + "/ops/" + str(len(block["ops"]) - 1)
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
@@ -506,7 +520,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             attrs = block["ops"][-1]["attrs"]
             if match[4] is not None and attrs:
                 mark(operation_path + "/attrs", "attributes", match=match, group=4)
-                if locations is not None and match[2] == "call" and type(attrs.get("function")) is str:
+                if match[2] == "call" and type(attrs.get("function")) is str:
                     span = _json_member_string_span(match[4], "function")
                     if span is None:
                         _reject("admitted call has no function string span", line=number)

@@ -192,34 +192,41 @@ def _structure(value):
             string_sizes[value] = size
         return size
 
-    # Keep node references directly, rather than allocating a task tuple for
-    # every scalar. A private marker closes each active container and restores
-    # its depth; it cannot be confused with any caller-provided JSON value.
+    # Charge all children on discovery. The number discovered is exactly the
+    # sum of visited nodes and queued nodes. A child's depth is common to all
+    # its siblings, so check it once after the parent's key/byte checks.
+    remaining = MAX_NODES - 1
+    visited = 0
+    if MAX_DEPTH < 0:
+        _reject("program exceeds structural budget", "E_HIA_LIMIT")
     leaving = object()
     pending = [value]
     active = set()
-    count, queued, size, depth = 0, 1, 0, 0
+    size = depth = 0
     while pending:
         current = pending.pop()
         if current is leaving:
-            depth = pending.pop()
+            depth -= 1
             active.remove(id(pending.pop()))
             continue
-        queued -= 1
-        count += 1
-        if count > MAX_NODES or depth > MAX_DEPTH:
+        # Retain the independent visit budget even for direct internal calls.
+        visited += 1
+        if visited > MAX_NODES:
             _reject("program exceeds structural budget", "E_HIA_LIMIT")
         kind = type(current)
-        if kind in (dict, list):
+        if kind is str:
+            size += string_bytes(current, MAX_BYTES - size)
+            # string_bytes already checks the exact remaining budget.
+            continue
+        if kind is dict or kind is list:
             identity = id(current)
             if identity in active:
                 _reject("cyclic HIA JSON structure", "E_HIA_FORMAT")
-            active.add(identity)
             children = len(current)
-            if children > MAX_NODES - count - queued:
+            if children > remaining:
                 _reject("program exceeds queued-node budget", "E_HIA_LIMIT")
-            queued += children
-            size += 2 + max(0, children - 1)  # container plus commas
+            remaining -= children
+            size += children + 1 if children else 2  # braces and commas
             if kind is dict:
                 size += children  # colons
                 for key in current:
@@ -229,15 +236,18 @@ def _structure(value):
                 values = current.values()
             else:
                 values = current
-            # Retain the original container until its active-path scope ends.
-            # Children are still captured before descent, in the same order;
-            # the stack therefore visits them right to left as before.
-            pending.extend((current, depth, leaving))
-            pending.extend(values)
-            depth += 1
-        elif kind is str:
-            size += string_bytes(current, MAX_BYTES - size)
-        elif kind is bool:
+            if size > MAX_BYTES:
+                _reject("program exceeds byte budget before encoding", "E_HIA_LIMIT")
+            if children:
+                if depth >= MAX_DEPTH:
+                    _reject("program exceeds structural budget", "E_HIA_LIMIT")
+                active.add(identity)
+                pending.append(current)
+                pending.append(leaving)
+                pending.extend(values)
+                depth += 1
+            continue
+        if kind is bool:
             size += 4 if current else 5
         elif kind is int:
             # Fail without converting a potentially enormous host integer
@@ -254,40 +264,27 @@ def _structure(value):
     return size
 
 
-
 def _bounded_detached_snapshot(root):
-    """Capture caller-owned JSON containers before byte accounting/encoding.
+    """Capture all mutable JSON containers before byte accounting or encoding.
 
-    `_structure(original)` followed by `json.dumps(original)` is a check/use
-    race if another thread mutates the original dict or list. Instead retain
-    bounded references to each container's children, build a separate plain
-    dict/list tree, and validate/serialize *that exact detached tree*.
-    A nested caller tree is not claimed to be atomically snapshotted.
-    Every supported capture is independently rechecked by _structure.
+    The exact detached graph is independently rechecked by _structure. Every
+    child, even an immutable scalar, is charged when its parent is captured.
+    Thus remaining is MAX_NODES minus both visited and queued nodes. Never
+    iterate a live input twice or use an unbounded bulk copy of caller data.
     """
-    # Frames contain only active containers. Their iterators traverse the
-    # bounded, already captured child references, never the live caller tree.
-    # No per-leaf (node, parent, slot, depth, leaving) tasks or reversed
-    # enumerate lists are needed. Retaining each original container also
-    # prevents its identity being recycled while it remains on the active path.
+    remaining = MAX_NODES - 1
+    if remaining < 0 or MAX_DEPTH < 0:
+        _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
     frames = []
     active = set()
-    count, queued = 0, 1
-    result = None
     node, parent, slot = root, None, None
     while True:
-        queued -= 1
-        count += 1
-        if count > MAX_NODES or len(frames) > MAX_DEPTH:
-            _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
         kind = type(node)
-        if kind in (dict, list):
+        if kind is dict or kind is list:
             identity = id(node)
             if identity in active:
                 _reject("cyclic caller-owned HIA tree", "E_HIA_FORMAT")
-            active.add(identity)
-            available = MAX_NODES - count - queued
-            if len(node) > available:
+            if len(node) > remaining:
                 _reject("caller-owned tree exceeds queued-node budget", "E_HIA_LIMIT")
             children = []
             try:
@@ -295,18 +292,18 @@ def _bounded_detached_snapshot(root):
                     for key, child in node.items():
                         if type(key) is not str:
                             _reject("non-string caller-owned JSON key", "E_HIA_FORMAT")
-                        if len(children) >= available:
+                        if len(children) >= remaining:
                             _reject("caller-owned dictionary grew past node budget",
                                     "E_HIA_LIMIT")
                         children.append((key, child))
                     copy = {}
                 else:
                     for child in node:
-                        if len(children) >= available:
+                        if len(children) >= remaining:
                             _reject("caller-owned list grew past node budget",
                                     "E_HIA_LIMIT")
                         children.append(child)
-                    copy = [None] * len(children)
+                    copy = children
             except RuntimeError as exc:
                 raise HIAProgramRejected(
                     "caller-owned tree mutated during bounded snapshot",
@@ -315,25 +312,35 @@ def _bounded_detached_snapshot(root):
                 result = copy
             else:
                 parent[slot] = copy
-            queued += len(children)
-            frames.append((node, iter(children) if kind is dict else enumerate(children), copy))
+            if children:
+                if len(frames) >= MAX_DEPTH:
+                    _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
+                remaining -= len(children)
+                active.add(identity)
+                frames.append((node, iter(children) if kind is dict else enumerate(children), copy))
+        elif kind is str or kind is int or kind is bool or node is None:
+            return node  # scalar root
         else:
-            if kind not in (str, int, bool) and node is not None:
-                _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
-            if parent is None:
-                result = node
-            else:
-                parent[slot] = node
+            _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
         while frames:
             original, children, parent = frames[-1]
-            try:
-                slot, node = next(children)
-                break
-            except StopIteration:
+            for slot, node in children:
+                # No call frame or queue entry for exact immutable leaves.
+                # A captured list doubles as its own detached destination.
+                kind = type(node)
+                if kind is str or kind is int or kind is bool or node is None:
+                    if type(parent) is dict:
+                        parent[slot] = node
+                else:
+                    break
+            else:
                 active.remove(id(original))
                 frames.pop()
+                continue
+            break
         else:
             return result
+
 
 def _decode(value):
     if isinstance(value, VerifiedProgram):

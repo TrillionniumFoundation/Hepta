@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
@@ -21,6 +22,9 @@ PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffe
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'Makefile',
+    'tests/test_hia_snapshot_assembly_budget.py',
+    'tests/test_hia_source_membership.py',
+    'docs/HIA_ARM64_SCALAR_CROSS_CHECK.md',
     'tools/qualify_hia_pair_select.py',
     'tools/hia_pair_select.py',
     'examples/hia_bootstrap/pair_select.hepta',
@@ -1208,6 +1212,26 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+def _relative_names(root, paths):
+    """Spell glob members relative to their existing lexical parent.
+
+    Path.relative_to can rebuild every ancestor per member on long checkouts.
+    A full directory prefix is sufficient for descendants returned by glob.
+    Keep pathlib as the authority for any other spelling. Every iterator is
+    still freshly consumed, including the before and after metadata scans.
+    """
+    prefix = root.as_posix()
+    if not prefix.endswith("/"):
+        prefix += "/"
+    for path in paths:
+        name = path.as_posix()
+        if (name.startswith(prefix) and len(name) > len(prefix)
+                and name[len(prefix)] != "/"):
+            yield name[len(prefix):]
+        else:
+            yield path.relative_to(root).as_posix()
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1219,22 +1243,19 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
-    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
-        p.relative_to(root).as_posix() for p in rust_sources
-    } | {
-        (shadow / name).relative_to(root).as_posix() for name in ("Cargo.toml", "Cargo.lock")
-    }))
+    modules = (path for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py"))
+    rust_sources.extend(shadow / name for name in ("Cargo.toml", "Cargo.lock"))
+    return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES)
+                        | set(_relative_names(root, modules))
+                        | set(_relative_names(root, rust_sources))))
 
 
 def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
-    })
+    return sorted(set(bootstrap_source_files(root))
+                  | set(_relative_names(root, (root / "hepta").rglob("*.py"))))
 
 
 def file_digests(root=ROOT):
@@ -1246,8 +1267,9 @@ def file_digests(root=ROOT):
 def _source_metadata(root):
     """Re-enumerate members; metadata only checks stability during this scan."""
     result = {}
+    directory = os.fspath(root)
     for name in _source_paths(root):
-        info = (root / name).stat()
+        info = os.stat(os.path.join(directory, name))
         result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
                         info.st_mtime_ns, info.st_ctime_ns)
     return result

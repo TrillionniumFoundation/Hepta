@@ -13,7 +13,10 @@ import stat
 import sys
 import time
 
-from .hia_arm64_object_format import Arm64ObjectUnsupported, bind_arm64_scalar_object, require
+from .hia_arm64_object_format import (
+    IOS_DEVICE_TARGET, Arm64ObjectUnsupported, bind_arm64_scalar_object,
+    bind_ios_arm64_scalar_object, require,
+)
 from .hia_arm64_object_machine import execute_arm64_scalar
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_native_helpers import native_helpers_identity
@@ -21,6 +24,8 @@ from .hia_program import HIAProgramRejected, verify_program
 
 PROFILE = "hepta.hia.arm64-scalar-supplied-object-semantics.v1"
 SCHEMA = "hepta.hia.arm64-scalar-object-validation.v1"
+IOS_PROFILE = "hepta.hia.ios16-arm64-scalar-supplied-object-semantics.v1"
+IOS_SCHEMA = "hepta.hia.ios16-arm64-scalar-object-validation.v1"
 PINNED_Z3_VERSION = "4.15.4"
 MAX_CORE_BYTES = 128 * 1024
 MAX_QUERY_BYTES = 16 * 1024 * 1024
@@ -201,8 +206,9 @@ def _save(path, record):
     os.replace(temporary, path)
 
 
-def _validate(source, object_bytes, target, budget, query_directory):
-    result = {"schema": SCHEMA, "profile": PROFILE, "ok": False, "status": "unknown",
+def _validate(source, object_bytes, target, budget, query_directory, *, ios_device=False):
+    result = {"schema": IOS_SCHEMA if ios_device else SCHEMA,
+              "profile": IOS_PROFILE if ios_device else PROFILE, "ok": False, "status": "unknown",
               "target": target, "timeout_ms": budget.timeout_ms, "obligations": [],
               "assumptions": list(ASSUMPTIONS), "claims": {},
               "scope": {"supplied_object_only": True, "re_emission_used": False,
@@ -235,7 +241,11 @@ def _validate(source, object_bytes, target, budget, query_directory):
         result["checker_before"] = _checker_identity(budget)
         checked, function, block = _core(source, budget)
         result["core_sha256"] = sha256(checked.canonical_bytes).hexdigest()
-        bound = bind_arm64_scalar_object(object_bytes, function["name"], target)
+        if ios_device:
+            require(target == IOS_DEVICE_TARGET, "only the iOS 16 device object is supported")
+            bound = bind_ios_arm64_scalar_object(object_bytes, function["name"])
+        else:
+            bound = bind_arm64_scalar_object(object_bytes, function["name"], target)
         result["object_binding"] = bound.binding
         import z3 as z
         budget.check()
@@ -366,3 +376,14 @@ def validate_arm64_scalar_object(source, object_bytes, *, target, timeout_ms=150
     capture, this validator and publication with one bounded child lifecycle.
     """
     return _validate(source, object_bytes, target, Budget(timeout_ms), query_directory)
+
+
+def validate_ios_arm64_scalar_object(source, object_bytes, *, timeout_ms=15000,
+                                    query_directory=None):
+    """Check supplied iOS 16 device object bytes in the bounded integer model.
+
+    This experimental in-memory entry keeps the regular CLI, MCP, linked-image
+    and two-target proof profiles unchanged. No device execution is authorized.
+    """
+    return _validate(source, object_bytes, IOS_DEVICE_TARGET, Budget(timeout_ms),
+                     query_directory, ios_device=True)

@@ -13,7 +13,6 @@ from hashlib import sha256
 import json
 import mmap
 import os
-from pathlib import Path
 import resource
 import sys
 import time
@@ -22,7 +21,10 @@ MAX_BYTES = 1 << 20
 
 
 def main():
-    request_text = Path(sys.argv[1]).read_text()
+    # A fresh interpreter runs every loader call. Only the optional
+    # compiler workspace observation resolves source-relative paths.
+    with open(sys.argv[1], "r") as stream:
+        request_text = stream.read()
     request = json.loads(request_text)
     if "compiler_function_offsets" in request:
         raise ValueError("caller-selected compiler workspace offsets are not supported")
@@ -40,8 +42,11 @@ def main():
     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
-    image = Path(request["image"]).read_bytes()
-    source = Path(request["source"]).read_bytes()
+    # fspath preserves path-only input. open alone also accepts integer fds.
+    with open(os.fspath(request["image"]), "rb") as stream:
+        image = stream.read()
+    with open(os.fspath(request["source"]), "rb") as stream:
+        source = stream.read()
     assert sha256(image).hexdigest() == request["image_sha256"]
     assert sha256(source).hexdigest() == request["source_sha256"]
     assert 0 < len(image) <= 4 * MAX_BYTES and len(source) <= MAX_BYTES
@@ -50,6 +55,7 @@ def main():
     assert type(workspace_size) is int and 0 <= workspace_size <= MAX_BYTES
     observation = request.get("compiler_function_observation")
     if observation is not None:
+        from pathlib import Path
         # This child never accepts caller-selected offsets. It retains the
         # complete original private workspace for the parent's independent
         # fixed-layout check, under the unchanged byte ABI and file limit.
@@ -127,7 +133,8 @@ def main():
     if request.get("observe_trap_writes", False):
         shared_output.flush()
     else:
-        Path(request["output"]).write_bytes(output_bytes)
+        with open(os.fspath(request["output"]), "wb") as stream:
+            stream.write(output_bytes)
     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
               if workspace_size >= i + 8}

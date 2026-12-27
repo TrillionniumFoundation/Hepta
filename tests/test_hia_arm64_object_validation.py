@@ -24,6 +24,7 @@ from hepta.hia_arm64_object_machine import (
 )
 from hepta.hia_arm64_scalar import emit_macos_arm64_scalar_object
 from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+from hepta.hia_ios_arm64_scalar import emit_ios_arm64_scalar_object
 from hepta.hia_machine_aarch64_elf import write_elf_object
 from hepta.hia_machine_aarch64_macho import write_macho_object
 from hepta.hia_program import verify_program
@@ -64,15 +65,20 @@ class Arm64SuppliedObjectValidationTests(unittest.TestCase):
             self.root = Path(temporary.name).resolve()
         self.index = 0
 
-    def validate(self, source, obj, target):
+    def validate(self, source, obj, target, *, ios_device=False):
         if type(source) is dict:
             source = canonical(source)
         index = self.index
         self.index += 1
         (self.root / f"{index}.core.json").write_bytes(source)
         (self.root / f"{index}.o").write_bytes(obj)
-        result = validation.validate_arm64_scalar_object(
-            source, obj, target=target, query_directory=self.root / f"queries-{index}")
+        directory = self.root / f"queries-{index}"
+        if ios_device:
+            self.assertEqual(target, "arm64-apple-ios16")
+            result = validation.validate_ios_arm64_scalar_object(source, obj, query_directory=directory)
+        else:
+            result = validation.validate_arm64_scalar_object(
+                source, obj, target=target, query_directory=directory)
         (self.root / f"{index}.result.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
         return result
 
@@ -99,6 +105,65 @@ class Arm64SuppliedObjectValidationTests(unittest.TestCase):
                     result = self.validate(canonical(fixture["document"]), obj, target)
                     self.assert_validated(result)
                     self.assertEqual(result["object_sha256"], sha256(obj).hexdigest())
+
+    def test_ios_device_proves_eleven_supplied_objects_without_reemission(self):
+        programs = fixtures()
+        self.assertEqual(len(programs), 11)
+        for fixture in programs:
+            with self.subTest(name=fixture["name"]):
+                checked = verify_program(fixture["document"])
+                image = emit_ios_arm64_scalar_object(checked)
+                blocked = AssertionError("checker called a producer or writer")
+                with patch("hepta.hia_ios_arm64_scalar.emit_ios_arm64_scalar_object", side_effect=blocked), \
+                     patch("hepta.hia_ios_arm64_scalar.write_macho_object", side_effect=blocked), \
+                     patch("hepta.hia_machine_aarch64_macho.write_macho_object", side_effect=blocked):
+                    result = self.validate(fixture["document"], image.object_bytes, image.target, ios_device=True)
+                self.assert_validated(result)
+                self.assertEqual(result["schema"], validation.IOS_SCHEMA)
+                self.assertEqual(result["profile"], validation.IOS_PROFILE)
+                self.assertEqual(result["target"], image.target)
+                self.assertEqual(result["core_sha256"], checked.sha256)
+                self.assertEqual(result["object_sha256"], image.sha256)
+                binding = result["object_binding"]
+                self.assertEqual(binding["target"], image.target)
+                self.assertEqual(binding["layout"], "hia.arm64.scalar-object.ios16.macho.v1")
+                self.assertEqual(binding["text_sha256"], sha256(image.text_bytes).hexdigest())
+                self.assertEqual(result["machine"]["instructions_executed"] * 4, len(image.text_bytes))
+
+    def test_ios_device_refuses_other_containers_and_keeps_original_target_set(self):
+        core = identity_core()
+        checked = verify_program(core)
+        image = emit_ios_arm64_scalar_object(checked)
+        self.assertNotIn(image.target, command.TARGETS)
+        original = self.validate(core, image.object_bytes, image.target)
+        self.assertEqual(original["status"], "unsupported")
+        self.assertEqual(original["schema"], validation.SCHEMA)
+        simulator = bytearray(image.object_bytes)
+        struct.pack_into("<I", simulator, 192, 7)
+        for obj in (bytes(simulator), emit_macos_arm64_scalar_object(checked).object_bytes,
+                    emit_android_arm64_scalar_object(checked).object_bytes, image.object_bytes + b"\0"):
+            result = self.validate(core, obj, image.target, ios_device=True)
+            self.assertEqual(result["status"], "unsupported")
+            self.assertFalse(result["ok"])
+            self.assertEqual(result["obligations"], [])
+
+    def test_ios_device_checks_semantics_beyond_valid_macho_metadata(self):
+        # A well-formed alternate body returns one. A Core constant of zero
+        # must produce a concrete disagreement despite identical ABI behavior.
+        words = ENTRY + (0xd2800020,) + EXIT
+        text = struct.pack("<" + "I" * len(words), *words)
+        obj = write_macho_object(text, [
+            {"name": "scalar", "offset": 0, "size": len(text), "global": True}
+        ], [], platform="ios")
+        target = "arm64-apple-ios16"
+        self.assert_validated(self.validate(identity_core(constant=1), obj, target, ios_device=True))
+        result = self.validate(identity_core(constant=0), obj, target, ios_device=True)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["status"], "refuted")
+        self.assertEqual([row["result"] for row in result["obligations"]],
+                         ["sat", "unsat", "unsat", "unsat", "sat"])
+        witness = result["obligations"][-1]["witness"]
+        self.assertEqual((witness["actual_x0"], witness["expected_x0"]), (1, 0))
 
     def test_noncanonical_no_local_frame_identity_is_proved_without_reemission(self):
         core = identity_core()

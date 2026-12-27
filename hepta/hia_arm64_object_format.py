@@ -17,6 +17,7 @@ TARGETS = {
     "arm64-apple-macos13": "MACHO64",
     "aarch64-linux-android": "ELF64",
 }
+IOS_DEVICE_TARGET = "arm64-apple-ios16"
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,191}\Z")
 
 
@@ -62,8 +63,7 @@ class BoundArm64Object:
 
 
 def _macho(data, export, *, ios_device=False):
-    # Only the experimental object emitter selects the iOS device layout.
-    # The public supplied-object checker below keeps its original target set.
+    # Device layout selection is separate from the regular two-target checker.
     require(_unpack(data, "<8I", 0) == (0xfeedfacf, 0x0100000c, 0, 1, 4, 280, 0, 0),
             "only the closed ARM64 MH_OBJECT header is supported")
     segment = _unpack(data, "<II16sQQQQiiII", 32)
@@ -162,13 +162,28 @@ def _elf(data, export):
 
 def bind_arm64_scalar_object(data, export, target):
     """Consume actual supplied bytes, never a producer's object description."""
+    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
+    return _bind(data, export, target)
+
+
+def bind_ios_arm64_scalar_object(data, export):
+    """Bind an iOS 16 device object without extending the CLI or Agent target set."""
+    return _bind(data, export, IOS_DEVICE_TARGET)
+
+
+def _bind(data, export, target):
     require(type(data) is bytes and 0 < len(data) <= MAX_OBJECT_BYTES,
             "object must be immutable bytes within the 64 KiB limit")
     require(type(export) is str and _NAME.fullmatch(export) is not None,
             "one bounded ordinary C export is required")
-    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
-    text, binding = (_macho(data, export) if target == "arm64-apple-macos13" else _elf(data, export))
-    binding.update(target=target, object_format=TARGETS[target], entry_symbol=export,
+    if target == IOS_DEVICE_TARGET:
+        text, binding = _macho(data, export, ios_device=True)
+        binding["layout"] = "hia.arm64.scalar-object.ios16.macho.v1"
+        fmt = "MACHO64"
+    else:
+        fmt = TARGETS[target]
+        text, binding = (_macho(data, export) if target == "arm64-apple-macos13" else _elf(data, export))
+    binding.update(target=target, object_format=fmt, entry_symbol=export,
                    object_sha256=sha256(data).hexdigest(), object_bytes=len(data),
                    text_sha256=sha256(text).hexdigest(), entry_offset=0,
                    imports=[], relocations=[], supplied_object_consumed=True,

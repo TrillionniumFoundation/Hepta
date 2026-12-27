@@ -46,3 +46,38 @@ must emit matching A64 function bytes in their own object layouts.
 These controls do not execute ARM64. Simulator, arm64e, Xcode SDK linking,
 a signed app, native call results, and install, upgrade and rollback on a
 device remain separate qualification steps.
+
+## Optional verification of supplied iOS objects
+
+The experimental Python function
+`hepta.hia_arm64_object_validation.validate_ios_arm64_scalar_object`
+accepts exact Core JSON bytes and exact Mach-O bytes. It checks the device
+platform and consumes the complete supplied function without running the
+emitter. Its dedicated result schema is
+`hepta.hia.ios16-arm64-scalar-object-validation.v1`.
+The regular two-target validator and the installed proof tools keep their
+original target sets.
+
+With `z3-solver==4.15.4.0` installed, the example above can continue with
+the following check.
+
+```python
+from hepta.hia_arm64_object_validation import validate_ios_arm64_scalar_object
+
+core = assemble_program(source).canonical_bytes
+result = validate_ios_arm64_scalar_object(core, image.object_bytes)
+assert result["ok"] and result["status"] == "smt_validated_not_executed"
+```
+
+The [bounded ARM64 model](HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md) checks
+that a valid caller state exists. It then looks for a stack fault, an
+integer register or SP preservation failure, a return-path failure, and a
+full-width result differing from Core. All five obligations must succeed
+within one deadline. This model trusts the Python decoder and solver and
+assumes a private aligned stack and a valid return address. The result covers
+the supplied object only. Linked and loaded bytes, platform execution, the
+full Darwin ABI and end-to-end application safety remain outside its scope.
+
+Run `python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation`
+for the common eleven programs, wrong-platform controls and a valid
+alternate function body checked against both matching and differing Core.
