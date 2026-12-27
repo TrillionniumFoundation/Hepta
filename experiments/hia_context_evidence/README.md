@@ -429,3 +429,9 @@ count physical devices or show phone, local network or peer discovery support.
 - [HIA stage controller](native-module-resume) checks the order of work,
   builds requests for the external digest service, validates replies and
   resumes both real module inventories from disk in a fresh interpreter.
+- [Linked parameter transaction](wsp147-proof) relates Core loops to 768
+  decoded instructions using two solvers and induction. It gives refusal
+  and full-write guarantees under explicit caller and memory conditions.
+- [Twelve-tool Runtime experiment](https://github.com/TrillionniumFoundation/hepta-runtime/tree/7edfe364f4aa7a49e76fa9629bf5cd0300548807/experiments/hia_leaf_mcp)
+  adds explicit WSP budgets, single-line plan edits and per-target PC lookup
+  to the optional local agent interface. No production route was changed.
