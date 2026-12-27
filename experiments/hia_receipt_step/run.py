@@ -211,7 +211,8 @@ def main():
          "use -I -S -B")
     read_static()
     sys.path.insert(0, str(STATIC))
-    import pin
+    import pin, oracle
+    need(Path(oracle.__file__).resolve() == STATIC / "oracle.py", "resume oracle origin")
     parser = pin.parser()
     parser.set_defaults(evidence_root=EVIDENCE)
     parser.add_argument("kind", choices=("general", "control"))
