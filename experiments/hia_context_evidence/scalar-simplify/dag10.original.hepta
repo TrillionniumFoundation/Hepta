@@ -1,0 +1,22 @@
+hia-asm.v2 hepta.hia.program.v9 dag10
+fn dag10(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  root:u64 = int.mul.wrap(x0,x4)
+  k0:u64 = const 2147483648
+  l0:u64 = int.mul.wrap(root,k0)
+  r0:u64 = int.mul.wrap(root,x0)
+  j0:u64 = int.mul.wrap(l0,r0)
+  k1:u64 = const 1
+  l1:u64 = int.sub.wrap(j0,k1)
+  r1:u64 = int.sub.wrap(j0,x4)
+  j1:u64 = int.sub.wrap(l1,r1)
+  k2:u64 = const 0
+  l2:u64 = int.add.wrap(j1,k2)
+  r2:u64 = int.sub.wrap(j1,x3)
+  j2:u64 = int.sub.wrap(l2,r2)
+  k3:u64 = const 4294967295
+  l3:u64 = int.add.wrap(j2,k3)
+  r3:u64 = int.sub.wrap(j2,x3)
+  j3:u64 = int.mul.wrap(l3,r3)
+  ret(j3)
+end

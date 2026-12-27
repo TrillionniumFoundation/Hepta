@@ -1,0 +1,42 @@
+{
+  "approved": false,
+  "candidate": "hia-asm.v2 hepta.hia.program.v8 limit64\nfn limit64(x0:u64,x1:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  v0:u64 = const 64\n  v1:u64 = int.mul.wrap(v0,x0)\n  v2:u64 = int.add.wrap(v1,x1)\n  ret(v2)\nend\n",
+  "function": "limit64",
+  "original_core_sha256": "0f2658fba2f4b71941c4101ad1dcfb31da7558956299931bb0615ef083bed827",
+  "original_source_sha256": "f5a0fccbf4fd717df8dea07946ba8d75955cbfeebba8fb4a0786679cc04c8388",
+  "plan": {
+    "core_sha256": "a39db545129f28df5df0f9fec6a53b858f42ea11cc4f46e014c5a98233ff74f9",
+    "function": "limit64",
+    "return_from": "rax",
+    "schema": "hia.external.u64-register-plan.v1",
+    "steps": [
+      {
+        "form": "mov32",
+        "swap": false,
+        "target": "rax",
+        "value": "v0"
+      },
+      {
+        "form": "reg",
+        "swap": false,
+        "target": "rax",
+        "value": "v1"
+      },
+      {
+        "form": "reg",
+        "swap": false,
+        "target": "rax",
+        "value": "v2"
+      }
+    ]
+  },
+  "schema": "hia.external.simplify-proposal.v1",
+  "search": {
+    "distinct_smaller_pairs": 4,
+    "distinct_sources": 5,
+    "mode": "linear-literal-first",
+    "refused_plans": [],
+    "screened_out": [],
+    "source_order": false
+  }
+}

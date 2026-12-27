@@ -1,0 +1,111 @@
+{
+  "compiled": false,
+  "compiler_provenance_rechecked": false,
+  "executed": false,
+  "negative_controls": 6,
+  "objdump_sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+  "report_sha256": "bb545accdc9c5d525319a3eb15b7fed1fc9d32bf1374ed79849f68d0f8ed42ce",
+  "schema": "hia.external.u64-static-replay.v1",
+  "summary": {
+    "cases": 47,
+    "comparison": {
+      "cpp_vs_rust": {
+        "different_bytes_equivalent": 38,
+        "equal_bytes": 9,
+        "identical": [
+          "constant",
+          "dag10",
+          "dag16",
+          "dag17",
+          "dag21",
+          "dag34",
+          "identity",
+          "limit64",
+          "swap"
+        ],
+        "left_longer": 15,
+        "left_shorter": 18,
+        "same_length": 14
+      },
+      "hia_vs_cpp": {
+        "different_bytes_equivalent": 46,
+        "equal_bytes": 1,
+        "identical": [
+          "identity"
+        ],
+        "left_longer": 44,
+        "left_shorter": 1,
+        "same_length": 2
+      },
+      "hia_vs_rust": {
+        "different_bytes_equivalent": 45,
+        "equal_bytes": 2,
+        "identical": [
+          "identity",
+          "square"
+        ],
+        "left_longer": 42,
+        "left_shorter": 3,
+        "same_length": 2
+      }
+    },
+    "functions_proved": 141,
+    "totals": {
+      "cpp": {
+        "body_bytes": 1613,
+        "functions": 47,
+        "instructions": {
+          "add": 48,
+          "imul": 92,
+          "lea": 72,
+          "mov": 81,
+          "movabs": 5,
+          "neg": 4,
+          "not": 1,
+          "ret": 47,
+          "shl": 21,
+          "sub": 76,
+          "xor": 1
+        },
+        "narrow_value_cases": []
+      },
+      "hia": {
+        "body_bytes": 2908,
+        "functions": 47,
+        "instructions": {
+          "add": 261,
+          "imul": 169,
+          "mov": 151,
+          "movabs": 20,
+          "ret": 47,
+          "sub": 148
+        },
+        "narrow_value_cases": []
+      },
+      "rust": {
+        "body_bytes": 1634,
+        "functions": 47,
+        "instructions": {
+          "add": 80,
+          "dec": 1,
+          "imul": 92,
+          "inc": 4,
+          "lea": 65,
+          "mov": 56,
+          "movabs": 10,
+          "neg": 1,
+          "not": 2,
+          "ret": 47,
+          "shl": 21,
+          "sub": 70,
+          "xor": 1
+        },
+        "narrow_value_cases": [
+          "dag06",
+          "dag13"
+        ]
+      }
+    },
+    "unsupported_instructions": []
+  }
+}

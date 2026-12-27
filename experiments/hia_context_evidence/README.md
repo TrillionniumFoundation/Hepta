@@ -159,3 +159,19 @@ checks. The prior [sequential run](observations/v97-serial.json) is retained
 separately. The replay includes aggregate host pressure observations.
 One successful concurrent run does not isolate the original failure cause or
 establish a reliability rate. No credentials or private job paths are included.
+
+## Same-program comparison, rewrites and hardware
+
+The [three-way comparison](scalar-compare/README.md) verifies all 141
+function bodies against the same 47 arithmetic programs. The [bounded source
+rewriter](scalar-simplify/README.md) shortened 28 bodies. Eight unresolved
+drafts were held back. [Three native timing runs](scalar-timing/README.md)
+compare the original plan, the selected code and unchanged Rust and C++
+references. The rewrites reduced paired median times, but the selected HIA
+code remained slower in the aggregate on both tested logical CPUs.
+
+The [macOS arm64 run](weighted-macos/observed.json) and Linux x86-64 native
+loader produced the same packed digest across 4,139 calls. The [Android JNI
+experiment](weighted-jni/README.md) has an explicit four-argument bridge and
+a matching Java method. A Linux JVM and two emulated arm64 layouts agreed.
+A physical Android runtime and iOS device are still untested.

@@ -1,0 +1,30 @@
+{
+  "approved": false,
+  "candidate": "hia-asm.v2 hepta.hia.program.v9 dag10\nfn dag10(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  v0:u64 = const 0\n  ret(v0)\nend\n",
+  "function": "dag10",
+  "original_core_sha256": "893e06d2661ca6e07a9faf56e1dc5c32ea8728f8ad59b0a7d1c8d6071beed917",
+  "original_source_sha256": "e990877c26e679c6565bb5ce9bc289d2cf4bdea9c81918b6715ee35e468a0400",
+  "plan": {
+    "core_sha256": "7885825b0b2491fb84e6bb130d4a2bf1e0b5c1060383b91b76700693ebc3ebf9",
+    "function": "dag10",
+    "return_from": "rax",
+    "schema": "hia.external.u64-register-plan.v1",
+    "steps": [
+      {
+        "form": "mov32",
+        "swap": false,
+        "target": "rax",
+        "value": "v0"
+      }
+    ]
+  },
+  "schema": "hia.external.simplify-proposal.v1",
+  "search": {
+    "distinct_smaller_pairs": 5,
+    "distinct_sources": 3,
+    "mode": "linear",
+    "refused_plans": [],
+    "screened_out": [],
+    "source_order": false
+  }
+}
