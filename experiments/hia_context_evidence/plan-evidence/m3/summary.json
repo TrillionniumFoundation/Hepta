@@ -1,0 +1,287 @@
+{
+  "admin": {
+    "installation": {
+      "backend_sha256": "2adfe0e16e9625b4b31dc0df660969cd69afb927493eb377cb5055b8b78035fe",
+      "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "worker_sha256": "ec6d90afdb6c34784327a4bc1c09f584ffd86910ed38aeb4a5820600b3f6bd89"
+    },
+    "manifest_sha256": "3c65cc880bae81782f47931e6cbc70bcaba3384805f0a525c2932e4a307719bb",
+    "route": "m3",
+    "source": {
+      "head": "0ef53ce37e3faf910b85c13d7d74c731cc16f481",
+      "tree": "08ef1fea0410af5918d8a59e13a2706a6dd456aa"
+    },
+    "state_binding_sha256": "0ce6f2fb428459b6b3ec85c458a012fb020d014ad318435eb8ec521c4b6d8e80",
+    "worker_profile": "module-built-classic-v9-capacity-v97-generational-object-development-v1"
+  },
+  "adopted": false,
+  "baseline_context": {
+    "id": "ctx-a0897c53841348af81a01eca84258845",
+    "sha256": "02d123cdf89ac78d21197eec527a1aa0363ff719e0f1652e6547ebf93c495cba"
+  },
+  "behavior": {
+    "checked": 256,
+    "method": "finite_domain",
+    "required": 256
+  },
+  "builds": {
+    "original": {
+      "actual_object_rederived": true,
+      "compiler_wire_sha256": "964e2a17141bd0abfd19b5fb1df249b4c003a7aa91c2c78a69f6a4a2df74f5b6",
+      "core_sha256": "508304e76a2a01fa3abb72c5198d6de0612aa9eac8e5244ad4cc884151543554",
+      "encoding_check": "proved",
+      "generated_object_invocations": 0,
+      "object_bytes": 832,
+      "object_sha256": "a1f09396eaa341cb447c2af980ea9f33f00ecf1079c098c532452c326774b0f4",
+      "text_bytes": 172
+    },
+    "revised": {
+      "actual_object_rederived": true,
+      "compiler_wire_sha256": "12886edb2b132de50db846b1851f27aff262c12f17f52371846a1f04b2465a1e",
+      "core_sha256": "fad51f1ee23138e28f192ecb567568d99071d3deeb6f06ce18dc5f4fe09d1696",
+      "encoding_check": "proved",
+      "generated_object_invocations": 0,
+      "object_bytes": 776,
+      "object_sha256": "9762a259b44cc956d823729782824e7b46246ef6c72b833d1cd89214efad75ee",
+      "text_bytes": 120
+    }
+  },
+  "calls": 44,
+  "controls": {
+    "emit_machine_plan": "E_HIA_SELFHOST_PROFILE",
+    "plan_sha256": "c4e273434e3819a4f2fa5f33be0e32b7b10a77d3ac16d5a99c2033a247b34e4d",
+    "public_selector": "E_HIA_SCHEMA",
+    "shared": "E_HIA_SELFHOST_PROFILE",
+    "unissued_backend": "E_HIA_PROFILE",
+    "verify_machine_plan": "E_HIA_SELFHOST_PROFILE"
+  },
+  "decision": "review-only",
+  "frozen_context": {
+    "id": "ctx-7634e2cc93b6488fb594d9156bc034b8",
+    "sha256": "f6f7420e2c364c98951d17cef8c10638f1bc5deb7ea76cd43c6be0b6c80affee"
+  },
+  "generated_object_invocations": 0,
+  "mcp": false,
+  "metric": "artifact_bytes",
+  "native_refinement_proved": false,
+  "object_bytes_saved": 56,
+  "performance_measured": false,
+  "programs": {
+    "original": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 23
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "value",
+                    "delta0"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 233
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta1",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "acc0",
+                    "delta1"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc1",
+                      "type": "u8"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "acc1"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    },
+    "revised": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "value"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    },
+    "wrong": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 1
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "value",
+                    "delta0"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc0",
+                      "type": "u8"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "acc0"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    }
+  },
+  "refused_by_client": {
+    "after": [
+      1
+    ],
+    "before": [
+      0
+    ],
+    "witness": {
+      "arguments": [
+        0
+      ],
+      "function": "identity"
+    },
+    "wrong": "80aa3f77e8f180c58669fc0f0b347cd0d4abaab423174932069b96d06cbc988d"
+  },
+  "schema": "hia.agent.m3.object-observation.v1",
+  "stale_patch": "E_HIA_REJECTED",
+  "transcript_sha256": "036e441ffd1b2a700139d613637ff5cda31bb13747a4bdd5a36e2c574693c4f2",
+  "transport": "official Python Worker"
+}

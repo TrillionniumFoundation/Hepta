@@ -1,0 +1,52 @@
+hia-asm.v2 hepta.hia.program.v8 plan_rr
+fn plan_rr(op:u64,dst:u64,src:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  seven:u64 = const 7
+  eight:u64 = const 8
+  base:u64 = const 72
+  register:u64 = const 192
+  # MOV, ADD, SUB use r/m,reg. IMUL reverses the ModRM fields.
+  move:u64 = const 12884936960
+  plus:u64 = const 12884902144
+  minus:u64 = const 12884912384
+  product:u64 = const 17191341824
+  skip:u64 = const 281474976710656
+  scale3:u64 = const 65536
+  scale4:u64 = const 16777216
+  mov:bool = compare.eq(op,one)
+  add:bool = compare.eq(op,two)
+  sub:bool = compare.eq(op,three)
+  mul:bool = compare.eq(op,four)
+  reg:u64 = select(mul,dst,src)
+  rm:u64 = select(mul,src,dst)
+  rexR:bool = compare.ge(reg,eight)
+  rexB:bool = compare.ge(rm,eight)
+  r:u64 = select(rexR,four,zero)
+  b:u64 = select(rexB,one,zero)
+  extensions:u64 = int.add.wrap(r,b)
+  rex:u64 = int.add.wrap(base,extensions)
+  lowreg:u64 = bit.and(reg,seven)
+  lowrm:u64 = bit.and(rm,seven)
+  field:u64 = int.mul.wrap(lowreg,eight)
+  first:u64 = int.add.wrap(register,field)
+  modrm:u64 = int.add.wrap(first,lowrm)
+  scale:u64 = select(mul,scale4,scale3)
+  tail:u64 = int.mul.wrap(modrm,scale)
+  op3:u64 = select(mul,product,zero)
+  op2:u64 = select(sub,minus,op3)
+  op1:u64 = select(add,plus,op2)
+  header:u64 = select(mov,move,op1)
+  prefix:u64 = int.add.wrap(header,rex)
+  word:u64 = int.add.wrap(prefix,tail)
+  same:bool = compare.eq(dst,src)
+  nochange:bool = bool.and(mov,same)
+  encoded:u64 = select(nochange,skip,word)
+  known:bool = compare.ne(header,zero)
+  result:u64 = select(known,encoded,zero)
+  ret(result)
+end

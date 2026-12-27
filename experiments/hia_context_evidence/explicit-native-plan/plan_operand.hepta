@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v8 plan_operand
+fn plan_operand(op:u64,swap:u64,side:u64,x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  four:u64 = const 4
+  add:bool = compare.eq(op,two)
+  multiply:bool = compare.eq(op,four)
+  commutes:bool = bool.or(add,multiply)
+  identity:bool = compare.eq(swap,zero)
+  legal:bool = bool.or(identity,commutes)
+  direction:bool = compare.le(side,one)
+  binary:bool = compare.le(swap,one)
+  wellformed:bool = bool.and(direction,binary)
+  accept:bool = bool.and(legal,wellformed)
+  first:bool = compare.eq(swap,side)
+  pick:u64 = select(first,x,y)
+  result:u64 = select(accept,pick,zero)
+  ret(result)
+end

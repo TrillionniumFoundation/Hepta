@@ -1,0 +1,47 @@
+hia-asm.v2 hepta.hia.program.v8 plan_imm
+fn plan_imm(op:u64,dst:u64,value:u64,form:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  seven:u64 = const 7
+  rexlo:u64 = const 72
+  rexhi:u64 = const 73
+  addrm:u64 = const 192
+  subrm:u64 = const 232
+  scale:u64 = const 65536
+  imm8:u64 = const 1112396563200
+  imm32:u64 = const 4410931446016
+  positive8:u64 = const 127
+  negative8:u64 = const 18446744073709551488
+  positive32:u64 = const 2147483647
+  negative32:u64 = const 18446744071562067968
+  short:bool = compare.eq(form,four)
+  long:bool = compare.eq(form,five)
+  fitslo8:bool = compare.le(value,positive8)
+  fitshi8:bool = compare.ge(value,negative8)
+  fits8:bool = bool.or(fitslo8,fitshi8)
+  fitslo32:bool = compare.le(value,positive32)
+  fitshi32:bool = compare.ge(value,negative32)
+  fits32:bool = bool.or(fitslo32,fitshi32)
+  shortok:bool = bool.and(short,fits8)
+  longok:bool = bool.and(long,fits32)
+  width:bool = bool.or(shortok,longok)
+  add:bool = compare.eq(op,two)
+  sub:bool = compare.eq(op,three)
+  supported:bool = bool.or(add,sub)
+  valid:bool = bool.and(supported,width)
+  high:bool = compare.gt(dst,seven)
+  rex:u64 = select(high,rexhi,rexlo)
+  operation:u64 = select(short,imm8,imm32)
+  low:u64 = bit.and(dst,seven)
+  group:u64 = select(add,addrm,subrm)
+  modrm:u64 = int.add.wrap(group,low)
+  tail:u64 = int.mul.wrap(modrm,scale)
+  head:u64 = int.add.wrap(operation,rex)
+  word:u64 = int.add.wrap(head,tail)
+  result:u64 = select(valid,word,zero)
+  ret(result)
+end

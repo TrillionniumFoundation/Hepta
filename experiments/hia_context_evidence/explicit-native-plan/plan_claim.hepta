@@ -1,0 +1,28 @@
+hia-asm.v2 hepta.hia.program.v8 plan_claim
+fn plan_claim(previous:u64,dst:u64,form:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  five:u64 = const 5
+  six:u64 = const 6
+  eleven:u64 = const 11
+  literal:u64 = const 16
+  fresh:bool = compare.eq(previous,zero)
+  low:bool = compare.le(dst,two)
+  start:bool = compare.ge(dst,six)
+  stop:bool = compare.le(dst,eleven)
+  high:bool = bool.and(start,stop)
+  allowed:bool = bool.or(low,high)
+  folded:bool = compare.eq(form,zero)
+  omitted:bool = compare.eq(dst,literal)
+  isliteral:bool = bool.and(folded,omitted)
+  physical:bool = bool.not(folded)
+  placed:bool = bool.and(physical,allowed)
+  shape:bool = bool.or(isliteral,placed)
+  known:bool = compare.le(form,five)
+  valid:bool = bool.and(shape,known)
+  accept:bool = bool.and(fresh,valid)
+  result:u64 = select(accept,one,zero)
+  ret(result)
+end

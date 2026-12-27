@@ -1,0 +1,18 @@
+hia-asm.v2 hepta.hia.program.v8 plan_overlap
+fn plan_overlap(older:u64,last:u64,dst:u64,position:u64,left:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  literal:u64 = const 16
+  register:bool = compare.ne(older,literal)
+  aliased:bool = compare.eq(older,dst)
+  overwrites:bool = bool.and(register,aliased)
+  liveson:bool = compare.gt(last,position)
+  usedhere:bool = compare.eq(last,position)
+  notfirst:bool = compare.ne(older,left)
+  destroys:bool = bool.and(usedhere,notfirst)
+  unsafe:bool = bool.or(liveson,destroys)
+  conflict:bool = bool.and(overwrites,unsafe)
+  result:u64 = select(conflict,zero,one)
+  ret(result)
+end

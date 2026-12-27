@@ -1,0 +1,450 @@
+{
+  "adoption": false,
+  "builds": {
+    "original": {
+      "access_count": 18,
+      "bytes_below_entry_rsp": 776,
+      "core_sha256": "508304e76a2a01fa3abb72c5198d6de0612aa9eac8e5244ad4cc884151543554",
+      "emulation": {
+        "extra_high_bit_calls": 4,
+        "input_output_sha256": "f393097e80ec38db493eb054a0886181eb2c0e8cf7b5cdf1de392fbe94b0d1f5",
+        "matched_u8": 256,
+        "preserved": [
+          "rbx",
+          "rbp",
+          "r12",
+          "r13",
+          "r14",
+          "r15",
+          "df-clear"
+        ],
+        "return_and_stack_checked": true,
+        "short_stack_control": {
+          "available": 760,
+          "failure": "unmapped read",
+          "offset": 11
+        }
+      },
+      "entry": 111,
+      "export": "identity",
+      "instruction_count": 33,
+      "listing": [
+        "00  push rbp",
+        "01  mov rbp,rsp",
+        "04  sub rsp,0x2a0",
+        "0b  mov rax,[rsp]",
+        "0f  mov [rbp-0x8],rsi",
+        "16  mov rax,[rdi+0x0]",
+        "1d  mov [rbp-0x20],rax",
+        "24  mov rax,[rbp-0x20]",
+        "2b  movabs rcx,0x17",
+        "35  add rax,rcx",
+        "38  and rax,0xff",
+        "3e  mov [rbp-0x40],rax",
+        "45  movabs rcx,0xe9",
+        "4f  add rax,rcx",
+        "52  and rax,0xff",
+        "58  mov [rbp-0x60],rax",
+        "5f  mov rdx,[rbp-0x8]",
+        "66  mov [rdx+0x0],rax",
+        "6d  leave",
+        "6e  ret",
+        "6f  push rbp",
+        "70  mov rbp,rsp",
+        "73  sub rsp,0x50",
+        "7a  mov rax,rdi",
+        "7d  and rax,0xff",
+        "83  mov [rbp-0x50],rax",
+        "8a  lea rdi,[rbp-0x50]",
+        "91  lea rsi,[rbp-0x40]",
+        "98  call 0",
+        "9d  mov rax,[rbp-0x40]",
+        "a4  and rax,0xff",
+        "aa  leave",
+        "ab  ret"
+      ],
+      "lowest_write": -200,
+      "memory_accesses": [
+        [
+          111,
+          "W",
+          -8,
+          8
+        ],
+        [
+          131,
+          "W",
+          -88,
+          8
+        ],
+        [
+          152,
+          "W",
+          -96,
+          8
+        ],
+        [
+          0,
+          "W",
+          -104,
+          8
+        ],
+        [
+          11,
+          "R",
+          -776,
+          8
+        ],
+        [
+          15,
+          "W",
+          -112,
+          8
+        ],
+        [
+          22,
+          "R",
+          -88,
+          8
+        ],
+        [
+          29,
+          "W",
+          -136,
+          8
+        ],
+        [
+          36,
+          "R",
+          -136,
+          8
+        ],
+        [
+          62,
+          "W",
+          -168,
+          8
+        ],
+        [
+          88,
+          "W",
+          -200,
+          8
+        ],
+        [
+          95,
+          "R",
+          -112,
+          8
+        ],
+        [
+          102,
+          "W",
+          -72,
+          8
+        ],
+        [
+          109,
+          "R",
+          -104,
+          8
+        ],
+        [
+          110,
+          "R",
+          -96,
+          8
+        ],
+        [
+          157,
+          "R",
+          -72,
+          8
+        ],
+        [
+          170,
+          "R",
+          -8,
+          8
+        ],
+        [
+          171,
+          "R",
+          0,
+          8
+        ]
+      ],
+      "model": {
+        "rejected_plus_one_at_zero": {
+          "cvc5": "sat",
+          "smt_sha256": "ce02eea553ff876bc1176582b2c25b5cbba1469d13eee47274b729ed41b35ae2",
+          "z3": "sat"
+        },
+        "uninitialized_probe_offset": -776,
+        "value_or_abi_or_bounds_violation": {
+          "cvc5": "unsat",
+          "smt_sha256": "addeb867b4cb32bdcb04e89586b9ed25b97fb1a1fa1651869eadcaee57ccae64",
+          "z3": "unsat"
+        }
+      },
+      "object_bytes": 832,
+      "object_sha256": "a1f09396eaa341cb447c2af980ea9f33f00ecf1079c098c532452c326774b0f4",
+      "text_bytes": 172,
+      "text_sha256": "2d3ff024424d5a644542cf1a8f8a2a827d1d5316e86a8a4da01bacb22b67e93f",
+      "trace": [
+        111,
+        112,
+        115,
+        122,
+        125,
+        131,
+        138,
+        145,
+        152,
+        0,
+        1,
+        4,
+        11,
+        15,
+        22,
+        29,
+        36,
+        43,
+        53,
+        56,
+        62,
+        69,
+        79,
+        82,
+        88,
+        95,
+        102,
+        109,
+        110,
+        157,
+        164,
+        170,
+        171
+      ],
+      "wrapper_bytes": 61
+    },
+    "revised": {
+      "access_count": 16,
+      "bytes_below_entry_rsp": 712,
+      "core_sha256": "fad51f1ee23138e28f192ecb567568d99071d3deeb6f06ce18dc5f4fe09d1696",
+      "emulation": {
+        "extra_high_bit_calls": 4,
+        "input_output_sha256": "f393097e80ec38db493eb054a0886181eb2c0e8cf7b5cdf1de392fbe94b0d1f5",
+        "matched_u8": 256,
+        "preserved": [
+          "rbx",
+          "rbp",
+          "r12",
+          "r13",
+          "r14",
+          "r15",
+          "df-clear"
+        ],
+        "return_and_stack_checked": true,
+        "short_stack_control": {
+          "available": 696,
+          "failure": "unmapped read",
+          "offset": 11
+        }
+      },
+      "entry": 59,
+      "export": "identity",
+      "instruction_count": 25,
+      "listing": [
+        "00  push rbp",
+        "01  mov rbp,rsp",
+        "04  sub rsp,0x260",
+        "0b  mov rax,[rsp]",
+        "0f  mov [rbp-0x8],rsi",
+        "16  mov rax,[rdi+0x0]",
+        "1d  mov [rbp-0x20],rax",
+        "24  mov rax,[rbp-0x20]",
+        "2b  mov rdx,[rbp-0x8]",
+        "32  mov [rdx+0x0],rax",
+        "39  leave",
+        "3a  ret",
+        "3b  push rbp",
+        "3c  mov rbp,rsp",
+        "3f  sub rsp,0x50",
+        "46  mov rax,rdi",
+        "49  and rax,0xff",
+        "4f  mov [rbp-0x50],rax",
+        "56  lea rdi,[rbp-0x50]",
+        "5d  lea rsi,[rbp-0x40]",
+        "64  call 0",
+        "69  mov rax,[rbp-0x40]",
+        "70  and rax,0xff",
+        "76  leave",
+        "77  ret"
+      ],
+      "lowest_write": -136,
+      "memory_accesses": [
+        [
+          59,
+          "W",
+          -8,
+          8
+        ],
+        [
+          79,
+          "W",
+          -88,
+          8
+        ],
+        [
+          100,
+          "W",
+          -96,
+          8
+        ],
+        [
+          0,
+          "W",
+          -104,
+          8
+        ],
+        [
+          11,
+          "R",
+          -712,
+          8
+        ],
+        [
+          15,
+          "W",
+          -112,
+          8
+        ],
+        [
+          22,
+          "R",
+          -88,
+          8
+        ],
+        [
+          29,
+          "W",
+          -136,
+          8
+        ],
+        [
+          36,
+          "R",
+          -136,
+          8
+        ],
+        [
+          43,
+          "R",
+          -112,
+          8
+        ],
+        [
+          50,
+          "W",
+          -72,
+          8
+        ],
+        [
+          57,
+          "R",
+          -104,
+          8
+        ],
+        [
+          58,
+          "R",
+          -96,
+          8
+        ],
+        [
+          105,
+          "R",
+          -72,
+          8
+        ],
+        [
+          118,
+          "R",
+          -8,
+          8
+        ],
+        [
+          119,
+          "R",
+          0,
+          8
+        ]
+      ],
+      "model": {
+        "rejected_plus_one_at_zero": {
+          "cvc5": "sat",
+          "smt_sha256": "0d7f951fc2d05b960e8fa08f4f5fcaca29a7bdeda8368151a44d05ed76695aff",
+          "z3": "sat"
+        },
+        "uninitialized_probe_offset": -712,
+        "value_or_abi_or_bounds_violation": {
+          "cvc5": "unsat",
+          "smt_sha256": "0d00287e7d6171464a5a8cb39b9e5e9bb85f5c01221b32e9dce8bf873fea12e7",
+          "z3": "unsat"
+        }
+      },
+      "object_bytes": 776,
+      "object_sha256": "9762a259b44cc956d823729782824e7b46246ef6c72b833d1cd89214efad75ee",
+      "text_bytes": 120,
+      "text_sha256": "831a01f52b4732a978c1e2fc7093da50d664ab86ee480fab5d2d78a23894affe",
+      "trace": [
+        59,
+        60,
+        63,
+        70,
+        73,
+        79,
+        86,
+        93,
+        100,
+        0,
+        1,
+        4,
+        11,
+        15,
+        22,
+        29,
+        36,
+        43,
+        50,
+        57,
+        58,
+        105,
+        112,
+        118,
+        119
+      ],
+      "wrapper_bytes": 61
+    }
+  },
+  "general_compiler_proof": false,
+  "native_execution": false,
+  "negative_core": {
+    "identity": 0,
+    "input": 0,
+    "wrong": 1
+  },
+  "performance_measured": false,
+  "schema": "hia.m3-object-check.v1",
+  "summary_sha256": "839d068fac0ffe90e1352237bb600bdda321fd09cc2ea2df1bb501bcfea71bbe",
+  "system_link": false,
+  "tools": {
+    "cvc5": "1.3.1",
+    "decoder": "GNU objdump -dw -Mintel",
+    "pyelftools": "0.32",
+    "unicorn": "2.1.4",
+    "z3": "4.15.4"
+  },
+  "transcript_sha256": "036e441ffd1b2a700139d613637ff5cda31bb13747a4bdd5a36e2c574693c4f2"
+}

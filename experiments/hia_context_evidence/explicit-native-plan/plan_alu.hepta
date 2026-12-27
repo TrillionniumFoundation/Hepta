@@ -1,0 +1,30 @@
+hia-asm.v2 hepta.hia.program.v8 plan_alu
+fn plan_alu(op:u64,form:u64,left:u64,right:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  literal:u64 = const 16
+  base:bool = compare.ge(op,two)
+  regular:bool = compare.le(op,four)
+  known:bool = bool.and(base,regular)
+  first:bool = compare.lt(left,literal)
+  admissible:bool = bool.and(first,known)
+  reg:bool = compare.eq(form,three)
+  register:bool = compare.lt(right,literal)
+  regmode:bool = bool.and(reg,register)
+  imm8:bool = compare.eq(form,four)
+  imm32:bool = compare.eq(form,five)
+  imm:bool = bool.or(imm8,imm32)
+  inline:bool = compare.eq(right,literal)
+  canembed:bool = compare.lt(op,four)
+  embed:bool = bool.and(inline,canembed)
+  immmode:bool = bool.and(imm,embed)
+  matches:bool = bool.or(regmode,immmode)
+  accept:bool = bool.and(admissible,matches)
+  result:u64 = select(accept,one,zero)
+  ret(result)
+end

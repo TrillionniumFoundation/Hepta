@@ -1,0 +1,31 @@
+hia-asm.v2 hepta.hia.program.v8 plan_return
+fn plan_return(actual:u64,claimed:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  two:u64 = const 2
+  four:u64 = const 4
+  six:u64 = const 6
+  seven:u64 = const 7
+  eleven:u64 = const 11
+  scale:u64 = const 524288
+  # A single RET, or MOV RAX,actual followed by RET.
+  plain:u64 = const 4294967491
+  move:u64 = const 20464044360
+  low:bool = compare.le(actual,two)
+  start:bool = compare.ge(actual,six)
+  stop:bool = compare.le(actual,eleven)
+  upper:bool = bool.and(start,stop)
+  allowed:bool = bool.or(low,upper)
+  same:bool = compare.eq(actual,claimed)
+  valid:bool = bool.and(allowed,same)
+  high:bool = compare.gt(actual,seven)
+  extension:u64 = select(high,four,zero)
+  field:u64 = bit.and(actual,seven)
+  shifted:u64 = int.mul.wrap(field,scale)
+  modrm:u64 = int.add.wrap(move,shifted)
+  copied:u64 = int.add.wrap(modrm,extension)
+  direct:bool = compare.eq(actual,zero)
+  ending:u64 = select(direct,plain,copied)
+  result:u64 = select(valid,ending,zero)
+  ret(result)
+end

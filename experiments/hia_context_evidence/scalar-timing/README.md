@@ -48,3 +48,34 @@ python3 -I -B revised.py paired 1 8 > paired-new.json
 ```
 
 原始行列名、布局、调用顺序、编译标志和工具摘要均随 JSON 保存。配对比值四分位端点采用排序后第 9 和第 28 个观测。汇总用五位小数的单函数中位数。每个语言标签对应的代码以该场的 languages 数组为准。
+
+## 补充验证后的两场独立复测
+
+[第二套求解配置](../scalar-fallback) 使另 8 个原有草案通过。保留前三场记录，
+以下另做两场。第一场与 Rust、C++ 比较，第二场与旧的两版 HIA 同轮比较。
+每场沿用相同程序、调用器、三个布局、轮次、校验和与两枚逻辑 CPU，
+各 10,152 批、2,661,285,888 次计时调用。每次只比较同一场内的配对值。
+
+| 新 HIA 耗时除以对照耗时 | CPU 1 | CPU 8 | 两处均快逾 5% | 两处均慢逾 5% |
+| --- | ---: | ---: | ---: | ---: |
+| Rust | 1.00600 | 1.01109 | 2 | 5 |
+| C++ | 1.02961 | 1.02943 | 2 | 12 |
+| 上一版 HIA | 0.99858 | 0.98878 | 6 | 0 |
+| 初始 HIA | 0.98023 | 0.96730 | 15 | 1 |
+
+只取新增的 8 个改写，与上一版同轮比较的中位比值是 0.87630 和 0.89738。
+另 39 个未变函数的比值为 1.00415 和 1.00118。对照 C++ 和 Rust 时没有
+总体领先。出现上下文切换的批次依次为 95/98 与 71/42。各次耗时受到
+共享硬件和布局影响，未进行跨处理器或显著性推断。
+
+```sh
+python3 -I -B summary.py resolved.json | cmp - resolved-summary.json
+python3 -I -B summary.py increment.json | cmp - increment-summary.json
+```
+
+新一轮硬件测量需先重放第二套静态检查。以下命令会运行审阅过的固定函数。
+
+```sh
+python3 -I -B resolved.py resolved 1 8 > resolved-new.json
+python3 -I -B resolved.py increment 1 8 > increment-new.json
+```

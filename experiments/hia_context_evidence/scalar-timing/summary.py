@@ -21,10 +21,13 @@ def summary(path):
     check(exp.sha(exp.REPORT.read_bytes())==a['report_sha256']==exp.PROOF)
     check(exp.sha(exp.SOURCE.read_bytes())==a['campaign_sha256']==exp.CAMPAIGN)
     check(a['run_sha256']==exp.sha((HERE/'run.py').read_bytes()) and a['measure_sha256']==exp.sha((HERE/'measure.c').read_bytes()))
-    if a['schema']=='hia.u64.revised-timing.v1':
+    if a['schema'] in ('hia.u64.revised-timing.v1','hia.u64.resolved-timing.v1'):
         sys.path.insert(0,str(HERE))
-        import revised
-        check(exp.sha((HERE/'revised.py').read_bytes())==a['revised_sha256'] and a['selected_sha256']==revised.PIN)
+        if a['schema']=='hia.u64.resolved-timing.v1':
+            import resolved as revised
+        else:
+            import revised
+        check(exp.sha(Path(revised.__file__).read_bytes())==a['revised_sha256'] and a['selected_sha256']==revised.PIN)
         proofs=revised.selected(a['mode'])
         exp.LANG=revised.TAGS[a['mode']]
     else:

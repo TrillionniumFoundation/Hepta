@@ -200,3 +200,24 @@ matched 28,973 results and 14 argument-order checks on Linux x86-64 and macOS
 arm64, counting the first macOS observation once. All runs repeat one
 4,128-input set. Only three receipt contents are distinct. This does not
 count physical devices or show phone, local network or peer discovery support.
+
+## Current source pairs and native checks
+
+- [Capacity v97 M0 and M3](capacity-m3) binds two independent installations
+  and ten full development runs. The Rust MCP qualification totals 1,170
+  calls and 238 checks, with no emitted-object execution. Earlier holds and
+  incomplete attempts remain separate.
+- [One bounded edit](plan-evidence) crosses two recorded Worker profiles,
+  in-memory JSON/Core replay and a fresh 43-job Rust MCP session. The
+  [independent object review](m3-object-review) checks all 256 inputs and
+  the call and stack assumptions of the actual two emitted functions.
+- [Secondary solver run](scalar-fallback) resolves the eight held proposals in
+  a separate configuration. The [two additional timing runs](scalar-timing)
+  place the new 47-function median near Rust and slightly behind C++.
+- [Ten native HIA helpers](explicit-native-plan) check register decisions
+  and emit fields for a bounded u64 subset. Python still drives the plan and
+  packages output. Neither production selection nor service authority changes.
+- [Android bytecode and JNI](mobile-arm-review), [iOS input platform checks](ios-weighted)
+  and [Apple SDK links](ios-apple) cover different parts of the delivery path.
+  The platform work uses its own [d313bc8 checkout](https://github.com/TrillionniumFoundation/Hepta/tree/d313bc8192a4c54c180339c4d7f8c880d84df745).
+  No physical phone result is claimed.
