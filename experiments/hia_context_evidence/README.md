@@ -221,3 +221,21 @@ count physical devices or show phone, local network or peer discovery support.
   and [Apple SDK links](ios-apple) cover different parts of the delivery path.
   The platform work uses its own [d313bc8 checkout](https://github.com/TrillionniumFoundation/Hepta/tree/d313bc8192a4c54c180339c4d7f8c880d84df745).
   No physical phone result is claimed.
+
+## Unified source and proof experiments
+
+- [MCP observation](ssh-observation) checks six additional sessions of the
+  qualification driver against the same M3 installation using a new Rust
+  binary. The original failed runs stay in the record.
+- A [native plan loop](native-plan-loop) and [native ELF writer](native-object-loop)
+  move the traversal and single-symbol object publication into HIA.
+  The latter has 180 controlled cases on [9628db1](https://github.com/TrillionniumFoundation/Hepta/tree/9628db1b819d5b7c1d2ea5fdb2836c347795802a).
+- [Agent contract](agent-contract) and [stdio preview](agent-stdio) cover
+  discovery, source positions, verified repairs and closed module interfaces.
+  The preview is a separate read-only service on that unified revision.
+- [Supplied ARM64 objects](arm-supplied) compare Android, macOS and the
+  two iOS platforms under bounded solver checks. [Signed delivery](device-delivery)
+  and [different code versions](device-upgrade) exercise rollback under a test
+  root. To replay delivery, first regenerate weighted-five.zip following
+  [the six-target instructions](six-targets). No production keys or device
+  authorization are included.

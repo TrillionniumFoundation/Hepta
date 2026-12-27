@@ -1,0 +1,821 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Start here. Discover HIA targets, ABI and opcode declarations. Returns a runnable tool request example. A profile is not admission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native",
+              "aarch64-direct",
+              "macos-arm64-scalar-object-hosted",
+              "android-arm64-scalar-object-hosted",
+              "selfhost",
+              "complete-pipeline-source-object"
+            ],
+            "type": "string"
+          },
+          "opcode": {
+            "pattern": "^[A-Za-z_][A-Za-z_0-9.]{0,127}$",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "aarch64-linux-android",
+              "aarch64-unknown-linux-gnu",
+              "arm64-apple-macos13",
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "name": "hepta_preview_catalog",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Verify inline HIA, recheck canonical Core, emit an object in memory and return hashes. Supply core_path for a source span and, on native x86-64, object offsets.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native",
+              "aarch64-direct",
+              "macos-arm64-scalar-object-hosted",
+              "android-arm64-scalar-object-hosted"
+            ],
+            "type": "string"
+          },
+          "core_path": {
+            "description": "Core node identifier, e.g. /functions/0/blocks/0/ops/1.",
+            "maxLength": 512,
+            "pattern": "^/functions/[0-9]+(?:/(?:[a-z_]+|[0-9]+))*$",
+            "type": "string"
+          },
+          "source": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "aarch64-linux-android",
+              "aarch64-unknown-linux-gnu",
+              "arm64-apple-macos13",
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "backend",
+          "target",
+          "source"
+        ],
+        "type": "object"
+      },
+      "name": "hepta_preview_inspect",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Propose one adjacent-letter opcode or SSA use repair against an independently trusted Core digest. SSA requires the original reference source.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native",
+              "aarch64-direct",
+              "macos-arm64-scalar-object-hosted",
+              "android-arm64-scalar-object-hosted"
+            ],
+            "type": "string"
+          },
+          "expected_core_sha256": {
+            "description": "Trusted SHA-256 of the intended canonical Core.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "aarch64-linux-android",
+              "aarch64-unknown-linux-gnu",
+              "arm64-apple-macos13",
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "backend",
+          "target",
+          "source",
+          "expected_core_sha256"
+        ],
+        "type": "object"
+      },
+      "name": "hepta_preview_repair",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Recompute the repair and compare the entire proposal. Returns candidate_source in memory only. Never writes a file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native",
+              "aarch64-direct",
+              "macos-arm64-scalar-object-hosted",
+              "android-arm64-scalar-object-hosted"
+            ],
+            "type": "string"
+          },
+          "expected_core_sha256": {
+            "description": "Trusted SHA-256 of the intended canonical Core.",
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "proposal": {
+            "description": "Exact result.proposal returned by repair.",
+            "required": [
+              "expected_source_sha256",
+              "expected_core_sha256",
+              "candidate"
+            ],
+            "type": "object"
+          },
+          "reference": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "source": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "aarch64-linux-android",
+              "aarch64-unknown-linux-gnu",
+              "arm64-apple-macos13",
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "backend",
+          "target",
+          "source",
+          "expected_core_sha256",
+          "proposal"
+        ],
+        "type": "object"
+      },
+      "name": "hepta_preview_apply",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Prepare an in-memory single-module interface and package snapshot for Linux x86-64. Supply declared exports.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native"
+            ],
+            "type": "string"
+          },
+          "exports": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "source": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "backend",
+          "target",
+          "source",
+          "exports"
+        ],
+        "type": "object"
+      },
+      "name": "hepta_preview_package",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Recompute and check the entire returned bundle, including source and interface digests. Does not link or run the package.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "enum": [
+              "native"
+            ],
+            "type": "string"
+          },
+          "bundle": {
+            "description": "Exact result.bundle returned by package.",
+            "required": [
+              "manifest",
+              "snapshot",
+              "core_sha256",
+              "interface_sha256"
+            ],
+            "type": "object"
+          },
+          "exports": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "source": {
+            "description": "Inline HIA assembly, UTF-8, at most 32768 bytes.",
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "x86_64-unknown-linux-gnu"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "backend",
+          "target",
+          "source",
+          "exports",
+          "bundle"
+        ],
+        "type": "object"
+      },
+      "name": "hepta_preview_validate_package",
+      "outputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "not": {
+              "required": [
+                "diagnostic"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          {
+            "not": {
+              "required": [
+                "result"
+              ]
+            },
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "diagnostic"
+            ]
+          }
+        ],
+        "properties": {
+          "deployment_authority": {
+            "const": false
+          },
+          "diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "phase": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "phase"
+            ],
+            "type": "object"
+          },
+          "executed": {
+            "const": false
+          },
+          "hepta": {
+            "const": "9628db1b819d5b7c1d2ea5fdb2836c347795802a"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "published": {
+            "const": false
+          },
+          "result": {
+            "type": "object"
+          },
+          "schema": {
+            "const": "hia.read-only-agent-contract.v1"
+          }
+        },
+        "required": [
+          "schema",
+          "hepta",
+          "executed",
+          "published",
+          "deployment_authority",
+          "ok"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

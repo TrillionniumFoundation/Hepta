@@ -125,4 +125,3 @@ if args.transport:
  if len(out['transport'])!=3:
   raise SystemExit('three completed, distinct transport paths required')
 print(json.dumps(out,sort_keys=True,indent=2))
-

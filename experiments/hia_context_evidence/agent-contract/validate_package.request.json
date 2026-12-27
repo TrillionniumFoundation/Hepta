@@ -1,0 +1,69 @@
+{
+  "action": "validate_package",
+  "backend": "native",
+  "bundle": {
+    "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+    "interface_sha256": "5ca4aac62f67307e136f026aefabb41889db9ad047123ac8e5723150ab523b3c",
+    "manifest": {
+      "entry": "weighted",
+      "modules": [
+        {
+          "format": "hia-asm.v2",
+          "interface": {
+            "core_schema": "hepta.hia.program.v8",
+            "exports": [
+              {
+                "effects": [],
+                "params": [
+                  "u64",
+                  "u64",
+                  "u64",
+                  "u64"
+                ],
+                "results": [
+                  "u64"
+                ],
+                "return_loans": [
+                  null
+                ],
+                "symbol": "weighted"
+              }
+            ],
+            "imports": [],
+            "namespace": "weighted",
+            "schema": "hepta.hia.module-interface.v1",
+            "targets": [
+              "x86_64-unknown-linux-gnu"
+            ]
+          },
+          "path": "module.hepta"
+        }
+      ],
+      "schema": "hepta.hia.module-package.v1",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "snapshot": {
+      "package": {
+        "bytes": 442,
+        "path": "hia.package.json",
+        "sha256": "ea0f93f3916438a3dc90f6028b2629449327ed5aa94de0b301ac6352c4bb041a"
+      },
+      "sources": [
+        {
+          "bytes": 274,
+          "format": "hia-asm.v2",
+          "namespace": "weighted",
+          "path": "module.hepta",
+          "sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670"
+        }
+      ],
+      "target": "x86_64-unknown-linux-gnu",
+      "workspace_sha256": "eb4d058db50a128eba7e3887ea23fb2ce3276def131a93ff2dd067dc99ab9a5e"
+    }
+  },
+  "exports": [
+    "weighted"
+  ],
+  "source": "hia-asm.v2 hepta.hia.program.v8 weighted\nfn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x,gain)\n  total:u64 = int.add.wrap(product,bias)\n  result:u64 = int.sub.wrap(total,charge)\n  ret(result)\nend\n",
+  "target": "x86_64-unknown-linux-gnu"
+}

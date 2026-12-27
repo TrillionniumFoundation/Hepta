@@ -55,3 +55,5 @@ python3 -I -B test_m3.py --checkout "$CHECKOUT" --discovery "$DISCOVERY"
 ```
 
 `DISCOVERY` 指向已冻结的 agent-discovery 目录。后两条为本地验证，实际运行和重放 M3 只需单个 `m3.py`。本地重跑会重新签发上下文引用，ID 不固定。
+
+公开的 core-check.log 去除了每行末尾的空格，不改变调用、状态或错误码。原始日志摘要为 `d97b9934fe1d1b6e6605ce417844b0c8fe03e966e48fe38af3d05341296feadc`。

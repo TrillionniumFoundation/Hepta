@@ -1,0 +1,246 @@
+{
+  "bundle_sha256": "28f07864da6bd9530852a738338fb07219924b8ded6ddc2d946ef70bed66b23b",
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "cvc5": "1.3.1",
+  "executed": false,
+  "head": "e4d959311828f184f84b3455e9154c4cd07ce8e7",
+  "objects": {
+    "aarch64-linux-android": {
+      "binding": {
+        "entry_offset": 0,
+        "entry_symbol": "weighted",
+        "final_image_checked": false,
+        "imports": [],
+        "layout": "hia.arm64.scalar-object.elf.v1",
+        "loaded_image_checked": false,
+        "nonexecuting_stack_note": true,
+        "object_bytes": 856,
+        "object_format": "ELF64",
+        "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+        "relocations": [],
+        "runtime_mapping_permissions_checked": false,
+        "supplied_object_consumed": true,
+        "target": "aarch64-linux-android",
+        "text_bytes": 164,
+        "text_file_offset": 64,
+        "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+      },
+      "frame": 64,
+      "instructions": 41,
+      "proofs": [
+        {
+          "both": "sat",
+          "name": "caller_precondition_is_satisfiable",
+          "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+        },
+        {
+          "both": "unsat",
+          "name": "stack_accesses_within_owned_initialized_frame",
+          "sha256": "0010314517ab1c3973bd31715446b271b32be0eae86806fa21a8dd9b93985b91"
+        },
+        {
+          "both": "unsat",
+          "name": "integer_callee_state_and_sp_preserved",
+          "sha256": "3d148f2adc5cc57fad34c7072ccf14609735a6061657709d08f9303bf2abccd5"
+        },
+        {
+          "both": "unsat",
+          "name": "complete_straight_line_returns_to_restored_lr",
+          "sha256": "ceb77eef6e98fd137943de7483415b916f3bda1ce62e7f118278e0af9b175026"
+        },
+        {
+          "both": "unsat",
+          "name": "full_x0_equals_zero_extended_core_result",
+          "sha256": "ccea6721dc642b28101502dedc22053ae37ec0cc8cb52ea9132ea7ac2bb0c1c7"
+        }
+      ],
+      "wrong_core": {
+        "both": "sat",
+        "query": "26b6bea6a71f07770e53183ba80c6aee5de77da9a18418e151ffce7c56dcf17d",
+        "status": "refuted"
+      }
+    },
+    "arm64-apple-ios16": {
+      "binding": {
+        "apple_minimum_os": 1048576,
+        "apple_platform": 2,
+        "entry_offset": 0,
+        "entry_symbol": "weighted",
+        "final_image_checked": false,
+        "imports": [],
+        "layout": "hia.arm64.scalar-object.macho.v1",
+        "loaded_image_checked": false,
+        "object_bytes": 515,
+        "object_format": "MACHO64",
+        "object_segment_protections": {
+          "initial": 7,
+          "max": 7
+        },
+        "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+        "relocations": [],
+        "runtime_mapping_permissions_checked": false,
+        "standalone_only": true,
+        "supplied_object_consumed": true,
+        "target": "arm64-apple-ios16",
+        "text_bytes": 164,
+        "text_file_offset": 320,
+        "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+      },
+      "frame": 64,
+      "instructions": 41,
+      "proofs": [
+        {
+          "both": "sat",
+          "name": "caller_precondition_is_satisfiable",
+          "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+        },
+        {
+          "both": "unsat",
+          "name": "stack_accesses_within_owned_initialized_frame",
+          "sha256": "0010314517ab1c3973bd31715446b271b32be0eae86806fa21a8dd9b93985b91"
+        },
+        {
+          "both": "unsat",
+          "name": "integer_callee_state_and_sp_preserved",
+          "sha256": "3d148f2adc5cc57fad34c7072ccf14609735a6061657709d08f9303bf2abccd5"
+        },
+        {
+          "both": "unsat",
+          "name": "complete_straight_line_returns_to_restored_lr",
+          "sha256": "ceb77eef6e98fd137943de7483415b916f3bda1ce62e7f118278e0af9b175026"
+        },
+        {
+          "both": "unsat",
+          "name": "full_x0_equals_zero_extended_core_result",
+          "sha256": "ccea6721dc642b28101502dedc22053ae37ec0cc8cb52ea9132ea7ac2bb0c1c7"
+        }
+      ],
+      "wrong_core": {
+        "both": "sat",
+        "query": "26b6bea6a71f07770e53183ba80c6aee5de77da9a18418e151ffce7c56dcf17d",
+        "status": "refuted"
+      },
+      "wrong_platform_status": "unsupported"
+    },
+    "arm64-apple-ios16-simulator": {
+      "binding": {
+        "apple_minimum_os": 1048576,
+        "apple_platform": 7,
+        "entry_offset": 0,
+        "entry_symbol": "weighted",
+        "final_image_checked": false,
+        "imports": [],
+        "layout": "hia.arm64.scalar-object.macho.v1",
+        "loaded_image_checked": false,
+        "object_bytes": 515,
+        "object_format": "MACHO64",
+        "object_segment_protections": {
+          "initial": 7,
+          "max": 7
+        },
+        "object_sha256": "7e35e20fa9de3df7b119222e140fd1defddbdd69a2611075fe4f7c5747442de4",
+        "relocations": [],
+        "runtime_mapping_permissions_checked": false,
+        "standalone_only": true,
+        "supplied_object_consumed": true,
+        "target": "arm64-apple-ios16-simulator",
+        "text_bytes": 164,
+        "text_file_offset": 320,
+        "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+      },
+      "frame": 64,
+      "instructions": 41,
+      "proofs": [
+        {
+          "both": "sat",
+          "name": "caller_precondition_is_satisfiable",
+          "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+        },
+        {
+          "both": "unsat",
+          "name": "stack_accesses_within_owned_initialized_frame",
+          "sha256": "0010314517ab1c3973bd31715446b271b32be0eae86806fa21a8dd9b93985b91"
+        },
+        {
+          "both": "unsat",
+          "name": "integer_callee_state_and_sp_preserved",
+          "sha256": "3d148f2adc5cc57fad34c7072ccf14609735a6061657709d08f9303bf2abccd5"
+        },
+        {
+          "both": "unsat",
+          "name": "complete_straight_line_returns_to_restored_lr",
+          "sha256": "ceb77eef6e98fd137943de7483415b916f3bda1ce62e7f118278e0af9b175026"
+        },
+        {
+          "both": "unsat",
+          "name": "full_x0_equals_zero_extended_core_result",
+          "sha256": "ccea6721dc642b28101502dedc22053ae37ec0cc8cb52ea9132ea7ac2bb0c1c7"
+        }
+      ],
+      "wrong_core": {
+        "both": "sat",
+        "query": "26b6bea6a71f07770e53183ba80c6aee5de77da9a18418e151ffce7c56dcf17d",
+        "status": "refuted"
+      },
+      "wrong_platform_status": "unsupported"
+    },
+    "arm64-apple-macos13": {
+      "binding": {
+        "entry_offset": 0,
+        "entry_symbol": "weighted",
+        "final_image_checked": false,
+        "imports": [],
+        "layout": "hia.arm64.scalar-object.macho.v1",
+        "loaded_image_checked": false,
+        "object_bytes": 515,
+        "object_format": "MACHO64",
+        "object_segment_protections": {
+          "initial": 7,
+          "max": 7
+        },
+        "object_sha256": "ad4280073362ff0cb1c2a1e86c10dd76d4eeea03a0e1e0f20943419658359505",
+        "relocations": [],
+        "runtime_mapping_permissions_checked": false,
+        "supplied_object_consumed": true,
+        "target": "arm64-apple-macos13",
+        "text_bytes": 164,
+        "text_file_offset": 320,
+        "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+      },
+      "frame": 64,
+      "instructions": 41,
+      "proofs": [
+        {
+          "both": "sat",
+          "name": "caller_precondition_is_satisfiable",
+          "sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f"
+        },
+        {
+          "both": "unsat",
+          "name": "stack_accesses_within_owned_initialized_frame",
+          "sha256": "0010314517ab1c3973bd31715446b271b32be0eae86806fa21a8dd9b93985b91"
+        },
+        {
+          "both": "unsat",
+          "name": "integer_callee_state_and_sp_preserved",
+          "sha256": "3d148f2adc5cc57fad34c7072ccf14609735a6061657709d08f9303bf2abccd5"
+        },
+        {
+          "both": "unsat",
+          "name": "complete_straight_line_returns_to_restored_lr",
+          "sha256": "ceb77eef6e98fd137943de7483415b916f3bda1ce62e7f118278e0af9b175026"
+        },
+        {
+          "both": "unsat",
+          "name": "full_x0_equals_zero_extended_core_result",
+          "sha256": "ccea6721dc642b28101502dedc22053ae37ec0cc8cb52ea9132ea7ac2bb0c1c7"
+        }
+      ],
+      "wrong_core": {
+        "both": "sat",
+        "query": "26b6bea6a71f07770e53183ba80c6aee5de77da9a18418e151ffce7c56dcf17d",
+        "status": "refuted"
+      }
+    }
+  }
+}
