@@ -89,10 +89,44 @@ def bind():
         return pre,proof,totals
     b.prepare=choose
 
+# The historical timing harness explicitly required exactly two CPUs.
+# Its schedule and body checks are unchanged. Bind its symbols after bind().
+def run_three(cpus,lanes):
+    import os,tempfile
+    core,prepare,resolved,C,sources,HERE = b.core,b.prepare,b.resolved,b.C,b.sources,b.HERE
+    assert len(cpus)==len(set(cpus))==3 and set(cpus)<=os.sched_getaffinity(0)
+    replay=json.loads(core.cmd([sys.executable,"-I","-B",core.REPORT.parent/"compare.py","replay",core.REPORT],HERE))
+    assert replay["report_sha256"]==core.PROOF and replay["summary"]["functions_proved"]==141
+    pre,proof,totals=prepare(lanes)
+    result=dict(schema="hia.u64.feedback.v1",lanes=lanes,cpus=cpus,calls=core.COUNT,flags=core.FLAGS,
+                mode="resolved",compiler=core.cmd(["/usr/bin/gcc","--version"],HERE).splitlines()[0],
+                machine=next(s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines() if s.startswith("model name")),
+                schedule=core.ROUNDS,proof=core.PROOF,campaign=core.CAMPAIGN,selected=resolved.PIN,
+                driver=digest(m.BENCH.read_bytes()),measure=digest(C),layouts=[])
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        (root/"feedback.c").write_bytes(C)
+        for l in range(3):
+            order,header,asm,bodies=sources(pre,proof,l)
+            (root/"fixed.h").write_bytes(header)
+            (root/"bodies.S").write_bytes(asm)
+            core.cmd(["/usr/bin/gcc",*core.FLAGS,"feedback.c","bodies.S","-o","time"],root)
+            image=core.validate(root,bodies)
+            record=dict(layout=l,header=digest(header),assembly=digest(asm),image=image,runs=[])
+            for cpu in (cpus if l!=1 else cpus[::-1]):
+                rows=[list(map(int,row.split())) for row in core.cmd([root/"time",str(cpu)],root).splitlines()]
+                assert len(rows)==len(order)*3 and core.validate(root,bodies)==image
+                for j,(trial,i,k,ns,thread,cs,total) in enumerate(rows):
+                    assert (trial,i,k)==(j//3,order[j//3][0],order[j//3][j%3+1])
+                    assert min(ns,thread)>0 and cs>=0 and total==totals[i]
+                record["runs"].append(dict(cpu=cpu,rows=rows))
+            result["layouts"].append(record)
+    return result
+
 if __name__=="__main__":
     lanes=int(sys.argv[1])
     bind()
-    result=b.run(P["logical_cpus"],lanes)
+    result=run_three(P["logical_cpus"],lanes)
     result.update(schema="hia.u64.switch-trial.v1",mode="context",columns=P["columns"],
                   protocol=PIN,body_choices=m.PIN,wrapper=digest(Path(__file__).read_bytes()))
     print(json.dumps(result,sort_keys=True,separators=(",",":")))
