@@ -1,0 +1,193 @@
+{
+  "adapter": "56755717acafe877b315d5b5ab63d1e7ceb4a7160b5cece77e73b571d8f1c6f1",
+  "base": "1efbe7c5c30a7445ddff79848d430e2fa9f8d24110bd4399190bb8a72df65286",
+  "canonical_bytes": 843125,
+  "compiler": {
+    "file_inventory_sha256": "34eb1ee7f889a242effa1b5461b7be4f476e551b4ad2d4b217e2cfd778aa61af",
+    "files": 4611,
+    "head": "0785eef9cebb818efdf88cfb31617acaeb839466",
+    "tree": "cf26f75b1d3b3946e9583a62af6a685a739868b2"
+  },
+  "core": "80f0658911db4678800308f4a5fb54e8907e51869ba76423aa17808de0c436e7",
+  "core_caps": {
+    "blocks": 4096,
+    "bytes": 8388608,
+    "depth": 64,
+    "functions": 1024,
+    "nodes": 262144
+  },
+  "dependencies": {
+    "composed-link": "f69663b789392146cbb498972f0864ad8dd14fde44338cb55f8a194a23f3211e",
+    "composition": "1486a560433974bc243c750f90e9b380e776d5bfc27407366bb4b2a46bd2b2dc",
+    "facts": "60a3c361c52bdd26a2cf8087c4018345b3db68faf4d6c8c4e13f7efe4a9fdf9a",
+    "handoff": "02746b61461f63cf7e45387ce41a11cbb558564389b6db3d139f26baef6d3d50",
+    "partition": "54665fc1d910e1dd11061c8deabea19048b52ccf6d3c6544773f084b78595810",
+    "resume": "b8501dab9d15362fe3b3152704cbe056b91d258c3b36e17462418c7bff421c6d"
+  },
+  "depth": 9,
+  "emit": {
+    "exports": [
+      "resume_pages",
+      "signature"
+    ],
+    "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+    "machine_plan": null,
+    "manifest": [
+      [
+        "resume_pages",
+        1048576
+      ]
+    ],
+    "manifest_refusals": {
+      "duplicate": "E_HIA_BYTE_ABI: invalid or duplicate borrowed-byte export",
+      "extra_byte": "E_HIA_BYTE_ABI: invalid or duplicate borrowed-byte export",
+      "four_mib": "E_HIA_BYTE_ABI: invalid or duplicate borrowed-byte export",
+      "ten_loans": "E_HIA_BYTE_ABI: borrowed-byte export requires loans, scalars and one u32 result"
+    },
+    "object": "d198c6890a4ceb0c8d0d2d971c9b3fc59c988ca1b2b23252670ba131f8842dde",
+    "object_bytes": 528936,
+    "original": "d4daa4c80f5d40112247067e3479b947b11b7dcfc5da2dadaa2554d2d7685cf8",
+    "original_bytes": 510912,
+    "original_functions": 46,
+    "original_text_prefix": 504531,
+    "prefix_sha": "87a7ee2d0c98033e8c3d95d0ebfecefde06c7cc0f21d07db6a605dc0085d287e",
+    "profile": "hepta.hia.program.direct-linux-x86_64-borrowed-bytes.v1",
+    "target": "x86_64-unknown-linux-gnu",
+    "text": "f69107265f80196390ca768f41b5f896fab639b4694ea72f39a918a5589c9d95",
+    "text_bytes": 521253
+  },
+  "functions": 48,
+  "ld": [
+    "-m",
+    "elf_x86_64",
+    "-shared",
+    "-z",
+    "defs",
+    "-z",
+    "noexecstack",
+    "-z",
+    "relro",
+    "-z",
+    "now",
+    "--build-id=none",
+    "--hash-style=both",
+    "--version-script=visible.list",
+    "program.o",
+    "-lc",
+    "-o",
+    "resume.so"
+  ],
+  "link": {
+    "abi": {
+      "claims": {
+        "backend_refinement_proven": false,
+        "binary_abi_observed": true,
+        "native_execution_proven": false,
+        "whole_language_memory_safety_proven": false
+      },
+      "dynamic_exports": [
+        "resume_pages"
+      ],
+      "format": "ELF64",
+      "kind": "ET_DYN",
+      "machine": 62,
+      "schema": "hepta.elf-shared-abi.v1",
+      "source_exports_rechecked": true,
+      "unresolved_imports": [
+        "abort",
+        "calloc",
+        "free",
+        "memcpy",
+        "memset"
+      ]
+    },
+    "bytes": 536128,
+    "calls": 199,
+    "definition_count": 50,
+    "edges": "91b90f5a1d72de76f22f76c78731017a8ac18a38d7038a78d27b3f0217cd1864",
+    "exact_non_relocation_bytes": 520457,
+    "image": "68d6b43ef5cbaf3ca8e00925ee01925e66bf3e5cb1e3646c9ef131316a21ec59",
+    "length_plt": 96,
+    "libc_calls": {
+      "abort": 48,
+      "calloc": 10,
+      "free": 17,
+      "memcpy": 29,
+      "memset": 5
+    },
+    "plt": "9025d61720762a9c7c2835719e5089b3a97425e6a8fee7548879612e2d46cb04",
+    "plt_start": 4096,
+    "start": 4192,
+    "text": "a991515dbcefee0131ced63865da3f7045fde94beff40066e626772d6ed0b479",
+    "text_alignment": 16,
+    "text_bytes": 521253
+  },
+  "native_executed": false,
+  "native_loaded": false,
+  "nodes": 90337,
+  "physical": {
+    "call_digest": "d75c5e5490bc342c5d7451b5fcc3ba4b1bf32589df37011f97cd8e7a1a2b573b",
+    "counts": {
+      "allocations": 10,
+      "argument_words": 556,
+      "blocks": 1019,
+      "branches": 3548,
+      "core_sites": 88,
+      "edges": 1229,
+      "import_sites": 109,
+      "instructions": 77683,
+      "physical_calls": 199,
+      "return_sites": 262,
+      "view_arguments": 182,
+      "weakened_views": 18
+    },
+    "maximum_frame": 21088,
+    "stack": {
+      "chain": [
+        "resume_pages",
+        "advance",
+        "extract",
+        "block",
+        "operation",
+        "opcode"
+      ],
+      "libc_and_caller_included": false,
+      "max_core_bytes": 47152,
+      "reachable": 48,
+      "return_and_saved_rbp_per_frame": 16,
+      "wrapper_and_core_bytes": 47312
+    },
+    "wrappers": {
+      "resume_pages": {
+        "alias_guards": 22,
+        "bytes": 2587,
+        "extent_guards": 8,
+        "frame": 144,
+        "instructions": 496,
+        "words": 16
+      },
+      "signature": {
+        "alias_guards": 0,
+        "bytes": 57,
+        "extent_guards": 0,
+        "frame": 16,
+        "instructions": 12,
+        "words": 1
+      }
+    }
+  },
+  "schema": "hia.resume-image.v1",
+  "source": "7f6b2981268d9cab87d3b1a9413aecfa08b1e4051e3ab2f4972f196fa6059e53",
+  "static_controls": {
+    "redirect": "direct destination",
+    "wrong_alias_status": "wrapper branch 139",
+    "wrong_argument": "private staging",
+    "wrong_empty_copy": "import branch jne 7e073 <__hia_native_fn_46+0x1d40>",
+    "wrong_status_bytes": "non-relocation byte"
+  },
+  "tools": {
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+  },
+  "whole_310_admitted": false
+}

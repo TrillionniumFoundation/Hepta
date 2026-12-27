@@ -441,3 +441,9 @@ count physical devices or show phone, local network or peer discovery support.
 - [Mobile development kit](wsp-mobile-kit) packages five checked ARM functions
   for Android and iOS with 892 test rows. Two Apple SDK link runs agree.
   The libraries have not been run on either phone platform.
+- [Resumable controller image](native-resume-image) checks its full direct
+  x86-64 object, the fixed shared image and the original 46 bodies plus
+  a two-function four-page adapter. VM and image evidence are separate.
+- [Mobile CPU replay](wsp-mobile-model) checks Android JNI under two page
+  sizes and both Apple archive slices in Unicorn. It does not start ART,
+  dyld, an operating-system simulator or a phone.
