@@ -2,6 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 import struct
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -56,7 +57,8 @@ def linked(linker, machine, obj, symbol, body):
             return subprocess.run(command+list(args),cwd=work,timeout=30,capture_output=True,
                                   env=dict(PATH="/usr/bin:/bin",LC_ALL="C",TMPDIR=temp))
         ver = call("--version")
-        assert ver.returncode==0 and ver.stdout.startswith(b"LLD ")
+        assert ver.returncode == 0 and not ver.stderr
+        assert re.fullmatch(rb"(?:(?:Ubuntu|Debian) )?LLD [0-9]+(?:\.[0-9]+){1,3}(?: [^\r\n]+)?", ver.stdout.strip())
         def link(target):
             return call("/dll","/noentry","/nodefaultlib","/machine:"+target,"/timestamp:0",
                         "/subsystem:windows","/dynamicbase","/nxcompat","/manifest:no","/threads:1",
