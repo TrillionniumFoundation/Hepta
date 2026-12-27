@@ -61,7 +61,9 @@ class BoundArm64Object:
     binding: dict
 
 
-def _macho(data, export):
+def _macho(data, export, *, ios_device=False):
+    # Only the experimental object emitter selects the iOS device layout.
+    # The public supplied-object checker below keeps its original target set.
     require(_unpack(data, "<8I", 0) == (0xfeedfacf, 0x0100000c, 0, 1, 4, 280, 0, 0),
             "only the closed ARM64 MH_OBJECT header is supported")
     segment = _unpack(data, "<II16sQQQQiiII", 32)
@@ -75,8 +77,13 @@ def _macho(data, export):
     require(section == (b"__text" + bytes(10), b"__TEXT" + bytes(10), 0, text_size,
         text_offset, 4, relocation_offset, 0, 0x80000400, 0, 0, 0),
         "Mach-O text flags, alignment, reserved fields or relocations differ")
-    require(_unpack(data, "<6I", 184) == (0x32, 24, 1, 13 << 16, 0, 0),
-            "only the explicit macOS 13 build-version command is supported")
+    version = _unpack(data, "<6I", 184)
+    if ios_device:
+        require(version == (0x32, 24, 2, 16 << 16, 0, 0),
+                "only the explicit iOS 16 device build-version command is supported")
+    else:
+        require(version == (0x32, 24, 1, 13 << 16, 0, 0),
+                "only the explicit macOS 13 build-version command is supported")
     symbols = _unpack(data, "<6I", 208)
     require(symbols[:2] == (2, 24) and symbols[3] == 1,
             "one complete external definition is required")

@@ -21,6 +21,14 @@ PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffe
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'Makefile',
+    'tests/test_hia_selfhost_exec_roundtrip.py',
+    'tests/test_hia_checked_plan.py',
+    'tools/measure_hia_checked_plan.py',
+    'benchmarks/hia_checked_plan/driver.c',
+    'benchmarks/hia_checked_plan/minimum.cpp',
+    'benchmarks/hia_checked_plan/minimum.hepta',
+    'benchmarks/hia_checked_plan/minimum.rs',
+    'benchmarks/hia_checked_plan/plan.json',
     'tools/check_hia_agent_schema_sources.py',
     'tests/test_hia_agent_schema_sources.py',
     'tools/install_hia_proof_checker.py',
@@ -191,6 +199,7 @@ SOURCE_FILES = (
     'tools/android_arm64_scalar_observer.S',
     'tools/android_arm64_scalar_link.ld',
     'docs/HIA_DIRECT_ANDROID_ARM64_SCALAR.md',
+    'docs/HIA_DIRECT_IOS_ARM64_SCALAR.md',
     'tests/test_hia_arm64_scalar.py',
     'tools/qualify_hia_macos_arm64_scalar.py',
     'tools/macos_arm64_scalar_observer.c',

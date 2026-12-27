@@ -1,4 +1,4 @@
-"""Source controls for the hosted macOS arm64 scalar object API.
+"""Source controls for the hosted Apple arm64 scalar object APIs.
 
 These controls emit/inspect objects; they do not execute A64 or qualify a Mac.
 Actual ABI and semantic execution belong to the separate native qualifier.
@@ -548,6 +548,130 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                                        "--backend", backend, "--target", mismatched])
             self.assertEqual(status, 2)
             self.assertFalse(destination.exists())
+
+
+class IOSArm64ScalarSourceTests(unittest.TestCase):
+    """Device objects only. No iOS invocation or SDK is used."""
+
+    def setUp(self):
+        selected = {key: value for key, value in os.environ.items()
+                    if not key.startswith("HEPTA_HIA_")}
+        environment = patch.dict(os.environ, selected, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def test_discovered_in_memory_api_emits_the_documented_program(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta.hia_core_api import BUILD_TARGETS, BUILD_BACKENDS
+        from hepta.hia_ios_arm64_scalar import PROFILE as ios_profile, TARGET as ios_target
+        row = next(row for row in route_inventory()["backends"]
+                   if row["backend"] == "ios-arm64-scalar-object-hosted")
+        self.assertNotIn(row["target"], BUILD_TARGETS)
+        self.assertNotIn(row["backend"], BUILD_BACKENDS)
+        self.assertNotIn("build_backend", row)
+        for key in ("self_hosted", "mcp_producer_available", "backend_refinement_proved",
+                    "native_execution_established", "whole_native_delivery_qualified",
+                    "app_delivery_qualified", "external_linker_used", "fallback_used"):
+            self.assertFalse(row[key])
+        module, name = row["entry"].rsplit(".", 1)
+        emit = getattr(importlib.import_module(module), name)
+        document = Path(__file__).resolve().parents[1] / "docs/HIA_DIRECT_IOS_ARM64_SCALAR.md"
+        source = document.read_text().split('source = """', 1)[1].split('"""', 1)[0]
+        checked = assemble_program(source)
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("host process launched")):
+            image = emit(checked, target=row["target"])
+            self.assertEqual(image, emit(checked))
+        self.assertEqual((image.profile, image.target), (ios_profile, ios_target))
+        self.assertEqual(row["profile"], ios_profile)
+        self.assertEqual(image.core_sha256, checked.sha256)
+        self.assertEqual(image.input_sha256, checked.input_sha256)
+        self.assertEqual(image.exports, ("increment",))
+        self.assertEqual(image.sha256, "1859b7431fde82837025f73cbbeab11244bf4fd48adfde02657469677d191fb3")
+
+    def test_one_assembly_source_per_fixture_emits_five_explicit_target_objects(self):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        from hepta.hia_program_native import emit_program_machine
+        from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+        from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        from hepta.hia_arm64_object_format import Arm64ObjectUnsupported, bind_arm64_scalar_object
+        from hepta.hia_ios_arm64_scalar import emit_ios_arm64_scalar_object
+        from tools.qualify_hia_macos_arm64_scalar import fixtures
+        programs = fixtures()
+        self.assertEqual(len(programs), 11)
+        for fixture in programs:
+            with self.subTest(name=fixture["name"]):
+                core = verify_program(fixture["document"])
+                checked = assemble_program(render_assembly(core))
+                self.assertEqual(checked.sha256, core.sha256)
+                image = emit_ios_arm64_scalar_object(checked)
+                mac = emit_macos_arm64_scalar_object(checked)
+                android = emit_android_arm64_scalar_object(checked)
+                x64 = emit_program_machine(checked)
+                linux_arm = emit_program_aarch64_direct(checked)
+                self.assertEqual({obj.target for obj in (image, mac, android, x64, linux_arm)},
+                                 {"arm64-apple-ios16", "arm64-apple-macos13", "aarch64-linux-android",
+                                  "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"})
+                for obj, machine in ((android, 183), (linux_arm, 183), (x64, 62)):
+                    self.assertEqual(inspect_object_symbols(obj.object_bytes, "ELF64", machine)["defined"],
+                                     frozenset({fixture["name"]}))
+                self.assertEqual(image.text_bytes, mac.text_bytes)
+                self.assertEqual(image.text_bytes, android.text_bytes)
+                self.assertEqual(image.object_bytes[:184], mac.object_bytes[:184])
+                self.assertEqual(image.object_bytes[208:], mac.object_bytes[208:])
+                self.assertEqual(struct.unpack_from("<6I", image.object_bytes, 184),
+                                 (0x32, 24, 2, 16 << 16, 0, 0))
+                self.assertEqual(inspect_object_symbols(image.object_bytes, "MACHO64", 0x0100000c),
+                                 {"defined": frozenset({fixture["name"]}), "undefined": frozenset()})
+                for target in (image.target, mac.target, android.target):
+                    with self.assertRaises(Arm64ObjectUnsupported):
+                        bind_arm64_scalar_object(image.object_bytes, fixture["name"], target)
+
+    def test_register_operands_exclude_x18_at_maximum_frame(self):
+        from hepta.hia_arm64_object_machine import decode_arm64_scalar
+        from hepta.hia_ios_arm64_scalar import emit_ios_arm64_scalar_object
+        # Inspect register operands only. An immediate value of 18 is legal.
+        operands = {"stp_pre": 3, "ldp_post": 3, "add_imm": 2, "sub_imm": 2,
+                    "mov": 2, "movz": 1, "movk": 1, "lsr": 2, "lsl": 2,
+                    "adds": 3, "subs": 3, "mul": 3, "ldr": 2, "str": 2, "ret": 1}
+        for typ in ("u8", "u32", "u64"):
+            checked = verify_program(scalar_document(typ, count=6, operations=64))
+            image = emit_ios_arm64_scalar_object(checked)
+            self.assertEqual(image.frame_bytes, 560)
+            for insn in decode_arm64_scalar(image.text_bytes):
+                self.assertNotIn(18, insn.arguments[:operands[insn.operation]])
+
+    def test_refuses_other_targets_unadmitted_core_and_selected_owners(self):
+        from hepta.hia_ios_arm64_scalar import IOSArm64ScalarRejected, emit_ios_arm64_scalar_object
+        checked = verify_program(scalar_document())
+        with patch("hepta.hia_ios_arm64_scalar._source_snapshot",
+                   side_effect=AssertionError("wrong target inspected package")):
+            for target in ("arm64-apple-ios16-simulator", "arm64e-apple-ios16", TARGET,
+                           "aarch64-linux-android", None):
+                with self.subTest(target=target), self.assertRaises(IOSArm64ScalarRejected):
+                    emit_ios_arm64_scalar_object(checked, target=target)
+        for program in (scalar_document(), verify_program(scalar_document(count=7)),
+                        verify_program(scalar_document(operations=65))):
+            with self.assertRaises(IOSArm64ScalarRejected):
+                emit_ios_arm64_scalar_object(program)
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/unused"}):
+            with self.assertRaises(IOSArm64ScalarRejected):
+                emit_ios_arm64_scalar_object(checked)
+        with patch("hepta.hia_ios_arm64_scalar._source_snapshot", side_effect=["a", "b"]):
+            with self.assertRaises(IOSArm64ScalarRejected):
+                emit_ios_arm64_scalar_object(checked)
+
+    def test_rechecks_device_version_and_supplied_text(self):
+        from hepta.hia_ios_arm64_scalar import IOSArm64ScalarRejected, emit_ios_arm64_scalar_object
+        checked = verify_program(scalar_document())
+        image = emit_ios_arm64_scalar_object(checked)
+        for offset, value in ((192, 1), (192, 7), (196, 15 << 16), (200, 16 << 16),
+                              (204, 1), (320, 0)):
+            altered = bytearray(image.object_bytes)
+            struct.pack_into("<I", altered, offset, value)
+            with self.subTest(offset=offset, value=value), \
+                    patch("hepta.hia_ios_arm64_scalar.write_macho_object", return_value=bytes(altered)), \
+                    self.assertRaises(IOSArm64ScalarRejected):
+                emit_ios_arm64_scalar_object(checked)
 
 
 if __name__ == "__main__":

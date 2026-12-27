@@ -706,7 +706,8 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
 
 
 def build_optimized_direct(base, candidate, output, *, policy=None, kind="object",
-                           linker="ld", machine_validation="none", timeout_seconds=60):
+                           linker="ld", machine_validation="none", timeout_seconds=60,
+                           machine_plan=None):
     """Prove Core equivalence and publish exact direct x86-64 bytes.
 
     The legacy LLVM builder above keeps its existing API. This explicit route
@@ -716,7 +717,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     additionally requires the existing independent unsigned, acyclic,
     single-function final-ELF model before publication. Unsupported machine
     profiles and incomplete proofs fail, rather than dropping that requirement.
-    Neither route loads or executes the resulting artifact.
+    Explicit machine plans require that final proof. Plan admission alone
+    establishes no semantic property of the emitted bytes. Neither route
+    loads or executes the resulting artifact.
     """
     import math
     started = time.monotonic()
@@ -731,6 +734,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit none or safe-core validation required")
     if machine_validation == "safe-core" and kind != "shared":
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
+    if machine_plan is not None and machine_validation != "safe-core":
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: an explicit plan requires safe-core validation")
     selected_policy = _policy(policy)
     from .hia_program_native import (
         TARGET, compile_program_machine, emit_program_machine, _implementation_hash,
@@ -748,12 +753,25 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         return seconds
 
     original, program = verify_program(base), verify_program(candidate)
+    # Freeze before the potentially long equivalence proof. All later
+    # emission, re-emission and binding use this single detached snapshot.
+    plan = plan_digest = None
+    if machine_plan is not None:
+        from .hia_machine_plan import MachinePlanRejected, validate_plan
+        try:
+            plan = validate_plan(program, machine_plan)
+        except MachinePlanRejected as exc:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_PLAN: " + str(exc)) from exc
+        plan_digest = sha256(json.dumps(plan, sort_keys=True, separators=(",", ":"),
+                                        ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
     verified = require_verified(original, program, selected_policy)
     remaining()
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
         raise OptimizationRejected("E_HIA_OPT_OUTPUT: new path in an existing directory required")
-    image = emit_program_machine(program, target=TARGET)
+    image = emit_program_machine(program, target=TARGET, machine_plan=plan)
+    if image.machine_plan_sha256 != plan_digest:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: emitter did not realize the selected plan")
     if (image.core_sha256 != verified["candidate_sha256"]
             or image.input_sha256 != verified["candidate_input_sha256"]):
         raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: emitter input differs from proved candidate")
@@ -782,10 +800,11 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     with tempfile.TemporaryDirectory(prefix=".hia-optimized-direct-", dir=destination.parent) as temporary:
         stage = Path(temporary) / ("verified.so" if kind == "shared" else "verified.o")
         native = compile_program_machine(image, program=program, output=stage, kind=kind,
-                                         linker=linker, timeout_seconds=remaining())
+                                         linker=linker, timeout_seconds=remaining(), machine_plan=plan)
         data = _read_artifact(stage)
         if (sha256(data).hexdigest() != native["artifact_sha256"]
                 or native["object_sha256"] != image.sha256
+                or native["machine_plan_sha256"] != plan_digest
                 or native["core_sha256"] != program.sha256
                 or native["implementation_sha256"] != image.implementation_sha256):
             raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: final direct artifact differs from the exact build")
@@ -829,6 +848,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                "linker_sha256": None if native["toolchain"] is None else native["toolchain"]["sha256"],
                "machine_validation": machine_validation,
                "machine_validation_sha256": None if machine_proof is None else _digest(machine_proof)}
+    if plan is not None:
+        binding.update(machine_plan_sha256=plan_digest, machine_plan_schema=plan["schema"])
     return {"schema": "hepta.hia.optimized-direct-native.v1",
             "status": "verified_core_direct_native_bound", "backend": "native",
             "verification": verified, "native": native, "machine_validation": machine_proof,

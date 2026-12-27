@@ -141,6 +141,38 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertEqual(proof["core_schemas"], registry["machine_proof_profiles"][0]["scope"]["core_schemas"])
         self.assertFalse(layers["proof"]["schema_implies_proof"])
 
+    def test_selected_typed_projection_requires_both_workspace_formats(self):
+        from hepta.hia_language_registry import selected_capabilities
+        from hepta.hia_typed_workspace_producer import INPUT_FORMATS, PROFILE, TARGET
+        registry = language_registry()
+        backend = {"profile": PROFILE, "core_schemas": ["hepta.hia.program.v8"],
+                   "candidate_import_format": INPUT_FORMATS[0], "candidate_import_formats": list(INPUT_FORMATS),
+                   "output_kinds": ["executable"], "universal_backend_refinement_proved": False}
+        bodies = {"backend": backend, "target": {"triple": TARGET},
+                  "compiler": {"backend": "hia-native-typed-modules"}, "plan": {"supported_schemas": []},
+                  "validation": {"core_admission": "fixture", "supported_claims": ["core_admission"]}}
+        references = {name: {"id": name, "sha256": "a" * 64} for name in bodies}
+
+        def project():
+            return selected_capabilities(registry=registry, bodies=bodies, profiles=references,
+                profile_artifacts=references, target_execution_permitted=False)
+
+        selected = project()
+        self.assertEqual(selected["frontend"]["source_formats"], list(INPUT_FORMATS))
+        self.assertTrue(selected["frontend"]["module_interface_wrapper_available"])
+        self.assertEqual(selected["frontend"]["assembly_core_schemas"], [])
+        self.assertFalse(selected["execution"]["selected_profile_permits_target_execution"])
+        self.assertFalse(selected["execution"]["execution_authority_granted"])
+        self.assertEqual(selected["proof"]["validation"]["declaration"]["supported_claims"],
+                         ["core_admission"])
+        for formats in ([], [INPUT_FORMATS[0]], [*INPUT_FORMATS, "core-json"], [*INPUT_FORMATS, INPUT_FORMATS[0]]):
+            with self.subTest(formats=formats), patch.dict(backend, candidate_import_formats=formats), \
+                    self.assertRaisesRegex(RuntimeError, "Typed workspace"):
+                project()
+        with patch.dict(backend, candidate_import_format="core-json"), \
+                self.assertRaisesRegex(RuntimeError, "Typed workspace"):
+            project()
+
     def test_selected_manifest_matches_real_default_and_arm_tool_boundaries(self):
         from hepta.hia_hosted_scalar_producer import (
             ANDROID_PROFILE, MACOS_PROFILE, hosted_scalar_producer_scope)
@@ -162,6 +194,8 @@ class LanguageRegistryTests(unittest.TestCase):
                                          (ROOT / "docs/HIA_MODULE_PACKAGES.md").read_bytes())
                         selected_caps = manifest["selected_capabilities"]
                         self.assertFalse(selected_caps["frontend"]["native_stdio_frontend_selected"])
+                        self.assertFalse(selected_caps["frontend"]["module_interface_wrapper_available"])
+                        self.assertNotIn("module-workspace-json.v1", selected_caps["frontend"]["source_formats"])
                         for name in ("compiler", "backend"):
                             self.assertEqual(selected_caps[name]["profile"], manifest["profiles"][name])
                             self.assertEqual(selected_caps[name]["manifest"], manifest["profile_manifests"][name])

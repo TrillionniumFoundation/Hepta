@@ -257,6 +257,12 @@ class PublicAgentClient:
         self.case.assertEqual(discovered['backend_profiles'], [self.profiles['backend']])
         self.backend = self.read_json(self.manifest['profile_manifests']['backend'], 'backend')
         self.case.assertEqual(self.backend['profile'], PROFILE)
+        selected = self.manifest['selected_capabilities']
+        self.case.assertEqual(selected['frontend']['source_formats'], list(producer_module.INPUT_FORMATS))
+        self.case.assertEqual(selected['frontend']['source_formats'], self.backend['candidate_import_formats'])
+        self.case.assertTrue(selected['frontend']['module_interface_wrapper_available'])
+        self.case.assertFalse(selected['execution']['selected_profile_permits_target_execution'])
+        self.case.assertFalse(selected['execution']['execution_authority_granted'])
         self.case.assertEqual(self.backend['output_kinds'], ['executable'])
         self.case.assertEqual(self.backend['codegen_kinds'], ['canonical'])
         for field in ('evaluate_supported', 'adopt_supported', 'rollback_supported',

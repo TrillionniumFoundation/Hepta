@@ -122,10 +122,20 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
     This is additive to manifest.v1. Existing profile references remain the
     authority; no registry-wide language version enlarges a selected producer.
     """
+    from .hia_typed_workspace_producer import INPUT_FORMATS, PROFILE as TYPED_PROFILE
     backend, grammar = bodies["backend"], registry["grammar"]
-    source_formats = ([backend["candidate_import_format"]]
-                      if "candidate_import_format" in backend
-                      else ["core-json", *grammar["accepted_headers"]])
+    # The singular Typed field names the legacy default, not the complete
+    # import set. Keep discovery in lockstep with the actual selected owner.
+    typed_workspace = backend["profile"] == TYPED_PROFILE
+    if typed_workspace:
+        if (backend.get("candidate_import_formats") != list(INPUT_FORMATS)
+                or backend.get("candidate_import_format") != INPUT_FORMATS[0]):
+            raise RuntimeError("selected Typed workspace formats differ from the producer")
+        source_formats = backend["candidate_import_formats"]
+    else:
+        source_formats = ([backend["candidate_import_format"]]
+                          if "candidate_import_format" in backend
+                          else ["core-json", *grammar["accepted_headers"]])
     if not set(source_formats) <= set(registry["mcp"]["candidate_import_formats"]):
         raise RuntimeError("selected frontend formats differ from the MCP import contract")
     declarations = {name: {key: value for key, value in body.items()
@@ -161,7 +171,7 @@ def selected_capabilities(*, registry, bodies, profiles, profile_artifacts,
             "canonical_assembly_format": grammar["canonical_header"],
             "native_compiler_text_contract": grammar["selfhost_compiler_text_input"],
             "core_admission": bodies["validation"]["core_admission"],
-            "module_interface_wrapper_available": registry["module_interfaces"]["MCP_available"]},
+            "module_interface_wrapper_available": typed_workspace and registry["module_interfaces"]["MCP_available"]},
         "compiler": {"profile": profiles["compiler"], "manifest": profile_artifacts["compiler"],
             "backend": bodies["compiler"]["backend"],
             "producer": bodies["compiler"].get("producer"),

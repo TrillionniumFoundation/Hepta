@@ -1,0 +1,24 @@
+{
+  "schema": "hepta.hia.agent.machine-plan.v5",
+  "core_sha256": "59dc80bab9c1d52ec25ce5dc984270b7cafcb195a70442bcc39c186c6861375a",
+  "block_order": {},
+  "function_order": [
+    "calculate"
+  ],
+  "function_alignment": 1,
+  "scratch_registers": {
+    "r10": "r10",
+    "r11": "r11"
+  },
+  "instruction_selection": {
+    "move_immediate": "mov32_if_exact",
+    "alu_immediate": "imm8_if_exact",
+    "scalar_select": "cmov_scalar"
+  },
+  "value_registers": {
+    "calculate": {
+      "x": "r8",
+      "y": "r9"
+    }
+  }
+}
