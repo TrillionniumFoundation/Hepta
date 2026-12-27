@@ -1,0 +1,390 @@
+hia-asm.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(request:readbuf,out:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(request:readbuf,out:mutbuf,scratch:mutbuf)
+  len:usize = buffer.len(request)
+  eight:usize = const() {"value":8}
+  exact:bool = compare.eq(len,eight)
+  branch exact bytes(request,out) invalid()
+block bytes(input:readbuf,dest:mutbuf)
+  valid:bool = call(input) {"function":"f1"}
+  branch valid capacity(input,dest) invalid()
+block invalid()
+  reject:u32 = const() {"value":4294967295}
+  ret(reject)
+block capacity(code:readbuf,image:mutbuf)
+  need:usize = const() {"value":664}
+  size:usize = buffer.len(image)
+  fits:bool = compare.ge(size,need)
+  branch fits emit(code,image,need) full()
+block full()
+  short:u32 = const() {"value":4294967294}
+  ret(short)
+block emit(body:readbuf,object:mutbuf,extent:usize)
+  base:usize = const() {"value":0}
+  zero:u8 = const() {"value":0}
+  _ = buffer.fill_range(object,base,extent,zero)
+  text_offset:usize = call(object) {"function":"f2"}
+  text_size:usize = buffer.len(body)
+  _ = buffer.copy_range(object,body,text_offset,base,text_size)
+  sym_end:usize = call(object) {"function":"f3"}
+  str_end:usize = call(object,sym_end) {"function":"f4"}
+  shstr_end:usize = call(object,str_end) {"function":"f5"}
+  written:usize = call(object,shstr_end) {"function":"f6"}
+  result:u32 = int.cast(written) {"mode":"wrap"}
+  ret(result)
+end
+fn f1(code:readbuf) -> (bool) effects(read,trap) entry(check)
+block check(code:readbuf)
+  p0:usize = const() {"value":0}
+  p1:usize = const() {"value":1}
+  p2:usize = const() {"value":2}
+  p3:usize = const() {"value":3}
+  p4:usize = const() {"value":4}
+  p5:usize = const() {"value":5}
+  p6:usize = const() {"value":6}
+  p7:usize = const() {"value":7}
+  b0:u8 = buffer.load(code,p0)
+  b1:u8 = buffer.load(code,p1)
+  b2:u8 = buffer.load(code,p2)
+  b3:u8 = buffer.load(code,p3)
+  b4:u8 = buffer.load(code,p4)
+  b5:u8 = buffer.load(code,p5)
+  b6:u8 = buffer.load(code,p6)
+  b7:u8 = buffer.load(code,p7)
+  mov:u8 = const() {"value":137}
+  from_y:u8 = const() {"value":240}
+  from_x:u8 = const() {"value":248}
+  cmp:u8 = const() {"value":57}
+  di_si:u8 = const() {"value":247}
+  escape:u8 = const() {"value":15}
+  cmovb:u8 = const() {"value":66}
+  cmova:u8 = const() {"value":71}
+  pick_x:u8 = const() {"value":199}
+  pick_y:u8 = const() {"value":198}
+  ret_op:u8 = const() {"value":195}
+  has_mov:bool = compare.eq(b0,mov)
+  y:bool = compare.eq(b1,from_y)
+  x:bool = compare.eq(b1,from_x)
+  has_cmp:bool = compare.eq(b2,cmp)
+  has_pair:bool = compare.eq(b3,di_si)
+  has_escape:bool = compare.eq(b4,escape)
+  lo:bool = compare.ge(b5,cmovb)
+  hi:bool = compare.le(b5,cmova)
+  a:bool = compare.eq(b6,pick_x)
+  b:bool = compare.eq(b6,pick_y)
+  has_ret:bool = compare.eq(b7,ret_op)
+  forward:bool = bool.and(y,a)
+  reverse:bool = bool.and(x,b)
+  operands:bool = bool.or(forward,reverse)
+  compare:bool = bool.and(has_cmp,has_pair)
+  cond:bool = bool.and(lo,hi)
+  select:bool = bool.and(has_escape,cond)
+  ends:bool = bool.and(has_mov,has_ret)
+  middle:bool = bool.and(compare,select)
+  shape:bool = bool.and(ends,middle)
+  accepted:bool = bool.and(shape,operands)
+  ret(accepted)
+end
+fn f2(out:mutbuf) -> (usize) effects(write,trap) entry(header)
+block header(out:mutbuf)
+  magic:u8 = const() {"value":127}
+  e:u8 = const() {"value":69}
+  l:u8 = const() {"value":76}
+  f:u8 = const() {"value":70}
+  elf64:u8 = const() {"value":2}
+  le:u8 = const() {"value":1}
+  current:u8 = const() {"value":1}
+  id0:usize = const() {"value":0}
+  _ = buffer.store(out,id0,magic)
+  id1:usize = const() {"value":1}
+  _ = buffer.store(out,id1,e)
+  id2:usize = const() {"value":2}
+  _ = buffer.store(out,id2,l)
+  id3:usize = const() {"value":3}
+  _ = buffer.store(out,id3,f)
+  id4:usize = const() {"value":4}
+  _ = buffer.store(out,id4,elf64)
+  id5:usize = const() {"value":5}
+  _ = buffer.store(out,id5,le)
+  id6:usize = const() {"value":6}
+  _ = buffer.store(out,id6,current)
+  et_rel:u8 = const() {"value":1}
+  e_type:usize = const() {"value":16}
+  _ = buffer.store(out,e_type,et_rel)
+  x86_64:u8 = const() {"value":62}
+  e_machine:usize = const() {"value":18}
+  _ = buffer.store(out,e_machine,x86_64)
+  e_version:usize = const() {"value":20}
+  _ = buffer.store(out,e_version,current)
+  table:u8 = const() {"value":216}
+  e_shoff:usize = const() {"value":40}
+  _ = buffer.store(out,e_shoff,table)
+  header_size:u8 = const() {"value":64}
+  e_ehsize:usize = const() {"value":52}
+  _ = buffer.store(out,e_ehsize,header_size)
+  e_shentsize:usize = const() {"value":58}
+  _ = buffer.store(out,e_shentsize,header_size)
+  seven:u8 = const() {"value":7}
+  e_shnum:usize = const() {"value":60}
+  _ = buffer.store(out,e_shnum,seven)
+  strings:u8 = const() {"value":5}
+  e_shstrndx:usize = const() {"value":62}
+  _ = buffer.store(out,e_shstrndx,strings)
+  end:usize = int.cast(header_size) {"mode":"wrap"}
+  ret(end)
+end
+fn f3(out:mutbuf) -> (usize) effects(write,trap) entry(symbols)
+block symbols(out:mutbuf)
+  section:u8 = const() {"value":3}
+  text:u8 = const() {"value":1}
+  local_info:usize = const() {"value":100}
+  _ = buffer.store(out,local_info,section)
+  local_index:usize = const() {"value":102}
+  _ = buffer.store(out,local_index,text)
+  name:u8 = const() {"value":1}
+  global_func:u8 = const() {"value":18}
+  size:u8 = const() {"value":8}
+  st_name:usize = const() {"value":120}
+  _ = buffer.store(out,st_name,name)
+  st_info:usize = const() {"value":124}
+  _ = buffer.store(out,st_info,global_func)
+  st_shndx:usize = const() {"value":126}
+  _ = buffer.store(out,st_shndx,text)
+  st_size:usize = const() {"value":136}
+  _ = buffer.store(out,st_size,size)
+  end:usize = const() {"value":144}
+  ret(end)
+end
+fn f4(out:mutbuf,strtab:usize) -> (usize) effects(write,trap) entry(strings)
+block strings(out:mutbuf,strtab:usize)
+  a:u8 = const() {"value":97}
+  b:u8 = const() {"value":98}
+  c:u8 = const() {"value":99}
+  e:u8 = const() {"value":101}
+  l:u8 = const() {"value":108}
+  m:u8 = const() {"value":109}
+  r:u8 = const() {"value":114}
+  s:u8 = const() {"value":115}
+  t:u8 = const() {"value":116}
+  u:u8 = const() {"value":117}
+  x:u8 = const() {"value":120}
+  y:u8 = const() {"value":121}
+  dot:u8 = const() {"value":46}
+  c0:usize = const() {"value":145}
+  _ = buffer.store(out,c0,c)
+  c1:usize = const() {"value":146}
+  _ = buffer.store(out,c1,a)
+  c2:usize = const() {"value":147}
+  _ = buffer.store(out,c2,l)
+  c3:usize = const() {"value":148}
+  _ = buffer.store(out,c3,c)
+  c4:usize = const() {"value":149}
+  _ = buffer.store(out,c4,u)
+  c5:usize = const() {"value":150}
+  _ = buffer.store(out,c5,l)
+  c6:usize = const() {"value":151}
+  _ = buffer.store(out,c6,a)
+  c7:usize = const() {"value":152}
+  _ = buffer.store(out,c7,t)
+  c8:usize = const() {"value":153}
+  _ = buffer.store(out,c8,e)
+  t0:usize = const() {"value":156}
+  _ = buffer.store(out,t0,dot)
+  t1:usize = const() {"value":157}
+  _ = buffer.store(out,t1,t)
+  t2:usize = const() {"value":158}
+  _ = buffer.store(out,t2,e)
+  t3:usize = const() {"value":159}
+  _ = buffer.store(out,t3,x)
+  t4:usize = const() {"value":160}
+  _ = buffer.store(out,t4,t)
+  r0:usize = const() {"value":162}
+  _ = buffer.store(out,r0,dot)
+  r1:usize = const() {"value":163}
+  _ = buffer.store(out,r1,r)
+  r2:usize = const() {"value":164}
+  _ = buffer.store(out,r2,e)
+  r3:usize = const() {"value":165}
+  _ = buffer.store(out,r3,l)
+  r4:usize = const() {"value":166}
+  _ = buffer.store(out,r4,a)
+  r5:usize = const() {"value":167}
+  _ = buffer.store(out,r5,dot)
+  r6:usize = const() {"value":168}
+  _ = buffer.store(out,r6,t)
+  r7:usize = const() {"value":169}
+  _ = buffer.store(out,r7,e)
+  r8:usize = const() {"value":170}
+  _ = buffer.store(out,r8,x)
+  r9:usize = const() {"value":171}
+  _ = buffer.store(out,r9,t)
+  s0:usize = const() {"value":173}
+  _ = buffer.store(out,s0,dot)
+  s1:usize = const() {"value":174}
+  _ = buffer.store(out,s1,s)
+  s2:usize = const() {"value":175}
+  _ = buffer.store(out,s2,y)
+  s3:usize = const() {"value":176}
+  _ = buffer.store(out,s3,m)
+  s4:usize = const() {"value":177}
+  _ = buffer.store(out,s4,t)
+  s5:usize = const() {"value":178}
+  _ = buffer.store(out,s5,a)
+  s6:usize = const() {"value":179}
+  _ = buffer.store(out,s6,b)
+  b0:usize = const() {"value":181}
+  _ = buffer.store(out,b0,dot)
+  b1:usize = const() {"value":182}
+  _ = buffer.store(out,b1,s)
+  b2:usize = const() {"value":183}
+  _ = buffer.store(out,b2,t)
+  b3:usize = const() {"value":184}
+  _ = buffer.store(out,b3,r)
+  b4:usize = const() {"value":185}
+  _ = buffer.store(out,b4,t)
+  b5:usize = const() {"value":186}
+  _ = buffer.store(out,b5,a)
+  b6:usize = const() {"value":187}
+  _ = buffer.store(out,b6,b)
+  len:usize = const() {"value":11}
+  shstrtab:usize = int.add.wrap(strtab,len)
+  ret(shstrtab)
+end
+fn f5(out:mutbuf,shstrtab:usize) -> (usize) effects(write,trap) entry(names)
+block names(out:mutbuf,shstrtab:usize)
+  a:u8 = const() {"value":97}
+  b:u8 = const() {"value":98}
+  c:u8 = const() {"value":99}
+  e:u8 = const() {"value":101}
+  h:u8 = const() {"value":104}
+  k:u8 = const() {"value":107}
+  n:u8 = const() {"value":110}
+  o:u8 = const() {"value":111}
+  r:u8 = const() {"value":114}
+  s:u8 = const() {"value":115}
+  t:u8 = const() {"value":116}
+  gnu_g:u8 = const() {"value":71}
+  gnu_n:u8 = const() {"value":78}
+  gnu_u:u8 = const() {"value":85}
+  dot:u8 = const() {"value":46}
+  dash:u8 = const() {"value":45}
+  h0:usize = const() {"value":189}
+  _ = buffer.store(out,h0,dot)
+  h1:usize = const() {"value":190}
+  _ = buffer.store(out,h1,s)
+  h2:usize = const() {"value":191}
+  _ = buffer.store(out,h2,h)
+  h3:usize = const() {"value":192}
+  _ = buffer.store(out,h3,s)
+  h4:usize = const() {"value":193}
+  _ = buffer.store(out,h4,t)
+  h5:usize = const() {"value":194}
+  _ = buffer.store(out,h5,r)
+  h6:usize = const() {"value":195}
+  _ = buffer.store(out,h6,t)
+  h7:usize = const() {"value":196}
+  _ = buffer.store(out,h7,a)
+  h8:usize = const() {"value":197}
+  _ = buffer.store(out,h8,b)
+  n0:usize = const() {"value":199}
+  _ = buffer.store(out,n0,dot)
+  n1:usize = const() {"value":200}
+  _ = buffer.store(out,n1,n)
+  n2:usize = const() {"value":201}
+  _ = buffer.store(out,n2,o)
+  n3:usize = const() {"value":202}
+  _ = buffer.store(out,n3,t)
+  n4:usize = const() {"value":203}
+  _ = buffer.store(out,n4,e)
+  n5:usize = const() {"value":204}
+  _ = buffer.store(out,n5,dot)
+  n6:usize = const() {"value":205}
+  _ = buffer.store(out,n6,gnu_g)
+  n7:usize = const() {"value":206}
+  _ = buffer.store(out,n7,gnu_n)
+  n8:usize = const() {"value":207}
+  _ = buffer.store(out,n8,gnu_u)
+  n9:usize = const() {"value":208}
+  _ = buffer.store(out,n9,dash)
+  n10:usize = const() {"value":209}
+  _ = buffer.store(out,n10,s)
+  n11:usize = const() {"value":210}
+  _ = buffer.store(out,n11,t)
+  n12:usize = const() {"value":211}
+  _ = buffer.store(out,n12,a)
+  n13:usize = const() {"value":212}
+  _ = buffer.store(out,n13,c)
+  n14:usize = const() {"value":213}
+  _ = buffer.store(out,n14,k)
+  len:usize = const() {"value":60}
+  end:usize = int.add.wrap(shstrtab,len)
+  ret(end)
+end
+fn f6(out:mutbuf,after:usize) -> (usize) effects(write,trap) entry(headers)
+block headers(out:mutbuf,after:usize)
+  pad:usize = const() {"value":1}
+  origin:usize = int.add.wrap(after,pad)
+  entry_size:usize = const() {"value":64}
+  text:usize = int.add.wrap(origin,entry_size)
+  zero:u8 = const() {"value":0}
+  one:u8 = const() {"value":1}
+  two:u8 = const() {"value":2}
+  three:u8 = const() {"value":3}
+  four:u8 = const() {"value":4}
+  eight:u8 = const() {"value":8}
+  sixteen:u8 = const() {"value":16}
+  twentyfour:u8 = const() {"value":24}
+  text_start:u8 = const() {"value":64}
+  exec_alloc:u8 = const() {"value":6}
+  sh_flags:usize = const() {"value":288}
+  _ = buffer.store(out,sh_flags,exec_alloc)
+  rela:usize = call(out,text,one,one,text_start,eight,sixteen,zero) {"function":"f7"}
+  rela_name:u8 = const() {"value":7}
+  rela_start:u8 = const() {"value":72}
+  rela_link:usize = const() {"value":384}
+  _ = buffer.store(out,rela_link,three)
+  rela_info:usize = const() {"value":388}
+  _ = buffer.store(out,rela_info,one)
+  symbols:usize = call(out,rela,rela_name,four,rela_start,zero,eight,twentyfour) {"function":"f7"}
+  sym_name:u8 = const() {"value":18}
+  sym_size:u8 = const() {"value":72}
+  sym_link:usize = const() {"value":448}
+  _ = buffer.store(out,sym_link,four)
+  sym_info:usize = const() {"value":452}
+  _ = buffer.store(out,sym_info,two)
+  strings:usize = call(out,symbols,sym_name,two,rela_start,sym_size,eight,twentyfour) {"function":"f7"}
+  str_name:u8 = const() {"value":26}
+  str_offset:u8 = const() {"value":144}
+  str_size:u8 = const() {"value":11}
+  names:usize = call(out,strings,str_name,three,str_offset,str_size,one,zero) {"function":"f7"}
+  shstr_name:u8 = const() {"value":34}
+  shstr_offset:u8 = const() {"value":155}
+  shstr_size:u8 = const() {"value":60}
+  stack:usize = call(out,names,shstr_name,three,shstr_offset,shstr_size,one,zero) {"function":"f7"}
+  stack_name:u8 = const() {"value":44}
+  stack_offset:u8 = int.cast(after) {"mode":"wrap"}
+  end:usize = call(out,stack,stack_name,one,stack_offset,zero,one,zero) {"function":"f7"}
+  ret(end)
+end
+fn f7(out:mutbuf,base:usize,name:u8,kind:u8,offset:u8,size:u8,align:u8,entry_size:u8) -> (usize) effects(write,trap) entry(section)
+block section(out:mutbuf,base:usize,name:u8,kind:u8,offset:u8,size:u8,align:u8,entry_size:u8)
+  _ = buffer.store(out,base,name)
+  four:usize = const() {"value":4}
+  sh_type:usize = int.add.wrap(base,four)
+  _ = buffer.store(out,sh_type,kind)
+  twentyfour:usize = const() {"value":24}
+  sh_offset:usize = int.add.wrap(base,twentyfour)
+  _ = buffer.store(out,sh_offset,offset)
+  thirtytwo:usize = const() {"value":32}
+  sh_size:usize = int.add.wrap(base,thirtytwo)
+  _ = buffer.store(out,sh_size,size)
+  fortyeight:usize = const() {"value":48}
+  sh_align:usize = int.add.wrap(base,fortyeight)
+  _ = buffer.store(out,sh_align,align)
+  fiftysix:usize = const() {"value":56}
+  sh_entsize:usize = int.add.wrap(base,fiftysix)
+  _ = buffer.store(out,sh_entsize,entry_size)
+  stride:usize = const() {"value":64}
+  next:usize = int.add.wrap(base,stride)
+  ret(next)
+end
