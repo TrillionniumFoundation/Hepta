@@ -44,8 +44,29 @@ def absent(*args, **kwargs):
     raise AssertionError('a hosted nominal semantic owner was invoked')
 
 
+VALUE_ORIGIN_PROJECTIONS = (
+    ("            flattened[ident], environments[ident] = self.flat_parameters(params)\n            if capture is not None:\n                capture.values(block, \"params\", params, environments[ident])\n            if type(block[\"ops\"]) is not list:\n",
+     "            flattened[ident], environments[ident] = self.flat_parameters(params)\n            if type(block[\"ops\"]) is not list:\n"),
+    ("                if capture is not None:\n                    capture.values(ins, \"out\", declared, env)\n                    capture.operation(ins, ops[operation_start:])\n",
+     "                if capture is not None:\n                    capture.operation(ins, ops[operation_start:])\n"),
+    ("        if capture is not None:\n            capture.signature(fn, *self.signatures[fn[\"name\"]])\n            capture.function(fn, lowered)\n        return lowered\n",
+     "        if capture is not None:\n            capture.function(fn, lowered)\n        return lowered\n"),
+)
+
+
+def retained_structural_origin_body(source):
+    """Inverse only the three reviewed value/signature observation sites."""
+    for observed, retained in VALUE_ORIGIN_PROJECTIONS:
+        if source.count(observed) != 1:
+            raise AssertionError('value-origin hook differs from its reviewed boundary')
+        source = source.replace(observed, retained, 1)
+    return source
+
+
 def retained_reference_body(source, name):
     """Remove only reviewed origin hooks before checking the original oracle digest."""
+    if name == '_reference_function':
+        source = retained_structural_origin_body(source)
     patches = {
         '_reference_function': (
             ('                if capture is not None:\n                    current_sources.extend([ins] * len(declared_outputs))\n            for definition_index, name in enumerate(current):\n                if capture is not None:\n                    capture.at(current_sources[definition_index])\n', '            for name in current:\n'),
@@ -296,9 +317,10 @@ class FunctionSourceTests(unittest.TestCase):
     def test_original_body_and_indivisible_bundle(self):
         from hepta.hia_composite_functions_native import NativeCompositeFunctions
         source = inspect.getsource(composite._Elaborator._reference_function)
-        original = source.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
-        # f68f2419 added structural-origin observations to this retained owner.
-        # Keep the reviewed current body exact, including those observations.
+        original = retained_structural_origin_body(source)
+        original = original.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        # Inverse the three reviewed value/signature observations, retaining
+        # the exact f68f2419 structural-origin body and both historical digests.
         self.assertEqual(sha256(original.encode()).hexdigest(),
             '134f6411b110a356491fce7345bacdb90dcfd8311d62bfac153cb00c719f266e')
         retained = retained_reference_body(source, '_reference_function')
@@ -308,6 +330,36 @@ class FunctionSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'every HIA kernel'):
             NativeCompositeFunctions({'admit': object()}, types_source_sha256='0' * 64,
                                      helpers_source_sha256='0' * 64)
+
+    def test_value_origin_projection_refuses_changed_observation_sites(self):
+        source = inspect.getsource(composite._Elaborator._reference_function)
+        structural = retained_structural_origin_body(source)
+        structural = structural.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        self.assertEqual(sha256(structural.encode()).hexdigest(),
+            '134f6411b110a356491fce7345bacdb90dcfd8311d62bfac153cb00c719f266e')
+        for index, (observed, retained) in enumerate(VALUE_ORIGIN_PROJECTIONS):
+            hook = next(line for line in observed.splitlines(keepends=True)
+                        if 'capture.values(' in line or 'capture.signature(' in line)
+            variants = {
+                'missing': source.replace(observed, retained, 1),
+                'duplicated': source.replace(observed, observed + observed, 1),
+                'changed': source.replace(observed,
+                    observed.replace('capture.', 'capture.unreviewed_', 1), 1),
+                'moved': source.replace(hook, '', 1) + hook,
+            }
+            for fault, changed in variants.items():
+                with self.subTest(site=index, fault=fault):
+                    with self.assertRaisesRegex(AssertionError, 'value-origin hook differs'):
+                        retained_structural_origin_body(changed)
+                    with self.assertRaisesRegex(AssertionError, 'value-origin hook differs'):
+                        retained_reference_body(changed, '_reference_function')
+        changed = source.replace('not 1 <= len(blocks) <= MAX_BLOCKS',
+                                 'not 2 <= len(blocks) <= MAX_BLOCKS', 1)
+        self.assertNotEqual(changed, source)
+        changed = retained_structural_origin_body(changed)
+        changed = changed.replace('def _reference_function(', 'def function(', 1).rstrip('\n') + '\n'
+        self.assertNotEqual(sha256(changed.encode()).hexdigest(),
+            '134f6411b110a356491fce7345bacdb90dcfd8311d62bfac153cb00c719f266e')
 
     def test_cold_gate_refuses_before_output_is_created(self):
         from tools.build_hia_composite_functions import build
