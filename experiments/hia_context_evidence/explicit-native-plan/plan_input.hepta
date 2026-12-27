@@ -1,0 +1,28 @@
+hia-asm.v2 hepta.hia.program.v8 plan_input
+fn plan_input(index:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  six:u64 = const 6
+  seven:u64 = const 7
+  eight:u64 = const 8
+  nine:u64 = const 9
+  bad:u64 = const 255
+  arg0:bool = compare.eq(index,zero)
+  arg1:bool = compare.eq(index,one)
+  arg2:bool = compare.eq(index,two)
+  arg3:bool = compare.eq(index,three)
+  arg4:bool = compare.eq(index,four)
+  arg5:bool = compare.eq(index,five)
+  s5:u64 = select(arg5,nine,bad)
+  s4:u64 = select(arg4,eight,s5)
+  s3:u64 = select(arg3,one,s4)
+  s2:u64 = select(arg2,two,s3)
+  s1:u64 = select(arg1,six,s2)
+  physical:u64 = select(arg0,seven,s1)
+  ret(physical)
+end

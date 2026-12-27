@@ -1,0 +1,17 @@
+hia-asm.v1 hepta.hia.program.v8 safe_update
+fn update_byte(buffer:mutbuf,index:usize,delta:u8,active:bool) -> (u32) effects(read,write,trap) entry(entry)
+block entry(buffer:mutbuf,index:usize,delta:u8,active:bool)
+  n:usize = buffer.len(buffer)
+  fits:bool = compare.lt(index,n)
+  go:bool = bool.and(active,fits)
+  branch go write(buffer,index,delta) done()
+block write(buf:mutbuf,at:usize,d:u8)
+  old:u8 = buffer.load(buf,at)
+  new:u8 = int.add.wrap(old,d)
+  _ = buffer.store(buf,at,new)
+  answer:u32 = int.cast(new) {"mode":"wrap"}
+  ret(answer)
+block done()
+  zero:u32 = const() {"value":0}
+  ret(zero)
+end

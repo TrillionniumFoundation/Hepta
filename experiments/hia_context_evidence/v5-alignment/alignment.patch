@@ -1,0 +1,331 @@
+diff --git a/hepta/hia_safe_core.py b/hepta/hia_safe_core.py
+--- a/hepta/hia_safe_core.py
++++ b/hepta/hia_safe_core.py
+@@ -19,7 +19,7 @@
+
+ from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
+ from .hia_program import verify_program
+-from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
++from .hia_safe_core_elf import bind_aligned_borrow_artifact, bind_final_artifact, bind_scalar_calls_artifact
+ from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
+ from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+ from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
+@@ -46,6 +46,9 @@
+ LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
+ LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
+ SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
++ALIGNED_BORROW_LAYOUT = "hia.aligned-single-borrow.elf.v1"
++ALIGNED_BORROW_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.aligned-supplied-elf.x86_64.v2"
++ALIGNED_BORROW_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.aligned-supplied-elf.x86_64.v3"
+ SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
+ SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
+ HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-shared-elf.x86_64.v1"
+@@ -646,7 +649,7 @@
+             and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
+             "unsupported final refinement strategy")
+     require(artifact_layout is None or type(artifact_layout) is str and
+-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
++            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT, ALIGNED_BORROW_LAYOUT,
+                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
+                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
+             "unknown supplied-artifact layout")
+@@ -678,6 +681,11 @@
+     else:
+         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
+                              profile_version=profile_version)
++    aligned = artifact_layout == ALIGNED_BORROW_LAYOUT
++    if aligned:
++        require(profile_version in (2, 3) and any(p["type"] in LOANS for p in fn["params"]),
++                "aligned layout requires one borrowed range under profile v2 or v3")
++        artifact_profile = ALIGNED_BORROW_PROFILE_V2 if profile_version == 2 else ALIGNED_BORROW_PROFILE_V3
+     leaf = artifact_layout == LEAF_LAYOUT
+     selfhost_scalar = artifact_layout == SELFHOST_SCALAR_LAYOUT
+     if leaf or selfhost_scalar:
+@@ -694,6 +702,8 @@
+     identity = _checker_source_identity()
+     checker_identity = identity
+     binder = bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact if leaf else bind_final_artifact
++    if aligned:
++        binder = bind_aligned_borrow_artifact
+     call_binder = (bind_hia_source_static_calls_artifact if static_calls else
+                    bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
+                    bind_hia_source_scalar_calls_artifact if hia_source_calls else
+@@ -718,6 +728,8 @@
+                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
+                        selfhost_u32_forms=hia_source_u32_calls,
+                        selfhost_u32_arithmetic_forms=hia_source_u32_calls)
++    if aligned:
++        require(machine.aligned_borrow, "aligned layout must bind a checked padding interval")
+     if leaf:
+         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
+     observed = machine.run()
+@@ -764,7 +776,7 @@
+                    "object_sha256": sha256(object_bytes).hexdigest(),
+                    "final_image_sha256": sha256(final_bytes).hexdigest(),
+                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
+-        if leaf or selfhost_scalar or scalar_calls:
++        if leaf or selfhost_scalar or scalar_calls or aligned:
+             subject["artifact_layout"] = artifact_layout
+         if scalar_instruction_profile is not None:
+             subject["scalar_instruction_profile"] = scalar_instruction_profile
+@@ -773,6 +785,8 @@
+         claims = dict(CLAIMS) if complete else {}
+         if profile_version == 3 and complete:
+             claims.update(WORD_MEMORY_CLAIMS)
++        if aligned and complete:
++            claims.update(canonical_unreachable_alignment_padding_checked=True)
+         if leaf and complete:
+             claims.update(no_explicit_stack_or_caller_memory_access=True,
+                           no_calls_imports_or_relocations=True, entire_function_is_straight_line=True)
+diff --git a/hepta/hia_safe_core_elf.py b/hepta/hia_safe_core_elf.py
+--- a/hepta/hia_safe_core_elf.py
++++ b/hepta/hia_safe_core_elf.py
+@@ -228,6 +228,14 @@
+     text = obj.section(".text", 1)["data"]
+     return bind_final_image(object_bytes, text, final_bytes, export)
+
++
++def bind_aligned_borrow_artifact(object_bytes, final_bytes, export):
++    """Opt in to one nonempty gap. Executor checks its control-flow isolation."""
++    obj = _ELF(object_bytes, 1)
++    return bind_final_image(object_bytes, obj.section(".text", 1)["data"], final_bytes,
++                            export, aligned_borrow=True)
++
++
+ def bind_scalar_calls_artifact(object_bytes, final_bytes, export, function_count):
+     """Explicit bounded scalar-call layout; ordinary one-function rules stay closed."""
+     require(type(function_count) is int and 2 <= function_count <= 4,
+@@ -237,7 +245,24 @@
+                             export, scalar_call_functions=function_count)
+
+
+-def bind_final_image(object_bytes, text_bytes, final_bytes, export, *, scalar_call_functions=None):
++def _borrow_padding(source, linked, private, public):
++    # The existing RX contract places .text immediately after a 32-byte PLT.
++    # A 64-byte-aligned .text with another executable gap needs a separate review.
++    align, start, end = source["align"], private["size"], public["value"]
++    require(align in (16, 32) and linked["align"] == align and
++            all(x % align == 0 for x in (source["offset"], linked["offset"], linked["addr"], end)),
++            "borrowed text alignment differs")
++    require((private["value"], private["info"], private["other"]) == (0, 2, 2) and
++            (public["info"], public["other"]) == (18, 0) and end + public["size"] == source["size"] and
++            0 < end - start == (-start) % align and start >= 7 and
++            source["data"][start - 7:start] == b"\xe8\0\0\0\0\x0f\x0b" and
++            source["data"][start:end] == linked["data"][start:end] == b"\x90" * (end - start),
++            "expected exactly one minimal NOP gap after the private abort trailer")
++    return {"alignment": align, "offset": start, "size": end - start}
++
++
++def bind_final_image(object_bytes, text_bytes, final_bytes, export, *,
++                     scalar_call_functions=None, aligned_borrow=False):
+     """Check every relocated byte and return exact machine-entry coordinates.
+
+     This consumes bytes, never objdump output or a producer-supplied symbol map.
+@@ -247,6 +272,8 @@
+     require(scalar_call_functions is None or
+             type(scalar_call_functions) is int and 2 <= scalar_call_functions <= 4,
+             "unknown scalar-call function inventory")
++    require(type(aligned_borrow) is bool and (not aligned_borrow or scalar_call_functions is None),
++            "aligned layout requires the single-function inventory")
+     count = 1 if scalar_call_functions is None else scalar_call_functions
+     internal = {"__hia_native_fn_" + str(index) for index in range(count)}
+     require(type(export) is str and export not in internal,
+@@ -279,10 +306,15 @@
+     dstfunc = _functions(final, linked, ".symtab")
+     expected = {export, *internal}
+     require(set(srcfunc) == set(dstfunc) == expected, "closed function inventory differs")
+-    spans = sorted((row["value"], row["value"] + row["size"]) for row in srcfunc.values())
+-    require(spans[0][0] == 0 and spans[-1][1] == source["size"] and
+-            all(left[1] == right[0] for left, right in zip(spans, spans[1:])),
+-            "function ranges do not exactly partition text")
++    padding = {}
++    if aligned_borrow:
++        padding["alignment_padding"] = _borrow_padding(
++            source, linked, srcfunc["__hia_native_fn_0"], srcfunc[export])
++    else:
++        spans = sorted((row["value"], row["value"] + row["size"]) for row in srcfunc.values())
++        require(spans[0][0] == 0 and spans[-1][1] == source["size"] and
++                all(left[1] == right[0] for left, right in zip(spans, spans[1:])),
++                "function ranges do not exactly partition text")
+     for name, row in srcfunc.items():
+         dest = dstfunc[name]
+         require(dest["value"] == linked["addr"] + row["value"] and
+@@ -408,4 +440,4 @@
+                         "linked_text_vaddr": linked["addr"], "relocations": records,
+                         "entry_offset": srcfunc[export]["value"],
+                         "entry_symbol": export, "dynamic_binding": "NOW",
+-                        "external_semantics": "libc abort is nonreturning"}}
++                        **padding, "external_semantics": "libc abort is nonreturning"}}
+diff --git a/hepta/hia_safe_core_x64.py b/hepta/hia_safe_core_x64.py
+--- a/hepta/hia_safe_core_x64.py
++++ b/hepta/hia_safe_core_x64.py
+@@ -218,6 +218,22 @@
+                      dict(self.stack_words), self.memory, self.visited, self.call_frames)
+
+
++def _check_padding(code, calls, entry, pad):
++    """Only a private abort/UD2 trailer may precede the gap. Check even dead edges."""
++    start = pad["offset"]
++    require(entry == start + pad["size"] and entry in code and
++            all(code.get(i) == Instruction("nop", (), 1) for i in range(start, entry)) and
++            code.get(start - 2) == Instruction("ud2", (), 2) and
++            calls.get(start - 7) == "abort" and any(pc >= entry and dst == 0 for pc, dst in calls.items()) and
++            len(calls) == 2 and code[max(code)].op == "ret",
++            "padding requires the decoded abort trailer and one wrapper call")
++    for pc, ins in code.items():
++        if ins.op in ("jmp", "jcc"):
++            target = ins.args[-1]
++            require((pc < start and target < start) or (pc >= entry and target >= entry),
++                    "branch leaves its function in the aligned layout")
++
++
+ class Executor:
+     """Symbolically execute exact decoded bytes under an explicit caller contract."""
+
+@@ -238,6 +254,13 @@
+             if target != "abort":
+                 require(target in self.code and self.code[pc].args == (target,),
+                         "call target is not an admitted function boundary")
++        padding = binding.get("binding", {}).get("alignment_padding")
++        self.aligned_borrow = padding is not None
++        if self.aligned_borrow:
++            _check_padding(self.code, self.calls, self.entry, padding)
++            self.padding_start = padding["offset"]
++            # Require the private RET to match the exact wrapper continuation.
++            self.acyclic_scalar_calls = True
+         self.loan = loan
+         self.words = words
+         self.initial = {i: self.z.BitVec("native_register_" + str(i), 64, ctx=self.ctx) for i in range(16)}
+@@ -363,6 +386,8 @@
+                 visit = (state.pc, state.call_frames) if self.acyclic_scalar_calls else state.pc
+                 require(state.pc in self.code and visit not in state.visited,
+                         "unknown instruction entry, machine cycle or recursion")
++                if self.aligned_borrow:
++                    require(not self.padding_start <= state.pc < self.entry, "control flow entered alignment padding")
+                 state.visited = state.visited | {visit}
+                 instruction = self.code[state.pc]
+                 op, args, nextpc = instruction.op, instruction.args, state.pc + instruction.size
+@@ -475,6 +500,7 @@
+                         self.abi_faults.append(z.And(state.path, z.Not(restored)))
+                         self.outcomes.append(dict(kind="return", path=state.path, value=regs[0], memory=state.memory))
+                         break
++                    require(not self.aligned_borrow, "aligned wrapper must return to the original caller")
+                     displacement = z.simplify(address - self.codebase)
+                     if not z.is_bv_value(displacement) or displacement.as_long() not in self.code:
+                         self.faults.append(state.path)
+diff --git a/tests/test_hia_safe_core_aligned_borrow.py b/tests/test_hia_safe_core_aligned_borrow.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_hia_safe_core_aligned_borrow.py
+@@ -0,0 +1,111 @@
++"""Opt-in aligned single borrow. Build and inspect bytes without loading them."""
++from importlib.util import find_spec
++from pathlib import Path
++import platform
++import shutil
++from tempfile import TemporaryDirectory
++import unittest
++
++from hepta.hia_program_native import compile_program_machine
++from hepta.hia_safe_core import (ALIGNED_BORROW_LAYOUT, ARTIFACT_OBLIGATIONS, SafeCoreRejected,
++                                 validate_safe_core_artifact)
++from hepta.hia_safe_core_elf import _borrow_padding, SafeCoreELFRejected
++from hepta.hia_safe_core_x64 import _check_padding, decode, Instruction, SafeCoreMachineRejected
++from tests.test_hia_plan_text import BORROW
++from tools import hia_plan_text as plans
++
++
++@unittest.skipUnless(platform.system() == "Linux" and platform.machine() in {"x86_64", "amd64"}
++                     and shutil.which("ld") and find_spec("z3"), "requires x86-64 Linux, ld, z3")
++class AlignedBorrowTests(unittest.TestCase):
++    exports = (("length", 1024),)
++
++    @classmethod
++    def setUpClass(cls):
++        cls.program = plans.assemble_program(BORROW)
++        sidecar = plans.template(BORROW, borrowed=cls.exports)
++        sidecar = (sidecar.replace(b"r10 r11", b"r11 r10").replace(b"movabs", b"mov32_if_exact")
++                   .replace(b"imm32", b"imm8_if_exact").replace(b"select branch", b"select cmov_scalar"))
++        cls.pairs = {}
++        with TemporaryDirectory() as root:
++            for n in (1, 16, 32, 64):
++                text = sidecar.replace(b"align 1\n", f"align {n}\n".encode())
++                obj, receipt = plans.build(BORROW, text)
++                plan = receipt["machine_plan"]
++                image = plans.emit_program_machine(cls.program, foreign_buffer_exports=cls.exports, machine_plan=plan)
++                output = Path(root) / f"alignment-{n}.so"
++                compile_program_machine(image, program=cls.program, output=output, machine_plan=plan, linker="ld")
++                cls.pairs[n] = (obj, output.read_bytes())
++
++    def proof(self, n, layout=ALIGNED_BORROW_LAYOUT, manifest=exports):
++        return validate_safe_core_artifact(self.program, *self.pairs[n], profile_version=3,
++                                           foreign_buffer_exports=manifest, artifact_layout=layout)
++
++    def test_existing_contiguous_policy_unchanged(self):
++        old = self.proof(1, None)
++        self.assertNotIn("artifact_layout", old["subject"])
++        self.assertNotIn("alignment_padding", old["image_binding"])
++        for n in (16, 32):
++            with self.subTest(n=n), self.assertRaisesRegex(SafeCoreELFRejected, "partition text"):
++                self.proof(n, None)
++
++    def test_only_explicit_canonical_padding(self):
++        for n in (16, 32):
++            with self.subTest(n=n):
++                result = self.proof(n)
++                self.assertEqual(result["status"], "smt_validated")
++                self.assertEqual(result["subject"]["artifact_layout"], ALIGNED_BORROW_LAYOUT)
++                self.assertEqual(result["image_binding"]["alignment_padding"],
++                                 {"alignment": n, "offset": 122, "size": 6})
++                self.assertTrue(result["claims"]["canonical_unreachable_alignment_padding_checked"])
++                self.assertEqual(tuple((r["name"], r["result"]) for r in result["obligations"]),
++                                 ARTIFACT_OBLIGATIONS)
++        for n in (1, 64):
++            with self.subTest(n=n), self.assertRaises(SafeCoreELFRejected):
++                self.proof(n)
++        with self.assertRaises(SafeCoreRejected):
++            self.proof(32, manifest=())
++
++    def test_wrong_extent_is_still_refuted(self):
++        with self.assertRaises(SafeCoreRejected) as caught:
++            self.proof(32, manifest=(("length", 1023),))
++        self.assertEqual(caught.exception.validation["status"], "refuted")
++
++
++class AlignmentGeometryTests(unittest.TestCase):
++    def test_minimal_amount_only_and_symmetric_binding(self):
++        def check(n, count, *, source_nop=0x90, linked_nop=0x90, linked_align=None):
++            start, end = n, n + count
++            original = bytes(n - 7) + b"\xe8\0\0\0\0\x0f\x0b" + bytes([source_nop]) * count + b"\xc3"
++            src = dict(data=original, align=32, offset=64, size=end + 1)
++            dst = dict(src, data=original[:n] + bytes([linked_nop]) * count + b"\xc3",
++                       align=linked_align or 32, offset=4128, addr=4128)
++            return _borrow_padding(src, dst, dict(size=start, value=0, info=2, other=2),
++                                   dict(value=end, size=1, info=18, other=0))
++        for size in range(32, 64):
++            for gap in range(65):
++                with self.subTest(size=size, gap=gap):
++                    if gap and gap == (-size) % 32:
++                        self.assertEqual(check(size, gap)["size"], gap)
++                    else:
++                        with self.assertRaises(SafeCoreELFRejected):
++                            check(size, gap)
++        for kwargs in (dict(source_nop=0), dict(linked_nop=0), dict(linked_align=16)):
++            with self.assertRaises(SafeCoreELFRejected):
++                check(33, 31, **kwargs)
++
++    def test_all_decoded_branch_targets_even_if_dead(self):
++        # Test instruction records only. No modified object or callable code.
++        pad = dict(offset=13, size=3)
++        code = {0: Instruction("jcc", (4, 6), 6), 6: Instruction("call", (-16,), 5),
++                11: Instruction("ud2", (), 2), 16: Instruction("call", (0,), 5),
++                21: Instruction("ret", (), 1)}
++        code.update({13 + k: ins for k, ins in decode(b"\x90" * 3).items()})
++        calls = {6: "abort", 16: 0}
++        _check_padding(code, calls, 16, pad)
++        for target in (13, 14, 15, 16, 21):
++            with self.subTest(target=target), self.assertRaises(SafeCoreMachineRejected):
++                _check_padding({**code, 0: Instruction("jcc", (4, target), 6)}, calls, 16, pad)
++        for pos in (11, 13, 14, 15, 21):
++            with self.subTest(pos=pos), self.assertRaises(SafeCoreMachineRejected):
++                _check_padding({k: v for k, v in code.items() if k != pos}, calls, 16, pad)

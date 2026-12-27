@@ -1,0 +1,32 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core 10401d7b61d6707e4a54703cf944ba95cbbc29468e22bd5ce08a68b95be52c74
+entry wsp_terminal_interval
+bind parent_action x0
+bind lower_bits x1
+bind upper_bits x2
+movz x3 @negative_zero 48 => negative_zero
+movz x4 @half_bits 48 => half_bits
+movz x5 @one_bits 48 => one_bits
+movz x6 @four 0 => four
+movz x7 @bad_probability 0 => bad_probability
+movz x9 @bad_order 0 => bad_order
+cmp x1 x3 => lower_minus_zero
+csel.eq x1 xzr x1 => lower_normalized
+cmp x2 x3 => upper_minus_zero
+csel.eq x2 xzr x2 => upper_normalized
+cmp x2 x4 => -
+csel.lo x3 x6 x0 => below_or_parent
+cmp x1 x4 => lower_above_half
+csinc.ls x3 x3 x6 => terminal_choice
+cmp.i x0 @four => terminal
+csel.lo x3 x0 x3 => selected
+cmp x1 x2 => ordered
+csel.hi x3 x9 x3 => order_checked
+cmp x1 x5 => lower_valid
+csel.hi x3 x7 x3 => -
+cmp x2 x5 => upper_valid
+csel.hi x3 x7 x3 => bounds_checked
+cmp.i x0 @five => action_valid
+csinc.ls x0 x3 x7 => result
+ret

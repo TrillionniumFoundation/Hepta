@@ -1,0 +1,36 @@
+hia-leaf-plan.v1
+target x86_64-unknown-linux-gnu sysv-amd64
+core 10401d7b61d6707e4a54703cf944ba95cbbc29468e22bd5ce08a68b95be52c74
+entry wsp_terminal_interval
+bind parent_action rdi
+bind lower_bits rsi
+bind upper_bits rdx
+align 16
+mov32 r8 @zero => zero
+mov64 rcx @negative_zero => negative_zero
+cmp rsi rcx => lower_minus_zero
+cmov.e rsi r8 => lower_normalized
+cmp rdx rcx => upper_minus_zero
+cmov.e rdx r8 => upper_normalized
+mov32 rax @four => four
+mov64 rcx @half_bits => half_bits
+cmp rdx rcx => -
+cmov.ae rax rdi => below_or_parent
+mov32 r8 @five => five
+cmp rsi rcx => lower_above_half
+cmov.a rax r8 => terminal_choice
+cmp.i8 rdi @four => terminal
+cmov.b rax rdi => selected
+mov32 rcx @bad_order => bad_order
+cmp rsi rdx => ordered
+cmov.a rax rcx => order_checked
+mov64 rcx @one_bits => one_bits
+mov32 r8 @bad_probability => bad_probability
+cmp rsi rcx => lower_valid
+cmov.a rax r8 => -
+cmp rdx rcx => upper_valid
+cmov.a rax r8 => bounds_checked
+mov32 rcx @bad_action => bad_action
+cmp.i8 rdi @five => action_valid
+cmov.a rax rcx => result
+ret

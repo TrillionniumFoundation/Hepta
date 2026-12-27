@@ -1,0 +1,391 @@
+{
+  "adaptive": "native choose, VM and oracle agreement, compare with frozen action",
+  "arm": "independent per-policy per-kernel cache, one load on miss, 1024 checks every arm, same batches, close at kernel's last request",
+  "base_script_sha256": "bb388204fe2c7d17becf6fdd85c7686999b3f064111ed1f7b71419190134a991",
+  "batch_salt": "(group.salt+71*j)&255",
+  "calibration_sha256": "2431157086f61fcd7547581891ea0fde7ee16a3ed048dd06be4935549a02728c",
+  "calls_per_batch": 2097152,
+  "costs": {
+    "affine": [
+      12208943,
+      11603532,
+      5614873,
+      173388,
+      169853,
+      122090
+    ],
+    "mix": [
+      13177083,
+      12088433,
+      5009272,
+      144555,
+      96804,
+      131771
+    ],
+    "offset": [
+      10697534,
+      10817692,
+      4264103,
+      394177,
+      1106085,
+      106976
+    ]
+  },
+  "cpu": 2,
+  "fee_policy": "CPU4 median until admitted, zero thereafter; retain CPU7 quartile spread and margin",
+  "first_sha256": "b7575453d615bd4962cc947d656a179f9816ee9fa2122fe211f1f3f38dcd5349",
+  "groups": [
+    {
+      "batches": 1,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 0,
+      "salt": 241
+    },
+    {
+      "batches": 16,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 0,
+      "salt": 56
+    },
+    {
+      "batches": 64,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 0,
+      "salt": 127
+    },
+    {
+      "batches": 64,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 0,
+      "salt": 198
+    },
+    {
+      "batches": 1,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 0,
+      "salt": 13
+    },
+    {
+      "batches": 1,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "adaptive",
+        "cached_leaf",
+        "keep"
+      ],
+      "round": 0,
+      "salt": 84
+    },
+    {
+      "batches": 16,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "keep",
+        "adaptive"
+      ],
+      "round": 0,
+      "salt": 155
+    },
+    {
+      "batches": 64,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 0,
+      "salt": 226
+    },
+    {
+      "batches": 16,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "adaptive",
+        "cached_leaf",
+        "keep"
+      ],
+      "round": 0,
+      "salt": 41
+    },
+    {
+      "batches": 16,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "keep",
+        "adaptive"
+      ],
+      "round": 1,
+      "salt": 112
+    },
+    {
+      "batches": 1,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 1,
+      "salt": 183
+    },
+    {
+      "batches": 16,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 1,
+      "salt": 254
+    },
+    {
+      "batches": 64,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 1,
+      "salt": 69
+    },
+    {
+      "batches": 1,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "keep",
+        "adaptive"
+      ],
+      "round": 1,
+      "salt": 140
+    },
+    {
+      "batches": 64,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 1,
+      "salt": 211
+    },
+    {
+      "batches": 16,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "keep",
+        "adaptive",
+        "cached_leaf"
+      ],
+      "round": 1,
+      "salt": 26
+    },
+    {
+      "batches": 1,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 1,
+      "salt": 97
+    },
+    {
+      "batches": 64,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 1,
+      "salt": 168
+    },
+    {
+      "batches": 1,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 2,
+      "salt": 239
+    },
+    {
+      "batches": 16,
+      "case": "offset",
+      "final": false,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 2,
+      "salt": 54
+    },
+    {
+      "batches": 64,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 2,
+      "salt": 125
+    },
+    {
+      "batches": 64,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "adaptive",
+        "keep",
+        "cached_leaf"
+      ],
+      "round": 2,
+      "salt": 196
+    },
+    {
+      "batches": 16,
+      "case": "affine",
+      "final": false,
+      "order": [
+        "keep",
+        "adaptive",
+        "cached_leaf"
+      ],
+      "round": 2,
+      "salt": 11
+    },
+    {
+      "batches": 16,
+      "case": "mix",
+      "final": false,
+      "order": [
+        "adaptive",
+        "cached_leaf",
+        "keep"
+      ],
+      "round": 2,
+      "salt": 82
+    },
+    {
+      "batches": 1,
+      "case": "affine",
+      "final": true,
+      "order": [
+        "keep",
+        "adaptive",
+        "cached_leaf"
+      ],
+      "round": 2,
+      "salt": 153
+    },
+    {
+      "batches": 64,
+      "case": "offset",
+      "final": true,
+      "order": [
+        "cached_leaf",
+        "adaptive",
+        "keep"
+      ],
+      "round": 2,
+      "salt": 224
+    },
+    {
+      "batches": 1,
+      "case": "mix",
+      "final": true,
+      "order": [
+        "keep",
+        "cached_leaf",
+        "adaptive"
+      ],
+      "round": 2,
+      "salt": 39
+    }
+  ],
+  "hepta": "3f622aba742181d329ff87e59e1868bad097c658",
+  "images": {
+    "affine": {
+      "direct": "c197b9f693d04cfc06f412a5532edcfcb70feca19c8e78bd90b53f25fee2418b",
+      "leaf_v2": "6e16c9997401eb8494fd1bd40fef13547261b54334fddc23cbbf3934323b0210",
+      "v5": "1fccb303345caa9dd1a0000a25cd040b3d3962d7d4ba7ee74b7db6917d777f5e"
+    },
+    "mix": {
+      "direct": "31b4602a9ca204356d34bbe6484cfa949776efe7c4f4f643100bfb59f6b83944",
+      "leaf_v2": "02c5e896e68451ebaf08016738c4ca92b4011eaefbd10d95b5a54b010aff99eb",
+      "v5": "eb013e1beb100c17be0a808d82af93ca2f83ef0b251c47bf71f39c069813ceaa"
+    },
+    "offset": {
+      "direct": "bf765ce94d7703bde2b8476f194ebc8b65514dea33985e1ec756b05f115da0a2",
+      "leaf_v2": "47e3863d3a0d93afdf6557b8d21adf14aae99e2e6bd1b6f1aa9d07baa3e18a68",
+      "v5": "c5f8cd7d0c3995a91eda4095ff6b94be37536ba674eb7b603ba49df448e27838"
+    }
+  },
+  "primary": "sum paired wall ns over the complete 27-request stream including all challenger closes",
+  "resident": [
+    "direct",
+    "choose"
+  ],
+  "rounds": 3,
+  "schema": "hia.lifecycle-cache-design.v1",
+  "script_sha256": "22427bd4325c65477cf426b567ad63275b4bed8d667fffba80acb0cc98c955dd",
+  "seed": 5617,
+  "selector_observation_sha256": "d1066aa358e6a8ef504be60519d7014360b8b649341698dd0d451a50df580b73"
+}

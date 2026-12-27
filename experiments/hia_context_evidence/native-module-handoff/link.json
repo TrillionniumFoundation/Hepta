@@ -1,0 +1,299 @@
+{
+  "linked": {
+    "abi": {
+      "claims": {
+        "backend_refinement_proven": false,
+        "binary_abi_observed": true,
+        "native_execution_proven": false,
+        "whole_language_memory_safety_proven": false
+      },
+      "dynamic_exports": [
+        "handoff"
+      ],
+      "format": "ELF64",
+      "kind": "ET_DYN",
+      "machine": 62,
+      "schema": "hepta.elf-shared-abi.v1",
+      "source_exports_rechecked": true,
+      "unresolved_imports": [
+        "abort",
+        "calloc",
+        "free",
+        "memcpy",
+        "memset"
+      ]
+    },
+    "disassembly": {
+      "B_0": {
+        "non_libc_targets": [
+          "B_1",
+          "B_77"
+        ],
+        "output_sha256": "d1eb26adeba8f2be03d34c8efacba533e31707bf2a86fb67055c4695dfa3ee44"
+      },
+      "controller": {
+        "non_libc_targets": [
+          "A_0",
+          "B_0"
+        ],
+        "output_sha256": "4f86888937d0ca86513f4648dd0c132d5e80cc9aff55a0e4f86e09dcd0a463a4"
+      },
+      "handoff": {
+        "non_libc_targets": [
+          "controller"
+        ],
+        "output_sha256": "be26497fe556b00fb7b8cd12b9b2763bd76d551e967a7874dcd7508bd06ebdff"
+      }
+    },
+    "entrypoints": {
+      "A_0": [
+        7140,
+        2578
+      ],
+      "B_0": [
+        1048551,
+        1703
+      ],
+      "B_1": [
+        1050254,
+        6336
+      ],
+      "B_77": [
+        1624221,
+        2578
+      ],
+      "controller": [
+        4192,
+        2948
+      ],
+      "handoff": [
+        2346797,
+        841
+      ]
+    },
+    "flags": [
+      "-m",
+      "elf_x86_64",
+      "-shared",
+      "-z",
+      "defs",
+      "-z",
+      "noexecstack",
+      "-z",
+      "relro",
+      "-z",
+      "now",
+      "--build-id=none",
+      "--hash-style=both",
+      "closed.o",
+      "-lc",
+      "-o",
+      "closed.so"
+    ],
+    "functions": 374,
+    "image_bytes": 2367728,
+    "image_sha256": "0a8ad4f43ca69cfae402846fe2cdd1a86652f319bc8e76027a4b3bf715d460f2",
+    "ld_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "libc_calls": 490,
+    "linked_text_sha256": "9540ae175a3bf8180b351ed3c1e39019c5e47d44240ba2dfbcfb340a2e33e5bf",
+    "local_calls": 3652,
+    "negative": {
+      "b_before_a": "direct call target",
+      "bypass_gate": "direct call target",
+      "duplicate_a": "direct call target",
+      "missing_gate": "closed body set",
+      "wrong_owner_range": "exact symbol layout"
+    },
+    "non_relocation_bytes_compared": 2326878,
+    "objdump_sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "resolved_calls": 4142
+  },
+  "metadata": [
+    {
+      "abi": [
+        "readbuf",
+        "readbuf",
+        "mutbuf",
+        "mutbuf"
+      ],
+      "contract": "2711fef5fc93e90028a217a5cb351ee9c1bef772d90d1c11145e33790103a4b3",
+      "effects": [
+        "alloc",
+        "read",
+        "write",
+        "trap"
+      ],
+      "entry": "source_pair",
+      "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+      "owner_core": "78faf0fc1f01fe50da6194a69f9a1a565610b89e2b9c6e7138fa5e64e63d8cb9",
+      "owner_exports": [
+        "materialize_f30",
+        "materialize_f7",
+        "materialize_f77",
+        "parse_f25",
+        "source_pair",
+        "v2_f11"
+      ],
+      "owner_functions": 161,
+      "owner_object": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d",
+      "owner_text": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+      "projection_core": "94ed69a78b023fa60b2dd4ef4a5a1dd1c3c1c19043d9f0d88f2c3afc7b89174f",
+      "projection_exports": [
+        "handoff",
+        "materialize_f30",
+        "materialize_f7",
+        "materialize_f77",
+        "parse_f25",
+        "v2_f11"
+      ],
+      "projection_nodes": 194914,
+      "projection_object": "e37f4dec5ca916498e419e3043bafbab6772361c2162ff3e4ac9207548a7f599",
+      "projection_text": "a6d475e55ad3af198f89038fa743d7280cab55e0b15fb7c2fdc4a3071e695598",
+      "return_types": [
+        "u32"
+      ],
+      "stage": 0,
+      "supervisor_function": "d45dcdc8584e138971b127e801e37d3ddbd19142c6408b553e37316095dc6570",
+      "supervisor_source": "110bdf502379f60b84fc1eb925f95f19af00facc8ae41070bb08b71e906e08ca"
+    },
+    {
+      "abi": [
+        "readbuf",
+        "readbuf",
+        "readbuf",
+        "mutbuf",
+        "mutbuf"
+      ],
+      "contract": "2711fef5fc93e90028a217a5cb351ee9c1bef772d90d1c11145e33790103a4b3",
+      "effects": [
+        "alloc",
+        "read",
+        "write",
+        "trap"
+      ],
+      "entry": "gated_pair",
+      "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+      "owner_core": "686b32720480dcf5502df2a14a5b0d5127102fcf34b6cb9dda3991f752e408be",
+      "owner_exports": [
+        "admit_f28",
+        "admit_f74",
+        "admit_f75",
+        "f16",
+        "f2",
+        "f22",
+        "f42",
+        "f43",
+        "f44",
+        "f45",
+        "gated_pair",
+        "link_f11",
+        "link_f12",
+        "v2_f11"
+      ],
+      "owner_functions": 211,
+      "owner_object": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee",
+      "owner_text": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+      "projection_core": "2df0eb77f9326d838dc15469131cb52ab4dbca27a12386ded62eb421452f7838",
+      "projection_exports": [
+        "admit_f28",
+        "admit_f74",
+        "admit_f75",
+        "f16",
+        "f2",
+        "f22",
+        "f42",
+        "f43",
+        "f44",
+        "f45",
+        "handoff",
+        "link_f11",
+        "link_f12",
+        "v2_f11"
+      ],
+      "projection_nodes": 236457,
+      "projection_object": "1641c33a698f60c6dc23361bcb21dc2ac515c3ca91b53b56d3d952d94e6a5995",
+      "projection_text": "0152be9b9073cf1572fd288e2909e1faa6613799fdc215d632fe850b14d8a045",
+      "return_types": [
+        "u32"
+      ],
+      "stage": 1,
+      "supervisor_function": "d45dcdc8584e138971b127e801e37d3ddbd19142c6408b553e37316095dc6570",
+      "supervisor_source": "110bdf502379f60b84fc1eb925f95f19af00facc8ae41070bb08b71e906e08ca"
+    }
+  ],
+  "relocatable": {
+    "abi": {
+      "defined": [
+        "handoff"
+      ],
+      "undefined": [
+        "abort",
+        "calloc",
+        "free",
+        "memcpy",
+        "memset"
+      ]
+    },
+    "discarded_declarations": 2,
+    "functions": 374,
+    "libc_calls": {
+      "abort": 373,
+      "calloc": 35,
+      "free": 36,
+      "memcpy": 33,
+      "memset": 13
+    },
+    "object_sha256": "3f508adfa4b4ca0c7448fb97a17282d9ce15c29fd37a6e8a64239e1641812213",
+    "owner_bodies_checked": 372,
+    "relocations": 4142,
+    "supervisor_calls": [
+      {
+        "offset": 697,
+        "target": "calloc"
+      },
+      {
+        "offset": 826,
+        "target": "calloc"
+      },
+      {
+        "offset": 1092,
+        "target": "A_0"
+      },
+      {
+        "offset": 1127,
+        "target": "free"
+      },
+      {
+        "offset": 1593,
+        "target": "free"
+      },
+      {
+        "offset": 2363,
+        "target": "calloc"
+      },
+      {
+        "offset": 2671,
+        "target": "memcpy"
+      },
+      {
+        "offset": 2692,
+        "target": "free"
+      },
+      {
+        "offset": 2879,
+        "target": "B_0"
+      },
+      {
+        "offset": 2914,
+        "target": "free"
+      },
+      {
+        "offset": 2942,
+        "target": "abort"
+      }
+    ],
+    "supervisor_matches_both_projections": true,
+    "text_bytes": 2343446,
+    "text_sha256": "901e8902b9fd7a0f90539354a0a21585530eaec8540d73991558b0ebedabdcb6"
+  }
+}

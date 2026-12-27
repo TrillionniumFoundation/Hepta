@@ -1,0 +1,83 @@
+{
+  "agreement": {
+    "assertions": 9,
+    "z3": "unsat",
+    "cvc5": "unsat",
+    "z3_query_sha256": "5708a5c421e9cb99aa3792233ea1226092ae682440bc35839984a94fae08cf22",
+    "cvc5_query_sha256": "5708a5c421e9cb99aa3792233ea1226092ae682440bc35839984a94fae08cf22",
+    "cvc5_commuted_bvadd_bvmul_nodes": 0
+  },
+  "summary_only": true,
+  "original_receipt_available": false,
+  "restored_program": {
+    "arm.plan": "5f0d74ad2df5f4de8130dbf796e17eba2b300e6d11093c604baf93c6a3bc7187",
+    "x86.plan": "e9b4158a3159205a7a3c253ea72ba791a3e015b5c03ccb847b3cc1b7039f46c0",
+    "small.plan": "5da0b2e7bff7f2bf73426cd77a8e46c479988dd188573dd4463dda253f5fc8db",
+    "increment.py": "7d9a150a242637157d0d9e1bc1dfb2d07ac543658e5151b32423bbca17594059",
+    "csinc.plan": "3f71b4e3322a5af4432c44bc75bb8a7216b80bd2529b1b2cb78262d9bfdc52f8",
+    "terminal.hepta": "b85f49c2a1ee1c6c4d97494e0532eaf99004019af8becd08f32e71227789bba4"
+  },
+  "static_arm_recheck": {
+    "arm": {
+      "bytes": 72,
+      "text": "0d3d17d6205b0ae5a3cce6696b407f878961516904cef2bc49b445558e6e7273",
+      "hashes": {
+        "aarch64-unknown-linux-gnu": "dd7ee19e14c82dc0a2d1d3cf7acd60eb4420371e142e8ead6008e9b56c0455b5",
+        "aarch64-linux-android": "dd7ee19e14c82dc0a2d1d3cf7acd60eb4420371e142e8ead6008e9b56c0455b5",
+        "arm64-apple-macos13": "2be900724416bd251d26ff1c1fad42acf539826a44c0ec7f5110660874a0c480",
+        "arm64-apple-ios16": "603271c348e0b7e885db2d25f64e39078696a8195b0e8b51691407307c5fc9a6",
+        "arm64-apple-ios16-simulator": "58aaffc9c36edda94cdee911712abe9f87f6e99225e850bec38e7a67b75072df"
+      },
+      "assembly": [
+        "mov x2, #-9223372036854775808",
+        "mov x3, #4602678819172646912",
+        "mov x4, #4607182418800017408",
+        "mov x5, #4",
+        "mov x6, #5",
+        "mov x7, #6",
+        "mov x9, #7",
+        "cmp x1, x2",
+        "csel x2, xzr, x1, eq",
+        "cmp x2, x3",
+        "csel x3, x6, x5, hi",
+        "cmp x0, #4",
+        "csel x3, x0, x3, lo",
+        "cmp x2, x4",
+        "csel x3, x7, x3, hi",
+        "cmp x0, #5",
+        "csel x0, x9, x3, hi",
+        "ret"
+      ]
+    },
+    "csinc": {
+      "bytes": 64,
+      "text": "e0f176c90ea96b0443f115d853e05f963736363defcd689361f488f0ad882b88",
+      "hashes": {
+        "aarch64-unknown-linux-gnu": "0ce31abf7a512b1b99172e9202268e135f248e9f700e64d31d00ac49951254ca",
+        "aarch64-linux-android": "0ce31abf7a512b1b99172e9202268e135f248e9f700e64d31d00ac49951254ca",
+        "arm64-apple-macos13": "8cc7c489c22b7eaef8f954329548be0fcb71d17cd7e3afcd9ccbd6830c31522e",
+        "arm64-apple-ios16": "8ff95323322e7052c675fd13f52b7037892d4cfd1a6fcf033a69c447c8b50113",
+        "arm64-apple-ios16-simulator": "ad2a40fa0147c6523dd2cf15d8dbe303c6a8a82cd21046d1cd75be2720f7fdeb"
+      },
+      "assembly": [
+        "mov x2, #-9223372036854775808",
+        "mov x3, #4602678819172646912",
+        "mov x4, #4607182418800017408",
+        "mov x5, #4",
+        "mov x7, #6",
+        "cmp x1, x2",
+        "csel x2, xzr, x1, eq",
+        "cmp x2, x3",
+        "cinc x3, x5, hi",
+        "cmp x0, #4",
+        "csel x3, x0, x3, lo",
+        "cmp x2, x4",
+        "csel x3, x7, x3, hi",
+        "cmp x0, #5",
+        "csinc x0, x3, x7, ls",
+        "ret"
+      ]
+    }
+  },
+  "restored_checker_sha256": "5e2b6cad8a7b05b54ec47b521719da1b8f9cfc07ab9fd07db1631c96026855c7"
+}

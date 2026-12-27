@@ -1,0 +1,10 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core d224602f68ba3279d2569d06fc579501509ab129b51172982ea4ca7a4afa8b3d
+entry merge_bits
+bind first x0
+bind second x1
+bind mask x2
+ands x0 x2 => subset
+orr x0 x0 x1 0 => answer
+ret

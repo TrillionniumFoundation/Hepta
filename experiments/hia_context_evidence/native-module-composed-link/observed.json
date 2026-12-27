@@ -1,0 +1,985 @@
+{
+  "artifact_loaded": false,
+  "backend_refinement_proved": false,
+  "checkout": {
+    "file_inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "files": 4604,
+    "head": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d"
+  },
+  "combined_verification_granted": false,
+  "execution_authority": false,
+  "records": {
+    "control": {
+      "donors": [
+        {
+          "exports": [
+            "f16",
+            "f2",
+            "f22",
+            "f42",
+            "f43",
+            "f44",
+            "f45",
+            "link_f11",
+            "link_f12",
+            "source_pair",
+            "v2_f11"
+          ],
+          "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "object": "103f174efdce5920c8f7a95902571489f18c5a0644473ecf9c57aeac94504410",
+          "page": "d0143f7cf6657e1aa255f967805780c2972d39b51c2c22ee2a6305c12c8544b4",
+          "profile": "hepta.hia.program.direct-linux-x86_64-borrowed-bytes.v1",
+          "target": "x86_64-unknown-linux-gnu",
+          "text": "18eb2622376474c5f955db26ebc8b4e0fc03e2e158850b5d7764069ea4753aa5"
+        },
+        {
+          "exports": [
+            "admit_f28",
+            "admit_f74",
+            "admit_f75"
+          ],
+          "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "object": "1899e507aec0aa52a27bc959e276424e2f89f352100efdd7bc212bb6bddd4110",
+          "page": "51dc5a57206c48ec4be2781ba3d977d16f42cc98c7c561d769d69db05db8bfc0",
+          "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+          "target": "x86_64-unknown-linux-gnu",
+          "text": "e0fbb9b7ba2e218cc90938bdaac7e0826cae9c073dbac4e2bf8036c8d58718c1"
+        }
+      ],
+      "entry": "source_pair",
+      "inventory_sha256": "10e7e6cd781cd11a4962d1863dfd5ec8fcd9df87279998adfcba8570b99fc47e",
+      "linked": {
+        "disassembly_sha256": "c7cbfce217acad9ba33a29fa31a72430df9bc7ee7089a461bd57f1e54b1ff0a9",
+        "exact_sections": [
+          ".dynamic",
+          ".eh_frame",
+          ".gnu.hash",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".got",
+          ".hash",
+          ".plt",
+          ".rela.plt",
+          ".text"
+        ],
+        "gnu": {
+          "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+          "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+        },
+        "linker_rejections": [
+          "missing_second_undefined",
+          "duplicate_second_definitions"
+        ],
+        "order_script": "SECTIONS { .text : SUBALIGN(1) { first.o(.text) second.o(.text) wrappers.o(.text) } } INSERT AFTER .plt;\n",
+        "paths": {
+          "linked.so": {
+            "abi": {
+              "claims": {
+                "backend_refinement_proven": false,
+                "binary_abi_observed": true,
+                "native_execution_proven": false,
+                "whole_language_memory_safety_proven": false
+              },
+              "dynamic_exports": [
+                "source_pair"
+              ],
+              "format": "ELF64",
+              "kind": "ET_DYN",
+              "machine": 62,
+              "schema": "hepta.elf-shared-abi.v1",
+              "source_exports_rechecked": true,
+              "unresolved_imports": [
+                "abort",
+                "calloc",
+                "free",
+                "memcpy",
+                "memset"
+              ]
+            },
+            "bytes": 1395912,
+            "calls": 2790,
+            "definition_count": 232,
+            "edges": "c977a4501c101dea16322e917fb0a24d3f825472d68cb89e48e6fe5e82397162",
+            "exact_non_relocation_bytes": 1363269,
+            "flags": [
+              "-m",
+              "elf_x86_64",
+              "-shared",
+              "-z",
+              "defs",
+              "-z",
+              "noexecstack",
+              "-z",
+              "relro",
+              "-z",
+              "now",
+              "--build-id=none",
+              "--hash-style=both",
+              "--version-script=visible.list",
+              "-T",
+              "order.ld",
+              "first.o",
+              "second.o",
+              "wrappers.o",
+              "-lc",
+              "-o",
+              "linked.so"
+            ],
+            "image": "9ca547ec975ce6a7d2002cac36b15857e96880a3b7683859283e6500af472293",
+            "length_plt": 96,
+            "libc_calls": {
+              "abort": 218,
+              "calloc": 19,
+              "free": 19,
+              "memcpy": 17,
+              "memset": 9
+            },
+            "plt": "8c8ba17c9dff3559d81fd9c971b95bbff886f7ade77952cdb72aaa24f5879afc",
+            "plt_start": 4096,
+            "start": 4192,
+            "text": "1d3c65d31e12bf2b2095978cacd6c5f7b03125101ffe996c3c956fdec084ac02",
+            "text_alignment": 1,
+            "text_bytes": 1374429
+          },
+          "private.so": {
+            "abi": {
+              "claims": {
+                "backend_refinement_proven": false,
+                "binary_abi_observed": true,
+                "native_execution_proven": false,
+                "whole_language_memory_safety_proven": false
+              },
+              "dynamic_exports": [
+                "source_pair"
+              ],
+              "format": "ELF64",
+              "kind": "ET_DYN",
+              "machine": 62,
+              "schema": "hepta.elf-shared-abi.v1",
+              "source_exports_rechecked": true,
+              "unresolved_imports": [
+                "abort",
+                "calloc",
+                "free",
+                "memcpy",
+                "memset"
+              ]
+            },
+            "bytes": 1395880,
+            "calls": 2790,
+            "definition_count": 232,
+            "edges": "c977a4501c101dea16322e917fb0a24d3f825472d68cb89e48e6fe5e82397162",
+            "exact_non_relocation_bytes": 1363269,
+            "flags": [
+              "-m",
+              "elf_x86_64",
+              "-shared",
+              "-z",
+              "defs",
+              "-z",
+              "noexecstack",
+              "-z",
+              "relro",
+              "-z",
+              "now",
+              "--build-id=none",
+              "--hash-style=both",
+              "--version-script=visible.list",
+              "program.o",
+              "-lc",
+              "-o",
+              "private.so"
+            ],
+            "image": "265bf7cbd4cab32a56dd7b20363da7d9d97c06dabec6592b3bbe191f5f71d6d4",
+            "length_plt": 96,
+            "libc_calls": {
+              "abort": 218,
+              "calloc": 19,
+              "free": 19,
+              "memcpy": 17,
+              "memset": 9
+            },
+            "plt": "8c8ba17c9dff3559d81fd9c971b95bbff886f7ade77952cdb72aaa24f5879afc",
+            "plt_start": 4096,
+            "start": 4192,
+            "text": "1d3c65d31e12bf2b2095978cacd6c5f7b03125101ffe996c3c956fdec084ac02",
+            "text_alignment": 16,
+            "text_bytes": 1374429
+          }
+        }
+      },
+      "ownership": {
+        "dropped_witnesses": [
+          "authorize_frames",
+          "equal_bytes",
+          "make_frames",
+          "v2_f10",
+          "v2_f15",
+          "v2_f16",
+          "v2_f17",
+          "v2_f18",
+          "v2_f8"
+        ],
+        "dropped_wrapper_copies": [],
+        "owners": 218,
+        "source_calls": 2494,
+        "wrappers": [
+          "source_pair",
+          "v2_f11",
+          "f2",
+          "f16",
+          "f22",
+          "f42",
+          "f43",
+          "f44",
+          "f45",
+          "link_f11",
+          "link_f12",
+          "admit_f28",
+          "admit_f74",
+          "admit_f75"
+        ]
+      },
+      "reference_flow": "2637619d40e1419650684915a283bb27a7d012d9abf5810c5ee7a683f234ea6a",
+      "rejections": {
+        "different_function": "ordered owner ranges",
+        "extra_copy": "one symbol per definition",
+        "linked_different_body": "non-relocation byte",
+        "linked_wrong_destination": "direct destination",
+        "missing_live_view": "live capability",
+        "missing_owner": "one symbol per definition",
+        "object_different_body": "exact body extent",
+        "object_wrong_destination": "exact relocation closure",
+        "same_type_views_reversed": "caller staging",
+        "wrong_frame": "frame size"
+      },
+      "relocatable": {
+        "canonical": {
+          "abi": {
+            "defined": [
+              "admit_f28",
+              "admit_f74",
+              "admit_f75",
+              "f16",
+              "f2",
+              "f22",
+              "f42",
+              "f43",
+              "f44",
+              "f45",
+              "link_f11",
+              "link_f12",
+              "source_pair",
+              "v2_f11"
+            ],
+            "undefined": [
+              "abort",
+              "calloc",
+              "free",
+              "memcpy",
+              "memset"
+            ]
+          },
+          "bytes": 1452080,
+          "definitions": 232,
+          "imports": [
+            "abort",
+            "calloc",
+            "free",
+            "memcpy",
+            "memset"
+          ],
+          "public": [
+            "admit_f28",
+            "admit_f74",
+            "admit_f75",
+            "f16",
+            "f2",
+            "f22",
+            "f42",
+            "f43",
+            "f44",
+            "f45",
+            "link_f11",
+            "link_f12",
+            "source_pair",
+            "v2_f11"
+          ],
+          "relocations": 2790,
+          "sha256": "dadbde9cf80100c1e3a1cdd73cc19e7a422b87da2c97fcbb831edaf095672976",
+          "text": "21b529d799e13ab8cbdb7b2aeedcc253ea203de5416b026008f17487cb7a1f08",
+          "text_bytes": 1374429
+        },
+        "shards": {
+          "first.o": {
+            "bytes": 762616,
+            "definitions": 134,
+            "imports": [
+              "__hia_native_fn_134",
+              "abort",
+              "calloc",
+              "free",
+              "memcpy",
+              "memset"
+            ],
+            "public": [
+              "__hia_native_fn_0",
+              "__hia_native_fn_127",
+              "__hia_native_fn_128",
+              "__hia_native_fn_13",
+              "__hia_native_fn_15",
+              "__hia_native_fn_16",
+              "__hia_native_fn_20",
+              "__hia_native_fn_21",
+              "__hia_native_fn_22",
+              "__hia_native_fn_23",
+              "__hia_native_fn_30",
+              "__hia_native_fn_43",
+              "__hia_native_fn_51",
+              "__hia_native_fn_65",
+              "__hia_native_fn_71",
+              "__hia_native_fn_91",
+              "__hia_native_fn_92",
+              "__hia_native_fn_93",
+              "__hia_native_fn_94"
+            ],
+            "relocations": 1393,
+            "sha256": "000f4b3cf08bf9649f9f856906d5a27c53b43a08e08ed75be01a05770cb5978e",
+            "text": "d9a4aa43b16b6d9cc2b21753d712dea0dc0e1fe683d02051d4ab3a1bb9b8899c",
+            "text_bytes": 722576
+          },
+          "second.o": {
+            "bytes": 688160,
+            "definitions": 84,
+            "imports": [
+              "__hia_native_fn_13",
+              "__hia_native_fn_15",
+              "__hia_native_fn_20",
+              "__hia_native_fn_21",
+              "__hia_native_fn_22",
+              "__hia_native_fn_23",
+              "__hia_native_fn_30",
+              "__hia_native_fn_43",
+              "abort",
+              "calloc",
+              "free",
+              "memcpy"
+            ],
+            "public": [
+              "__hia_native_fn_134",
+              "__hia_native_fn_170",
+              "__hia_native_fn_216",
+              "__hia_native_fn_217"
+            ],
+            "relocations": 1383,
+            "sha256": "d81206c71f01c98168a0eb553263bb51ccb9f0739206941785ce89bcd32e353f",
+            "text": "59908588b89bd9a12cd05d29f9e09aa476ef106c258bd51bb9de0302c4640b02",
+            "text_bytes": 650184
+          },
+          "wrappers.o": {
+            "bytes": 3672,
+            "definitions": 14,
+            "imports": [
+              "__hia_native_fn_0",
+              "__hia_native_fn_127",
+              "__hia_native_fn_128",
+              "__hia_native_fn_16",
+              "__hia_native_fn_170",
+              "__hia_native_fn_216",
+              "__hia_native_fn_217",
+              "__hia_native_fn_51",
+              "__hia_native_fn_65",
+              "__hia_native_fn_71",
+              "__hia_native_fn_91",
+              "__hia_native_fn_92",
+              "__hia_native_fn_93",
+              "__hia_native_fn_94"
+            ],
+            "public": [
+              "admit_f28",
+              "admit_f74",
+              "admit_f75",
+              "f16",
+              "f2",
+              "f22",
+              "f42",
+              "f43",
+              "f44",
+              "f45",
+              "link_f11",
+              "link_f12",
+              "source_pair",
+              "v2_f11"
+            ],
+            "relocations": 14,
+            "sha256": "46430441707f55f51f5906801b153b361ff42fa3b441a5fbfdb2fac218dc27ba",
+            "text": "2db45a49ac6bb2ca631877809d7895e6acb2c49791900de89cb01c19919424be",
+            "text_bytes": 1669
+          }
+        },
+        "shared": [
+          "__hia_native_fn_0",
+          "__hia_native_fn_127",
+          "__hia_native_fn_128",
+          "__hia_native_fn_13",
+          "__hia_native_fn_134",
+          "__hia_native_fn_15",
+          "__hia_native_fn_16",
+          "__hia_native_fn_170",
+          "__hia_native_fn_20",
+          "__hia_native_fn_21",
+          "__hia_native_fn_216",
+          "__hia_native_fn_217",
+          "__hia_native_fn_22",
+          "__hia_native_fn_23",
+          "__hia_native_fn_30",
+          "__hia_native_fn_43",
+          "__hia_native_fn_51",
+          "__hia_native_fn_65",
+          "__hia_native_fn_71",
+          "__hia_native_fn_91",
+          "__hia_native_fn_92",
+          "__hia_native_fn_93",
+          "__hia_native_fn_94"
+        ]
+      },
+      "transfer": {
+        "calls": "21618d866c3507772a02b58455d61f0cbd14d2e3b417135b83f08c11731e6ed0",
+        "counts": {
+          "argument_words": 11138,
+          "calls": 2494,
+          "cross_argument_words": 556,
+          "cross_calls": 72,
+          "cross_view_arguments": 127,
+          "functions": 218,
+          "instructions": 202329,
+          "local_branches": 6707,
+          "maximum_frame": 19664,
+          "physical_calls": 2790,
+          "return_sites": 1007,
+          "view_arguments": 3144,
+          "wrappers": 14
+        },
+        "cross": "9e49977f79fc232e4409b206aea9f7c99261d1dade2707811099af55557caed2",
+        "prologues": "d4cb504c372f64e0c4f9347ccab70d37f1ea7a1c896b8912deccdf1d72d2e902"
+      },
+      "verified_whole": true,
+      "whole": "9976d4461ac8bdac24f807a9dbef20498d8de08f8b9f635fdf0bbec8b5388996",
+      "whole_one_shot_emitted": true,
+      "whole_verdict": "accepted"
+    },
+    "general": {
+      "donors": [
+        {
+          "exports": [
+            "A_154",
+            "A_29",
+            "A_84",
+            "handoff"
+          ],
+          "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "object": "6a0c15ef424ffc2f67d1780d8a553c902f7f8b91bb4fa5d5e0017112ea56c61a",
+          "page": "cf8e1e19232cb90b28d4f3a833a1b6984ded8050f329751c09cb69e3ee9e30c5",
+          "profile": "hepta.hia.program.direct-linux-x86_64-borrowed-bytes.v1",
+          "target": "x86_64-unknown-linux-gnu",
+          "text": "22bbd68a7d06d801704912a028107a3b4a6a6a3774e2699219c37a4d4a15e16e"
+        },
+        {
+          "exports": [
+            "A_84",
+            "B_128",
+            "B_142",
+            "B_148",
+            "B_168",
+            "B_169",
+            "B_170",
+            "B_171",
+            "B_204",
+            "B_205",
+            "B_75",
+            "B_76"
+          ],
+          "implementation": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "object": "b26ba5f506554efc3ded73fecdf71b56adbde0fd745739754735ad2c18484f96",
+          "page": "75bf6c4c849bd05f2a798f7571a229fd707093149a212e1b7e9feb139613ea23",
+          "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+          "target": "x86_64-unknown-linux-gnu",
+          "text": "80dd0fb53ea7c92861ec77c00ce73461362c5a3dfb98930ad2a116558f70d3c6"
+        }
+      ],
+      "entry": "handoff",
+      "inventory_sha256": "4be8a0cc81d96e8e103e564eef57864bad767faff1196a66c60b34430421031e",
+      "linked": {
+        "disassembly_sha256": "a821238501fb00f3d821dc88c0079d7830bb536d1b1575079066e53dc56e1e8a",
+        "exact_sections": [
+          ".dynamic",
+          ".eh_frame",
+          ".gnu.hash",
+          ".gnu.version",
+          ".gnu.version_r",
+          ".got",
+          ".hash",
+          ".plt",
+          ".rela.plt",
+          ".text"
+        ],
+        "gnu": {
+          "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+          "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+        },
+        "linker_rejections": [
+          "missing_second_undefined",
+          "duplicate_second_definitions"
+        ],
+        "order_script": "SECTIONS { .text : SUBALIGN(1) { first.o(.text) second.o(.text) wrappers.o(.text) } } INSERT AFTER .plt;\n",
+        "paths": {
+          "linked.so": {
+            "abi": {
+              "claims": {
+                "backend_refinement_proven": false,
+                "binary_abi_observed": true,
+                "native_execution_proven": false,
+                "whole_language_memory_safety_proven": false
+              },
+              "dynamic_exports": [
+                "handoff"
+              ],
+              "format": "ELF64",
+              "kind": "ET_DYN",
+              "machine": 62,
+              "schema": "hepta.elf-shared-abi.v1",
+              "source_exports_rechecked": true,
+              "unresolved_imports": [
+                "abort",
+                "calloc",
+                "free",
+                "memcpy",
+                "memset"
+              ]
+            },
+            "bytes": 2038952,
+            "calls": 3816,
+            "definition_count": 325,
+            "edges": "db0c9bdb87b44621e8ef29de1ba79c18f28f89c038f94f2556e0424a737f0bd2",
+            "exact_non_relocation_bytes": 1996542,
+            "flags": [
+              "-m",
+              "elf_x86_64",
+              "-shared",
+              "-z",
+              "defs",
+              "-z",
+              "noexecstack",
+              "-z",
+              "relro",
+              "-z",
+              "now",
+              "--build-id=none",
+              "--hash-style=both",
+              "--version-script=visible.list",
+              "-T",
+              "order.ld",
+              "first.o",
+              "second.o",
+              "wrappers.o",
+              "-lc",
+              "-o",
+              "linked.so"
+            ],
+            "image": "0e946646bded5792300045d5ff8a47cbadf75ad509004e0871e812d5f61890b0",
+            "length_plt": 96,
+            "libc_calls": {
+              "abort": 310,
+              "calloc": 34,
+              "free": 35,
+              "memcpy": 33,
+              "memset": 12
+            },
+            "plt": "242c5a8733d195f87e97faf6ded8395b48a6580bab0741ceb76dd5f9fdb7463c",
+            "plt_start": 4096,
+            "start": 4192,
+            "text": "ec4e9edea4972b4f759f657b4a3a170dcda8835977a6eac80bad58b1fa55fa82",
+            "text_alignment": 1,
+            "text_bytes": 2011806
+          },
+          "private.so": {
+            "abi": {
+              "claims": {
+                "backend_refinement_proven": false,
+                "binary_abi_observed": true,
+                "native_execution_proven": false,
+                "whole_language_memory_safety_proven": false
+              },
+              "dynamic_exports": [
+                "handoff"
+              ],
+              "format": "ELF64",
+              "kind": "ET_DYN",
+              "machine": 62,
+              "schema": "hepta.elf-shared-abi.v1",
+              "source_exports_rechecked": true,
+              "unresolved_imports": [
+                "abort",
+                "calloc",
+                "free",
+                "memcpy",
+                "memset"
+              ]
+            },
+            "bytes": 2038920,
+            "calls": 3816,
+            "definition_count": 325,
+            "edges": "db0c9bdb87b44621e8ef29de1ba79c18f28f89c038f94f2556e0424a737f0bd2",
+            "exact_non_relocation_bytes": 1996542,
+            "flags": [
+              "-m",
+              "elf_x86_64",
+              "-shared",
+              "-z",
+              "defs",
+              "-z",
+              "noexecstack",
+              "-z",
+              "relro",
+              "-z",
+              "now",
+              "--build-id=none",
+              "--hash-style=both",
+              "--version-script=visible.list",
+              "program.o",
+              "-lc",
+              "-o",
+              "private.so"
+            ],
+            "image": "fca4d60775e061a7c2afff3fb04f594b0c7763d48557f93120d4c37441f80dff",
+            "length_plt": 96,
+            "libc_calls": {
+              "abort": 310,
+              "calloc": 34,
+              "free": 35,
+              "memcpy": 33,
+              "memset": 12
+            },
+            "plt": "242c5a8733d195f87e97faf6ded8395b48a6580bab0741ceb76dd5f9fdb7463c",
+            "plt_start": 4096,
+            "start": 4192,
+            "text": "ec4e9edea4972b4f759f657b4a3a170dcda8835977a6eac80bad58b1fa55fa82",
+            "text_alignment": 16,
+            "text_bytes": 2011806
+          }
+        }
+      },
+      "ownership": {
+        "dropped_witnesses": [
+          "approve_stage",
+          "A_1",
+          "A_106",
+          "A_119",
+          "A_120",
+          "A_133",
+          "A_143",
+          "A_144",
+          "A_145",
+          "A_148",
+          "A_149",
+          "A_156",
+          "A_2",
+          "A_3",
+          "A_6",
+          "A_7",
+          "A_8",
+          "A_84",
+          "A_9"
+        ],
+        "dropped_wrapper_copies": [
+          "A_84"
+        ],
+        "owners": 310,
+        "source_calls": 3377,
+        "wrappers": [
+          "handoff",
+          "A_29",
+          "A_84",
+          "A_154",
+          "B_75",
+          "B_76",
+          "B_128",
+          "B_142",
+          "B_148",
+          "B_168",
+          "B_169",
+          "B_170",
+          "B_171",
+          "B_204",
+          "B_205"
+        ]
+      },
+      "reference_flow": "20bc32940694b94734d7c56881aa26d160de063e612806934041d75e9faee0c1",
+      "rejections": {
+        "different_function": "ordered owner ranges",
+        "extra_copy": "one symbol per definition",
+        "linked_different_body": "non-relocation byte",
+        "linked_wrong_destination": "direct destination",
+        "missing_live_view": "live capability",
+        "missing_owner": "one symbol per definition",
+        "object_different_body": "exact body extent",
+        "object_wrong_destination": "exact relocation closure",
+        "same_type_views_reversed": "caller staging",
+        "wrong_frame": "frame size"
+      },
+      "relocatable": {
+        "canonical": {
+          "abi": {
+            "defined": [
+              "A_154",
+              "A_29",
+              "A_84",
+              "B_128",
+              "B_142",
+              "B_148",
+              "B_168",
+              "B_169",
+              "B_170",
+              "B_171",
+              "B_204",
+              "B_205",
+              "B_75",
+              "B_76",
+              "handoff"
+            ],
+            "undefined": [
+              "abort",
+              "calloc",
+              "free",
+              "memcpy",
+              "memset"
+            ]
+          },
+          "bytes": 2118144,
+          "definitions": 325,
+          "imports": [
+            "abort",
+            "calloc",
+            "free",
+            "memcpy",
+            "memset"
+          ],
+          "public": [
+            "A_154",
+            "A_29",
+            "A_84",
+            "B_128",
+            "B_142",
+            "B_148",
+            "B_168",
+            "B_169",
+            "B_170",
+            "B_171",
+            "B_204",
+            "B_205",
+            "B_75",
+            "B_76",
+            "handoff"
+          ],
+          "relocations": 3816,
+          "sha256": "43033caed364b502c914bb970080f4657d20eb793465c44fb8d9d5d3f51949aa",
+          "text": "7b49b991089a595d0786ca9a5e50160bac3cfff04405e732c4ee7fdfad98475d",
+          "text_bytes": 2011806
+        },
+        "shards": {
+          "first.o": {
+            "bytes": 1046976,
+            "definitions": 150,
+            "imports": [
+              "__hia_native_fn_150",
+              "abort",
+              "calloc",
+              "free",
+              "memcpy",
+              "memset"
+            ],
+            "public": [
+              "__hia_native_fn_0",
+              "__hia_native_fn_10",
+              "__hia_native_fn_110",
+              "__hia_native_fn_111",
+              "__hia_native_fn_124",
+              "__hia_native_fn_134",
+              "__hia_native_fn_135",
+              "__hia_native_fn_136",
+              "__hia_native_fn_139",
+              "__hia_native_fn_140",
+              "__hia_native_fn_145",
+              "__hia_native_fn_147",
+              "__hia_native_fn_2",
+              "__hia_native_fn_3",
+              "__hia_native_fn_30",
+              "__hia_native_fn_4",
+              "__hia_native_fn_7",
+              "__hia_native_fn_76",
+              "__hia_native_fn_8",
+              "__hia_native_fn_9",
+              "__hia_native_fn_98"
+            ],
+            "relocations": 1442,
+            "sha256": "a0fa1a7f03ad3908f9d11ced5c0599f223498b84ea700cce8032bd8f5bc3e181",
+            "text": "4a3ea31eb73093e496c2e5f61d7eb0fe1a446326dd8fcee22f9dd2193927f1d0",
+            "text_bytes": 1005051
+          },
+          "second.o": {
+            "bytes": 1070240,
+            "definitions": 160,
+            "imports": [
+              "__hia_native_fn_10",
+              "__hia_native_fn_110",
+              "__hia_native_fn_111",
+              "__hia_native_fn_124",
+              "__hia_native_fn_134",
+              "__hia_native_fn_135",
+              "__hia_native_fn_136",
+              "__hia_native_fn_139",
+              "__hia_native_fn_140",
+              "__hia_native_fn_147",
+              "__hia_native_fn_2",
+              "__hia_native_fn_3",
+              "__hia_native_fn_4",
+              "__hia_native_fn_7",
+              "__hia_native_fn_76",
+              "__hia_native_fn_8",
+              "__hia_native_fn_9",
+              "__hia_native_fn_98",
+              "abort",
+              "calloc",
+              "free",
+              "memcpy",
+              "memset"
+            ],
+            "public": [
+              "__hia_native_fn_150",
+              "__hia_native_fn_204",
+              "__hia_native_fn_205",
+              "__hia_native_fn_229",
+              "__hia_native_fn_243",
+              "__hia_native_fn_249",
+              "__hia_native_fn_268",
+              "__hia_native_fn_269",
+              "__hia_native_fn_270",
+              "__hia_native_fn_271",
+              "__hia_native_fn_304",
+              "__hia_native_fn_305"
+            ],
+            "relocations": 2359,
+            "sha256": "ccb5dbbe76016e03437b9acf7ba99bcc8fb0226034abebe65e402c4f80866de9",
+            "text": "bcd515e4150f52f680e38bbb69ee038fd01d2c57462d93f42a8a9ad881aeaf39",
+            "text_bytes": 1005029
+          },
+          "wrappers.o": {
+            "bytes": 3816,
+            "definitions": 15,
+            "imports": [
+              "__hia_native_fn_0",
+              "__hia_native_fn_145",
+              "__hia_native_fn_204",
+              "__hia_native_fn_205",
+              "__hia_native_fn_229",
+              "__hia_native_fn_243",
+              "__hia_native_fn_249",
+              "__hia_native_fn_268",
+              "__hia_native_fn_269",
+              "__hia_native_fn_270",
+              "__hia_native_fn_271",
+              "__hia_native_fn_30",
+              "__hia_native_fn_304",
+              "__hia_native_fn_305",
+              "__hia_native_fn_76"
+            ],
+            "public": [
+              "A_154",
+              "A_29",
+              "A_84",
+              "B_128",
+              "B_142",
+              "B_148",
+              "B_168",
+              "B_169",
+              "B_170",
+              "B_171",
+              "B_204",
+              "B_205",
+              "B_75",
+              "B_76",
+              "handoff"
+            ],
+            "relocations": 15,
+            "sha256": "c82a29d63b62b063b298f576ac8069fc4ac93d949e294ff28989b5deb9eabad9",
+            "text": "8968328d5dcc7a9070ffa559290fee98d52a5ca7944f85067ecfdffa7f2c4daa",
+            "text_bytes": 1726
+          }
+        },
+        "shared": [
+          "__hia_native_fn_0",
+          "__hia_native_fn_10",
+          "__hia_native_fn_110",
+          "__hia_native_fn_111",
+          "__hia_native_fn_124",
+          "__hia_native_fn_134",
+          "__hia_native_fn_135",
+          "__hia_native_fn_136",
+          "__hia_native_fn_139",
+          "__hia_native_fn_140",
+          "__hia_native_fn_145",
+          "__hia_native_fn_147",
+          "__hia_native_fn_150",
+          "__hia_native_fn_2",
+          "__hia_native_fn_204",
+          "__hia_native_fn_205",
+          "__hia_native_fn_229",
+          "__hia_native_fn_243",
+          "__hia_native_fn_249",
+          "__hia_native_fn_268",
+          "__hia_native_fn_269",
+          "__hia_native_fn_270",
+          "__hia_native_fn_271",
+          "__hia_native_fn_3",
+          "__hia_native_fn_30",
+          "__hia_native_fn_304",
+          "__hia_native_fn_305",
+          "__hia_native_fn_4",
+          "__hia_native_fn_7",
+          "__hia_native_fn_76",
+          "__hia_native_fn_8",
+          "__hia_native_fn_9",
+          "__hia_native_fn_98"
+        ]
+      },
+      "transfer": {
+        "calls": "cdcf84dc341e7dbd24d7806095900e89bb4fb75c9fd9c997695d1200ae533bf0",
+        "counts": {
+          "argument_words": 15224,
+          "calls": 3377,
+          "cross_argument_words": 3472,
+          "cross_calls": 896,
+          "cross_view_arguments": 905,
+          "functions": 310,
+          "instructions": 296570,
+          "local_branches": 10488,
+          "maximum_frame": 19664,
+          "physical_calls": 3816,
+          "return_sites": 1397,
+          "view_arguments": 4247,
+          "wrappers": 15
+        },
+        "cross": "826192ed81a8bb2fba9ad9644c5bdb2675eaa4fbc95c569fc57c7a07731b4484",
+        "prologues": "ff280ce315cec05b03cf102d784ea641f0635be9e155eee00f860b053f32c002"
+      },
+      "verified_whole": false,
+      "whole": "181ebd24e25b8e59063e00f2077b8424c2cc218963bdc5b8cee4f03e71a4f02d",
+      "whole_one_shot_emitted": false,
+      "whole_verdict": "E_HIA_LIMIT"
+    }
+  },
+  "schema": "hia.closed-shard-link.v1",
+  "source_inventory": "1486a560433974bc243c750f90e9b380e776d5bfc27407366bb4b2a46bd2b2dc",
+  "target_execution": false
+}

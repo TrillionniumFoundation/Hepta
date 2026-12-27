@@ -1,0 +1,597 @@
+{
+  "adopted": false,
+  "backend_refusal": {
+    "backend": "android-arm64-scalar-object-hosted",
+    "code": "E_BACKEND",
+    "core_accepted": true,
+    "core_sha256": "320c54c0ba4a691fff78097dd3045136e592c17ba36834881e05ca51df82b941",
+    "official_message": "E_HIA_ANDROID_ARM64_SCALAR: operation is outside const and unsigned wrapping arithmetic",
+    "phase": "target",
+    "unsupported": [
+      {
+        "opcode": "bit.xor",
+        "span": {
+          "block": "entry",
+          "byte_end": 208,
+          "byte_start": 175,
+          "column": 3,
+          "end_column": 36,
+          "end_line": 5,
+          "function": "weighted",
+          "kind": "instruction",
+          "line": 5,
+          "path": "/functions/0/blocks/0/ops/1"
+        }
+      }
+    ],
+    "unsupported_count": 1
+  },
+  "catalog_profiles": 6,
+  "catalog_sha256": "de136bc6da0c0b8fd1558a9da3234ba62c82d34a15466f59b1246c4d68a76ee1",
+  "checked_files": 4555,
+  "file_inventory_sha256": "2c964bbcd49a20bcf60449404814e1987cb05342c729d01ea32c193999c83079",
+  "graph_execution": false,
+  "hepta": "0ef53ce37e3faf910b85c13d7d74c731cc16f481",
+  "native_execution": false,
+  "negative": {
+    "bad source path": "E_CORE_PATH",
+    "changed effects": "E_MODULE_INTERFACE",
+    "changed module path": "E_PACKAGE_CHANGED",
+    "changed params": "E_MODULE_INTERFACE",
+    "changed return_loans": "E_MODULE_INTERFACE",
+    "changed semantics": "E_NO_EXACT_REPAIR",
+    "changed symbol": "E_MODULE_INTERFACE",
+    "duplicate JSON": "E_DUPLICATE",
+    "duplicate export": "E_MODULE_INTERFACE",
+    "file input": "E_FIELDS",
+    "forged object": "E_STALE_EDIT",
+    "forged offset": "E_STALE_EDIT",
+    "forged opcode": "E_STALE_EDIT",
+    "interface excluded target": "E_MODULE_TARGET",
+    "missing export": "E_MODULE_INTERFACE",
+    "missing reference for SSA": "E_NO_EXACT_REPAIR",
+    "missing trap effect": "E_ASSEMBLY",
+    "nonadjacent edit": "E_NO_EXACT_REPAIR",
+    "open calls": "E_ASSEMBLY",
+    "oversized": "E_SOURCE_SIZE",
+    "selfhost lacks pinned manifest": "E_PINNED_MANIFEST_REQUIRED",
+    "source drift": "E_PACKAGE_CHANGED",
+    "stale input": "E_STALE_EDIT",
+    "target alone": "E_TARGET_PAIR",
+    "unknown action": "E_ACTION",
+    "unregistered target": "E_TARGET_PAIR",
+    "upstream unsupported android-arm64-scalar-object-hosted": "E_BACKEND",
+    "upstream unsupported macos-arm64-scalar-object-hosted": "E_BACKEND",
+    "valid Core unsupported by Android": "E_BACKEND",
+    "valid altered source": "E_ALREADY_VALID",
+    "wrong ABI pair": "E_TARGET_PAIR",
+    "wrong Core pin": "E_REFERENCE"
+  },
+  "negative_count": 32,
+  "object_location": {
+    "object_location": {
+      "canonical_source_sha256": "3c7a92710742b939db26ee6e5044292c53f0fe5bbbecef24fe3c696994579c96",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "machine_plan_sha256": null,
+      "mapping_grants_admission": false,
+      "node": {
+        "canonical": {
+          "block": "entry",
+          "byte_end": 246,
+          "byte_start": 208,
+          "column": 3,
+          "end_column": 41,
+          "end_line": 5,
+          "function": "weighted",
+          "kind": "instruction",
+          "line": 5,
+          "path": "/functions/0/blocks/0/ops/1"
+        },
+        "kind": "instruction",
+        "locations": [
+          {
+            "bytes_sha256": "fac11f63457fda2f0556bbc0bda78094c85e08ce1a389d03193694f143c91645",
+            "domain": "elf64-et-rel-text-section-and-object-file",
+            "object_file_offset_end": 200,
+            "object_file_offset_start": 176,
+            "section_index": 1,
+            "section_name": ".text",
+            "section_offset_end": 136,
+            "section_offset_start": 112
+          }
+        ],
+        "path": "/functions/0/blocks/0/ops/1",
+        "source": {
+          "block": "entry",
+          "byte_end": 213,
+          "byte_start": 175,
+          "column": 3,
+          "end_column": 41,
+          "end_line": 5,
+          "function": "weighted",
+          "kind": "instruction",
+          "line": 5,
+          "path": "/functions/0/blocks/0/ops/1"
+        },
+        "status": "mapped"
+      },
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "schema": "hepta.hia.assembly-object-source-location.v1",
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670"
+    },
+    "source_span": {
+      "block": "entry",
+      "byte_end": 213,
+      "byte_start": 175,
+      "column": 3,
+      "end_column": 41,
+      "end_line": 5,
+      "function": "weighted",
+      "kind": "instruction",
+      "line": 5,
+      "path": "/functions/0/blocks/0/ops/1"
+    }
+  },
+  "opcode_recovery": {
+    "candidate_location": {
+      "object_location": {
+        "canonical_source_sha256": "3c7a92710742b939db26ee6e5044292c53f0fe5bbbecef24fe3c696994579c96",
+        "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+        "machine_plan_sha256": null,
+        "mapping_grants_admission": false,
+        "node": {
+          "canonical": {
+            "block": "entry",
+            "byte_end": 246,
+            "byte_start": 208,
+            "column": 3,
+            "end_column": 41,
+            "end_line": 5,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 5,
+            "path": "/functions/0/blocks/0/ops/1"
+          },
+          "kind": "instruction",
+          "locations": [
+            {
+              "bytes_sha256": "fac11f63457fda2f0556bbc0bda78094c85e08ce1a389d03193694f143c91645",
+              "domain": "elf64-et-rel-text-section-and-object-file",
+              "object_file_offset_end": 200,
+              "object_file_offset_start": 176,
+              "section_index": 1,
+              "section_name": ".text",
+              "section_offset_end": 136,
+              "section_offset_start": 112
+            }
+          ],
+          "path": "/functions/0/blocks/0/ops/1",
+          "source": {
+            "block": "entry",
+            "byte_end": 213,
+            "byte_start": 175,
+            "column": 3,
+            "end_column": 41,
+            "end_line": 5,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 5,
+            "path": "/functions/0/blocks/0/ops/1"
+          },
+          "status": "mapped"
+        },
+        "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+        "schema": "hepta.hia.assembly-object-source-location.v1",
+        "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670"
+      },
+      "source_span": {
+        "block": "entry",
+        "byte_end": 213,
+        "byte_start": 175,
+        "column": 3,
+        "end_column": 41,
+        "end_line": 5,
+        "function": "weighted",
+        "kind": "instruction",
+        "line": 5,
+        "path": "/functions/0/blocks/0/ops/1"
+      }
+    },
+    "official": {
+      "accepted": false,
+      "deployment_authority": false,
+      "diagnostic": {
+        "code": "E_HIA_OPCODE",
+        "column": 3,
+        "core_location": {
+          "block": "entry",
+          "function": "weighted",
+          "kind": "instruction",
+          "operation": 1
+        },
+        "line": 5,
+        "message": "E_HIA_OPCODE: unsupported opcode int.add.warp",
+        "phase": "core_verification",
+        "related": [
+          {
+            "byte_end": 72,
+            "byte_start": 68,
+            "column": 28,
+            "end_column": 32,
+            "end_line": 2,
+            "function": "weighted",
+            "kind": "value_definition",
+            "line": 2,
+            "path": "/functions/0/params/2",
+            "value": "bias"
+          },
+          {
+            "block": "entry",
+            "byte_end": 145,
+            "byte_start": 138,
+            "column": 3,
+            "end_column": 10,
+            "end_line": 4,
+            "function": "weighted",
+            "kind": "value_definition",
+            "line": 4,
+            "path": "/functions/0/blocks/0/ops/0/out/0",
+            "value": "product"
+          }
+        ],
+        "source_bytes": 274,
+        "source_name": "<memory>",
+        "source_sha256": "e7b3ed3caa698d4b2f2d403bf2b31ed4db82756294054383786c66659d48f6be",
+        "span": {
+          "block": "entry",
+          "byte_end": 213,
+          "byte_start": 175,
+          "column": 3,
+          "end_column": 41,
+          "end_line": 5,
+          "function": "weighted",
+          "kind": "instruction",
+          "line": 5,
+          "path": "/functions/0/blocks/0/ops/1"
+        }
+      },
+      "native_artifact_created": false,
+      "safety_certificate": false,
+      "schema": "hepta.hia.assembly-diagnostic.v1",
+      "source_bytes": 274,
+      "source_sha256": "e7b3ed3caa698d4b2f2d403bf2b31ed4db82756294054383786c66659d48f6be"
+    },
+    "original_accepted": false,
+    "proposal": {
+      "after": "int.add.wrap",
+      "before": "int.add.warp",
+      "byte_end": 199,
+      "byte_start": 187,
+      "candidate": {
+        "backend": "native",
+        "core_schema": "hepta.hia.program.v8",
+        "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+        "exports": [
+          "weighted"
+        ],
+        "object_bytes": 1056,
+        "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+        "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+        "source_map_nodes": 25,
+        "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+        "target": "x86_64-unknown-linux-gnu",
+        "text_bytes": 277,
+        "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994"
+      },
+      "column": 15,
+      "end_column": 27,
+      "expected_core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "expected_source_sha256": "e7b3ed3caa698d4b2f2d403bf2b31ed4db82756294054383786c66659d48f6be",
+      "kind": "opcode",
+      "line": 5,
+      "reference_sha256": null
+    }
+  },
+  "package": {
+    "bundle": {
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "interface_sha256": "5ca4aac62f67307e136f026aefabb41889db9ad047123ac8e5723150ab523b3c",
+      "manifest": {
+        "entry": "weighted",
+        "modules": [
+          {
+            "format": "hia-asm.v2",
+            "interface": {
+              "core_schema": "hepta.hia.program.v8",
+              "exports": [
+                {
+                  "effects": [],
+                  "params": [
+                    "u64",
+                    "u64",
+                    "u64",
+                    "u64"
+                  ],
+                  "results": [
+                    "u64"
+                  ],
+                  "return_loans": [
+                    null
+                  ],
+                  "symbol": "weighted"
+                }
+              ],
+              "imports": [],
+              "namespace": "weighted",
+              "schema": "hepta.hia.module-interface.v1",
+              "targets": [
+                "x86_64-unknown-linux-gnu"
+              ]
+            },
+            "path": "module.hepta"
+          }
+        ],
+        "schema": "hepta.hia.module-package.v1",
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "snapshot": {
+        "package": {
+          "bytes": 442,
+          "path": "hia.package.json",
+          "sha256": "ea0f93f3916438a3dc90f6028b2629449327ed5aa94de0b301ac6352c4bb041a"
+        },
+        "sources": [
+          {
+            "bytes": 274,
+            "format": "hia-asm.v2",
+            "namespace": "weighted",
+            "path": "module.hepta",
+            "sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670"
+          }
+        ],
+        "target": "x86_64-unknown-linux-gnu",
+        "workspace_sha256": "eb4d058db50a128eba7e3887ea23fb2ce3276def131a93ff2dd067dc99ab9a5e"
+      }
+    },
+    "graph_linked": false,
+    "interface_checked": true,
+    "lock_generated": false,
+    "package_parsed": true,
+    "subject": {
+      "backend": "native",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 1056,
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 277,
+      "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994"
+    }
+  },
+  "prior_six_sha256": "5d38fa7b78fbbb9869ac4035d3773f6045b96738b8c583f8b3ba492aa45c09a4",
+  "reproduced": {
+    "aarch64-direct": {
+      "backend": "aarch64-direct",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 1144,
+      "object_sha256": "095fb89cdb5e3a2cc64bb4c77676778d6d25f91aae6f79c5004f114c02ff341e",
+      "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "aarch64-unknown-linux-gnu",
+      "text_bytes": 336,
+      "text_sha256": "803452fa3491174ff666f2c6a77d1a753d38cabd15d45a8311dcc70c15b4f366"
+    },
+    "android-arm64-scalar-object-hosted": {
+      "backend": "android-arm64-scalar-object-hosted",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 856,
+      "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+      "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "aarch64-linux-android",
+      "text_bytes": 164,
+      "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+    },
+    "macos-arm64-scalar-object-hosted": {
+      "backend": "macos-arm64-scalar-object-hosted",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 515,
+      "object_sha256": "ad4280073362ff0cb1c2a1e86c10dd76d4eeea03a0e1e0f20943419658359505",
+      "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "arm64-apple-macos13",
+      "text_bytes": 164,
+      "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+    },
+    "native": {
+      "backend": "native",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 1056,
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 277,
+      "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994"
+    }
+  },
+  "schema": "hia.read-only-agent-contract.v1",
+  "ssa_recovery": {
+    "after": "product",
+    "before": "prdouct",
+    "byte_end": 221,
+    "byte_start": 214,
+    "candidate": {
+      "backend": "native",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 1056,
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "35bc607764a1ab6893d90fa67cf9c3777fb32014b9e1dd93affcdaa60c2e82d5",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 277,
+      "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994"
+    },
+    "column": 28,
+    "end_column": 35,
+    "expected_core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+    "expected_source_sha256": "7fc447be89f9e9d9922235dacd01ba7fe407ad10d95c6d6ef94bc83add831297",
+    "kind": "value_use",
+    "line": 6,
+    "reference_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670"
+  },
+  "tree": "08ef1fea0410af5918d8a59e13a2706a6dd456aa",
+  "upstream_example": {
+    "admitted": {
+      "aarch64-direct": {
+        "backend": "aarch64-direct",
+        "core_schema": "hepta.hia.program.v8",
+        "core_sha256": "58671366a81b15a7328a75c95561a92651803916221b77f6aa8e823a9d86d155",
+        "exports": [
+          "root_action"
+        ],
+        "object_bytes": 1128,
+        "object_sha256": "47342cda4f2ef34e650f01642e1b4accab7061b88ad52da8d247100e727e1b2e",
+        "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+        "source_map_nodes": 24,
+        "source_sha256": "e5db48b26e8c93caa236b851ca00ccf878b41d670c414904e84c76c303d2b841",
+        "target": "aarch64-unknown-linux-gnu",
+        "text_bytes": 320,
+        "text_sha256": "fe09238d19a24d209f5541a9d6884e77e640e115d4e8c524bb74f0c73d140b09"
+      },
+      "native": {
+        "backend": "native",
+        "core_schema": "hepta.hia.program.v8",
+        "core_sha256": "58671366a81b15a7328a75c95561a92651803916221b77f6aa8e823a9d86d155",
+        "exports": [
+          "root_action"
+        ],
+        "object_bytes": 1088,
+        "object_sha256": "2cfc18197f5435015aeaa4eabde13c4bf634e166131aa7f283fc31243f107e56",
+        "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+        "source_map_nodes": 24,
+        "source_sha256": "e5db48b26e8c93caa236b851ca00ccf878b41d670c414904e84c76c303d2b841",
+        "target": "x86_64-unknown-linux-gnu",
+        "text_bytes": 301,
+        "text_sha256": "c35b0d4d68969efcea2e61962e42d4cc15884961fee1fc7551de2dfc30715a41"
+      }
+    },
+    "interface_sha256": "b4f8051419ff6570aed61d4f205ec04a9dd5de4d433ac97e10a6b7c3cfdedf67",
+    "path": "examples/hia_ndu_root_coin/root_coin.hepta",
+    "rejected": {
+      "android-arm64-scalar-object-hosted": {
+        "backend": "android-arm64-scalar-object-hosted",
+        "code": "E_BACKEND",
+        "core_accepted": true,
+        "core_sha256": "58671366a81b15a7328a75c95561a92651803916221b77f6aa8e823a9d86d155",
+        "official_message": "E_HIA_ANDROID_ARM64_SCALAR: operation is outside const and unsigned wrapping arithmetic",
+        "phase": "target",
+        "unsupported": [
+          {
+            "opcode": "compare.lt",
+            "span": {
+              "block": "entry",
+              "byte_end": 175,
+              "byte_start": 136,
+              "column": 3,
+              "end_column": 42,
+              "end_line": 4,
+              "function": "root_action",
+              "kind": "instruction",
+              "line": 4,
+              "path": "/functions/0/blocks/0/ops/0"
+            }
+          },
+          {
+            "opcode": "select",
+            "span": {
+              "block": "entry",
+              "byte_end": 257,
+              "byte_start": 220,
+              "column": 3,
+              "end_column": 40,
+              "end_line": 7,
+              "function": "root_action",
+              "kind": "instruction",
+              "line": 7,
+              "path": "/functions/0/blocks/0/ops/3"
+            }
+          }
+        ],
+        "unsupported_count": 2
+      },
+      "macos-arm64-scalar-object-hosted": {
+        "backend": "macos-arm64-scalar-object-hosted",
+        "code": "E_BACKEND",
+        "core_accepted": true,
+        "core_sha256": "58671366a81b15a7328a75c95561a92651803916221b77f6aa8e823a9d86d155",
+        "official_message": "E_HIA_MACOS_ARM64_SCALAR: operation is outside const and unsigned wrapping arithmetic",
+        "phase": "target",
+        "unsupported": [
+          {
+            "opcode": "compare.lt",
+            "span": {
+              "block": "entry",
+              "byte_end": 175,
+              "byte_start": 136,
+              "column": 3,
+              "end_column": 42,
+              "end_line": 4,
+              "function": "root_action",
+              "kind": "instruction",
+              "line": 4,
+              "path": "/functions/0/blocks/0/ops/0"
+            }
+          },
+          {
+            "opcode": "select",
+            "span": {
+              "block": "entry",
+              "byte_end": 257,
+              "byte_start": 220,
+              "column": 3,
+              "end_column": 40,
+              "end_line": 7,
+              "function": "root_action",
+              "kind": "instruction",
+              "line": 7,
+              "path": "/functions/0/blocks/0/ops/3"
+            }
+          }
+        ],
+        "unsupported_count": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v9 dag23
+fn dag23(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64,x5:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  p:u64 = int.mul.wrap(x0,x5)
+  c:u64 = const 2147483648
+  lo:u64 = int.sub.wrap(p,c)
+  hi:u64 = int.sub.wrap(p,x1)
+  z:u64 = int.add.wrap(lo,hi)
+  x:u64 = int.mul.wrap(z,x3)
+  y:u64 = int.add.wrap(z,x)
+  t:u64 = int.mul.wrap(y,x2)
+  k:u64 = int.add.wrap(y,t)
+  s:u64 = const 2147483647
+  u:u64 = int.mul.wrap(k,s)
+  v:u64 = int.sub.wrap(u,x1)
+  w:u64 = int.mul.wrap(v,x2)
+  r:u64 = int.add.wrap(v,w)
+  neg:u64 = const 18446744073709551489
+  result:u64 = int.add.wrap(r,neg)
+  ret(result)
+end

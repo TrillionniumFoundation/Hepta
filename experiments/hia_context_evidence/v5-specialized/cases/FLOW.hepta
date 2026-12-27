@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v9 branchless
+exports(choose)
+fn choose(x:u32,flag:bool) -> (u32) effects() entry(entry)
+block entry(*)
+  one:u32 = const 1
+  step:u32 = int.add.wrap(x,one)
+  twice:u32 = int.add.wrap(step,step)
+  out:u32 = select(flag,step,twice)
+  ret(out)
+end

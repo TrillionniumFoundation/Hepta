@@ -1,0 +1,12 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core 877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144
+entry wsp_clock_select
+bind parent_word x0
+bind candidate_word x1
+bind actual_tick x2
+bind target_tick x3
+cmp x2 x3 => same_tick
+ccmp.eq x2 @last_tick 2 => -
+csel.ls x0 x1 x0 => selected_word
+ret

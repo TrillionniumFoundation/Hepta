@@ -1,0 +1,90 @@
+{
+  "abi": "AAPCS64",
+  "android_app_delivery": false,
+  "bionic_loader_checked": false,
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "distinct_inputs": 4128,
+  "export": "weighted",
+  "jni": false,
+  "link_arguments": [
+    "-flavor",
+    "gnu",
+    "-m",
+    "aarch64elf",
+    "-shared",
+    "--no-undefined",
+    "-z",
+    "max-page-size=16384",
+    "-z",
+    "common-page-size=16384",
+    "-z",
+    "noexecstack",
+    "-z",
+    "now",
+    "-z",
+    "relro",
+    "--hash-style=both",
+    "-soname",
+    "libhia_weighted.so",
+    "-o",
+    "libhia_weighted.so",
+    "weighted.o"
+  ],
+  "linker": "LLD 20.1.8",
+  "matched_total": 8278,
+  "native_execution": false,
+  "ndk_used": false,
+  "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+  "pyelftools": "0.32",
+  "runs": [
+    {
+      "entry_rva": 16976,
+      "instructions_per_call": 41,
+      "mapped_pages": 6,
+      "matched": 4139,
+      "packed_sha256": "e36f3402a6b7b2c3f5d2f34176f5fcbc427285edfd4180883fb50e8e76ab5ac5",
+      "page_bytes": 4096,
+      "preserved": [
+        "SP",
+        "LR",
+        "X18-X29",
+        "D8-D15"
+      ],
+      "protected_loads": [
+        "R",
+        "RX",
+        "R"
+      ],
+      "stack_accesses_per_call": 18
+    },
+    {
+      "entry_rva": 16976,
+      "instructions_per_call": 41,
+      "mapped_pages": 3,
+      "matched": 4139,
+      "packed_sha256": "e36f3402a6b7b2c3f5d2f34176f5fcbc427285edfd4180883fb50e8e76ab5ac5",
+      "page_bytes": 16384,
+      "preserved": [
+        "SP",
+        "LR",
+        "X18-X29",
+        "D8-D15"
+      ],
+      "protected_loads": [
+        "R",
+        "RX",
+        "R"
+      ],
+      "stack_accesses_per_call": 18
+    }
+  ],
+  "schema": "hia.weighted.android-arm64-offline.v1",
+  "shared_bytes": 2000,
+  "shared_sha256": "dc32bc81c34c3c805b306685ca7fff09045be793ab0108603832934b53c23150",
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "target": "aarch64-linux-android",
+  "text_bytes": 164,
+  "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e",
+  "unicorn": "2.1.4",
+  "vector_count": 4139
+}

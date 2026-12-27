@@ -1,0 +1,25 @@
+hia-asm.v2 hepta.hia.program.v8 dag26
+fn dag26(x0:u64,x1:u64,x2:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  root:u64 = int.mul.wrap(x0,x2)
+  k1:u64 = const 4294967295
+  sum:u64 = int.add.wrap(x2,k1)
+  k2:u64 = const 1
+  a:u64 = int.add.wrap(x0,k2)
+  k3:u64 = const 1
+  b:u64 = int.add.wrap(x1,k3)
+  k4:u64 = const 4294967295
+  left:u64 = int.add.wrap(root,k4)
+  right:u64 = int.sub.wrap(root,x0)
+  weight:u64 = int.mul.wrap(right,sum)
+  product:u64 = int.mul.wrap(left,weight)
+  twice:u64 = int.add.wrap(product,product)
+  base:u64 = int.add.wrap(twice,x2)
+  value:u64 = int.mul.wrap(base,a)
+  k11:u64 = const 2147483648
+  hi:u64 = int.add.wrap(value,k11)
+  scaled:u64 = int.mul.wrap(hi,b)
+  k13:u64 = const 18446744073709551487
+  result:u64 = int.add.wrap(scaled,k13)
+  ret(result)
+end

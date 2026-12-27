@@ -1,0 +1,37 @@
+hia-asm.v2 hepta.hia.program.v9 admission_gate
+# Internal dispatcher only. A trusted relay supplies the fresh whole Core
+# rendered from these same immutable source snapshots. No external wire API.
+fn gated_pair(core:readbuf,app:readbuf,lib:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  n:usize = buffer.len(core)
+  min:usize = const 0
+  max:usize = const 16376
+  valid:bool = compare.gt(n,min)
+  bounded:bool = compare.le(n,max)
+  ok:bool = bool.and(valid,bounded)
+  branch ok admit(core,app,lib,out,proof) reject()
+block reject()
+  extent:u32 = const 35
+  ret(extent)
+block admit(input:readbuf,left:readbuf,right:readbuf,dest:mutbuf,record:mutbuf)
+  # Upstream scratch_sizes(16376), independent of the request payload.
+  nstate:usize = const 1933080
+  narena:usize = const 475024
+  state:buffer = buffer.new(nstate)
+  arena:buffer = buffer.new(narena)
+  s:mutbuf = borrow.mut(state)
+  a:mutbuf = borrow.mut(arena)
+  result:u32 = call admit_f0(input,s,a)
+  _ = loan.end(a)
+  _ = loan.end(s)
+  _ = owner.drop(arena)
+  _ = owner.drop(state)
+  zero:u32 = const 0
+  passed:bool = compare.eq(result,zero)
+  branch passed produce_pair(left,right,dest,record) failed(result)
+block failed(status:u32)
+  ret(status)
+block produce_pair(x:readbuf,y:readbuf,b:mutbuf,c:mutbuf)
+  code:u32 = call source_pair(x,y,b,c)
+  ret(code)
+end

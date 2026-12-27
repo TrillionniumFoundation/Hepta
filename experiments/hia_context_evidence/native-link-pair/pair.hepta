@@ -1,0 +1,410 @@
+hia-asm.v2 hepta.hia.program.v9 typed_pair
+# Compose two original HIAMODC1 source producers with the original HIALNK01 linker.
+# f0 is the checked scalar module emitter. link_f0 is the checked static linker.
+fn pair(app:readbuf,lib:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  a:usize = buffer.len(app)
+  b:usize = buffer.len(lib)
+  c:usize = buffer.len(out)
+  low:usize = const 64
+  high:usize = const 4096
+  cap:usize = const 16384
+  leftmin:bool = compare.ge(a,low)
+  leftmax:bool = compare.le(a,high)
+  rightmin:bool = compare.ge(b,low)
+  rightmax:bool = compare.le(b,high)
+  exact:bool = compare.eq(c,cap)
+  lhs:bool = bool.and(leftmin,leftmax)
+  rhs:bool = bool.and(rightmin,rightmax)
+  sources:bool = bool.and(lhs,rhs)
+  valid:bool = bool.and(sources,exact)
+  branch valid inputs(app,lib,out) malformed()
+block malformed()
+  bad:u32 = const 1
+  ret(bad)
+block inputs(x:readbuf,y:readbuf,d:mutbuf)
+  ni:u64 = const 24
+  ne:u64 = const 32
+  one:u64 = const 1
+  li:u64 = call word(x,ni)
+  ri:u64 = call word(y,ni)
+  le:u64 = call word(x,ne)
+  re:u64 = call word(y,ne)
+  import:bool = compare.eq(li,one)
+  other:bool = compare.le(ri,one)
+  first:bool = compare.eq(le,one)
+  second:bool = compare.eq(re,one)
+  ins:bool = bool.and(import,other)
+  outs:bool = bool.and(first,second)
+  shape:bool = bool.and(ins,outs)
+  branch shape build(x,y,d,ri) declarations()
+block declarations()
+  error:u32 = const 2
+  ret(error)
+block build(left:readbuf,right:readbuf,dst:mutbuf,back:u64)
+  size:usize = const 4096
+  owner_a:buffer = buffer.new(size)
+  owner_b:buffer = buffer.new(size)
+  raw_a:mutbuf = borrow.mut(owner_a)
+  raw_b:mutbuf = borrow.mut(owner_b)
+  na:u32 = call produce(left,raw_a)
+  nb:u32 = call produce(right,raw_b)
+  _ = loan.end(raw_a)
+  _ = loan.end(raw_b)
+  obj_a:readbuf = borrow.read(owner_a)
+  obj_b:readbuf = borrow.read(owner_b)
+  width_a:u64 = int.cast(na) {"mode":"wrap"}
+  width_b:u64 = int.cast(nb) {"mode":"wrap"}
+  status:u32 = call inspect(left,right,obj_a,obj_b,dst,width_a,width_b,back)
+  _ = loan.end(obj_b)
+  _ = loan.end(obj_a)
+  _ = owner.drop(owner_b)
+  _ = owner.drop(owner_a)
+  ret(status)
+end
+
+fn produce(packet:readbuf,dest:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  size:usize = const 1048576
+  owner:buffer = buffer.new(size)
+  work:mutbuf = borrow.mut(owner)
+  answer:u32 = call f0(packet,dest,work)
+  _ = loan.end(work)
+  _ = owner.drop(owner)
+  ret(answer)
+end
+
+fn word(src:readbuf,position:u64) -> (u64) effects(read,trap) entry(entry)
+block entry(*)
+  p:usize = int.cast(position) {"mode":"wrap"}
+  v:u64 = buffer.load.u64.le(src,p)
+  ret(v)
+end
+
+fn field(src:readbuf,base:u64,offset:u64) -> (u64) effects(read,trap) entry(entry)
+block entry(*)
+  pos:u64 = int.add.wrap(base,offset)
+  v:u64 = call word(src,pos)
+  ret(v)
+end
+
+fn inspect(left:readbuf,right:readbuf,a:readbuf,b:readbuf,out:mutbuf,n:u64,m:u64,back:u64) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  min:u64 = const 512
+  max:u64 = const 4096
+  x:bool = compare.ge(n,min)
+  y:bool = compare.le(n,max)
+  i:bool = compare.ge(m,min)
+  j:bool = compare.le(m,max)
+  first:bool = bool.and(x,y)
+  second:bool = bool.and(i,j)
+  branch first other(left,right,a,b,out,n,m,back,second) caller()
+block caller()
+  failed:u32 = const 3
+  ret(failed)
+block other(s:readbuf,t:readbuf,u:readbuf,v:readbuf,d:mutbuf,p:u64,q:u64,c:u64,ok:bool)
+  branch ok distinct(s,t,u,v,d,p,q,c) provider()
+block provider()
+  refused:u32 = const 4
+  ret(refused)
+block distinct(sa:readbuf,sb:readbuf,oa:readbuf,ob:readbuf,dst:mutbuf,na:u64,nb:u64,k:u64)
+  at:u64 = const 16
+  len_a:u64 = call word(sa,at)
+  len_b:u64 = call word(sb,at)
+  same_width:bool = compare.eq(len_a,len_b)
+  start:u64 = const 64
+  smaller:bool = compare.lt(len_a,len_b)
+  compare_len:u64 = select(smaller,len_a,len_b)
+  same_name:bool = call equal_bytes(sa,start,sb,start,compare_len)
+  duplicate:bool = bool.and(same_width,same_name)
+  branch duplicate repeated() layout(oa,ob,dst,na,nb,k)
+block repeated()
+  conflict:u32 = const 5
+  ret(conflict)
+block layout(aa:readbuf,bb:readbuf,result:mutbuf,al:u64,bl:u64,imports:u64)
+  one:u64 = const 1
+  zero:u64 = const 0
+  valid_a:bool = call profile(aa,al,one,one)
+  valid_b:bool = call profile(bb,bl,imports,zero)
+  allowed:bool = bool.and(valid_a,valid_b)
+  branch allowed resolve(aa,bb,result,al,bl,imports) illegal()
+block illegal()
+  malformed:u32 = const 6
+  ret(malformed)
+block resolve(src:readbuf,def:readbuf,dest:mutbuf,sl:u64,dl:u64,reverse:u64)
+  fourth:u64 = const 4
+  two:u64 = const 2
+  a_name:u64 = call string(src,fourth)
+  b_name:u64 = call string(def,two)
+  identical:bool = call equal_symbol(src,a_name,def,b_name)
+  branch identical dependency(src,def,dest,sl,dl,reverse) unresolved()
+block unresolved()
+  missing:u32 = const 7
+  ret(missing)
+block dependency(user:readbuf,impl:readbuf,output:mutbuf,us:u64,vs:u64,ni:u64)
+  no_import:u64 = const 0
+  leaf:bool = compare.eq(ni,no_import)
+  branch leaf complete(user,impl,output,us,vs) reverse_edge(user,impl)
+block reverse_edge(origin:readbuf,dependency:readbuf)
+  definition:u64 = const 2
+  reference:u64 = const 3
+  local:u64 = call string(origin,definition)
+  ext:u64 = call string(dependency,reference)
+  returns:bool = call equal_symbol(origin,local,dependency,ext)
+  cycle:u32 = const 8
+  unknown:u32 = const 7
+  code:u32 = select(returns,cycle,unknown)
+  ret(code)
+block complete(main:readbuf,library:readbuf,target:mutbuf,main_size:u64,lib_size:u64)
+  published:u32 = call assemble_pair(main,library,target,main_size,lib_size)
+  ret(published)
+end
+
+# Both objects are private results from f0. No raw ELF input is accepted.
+# Restrict to one typed definition per side. The app has one public entry wrapper.
+fn profile(obj:readbuf,size:u64,imports:u64,public:u64) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  pos:u64 = const 40
+  suffix:u64 = const 448
+  exact:u64 = int.sub.wrap(size,suffix)
+  table:u64 = call word(obj,pos)
+  here:bool = compare.eq(table,exact)
+  branch here dimensions(obj,table,imports,public) no()
+block dimensions(s:readbuf,h:u64,ni:u64,np:u64)
+  t:u64 = const 96
+  y:u64 = const 152
+  z:u64 = const 160
+  r:u64 = const 416
+  text:u64 = call field(s,h,t)
+  sym:u64 = call field(s,h,y)
+  symlen:u64 = call field(s,h,z)
+  relasz:u64 = call field(s,h,r)
+  three:u64 = const 3
+  step:u64 = const 24
+  num:u64 = int.add.wrap(ni,np)
+  count:u64 = int.add.wrap(num,three)
+  expected:u64 = int.mul.wrap(step,count)
+  minimum:u64 = int.mul.wrap(ni,step)
+  maximum:u64 = int.add.wrap(minimum,minimum)
+  low:u64 = const 32
+  limit:u64 = const 1536
+  nonempty:bool = compare.ge(text,low)
+  fits:bool = compare.le(text,limit)
+  same:bool = compare.eq(symlen,expected)
+  after:bool = compare.le(sym,h)
+  extent:u64 = int.sub.wrap(h,sym)
+  inside:bool = compare.le(expected,extent)
+  a:bool = compare.eq(relasz,minimum)
+  b:bool = compare.eq(relasz,maximum)
+  slots:bool = bool.or(a,b)
+  actual:bool = bool.and(nonempty,fits)
+  range:bool = bool.and(after,inside)
+  symbols:bool = bool.and(same,range)
+  rows:bool = bool.and(slots,symbols)
+  valid:bool = bool.and(actual,rows)
+  branch valid spans(s,sym,text,np) no()
+block spans(src:readbuf,base:u64,n:u64,wrapper:u64)
+  value:u64 = const 56
+  length:u64 = const 64
+  zero:u64 = const 0
+  offset:u64 = call field(src,base,value)
+  body:u64 = call field(src,base,length)
+  from_start:bool = compare.eq(offset,zero)
+  positive:bool = compare.gt(body,zero)
+  bounded:bool = compare.le(body,n)
+  small:bool = bool.and(positive,bounded)
+  defined:bool = bool.and(from_start,small)
+  branch defined choose(src,base,n,body,wrapper) no()
+block choose(input:readbuf,tab:u64,bytes:u64,len:u64,exported:u64)
+  one:u64 = const 1
+  entrypoint:bool = compare.eq(exported,one)
+  branch entrypoint public_entry(input,tab,bytes,len) hidden(bytes,len)
+block hidden(span:u64,claim:u64)
+  exact_size:bool = compare.eq(span,claim)
+  ret(exact_size)
+block public_entry(app:readbuf,sy:u64,total:u64,first:u64)
+  loc:u64 = const 80
+  width:u64 = const 88
+  start:u64 = call field(app,sy,loc)
+  amount:u64 = call field(app,sy,width)
+  room:u64 = int.sub.wrap(total,first)
+  adjacent:bool = compare.eq(start,first)
+  final:bool = compare.eq(amount,room)
+  record:u64 = const 3
+  name:u64 = call string(app,record)
+  raw:u64 = call word(app,name)
+  tag:u64 = const 521611275877
+  mask:u64 = const 281474976710655
+  prefix:u64 = bit.and(raw,mask)
+  correct:bool = compare.eq(prefix,tag)
+  packed:bool = bool.and(adjacent,final)
+  ok:bool = bool.and(packed,correct)
+  ret(ok)
+block no()
+  bad:bool = const false
+  ret(bad)
+end
+
+fn string(obj:readbuf,index:u64) -> (u64) effects(read,trap) entry(entry)
+block entry(*)
+  offset:u64 = const 40
+  symbols:u64 = const 152
+  strings:u64 = const 216
+  stride:u64 = const 24
+  mask:u64 = const 4294967295
+  table:u64 = call word(obj,offset)
+  sym:u64 = call field(obj,table,symbols)
+  str:u64 = call field(obj,table,strings)
+  delta:u64 = int.mul.wrap(index,stride)
+  info:u64 = call field(obj,sym,delta)
+  key:u64 = bit.and(info,mask)
+  location:u64 = int.add.wrap(str,key)
+  ret(location)
+end
+
+fn equal_bytes(a:readbuf,p:u64,b:readbuf,q:u64,n:u64) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  jump loop(a,p,b,q,n,zero)
+block loop(x:readbuf,left:u64,y:readbuf,right:u64,limit:u64,i:u64)
+  pos:u64 = int.add.wrap(left,i)
+  idx:u64 = int.add.wrap(right,i)
+  u:usize = int.cast(pos) {"mode":"wrap"}
+  v:usize = int.cast(idx) {"mode":"wrap"}
+  m:u8 = buffer.load(x,u)
+  k:u8 = buffer.load(y,v)
+  same:bool = compare.eq(m,k)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(i,one)
+  more:bool = compare.lt(next,limit)
+  branch same again(x,left,y,right,limit,next,more) fail()
+block again(sa:readbuf,s:u64,sb:readbuf,t:u64,c:u64,j:u64,active:bool)
+  branch active loop(sa,s,sb,t,c,j) done()
+block done()
+  yes:bool = const true
+  ret(yes)
+block fail()
+  no:bool = const false
+  ret(no)
+end
+
+# Compare the complete signature-coded ELF name, through its NUL.
+fn equal_symbol(a:readbuf,p:u64,b:readbuf,q:u64) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  jump loop(a,p,b,q,zero)
+block loop(x:readbuf,left:u64,y:readbuf,right:u64,i:u64)
+  pos:u64 = int.add.wrap(left,i)
+  idx:u64 = int.add.wrap(right,i)
+  u:usize = int.cast(pos) {"mode":"wrap"}
+  v:usize = int.cast(idx) {"mode":"wrap"}
+  m:u8 = buffer.load(x,u)
+  k:u8 = buffer.load(y,v)
+  same:bool = compare.eq(m,k)
+  zero_byte:u8 = const 0
+  ended:bool = compare.eq(m,zero_byte)
+  branch same test(x,left,y,right,i,ended) fail()
+block test(sa:readbuf,s:u64,sb:readbuf,t:u64,c:u64,done:bool)
+  one:u64 = const 1
+  bound:u64 = const 326
+  next:u64 = int.add.wrap(c,one)
+  more:bool = compare.le(next,bound)
+  branch done success() advance(sa,s,sb,t,next,more)
+block advance(aa:readbuf,onepos:u64,bb:readbuf,twopos:u64,j:u64,active:bool)
+  branch active loop(aa,onepos,bb,twopos,j) fail()
+block success()
+  yes:bool = const true
+  ret(yes)
+block fail()
+  no:bool = const false
+  ret(no)
+end
+
+fn assemble_pair(a:readbuf,b:readbuf,out:mutbuf,n:u64,m:u64) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  overhead:u64 = const 53
+  total:u64 = int.add.wrap(n,m)
+  bytes:u64 = int.add.wrap(total,overhead)
+  size:usize = int.cast(bytes) {"mode":"wrap"}
+  frame:buffer = buffer.new(size)
+  writer:mutbuf = borrow.mut(frame)
+  code:u64 = call make_packet(a,b,writer,n,m)
+  _ = loan.end(writer)
+  packet:readbuf = borrow.read(frame)
+  image_size:usize = const 4096
+  image:buffer = buffer.new(image_size)
+  sink:mutbuf = borrow.mut(image)
+  produced:u32 = call static_link(packet,sink)
+  _ = loan.end(sink)
+  raw:readbuf = borrow.read(image)
+  result:u32 = call publish(packet,raw,out,produced)
+  _ = loan.end(raw)
+  _ = owner.drop(image)
+  _ = loan.end(packet)
+  _ = owner.drop(frame)
+  ret(result)
+end
+
+fn make_packet(a:readbuf,b:readbuf,p:mutbuf,n:u64,m:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:usize = const 0
+  eight:usize = const 8
+  sixteen:usize = const 16
+  thirty_two:usize = const 32
+  header:usize = const 37
+  first:usize = const 45
+  magic:u64 = const 3544415706399459656
+  count:u64 = const 2
+  entry_bytes:u64 = const 5
+  name:u64 = const 521611275877
+  _ = buffer.store.u64.le(p,zero,magic)
+  _ = buffer.store.u64.le(p,eight,count)
+  _ = buffer.store.u64.le(p,sixteen,entry_bytes)
+  _ = buffer.store.u64.le(p,thirty_two,name)
+  _ = buffer.store.u64.le(p,header,n)
+  na:usize = int.cast(n) {"mode":"wrap"}
+  nb:usize = int.cast(m) {"mode":"wrap"}
+  second:usize = int.add.wrap(first,na)
+  payload:usize = int.add.wrap(second,eight)
+  _ = buffer.copy_range(p,a,first,zero,na)
+  _ = buffer.store.u64.le(p,second,m)
+  _ = buffer.copy_range(p,b,payload,zero,nb)
+  success:u64 = const 0
+  ret(success)
+end
+
+fn static_link(packet:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  size:usize = const 16777216
+  owner:buffer = buffer.new(size)
+  workspace:mutbuf = borrow.mut(owner)
+  result:u32 = call link_f0(packet,out,workspace)
+  _ = loan.end(workspace)
+  _ = owner.drop(owner)
+  ret(result)
+end
+
+fn publish(packet:readbuf,image:readbuf,out:mutbuf,result:u32) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  exact:u32 = const 4096
+  complete:bool = compare.eq(result,exact)
+  branch complete commit(packet,image,out) fail()
+block fail()
+  rejected:u32 = const 9
+  ret(rejected)
+block commit(source:readbuf,binary:readbuf,dest:mutbuf)
+  zero:usize = const 0
+  eight:usize = const 8
+  start:usize = const 16
+  n:usize = buffer.len(source)
+  m:usize = buffer.len(binary)
+  offset:usize = int.add.wrap(start,n)
+  _ = buffer.copy_range(dest,source,start,zero,n)
+  _ = buffer.copy_range(dest,binary,offset,zero,m)
+  width:u64 = int.cast(n) {"mode":"wrap"}
+  length:u64 = int.cast(m) {"mode":"wrap"}
+  _ = buffer.store.u64.le(dest,eight,length)
+  _ = buffer.store.u64.le(dest,zero,width)
+  ok:u32 = const 0
+  ret(ok)
+end

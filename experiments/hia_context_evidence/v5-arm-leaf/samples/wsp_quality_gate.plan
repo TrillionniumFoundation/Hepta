@@ -1,0 +1,48 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132
+entry wsp_quality_gate
+bind mean x0
+bind risk x1
+bind calls x2
+bind j x3
+bind margin x4
+bind scope x5
+movz x6 @sign 48 => sign
+movz x7 @infinity 48 => infinity
+bic x9 x0 x6 => mean_abs
+bic x10 x1 x6 => risk_abs
+cmp x9 x10 => -
+csel.hi x9 x9 x10 => -
+bic x10 x2 x6 => calls_abs
+cmp x9 x10 => -
+csel.hi x9 x9 x10 => -
+bic x10 x3 x6 => j_abs
+cmp x9 x10 => -
+csel.hi x9 x9 x10 => -
+bic x10 x4 x6 => margin_abs
+cmp x9 x10 => -
+csel.hi x9 x9 x10 => -
+cmp x9 x7 => -
+cset.hs x9 => status_finite
+cmp x0 x6 => mean_nonnegative
+cset.hi x10 => -
+orr x9 x9 x10 1 => status_mean
+cmp x1 x6 => risk_nonnegative
+cset.hi x10 => -
+orr x9 x9 x10 2 => status_risk
+cmp x2 x6 => calls_nonnegative
+cset.hi x10 => -
+orr x9 x9 x10 3 => status_calls
+cmp x3 x6 => j_nonnegative
+csel.lo x10 x3 xzr => -
+cmp x10 x4 => -
+cset.ls x10 => -
+orr x9 x9 x10 4 => status_j
+cmp x4 x6 => margin_nonnegative
+cset.hs x10 => -
+orr x9 x9 x10 5 => status_margin
+cmp.i x5 @flag_mean_decline => scope_heldout
+cset.ne x10 => -
+orr x0 x9 x10 6 => status
+ret

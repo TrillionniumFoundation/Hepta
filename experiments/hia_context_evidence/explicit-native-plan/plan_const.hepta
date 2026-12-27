@@ -1,0 +1,39 @@
+hia-asm.v2 hepta.hia.program.v8 plan_const
+fn plan_const(form:u64,dst:u64,swap:u64,value:u64,last:u64,terminal:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  seven:u64 = const 7
+  scale:u64 = const 256
+  limit:u64 = const 4294967296
+  skip:u64 = const 281474976710656
+  # Low bytes hold the actual prefix. Bits 32 and 40 give prefix and payload lengths.
+  shortlow:u64 = const 4402341478584
+  shorthigh:u64 = const 4406636492865
+  widelow:u64 = const 8804683003976
+  widehigh:u64 = const 8804683003977
+  high:bool = compare.gt(dst,seven)
+  lowbits:u64 = bit.and(dst,seven)
+  extended:u64 = int.mul.wrap(lowbits,scale)
+  lowmov:u64 = int.add.wrap(shortlow,lowbits)
+  highmov:u64 = int.add.wrap(shorthigh,extended)
+  narrow:u64 = select(high,highmov,lowmov)
+  rex:u64 = select(high,widehigh,widelow)
+  wide:u64 = int.add.wrap(rex,extended)
+  folded:bool = compare.eq(form,zero)
+  mov32:bool = compare.eq(form,one)
+  mov64:bool = compare.eq(form,two)
+  fits:bool = compare.lt(value,limit)
+  exact:bool = bool.and(fits,mov32)
+  used:bool = compare.gt(last,zero)
+  internal:bool = compare.lt(last,terminal)
+  mayfold:bool = bool.and(used,internal)
+  literal:bool = bool.and(folded,mayfold)
+  ordinary:u64 = select(mov64,wide,zero)
+  loaded:u64 = select(exact,narrow,ordinary)
+  encoded:u64 = select(literal,skip,loaded)
+  identity:bool = compare.eq(swap,zero)
+  result:u64 = select(identity,encoded,zero)
+  ret(result)
+end

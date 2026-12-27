@@ -1,0 +1,201 @@
+hia-asm.v2 hepta.hia.program.v9 device_admit_module
+exports(device_admit)
+
+fn route(slot:u64,target:u64,page:u64,abi:u64,artifact:u64,bundle:u64) -> (u32) effects() entry(check)
+block check(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  six:u64 = const 6
+  seven:u64 = const 7
+  eight:u64 = const 8
+  nine:u64 = const 9
+  ten:u64 = const 10
+  small:u64 = const 4096
+  medium:u64 = const 16384
+  large:u64 = const 65536
+  deny:u32 = const 0
+  allow:u32 = const 1
+  s1:bool = compare.eq(slot,one)
+  s2:bool = compare.eq(slot,two)
+  s3:bool = compare.eq(slot,three)
+  s4:bool = compare.eq(slot,four)
+  s5:bool = compare.eq(slot,five)
+  s6:bool = compare.eq(slot,six)
+  s7:bool = compare.eq(slot,seven)
+  s8:bool = compare.eq(slot,eight)
+  s9:bool = compare.eq(slot,nine)
+  s10:bool = compare.eq(slot,ten)
+  arm12:bool = bool.or(s2,s3)
+  linux_arm:bool = bool.or(arm12,s4)
+  android:bool = bool.or(s5,s6)
+  t1:u64 = select(s1,one,zero)
+  t2:u64 = select(linux_arm,two,t1)
+  t3:u64 = select(android,three,t2)
+  t4:u64 = select(s7,four,t3)
+  t5:u64 = select(s8,five,t4)
+  t6:u64 = select(s9,six,t5)
+  expected:u64 = select(s10,seven,t6)
+  known:bool = compare.ne(expected,zero)
+  assigned:bool = compare.eq(target,expected)
+  eligible:bool = bool.and(known,assigned)
+  linux_small:bool = bool.or(s1,s2)
+  other_small:bool = bool.or(s5,s10)
+  small_page:bool = bool.or(linux_small,other_small)
+  usual:u64 = select(small_page,small,medium)
+  desired:u64 = select(s4,large,usual)
+  pages:bool = compare.eq(page,desired)
+  host:bool = compare.eq(abi,target)
+  object:bool = compare.eq(artifact,target)
+  agree:bool = bool.and(host,object)
+  compatible:bool = bool.and(agree,pages)
+  seven_way:bool = compare.eq(bundle,seven)
+  six_way:bool = compare.eq(bundle,six)
+  real:bool = compare.ne(target,six)
+  short_ok:bool = bool.and(real,six_way)
+  included:bool = bool.or(seven_way,short_ok)
+  offered:bool = bool.and(included,eligible)
+  valid:bool = bool.and(offered,compatible)
+  result:u32 = select(valid,allow,deny)
+  ret(result)
+end
+
+fn ticket(now:u64,last:u64,issued:u64,expires:u64,lease:u64,flags:u64) -> (u32) effects() entry(check)
+block check(*)
+  required:u64 = const 255
+  deny:u32 = const 0
+  allow:u32 = const 1
+  attested:bool = compare.eq(flags,required)
+  clock:bool = compare.le(last,now)
+  begun:bool = compare.le(issued,now)
+  timely:bool = bool.and(clock,begun)
+  fresh:bool = compare.lt(now,expires)
+  live:bool = compare.lt(now,lease)
+  bounded:bool = bool.and(fresh,live)
+  window:bool = bool.and(timely,bounded)
+  valid:bool = bool.and(window,attested)
+  result:u32 = select(valid,allow,deny)
+  ret(result)
+end
+
+fn transition(seq:u64,current:u64,previous:u64,highest:u64,incoming:u64,version:u64) -> (u32) effects() entry(check)
+block check(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  limit:u64 = const 18446744073709551615
+  deny:u32 = const 0
+  advance:u32 = const 1
+  rollback:u32 = const 2
+  retry:u32 = const 3
+  empty:bool = compare.eq(seq,zero)
+  virgin:bool = compare.eq(current,zero)
+  initial:bool = compare.eq(previous,zero)
+  unseen:bool = compare.eq(highest,zero)
+  start_a:bool = bool.and(empty,virgin)
+  start_b:bool = bool.and(initial,unseen)
+  start:bool = bool.and(start_a,start_b)
+  nonzero:bool = compare.ne(current,zero)
+  at_high:bool = compare.eq(current,highest)
+  first:bool = compare.eq(seq,one)
+  single_a:bool = bool.and(first,initial)
+  single:bool = bool.and(single_a,at_high)
+  many:bool = compare.ne(seq,one)
+  exists:bool = compare.ne(seq,zero)
+  two_plus:bool = bool.and(many,exists)
+  prior:bool = compare.ne(previous,zero)
+  distinct:bool = compare.ne(previous,current)
+  changed:bool = bool.and(prior,distinct)
+  after_two:bool = bool.and(two_plus,changed)
+  old_high:bool = compare.eq(previous,highest)
+  peak:bool = bool.or(at_high,old_high)
+  recent_bound:bool = compare.le(current,highest)
+  prior_bound:bool = compare.le(previous,highest)
+  bounded:bool = bool.and(recent_bound,prior_bound)
+  exact:bool = bool.and(peak,bounded)
+  multiple:bool = bool.and(after_two,exact)
+  history:bool = bool.or(single,multiple)
+  active:bool = bool.and(nonzero,history)
+  coherent:bool = bool.or(start,active)
+  space:bool = compare.ne(seq,limit)
+  successor:u64 = int.add.wrap(seq,one)
+  adjacent:bool = compare.eq(incoming,successor)
+  fresh:bool = bool.and(space,adjacent)
+  higher:bool = compare.lt(highest,version)
+  earlier:bool = compare.eq(previous,version)
+  positive:bool = compare.ne(version,zero)
+  lower:bool = compare.lt(version,current)
+  restore_a:bool = bool.and(earlier,lower)
+  restore:bool = bool.and(restore_a,positive)
+  lower_code:u32 = select(restore,rollback,deny)
+  new_code:u32 = select(higher,advance,lower_code)
+  fresh_code:u32 = select(fresh,new_code,deny)
+  repeat_seq:bool = compare.eq(incoming,seq)
+  repeat_version:bool = compare.eq(version,current)
+  repeat_both:bool = bool.and(repeat_seq,repeat_version)
+  repeated:bool = bool.and(active,repeat_both)
+  decision:u32 = select(repeated,retry,fresh_code)
+  result:u32 = select(coherent,decision,deny)
+  ret(result)
+end
+
+fn device_admit(slot:u64,target:u64,page:u64,abi:u64,artifact:u64,bundle:u64,now:u64,last:u64,issued:u64,expires:u64,lease:u64,flags:u64,seq:u64,current:u64,previous:u64,highest:u64,incoming:u64,version:u64,floor:u64,claimed:u64,action:u64,role:u64,permit:u64,content:u64,anchor:u64) -> (u32) effects() entry(decide)
+block decide(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  reject:u32 = const 0
+  release:u32 = const 1
+  rollback:u32 = const 2
+  retry:u32 = const 3
+  place:u32 = call route(slot,target,page,abi,artifact,bundle)
+  time:u32 = call ticket(now,last,issued,expires,lease,flags)
+  change:u32 = call transition(seq,current,previous,highest,incoming,version)
+  route_ok:bool = compare.eq(place,release)
+  time_ok:bool = compare.eq(time,release)
+  ready:bool = bool.and(route_ok,time_ok)
+  current_floor:bool = compare.eq(seq,floor)
+  signer:bool = compare.eq(action,role)
+  bound:bool = bool.and(current_floor,signer)
+  checked:bool = bool.and(ready,bound)
+  activate:bool = compare.eq(action,one)
+  none:bool = compare.eq(permit,zero)
+  normal:bool = bool.and(activate,none)
+  revert:bool = compare.eq(action,two)
+  specific:bool = compare.eq(permit,one)
+  approved:bool = bool.and(revert,specific)
+  new_sequence:bool = compare.eq(anchor,one)
+  peak:bool = compare.eq(highest,claimed)
+  fresh:bool = bool.and(new_sequence,peak)
+  raising:bool = compare.eq(change,release)
+  new_object:bool = compare.eq(content,three)
+  upgrade_a:bool = bool.and(raising,new_object)
+  upgrade:bool = bool.and(upgrade_a,normal)
+  lowering:bool = compare.eq(change,rollback)
+  previous_object:bool = compare.eq(content,two)
+  downgrade_a:bool = bool.and(lowering,previous_object)
+  downgrade:bool = bool.and(downgrade_a,approved)
+  changing:bool = bool.or(upgrade,downgrade)
+  commit:bool = bool.and(fresh,changing)
+  identical:bool = compare.eq(anchor,two)
+  same_object:bool = compare.eq(content,one)
+  exact:bool = bool.and(identical,same_object)
+  repeating:bool = compare.eq(change,retry)
+  duplicate:bool = bool.and(exact,repeating)
+  at_peak:bool = compare.eq(current,highest)
+  below_peak:bool = compare.ne(current,highest)
+  last_release:bool = bool.and(at_peak,normal)
+  last_rollback:bool = bool.and(below_peak,approved)
+  old_floor:bool = compare.lt(claimed,current)
+  replay_release:bool = bool.and(last_release,old_floor)
+  replay_rollback:bool = bool.and(last_rollback,peak)
+  unchanged:bool = bool.or(replay_release,replay_rollback)
+  replay:bool = bool.and(duplicate,unchanged)
+  permitted:bool = bool.or(commit,replay)
+  success:bool = bool.and(checked,permitted)
+  result:u32 = select(success,change,reject)
+  ret(result)
+end

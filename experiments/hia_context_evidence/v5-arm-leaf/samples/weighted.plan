@@ -1,0 +1,11 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d
+entry weighted
+bind x x0
+bind gain x1
+bind bias x2
+bind charge x3
+madd x0 x0 x1 x2 => total
+subs x0 x3 => result
+ret

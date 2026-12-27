@@ -1,0 +1,85 @@
+{
+  "all_unsat": [
+    "loop.base",
+    "loop.normal",
+    "loop.skip_overflow",
+    "loop.wrapped_max_step",
+    "loop.strict_descent",
+    "bound.product_u64",
+    "bound.even_product.0",
+    "bound.even_product.1",
+    "group.cut",
+    "group.sum_four",
+    "group.tail",
+    "pure_choose.rbp.1",
+    "pure_choose.rbp.2",
+    "pure_choose.total",
+    "pure_choose.return.0",
+    "pure_choose.return.1",
+    "special_choose.rbp.1",
+    "special_choose.total",
+    "special_choose.return.0",
+    "pure_fold.rbp.1",
+    "pure_fold.entry",
+    "pure_fold.rbp.2",
+    "pure_fold.step",
+    "pure_fold.tail",
+    "special_fold.rbp.1",
+    "special_fold.trap_unreachable",
+    "special_fold.total",
+    "special_fold.return.0"
+  ],
+  "image_sha256": "0969948db0364218745a2e1944d07049f36fa5efab94673485fb706d7b9c58a7",
+  "linked": {
+    "pure_choose": {
+      "linked_text_sha256": "909fa20a458b81438d85a1eb3dc2f7dca7690a615427370d4a175cd39ec50c95",
+      "loop_backedges": 0,
+      "modelled_instructions": 56,
+      "path_splits": 1,
+      "peak_stack_below_entry": 184,
+      "unvisited": [
+        "call",
+        "ud2"
+      ]
+    },
+    "pure_fold": {
+      "linked_text_sha256": "3a1e2148693e4eef47936bd0787da02973e372f74a60d4775861a9033c70c2a7",
+      "loop_backedges": 1,
+      "modelled_instructions": 159,
+      "path_splits": 2,
+      "peak_stack_below_entry": 264,
+      "unvisited": [
+        "call",
+        "ud2"
+      ]
+    },
+    "special_choose": {
+      "linked_text_sha256": "b3e847e1996954f2245f5de62a606df719fc10fd60e914c9e2470d5b9c79f401",
+      "loop_backedges": 0,
+      "modelled_instructions": 54,
+      "path_splits": 0,
+      "peak_stack_below_entry": 152,
+      "unvisited": [
+        "call",
+        "ud2"
+      ]
+    },
+    "special_fold": {
+      "linked_text_sha256": "604c2b0c9619f67b0089ba2d908f15bcb22369058dc9a2555fe5a34009aa4382",
+      "loop_backedges": 0,
+      "modelled_instructions": 67,
+      "path_splits": 1,
+      "peak_stack_below_entry": 136,
+      "unvisited": [
+        "ud2"
+      ]
+    }
+  },
+  "linked_mutations_rejected": 4,
+  "sat_controls": [
+    "negative.unsaturated",
+    "negative.wrong_group_bias",
+    "negative.flow_missing_constant"
+  ],
+  "z3": "4.15.4"
+}

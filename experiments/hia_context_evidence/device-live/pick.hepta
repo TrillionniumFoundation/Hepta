@@ -1,0 +1,98 @@
+hia-asm.v2 hepta.hia.program.v9 receipt_pick
+exports(pick)
+
+fn route(slot:u64,target:u64,page:u64,abi:u64,artifact:u64,bundle:u64) -> (u32) effects() entry(check)
+block check(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  six:u64 = const 6
+  seven:u64 = const 7
+  eight:u64 = const 8
+  nine:u64 = const 9
+  ten:u64 = const 10
+  small:u64 = const 4096
+  medium:u64 = const 16384
+  large:u64 = const 65536
+  deny:u32 = const 0
+  allow:u32 = const 1
+  s1:bool = compare.eq(slot,one)
+  s2:bool = compare.eq(slot,two)
+  s3:bool = compare.eq(slot,three)
+  s4:bool = compare.eq(slot,four)
+  s5:bool = compare.eq(slot,five)
+  s6:bool = compare.eq(slot,six)
+  s7:bool = compare.eq(slot,seven)
+  s8:bool = compare.eq(slot,eight)
+  s9:bool = compare.eq(slot,nine)
+  s10:bool = compare.eq(slot,ten)
+  arm12:bool = bool.or(s2,s3)
+  linux_arm:bool = bool.or(arm12,s4)
+  android:bool = bool.or(s5,s6)
+  t1:u64 = select(s1,one,zero)
+  t2:u64 = select(linux_arm,two,t1)
+  t3:u64 = select(android,three,t2)
+  t4:u64 = select(s7,four,t3)
+  t5:u64 = select(s8,five,t4)
+  t6:u64 = select(s9,six,t5)
+  expected:u64 = select(s10,seven,t6)
+  known:bool = compare.ne(expected,zero)
+  assigned:bool = compare.eq(target,expected)
+  eligible:bool = bool.and(known,assigned)
+  linux_small:bool = bool.or(s1,s2)
+  other_small:bool = bool.or(s5,s10)
+  small_page:bool = bool.or(linux_small,other_small)
+  usual:u64 = select(small_page,small,medium)
+  desired:u64 = select(s4,large,usual)
+  pages:bool = compare.eq(page,desired)
+  host:bool = compare.eq(abi,target)
+  object:bool = compare.eq(artifact,target)
+  agree:bool = bool.and(host,object)
+  compatible:bool = bool.and(agree,pages)
+  seven_way:bool = compare.eq(bundle,seven)
+  six_way:bool = compare.eq(bundle,six)
+  real:bool = compare.ne(target,six)
+  short_ok:bool = bool.and(real,six_way)
+  included:bool = bool.or(seven_way,short_ok)
+  offered:bool = bool.and(included,eligible)
+  valid:bool = bool.and(offered,compatible)
+  result:u32 = select(valid,allow,deny)
+  ret(result)
+end
+
+fn pick(target:u64,now:u64,start:u64,expiry:u64,slot_a:u64,page_a:u64,abi_a:u64,observed_a:u64,available_a:u64,slot_b:u64,page_b:u64,abi_b:u64,observed_b:u64,available_b:u64) -> (u32) effects() entry(check)
+block check(*)
+  one:u64 = const 1
+  seven:u64 = const 7
+  none:u32 = const 0
+  first:u32 = const 1
+  second:u32 = const 2
+  mapped_a:u32 = call route(slot_a,target,page_a,abi_a,abi_a,seven)
+  mapped_b:u32 = call route(slot_b,target,page_b,abi_b,abi_b,seven)
+  target_a:bool = compare.eq(mapped_a,first)
+  target_b:bool = compare.eq(mapped_b,first)
+  issued_a:bool = compare.le(start,observed_a)
+  issued_b:bool = compare.le(start,observed_b)
+  arrived_a:bool = compare.le(observed_a,now)
+  arrived_b:bool = compare.le(observed_b,now)
+  exists_a:bool = bool.and(issued_a,arrived_a)
+  exists_b:bool = bool.and(issued_b,arrived_b)
+  ok_a:bool = compare.eq(available_a,one)
+  ok_b:bool = compare.eq(available_b,one)
+  use_a:bool = bool.and(exists_a,ok_a)
+  use_b:bool = bool.and(exists_b,ok_b)
+  eligible_a:bool = bool.and(target_a,use_a)
+  eligible_b:bool = bool.and(target_b,use_b)
+  earlier:bool = compare.le(observed_a,observed_b)
+  absent:bool = bool.not(eligible_b)
+  prefer:bool = bool.or(earlier,absent)
+  choose_a:bool = bool.and(eligible_a,prefer)
+  fallback:u32 = select(eligible_b,second,none)
+  selected:u32 = select(choose_a,first,fallback)
+  live:bool = compare.lt(now,expiry)
+  result:u32 = select(live,selected,none)
+  ret(result)
+end

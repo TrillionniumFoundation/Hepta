@@ -1,0 +1,26 @@
+hia-leaf-plan.v1
+target x86_64-unknown-linux-gnu sysv-amd64
+core ccad7143de5da67d7049c47f6d753bcb2f390a891ff034823ca746b323824fc0
+entry wsp_terminal_majority
+bind parent_action rdi
+bind probability_bits rsi
+align 16
+mov64 rdx @negative_zero => negative_zero
+mov32 rax 0 => -
+cmp rsi rdx => minus_zero
+cmov.e rsi rax => -
+mov64 rdx @half_bits => half_bits
+mov32 rax @four => four
+mov32 rcx @five => five
+cmp rsi rdx => -
+cmov.a rax rcx => -
+cmp.i8 rdi @four => terminal
+cmov.b rax rdi => -
+mov64 rdx @one_bits => one_bits
+mov32 rcx @bad_probability => bad_probability
+cmp rsi rdx => -
+cmov.a rax rcx => probability_checked
+mov32 rdx @bad_action => bad_action
+cmp.i8 rdi @five => action_valid
+cmov.a rax rdx => result
+ret

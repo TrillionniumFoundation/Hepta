@@ -1,0 +1,239 @@
+{
+  "baseline_context": {
+    "id": "ctx-fba7bfc8c6ce4d94a938f7719892e8cd",
+    "sha256": "bc6adcc243189ca095c04047be944c1fdcb60e112748e99085447378e8ab3b24"
+  },
+  "behavior": {
+    "checked": 256,
+    "method": "finite_domain",
+    "required": 256
+  },
+  "calls": 27,
+  "checks": {
+    "public_selector": "E_HIA_SCHEMA",
+    "unissued_backend": "E_HIA_PROFILE"
+  },
+  "emitted": false,
+  "frozen_context": {
+    "id": "ctx-f7ab1bc020164edc8016426bd429cc78",
+    "sha256": "6323075d053979f25b7960d1989e7bba1b272090905468992dad86b569a4c34e"
+  },
+  "m3": false,
+  "metric": "artifact_bytes",
+  "mode": "local-direct-service-core-only",
+  "programs": {
+    "original": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 23
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "value",
+                    "delta0"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 233
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta1",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "acc0",
+                    "delta1"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc1",
+                      "type": "u8"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "acc1"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    },
+    "revised": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "value"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    },
+    "wrong": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [],
+                  "attrs": {
+                    "value": 1
+                  },
+                  "op": "const",
+                  "out": [
+                    {
+                      "name": "delta0",
+                      "type": "u8"
+                    }
+                  ]
+                },
+                {
+                  "args": [
+                    "value",
+                    "delta0"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "acc0",
+                      "type": "u8"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "value",
+                  "type": "u8"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "acc0"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "identity",
+          "params": [
+            {
+              "name": "value",
+              "type": "u8"
+            }
+          ],
+          "returns": [
+            "u8"
+          ]
+        }
+      ],
+      "module": "discovery_identity",
+      "schema": "hepta.hia.program.v8"
+    }
+  },
+  "refused_by_client": {
+    "after": [
+      1
+    ],
+    "before": [
+      0
+    ],
+    "witness": {
+      "arguments": [
+        0
+      ],
+      "function": "identity"
+    },
+    "wrong": "80aa3f77e8f180c58669fc0f0b347cd0d4abaab423174932069b96d06cbc988d"
+  },
+  "stale_patch": "E_HIA_REJECTED"
+}

@@ -1,0 +1,12 @@
+# 中文注释，保留 UTF-8
+hia-asm.v2 hepta.hia.program.v8 weighted
+fn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  wrap u64 {
+    product = x * gain # 乘法
+    product = product + bias
+  # 费用
+    result = total - charge
+  }
+  ret(result)
+end

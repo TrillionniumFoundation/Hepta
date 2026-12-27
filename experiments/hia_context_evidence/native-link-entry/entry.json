@@ -1,0 +1,4356 @@
+{
+  "checkout": {
+    "file_inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "files": 4604,
+    "head": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d"
+  },
+  "generated_target_invoked": false,
+  "hardware_exit_observed": false,
+  "loaded_target": false,
+  "loader_or_kernel_proved": false,
+  "predecessor": {
+    "audit.json": "f90b85aaf994bdad48cc6067c592abd3663ded2a7281968bef78e35cfbf2c603",
+    "audit.py": "2b0c73775fc50087b770ab63849fe9e8d40cda79cfaf47dc4cb19758baa779eb",
+    "cases.py": "927fd7df3dc975cf18fc4be6f96012a953e299de0c801c4a575a87d2b42150ec",
+    "controlled.json": "fa287a6d781bfe6b2c3108abdebb7e2869c175e5bf38be6659ab1a883e6eb11f",
+    "owners.json": "f8670d4b48888ca6771f6191f2857a76455bbdf354b01952b84a4389dd42d4c1",
+    "reconcile.py": "a2114475e7303747ec7e0b8dd35b041f8448c93356777b4a41383d92dec602ea",
+    "reconciled.json": "4a326e79804c97192784e82b46ae7458ce9245d5ea0dd173c4726b2ae4cd8f8a",
+    "run.py": "c3e1254b26e9d8e0a3380e0a5b4ee7c6d7351c571f9b01d5d600cfbf6412ba36",
+    "structure.py": "8d088977f3ff9f1ab2c55bbc9fdcea8402281d9b1274567e110b592c92dbe94b",
+    "vm.json": "4bdcc29575f5ec7a525d3f34fcf5d8b54bc7525a34a5d597e8d8d811f9414544"
+  },
+  "production_authority": false,
+  "records": [
+    {
+      "arity": 0,
+      "checks": {
+        "aligned_stack_bytes": 1424,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "6c23886fef20b52cf3e31a24d202a13a35726cdc6c81ef67189dab4f00769f59",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "e8aaee3af99940e7e8aa73cba135aac4bfa5ff26fb814883ca8abcf69d3b1cda",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "2e0c7a328d70f097cab8f272c7e9899ec3b8a59d994042529afd5a617b825fd0",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "a9607aee40c3f99cff8fa5cdd10015f93b7287f7652346a60cb6a20c351baf0e",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "6809cfaf53cc48bc7447e92e5617eb1b88846bfe196fab6a1d064c275b161729",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "040e6f89de36008e1de76d55f6f5dcc324a18e486fd62ad0b3c1212ce1923f42",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "fd11e94c4de6c8b59b38afb21249498dce2582cfc5d77cae614a970392895261",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "3c8503ba6d30b805b59d457909e3d0709480e1ce2e45086155a9758b7e00f585",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "d071789dff256565330275c02c72dee0519c37a542fb1ae92e891da9c2ea4cba",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "6e36b8eb8875fc39ed04b541fc49dfcad3d770978b0f140fe63d2ed5ad3011fc",
+            "result": "sat"
+          },
+          {
+            "name": "launch_is_42",
+            "query_sha256": "f4594fa3b7e32520ef26f6a23b526600c2ad656d991af454269f1069a803b8c6",
+            "result": "unsat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 42,
+            "initial_arguments": [],
+            "low32": 42,
+            "raw_rdi": 42,
+            "wait_word": 10752
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1424,
+          -768
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          409,
+          410,
+          413,
+          420,
+          427,
+          434,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          302,
+          309,
+          316,
+          448,
+          449,
+          452,
+          459,
+          463,
+          470,
+          477,
+          484,
+          494,
+          501,
+          508,
+          511,
+          518,
+          525,
+          532,
+          533,
+          321,
+          328,
+          335,
+          345,
+          352,
+          359,
+          366,
+          369,
+          376,
+          383,
+          386,
+          393,
+          400,
+          407,
+          408,
+          439,
+          446,
+          447,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 36,
+        "stack_trace_sha256": "e24236bef3d618233b6ff9358a7171f9a5f9160a9467c423f6acb8702b730a72",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 1,
+        "vm_sha256": "d1223cedc2ce1fd5545402dc617e0289acaa5d815ed76da5b37e58da6b310f0f",
+        "worst_stack_bytes_including_rounding": 1439
+      },
+      "image_sha256": "e86e917718a19d497ec3f64949b20650d68e09ce0043ce222f2a5c2ea677b8d9",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "5f64b8666fae3257c8288e4f2ebf45cdc9d90f960d4a763cc434b2ea6d8b5947"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "1927020f72388c3f0a414f38194f8a8af22d14ac5922afce6092891998a69e57"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 534,
+          "role": "linked_instructions",
+          "sha256": "277e67c093a44960ad2898ef5b695a43bcfb9720f0def6385482f5acbc5e2546"
+        },
+        {
+          "begin": 534,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "1f51b8576b4062a62571a57bef70c941c499b05776d922ca3346f90a13f668dc"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x400199"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x2a0"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x1e"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          302,
+          7,
+          "lea rdi,[rbp-0x2a0]"
+        ],
+        [
+          309,
+          7,
+          "lea rsi,[rbp-0xa0]"
+        ],
+        [
+          316,
+          5,
+          "call 0x4001c0"
+        ],
+        [
+          321,
+          7,
+          "mov rax,QWORD PTR [rbp-0xa0]"
+        ],
+        [
+          328,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          335,
+          10,
+          "movabs rax,0x17"
+        ],
+        [
+          345,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          352,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          359,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          366,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          369,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          376,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          383,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          386,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          393,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          400,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          407,
+          1,
+          "leave"
+        ],
+        [
+          408,
+          1,
+          "ret"
+        ],
+        [
+          409,
+          1,
+          "push rbp"
+        ],
+        [
+          410,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          413,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          420,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          427,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          434,
+          5,
+          "call 0x400100"
+        ],
+        [
+          439,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          446,
+          1,
+          "leave"
+        ],
+        [
+          447,
+          1,
+          "ret"
+        ],
+        [
+          448,
+          1,
+          "push rbp"
+        ],
+        [
+          449,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          452,
+          7,
+          "sub rsp,0x280"
+        ],
+        [
+          459,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          463,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          470,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          477,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          484,
+          10,
+          "movabs rax,0x5"
+        ],
+        [
+          494,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          501,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          508,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          511,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          518,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          525,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          532,
+          1,
+          "leave"
+        ],
+        [
+          533,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "launch",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "b833cb360d6f7c878ba0e147624a57981a3d93edc00e4dcfd0b1ad7618c97b19",
+      "static_readers": {
+        "objdump_sha256": [
+          "eb17330f92b67d4b5342d2a74dcab76dca051785336e9321f1dbde5a5df9495f",
+          "a8432f3b023464a729d804052d07727a8e65d06147a572af82fde21986c1a01f"
+        ],
+        "readelf_sha256": "620d63168ff0a8b5ff0b643fa1237d3e7f0515fdee9461e7d7a5bb4f164cfc64"
+      }
+    },
+    {
+      "arity": 1,
+      "checks": {
+        "aligned_stack_bytes": 1408,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "c98682fbf7ab558587c95f57624a9b6352ef8c7b7dedeb4b3b23ba7022a73f4e",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "3734c57170596112e5f5e1367cd8c22b8f41e95cb1264b1fe615dd6ca27d58ed",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "58e1d275adba5fa46437c354f01177b10e5d8f99f72545764ba7f409fac41632",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "ec1366bd5315d557ef2a5fe46fd0821f50c9d0a434973c01d1857ca6b70a43f7",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "d614810abd870d0c795f620aa758a9c47caa7888ed5e7e5acd801ad1d0ab0173",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "c14710a8de958ba28eee03c7f2383aacbea59f3e3a8fc3433e5467eea15c3f7d",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "fa0c51b0eab293eb901470ffec79905b91b79db9de56b3f7271e4b871cc1700f",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "a1916c4edc174435090fcf1a9619ed4753f7f578953d3b3b72a32e452495e373",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "cd89b1e88786c6a14d45c2abb064e420575451430382bc5c0cc7e6eac99873c7",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "43922feacd429134610b6077e109c93fc88579759f19d943b7b64c1d7cbaeb30",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "d4aed2479890133284ce725f7e89dc441701c99ff36b84d71649e63bcf68e97d",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "484d35860b620409abb6e2095d7c03d2063ee6dacc3d486daec8b4e49335bb5e",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "02999150416ade521760ee0d88fc746bec0adcb9dc3abc3a5799c98db16a025d",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "ac4268d158ae3876fb4da01e091ecd9fcfe02c72384bc94be735f9e4e3226cd2",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "86a31484f11a6f38bfb6efc2a5d26f4b36d2b0cbebd09880fa20da81738add30",
+            "result": "sat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              0
+            ],
+            "low32": 0,
+            "raw_rdi": 0,
+            "wait_word": 0
+          },
+          {
+            "exit_code": 2,
+            "initial_arguments": [
+              1
+            ],
+            "low32": 2,
+            "raw_rdi": 2,
+            "wait_word": 512
+          },
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              2147483647
+            ],
+            "low32": 2147483648,
+            "raw_rdi": 9223372039002259456,
+            "wait_word": 0
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1408,
+          -768
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          383,
+          384,
+          387,
+          394,
+          397,
+          404,
+          411,
+          418,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          285,
+          292,
+          299,
+          306,
+          313,
+          432,
+          433,
+          436,
+          443,
+          447,
+          454,
+          461,
+          468,
+          475,
+          479,
+          486,
+          493,
+          500,
+          501,
+          318,
+          325,
+          332,
+          339,
+          342,
+          349,
+          356,
+          360,
+          367,
+          374,
+          381,
+          382,
+          423,
+          430,
+          431,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 35,
+        "stack_trace_sha256": "698b50d5ffb9439ac2c8385463718604aef019c95a097152e95dbcbbe93547d6",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 64,
+        "vm_sha256": "01277e7960d1cca1c7cc509c0568c5299973497448e6288faa8b27f704d8efbf",
+        "worst_stack_bytes_including_rounding": 1423
+      },
+      "image_sha256": "69e2ed3e04918d572ae45d3686d2b76113259de71891a9a40034e304a33edd54",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "7987c6db5195f2b20610f007a341a414babdaffef20dbaccf4f8edb497cdf415"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "f5e1b18c4e54d167120906590cdd33c8cbe47848df3e61c768b0b6db7d4fbec5"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 502,
+          "role": "linked_instructions",
+          "sha256": "89afada71c2bff86a9e25fc7767ce208ba425b1c62fa6e781141cdc30c6c5d99"
+        },
+        {
+          "begin": 502,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "3cce9c4e2a3dece3ee5df960ff34578322d902d86f65a3e3f426731de3c44d51"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x40017f"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x290"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          285,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          292,
+          7,
+          "mov QWORD PTR [rbp-0x290],rax"
+        ],
+        [
+          299,
+          7,
+          "lea rdi,[rbp-0x290]"
+        ],
+        [
+          306,
+          7,
+          "lea rsi,[rbp-0x90]"
+        ],
+        [
+          313,
+          5,
+          "call 0x4001b0"
+        ],
+        [
+          318,
+          7,
+          "mov rax,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          325,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          332,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          339,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          342,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          349,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          356,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          360,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          367,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          374,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          381,
+          1,
+          "leave"
+        ],
+        [
+          382,
+          1,
+          "ret"
+        ],
+        [
+          383,
+          1,
+          "push rbp"
+        ],
+        [
+          384,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          387,
+          7,
+          "sub rsp,0x50"
+        ],
+        [
+          394,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          397,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          404,
+          7,
+          "lea rdi,[rbp-0x50]"
+        ],
+        [
+          411,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          418,
+          5,
+          "call 0x400100"
+        ],
+        [
+          423,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          430,
+          1,
+          "leave"
+        ],
+        [
+          431,
+          1,
+          "ret"
+        ],
+        [
+          432,
+          1,
+          "push rbp"
+        ],
+        [
+          433,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          436,
+          7,
+          "sub rsp,0x270"
+        ],
+        [
+          443,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          447,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          454,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          461,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          468,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          475,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          479,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          486,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          493,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          500,
+          1,
+          "leave"
+        ],
+        [
+          501,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "one",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "12920ed27ac8c57f3c471f6bc18c789825306dfdc52ae6ee78d49575fc12035d",
+      "static_readers": {
+        "objdump_sha256": [
+          "8bab1e1c63b40ada599d95d1ea571a2c411a968de0f5fd42ceff8bd2f5affb5d",
+          "6d522671e6ebe27f7bfaf8601ab51309236a2e6a606d70eead037cc724e70ef7"
+        ],
+        "readelf_sha256": "49e9223627bfda14682afb6465b966171ede7d08e9f3b2c3d36a2794c5a1d845"
+      }
+    },
+    {
+      "arity": 2,
+      "checks": {
+        "aligned_stack_bytes": 1472,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "95b06adcfcbdf9a1b0d536bd8418ffb2e12aca75abfaa3b3f3f9df38b8854aaa",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "af5550e81cdb056ee4428326c36b2dd7edbedb35ed99bbc2579cca7cd5d028fd",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "33f12427c394af461abe4d28019d891212a1d0e052db821dca61ad4f87af39c4",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "a286f539ca7edfc17c54b0bf1685aa3092a4c0b9165529808d30de4aa1459ef9",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "c1cb392209e17632f6774ba724a5b685686593c8661367b7be1b2e99e1781f85",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "d4f767ae34f9ea2606cd6527752a623b6c5c77992a23be9a9d95b649a0b7c801",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "42cacd8bc7c9227952b7122b20f68acaf0fd932ef037a77e196bfb4cc9f07467",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "017712e3537355981e8979baada64d84f472c2c9ba2a0b80d739126534b0f14c",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "c96e0bf06f0383f3cdb72c7d928f545cef609e2d5d4d4aef293d61d11f311062",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "659b07a8f31ba6a6a342229b6c76714787d81cc094c8794d0ca4849dc7dbf265",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "70e590d6c89947349a33909a9e99916ac6c87ed79853b07263c576bc99caef78",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "c791a2fb098308082a0cc3b0f4c5af97c314c17762c03402b96604f1185d701c",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "62272cd64cbd1badbb7861018cab98087e5b28c4e6dc47380192746bde93389b",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "e941e6d67f6fe520e73adcb05504c8cd826866bb79a7a4ae3ea2c9756457274d",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "733272d6b10387fd0a14890e4e877791454c97ca5d882141339a1c300a25b95b",
+            "result": "sat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              0,
+              0
+            ],
+            "low32": 0,
+            "raw_rdi": 0,
+            "wait_word": 0
+          },
+          {
+            "exit_code": 1,
+            "initial_arguments": [
+              1,
+              1
+            ],
+            "low32": 1,
+            "raw_rdi": 1,
+            "wait_word": 256
+          },
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              4294967296,
+              4294967296
+            ],
+            "low32": 0,
+            "raw_rdi": 4294967296,
+            "wait_word": 0
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1472,
+          -816
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          485,
+          486,
+          489,
+          496,
+          499,
+          506,
+          509,
+          516,
+          523,
+          530,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          285,
+          292,
+          299,
+          306,
+          313,
+          320,
+          327,
+          334,
+          341,
+          348,
+          544,
+          545,
+          548,
+          555,
+          559,
+          566,
+          573,
+          580,
+          587,
+          594,
+          601,
+          608,
+          611,
+          618,
+          625,
+          632,
+          633,
+          353,
+          360,
+          367,
+          374,
+          381,
+          388,
+          395,
+          402,
+          409,
+          544,
+          545,
+          548,
+          555,
+          559,
+          566,
+          573,
+          580,
+          587,
+          594,
+          601,
+          608,
+          611,
+          618,
+          625,
+          632,
+          633,
+          414,
+          421,
+          428,
+          435,
+          442,
+          445,
+          452,
+          459,
+          462,
+          469,
+          476,
+          483,
+          484,
+          535,
+          542,
+          543,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 66,
+        "stack_trace_sha256": "461fdefe03949e87a36af501477a9ca2f7163f8ed54b16007e046a06cd195327",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 64,
+        "vm_sha256": "da0af83e8c2923ef0b135171541a415a5d1a4a3168647da47ed7694c607c9c0a",
+        "worst_stack_bytes_including_rounding": 1487
+      },
+      "image_sha256": "6749f8e7b6c832d33ef6a1a52a0880331362851beb1762b683dddfe848f5243e",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "ac971777a31fe05541083aef4cf6e16c13dcf534148dafeb40eb5b1af7636e09"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "abe1f4600582c4a6683185b5864db024676274f155f229798069fd5d6d0db07c"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 634,
+          "role": "linked_instructions",
+          "sha256": "92d0f2cc92d7970301e34019d51e0c9dc19b8e17d95ce3310f777700771dfd8e"
+        },
+        {
+          "begin": 634,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "4c88654dd82853cbb57cc439f0404776a0a4afcc2d41df1923fe6f02b4070862"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001e5"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x2b0"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          285,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          292,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          299,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          306,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          313,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          320,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          327,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          334,
+          7,
+          "lea rdi,[rbp-0x2b0]"
+        ],
+        [
+          341,
+          7,
+          "lea rsi,[rbp-0xb0]"
+        ],
+        [
+          348,
+          5,
+          "call 0x400220"
+        ],
+        [
+          353,
+          7,
+          "mov rax,QWORD PTR [rbp-0xb0]"
+        ],
+        [
+          360,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          367,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          374,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          381,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          388,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          395,
+          7,
+          "lea rdi,[rbp-0x2b0]"
+        ],
+        [
+          402,
+          7,
+          "lea rsi,[rbp-0xb0]"
+        ],
+        [
+          409,
+          5,
+          "call 0x400220"
+        ],
+        [
+          414,
+          7,
+          "mov rax,QWORD PTR [rbp-0xb0]"
+        ],
+        [
+          421,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          428,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          435,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          442,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          445,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          452,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          459,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          462,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          469,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          476,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          483,
+          1,
+          "leave"
+        ],
+        [
+          484,
+          1,
+          "ret"
+        ],
+        [
+          485,
+          1,
+          "push rbp"
+        ],
+        [
+          486,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          489,
+          7,
+          "sub rsp,0x60"
+        ],
+        [
+          496,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          499,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          506,
+          3,
+          "mov rax,rsi"
+        ],
+        [
+          509,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          516,
+          7,
+          "lea rdi,[rbp-0x60]"
+        ],
+        [
+          523,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          530,
+          5,
+          "call 0x400100"
+        ],
+        [
+          535,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          542,
+          1,
+          "leave"
+        ],
+        [
+          543,
+          1,
+          "ret"
+        ],
+        [
+          544,
+          1,
+          "push rbp"
+        ],
+        [
+          545,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          548,
+          7,
+          "sub rsp,0x280"
+        ],
+        [
+          555,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          559,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          566,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          573,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          580,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          587,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          594,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          601,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          608,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          611,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          618,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          625,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          632,
+          1,
+          "leave"
+        ],
+        [
+          633,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "spread",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "f34443dab2d6df11ffcebe9a8a52a58c3ee45263e98cf3318d3f7b2130a6134c",
+      "static_readers": {
+        "objdump_sha256": [
+          "c9bacb4236a9f8ecc7490a9dc18fc75566881593b324fc827987ad591fffbb1a",
+          "15864a12369cbee4c2e99b9814d6bf8b98b490b8d555fecc98c23b42b5f5ef20"
+        ],
+        "readelf_sha256": "285bb576055b6b86d9f9e9b91ba151763ae52e0739bb7d300abe274b8de8e075"
+      }
+    },
+    {
+      "arity": 3,
+      "checks": {
+        "aligned_stack_bytes": 1488,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "cebdb987592d24bfe9638013428c31da493cceaae53fb5e449b67ce1d0b33fc4",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "c2991c019df8f0839ddf858a0f7ced87cb11afbb1656250c9f5a01d130a6af1e",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "0f1dd3065aff1cb63c14600967acfe3f352f6c2078fb9634dbf224bbd49359e4",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "8a52a34d7ee7f480643455ebfb816b820d5791099ec961c441ac996f5abdba2b",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "e5d636a83923df71679fc60dba6f1f974fc4ed4eb049152df9f024fc3d111a3c",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "819393294905889c8af475cc7919d51855134e237ffb164df3a0a347c9eb7abf",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "8eb711c954328d1b435bba3ca69ad2c9d35d374543208b0a7b80087b392a23fe",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "8c5e1c1d6eed84bc400d01ce2b4e2f9afb5b97ed7a5beeced42247e466872719",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "4d9e6b7443efeb661175cb488192ed1ba1342d1240c2da875f1ce73a3d0b5c4f",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "9f979065d3a6746ac01cda2544e0965b099c82ce72a8140e7bfdae15d41522bd",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "c2ee71f93070ba093303ee6aab52f25f3eb434e0d82848aa45ec66e36bcefb41",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "f517055cdd749921755746eab4eb32a4bf5e10402f8e99698f99f9b57cfc4c55",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "32a4af413d373e1e1921c69e5603317d3ffef5c94ef061300b173d2acd4b494a",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "0e65f94d8615701258c77a0dfa5a3f137af485858991732e1ba7bcadcaaf5bb6",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "2552d5900decaff9493e93fecab518c0211ec8cd582398e0fc712661c7f89430",
+            "result": "sat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              0,
+              0,
+              0
+            ],
+            "low32": 0,
+            "raw_rdi": 0,
+            "wait_word": 0
+          },
+          {
+            "exit_code": 2,
+            "initial_arguments": [
+              1,
+              1,
+              1
+            ],
+            "low32": 2,
+            "raw_rdi": 2,
+            "wait_word": 512
+          },
+          {
+            "exit_code": 0,
+            "initial_arguments": [
+              2147483647,
+              2147483647,
+              2147483647
+            ],
+            "low32": 2147483648,
+            "raw_rdi": 4611686016279904256,
+            "wait_word": 0
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1488,
+          -800
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          411,
+          412,
+          415,
+          422,
+          425,
+          432,
+          435,
+          442,
+          445,
+          452,
+          459,
+          466,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          285,
+          292,
+          299,
+          306,
+          313,
+          320,
+          327,
+          334,
+          341,
+          348,
+          355,
+          362,
+          369,
+          376,
+          480,
+          481,
+          484,
+          491,
+          495,
+          502,
+          509,
+          516,
+          523,
+          530,
+          537,
+          544,
+          551,
+          558,
+          562,
+          569,
+          576,
+          579,
+          586,
+          593,
+          600,
+          601,
+          381,
+          388,
+          395,
+          402,
+          409,
+          410,
+          471,
+          478,
+          479,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 49,
+        "stack_trace_sha256": "307b31e6c0379b2d9f0957a164ebd640e0fc7790d04a48d48835de693fa7d519",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 64,
+        "vm_sha256": "3b4abd1aadaefbb11f3f4569ec4b5240452ff17939d5415084ff9baea27b8618",
+        "worst_stack_bytes_including_rounding": 1503
+      },
+      "image_sha256": "0da6fa714a82ae3ee4a8e0c6f2a0d89f21a636797e295125a479ac61301137a8",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "a593293d3c3cfe97f85e82e8018fa0d71f0a2596b7bbee79b83b455630683591"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "21119ca23d149b6935d3eaa87402c36e8f0d5745833b9eb2a7d64dd21dc54ca4"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 602,
+          "role": "linked_instructions",
+          "sha256": "8279a099147827ae821291c015c5f44a04666cef01a57238a7e416a1ee2a582b"
+        },
+        {
+          "begin": 602,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "47674d477d507a99c28d9929f44a409a0c9d9707083d8d6b3cada5acff9d0ddd"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x40019b"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x290"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          285,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          292,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          299,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          306,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          313,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          320,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          327,
+          7,
+          "mov QWORD PTR [rbp-0x290],rax"
+        ],
+        [
+          334,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          341,
+          7,
+          "mov QWORD PTR [rbp-0x280],rax"
+        ],
+        [
+          348,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          355,
+          7,
+          "mov QWORD PTR [rbp-0x270],rax"
+        ],
+        [
+          362,
+          7,
+          "lea rdi,[rbp-0x290]"
+        ],
+        [
+          369,
+          7,
+          "lea rsi,[rbp-0x90]"
+        ],
+        [
+          376,
+          5,
+          "call 0x4001e0"
+        ],
+        [
+          381,
+          7,
+          "mov rax,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          388,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          395,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          402,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          409,
+          1,
+          "leave"
+        ],
+        [
+          410,
+          1,
+          "ret"
+        ],
+        [
+          411,
+          1,
+          "push rbp"
+        ],
+        [
+          412,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          415,
+          7,
+          "sub rsp,0x70"
+        ],
+        [
+          422,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          425,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          432,
+          3,
+          "mov rax,rsi"
+        ],
+        [
+          435,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          442,
+          3,
+          "mov rax,rdx"
+        ],
+        [
+          445,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          452,
+          7,
+          "lea rdi,[rbp-0x70]"
+        ],
+        [
+          459,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          466,
+          5,
+          "call 0x400100"
+        ],
+        [
+          471,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          478,
+          1,
+          "leave"
+        ],
+        [
+          479,
+          1,
+          "ret"
+        ],
+        [
+          480,
+          1,
+          "push rbp"
+        ],
+        [
+          481,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          484,
+          7,
+          "sub rsp,0x2a0"
+        ],
+        [
+          491,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          495,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          502,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          509,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          516,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          523,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          530,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          537,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          544,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          551,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          558,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          562,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          569,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          576,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          579,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          586,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          593,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          600,
+          1,
+          "leave"
+        ],
+        [
+          601,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "weighted",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "8eee95beb327e402886f12ccda7aa94843389824fce1b9a184b599359e79d783",
+      "static_readers": {
+        "objdump_sha256": [
+          "e597d9d02b687b91182153d6b0e8fa4753fb896808956211c1acf94f22e607ad",
+          "953cd13132fa75e1c7b47dc0435aadc24dcdbc4839436a90fb584be3df5fa3a2"
+        ],
+        "readelf_sha256": "1ecf77b5ab57b68e509d9d572f804deea934b669d7ad3927c166e18f12785049"
+      }
+    },
+    {
+      "arity": 4,
+      "checks": {
+        "aligned_stack_bytes": 1600,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fa70344345af80ab7b13958ab03f5c1c661225e6e530100f645b47c1cbd2a044",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "793fe4ead4bc0813b1f1ad7499cf02147280cbc908acee3c51dfa8cb3bf4f6ab",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "73a854c647310234f0ca3f1733da7523a912be26ded85e84d30a7a783a036848",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "129f8bbd1c673db2da4925ba0a8ef3cc7d14a99dd98b1a691b4960b19e6c81a0",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "570c464a75e3303e32b7b407b63cfcddae6496213de65072a7a329542ed383a8",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "6abeaabbf302a4f5c2b2720e71e8114ca0606dc0434ca333188fcb044056c50a",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "2f613ab1b35374069522bea2d8d4aaf2c1d9b30e8e7e63deef35cca3c52f36da",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "844c54a26dd73b3fede89b8fd20d64735b9300f5090142229187573b44ddf394",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "a048d1b314c10f08b09129fbe0aab86f4c2e36f19fb838b7ac2e293b88f8e6be",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "c9aabe28da460b3544091783b0e9ab0d3dbf42223f8ce40519017ca274122f95",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "400104cc3e6952e489db5cd5911c4926dbdd769a5b6e430b3bf0abf2aeabacdc",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "6b1fb20138599194e7755f74780d0d4794023dfa6fa28c22f13d6daaaec8beca",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "a6a0b1dfb26974f775e47310ec1dfb51116181924b29e59844316bb5e54afd75",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "6190537437f232b0b02f5f9156351ffc35845f1b4e1289e607979786ec3f70ab",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "673cb71e2b8ff6f0d677bff6038a6eac0d745e2d43b4290bc942030b7f5af2bc",
+            "result": "sat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 7,
+            "initial_arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "low32": 7,
+            "raw_rdi": 7,
+            "wait_word": 1792
+          },
+          {
+            "exit_code": 9,
+            "initial_arguments": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "low32": 9,
+            "raw_rdi": 9,
+            "wait_word": 2304
+          },
+          {
+            "exit_code": 7,
+            "initial_arguments": [
+              2147483647,
+              2147483647,
+              2147483647,
+              2147483647
+            ],
+            "low32": 2147483655,
+            "raw_rdi": 4611686016279904263,
+            "wait_word": 1792
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1600,
+          -880
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          497,
+          498,
+          501,
+          508,
+          511,
+          518,
+          521,
+          528,
+          531,
+          538,
+          541,
+          548,
+          555,
+          562,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          285,
+          292,
+          299,
+          306,
+          313,
+          320,
+          327,
+          334,
+          341,
+          348,
+          355,
+          362,
+          369,
+          376,
+          383,
+          390,
+          397,
+          404,
+          576,
+          577,
+          580,
+          587,
+          591,
+          598,
+          605,
+          612,
+          619,
+          626,
+          633,
+          640,
+          647,
+          654,
+          661,
+          668,
+          672,
+          679,
+          686,
+          689,
+          696,
+          703,
+          706,
+          713,
+          720,
+          727,
+          728,
+          409,
+          416,
+          423,
+          433,
+          440,
+          447,
+          454,
+          457,
+          464,
+          471,
+          474,
+          481,
+          488,
+          495,
+          496,
+          567,
+          574,
+          575,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 64,
+        "stack_trace_sha256": "6a0cba7838f16739ff0fd6ceeae45318ef844dcb51b4340daa0390abd54d56f9",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 64,
+        "vm_sha256": "12e44692c8a4a3be1dc7e11a2ebde065b520b1801a49b9fdee77eab229571b27",
+        "worst_stack_bytes_including_rounding": 1615
+      },
+      "image_sha256": "86a353da4f4c696fd4c368cccf506a9f5d0d3ec43fce62c84af45b192ee29a85",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "c5e68fbe06472a01c98dcb0c4ea0b5f316e3d48be25f98bf3ac16526646bac8d"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "bad3cd795710949234b05cee1cc3c5492d3892f1f886ea991cc4fa522d85ad0d"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 729,
+          "role": "linked_instructions",
+          "sha256": "8700b9fb578549d8dc2b224e197b899d494565a2a1ae87ef044853b61260d15b"
+        },
+        {
+          "begin": 729,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "aaceee93867b16dca170f4f5aeb16ab411e1b96a2f8bda6436fc7d4c5325358d"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001f1"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x2d0"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          285,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          292,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          299,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          306,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          313,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          320,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          327,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          334,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          341,
+          7,
+          "mov QWORD PTR [rbp-0x2d0],rax"
+        ],
+        [
+          348,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          355,
+          7,
+          "mov QWORD PTR [rbp-0x2c0],rax"
+        ],
+        [
+          362,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          369,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          376,
+          7,
+          "mov rax,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          383,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          390,
+          7,
+          "lea rdi,[rbp-0x2d0]"
+        ],
+        [
+          397,
+          7,
+          "lea rsi,[rbp-0xd0]"
+        ],
+        [
+          404,
+          5,
+          "call 0x400240"
+        ],
+        [
+          409,
+          7,
+          "mov rax,QWORD PTR [rbp-0xd0]"
+        ],
+        [
+          416,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          423,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          433,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          440,
+          7,
+          "mov rax,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          447,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          454,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          457,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          464,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          471,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          474,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          481,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          488,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          495,
+          1,
+          "leave"
+        ],
+        [
+          496,
+          1,
+          "ret"
+        ],
+        [
+          497,
+          1,
+          "push rbp"
+        ],
+        [
+          498,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          501,
+          7,
+          "sub rsp,0x80"
+        ],
+        [
+          508,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          511,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          518,
+          3,
+          "mov rax,rsi"
+        ],
+        [
+          521,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          528,
+          3,
+          "mov rax,rdx"
+        ],
+        [
+          531,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          538,
+          3,
+          "mov rax,rcx"
+        ],
+        [
+          541,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          548,
+          7,
+          "lea rdi,[rbp-0x80]"
+        ],
+        [
+          555,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          562,
+          5,
+          "call 0x400100"
+        ],
+        [
+          567,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          574,
+          1,
+          "leave"
+        ],
+        [
+          575,
+          1,
+          "ret"
+        ],
+        [
+          576,
+          1,
+          "push rbp"
+        ],
+        [
+          577,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          580,
+          7,
+          "sub rsp,0x2c0"
+        ],
+        [
+          587,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          591,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          598,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          605,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          612,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          619,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          626,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          633,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          640,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          647,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          654,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          661,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          668,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          672,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          679,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          686,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          689,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          696,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          703,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          706,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          713,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          720,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          727,
+          1,
+          "leave"
+        ],
+        [
+          728,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "pricing",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "de78f12753a238698de7c293fa09db0a5676ce0c397c9f4e45a95b233c75da0b",
+      "static_readers": {
+        "objdump_sha256": [
+          "bcffe8ab4423188ad16ff66a154e7e48e654f3caa223058a0246e353fa4fde0a",
+          "654194a61eecab8edc3df1f3cc086d4655da261a1ba9433149389f0d2dff31e4"
+        ],
+        "readelf_sha256": "056b87b59799471c6473d02a976ba274a078c78396205ef04c14e22cc64193aa"
+      }
+    },
+    {
+      "arity": 6,
+      "checks": {
+        "aligned_stack_bytes": 1792,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "afe399d3c88a5b999ce82b1ad9afc458258ecabfddd2bf32707b0bba83316886",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "05986b4e08d38dc25cfdb938bdaa5535cc59962dd30facb504b3943f9dfee18c",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "429914037279c0bb84a91bd273668a0d0b09583c9da6b8ffe080e7bd63348f75",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "184ea5163def9fad72be3dc4147b7ab292a952fa0cb813e756098a60347bfbf3",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "ec9c4aef74b5f96bd9ca68157b181491eaaf66249ec89c2b7daea9ae38ae27ca",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "55dfa2ecb7838f33901f516a7fd63522ddf29fdce7c039a04ee54b900fabf56a",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "72da207d5c73c1ec291e4942ea6606d9cb2aee476e5d1a8fb7490716b1c8037b",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "7fa062e311cfb2fb4e3fafa3e6730178f9e1ee885ddce7bd2a7f1d9593251104",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "28d3ce6dd02a542def9452954e4c5227dcd62c7d44dda3d55780da1741539d7a",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "15011c675773a8f8c701fb4d8223d3cc7504833fec0db1e0cabf0b4355956c87",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "ed415e397588703ad97fa4c24930c57a5d83ad7e006aba69e8d532cd8bc70d8d",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "906c92c9db17c51034f487197c0fbadeaa828e4595a6559445f5962c466877b4",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "c91236b19874a844665aa30dddb17f668a1553847d4df41a33653d6755c3e4c3",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "3bb1e8c7f02caf43d22dda8ecb16c952eb8e8a6e999172d6f3e7452e25facb8f",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "95cd26d7ca4f9bb6cac8e53a1d7b48a3f5b9e1690e5ba6d1b5fe8ac868110af7",
+            "result": "sat"
+          }
+        ],
+        "examples": [
+          {
+            "exit_code": 7,
+            "initial_arguments": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "low32": 7,
+            "raw_rdi": 7,
+            "wait_word": 1792
+          },
+          {
+            "exit_code": 10,
+            "initial_arguments": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "low32": 10,
+            "raw_rdi": 10,
+            "wait_word": 2560
+          },
+          {
+            "exit_code": 4,
+            "initial_arguments": [
+              2147483647,
+              2147483647,
+              2147483647,
+              2147483647,
+              2147483647,
+              2147483647
+            ],
+            "low32": 2147483652,
+            "raw_rdi": 4611686029164806148,
+            "wait_word": 1024
+          }
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1792,
+          -1008
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          621,
+          622,
+          625,
+          632,
+          635,
+          642,
+          645,
+          652,
+          655,
+          662,
+          665,
+          672,
+          675,
+          682,
+          685,
+          692,
+          699,
+          706,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          285,
+          292,
+          299,
+          306,
+          313,
+          320,
+          327,
+          334,
+          341,
+          348,
+          355,
+          362,
+          369,
+          376,
+          383,
+          390,
+          397,
+          404,
+          411,
+          418,
+          425,
+          432,
+          439,
+          446,
+          453,
+          460,
+          720,
+          721,
+          724,
+          731,
+          735,
+          742,
+          749,
+          756,
+          763,
+          770,
+          777,
+          784,
+          791,
+          798,
+          805,
+          812,
+          819,
+          826,
+          833,
+          840,
+          844,
+          851,
+          858,
+          861,
+          868,
+          875,
+          878,
+          885,
+          892,
+          896,
+          903,
+          910,
+          913,
+          920,
+          927,
+          934,
+          935,
+          465,
+          472,
+          479,
+          489,
+          496,
+          503,
+          510,
+          513,
+          520,
+          527,
+          530,
+          537,
+          544,
+          547,
+          554,
+          561,
+          564,
+          571,
+          578,
+          581,
+          588,
+          595,
+          598,
+          605,
+          612,
+          619,
+          620,
+          711,
+          718,
+          719,
+          243,
+          246,
+          251
+        ],
+        "stack_events": 90,
+        "stack_trace_sha256": "d7e7599e3ec254293b843390be2b068aac75d12f061e466c3e189804afb066d2",
+        "successor_on_syscall_return": 253,
+        "vm_cases": 64,
+        "vm_sha256": "0f25d9df7e1f1bb8708bd89571816515d4fe98fa223c62df2768c16215d33ab7",
+        "worst_stack_bytes_including_rounding": 1807
+      },
+      "image_sha256": "3be9636790062a0b5bf0da2db0288506b86aa8a86bcee95cbf0ef8ffd5f95260",
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "275b68534b72fa48b0f5fdd9d01a6b9740e148e431d1de904ca55507ce6d30a6"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "619396a06e3bedc4001fc02d95120be1e53dd426557ded05f9f8949c50274a17"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 936,
+          "role": "linked_instructions",
+          "sha256": "23f1ca7a82762ea9aba18c0628a0fcb74e927e0bca3d7ab23ab969deff1e8835"
+        },
+        {
+          "begin": 936,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "cdc28654cccd0ec8715c94a7c57162af4c223e85bfbb8100c1eb6802cbec5fb6"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x40026d"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x330"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          285,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          292,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          299,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          306,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          313,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          320,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          327,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          334,
+          7,
+          "mov rax,QWORD PTR [rdi+0x40]"
+        ],
+        [
+          341,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          348,
+          7,
+          "mov rax,QWORD PTR [rdi+0x50]"
+        ],
+        [
+          355,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          362,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          369,
+          7,
+          "mov QWORD PTR [rbp-0x330],rax"
+        ],
+        [
+          376,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          383,
+          7,
+          "mov QWORD PTR [rbp-0x320],rax"
+        ],
+        [
+          390,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          397,
+          7,
+          "mov QWORD PTR [rbp-0x310],rax"
+        ],
+        [
+          404,
+          7,
+          "mov rax,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          411,
+          7,
+          "mov QWORD PTR [rbp-0x300],rax"
+        ],
+        [
+          418,
+          7,
+          "mov rax,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          425,
+          7,
+          "mov QWORD PTR [rbp-0x2f0],rax"
+        ],
+        [
+          432,
+          7,
+          "mov rax,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          439,
+          7,
+          "mov QWORD PTR [rbp-0x2e0],rax"
+        ],
+        [
+          446,
+          7,
+          "lea rdi,[rbp-0x330]"
+        ],
+        [
+          453,
+          7,
+          "lea rsi,[rbp-0x130]"
+        ],
+        [
+          460,
+          5,
+          "call 0x4002d0"
+        ],
+        [
+          465,
+          7,
+          "mov rax,QWORD PTR [rbp-0x130]"
+        ],
+        [
+          472,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          479,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          489,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          496,
+          7,
+          "mov rax,QWORD PTR [rbp-0x80]"
+        ],
+        [
+          503,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          510,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          513,
+          7,
+          "mov QWORD PTR [rbp-0xa0],rax"
+        ],
+        [
+          520,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          527,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          530,
+          7,
+          "mov QWORD PTR [rbp-0xb0],rax"
+        ],
+        [
+          537,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          544,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          547,
+          7,
+          "mov QWORD PTR [rbp-0xc0],rax"
+        ],
+        [
+          554,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          561,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          564,
+          7,
+          "mov QWORD PTR [rbp-0xd0],rax"
+        ],
+        [
+          571,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          578,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          581,
+          7,
+          "mov QWORD PTR [rbp-0xe0],rax"
+        ],
+        [
+          588,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          595,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          598,
+          7,
+          "mov QWORD PTR [rbp-0xf0],rax"
+        ],
+        [
+          605,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          612,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          619,
+          1,
+          "leave"
+        ],
+        [
+          620,
+          1,
+          "ret"
+        ],
+        [
+          621,
+          1,
+          "push rbp"
+        ],
+        [
+          622,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          625,
+          7,
+          "sub rsp,0xa0"
+        ],
+        [
+          632,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          635,
+          7,
+          "mov QWORD PTR [rbp-0xa0],rax"
+        ],
+        [
+          642,
+          3,
+          "mov rax,rsi"
+        ],
+        [
+          645,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          652,
+          3,
+          "mov rax,rdx"
+        ],
+        [
+          655,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          662,
+          3,
+          "mov rax,rcx"
+        ],
+        [
+          665,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          672,
+          3,
+          "mov rax,r8"
+        ],
+        [
+          675,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          682,
+          3,
+          "mov rax,r9"
+        ],
+        [
+          685,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          692,
+          7,
+          "lea rdi,[rbp-0xa0]"
+        ],
+        [
+          699,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          706,
+          5,
+          "call 0x400100"
+        ],
+        [
+          711,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          718,
+          1,
+          "leave"
+        ],
+        [
+          719,
+          1,
+          "ret"
+        ],
+        [
+          720,
+          1,
+          "push rbp"
+        ],
+        [
+          721,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          724,
+          7,
+          "sub rsp,0x300"
+        ],
+        [
+          731,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          735,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          742,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          749,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          756,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          763,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          770,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          777,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          784,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          791,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          798,
+          7,
+          "mov rax,QWORD PTR [rdi+0x40]"
+        ],
+        [
+          805,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          812,
+          7,
+          "mov rax,QWORD PTR [rdi+0x50]"
+        ],
+        [
+          819,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          826,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          833,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          840,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          844,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          851,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          858,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          861,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          868,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          875,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          878,
+          7,
+          "mov QWORD PTR [rbp-0xa0],rax"
+        ],
+        [
+          885,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          892,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          896,
+          7,
+          "mov QWORD PTR [rbp-0xb0],rax"
+        ],
+        [
+          903,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          910,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          913,
+          7,
+          "mov QWORD PTR [rbp-0xc0],rax"
+        ],
+        [
+          920,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          927,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          934,
+          1,
+          "leave"
+        ],
+        [
+          935,
+          1,
+          "ret"
+        ]
+      ],
+      "name": "six",
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "source_sha256": "77edb687cd3bd56bfa53b63f5a3e0bc1444812c01981f0bdade7d70ba49b94b4",
+      "static_readers": {
+        "objdump_sha256": [
+          "50da2715740261820cb3aa19bf86fe0588b266bd915ba6d655c9a9f599a04a92",
+          "1b0a329b6478943905681853026d7e64f85f2b5168757b0233ce8451f6bfde49"
+        ],
+        "readelf_sha256": "1428d98a60f5e08067e8964f0bbe5da3cd715f34bcde44f64d77cf9a5df3bc65"
+      }
+    }
+  ],
+  "schema": "hia.external.link-entry.static.v1",
+  "scripts": {
+    "binding.py": "29ec8b5b317cce69ea2f7fdcb7ef8b993adf75008045b1141daacaa484defeff",
+    "handoff.py": "e5e5c4c521eeee5ea5c96f63bafd07b6bf83ad3e4434729da34bf2c63f615109",
+    "prove.py": "d35d4f902b48fe0fa0101e998e662b9c8537d0d207319a5e40f7a3c4a2dc05d8"
+  },
+  "solver": {
+    "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+    "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+    "name": "Z3",
+    "version": "4.15.4"
+  },
+  "static_tools": {
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  }
+}

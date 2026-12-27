@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v9 borrower
+fn length(v:readbuf) -> (u32) effects(read) entry(start)
+block start(*)
+  n:usize = buffer.len(v)
+  size:u32 = int.cast(n) {"mode":"wrap"}
+  ret(size)
+end

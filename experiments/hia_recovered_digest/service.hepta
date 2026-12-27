@@ -1,0 +1,119 @@
+# Append under hia-asm.v2 after the five unmodified functions from sha256.hepta.
+# The complete payload spans four pages. Caller supplies only prior state and
+# a distinct result area. Neither the cut nor any digest is a caller argument.
+fn respond(a:readbuf,b:readbuf,c:readbuf,d:readbuf,prior:readbuf,result:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  na:usize = buffer.len(a)
+  nb:usize = buffer.len(b)
+  nc:usize = buffer.len(c)
+  nd:usize = buffer.len(d)
+  input:usize = buffer.len(prior)
+  output:usize = buffer.len(result)
+  ceiling:usize = const 1048576
+  minimum:usize = const 56
+  maximum:usize = const 24816
+  ka:bool = compare.le(na,ceiling)
+  kb:bool = compare.le(nb,ceiling)
+  kc:bool = compare.le(nc,ceiling)
+  kd:bool = compare.le(nd,ceiling)
+  lo:bool = compare.ge(input,minimum)
+  hi:bool = compare.le(input,maximum)
+  fit:bool = compare.eq(input,output)
+  ab:bool = bool.and(ka,kb)
+  cd:bool = bool.and(kc,kd)
+  pages_ok:bool = bool.and(ab,cd)
+  sized:bool = bool.and(lo,hi)
+  response_ok:bool = bool.and(sized,fit)
+  ready:bool = bool.and(pages_ok,response_ok)
+  branch ready create(a,b,c,d,prior,result,na,nb,nc,nd,input) invalid()
+block invalid()
+  extent_error:u32 = const 81
+  ret(extent_error)
+block create(p0:readbuf,p1:readbuf,p2:readbuf,p3:readbuf,old:readbuf,out:mutbuf,n0:usize,n1:usize,n2:usize,n3:usize,count:usize)
+  t1:usize = int.add.wrap(n0,n1)
+  t2:usize = int.add.wrap(t1,n2)
+  total:usize = int.add.wrap(t2,n3)
+  space:usize = const 1088
+  j:buffer,ok0:bool = buffer.try_new(total)
+  x:buffer,ok1:bool = buffer.try_new(space)
+  y:buffer,ok2:bool = buffer.try_new(count)
+  pair:bool = bool.and(ok0,ok1)
+  all:bool = bool.and(pair,ok2)
+  branch all build(p0,p1,p2,p3,old,out,n0,n1,n2,n3,t1,t2,count,j,x,y) unavailable(j,x,y)
+block unavailable(b0:buffer,b1:buffer,b2:buffer)
+  unavailable_code:u32 = const 82
+  jump release(b0,b1,b2,unavailable_code)
+block build(s0:readbuf,s1:readbuf,s2:readbuf,s3:readbuf,prev:readbuf,dest:mutbuf,l0:usize,l1:usize,l2:usize,l3:usize,base2:usize,base3:usize,size:usize,owned:buffer,temp:buffer,stage:buffer)
+  start:usize = const 0
+  joined:mutbuf = borrow.mut(owned)
+  _ = buffer.copy_range(joined,s0,start,start,l0)
+  _ = buffer.copy_range(joined,s1,l0,start,l1)
+  _ = buffer.copy_range(joined,s2,base2,start,l2)
+  _ = buffer.copy_range(joined,s3,base3,start,l3)
+  _ = loan.end(joined)
+  data:readbuf = borrow.read(owned)
+  w:mutbuf = borrow.mut(temp)
+  log:mutbuf = borrow.mut(stage)
+  _ = buffer.copy_range(log,prev,start,start,size)
+  rc:u32 = call batch(data,prev,w,log)
+  _ = loan.end(log)
+  _ = loan.end(w)
+  _ = loan.end(data)
+  success:u32 = const 1
+  valid:bool = compare.le(rc,success)
+  branch valid publish(dest,size,owned,temp,stage,rc) release(owned,temp,stage,rc)
+block publish(target:mutbuf,used:usize,drop0:buffer,drop1:buffer,state:buffer,status:u32)
+  zero:usize = const 0
+  checked:readbuf = borrow.read(state)
+  _ = buffer.copy_range(target,checked,zero,zero,used)
+  _ = loan.end(checked)
+  jump release(drop0,drop1,state,status)
+block release(f0b:buffer,f1b:buffer,f2b:buffer,code:u32)
+  _ = owner.drop(f0b)
+  _ = owner.drop(f1b)
+  _ = owner.drop(f2b)
+  ret(code)
+end
+# The digest library uses an exact readbuf, never a host-selected pointer slice.
+fn hash_item(src:readbuf,position:u64,extent:u64,work:mutbuf,reply:mutbuf,offset:u64) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  from:usize = int.cast(position) {"mode":"wrap"}
+  len:usize = int.cast(extent) {"mode":"wrap"}
+  to:usize = int.cast(offset) {"mode":"wrap"}
+  width:usize = const 32
+  o:buffer,left:bool = buffer.try_new(len)
+  v:buffer,right:bool = buffer.try_new(width)
+  ok:bool = bool.and(left,right)
+  branch ok hash(src,from,len,work,reply,to,o,v) oom(o,v)
+block oom(p:buffer,q:buffer)
+  error:u32 = const 82
+  jump release(p,q,error)
+block hash(raw:readbuf,first:usize,bytes:usize,scratch:mutbuf,destination:mutbuf,index:usize,owner:buffer,digest:buffer)
+  zero:usize = const 0
+  dst:mutbuf = borrow.mut(owner)
+  _ = buffer.copy_range(dst,raw,zero,first,bytes)
+  _ = loan.end(dst)
+  original:readbuf = borrow.read(owner)
+  output:mutbuf = borrow.mut(digest)
+  written:u32 = call f0(original,output,scratch)
+  _ = loan.end(output)
+  _ = loan.end(original)
+  exact:u32 = const 32
+  complete:bool = compare.eq(written,exact)
+  branch complete commit(destination,index,owner,digest) refused(owner,digest)
+block refused(a:buffer,b:buffer)
+  failure:u32 = const 83
+  jump release(a,b,failure)
+block commit(target:mutbuf,location:usize,body:buffer,answer:buffer)
+  at:usize = const 0
+  size:usize = const 32
+  result:readbuf = borrow.read(answer)
+  _ = buffer.copy_range(target,result,location,at,size)
+  _ = loan.end(result)
+  success:u32 = const 0
+  jump release(body,answer,success)
+block release(u:buffer,y:buffer,code:u32)
+  _ = owner.drop(u)
+  _ = owner.drop(y)
+  ret(code)
+end

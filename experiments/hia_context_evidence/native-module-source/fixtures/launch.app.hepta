@@ -1,0 +1,12 @@
+#module app.entry use=lib.plus(u64)->u64
+hia-asm.v2 hepta.hia.program.v8 app
+exports(entry)
+fn entry() -> (u64) effects() entry(b0)
+block b0(*)
+  x:u64 = const 30
+  v:u64 = call use(x)
+  fee:u64 = const 23
+  paid:u64 = int.sub.wrap(v,fee)
+  r:u64 = int.add.wrap(paid,x)
+  ret(r)
+end

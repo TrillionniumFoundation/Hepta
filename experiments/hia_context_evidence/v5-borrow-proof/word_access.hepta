@@ -1,0 +1,10 @@
+hia-asm.v1 hepta.hia.program.v9 safe_word_memory
+fn word_access(buffer:readbuf,offset:usize,expected:u64) -> (u32) effects(read,trap) entry(entry)
+block entry(buffer:readbuf,offset:usize,expected:u64)
+  loaded:u64 = buffer.load.u64.le(buffer,offset)
+  equal:bool = compare.eq(loaded,expected)
+  yes:u32 = const() {"value":1}
+  no:u32 = const() {"value":0}
+  answer:u32 = select(equal,yes,no)
+  ret(answer)
+end

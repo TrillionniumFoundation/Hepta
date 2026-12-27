@@ -1,0 +1,22 @@
+hia-asm.v2 hepta.hia.program.v9 dag23
+fn dag23(x0:u64,x1:u64,x2:u64,x3:u64,x4:u64,x5:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  root:u64 = int.mul.wrap(x0,x5)
+  k1:u64 = const 1
+  left:u64 = int.add.wrap(x3,k1)
+  k2:u64 = const 1
+  right:u64 = int.add.wrap(x2,k2)
+  factors:u64 = int.mul.wrap(left,right)
+  k4:u64 = const 2147483647
+  scale:u64 = int.mul.wrap(factors,k4)
+  twice:u64 = int.add.wrap(root,root)
+  k6:u64 = const 18446744071562067968
+  bias:u64 = int.add.wrap(twice,k6)
+  base:u64 = int.sub.wrap(bias,x1)
+  delta:u64 = int.mul.wrap(base,scale)
+  diff:u64 = int.sub.wrap(delta,x1)
+  value:u64 = int.mul.wrap(diff,right)
+  k11:u64 = const 18446744073709551489
+  result:u64 = int.add.wrap(value,k11)
+  ret(result)
+end

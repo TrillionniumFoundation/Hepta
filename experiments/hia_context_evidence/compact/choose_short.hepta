@@ -1,0 +1,28 @@
+hia-asm.v2 hepta.hia.program.v8 measured_plan_selection
+fn choose(direct:u64,planned:u64,leaf:u64,planned_charge:u64,leaf_charge:u64,min_gain:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  keep:u64 = const 0
+  use_planned:u64 = const 1
+  use_leaf:u64 = const 2
+  unknown:u64 = const 18446744073709551615
+  direct_known:bool = compare.lt(direct,unknown)
+  remaining:u64 = int.sub.wrap(direct,min_gain)
+  bounded_gain:bool = compare.lt(remaining,direct)
+  active:bool = bool.and(direct_known,bounded_gain)
+  limit:u64 = select(active,remaining,keep)
+  p_total:u64 = int.add.wrap(planned,planned_charge)
+  p_valid:bool = compare.gt(p_total,planned_charge)
+  p_score:u64 = select(p_valid,p_total,unknown)
+  l_total:u64 = int.add.wrap(leaf,leaf_charge)
+  l_valid:bool = compare.gt(l_total,leaf_charge)
+  l_score:u64 = select(l_valid,l_total,unknown)
+  p_better:bool = compare.lt(p_score,l_score)
+  l_better:bool = compare.lt(l_score,p_score)
+  p_enough:bool = compare.le(p_score,limit)
+  l_enough:bool = compare.le(l_score,limit)
+  choose_p:bool = bool.and(p_better,p_enough)
+  choose_l:bool = bool.and(l_better,l_enough)
+  fallback:u64 = select(choose_p,use_planned,keep)
+  action:u64 = select(choose_l,use_leaf,fallback)
+  ret(action)
+end

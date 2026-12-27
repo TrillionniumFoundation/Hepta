@@ -1,0 +1,259 @@
+{
+  "authority_states": 9,
+  "controls": {
+    "inverse_fallbacks": [
+      [
+        "inverse_mismatch",
+        2,
+        "host_snapshot"
+      ],
+      [
+        "inverse_computed_but_not_published",
+        0,
+        "host_snapshot"
+      ]
+    ],
+    "legacy_mix": [
+      [
+        147,
+        147,
+        147,
+        0,
+        1
+      ],
+      [
+        147,
+        147,
+        196,
+        1,
+        1
+      ],
+      [
+        147,
+        196,
+        147,
+        1,
+        1
+      ],
+      [
+        147,
+        196,
+        196,
+        1,
+        1
+      ],
+      [
+        196,
+        147,
+        147,
+        4294967296,
+        1
+      ],
+      [
+        196,
+        147,
+        196,
+        4294967296,
+        1
+      ],
+      [
+        196,
+        196,
+        147,
+        4294967296,
+        1
+      ],
+      [
+        196,
+        196,
+        196,
+        4294967296,
+        0
+      ]
+    ],
+    "preparation_refused": {
+      "extent": 4294967296,
+      "last_mismatch": 2,
+      "last_nan": 3,
+      "mutable_overlap": 17179869184,
+      "nan_before_mismatch": 3,
+      "null": 8589934592,
+      "overflow": 12884901888,
+      "short": 1
+    }
+  },
+  "exact_trace_matches": 209,
+  "interrupted_restarts": 126,
+  "legacy_mix_fields": [
+    "artifact_shape",
+    "expected_shape",
+    "replacement_shape",
+    "status147",
+    "status196"
+  ],
+  "local_native_execution": false,
+  "primary": 83,
+  "prior": "cfffd27f3d3de555b96bd3b45f37b8f795d8c1deafef9a102596a7003901f09d",
+  "production_use": false,
+  "public": {
+    "component_files_including_index": [
+      15,
+      29
+    ],
+    "cycle": "2b98d331e7160f724fd6ab03cf1f18d157b227f8ff92402bc4c07df730e9b1b9",
+    "historical_durable": [
+      [
+        "normal_hia_rejection",
+        [
+          0,
+          30,
+          30,
+          0
+        ]
+      ],
+      [
+        "exception_after_publication",
+        [
+          0
+        ]
+      ],
+      [
+        "native_inverse_rejected",
+        [
+          0,
+          30,
+          30,
+          2
+        ]
+      ],
+      [
+        "exception_after_inverse_before_publication",
+        [
+          0,
+          30,
+          30,
+          0
+        ]
+      ],
+      [
+        "sigkill_publication_window_restart",
+        [
+          0
+        ]
+      ],
+      [
+        "invalid_patch_before_publication/expected_mismatch",
+        [
+          2
+        ]
+      ],
+      [
+        "invalid_patch_before_publication/replacement_nan",
+        [
+          3
+        ]
+      ],
+      [
+        "invalid_patch_before_publication/legacy147_artifact",
+        [
+          1
+        ]
+      ],
+      [
+        "invalid_patch_before_publication/legacy147_expected",
+        [
+          1
+        ]
+      ],
+      [
+        "invalid_patch_before_publication/legacy147_replacement",
+        [
+          1
+        ]
+      ]
+    ],
+    "historical_native_calls": 708,
+    "proof": "3a61475947a2144b75479cfd755a7c838a6d2bd940b9718c444f2264983f4713",
+    "qualification": "384870f4736552d9128ac65259a5e7da229519af9bade9ec078c7a0b128e51d7",
+    "replayed_upstream": false,
+    "runtime": "97364c097d9169887d2c858842567942c050fe9a",
+    "source": "22933aded875c129c404896233b7b33042e9a5aa66d0fd83fd0c4ecc9a001d8e",
+    "tree": "83b2c3a37dfb69ecf4b9038333ed68cf8567a3c4"
+  },
+  "quality_gate_executed": false,
+  "restored_by": {
+    "already_parent": 138,
+    "host_snapshot": 61,
+    "no_journal": 10
+  },
+  "same_directory_chain": [
+    [
+      "J.recovering",
+      "stage_readback",
+      "prepared/C/2",
+      1
+    ],
+    [
+      "J.recovering",
+      "replace",
+      "recovering/C/2",
+      1
+    ],
+    [
+      "A.P",
+      "temp_open",
+      "recovering/C/2",
+      2
+    ],
+    [
+      "A.P",
+      "replace",
+      "recovering/P/2",
+      2
+    ],
+    [
+      "J.rolled_back.already_parent",
+      "stage_readback",
+      "recovering/P/2",
+      3
+    ],
+    [
+      "J.rolled_back.already_parent",
+      "replace",
+      "rolled_back/P/2",
+      3
+    ],
+    [
+      "E.parent_restored.already_parent",
+      "stage_readback",
+      "rolled_back/P/2",
+      4
+    ]
+  ],
+  "schema": "hia.wsp196.recovery-differential.v1",
+  "scripts": {
+    "fixtures.py": "e0711fad9406268321271b12cd0c130e9d91b02ae8952519d101fbe360d7f431",
+    "recover.py": "5372035d8f83f2e3c54ce061ff1e2c959363d949b38ffe8115319b2cff32b998"
+  },
+  "synthetic": {
+    "all_restored": {
+      "bytes": 2208,
+      "sha256": "fe3815ff8cb9e9fe788e8ceb5763fe6a97ddd9176e92470d2a43a6ce5492aaa7"
+    },
+    "candidate": {
+      "bytes": 2208,
+      "sha256": "288b7c3adc24d76fe5fcbc58ccb0bae6ec228eeaacb8fa3292b823af610ee8dc"
+    },
+    "changed_bytes": 1152,
+    "changed_words": 164,
+    "parent": {
+      "bytes": 2208,
+      "sha256": "fe3815ff8cb9e9fe788e8ceb5763fe6a97ddd9176e92470d2a43a6ce5492aaa7"
+    }
+  },
+  "temporary": {
+    "absent": 93,
+    "complete": 87,
+    "empty": 29
+  }
+}

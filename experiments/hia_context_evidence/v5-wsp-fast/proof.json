@@ -1,0 +1,1431 @@
+{
+  "hepta": "1f4cca1f35bd5ee2b93d5c3d8b9e92b676192636",
+  "objects": {
+    "merge_bits": {
+      "alignment": 16,
+      "core_sha256": "d224602f68ba3279d2569d06fc579501509ab129b51172982ea4ca7a4afa8b3d",
+      "decoded": {
+        "instructions": 4,
+        "register_writes": [
+          0
+        ],
+        "sites": [
+          [
+            0,
+            3,
+            "mov"
+          ],
+          [
+            3,
+            6,
+            "and"
+          ],
+          [
+            6,
+            9,
+            "or"
+          ],
+          [
+            9,
+            10,
+            "ret"
+          ]
+        ]
+      },
+      "equivalence": {
+        "result": "unsat",
+        "sha256": "1570371294c1794abe6dc72646d9d11ff219abf8e8af071102ebf671313e535b"
+      },
+      "line_start_end": [
+        [
+          9,
+          0,
+          3
+        ],
+        [
+          10,
+          3,
+          6
+        ],
+        [
+          11,
+          6,
+          9
+        ],
+        [
+          12,
+          9,
+          10
+        ]
+      ],
+      "objdump": [
+        [
+          0,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          3,
+          6,
+          "and rax,rdx"
+        ],
+        [
+          6,
+          9,
+          "or rax,rsi"
+        ],
+        [
+          9,
+          10,
+          "ret"
+        ]
+      ],
+      "object_sha256": "f4fb9433a0072252cfd1afbe8cd6facef094f4e55e0838d33c9f78c1e380f747",
+      "plan_sha256": "d163f3c48a81d885e778718ddbf1548ffc981b7da566c3780aa1478ad24fc142",
+      "source_sha256": "366b507495614bb5260a5cd71e69dec6309c87f1a817b4a9cf7a2a8b85768d47",
+      "text_bytes": 10,
+      "text_sha256": "eb29feb00458278385c87bd8cc0514dad8e169901a5b46963528edf2a7b3db99"
+    },
+    "wsp_clock_select": {
+      "alignment": 32,
+      "core_sha256": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+      "decoded": {
+        "instructions": 6,
+        "register_writes": [
+          0
+        ],
+        "sites": [
+          [
+            0,
+            3,
+            "mov"
+          ],
+          [
+            3,
+            6,
+            "cmp"
+          ],
+          [
+            6,
+            10,
+            "cmov.e"
+          ],
+          [
+            10,
+            14,
+            "cmp"
+          ],
+          [
+            14,
+            18,
+            "cmov.a"
+          ],
+          [
+            18,
+            19,
+            "ret"
+          ]
+        ]
+      },
+      "equivalence": {
+        "result": "unsat",
+        "sha256": "b14f6c2c7928b5f4704ff29b56b46b508b17547fe0f44c342c879fa5bc3d4e0e"
+      },
+      "evaluated": 255,
+      "line_start_end": [
+        [
+          10,
+          0,
+          3
+        ],
+        [
+          11,
+          3,
+          6
+        ],
+        [
+          12,
+          6,
+          10
+        ],
+        [
+          13,
+          10,
+          14
+        ],
+        [
+          14,
+          14,
+          18
+        ],
+        [
+          15,
+          18,
+          19
+        ]
+      ],
+      "nonzero": {
+        "result": "sat",
+        "sha256": "2d8c9adcf8f67d80922a1765e073755e76cb920c1af5e7c4d711715e3b1ffc9a"
+      },
+      "objdump": [
+        [
+          0,
+          3,
+          "mov rax,rdi"
+        ],
+        [
+          3,
+          6,
+          "cmp rdx,rcx"
+        ],
+        [
+          6,
+          10,
+          "cmove rax,rsi"
+        ],
+        [
+          10,
+          14,
+          "cmp rdx,0x6"
+        ],
+        [
+          14,
+          18,
+          "cmova rax,rdi"
+        ],
+        [
+          18,
+          19,
+          "ret"
+        ]
+      ],
+      "object_sha256": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28",
+      "plan_sha256": "08ceea05f0b6acba12e3b733f2939a725051c31ab0be71f29b89a13a1caa4756",
+      "rule": {
+        "result": "unsat",
+        "sha256": "a999e6c29b810d226bd0067803505c8a7c428bfb7c64a8d7c7bae1cd3df90fbc"
+      },
+      "source_sha256": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+      "text_bytes": 19,
+      "text_sha256": "84eea22b6ec14e54a1b7cf705696150210873f7a5a934291530b225f1d45bd5b",
+      "zero": {
+        "result": "sat",
+        "sha256": "df64e9b7dc7ce39c3903e117767ff8af0ab633e20f96b37ac136b67972c3e198"
+      }
+    },
+    "wsp_local_fosd_select": {
+      "alignment": 32,
+      "core_sha256": "f9f04c757370735ceb61648bfab0187c7de28e097ac04f0508247b04f10ee3b7",
+      "decoded": {
+        "instructions": 23,
+        "register_writes": [
+          0,
+          1,
+          2,
+          6,
+          9,
+          10,
+          11
+        ],
+        "sites": [
+          [
+            0,
+            3,
+            "mov"
+          ],
+          [
+            3,
+            13,
+            "mov64"
+          ],
+          [
+            13,
+            23,
+            "mov64"
+          ],
+          [
+            23,
+            29,
+            "mov32"
+          ],
+          [
+            29,
+            32,
+            "cmp"
+          ],
+          [
+            32,
+            36,
+            "cmov.e"
+          ],
+          [
+            36,
+            40,
+            "sub"
+          ],
+          [
+            40,
+            44,
+            "sub"
+          ],
+          [
+            44,
+            47,
+            "cmp"
+          ],
+          [
+            47,
+            51,
+            "cmov.a"
+          ],
+          [
+            51,
+            54,
+            "cmp"
+          ],
+          [
+            54,
+            58,
+            "cmov.ae"
+          ],
+          [
+            58,
+            62,
+            "cmp"
+          ],
+          [
+            62,
+            66,
+            "cmov.ne"
+          ],
+          [
+            66,
+            69,
+            "mov"
+          ],
+          [
+            69,
+            73,
+            "sub"
+          ],
+          [
+            73,
+            77,
+            "cmp"
+          ],
+          [
+            77,
+            81,
+            "cmov.ae"
+          ],
+          [
+            81,
+            85,
+            "cmp"
+          ],
+          [
+            85,
+            89,
+            "cmov.e"
+          ],
+          [
+            89,
+            93,
+            "and"
+          ],
+          [
+            93,
+            97,
+            "cmov.ne"
+          ],
+          [
+            97,
+            98,
+            "ret"
+          ]
+        ]
+      },
+      "equivalence": {
+        "result": "unsat",
+        "sha256": "ff1e02465a99ee7a41be4dc541513ee47129276b99b6389f914e69b9cda7a8dc"
+      },
+      "evaluated": 309,
+      "line_start_end": [
+        [
+          11,
+          0,
+          3
+        ],
+        [
+          12,
+          3,
+          13
+        ],
+        [
+          13,
+          13,
+          23
+        ],
+        [
+          14,
+          23,
+          29
+        ],
+        [
+          15,
+          29,
+          32
+        ],
+        [
+          16,
+          32,
+          36
+        ],
+        [
+          17,
+          36,
+          40
+        ],
+        [
+          18,
+          40,
+          44
+        ],
+        [
+          19,
+          44,
+          47
+        ],
+        [
+          20,
+          47,
+          51
+        ],
+        [
+          21,
+          51,
+          54
+        ],
+        [
+          22,
+          54,
+          58
+        ],
+        [
+          23,
+          58,
+          62
+        ],
+        [
+          24,
+          62,
+          66
+        ],
+        [
+          25,
+          66,
+          69
+        ],
+        [
+          26,
+          69,
+          73
+        ],
+        [
+          27,
+          73,
+          77
+        ],
+        [
+          28,
+          77,
+          81
+        ],
+        [
+          29,
+          81,
+          85
+        ],
+        [
+          30,
+          85,
+          89
+        ],
+        [
+          31,
+          89,
+          93
+        ],
+        [
+          32,
+          93,
+          97
+        ],
+        [
+          33,
+          97,
+          98
+        ]
+      ],
+      "nonzero": {
+        "result": "sat",
+        "sha256": "7ecb3faa7466773c52cd8efce3a69f647053665f1f19c0a6b162840ccc951c00"
+      },
+      "objdump": [
+        [
+          0,
+          3,
+          "mov rax,rsi"
+        ],
+        [
+          3,
+          13,
+          "movabs r9,0x7ff0000000000000"
+        ],
+        [
+          13,
+          23,
+          "movabs r10,0x8000000000000000"
+        ],
+        [
+          23,
+          29,
+          "mov r11d,0x0"
+        ],
+        [
+          29,
+          32,
+          "cmp rdx,r10"
+        ],
+        [
+          32,
+          36,
+          "cmove rdx,r11"
+        ],
+        [
+          36,
+          40,
+          "sub r9,0x1"
+        ],
+        [
+          40,
+          44,
+          "sub rcx,0x1"
+        ],
+        [
+          44,
+          47,
+          "cmp rdx,r9"
+        ],
+        [
+          47,
+          51,
+          "cmova rax,rdi"
+        ],
+        [
+          51,
+          54,
+          "cmp rcx,r9"
+        ],
+        [
+          54,
+          58,
+          "cmovae rax,rdi"
+        ],
+        [
+          58,
+          62,
+          "cmp r8,0x1"
+        ],
+        [
+          62,
+          66,
+          "cmovne rax,rdi"
+        ],
+        [
+          66,
+          69,
+          "mov r10,rdi"
+        ],
+        [
+          69,
+          73,
+          "sub r10,0x1"
+        ],
+        [
+          73,
+          77,
+          "cmp r10,0x3"
+        ],
+        [
+          77,
+          81,
+          "cmovae rax,rdi"
+        ],
+        [
+          81,
+          85,
+          "cmp rsi,0x1"
+        ],
+        [
+          85,
+          89,
+          "cmove rax,rdi"
+        ],
+        [
+          89,
+          93,
+          "and rsi,0xfffffffffffffffa"
+        ],
+        [
+          93,
+          97,
+          "cmovne rax,rdi"
+        ],
+        [
+          97,
+          98,
+          "ret"
+        ]
+      ],
+      "object_sha256": "27905b794237e4056100afcc59394386a8ff5c43a39265008f7fc0d2596689c7",
+      "plan_sha256": "f79e5ea268d94c9991aeacc46c0d4ef135f2269a94f405f13baec71e4f509f2d",
+      "rule": {
+        "result": "unsat",
+        "sha256": "0de5869d1a65b5e342bdac659bec15b2c282648aad2d04ffe6409efc67b22b78"
+      },
+      "source_sha256": "c4fe85ea6df7b556612a5d7b4c0c0035405d738a0b2c1b42c9dab9f601438c32",
+      "text_bytes": 98,
+      "text_sha256": "73fd4eaf3b35d4ae69a024497c81f673680d7f14e5487b2ffa4ace5d6dcd0eaa",
+      "zero": {
+        "result": "sat",
+        "sha256": "247c6cf03c76205087e92b9907441eeb01dacdeb4a243b1f8701f0e5cdce0b24"
+      }
+    },
+    "wsp_quality_gate": {
+      "alignment": 32,
+      "core_sha256": "d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132",
+      "decoded": {
+        "instructions": 52,
+        "register_writes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "sites": [
+          [
+            0,
+            4,
+            "cmp"
+          ],
+          [
+            4,
+            9,
+            "mov32"
+          ],
+          [
+            9,
+            13,
+            "set.ne"
+          ],
+          [
+            13,
+            17,
+            "shl"
+          ],
+          [
+            17,
+            20,
+            "mov"
+          ],
+          [
+            20,
+            24,
+            "shr"
+          ],
+          [
+            24,
+            28,
+            "shl"
+          ],
+          [
+            28,
+            31,
+            "or"
+          ],
+          [
+            31,
+            34,
+            "mov"
+          ],
+          [
+            34,
+            38,
+            "shr"
+          ],
+          [
+            38,
+            41,
+            "cmp"
+          ],
+          [
+            41,
+            47,
+            "mov32"
+          ],
+          [
+            47,
+            51,
+            "set.be"
+          ],
+          [
+            51,
+            54,
+            "or"
+          ],
+          [
+            54,
+            58,
+            "shl"
+          ],
+          [
+            58,
+            61,
+            "or"
+          ],
+          [
+            61,
+            71,
+            "mov64"
+          ],
+          [
+            71,
+            74,
+            "cmp"
+          ],
+          [
+            74,
+            80,
+            "mov32"
+          ],
+          [
+            80,
+            84,
+            "set.a"
+          ],
+          [
+            84,
+            88,
+            "shl"
+          ],
+          [
+            88,
+            91,
+            "cmp"
+          ],
+          [
+            91,
+            97,
+            "mov32"
+          ],
+          [
+            97,
+            101,
+            "set.a"
+          ],
+          [
+            101,
+            105,
+            "shl"
+          ],
+          [
+            105,
+            108,
+            "or"
+          ],
+          [
+            108,
+            111,
+            "cmp"
+          ],
+          [
+            111,
+            117,
+            "mov32"
+          ],
+          [
+            117,
+            121,
+            "set.a"
+          ],
+          [
+            121,
+            125,
+            "shl"
+          ],
+          [
+            125,
+            128,
+            "or"
+          ],
+          [
+            128,
+            131,
+            "or"
+          ],
+          [
+            131,
+            141,
+            "mov64"
+          ],
+          [
+            141,
+            144,
+            "and"
+          ],
+          [
+            144,
+            147,
+            "and"
+          ],
+          [
+            147,
+            150,
+            "and"
+          ],
+          [
+            150,
+            153,
+            "and"
+          ],
+          [
+            153,
+            156,
+            "and"
+          ],
+          [
+            156,
+            159,
+            "cmp"
+          ],
+          [
+            159,
+            163,
+            "cmov.b"
+          ],
+          [
+            163,
+            166,
+            "cmp"
+          ],
+          [
+            166,
+            170,
+            "cmov.b"
+          ],
+          [
+            170,
+            173,
+            "cmp"
+          ],
+          [
+            173,
+            177,
+            "cmov.b"
+          ],
+          [
+            177,
+            180,
+            "cmp"
+          ],
+          [
+            180,
+            184,
+            "cmov.b"
+          ],
+          [
+            184,
+            194,
+            "mov64"
+          ],
+          [
+            194,
+            197,
+            "cmp"
+          ],
+          [
+            197,
+            203,
+            "mov32"
+          ],
+          [
+            203,
+            207,
+            "set.ae"
+          ],
+          [
+            207,
+            210,
+            "or"
+          ],
+          [
+            210,
+            211,
+            "ret"
+          ]
+        ]
+      },
+      "equivalence": {
+        "result": "unsat",
+        "sha256": "fc4c5c05b6b152cd34aff34ff3eb6a16f946a1232bd017e5c1bf8085a498bfdc"
+      },
+      "evaluated": 320,
+      "line_start_end": [
+        [
+          12,
+          0,
+          4
+        ],
+        [
+          13,
+          4,
+          13
+        ],
+        [
+          14,
+          13,
+          17
+        ],
+        [
+          15,
+          17,
+          20
+        ],
+        [
+          16,
+          20,
+          24
+        ],
+        [
+          17,
+          24,
+          28
+        ],
+        [
+          18,
+          28,
+          31
+        ],
+        [
+          19,
+          31,
+          34
+        ],
+        [
+          20,
+          34,
+          38
+        ],
+        [
+          21,
+          38,
+          41
+        ],
+        [
+          22,
+          41,
+          51
+        ],
+        [
+          23,
+          51,
+          54
+        ],
+        [
+          24,
+          54,
+          58
+        ],
+        [
+          25,
+          58,
+          61
+        ],
+        [
+          26,
+          61,
+          71
+        ],
+        [
+          27,
+          71,
+          74
+        ],
+        [
+          28,
+          74,
+          84
+        ],
+        [
+          29,
+          84,
+          88
+        ],
+        [
+          30,
+          88,
+          91
+        ],
+        [
+          31,
+          91,
+          101
+        ],
+        [
+          32,
+          101,
+          105
+        ],
+        [
+          33,
+          105,
+          108
+        ],
+        [
+          34,
+          108,
+          111
+        ],
+        [
+          35,
+          111,
+          121
+        ],
+        [
+          36,
+          121,
+          125
+        ],
+        [
+          37,
+          125,
+          128
+        ],
+        [
+          38,
+          128,
+          131
+        ],
+        [
+          39,
+          131,
+          141
+        ],
+        [
+          40,
+          141,
+          144
+        ],
+        [
+          41,
+          144,
+          147
+        ],
+        [
+          42,
+          147,
+          150
+        ],
+        [
+          43,
+          150,
+          153
+        ],
+        [
+          44,
+          153,
+          156
+        ],
+        [
+          45,
+          156,
+          159
+        ],
+        [
+          46,
+          159,
+          163
+        ],
+        [
+          47,
+          163,
+          166
+        ],
+        [
+          48,
+          166,
+          170
+        ],
+        [
+          49,
+          170,
+          173
+        ],
+        [
+          50,
+          173,
+          177
+        ],
+        [
+          51,
+          177,
+          180
+        ],
+        [
+          52,
+          180,
+          184
+        ],
+        [
+          53,
+          184,
+          194
+        ],
+        [
+          54,
+          194,
+          197
+        ],
+        [
+          55,
+          197,
+          207
+        ],
+        [
+          56,
+          207,
+          210
+        ],
+        [
+          57,
+          210,
+          211
+        ]
+      ],
+      "nonzero": {
+        "result": "sat",
+        "sha256": "2b7a37f3f6af86c151ee4f2d60f94dfc26e2fd3062628af5da96888828ce63ce"
+      },
+      "objdump": [
+        [
+          0,
+          4,
+          "cmp r9,0x2"
+        ],
+        [
+          4,
+          9,
+          "mov eax,0x0"
+        ],
+        [
+          9,
+          13,
+          "rex setne al"
+        ],
+        [
+          13,
+          17,
+          "shl rax,0x6"
+        ],
+        [
+          17,
+          20,
+          "mov r9,r8"
+        ],
+        [
+          20,
+          24,
+          "shr r9,0x3f"
+        ],
+        [
+          24,
+          28,
+          "shl r9,0x5"
+        ],
+        [
+          28,
+          31,
+          "or rax,r9"
+        ],
+        [
+          31,
+          34,
+          "mov r10,rcx"
+        ],
+        [
+          34,
+          38,
+          "shr r10,0x3f"
+        ],
+        [
+          38,
+          41,
+          "cmp rcx,r8"
+        ],
+        [
+          41,
+          47,
+          "mov r11d,0x0"
+        ],
+        [
+          47,
+          51,
+          "setbe r11b"
+        ],
+        [
+          51,
+          54,
+          "or r11,r10"
+        ],
+        [
+          54,
+          58,
+          "shl r11,0x4"
+        ],
+        [
+          58,
+          61,
+          "or rax,r11"
+        ],
+        [
+          61,
+          71,
+          "movabs r10,0x8000000000000000"
+        ],
+        [
+          71,
+          74,
+          "cmp rdi,r10"
+        ],
+        [
+          74,
+          80,
+          "mov r9d,0x0"
+        ],
+        [
+          80,
+          84,
+          "seta r9b"
+        ],
+        [
+          84,
+          88,
+          "shl r9,0x1"
+        ],
+        [
+          88,
+          91,
+          "cmp rsi,r10"
+        ],
+        [
+          91,
+          97,
+          "mov r11d,0x0"
+        ],
+        [
+          97,
+          101,
+          "seta r11b"
+        ],
+        [
+          101,
+          105,
+          "shl r11,0x2"
+        ],
+        [
+          105,
+          108,
+          "or r9,r11"
+        ],
+        [
+          108,
+          111,
+          "cmp rdx,r10"
+        ],
+        [
+          111,
+          117,
+          "mov r11d,0x0"
+        ],
+        [
+          117,
+          121,
+          "seta r11b"
+        ],
+        [
+          121,
+          125,
+          "shl r11,0x3"
+        ],
+        [
+          125,
+          128,
+          "or rax,r9"
+        ],
+        [
+          128,
+          131,
+          "or rax,r11"
+        ],
+        [
+          131,
+          141,
+          "movabs r10,0x7fffffffffffffff"
+        ],
+        [
+          141,
+          144,
+          "and rdi,r10"
+        ],
+        [
+          144,
+          147,
+          "and rsi,r10"
+        ],
+        [
+          147,
+          150,
+          "and rdx,r10"
+        ],
+        [
+          150,
+          153,
+          "and rcx,r10"
+        ],
+        [
+          153,
+          156,
+          "and r8,r10"
+        ],
+        [
+          156,
+          159,
+          "cmp rsi,rdi"
+        ],
+        [
+          159,
+          163,
+          "cmovb rsi,rdi"
+        ],
+        [
+          163,
+          166,
+          "cmp rdx,rcx"
+        ],
+        [
+          166,
+          170,
+          "cmovb rdx,rcx"
+        ],
+        [
+          170,
+          173,
+          "cmp rsi,r8"
+        ],
+        [
+          173,
+          177,
+          "cmovb rsi,r8"
+        ],
+        [
+          177,
+          180,
+          "cmp rsi,rdx"
+        ],
+        [
+          180,
+          184,
+          "cmovb rsi,rdx"
+        ],
+        [
+          184,
+          194,
+          "movabs r10,0x7ff0000000000000"
+        ],
+        [
+          194,
+          197,
+          "cmp rsi,r10"
+        ],
+        [
+          197,
+          203,
+          "mov r9d,0x0"
+        ],
+        [
+          203,
+          207,
+          "setae r9b"
+        ],
+        [
+          207,
+          210,
+          "or rax,r9"
+        ],
+        [
+          210,
+          211,
+          "ret"
+        ]
+      ],
+      "object_sha256": "70175f5c3fbdbfb3c60d42ee61f80323736b68af124113f38521d5d6f465e7c7",
+      "plan_sha256": "c15eec17b1e1a97332640a4909618e0a33ca3de0ff39f3800f031f0ded47aec5",
+      "rule": {
+        "result": "unsat",
+        "sha256": "c33b14594f93c3d2c8f829af51a0e7fbd0a424a840eab76b8dff84d34479fa6f"
+      },
+      "source_sha256": "084744c2c80d854dcc72e7f403fa24de3ed7ab7c040bc029a79d3b0048d9b478",
+      "text_bytes": 211,
+      "text_sha256": "2a709717dde6b7baf4db37e8e7c5afbbfc1fc4037969437ecb58a9102fd86058",
+      "zero": {
+        "result": "sat",
+        "sha256": "b8a1d4a491adb999cdd937765a489315c7d2ebf425fd28e63c6a4b4a4808abee"
+      }
+    }
+  },
+  "rejections": {
+    "alignment": "alignment",
+    "bad_order": "binding",
+    "binding": "binding",
+    "branch": "unknown instruction",
+    "callee_saved": "destination",
+    "constant": "Core constant",
+    "corrupt_mode": "memory addressing",
+    "extra_ret": "early return",
+    "flags": "undefined flags",
+    "lost_ret": "missing return",
+    "memory": "source",
+    "miscompare": "not proven",
+    "non_scalar": "scalar u64 ABI",
+    "omitted_return": "terminal ret",
+    "outside_ops": "Core vocabulary",
+    "raw": "unknown instruction",
+    "stack": "destination",
+    "trailing": "operand count",
+    "unbound": "uninitialized or forbidden register",
+    "wrong_abi": "binding",
+    "wrong_condition": "not proven"
+  },
+  "solvers": [
+    "4.15.4",
+    "1.3.1"
+  ],
+  "target_execution": false
+}

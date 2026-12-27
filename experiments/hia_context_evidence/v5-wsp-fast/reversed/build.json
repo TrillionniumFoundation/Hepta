@@ -1,0 +1,410 @@
+{
+  "asm_sha256": "4d2bb31c094c2c8d736be56a3ec3965ce83a2d7e2cd943ce831c707d4d2e69b4",
+  "commands": [
+    [
+      "gcc",
+      "--version"
+    ],
+    [
+      "g++",
+      "--version"
+    ],
+    [
+      "ld",
+      "--version"
+    ],
+    [
+      "objcopy",
+      "--version"
+    ],
+    [
+      "objdump",
+      "--version"
+    ],
+    [
+      "nm",
+      "--version"
+    ],
+    [
+      "rustc",
+      "-vV"
+    ],
+    [
+      "gcc",
+      "-O3",
+      "-std=c11",
+      "-fno-lto",
+      "-fno-pie",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-c",
+      "runner.c",
+      "-o",
+      "runner.o"
+    ],
+    [
+      "g++",
+      "-O3",
+      "-std=c++17",
+      "-march=native",
+      "-fno-lto",
+      "-c",
+      "rules.cpp",
+      "-o",
+      "cpp.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-name",
+      "rules",
+      "--crate-type",
+      "lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "panic=abort",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "overflow-checks=no",
+      "rules.rs",
+      "-o",
+      "rust.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_quality_gate=baseline_wsp_quality_gate",
+      "temp.o",
+      "baseline_wsp_quality_gate.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_quality_gate=stack_wsp_quality_gate",
+      "temp.o",
+      "stack_wsp_quality_gate.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_quality_gate=placed_wsp_quality_gate",
+      "temp.o",
+      "placed_wsp_quality_gate.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_quality_gate=fast_wsp_quality_gate",
+      "temp.o",
+      "fast_wsp_quality_gate.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_clock_select=baseline_wsp_clock_select",
+      "temp.o",
+      "baseline_wsp_clock_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_clock_select=stack_wsp_clock_select",
+      "temp.o",
+      "stack_wsp_clock_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_clock_select=placed_wsp_clock_select",
+      "temp.o",
+      "placed_wsp_clock_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_clock_select=fast_wsp_clock_select",
+      "temp.o",
+      "fast_wsp_clock_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_local_fosd_select=baseline_wsp_local_fosd_select",
+      "temp.o",
+      "baseline_wsp_local_fosd_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_local_fosd_select=stack_wsp_local_fosd_select",
+      "temp.o",
+      "stack_wsp_local_fosd_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_local_fosd_select=placed_wsp_local_fosd_select",
+      "temp.o",
+      "placed_wsp_local_fosd_select.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "wsp_local_fosd_select=fast_wsp_local_fosd_select",
+      "temp.o",
+      "fast_wsp_local_fosd_select.o"
+    ],
+    [
+      "gcc",
+      "-no-pie",
+      "-Wl,-z,noexecstack,-z,now,-z,relro,--build-id=none",
+      "-o",
+      "bench",
+      "runner.o",
+      "fast_wsp_local_fosd_select.o",
+      "placed_wsp_local_fosd_select.o",
+      "stack_wsp_local_fosd_select.o",
+      "baseline_wsp_local_fosd_select.o",
+      "fast_wsp_clock_select.o",
+      "placed_wsp_clock_select.o",
+      "stack_wsp_clock_select.o",
+      "baseline_wsp_clock_select.o",
+      "fast_wsp_quality_gate.o",
+      "placed_wsp_quality_gate.o",
+      "stack_wsp_quality_gate.o",
+      "baseline_wsp_quality_gate.o",
+      "rust.o",
+      "cpp.o"
+    ],
+    [
+      "objdump",
+      "-dw",
+      "-Mintel",
+      "bench"
+    ],
+    [
+      "nm",
+      "-Sn",
+      "--defined-only",
+      "bench"
+    ]
+  ],
+  "csv_sha256": "6fc1ad8cb1710bafdcda687067bfb47e2db570677220d8ca6a83e675af0af316",
+  "host": {
+    "cpu": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "logical_available": 9,
+    "python": "3.12.16",
+    "system": "Linux x86_64"
+  },
+  "input_bundle_sha256": "e02a76f9006f9c93fa375243022e9a07baafa3f2d9924c2180579c09b3bd5fff",
+  "inputs_manifest": "e28ecd98b03061fa552ff863c16d595f892c3e29f1a7301b3ed8fc356129547b",
+  "linked": {
+    "entries_bytes": {
+      "baseline_wsp_clock_select": 87,
+      "baseline_wsp_local_fosd_select": 97,
+      "baseline_wsp_quality_gate": 107,
+      "cpp_wsp_clock_select": 17,
+      "cpp_wsp_local_fosd_select": 108,
+      "cpp_wsp_quality_gate": 240,
+      "fast_wsp_clock_select": 19,
+      "fast_wsp_local_fosd_select": 98,
+      "fast_wsp_quality_gate": 211,
+      "placed_wsp_clock_select": 84,
+      "placed_wsp_local_fosd_select": 94,
+      "placed_wsp_quality_gate": 104,
+      "rust_wsp_clock_select": 19,
+      "rust_wsp_local_fosd_select": 90,
+      "rust_wsp_quality_gate": 180,
+      "stack_wsp_clock_select": 84,
+      "stack_wsp_local_fosd_select": 94,
+      "stack_wsp_quality_gate": 104
+    },
+    "hia": {
+      "baseline_wsp_clock_select": {
+        "base": 4204448,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4204793,
+        "linked_text_sha256": "fea94ec01ee8caaf37d1fede5ac8f10c7b67d1efefbd64dde14638d0327dc6f3",
+        "original_object_sha256": "ea7fbef0d87dcd7694349b12951b33612eba1b315cb950daacb071265ae0562c",
+        "text_bytes": 432
+      },
+      "baseline_wsp_local_fosd_select": {
+        "base": 4202608,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4203544,
+        "linked_text_sha256": "d3d9422515795ca55c960937074ff9a3d66d76f9d8c1e4ebd6d452f985437931",
+        "original_object_sha256": "eb4d58c1f79b5c51b1cf5210a8be30ecad156a66f3428aa691c6b03e0ae0a69d",
+        "text_bytes": 1033
+      },
+      "baseline_wsp_quality_gate": {
+        "base": 4207792,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4209307,
+        "linked_text_sha256": "8ec3a386f75261c8a9b3b13a80c6db16893739caea1f02b872b4d6a598c342b5",
+        "original_object_sha256": "f115a06d3f4982694d4ecf2a525d6ab4b2f2e1b5b03be0b4f11c4788ca16e1e3",
+        "text_bytes": 1622
+      },
+      "fast_wsp_clock_select": {
+        "calls": [],
+        "export": 4203648,
+        "linked_text_sha256": "84eea22b6ec14e54a1b7cf705696150210873f7a5a934291530b225f1d45bd5b",
+        "original_object_sha256": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28",
+        "text_bytes": 19
+      },
+      "fast_wsp_local_fosd_select": {
+        "calls": [],
+        "export": 4200704,
+        "linked_text_sha256": "73fd4eaf3b35d4ae69a024497c81f673680d7f14e5487b2ffa4ace5d6dcd0eaa",
+        "original_object_sha256": "27905b794237e4056100afcc59394386a8ff5c43a39265008f7fc0d2596689c7",
+        "text_bytes": 98
+      },
+      "fast_wsp_quality_gate": {
+        "calls": [],
+        "export": 4204896,
+        "linked_text_sha256": "2a709717dde6b7baf4db37e8e7c5afbbfc1fc4037969437ecb58a9102fd86058",
+        "original_object_sha256": "70175f5c3fbdbfb3c60d42ee61f80323736b68af124113f38521d5d6f465e7c7",
+        "text_bytes": 211
+      },
+      "placed_wsp_clock_select": {
+        "base": 4203680,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4203961,
+        "linked_text_sha256": "8a980d69b9569be565c424c7f3fdb66b0336d5344a762a2db69a741516979004",
+        "original_object_sha256": "3eb1ee485716c58a443222495aa456d44db7b115ab13d637c16263fd320a918f",
+        "text_bytes": 365
+      },
+      "placed_wsp_local_fosd_select": {
+        "base": 4200816,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4201569,
+        "linked_text_sha256": "6d4a38116ff3c8163ba36b26aa12eb20335eef0dc5a5ff26d78c504cf6875df6",
+        "original_object_sha256": "961d1ed88907648b47e8cbd69b353ab07ce31a133bd1a7d5870ed6473c47f221",
+        "text_bytes": 847
+      },
+      "placed_wsp_quality_gate": {
+        "base": 4205120,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4206255,
+        "linked_text_sha256": "8f705f99d2e1881528bb46a99db43475a96d4b4875cd9946f11766fed411eb87",
+        "original_object_sha256": "e25f5cc60b89f4c53159556f90ddf0fdd1062152264c62188b5230e89ddae936",
+        "text_bytes": 1239
+      },
+      "stack_wsp_clock_select": {
+        "base": 4204048,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4204359,
+        "linked_text_sha256": "1d0120edcf6fc02171a1e66876577fa5402840b2d7b87e9a47cdcc00aaa4b6d0",
+        "original_object_sha256": "cbb52108b16c55e003432d852741e32852365fdc89003fd9a617c32dbfe2d3c2",
+        "text_bytes": 395
+      },
+      "stack_wsp_local_fosd_select": {
+        "base": 4201664,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4202511,
+        "linked_text_sha256": "8ba26dcc3b6c00c81d47dbb8b23449a7923365af3b02e09fd70e1652e8ebad2f",
+        "original_object_sha256": "da65a1582cea691a95fe62df3e6b20ed842947126d85d196613e6b0a3928003e",
+        "text_bytes": 941
+      },
+      "stack_wsp_quality_gate": {
+        "base": 4206368,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4207685,
+        "linked_text_sha256": "e078f1afbf6ce74ac8d63cd8b8efb4c5306e05102136e0e01d264a914c087b57",
+        "original_object_sha256": "00903e6758d85a2c3015a3f17ec2c03df67cfa633e62fd6bd6348fbe4ba2547e",
+        "text_bytes": 1421
+      }
+    },
+    "sha256": "027b4a23fc7276095b0e51cd50802228095c6ff8fec9ffd340b156e226b3a3ad"
+  },
+  "symbols_sha256": "4d474951b4b5aa55a788237987e1b1972c083e4beed32936b7cef804dc131e09",
+  "trials": [
+    {
+      "exit": 0,
+      "load_after": [
+        2.71044921875,
+        3.60693359375,
+        3.64306640625
+      ],
+      "load_before": [
+        2.9345703125,
+        3.6796875,
+        3.6669921875
+      ],
+      "pinned_cpu": 0,
+      "stdout_sha256": "4f9281874641f7e07c629e3f6459a44aa9380dd77ad991d80de0b38048de966a",
+      "stream_sha256": "b79eecb630a9ce3b44cb2987c0d41613472cc7ace2b72ac6ee50ed218025a035",
+      "trial": 0
+    },
+    {
+      "exit": 0,
+      "load_after": [
+        2.44677734375,
+        3.5205078125,
+        3.6142578125
+      ],
+      "load_before": [
+        2.71044921875,
+        3.60693359375,
+        3.64306640625
+      ],
+      "pinned_cpu": 8,
+      "stdout_sha256": "3e6ec1ae51576c188d523c3bd3fa909c84b40fbd89eeeff6ee986d9b3fbf67e4",
+      "stream_sha256": "043dc2f82569957d489f3166dc29deb1b18b82d0f8ddab0d54c767a3e6392a01",
+      "trial": 1
+    }
+  ],
+  "versions": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+    "nm": "GNU nm (GNU Binutils for Debian) 2.44",
+    "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.90.0 (1159e78c4 2025-09-14)",
+      "binary: rustc",
+      "commit-hash: 1159e78c4747b02ef996e55082b704c09b970588",
+      "commit-date: 2025-09-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.90.0",
+      "LLVM version: 20.1.8"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "accepted": false,
+  "body_sha256": "91c4c7e4d0f940de237d2ebecf14ddfa33b5098bc3692875aa22dfe63acfacb3",
+  "changed_source": "hia-asm.v2 hepta.hia.program.v8 dag00\nfn dag00(x0:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  root:u64 = int.mul.wrap(x0,x0)\n  k0:u64 = const 18446744073709551487\n  l0:u64 = int.add.wrap(root,k0)\n  r0:u64 = int.sub.wrap(root,x0)\n  j0:u64 = int.sub.wrap(l0,r0)\n  k1:u64 = const 1\n  l1:u64 = int.add.wrap(j0,k1)\n  r1:u64 = int.sub.wrap(j0,x0)\n  j1:u64 = int.mul.wrap(l1,r1)\n  k2:u64 = const 4294967296\n  l2:u64 = int.sub.wrap(j1,k2)\n  r2:u64 = int.mul.wrap(j1,x0)\n  j2:u64 = int.sub.wrap(l2,r2)\n  one:u64 = const 1\n  wrong:u64 = int.add.wrap(j2,one)\n  ret(wrong)\nend\n",
+  "counterexample": {
+    "args": [
+      0
+    ],
+    "machine": 18446744069414600832,
+    "source": 18446744069414600832,
+    "wrong_source": 18446744069414600833
+  },
+  "executed": false,
+  "name": "dag00",
+  "observed_cvc5": "inconclusive",
+  "options": {
+    "ext-rew-prep": "use",
+    "solve-bv-as-int": "iand",
+    "tlimit-per": "15000"
+  },
+  "query_sha256": "11eb68ed7525f007822e7d9e40cdf358feb96df6266967ee10d7ec1f73f0e570",
+  "restricted_cvc5": "sat",
+  "restricted_witness_smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(assert (and (= a0 #x0000000000000000) (let ((_let_1 (bvmul #b0000000000000000000000000000000000000000000000000000000010000001 a0))) (let ((_let_2 (bvmul a0 a0))) (let ((_let_3 (bvsub (bvadd _let_2 #b1111111111111111111111111111111111111111111111111111111101111111) (bvsub _let_2 a0)))) (let ((_let_4 (bvmul (bvadd _let_3 #b0000000000000000000000000000000000000000000000000000000000000001) (bvsub _let_3 a0)))) (distinct (bvadd (bvsub (bvsub _let_4 #b0000000000000000000000000000000100000000000000000000000000000000) (bvmul _let_4 a0)) #b0000000000000000000000000000000000000000000000000000000000000001) (bvsub (bvsub #b1111111111111111111111111111111100000000000000000100000010000000 _let_1) (bvmul (bvsub #b0000000000000000000000000000000000000000000000000100000010000000 _let_1) a0)))))))))\n(check-sat)\n",
+  "restricted_z3": "sat",
+  "schema": "hia.external.u64-secondary-solver.v1.diagnostic",
+  "smt2": "(set-logic QF_BV)\n(declare-const a0 (_ BitVec 64))\n(assert (let ((_let_1 (bvmul #b0000000000000000000000000000000000000000000000000000000010000001 a0))) (let ((_let_2 (bvmul a0 a0))) (let ((_let_3 (bvsub (bvadd _let_2 #b1111111111111111111111111111111111111111111111111111111101111111) (bvsub _let_2 a0)))) (let ((_let_4 (bvmul (bvadd _let_3 #b0000000000000000000000000000000000000000000000000000000000000001) (bvsub _let_3 a0)))) (distinct (bvadd (bvsub (bvsub _let_4 #b0000000000000000000000000000000100000000000000000000000000000000) (bvmul _let_4 a0)) #b0000000000000000000000000000000000000000000000000000000000000001) (bvsub (bvsub #b1111111111111111111111111111111100000000000000000100000010000000 _let_1) (bvmul (bvsub #b0000000000000000000000000000000000000000000000000100000010000000 _let_1) a0))))))))\n(check-sat)\n"
+}

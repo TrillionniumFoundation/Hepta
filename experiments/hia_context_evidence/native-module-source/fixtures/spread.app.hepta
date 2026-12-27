@@ -1,0 +1,11 @@
+#module app.entry use=lib.diff(u64,u64)->u64
+hia-asm.v2 hepta.hia.program.v8 app
+exports(entry)
+fn entry(x:u64,g:u64) -> (u64) effects() entry(b0)
+block b0(*)
+  v:u64 = call use(x,g)
+  u:u64 = call use(g,x)
+  t:u64 = int.sub.wrap(v,u)
+  r:u64 = int.add.wrap(t,x)
+  ret(r)
+end

@@ -1,0 +1,473 @@
+hia-asm.v2 hepta.hia.program.v9 bound_start
+# One-time binding for the canonical app.entry profile. Inputs are immutable.
+# The inherited pair entry remains internal to this explicit foreign-buffer API.
+fn start(app:readbuf,lib:readbuf,plan:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  a:usize = buffer.len(app)
+  b:usize = buffer.len(lib)
+  p:usize = buffer.len(plan)
+  o:usize = buffer.len(out)
+  amin:usize = const 256
+  amax:usize = const 3500
+  bmin:usize = const 64
+  bmax:usize = const 4096
+  contract:usize = const 112
+  target:usize = const 24576
+  l:bool = compare.ge(a,amin)
+  h:bool = compare.le(a,amax)
+  s:bool = compare.ge(b,bmin)
+  t:bool = compare.le(b,bmax)
+  x:bool = compare.eq(p,contract)
+  y:bool = compare.eq(o,target)
+  first:bool = bool.and(l,h)
+  second:bool = bool.and(s,t)
+  size:bool = bool.and(x,y)
+  packets:bool = bool.and(first,second)
+  good:bool = bool.and(packets,size)
+  branch good declarations(app,lib,plan,out) extents()
+block extents()
+  bad:u32 = const 10
+  ret(bad)
+block declarations(left:readbuf,right:readbuf,manifest:readbuf,dest:mutbuf)
+  at:u64 = const 8
+  n:u64 = call word(manifest,at)
+  valid:bool = call signature(left,manifest,n)
+  branch valid original(left,right,manifest,dest,n) invalid()
+block invalid()
+  wrong:u32 = const 11
+  ret(wrong)
+block original(source:readbuf,provider:readbuf,values:readbuf,result:mutbuf,count:u64)
+  offset:u64 = const 40
+  ns:u64 = call word(source,offset)
+  length:usize = buffer.len(source)
+  bytes:u64 = int.cast(length) {"mode":"wrap"}
+  src:u64 = int.sub.wrap(bytes,ns)
+  head:u64 = call match_header(source,src,ns,count)
+  zero:u64 = const 0
+  exact:bool = compare.gt(head,zero)
+  branch exact bind(source,provider,values,result,count,src,ns,head) mismatch()
+block mismatch()
+  stale:u32 = const 12
+  ret(stale)
+block bind(original_app:readbuf,module:readbuf,params:readbuf,output:mutbuf,arity:u64,startpos:u64,extent:u64,old:u64)
+  cap:usize = const 4096
+  stage:buffer = buffer.new(cap)
+  writer:mutbuf = borrow.mut(stage)
+  total:u64 = call bind_values(original_app,params,writer,arity,startpos,extent,old)
+  _ = loan.end(writer)
+  reader:readbuf = borrow.read(stage)
+  status:u32 = call compile_bound(reader,module,output,total)
+  _ = loan.end(reader)
+  _ = owner.drop(stage)
+  ret(status)
+end
+
+# In HIAMODC1 the first import follows the 64-byte header and module name app.
+# It has the same ordered u64 signature as the entry being specialized.
+fn signature(app:readbuf,plan:readbuf,n:u64) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  three:u64 = const 3
+  six:u64 = const 6
+  sixteen:u64 = const 16
+  decl:u64 = const 24
+  public:u64 = const 32
+  count:u64 = const 91
+  result:u64 = const 99
+  marker:u64 = const 3544425619000677192
+  tag:u64 = call word(plan,zero)
+  module_size:u64 = call word(app,sixteen)
+  imports:u64 = call word(app,decl)
+  exports:u64 = call word(app,public)
+  arity:u64 = call word(app,count)
+  type:u64 = call word(app,result)
+  a:bool = compare.eq(tag,marker)
+  b:bool = compare.eq(module_size,three)
+  c:bool = compare.eq(imports,one)
+  d:bool = compare.eq(exports,one)
+  e:bool = compare.eq(arity,n)
+  f:bool = compare.eq(type,one)
+  g:bool = compare.ge(n,one)
+  h:bool = compare.le(n,six)
+  ab:bool = bool.and(a,b)
+  cd:bool = bool.and(c,d)
+  ef:bool = bool.and(e,f)
+  gh:bool = bool.and(g,h)
+  hdr:bool = bool.and(ab,cd)
+  abi:bool = bool.and(ef,gh)
+  shape:bool = bool.and(hdr,abi)
+  branch shape loop(app,plan,n,zero) no()
+block loop(s:readbuf,p:readbuf,limit:u64,i:u64)
+  base:u64 = const 107
+  width:u64 = const 8
+  stride:u64 = const 16
+  absent:u64 = const 0
+  u64code:u64 = const 1
+  slots:u64 = const 6
+  next:u64 = int.add.wrap(i,u64code)
+  delta:u64 = int.mul.wrap(i,width)
+  index:u64 = int.add.wrap(base,delta)
+  row:u64 = int.mul.wrap(next,stride)
+  actual:u64 = call word(s,index)
+  declared:u64 = call word(p,row)
+  value:u64 = call field(p,row,width)
+  used:bool = compare.lt(i,limit)
+  expected:u64 = select(used,u64code,absent)
+  matches:bool = compare.eq(actual,expected)
+  equal:bool = compare.eq(declared,expected)
+  empty:bool = compare.eq(value,absent)
+  canonical:bool = bool.or(used,empty)
+  typed:bool = bool.and(matches,equal)
+  valid:bool = bool.and(typed,canonical)
+  more:bool = compare.lt(next,slots)
+  branch valid advance(s,p,limit,next,more) no()
+block advance(src:readbuf,incoming:readbuf,total:u64,j:u64,active:bool)
+  branch active loop(src,incoming,total,j) yes()
+block yes()
+  ok:bool = const true
+  ret(ok)
+block no()
+  bad:bool = const false
+  ret(bad)
+end
+
+fn match_header(src:readbuf,start:u64,length:u64,count:u64) -> (u64) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  min:u64 = const 235
+  largest:u64 = const 3500
+  base:u64 = const 100
+  stride:u64 = const 12
+  size:u64 = int.mul.wrap(count,stride)
+  needed:u64 = int.add.wrap(base,size)
+  before:bool = compare.ge(start,min)
+  # A declared source longer than its packet wraps the subtracted start.
+  sizeok:bool = compare.le(length,largest)
+  inside:bool = compare.le(start,largest)
+  sane:bool = bool.and(sizeok,inside)
+  room:bool = compare.ge(length,needed)
+  valid:bool = bool.and(sane,room)
+  shape:bool = bool.and(before,valid)
+  branch shape check(src,start,count,needed) no()
+block no()
+  bad:u64 = const 0
+  ret(bad)
+block check(source:readbuf,from:u64,n:u64,required:u64)
+  cap:usize = const 256
+  scratch:buffer = buffer.new(cap)
+  buf:mutbuf = borrow.mut(scratch)
+  zero:u64 = const 0
+  actual:u64 = call header(buf,zero,n)
+  _ = loan.end(buf)
+  expected:readbuf = borrow.read(scratch)
+  same:bool = call equal_bytes(source,from,expected,zero,required)
+  _ = loan.end(expected)
+  _ = owner.drop(scratch)
+  exact:bool = compare.eq(actual,required)
+  bound:bool = bool.and(same,exact)
+  width:u64 = select(bound,required,zero)
+  ret(width)
+end
+
+fn header(out:mutbuf,base:u64,count:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  first:u64 = call source_prefix(out,base)
+  second:u64 = call parameters(out,first,count)
+  third:u64 = call return_type(out,second)
+  fourth:u64 = call parameters(out,third,count)
+  endpos:u64 = call close_signature(out,fourth)
+  ret(endpos)
+end
+
+# Names in canonical parameter order: x, g, b, c, d, e.
+fn letter(i:u64) -> (u64) effects(trap) entry(entry)
+block entry(*)
+  names:u64 = const 111481838528376
+  stride:u64 = const 8
+  mask:u64 = const 255
+  amount:u64 = int.mul.wrap(i,stride)
+  shifted:u64 = int.shr.checked(names,amount)
+  value:u64 = bit.and(shifted,mask)
+  ret(value)
+end
+
+fn parameters(dst:mutbuf,at:u64,n:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  empty:bool = compare.eq(n,zero)
+  branch empty none(at) loop(dst,at,n,zero)
+block none(pos:u64)
+  ret(pos)
+block loop(out:mutbuf,p:u64,count:u64,i:u64)
+  code:u64 = call letter(i)
+  unit:u64 = const 256
+  tail:u64 = const 189854545210
+  high:u64 = int.mul.wrap(tail,unit)
+  bytes:u64 = int.add.wrap(high,code)
+  index:usize = int.cast(p) {"mode":"wrap"}
+  _ = buffer.store.u64.le(out,index,bytes)
+  one:u64 = const 1
+  six:u64 = const 6
+  after:u64 = int.add.wrap(p,six)
+  next:u64 = int.add.wrap(i,one)
+  endpos:u64 = int.sub.wrap(after,one)
+  more:bool = compare.lt(next,count)
+  branch more loop(out,after,count,next) done(endpos)
+block done(answer:u64)
+  ret(answer)
+end
+
+fn decimal(dst:mutbuf,pos:u64,v:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  jump count(dst,pos,v,v)
+block count(out:mutbuf,endpos:u64,value:u64,remaining:u64)
+  ten:u64 = const 10
+  one:u64 = const 1
+  zero:u64 = const 0
+  q:u64 = int.div.checked(remaining,ten)
+  next:u64 = int.add.wrap(endpos,one)
+  done:bool = compare.eq(q,zero)
+  branch done write(out,next,next,value) count(out,next,value,q)
+block write(s:mutbuf,limit:u64,cursor:u64,x:u64)
+  base:u64 = const 10
+  step:u64 = const 1
+  ascii:u64 = const 48
+  nil:u64 = const 0
+  last:u64 = int.sub.wrap(cursor,step)
+  r:u64 = int.rem.checked(x,base)
+  after:u64 = int.div.checked(x,base)
+  code:u64 = int.add.wrap(ascii,r)
+  byte:u8 = int.cast(code) {"mode":"wrap"}
+  at:usize = int.cast(last) {"mode":"wrap"}
+  _ = buffer.store(s,at,byte)
+  stop:bool = compare.eq(after,nil)
+  branch stop finish(limit) write(s,limit,last,after)
+block finish(width:u64)
+  ret(width)
+end
+
+fn bind_values(src:readbuf,values:readbuf,dst:mutbuf,n:u64,start:u64,ns:u64,old:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  width:usize = int.cast(start) {"mode":"wrap"}
+  nil:usize = const 0
+  _ = buffer.copy_range(dst,src,nil,nil,width)
+  zero:u64 = const 0
+  first:u64 = call header(dst,start,zero)
+  tail:u64 = int.add.wrap(start,old)
+  remaining:u64 = int.sub.wrap(ns,old)
+  jump loop(src,values,dst,n,tail,remaining,first,zero)
+block loop(app:readbuf,plan:readbuf,out:mutbuf,limit:u64,from:u64,left:u64,cursor:u64,i:u64)
+  one:u64 = const 1
+  two:u64 = const 2
+  stride:u64 = const 16
+  first_value:u64 = const 24
+  step:u64 = int.mul.wrap(i,stride)
+  loc:u64 = int.add.wrap(first_value,step)
+  value:u64 = call word(plan,loc)
+  code:u64 = call letter(i)
+  name:u8 = int.cast(code) {"mode":"wrap"}
+  field_at:u64 = int.add.wrap(cursor,two)
+  at:usize = int.cast(field_at) {"mode":"wrap"}
+  before:u64 = call const_prefix(out,cursor)
+  _ = buffer.store(out,at,name)
+  digits:u64 = call decimal(out,before,value)
+  after:u64 = call const_end(out,digits)
+  next:u64 = int.add.wrap(i,one)
+  more:bool = compare.lt(next,limit)
+  branch more loop(app,plan,out,limit,from,left,after,next) suffix(app,out,from,left,after)
+block suffix(source:readbuf,target:mutbuf,origin:u64,amount:u64,offset:u64)
+  dest:usize = int.cast(offset) {"mode":"wrap"}
+  previous:usize = int.cast(origin) {"mode":"wrap"}
+  count:usize = int.cast(amount) {"mode":"wrap"}
+  _ = buffer.copy_range(target,source,dest,previous,count)
+  total:u64 = int.add.wrap(offset,amount)
+  old_width:u64 = const 40
+  size_at:usize = const 40
+  source_len:u64 = call word(source,old_width)
+  source_size:usize = buffer.len(source)
+  initial:u64 = int.cast(source_size) {"mode":"wrap"}
+  head:u64 = int.sub.wrap(initial,source_len)
+  bound:u64 = int.sub.wrap(total,head)
+  _ = buffer.store.u64.le(target,size_at,bound)
+  ret(total)
+end
+
+fn compile_bound(staged:readbuf,lib:readbuf,out:mutbuf,size:u64) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  width:usize = int.cast(size) {"mode":"wrap"}
+  exact:buffer = buffer.new(width)
+  packet:mutbuf = borrow.mut(exact)
+  _ = buffer.copy(packet,staged,width)
+  _ = loan.end(packet)
+  app:readbuf = borrow.read(exact)
+  cap:usize = const 16384
+  owner:buffer = buffer.new(cap)
+  sink:mutbuf = borrow.mut(owner)
+  sentinel:u8 = const 165
+  _ = buffer.fill(sink,sentinel)
+  code:u32 = call pair(app,lib,sink)
+  _ = loan.end(sink)
+  data:readbuf = borrow.read(owner)
+  result:u32 = call commit_bound(app,data,out,code)
+  _ = loan.end(data)
+  _ = owner.drop(owner)
+  _ = loan.end(app)
+  _ = owner.drop(exact)
+  ret(result)
+end
+
+fn commit_bound(app:readbuf,data:readbuf,out:mutbuf,code:u32) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u32 = const 0
+  complete:bool = compare.eq(code,zero)
+  branch complete commit(app,data,out) fail(code)
+block fail(error:u32)
+  ret(error)
+block commit(source:readbuf,payload:readbuf,dest:mutbuf)
+  nil:usize = const 0
+  header_size:usize = const 8
+  n:usize = buffer.len(source)
+  m:usize = buffer.len(payload)
+  offset:usize = int.add.wrap(header_size,n)
+  _ = buffer.copy_range(dest,source,header_size,nil,n)
+  _ = buffer.copy_range(dest,payload,offset,nil,m)
+  size:u64 = int.cast(n) {"mode":"wrap"}
+  _ = buffer.store.u64.le(dest,nil,size)
+  success:u32 = const 0
+  ret(success)
+end
+
+# Fixed source bytes b'hia-asm.v1 hepta.hia.program.v8 app\nexports(entry)\nfn entry('
+fn source_prefix(dst:mutbuf,base:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  offset0:u64 = const 0
+  pos0:u64 = int.add.wrap(base,offset0)
+  index0:usize = int.cast(pos0) {"mode":"wrap"}
+  value0:u64 = const 3345456959416527208
+  _ = buffer.store.u64.le(dst,index0,value0)
+  offset8:u64 = const 8
+  pos8:u64 = int.add.wrap(base,offset8)
+  index8:usize = int.cast(pos8) {"mode":"wrap"}
+  value8:u64 = const 7022361299818393974
+  _ = buffer.store.u64.le(dst,index8,value8)
+  offset16:u64 = const 16
+  pos16:u64 = int.add.wrap(base,offset16)
+  index16:usize = int.cast(pos16) {"mode":"wrap"}
+  value16:u64 = const 8030604430060120110
+  _ = buffer.store.u64.le(dst,index16,value16)
+  offset24:u64 = const 24
+  pos24:u64 = int.add.wrap(base,offset24)
+  index24:usize = int.cast(pos24) {"mode":"wrap"}
+  value24:u64 = const 2321735549685166695
+  _ = buffer.store.u64.le(dst,index24,value24)
+  offset32:u64 = const 32
+  pos32:u64 = int.add.wrap(base,offset32)
+  index32:usize = int.cast(pos32) {"mode":"wrap"}
+  value32:u64 = const 8030050510963765345
+  _ = buffer.store.u64.le(dst,index32,value32)
+  offset40:u64 = const 40
+  pos40:u64 = int.add.wrap(base,offset40)
+  index40:usize = int.cast(pos40) {"mode":"wrap"}
+  value40:u64 = const 8247338198371628146
+  _ = buffer.store.u64.le(dst,index40,value40)
+  offset48:u64 = const 48
+  pos48:u64 = int.add.wrap(base,offset48)
+  index48:usize = int.cast(pos48) {"mode":"wrap"}
+  value48:u64 = const 7954799975350282617
+  _ = buffer.store.u64.le(dst,index48,value48)
+  offset56:u64 = const 56
+  pos56:u64 = int.add.wrap(base,offset56)
+  index56:usize = int.cast(pos56) {"mode":"wrap"}
+  value56:u64 = const 679047796
+  _ = buffer.store.u64.le(dst,index56,value56)
+  size:u64 = const 60
+  after:u64 = int.add.wrap(base,size)
+  ret(after)
+end
+
+# Fixed source bytes b') -> (u64) effects() entry(b0)\nblock b0('
+fn return_type(dst:mutbuf,base:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  offset0:u64 = const 0
+  pos0:u64 = int.add.wrap(base,offset0)
+  index0:usize = int.cast(pos0) {"mode":"wrap"}
+  value0:u64 = const 3924086769270464553
+  _ = buffer.store.u64.le(dst,index0,value0)
+  offset8:u64 = const 8
+  pos8:u64 = int.add.wrap(base,offset8)
+  index8:usize = int.cast(pos8) {"mode":"wrap"}
+  value8:u64 = const 7162243372371945780
+  _ = buffer.store.u64.le(dst,index8,value8)
+  offset16:u64 = const 16
+  pos16:u64 = int.add.wrap(base,offset16)
+  index16:usize = int.cast(pos16) {"mode":"wrap"}
+  value16:u64 = const 8389754344641688436
+  _ = buffer.store.u64.le(dst,index16,value16)
+  offset24:u64 = const 24
+  pos24:u64 = int.add.wrap(base,offset24)
+  index24:usize = int.cast(pos24) {"mode":"wrap"}
+  value24:u64 = const 7064504253266033010
+  _ = buffer.store.u64.le(dst,index24,value24)
+  offset32:u64 = const 32
+  pos32:u64 = int.add.wrap(base,offset32)
+  index32:usize = int.cast(pos32) {"mode":"wrap"}
+  value32:u64 = const 2895922451779383148
+  _ = buffer.store.u64.le(dst,index32,value32)
+  size:u64 = const 40
+  after:u64 = int.add.wrap(base,size)
+  ret(after)
+end
+
+# Fixed source bytes b')\n'
+fn close_signature(dst:mutbuf,base:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  offset0:u64 = const 0
+  pos0:u64 = int.add.wrap(base,offset0)
+  index0:usize = int.cast(pos0) {"mode":"wrap"}
+  value0:u64 = const 2601
+  _ = buffer.store.u64.le(dst,index0,value0)
+  size:u64 = const 2
+  after:u64 = int.add.wrap(base,size)
+  ret(after)
+end
+
+# Fixed source bytes b'  x:u64 = const() {"value":'
+fn const_prefix(dst:mutbuf,base:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  offset0:u64 = const 0
+  pos0:u64 = int.add.wrap(base,offset0)
+  index0:usize = int.cast(pos0) {"mode":"wrap"}
+  value0:u64 = const 2320539585122672672
+  _ = buffer.store.u64.le(dst,index0,value0)
+  offset8:u64 = const 8
+  pos8:u64 = int.add.wrap(base,offset8)
+  index8:usize = int.cast(pos8) {"mode":"wrap"}
+  value8:u64 = const 2915081776967917629
+  _ = buffer.store.u64.le(dst,index8,value8)
+  offset16:u64 = const 16
+  pos16:u64 = int.add.wrap(base,offset16)
+  index16:usize = int.cast(pos16) {"mode":"wrap"}
+  value16:u64 = const 8461244959934849065
+  _ = buffer.store.u64.le(dst,index16,value16)
+  offset24:u64 = const 24
+  pos24:u64 = int.add.wrap(base,offset24)
+  index24:usize = int.cast(pos24) {"mode":"wrap"}
+  value24:u64 = const 3809893
+  _ = buffer.store.u64.le(dst,index24,value24)
+  size:u64 = const 27
+  after:u64 = int.add.wrap(base,size)
+  ret(after)
+end
+
+# Fixed source bytes b'}\n'
+fn const_end(dst:mutbuf,base:u64) -> (u64) effects(write,trap) entry(entry)
+block entry(*)
+  offset0:u64 = const 0
+  pos0:u64 = int.add.wrap(base,offset0)
+  index0:usize = int.cast(pos0) {"mode":"wrap"}
+  value0:u64 = const 2685
+  _ = buffer.store.u64.le(dst,index0,value0)
+  size:u64 = const 2
+  after:u64 = int.add.wrap(base,size)
+  ret(after)
+end

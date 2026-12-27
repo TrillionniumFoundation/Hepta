@@ -1,0 +1,7 @@
+hia-asm.v1 hepta.hia.program.v8 lib
+fn plus(x:u64) -> (u64) effects() entry(b0)
+block b0(x:u64)
+  v:u64 = const() {"value":5}
+  r:u64 = int.add.wrap(v,x)
+  ret(r)
+end

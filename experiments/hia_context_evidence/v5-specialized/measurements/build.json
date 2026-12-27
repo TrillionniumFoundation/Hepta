@@ -1,0 +1,380 @@
+{
+  "asm_sha256": "04c563d041add8ed2c8aef1b511790ad53f0ef26f954468ab921a841d7fcd7a2",
+  "commands": [
+    [
+      "gcc",
+      "--version"
+    ],
+    [
+      "g++",
+      "--version"
+    ],
+    [
+      "ld",
+      "--version"
+    ],
+    [
+      "objcopy",
+      "--version"
+    ],
+    [
+      "objdump",
+      "--version"
+    ],
+    [
+      "nm",
+      "--version"
+    ],
+    [
+      "rustc",
+      "-vV"
+    ],
+    [
+      "gcc",
+      "-O3",
+      "-std=c11",
+      "-fno-lto",
+      "-fno-pie",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-c",
+      "runner.c",
+      "-o",
+      "runner.o"
+    ],
+    [
+      "g++",
+      "-O3",
+      "-std=c++17",
+      "-march=native",
+      "-fno-lto",
+      "-c",
+      "kernels.cpp",
+      "-o",
+      "cpp.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-name",
+      "kernels",
+      "--crate-type",
+      "lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "panic=abort",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "overflow-checks=no",
+      "kernels.rs",
+      "-o",
+      "rust.o"
+    ],
+    [
+      "g++",
+      "-O3",
+      "-std=c++17",
+      "-march=native",
+      "-fno-lto",
+      "-c",
+      "same.cpp",
+      "-o",
+      "cppfast.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-name",
+      "same",
+      "--crate-type",
+      "lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "panic=abort",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "overflow-checks=no",
+      "same.rs",
+      "-o",
+      "rustfast.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=base_choose",
+      "cases/FLOW/base.o",
+      "base_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=changed_choose",
+      "cases/FLOW/changed.o",
+      "changed_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=pure_choose",
+      "cases/FLOW.pure.o",
+      "pure_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=special_choose",
+      "cases/FLOW.special.o",
+      "special_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=base_fold",
+      "cases/LOOP/base.o",
+      "base_fold.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=changed_fold",
+      "cases/LOOP/changed.o",
+      "changed_fold.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=pure_fold",
+      "cases/LOOP.pure.o",
+      "pure_fold.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=special_fold",
+      "cases/LOOP.special.o",
+      "special_fold.o"
+    ],
+    [
+      "gcc",
+      "-no-pie",
+      "-Wl,-z,noexecstack,-z,now,-z,relro,--build-id=none",
+      "-o",
+      "bench",
+      "runner.o",
+      "cpp.o",
+      "rust.o",
+      "cppfast.o",
+      "rustfast.o",
+      "base_choose.o",
+      "changed_choose.o",
+      "pure_choose.o",
+      "special_choose.o",
+      "base_fold.o",
+      "changed_fold.o",
+      "pure_fold.o",
+      "special_fold.o"
+    ],
+    [
+      "objdump",
+      "-dw",
+      "-Mintel",
+      "bench"
+    ],
+    [
+      "nm",
+      "-Sn",
+      "--defined-only",
+      "bench"
+    ]
+  ],
+  "commit": "1f4cca1f35bd5ee2b93d5c3d8b9e92b676192636",
+  "csv_sha256": "7c3ba197b4688a6c0514f5528c1facc38ab7a6882aae3f5bcbdedbeb3455415d",
+  "host": {
+    "cpu": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "logical_available": 9,
+    "python": "3.12.16",
+    "system": "Linux x86_64"
+  },
+  "inputs_manifest": "5cd58f8970a807ebf77749b716a6b9f6e8b768af32f01a860cc3cb153ef4ce2d",
+  "linked": {
+    "entries_bytes": {
+      "base_choose": 90,
+      "base_fold": 73,
+      "changed_choose": 84,
+      "changed_fold": 70,
+      "cpp_choose": 12,
+      "cpp_fold": 33,
+      "cppfast_choose": 12,
+      "cppfast_fold": 26,
+      "pure_choose": 90,
+      "pure_fold": 70,
+      "rust_choose": 18,
+      "rust_fold": 307,
+      "rustfast_choose": 15,
+      "rustfast_fold": 26,
+      "special_choose": 84,
+      "special_fold": 70
+    },
+    "hia": {
+      "base_choose": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "745bf0682c87b327fbcee4fb6e3a0aa77b001ed7d631b8dcd8734c7d984b0d7e",
+        "original_object_sha256": "ce28df809ee8aed3f2d4c97082b83ec067fd6b7165c906defbe6d4a94c9641f0",
+        "text_bytes": 536
+      },
+      "base_fold": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "3bebcc2bb174deee5f725ae01ee491becbb2338a3cc8e2a3287ab7a201ce97ea",
+        "original_object_sha256": "6045b6a99bfe23415be8f6de162ab80fc32257023a5e1eac0a348af42186ec4b",
+        "text_bytes": 742
+      },
+      "changed_choose": {
+        "calls": [
+          "__hia_native_fn_0",
+          "abort",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "6114146f78eb92fe07579825a3ac0db6ce9b922b5b1d572a0f18c89fa0547b45",
+        "original_object_sha256": "6e71b032596b9b06729e865d5594dd7589851194735fb2301969a66e3a5d0355",
+        "text_bytes": 528
+      },
+      "changed_fold": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "1be0bc6214ab6215d8dfdabe6e70b5e54d96d7ac5bc3dbb322fcb2c87f4c0e4f",
+        "original_object_sha256": "4c3836f51b2c1fe1750c3be445fb0d31db9c3e491bc5e4b311dff7de51aaa9cd",
+        "text_bytes": 710
+      },
+      "pure_choose": {
+        "base": 4202672,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4202891,
+        "linked_text_sha256": "909fa20a458b81438d85a1eb3dc2f7dca7690a615427370d4a175cd39ec50c95",
+        "original_object_sha256": "53f61839aaaa654f4c657a353f4935b0d02abea0c515827e3c0408201469ae85",
+        "text_bytes": 309
+      },
+      "pure_fold": {
+        "base": 4204720,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4205467,
+        "linked_text_sha256": "3a1e2148693e4eef47936bd0787da02973e372f74a60d4775861a9033c70c2a7",
+        "original_object_sha256": "1c6ea89e11b16f8755517c40d770eaf82175ac1cb139ccbbc3905c703983da3d",
+        "text_bytes": 817
+      },
+      "special_choose": {
+        "base": 4202992,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4203157,
+        "linked_text_sha256": "b3e847e1996954f2245f5de62a606df719fc10fd60e914c9e2470d5b9c79f401",
+        "original_object_sha256": "09fff60e85b61c69982544e4634f97a86ff7ef5cb0e59a887e1d86406bf86eed",
+        "text_bytes": 249
+      },
+      "special_fold": {
+        "base": 4205552,
+        "calls": [
+          "abort",
+          "__hia_native_fn_0"
+        ],
+        "export": 4205780,
+        "linked_text_sha256": "604c2b0c9619f67b0089ba2d908f15bcb22369058dc9a2555fe5a34009aa4382",
+        "original_object_sha256": "2b7fc6ad605f15d8966be2557aab595b89b7b6b58fc5fab4aa3d315cca068ad1",
+        "text_bytes": 298
+      }
+    },
+    "indirect_calls_per_driver": 1,
+    "sha256": "0969948db0364218745a2e1944d07049f36fa5efab94673485fb706d7b9c58a7"
+  },
+  "symbols_sha256": "18db07e30bd508a55d991563383132b22a8fe14dca126b1c3d6704f6c14d6a36",
+  "trials": [
+    {
+      "exit": 0,
+      "load_after": [
+        0.69384765625,
+        1.873046875,
+        4.20361328125
+      ],
+      "load_before": [
+        0.580078125,
+        1.87060546875,
+        4.2158203125
+      ],
+      "pinned_cpu": 0,
+      "stdout_sha256": "5d7a10b00bd8f04464252116de536420d08451f957753cd488141e9195e9d4b9",
+      "stream_sha256": "a6b94f6fe90b06e473ad2e90a8183e817e2fb2aac0518bc90a35a835caeea59b",
+      "trial": 0
+    },
+    {
+      "exit": 0,
+      "load_after": [
+        0.798828125,
+        1.87548828125,
+        4.19140625
+      ],
+      "load_before": [
+        0.69384765625,
+        1.873046875,
+        4.20361328125
+      ],
+      "pinned_cpu": 8,
+      "stdout_sha256": "62721333f629db2045ee2726b2192ee4d1474d65dda036da8e66532970573aa4",
+      "stream_sha256": "83d4bb14d6a8badba6e40b1d6831e2067f16bae436a2dd66692e01576ac36ac5",
+      "trial": 1
+    }
+  ],
+  "versions": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+    "nm": "GNU nm (GNU Binutils for Debian) 2.44",
+    "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.90.0 (1159e78c4 2025-09-14)",
+      "binary: rustc",
+      "commit-hash: 1159e78c4747b02ef996e55082b704c09b970588",
+      "commit-date: 2025-09-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.90.0",
+      "LLVM version: 20.1.8"
+    ]
+  }
+}

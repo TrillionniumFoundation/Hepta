@@ -1,0 +1,200 @@
+hia-asm.v2 hepta.hia.program.v9 build_module_workspace
+# Alternative continuation of the unchanged, validated frame_pair prefix.
+# The entry module has exactly one public name. Convert that one export
+# line into workspace visibility before decoding each full definition.
+fn make_frames(a:readbuf,b:readbuf,d:readbuf,out:mutbuf,proof:mutbuf,m:usize,q:usize,l:usize,s:usize,argc:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  length:usize = buffer.len(a)
+  begin:usize = const 33
+  offset:usize = int.add.wrap(begin,m)
+  span:usize = const 15
+  suffix:usize = int.add.wrap(offset,span)
+  room:bool = compare.lt(suffix,length)
+  branch room check(a,b,d,out,proof,m,q,l,s,length,offset,suffix) bad()
+block check(left:readbuf,right:readbuf,decl:readbuf,target:mutbuf,trace:mutbuf,u:usize,v:usize,w:usize,x:usize,n:usize,p:usize,t:usize)
+  seven:usize = const 7
+  at:usize = int.add.wrap(p,seven)
+  word_a:u64 = buffer.load.u64.le(left,p)
+  word_b:u64 = buffer.load.u64.le(left,at)
+  expect_a:u64 = const 2914801418683578469
+  expect_b:u64 = const 732249946911040808
+  first:bool = compare.eq(word_a,expect_a)
+  last:bool = compare.eq(word_b,expect_b)
+  both:bool = bool.and(first,last)
+  branch both strip(left,right,decl,target,trace,u,v,w,x,n,p,t) bad()
+block bad()
+  wrong_exports:u32 = const 30
+  ret(wrong_exports)
+block strip(src:readbuf,lib:readbuf,spec:readbuf,dest:mutbuf,log:mutbuf,i:usize,j:usize,k:usize,h:usize,len:usize,pos:usize,end:usize)
+  zero:usize = const 0
+  tail:usize = int.sub.wrap(len,end)
+  width:usize = int.add.wrap(pos,tail)
+  a_buf:buffer = buffer.new(width)
+  tmp:mutbuf = borrow.mut(a_buf)
+  _ = buffer.copy_range(tmp,src,zero,zero,pos)
+  _ = buffer.copy_range(tmp,src,pos,end,tail)
+  _ = loan.end(tmp)
+  text:readbuf = borrow.read(a_buf)
+  code:u32 = call parse_modules(text,lib,spec,dest,log,i,j,k,h)
+  _ = loan.end(text)
+  _ = owner.drop(a_buf)
+  ret(code)
+end
+
+fn parse_one(src:readbuf,dest:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  length:usize = const 65536
+  owner:buffer = buffer.new(length)
+  scratch:mutbuf = borrow.mut(owner)
+  result:u32 = call parse_f0(src,dest,scratch)
+  _ = loan.end(scratch)
+  _ = owner.drop(owner)
+  ret(result)
+end
+
+fn parse_modules(a:readbuf,b:readbuf,decl:readbuf,out:mutbuf,log:mutbuf,m:usize,q:usize,l:usize,s:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  cap:usize = const 8192
+  left:buffer = buffer.new(cap)
+  right:buffer = buffer.new(cap)
+  x:mutbuf = borrow.mut(left)
+  y:mutbuf = borrow.mut(right)
+  nx:u32 = call parse_one(a,x)
+  ny:u32 = call parse_one(b,y)
+  _ = loan.end(y)
+  _ = loan.end(x)
+  sx:readbuf = borrow.read(left)
+  sy:readbuf = borrow.read(right)
+  code:u32 = call workspace_input(sx,sy,decl,out,log,m,q,l,s,nx,ny)
+  _ = loan.end(sy)
+  _ = loan.end(sx)
+  _ = owner.drop(right)
+  _ = owner.drop(left)
+  ret(code)
+end
+
+fn workspace_input(a:readbuf,b:readbuf,d:readbuf,out:mutbuf,proof:mutbuf,m:usize,q:usize,l:usize,s:usize,na:u32,nb:u32) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  zero:u32 = const 0
+  cap:u32 = const 8192
+  a1:bool = compare.gt(na,zero)
+  a2:bool = compare.le(na,cap)
+  b1:bool = compare.gt(nb,zero)
+  b2:bool = compare.le(nb,cap)
+  app:bool = bool.and(a1,a2)
+  lib:bool = bool.and(b1,b2)
+  ok:bool = bool.and(app,lib)
+  branch ok pack(a,b,d,out,proof,m,q,l,s,na,nb) refuse()
+block refuse()
+  bad:u32 = const 31
+  ret(bad)
+block pack(f:readbuf,g:readbuf,spec:readbuf,target:mutbuf,record:mutbuf,u:usize,v:usize,w:usize,x:usize,n:u32,h:u32)
+  nx:usize = int.cast(n) {"mode":"wrap"}
+  ny:usize = int.cast(h) {"mode":"wrap"}
+  # Each source JSON <=8192. Five name occurrences <=128 each.
+  # Constant JSON fragments total under 512 bytes.
+  room:usize = const 18000
+  owner:buffer = buffer.new(room)
+  tmp:mutbuf = borrow.mut(owner)
+  width:usize = call write_workspace(f,g,spec,tmp,u,v,w,x,nx,ny)
+  _ = loan.end(tmp)
+  wire:readbuf = borrow.read(owner)
+  code:u32 = call resolve_workspace(wire,width,target,record)
+  _ = loan.end(wire)
+  _ = owner.drop(owner)
+  ret(code)
+end
+
+fn resolve_workspace(input:readbuf,n:usize,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  bound:usize = const 8200
+  fits:bool = compare.le(n,bound)
+  branch fits ready(input,n,out,proof) refuse()
+block refuse()
+  bad:u32 = const 32
+  ret(bad)
+block ready(src:readbuf,ln:usize,dest:mutbuf,record:mutbuf)
+  zero:usize = const 0
+  exact:buffer = buffer.new(ln)
+  temp:mutbuf = borrow.mut(exact)
+  _ = buffer.copy_range(temp,src,zero,zero,ln)
+  _ = loan.end(temp)
+  wire:readbuf = borrow.read(exact)
+  # Unchanged upstream minimum capacities for the HIA materializer.
+  capacity:usize = const 92274688
+  work:usize = const 16785408
+  arena:buffer = buffer.new(capacity)
+  tmp:buffer = buffer.new(work)
+  dst:mutbuf = borrow.mut(arena)
+  wrk:mutbuf = borrow.mut(tmp)
+  width:u32 = call materialize_f0(wire,dst,wrk)
+  _ = loan.end(wrk)
+  _ = loan.end(dst)
+  _ = owner.drop(tmp)
+  text:readbuf = borrow.read(arena)
+  result:u32 = call workspace_core(text,width,wire,dest,record)
+  _ = loan.end(text)
+  _ = owner.drop(arena)
+  _ = loan.end(wire)
+  _ = owner.drop(exact)
+  ret(result)
+end
+
+fn workspace_core(src:readbuf,n:u32,work:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  min:u32 = const 0
+  max:u32 = const 1048576
+  left:bool = compare.gt(n,min)
+  right:bool = compare.le(n,max)
+  ok:bool = bool.and(left,right)
+  branch ok ready(src,n,work,out,proof) refuse()
+block refuse()
+  bad:u32 = const 33
+  ret(bad)
+block ready(text:readbuf,size:u32,wire:readbuf,dest:mutbuf,record:mutbuf)
+  zero:usize = const 0
+  len:usize = int.cast(size) {"mode":"wrap"}
+  exact:buffer = buffer.new(len)
+  temp:mutbuf = borrow.mut(exact)
+  _ = buffer.copy_range(temp,text,zero,zero,len)
+  _ = loan.end(temp)
+  asm:readbuf = borrow.read(exact)
+  capacity:usize = const 16376
+  owner:buffer = buffer.new(capacity)
+  buf:mutbuf = borrow.mut(owner)
+  width:u32 = call parse_one(asm,buf)
+  _ = loan.end(buf)
+  _ = loan.end(asm)
+  _ = owner.drop(exact)
+  core:readbuf = borrow.read(owner)
+  code:u32 = call publish_core(core,width,wire,dest,record)
+  _ = loan.end(core)
+  _ = owner.drop(owner)
+  ret(code)
+end
+
+fn publish_core(core:readbuf,n:u32,workspace:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  min:u32 = const 0
+  max:u32 = const 16376
+  left:bool = compare.gt(n,min)
+  right:bool = compare.le(n,max)
+  ok:bool = bool.and(left,right)
+  branch ok publish(core,n,workspace,out,proof) refuse()
+block refuse()
+  bad:u32 = const 34
+  ret(bad)
+block publish(json:readbuf,width:u32,wire:readbuf,final:mutbuf,evidence:mutbuf)
+  zero:usize = const 0
+  start:usize = const 8
+  a:usize = int.cast(width) {"mode":"wrap"}
+  b:usize = buffer.len(wire)
+  w0:u64 = int.cast(a) {"mode":"wrap"}
+  w1:u64 = int.cast(b) {"mode":"wrap"}
+  _ = buffer.store.u64.le(final,zero,w0)
+  _ = buffer.store.u64.le(evidence,zero,w1)
+  _ = buffer.copy_range(final,json,start,zero,a)
+  _ = buffer.copy_range(evidence,wire,start,zero,b)
+  code:u32 = const 0
+  ret(code)
+end

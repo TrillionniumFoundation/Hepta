@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v9 pricing
+exports(score,forward)
+fn score(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  call_result:u64 = call weighted(x,gain,bias,charge)
+  fee:u64 = const 7
+  result:u64 = int.add.wrap(call_result,fee)
+  ret(result)
+end
+fn forward(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  result:u64 = call weighted(x,gain,bias,charge)
+  ret(result)
+end
+fn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  product:u64 = int.mul.wrap(x,gain)
+  total:u64 = int.add.wrap(product,bias)
+  result:u64 = int.sub.wrap(total,charge)
+  ret(result)
+end

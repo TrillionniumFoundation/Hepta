@@ -1,0 +1,14 @@
+hia-asm.v2 hepta.hia.program.v8 plan_last
+fn plan_last(value:u64,producer:u64,prior:u64,left:u64,right:u64,position:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  bad:u64 = const 255
+  readsleft:bool = compare.eq(value,left)
+  readsright:bool = compare.eq(value,right)
+  reads:bool = bool.or(readsleft,readsright)
+  ready:bool = compare.lt(producer,position)
+  newest:bool = compare.gt(position,prior)
+  valid:bool = bool.and(ready,newest)
+  update:u64 = select(valid,position,bad)
+  result:u64 = select(reads,update,prior)
+  ret(result)
+end

@@ -1,0 +1,176 @@
+
+rust.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.rust_checked:
+
+0000000000000000 <rust_checked>:
+   0:	31 c0                	xor    eax,eax
+   2:	49 89 fa             	mov    r10,rdi
+   5:	4d 29 ca             	sub    r10,r9
+   8:	76 59                	jbe    63 <rust_checked+0x63>
+   a:	48 83 ff ff          	cmp    rdi,0xffffffffffffffff
+   e:	74 53                	je     63 <rust_checked+0x63>
+  10:	4d 85 c9             	test   r9,r9
+  13:	74 4e                	je     63 <rust_checked+0x63>
+  15:	48 c7 c7 ff ff ff ff 	mov    rdi,0xffffffffffffffff
+  1c:	49 c7 c1 ff ff ff ff 	mov    r9,0xffffffffffffffff
+  23:	48 85 f6             	test   rsi,rsi
+  26:	74 07                	je     2f <rust_checked+0x2f>
+  28:	48 01 ce             	add    rsi,rcx
+  2b:	4c 0f 43 ce          	cmovae r9,rsi
+  2f:	48 85 d2             	test   rdx,rdx
+  32:	74 07                	je     3b <rust_checked+0x3b>
+  34:	4c 01 c2             	add    rdx,r8
+  37:	48 0f 43 fa          	cmovae rdi,rdx
+  3b:	49 39 f9             	cmp    r9,rdi
+  3e:	0f 92 c1             	setb   cl
+  41:	4d 39 d1             	cmp    r9,r10
+  44:	0f 96 c2             	setbe  dl
+  47:	b8 01 00 00 00       	mov    eax,0x1
+  4c:	84 d1                	test   cl,dl
+  4e:	75 13                	jne    63 <rust_checked+0x63>
+  50:	4c 39 cf             	cmp    rdi,r9
+  53:	0f 92 c0             	setb   al
+  56:	4c 39 d7             	cmp    rdi,r10
+  59:	0f 96 c1             	setbe  cl
+  5c:	20 c1                	and    cl,al
+  5e:	0f b6 c1             	movzx  eax,cl
+  61:	01 c0                	add    eax,eax
+  63:	c3                   	ret
+
+Disassembly of section .text.rust_mask:
+
+0000000000000000 <rust_mask>:
+   0:	48 89 f8             	mov    rax,rdi
+   3:	4c 29 c8             	sub    rax,r9
+   6:	45 31 c9             	xor    r9d,r9d
+   9:	48 39 f8             	cmp    rax,rdi
+   c:	49 0f 43 c1          	cmovae rax,r9
+  10:	48 83 ff ff          	cmp    rdi,0xffffffffffffffff
+  14:	49 0f 44 c1          	cmove  rax,r9
+  18:	48 01 ce             	add    rsi,rcx
+  1b:	4c 01 c2             	add    rdx,r8
+  1e:	48 39 ce             	cmp    rsi,rcx
+  21:	48 c7 c1 ff ff ff ff 	mov    rcx,0xffffffffffffffff
+  28:	48 0f 46 f1          	cmovbe rsi,rcx
+  2c:	4c 39 c2             	cmp    rdx,r8
+  2f:	48 0f 46 d1          	cmovbe rdx,rcx
+  33:	48 39 d6             	cmp    rsi,rdx
+  36:	0f 92 c1             	setb   cl
+  39:	48 39 c6             	cmp    rsi,rax
+  3c:	40 0f 96 c7          	setbe  dil
+  40:	40 20 cf             	and    dil,cl
+  43:	40 0f b6 cf          	movzx  ecx,dil
+  47:	48 39 f2             	cmp    rdx,rsi
+  4a:	40 0f 92 c6          	setb   sil
+  4e:	48 39 c2             	cmp    rdx,rax
+  51:	0f 96 c0             	setbe  al
+  54:	40 20 f0             	and    al,sil
+  57:	0f b6 c0             	movzx  eax,al
+  5a:	48 8d 04 41          	lea    rax,[rcx+rax*2]
+  5e:	c3                   	ret
+
+cpp.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.cpp_checked:
+
+0000000000000000 <cpp_checked>:
+   0:	48 89 f8             	mov    rax,rdi
+   3:	4d 85 c9             	test   r9,r9
+   6:	40 0f 94 c7          	sete   dil
+   a:	49 39 c1             	cmp    r9,rax
+   d:	41 0f 93 c2          	setae  r10b
+  11:	44 08 d7             	or     dil,r10b
+  14:	75 4a                	jne    60 <cpp_checked+0x60>
+  16:	48 83 f8 ff          	cmp    rax,0xffffffffffffffff
+  1a:	74 44                	je     60 <cpp_checked+0x60>
+  1c:	48 85 f6             	test   rsi,rsi
+  1f:	74 67                	je     88 <cpp_checked+0x88>
+  21:	48 01 f1             	add    rcx,rsi
+  24:	72 2d                	jb     53 <cpp_checked+0x53>
+  26:	4c 29 c8             	sub    rax,r9
+  29:	48 85 d2             	test   rdx,rdx
+  2c:	74 42                	je     70 <cpp_checked+0x70>
+  2e:	31 f6                	xor    esi,esi
+  30:	49 01 d0             	add    r8,rdx
+  33:	40 0f 92 c6          	setb   sil
+  37:	72 37                	jb     70 <cpp_checked+0x70>
+  39:	49 39 c8             	cmp    r8,rcx
+  3c:	74 24                	je     62 <cpp_checked+0x62>
+  3e:	4c 39 c1             	cmp    rcx,r8
+  41:	72 33                	jb     76 <cpp_checked+0x76>
+  43:	31 f6                	xor    esi,esi
+  45:	4c 39 c0             	cmp    rax,r8
+  48:	40 0f 93 c6          	setae  sil
+  4c:	48 01 f6             	add    rsi,rsi
+  4f:	48 89 f0             	mov    rax,rsi
+  52:	c3                   	ret
+  53:	48 85 d2             	test   rdx,rdx
+  56:	75 35                	jne    8d <cpp_checked+0x8d>
+  58:	0f 1f 84 00 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+  60:	31 f6                	xor    esi,esi
+  62:	48 89 f0             	mov    rax,rsi
+  65:	c3                   	ret
+  66:	66 2e 0f 1f 84 00 00 00 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+  70:	48 83 f9 ff          	cmp    rcx,0xffffffffffffffff
+  74:	74 ea                	je     60 <cpp_checked+0x60>
+  76:	31 f6                	xor    esi,esi
+  78:	48 39 c8             	cmp    rax,rcx
+  7b:	40 0f 93 c6          	setae  sil
+  7f:	48 89 f0             	mov    rax,rsi
+  82:	c3                   	ret
+  83:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+  88:	48 85 d2             	test   rdx,rdx
+  8b:	74 d5                	je     62 <cpp_checked+0x62>
+  8d:	31 f6                	xor    esi,esi
+  8f:	49 01 d0             	add    r8,rdx
+  92:	40 0f 92 c6          	setb   sil
+  96:	72 c8                	jb     60 <cpp_checked+0x60>
+  98:	4c 29 c8             	sub    rax,r9
+  9b:	49 83 f8 ff          	cmp    r8,0xffffffffffffffff
+  9f:	75 a2                	jne    43 <cpp_checked+0x43>
+  a1:	eb bf                	jmp    62 <cpp_checked+0x62>
+
+Disassembly of section .text.cpp_mask:
+
+0000000000000000 <cpp_mask>:
+   0:	49 89 fa             	mov    r10,rdi
+   3:	48 89 d0             	mov    rax,rdx
+   6:	4d 29 ca             	sub    r10,r9
+   9:	48 83 ff ff          	cmp    rdi,0xffffffffffffffff
+   d:	41 0f 95 c1          	setne  r9b
+  11:	31 d2                	xor    edx,edx
+  13:	49 39 fa             	cmp    r10,rdi
+  16:	0f 92 c2             	setb   dl
+  19:	48 01 ce             	add    rsi,rcx
+  1c:	4c 01 c0             	add    rax,r8
+  1f:	4c 21 ca             	and    rdx,r9
+  22:	48 f7 da             	neg    rdx
+  25:	4c 21 d2             	and    rdx,r10
+  28:	48 39 f1             	cmp    rcx,rsi
+  2b:	0f 93 c1             	setae  cl
+  2e:	0f b6 c9             	movzx  ecx,cl
+  31:	48 f7 d9             	neg    rcx
+  34:	48 09 f1             	or     rcx,rsi
+  37:	31 f6                	xor    esi,esi
+  39:	49 39 c0             	cmp    r8,rax
+  3c:	40 0f 93 c6          	setae  sil
+  40:	48 f7 de             	neg    rsi
+  43:	48 09 c6             	or     rsi,rax
+  46:	48 39 ce             	cmp    rsi,rcx
+  49:	40 0f 92 c7          	setb   dil
+  4d:	31 c0                	xor    eax,eax
+  4f:	48 39 f2             	cmp    rdx,rsi
+  52:	0f 93 c0             	setae  al
+  55:	48 21 f8             	and    rax,rdi
+  58:	48 01 c0             	add    rax,rax
+  5b:	48 39 f1             	cmp    rcx,rsi
+  5e:	40 0f 92 c6          	setb   sil
+  62:	48 39 ca             	cmp    rdx,rcx
+  65:	0f 93 c2             	setae  dl
+  68:	0f b6 d2             	movzx  edx,dl
+  6b:	48 21 f2             	and    rdx,rsi
+  6e:	48 09 d0             	or     rax,rdx
+  71:	c3                   	ret

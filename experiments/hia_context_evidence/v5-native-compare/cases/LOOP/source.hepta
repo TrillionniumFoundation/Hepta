@@ -1,0 +1,25 @@
+hia-asm.v2 hepta.hia.program.v9 loopmap
+exports(fold)
+fn next(x:u32) -> (u32) effects() entry(entry)
+block entry(*)
+  one:u32 = const 1
+  low:u32 = int.sub.wrap(x,one)
+  ret(low)
+end
+fn fold(n:u32) -> (u32) effects() entry(init)
+block init(*)
+  zero:u32 = const 0
+  jump loop(n,zero)
+block loop(i:u32,total:u32)
+  empty:u32 = const 0
+  done:bool = compare.eq(i,empty)
+  branch done finish(total) body(i,total)
+block body(k:u32,sum:u32)
+  smaller:u32 = call next(k)
+  add:u32 = int.add.wrap(sum,k)
+  take:bool = compare.lt(sum,add)
+  value:u32 = select(take,add,sum)
+  jump loop(smaller,value)
+block finish(answer:u32)
+  ret(answer)
+end

@@ -1,0 +1,8 @@
+#module app.entry use=lib.weighted(u64,u64,u64)->u64
+hia-asm.v2 hepta.hia.program.v8 app
+exports(entry)
+fn entry(x:u64,g:u64,b:u64) -> (u64) effects() entry(b0)
+block b0(*)
+  v:u64 = call use(x,g,b)
+  ret(v)
+end

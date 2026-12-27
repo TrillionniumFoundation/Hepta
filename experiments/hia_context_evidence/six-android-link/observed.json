@@ -1,0 +1,1146 @@
+{
+  "android_loader": false,
+  "archives": {
+    "6": "dd53a340bd6d4a4bedbc9639fcb6210c8b33e4e23002b41b43fa9d591d288820",
+    "7": "5cae8a11b3008d9e49522c40b817616fe76ae94f1233dac6d426e3de2c504939"
+  },
+  "backend": "android-arm64-scalar-object-hosted",
+  "builds_per_mode": 2,
+  "checker_sha256": {
+    "layout.py": "723a11b7521e0254e4605a89e9f3ccc711254bcd008c371b1440364ac584f429",
+    "model.py": "9a81a733c6663687f999a3fc0b93d655bd6072a170e2f01de69232a66c255527",
+    "probe.py": "50d0e8b060be3d06762b147f3c273ad39005d650f20acef652fa15c400bbe5bf",
+    "verify.py": "6bd9db8a5495c7f5dfd7ace58e34dbcb08be26e984303d958e231a0fc5feeadc"
+  },
+  "controls": {
+    "changed_body": "linked text",
+    "executable_missing": "permissions",
+    "executable_stack": "program headers",
+    "initial_slot": "initial GOT",
+    "lazy_binding": "dynamic tags or binding",
+    "linux_arm64_as_android": "unsupported",
+    "missing_weighted": "link refused",
+    "page_alignment": "PT_LOAD layout",
+    "probe_addend": "CALL26",
+    "short_relro": "RELRO coverage",
+    "slot_addend": "JUMP_SLOT",
+    "slot_address": "JUMP_SLOT",
+    "slot_symbol": "JUMP_SLOT",
+    "slot_type": "JUMP_SLOT",
+    "wrong_architecture": "ELF header",
+    "wrong_linked_bl": "CALL26 destination"
+  },
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "emulation": false,
+  "extra_local": [
+    "-Bsymbolic-functions"
+  ],
+  "files": 4608,
+  "hepta": "3a3ccca949ca6e4bf3a42240af62d63968a984bb",
+  "jni": false,
+  "layouts": {
+    "local": {
+      "bind_now": true,
+      "call_delta": 24,
+      "continuation": 17036,
+      "dynamic_relocations": 0,
+      "exports": {
+        "hia_probe": 17024,
+        "weighted": 17056
+      },
+      "file_bytes": 2176,
+      "file_sha256": "bcd5a4238f1f744b2def8d0586d1c9b981b26e1417927caf32a101f755f9e77c",
+      "load_flags": [
+        "R",
+        "RX",
+        "RW"
+      ],
+      "mode": "local",
+      "needed": [],
+      "pages": {
+        "4096": [
+          [
+            0,
+            4096
+          ],
+          [
+            16384,
+            20480
+          ],
+          [
+            32768,
+            49152
+          ]
+        ],
+        "16384": [
+          [
+            0,
+            16384
+          ],
+          [
+            16384,
+            32768
+          ],
+          [
+            32768,
+            49152
+          ]
+        ]
+      },
+      "relro_covers_rw": true,
+      "text_sha256": "c5cb49fdf4fdff464dcf717e70bdf0e2b45bf76656bd284edf63492552f3cef5"
+    },
+    "plt": {
+      "addend": 0,
+      "bind_now": true,
+      "call_delta": 232,
+      "continuation": 17052,
+      "dynamic_relocations": 1,
+      "exports": {
+        "hia_probe": 17040,
+        "weighted": 17072
+      },
+      "file_bytes": 2560,
+      "file_sha256": "831a9e266ac2fd925e44ce742e5aa5231e4bfc425258dfc44df7aafa39cb9f9e",
+      "initial_slot": 17248,
+      "jump_slot": 33928,
+      "load_flags": [
+        "R",
+        "RX",
+        "RW"
+      ],
+      "mode": "plt",
+      "needed": [],
+      "pages": {
+        "4096": [
+          [
+            0,
+            4096
+          ],
+          [
+            16384,
+            20480
+          ],
+          [
+            32768,
+            49152
+          ]
+        ],
+        "16384": [
+          [
+            0,
+            16384
+          ],
+          [
+            16384,
+            32768
+          ],
+          [
+            32768,
+            49152
+          ]
+        ]
+      },
+      "plt_disassembly": {
+        "0": "stp x16, x30, [sp, #-16]!",
+        "4": "adrp x16, #16384",
+        "8": "ldr x17, [x16, #1152]",
+        "12": "add x16, x16, #1152",
+        "16": "br x17",
+        "20": "nop",
+        "24": "nop",
+        "28": "nop",
+        "32": "adrp x16, #16384",
+        "36": "ldr x17, [x16, #1160]",
+        "40": "add x16, x16, #1160",
+        "44": "br x17"
+      },
+      "plt_entry": 17280,
+      "relocation_symbol": "weighted",
+      "relro_covers_rw": true,
+      "text_sha256": "e9b5feb84f9578eceab88106f3daee16e6a54e8aa1f782bf622f93bab7dcd0fb"
+    }
+  },
+  "link_flags": [
+    "-m",
+    "aarch64elf",
+    "-shared",
+    "--no-undefined",
+    "-z",
+    "max-page-size=16384",
+    "-z",
+    "common-page-size=16384",
+    "-z",
+    "noexecstack",
+    "-z",
+    "now",
+    "-z",
+    "relro",
+    "--hash-style=both",
+    "-soname",
+    "libcheck.so"
+  ],
+  "linked_proof": {
+    "controls": {
+      "bad_bl": "wrong BL target",
+      "below_sp": "outside active stack",
+      "clobber_x18": {
+        "cvc5": "sat",
+        "smt2_sha256": "9e151d32bb1ba87b199560b046a3cb296daea932a23199337d6a18e7af937dc5",
+        "z3": "sat"
+      },
+      "frame_write": "body touches frame record",
+      "slot_offset": {
+        "cvc5": "sat",
+        "smt2_sha256": "3cfebc22588ddd6ee8422d17a5f0374211afd7c245cf2e334d485e224166e843",
+        "z3": "sat"
+      },
+      "sub_to_add": {
+        "cvc5": "sat",
+        "smt2_sha256": "911672ea260fa546734c0d8698c3b6057c185a1477fd7ca9360aa71b9aa61fa9",
+        "z3": "sat"
+      },
+      "uninitialized": "uninitialized load",
+      "unresolved_slot": {
+        "cvc5": "sat",
+        "smt2_sha256": "02dbc575f53f0f337d847f0c3765bfd2bbc0105604883e7c1eb6d6cf59f3d643",
+        "z3": "sat"
+      },
+      "wrong_arg4": {
+        "cvc5": "sat",
+        "smt2_sha256": "8e002b8626c78ca7e87ad407c325055612f7e72856d61d0da098b2970a638f36",
+        "z3": "sat"
+      },
+      "wrong_page": {
+        "cvc5": "sat",
+        "smt2_sha256": "b1b2e67598b8afe06036332937d73e58c0c81d9a4894debd4c14300caf1b7c09",
+        "z3": "sat"
+      },
+      "wrong_return": {
+        "cvc5": "sat",
+        "smt2_sha256": "c9bc34707b9e933c3f1dc9562955faff35b705b10ad7448e48d874885cf9f9ee",
+        "z3": "sat"
+      }
+    },
+    "formula": {
+      "cvc5": "unsat",
+      "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+      "z3": "unsat"
+    },
+    "local": {
+      "disassembly": {
+        "0": "stp x29, x30, [sp, #-16]!",
+        "4": "mov x29, sp",
+        "8": "bl #24",
+        "12": "ldp x29, x30, [sp], #16",
+        "16": "ret",
+        "20": "udf #0",
+        "24": "udf #0",
+        "28": "udf #0",
+        "32": "stp x29, x30, [sp, #-16]!",
+        "36": "mov x29, sp",
+        "40": "sub sp, sp, #64",
+        "44": "mov x9, x0",
+        "48": "sub x16, x29, #8",
+        "52": "str x9, [x16]",
+        "56": "mov x9, x1",
+        "60": "sub x16, x29, #16",
+        "64": "str x9, [x16]",
+        "68": "mov x9, x2",
+        "72": "sub x16, x29, #24",
+        "76": "str x9, [x16]",
+        "80": "mov x9, x3",
+        "84": "sub x16, x29, #32",
+        "88": "str x9, [x16]",
+        "92": "sub x16, x29, #8",
+        "96": "ldr x9, [x16]",
+        "100": "sub x16, x29, #16",
+        "104": "ldr x10, [x16]",
+        "108": "mul x9, x9, x10",
+        "112": "sub x16, x29, #40",
+        "116": "str x9, [x16]",
+        "120": "sub x16, x29, #40",
+        "124": "ldr x9, [x16]",
+        "128": "sub x16, x29, #24",
+        "132": "ldr x10, [x16]",
+        "136": "adds x9, x9, x10",
+        "140": "sub x16, x29, #48",
+        "144": "str x9, [x16]",
+        "148": "sub x16, x29, #48",
+        "152": "ldr x9, [x16]",
+        "156": "sub x16, x29, #32",
+        "160": "ldr x10, [x16]",
+        "164": "subs x9, x9, x10",
+        "168": "sub x16, x29, #56",
+        "172": "str x9, [x16]",
+        "176": "sub x16, x29, #56",
+        "180": "ldr x0, [x16]",
+        "184": "mov sp, x29",
+        "188": "ldp x29, x30, [sp], #16",
+        "192": "ret"
+      },
+      "hia_probe": {
+        "obligations": {
+          "contract": {
+            "cvc5": "sat",
+            "smt2_sha256": "c85b24ca9345e66e7fd63bfcc083df736872a4a49c52ec4055a643545bf17f06",
+            "z3": "sat"
+          },
+          "control": {
+            "cvc5": "unsat",
+            "smt2_sha256": "33c7abf261155f0ea5fbd5c863d26d13960dad6b0f2dafb5401c5a230d2258c0",
+            "z3": "unsat"
+          },
+          "frames": {
+            "cvc5": "unsat",
+            "smt2_sha256": "68f5dc212f1aecdbbd86bce73ab53e3605fc7b4ec23dbdbccced479ecba1e902",
+            "z3": "unsat"
+          },
+          "preserved": {
+            "cvc5": "unsat",
+            "smt2_sha256": "787c0f96b5d0e1ebed65ecdd552f9d8b542b67818289a004ed4e9f731997dbd7",
+            "z3": "unsat"
+          },
+          "result": {
+            "cvc5": "unsat",
+            "smt2_sha256": "1a7e0b27ccd5aad73dec780ed784dd19fe05207444f5174310a07c6ac08b9386",
+            "z3": "unsat"
+          },
+          "stack": {
+            "cvc5": "unsat",
+            "smt2_sha256": "6eda4dd6b0fa2c9fa34506d32cb4acc50b8351c30702794ab66866df799135e3",
+            "z3": "unsat"
+          }
+        },
+        "trace": {
+          "got_reads": 0,
+          "instructions": 46,
+          "min_stack_access": -88,
+          "offsets": [
+            0,
+            4,
+            8,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76,
+            80,
+            84,
+            88,
+            92,
+            96,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            148,
+            152,
+            156,
+            160,
+            164,
+            168,
+            172,
+            176,
+            180,
+            184,
+            188,
+            192,
+            12,
+            16
+          ],
+          "stack_bytes": 96,
+          "stack_reads": 11,
+          "stack_writes": 11,
+          "word_accesses": [
+            [
+              0,
+              -16,
+              "W"
+            ],
+            [
+              0,
+              -8,
+              "W"
+            ],
+            [
+              32,
+              -32,
+              "W"
+            ],
+            [
+              32,
+              -24,
+              "W"
+            ],
+            [
+              52,
+              -40,
+              "W"
+            ],
+            [
+              64,
+              -48,
+              "W"
+            ],
+            [
+              76,
+              -56,
+              "W"
+            ],
+            [
+              88,
+              -64,
+              "W"
+            ],
+            [
+              96,
+              -40,
+              "R"
+            ],
+            [
+              104,
+              -48,
+              "R"
+            ],
+            [
+              116,
+              -72,
+              "W"
+            ],
+            [
+              124,
+              -72,
+              "R"
+            ],
+            [
+              132,
+              -56,
+              "R"
+            ],
+            [
+              144,
+              -80,
+              "W"
+            ],
+            [
+              152,
+              -80,
+              "R"
+            ],
+            [
+              160,
+              -64,
+              "R"
+            ],
+            [
+              172,
+              -88,
+              "W"
+            ],
+            [
+              180,
+              -88,
+              "R"
+            ],
+            [
+              188,
+              -32,
+              "R"
+            ],
+            [
+              188,
+              -24,
+              "R"
+            ],
+            [
+              12,
+              -16,
+              "R"
+            ],
+            [
+              12,
+              -8,
+              "R"
+            ]
+          ]
+        }
+      },
+      "weighted": {
+        "obligations": {
+          "contract": {
+            "cvc5": "sat",
+            "smt2_sha256": "6d45e7e30745fcbe4c767c99ce64db891d58440e543cc3dc5cf43965700e5f5a",
+            "z3": "sat"
+          },
+          "control": {
+            "cvc5": "unsat",
+            "smt2_sha256": "be8c1407cb1ae12a6b47db3c2ee5bea51dd6fb89677413915db8cdd1adc09b86",
+            "z3": "unsat"
+          },
+          "frames": {
+            "cvc5": "unsat",
+            "smt2_sha256": "d31b7598add9ec3ac6de6e001e7b64ccf5cd3f6c13b2db6a204d4d4f1a42c482",
+            "z3": "unsat"
+          },
+          "preserved": {
+            "cvc5": "unsat",
+            "smt2_sha256": "335b358dd787c372a5cdf49064267a3433b17d4901d81dc09d44a08552b9f4f8",
+            "z3": "unsat"
+          },
+          "result": {
+            "cvc5": "unsat",
+            "smt2_sha256": "5ac4c0dd8a7bf8fb987b275ab34a2af412f4fb4369909b58b3af30d5efbced44",
+            "z3": "unsat"
+          },
+          "stack": {
+            "cvc5": "unsat",
+            "smt2_sha256": "9b46bfeb986ef37dd8fda641cb0b75ca0bd82c52a09562d9aea147b5a1dd9bbb",
+            "z3": "unsat"
+          }
+        },
+        "trace": {
+          "got_reads": 0,
+          "instructions": 41,
+          "min_stack_access": -72,
+          "offsets": [
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76,
+            80,
+            84,
+            88,
+            92,
+            96,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            148,
+            152,
+            156,
+            160,
+            164,
+            168,
+            172,
+            176,
+            180,
+            184,
+            188,
+            192
+          ],
+          "stack_bytes": 80,
+          "stack_reads": 9,
+          "stack_writes": 9,
+          "word_accesses": [
+            [
+              32,
+              -16,
+              "W"
+            ],
+            [
+              32,
+              -8,
+              "W"
+            ],
+            [
+              52,
+              -24,
+              "W"
+            ],
+            [
+              64,
+              -32,
+              "W"
+            ],
+            [
+              76,
+              -40,
+              "W"
+            ],
+            [
+              88,
+              -48,
+              "W"
+            ],
+            [
+              96,
+              -24,
+              "R"
+            ],
+            [
+              104,
+              -32,
+              "R"
+            ],
+            [
+              116,
+              -56,
+              "W"
+            ],
+            [
+              124,
+              -56,
+              "R"
+            ],
+            [
+              132,
+              -40,
+              "R"
+            ],
+            [
+              144,
+              -64,
+              "W"
+            ],
+            [
+              152,
+              -64,
+              "R"
+            ],
+            [
+              160,
+              -48,
+              "R"
+            ],
+            [
+              172,
+              -72,
+              "W"
+            ],
+            [
+              180,
+              -72,
+              "R"
+            ],
+            [
+              188,
+              -16,
+              "R"
+            ],
+            [
+              188,
+              -8,
+              "R"
+            ]
+          ]
+        }
+      }
+    },
+    "plt": {
+      "disassembly": {
+        "0": "stp x29, x30, [sp, #-16]!",
+        "4": "mov x29, sp",
+        "8": "bl #232",
+        "12": "ldp x29, x30, [sp], #16",
+        "16": "ret",
+        "20": "udf #0",
+        "24": "udf #0",
+        "28": "udf #0",
+        "32": "stp x29, x30, [sp, #-16]!",
+        "36": "mov x29, sp",
+        "40": "sub sp, sp, #64",
+        "44": "mov x9, x0",
+        "48": "sub x16, x29, #8",
+        "52": "str x9, [x16]",
+        "56": "mov x9, x1",
+        "60": "sub x16, x29, #16",
+        "64": "str x9, [x16]",
+        "68": "mov x9, x2",
+        "72": "sub x16, x29, #24",
+        "76": "str x9, [x16]",
+        "80": "mov x9, x3",
+        "84": "sub x16, x29, #32",
+        "88": "str x9, [x16]",
+        "92": "sub x16, x29, #8",
+        "96": "ldr x9, [x16]",
+        "100": "sub x16, x29, #16",
+        "104": "ldr x10, [x16]",
+        "108": "mul x9, x9, x10",
+        "112": "sub x16, x29, #40",
+        "116": "str x9, [x16]",
+        "120": "sub x16, x29, #40",
+        "124": "ldr x9, [x16]",
+        "128": "sub x16, x29, #24",
+        "132": "ldr x10, [x16]",
+        "136": "adds x9, x9, x10",
+        "140": "sub x16, x29, #48",
+        "144": "str x9, [x16]",
+        "148": "sub x16, x29, #48",
+        "152": "ldr x9, [x16]",
+        "156": "sub x16, x29, #32",
+        "160": "ldr x10, [x16]",
+        "164": "subs x9, x9, x10",
+        "168": "sub x16, x29, #56",
+        "172": "str x9, [x16]",
+        "176": "sub x16, x29, #56",
+        "180": "ldr x0, [x16]",
+        "184": "mov sp, x29",
+        "188": "ldp x29, x30, [sp], #16",
+        "192": "ret"
+      },
+      "hia_probe": {
+        "obligations": {
+          "contract": {
+            "cvc5": "sat",
+            "smt2_sha256": "c85b24ca9345e66e7fd63bfcc083df736872a4a49c52ec4055a643545bf17f06",
+            "z3": "sat"
+          },
+          "control": {
+            "cvc5": "unsat",
+            "smt2_sha256": "fbbde334923f44665b92917c893c405afa56cba915ce3f89a126e12f990725ee",
+            "z3": "unsat"
+          },
+          "frames": {
+            "cvc5": "unsat",
+            "smt2_sha256": "c74e6c39cad27f0887c911cb98619ec193195dd61e73d314dc77b0a57c5a6f01",
+            "z3": "unsat"
+          },
+          "plt": {
+            "cvc5": "unsat",
+            "smt2_sha256": "45b40797394711519fd3fcdc4471f97f386551a0f5ad7c014a02531815a2d38f",
+            "z3": "unsat"
+          },
+          "preserved": {
+            "cvc5": "unsat",
+            "smt2_sha256": "787c0f96b5d0e1ebed65ecdd552f9d8b542b67818289a004ed4e9f731997dbd7",
+            "z3": "unsat"
+          },
+          "result": {
+            "cvc5": "unsat",
+            "smt2_sha256": "1a7e0b27ccd5aad73dec780ed784dd19fe05207444f5174310a07c6ac08b9386",
+            "z3": "unsat"
+          },
+          "stack": {
+            "cvc5": "unsat",
+            "smt2_sha256": "6eda4dd6b0fa2c9fa34506d32cb4acc50b8351c30702794ab66866df799135e3",
+            "z3": "unsat"
+          }
+        },
+        "trace": {
+          "got_reads": 1,
+          "instructions": 50,
+          "min_stack_access": -88,
+          "offsets": [
+            0,
+            4,
+            8,
+            240,
+            244,
+            248,
+            252,
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76,
+            80,
+            84,
+            88,
+            92,
+            96,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            148,
+            152,
+            156,
+            160,
+            164,
+            168,
+            172,
+            176,
+            180,
+            184,
+            188,
+            192,
+            12,
+            16
+          ],
+          "stack_bytes": 96,
+          "stack_reads": 11,
+          "stack_writes": 11,
+          "word_accesses": [
+            [
+              0,
+              -16,
+              "W"
+            ],
+            [
+              0,
+              -8,
+              "W"
+            ],
+            [
+              32,
+              -32,
+              "W"
+            ],
+            [
+              32,
+              -24,
+              "W"
+            ],
+            [
+              52,
+              -40,
+              "W"
+            ],
+            [
+              64,
+              -48,
+              "W"
+            ],
+            [
+              76,
+              -56,
+              "W"
+            ],
+            [
+              88,
+              -64,
+              "W"
+            ],
+            [
+              96,
+              -40,
+              "R"
+            ],
+            [
+              104,
+              -48,
+              "R"
+            ],
+            [
+              116,
+              -72,
+              "W"
+            ],
+            [
+              124,
+              -72,
+              "R"
+            ],
+            [
+              132,
+              -56,
+              "R"
+            ],
+            [
+              144,
+              -80,
+              "W"
+            ],
+            [
+              152,
+              -80,
+              "R"
+            ],
+            [
+              160,
+              -64,
+              "R"
+            ],
+            [
+              172,
+              -88,
+              "W"
+            ],
+            [
+              180,
+              -88,
+              "R"
+            ],
+            [
+              188,
+              -32,
+              "R"
+            ],
+            [
+              188,
+              -24,
+              "R"
+            ],
+            [
+              12,
+              -16,
+              "R"
+            ],
+            [
+              12,
+              -8,
+              "R"
+            ]
+          ]
+        }
+      },
+      "weighted": {
+        "obligations": {
+          "contract": {
+            "cvc5": "sat",
+            "smt2_sha256": "6d45e7e30745fcbe4c767c99ce64db891d58440e543cc3dc5cf43965700e5f5a",
+            "z3": "sat"
+          },
+          "control": {
+            "cvc5": "unsat",
+            "smt2_sha256": "be8c1407cb1ae12a6b47db3c2ee5bea51dd6fb89677413915db8cdd1adc09b86",
+            "z3": "unsat"
+          },
+          "frames": {
+            "cvc5": "unsat",
+            "smt2_sha256": "d31b7598add9ec3ac6de6e001e7b64ccf5cd3f6c13b2db6a204d4d4f1a42c482",
+            "z3": "unsat"
+          },
+          "preserved": {
+            "cvc5": "unsat",
+            "smt2_sha256": "335b358dd787c372a5cdf49064267a3433b17d4901d81dc09d44a08552b9f4f8",
+            "z3": "unsat"
+          },
+          "result": {
+            "cvc5": "unsat",
+            "smt2_sha256": "5ac4c0dd8a7bf8fb987b275ab34a2af412f4fb4369909b58b3af30d5efbced44",
+            "z3": "unsat"
+          },
+          "stack": {
+            "cvc5": "unsat",
+            "smt2_sha256": "9b46bfeb986ef37dd8fda641cb0b75ca0bd82c52a09562d9aea147b5a1dd9bbb",
+            "z3": "unsat"
+          }
+        },
+        "trace": {
+          "got_reads": 0,
+          "instructions": 41,
+          "min_stack_access": -72,
+          "offsets": [
+            32,
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            76,
+            80,
+            84,
+            88,
+            92,
+            96,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            148,
+            152,
+            156,
+            160,
+            164,
+            168,
+            172,
+            176,
+            180,
+            184,
+            188,
+            192
+          ],
+          "stack_bytes": 80,
+          "stack_reads": 9,
+          "stack_writes": 9,
+          "word_accesses": [
+            [
+              32,
+              -16,
+              "W"
+            ],
+            [
+              32,
+              -8,
+              "W"
+            ],
+            [
+              52,
+              -24,
+              "W"
+            ],
+            [
+              64,
+              -32,
+              "W"
+            ],
+            [
+              76,
+              -40,
+              "W"
+            ],
+            [
+              88,
+              -48,
+              "W"
+            ],
+            [
+              96,
+              -24,
+              "R"
+            ],
+            [
+              104,
+              -32,
+              "R"
+            ],
+            [
+              116,
+              -56,
+              "W"
+            ],
+            [
+              124,
+              -56,
+              "R"
+            ],
+            [
+              132,
+              -40,
+              "R"
+            ],
+            [
+              144,
+              -64,
+              "W"
+            ],
+            [
+              152,
+              -64,
+              "R"
+            ],
+            [
+              160,
+              -48,
+              "R"
+            ],
+            [
+              172,
+              -72,
+              "W"
+            ],
+            [
+              180,
+              -72,
+              "R"
+            ],
+            [
+              188,
+              -16,
+              "R"
+            ],
+            [
+              188,
+              -8,
+              "R"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "linker": "LLD 20.1.8",
+  "llvm": [
+    19,
+    1,
+    7
+  ],
+  "ndk": false,
+  "object_execution": false,
+  "object_proof": {
+    "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+    "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+    "results": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "status": "smt_validated_not_executed"
+  },
+  "object_relocations": 0,
+  "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+  "object_text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e",
+  "prior_sha256": "e58c21f868e8eb0c5d6955b649ce45f51bb80fb67cd0cdbc95ff918f96b6c0c8",
+  "probe_ir_sha256": "975f65d60ec459fda7b94022610da2b987a8de34ff73817c36fa30e0e4856f1b",
+  "probe_obj_sha256": "7a675c83f0a6ee536bc23c4b498eeb14b02210b0f0c791d8063e0fa41fe9813e",
+  "probe_relocation": {
+    "addend": 0,
+    "offset": 8,
+    "symbol": "weighted",
+    "type": "R_AARCH64_CALL26"
+  },
+  "probe_triple": "aarch64-linux-android21",
+  "pyelftools": "0.32",
+  "schema": "weighted-android-linked-v1",
+  "solvers": {
+    "cvc5": "1.3.1",
+    "z3": "4.15.4"
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "target": "aarch64-linux-android",
+  "tree": "98ce4d861bffe52626da7dd629cf62a9e09424e7"
+}

@@ -1,0 +1,1005 @@
+hia-asm.v2 hepta.hia.program.v9 native_link_loop
+# A single input contains exactly one canonical Linux x86-64 ET_REL object.
+# No host offsets, symbol indexes, patch values or caller addresses.
+fn link_loop(source:readbuf,work:mutbuf,out:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  input:usize = buffer.len(source)
+  scratch:usize = buffer.len(work)
+  output:usize = buffer.len(out)
+  minimum:usize = const 656
+  maximum:usize = const 3816
+  private:usize = const 4096
+  public:usize = const 2584
+  low:bool = compare.ge(input,minimum)
+  high:bool = compare.le(input,maximum)
+  fits:bool = bool.and(low,high)
+  a:bool = compare.eq(scratch,private)
+  b:bool = compare.eq(output,public)
+  pair:bool = bool.and(a,b)
+  shape:bool = bool.and(fits,pair)
+  size:u64 = int.cast(input) {"mode":"wrap"}
+  branch shape check(source,work,out,size) malformed()
+block malformed()
+  error:u32 = const 1
+  ret(error)
+block check(src:readbuf,tmp:mutbuf,dst:mutbuf,n:u64)
+  reset:u64 = call wipe(tmp)
+  status:u64 = call link_object(src,tmp,n)
+  zero:u64 = const 0
+  success:bool = compare.eq(status,zero)
+  branch success commit(tmp,dst) finish(tmp,status)
+block commit(area:mutbuf,target:mutbuf)
+  lengthpos:u64 = const 3840
+  length:u64 = call peek(area,lengthpos)
+  published:u64 = call publish_text(area,target,length)
+  jump finish(area,published)
+block finish(s:mutbuf,result:u64)
+  erased:u64 = call wipe(s)
+  code:u32 = int.cast(result) {"mode":"wrap"}
+  ret(code)
+end
+
+# Derive table position from the fixed seven-section suffix, never from an
+# untrusted offset. Only read candidate widths until all bounds are established.
+fn link_object(source:readbuf,work:mutbuf,total:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  suffix:u64 = const 448
+  table:u64 = int.sub.wrap(total,suffix)
+  t:u64 = const 96
+  r:u64 = const 160
+  y:u64 = const 224
+  l:u64 = const 232
+  s:u64 = const 288
+  shift:u64 = const 32
+  text:u64 = call relative(source,table,t)
+  relasz:u64 = call relative(source,table,r)
+  symlen:u64 = call relative(source,table,y)
+  linkinfo:u64 = call relative(source,table,l)
+  firstglobal:u64 = int.shr.checked(linkinfo,shift)
+  strsize:u64 = call relative(source,table,s)
+  count:u64 = call function_count(symlen)
+  valid:u64 = call layout_bounds(text,relasz,count,firstglobal,strsize)
+  nil:u64 = const 0
+  allowed:bool = compare.ne(valid,nil)
+  branch allowed layout(source,work,table,text,relasz,symlen,count,firstglobal,strsize,total) reject()
+block layout(src:readbuf,tmp:mutbuf,sh:u64,span:u64,rs:u64,ys:u64,n:u64,fg:u64,ss:u64,extent:u64)
+  header:u64 = const 64
+  textend:u64 = int.add.wrap(header,span)
+  rela:u64 = call align_word(textend)
+  sym:u64 = int.add.wrap(rela,rs)
+  strings:u64 = int.add.wrap(sym,ys)
+  labels:u64 = int.add.wrap(strings,ss)
+  namelen:u64 = const 60
+  note:u64 = int.add.wrap(labels,namelen)
+  actual:u64 = call align_word(note)
+  exact:bool = compare.eq(sh,actual)
+  branch exact fields(src,tmp,sh,span,rs,ys,n,fg,ss,extent,rela,sym,strings,labels,note,textend) reject()
+block reject()
+  bad:u64 = const 2
+  ret(bad)
+block fields(a:readbuf,b:mutbuf,h:u64,k:u64,rz:u64,yz:u64,m:u64,g:u64,sz:u64,len:u64,rel:u64,sy:u64,st:u64,shst:u64,end:u64,last:u64)
+  eh:u64 = call elf_header(b,h)
+  names:u64 = call section_names(b,shst)
+  sections:u64 = call elf_sections(b,h,k,sy,st,sz,shst,end,yz,g,rel,rz)
+  offset:u64 = const 24
+  at:u64 = int.add.wrap(sy,offset)
+  sectionword:u64 = const 281487861612544
+  sectionentry:u64 = call poke(b,at,sectionword)
+  fixed:u64 = call fixed_fields(a,b,last,rel,sy,shst,len)
+  clear:u64 = const 0
+  matches:bool = compare.ne(fixed,clear)
+  branch matches symbols(a,b,k,rel,rz,sy,st,sz,m,g) invalid()
+block invalid()
+  wrong:u64 = const 3
+  ret(wrong)
+block symbols(f:readbuf,w:mutbuf,bytes:u64,start:u64,relbytes:u64,tab:u64,str:u64,sl:u64,num:u64,first:u64)
+  verified:u64 = call check_symbols(f,tab,num,first,str,sl,bytes)
+  success:u64 = const 0
+  ok:bool = compare.eq(verified,success)
+  branch ok resolve(f,w,bytes,start,relbytes,tab,num,first) invalid_symbol()
+block invalid_symbol()
+  symbolerror:u64 = const 4
+  ret(symbolerror)
+block resolve(input:readbuf,state:mutbuf,length:u64,pos:u64,width:u64,symboltable:u64,entries:u64,global:u64)
+  copied:u64 = call copy_text(input,state,length)
+  cursor:u64 = const 3840
+  recorded:u64 = call poke(state,cursor,length)
+  code:u64 = call walk_functions(input,state,length,pos,width,symboltable,entries,global)
+  ret(code)
+end
+
+fn relative(source:readbuf,base:u64,offset:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  addr:u64 = int.add.wrap(base,offset)
+  word:u64 = call fetch(source,addr)
+  ret(word)
+end
+
+fn octet(src:readbuf,offset:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  at:usize = int.cast(offset) {"mode":"wrap"}
+  b:u8 = buffer.load(src,at)
+  n:u64 = int.cast(b) {"mode":"wrap"}
+  ret(n)
+end
+
+fn function_count(len:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  n1:u64 = const 72
+  n2:u64 = const 96
+  n3:u64 = const 120
+  n4:u64 = const 144
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  a:bool = compare.eq(len,n1)
+  b:bool = compare.eq(len,n2)
+  c:bool = compare.eq(len,n3)
+  d:bool = compare.eq(len,n4)
+  p:u64 = select(d,four,zero)
+  q:u64 = select(c,three,p)
+  r:u64 = select(b,two,q)
+  result:u64 = select(a,one,r)
+  ret(result)
+end
+
+fn layout_bounds(text:u64,relasz:u64,count:u64,fg:u64,strsize:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  stride:u64 = const 24
+  maxname:u64 = const 129
+  body:u64 = const 644
+  head:u64 = int.add.wrap(count,two)
+  low:bool = compare.ge(fg,two)
+  high:bool = compare.lt(fg,head)
+  exported:bool = bool.and(low,high)
+  max:u64 = int.mul.wrap(count,body)
+  nonzero:bool = compare.gt(text,zero)
+  bounded:bool = compare.le(text,max)
+  code:bool = bool.and(nonzero,bounded)
+  symbols:bool = bool.and(code,exported)
+  minimum:u64 = int.mul.wrap(count,two)
+  maximum:u64 = int.mul.wrap(count,maxname)
+  present:bool = compare.gt(strsize,minimum)
+  exactmax:u64 = int.add.wrap(maximum,one)
+  strings:bool = compare.le(strsize,exactmax)
+  names:bool = bool.and(present,strings)
+  r2:u64 = const 48
+  r3:u64 = const 72
+  none:bool = compare.eq(relasz,zero)
+  a:bool = compare.eq(relasz,stride)
+  b:bool = compare.eq(relasz,r2)
+  c:bool = compare.eq(relasz,r3)
+  ab:bool = bool.or(a,b)
+  cd:bool = bool.or(c,none)
+  whole:bool = bool.or(ab,cd)
+  capacity:u64 = int.mul.wrap(count,stride)
+  limited:bool = compare.lt(relasz,capacity)
+  records:bool = bool.and(whole,limited)
+  shapes:bool = bool.and(names,records)
+  safe:bool = bool.and(symbols,shapes)
+  result:u64 = select(safe,one,zero)
+  ret(result)
+end
+
+# Compare every fixed byte including text padding, null symbols and null section.
+fn fixed_fields(source:readbuf,work:mutbuf,textend:u64,rela:u64,sym:u64,labels:u64,total:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  head:u64 = const 64
+  local:u64 = const 48
+  end:u64 = int.add.wrap(sym,local)
+  a:u64 = call identical(source,work,zero,head)
+  b:u64 = call identical(source,work,textend,rela)
+  c:u64 = call identical(source,work,sym,end)
+  d:u64 = call identical(source,work,labels,total)
+  ab:u64 = bit.and(a,b)
+  cd:u64 = bit.and(c,d)
+  ok:u64 = bit.and(ab,cd)
+  ret(ok)
+end
+fn identical(source:readbuf,expected:mutbuf,first:u64,end:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  jump loop(source,expected,first,end)
+block loop(s:readbuf,w:mutbuf,i:u64,n:u64)
+  active:bool = compare.lt(i,n)
+  branch active test(s,w,i,n) yes()
+block test(src:readbuf,tmp:mutbuf,pos:u64,limit:u64)
+  at:usize = int.cast(pos) {"mode":"wrap"}
+  a:u8 = buffer.load(src,at)
+  b:u8 = buffer.load(tmp,at)
+  same:bool = compare.eq(a,b)
+  step:u64 = const 1
+  next:u64 = int.add.wrap(pos,step)
+  branch same loop(src,tmp,next,limit) no()
+block yes()
+  truevalue:u64 = const 1
+  ret(truevalue)
+block no()
+  falsevalue:u64 = const 0
+  ret(falsevalue)
+end
+
+# Function sections are not necessarily in symbol-table order.
+fn sympos(table:u64,index:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  stride:u64 = const 24
+  displacement:u64 = int.mul.wrap(index,stride)
+  at:u64 = int.add.wrap(table,displacement)
+  ret(at)
+end
+
+fn check_symbols(source:readbuf,tab:u64,count:u64,firstglobal:u64,strings:u64,strsize:u64,text:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  two:u64 = const 2
+  one:u64 = const 1
+  end:u64 = int.add.wrap(count,two)
+  jump loop(source,tab,firstglobal,strings,strsize,text,two,end,one)
+block loop(s:readbuf,t:u64,fg:u64,st:u64,sl:u64,n:u64,i:u64,limit:u64,sum:u64)
+  width:u64 = call symbol_valid(s,t,fg,st,sl,n,i)
+  zero:u64 = const 0
+  ok:bool = compare.ne(width,zero)
+  branch ok advance(s,t,fg,st,sl,n,i,limit,sum,width) reject()
+block advance(src:readbuf,y:u64,g:u64,a:u64,b:u64,size:u64,j:u64,last:u64,used:u64,m:u64)
+  step:u64 = const 1
+  next:u64 = int.add.wrap(j,step)
+  total:u64 = int.add.wrap(used,m)
+  more:bool = compare.lt(next,last)
+  branch more loop(src,y,g,a,b,size,next,last,total) complete(total,b)
+block complete(actual:u64,expected:u64)
+  exact:bool = compare.eq(actual,expected)
+  branch exact done() reject()
+block done()
+  success:u64 = const 0
+  ret(success)
+block reject()
+  failure:u64 = const 4
+  ret(failure)
+end
+
+fn symbol_valid(source:readbuf,table:u64,fg:u64,strings:u64,strsize:u64,text:u64,index:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  eight:u64 = const 8
+  sixteen:u64 = const 16
+  max:u64 = const 644
+  mask:u64 = const 4294967295
+  local:u64 = const 283682589900800
+  global:u64 = const 281552286121984
+  row:u64 = call sympos(table,index)
+  head:u64 = call fetch(source,row)
+  start:u64 = call relative(source,row,eight)
+  size:u64 = call relative(source,row,sixteen)
+  offset:u64 = bit.and(head,mask)
+  hidden:bool = compare.lt(index,fg)
+  expected:u64 = select(hidden,local,global)
+  meta:u64 = int.add.wrap(expected,offset)
+  exact:bool = compare.eq(meta,head)
+  named:bool = compare.gt(offset,zero)
+  inside:bool = compare.lt(offset,strsize)
+  name:bool = bool.and(named,inside)
+  nonempty:bool = compare.gt(size,zero)
+  bounded:bool = compare.le(size,max)
+  width:bool = bool.and(nonempty,bounded)
+  first:bool = compare.lt(start,text)
+  room:u64 = int.sub.wrap(text,start)
+  fits:bool = compare.le(size,room)
+  range:bool = bool.and(first,fits)
+  body:bool = bool.and(width,range)
+  properties:bool = bool.and(exact,name)
+  valid:bool = bool.and(properties,body)
+  branch valid check(source,table,fg,strings,strsize,index,offset) invalid()
+block check(src:readbuf,t:u64,g:u64,st:u64,n:u64,i:u64,pos:u64)
+  begin:u64 = int.add.wrap(st,pos)
+  end:u64 = int.add.wrap(st,n)
+  length:u64 = call name_width(src,begin,end)
+  none:u64 = const 0
+  ok:bool = compare.ne(length,none)
+  branch ok order(src,t,g,st,i,pos,length) invalid()
+block order(input:readbuf,sym:u64,public:u64,str:u64,id:u64,k:u64,m:u64)
+  checked:u64 = call name_order(input,sym,public,str,id,k)
+  nil:u64 = const 0
+  same:bool = compare.eq(checked,nil)
+  result:u64 = select(same,nil,m)
+  ret(result)
+block invalid()
+  bad:u64 = const 0
+  ret(bad)
+end
+
+fn name_width(source:readbuf,begin:u64,end:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  one:u64 = const 1
+  zero:u64 = const 0
+  previous:u64 = int.sub.wrap(begin,one)
+  byte:u64 = call octet(source,previous)
+  boundary:bool = compare.eq(byte,zero)
+  branch boundary loop(source,begin,end,zero) bad()
+block loop(s:readbuf,p:u64,limit:u64,i:u64)
+  maximum:u64 = const 128
+  fits:bool = compare.le(i,maximum)
+  active:bool = compare.lt(p,limit)
+  more:bool = bool.and(fits,active)
+  branch more check(s,p,limit,i) bad()
+block check(src:readbuf,pos:u64,last:u64,index:u64)
+  b:u64 = call octet(src,pos)
+  nil:u64 = const 0
+  done:bool = compare.eq(b,nil)
+  first:bool = compare.eq(index,nil)
+  branch done complete(index,first) letter(src,pos,last,index,b,first)
+block complete(count:u64,empty:bool)
+  step:u64 = const 1
+  answer:u64 = int.add.wrap(count,step)
+  branch empty bad() success(answer)
+block success(width:u64)
+  ret(width)
+block letter(input:readbuf,at:u64,n:u64,j:u64,x:u64,initial:bool)
+  a:u64 = const 65
+  z:u64 = const 90
+  lo:u64 = const 97
+  hi:u64 = const 122
+  score:u64 = const 95
+  d0:u64 = const 48
+  d9:u64 = const 57
+  g:bool = compare.ge(x,a)
+  h:bool = compare.le(x,z)
+  upper:bool = bool.and(g,h)
+  k:bool = compare.ge(x,lo)
+  l:bool = compare.le(x,hi)
+  lower:bool = bool.and(k,l)
+  under:bool = compare.eq(x,score)
+  basic:bool = bool.or(upper,lower)
+  symbol:bool = bool.or(basic,under)
+  r:bool = compare.ge(x,d0)
+  t:bool = compare.le(x,d9)
+  digit:bool = bool.and(r,t)
+  following:bool = bool.not(initial)
+  numeric:bool = bool.and(digit,following)
+  valid:bool = bool.or(symbol,numeric)
+  unit:u64 = const 1
+  next:u64 = int.add.wrap(at,unit)
+  after:u64 = int.add.wrap(j,unit)
+  branch valid loop(input,next,n,after) bad()
+block bad()
+  error:u64 = const 0
+  ret(error)
+end
+
+fn name_order(source:readbuf,table:u64,firstglobal:u64,strings:u64,index:u64,offset:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  start:u64 = const 2
+  jump loop(source,table,firstglobal,strings,index,offset,start)
+block loop(s:readbuf,t:u64,g:u64,st:u64,i:u64,p:u64,j:u64)
+  more:bool = compare.lt(j,i)
+  branch more pair(s,t,g,st,i,p,j) yes()
+block pair(src:readbuf,tab:u64,fg:u64,str:u64,id:u64,current:u64,k:u64)
+  row:u64 = call sympos(tab,k)
+  word:u64 = call fetch(src,row)
+  low:u64 = const 4294967295
+  prev:u64 = bit.and(word,low)
+  distinct:bool = compare.ne(prev,current)
+  firstlocal:bool = compare.lt(id,fg)
+  bothglobal:bool = compare.ge(k,fg)
+  group:bool = bool.or(firstlocal,bothglobal)
+  cross:bool = bool.not(group)
+  ordered:bool = compare.lt(prev,current)
+  sorted:bool = bool.or(cross,ordered)
+  left:u64 = int.add.wrap(str,prev)
+  right:u64 = int.add.wrap(str,current)
+  less:u64 = select(ordered,left,right)
+  greater:u64 = select(ordered,right,left)
+  matching:u64 = call name_less(src,less,greater)
+  nil:u64 = const 0
+  alphabetical:bool = compare.ne(matching,nil)
+  names:bool = bool.and(distinct,alphabetical)
+  ok:bool = bool.and(names,sorted)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(k,one)
+  branch ok loop(src,tab,fg,str,id,current,next) no()
+block yes()
+  value:u64 = const 1
+  ret(value)
+block no()
+  bad:u64 = const 0
+  ret(bad)
+end
+
+# Both names have been checked and terminate within 128 bytes.
+fn name_less(source:readbuf,left:u64,right:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  jump loop(source,left,right)
+block loop(s:readbuf,a:u64,b:u64)
+  x:u64 = call octet(s,a)
+  y:u64 = call octet(s,b)
+  zero:u64 = const 0
+  one:u64 = const 1
+  equal:bool = compare.eq(x,y)
+  nonzero:bool = compare.ne(x,zero)
+  more:bool = bool.and(equal,nonzero)
+  p:u64 = int.add.wrap(a,one)
+  q:u64 = int.add.wrap(b,one)
+  branch more loop(s,p,q) finish(x,y)
+block finish(c:u64,d:u64)
+  before:bool = compare.lt(c,d)
+  low:u64 = const 1
+  high:u64 = const 0
+  result:u64 = select(before,low,high)
+  ret(result)
+end
+
+# Traversal is by st_value, not by sorted symbol index. Each body has positive
+# length. Visiting exactly count consecutive ranges covers every record once.
+fn walk_functions(source:readbuf,work:mutbuf,length:u64,rela:u64,rs:u64,sym:u64,count:u64,fg:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  jump loop(source,work,length,rela,rs,sym,count,fg,zero,zero)
+block loop(s:readbuf,w:mutbuf,n:u64,r:u64,z:u64,y:u64,k:u64,g:u64,i:u64,at:u64)
+  size:u64 = call find_size(s,y,k,at)
+  nil:u64 = const 0
+  found:bool = compare.gt(size,nil)
+  branch found process(s,w,n,r,z,y,k,g,i,at,size) ranges()
+block process(src:readbuf,tmp:mutbuf,bytes:u64,pos:u64,total:u64,table:u64,num:u64,first:u64,j:u64,cursor:u64,width:u64)
+  status:u64 = call process_one(src,tmp,pos,total,table,first,cursor,width)
+  none:u64 = const 0
+  ok:bool = compare.eq(status,none)
+  step:u64 = const 1
+  next:u64 = int.add.wrap(j,step)
+  end:u64 = int.add.wrap(cursor,width)
+  branch ok advance(src,tmp,bytes,pos,total,table,num,first,next,end) reject(status)
+block reject(reason:u64)
+  ret(reason)
+block advance(input:readbuf,state:mutbuf,span:u64,rt:u64,rl:u64,sy:u64,m:u64,global:u64,index:u64,after:u64)
+  more:bool = compare.lt(index,m)
+  branch more loop(input,state,span,rt,rl,sy,m,global,index,after) complete(state,span,rl,after)
+block complete(area:mutbuf,wanted:u64,relbytes:u64,actual:u64)
+  cursorpos:u64 = const 3848
+  used:u64 = call peek(area,cursorpos)
+  exact:bool = compare.eq(wanted,actual)
+  branch exact remaining(used,relbytes) ranges()
+block remaining(a:u64,b:u64)
+  done:bool = compare.eq(a,b)
+  success:u64 = const 0
+  extra:u64 = const 7
+  code:u64 = select(done,success,extra)
+  ret(code)
+block ranges()
+  error:u64 = const 5
+  ret(error)
+end
+
+fn find_size(source:readbuf,table:u64,count:u64,start:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  two:u64 = const 2
+  limit:u64 = int.add.wrap(two,count)
+  jump loop(source,table,limit,start,two)
+block loop(s:readbuf,t:u64,n:u64,p:u64,i:u64)
+  row:u64 = call sympos(t,i)
+  value:u64 = const 8
+  pos:u64 = call relative(s,row,value)
+  here:bool = compare.eq(pos,p)
+  branch here found(s,row) advance(s,t,n,p,i)
+block found(input:readbuf,r:u64)
+  size:u64 = const 16
+  length:u64 = call relative(input,r,size)
+  ret(length)
+block advance(src:readbuf,tab:u64,total:u64,at:u64,index:u64)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(index,one)
+  more:bool = compare.lt(next,total)
+  branch more loop(src,tab,total,at,next) missing()
+block missing()
+  zero:u64 = const 0
+  ret(zero)
+end
+
+fn process_one(source:readbuf,work:mutbuf,rela:u64,rs:u64,sym:u64,fg:u64,start:u64,size:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  header:u64 = const 64
+  retbyte:u64 = const 195
+  one:u64 = const 1
+  base:u64 = int.add.wrap(header,start)
+  end:u64 = int.add.wrap(base,size)
+  final:u64 = int.sub.wrap(end,one)
+  closing:u64 = call octet(source,final)
+  complete:bool = compare.eq(closing,retbyte)
+  branch complete classify(source,work,rela,rs,sym,fg,start,size,base,final) invalid()
+block classify(s:readbuf,w:mutbuf,r:u64,k:u64,t:u64,g:u64,p:u64,n:u64,a:u64,b:u64)
+  marker:u64 = const 149717832
+  low:u64 = const 4294967295
+  word:u64 = call fetch(s,a)
+  prefix:u64 = bit.and(word,low)
+  wrapper:bool = compare.eq(prefix,marker)
+  branch wrapper callsite(s,w,r,k,t,g,p,n,a,word) leaf(s,a,b)
+block leaf(src:readbuf,from:u64,to:u64)
+  result:u64 = call verify_leaf(src,from,to)
+  ret(result)
+block callsite(input:readbuf,tmp:mutbuf,rows:u64,extent:u64,table:u64,first:u64,at:u64,bytes:u64,addr:u64,head:u64)
+  next:u64 = const 8
+  suffix:u64 = call relative(input,addr,next)
+  shape:u64 = call wrapper_valid(bytes,head,suffix)
+  none:u64 = const 0
+  correct:bool = compare.ne(shape,none)
+  branch correct apply(input,tmp,rows,extent,table,first,at,bytes) invalid()
+block apply(f:readbuf,h:mutbuf,tab:u64,num:u64,sy:u64,global:u64,cursor:u64,length:u64)
+  patched:u64 = call apply_record(f,h,tab,num,sy,global,cursor,length)
+  ret(patched)
+block invalid()
+  malformed:u64 = const 6
+  ret(malformed)
+end
+
+# A 14-byte plain call or a 21-byte call with an imm32. RET checked by caller.
+fn wrapper_valid(n:u64,head:u64,suffix:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  prefix:u64 = const 996582130504
+  short:u64 = const 14
+  long:u64 = const 21
+  mask:u64 = const 281474976710655
+  plain:u64 = const 214442424092672
+  biased:u64 = const 13871447529771714560
+  zero:u64 = const 0
+  one:u64 = const 1
+  compact:u64 = bit.and(suffix,mask)
+  first:bool = compare.eq(head,prefix)
+  a:bool = compare.eq(n,short)
+  b:bool = compare.eq(compact,plain)
+  c:bool = compare.eq(n,long)
+  d:bool = compare.eq(suffix,biased)
+  direct:bool = bool.and(a,b)
+  extended:bool = bool.and(c,d)
+  last:bool = bool.or(direct,extended)
+  valid:bool = bool.and(first,last)
+  result:u64 = select(valid,one,zero)
+  ret(result)
+end
+
+# Every relocation is consumed once in ascending source order. Do not read
+# the symbol record before checking the 32-bit r_info index against sh_info.
+fn apply_record(source:readbuf,work:mutbuf,rela:u64,rs:u64,sym:u64,fg:u64,start:u64,size:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  pos:u64 = const 3848
+  cursor:u64 = call peek(work,pos)
+  available:bool = compare.lt(cursor,rs)
+  branch available read(source,work,rela,sym,fg,start,size,cursor) invalid()
+block read(s:readbuf,w:mutbuf,r:u64,t:u64,g:u64,p:u64,n:u64,i:u64)
+  row:u64 = int.add.wrap(r,i)
+  a:u64 = const 8
+  b:u64 = const 16
+  slot:u64 = call fetch(s,row)
+  info:u64 = call relative(s,row,a)
+  addend:u64 = call relative(s,row,b)
+  index:u64 = call valid_rela(p,g,slot,info,addend)
+  none:u64 = const 0
+  valid:bool = compare.ne(index,none)
+  branch valid resolve(s,w,t,p,n,i,slot,index) invalid()
+block invalid()
+  failure:u64 = const 7
+  ret(failure)
+block resolve(src:readbuf,tmp:mutbuf,table:u64,from:u64,bytes:u64,ord:u64,place:u64,id:u64)
+  record:u64 = call sympos(table,id)
+  off:u64 = const 8
+  target:u64 = call relative(src,record,off)
+  end:u64 = int.add.wrap(from,bytes)
+  forward:bool = compare.ge(target,end)
+  branch forward write(tmp,ord,place,target) backward()
+block backward()
+  rejected:u64 = const 8
+  ret(rejected)
+block write(area:mutbuf,q:u64,operand:u64,destination:u64)
+  patched:u64 = call patch(area,operand,destination)
+  advance:u64 = const 24
+  field:u64 = const 3848
+  next:u64 = int.add.wrap(q,advance)
+  status:u64 = call poke(area,field,next)
+  ret(status)
+end
+
+fn valid_rela(start:u64,firstglobal:u64,slot:u64,info:u64,addend:u64) -> (u64) effects(trap) entry(entry)
+block entry(*)
+  five:u64 = const 5
+  local:u64 = const 2
+  kind:u64 = const 4
+  bias:u64 = const 18446744073709551612
+  low:u64 = const 4294967295
+  high:u64 = const 32
+  zero:u64 = const 0
+  pos:u64 = int.add.wrap(start,five)
+  typ:u64 = bit.and(info,low)
+  idx:u64 = int.shr.checked(info,high)
+  located:bool = compare.eq(pos,slot)
+  plt:bool = compare.eq(typ,kind)
+  lower:bool = compare.ge(idx,local)
+  upper:bool = compare.lt(idx,firstglobal)
+  negative:bool = compare.eq(addend,bias)
+  index:bool = bool.and(lower,upper)
+  one:bool = bool.and(located,plt)
+  both:bool = bool.and(one,negative)
+  valid:bool = bool.and(index,both)
+  result:u64 = select(valid,idx,zero)
+  ret(result)
+end
+
+# S + A - P with A=-4. Only the low four bytes are replaced. The next four
+# bytes contain ADD RSP,8 and must survive the unaligned eight-byte store.
+fn patch(work:mutbuf,place:u64,symbol:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  text:u64 = const 64
+  bias:u64 = const 4
+  low:u64 = const 4294967295
+  high:u64 = const 18446744069414584320
+  pos:u64 = int.add.wrap(text,place)
+  after:u64 = int.add.wrap(place,bias)
+  delta:u64 = int.sub.wrap(symbol,after)
+  replacement:u64 = bit.and(delta,low)
+  prior:u64 = call peek(work,pos)
+  preserved:u64 = bit.and(prior,high)
+  updated:u64 = bit.or(preserved,replacement)
+  result:u64 = call poke(work,pos,updated)
+  ret(result)
+end
+
+# The leaf profile has no branch, memory access or implicit calls. Decode
+# opcode widths before advancing, so an immediate may safely contain E8 or C3.
+fn verify_leaf(source:readbuf,first:u64,last:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  present:bool = compare.lt(first,last)
+  branch present loop(source,first,last) invalid()
+block loop(s:readbuf,i:u64,n:u64)
+  width:u64 = call leaf_width(s,i)
+  remaining:u64 = int.sub.wrap(n,i)
+  zero:u64 = const 0
+  positive:bool = compare.ne(width,zero)
+  fits:bool = compare.le(width,remaining)
+  valid:bool = bool.and(positive,fits)
+  next:u64 = int.add.wrap(i,width)
+  branch valid advance(s,next,n) invalid()
+block advance(input:readbuf,after:u64,end:u64)
+  more:bool = compare.lt(after,end)
+  branch more loop(input,after,end) complete()
+block complete()
+  success:u64 = const 0
+  ret(success)
+block invalid()
+  error:u64 = const 6
+  ret(error)
+end
+
+fn volatile_reg(code:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  six:u64 = const 6
+  last:u64 = const 11
+  low:bool = compare.le(code,two)
+  begin:bool = compare.ge(code,six)
+  end:bool = compare.le(code,last)
+  upper:bool = bool.and(begin,end)
+  allowed:bool = bool.or(low,upper)
+  answer:u64 = select(allowed,one,zero)
+  ret(answer)
+end
+
+fn mov_width(opcode:u64,extension:u64,length:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  low:u64 = const 184
+  high:u64 = const 191
+  zero:u64 = const 0
+  first:bool = compare.ge(opcode,low)
+  last:bool = compare.le(opcode,high)
+  mov:bool = bool.and(first,last)
+  bits:u64 = int.sub.wrap(opcode,low)
+  register:u64 = int.add.wrap(bits,extension)
+  mask:u64 = call volatile_reg(register)
+  valid:bool = compare.ne(mask,zero)
+  matched:bool = bool.and(mov,valid)
+  width:u64 = select(matched,length,zero)
+  ret(width)
+end
+
+fn leaf_width(source:readbuf,at:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  zero:u64 = const 0
+  five:u64 = const 5
+  six:u64 = const 6
+  eight:u64 = const 8
+  ten:u64 = const 10
+  bp:u64 = int.add.wrap(at,one)
+  cp:u64 = int.add.wrap(at,two)
+  dp:u64 = int.add.wrap(at,three)
+  a:u64 = call octet(source,at)
+  b:u64 = call octet(source,bp)
+  c:u64 = call octet(source,cp)
+  d:u64 = call octet(source,dp)
+  narrow:u64 = call mov_width(a,zero,five)
+  ext32:u64 = call mov_width(b,eight,six)
+  wide0:u64 = call mov_width(b,zero,ten)
+  wide1:u64 = call mov_width(b,eight,ten)
+  prefix32:u64 = const 65
+  prefix64:u64 = const 72
+  extended:u64 = const 73
+  narrowext:bool = compare.eq(a,prefix32)
+  wide:bool = compare.eq(a,prefix64)
+  wideext:bool = compare.eq(a,extended)
+  high:u64 = select(wideext,wide1,zero)
+  mov64:u64 = select(wide,wide0,high)
+  other:u64 = select(narrowext,ext32,mov64)
+  simple:u64 = bit.or(narrow,other)
+  known:bool = compare.ne(simple,zero)
+  branch known done(simple) alu(a,b,c,d)
+block done(bytes:u64)
+  ret(bytes)
+block alu(prefix:u64,op:u64,third:u64,fourth:u64)
+  width:u64 = call alu_width(prefix,op,third,fourth)
+  ret(width)
+end
+
+fn alu_width(rex:u64,op:u64,c:u64,d:u64) -> (u64) effects(trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  seven:u64 = const 7
+  eight:u64 = const 8
+  fifteen:u64 = const 15
+  minus:u64 = const 41
+  mask:u64 = const 250
+  base:u64 = const 72
+  move:u64 = const 137
+  imul:u64 = const 175
+  short:u64 = const 131
+  long:u64 = const 129
+  regmode:u64 = const 192
+  pattern:u64 = bit.and(rex,mask)
+  validrex:bool = compare.eq(pattern,base)
+  escaped:bool = compare.eq(op,fifteen)
+  suffix:bool = compare.eq(c,imul)
+  multiply:bool = bool.and(escaped,suffix)
+  modrm:u64 = select(multiply,d,c)
+  direct:bool = compare.ge(modrm,regmode)
+  highb:u64 = bit.and(rex,one)
+  highr:u64 = bit.and(rex,four)
+  b:u64 = int.mul.wrap(highb,eight)
+  r:u64 = int.add.wrap(highr,highr)
+  lowrm:u64 = bit.and(modrm,seven)
+  shifted:u64 = int.shr.checked(modrm,three)
+  lowreg:u64 = bit.and(shifted,seven)
+  rm:u64 = int.add.wrap(lowrm,b)
+  reg:u64 = int.add.wrap(lowreg,r)
+  validrm:u64 = call volatile_reg(rm)
+  validreg:u64 = call volatile_reg(reg)
+  primary:bool = compare.ne(validrm,zero)
+  secondary:bool = compare.ne(validreg,zero)
+  both:bool = bool.and(primary,secondary)
+  add:bool = compare.eq(op,one)
+  sub:bool = compare.eq(op,minus)
+  copy:bool = compare.eq(op,move)
+  arithmetic:bool = bool.or(add,sub)
+  regular:bool = bool.or(arithmetic,copy)
+  rr:bool = bool.or(regular,multiply)
+  binary:bool = bool.and(rr,both)
+  plus:bool = compare.eq(reg,zero)
+  subtract:bool = compare.eq(reg,five)
+  group:bool = bool.or(plus,subtract)
+  small:bool = compare.eq(op,short)
+  large:bool = compare.eq(op,long)
+  form:bool = bool.or(small,large)
+  imm:bool = bool.and(form,group)
+  literal:bool = bool.and(imm,primary)
+  binarywidth:u64 = select(multiply,four,three)
+  immwidth:u64 = select(small,four,seven)
+  fallback:u64 = select(literal,immwidth,zero)
+  length:u64 = select(binary,binarywidth,fallback)
+  shape:bool = bool.and(validrex,direct)
+  result:u64 = select(shape,length,zero)
+  ret(result)
+end
+
+fn copy_text(source:readbuf,work:mutbuf,length:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  start:u64 = const 64
+  end:u64 = int.add.wrap(start,length)
+  jump loop(source,work,start,end)
+block loop(s:readbuf,w:mutbuf,i:u64,n:u64)
+  at:usize = int.cast(i) {"mode":"wrap"}
+  byte:u8 = buffer.load(s,at)
+  _ = buffer.store(w,at,byte)
+  step:u64 = const 1
+  next:u64 = int.add.wrap(i,step)
+  more:bool = compare.lt(next,n)
+  branch more loop(s,w,next,n) done()
+block done()
+  ok:u64 = const 0
+  ret(ok)
+end
+
+fn publish_text(work:mutbuf,out:mutbuf,size:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  start:u64 = const 0
+  jump loop(work,out,size,start)
+block loop(w:mutbuf,d:mutbuf,n:u64,i:u64)
+  body:u64 = const 64
+  prefix:u64 = const 8
+  from:u64 = int.add.wrap(body,i)
+  to:u64 = int.add.wrap(prefix,i)
+  a:usize = int.cast(from) {"mode":"wrap"}
+  b:usize = int.cast(to) {"mode":"wrap"}
+  byte:u8 = buffer.load(w,a)
+  _ = buffer.store(d,b,byte)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(i,one)
+  more:bool = compare.lt(next,n)
+  branch more loop(w,d,n,next) commit(d,n)
+block commit(dst:mutbuf,count:u64)
+  header:u64 = const 0
+  result:u64 = call poke(dst,header,count)
+  ret(result)
+end
+
+# Reuse the prior HIA header and section encoders solely as canonical validators.
+fn align_word(offset:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  bump:u64 = const 7
+  mask:u64 = const 18446744073709551608
+  biased:u64 = int.add.wrap(offset,bump)
+  rounded:u64 = bit.and(biased,mask)
+  ret(rounded)
+end
+
+fn elf_header(work:mutbuf,shoff:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  a:u64 = const 0
+  b:u64 = const 16
+  c:u64 = const 40
+  d:u64 = const 48
+  e:u64 = const 56
+  # 7f 45 4c 46, ELFCLASS64, ELFDATA2LSB, EV_CURRENT, SysV
+  ident:u64 = const 282584257676671
+  # ET_REL, EM_X86_64, EV_CURRENT
+  kind:u64 = const 4299030529
+  # e_flags=0, e_ehsize=64, e_phentsize=0
+  header:u64 = const 274877906944
+  # e_phnum=0, e_shentsize=64, e_shnum=7, e_shstrndx=5
+  sections:u64 = const 1407404952518656
+  w0:u64 = call poke(work,a,ident)
+  w1:u64 = call poke(work,b,kind)
+  w2:u64 = call poke(work,c,shoff)
+  w3:u64 = call poke(work,d,header)
+  w4:u64 = call poke(work,e,sections)
+  ret(w4)
+end
+
+fn section_names(work:mutbuf,table:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  step:u64 = const 8
+  a:u64 = const 3314777386191695360
+  b:u64 = const 8675467999750940018
+  c:u64 = const 7022358087368310900
+  d:u64 = const 7022363563451613282
+  e:u64 = const 8247343710068408418
+  f:u64 = const 8390045774668521844
+  g:u64 = const 8391100375130123877
+  h:u64 = const 7037793
+  p1:u64 = int.add.wrap(table,step)
+  p2:u64 = int.add.wrap(p1,step)
+  p3:u64 = int.add.wrap(p2,step)
+  p4:u64 = int.add.wrap(p3,step)
+  p5:u64 = int.add.wrap(p4,step)
+  p6:u64 = int.add.wrap(p5,step)
+  p7:u64 = int.add.wrap(p6,step)
+  w0:u64 = call poke(work,table,a)
+  w1:u64 = call poke(work,p1,b)
+  w2:u64 = call poke(work,p2,c)
+  w3:u64 = call poke(work,p3,d)
+  w4:u64 = call poke(work,p4,e)
+  w5:u64 = call poke(work,p5,f)
+  w6:u64 = call poke(work,p6,g)
+  w7:u64 = call poke(work,p7,h)
+  ret(w7)
+end
+
+fn section(work:mutbuf,base:u64,head:u64,flags:u64,offset:u64,length:u64,linkinfo:u64,alignment:u64,entrysize:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  word:u64 = const 8
+  f:u64 = int.add.wrap(base,word)
+  addr:u64 = int.add.wrap(f,word)
+  off:u64 = int.add.wrap(addr,word)
+  size:u64 = int.add.wrap(off,word)
+  li:u64 = int.add.wrap(size,word)
+  a:u64 = int.add.wrap(li,word)
+  e:u64 = int.add.wrap(a,word)
+  w0:u64 = call poke(work,base,head)
+  w1:u64 = call poke(work,f,flags)
+  w2:u64 = call poke(work,off,offset)
+  w3:u64 = call poke(work,size,length)
+  w4:u64 = call poke(work,li,linkinfo)
+  w5:u64 = call poke(work,a,alignment)
+  w6:u64 = call poke(work,e,entrysize)
+  ret(w6)
+end
+
+fn elf_sections(w:mutbuf,table:u64,text:u64,sym:u64,strings:u64,strsize:u64,labels:u64,note:u64,symlen:u64,firstglobal:u64,rela:u64,relasz:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  access:u64 = const 6
+  word:u64 = const 8
+  align:u64 = const 16
+  record:u64 = const 24
+  labelslen:u64 = const 60
+  header:u64 = const 64
+  textkind:u64 = const 4294967297
+  relakind:u64 = const 17179869191
+  symkind:u64 = const 8589934610
+  strkind:u64 = const 12884901914
+  labelkind:u64 = const 12884901922
+  notekind:u64 = const 4294967340
+  relalink:u64 = const 4294967299
+  scale:u64 = const 4294967296
+  info:u64 = int.mul.wrap(firstglobal,scale)
+  link:u64 = const 4
+  symlink:u64 = int.add.wrap(info,link)
+  t:u64 = int.add.wrap(table,header)
+  r:u64 = int.add.wrap(t,header)
+  s:u64 = int.add.wrap(r,header)
+  st:u64 = int.add.wrap(s,header)
+  sh:u64 = int.add.wrap(st,header)
+  n:u64 = int.add.wrap(sh,header)
+  textrow:u64 = call section(w,t,textkind,access,header,text,zero,align,zero)
+  relarow:u64 = call section(w,r,relakind,zero,rela,relasz,relalink,word,record)
+  symrow:u64 = call section(w,s,symkind,zero,sym,symlen,symlink,word,record)
+  strrow:u64 = call section(w,st,strkind,zero,strings,strsize,zero,one,zero)
+  labelsrow:u64 = call section(w,sh,labelkind,zero,labels,labelslen,zero,one,zero)
+  noterow:u64 = call section(w,n,notekind,zero,note,zero,zero,one,zero)
+  ret(noterow)
+end
+
+fn wipe(area:mutbuf) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  start:u64 = const 0
+  jump loop(area,start)
+block loop(buf:mutbuf,i:u64)
+  at:usize = int.cast(i) {"mode":"wrap"}
+  zero:u64 = const 0
+  _ = buffer.store.u64.le(buf,at,zero)
+  step:u64 = const 8
+  total:u64 = const 4096
+  next:u64 = int.add.wrap(i,step)
+  more:bool = compare.lt(next,total)
+  branch more loop(buf,next) done()
+block done()
+  success:u64 = const 0
+  ret(success)
+end
+
+fn fetch(buf:readbuf,at:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  data:u64 = buffer.load.u64.le(buf,index)
+  ret(data)
+end
+
+fn peek(buf:mutbuf,at:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  data:u64 = buffer.load.u64.le(buf,index)
+  ret(data)
+end
+
+fn poke(buf:mutbuf,at:u64,value:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  _ = buffer.store.u64.le(buf,index,value)
+  zero:u64 = const 0
+  ret(zero)
+end
+

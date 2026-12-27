@@ -1,0 +1,36 @@
+{
+  "action": "apply",
+  "backend": "native",
+  "expected_core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "proposal": {
+    "after": "int.add.wrap",
+    "before": "int.add.warp",
+    "byte_end": 199,
+    "byte_start": 187,
+    "candidate": {
+      "backend": "native",
+      "core_schema": "hepta.hia.program.v8",
+      "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "exports": [
+        "weighted"
+      ],
+      "object_bytes": 1056,
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "source_map_nodes": 25,
+      "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+      "target": "x86_64-unknown-linux-gnu",
+      "text_bytes": 277,
+      "text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994"
+    },
+    "column": 15,
+    "end_column": 27,
+    "expected_core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+    "expected_source_sha256": "e7b3ed3caa698d4b2f2d403bf2b31ed4db82756294054383786c66659d48f6be",
+    "kind": "opcode",
+    "line": 5,
+    "reference_sha256": null
+  },
+  "source": "hia-asm.v2 hepta.hia.program.v8 weighted\nfn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x,gain)\n  total:u64 = int.add.warp(product,bias)\n  result:u64 = int.sub.wrap(total,charge)\n  ret(result)\nend\n",
+  "target": "x86_64-unknown-linux-gnu"
+}

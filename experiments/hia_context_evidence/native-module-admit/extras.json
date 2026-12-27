@@ -1,0 +1,515 @@
+{
+  "checkout": {
+    "file_inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "files": 4604,
+    "head": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d"
+  },
+  "controlled": true,
+  "driver_sha256": "a8f779f28445610055e3377e852be62edf498a7490e0200174a2512a9cc89c69",
+  "generated_target_invoked": false,
+  "host_relay": true,
+  "limits": {
+    "memory_bytes": 268435456,
+    "timeout_ms": 5000
+  },
+  "protocol_sha256": "2709f5a9fb2e425e61efb3466add3309b0f94f336593b744843d69ea4e015820",
+  "public_stage_input": false,
+  "records": [
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "e0df612d9b0dd2af531dc11b4d33010fb0ea2cf02051c95f41510b704db477af",
+          "214cdc43f7fc7db3a147cdce0ba0242b56033c160cb4358fc74d1790d22f09ee",
+          "4f3d2d7d3324551b20929ecda137a524bf74c15615e896f2001bd45ba7b4e70f",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "1e21080d6fe534a939d6d5f30a75d5b7f696e934e825e1675d08065c482ef7f7",
+          "4a3f80f3e944bb3b7a13f6c7339f73c338d157363ec3db14546104627c8bcbce"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "4889dbb0d69a75493e51bdb3df5dbd1f103cb386ba877745c699297dc140893f",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "214cdc43f7fc7db3a147cdce0ba0242b56033c160cb4358fc74d1790d22f09ee",
+          "4f3d2d7d3324551b20929ecda137a524bf74c15615e896f2001bd45ba7b4e70f",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "efe5fe839fe6b272e06a2206c408ee42244a78cccab7669c030618655d6919f0",
+          "d6fc8a6ab60966e222824b84f2c64462374873951dcbbf0534f9ecc58609db0a"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "3ff84d6aae983388466fbc6330ca76b7f2228a642e0b0a1885836009393bbd4f",
+        "termination_confirmed": true
+      },
+      "name": "one",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "ff5cd570dfa10b9b3116670c71b894aeacbf9684e30a627aa202feaac05430bc",
+        "workspace_sha256": "ee93ac38639195ffd09b4372e15eff7d0c9a88d3c0ce2661939d6af9db4403e2"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"s\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"s\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"square\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"square\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"square\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "46982c4ab49430e95980e279aab5e5161331d9c270f763b6ab5e3b42c8b260ad",
+          "51a24eb978fc87658813ca67bcf907a60746761902ec4c63345e0502a327c541",
+          "7d4271d11e036050821d2c3c6af894939ff51ea186f77647106b42565e2d8a93",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "677f428d733bd087ec49b16345d674e6d6ccf70a7357fea3355b909ad4544d75",
+          "7d14624f3c6f8dfefcd812a68c5cd8e8f82daf8a7426c2b55cacbe08d52d0100"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "bf493ddd88ff152704453b43bea4e9ba52ce3cca8893ee333ade15c193f93daf",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "51a24eb978fc87658813ca67bcf907a60746761902ec4c63345e0502a327c541",
+          "7d4271d11e036050821d2c3c6af894939ff51ea186f77647106b42565e2d8a93",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "35010c4a933b24e0c6c5e288f282b7387bdab5eab0cc7fea19e3df15ac97dc62",
+          "58c3add5a79dc4b958a6022f157be255bc15d5089a454cc0d610d5cdc38f8cf7"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "57bbd8b88f73fa9d8e074bd80c2513dadfbcb7cc2e02a851356fda772751412f",
+        "termination_confirmed": true
+      },
+      "name": "spread",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "6ba928a0e208deb5eade0359833993ac6ee045fe931673581cdbf20388a90c03",
+        "workspace_sha256": "be3d07126aec557790a5a00bb133fa2453ccfd84686280f2e1c71f8bf538b06a"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"u\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"g\",\"x\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"u\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"u\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"g\",\"x\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"u\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"diff\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"diff\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"diff\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "e84280e5a0320ee6a747d63a14b6e430eeaabe3dc2d119a279fc79fa554c18c5",
+          "59605d4974c1a154ec87d785143fea2fde924740bc457b6d0543808ba382a4a5",
+          "d4e8d386c191d1192f65fce4e07f4c3cb78e3056b9d4643edb728f36580d62fe",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "f7b5ae885bda256181860323e3735fb486f5867e2e41293c28f1b0bdc47a0d12",
+          "5df0f2be215b61a55632b9bbffb9fb06db4c9d0ab55b61404f70fc9528b7c47d"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "0a089e7f9c1230d885add3b3ae2a50606e635ad237ed72ba11c22706405f5dc5",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "59605d4974c1a154ec87d785143fea2fde924740bc457b6d0543808ba382a4a5",
+          "d4e8d386c191d1192f65fce4e07f4c3cb78e3056b9d4643edb728f36580d62fe",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "84bd7a5cca0f93692e3be45aaae9bc8b36e299751328e1710523104bc57d0a44",
+          "1deb8725f25b94fda904be24587da2c60aaa32918e395a799184f82cd309e18e"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fecc148c2ad27a1ca9f65ee7a0591885cc8d794f061fdaa9379bd9d409cd4829",
+        "termination_confirmed": true
+      },
+      "name": "weighted",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "ccd993143f95e09672fe28f4587eeeb7497f25c0382a30f0ca3de37871bfd6a4",
+        "workspace_sha256": "a9ebb5716602592c467defac118257f4716d6065be6e0f2eb4b840aaebeffc03"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\"],\"attrs\":{\"function\":\"f1\"}}],\"term\":{\"op\":\"ret\",\"values\":[\"v\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\"],\"attrs\":{\"function\":\"use\"}}],\"term\":{\"op\":\"ret\",\"values\":[\"v\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"weighted\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"weighted\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"weighted\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "93e391b26d8703df203702903dbcab0440785e87da374814ae516c71fcdefb9e",
+          "d17a358ffff56bdf38c813febdab30983307f3ffc81f541be439ea672cd97c22",
+          "c56bedd0b35ca68489c06d21c4a3909cd28a4f69157d9f501b97b643494f7490",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "f9c57bc46d41bbb78d946af13303ff491820ff3aeb5f0e92a91c8ae9c2226d72",
+          "6012db69d0a6e21720c50c459d89d4a05a3b28d153c1096ffb535fefb77022e8"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "fe116b350a535a9a0a8140a4d77035e7750c7d0ed9d352075b8732ac8d1359e4",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "d17a358ffff56bdf38c813febdab30983307f3ffc81f541be439ea672cd97c22",
+          "c56bedd0b35ca68489c06d21c4a3909cd28a4f69157d9f501b97b643494f7490",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "ad26ec2db3244454fe277a9145ef8ef837ad98388a2f521606bcfb4dd367c684",
+          "18d43b1cf6b33909c6a83a83bb6378a173772da2cfef9df276813b5018bd28cf"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "1db2c5a86cc7d69692ddf81c9ceaad94af16d880a39d0d59606dd036ae267bc1",
+        "termination_confirmed": true
+      },
+      "name": "pricing",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "3947b46efa3cfd902570000734e368689f888af3df180102df379a9ce61e9189",
+        "workspace_sha256": "f20183d72b480dcaaa73a88d7ca446f437f6eb330527cc78b574ff3a1e949d13"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\",\"c\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"k\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":7}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"k\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"c\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\",\"c\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"k\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":7}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"k\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"price\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"price\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"c\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"price\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "fe5f79a6c4a0b70a0cb5477dc0649d58f84a086ed2e62beeca5255df8bc493c1",
+          "b227ce465ae01ec7866929a7783280e307334f154af55628eb3623080b784e77",
+          "3b7fb1a4c842ae854477259589c83d0f8f2e14e99f9aa1c475feee4a584495a5",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "eaa834f6ad49de9be57f0420527d8e1808c426cd2c8753b8eb7095e4ac29e44a",
+          "a873cc75f8ddeb0fb0ce3ec71995943988606490d79d0579c1354c0439397ed2"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "164daf5a85cba8ca2daa503604802292624df15721e1642cd7df44cdced28de7",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "b227ce465ae01ec7866929a7783280e307334f154af55628eb3623080b784e77",
+          "3b7fb1a4c842ae854477259589c83d0f8f2e14e99f9aa1c475feee4a584495a5",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "7365289c1d3b6204e1bf200c0c5502ba44360f7b0582ce4a9c9b2bc3728acc70",
+          "28ad0a5fdea16951456a1c47c05638cec8fbdc577f2ebae09a8b32f810d61860"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "c4883fcab3c73147fc18f7d486ea8aa2102574f1dabed72f1cb5060d123ef194",
+        "termination_confirmed": true
+      },
+      "name": "six",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "33788fc23570357e60bde28a8bc83f61b410d2837557dcd8d267d22191bc1d79",
+        "workspace_sha256": "09d390f2b6eac305b5b04117d7d556ff8606e9d6c11ac75341eee449e78e92bf"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\",\"c\",\"d\",\"e\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"k\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":7}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"k\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}},{\"out\":[{\"name\":\"a\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"r\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"j\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"a\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"f\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"j\",\"c\"],\"attrs\":{}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"f\",\"d\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"s\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"c\"],\"attrs\":{}},{\"out\":[{\"name\":\"i\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"r\",\"d\"],\"attrs\":{}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"i\",\"e\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"s\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\",\"g\",\"b\",\"c\",\"d\",\"e\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"k\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":7}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"k\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"x\"],\"attrs\":{}},{\"out\":[{\"name\":\"a\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"r\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"j\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"a\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"f\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"j\",\"c\"],\"attrs\":{}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"f\",\"d\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"s\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"mix\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"mix\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"},{\"name\":\"g\",\"type\":\"u64\"},{\"name\":\"b\",\"type\":\"u64\"},{\"name\":\"c\",\"type\":\"u64\"},{\"name\":\"d\",\"type\":\"u64\"},{\"name\":\"e\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"p\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"x\",\"g\"],\"attrs\":{}},{\"out\":[{\"name\":\"t\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"p\",\"b\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"t\",\"c\"],\"attrs\":{}},{\"out\":[{\"name\":\"i\",\"type\":\"u64\"}],\"op\":\"int.mul.wrap\",\"args\":[\"r\",\"d\"],\"attrs\":{}},{\"out\":[{\"name\":\"s\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"i\",\"e\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"s\"]}}]}]},\"exports\":[\"mix\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "49265dc9040fc8b5791ef2dae0d31a82716ce1cdf9ccc452f7c59ebe8be57e16",
+          "b75f678fbd9cb1c6543f7fb3b5e01df5de8285e0e88cef629446ca72b12b6afd",
+          "c9f7e05c18d9b777eaa353d6151fe9b6291fd6e0082adba08cfd695152268186",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "9b7078a17b0deb9a6c0bc2bcfa47e67355477eb0b7390c223956c7cd8f9a5647",
+          "7e3dd6c66acb8a8de9d4df2e97e72b90cb9765aecef0d62139b81f1f5dae4390"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "59261074b5ec773adbc22add9db91d56ff2e15bf7727def3543b043975b8cd59",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "b75f678fbd9cb1c6543f7fb3b5e01df5de8285e0e88cef629446ca72b12b6afd",
+          "c9f7e05c18d9b777eaa353d6151fe9b6291fd6e0082adba08cfd695152268186",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "64e5b2df859506b35408724e96e6af3da7982a1751eddab67500e00f4c8af6cf",
+          "fbc5af890faf0c2bfd8aa8ae23ec23d2ee80d2673b395913366767fffbee7de4"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "96e7a4dac9a36c9fc544c4679f40cd10a22f193a8c2b8c389e62c276130ba29c",
+        "termination_confirmed": true
+      },
+      "name": "comments",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "065f2e500534201cbb58dbf9061c95b6738237ada7d1cfbe9c42c01969a24892",
+        "workspace_sha256": "601a0ffce6ff9ba2daa0c30e902b473bb3a48260d51200839e05d58d54f22a1b"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[],\"ops\":[{\"out\":[{\"name\":\"x\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":30}},{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"fee\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":23}},{\"out\":[{\"name\":\"paid\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"fee\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"paid\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":5}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[],\"ops\":[{\"out\":[{\"name\":\"x\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":30}},{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"use\"}},{\"out\":[{\"name\":\"fee\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":23}},{\"out\":[{\"name\":\"paid\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"fee\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"paid\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"use\",\"module\":\"lib\",\"symbol\":\"plus\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"plus\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":5}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"plus\"],\"imports\":[]}]}"
+    },
+    {
+      "gate": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "d78faf7fba53073b9052566d8842d0bce46062c2fa6badd0724381d846970381",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "fb9f6ef4b6f922528f8bae3db69129af51811a31f2cbff6d9b2d4ae59036ed4d",
+          "object_sha256": "65812790bf1662fc181eca880d85cd9c7b5d994691bde960593f50421b41d0ee"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "49265dc9040fc8b5791ef2dae0d31a82716ce1cdf9ccc452f7c59ebe8be57e16",
+          "271984ae04f09c2af234beaf922853cd4a4caed0901451b29d41de3a5c7ed757",
+          "47c19f32772d95b25b5b9142dd4ba319f524be36143151bfc99f6cf19cc2c465",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "9b7078a17b0deb9a6c0bc2bcfa47e67355477eb0b7390c223956c7cd8f9a5647",
+          "2ab1699387b4bf134255f39d7a118770dce5311443da9fbb433ac233a3f65bc4"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "c8c454bd84eceb15765d315cc2dd616f6710acb40b6f8e2fd65c54ed538fcdeb",
+        "termination_confirmed": true
+      },
+      "materialize": {
+        "abi_status": 0,
+        "build": {
+          "artifact_sha256": "b97d50e451d0a27853c48ca55d742331298fa786657d8c3569291b93f5484876",
+          "implementation_sha256": "b657c65daaf6932af8847853e0952514b5ea973421d827917ef54504b2f52e98",
+          "machine_text_sha256": "92c960e20c6134bcbd1d047f9f01a317647c84af674d36d87391970d547dd13b",
+          "object_sha256": "58afb2a8875b5323487cdda9dbc26bd07f3351a71bc0eff44570bbc443790c4d"
+        },
+        "execution_started": true,
+        "input_sha256": [
+          "271984ae04f09c2af234beaf922853cd4a4caed0901451b29d41de3a5c7ed757",
+          "47c19f32772d95b25b5b9142dd4ba319f524be36143151bfc99f6cf19cc2c465",
+          "add4fa3e6dbfb8723b21cfe7debadbed5d5f2ca1ab88c666470daed16afbe21a",
+          "f2932819449299a8ce5191335f2cb4f493b9f8db18ae510707433cef6c77c9db"
+        ],
+        "leader_termination_confirmed": true,
+        "output_sha256": [
+          "64e5b2df859506b35408724e96e6af3da7982a1751eddab67500e00f4c8af6cf",
+          "3cc776804d4e754e6bf7c0ae1761b2162fae084df12ca9f99173ed6ce45fe2cd"
+        ],
+        "returncode": 0,
+        "runner_source_unchanged": true,
+        "status": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "a32782c40260f22d4446a7de76723b8fe1c1d67fed4fac7c4db60dacffa6ed84",
+        "termination_confirmed": true
+      },
+      "name": "alias",
+      "verdict": {
+        "admitted": true,
+        "linked_core_sha256": "065f2e500534201cbb58dbf9061c95b6738237ada7d1cfbe9c42c01969a24892",
+        "workspace_sha256": "0a0df197850d4efc62fbb239829893023f46919c9917472c01c2466461e50ba7"
+      },
+      "whole_core": "{\"schema\":\"hepta.hia.program.v8\",\"module\":\"core_workspace\",\"exports\":[\"entry\"],\"functions\":[{\"name\":\"entry\",\"params\":[],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[],\"ops\":[{\"out\":[{\"name\":\"x\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":30}},{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"f1\"}},{\"out\":[{\"name\":\"fee\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":23}},{\"out\":[{\"name\":\"paid\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"fee\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"paid\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]},{\"name\":\"f1\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":5}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]}",
+      "workspace": "{\"schema\":\"hepta.hia.core-workspace.v1\",\"entry\":\"app\",\"modules\":[{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"app\",\"functions\":[{\"name\":\"entry\",\"params\":[],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[],\"ops\":[{\"out\":[{\"name\":\"x\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":30}},{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"call\",\"args\":[\"x\"],\"attrs\":{\"function\":\"reader_2\"}},{\"out\":[{\"name\":\"fee\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":23}},{\"out\":[{\"name\":\"paid\",\"type\":\"u64\"}],\"op\":\"int.sub.wrap\",\"args\":[\"v\",\"fee\"],\"attrs\":{}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"paid\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"entry\"],\"imports\":[{\"alias\":\"reader_2\",\"module\":\"lib\",\"symbol\":\"plus\"}]},{\"core\":{\"schema\":\"hepta.hia.program.v8\",\"module\":\"lib\",\"functions\":[{\"name\":\"plus\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"returns\":[\"u64\"],\"effects\":[],\"entry\":\"b0\",\"blocks\":[{\"id\":\"b0\",\"params\":[{\"name\":\"x\",\"type\":\"u64\"}],\"ops\":[{\"out\":[{\"name\":\"v\",\"type\":\"u64\"}],\"op\":\"const\",\"args\":[],\"attrs\":{\"value\":5}},{\"out\":[{\"name\":\"r\",\"type\":\"u64\"}],\"op\":\"int.add.wrap\",\"args\":[\"v\",\"x\"],\"attrs\":{}}],\"term\":{\"op\":\"ret\",\"values\":[\"r\"]}}]}]},\"exports\":[\"plus\"],\"imports\":[]}]}"
+    }
+  ],
+  "release_authority": false,
+  "runner": "52a975fe783e211b6602aee175d3a7db51aad5e59cb19a4189f69e22fa78a65f",
+  "schema": "hia.two-stage-admission.v1",
+  "scope": "extras",
+  "source_inventory": "ed140cc9e010c0d7c6628367947f09cbeefaa27ddbab5fb5ae19d7ed44553c1d",
+  "stages": [
+    {
+      "entry": "source_pair",
+      "functions": 161,
+      "nodes": 194312,
+      "owners": {
+        "assembly_core_frontend": {
+          "core": "04a3d85a3a0224ec41f7375bbb5adf49d8b04848d886a2a59258309201b6c4e7",
+          "functions": 38,
+          "nodes": 61187
+        },
+        "core_workspace_materialize": {
+          "core": "3ba56f50830990423586a6a3d4602fe725d53ee5ea70e9097f9ee915dec5f5c2",
+          "functions": 84,
+          "nodes": 99877
+        }
+      },
+      "sha256": "78faf0fc1f01fe50da6194a69f9a1a565610b89e2b9c6e7138fa5e64e63d8cb9",
+      "source_controller": "31dd5fb1d77362b1f114d8222af76004d540b6b14d4d51db54c5352afd806fed"
+    },
+    {
+      "entry": "gated_pair",
+      "functions": 211,
+      "nodes": 235861,
+      "owners": {
+        "core_admission": {
+          "core": "27d688bece6e02ac75d68480abb8ee1b577f0418b490d7052c5728ea15438103",
+          "functions": 76,
+          "nodes": 102478
+        }
+      },
+      "sha256": "686b32720480dcf5502df2a14a5b0d5127102fcf34b6cb9dda3991f752e408be",
+      "source_controller": "31dd5fb1d77362b1f114d8222af76004d540b6b14d4d51db54c5352afd806fed"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+hia-asm.v1 hepta.hia.program.v8 app
+exports(entry)
+fn entry(x:u64,g:u64,b:u64,c:u64,d:u64,e:u64) -> (u64) effects() entry(b0)
+block b0(x:u64,g:u64,b:u64,c:u64,d:u64,e:u64)
+  v:u64 = call(x,g,b,c,d,e) {"function":"use"}
+  k:u64 = const() {"value":7}
+  t:u64 = int.add.wrap(v,k)
+  r:u64 = int.sub.wrap(t,x)
+  a:u64 = int.add.wrap(r,g)
+  j:u64 = int.sub.wrap(a,b)
+  f:u64 = int.add.wrap(j,c)
+  s:u64 = int.add.wrap(f,d)
+  ret(s)
+end

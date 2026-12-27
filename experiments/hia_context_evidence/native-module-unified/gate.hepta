@@ -1,0 +1,81 @@
+hia-asm.v2 hepta.hia.program.v9 unified_scalar
+# Entered only after frame_pair has checked both expanded headers, declaration
+# and signature. Neither side's source is replaced when admission succeeds.
+fn authorize_frames(a:readbuf,b:readbuf,d:readbuf,out:mutbuf,proof:mutbuf,m:usize,q:usize,l:usize,s:usize,argc:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  result:u32 = call authorize(a,b,d,m,q,l,s)
+  zero:u32 = const 0
+  passed:bool = compare.eq(result,zero)
+  branch passed link(a,b,d,out,proof,m,q,l,s,argc) reject(result)
+block reject(error:u32)
+  ret(error)
+block link(left:readbuf,right:readbuf,decl:readbuf,target:mutbuf,report:mutbuf,n:usize,i:usize,j:usize,k:usize,c:usize)
+  code:u32 = call make_frames(left,right,decl,target,report,n,i,j,k,c)
+  ret(code)
+end
+
+fn authorize(a:readbuf,b:readbuf,d:readbuf,m:usize,q:usize,l:usize,s:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  cap:usize = const 16376
+  aux:usize = const 48
+  buf:buffer = buffer.new(cap)
+  state:buffer = buffer.new(aux)
+  o:mutbuf = borrow.mut(buf)
+  w:mutbuf = borrow.mut(state)
+  c1:u64 = int.cast(m) {"mode":"wrap"}
+  c2:u64 = int.cast(q) {"mode":"wrap"}
+  c3:u64 = int.cast(l) {"mode":"wrap"}
+  c4:u64 = int.cast(s) {"mode":"wrap"}
+  code:u32 = call joint_joined(a,b,d,o,w,c1,c2,c3,c4)
+  _ = loan.end(w)
+  _ = loan.end(o)
+  meta:readbuf = borrow.read(state)
+  zero:usize = const 0
+  n:u64 = buffer.load.u64.le(meta,zero)
+  _ = loan.end(meta)
+  _ = owner.drop(state)
+  src:readbuf = borrow.read(buf)
+  status:u32 = call validate_payload(src,n,code)
+  _ = loan.end(src)
+  _ = owner.drop(buf)
+  ret(status)
+end
+
+fn validate_payload(src:readbuf,n:u64,code:u32) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  zero:u32 = const 0
+  passed:bool = compare.eq(code,zero)
+  branch passed range(src,n) reject(code)
+block reject(error:u32)
+  ret(error)
+block range(json:readbuf,width:u64)
+  min:u64 = const 0
+  cap:u64 = const 16376
+  positive:bool = compare.gt(width,min)
+  bounded:bool = compare.le(width,cap)
+  ok:bool = bool.and(positive,bounded)
+  short:u32 = const 35
+  branch ok approve(json,width) reject(short)
+block approve(raw:readbuf,size:u64)
+  length:usize = int.cast(size) {"mode":"wrap"}
+  payload:buffer = buffer.new(length)
+  temp:mutbuf = borrow.mut(payload)
+  first:usize = const 0
+  _ = buffer.copy_range(temp,raw,first,first,length)
+  _ = loan.end(temp)
+  core:readbuf = borrow.read(payload)
+  nstate:usize = const 1933080
+  narena:usize = const 475024
+  state:buffer = buffer.new(nstate)
+  arena:buffer = buffer.new(narena)
+  s:mutbuf = borrow.mut(state)
+  a:mutbuf = borrow.mut(arena)
+  result:u32 = call admit_f0(core,s,a)
+  _ = loan.end(a)
+  _ = loan.end(s)
+  _ = owner.drop(arena)
+  _ = owner.drop(state)
+  _ = loan.end(core)
+  _ = owner.drop(payload)
+  ret(result)
+end

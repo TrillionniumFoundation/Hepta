@@ -1,0 +1,418 @@
+{
+  "clock_epoch": 1798286400,
+  "hardware": false,
+  "installed": false,
+  "negative": {
+    "aarch64-linux-android changed object": "package_digest",
+    "aarch64-linux-android changed signature": "signature",
+    "aarch64-linux-android implicit downgrade": "version_floor",
+    "aarch64-linux-android missing authorization": "permit_required",
+    "aarch64-linux-android missing independent proof": "second_solver",
+    "aarch64-linux-android missing stack check": "own_core",
+    "aarch64-linux-android old version rebound": "version_floor",
+    "aarch64-linux-android other OS": "target_or_version",
+    "aarch64-linux-android other platform permit": "permit_binding",
+    "aarch64-linux-android ported cvc5 proof": "second_solver",
+    "aarch64-linux-android ported proof": "proof_subject",
+    "aarch64-linux-android signed wrong arithmetic": "baseline_equivalence",
+    "aarch64-linux-android stale authorization": "rollback_time",
+    "aarch64-linux-android stale cursor": "stale",
+    "aarch64-linux-android stale release": "release_time",
+    "arm64-apple-ios16 changed object": "package_digest",
+    "arm64-apple-ios16 changed signature": "signature",
+    "arm64-apple-ios16 implicit downgrade": "version_floor",
+    "arm64-apple-ios16 missing authorization": "permit_required",
+    "arm64-apple-ios16 missing independent proof": "second_solver",
+    "arm64-apple-ios16 missing stack check": "own_core",
+    "arm64-apple-ios16 old version rebound": "version_floor",
+    "arm64-apple-ios16 other OS": "target_or_version",
+    "arm64-apple-ios16 other platform permit": "permit_binding",
+    "arm64-apple-ios16 ported cvc5 proof": "second_solver",
+    "arm64-apple-ios16 ported proof": "proof_subject",
+    "arm64-apple-ios16 signed wrong arithmetic": "baseline_equivalence",
+    "arm64-apple-ios16 stale authorization": "rollback_time",
+    "arm64-apple-ios16 stale cursor": "stale",
+    "arm64-apple-ios16 stale release": "release_time"
+  },
+  "negative_count": 30,
+  "network": false,
+  "proofs": {
+    "changed_v1_v2_word_offsets": [
+      60,
+      68,
+      76,
+      88,
+      96,
+      104,
+      124,
+      132
+    ],
+    "checker_sha256": "eee26bdbb00ac9a8c2e55806b9742ecc523e748de19426f86047e8fe333c9e06",
+    "cvc5": "1.3.1",
+    "hepta": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "payload_executed": false,
+    "results": {
+      "aarch64-linux-android": {
+        "1": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "equation": "(let ((_let_1 (bvsub (bvadd (bvmul x gain) bias) charge))) (distinct _let_1 _let_1))",
+            "result": "unsat",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "object_bytes": 856,
+          "own": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "package_sha256": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "text_bytes": 164,
+          "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+        },
+        "2": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "equation": "(let ((_let_1 (bvmul x gain))) (distinct (bvadd _let_1 (bvsub bias charge)) (bvsub (bvadd _let_1 bias) charge)))",
+            "result": "unsat",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "object_bytes": 856,
+          "own": {
+            "core_sha256": "30a1ec14d3ddeb26247b5d51413f06baff2151d14dc08abb75441c53b52e3080",
+            "object_sha256": "97c8df8ab81039cc799ac0f1512f23429cbce7854ae82f9f9c661bd45c5f2d27",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "229488cf0422307c3772ac270fcc2b080284dd127a91d17f2422127260a6c49c",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "package_sha256": "a7d3fbbe9d263f33ad32bf22a8d1e3c88d7ee56d88b24d62d499cf3309cb22b5",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "97c8df8ab81039cc799ac0f1512f23429cbce7854ae82f9f9c661bd45c5f2d27",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "229488cf0422307c3772ac270fcc2b080284dd127a91d17f2422127260a6c49c",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "text_bytes": 164,
+          "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+        },
+        "3": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "counterexample": {
+              "actual": "1",
+              "arguments": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "expected": "18446744073709551615"
+            },
+            "equation": "(let ((_let_1 (bvmul x gain))) (distinct (bvadd _let_1 (bvadd bias charge)) (bvsub (bvadd _let_1 bias) charge)))",
+            "result": "sat",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "object_bytes": 856,
+          "own": {
+            "core_sha256": "ce6a6d60ccef500eae282b77b328fb01f59f394e32d6a0102000b337bf0cce67",
+            "object_sha256": "e4c6a284b17fed3e0b0f7277e98960b436a92af8f73d5a28623efb49fbd565ea",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "88381d05b93761df4668ff28aa988ae528a2b6d80311ed92976b06ae4326739d",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "package_sha256": "e74e6c8ae3ba95cdf05deb41e1b9996f9249465aff98075d9208ddaaaed7a7dc",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "counterexample": {
+              "actual": "4294967296",
+              "arguments": [
+                0,
+                0,
+                0,
+                4294967296
+              ],
+              "expected": "18446744069414584320"
+            },
+            "object_sha256": "e4c6a284b17fed3e0b0f7277e98960b436a92af8f73d5a28623efb49fbd565ea",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "sat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "bd9d10afea0039ba7f712240c1ebbe6dc2988b78c442b6ad2803ae6f7f622e8a",
+            "status": "refuted",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "text_bytes": 164,
+          "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+        }
+      },
+      "arm64-apple-ios16": {
+        "1": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "equation": "(let ((_let_1 (bvsub (bvadd (bvmul x gain) bias) charge))) (distinct _let_1 _let_1))",
+            "result": "unsat",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "object_bytes": 515,
+          "own": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "package_sha256": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+          },
+          "text_bytes": 164,
+          "text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e"
+        },
+        "2": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "equation": "(let ((_let_1 (bvmul x gain))) (distinct (bvadd _let_1 (bvsub bias charge)) (bvsub (bvadd _let_1 bias) charge)))",
+            "result": "unsat",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "object_bytes": 515,
+          "own": {
+            "core_sha256": "30a1ec14d3ddeb26247b5d51413f06baff2151d14dc08abb75441c53b52e3080",
+            "object_sha256": "55dea0658308896b3649eaaccb54057008312ba76b76a101bf6dc65ba5533db3",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "229488cf0422307c3772ac270fcc2b080284dd127a91d17f2422127260a6c49c",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "package_sha256": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "object_sha256": "55dea0658308896b3649eaaccb54057008312ba76b76a101bf6dc65ba5533db3",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "229488cf0422307c3772ac270fcc2b080284dd127a91d17f2422127260a6c49c",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+          },
+          "text_bytes": 164,
+          "text_sha256": "2cc3af0d081e09b5381236695e7913b29a1ffc4af0826162e925317960f31a4f"
+        },
+        "3": {
+          "frame_bytes": 64,
+          "independent_cvc5": {
+            "counterexample": {
+              "actual": "1",
+              "arguments": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "expected": "18446744073709551615"
+            },
+            "equation": "(let ((_let_1 (bvmul x gain))) (distinct (bvadd _let_1 (bvadd bias charge)) (bvsub (bvadd _let_1 bias) charge)))",
+            "result": "sat",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "object_bytes": 515,
+          "own": {
+            "core_sha256": "ce6a6d60ccef500eae282b77b328fb01f59f394e32d6a0102000b337bf0cce67",
+            "object_sha256": "df5949e7dc09e5c79fa4d63c30faf04cfe73dee7d308a1ade49db2df536b7237",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "unsat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "88381d05b93761df4668ff28aa988ae528a2b6d80311ed92976b06ae4326739d",
+            "status": "smt_validated_not_executed",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "package_sha256": "38b9a431766aea4a092450fff431e8621ac78281565d88c32305cf53a8b52dc1",
+          "reference": {
+            "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+            "counterexample": {
+              "actual": "4294967296",
+              "arguments": [
+                0,
+                0,
+                0,
+                4294967296
+              ],
+              "expected": "18446744069414584320"
+            },
+            "object_sha256": "df5949e7dc09e5c79fa4d63c30faf04cfe73dee7d308a1ade49db2df536b7237",
+            "outcomes": {
+              "caller_precondition_is_satisfiable": "sat",
+              "complete_straight_line_returns_to_restored_lr": "unsat",
+              "full_x0_equals_zero_extended_core_result": "sat",
+              "integer_callee_state_and_sp_preserved": "unsat",
+              "stack_accesses_within_owned_initialized_frame": "unsat"
+            },
+            "query_bundle_sha256": "bd9d10afea0039ba7f712240c1ebbe6dc2988b78c442b6ad2803ae6f7f622e8a",
+            "status": "refuted",
+            "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+          },
+          "text_bytes": 164,
+          "text_sha256": "b0f50ea09be1be7e90d4e97315802be07b20595eb486239ac995d3e2659af8a3"
+        }
+      }
+    },
+    "simulator_refused_as_device": [
+      1,
+      2,
+      3
+    ],
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d",
+    "z3": "4.15.4"
+  },
+  "public_sha256": "f9fca41dd5452c4f955d2958d665378b2dbb33fe8dec6fde907b13fb4195e6f0",
+  "root_sha256": "ce1ce0fd60842525b96de37e36fd506130d8da7448a9a50da5023d2359cd9465",
+  "schema": "hia-weighted-signed-machine-upgrade.v1",
+  "sequence": {
+    "aarch64-linux-android": [
+      {
+        "action": "activate",
+        "current": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+        "current_version": 1,
+        "highest_version": 1,
+        "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+        "previous": null,
+        "selection_sha256": "6d9610bbc529e83b337fab31f7d43a95e83998ead1cf6a2f20a447e751d3ff4a",
+        "sequence": 1
+      },
+      {
+        "action": "activate",
+        "current": "a7d3fbbe9d263f33ad32bf22a8d1e3c88d7ee56d88b24d62d499cf3309cb22b5",
+        "current_version": 2,
+        "highest_version": 2,
+        "object_sha256": "97c8df8ab81039cc799ac0f1512f23429cbce7854ae82f9f9c661bd45c5f2d27",
+        "previous": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+        "selection_sha256": "84ed8699fe9d6f243ae2a92862e6dcfa7b519adcdc4e202b06aeeac02a0857a8",
+        "sequence": 2
+      },
+      {
+        "action": "rollback",
+        "current": "0ea2fc6eea66da88775e6a1f5b9e7a6374a4c0be2090b4987e1de4a1f8f19197",
+        "current_version": 1,
+        "highest_version": 2,
+        "object_sha256": "c0b48688bec2fa435e8d6a72fa866b1ca105914b5f6f47cd4682625873ea39ab",
+        "previous": "a7d3fbbe9d263f33ad32bf22a8d1e3c88d7ee56d88b24d62d499cf3309cb22b5",
+        "selection_sha256": "a50b65af561a91f131c3ab4a2eaa8546c43d776c8eb5daeb3e8ff30266bce6bb",
+        "sequence": 3
+      }
+    ],
+    "arm64-apple-ios16": [
+      {
+        "action": "activate",
+        "current": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "current_version": 1,
+        "highest_version": 1,
+        "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+        "previous": null,
+        "selection_sha256": "4e81c0d0ee9f03e8e1a9ab71f2d4b19432d1e7c56f29b9d9e41ff5606edf1a5b",
+        "sequence": 1
+      },
+      {
+        "action": "activate",
+        "current": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+        "current_version": 2,
+        "highest_version": 2,
+        "object_sha256": "55dea0658308896b3649eaaccb54057008312ba76b76a101bf6dc65ba5533db3",
+        "previous": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "selection_sha256": "d18de6265263dedf55aabc1dfcbe4895939aecd7755af28efbfe3d9943cad52a",
+        "sequence": 2
+      },
+      {
+        "action": "rollback",
+        "current": "9812dd28019c859d81461a62134a3de0aec625293d817f43b148256da7fa9bf7",
+        "current_version": 1,
+        "highest_version": 2,
+        "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+        "previous": "757caadf63e448c998213f88131e135018d6735266f3574bc3c2890e36495dbf",
+        "selection_sha256": "7f7c4b5507b3dee10075d5845764f557dea26f5db7328054deaf57b5f2d30227",
+        "sequence": 3
+      }
+    ]
+  }
+}

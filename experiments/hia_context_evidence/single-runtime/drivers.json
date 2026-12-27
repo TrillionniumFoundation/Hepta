@@ -1,0 +1,189 @@
+{
+  "abrupt": {
+    "base": "resume",
+    "edits": [
+      [
+        0,
+        1,
+        "\"\"\"Concurrent read-only callers through a single Rust MCP server and abrupt process loss before the first terminal observation.\"\"\"\n"
+      ],
+      [
+        4,
+        5,
+        "RUNTIME='4334fd2a23041b5e565cfdca1a8bd82b140b857b'\n"
+      ],
+      [
+        189,
+        189,
+        "                # Only this test's MCP child. Never touch the sshd, job owners or installed services.\n                assert tr.process.poll() is None\n                tr.process.kill()\n                assert tr.process.wait(timeout=8)==-9\n"
+      ],
+      [
+        190,
+        191,
+        "            assert state[\"exit\"]==-9\n"
+      ]
+    ],
+    "sha256": "847ed4ba4e86a0eb6dd7219cf20cb7e2adab75e29592b6ca86ff545ac78598a4"
+  },
+  "attempt": {
+    "base": "resume",
+    "edits": [
+      [
+        77,
+        78,
+        "def observe(t,held,content,section,record,validator):\n"
+      ],
+      [
+        88,
+        88,
+        "            assert response[\"request_id\"]==\"hia_\"+handle[-1]\n"
+      ],
+      [
+        89,
+        98,
+        ""
+      ],
+      [
+        105,
+        106,
+        "                all_slices_equal=True,recovered=len(held))\n"
+      ],
+      [
+        203,
+        204,
+        "                item=observe(tr,held,content,refid,event,validator)\n"
+      ]
+    ],
+    "sha256": "dfcbbe765c89efdddfae445fb6625b60a07205c1835c5a8129369b85e4610044"
+  },
+  "cancel": {
+    "base": "resume",
+    "edits": [
+      [
+        0,
+        1,
+        "\"\"\"Concurrent read-only callers through a single Rust MCP server and four cancellations and restart before the first terminal observation.\"\"\"\n"
+      ],
+      [
+        4,
+        5,
+        "RUNTIME='4334fd2a23041b5e565cfdca1a8bd82b140b857b'\n"
+      ],
+      [
+        49,
+        49,
+        "    assert len(pending)==16\n    cancelled=set(sorted(pending)[-4:])\n    for ident in sorted(cancelled):\n        t.notify(\"notifications/cancelled\",dict(requestId=ident,reason=\"withdraw queued page\"),deadline=deadline)\n        record(dict(event=\"cancel\",id=ident))\n"
+      ],
+      [
+        53,
+        54,
+        "    refused=0\n    while set(pending)-cancelled:\n"
+      ],
+      [
+        58,
+        59,
+        "        assert ident in pending\n        if ident in cancelled:\n            request,size=pending.pop(ident)\n            t.protocol_records.append(dict(request=request,response=reply))\n            if \"error\" not in reply:\n                record(dict(event=\"cancelled_but_delivered\",id=ident,reply=t._domain_result(reply[\"result\"])))\n                raise AssertionError(\"withdrawn page received a domain reply\")\n            assert \"cancelled while awaiting admission\" in reply[\"error\"][\"message\"]\n            record(dict(event=\"cancelled_at_admission\",id=ident))\n            refused+=1\n            continue\n        assert \"error\" not in reply\n"
+      ],
+      [
+        74,
+        76,
+        "    assert held and len(held)==width-4\n    return held,dict(width=width,initial=counts,notifications=4,refused=refused,send_ns=sent-start,order=[n-min(order) for n in order])\n"
+      ]
+    ],
+    "sha256": "d1f8ace73b6b76d8fa5d05f7ff4ea081a52c65059823b969faafded73c902ad6"
+  },
+  "cancel-old": {
+    "base": "cancel",
+    "edits": [
+      [
+        4,
+        5,
+        "RUNTIME='8e7c3fc43bfe36c10a6e00a2216d83a548a6f4f4'\n"
+      ]
+    ],
+    "sha256": "9e1d795247b9f67d3a0245e20aa22b41d81bd0c96c14a4d0b91cb020c448274d"
+  },
+  "limited": {
+    "base": "",
+    "edits": [],
+    "sha256": "126352f2281e3908e2f3a788382f914a3c70ee1fa6e7d2d88a8219caee9d01bb"
+  },
+  "original": {
+    "base": "limited",
+    "edits": [
+      [
+        4,
+        5,
+        "RUNTIME='dab7c2f4d615133fbb17995a52e2c8f86f85060f'\n"
+      ],
+      [
+        103,
+        105,
+        "    t=r/\"hepta-runtime\"\n"
+      ],
+      [
+        107,
+        108,
+        "    runtime=r/(\"target-release/release/hepta-runtime\" if args.build==\"release\" else \"target/debug/hepta-runtime\")\n"
+      ],
+      [
+        118,
+        122,
+        "    assert prior[\"runtime_binary_sha256\"]==args.binary_sha256\n"
+      ],
+      [
+        216,
+        217,
+        ""
+      ]
+    ],
+    "sha256": "9bbf4d41585011cc08eddce13947dd64f9d8f24f34a160047229ccb1c46608e1"
+  },
+  "resume": {
+    "base": "limited",
+    "edits": [
+      [
+        0,
+        1,
+        "\"\"\"Concurrent read-only callers through a single Rust MCP server and restart before the first terminal observation.\"\"\"\n"
+      ],
+      [
+        74,
+        74,
+        "    assert held and len(held)==width\n    return held,dict(width=width,initial=counts,send_ns=sent-start,order=[n-min(order) for n in order])\n\ndef observe(t,held,content,section,record,validator,private):\n    deadline=time.monotonic()+165\n    start=time.monotonic_ns()\n"
+      ],
+      [
+        80,
+        81,
+        "            record(dict(event=\"resume_original\",id=ident,reply=response))\n"
+      ],
+      [
+        83,
+        83,
+        "                # The terminal domain ID need not be the transport ID. Bind at\n                # the outer report and compare the complete inner response.\n                assert handle[1]==\"loopback\" and Path(handle[2]).name==handle[2]\n                job=private/\"owner-state/jobs\"/handle[2]\n                report=read(job/\"stdout.log\")\n                assert read(job/\"exit.json\")[\"exit_code\"]==0\n                assert report[\"schema\"]==\"hia-agent-worker-report-v1\" and report[\"complete\"] is True\n                assert report[\"request_sha256\"]==handle[-1] and report[\"tool\"]==\"hia_read\"\n                assert report[\"response\"]==response and handle[0]==response[\"contract_version\"]\n"
+      ],
+      [
+        89,
+        92,
+        "    return dict(additional_observations=extra,total_ns=time.monotonic_ns()-start,\n                all_slices_equal=True,recovered=len(held),exact_owner_reports=len(held))\n"
+      ],
+      [
+        157,
+        199,
+        "            def fresh():\n                return MCPStdio([str(runtime),\"mcp\",\"--path\",str(local),\"--runtime-config\",str(path)],\n                                cwd=t,env=ssh.env,timeout=180)\n            state=dict(round=0,bursts=[])\n            report[\"phases\"].append(state)\n            with fresh() as tr:\n                ref.check_published_hia_schemas(catalog,tr.list_tools())\n                c=ToolClient(tr.call,catalog_path=cat,journal=event)\n                session=Session(c)\n                assert session.manifest[\"installation\"]==pins\n                refid=session.discovery[\"manifest\"]\n                content=session.read(refid)\n                assert len(content)>4096\n                state[\"manifest_bytes\"]=len(content)\n                state[\"manifest_sha256\"]=refid[\"sha256\"]\n                ids=set(helper.job_ids(tr,journal))\n                state[\"previous_jobs\"]=len(ids)\n                held,item=burst(tr,refid,content,session,16,61,event,validator)\n            state[\"exit\"]=tr.process.poll()\n            assert state[\"exit\"]==0\n            state[\"bursts\"].append(item)\n            keep={v[0][2] for v in held.values()}\n            assert len(keep)==len(held) and not keep.intersection(ids)\n            helper.write_json(local/\"protocol-0.json\",tr.protocol_records,compact=True)\n            ck();ssh.check_selection()\n            state=dict(round=1,bursts=[])\n            report[\"phases\"].append(state)\n            with fresh() as tr:\n                ref.check_published_hia_schemas(catalog,tr.list_tools())\n                before=set(helper.job_ids(tr,journal))\n                assert before==ids|keep\n                state[\"previous_jobs\"]=len(before)\n                item=observe(tr,held,content,refid,event,validator,private)\n                state[\"bursts\"].append(item)\n                after=set(helper.job_ids(tr,journal))\n                assert before==after\n                for ident in sorted(after):\n                    q=dict(host=\"loopback\",job_id=ident)\n                    value=helper.generic_call(tr,\"process_status\",q,journal)\n                    assert value[\"job_id\"]==ident and value[\"terminal_publication_confirmed\"] and value[\"state\"]==\"succeeded\" and value[\"exit_code\"]==0\n                state[\"total_terminal_jobs\"]=len(after)\n                state[\"new_owners\"]=len(after-before)\n                helper.write_json(local/\"protocol-1.json\",tr.protocol_records,compact=True)\n            state[\"exit\"]=tr.process.poll()\n            assert state[\"exit\"]==0\n"
+      ]
+    ],
+    "sha256": "d74a63ec378a8affd75c75047bfcc0e9d119008fc32326e5f0952468ceeb02ec"
+  },
+  "wide": {
+    "base": "abrupt",
+    "edits": [
+      [
+        188,
+        189,
+        "                held,item=burst(tr,refid,content,session,32,61,event,validator)\n"
+      ]
+    ],
+    "sha256": "cb26a02b589eeeefacbd0967ddc526b86b775c8d431c82649fa88bfea87c3779"
+  }
+}

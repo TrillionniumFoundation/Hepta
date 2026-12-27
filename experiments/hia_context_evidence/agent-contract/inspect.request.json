@@ -1,0 +1,7 @@
+{
+  "action": "inspect",
+  "backend": "native",
+  "core_path": "/functions/0/blocks/0/ops/1",
+  "source": "hia-asm.v2 hepta.hia.program.v8 weighted\nfn weighted(x:u64,gain:u64,bias:u64,charge:u64) -> (u64) effects() entry(entry)\nblock entry(*)\n  product:u64 = int.mul.wrap(x,gain)\n  total:u64 = int.add.wrap(product,bias)\n  result:u64 = int.sub.wrap(total,charge)\n  ret(result)\nend\n",
+  "target": "x86_64-unknown-linux-gnu"
+}

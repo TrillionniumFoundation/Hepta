@@ -1,0 +1,872 @@
+hia-asm.v2 hepta.hia.program.v9 native_plan_loop
+# Frame, workspace and public result must be distinct borrowed ranges.
+# Only commit can write public output. Stage bytes and erase all private state.
+fn plan_loop(source:readbuf,work:mutbuf,out:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  inlen:usize = buffer.len(source)
+  worklen:usize = buffer.len(work)
+  outlen:usize = buffer.len(out)
+  expectedin:usize = const 4160
+  expectedwork:usize = const 4800
+  expectedout:usize = const 656
+  inexact:bool = compare.eq(inlen,expectedin)
+  workexact:bool = compare.eq(worklen,expectedwork)
+  outexact:bool = compare.eq(outlen,expectedout)
+  pair:bool = bool.and(inexact,workexact)
+  exact:bool = bool.and(pair,outexact)
+  branch exact run(source,work,out) invalid()
+block invalid()
+  malformed:u32 = const 1
+  ret(malformed)
+block run(src:readbuf,tmp:mutbuf,dst:mutbuf)
+  reset:u64 = call wipe(tmp)
+  status:u64 = call produce(src,tmp)
+  zero:u64 = const 0
+  ok:bool = compare.eq(status,zero)
+  branch ok publish(tmp,dst) finish(tmp,status)
+block publish(private:mutbuf,public:mutbuf)
+  emitted:u64 = call commit(private,public)
+  jump finish(private,emitted)
+block finish(state:mutbuf,code:u64)
+  erased:u64 = call wipe(state)
+  answer:u32 = int.cast(code) {"mode":"wrap"}
+  ret(answer)
+end
+
+fn wipe(area:mutbuf) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  start:u64 = const 0
+  jump loop(area,start)
+block loop(buf:mutbuf,i:u64)
+  at:usize = int.cast(i) {"mode":"wrap"}
+  zero:u64 = const 0
+  _ = buffer.store.u64.le(buf,at,zero)
+  step:u64 = const 8
+  total:u64 = const 4800
+  next:u64 = int.add.wrap(i,step)
+  more:bool = compare.lt(next,total)
+  branch more loop(buf,next) done()
+block done()
+  success:u64 = const 0
+  ret(success)
+end
+
+# Word access by byte offset. Every caller passes a locally bounded offset.
+fn fetch(buf:readbuf,at:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  data:u64 = buffer.load.u64.le(buf,index)
+  ret(data)
+end
+fn peek(buf:mutbuf,at:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  data:u64 = buffer.load.u64.le(buf,index)
+  ret(data)
+end
+fn poke(buf:mutbuf,at:u64,value:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  _ = buffer.store.u64.le(buf,index,value)
+  zero:u64 = const 0
+  ret(zero)
+end
+
+# Value IDs 1..70, record 0 is a sentinel. Fields are byte offsets.
+fn field(state:mutbuf,id:u64,offset:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  stride:u64 = const 48
+  base:u64 = int.mul.wrap(id,stride)
+  at:u64 = int.add.wrap(base,offset)
+  data:u64 = call peek(state,at)
+  ret(data)
+end
+fn assign(state:mutbuf,id:u64,offset:u64,value:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  stride:u64 = const 48
+  base:u64 = int.mul.wrap(id,stride)
+  at:u64 = int.add.wrap(base,offset)
+  result:u64 = call poke(state,at,value)
+  ret(result)
+end
+fn owner_slot(reg:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  base:u64 = const 3456
+  word:u64 = const 8
+  delta:u64 = int.mul.wrap(reg,word)
+  index:u64 = int.add.wrap(base,delta)
+  ret(index)
+end
+
+# First pass over all input: validate header and canonical zero padding.
+fn produce(frame:readbuf,work:mutbuf) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  m:u64 = const 0
+  a:u64 = const 8
+  n:u64 = const 16
+  r:u64 = const 24
+  t:u64 = const 32
+  u:u64 = const 40
+  v:u64 = const 48
+  w:u64 = const 56
+  magic:u64 = call fetch(frame,m)
+  arity:u64 = call fetch(frame,a)
+  count:u64 = call fetch(frame,n)
+  result:u64 = call fetch(frame,r)
+  claimed:u64 = call fetch(frame,t)
+  x:u64 = call fetch(frame,u)
+  y:u64 = call fetch(frame,v)
+  z:u64 = call fetch(frame,w)
+  pair:u64 = bit.or(x,y)
+  reserved:u64 = bit.or(pair,z)
+  marker:u64 = const 3544386019401683016
+  maxargs:u64 = const 6
+  limit:u64 = const 64
+  total:u64 = int.add.wrap(arity,count)
+  right:bool = compare.eq(magic,marker)
+  clear:bool = compare.eq(reserved,m)
+  nonzero:bool = compare.gt(arity,m)
+  fits:bool = compare.le(arity,maxargs)
+  fitscount:bool = compare.le(count,limit)
+  defined:bool = compare.gt(result,m)
+  bounded:bool = compare.le(result,total)
+  head:bool = bool.and(right,clear)
+  signature:bool = bool.and(nonzero,fits)
+  range:bool = bool.and(defined,bounded)
+  header:bool = bool.and(head,signature)
+  extent:bool = bool.and(range,fitscount)
+  valid:bool = bool.and(header,extent)
+  branch valid padding(frame,work,arity,count,result,claimed) invalid()
+block invalid()
+  error:u64 = const 2
+  ret(error)
+block padding(s:readbuf,b:mutbuf,p:u64,c:u64,retid:u64,reg:u64)
+  status:u64 = call check_padding(s,c)
+  empty:u64 = const 0
+  clean:bool = compare.eq(status,empty)
+  branch clean scan(s,b,p,c,retid,reg) reject(status)
+block scan(s1:readbuf,b1:mutbuf,p1:u64,c1:u64,ret1:u64,reg1:u64)
+  seeded:u64 = call arguments(b1,p1)
+  checked:u64 = call schedule(s1,b1,p1,c1,ret1)
+  zero:u64 = const 0
+  accepted:bool = compare.eq(checked,zero)
+  branch accepted generate(s1,b1,p1,c1,ret1,reg1) reject(checked)
+block generate(s2:readbuf,b2:mutbuf,p2:u64,c2:u64,ret2:u64,reg2:u64)
+  final:u64 = call encode(s2,b2,p2,c2,ret2,reg2)
+  ret(final)
+block reject(reason:u64)
+  ret(reason)
+end
+
+fn check_padding(source:readbuf,count:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  stride:u64 = const 64
+  used:u64 = int.mul.wrap(count,stride)
+  start:u64 = int.add.wrap(stride,used)
+  jump loop(source,start)
+block loop(s:readbuf,at:u64)
+  size:u64 = const 4160
+  more:bool = compare.lt(at,size)
+  branch more test(s,at) done()
+block test(s1:readbuf,index:u64)
+  value:u64 = call fetch(s1,index)
+  zero:u64 = const 0
+  clear:bool = compare.eq(value,zero)
+  step:u64 = const 8
+  next:u64 = int.add.wrap(index,step)
+  branch clear loop(s1,next) fail()
+block fail()
+  error:u64 = const 3
+  ret(error)
+block done()
+  success:u64 = const 0
+  ret(success)
+end
+
+# Initialize ABI locations and physical owners. No input is implicitly materialized.
+fn arguments(work:mutbuf,arity:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  offset:u64 = const 8
+  literal:u64 = const 16
+  empty:u64 = call assign(work,zero,offset,literal)
+  jump loop(work,arity,zero)
+block loop(state:mutbuf,n:u64,i:u64)
+  one:u64 = const 1
+  loc:u64 = const 8
+  id:u64 = int.add.wrap(i,one)
+  reg:u64 = call plan_input(i)
+  slot:u64 = call owner_slot(reg)
+  seeded:u64 = call assign(state,id,loc,reg)
+  stored:u64 = call poke(state,slot,id)
+  more:bool = compare.lt(id,n)
+  branch more loop(state,n,id) done()
+block done()
+  success:u64 = const 0
+  ret(success)
+end
+
+# Consume actual SSA reads. Same-value left/right uses are grouped by the caller.
+fn consume(work:mutbuf,arity:u64,id:u64,pos:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  last:u64 = const 16
+  birth:u64 = call field(work,id,zero)
+  prior:u64 = call field(work,id,last)
+  parameter:bool = compare.le(id,arity)
+  written:bool = compare.gt(birth,zero)
+  ready:bool = bool.or(parameter,written)
+  endpos:u64 = call plan_last(id,birth,prior,id,zero,pos)
+  error:u64 = const 255
+  ordered:bool = compare.ne(endpos,error)
+  accept:bool = bool.and(ready,ordered)
+  branch accept save(work,id,last,endpos) reject()
+block save(buf:mutbuf,v:u64,offset:u64,end:u64)
+  result:u64 = call assign(buf,v,offset,end)
+  ret(result)
+block reject()
+  failure:u64 = const 6
+  ret(failure)
+end
+
+fn schedule(source:readbuf,work:mutbuf,arity:u64,count:u64,result:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  first:u64 = const 1
+  jump loop(source,work,arity,count,result,first)
+block loop(s:readbuf,b:mutbuf,a:u64,n:u64,r:u64,pos:u64)
+  more:bool = compare.le(pos,n)
+  branch more next(s,b,a,n,r,pos) finish(b,a,r,pos)
+block next(s1:readbuf,b1:mutbuf,a1:u64,n1:u64,r1:u64,i:u64)
+  status:u64 = call schedule_one(s1,b1,a1,n1,i)
+  zero:u64 = const 0
+  one:u64 = const 1
+  j:u64 = int.add.wrap(i,one)
+  ok:bool = compare.eq(status,zero)
+  branch ok loop(s1,b1,a1,n1,r1,j) reject(status)
+block reject(reason:u64)
+  ret(reason)
+block finish(state:mutbuf,m:u64,value:u64,terminal:u64)
+  final:u64 = call consume(state,m,value,terminal)
+  ret(final)
+end
+
+# First half of each row belongs to Core order. Second half belongs to plan order.
+fn schedule_one(src:readbuf,work:mutbuf,arity:u64,count:u64,pos:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  stride:u64 = const 64
+  index:u64 = int.mul.wrap(pos,stride)
+  valuefield:u64 = const 32
+  formfield:u64 = const 40
+  dstfield:u64 = const 48
+  swapfield:u64 = const 56
+  vo:u64 = int.add.wrap(index,valuefield)
+  fo:u64 = int.add.wrap(index,formfield)
+  do:u64 = int.add.wrap(index,dstfield)
+  so:u64 = int.add.wrap(index,swapfield)
+  id:u64 = call fetch(src,vo)
+  form:u64 = call fetch(src,fo)
+  dst:u64 = call fetch(src,do)
+  swap:u64 = call fetch(src,so)
+  total:u64 = int.add.wrap(arity,count)
+  lower:bool = compare.gt(id,arity)
+  upper:bool = compare.le(id,total)
+  inrange:bool = bool.and(lower,upper)
+  branch inrange check(src,work,arity,pos,id,form,dst,swap) invalid()
+block check(s:readbuf,b:mutbuf,a:u64,i:u64,v:u64,f:u64,d:u64,reversed:u64)
+  zero:u64 = const 0
+  prev:u64 = call field(b,v,zero)
+  valid:u64 = call plan_claim(prev,d,f)
+  ok:bool = compare.ne(valid,zero)
+  branch ok define(s,b,a,i,v,d,reversed) invalid()
+block invalid()
+  error:u64 = const 4
+  ret(error)
+block define(s1:readbuf,b1:mutbuf,a1:u64,i1:u64,v1:u64,d1:u64,sw:u64)
+  first:u64 = const 0
+  loc:u64 = const 8
+  literal:u64 = const 40
+  record:u64 = const 64
+  defindex:u64 = int.sub.wrap(v1,a1)
+  base:u64 = int.mul.wrap(defindex,record)
+  xfield:u64 = const 8
+  yfield:u64 = const 16
+  kfield:u64 = const 24
+  xo:u64 = int.add.wrap(base,xfield)
+  yo:u64 = int.add.wrap(base,yfield)
+  ko:u64 = int.add.wrap(base,kfield)
+  kind:u64 = call fetch(s1,base)
+  x:u64 = call fetch(s1,xo)
+  y:u64 = call fetch(s1,yo)
+  k:u64 = call fetch(s1,ko)
+  birth:u64 = call assign(b1,v1,first,i1)
+  target:u64 = call assign(b1,v1,loc,d1)
+  payload:u64 = call assign(b1,v1,literal,k)
+  one:u64 = const 1
+  constant:bool = compare.eq(kind,one)
+  branch constant constrow(x,y,sw) binary(b1,a1,i1,v1,sw,kind,x,y,k)
+block constrow(cx:u64,cy:u64,cs:u64)
+  bits:u64 = bit.or(cx,cy)
+  combined:u64 = bit.or(bits,cs)
+  none:u64 = const 0
+  malformed:u64 = const 5
+  validconst:bool = compare.eq(combined,none)
+  code:u64 = select(validconst,none,malformed)
+  ret(code)
+block binary(state:mutbuf,na:u64,position:u64,outid:u64,flip:u64,op:u64,lhs:u64,rhs:u64,lit:u64)
+  leftside:u64 = const 0
+  rightside:u64 = const 1
+  smallest:u64 = const 2
+  largest:u64 = const 4
+  from:bool = compare.ge(op,smallest)
+  to:bool = compare.le(op,largest)
+  known:bool = bool.and(from,to)
+  clean:bool = compare.eq(lit,leftside)
+  legal:bool = bool.and(known,clean)
+  left:u64 = call plan_operand(op,flip,leftside,lhs,rhs)
+  right:u64 = call plan_operand(op,flip,rightside,lhs,rhs)
+  lmin:bool = compare.gt(left,leftside)
+  lmax:bool = compare.lt(left,outid)
+  rmin:bool = compare.gt(right,leftside)
+  rmax:bool = compare.lt(right,outid)
+  leftok:bool = bool.and(lmin,lmax)
+  rightok:bool = bool.and(rmin,rmax)
+  pair:bool = bool.and(leftok,rightok)
+  accepted:bool = bool.and(legal,pair)
+  branch accepted read(state,na,position,outid,left,right) badop()
+block badop()
+  failure:u64 = const 5
+  ret(failure)
+block read(tmp:mutbuf,arity2:u64,pos2:u64,id2:u64,l:u64,r:u64)
+  offleft:u64 = const 24
+  offright:u64 = const 32
+  savedleft:u64 = call assign(tmp,id2,offleft,l)
+  savedright:u64 = call assign(tmp,id2,offright,r)
+  status:u64 = call consume(tmp,arity2,l,pos2)
+  good:u64 = const 0
+  ready:bool = compare.eq(status,good)
+  distinct:bool = compare.ne(l,r)
+  both:bool = bool.and(ready,distinct)
+  branch both readright(tmp,arity2,r,pos2) done(status)
+block readright(tmp2:mutbuf,args:u64,other:u64,at:u64)
+  second:u64 = call consume(tmp2,args,other,at)
+  ret(second)
+block done(final:u64)
+  ret(final)
+end
+
+# Encoder records are private 64-bit words. Payloads may be 0, 1, 4 or 8 bytes.
+# Two little-endian word stores overlap. Only the logical length is committed.
+fn append_bytes(work:mutbuf,word:u64,payload:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  omitted:u64 = const 281474976710656
+  skip:bool = compare.eq(word,omitted)
+  branch skip done() layout(work,word,payload)
+block done()
+  nothing:u64 = const 0
+  ret(nothing)
+block layout(state:mutbuf,record:u64,value:u64)
+  zero:u64 = const 0
+  one:u64 = const 1
+  four:u64 = const 4
+  eight:u64 = const 8
+  offs:u64 = const 32
+  width:u64 = const 40
+  mask:u64 = const 255
+  capacity:u64 = const 644
+  prefix:u64 = int.shr.checked(record,offs)
+  n:u64 = bit.and(prefix,mask)
+  k:u64 = int.shr.checked(record,width)
+  present:bool = compare.ge(n,one)
+  short:bool = compare.le(n,four)
+  valid:bool = bool.and(present,short)
+  tiny:bool = compare.le(k,one)
+  regular:bool = compare.eq(k,four)
+  extended:bool = compare.eq(k,eight)
+  large:bool = bool.or(regular,extended)
+  allowed:bool = bool.or(tiny,large)
+  header:bool = bool.and(valid,allowed)
+  cursor:u64 = call peek(state,zero)
+  nexthdr:u64 = int.add.wrap(cursor,n)
+  endpos:u64 = int.add.wrap(nexthdr,k)
+  startok:bool = compare.le(cursor,capacity)
+  endok:bool = compare.le(endpos,capacity)
+  inbounds:bool = bool.and(startok,endok)
+  accepted:bool = bool.and(header,inbounds)
+  branch accepted store(state,cursor,nexthdr,endpos,record,value) fail()
+block store(tmp:mutbuf,at:u64,literal:u64,next:u64,bits:u64,number:u64)
+  base:u64 = const 4096
+  position:u64 = const 0
+  code:u64 = int.add.wrap(base,at)
+  data:u64 = int.add.wrap(base,literal)
+  written:u64 = call poke(tmp,code,bits)
+  immediate:u64 = call poke(tmp,data,number)
+  advance:u64 = call poke(tmp,position,next)
+  ret(advance)
+block fail()
+  error:u64 = const 12
+  ret(error)
+end
+
+fn encode(src:readbuf,work:mutbuf,arity:u64,count:u64,result:u64,claimed:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  one:u64 = const 1
+  terminal:u64 = int.add.wrap(count,one)
+  jump loop(src,work,arity,terminal,result,claimed,one)
+block loop(s:readbuf,b:mutbuf,a:u64,t:u64,r:u64,reg:u64,pos:u64)
+  more:bool = compare.lt(pos,t)
+  branch more next(s,b,a,t,r,reg,pos) finish(b,r,reg)
+block next(s1:readbuf,b1:mutbuf,a1:u64,t1:u64,r1:u64,g1:u64,i:u64)
+  status:u64 = call encode_one(s1,b1,a1,t1,i)
+  zero:u64 = const 0
+  step:u64 = const 1
+  j:u64 = int.add.wrap(i,step)
+  ok:bool = compare.eq(status,zero)
+  branch ok loop(s1,b1,a1,t1,r1,g1,j) reject(status)
+block reject(reason:u64)
+  ret(reason)
+block finish(tmp:mutbuf,id:u64,expected:u64)
+  loc:u64 = const 8
+  actual:u64 = call field(tmp,id,loc)
+  tail:u64 = call plan_return(actual,expected)
+  none:u64 = const 0
+  returns:bool = compare.ne(tail,none)
+  branch returns emit(tmp,tail,none) failure()
+block emit(state:mutbuf,word:u64,empty:u64)
+  final:u64 = call append_bytes(state,word,empty)
+  ret(final)
+block failure()
+  code:u64 = const 11
+  ret(code)
+end
+
+# Owner table only needs the most recent writer. Every overwrite checks its last use.
+fn encode_one(src:readbuf,work:mutbuf,arity:u64,terminal:u64,pos:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  stride:u64 = const 64
+  loc:u64 = const 8
+  last:u64 = const 16
+  offleft:u64 = const 24
+  offright:u64 = const 32
+  kfield:u64 = const 40
+  start:u64 = int.mul.wrap(pos,stride)
+  idat:u64 = int.add.wrap(start,offright)
+  format:u64 = int.add.wrap(start,kfield)
+  id:u64 = call fetch(src,idat)
+  form:u64 = call fetch(src,format)
+  node:u64 = int.sub.wrap(id,arity)
+  at:u64 = int.mul.wrap(node,stride)
+  kind:u64 = call fetch(src,at)
+  dst:u64 = call field(work,id,loc)
+  x:u64 = call field(work,id,offleft)
+  y:u64 = call field(work,id,offright)
+  lhs:u64 = call field(work,x,loc)
+  slot:u64 = call owner_slot(dst)
+  older:u64 = call peek(work,slot)
+  reg:u64 = call field(work,older,loc)
+  endpos:u64 = call field(work,older,last)
+  canwrite:u64 = call plan_overlap(reg,endpos,dst,pos,lhs)
+  zero:u64 = const 0
+  ok:bool = compare.ne(canwrite,zero)
+  branch ok write(work,id,slot,kind,form,dst,lhs,y,terminal) reject()
+block reject()
+  conflict:u64 = const 7
+  ret(conflict)
+block write(s:mutbuf,v:u64,owner:u64,op:u64,f:u64,d:u64,a:u64,rhs:u64,t:u64)
+  claimed:u64 = call poke(s,owner,v)
+  one:u64 = const 1
+  constant:bool = compare.eq(op,one)
+  branch constant move(s,v,f,d,t) calculate(s,op,f,d,a,rhs)
+block move(tmp:mutbuf,vid:u64,mf:u64,md:u64,term:u64)
+  payload:u64 = const 40
+  use:u64 = const 16
+  value:u64 = call field(tmp,vid,payload)
+  end:u64 = call field(tmp,vid,use)
+  noswap:u64 = const 0
+  mov:u64 = call plan_const(mf,md,noswap,value,end,term)
+  allowed:bool = compare.ne(mov,noswap)
+  branch allowed output(tmp,mov,value) bad_const()
+block bad_const()
+  error:u64 = const 8
+  ret(error)
+block output(tmp1:mutbuf,word:u64,number:u64)
+  answer:u64 = call append_bytes(tmp1,word,number)
+  ret(answer)
+block calculate(b:mutbuf,opcode:u64,style:u64,target:u64,left:u64,right:u64)
+  result:u64 = call binary_bytes(b,opcode,style,target,left,right)
+  ret(result)
+end
+
+fn binary_bytes(work:mutbuf,op:u64,form:u64,dst:u64,a:u64,right:u64) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  loc:u64 = const 8
+  payload:u64 = const 40
+  b:u64 = call field(work,right,loc)
+  value:u64 = call field(work,right,payload)
+  zero:u64 = const 0
+  valid:u64 = call plan_alu(op,form,a,b)
+  ok:bool = compare.ne(valid,zero)
+  branch ok copy(work,op,form,dst,a,b,value) reject()
+block reject()
+  error:u64 = const 9
+  ret(error)
+block copy(state:mutbuf,kind:u64,f:u64,d:u64,x:u64,y:u64,k:u64)
+  move:u64 = const 1
+  mov:u64 = call plan_rr(move,d,x)
+  empty:u64 = const 0
+  first:u64 = call append_bytes(state,mov,empty)
+  success:bool = compare.eq(first,empty)
+  branch success choose(state,kind,f,d,y,k) fail(first)
+block fail(status:u64)
+  ret(status)
+block choose(tmp:mutbuf,code:u64,shape:u64,target:u64,rhs:u64,number:u64)
+  literal:u64 = const 16
+  embedded:bool = compare.eq(rhs,literal)
+  branch embedded immediate(tmp,code,target,number,shape) registers(tmp,code,target,rhs)
+block immediate(w:mutbuf,inst:u64,reg:u64,data:u64,width:u64)
+  imm:u64 = call plan_imm(inst,reg,data,width)
+  none:u64 = const 0
+  exact:bool = compare.ne(imm,none)
+  branch exact emit(w,imm,data) bad_imm()
+block bad_imm()
+  failure:u64 = const 10
+  ret(failure)
+block registers(s:mutbuf,kind2:u64,d2:u64,y2:u64)
+  rr:u64 = call plan_rr(kind2,d2,y2)
+  n:u64 = const 0
+  jump emit(s,rr,n)
+block emit(buf:mutbuf,word:u64,suffix:u64)
+  written:u64 = call append_bytes(buf,word,suffix)
+  ret(written)
+end
+
+# Commit only after the complete program, including RET, has passed.
+fn commit(work:mutbuf,out:mutbuf) -> (u64) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  limit:u64 = const 644
+  size:u64 = call peek(work,zero)
+  positive:bool = compare.gt(size,zero)
+  bounded:bool = compare.le(size,limit)
+  valid:bool = bool.and(positive,bounded)
+  branch valid loop(work,out,size,zero) reject()
+block reject()
+  error:u64 = const 12
+  ret(error)
+block loop(s:mutbuf,b:mutbuf,length:u64,i:u64)
+  body:u64 = const 4096
+  start:u64 = const 8
+  from:u64 = int.add.wrap(body,i)
+  to:u64 = int.add.wrap(start,i)
+  left:usize = int.cast(from) {"mode":"wrap"}
+  right:usize = int.cast(to) {"mode":"wrap"}
+  byte:u8 = buffer.load(s,left)
+  _ = buffer.store(b,right,byte)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(i,one)
+  more:bool = compare.lt(next,length)
+  branch more loop(s,b,length,next) publish(b,length)
+block publish(dst:mutbuf,count:u64)
+  header:u64 = const 0
+  result:u64 = call poke(dst,header,count)
+  ret(result)
+end
+
+# Unchanged bodies of the ten previously checked scalar functions.
+fn plan_alu(op:u64,form:u64,left:u64,right:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  literal:u64 = const 16
+  base:bool = compare.ge(op,two)
+  regular:bool = compare.le(op,four)
+  known:bool = bool.and(base,regular)
+  first:bool = compare.lt(left,literal)
+  admissible:bool = bool.and(first,known)
+  reg:bool = compare.eq(form,three)
+  register:bool = compare.lt(right,literal)
+  regmode:bool = bool.and(reg,register)
+  imm8:bool = compare.eq(form,four)
+  imm32:bool = compare.eq(form,five)
+  imm:bool = bool.or(imm8,imm32)
+  inline:bool = compare.eq(right,literal)
+  canembed:bool = compare.lt(op,four)
+  embed:bool = bool.and(inline,canembed)
+  immmode:bool = bool.and(imm,embed)
+  matches:bool = bool.or(regmode,immmode)
+  accept:bool = bool.and(admissible,matches)
+  result:u64 = select(accept,one,zero)
+  ret(result)
+end
+fn plan_claim(previous:u64,dst:u64,form:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  five:u64 = const 5
+  six:u64 = const 6
+  eleven:u64 = const 11
+  literal:u64 = const 16
+  fresh:bool = compare.eq(previous,zero)
+  low:bool = compare.le(dst,two)
+  start:bool = compare.ge(dst,six)
+  stop:bool = compare.le(dst,eleven)
+  high:bool = bool.and(start,stop)
+  allowed:bool = bool.or(low,high)
+  folded:bool = compare.eq(form,zero)
+  omitted:bool = compare.eq(dst,literal)
+  isliteral:bool = bool.and(folded,omitted)
+  physical:bool = bool.not(folded)
+  placed:bool = bool.and(physical,allowed)
+  shape:bool = bool.or(isliteral,placed)
+  known:bool = compare.le(form,five)
+  valid:bool = bool.and(shape,known)
+  accept:bool = bool.and(fresh,valid)
+  result:u64 = select(accept,one,zero)
+  ret(result)
+end
+fn plan_const(form:u64,dst:u64,swap:u64,value:u64,last:u64,terminal:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  seven:u64 = const 7
+  scale:u64 = const 256
+  limit:u64 = const 4294967296
+  skip:u64 = const 281474976710656
+  # Low bytes hold the actual prefix. Bits 32 and 40 give prefix and payload lengths.
+  shortlow:u64 = const 4402341478584
+  shorthigh:u64 = const 4406636492865
+  widelow:u64 = const 8804683003976
+  widehigh:u64 = const 8804683003977
+  high:bool = compare.gt(dst,seven)
+  lowbits:u64 = bit.and(dst,seven)
+  extended:u64 = int.mul.wrap(lowbits,scale)
+  lowmov:u64 = int.add.wrap(shortlow,lowbits)
+  highmov:u64 = int.add.wrap(shorthigh,extended)
+  narrow:u64 = select(high,highmov,lowmov)
+  rex:u64 = select(high,widehigh,widelow)
+  wide:u64 = int.add.wrap(rex,extended)
+  folded:bool = compare.eq(form,zero)
+  mov32:bool = compare.eq(form,one)
+  mov64:bool = compare.eq(form,two)
+  fits:bool = compare.lt(value,limit)
+  exact:bool = bool.and(fits,mov32)
+  used:bool = compare.gt(last,zero)
+  internal:bool = compare.lt(last,terminal)
+  mayfold:bool = bool.and(used,internal)
+  literal:bool = bool.and(folded,mayfold)
+  ordinary:u64 = select(mov64,wide,zero)
+  loaded:u64 = select(exact,narrow,ordinary)
+  encoded:u64 = select(literal,skip,loaded)
+  identity:bool = compare.eq(swap,zero)
+  result:u64 = select(identity,encoded,zero)
+  ret(result)
+end
+fn plan_imm(op:u64,dst:u64,value:u64,form:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  seven:u64 = const 7
+  rexlo:u64 = const 72
+  rexhi:u64 = const 73
+  addrm:u64 = const 192
+  subrm:u64 = const 232
+  scale:u64 = const 65536
+  imm8:u64 = const 1112396563200
+  imm32:u64 = const 4410931446016
+  positive8:u64 = const 127
+  negative8:u64 = const 18446744073709551488
+  positive32:u64 = const 2147483647
+  negative32:u64 = const 18446744071562067968
+  short:bool = compare.eq(form,four)
+  long:bool = compare.eq(form,five)
+  fitslo8:bool = compare.le(value,positive8)
+  fitshi8:bool = compare.ge(value,negative8)
+  fits8:bool = bool.or(fitslo8,fitshi8)
+  fitslo32:bool = compare.le(value,positive32)
+  fitshi32:bool = compare.ge(value,negative32)
+  fits32:bool = bool.or(fitslo32,fitshi32)
+  shortok:bool = bool.and(short,fits8)
+  longok:bool = bool.and(long,fits32)
+  width:bool = bool.or(shortok,longok)
+  add:bool = compare.eq(op,two)
+  sub:bool = compare.eq(op,three)
+  supported:bool = bool.or(add,sub)
+  valid:bool = bool.and(supported,width)
+  high:bool = compare.gt(dst,seven)
+  rex:u64 = select(high,rexhi,rexlo)
+  operation:u64 = select(short,imm8,imm32)
+  low:u64 = bit.and(dst,seven)
+  group:u64 = select(add,addrm,subrm)
+  modrm:u64 = int.add.wrap(group,low)
+  tail:u64 = int.mul.wrap(modrm,scale)
+  head:u64 = int.add.wrap(operation,rex)
+  word:u64 = int.add.wrap(head,tail)
+  result:u64 = select(valid,word,zero)
+  ret(result)
+end
+fn plan_input(index:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  five:u64 = const 5
+  six:u64 = const 6
+  seven:u64 = const 7
+  eight:u64 = const 8
+  nine:u64 = const 9
+  bad:u64 = const 255
+  arg0:bool = compare.eq(index,zero)
+  arg1:bool = compare.eq(index,one)
+  arg2:bool = compare.eq(index,two)
+  arg3:bool = compare.eq(index,three)
+  arg4:bool = compare.eq(index,four)
+  arg5:bool = compare.eq(index,five)
+  s5:u64 = select(arg5,nine,bad)
+  s4:u64 = select(arg4,eight,s5)
+  s3:u64 = select(arg3,one,s4)
+  s2:u64 = select(arg2,two,s3)
+  s1:u64 = select(arg1,six,s2)
+  physical:u64 = select(arg0,seven,s1)
+  ret(physical)
+end
+fn plan_last(value:u64,producer:u64,prior:u64,left:u64,right:u64,position:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  bad:u64 = const 255
+  readsleft:bool = compare.eq(value,left)
+  readsright:bool = compare.eq(value,right)
+  reads:bool = bool.or(readsleft,readsright)
+  ready:bool = compare.lt(producer,position)
+  newest:bool = compare.gt(position,prior)
+  valid:bool = bool.and(ready,newest)
+  update:u64 = select(valid,position,bad)
+  result:u64 = select(reads,update,prior)
+  ret(result)
+end
+fn plan_operand(op:u64,swap:u64,side:u64,x:u64,y:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  four:u64 = const 4
+  add:bool = compare.eq(op,two)
+  multiply:bool = compare.eq(op,four)
+  commutes:bool = bool.or(add,multiply)
+  identity:bool = compare.eq(swap,zero)
+  legal:bool = bool.or(identity,commutes)
+  direction:bool = compare.le(side,one)
+  binary:bool = compare.le(swap,one)
+  wellformed:bool = bool.and(direction,binary)
+  accept:bool = bool.and(legal,wellformed)
+  first:bool = compare.eq(swap,side)
+  pick:u64 = select(first,x,y)
+  result:u64 = select(accept,pick,zero)
+  ret(result)
+end
+fn plan_overlap(older:u64,last:u64,dst:u64,position:u64,left:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  literal:u64 = const 16
+  register:bool = compare.ne(older,literal)
+  aliased:bool = compare.eq(older,dst)
+  overwrites:bool = bool.and(register,aliased)
+  liveson:bool = compare.gt(last,position)
+  usedhere:bool = compare.eq(last,position)
+  notfirst:bool = compare.ne(older,left)
+  destroys:bool = bool.and(usedhere,notfirst)
+  unsafe:bool = bool.or(liveson,destroys)
+  conflict:bool = bool.and(overwrites,unsafe)
+  result:u64 = select(conflict,zero,one)
+  ret(result)
+end
+fn plan_return(actual:u64,claimed:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  two:u64 = const 2
+  four:u64 = const 4
+  six:u64 = const 6
+  seven:u64 = const 7
+  eleven:u64 = const 11
+  scale:u64 = const 524288
+  # A single RET, or MOV RAX,actual followed by RET.
+  plain:u64 = const 4294967491
+  move:u64 = const 20464044360
+  low:bool = compare.le(actual,two)
+  start:bool = compare.ge(actual,six)
+  stop:bool = compare.le(actual,eleven)
+  upper:bool = bool.and(start,stop)
+  allowed:bool = bool.or(low,upper)
+  same:bool = compare.eq(actual,claimed)
+  valid:bool = bool.and(allowed,same)
+  high:bool = compare.gt(actual,seven)
+  extension:u64 = select(high,four,zero)
+  field:u64 = bit.and(actual,seven)
+  shifted:u64 = int.mul.wrap(field,scale)
+  modrm:u64 = int.add.wrap(move,shifted)
+  copied:u64 = int.add.wrap(modrm,extension)
+  direct:bool = compare.eq(actual,zero)
+  ending:u64 = select(direct,plain,copied)
+  result:u64 = select(valid,ending,zero)
+  ret(result)
+end
+fn plan_rr(op:u64,dst:u64,src:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  seven:u64 = const 7
+  eight:u64 = const 8
+  base:u64 = const 72
+  register:u64 = const 192
+  # MOV, ADD, SUB use r/m,reg. IMUL reverses the ModRM fields.
+  move:u64 = const 12884936960
+  plus:u64 = const 12884902144
+  minus:u64 = const 12884912384
+  product:u64 = const 17191341824
+  skip:u64 = const 281474976710656
+  scale3:u64 = const 65536
+  scale4:u64 = const 16777216
+  mov:bool = compare.eq(op,one)
+  add:bool = compare.eq(op,two)
+  sub:bool = compare.eq(op,three)
+  mul:bool = compare.eq(op,four)
+  reg:u64 = select(mul,dst,src)
+  rm:u64 = select(mul,src,dst)
+  rexR:bool = compare.ge(reg,eight)
+  rexB:bool = compare.ge(rm,eight)
+  r:u64 = select(rexR,four,zero)
+  b:u64 = select(rexB,one,zero)
+  extensions:u64 = int.add.wrap(r,b)
+  rex:u64 = int.add.wrap(base,extensions)
+  lowreg:u64 = bit.and(reg,seven)
+  lowrm:u64 = bit.and(rm,seven)
+  field:u64 = int.mul.wrap(lowreg,eight)
+  first:u64 = int.add.wrap(register,field)
+  modrm:u64 = int.add.wrap(first,lowrm)
+  scale:u64 = select(mul,scale4,scale3)
+  tail:u64 = int.mul.wrap(modrm,scale)
+  op3:u64 = select(mul,product,zero)
+  op2:u64 = select(sub,minus,op3)
+  op1:u64 = select(add,plus,op2)
+  header:u64 = select(mov,move,op1)
+  prefix:u64 = int.add.wrap(header,rex)
+  word:u64 = int.add.wrap(prefix,tail)
+  same:bool = compare.eq(dst,src)
+  nochange:bool = bool.and(mov,same)
+  encoded:u64 = select(nochange,skip,word)
+  known:bool = compare.ne(header,zero)
+  result:u64 = select(known,encoded,zero)
+  ret(result)
+end

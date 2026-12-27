@@ -1,0 +1,33 @@
+hia-asm.v2 hepta.hia.program.v9 grouped
+exports(fold)
+fn fold(n:u32) -> (u32) effects() entry(entry)
+block entry(*)
+  limit:u32 = const 92681
+  zero:u32 = const 0
+  large:bool = compare.gt(n,limit)
+  branch large saturated() loop(n,zero)
+block loop(k:u32,total:u32)
+  size:u32 = const 4
+  finished:bool = compare.lt(k,size)
+  branch finished tail(k,total) body(k,total)
+block body(j:u32,sum:u32)
+  four:u32 = const 4
+  six:u32 = const 6
+  down:u32 = int.sub.wrap(j,four)
+  quad:u32 = int.mul.wrap(j,four)
+  part:u32 = int.sub.wrap(quad,six)
+  more:u32 = int.add.wrap(sum,part)
+  jump loop(down,more)
+block tail(r:u32,base:u32)
+  two:u32 = const 2
+  three:u32 = const 3
+  small:bool = compare.lt(r,two)
+  times:u32 = int.mul.wrap(r,three)
+  larger:u32 = int.sub.wrap(times,three)
+  add:u32 = select(small,r,larger)
+  answer:u32 = int.add.wrap(base,add)
+  ret(answer)
+block saturated()
+  full:u32 = const 4294967295
+  ret(full)
+end

@@ -1,0 +1,236 @@
+# Append to the frozen controller after changing the source header to hia-asm.v2.
+# Four 1 MiB input pages, four 1 MiB output pages. No ambient storage.
+fn resume_pages(s0:readbuf,s1:readbuf,s2:readbuf,s3:readbuf,d0:mutbuf,d1:mutbuf,d2:mutbuf,d3:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  page:usize = const 1048576
+  l0:usize = buffer.len(s0)
+  l1:usize = buffer.len(s1)
+  l2:usize = buffer.len(s2)
+  l3:usize = buffer.len(s3)
+  l4:usize = buffer.len(d0)
+  l5:usize = buffer.len(d1)
+  l6:usize = buffer.len(d2)
+  l7:usize = buffer.len(d3)
+  p0:bool = compare.eq(l0,page)
+  p1:bool = compare.eq(l1,page)
+  p2:bool = compare.eq(l2,page)
+  p3:bool = compare.eq(l3,page)
+  p4:bool = compare.eq(l4,page)
+  p5:bool = compare.eq(l5,page)
+  p6:bool = compare.eq(l6,page)
+  p7:bool = compare.eq(l7,page)
+  c0:bool = bool.and(p0,p1)
+  c1:bool = bool.and(p2,p3)
+  c2:bool = bool.and(p4,p5)
+  c3:bool = bool.and(p6,p7)
+  c4:bool = bool.and(c0,c1)
+  c5:bool = bool.and(c2,c3)
+  lengths:bool = bool.and(c4,c5)
+  branch lengths lengths_ok(s0,s1,s2,s3,d0,d1,d2,d3) extent()
+block extent()
+  short_page:u32 = const 100
+  ret(short_page)
+block lengths_ok(i0:readbuf,i1:readbuf,i2:readbuf,i3:readbuf,o0:mutbuf,o1:mutbuf,o2:mutbuf,o3:mutbuf)
+  at0:usize = const 0
+  at8:usize = const 8
+  at376:usize = const 376
+  raw_bytes:u64 = buffer.load.u64.le(i0,at0)
+  reply_bytes:u64 = buffer.load.u64.le(i0,at8)
+  old_h:u64 = buffer.load.u64.le(i0,at376)
+  empty:u64 = const 0
+  full_h:u64 = const 131072
+  reply_cap:u64 = const 65536
+  general:u64 = const 3405736
+  control:u64 = const 2292659
+  large:bool = compare.eq(raw_bytes,general)
+  small:bool = compare.eq(raw_bytes,control)
+  identified:bool = bool.or(large,small)
+  no_h:bool = compare.eq(old_h,empty)
+  h_size:u64 = select(no_h,full_h,old_h)
+  bounded_h:bool = compare.le(h_size,full_h)
+  bounded_reply:bool = compare.lt(reply_bytes,reply_cap)
+  bounded:bool = bool.and(bounded_h,bounded_reply)
+  dimensions:bool = bool.and(identified,bounded)
+  branch dimensions reserve(i0,i1,i2,i3,o0,o1,o2,o3,raw_bytes,h_size,reply_bytes) invalid()
+block invalid()
+  size_error:u32 = const 101
+  ret(size_error)
+block reserve(j0:readbuf,j1:readbuf,j2:readbuf,j3:readbuf,u0:mutbuf,u1:mutbuf,u2:mutbuf,u3:mutbuf,n64:u64,h64:u64,r64:u64)
+  n:usize = int.cast(n64) {"mode":"wrap"}
+  nh:usize = int.cast(h64) {"mode":"wrap"}
+  nr:usize = int.cast(r64) {"mode":"wrap"}
+  pad:usize = const 64
+  padded:usize = int.add.wrap(n,pad)
+  nt:usize = const 296
+  state:usize = const 262400
+  nw:usize = const 131072
+  cap:usize = const 4194304
+  x0:buffer,y0:bool = buffer.try_new(n)
+  x1:buffer,y1:bool = buffer.try_new(padded)
+  x2:buffer,y2:bool = buffer.try_new(nt)
+  x3:buffer,y3:bool = buffer.try_new(state)
+  x4:buffer,y4:bool = buffer.try_new(nr)
+  x5:buffer,y5:bool = buffer.try_new(state)
+  x6:buffer,y6:bool = buffer.try_new(nh)
+  x7:buffer,y7:bool = buffer.try_new(nw)
+  x8:buffer,y8:bool = buffer.try_new(cap)
+  x9:buffer,y9:bool = buffer.try_new(cap)
+  z0:bool = bool.and(y0,y1)
+  z1:bool = bool.and(y2,y3)
+  z2:bool = bool.and(y4,y5)
+  z3:bool = bool.and(y6,y7)
+  z4:bool = bool.and(y8,y9)
+  z5:bool = bool.and(z0,z1)
+  z6:bool = bool.and(z2,z3)
+  z7:bool = bool.and(z5,z6)
+  ok:bool = bool.and(z7,z4)
+  branch ok prepare(j0,j1,j2,j3,u0,u1,u2,u3,n,nr,x0,x1,x2,x3,x4,x5,x6,x7,x8,x9) unavailable(x0,x1,x2,x3,x4,x5,x6,x7,x8,x9)
+block unavailable(f0:buffer,f1:buffer,f2:buffer,f3:buffer,f4:buffer,f5:buffer,f6:buffer,f7:buffer,f8:buffer,f9:buffer)
+  _ = owner.drop(f0)
+  _ = owner.drop(f1)
+  _ = owner.drop(f2)
+  _ = owner.drop(f3)
+  _ = owner.drop(f4)
+  _ = owner.drop(f6)
+  _ = owner.drop(f7)
+  oom:u32 = const 102
+  jump free_all(f5,f8,f9,oom)
+block prepare(k0:readbuf,k1:readbuf,k2:readbuf,k3:readbuf,v0:mutbuf,v1:mutbuf,v2:mutbuf,v3:mutbuf,nn:usize,rr:usize,raw:buffer,safe:buffer,ticket:buffer,previous:buffer,reply:buffer,record:buffer,meta:buffer,work:buffer,left:buffer,right:buffer)
+  zero:usize = const 0
+  half:usize = const 524288
+  one:usize = const 1048576
+  third:usize = const 1572864
+  rest:usize = int.sub.wrap(nn,third)
+  long_source:bool = compare.gt(rest,one)
+  take:usize = select(long_source,one,rest)
+  last:usize = int.sub.wrap(rest,take)
+  fourth:usize = int.add.wrap(third,take)
+  raw_out:mutbuf = borrow.mut(raw)
+  _ = buffer.copy_range(raw_out,k0,zero,half,half)
+  _ = buffer.copy_range(raw_out,k1,half,zero,one)
+  _ = buffer.copy_range(raw_out,k2,third,zero,take)
+  _ = buffer.copy_range(raw_out,k3,fourth,zero,last)
+  _ = loan.end(raw_out)
+  input:readbuf = borrow.read(raw)
+  safe_out:mutbuf = borrow.mut(safe)
+  _ = buffer.copy_range(safe_out,input,zero,zero,nn)
+  _ = loan.end(safe_out)
+  ticket_pos:usize = const 16
+  previous_pos:usize = const 312
+  reply_pos:usize = const 262712
+  ticket_size:usize = const 296
+  state_size:usize = const 262400
+  ticket_out:mutbuf = borrow.mut(ticket)
+  previous_out:mutbuf = borrow.mut(previous)
+  reply_out:mutbuf = borrow.mut(reply)
+  _ = buffer.copy_range(ticket_out,k0,zero,ticket_pos,ticket_size)
+  _ = buffer.copy_range(previous_out,k0,zero,previous_pos,state_size)
+  _ = buffer.copy_range(reply_out,k0,zero,reply_pos,rr)
+  _ = loan.end(reply_out)
+  _ = loan.end(previous_out)
+  _ = loan.end(ticket_out)
+  extra:readbuf = borrow.read(safe)
+  t:readbuf = borrow.read(ticket)
+  old:readbuf = borrow.read(previous)
+  ack:readbuf = borrow.read(reply)
+  out:mutbuf = borrow.mut(record)
+  h:mutbuf = borrow.mut(meta)
+  w:mutbuf = borrow.mut(work)
+  a:mutbuf = borrow.mut(left)
+  b:mutbuf = borrow.mut(right)
+  code:u32 = call advance(input,extra,t,old,ack,out,h,w,a,b)
+  _ = loan.end(b)
+  _ = loan.end(a)
+  _ = loan.end(w)
+  _ = loan.end(h)
+  _ = loan.end(out)
+  _ = loan.end(ack)
+  _ = loan.end(old)
+  _ = loan.end(t)
+  _ = loan.end(extra)
+  _ = loan.end(input)
+  _ = owner.drop(raw)
+  _ = owner.drop(safe)
+  _ = owner.drop(ticket)
+  _ = owner.drop(previous)
+  _ = owner.drop(reply)
+  _ = owner.drop(meta)
+  _ = owner.drop(work)
+  limit_code:u32 = const 3
+  publish:bool = compare.le(code,limit_code)
+  branch publish inspect(v0,v1,v2,v3,record,left,right,code) free_all(record,left,right,code)
+block inspect(r0:mutbuf,r1:mutbuf,r2:mutbuf,r3:mutbuf,answer:buffer,first:buffer,second:buffer,valid:u32)
+  field_a:usize = const 72
+  field_b:usize = const 80
+  field_code:usize = const 96
+  view:readbuf = borrow.read(answer)
+  na:u64 = buffer.load.u64.le(view,field_a)
+  nb:u64 = buffer.load.u64.le(view,field_b)
+  actual:u64 = buffer.load.u64.le(view,field_code)
+  _ = loan.end(view)
+  upper:u64 = const 3931904
+  a_fits:bool = compare.le(na,upper)
+  b_fits:bool = compare.le(nb,upper)
+  each_fits:bool = bool.and(a_fits,b_fits)
+  payload:u64 = int.add.wrap(na,nb)
+  all_fit:bool = compare.le(payload,upper)
+  sized:bool = bool.and(each_fits,all_fit)
+  expected:u64 = int.cast(valid) {"mode":"wrap"}
+  agreed:bool = compare.eq(expected,actual)
+  accepted:bool = bool.and(sized,agreed)
+  branch accepted commit(r0,r1,r2,r3,answer,first,second,valid,na,nb) reject(answer,first,second)
+block reject(xx:buffer,yy:buffer,zz:buffer)
+  unsafe_output:u32 = const 103
+  jump free_all(xx,yy,zz,unsafe_output)
+block commit(q0:mutbuf,q1:mutbuf,q2:mutbuf,q3:mutbuf,owned:buffer,part1:buffer,part2:buffer,status:u32,sza:u64,szb:u64)
+  head:readbuf = borrow.read(owned)
+  blob_a:readbuf = borrow.read(part1)
+  blob_b:readbuf = borrow.read(part2)
+  start0:usize = const 0
+  start1:usize = const 1048576
+  start2:usize = const 2097152
+  start3:usize = const 3145728
+  start_a:usize = const 262400
+  span_a:usize = int.cast(sza) {"mode":"wrap"}
+  span_b:usize = int.cast(szb) {"mode":"wrap"}
+  start_b:usize = int.add.wrap(start_a,span_a)
+  _ = buffer.copy_range(q0,head,start0,start0,start_a)
+  w0:u32 = call place_chunk(q0,blob_a,start0,start_a,span_a)
+  w1:u32 = call place_chunk(q1,blob_a,start1,start_a,span_a)
+  w2:u32 = call place_chunk(q2,blob_a,start2,start_a,span_a)
+  w3:u32 = call place_chunk(q3,blob_a,start3,start_a,span_a)
+  w4:u32 = call place_chunk(q0,blob_b,start0,start_b,span_b)
+  w5:u32 = call place_chunk(q1,blob_b,start1,start_b,span_b)
+  w6:u32 = call place_chunk(q2,blob_b,start2,start_b,span_b)
+  w7:u32 = call place_chunk(q3,blob_b,start3,start_b,span_b)
+  _ = loan.end(blob_b)
+  _ = loan.end(blob_a)
+  _ = loan.end(head)
+  jump free_all(owned,part1,part2,status)
+block free_all(rx:buffer,ra:buffer,rb:buffer,rc:u32)
+  _ = owner.drop(rx)
+  _ = owner.drop(ra)
+  _ = owner.drop(rb)
+  ret(rc)
+end
+fn place_chunk(page:mutbuf,data:readbuf,base:usize,start:usize,size:usize) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  zero:usize = const 0
+  extent:usize = const 1048576
+  limit:usize = int.add.wrap(base,extent)
+  stop:usize = int.add.wrap(start,size)
+  later:bool = compare.gt(start,base)
+  earlier:bool = compare.lt(stop,limit)
+  lo:usize = select(later,start,base)
+  hi:usize = select(earlier,stop,limit)
+  intersects:bool = compare.gt(hi,lo)
+  src:usize = int.sub.wrap(lo,start)
+  dst:usize = int.sub.wrap(lo,base)
+  span:usize = int.sub.wrap(hi,lo)
+  from:usize = select(intersects,src,zero)
+  to:usize = select(intersects,dst,zero)
+  count:usize = select(intersects,span,zero)
+  _ = buffer.copy_range(page,data,to,from,count)
+  done:u32 = const 0
+  ret(done)
+end
