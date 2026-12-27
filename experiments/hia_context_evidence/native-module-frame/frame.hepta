@@ -1,0 +1,408 @@
+hia-asm.v2 hepta.hia.program.v9 typed_source_pair
+# Inputs are unframed Core v8 texts and one ASCII declaration, for example
+# app.entry use=lib.weighted(u64,u64,u64)->u64 followed by a single LF.
+# Both outputs are owned by the caller and remain unchanged on refusal.
+fn frame_pair(app:readbuf,lib:readbuf,decl:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  na:usize = buffer.len(app)
+  nb:usize = buffer.len(lib)
+  nc:usize = buffer.len(decl)
+  no:usize = buffer.len(out)
+  np:usize = buffer.len(proof)
+  lower:usize = const 34
+  upper:usize = const 4096
+  small:usize = const 24
+  large:usize = const 576
+  image:usize = const 16384
+  evidence:usize = const 8208
+  a0:bool = compare.ge(na,lower)
+  a1:bool = compare.le(na,upper)
+  b0:bool = compare.ge(nb,lower)
+  b1:bool = compare.le(nb,upper)
+  c0:bool = compare.ge(nc,small)
+  c1:bool = compare.le(nc,large)
+  o:bool = compare.eq(no,image)
+  p:bool = compare.eq(np,evidence)
+  a:bool = bool.and(a0,a1)
+  b:bool = bool.and(b0,b1)
+  c:bool = bool.and(c0,c1)
+  x:bool = bool.and(a,b)
+  y:bool = bool.and(o,p)
+  z:bool = bool.and(x,c)
+  sizes:bool = bool.and(y,z)
+  branch sizes names(app,lib,decl,out,proof) extent()
+block extent()
+  invalid:u32 = const 10
+  ret(invalid)
+block names(left:readbuf,right:readbuf,d:readbuf,dest:mutbuf,records:mutbuf)
+  zero:usize = const 0
+  one:usize = const 1
+  seven:usize = const 7
+  dot:u8 = const 46
+  eq:u8 = const 61
+  lp:u8 = const 40
+  caller:usize = call identifier(d,zero,dot)
+  alias_at:usize = int.add.wrap(caller,seven)
+  alias:usize = call identifier(d,alias_at,eq)
+  t:usize = int.add.wrap(alias_at,alias)
+  module_at:usize = int.add.wrap(t,one)
+  module:usize = call identifier(d,module_at,dot)
+  u:usize = int.add.wrap(module_at,module)
+  symbol_at:usize = int.add.wrap(u,one)
+  symbol:usize = call identifier(d,symbol_at,lp)
+  v:usize = int.add.wrap(symbol_at,symbol)
+  types:usize = int.add.wrap(v,one)
+  arity:usize = call signature_count(d,types)
+  ok1:bool = compare.gt(caller,zero)
+  ok2:bool = compare.gt(alias,zero)
+  ok3:bool = compare.gt(module,zero)
+  ok4:bool = compare.gt(symbol,zero)
+  ok5:bool = compare.gt(arity,zero)
+  first:bool = bool.and(ok1,ok2)
+  second:bool = bool.and(ok3,ok4)
+  both:bool = bool.and(first,second)
+  all:bool = bool.and(both,ok5)
+  branch all bind(left,right,d,dest,records,caller,alias,module,symbol,arity,module_at) syntax()
+block syntax()
+  bad:u32 = const 11
+  ret(bad)
+block bind(src1:readbuf,src2:readbuf,spec:readbuf,final:mutbuf,packets:mutbuf,m:usize,q:usize,l:usize,s:usize,argc:usize,at:usize)
+  # The validated alias begins at m+7, making the eight-byte read in bounds.
+  tag:u64 = buffer.load.u64.le(spec,m)
+  mask:u64 = const 72057594037927935
+  entry_tag:u64 = const 9140731741365550
+  prefix:u64 = bit.and(tag,mask)
+  entry_ok:bool = compare.eq(prefix,entry_tag)
+  start:usize = const 0
+  left_ok:bool = call module_header(src1,spec,start,m)
+  right_ok:bool = call module_header(src2,spec,at,l)
+  headers:bool = bool.and(left_ok,right_ok)
+  branch entry_ok validate(src1,src2,spec,final,packets,m,q,l,s,argc,headers) syntax()
+block validate(main:readbuf,provider:readbuf,description:readbuf,output:mutbuf,frames:mutbuf,cm:usize,cq:usize,cl:usize,cs:usize,n:usize,match:bool)
+  branch match prepare(main,provider,description,output,frames,cm,cq,cl,cs,n) source_error()
+block source_error()
+  malformed:u32 = const 12
+  ret(malformed)
+block prepare(user:readbuf,impl:readbuf,rule:readbuf,target:mutbuf,report:mutbuf,am:usize,aq:usize,al:usize,asym:usize,count:usize)
+  status:u32 = call make_frames(user,impl,rule,target,report,am,aq,al,asym,count)
+  ret(status)
+end
+
+# ASCII [A-Za-z_][A-Za-z0-9_]{0,127}, immediately followed by stop.
+fn identifier(d:readbuf,start:usize,stop:u8) -> (usize) effects(read,trap) entry(entry)
+block entry(*)
+  n:usize = buffer.len(d)
+  zero:usize = const 0
+  jump loop(d,start,stop,n,zero)
+block loop(src:readbuf,base:usize,end:u8,len:usize,width:usize)
+  pos:usize = int.add.wrap(base,width)
+  available:bool = compare.lt(pos,len)
+  branch available byte(src,base,end,len,width,pos) fail()
+block byte(s:readbuf,b:usize,delim:u8,l:usize,w:usize,i:usize)
+  value:u8 = buffer.load(s,i)
+  done:bool = compare.eq(value,delim)
+  branch done finish(w) check(s,b,delim,l,w,value)
+block finish(result:usize)
+  ret(result)
+block check(input:readbuf,begin:usize,sep:u8,length:usize,consumed:usize,ch:u8)
+  cap:usize = const 128
+  room:bool = compare.lt(consumed,cap)
+  first:usize = const 0
+  more:bool = compare.gt(consumed,first)
+  lower:u8 = const 97
+  upper:u8 = const 122
+  casebit:u8 = const 32
+  folded:u8 = bit.or(ch,casebit)
+  low:bool = compare.ge(folded,lower)
+  high:bool = compare.le(folded,upper)
+  letters:bool = bool.and(low,high)
+  underscore:u8 = const 95
+  line:bool = compare.eq(ch,underscore)
+  initial:bool = bool.or(letters,line)
+  digit0:u8 = const 48
+  digit9:u8 = const 57
+  left:bool = compare.ge(ch,digit0)
+  right:bool = compare.le(ch,digit9)
+  numeric:bool = bool.and(left,right)
+  digit:bool = bool.and(more,numeric)
+  valid:bool = bool.or(initial,digit)
+  good:bool = bool.and(valid,room)
+  one:usize = const 1
+  next:usize = int.add.wrap(consumed,one)
+  branch good loop(input,begin,sep,length,next) fail()
+block fail()
+  invalid:usize = const 0
+  ret(invalid)
+end
+
+# Each parameter is u64. Last token must be exactly u64)->u64 plus LF.
+fn signature_count(d:readbuf,start:usize) -> (usize) effects(read,trap) entry(entry)
+block entry(*)
+  length:usize = buffer.len(d)
+  first:usize = const 1
+  jump loop(d,start,length,first)
+block loop(src:readbuf,pos:usize,n:usize,count:usize)
+  ten:usize = const 10
+  bound:usize = int.add.wrap(pos,ten)
+  room:bool = compare.le(bound,n)
+  limit:usize = const 6
+  small:bool = compare.le(count,limit)
+  safe:bool = bool.and(room,small)
+  branch safe read(src,pos,n,count,bound) refuse()
+block read(s:readbuf,p:usize,len:usize,k:usize,end:usize)
+  word0:u64 = buffer.load.u64.le(s,p)
+  mask:u64 = const 4294967295
+  value:u64 = bit.and(word0,mask)
+  again:u64 = const 741619317
+  comma:bool = compare.eq(value,again)
+  four:usize = const 4
+  one:usize = const 1
+  next:usize = int.add.wrap(p,four)
+  plus:usize = int.add.wrap(k,one)
+  branch comma loop(s,next,len,plus) last(s,p,len,k,end,value)
+block last(input:readbuf,i:usize,l:usize,arity:usize,total:usize,head:u64)
+  two:usize = const 2
+  location:usize = int.add.wrap(i,two)
+  tail:u64 = buffer.load.u64.le(input,location)
+  suffix:u64 = const 735272516350454068
+  final:u64 = const 691287669
+  closing:bool = compare.eq(head,final)
+  returns:bool = compare.eq(tail,suffix)
+  exact:bool = compare.eq(total,l)
+  token:bool = bool.and(closing,returns)
+  valid:bool = bool.and(token,exact)
+  branch valid yes(arity) refuse()
+block yes(result:usize)
+  ret(result)
+block refuse()
+  zero:usize = const 0
+  ret(zero)
+end
+
+fn module_header(src:readbuf,decl:readbuf,offset:usize,w:usize) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  length:usize = buffer.len(src)
+  head:usize = const 32
+  end:usize = int.add.wrap(head,w)
+  enough:bool = compare.lt(end,length)
+  branch enough inspect_header(src,decl,offset,w,end) fail()
+block inspect_header(s:readbuf,d:readbuf,pos:usize,len:usize,i:usize)
+  p0:usize = const 0
+  p8:usize = const 8
+  p16:usize = const 16
+  p24:usize = const 24
+  h0:u64 = buffer.load.u64.le(s,p0)
+  h1:u64 = buffer.load.u64.le(s,p8)
+  h2:u64 = buffer.load.u64.le(s,p16)
+  h3:u64 = buffer.load.u64.le(s,p24)
+  last:u8 = buffer.load(s,i)
+  m0:u64 = const 3345456959416527208
+  m1:u64 = const 7022361299818393974
+  m2:u64 = const 8030604430060120110
+  m3:u64 = const 2321735549685166695
+  lf:u8 = const 10
+  a:bool = compare.eq(h0,m0)
+  b:bool = compare.eq(h1,m1)
+  c:bool = compare.eq(h2,m2)
+  e:bool = compare.eq(h3,m3)
+  f:bool = compare.eq(last,lf)
+  x:bool = bool.and(a,b)
+  y:bool = bool.and(c,e)
+  line:bool = bool.and(x,y)
+  version:bool = bool.and(line,f)
+  at:u64 = int.cast(pos) {"mode":"wrap"}
+  size:u64 = int.cast(len) {"mode":"wrap"}
+  location:u64 = const 32
+  same:bool = call equal_bytes(s,location,d,at,size)
+  body:bool = bool.and(version,same)
+  ret(body)
+block fail()
+  false_result:bool = const false
+  ret(false_result)
+end
+
+fn make_frames(a:readbuf,b:readbuf,d:readbuf,out:mutbuf,proof:mutbuf,m:usize,q:usize,l:usize,s:usize,argc:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  fixed_a:usize = const 258
+  fixed_b:usize = const 80
+  cap:usize = const 4096
+  al:usize = buffer.len(a)
+  bl:usize = buffer.len(b)
+  mq:usize = int.add.wrap(m,q)
+  ls:usize = int.add.wrap(l,s)
+  all:usize = int.add.wrap(mq,ls)
+  repeat:usize = int.add.wrap(ls,s)
+  len_a:usize = int.add.wrap(fixed_a,all)
+  len_b:usize = int.add.wrap(fixed_b,repeat)
+  full_a:usize = int.add.wrap(len_a,al)
+  full_b:usize = int.add.wrap(len_b,bl)
+  fits_a:bool = compare.le(full_a,cap)
+  fits_b:bool = compare.le(full_b,cap)
+  fits:bool = bool.and(fits_a,fits_b)
+  branch fits build(a,b,d,out,proof,m,q,l,s,argc,full_a,full_b) overflow()
+block overflow()
+  refused:u32 = const 13
+  ret(refused)
+block build(left:readbuf,right:readbuf,decl:readbuf,dest:mutbuf,frames:mutbuf,ma:usize,qa:usize,lb:usize,sb:usize,n:usize,na:usize,nb:usize)
+  own_a:buffer = buffer.new(na)
+  own_b:buffer = buffer.new(nb)
+  x:mutbuf = borrow.mut(own_a)
+  y:mutbuf = borrow.mut(own_b)
+  zero:usize = const 0
+  one:usize = const 1
+  seven:usize = const 7
+  alias_pos:usize = int.add.wrap(ma,seven)
+  alias_end:usize = int.add.wrap(alias_pos,qa)
+  module_pos:usize = int.add.wrap(alias_end,one)
+  module_end:usize = int.add.wrap(module_pos,lb)
+  symbol_pos:usize = int.add.wrap(module_end,one)
+  start_a:usize = call frame_header(x,decl,left,zero,ma,one)
+  start_b:usize = call frame_header(y,decl,right,module_pos,lb,zero)
+  user_export:usize = call frame_import(x,decl,start_a,alias_pos,qa,module_pos,lb,symbol_pos,sb,n)
+  entry_at:usize = int.add.wrap(ma,one)
+  five:usize = const 5
+  end_a:usize = call frame_export(x,decl,left,user_export,entry_at,five)
+  end_b:usize = call frame_export(y,decl,right,start_b,symbol_pos,sb)
+  _ = loan.end(y)
+  _ = loan.end(x)
+  aa:readbuf = borrow.read(own_a)
+  bb:readbuf = borrow.read(own_b)
+  code:u32 = call link_frames(aa,bb,dest,frames,end_a,end_b)
+  _ = loan.end(bb)
+  _ = loan.end(aa)
+  _ = owner.drop(own_b)
+  _ = owner.drop(own_a)
+  ret(code)
+end
+
+fn frame_header(out:mutbuf,decl:readbuf,src:readbuf,start:usize,width:usize,imports:usize) -> (usize) effects(read,write,trap) entry(entry)
+block entry(*)
+  magic:u64 = const 3549756038687312200
+  one:u64 = const 1
+  zero:u64 = const 0
+  n:usize = buffer.len(src)
+  module:u64 = int.cast(width) {"mode":"wrap"}
+  count:u64 = int.cast(imports) {"mode":"wrap"}
+  body:u64 = int.cast(n) {"mode":"wrap"}
+  a:usize = const 0
+  b:usize = const 8
+  c:usize = const 16
+  d:usize = const 24
+  e:usize = const 32
+  f:usize = const 40
+  g:usize = const 48
+  h:usize = const 56
+  payload:usize = const 64
+  _ = buffer.store.u64.le(out,a,magic)
+  _ = buffer.store.u64.le(out,b,one)
+  _ = buffer.store.u64.le(out,c,module)
+  _ = buffer.store.u64.le(out,d,count)
+  _ = buffer.store.u64.le(out,e,one)
+  _ = buffer.store.u64.le(out,f,body)
+  _ = buffer.store.u64.le(out,g,zero)
+  _ = buffer.store.u64.le(out,h,zero)
+  _ = buffer.copy_range(out,decl,payload,start,width)
+  next:usize = int.add.wrap(payload,width)
+  ret(next)
+end
+
+fn frame_import(out:mutbuf,d:readbuf,pos:usize,alias_at:usize,alias:usize,lib_at:usize,lib:usize,sym_at:usize,sym:usize,arity:usize) -> (usize) effects(read,write,trap) entry(entry)
+block entry(*)
+  eight:usize = const 8
+  p1:usize = int.add.wrap(pos,eight)
+  p2:usize = int.add.wrap(p1,eight)
+  p3:usize = int.add.wrap(p2,eight)
+  p4:usize = int.add.wrap(p3,eight)
+  p5:usize = int.add.wrap(p4,eight)
+  w0:u64 = int.cast(alias) {"mode":"wrap"}
+  w1:u64 = int.cast(lib) {"mode":"wrap"}
+  w2:u64 = int.cast(sym) {"mode":"wrap"}
+  w3:u64 = int.cast(arity) {"mode":"wrap"}
+  w4:u64 = const 1
+  _ = buffer.store.u64.le(out,pos,w0)
+  _ = buffer.store.u64.le(out,p1,w1)
+  _ = buffer.store.u64.le(out,p2,w2)
+  _ = buffer.store.u64.le(out,p3,w3)
+  _ = buffer.store.u64.le(out,p4,w4)
+  data:usize = call frame_slots(out,p5,arity)
+  second:usize = int.add.wrap(data,alias)
+  third:usize = int.add.wrap(second,lib)
+  next:usize = int.add.wrap(third,sym)
+  _ = buffer.copy_range(out,d,data,alias_at,alias)
+  _ = buffer.copy_range(out,d,second,lib_at,lib)
+  _ = buffer.copy_range(out,d,third,sym_at,sym)
+  ret(next)
+end
+
+fn frame_slots(out:mutbuf,offset:usize,n:usize) -> (usize) effects(write,trap) entry(entry)
+block entry(*)
+  zero:usize = const 0
+  jump loop(out,offset,n,zero)
+block loop(d:mutbuf,p:usize,total:usize,i:usize)
+  present:bool = compare.lt(i,total)
+  code:u64 = const 1
+  empty:u64 = const 0
+  item:u64 = select(present,code,empty)
+  _ = buffer.store.u64.le(d,p,item)
+  stride:usize = const 8
+  one:usize = const 1
+  slots:usize = const 16
+  next:usize = int.add.wrap(p,stride)
+  j:usize = int.add.wrap(i,one)
+  more:bool = compare.lt(j,slots)
+  branch more loop(d,next,total,j) finish(next)
+block finish(end:usize)
+  ret(end)
+end
+
+fn frame_export(out:mutbuf,d:readbuf,src:readbuf,pos:usize,at:usize,width:usize) -> (usize) effects(read,write,trap) entry(entry)
+block entry(*)
+  size:u64 = int.cast(width) {"mode":"wrap"}
+  eight:usize = const 8
+  offset:usize = int.add.wrap(pos,eight)
+  local:usize = int.add.wrap(offset,eight)
+  external:usize = int.add.wrap(local,width)
+  payload:usize = int.add.wrap(external,width)
+  zero:usize = const 0
+  n:usize = buffer.len(src)
+  _ = buffer.store.u64.le(out,pos,size)
+  _ = buffer.store.u64.le(out,offset,size)
+  _ = buffer.copy_range(out,d,local,at,width)
+  _ = buffer.copy_range(out,d,external,at,width)
+  _ = buffer.copy_range(out,src,payload,zero,n)
+  next:usize = int.add.wrap(payload,n)
+  ret(next)
+end
+
+fn link_frames(a:readbuf,b:readbuf,out:mutbuf,proof:mutbuf,n:usize,m:usize) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  size_a:usize = buffer.len(a)
+  size_b:usize = buffer.len(b)
+  ok_a:bool = compare.eq(size_a,n)
+  ok_b:bool = compare.eq(size_b,m)
+  exact:bool = bool.and(ok_a,ok_b)
+  branch exact link(a,b,out,proof,n,m) internal()
+block internal()
+  inconsistent:u32 = const 14
+  ret(inconsistent)
+block link(left:readbuf,right:readbuf,target:mutbuf,frames:mutbuf,na:usize,nb:usize)
+  status:u32 = call pair(left,right,target)
+  zero:u32 = const 0
+  success:bool = compare.eq(status,zero)
+  branch success publish_frames(left,right,frames,na,nb) reject(status)
+block reject(error:u32)
+  ret(error)
+block publish_frames(x:readbuf,y:readbuf,p:mutbuf,lx:usize,ly:usize)
+  start:usize = const 0
+  offset:usize = const 8
+  first:usize = const 16
+  second:usize = int.add.wrap(first,lx)
+  width1:u64 = int.cast(lx) {"mode":"wrap"}
+  width2:u64 = int.cast(ly) {"mode":"wrap"}
+  _ = buffer.copy_range(p,x,first,start,lx)
+  _ = buffer.copy_range(p,y,second,start,ly)
+  _ = buffer.store.u64.le(p,offset,width2)
+  _ = buffer.store.u64.le(p,start,width1)
+  complete:u32 = const 0
+  ret(complete)
+end

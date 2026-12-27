@@ -298,3 +298,12 @@ count physical devices or show phone, local network or peer discovery support.
   [Device selection](device-target-selection) rechecks the selected object
   against explicit registrations on each end of a local pipe. Neither step
   demonstrates a smartphone installation.
+
+## Source regression, typed module frames and local recovery
+
+- [Source regression](source-regression) compares 52 commands across multiple
+  runs, including prior failures. The six-target branch passed all 52 on B.
+- [Frame writer](native-module-frame) adds ten HIA functions ahead of the pair
+  linker. Original source bytes and a typed declaration replace prebuilt frames.
+- [Approval persistence](device-persist) uses a higher authorization sequence to
+  restore a previous version. The two-store rollback experiment remains recorded.
