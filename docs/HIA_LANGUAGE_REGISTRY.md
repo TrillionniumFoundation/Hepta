@@ -82,6 +82,37 @@ The SDK, CLI refusals and ordinary MCP imports use original JSON byte spans. Fun
 | sdk_entry | "hepta.hia_core_api.verify_core_with_map" |
 | source_format | "core-json" |
 
+## Complete hosted source provenance
+
+The explicit hosted SDK and CLI map original source tokens, definition/use identities, loan relationships and actual parser/elaborator expansion. Ordinary unselected Agent imports publish the same bounded metadata as a separate diagnostics artifact. An unavailable selected owner or metadata budget is stated explicitly. These records change no canonical Core, machine proof or execution permission.
+
+| Property | Implemented contract |
+| --- | --- |
+| canonical_core_changed | false |
+| cli | {"action": "source-map", "description": "Map original UTF-8 tokens, functions, blocks, value definitions and uses, borrow origins and actual surface expansion beside admitted Core. Selected native or producer owners are unsupported; no fallback.", "optional_options": ["--output"], "owner": "hosted", "required_options": ["--format"]} |
+| composite_schemas | ["hepta.hia.composite.v1", "hepta.hia.composite.v2", "hepta.hia.composite.v3", "hepta.hia.composite.v4"] |
+| fallback_after_selection | false |
+| index_schema | "hepta.hia.complete-source-map-index.v1" |
+| machine_locations | false |
+| map_schema | "hepta.hia.complete-source-map.v1" |
+| mapping_grants_admission | false |
+| mapping_grants_execution | false |
+| max_map_bytes | 67108864 |
+| max_map_records | 2097152 |
+| max_source_bytes | 8388608 |
+| mcp | {"artifact": "candidate diagnostics.complete_source_map", "bounded_metadata_failure": "explicit unavailable diagnostic; original Core admission retained", "change_kind": "import", "new_tool": false, "selection": "ordinary unselected hosted import, including its owned empty helper scope", "tool": "hia_candidate"} |
+| native_owner_supported | false |
+| owner | "explicit hosted reference parser and actual elaborator" |
+| page_schema | "hepta.hia.complete-source-map-page.v1" |
+| positions | {"bytes": "zero-based original UTF-8 offsets; exclusive end", "columns": "one-based Unicode code points; exclusive end; CRLF is one newline", "expanded_nodes": "actual observed origin edges; no invented lexical token", "ids": "domain plus structural JSON pointer, scoped by exact source and Core SHA256"} |
+| primitive_schemas | ["hepta.hia.program.v1", "hepta.hia.program.v2", "hepta.hia.program.v3", "hepta.hia.program.v4", "hepta.hia.program.v5", "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8", "hepta.hia.program.v9"] |
+| relations | ["definition_use", "signature_parameter", "function_reference", "block_reference", "edge_argument", "match_payload", "call_argument", "function_result", "returned_loan_origin", "loan_parent", "loan_end", "call_returned_loan", "elaborated_component", "expanded_loan_contract", "expansion_origin", "surface_expansion", "source_operation_expansion"] |
+| schema | "hepta.hia.complete-source-map-profile.v1" |
+| sdk | {"validate": "hepta.hia_core_api.validate_complete_source_map", "verify": "hepta.hia_core_api.verify_source_with_map"} |
+| semantic_authority | "hepta.hia_program.verify_program" |
+| source_bytes_preserved | true |
+| source_formats | ["core-json", "hia-asm.v1", "hia-asm.v2"] |
+
 ## Separate native assembly frontend
 
 The public assembly API above remains hosted. The explicit native stdio build publishes a separate frontend; its presence does not select it in an installed MCP worker. Its exact source and completed cold receipt must satisfy the builder.

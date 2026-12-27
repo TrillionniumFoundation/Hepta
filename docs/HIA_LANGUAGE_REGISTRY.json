@@ -813,6 +813,94 @@
           "hia-asm.v2"
         ]
       },
+      "complete_source_maps": {
+        "canonical_core_changed": false,
+        "cli": {
+          "action": "source-map",
+          "description": "Map original UTF-8 tokens, functions, blocks, value definitions and uses, borrow origins and actual surface expansion beside admitted Core. Selected native or producer owners are unsupported; no fallback.",
+          "optional_options": [
+            "--output"
+          ],
+          "owner": "hosted",
+          "required_options": [
+            "--format"
+          ]
+        },
+        "composite_schemas": [
+          "hepta.hia.composite.v1",
+          "hepta.hia.composite.v2",
+          "hepta.hia.composite.v3",
+          "hepta.hia.composite.v4"
+        ],
+        "fallback_after_selection": false,
+        "index_schema": "hepta.hia.complete-source-map-index.v1",
+        "machine_locations": false,
+        "map_schema": "hepta.hia.complete-source-map.v1",
+        "mapping_grants_admission": false,
+        "mapping_grants_execution": false,
+        "max_map_bytes": 67108864,
+        "max_map_records": 2097152,
+        "max_source_bytes": 8388608,
+        "mcp": {
+          "artifact": "candidate diagnostics.complete_source_map",
+          "bounded_metadata_failure": "explicit unavailable diagnostic; original Core admission retained",
+          "change_kind": "import",
+          "new_tool": false,
+          "selection": "ordinary unselected hosted import, including its owned empty helper scope",
+          "tool": "hia_candidate"
+        },
+        "native_owner_supported": false,
+        "owner": "explicit hosted reference parser and actual elaborator",
+        "page_schema": "hepta.hia.complete-source-map-page.v1",
+        "positions": {
+          "bytes": "zero-based original UTF-8 offsets; exclusive end",
+          "columns": "one-based Unicode code points; exclusive end; CRLF is one newline",
+          "expanded_nodes": "actual observed origin edges; no invented lexical token",
+          "ids": "domain plus structural JSON pointer, scoped by exact source and Core SHA256"
+        },
+        "primitive_schemas": [
+          "hepta.hia.program.v1",
+          "hepta.hia.program.v2",
+          "hepta.hia.program.v3",
+          "hepta.hia.program.v4",
+          "hepta.hia.program.v5",
+          "hepta.hia.program.v6",
+          "hepta.hia.program.v7",
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
+        ],
+        "relations": [
+          "definition_use",
+          "signature_parameter",
+          "function_reference",
+          "block_reference",
+          "edge_argument",
+          "match_payload",
+          "call_argument",
+          "function_result",
+          "returned_loan_origin",
+          "loan_parent",
+          "loan_end",
+          "call_returned_loan",
+          "elaborated_component",
+          "expanded_loan_contract",
+          "expansion_origin",
+          "surface_expansion",
+          "source_operation_expansion"
+        ],
+        "schema": "hepta.hia.complete-source-map-profile.v1",
+        "sdk": {
+          "validate": "hepta.hia_core_api.validate_complete_source_map",
+          "verify": "hepta.hia_core_api.verify_source_with_map"
+        },
+        "semantic_authority": "hepta.hia_program.verify_program",
+        "source_bytes_preserved": true,
+        "source_formats": [
+          "core-json",
+          "hia-asm.v1",
+          "hia-asm.v2"
+        ]
+      },
       "core_json": {
         "admission_api": "hepta.hia_program.verify_program",
         "composite_schemas": [
@@ -1043,6 +1131,94 @@
     "schema": "hepta.hia.capability-layers.v1",
     "selection": "registry availability; read the issued manifest for the selected service"
   },
+  "complete_source_maps": {
+    "canonical_core_changed": false,
+    "cli": {
+      "action": "source-map",
+      "description": "Map original UTF-8 tokens, functions, blocks, value definitions and uses, borrow origins and actual surface expansion beside admitted Core. Selected native or producer owners are unsupported; no fallback.",
+      "optional_options": [
+        "--output"
+      ],
+      "owner": "hosted",
+      "required_options": [
+        "--format"
+      ]
+    },
+    "composite_schemas": [
+      "hepta.hia.composite.v1",
+      "hepta.hia.composite.v2",
+      "hepta.hia.composite.v3",
+      "hepta.hia.composite.v4"
+    ],
+    "fallback_after_selection": false,
+    "index_schema": "hepta.hia.complete-source-map-index.v1",
+    "machine_locations": false,
+    "map_schema": "hepta.hia.complete-source-map.v1",
+    "mapping_grants_admission": false,
+    "mapping_grants_execution": false,
+    "max_map_bytes": 67108864,
+    "max_map_records": 2097152,
+    "max_source_bytes": 8388608,
+    "mcp": {
+      "artifact": "candidate diagnostics.complete_source_map",
+      "bounded_metadata_failure": "explicit unavailable diagnostic; original Core admission retained",
+      "change_kind": "import",
+      "new_tool": false,
+      "selection": "ordinary unselected hosted import, including its owned empty helper scope",
+      "tool": "hia_candidate"
+    },
+    "native_owner_supported": false,
+    "owner": "explicit hosted reference parser and actual elaborator",
+    "page_schema": "hepta.hia.complete-source-map-page.v1",
+    "positions": {
+      "bytes": "zero-based original UTF-8 offsets; exclusive end",
+      "columns": "one-based Unicode code points; exclusive end; CRLF is one newline",
+      "expanded_nodes": "actual observed origin edges; no invented lexical token",
+      "ids": "domain plus structural JSON pointer, scoped by exact source and Core SHA256"
+    },
+    "primitive_schemas": [
+      "hepta.hia.program.v1",
+      "hepta.hia.program.v2",
+      "hepta.hia.program.v3",
+      "hepta.hia.program.v4",
+      "hepta.hia.program.v5",
+      "hepta.hia.program.v6",
+      "hepta.hia.program.v7",
+      "hepta.hia.program.v8",
+      "hepta.hia.program.v9"
+    ],
+    "relations": [
+      "definition_use",
+      "signature_parameter",
+      "function_reference",
+      "block_reference",
+      "edge_argument",
+      "match_payload",
+      "call_argument",
+      "function_result",
+      "returned_loan_origin",
+      "loan_parent",
+      "loan_end",
+      "call_returned_loan",
+      "elaborated_component",
+      "expanded_loan_contract",
+      "expansion_origin",
+      "surface_expansion",
+      "source_operation_expansion"
+    ],
+    "schema": "hepta.hia.complete-source-map-profile.v1",
+    "sdk": {
+      "validate": "hepta.hia_core_api.validate_complete_source_map",
+      "verify": "hepta.hia_core_api.verify_source_with_map"
+    },
+    "semantic_authority": "hepta.hia_program.verify_program",
+    "source_bytes_preserved": true,
+    "source_formats": [
+      "core-json",
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ]
+  },
   "composite_origins": {
     "MCP_available": false,
     "api": "hepta.hia_core_api.verify_composite_with_origin",
@@ -1259,7 +1435,7 @@
           "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
           "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
           "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-          "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+          "hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
           "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
@@ -1287,7 +1463,7 @@
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
-          "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+          "hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
           "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
           "hia_safe_core.py": "101ba8b70bce8f7710cdd1aa421429bb44a019ab593e60c456c486a161f6fa7c",
           "hia_safe_core_elf.py": "d4b306edccfc7230e43f53e178a1a792683e41da12763c6a025ed39e5dd7c69e",
@@ -1302,7 +1478,7 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-          "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
+          "hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -1527,7 +1703,7 @@
           "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
           "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
           "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-          "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+          "hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
           "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
@@ -1555,7 +1731,7 @@
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
-          "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+          "hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
           "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
           "hia_safe_core.py": "101ba8b70bce8f7710cdd1aa421429bb44a019ab593e60c456c486a161f6fa7c",
           "hia_safe_core_elf.py": "d4b306edccfc7230e43f53e178a1a792683e41da12763c6a025ed39e5dd7c69e",
@@ -1570,7 +1746,7 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-          "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
+          "hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -1823,7 +1999,7 @@
           "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
           "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
           "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-          "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+          "hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
           "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
           "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
           "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
@@ -1851,7 +2027,7 @@
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
-          "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+          "hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
           "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
           "hia_safe_core.py": "101ba8b70bce8f7710cdd1aa421429bb44a019ab593e60c456c486a161f6fa7c",
           "hia_safe_core_elf.py": "d4b306edccfc7230e43f53e178a1a792683e41da12763c6a025ed39e5dd7c69e",
@@ -1866,7 +2042,7 @@
           "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
           "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
           "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-          "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
+          "hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
           "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
           "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
           "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -3413,7 +3589,7 @@
               "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
               "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
               "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-              "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+              "hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
               "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
               "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
               "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
@@ -3441,7 +3617,7 @@
               "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
               "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
               "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
-              "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+              "hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
               "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
               "hia_safe_core.py": "101ba8b70bce8f7710cdd1aa421429bb44a019ab593e60c456c486a161f6fa7c",
               "hia_safe_core_elf.py": "d4b306edccfc7230e43f53e178a1a792683e41da12763c6a025ed39e5dd7c69e",
@@ -3456,7 +3632,7 @@
               "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
               "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
               "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-              "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
+              "hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
               "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
               "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
               "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -3691,7 +3867,7 @@
               "hia_composite_function_tokens.py": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906",
               "hia_composite_functions_errors.py": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604",
               "hia_composite_functions_native.py": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d",
-              "hia_composite_origin.py": "2388b658025d4ccfc626825e05ddecc9230968b53920db4ea2527596a0df0554",
+              "hia_composite_origin.py": "2b389873551c00a77fd7584f4efbb47461174b287ab3edea0fb7c6c990b17b2a",
               "hia_composite_outer_native.py": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37",
               "hia_composite_types_native.py": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb",
               "hia_core_admission_native.py": "1278a3a506fde3a14a0253817367dd70812989d4facd4be909985d4721b9fc02",
@@ -3719,7 +3895,7 @@
               "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
               "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
               "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
-              "hia_program_composite.py": "937e76e8c77622120cb0851a1535198e04e28eb91dbb9d53a0650dc073d50a8c",
+              "hia_program_composite.py": "0ee219c43a8f6c5d7ee83bf1004248719049bb502d477fda962c91fffb052df8",
               "hia_program_shape_native.py": "65931e7865e007a0785be2cfaf009a75f046f794482d14f77b19f017bea77feb",
               "hia_safe_core.py": "101ba8b70bce8f7710cdd1aa421429bb44a019ab593e60c456c486a161f6fa7c",
               "hia_safe_core_elf.py": "d4b306edccfc7230e43f53e178a1a792683e41da12763c6a025ed39e5dd7c69e",
@@ -3734,7 +3910,7 @@
               "hia_schema.py": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
               "hia_sha256_native.py": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013",
               "hia_sha256_stream_native.py": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab",
-              "hia_source_map.py": "310744031d458a86b39f404e01c1859e6ad7816b6401489d5cc29799f20cb0a8",
+              "hia_source_map.py": "073b8ae5973e97c5c30fb6e1cccf3666f79b06e8ac01d21bae15334554233e8d",
               "hia_task_helpers_native.py": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7",
               "hia_worker_artifact_bundle.py": "614108bb085405e266d2df3dbd097b1f92101c48b3966dc1053f383bf4131440",
               "hia_worker_bundle.py": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc",
@@ -19432,7 +19608,7 @@
       ]
     }
   ],
-  "registry_sha256": "35cf5e4eb62a4a9c26a0328cd7953a4d603f0c8a04527cfb6b00e19efbcad373",
+  "registry_sha256": "77e149df8ef6e294fe4027f26e45810f31987b3f2422ee2a8d63ceffdafbaa7a",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",
