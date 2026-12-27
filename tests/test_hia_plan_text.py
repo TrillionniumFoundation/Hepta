@@ -38,6 +38,16 @@ def changed():
 
 
 class PlanTextTests(unittest.TestCase):
+    def test_text_plan_is_bound_to_selfhost_sources(self):
+        from tools.hia_selfhost_contract import validate_contract
+        from tools.hia_release import BOOTSTRAP_FILES
+
+        name = "tools/hia_plan_text.py"
+        source = Path(__file__).resolve().parents[1] / name
+        self.assertIn(name, BOOTSTRAP_FILES)
+        files = validate_contract()["source_identity"]["files"]
+        self.assertEqual(files[name], sha256(source.read_bytes()).hexdigest())
+
     def test_control_flow_and_calls(self):
         raw, receipt = m.build(FLOW, changed())
         plan = receipt["machine_plan"]
