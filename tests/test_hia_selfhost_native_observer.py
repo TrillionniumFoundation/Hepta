@@ -101,6 +101,44 @@ class NativeObserverTests(unittest.TestCase):
                         'output_unchanged','workspace_header'):
                 self.assertEqual(actual[key],original[key],(n,key))
 
+    def test_large_request_sealed_and_pipe_transports_match_every_stable_response_byte(self):
+        from tools.qualify_hia_selfhost import SAMPLE
+        executable = self.executable.read_bytes()
+        image = self.compiler.read_bytes()
+        for source, capacity in ((SAMPLE.read_bytes(), 1 << 20), (b'invalid', 512)):
+            wire = frame(image, source, capacity, 1 << 20, 90)
+            self.assertGreaterEqual(len(wire), 1 << 16)
+            old = execute(executable, wire, cwd=self.root)
+            new = execute(executable, wire, cwd=self.root, _sealed_stdin=True)
+            for row in (old, new):
+                self.assertEqual((row.returncode, row.stderr), (0, b''))
+                self.assertEqual(len(row.stdout), 24 + len(source) + capacity + (1 << 20))
+                self.assertEqual(row.stdout[:8], b'HIAOBR02')
+                self.assertEqual(row.stdout[24:24 + len(source)], source)
+                self.assertLess(struct.unpack_from('<Q', row.stdout, 16)[0], 20_000_000_000)
+            # The two children independently measure their own elapsed time.
+            self.assertEqual(old.stdout[:16], new.stdout[:16])
+            self.assertEqual(old.stdout[24:], new.stdout[24:])
+            for bad in (wire[:-1], wire + b'!', b'badMAGIC' + wire[8:]):
+                rejected = execute(executable, bad, cwd=self.root, _sealed_stdin=True)
+                self.assertEqual((rejected.returncode, rejected.stdout, rejected.stderr), (2, b'', b''))
+
+    def test_large_wire_preserves_shared_trap_and_unsolicited_stdout(self):
+        # Repeat the existing two qualification controls above the threshold.
+        image = self.root / 'large-trap.bin'
+        image.write_bytes(bytes.fromhex('c6 02 63 0f 0b'))
+        source = b'A' * (1 << 16)
+        trapped, output = native_invoke(self.root, 'large-trap', self.executable, image,
+            source, capacity=1, workspace_size=0, workspace_fill=0, observe_trap_writes=True)
+        self.assertEqual((trapped['status'], trapped['returncode'], output), ('child_failed', -4, b'c'))
+        self.assertTrue(trapped['shared_output_observation']['available'])
+        code = bytes.fromhex('48 89 f2 48 89 fe bf 01 00 00 00 b8 01 00 00 00 0f 05 b8 2a 00 00 00 c3')
+        result, out = self.call('large-prefix', code, source)
+        self.assertEqual((result['status'], out), ('protocol_failed', b''))
+        raw = (self.root / 'large-prefix.failure-stdout.raw').read_bytes()
+        self.assertEqual(raw[:len(source) + 8], source + b'HIAOBR02')
+        self.assertEqual(len(raw), result['response_bytes'])
+
     def test_kernel_limits_and_non_dumpable_are_real_not_receipt_constants(self):
         # Linux prlimit64(0, RLIMIT_CPU, NULL, workspace) then PR_GET_DUMPABLE.
         # Store actual results into the output before returning the syscall code.
@@ -179,6 +217,111 @@ class NativeObserverTests(unittest.TestCase):
         self.assertEqual((result.returncode,result.stdout),(64,b''))
         for values in ((b'',b'',0,0,0),(b'x',b'',True,0,0),(b'x',b'',0,0,256)):
             with self.assertRaises(ValueError):frame(*values)
+
+
+@unittest.skipUnless(platform.system() == 'Linux', 'Linux memfd required')
+class SealedObserverRequestTests(unittest.TestCase):
+    """Protocol fixtures only. subprocess.run is intercepted before any exec."""
+
+    def test_full_wire_seals_short_writes_response_and_descriptor_lifetime(self):
+        import fcntl, os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        wire = observer.frame(b'I' * (1 << 16), b'S', 3, 4, 90)
+        response = b'HIAOBR02' + struct.pack('<2Q', 17, 36) + b'SOUTZZZZ'
+        original = os.pwrite
+        descriptors = []
+
+        def run(command, **options):
+            fd = options['stdin']
+            descriptors.append(fd)
+            self.assertNotIn(fd, options['pass_fds'])
+            self.assertNotIn('input', options)
+            self.assertEqual(fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15, 15)
+            self.assertEqual(os.read(fd, len(wire) + 1), wire)
+            self.assertEqual(os.read(fd, 1), b'')
+            with self.assertRaises(OSError):
+                original(fd, b'x', 0)
+            self.assertTrue(0 < options['timeout'] <= 20)
+            self.assertTrue(options['capture_output'])
+            return subprocess.CompletedProcess(command, 0, response, b'')
+
+        def short_write(fd, data, offset):
+            return original(fd, data[:4096], offset)
+
+        with patch.object(os, 'pwrite', side_effect=short_write) as writes, \
+             patch.object(subprocess, 'run', side_effect=run) as launch:
+            for _ in range(2):
+                result = observer.execute(b'fixture', wire, cwd='.', _sealed_stdin=True)
+                self.assertEqual(result.stdout, response)
+                with self.assertRaises(OSError):
+                    os.fstat(descriptors[-1])
+        self.assertGreater(writes.call_count, 2)
+        self.assertEqual(launch.call_count, 2)
+
+    def test_short_or_wrong_read_missing_descriptor_seal_or_write_refuses_before_exec(self):
+        import fcntl, os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        wire = observer.frame(b'I' * (1 << 16), b'S', 3, 4, 90)
+        baseline = set(Path('/proc/self/fd').iterdir())
+        real = fcntl.fcntl
+
+        def missing_seal(fd, op, *args):
+            result = real(fd, op, *args)
+            return result & ~8 if op == getattr(fcntl, 'F_GET_SEALS', 1034) else result
+
+        controls = (patch.object(os, 'pwrite', return_value=0),
+                    patch.object(os, 'pread', return_value=b''),
+                    patch.object(os, 'pread', return_value=wire[:-1]),
+                    patch.object(os, 'pread', return_value=b'!' + wire[1:]),
+                    patch.object(os, 'fstat', side_effect=OSError('descriptor unavailable')),
+                    patch.object(fcntl, 'fcntl', side_effect=missing_seal))
+        with patch.object(subprocess, 'run') as launch:
+            for control in controls:
+                with control, self.assertRaises(OSError):
+                    observer.execute(b'fixture', wire, cwd='.', _sealed_stdin=True)
+                self.assertEqual(set(Path('/proc/self/fd').iterdir()), baseline)
+            with self.assertRaisesRegex(OSError, 'sealing failed'), \
+                 patch.object(fcntl, 'fcntl', side_effect=missing_seal):
+                with observer._sealed_request(wire):
+                    self.fail('unsealed request reached caller')
+            for size in (0, 56, 5 * observer.LIMIT + 57):
+                with self.assertRaises(ValueError):
+                    with observer._sealed_request(b'X' * size):
+                        self.fail('invalid request reached caller')
+            launch.assert_not_called()
+
+    def test_large_launch_timeout_and_malformed_output_preserve_raw_evidence(self):
+        import os, subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+        partial = b'HIAOBR02' + b'\0' * 8
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image, executable = root / 'image.bin', root / 'observer.bin'
+            image.write_bytes(b'I' * (1 << 16))
+            executable.write_bytes(b'fixture')
+            baseline = set(Path('/proc/self/fd').iterdir())
+            for name, outcome, status in (
+                ('timeout', subprocess.TimeoutExpired(['fixture'], 20, output=partial, stderr=b'E'), 'timeout'),
+                ('short', subprocess.CompletedProcess(['fixture'], 0, partial, b'E'), 'protocol_failed'),
+                ('missing', subprocess.CompletedProcess(['fixture'], 0, b'', b''), 'protocol_failed')):
+                with patch.object(subprocess, 'run', side_effect=[outcome]) as launch:
+                    result, output = observer.invoke(root, name, executable, image, b'S',
+                        capacity=3, workspace_size=4, workspace_fill=0)
+                launch.assert_called_once()
+                self.assertIn('stdin', launch.call_args.kwargs)
+                self.assertEqual((result['status'], output), (status, b''))
+                self.assertEqual((root / (name + '.failure-stdout.raw')).read_bytes(), outcome.stdout)
+                self.assertEqual((root / (name + '.stderr.log')).read_bytes(), outcome.stderr)
+                self.assertEqual(set(Path('/proc/self/fd').iterdir()), baseline)
+            with patch.object(observer.time, 'monotonic', side_effect=(1, 21)), \
+                 patch.object(subprocess, 'run') as launch, \
+                 self.assertRaises(subprocess.TimeoutExpired):
+                observer.execute(b'fixture', observer.frame(b'I', b'', 0, 0, 0), cwd='.', _sealed_stdin=True)
+            launch.assert_not_called()
+            self.assertEqual(set(Path('/proc/self/fd').iterdir()), baseline)
 
 
 class NativeObserverFrameSourceTests(unittest.TestCase):

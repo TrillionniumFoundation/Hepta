@@ -106,7 +106,34 @@ def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=Non
         (1<<64)-1 if output_fd is None else output_fd)+image+source
 
 
-def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
+@contextmanager
+def _sealed_request(request):
+    """Expose the checked wire once, at offset zero, as immutable stdin."""
+    if not isinstance(request, bytes) or not 56 < len(request) <= 56 + 5 * LIMIT:
+        raise ValueError('invalid observer request extent')
+    fd = os.memfd_create('hia-observer-request', os.MFD_ALLOW_SEALING | os.MFD_CLOEXEC)
+    try:
+        data = memoryview(request)
+        offset = 0
+        while offset < len(data):
+            written = os.pwrite(fd, data[offset:], offset)
+            if not 0 < written <= len(data) - offset:
+                raise OSError('short observer request write')
+            offset += written
+        fcntl.fcntl(fd, getattr(fcntl, 'F_ADD_SEALS', 1033), 15)
+        if fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034)) & 15 != 15:
+            raise OSError('observer request sealing failed')
+        if (os.fstat(fd).st_size != len(request)
+                or os.pread(fd, len(request), 0) != request
+                or os.lseek(fd, 0, os.SEEK_CUR) != 0):
+            raise OSError('sealed observer request differs')
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None,
+            _sealed_stdin=False):
     """Exec exact sealed bytes, with binary stdin/stdout; never interpret them."""
     fd = os.memfd_create('hia-native-observer', os.MFD_ALLOW_SEALING)
     try:
@@ -119,9 +146,20 @@ def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_
         fcntl.fcntl(fd, getattr(fcntl,'F_ADD_SEALS',1033), 15)
         if fcntl.fcntl(fd, getattr(fcntl,'F_GET_SEALS',1034)) & 15 != 15:
             raise OSError('observer image sealing failed')
-        return subprocess.run(['/proc/self/fd/'+str(fd), *arguments], input=request,
-            cwd=cwd, capture_output=True, timeout=timeout, pass_fds=(fd,) if output_fd is None else (fd,output_fd),
+        command = ['/proc/self/fd/'+str(fd), *arguments]
+        options = dict(cwd=cwd, capture_output=True, pass_fds=(fd,) if output_fd is None else (fd,output_fd),
             env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','LC_ALL':'C.UTF-8','TZ':'UTC'})
+        if not _sealed_stdin:
+            return subprocess.run(command, input=request, timeout=timeout, **options)
+        # Large flat ABI requests otherwise require hundreds of short pipe
+        # writes. The child receives only stdin, never the extra original fd.
+        # stdout/stderr remain pipes, preserving prefix/trap/timeout evidence.
+        started = time.monotonic()
+        with _sealed_request(request) as source:
+            remaining = timeout - (time.monotonic() - started)
+            if remaining <= 0:
+                raise subprocess.TimeoutExpired(command, timeout)
+            return subprocess.run(command, stdin=source, timeout=remaining, **options)
     finally:
         os.close(fd)
 
@@ -189,7 +227,8 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
         output = b''
         try:
             try:
-                process = execute(executable,payload,cwd=directory,output_fd=capture_fd)
+                options = {'_sealed_stdin': True} if len(payload) >= 1 << 16 else {}
+                process = execute(executable,payload,cwd=directory,output_fd=capture_fd,**options)
             except subprocess.TimeoutExpired as exc:
                 stderr = exc.stderr or b''
                 if exc.stdout:
@@ -213,7 +252,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                         returned, elapsed = struct.unpack_from('<2Q',raw,8)
                         actual_source = raw[24:24+len(source)]
                         output = raw[24+len(source):24+len(source)+capacity]
-                        workspace = raw[24+len(source)+capacity:]
+                        workspace = memoryview(raw)[24+len(source)+capacity:]
                         output_path.write_bytes(output)
                         if actual_source != source:
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)
