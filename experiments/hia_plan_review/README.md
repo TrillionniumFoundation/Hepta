@@ -56,3 +56,11 @@ python3 -I -B -S experiments/hia_plan_review/test_hia_plan_review.py -v
 原 [placements](../../tools/hia_plan_text.py) 保留为快速的寄存器准入查询。其 object_checked、budgets_checked 均为 false。本审阅器复用同一解析器、允许集合和完整构建接口，并从实际 ELF 再读正文与计划身份。一个不符合预算但可解析的原方案仍可获得合规的单行修复。源或计划结构错误必须先修复，不能用候选查询绕过身份绑定。
 
 此处为独立开发入口。tools 下的 Python 文件会被 [启动源清单](../../hepta/hia_current_module_sources.py) 递归收录，故新增脚本保留在 experiments 下，未改动已冻结的启动清单。没有将这项开发实验纳入自举交付、部署许可、性能验收或全域安全证明。借用入口依然要求调用方保证外部缓冲区有效。
+
+## 独立回归
+
+在 Linux x86-64、CPython 3.14.4 上用隔离模式运行 8 项测试，全部通过。另以独立进程请求 profile，退出码 0。测试在干净的 0785eef 克隆中仅放入两个已回读脚本，[observed.json](observed.json) 记录两个脚本的内容摘要和原始测试输出。单元测试包括按帧和正文预算拒绝、参数冲突修复、借用入口、身份过期及映射不一致，未运行生成的目标代码。
+
+~~~bash
+python3 -I -S -B experiments/hia_plan_review/test_hia_plan_review.py -v
+~~~
