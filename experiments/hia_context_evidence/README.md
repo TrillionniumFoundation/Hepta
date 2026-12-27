@@ -113,3 +113,12 @@ The [AArch64 register plan](register-arm/README.md) binds the same Core
 and corpus, checks 19 instructions and emulates 4,096 calls. Both plans are
 specific to this selector. Neither plan changes the installed backend or
 establishes real mobile performance.
+
+## A common scalar source across six object targets
+
+[weighted.hepta](six-targets/README.md) produces the same canonical Core
+under two separate clean checkouts. The five-target builder and opt-in
+Windows x64 COFF emitter yield four distinct instruction images across
+six targets. Each image matched the same 43 rows under emulation.
+The extra Windows control swaps R8 and R9 and observes an incorrect
+result. No physical device, signed deployment or LAN exercise is claimed.
