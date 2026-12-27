@@ -1,0 +1,34 @@
+hia-interval-x64.v2
+target x86_64-unknown-linux-gnu sysv-amd64
+core 10401d7b61d6707e4a54703cf944ba95cbbc29468e22bd5ce08a68b95be52c74
+entry wsp_terminal_interval
+bind parent_action rdi
+bind lower_bits rsi
+bind upper_bits rdx
+align 16
+mov64 rcx @half_bits => half_bits
+mov32 rax @four => four
+mov32 r8 @five => five
+cmp rdx rcx => -
+cmov.ge rax rdi => -
+cmp rcx rsi => -
+cmov.l rax r8 => -
+cmp.i8 rdi @four => terminal
+cmov.b rax rdi => -
+xor rcx rcx => zero
+cmp.i8 rsi 1 => -
+cmov.o rsi rcx => lower_normalized
+cmp.i8 rdx 1 => -
+cmov.o rdx rcx => upper_normalized
+mov32 rcx @bad_order => bad_order
+cmp rdx rsi => -
+cmov.b rdx rsi => -
+cmov.b rax rcx => -
+mov64 rcx @one_bits => one_bits
+mov32 rsi @bad_probability => bad_probability
+cmp rcx rdx => -
+cmov.b rax rsi => bounds_checked
+mov32 rsi @bad_action => bad_action
+cmp rdi r8 => action_valid
+cmov.a rax rsi => result
+ret
