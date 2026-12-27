@@ -179,6 +179,328 @@ def import_legacy_composite_v2(document: object) -> tuple[VerifiedProgram, dict]
     }
 
 
+
+_MIGRATION_BEHAVIOR_PROFILE = "hia.migration.scalar-straight-line.v1-v7.v1"
+_MIGRATION_BEHAVIOR_TYPES = frozenset({
+    "bool", "unit", "i8", "u8", "i16", "u16", "i32", "u32",
+    "i64", "u64", "isize", "usize"})
+_MIGRATION_BEHAVIOR_SCHEMAS = frozenset(
+    "hepta.hia.program.v" + str(version) for version in range(1, 8))
+_MIGRATION_BEHAVIOR_OPS = frozenset({
+    "const", "select", "int.cast", "int.neg.checked",
+    "bit.not", "bit.and", "bit.or", "bit.xor",
+    "bool.not", "bool.and", "bool.or",
+    *("compare." + name for name in ("eq", "ne", "lt", "le", "gt", "ge")),
+    *("int." + name + "." + mode for name in ("add", "sub", "mul")
+      for mode in ("wrap", "checked")),
+    *("int." + name + ".checked" for name in ("div", "rem", "shl", "shr")),
+})
+
+
+def migration_behavior_declaration() -> dict:
+    """A finite shared semantic model, not evidence for a particular input."""
+    return {
+        "schema": "hepta.hia.migration-behavior-profile.v1",
+        "profile": _MIGRATION_BEHAVIOR_PROFILE,
+        "source_core_schemas": sorted(_MIGRATION_BEHAVIOR_SCHEMAS),
+        "target_core_schemas": ["hepta.hia.program.v6", "hepta.hia.program.v7"],
+        "input": "independently reverified direct primitive Core; explicit legacy-v2 selection",
+        "selection": "automatic bounded check after the explicitly selected original adapter",
+        "function_shape": "one entry block, scalar parameters/results, ret terminator",
+        "scalar_operations": sorted(_MIGRATION_BEHAVIOR_OPS),
+        "value_types": ["bool", "unit", "i8", "u8", "i16", "u16",
+                        "i32", "u32", "i64", "u64", "isize", "usize"],
+        "allowed_declared_effects": ["trap"],
+        "observables": ["ordered scalar return values",
+                        "first arithmetic trap class and operation ordinal"],
+        "trap_classes": {"1": "overflow, invalid shift, or checked cast",
+                         "2": "division or remainder by zero"},
+        "integer_model": "declared finite-width bit-vectors; usize/isize are 64-bit",
+        "proof_method": "UNSAT counterexample query for every function and all scalar inputs",
+        "preconditions": [],
+        "limits": {"timeout_ms": 5000, "max_functions": 64,
+                   "max_scalar_operations": 4096, "max_query_bytes": 2097152},
+        "unsupported": ["resources or ownership transitions", "returned loans",
+                        "calls", "branches or loops", "nominal expansion",
+                        "Core v8/v9 migration", "machine or backend equivalence"],
+        "trusted_components": ["Core admission", "existing scalar bit-vector encoder",
+                               "Z3 4.15.4"],
+        "behavior_equivalence_proved": False,
+        "whole_language_soundness_proved": False,
+        "backend_refinement_proved": False,
+        "execution_authority_granted": False,
+    }
+
+
+def _migration_solver_library(path):
+    """Read the loaded solver library without importing an emission backend."""
+    import os
+    import stat
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= 64 * 1024 * 1024:
+        raise ValueError("solver library must be a bounded ordinary nonempty file")
+    key = lambda st: (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    # Keep the existing artifact reader's descriptor/path race checks and
+    # nonblocking open. This identity path must not import an LLVM backend.
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_CLOEXEC |
+                 getattr(os, "O_NOFOLLOW", 0))
+    try:
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            if key(os.fstat(fd)) != key(before):
+                raise ValueError("solver library changed before reading")
+            data = stream.read(before.st_size + 1)
+            if len(data) != before.st_size or key(os.fstat(fd)) != key(before):
+                raise ValueError("solver library changed during reading")
+    finally:
+        os.close(fd)
+    if key(path.lstat()) != key(before):
+        raise ValueError("solver library pathname changed during reading")
+    return data
+
+
+def _migration_solver_identity(z3):
+    """Identify the actual ctypes library used by the pinned Python binding.
+
+    This is a narrow qualified binding layout, not a search for any similarly
+    named installed library. Unsupported binding layouts cannot grant admission.
+    """
+    from pathlib import Path
+    from .hia_optimization import OptimizationRejected
+    try:
+        function = z3.z3core.Z3_get_version.__defaults__[0].f
+        libraries = [v for v in function._objects.values() if hasattr(v, "_name")]
+        if len(libraries) != 1:
+            raise ValueError("ambiguous loaded SMT library")
+        library = Path(libraries[0]._name).resolve(strict=True)
+        package = Path(z3.__file__).parent
+        bindings = sha256()
+        for path in sorted(package.glob("*.py")):
+            bindings.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+        return {"name": "Z3", "version": z3.get_version_string(),
+                "binding_sha256": bindings.hexdigest(), "library_path": str(library),
+                "library_sha256": sha256(_migration_solver_library(library)).hexdigest()}
+    except (AttributeError, IndexError, TypeError, OSError, ValueError) as exc:
+        raise OptimizationRejected("E_HIA_OPT_SOLVER_IDENTITY: " + str(exc)) from exc
+
+
+def _migration_behavior_identity(encoder) -> str:
+    from pathlib import Path
+    # This binds reviewed source bytes, not a claim that bytes attest loaded code.
+    value = sha256()
+    value.update(Path(__file__).read_bytes())
+    value.update(b"\0" + encoder.checker_identity().encode())
+    return value.hexdigest()
+
+
+def verify_migration_behavior(source_document: object, target_document: object, *,
+                              legacy_profile=None, timeout_ms=5000) -> dict:
+    """Check a finite cross-version Core relation without authorizing migration.
+
+    Both actual versions are admitted before applying a shared scalar model.
+    No schema is relabeled to bypass the existing same-schema optimizer. The
+    caller still needs an original explicit migration adapter and its receipt.
+    Resources, calls and control-flow outside this one-block model stay unknown.
+    """
+    import json
+    import time
+    from . import hia_optimization as encoder
+
+    require_hosted_migration()
+    started = time.monotonic_ns()
+    report = {
+        "schema": "hepta.hia.migration-behavior-verification.v1",
+        "profile": _MIGRATION_BEHAVIOR_PROFILE, "status": "unknown",
+        "behavior_equivalence_proved": False,
+        "source_reverified": False, "target_reverified": False,
+        "model": migration_behavior_declaration(), "preconditions": [],
+        "obligations": [], "policy": {"timeout_ms": timeout_ms},
+        "claims": {"whole_language_soundness_proved": False,
+                   "backend_refinement_proved": False,
+                   "native_execution_qualified": False,
+                   "execution_authority_granted": False,
+                   "adapter_selection_or_admission_granted": False},
+    }
+
+    def finish(status, reason):
+        report.update(status=status, reason=reason,
+                      behavior_equivalence_proved=status == "verified")
+        raw = json.dumps(report, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode()
+        report["verification_sha256"] = sha256(raw).hexdigest()
+        return report
+
+    if type(timeout_ms) is not int or not 0 <= timeout_ms <= 5000:
+        report["policy"] = {"timeout_ms": None}
+        return finish("rejected", "timeout must be a built-in integer in [0, 5000]")
+    if legacy_profile is not None and type(legacy_profile) is not str:
+        return finish("rejected", "legacy profile must be an explicit built-in string")
+    deadline = started + timeout_ms * 1_000_000
+    try:
+        source_raw, _ = _migration_input_bytes(source_document)
+        target_raw, _ = _migration_input_bytes(target_document)
+        original = verify_program(source_raw)
+        report["source_reverified"] = True
+        revised = verify_program(target_raw)
+        report["target_reverified"] = True
+    except (HIAProgramRejected, ValueError) as error:
+        return finish("rejected", "Core admission failed: " + str(error))
+    left, right = original.as_dict(), revised.as_dict()
+    report["source"] = {
+        "input_sha256": sha256(source_raw).hexdigest(),
+        "input_schema": original.normalization_report["input_schema"],
+        "core_sha256": original.sha256, "core_schema": left["schema"]}
+    report["target"] = {
+        "input_sha256": sha256(target_raw).hexdigest(),
+        "input_schema": revised.normalization_report["input_schema"],
+        "core_sha256": revised.sha256, "core_schema": right["schema"]}
+    report["operational_payload_unchanged_excluding_schema"] = (
+        {k: v for k, v in left.items() if k != "schema"} ==
+        {k: v for k, v in right.items() if k != "schema"})
+    if ((left["schema"] == SCHEMA_V2 and legacy_profile != PROFILE_V2) or
+            (legacy_profile is not None and
+             (left["schema"] != SCHEMA_V2 or legacy_profile != PROFILE_V2))):
+        return finish("rejected", "ambiguous or mismatched explicit legacy-v2 selection")
+
+    def contract(document):
+        return {"headers": {k: v for k, v in document.items()
+                            if k not in {"schema", "functions"}}, "functions": [
+            {key: function.get(key) for key in
+             ("name", "params", "returns", "effects", "return_loans")}
+            for function in document["functions"]]}
+
+    if contract(left) != contract(right):
+        return finish("rejected", "function, ownership, effects, or returned-loan contract differs")
+    if (left["schema"] not in _MIGRATION_BEHAVIOR_SCHEMAS or
+            right["schema"] not in {"hepta.hia.program.v6", "hepta.hia.program.v7"} or
+            int(left["schema"].rsplit("v", 1)[1]) >
+            int(right["schema"].rsplit("v", 1)[1])):
+        return finish("unknown", "version pair is outside the finite migration model")
+    if (original.normalization_report["input_schema"] != left["schema"] or
+            revised.normalization_report["input_schema"] != right["schema"]):
+        return finish("unknown", "nominal expansion is outside the direct primitive model")
+    functions = left["functions"]
+    if not 1 <= len(functions) <= 64:
+        return finish("unknown", "finite function budget exceeded")
+    count = 0
+    for document in (left, right):
+        for function in document["functions"]:
+            if (any(p["type"] not in _MIGRATION_BEHAVIOR_TYPES for p in function["params"])
+                    or any(t not in _MIGRATION_BEHAVIOR_TYPES for t in function["returns"])
+                    or any(e != "trap" for e in function["effects"])
+                    or function.get("return_loans") is not None):
+                return finish("unknown", "resources, ownership, effects or returned loans are outside the model")
+            if len(function["blocks"]) != 1:
+                return finish("unknown", "branches and loops are outside the one-block model")
+            block = function["blocks"][0]
+            if (block["id"] != function["entry"] or
+                    block["params"] != function["params"] or block["term"]["op"] != "ret"):
+                return finish("unknown", "entry binding or terminator is outside the one-block model")
+            for operation in block["ops"]:
+                if (operation["op"] not in _MIGRATION_BEHAVIOR_OPS or
+                        len(operation["out"]) != 1 or
+                        operation["out"][0]["type"] not in _MIGRATION_BEHAVIOR_TYPES):
+                    return finish("unknown", "operation is outside the closed scalar model")
+                count += 1
+    if count > 4096:
+        return finish("unknown", "finite scalar operation budget exceeded")
+    if time.monotonic_ns() >= deadline:
+        return finish("timeout", "verification deadline exhausted before solving")
+
+    try:
+        import z3
+    except ImportError:
+        return finish("unknown", "optional pinned Z3 solver is unavailable")
+    if z3.get_version_string() != encoder.PINNED_Z3_VERSION:
+        return finish("unknown", "solver version differs from the finite model")
+    try:
+        report["checker_sha256"] = _migration_behavior_identity(encoder)
+        report["solver"] = _migration_solver_identity(z3)
+    except (OSError, encoder.OptimizationRejected) as error:
+        return finish("unknown", "model identity is unavailable: " + str(error))
+    context = z3.Context()
+    for number, (source_function, target_function) in enumerate(
+            zip(left["functions"], right["functions"])):
+        remaining = (deadline - time.monotonic_ns()) // 1_000_000
+        if remaining <= 0:
+            return finish("timeout", "verification deadline exhausted before encoding")
+        inputs = {parameter["name"]: encoder._fresh(
+            z3, f"migration.f{number}.argument{position}", parameter["type"], context)
+            for position, parameter in enumerate(source_function["params"])}
+        source_encoder, target_encoder = (
+            encoder._Encoder(z3, inputs, context), encoder._Encoder(z3, inputs, context))
+        sites = []
+        try:
+            for symbolic, function in ((source_encoder, source_function),
+                                       (target_encoder, target_function)):
+                site = z3.IntVal(-1, ctx=context)
+                for index, operation in enumerate(function["blocks"][0]["ops"]):
+                    previous_trap = symbolic.trap
+                    symbolic.operation(operation)
+                    site = z3.If(z3.And(previous_trap == 0, symbolic.trap != 0), index, site)
+                    if time.monotonic_ns() >= deadline:
+                        return finish("timeout", "verification deadline exhausted during encoding")
+                sites.append(site)
+            outputs = []
+            for source_name, target_name in zip(
+                    source_function["blocks"][0]["term"]["values"],
+                    target_function["blocks"][0]["term"]["values"]):
+                source_value, source_type = source_encoder.env[source_name]
+                target_value, target_type = target_encoder.env[target_name]
+                if source_type != target_type:
+                    return finish("rejected", "return value types differ in the scalar model")
+                outputs.append(source_value != target_value)
+            different_values = z3.Or(*outputs) if outputs else z3.BoolVal(False, ctx=context)
+            mismatch = z3.Or(
+                source_encoder.trap != target_encoder.trap,
+                z3.And(source_encoder.trap != 0, target_encoder.trap != 0, sites[0] != sites[1]),
+                z3.And(source_encoder.trap == 0, target_encoder.trap == 0, different_values))
+            solver = z3.Solver(ctx=context)
+            solver.add(mismatch)
+            query = solver.to_smt2()
+            if len(query.encode()) > 2097152:
+                return finish("unknown", "finite symbolic query budget exceeded")
+            remaining = (deadline - time.monotonic_ns()) // 1_000_000
+            if remaining <= 0:
+                return finish("timeout", "verification deadline exhausted before solving")
+            solver.set(timeout=int(remaining))
+            outcome = solver.check()
+            row = {"function": source_function["name"], "result": str(outcome),
+                   "smt2": query, "smt2_sha256": sha256(query.encode()).hexdigest(),
+                   "all_scalar_inputs": True,
+                   "source_operations": len(source_function["blocks"][0]["ops"]),
+                   "target_operations": len(target_function["blocks"][0]["ops"])}
+            report["obligations"].append(row)
+            if time.monotonic_ns() >= deadline:
+                return finish("timeout", "verification deadline exhausted while solving")
+            if outcome == z3.sat:
+                model = solver.model()
+                row["counterexample"] = {
+                    parameter["name"]: {"type": parameter["type"],
+                        "value": str(model.eval(inputs[parameter["name"]][0], model_completion=True))}
+                    for parameter in source_function["params"]}
+                row["trap_outcomes"] = {
+                    "source": str(model.eval(source_encoder.trap, model_completion=True)),
+                    "target": str(model.eval(target_encoder.trap, model_completion=True)),
+                    "source_operation": str(model.eval(sites[0], model_completion=True)),
+                    "target_operation": str(model.eval(sites[1], model_completion=True))}
+                return finish("rejected", "a scalar return or first-trap counterexample exists")
+            if outcome != z3.unsat:
+                row["reason_unknown"] = solver.reason_unknown()
+                return finish("timeout" if "timeout" in row["reason_unknown"] else "unknown",
+                              "solver did not establish the finite relation")
+        except (KeyError, ValueError, encoder.OptimizationRejected, z3.Z3Exception) as error:
+            return finish("unknown", "scalar encoding is unavailable: " + str(error))
+    try:
+        if (_migration_behavior_identity(encoder) != report["checker_sha256"] or
+                _migration_solver_identity(z3) != report["solver"]):
+            return finish("unknown", "model source or solver changed during verification")
+    except (OSError, encoder.OptimizationRejected) as error:
+        return finish("unknown", "model identity changed: " + str(error))
+    if time.monotonic_ns() >= deadline:
+        return finish("timeout", "verification deadline exhausted during final identity closure")
+    return finish("verified", "all function return/first-trap counterexample queries are UNSAT")
+
+
 def _migration_implementations():
     """The closed adapter/target table used by discovery and every new entry."""
     from .hia_schema import SCHEMA_V7
@@ -192,6 +514,15 @@ def _migration_implementations():
 
 def migration_declaration() -> dict:
     """Detached availability, grammar and relation metadata; never a receipt."""
+    behavior = migration_behavior_declaration()
+    description = (
+        "Explicit hosted migration through a reverified adapter. Finite behavior profile "
+        + behavior["profile"] + ": " + behavior["function_shape"] + ". Verification requires "
+        + behavior["proof_method"] + " and compares " + "; ".join(behavior["observables"])
+        + ". Unsupported or inconclusive checks remain unknown: "
+        + "; ".join(behavior["unsupported"])
+        + ". A declaration is not a proof receipt and grants no backend or execution authority."
+    )
     rows = []
     for function, target, sources, profiles in _migration_implementations():
         nominal = function is import_legacy_composite_v2
@@ -218,6 +549,7 @@ def migration_declaration() -> dict:
                 "nominal_expansion_origins_supported": False,
             },
             "behavior_equivalence_proved": False,
+            "finite_behavior_profile": None if nominal else _MIGRATION_BEHAVIOR_PROFILE,
         })
     return {
         "schema": "hepta.hia.explicit-migration-declaration.v1",
@@ -245,6 +577,7 @@ def migration_declaration() -> dict:
                     "command": ["hia", "migrate", "INPUT", "--adapter", "ADAPTER",
                                 "--target-core-schema", "SCHEMA"],
                     "help_command": ["hia", "migrate", "--help"],
+                    "description": description,
                     "optional_arguments": ["--legacy-profile", "--output", "--source-map"],
                     "implementation": "hosted-reference"},
             "mcp": {"supported": True, "tool": "hia_candidate", "change_kind": "migrate",
@@ -253,10 +586,11 @@ def migration_declaration() -> dict:
             "native_cli": {"supported": False, "fallback": False,
                            "original_action_grammar_unchanged": True},
         },
+        "behavior_relation": behavior,
         "guarantees": {
             "source_and_target_reverified": True,
             "relation": "the selected original adapter's retained receipt, checked independently of target admission",
-            "behavior_relation": "not_performed",
+            "behavior_relation": "bounded finite scalar model; unsupported inputs remain unknown",
             "schema_header_relabel_is_migration": False,
             "context_supplies_overflow_effects_ownership_or_release": False,
             "original_nominal_input_rewritten": False,
@@ -381,6 +715,29 @@ def migrate_program(document: object, *, adapter, target_core_schema,
     if program.as_dict()["schema"] != target_core_schema:
         raise HIAProgramRejected("adapter result differs from the explicit target",
                                  "E_HIA_MIGRATION_SELECTION")
+    if function is import_legacy_composite_v2:
+        behavior = {
+            "schema": "hepta.hia.migration-behavior-verification.v1",
+            "profile": _MIGRATION_BEHAVIOR_PROFILE, "status": "unknown",
+            "behavior_equivalence_proved": False,
+            "reason": "nominal expansion is outside the direct primitive model",
+            "source_reverified": True, "target_reverified": True,
+            "source_input_sha256": sha256(raw).hexdigest(),
+            "source_core_sha256": source_core_sha256,
+            "target_core_sha256": program.sha256,
+            "claims": {"whole_language_soundness_proved": False,
+                       "backend_refinement_proved": False,
+                       "native_execution_qualified": False,
+                       "execution_authority_granted": False,
+                       "adapter_selection_or_admission_granted": False},
+        }
+    else:
+        behavior = verify_migration_behavior(
+            raw, program.canonical_bytes, legacy_profile=legacy_profile)
+        if behavior["status"] == "rejected":
+            raise HIAProgramRejected(
+                "the original adapter failed its finite behavior relation: " + behavior["reason"],
+                "E_HIA_MIGRATION_BEHAVIOR")
     report = {
         "schema": "hepta.hia.explicit-migration.v1", "ok": True,
         "selection": {"adapter": adapter, "target_core_schema": target_core_schema,
@@ -403,7 +760,7 @@ def migrate_program(document: object, *, adapter, target_core_schema,
         "admission": {"source_reverified": True, "target_reverified": True,
                       "verifier": "hepta.hia_program.verify_program"},
         "adapter_relation": {"status": "checked_by_original_adapter", "receipt": receipt},
-        "behavior_relation": {"status": "not_performed", "behavior_equivalence_proved": False},
+        "behavior_relation": behavior,
         "claims": {"execution_authority_granted": False, "installation_qualified": False,
                    "backend_refinement_proved": False, "whole_language_soundness_proved": False},
     }

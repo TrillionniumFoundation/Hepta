@@ -282,13 +282,13 @@ def _reference_hia_main(argv=None):
 
 
 def _migration_main(argv):
-    """The explicitly hosted route does not change the native 15-action grammar."""
+    """The explicitly hosted migration leaves the selected native grammar unchanged."""
     from .hia_core_upgrade import migration_declaration
     declaration = migration_declaration()
     rows = declaration["adapters"]
     parser = argparse.ArgumentParser(
         prog="hia " + declaration["entrypoints"]["cli"]["action"],
-        description="Explicit hosted migration through a reverified adapter; no behavior-equivalence or execution claim.")
+        description=declaration["entrypoints"]["cli"]["description"])
     parser.set_defaults(hia_action=declaration["entrypoints"]["cli"]["action"])
     parser.add_argument("input", help="Original standalone JSON bytes; no implicit schema or adapter inference")
     parser.add_argument("--adapter", required=True, choices=[row["adapter"] for row in rows])
