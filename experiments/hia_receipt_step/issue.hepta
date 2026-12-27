@@ -1,0 +1,536 @@
+hia-asm.v2 hepta.hia.program.v9 authenticated_partition_receipt
+# The caller supplies an authenticated phase-6 checkpoint and three digests
+# only after two fresh successful canonical Core admissions (state, A, B).
+# Digest observations are trusted inputs, not an attestation by this function.
+# Return the exact published size (>=16) or an application error (1..7).
+fn issue(state:readbuf,observed:readbuf,dest:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(start)
+block start(*)
+  ns:usize = buffer.len(state)
+  no:usize = buffer.len(observed)
+  expected_s:usize = const 262400
+  expected_o:usize = const 96
+  ok_s:bool = compare.eq(ns,expected_s)
+  ok_o:bool = compare.eq(no,expected_o)
+  sized:bool = bool.and(ok_s,ok_o)
+  branch sized identify(state,observed,dest) bad_size()
+block bad_size()
+  length_error:u32 = const 1
+  ret(length_error)
+block identify(s:readbuf,o:readbuf,d:mutbuf)
+  large:bool = call general(s,o)
+  small:bool = call control(s,o)
+  known:bool = bool.or(large,small)
+  branch known reserve(s,d) unknown()
+block unknown()
+  identity_error:u32 = const 2
+  ret(identity_error)
+block reserve(source:readbuf,output:mutbuf)
+  # The first 40976 bytes hold a 16-byte header and at most 640 rows.
+  # The last 2560 bytes are zeroed markers for 320 distinct callees.
+  capacity:usize = const 43536
+  owner:buffer,allocated:bool = buffer.try_new(capacity)
+  branch allocated stage(source,output,owner) no_memory(owner)
+block no_memory(empty:buffer)
+  _ = owner.drop(empty)
+  oom:u32 = const 3
+  ret(oom)
+block stage(snapshot:readbuf,external:mutbuf,arena:buffer)
+  work:mutbuf = borrow.mut(arena)
+  size:usize = call construct(snapshot,work)
+  _ = loan.end(work)
+  minimum:usize = const 16
+  ok:bool = compare.ge(size,minimum)
+  branch ok fits(external,arena,size) abort_stage(arena,size)
+block abort_stage(held:buffer,why:usize)
+  _ = owner.drop(held)
+  rejected:u32 = int.cast(why) {"mode":"wrap"}
+  ret(rejected)
+block fits(target:mutbuf,built:buffer,amount:usize)
+  available:usize = buffer.len(target)
+  enough:bool = compare.ge(available,amount)
+  short_status:usize = const 7
+  branch enough publish(target,built,amount) abort_stage(built,short_status)
+block publish(dst:mutbuf,finished:buffer,used:usize)
+  zero:usize = const 0
+  bytes:readbuf = borrow.read(finished)
+  _ = buffer.copy_range(dst,bytes,zero,zero,used)
+  _ = loan.end(bytes)
+  _ = owner.drop(finished)
+  result:u32 = int.cast(used) {"mode":"wrap"}
+  ret(result)
+end
+
+# The fixture checks below have established n, m and cut before any indexing.
+fn construct(s:readbuf,w:mutbuf) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  npos:usize = const 40
+  mpos:usize = const 48
+  cpos:usize = const 131328
+  nw:u64 = buffer.load.u64.le(s,npos)
+  mw:u64 = buffer.load.u64.le(s,mpos)
+  cw:u64 = buffer.load.u64.le(s,cpos)
+  n:usize = int.cast(nw) {"mode":"wrap"}
+  m:usize = int.cast(mw) {"mode":"wrap"}
+  cut:usize = int.cast(cw) {"mode":"wrap"}
+  marked:bool = call mark(s,w,n,m,cut)
+  branch marked layout(s,w,n,cut) malformed()
+block malformed()
+  error:usize = const 4
+  ret(error)
+block layout(t:readbuf,b:mutbuf,count:usize,boundary:usize)
+  header:usize = const 16
+  left:bool = const false
+  right:bool = const true
+  middle:usize = call page(t,b,count,boundary,left,header)
+  extent:usize = call page(t,b,count,boundary,right,middle)
+  # Independent import count computed by the earlier HIA cut selection.
+  at:usize = const 131352
+  imports:u64 = buffer.load.u64.le(t,at)
+  imported:usize = int.cast(imports) {"mode":"wrap"}
+  within:bool = compare.le(imported,count)
+  records:usize = int.add.wrap(imported,count)
+  width:usize = const 64
+  body:usize = int.mul.wrap(records,width)
+  total:usize = int.add.wrap(header,body)
+  agrees:bool = compare.eq(total,extent)
+  checked:bool = bool.and(within,agrees)
+  mismatch:usize = const 6
+  length:usize = select(checked,extent,mismatch)
+  ret(length)
+end
+
+# Walk every graph edge. A definition is imported iff a caller on the
+# opposite side reaches it. Multiple edges set a single marker.
+fn mark(s:readbuf,w:mutbuf,n:usize,m:usize,cut:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(*)
+  zero:usize = const 0
+  jump scan(s,w,n,m,cut,zero,zero)
+block scan(a:readbuf,b:mutbuf,na:usize,ma:usize,ca:usize,i:usize,k:usize)
+  more:bool = compare.lt(i,na)
+  branch more function(a,b,na,ma,ca,i,k) done(ma,k)
+block done(expected:usize,visited:usize)
+  complete:bool = compare.eq(expected,visited)
+  ret(complete)
+block function(fs:readbuf,fw:mutbuf,fnn:usize,fm:usize,fc:usize,fi:usize,fk:usize)
+  stride:usize = const 192
+  base:usize = int.mul.wrap(fi,stride)
+  first_at:usize = const 408
+  many_at:usize = const 416
+  rank_at:usize = const 448
+  foff:usize = int.add.wrap(base,first_at)
+  moff:usize = int.add.wrap(base,many_at)
+  roff:usize = int.add.wrap(base,rank_at)
+  v_first:u64 = buffer.load.u64.le(fs,foff)
+  v_many:u64 = buffer.load.u64.le(fs,moff)
+  v_rank:u64 = buffer.load.u64.le(fs,roff)
+  first:usize = int.cast(v_first) {"mode":"wrap"}
+  many:usize = int.cast(v_many) {"mode":"wrap"}
+  rank:usize = int.cast(v_rank) {"mode":"wrap"}
+  ordered:bool = compare.eq(first,fk)
+  left:usize = int.sub.wrap(fm,fk)
+  bounded:bool = compare.le(many,left)
+  ranked:bool = compare.lt(rank,fnn)
+  pair:bool = bool.and(ordered,bounded)
+  valid:bool = bool.and(pair,ranked)
+  endpos:usize = int.add.wrap(fk,many)
+  branch valid inverse(fs,fw,fnn,fm,fc,fi,fk,endpos,rank) bad()
+block inverse(rs:readbuf,rw:mutbuf,rn:usize,rm:usize,rc:usize,ri:usize,rk:usize,stop:usize,r:usize)
+  revbase:usize = const 132352
+  revwidth:usize = const 128
+  rdelta:usize = int.mul.wrap(r,revwidth)
+  ptr:usize = int.add.wrap(revbase,rdelta)
+  inverse_id:u64 = buffer.load.u64.le(rs,ptr)
+  rev:usize = int.cast(inverse_id) {"mode":"wrap"}
+  plus:usize = const 1
+  expected_id:usize = int.add.wrap(ri,plus)
+  invertible:bool = compare.eq(rev,expected_id)
+  branch invertible edges(rs,rw,rn,rm,rc,ri,rk,stop) bad()
+block edges(es:readbuf,ew:mutbuf,en:usize,em:usize,ec:usize,ei:usize,ek:usize,limit:usize)
+  active:bool = compare.lt(ek,limit)
+  one:usize = const 1
+  next_fn:usize = int.add.wrap(ei,one)
+  branch active edge(es,ew,en,em,ec,ei,ek,limit) scan(es,ew,en,em,ec,next_fn,ek)
+block edge(xs:readbuf,xw:mutbuf,xn:usize,xm:usize,xc:usize,xi:usize,xk:usize,last:usize)
+  edge_base:usize = const 65792
+  edge_width:usize = const 16
+  delta:usize = int.mul.wrap(xk,edge_width)
+  start_at:usize = int.add.wrap(edge_base,delta)
+  eight:usize = const 8
+  sig_at:usize = int.add.wrap(start_at,eight)
+  target_raw:u64 = buffer.load.u64.le(xs,start_at)
+  sig:u64 = buffer.load.u64.le(xs,sig_at)
+  target:usize = int.cast(target_raw) {"mode":"wrap"}
+  inside:bool = compare.lt(target,xn)
+  branch inside check(xs,xw,xn,xm,xc,xi,xk,last,target,sig) bad()
+block check(ts:readbuf,tw:mutbuf,tn:usize,tm:usize,tc:usize,ti:usize,tk:usize,end_edge:usize,j:usize,actual:u64)
+  decl_base:usize = const 424
+  decl_width:usize = const 192
+  decl_delta:usize = int.mul.wrap(j,decl_width)
+  declaration:usize = int.add.wrap(decl_base,decl_delta)
+  declared:u64 = buffer.load.u64.le(ts,declaration)
+  matches:bool = compare.eq(actual,declared)
+  caller_left:bool = compare.lt(ti,tc)
+  target_left:bool = compare.lt(j,tc)
+  cross:bool = compare.ne(caller_left,target_left)
+  marker:usize = const 40976
+  step:usize = const 8
+  slot:usize = int.mul.wrap(j,step)
+  mark_at:usize = int.add.wrap(marker,slot)
+  old:u64 = buffer.load.u64.le(tw,mark_at)
+  bit:u64 = const 1
+  flag:u64 = select(cross,bit,old)
+  _ = buffer.store.u64.le(tw,mark_at,flag)
+  inc:usize = const 1
+  next_edge:usize = int.add.wrap(tk,inc)
+  branch matches edges(ts,tw,tn,tm,tc,ti,next_edge,end_edge) bad()
+block bad()
+  invalid:bool = const false
+  ret(invalid)
+end
+
+# Definition order is global source order. Import order is lexical rank.
+# The inverse rank array was validated for all n functions by mark.
+fn page(s:readbuf,w:mutbuf,n:usize,cut:usize,right:bool,base:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  zero:usize = const 0
+  first:usize = select(right,cut,zero)
+  stop:usize = select(right,n,cut)
+  jump defs(s,w,n,cut,right,base,first,stop,base)
+block defs(a:readbuf,b:mutbuf,na:usize,ca:usize,side:bool,begin:usize,i:usize,endpos:usize,cursor:usize)
+  more:bool = compare.lt(i,endpos)
+  rank0:usize = const 0
+  branch more body(a,b,na,ca,side,begin,i,endpos,cursor) imports(a,b,na,ca,side,begin,rank0,cursor)
+block body(ds:readbuf,dw:mutbuf,dn:usize,dc:usize,dside:bool,db:usize,di:usize,limit:usize,dp:usize)
+  real:usize = const 0
+  next_body:usize = call append_row(ds,dw,dp,di,real)
+  one:usize = const 1
+  next_i:usize = int.add.wrap(di,one)
+  jump defs(ds,dw,dn,dc,dside,db,next_i,limit,next_body)
+block imports(rs:readbuf,rw:mutbuf,rn:usize,rc:usize,rside:bool,rb:usize,r:usize,pos:usize)
+  remaining:bool = compare.lt(r,rn)
+  branch remaining candidate(rs,rw,rn,rc,rside,rb,r,pos) finish(rw,rside,rb,pos)
+block candidate(ts:readbuf,tw:mutbuf,tn:usize,tc:usize,tside:bool,tb:usize,tr:usize,tp:usize)
+  table:usize = const 132352
+  stride:usize = const 128
+  delta:usize = int.mul.wrap(tr,stride)
+  address:usize = int.add.wrap(table,delta)
+  inverse:u64 = buffer.load.u64.le(ts,address)
+  plusone:usize = int.cast(inverse) {"mode":"wrap"}
+  inc:usize = const 1
+  j:usize = int.sub.wrap(plusone,inc)
+  left:bool = compare.lt(j,tc)
+  opposite:bool = compare.eq(left,tside)
+  marks:usize = const 40976
+  width:usize = const 8
+  slot:usize = int.mul.wrap(j,width)
+  at:usize = int.add.wrap(marks,slot)
+  marker:u64 = buffer.load.u64.le(tw,at)
+  yes:u64 = const 1
+  required:bool = compare.eq(marker,yes)
+  include:bool = bool.and(opposite,required)
+  next_rank:usize = int.add.wrap(tr,inc)
+  branch include stub(ts,tw,tn,tc,tside,tb,next_rank,tp,j) imports(ts,tw,tn,tc,tside,tb,next_rank,tp)
+block stub(us:readbuf,uw:mutbuf,un:usize,uc:usize,uside:bool,ub:usize,ur:usize,up:usize,index:usize)
+  imported:usize = const 1
+  next_stub:usize = call append_row(us,uw,up,index,imported)
+  jump imports(us,uw,un,uc,uside,ub,ur,next_stub)
+block finish(out:mutbuf,which:bool,origin:usize,after:usize)
+  head_a:usize = const 0
+  head_b:usize = const 8
+  header:usize = select(which,head_b,head_a)
+  row_size:usize = const 64
+  bytes:usize = int.sub.wrap(after,origin)
+  rows:usize = int.div.checked(bytes,row_size)
+  count:u64 = int.cast(rows) {"mode":"wrap"}
+  _ = buffer.store.u64.le(out,header,count)
+  ret(after)
+end
+
+# Signature and effect bits occupy adjacent words in the authenticated facts.
+# The digest slots bind the complete single-function canonical envelope.
+fn append_row(s:readbuf,w:mutbuf,pos:usize,index:usize,role:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  eight:usize = const 8
+  sixteen:usize = const 16
+  thirty_two:usize = const 32
+  sixty_four:usize = const 64
+  stride:usize = const 192
+  sig0:usize = const 424
+  digest0:usize = const 496
+  offset:usize = int.mul.wrap(index,stride)
+  decl:usize = int.add.wrap(sig0,offset)
+  hashes:usize = int.add.wrap(digest0,offset)
+  which:usize = int.mul.wrap(role,thirty_two)
+  digest:usize = int.add.wrap(hashes,which)
+  position_role:usize = int.add.wrap(pos,eight)
+  position_sig:usize = int.add.wrap(pos,sixteen)
+  position_sha:usize = int.add.wrap(pos,thirty_two)
+  ordinal:u64 = int.cast(index) {"mode":"wrap"}
+  placeholder:u64 = int.cast(role) {"mode":"wrap"}
+  _ = buffer.store.u64.le(w,pos,ordinal)
+  _ = buffer.store.u64.le(w,position_role,placeholder)
+  _ = buffer.copy_range(w,s,position_sig,decl,sixteen)
+  _ = buffer.copy_range(w,s,position_sha,digest,thirty_two)
+  next_pos:usize = int.add.wrap(pos,sixty_four)
+  ret(next_pos)
+end
+
+# Phase 6, general. The final 12 words pin ordered observations.
+fn general(s:readbuf,o:readbuf) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  at_magic:usize = const 0
+  expected_magic:u64 = const 3544415819513284936
+  actual_magic:u64 = buffer.load.u64.le(s,at_magic)
+  ok_magic:bool = compare.eq(actual_magic,expected_magic)
+  at_ordinal:usize = const 8
+  expected_ordinal:u64 = const 34
+  actual_ordinal:u64 = buffer.load.u64.le(s,at_ordinal)
+  ok_ordinal:bool = compare.eq(actual_ordinal,expected_ordinal)
+  good_ordinal:bool = bool.and(ok_magic,ok_ordinal)
+  at_phase:usize = const 16
+  expected_phase:u64 = const 6
+  actual_phase:u64 = buffer.load.u64.le(s,at_phase)
+  ok_phase:bool = compare.eq(actual_phase,expected_phase)
+  good_phase:bool = bool.and(good_ordinal,ok_phase)
+  at_job:usize = const 24
+  expected_job:u64 = const 5511
+  actual_job:u64 = buffer.load.u64.le(s,at_job)
+  ok_job:bool = compare.eq(actual_job,expected_job)
+  good_job:bool = bool.and(good_phase,ok_job)
+  at_functions:usize = const 40
+  expected_functions:u64 = const 310
+  actual_functions:u64 = buffer.load.u64.le(s,at_functions)
+  ok_functions:bool = compare.eq(actual_functions,expected_functions)
+  good_functions:bool = bool.and(good_job,ok_functions)
+  at_edges:usize = const 48
+  expected_edges:u64 = const 3377
+  actual_edges:u64 = buffer.load.u64.le(s,at_edges)
+  ok_edges:bool = compare.eq(actual_edges,expected_edges)
+  good_edges:bool = bool.and(good_functions,ok_edges)
+  at_facts_length:usize = const 64
+  expected_facts_length:u64 = const 119568
+  actual_facts_length:u64 = buffer.load.u64.le(s,at_facts_length)
+  ok_facts_length:bool = compare.eq(actual_facts_length,expected_facts_length)
+  good_facts_length:bool = bool.and(good_edges,ok_facts_length)
+  at_size_a:usize = const 72
+  expected_size_a:u64 = const 1552190
+  actual_size_a:u64 = buffer.load.u64.le(s,at_size_a)
+  ok_size_a:bool = compare.eq(actual_size_a,expected_size_a)
+  good_size_a:bool = bool.and(good_facts_length,ok_size_a)
+  at_size_b:usize = const 80
+  expected_size_b:u64 = const 1859616
+  actual_size_b:u64 = buffer.load.u64.le(s,at_size_b)
+  ok_size_b:bool = compare.eq(actual_size_b,expected_size_b)
+  good_size_b:bool = bool.and(good_size_a,ok_size_b)
+  at_service:usize = const 96
+  expected_service:u64 = const 3
+  actual_service:u64 = buffer.load.u64.le(s,at_service)
+  ok_service:bool = compare.eq(actual_service,expected_service)
+  good_service:bool = bool.and(good_size_b,ok_service)
+  at_facts_count:usize = const 256
+  expected_facts_count:u64 = const 310
+  actual_facts_count:u64 = buffer.load.u64.le(s,at_facts_count)
+  ok_facts_count:bool = compare.eq(actual_facts_count,expected_facts_count)
+  good_facts_count:bool = bool.and(good_service,ok_facts_count)
+  at_facts_edges:usize = const 264
+  expected_facts_edges:u64 = const 3377
+  actual_facts_edges:u64 = buffer.load.u64.le(s,at_facts_edges)
+  ok_facts_edges:bool = compare.eq(actual_facts_edges,expected_facts_edges)
+  good_facts_edges:bool = bool.and(good_facts_count,ok_facts_edges)
+  at_cut:usize = const 131328
+  expected_cut:u64 = const 126
+  actual_cut:u64 = buffer.load.u64.le(s,at_cut)
+  ok_cut:bool = compare.eq(actual_cut,expected_cut)
+  good_cut:bool = bool.and(good_facts_edges,ok_cut)
+  at_checkpoint_0:usize = const 0
+  expected_checkpoint_0:u64 = const 9936782647321219657
+  actual_checkpoint_0:u64 = buffer.load.u64.le(o,at_checkpoint_0)
+  ok_checkpoint_0:bool = compare.eq(actual_checkpoint_0,expected_checkpoint_0)
+  good_checkpoint_0:bool = bool.and(good_cut,ok_checkpoint_0)
+  at_checkpoint_1:usize = const 8
+  expected_checkpoint_1:u64 = const 15623481103475227393
+  actual_checkpoint_1:u64 = buffer.load.u64.le(o,at_checkpoint_1)
+  ok_checkpoint_1:bool = compare.eq(actual_checkpoint_1,expected_checkpoint_1)
+  good_checkpoint_1:bool = bool.and(good_checkpoint_0,ok_checkpoint_1)
+  at_checkpoint_2:usize = const 16
+  expected_checkpoint_2:u64 = const 17852735651611359080
+  actual_checkpoint_2:u64 = buffer.load.u64.le(o,at_checkpoint_2)
+  ok_checkpoint_2:bool = compare.eq(actual_checkpoint_2,expected_checkpoint_2)
+  good_checkpoint_2:bool = bool.and(good_checkpoint_1,ok_checkpoint_2)
+  at_checkpoint_3:usize = const 24
+  expected_checkpoint_3:u64 = const 17679238455861909317
+  actual_checkpoint_3:u64 = buffer.load.u64.le(o,at_checkpoint_3)
+  ok_checkpoint_3:bool = compare.eq(actual_checkpoint_3,expected_checkpoint_3)
+  good_checkpoint_3:bool = bool.and(good_checkpoint_2,ok_checkpoint_3)
+  at_page_a_0:usize = const 32
+  expected_page_a_0:u64 = const 11703868899861037380
+  actual_page_a_0:u64 = buffer.load.u64.le(o,at_page_a_0)
+  ok_page_a_0:bool = compare.eq(actual_page_a_0,expected_page_a_0)
+  good_page_a_0:bool = bool.and(good_checkpoint_3,ok_page_a_0)
+  at_page_a_1:usize = const 40
+  expected_page_a_1:u64 = const 10859540479761170527
+  actual_page_a_1:u64 = buffer.load.u64.le(o,at_page_a_1)
+  ok_page_a_1:bool = compare.eq(actual_page_a_1,expected_page_a_1)
+  good_page_a_1:bool = bool.and(good_page_a_0,ok_page_a_1)
+  at_page_a_2:usize = const 48
+  expected_page_a_2:u64 = const 1222058043854573787
+  actual_page_a_2:u64 = buffer.load.u64.le(o,at_page_a_2)
+  ok_page_a_2:bool = compare.eq(actual_page_a_2,expected_page_a_2)
+  good_page_a_2:bool = bool.and(good_page_a_1,ok_page_a_2)
+  at_page_a_3:usize = const 56
+  expected_page_a_3:u64 = const 3665238933349534562
+  actual_page_a_3:u64 = buffer.load.u64.le(o,at_page_a_3)
+  ok_page_a_3:bool = compare.eq(actual_page_a_3,expected_page_a_3)
+  good_page_a_3:bool = bool.and(good_page_a_2,ok_page_a_3)
+  at_page_b_0:usize = const 64
+  expected_page_b_0:u64 = const 15452384542998401598
+  actual_page_b_0:u64 = buffer.load.u64.le(o,at_page_b_0)
+  ok_page_b_0:bool = compare.eq(actual_page_b_0,expected_page_b_0)
+  good_page_b_0:bool = bool.and(good_page_a_3,ok_page_b_0)
+  at_page_b_1:usize = const 72
+  expected_page_b_1:u64 = const 15514876898735550222
+  actual_page_b_1:u64 = buffer.load.u64.le(o,at_page_b_1)
+  ok_page_b_1:bool = compare.eq(actual_page_b_1,expected_page_b_1)
+  good_page_b_1:bool = bool.and(good_page_b_0,ok_page_b_1)
+  at_page_b_2:usize = const 80
+  expected_page_b_2:u64 = const 7525910707156933409
+  actual_page_b_2:u64 = buffer.load.u64.le(o,at_page_b_2)
+  ok_page_b_2:bool = compare.eq(actual_page_b_2,expected_page_b_2)
+  good_page_b_2:bool = bool.and(good_page_b_1,ok_page_b_2)
+  at_page_b_3:usize = const 88
+  expected_page_b_3:u64 = const 7950511041253715419
+  actual_page_b_3:u64 = buffer.load.u64.le(o,at_page_b_3)
+  ok_page_b_3:bool = compare.eq(actual_page_b_3,expected_page_b_3)
+  good_page_b_3:bool = bool.and(good_page_b_2,ok_page_b_3)
+  ret(good_page_b_3)
+end
+
+# Phase 6, control. The final 12 words pin ordered observations.
+fn control(s:readbuf,o:readbuf) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  at_magic:usize = const 0
+  expected_magic:u64 = const 3544415819513284936
+  actual_magic:u64 = buffer.load.u64.le(s,at_magic)
+  ok_magic:bool = compare.eq(actual_magic,expected_magic)
+  at_ordinal:usize = const 8
+  expected_ordinal:u64 = const 23
+  actual_ordinal:u64 = buffer.load.u64.le(s,at_ordinal)
+  ok_ordinal:bool = compare.eq(actual_ordinal,expected_ordinal)
+  good_ordinal:bool = bool.and(ok_magic,ok_ordinal)
+  at_phase:usize = const 16
+  expected_phase:u64 = const 6
+  actual_phase:u64 = buffer.load.u64.le(s,at_phase)
+  ok_phase:bool = compare.eq(actual_phase,expected_phase)
+  good_phase:bool = bool.and(good_ordinal,ok_phase)
+  at_job:usize = const 24
+  expected_job:u64 = const 5512
+  actual_job:u64 = buffer.load.u64.le(s,at_job)
+  ok_job:bool = compare.eq(actual_job,expected_job)
+  good_job:bool = bool.and(good_phase,ok_job)
+  at_functions:usize = const 40
+  expected_functions:u64 = const 218
+  actual_functions:u64 = buffer.load.u64.le(s,at_functions)
+  ok_functions:bool = compare.eq(actual_functions,expected_functions)
+  good_functions:bool = bool.and(good_job,ok_functions)
+  at_edges:usize = const 48
+  expected_edges:u64 = const 2494
+  actual_edges:u64 = buffer.load.u64.le(s,at_edges)
+  ok_edges:bool = compare.eq(actual_edges,expected_edges)
+  good_edges:bool = bool.and(good_functions,ok_edges)
+  at_facts_length:usize = const 64
+  expected_facts_length:u64 = const 105440
+  actual_facts_length:u64 = buffer.load.u64.le(s,at_facts_length)
+  ok_facts_length:bool = compare.eq(actual_facts_length,expected_facts_length)
+  good_facts_length:bool = bool.and(good_edges,ok_facts_length)
+  at_size_a:usize = const 72
+  expected_size_a:u64 = const 1335873
+  actual_size_a:u64 = buffer.load.u64.le(s,at_size_a)
+  ok_size_a:bool = compare.eq(actual_size_a,expected_size_a)
+  good_size_a:bool = bool.and(good_facts_length,ok_size_a)
+  at_size_b:usize = const 80
+  expected_size_b:u64 = const 957215
+  actual_size_b:u64 = buffer.load.u64.le(s,at_size_b)
+  ok_size_b:bool = compare.eq(actual_size_b,expected_size_b)
+  good_size_b:bool = bool.and(good_size_a,ok_size_b)
+  at_service:usize = const 96
+  expected_service:u64 = const 3
+  actual_service:u64 = buffer.load.u64.le(s,at_service)
+  ok_service:bool = compare.eq(actual_service,expected_service)
+  good_service:bool = bool.and(good_size_b,ok_service)
+  at_facts_count:usize = const 256
+  expected_facts_count:u64 = const 218
+  actual_facts_count:u64 = buffer.load.u64.le(s,at_facts_count)
+  ok_facts_count:bool = compare.eq(actual_facts_count,expected_facts_count)
+  good_facts_count:bool = bool.and(good_service,ok_facts_count)
+  at_facts_edges:usize = const 264
+  expected_facts_edges:u64 = const 2494
+  actual_facts_edges:u64 = buffer.load.u64.le(s,at_facts_edges)
+  ok_facts_edges:bool = compare.eq(actual_facts_edges,expected_facts_edges)
+  good_facts_edges:bool = bool.and(good_facts_count,ok_facts_edges)
+  at_cut:usize = const 131328
+  expected_cut:u64 = const 142
+  actual_cut:u64 = buffer.load.u64.le(s,at_cut)
+  ok_cut:bool = compare.eq(actual_cut,expected_cut)
+  good_cut:bool = bool.and(good_facts_edges,ok_cut)
+  at_checkpoint_0:usize = const 0
+  expected_checkpoint_0:u64 = const 3668759847274741685
+  actual_checkpoint_0:u64 = buffer.load.u64.le(o,at_checkpoint_0)
+  ok_checkpoint_0:bool = compare.eq(actual_checkpoint_0,expected_checkpoint_0)
+  good_checkpoint_0:bool = bool.and(good_cut,ok_checkpoint_0)
+  at_checkpoint_1:usize = const 8
+  expected_checkpoint_1:u64 = const 14793281048093981567
+  actual_checkpoint_1:u64 = buffer.load.u64.le(o,at_checkpoint_1)
+  ok_checkpoint_1:bool = compare.eq(actual_checkpoint_1,expected_checkpoint_1)
+  good_checkpoint_1:bool = bool.and(good_checkpoint_0,ok_checkpoint_1)
+  at_checkpoint_2:usize = const 16
+  expected_checkpoint_2:u64 = const 8503354522329375663
+  actual_checkpoint_2:u64 = buffer.load.u64.le(o,at_checkpoint_2)
+  ok_checkpoint_2:bool = compare.eq(actual_checkpoint_2,expected_checkpoint_2)
+  good_checkpoint_2:bool = bool.and(good_checkpoint_1,ok_checkpoint_2)
+  at_checkpoint_3:usize = const 24
+  expected_checkpoint_3:u64 = const 3383605699771651076
+  actual_checkpoint_3:u64 = buffer.load.u64.le(o,at_checkpoint_3)
+  ok_checkpoint_3:bool = compare.eq(actual_checkpoint_3,expected_checkpoint_3)
+  good_checkpoint_3:bool = bool.and(good_checkpoint_2,ok_checkpoint_3)
+  at_page_a_0:usize = const 32
+  expected_page_a_0:u64 = const 3742625151047263385
+  actual_page_a_0:u64 = buffer.load.u64.le(o,at_page_a_0)
+  ok_page_a_0:bool = compare.eq(actual_page_a_0,expected_page_a_0)
+  good_page_a_0:bool = bool.and(good_checkpoint_3,ok_page_a_0)
+  at_page_a_1:usize = const 40
+  expected_page_a_1:u64 = const 4049980595434469460
+  actual_page_a_1:u64 = buffer.load.u64.le(o,at_page_a_1)
+  ok_page_a_1:bool = compare.eq(actual_page_a_1,expected_page_a_1)
+  good_page_a_1:bool = bool.and(good_page_a_0,ok_page_a_1)
+  at_page_a_2:usize = const 48
+  expected_page_a_2:u64 = const 14218127438329990011
+  actual_page_a_2:u64 = buffer.load.u64.le(o,at_page_a_2)
+  ok_page_a_2:bool = compare.eq(actual_page_a_2,expected_page_a_2)
+  good_page_a_2:bool = bool.and(good_page_a_1,ok_page_a_2)
+  at_page_a_3:usize = const 56
+  expected_page_a_3:u64 = const 11053145844958479212
+  actual_page_a_3:u64 = buffer.load.u64.le(o,at_page_a_3)
+  ok_page_a_3:bool = compare.eq(actual_page_a_3,expected_page_a_3)
+  good_page_a_3:bool = bool.and(good_page_a_2,ok_page_a_3)
+  at_page_b_0:usize = const 64
+  expected_page_b_0:u64 = const 9138918995754756318
+  actual_page_b_0:u64 = buffer.load.u64.le(o,at_page_b_0)
+  ok_page_b_0:bool = compare.eq(actual_page_b_0,expected_page_b_0)
+  good_page_b_0:bool = bool.and(good_page_a_3,ok_page_b_0)
+  at_page_b_1:usize = const 72
+  expected_page_b_1:u64 = const 5414831472654066526
+  actual_page_b_1:u64 = buffer.load.u64.le(o,at_page_b_1)
+  ok_page_b_1:bool = compare.eq(actual_page_b_1,expected_page_b_1)
+  good_page_b_1:bool = bool.and(good_page_b_0,ok_page_b_1)
+  at_page_b_2:usize = const 80
+  expected_page_b_2:u64 = const 14999639780621402273
+  actual_page_b_2:u64 = buffer.load.u64.le(o,at_page_b_2)
+  ok_page_b_2:bool = compare.eq(actual_page_b_2,expected_page_b_2)
+  good_page_b_2:bool = bool.and(good_page_b_1,ok_page_b_2)
+  at_page_b_3:usize = const 88
+  expected_page_b_3:u64 = const 17325771700937899758
+  actual_page_b_3:u64 = buffer.load.u64.le(o,at_page_b_3)
+  ok_page_b_3:bool = compare.eq(actual_page_b_3,expected_page_b_3)
+  good_page_b_3:bool = bool.and(good_page_b_2,ok_page_b_3)
+  ret(good_page_b_3)
+end
