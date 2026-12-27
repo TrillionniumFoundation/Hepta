@@ -1,0 +1,183 @@
+hia-asm.v2 hepta.hia.program.v9 typed_v2_pair
+# Two raw assembly v2 texts. The first line of the caller is a declaration
+# comment visible to this controller and ignored by the existing frontend.
+fn source_pair(app:readbuf,lib:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  na:usize = buffer.len(app)
+  nb:usize = buffer.len(lib)
+  no:usize = buffer.len(out)
+  np:usize = buffer.len(proof)
+  minimum:usize = const 16
+  maximum:usize = const 4096
+  result:usize = const 16384
+  trace:usize = const 8208
+  a:bool = compare.ge(na,minimum)
+  b:bool = compare.ge(nb,minimum)
+  c:bool = compare.le(na,maximum)
+  d:bool = compare.le(nb,maximum)
+  e:bool = compare.eq(no,result)
+  f:bool = compare.eq(np,trace)
+  lo:bool = bool.and(a,b)
+  hi:bool = bool.and(c,d)
+  inputs:bool = bool.and(lo,hi)
+  outputs:bool = bool.and(e,f)
+  ok:bool = bool.and(inputs,outputs)
+  branch ok header(app,lib,out,proof) extent()
+block extent()
+  size_error:u32 = const 20
+  ret(size_error)
+block header(left:readbuf,right:readbuf,linked:mutbuf,packets:mutbuf)
+  zero:usize = const 0
+  tag:u64 = buffer.load.u64.le(left,zero)
+  marker:u64 = const 2334391233313467683
+  declared:bool = compare.eq(tag,marker)
+  skip:usize = const 8
+  width:usize = call declaration_length(left)
+  offset:usize = int.add.wrap(skip,width)
+  present:bool = compare.gt(width,zero)
+  user:bool = call v2_header(left,offset)
+  provider:bool = call v2_header(right,zero)
+  valid:bool = bool.and(declared,present)
+  version:bool = bool.and(user,provider)
+  ready:bool = bool.and(valid,version)
+  branch ready expand(left,right,linked,packets,width) reject()
+block reject()
+  bad:u32 = const 21
+  ret(bad)
+block expand(first:readbuf,second:readbuf,dest:mutbuf,evidence:mutbuf,n:usize)
+  cap:usize = const 4096
+  x:buffer = buffer.new(cap)
+  y:buffer = buffer.new(cap)
+  xd:mutbuf = borrow.mut(x)
+  yd:mutbuf = borrow.mut(y)
+  caller:u32 = call expand_one(first,xd)
+  callee:u32 = call expand_one(second,yd)
+  _ = loan.end(yd)
+  _ = loan.end(xd)
+  xs:readbuf = borrow.read(x)
+  ys:readbuf = borrow.read(y)
+  code:u32 = call expanded(first,xs,ys,dest,evidence,n,caller,callee)
+  _ = loan.end(ys)
+  _ = loan.end(xs)
+  _ = owner.drop(y)
+  _ = owner.drop(x)
+  ret(code)
+end
+
+# The width includes the LF and excludes the eight-byte prefix.
+fn declaration_length(src:readbuf) -> (usize) effects(read,trap) entry(entry)
+block entry(*)
+  start:usize = const 8
+  len:usize = buffer.len(src)
+  jump scan(src,start,len)
+block scan(s:readbuf,i:usize,n:usize)
+  stop:usize = const 584
+  bounded:bool = compare.lt(i,stop)
+  inside:bool = compare.lt(i,n)
+  room:bool = bool.and(bounded,inside)
+  branch room test(s,i,n) none()
+block test(text:readbuf,at:usize,limit:usize)
+  value:u8 = buffer.load(text,at)
+  lf:u8 = const 10
+  done:bool = compare.eq(value,lf)
+  one:usize = const 1
+  next:usize = int.add.wrap(at,one)
+  branch done finish(next) scan(text,next,limit)
+block finish(end:usize)
+  prefix:usize = const 8
+  width:usize = int.sub.wrap(end,prefix)
+  minimum:usize = const 24
+  valid:bool = compare.ge(width,minimum)
+  branch valid accept(width) none()
+block accept(result:usize)
+  ret(result)
+block none()
+  zero:usize = const 0
+  ret(zero)
+end
+
+# The upstream frontend also admits v1 passthrough. This experiment requires v2.
+fn v2_header(src:readbuf,pos:usize) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  length:usize = buffer.len(src)
+  span:usize = const 16
+  end:usize = int.add.wrap(pos,span)
+  ready:bool = compare.le(end,length)
+  branch ready read(src,pos) no()
+block read(s:readbuf,p:usize)
+  eight:usize = const 8
+  at:usize = int.add.wrap(p,eight)
+  a:u64 = buffer.load.u64.le(s,p)
+  b:u64 = buffer.load.u64.le(s,at)
+  mask:u64 = const 16777215
+  first:u64 = const 3345456959416527208
+  rest:u64 = const 2110070
+  suffix:u64 = bit.and(b,mask)
+  x:bool = compare.eq(a,first)
+  y:bool = compare.eq(suffix,rest)
+  valid:bool = bool.and(x,y)
+  ret(valid)
+block no()
+  invalid:bool = const false
+  ret(invalid)
+end
+
+fn expand_one(src:readbuf,out:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  size:usize = const 128
+  owner:buffer = buffer.new(size)
+  work:mutbuf = borrow.mut(owner)
+  width:u32 = call v2_f0(src,out,work)
+  _ = loan.end(work)
+  _ = owner.drop(owner)
+  ret(width)
+end
+
+fn expanded(raw:readbuf,left:readbuf,right:readbuf,out:mutbuf,proof:mutbuf,n:usize,x:u32,y:u32) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  zero:u32 = const 0
+  max:u32 = const 4096
+  low1:bool = compare.gt(x,zero)
+  high1:bool = compare.le(x,max)
+  low2:bool = compare.gt(y,zero)
+  high2:bool = compare.le(y,max)
+  a:bool = bool.and(low1,high1)
+  b:bool = bool.and(low2,high2)
+  branch a other(raw,left,right,out,proof,n,x,y,b) caller()
+block caller()
+  invalid_app:u32 = const 22
+  ret(invalid_app)
+block other(src:readbuf,l:readbuf,r:readbuf,d:mutbuf,t:mutbuf,w:usize,al:u32,bl:u32,ok:bool)
+  branch ok bind(src,l,r,d,t,w,al,bl) provider()
+block provider()
+  invalid_lib:u32 = const 23
+  ret(invalid_lib)
+block bind(file:readbuf,main:readbuf,lib:readbuf,dest:mutbuf,frames:mutbuf,size:usize,app_len:u32,lib_len:u32)
+  na:usize = int.cast(app_len) {"mode":"wrap"}
+  nb:usize = int.cast(lib_len) {"mode":"wrap"}
+  a_buf:buffer = buffer.new(na)
+  b_buf:buffer = buffer.new(nb)
+  d_buf:buffer = buffer.new(size)
+  da:mutbuf = borrow.mut(a_buf)
+  db:mutbuf = borrow.mut(b_buf)
+  dd:mutbuf = borrow.mut(d_buf)
+  origin:usize = const 0
+  start:usize = const 8
+  _ = buffer.copy_range(da,main,origin,origin,na)
+  _ = buffer.copy_range(db,lib,origin,origin,nb)
+  _ = buffer.copy_range(dd,file,origin,start,size)
+  _ = loan.end(dd)
+  _ = loan.end(db)
+  _ = loan.end(da)
+  app_text:readbuf = borrow.read(a_buf)
+  lib_text:readbuf = borrow.read(b_buf)
+  decl:readbuf = borrow.read(d_buf)
+  status:u32 = call frame_pair(app_text,lib_text,decl,dest,frames)
+  _ = loan.end(decl)
+  _ = loan.end(lib_text)
+  _ = loan.end(app_text)
+  _ = owner.drop(d_buf)
+  _ = owner.drop(b_buf)
+  _ = owner.drop(a_buf)
+  ret(status)
+end

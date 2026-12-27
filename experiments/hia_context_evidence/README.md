@@ -307,3 +307,14 @@ count physical devices or show phone, local network or peer discovery support.
   linker. Original source bytes and a typed declaration replace prebuilt frames.
 - [Approval persistence](device-persist) uses a higher authorization sequence to
   restore a previous version. The two-store rollback experiment remains recorded.
+
+## Integration replay and remaining admission boundaries
+
+- [Six-target pair](integrated-pair) rechecks all five M0/M3 profiles from
+  clean builds on each of two hosts, with two new installation lineages.
+- [Two v2 inputs](native-module-source) produce objects and images without
+  caller-supplied frames. Graph agreement alone cannot authorize a full Core.
+- [Zero-argument start](native-link-start) binds explicit build-time values
+  before entry. No operating-system argument decoder is implied.
+- [External approval sequence](device-floor) reconciles dual local rollback
+  while the third history survives. Simultaneous loss of all three is retained.

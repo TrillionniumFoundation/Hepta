@@ -1,0 +1,5010 @@
+{
+  "argv_supported": false,
+  "checkout": {
+    "file_inventory_sha256": "93c696233fdc50e50dbf1175f5b469d5bea9e2203e77cc5f1770144a4038b6cc",
+    "files": 4604,
+    "head": "9628db1b819d5b7c1d2ea5fdb2836c347795802a",
+    "tree": "3ebe6be0cb2ca01acc51ec17948ee789435dc85d"
+  },
+  "controlled_sha256": "ee6db0e49fb6d99a09873928bbb28953272f08dc3292f6deac6cc33a38ff20a5",
+  "controller_universally_proved": false,
+  "generated_target_invoked": false,
+  "hardware_exit_observed": false,
+  "loaded_target": false,
+  "loader_or_kernel_proved": false,
+  "production_authority": false,
+  "records": [
+    {
+      "bound_core_sha256": "588bc8c5682cdeab4ca776c202b98b70244ea433e92d14dea1ed91cbbb016a73",
+      "bound_sha256": "8c804f92da63e41bdfe7330755a7ddf42e4248560928b59b15b2b2bf89989f0d",
+      "gnu_link": {
+        "default_differing_offsets": [
+          169,
+          170,
+          171
+        ],
+        "default_text_sha256": "1af70e8f115e38db11b07813a88be78f47571ca5d91d58e2c000771dc2479a2a",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "0f1f8000000000",
+        "relocations_sha256": "e0b5372497327d2999ef79e78777b72877c2331ed1f99fda622bb25462bd9eaa",
+        "zero_text_sha256": "f992d6607403ca15ac3cb3aaa178e609981e08b220f79688d22da91f8c145fa5"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "7987c6db5195f2b20610f007a341a414babdaffef20dbaccf4f8edb497cdf415"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "4665c91bc13fd3c752b29e6ebf22ae0d6bc64c3a800512e8fd5bfb1c7e1db39b"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 502,
+          "role": "linked_instructions",
+          "sha256": "f992d6607403ca15ac3cb3aaa178e609981e08b220f79688d22da91f8c145fa5"
+        },
+        {
+          "begin": 502,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "3cce9c4e2a3dece3ee5df960ff34578322d902d86f65a3e3f426731de3c44d51"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x400182"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x290"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0xffffffffffffffff"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          7,
+          "mov QWORD PTR [rbp-0x290],rax"
+        ],
+        [
+          302,
+          7,
+          "lea rdi,[rbp-0x290]"
+        ],
+        [
+          309,
+          7,
+          "lea rsi,[rbp-0x90]"
+        ],
+        [
+          316,
+          5,
+          "call 0x4001b0"
+        ],
+        [
+          321,
+          7,
+          "mov rax,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          328,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          335,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          342,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          345,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          352,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          359,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          363,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          370,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          377,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          384,
+          1,
+          "leave"
+        ],
+        [
+          385,
+          1,
+          "ret"
+        ],
+        [
+          386,
+          1,
+          "push rbp"
+        ],
+        [
+          387,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          390,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          397,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          404,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          411,
+          5,
+          "call 0x400100"
+        ],
+        [
+          416,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          423,
+          1,
+          "leave"
+        ],
+        [
+          424,
+          1,
+          "ret"
+        ],
+        [
+          432,
+          1,
+          "push rbp"
+        ],
+        [
+          433,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          436,
+          7,
+          "sub rsp,0x270"
+        ],
+        [
+          443,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          447,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          454,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          461,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          468,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          475,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          479,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          486,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          493,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          500,
+          1,
+          "leave"
+        ],
+        [
+          501,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 111,
+            "offset": 61,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0006squarep0101r01",
+            "target": 176
+          }
+        ],
+        "entry": 130,
+        "gap_begin": 169,
+        "gap_end": 176,
+        "image_sha256": "a6a2af0dfc2afc89a0a91f1a7964d647e4556ca671359293b754043879bc3bca",
+        "import_arity": 1,
+        "module": "one",
+        "name": "one",
+        "objects": [
+          {
+            "sha256": "bf0d68e0b43b5eacf0527a649d59d195015a7577ade11b904c3621a67e1f5347",
+            "size": 1000,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 130,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 130,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0006squarep0101r01"
+              }
+            ],
+            "text_bytes": 169
+          },
+          {
+            "sha256": "7bd291de658aae75cfd1b9c69252950489bd00c60862dddb0dbd7e2bed4c109f",
+            "size": 768,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 70,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0006squarep0101r01"
+              }
+            ],
+            "text_bytes": 70
+          }
+        ],
+        "packet_sha256": "cc56be821e7fa9e8499d3842e7d455360f4fdfcf53fce262f312117a69a1d9d8",
+        "text_bytes": 246,
+        "text_sha256": "f992d6607403ca15ac3cb3aaa178e609981e08b220f79688d22da91f8c145fa5",
+        "wrapper_call": 155
+      },
+      "original_core_sha256": "12920ed27ac8c57f3c471f6bc18c789825306dfdc52ae6ee78d49575fc12035d",
+      "proof": {
+        "aligned_stack_bytes": 1392,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "e3327ee8f840fc5283eb6713d15d7a6563baeddb508a852068229528d1825ab9",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "8f4a5036ccd1a20f43a842a1a9d8b7c2c72af0e39fa2b9c39e0369f12af422d0",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "a142ccffc697977de3d9c982e01bf4b22d326562b584182e26e6fb2e6260c663",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "d4c1e982a3b9edd63207b7945e44efe2330280f78b7f909839844cdbdca8f3eb",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "68c6b7470ce99e98cfaa1748b53a91ca0dc1f38926994d6d1da82d548be845fe",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "cdd4582ce40867397669893479eab4f1ee827fbcf7b919ca4d8516fd5c37e6c0",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "fa54017c065113e40f591a74cef9e3fd4e95652424bae703457583d2c601adee",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "8a886ec4d224d5420f5e5583f2989b3843306dc0b7a068f35f1c743335c47426",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "ee59e49db69a552794ad7cea9fb6cd39bdbad26a80e9c22dae82ca8a3ecdec6a",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "deb328533e377691f35f355338a3c9777e8afa38a825f7a68d8dd4ba43f92c45",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "08c8e9cdff913d652cced88bae14216f372bc97c3b1450fbe9dabbb9dc4de763",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "100fc9af5eb452ca752e142a673b5958b01393bd669fca45583adb574328b3d2",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "373b3f0cf01de439a1b5a07c0093a6ca582f27c5045bb8312a100a8e30cd357e",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          18446744073709551615
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1392,
+          -752
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          386,
+          387,
+          390,
+          397,
+          404,
+          411,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          302,
+          309,
+          316,
+          432,
+          433,
+          436,
+          443,
+          447,
+          454,
+          461,
+          468,
+          475,
+          479,
+          486,
+          493,
+          500,
+          501,
+          321,
+          328,
+          335,
+          342,
+          345,
+          352,
+          359,
+          363,
+          370,
+          377,
+          384,
+          385,
+          416,
+          423,
+          424,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            18446744073709551615
+          ]
+        ],
+        "projection": {
+          "exit_code": 0,
+          "low32": 0,
+          "raw_rdi": 0,
+          "wait_word": 0
+        },
+        "provider_reads": [
+          [
+            18446744073709551615
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "06023d510675c684ab1ded3cace5a9b2b418838dec1e6038b3f9d919c1bb0e51",
+        "secondary_machine_steps": 46,
+        "slot_offsets": [
+          [
+            -752
+          ]
+        ],
+        "stack_events": 33,
+        "stack_trace_sha256": "8f1246b106a637fe2581cc44d86027e6191f5f2314d278616b7c7b7c07190539",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "01c47c1119327aeddd912f8203a1c059190e87080aee344bb9331e581b80bda2",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "af0b6543a12a60059a0594aaeb4644e63ba629a6b9fa9f9335e7921fb9dfaa4a",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "4c3b3c9ebdedde6fcaf921a502c2d4ff40f4334397a114b472e84a0086e51141",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "ea3977a5d642cd52ed6dc534f87a68562f278e2b163baa5ec97f52f421e62648",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1407
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "4451eddb3558f4ca1cf1197105769b1e2eee992f042a1be8883fff43ac06431e",
+          "cbaf2a6db4d7dbea21a39f09ec6013cb45cc0fba82edca953823a2b57a5e0c4a",
+          "bc44962635ec13b95b11cf8fd59edab6ed1feb1f36978bf2b7e8ac2cc3944675"
+        ],
+        "readelf_sha256": "49e9223627bfda14682afb6465b966171ede7d08e9f3b2c3d36a2794c5a1d845"
+      }
+    },
+    {
+      "bound_core_sha256": "b659c6d1f8722ca2be654a50885211acd874c1d41fd6224302bc73c7b876bd86",
+      "bound_sha256": "df47954c1e8d3abd602b7d13e06a86b024b026f22397f166da63ba65ca44e610",
+      "gnu_link": {
+        "default_differing_offsets": [
+          274,
+          275,
+          276,
+          277,
+          278,
+          284,
+          285,
+          286
+        ],
+        "default_text_sha256": "e00fe5482b8157e83d95db29ce3f6e1f7d7770781b14a22b43c697bc6bb6d57e",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "662e0f1f8400000000000f1f4000",
+        "relocations_sha256": "704397918d752f94e9c12f0ab3d1717c5a8249080c58010d2f418f8dbea453e2",
+        "zero_text_sha256": "d56d71a307a3370a507f28f4030f083eba76696f973bc1b2d83c716394673a67"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "ac971777a31fe05541083aef4cf6e16c13dcf534148dafeb40eb5b1af7636e09"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "82a8f604c6bbbd153173de75586547c300e643c06516523fb496eff107e19a20"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 634,
+          "role": "linked_instructions",
+          "sha256": "d56d71a307a3370a507f28f4030f083eba76696f973bc1b2d83c716394673a67"
+        },
+        {
+          "begin": 634,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "4c88654dd82853cbb57cc439f0404776a0a4afcc2d41df1923fe6f02b4070862"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001eb"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x2b0"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x3e8"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          10,
+          "movabs rax,0x7b"
+        ],
+        [
+          305,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          312,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          319,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          326,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          333,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          340,
+          7,
+          "lea rdi,[rbp-0x2b0]"
+        ],
+        [
+          347,
+          7,
+          "lea rsi,[rbp-0xb0]"
+        ],
+        [
+          354,
+          5,
+          "call 0x400220"
+        ],
+        [
+          359,
+          7,
+          "mov rax,QWORD PTR [rbp-0xb0]"
+        ],
+        [
+          366,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          373,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          380,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          387,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          394,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          401,
+          7,
+          "lea rdi,[rbp-0x2b0]"
+        ],
+        [
+          408,
+          7,
+          "lea rsi,[rbp-0xb0]"
+        ],
+        [
+          415,
+          5,
+          "call 0x400220"
+        ],
+        [
+          420,
+          7,
+          "mov rax,QWORD PTR [rbp-0xb0]"
+        ],
+        [
+          427,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          434,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          441,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          448,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          451,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          458,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          465,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          468,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          475,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          482,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          489,
+          1,
+          "leave"
+        ],
+        [
+          490,
+          1,
+          "ret"
+        ],
+        [
+          491,
+          1,
+          "push rbp"
+        ],
+        [
+          492,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          495,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          502,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          509,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          516,
+          5,
+          "call 0x400100"
+        ],
+        [
+          521,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          528,
+          1,
+          "leave"
+        ],
+        [
+          529,
+          1,
+          "ret"
+        ],
+        [
+          544,
+          1,
+          "push rbp"
+        ],
+        [
+          545,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          548,
+          7,
+          "sub rsp,0x280"
+        ],
+        [
+          555,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          559,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          566,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          573,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          580,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          587,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          594,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          601,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          608,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          611,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          618,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          625,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          632,
+          1,
+          "leave"
+        ],
+        [
+          633,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 185,
+            "offset": 99,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0004diffp020101r01",
+            "target": 288
+          },
+          {
+            "displacement": 124,
+            "offset": 160,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0004diffp020101r01",
+            "target": 288
+          }
+        ],
+        "entry": 235,
+        "gap_begin": 274,
+        "gap_end": 288,
+        "image_sha256": "60845ee6ff0c6c4758dbe5a2b09db57c5eb249f26da6a4e627856a50bdc6db5a",
+        "import_arity": 2,
+        "module": "spread",
+        "name": "spread",
+        "objects": [
+          {
+            "sha256": "f7173ad53d378328d988b338b45d30adc2515a4e47f3bd5de09caede7df082da",
+            "size": 1128,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 235,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 235,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0004diffp020101r01"
+              }
+            ],
+            "text_bytes": 274
+          },
+          {
+            "sha256": "eb02b283fd63c7148ff0e7049dde29319b4d5413a45974d3711552e16b0d5d79",
+            "size": 792,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 90,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0004diffp020101r01"
+              }
+            ],
+            "text_bytes": 90
+          }
+        ],
+        "packet_sha256": "bda053c2df6152f67d3b307b00a7005c3476667c4da69d092870a99278ab8564",
+        "text_bytes": 378,
+        "text_sha256": "d56d71a307a3370a507f28f4030f083eba76696f973bc1b2d83c716394673a67",
+        "wrapper_call": 260
+      },
+      "original_core_sha256": "f34443dab2d6df11ffcebe9a8a52a58c3ee45263e98cf3318d3f7b2130a6134c",
+      "proof": {
+        "aligned_stack_bytes": 1440,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "d37806eef81256692d73f65146b4b82282a180cfe63775d65b7929088242edee",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "41aae767560268303137a4a1d85cacdb5702ec0bcc07c6828917ad6a7b9b665e",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "088349fea7f49e5c37eec4d14ee85c888502effb7e043e2a9e14c84ea94bf06e",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "e3977d58902c7823344647276e398bcf8aa4e39457e90a9739b8b2092bbb88bf",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "a01a0e80052af7b35e752cb0737af9c0a57cc514b411b86942716c5a43a9191f",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "6cbe5ec3b1423a71062a76652575d8b11142ca17d52491e329de69e34be3640c",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "bac34bdcbb6fbcdce9d2ecb64d3b9e9cc9bf98fab35eb5d5bc8edb6e359012c4",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "b2128d91ba9bc2b287d1d2c009c9fd2e22af207fac35317d27de6af610abe700",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "e922376373cafcc9aa14e19350bfa3283c9dc41b039a20c23957d25be7af9bc1",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "43c38f39f9f4dacf8fef14ce45886045dbf63a507967698d06670210b1a9bf82",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "231c097f759415051077d371245fd24b9d2e5a6987234a89f332b7383962bb19",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "4c4079a0e1a6692800f480e737bab349822b36a1177094098d81d553ef8b2666",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "1af593af54adec69f414820a7590ce477022218f4aac37b36b79899d6fcdf587",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          1000,
+          123
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1440,
+          -784
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          491,
+          492,
+          495,
+          502,
+          509,
+          516,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          305,
+          312,
+          319,
+          326,
+          333,
+          340,
+          347,
+          354,
+          544,
+          545,
+          548,
+          555,
+          559,
+          566,
+          573,
+          580,
+          587,
+          594,
+          601,
+          608,
+          611,
+          618,
+          625,
+          632,
+          633,
+          359,
+          366,
+          373,
+          380,
+          387,
+          394,
+          401,
+          408,
+          415,
+          544,
+          545,
+          548,
+          555,
+          559,
+          566,
+          573,
+          580,
+          587,
+          594,
+          601,
+          608,
+          611,
+          618,
+          625,
+          632,
+          633,
+          420,
+          427,
+          434,
+          441,
+          448,
+          451,
+          458,
+          465,
+          468,
+          475,
+          482,
+          489,
+          490,
+          521,
+          528,
+          529,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            1000
+          ],
+          [
+            297,
+            123
+          ]
+        ],
+        "projection": {
+          "exit_code": 194,
+          "low32": 2754,
+          "raw_rdi": 2754,
+          "wait_word": 49664
+        },
+        "provider_reads": [
+          [
+            1000,
+            123
+          ],
+          [
+            123,
+            1000
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "ee8ca300585da819269aed92e7dd0f5d681f9677b08b352709e45130fc6ef0f6",
+        "secondary_machine_steps": 81,
+        "slot_offsets": [
+          [
+            -784,
+            -768
+          ],
+          [
+            -784,
+            -768
+          ]
+        ],
+        "stack_events": 62,
+        "stack_trace_sha256": "fff62a75a1702dced8c812bb2c4381fc082ad6c4daac78baa23cee7d66b701c0",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "b5890483ec3cfadcd2d0c700e28f2a4091e99872e4aea0bb63dc3e98a96173be",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "cd41ea2e7f02191aeb7ecae511f6ad63be746e057cb9520d305590c5a22660b8",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "3d399286c22a03ab18757b4861e265f59c852d0a88a7fe98154d35dab7f8933b",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "b122b958cc448d8d90e34f803dcdd50093696ca300d3e6341ba821f6c37b8c26",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1455
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "b570806cc51c15b50671bafdb791859b6c35df0e07be93f56a738573002045be",
+          "dc8bfe313c3b62f23428a2abd207d42910f921a85cd3e0bdbb8e28e92403cb14",
+          "2ccf85ddcdaa0124b78de1e09027fef71a8adfdfc2feccb1db5ef6884444b872"
+        ],
+        "readelf_sha256": "285bb576055b6b86d9f9e9b91ba151763ae52e0739bb7d300abe274b8de8e075"
+      }
+    },
+    {
+      "bound_core_sha256": "20ae5c5b59dbc3fb59fcd7f42a18b8fe6e8e4543c2ffd1b61ba394c3aeaf22c1",
+      "bound_sha256": "59971ab9900f5108443f7f3efcb7995920aaf1055152af20f1d25466af97b767",
+      "gnu_link": {
+        "default_differing_offsets": [
+          203,
+          204,
+          205
+        ],
+        "default_text_sha256": "e2dd31d9c514d91625d366e1a725d3da4dc79c6723b6cd455fdb682ab4839515",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "0f1f440000",
+        "relocations_sha256": "7a2a0dae60bff9427912ecbe6111cb80763d18ff81e72fbc56c7b35ab6e74135",
+        "zero_text_sha256": "ec58a265fb6948273346f2cc0bc73b201ee57de2e793b7ea9df56498e5f89e0b"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "728f29a45a1b6ce8b673cf953fd1f097b99cf67792b061edb87247a68d53dfe0"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "052a7d00115d1862c01c3cef810ef5557287cfc6df3295ef3d87fcb5ede9b43b"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 586,
+          "role": "linked_instructions",
+          "sha256": "ec58a265fb6948273346f2cc0bc73b201ee57de2e793b7ea9df56498e5f89e0b"
+        },
+        {
+          "begin": 586,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "d1cef40f1110d30e2450179ca0fbc836e41ee3aa72c75f33a348c7dd1b5b9b47"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001a4"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x290"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          10,
+          "movabs rax,0x9"
+        ],
+        [
+          305,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          312,
+          10,
+          "movabs rax,0xd"
+        ],
+        [
+          322,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          329,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          336,
+          7,
+          "mov QWORD PTR [rbp-0x290],rax"
+        ],
+        [
+          343,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          350,
+          7,
+          "mov QWORD PTR [rbp-0x280],rax"
+        ],
+        [
+          357,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          364,
+          7,
+          "mov QWORD PTR [rbp-0x270],rax"
+        ],
+        [
+          371,
+          7,
+          "lea rdi,[rbp-0x290]"
+        ],
+        [
+          378,
+          7,
+          "lea rsi,[rbp-0x90]"
+        ],
+        [
+          385,
+          5,
+          "call 0x4001d0"
+        ],
+        [
+          390,
+          7,
+          "mov rax,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          397,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          404,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          411,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          418,
+          1,
+          "leave"
+        ],
+        [
+          419,
+          1,
+          "ret"
+        ],
+        [
+          420,
+          1,
+          "push rbp"
+        ],
+        [
+          421,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          424,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          431,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          438,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          445,
+          5,
+          "call 0x400100"
+        ],
+        [
+          450,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          457,
+          1,
+          "leave"
+        ],
+        [
+          458,
+          1,
+          "ret"
+        ],
+        [
+          464,
+          1,
+          "push rbp"
+        ],
+        [
+          465,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          468,
+          7,
+          "sub rsp,0x2a0"
+        ],
+        [
+          475,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          479,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          486,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          493,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          500,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          507,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          514,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          521,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          528,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          535,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          542,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          546,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          553,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          560,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          563,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          570,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          577,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          584,
+          1,
+          "leave"
+        ],
+        [
+          585,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 74,
+            "offset": 130,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01",
+            "target": 208
+          }
+        ],
+        "entry": 164,
+        "gap_begin": 203,
+        "gap_end": 208,
+        "image_sha256": "00eadef7ea08bc162c24b8e44b5dffe00e6eb67e608fd84e4d6531dd7be9b7f3",
+        "import_arity": 3,
+        "module": "weighted",
+        "name": "weighted",
+        "objects": [
+          {
+            "sha256": "1c14829d9101ed8b1e6c1a4520a131e0ef597833ffb097ec60c4b3d59825dbca",
+            "size": 1040,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 164,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 164,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01"
+              }
+            ],
+            "text_bytes": 203
+          },
+          {
+            "sha256": "a59d7b6c27d68942424091bcc3dbdd009695a50ee43b954ed223a5661337cae6",
+            "size": 832,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 122,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01"
+              }
+            ],
+            "text_bytes": 122
+          }
+        ],
+        "packet_sha256": "92e2cf32adfe42d983b093a823606b3ffaf069a88f1a3fe8843cd6acf74cba90",
+        "text_bytes": 330,
+        "text_sha256": "ec58a265fb6948273346f2cc0bc73b201ee57de2e793b7ea9df56498e5f89e0b",
+        "wrapper_call": 189
+      },
+      "original_core_sha256": "8eee95beb327e402886f12ccda7aa94843389824fce1b9a184b599359e79d783",
+      "proof": {
+        "aligned_stack_bytes": 1440,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "8ed53dc03658e2fd5ea31547eb8bd829e0364535ad508b520f02713cecf472a6",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "41aae767560268303137a4a1d85cacdb5702ec0bcc07c6828917ad6a7b9b665e",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "088349fea7f49e5c37eec4d14ee85c888502effb7e043e2a9e14c84ea94bf06e",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "e2ae4fcbeb729ff6e3e2fc60e8edb5e51f556d2cd12c93f1b0dc71098603f691",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "68c6b7470ce99e98cfaa1748b53a91ca0dc1f38926994d6d1da82d548be845fe",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "8f381a3a9c6ea2a46e912943a01c92edd1efbf8166b5d98998f1aacd6d47521e",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "2c9583170a500e343d3a159ed66828a09da211511aa52240d60f882c0387f03d",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "050453ebf7e956a7e1419d92c5e20287ba1b506b98a8a1c7a0d9195ad07e4d8b",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "e922376373cafcc9aa14e19350bfa3283c9dc41b039a20c23957d25be7af9bc1",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "f610759e238aa704cd0bb046f04cde074c17ab63e5a739a1253e6e1b6b524581",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "d0e01fa7d1a465f685e08a173fd6051b2c34be630c4fd7a701ab6d6bffa374c7",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "a62044e4b6c3904c9a70eccb41652a94c3c44ac6779bb913efa6ebd0c34305db",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "56c66ece76f5067c406c50a83dc3ea099a870ce197fe876fbccc75eaf76892ba",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          7,
+          9,
+          13
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1440,
+          -752
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          420,
+          421,
+          424,
+          431,
+          438,
+          445,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          305,
+          312,
+          322,
+          329,
+          336,
+          343,
+          350,
+          357,
+          364,
+          371,
+          378,
+          385,
+          464,
+          465,
+          468,
+          475,
+          479,
+          486,
+          493,
+          500,
+          507,
+          514,
+          521,
+          528,
+          535,
+          542,
+          546,
+          553,
+          560,
+          563,
+          570,
+          577,
+          584,
+          585,
+          390,
+          397,
+          404,
+          411,
+          418,
+          419,
+          450,
+          457,
+          458,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            7
+          ],
+          [
+            297,
+            9
+          ],
+          [
+            314,
+            13
+          ]
+        ],
+        "projection": {
+          "exit_code": 76,
+          "low32": 76,
+          "raw_rdi": 76,
+          "wait_word": 19456
+        },
+        "provider_reads": [
+          [
+            7,
+            9,
+            13
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "6a9bc47dc43bc8ccec5fe381ab7f38d269e89c9f9fe3727a7ead7e6007ce272d",
+        "secondary_machine_steps": 57,
+        "slot_offsets": [
+          [
+            -752,
+            -736,
+            -720
+          ]
+        ],
+        "stack_events": 43,
+        "stack_trace_sha256": "36143b87b7c156dbd363f8e2f357ffe87c5491813c3d975773c00590558eb316",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "9264d5ed318af4a979489e740182f5d459ed7339262264f64254c240efe25206",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "67d12bf59a521319aabd924129c214e495f71376697361eae7653c7dd20c7535",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "28ea2dde5abcf2f55f223a9fec5db5c320de8771612f62aea2293928e7ce2465",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "aba39903c367ccaa86e62ed0aeaa07192811ccbf5455f6031778f4cf625dd3b4",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1455
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "cc1747e3c4741feb92102255dcd55ba5b1c1f42d63c8d3137791f84a97d362b1",
+          "19c29025777518e8eb2fafbb8b81daf2a0e4b3f3c843a0b145d4d5e4f8f936f8",
+          "64fa1d74783712a47c62ab759f840dada7c56206e3a7c1fd227a8b0519a9d82d"
+        ],
+        "readelf_sha256": "74da1fe6c112dcf7dcb053321e95681d89018aa2a9a7773f33d8b1819370e6c5"
+      }
+    },
+    {
+      "bound_core_sha256": "f5cc29d1767d1d5a5766f21911da47a0ee059859c8a783d8dba015ca2a33cd20",
+      "bound_sha256": "fdd84d0056d257bce814b0c8df317a276bb2858899ae50ee59af98f4241b8360",
+      "gnu_link": {
+        "default_differing_offsets": [
+          203,
+          204,
+          205
+        ],
+        "default_text_sha256": "d9db91f748b3b2e131cac550ad7c2a90259a5c8a61e84b207682e2e37279b2b4",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "0f1f440000",
+        "relocations_sha256": "7a2a0dae60bff9427912ecbe6111cb80763d18ff81e72fbc56c7b35ab6e74135",
+        "zero_text_sha256": "48ac5a6f0e475a9fbdb46f3c15ed50d330fcaba758095867edc5b0c0a2020598"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "728f29a45a1b6ce8b673cf953fd1f097b99cf67792b061edb87247a68d53dfe0"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "052a7d00115d1862c01c3cef810ef5557287cfc6df3295ef3d87fcb5ede9b43b"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 586,
+          "role": "linked_instructions",
+          "sha256": "48ac5a6f0e475a9fbdb46f3c15ed50d330fcaba758095867edc5b0c0a2020598"
+        },
+        {
+          "begin": 586,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "d1cef40f1110d30e2450179ca0fbc836e41ee3aa72c75f33a348c7dd1b5b9b47"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001a4"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x290"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          10,
+          "movabs rax,0x9"
+        ],
+        [
+          305,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          312,
+          10,
+          "movabs rax,0xe"
+        ],
+        [
+          322,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          329,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          336,
+          7,
+          "mov QWORD PTR [rbp-0x290],rax"
+        ],
+        [
+          343,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          350,
+          7,
+          "mov QWORD PTR [rbp-0x280],rax"
+        ],
+        [
+          357,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          364,
+          7,
+          "mov QWORD PTR [rbp-0x270],rax"
+        ],
+        [
+          371,
+          7,
+          "lea rdi,[rbp-0x290]"
+        ],
+        [
+          378,
+          7,
+          "lea rsi,[rbp-0x90]"
+        ],
+        [
+          385,
+          5,
+          "call 0x4001d0"
+        ],
+        [
+          390,
+          7,
+          "mov rax,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          397,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          404,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          411,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          418,
+          1,
+          "leave"
+        ],
+        [
+          419,
+          1,
+          "ret"
+        ],
+        [
+          420,
+          1,
+          "push rbp"
+        ],
+        [
+          421,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          424,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          431,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          438,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          445,
+          5,
+          "call 0x400100"
+        ],
+        [
+          450,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          457,
+          1,
+          "leave"
+        ],
+        [
+          458,
+          1,
+          "ret"
+        ],
+        [
+          464,
+          1,
+          "push rbp"
+        ],
+        [
+          465,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          468,
+          7,
+          "sub rsp,0x2a0"
+        ],
+        [
+          475,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          479,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          486,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          493,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          500,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          507,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          514,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          521,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          528,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          535,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          542,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          546,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          553,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          560,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          563,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          570,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          577,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          584,
+          1,
+          "leave"
+        ],
+        [
+          585,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 74,
+            "offset": 130,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01",
+            "target": 208
+          }
+        ],
+        "entry": 164,
+        "gap_begin": 203,
+        "gap_end": 208,
+        "image_sha256": "8c034f473e23416272968f18dfef47b8dc150bf520c536814d226a90b51c1111",
+        "import_arity": 3,
+        "module": "weighted",
+        "name": "weighted_alt",
+        "objects": [
+          {
+            "sha256": "b4388952a60764924ae44a47c26bd0e80a566d93c99b0ee4b8d07abe77dabbfe",
+            "size": 1040,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 164,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 164,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01"
+              }
+            ],
+            "text_bytes": 203
+          },
+          {
+            "sha256": "a59d7b6c27d68942424091bcc3dbdd009695a50ee43b954ed223a5661337cae6",
+            "size": 832,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 122,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0008weightedp03010101r01"
+              }
+            ],
+            "text_bytes": 122
+          }
+        ],
+        "packet_sha256": "8a97b566778863251b538c438006f38ceef1eb74e5280c2539c2955131e46061",
+        "text_bytes": 330,
+        "text_sha256": "48ac5a6f0e475a9fbdb46f3c15ed50d330fcaba758095867edc5b0c0a2020598",
+        "wrapper_call": 189
+      },
+      "original_core_sha256": "8eee95beb327e402886f12ccda7aa94843389824fce1b9a184b599359e79d783",
+      "proof": {
+        "aligned_stack_bytes": 1440,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "8ed53dc03658e2fd5ea31547eb8bd829e0364535ad508b520f02713cecf472a6",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "41aae767560268303137a4a1d85cacdb5702ec0bcc07c6828917ad6a7b9b665e",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "088349fea7f49e5c37eec4d14ee85c888502effb7e043e2a9e14c84ea94bf06e",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "e2ae4fcbeb729ff6e3e2fc60e8edb5e51f556d2cd12c93f1b0dc71098603f691",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "68c6b7470ce99e98cfaa1748b53a91ca0dc1f38926994d6d1da82d548be845fe",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "3d38f156597d0e3648e88af78f2bbe44c29ed70800c0f11a33d7cd4189fd9a3d",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "94655f476c9d05dec781f73f769f16c710145e588323acf42bcdbf0f6b5a97b4",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "ae9d021629687abecf6ffe879817d219dc3e25fc29bdf5449a178c5a8566d34c",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "e922376373cafcc9aa14e19350bfa3283c9dc41b039a20c23957d25be7af9bc1",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "205a601b9710e255a3c02dc96319e96c061119c9b3aaa5b4cc02ed0a6071159e",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "7b2cd644826f1db80875ca91ef8389c508dea64a5367f595e85df1a445ebbb8c",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "45970276b523a8d7194b3670cabed674adcec35dc811709d3e790af840b3b5da",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "56c66ece76f5067c406c50a83dc3ea099a870ce197fe876fbccc75eaf76892ba",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          7,
+          9,
+          14
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1440,
+          -752
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          420,
+          421,
+          424,
+          431,
+          438,
+          445,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          305,
+          312,
+          322,
+          329,
+          336,
+          343,
+          350,
+          357,
+          364,
+          371,
+          378,
+          385,
+          464,
+          465,
+          468,
+          475,
+          479,
+          486,
+          493,
+          500,
+          507,
+          514,
+          521,
+          528,
+          535,
+          542,
+          546,
+          553,
+          560,
+          563,
+          570,
+          577,
+          584,
+          585,
+          390,
+          397,
+          404,
+          411,
+          418,
+          419,
+          450,
+          457,
+          458,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            7
+          ],
+          [
+            297,
+            9
+          ],
+          [
+            314,
+            14
+          ]
+        ],
+        "projection": {
+          "exit_code": 77,
+          "low32": 77,
+          "raw_rdi": 77,
+          "wait_word": 19712
+        },
+        "provider_reads": [
+          [
+            7,
+            9,
+            14
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "7de06bfadf0ca681e80e7d35377232ecfa6e5b8227ca4df826df9855c4343cfb",
+        "secondary_machine_steps": 57,
+        "slot_offsets": [
+          [
+            -752,
+            -736,
+            -720
+          ]
+        ],
+        "stack_events": 43,
+        "stack_trace_sha256": "36143b87b7c156dbd363f8e2f357ffe87c5491813c3d975773c00590558eb316",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "9264d5ed318af4a979489e740182f5d459ed7339262264f64254c240efe25206",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "67d12bf59a521319aabd924129c214e495f71376697361eae7653c7dd20c7535",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "28ea2dde5abcf2f55f223a9fec5db5c320de8771612f62aea2293928e7ce2465",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "aba39903c367ccaa86e62ed0aeaa07192811ccbf5455f6031778f4cf625dd3b4",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1455
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "cc1747e3c4741feb92102255dcd55ba5b1c1f42d63c8d3137791f84a97d362b1",
+          "ec193e2edfc77781e6d0cdc551e096dd99c72ff7fec7c344c1f19d6148d7199e",
+          "64fa1d74783712a47c62ab759f840dada7c56206e3a7c1fd227a8b0519a9d82d"
+        ],
+        "readelf_sha256": "74da1fe6c112dcf7dcb053321e95681d89018aa2a9a7773f33d8b1819370e6c5"
+      }
+    },
+    {
+      "bound_core_sha256": "7db5b5c6d84fd840b4d5e317a3bdd7d9d86a68b89fe6946be1a31804290e20c7",
+      "bound_sha256": "49834c46689f6d2f67294e9479b8e1ac6c7c9a679e1de85f67b3e364b998e7cb",
+      "gnu_link": {
+        "default_differing_offsets": [
+          292,
+          293,
+          294,
+          295,
+          296,
+          302,
+          303
+        ],
+        "default_text_sha256": "aca076cb605eeacab962f6099d014afaba49f098bdd5c1c02882199a4129b657",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "662e0f1f8400000000006690",
+        "relocations_sha256": "53aa0850d36739f4a94fc869fc9f2004805b2cfd81d57e76700ed9de30658f23",
+        "zero_text_sha256": "7ea9ba44ef018c14208969399093a1382fb0d0e711fb7fe1fa7835a04ac70fa0"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "b3e49acc899f874d903005c79ab0b060db1a68ad8db8c189270c017594b1cc65"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "e5762d8dccf63b3ea1b27ac7eb6d8d9b69777df51755f2dfea4011ca414c2ddb"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 713,
+          "role": "linked_instructions",
+          "sha256": "7ea9ba44ef018c14208969399093a1382fb0d0e711fb7fe1fa7835a04ac70fa0"
+        },
+        {
+          "begin": 713,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "4add9b990a3f15ad8b53e42f249710c6f5f9369fbe4b6c7aa823d13362f1c9f5"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x4001fd"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x2d0"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x64"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          10,
+          "movabs rax,0x6"
+        ],
+        [
+          305,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          312,
+          10,
+          "movabs rax,0x8"
+        ],
+        [
+          322,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          329,
+          10,
+          "movabs rax,0x2"
+        ],
+        [
+          339,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          346,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          353,
+          7,
+          "mov QWORD PTR [rbp-0x2d0],rax"
+        ],
+        [
+          360,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          367,
+          7,
+          "mov QWORD PTR [rbp-0x2c0],rax"
+        ],
+        [
+          374,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          381,
+          7,
+          "mov QWORD PTR [rbp-0x2b0],rax"
+        ],
+        [
+          388,
+          7,
+          "mov rax,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          395,
+          7,
+          "mov QWORD PTR [rbp-0x2a0],rax"
+        ],
+        [
+          402,
+          7,
+          "lea rdi,[rbp-0x2d0]"
+        ],
+        [
+          409,
+          7,
+          "lea rsi,[rbp-0xd0]"
+        ],
+        [
+          416,
+          5,
+          "call 0x400230"
+        ],
+        [
+          421,
+          7,
+          "mov rax,QWORD PTR [rbp-0xd0]"
+        ],
+        [
+          428,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          435,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          445,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          452,
+          7,
+          "mov rax,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          459,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          466,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          469,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          476,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          483,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          486,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          493,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          500,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          507,
+          1,
+          "leave"
+        ],
+        [
+          508,
+          1,
+          "ret"
+        ],
+        [
+          509,
+          1,
+          "push rbp"
+        ],
+        [
+          510,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          513,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          520,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          527,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          534,
+          5,
+          "call 0x400100"
+        ],
+        [
+          539,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          546,
+          1,
+          "leave"
+        ],
+        [
+          547,
+          1,
+          "ret"
+        ],
+        [
+          560,
+          1,
+          "push rbp"
+        ],
+        [
+          561,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          564,
+          7,
+          "sub rsp,0x2c0"
+        ],
+        [
+          571,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          575,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          582,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          589,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          596,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          603,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          610,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          617,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          624,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          631,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          638,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          645,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          652,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          656,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          663,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          670,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          673,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          680,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          687,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          690,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          697,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          704,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          711,
+          1,
+          "leave"
+        ],
+        [
+          712,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 139,
+            "offset": 161,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0005pricep0401010101r01",
+            "target": 304
+          }
+        ],
+        "entry": 253,
+        "gap_begin": 292,
+        "gap_end": 304,
+        "image_sha256": "05270ca3e8668c235a66cc0a06f5cf4a165a49eb42ae963dc0b0eff4f982193c",
+        "import_arity": 4,
+        "module": "pricing",
+        "name": "pricing",
+        "objects": [
+          {
+            "sha256": "1d08026a3ae776e40be48f9589ad1b0488f98a7d63c145840ea3df2ff698ba74",
+            "size": 1128,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 253,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 253,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0005pricep0401010101r01"
+              }
+            ],
+            "text_bytes": 292
+          },
+          {
+            "sha256": "5298b08507b3aa759935d87ccbe5698503401d9df6995cbc7582cce570c30f09",
+            "size": 864,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 153,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0005pricep0401010101r01"
+              }
+            ],
+            "text_bytes": 153
+          }
+        ],
+        "packet_sha256": "8f4393014430f0b6cc2fbeac2381b134c6f19d8de8a1613b0aff00a26c550c1f",
+        "text_bytes": 457,
+        "text_sha256": "7ea9ba44ef018c14208969399093a1382fb0d0e711fb7fe1fa7835a04ac70fa0",
+        "wrapper_call": 278
+      },
+      "original_core_sha256": "de78f12753a238698de7c293fa09db0a5676ce0c397c9f4e45a95b233c75da0b",
+      "proof": {
+        "aligned_stack_bytes": 1536,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "1de679e7b5b6613f84bf8400b77acecc064ba3f3b96dcdf2318d7d20b5807b35",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "f4de58dbcedbe06cbefb6bbcce725d6c52bfd9ca5e72bb51e9c64b9502f532a8",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "325b11cb9d54e3a0d9b2ee536bf8ce39755340af752f0e23f96102fa95df3214",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "6fde335f2ce296e7dd67ebc942994f7859a9e763a878ca20b33974c51f044a39",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "c031fbcd42128d57c8f9a8ef7122aef22f3d58ff90cd18fa32ec92874a54bfa1",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "1e4a8376156a5de5e7eb2b271f039bb53033816abbfb966b997bb965e5a20ec9",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "ae0e79f569c481fd0426acdd678c7367ce44a6c0efb572bc5cc111fe9fe6fa78",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "e2a69df46e09d612b10f39dd74324b95e31f46ce4b30a76e9d7e77c2bf715a5f",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "0eb81c217472af33e1ad2a46195b894e0b3f52319631478d251213d7460a15e0",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "dd0dc3ebce951c2add05bf178a4ee77662bb755f361ccada8915bfaea878f7dc",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "c5d07d36514b4a5e71b24cac180c5123f8054959b47d2f3960d94bb71fca9f11",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "1e6877aa1ff2bdec27c2cae6623db4c34adb558bac378e7e3c517a75c37f020f",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "bb484fa1ac9296de2d966f5c21faff5d8710a698c6737dde1ee59ea5a1c6da31",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          100,
+          6,
+          8,
+          2
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1536,
+          -816
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          509,
+          510,
+          513,
+          520,
+          527,
+          534,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          305,
+          312,
+          322,
+          329,
+          339,
+          346,
+          353,
+          360,
+          367,
+          374,
+          381,
+          388,
+          395,
+          402,
+          409,
+          416,
+          560,
+          561,
+          564,
+          571,
+          575,
+          582,
+          589,
+          596,
+          603,
+          610,
+          617,
+          624,
+          631,
+          638,
+          645,
+          652,
+          656,
+          663,
+          670,
+          673,
+          680,
+          687,
+          690,
+          697,
+          704,
+          711,
+          712,
+          421,
+          428,
+          435,
+          445,
+          452,
+          459,
+          466,
+          469,
+          476,
+          483,
+          486,
+          493,
+          500,
+          507,
+          508,
+          539,
+          546,
+          547,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            100
+          ],
+          [
+            297,
+            6
+          ],
+          [
+            314,
+            8
+          ],
+          [
+            331,
+            2
+          ]
+        ],
+        "projection": {
+          "exit_code": 201,
+          "low32": 713,
+          "raw_rdi": 713,
+          "wait_word": 51456
+        },
+        "provider_reads": [
+          [
+            100,
+            6,
+            8,
+            2
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "98f00604c3beb5275ca949488f47d8ea2f764c9bc949c0afa1daa43212559fe4",
+        "secondary_machine_steps": 75,
+        "slot_offsets": [
+          [
+            -816,
+            -800,
+            -784,
+            -768
+          ]
+        ],
+        "stack_events": 56,
+        "stack_trace_sha256": "0716ee56e003321f5af68b9d744e7a4f6e97ca04d40db27790bcf33e6deb2f61",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "9ad0c4b26dc5a09442ed2d101aa6915a8bd2e0b8af928223ad5d345c61b28d81",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "cec74dad12bfd6f3062dce35b23345f6c265433543bf8fbf8e041bd883df7d13",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "707b2bc369cc350f1c192e2a773aa27fe24fc150eb2805f2885bf82e12b7f823",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "2d97927b7a31fdba643ec92497416707e5fb7e94affa8d096a9197a9321c8af1",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1551
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "968df68c7d25d78590d778d857f48ab90dc659502e556a7bee85a7911b21b414",
+          "578e1f3244808281241e8135107bb2fc29c80446aa4e43f5f0120f504783b113",
+          "c45281f5c0abe74c8213d2e8cfad02a81894b1867c7be97f756c4dd4bfedb976"
+        ],
+        "readelf_sha256": "b6a4d93f6556efe0d62e79e6f18a298a53ffe57170293e80f83099c227f66cdd"
+      }
+    },
+    {
+      "bound_core_sha256": "55c5c48b2497002adc229f33fef9a5268b05bef8b9258e339e140c9cdba6d164",
+      "bound_sha256": "f6437e9dd894964eae77cbf90ea46eac504dde4e9138072ccd1e77bb3b90aa59",
+      "gnu_link": {
+        "default_differing_offsets": [
+          422,
+          423,
+          424,
+          425,
+          426
+        ],
+        "default_text_sha256": "0b58c084c996abbd266540c570ab178cdf3a675031b6a1cdd65daad49fa43227",
+        "fill_script_sha256": "a6017333132f62390d968d90ab5706fb942e0472df7cf226f7f22ac8291083ac",
+        "gnu_default_fill_hex": "662e0f1f840000000000",
+        "relocations_sha256": "3d6c6b2c752840187eac701af48122391187e2293863b3bae03dba65ba741247",
+        "zero_text_sha256": "77bfd37d0677600e218c9b076e3043043b9f2b060e50025c15cfb162b83771f4"
+      },
+      "layout": [
+        {
+          "begin": 0,
+          "end": 64,
+          "role": "ELF64",
+          "sha256": "16afe4d09da3fa15221dbc959995df344a124a27eaca97750ea828c029b99824"
+        },
+        {
+          "begin": 64,
+          "end": 232,
+          "role": "program_headers",
+          "sha256": "38af7d5f3b8aa206c2e57f7b4a4585f185488e764058403545173fa1938cb2d7"
+        },
+        {
+          "begin": 232,
+          "end": 253,
+          "role": "startup_through_syscall",
+          "sha256": "612ffe28bc9c86a8b4a74c209d1fe7eb2c6b6e40b63e8be3ac6aa535b93ef97c"
+        },
+        {
+          "begin": 253,
+          "end": 255,
+          "role": "returned_syscall_ud2",
+          "sha256": "54468dbf4fa476a33fda462613e3906e78c91c71147953fd83a2a92b2fcc2e32"
+        },
+        {
+          "begin": 255,
+          "end": 256,
+          "role": "alignment",
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "begin": 256,
+          "end": 904,
+          "role": "linked_instructions",
+          "sha256": "77bfd37d0677600e218c9b076e3043043b9f2b060e50025c15cfb162b83771f4"
+        },
+        {
+          "begin": 904,
+          "end": 4096,
+          "role": "trailing_zeroes",
+          "sha256": "8913aeb6cc98525f129f5d85a2d68d30d08a23df864edb71b3e3d526fa21d867"
+        }
+      ],
+      "listing": [
+        [
+          232,
+          2,
+          "xor ebp,ebp"
+        ],
+        [
+          234,
+          4,
+          "and rsp,0xfffffffffffffff0"
+        ],
+        [
+          238,
+          5,
+          "call 0x40027f"
+        ],
+        [
+          243,
+          3,
+          "mov rdi,rax"
+        ],
+        [
+          246,
+          5,
+          "mov eax,0x3c"
+        ],
+        [
+          251,
+          2,
+          "syscall"
+        ],
+        [
+          253,
+          2,
+          "ud2"
+        ],
+        [
+          256,
+          1,
+          "push rbp"
+        ],
+        [
+          257,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          260,
+          7,
+          "sub rsp,0x330"
+        ],
+        [
+          267,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          271,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          278,
+          10,
+          "movabs rax,0x8000000000000000"
+        ],
+        [
+          288,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          295,
+          10,
+          "movabs rax,0x3"
+        ],
+        [
+          305,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          312,
+          10,
+          "movabs rax,0x0"
+        ],
+        [
+          322,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          329,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          339,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          346,
+          10,
+          "movabs rax,0xb"
+        ],
+        [
+          356,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          363,
+          10,
+          "movabs rax,0xffffffffffffffff"
+        ],
+        [
+          373,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          380,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          387,
+          7,
+          "mov QWORD PTR [rbp-0x330],rax"
+        ],
+        [
+          394,
+          7,
+          "mov rax,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          401,
+          7,
+          "mov QWORD PTR [rbp-0x320],rax"
+        ],
+        [
+          408,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          415,
+          7,
+          "mov QWORD PTR [rbp-0x310],rax"
+        ],
+        [
+          422,
+          7,
+          "mov rax,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          429,
+          7,
+          "mov QWORD PTR [rbp-0x300],rax"
+        ],
+        [
+          436,
+          7,
+          "mov rax,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          443,
+          7,
+          "mov QWORD PTR [rbp-0x2f0],rax"
+        ],
+        [
+          450,
+          7,
+          "mov rax,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          457,
+          7,
+          "mov QWORD PTR [rbp-0x2e0],rax"
+        ],
+        [
+          464,
+          7,
+          "lea rdi,[rbp-0x330]"
+        ],
+        [
+          471,
+          7,
+          "lea rsi,[rbp-0x130]"
+        ],
+        [
+          478,
+          5,
+          "call 0x4002b0"
+        ],
+        [
+          483,
+          7,
+          "mov rax,QWORD PTR [rbp-0x130]"
+        ],
+        [
+          490,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          497,
+          10,
+          "movabs rax,0x7"
+        ],
+        [
+          507,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          514,
+          7,
+          "mov rax,QWORD PTR [rbp-0x80]"
+        ],
+        [
+          521,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x90]"
+        ],
+        [
+          528,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          531,
+          7,
+          "mov QWORD PTR [rbp-0xa0],rax"
+        ],
+        [
+          538,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          545,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          548,
+          7,
+          "mov QWORD PTR [rbp-0xb0],rax"
+        ],
+        [
+          555,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          562,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          565,
+          7,
+          "mov QWORD PTR [rbp-0xc0],rax"
+        ],
+        [
+          572,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          579,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          582,
+          7,
+          "mov QWORD PTR [rbp-0xd0],rax"
+        ],
+        [
+          589,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          596,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          599,
+          7,
+          "mov QWORD PTR [rbp-0xe0],rax"
+        ],
+        [
+          606,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          613,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          616,
+          7,
+          "mov QWORD PTR [rbp-0xf0],rax"
+        ],
+        [
+          623,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          630,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          637,
+          1,
+          "leave"
+        ],
+        [
+          638,
+          1,
+          "ret"
+        ],
+        [
+          639,
+          1,
+          "push rbp"
+        ],
+        [
+          640,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          643,
+          7,
+          "sub rsp,0x40"
+        ],
+        [
+          650,
+          7,
+          "lea rdi,[rbp-0x40]"
+        ],
+        [
+          657,
+          7,
+          "lea rsi,[rbp-0x40]"
+        ],
+        [
+          664,
+          5,
+          "call 0x400100"
+        ],
+        [
+          669,
+          7,
+          "mov rax,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          676,
+          1,
+          "leave"
+        ],
+        [
+          677,
+          1,
+          "ret"
+        ],
+        [
+          688,
+          1,
+          "push rbp"
+        ],
+        [
+          689,
+          3,
+          "mov rbp,rsp"
+        ],
+        [
+          692,
+          7,
+          "sub rsp,0x300"
+        ],
+        [
+          699,
+          4,
+          "mov rax,QWORD PTR [rsp]"
+        ],
+        [
+          703,
+          7,
+          "mov QWORD PTR [rbp-0x8],rsi"
+        ],
+        [
+          710,
+          7,
+          "mov rax,QWORD PTR [rdi+0x0]"
+        ],
+        [
+          717,
+          7,
+          "mov QWORD PTR [rbp-0x20],rax"
+        ],
+        [
+          724,
+          7,
+          "mov rax,QWORD PTR [rdi+0x10]"
+        ],
+        [
+          731,
+          7,
+          "mov QWORD PTR [rbp-0x30],rax"
+        ],
+        [
+          738,
+          7,
+          "mov rax,QWORD PTR [rdi+0x20]"
+        ],
+        [
+          745,
+          7,
+          "mov QWORD PTR [rbp-0x40],rax"
+        ],
+        [
+          752,
+          7,
+          "mov rax,QWORD PTR [rdi+0x30]"
+        ],
+        [
+          759,
+          7,
+          "mov QWORD PTR [rbp-0x50],rax"
+        ],
+        [
+          766,
+          7,
+          "mov rax,QWORD PTR [rdi+0x40]"
+        ],
+        [
+          773,
+          7,
+          "mov QWORD PTR [rbp-0x60],rax"
+        ],
+        [
+          780,
+          7,
+          "mov rax,QWORD PTR [rdi+0x50]"
+        ],
+        [
+          787,
+          7,
+          "mov QWORD PTR [rbp-0x70],rax"
+        ],
+        [
+          794,
+          7,
+          "mov rax,QWORD PTR [rbp-0x20]"
+        ],
+        [
+          801,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x30]"
+        ],
+        [
+          808,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          812,
+          7,
+          "mov QWORD PTR [rbp-0x80],rax"
+        ],
+        [
+          819,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x40]"
+        ],
+        [
+          826,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          829,
+          7,
+          "mov QWORD PTR [rbp-0x90],rax"
+        ],
+        [
+          836,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x50]"
+        ],
+        [
+          843,
+          3,
+          "sub rax,rcx"
+        ],
+        [
+          846,
+          7,
+          "mov QWORD PTR [rbp-0xa0],rax"
+        ],
+        [
+          853,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x60]"
+        ],
+        [
+          860,
+          4,
+          "imul rax,rcx"
+        ],
+        [
+          864,
+          7,
+          "mov QWORD PTR [rbp-0xb0],rax"
+        ],
+        [
+          871,
+          7,
+          "mov rcx,QWORD PTR [rbp-0x70]"
+        ],
+        [
+          878,
+          3,
+          "add rax,rcx"
+        ],
+        [
+          881,
+          7,
+          "mov QWORD PTR [rbp-0xc0],rax"
+        ],
+        [
+          888,
+          7,
+          "mov rsi,QWORD PTR [rbp-0x8]"
+        ],
+        [
+          895,
+          7,
+          "mov QWORD PTR [rsi+0x0],rax"
+        ],
+        [
+          902,
+          1,
+          "leave"
+        ],
+        [
+          903,
+          1,
+          "ret"
+        ]
+      ],
+      "meta": {
+        "arity": 0,
+        "cross_calls": [
+          {
+            "displacement": 205,
+            "offset": 223,
+            "symbol": ".hia_slots_v1_effect0.m0003libf0003mixp06010101010101r01",
+            "target": 432
+          }
+        ],
+        "entry": 383,
+        "gap_begin": 422,
+        "gap_end": 432,
+        "image_sha256": "167117fd67b1a436e61151912e0734d3c83cee0e2e8205193a5c7e127bd3d2d3",
+        "import_arity": 6,
+        "module": "six",
+        "name": "six",
+        "objects": [
+          {
+            "sha256": "50cab550d640ed083525db9c487fc862643c3bbf9393305be93fe79e71356119",
+            "size": 1256,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 383,
+                "symbol": ".hia_slots_v1_effect0.m0003appf0005entryp00r01"
+              },
+              {
+                "hidden": false,
+                "index": 3,
+                "offset": 383,
+                "section": 1,
+                "size": 39,
+                "symbol": "entry"
+              },
+              {
+                "hidden": true,
+                "index": 4,
+                "offset": 0,
+                "section": 0,
+                "size": 0,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0003mixp06010101010101r01"
+              }
+            ],
+            "text_bytes": 422
+          },
+          {
+            "sha256": "72d61378b61a71e3ca6dbdb978ee058c8f635d99621a8076e1dabc75158f39a3",
+            "size": 920,
+            "symbols": [
+              {
+                "hidden": true,
+                "index": 2,
+                "offset": 0,
+                "section": 1,
+                "size": 216,
+                "symbol": ".hia_slots_v1_effect0.m0003libf0003mixp06010101010101r01"
+              }
+            ],
+            "text_bytes": 216
+          }
+        ],
+        "packet_sha256": "4721209ff46d5b6fda06d011954b34733741aa8ef77da609268a1d92d867597c",
+        "text_bytes": 648,
+        "text_sha256": "77bfd37d0677600e218c9b076e3043043b9f2b060e50025c15cfb162b83771f4",
+        "wrapper_call": 408
+      },
+      "original_core_sha256": "77edb687cd3bd56bfa53b63f5a3e0bc1444812c01981f0bdade7d70ba49b94b4",
+      "proof": {
+        "aligned_stack_bytes": 1696,
+        "checks": [
+          {
+            "name": "ordinary_aligned_entry",
+            "query_sha256": "fb6e146a6c918ba54fc2903fc019a41541958479800b12d24783b7ccd4248ba5",
+            "result": "sat"
+          },
+          {
+            "name": "most_alignment_slack",
+            "query_sha256": "314056f1dcac83ac63b9e46d1023d3bf216954946f4bf21e3e7403d5855b26d1",
+            "result": "sat"
+          },
+          {
+            "name": "initial_setup",
+            "query_sha256": "bc45101b27933bf57e14af02f61503002419e74f30549fe94631dc3a8a0512a8",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_assumptions",
+            "query_sha256": "dbaba372fdea239ed701e16e2649ed14ee1a723dd69d8b79fd57f16c3941722a",
+            "result": "unsat"
+          },
+          {
+            "name": "deepest_access_domain",
+            "query_sha256": "feb2591f002d1e1b0f70041a6177514fa65edaa54fcc1c7c4317cd4e86e41c3f",
+            "result": "sat"
+          },
+          {
+            "name": "active_stack_only",
+            "query_sha256": "834d7b2cc0a551a13e31f71490d7d8513e1ab1e602045d7fe2e7506ae12109e6",
+            "result": "unsat"
+          },
+          {
+            "name": "all_nested_calls_returns",
+            "query_sha256": "336c6d8e5b395d39d0c29a32ff34b1ac7b6d4e50d80af3cc604613d13afbacf7",
+            "result": "unsat"
+          },
+          {
+            "name": "wrapper_fault_or_abi_violation",
+            "query_sha256": "7a0d569b99a7c0f32f8b5ffef2fd35c8b3482b0131c1f047210430858a9f8306",
+            "result": "unsat"
+          },
+          {
+            "name": "source_machine_and_startup",
+            "query_sha256": "bead808960c6d02ab8ee47efa31c9b842ee891f324705c37f420940073744b53",
+            "result": "unsat"
+          },
+          {
+            "name": "exit_number_and_argument",
+            "query_sha256": "280759e89ecd6a83f09712c0a27a31b6192ecef12aca62adef74c4977f124f81",
+            "result": "unsat"
+          },
+          {
+            "name": "normal_wait_projection",
+            "query_sha256": "0cd4b2ecfea7c4b19ac6d7b1da74233d8e4daedb49de6155a806b979fe858179",
+            "result": "unsat"
+          },
+          {
+            "name": "syscall_return_possible_under_alternate_contract",
+            "query_sha256": "31b3fe41446a56150bcb6933ea4d5b0e639e02480f4ad29dd7903cfb5a992db1",
+            "result": "sat"
+          },
+          {
+            "name": "unexpected_return_reaches_ud2",
+            "query_sha256": "ea4da10d40b51298945e2ec03ee45b339dd773debb42dafddc43c5328d0e6521",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_stack_one_byte_short",
+            "query_sha256": "485602246a71fb3814aa176a29e63077ba8c55e78bd9ff1241706dc6fd27b644",
+            "result": "sat"
+          },
+          {
+            "name": "negative_status_plus_one",
+            "query_sha256": "f20b4dc89d4d4b1a664a07e9511ac9632e97bc49e6c774a6d89abf74b2474692",
+            "result": "sat"
+          },
+          {
+            "name": "typed_slot_inputs",
+            "query_sha256": "5748b4266c78f9a063bd9c3fe6aded3301f0f69b786f7a18aca422f70e9c14a5",
+            "result": "unsat"
+          },
+          {
+            "name": "declared_result",
+            "query_sha256": "e91d5aaf5a8c6353bf368fc3639e0f8299de8cd74d060cb9bdd687339037aeac",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_wrong_first_slot",
+            "query_sha256": "782e39402bfe51e64f42de224b3ea9d818f640fa4962e55ed4bcf18fa1c811ac",
+            "result": "sat"
+          }
+        ],
+        "declared": [
+          9223372036854775808,
+          3,
+          0,
+          7,
+          11,
+          18446744073709551615
+        ],
+        "initial_stack_reads_at_offsets": [
+          -1696,
+          -912
+        ],
+        "instruction_path_through_syscall": [
+          232,
+          234,
+          238,
+          639,
+          640,
+          643,
+          650,
+          657,
+          664,
+          256,
+          257,
+          260,
+          267,
+          271,
+          278,
+          288,
+          295,
+          305,
+          312,
+          322,
+          329,
+          339,
+          346,
+          356,
+          363,
+          373,
+          380,
+          387,
+          394,
+          401,
+          408,
+          415,
+          422,
+          429,
+          436,
+          443,
+          450,
+          457,
+          464,
+          471,
+          478,
+          688,
+          689,
+          692,
+          699,
+          703,
+          710,
+          717,
+          724,
+          731,
+          738,
+          745,
+          752,
+          759,
+          766,
+          773,
+          780,
+          787,
+          794,
+          801,
+          808,
+          812,
+          819,
+          826,
+          829,
+          836,
+          843,
+          846,
+          853,
+          860,
+          864,
+          871,
+          878,
+          881,
+          888,
+          895,
+          902,
+          903,
+          483,
+          490,
+          497,
+          507,
+          514,
+          521,
+          528,
+          531,
+          538,
+          545,
+          548,
+          555,
+          562,
+          565,
+          572,
+          579,
+          582,
+          589,
+          596,
+          599,
+          606,
+          613,
+          616,
+          623,
+          630,
+          637,
+          638,
+          669,
+          676,
+          677,
+          243,
+          246,
+          251
+        ],
+        "literal_fields": [
+          [
+            280,
+            9223372036854775808
+          ],
+          [
+            297,
+            3
+          ],
+          [
+            314,
+            0
+          ],
+          [
+            331,
+            7
+          ],
+          [
+            348,
+            11
+          ],
+          [
+            365,
+            18446744073709551615
+          ]
+        ],
+        "projection": {
+          "exit_code": 206,
+          "low32": 4294967246,
+          "raw_rdi": 18446744073709551566,
+          "wait_word": 52736
+        },
+        "provider_reads": [
+          [
+            9223372036854775808,
+            3,
+            0,
+            7,
+            11,
+            18446744073709551615
+          ]
+        ],
+        "secondary_gap_nop_text_sha256": "c59ee254fc2096787c62f2e97694295513132c0deb1d9cdcdafcf575601bb2a7",
+        "secondary_machine_steps": 105,
+        "slot_offsets": [
+          [
+            -912,
+            -896,
+            -880,
+            -864,
+            -848,
+            -832
+          ]
+        ],
+        "stack_events": 78,
+        "stack_trace_sha256": "486a23f6013357d578192f15dd3172030660a144f8000b0341b5b88be72c2114",
+        "successor_on_syscall_return": 253,
+        "template_checks": [
+          {
+            "name": "free_immediates_and_distinct_initial_registers",
+            "query_sha256": "4840edf8fa77bf2d64ea131bbc1352af4dbba0154851149303c5e32c85d7660d",
+            "result": "sat"
+          },
+          {
+            "name": "all_immediates_typed_delivery",
+            "query_sha256": "4dcdf690f27f47b4ab58327336f6a991a193234e4aa613e857275ea984633073",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_stack_control",
+            "query_sha256": "86771d0501c9221f57f3043c00146fb136e27a6e452be49716c4295877434c2e",
+            "result": "unsat"
+          },
+          {
+            "name": "all_immediates_core_to_exit",
+            "query_sha256": "9325f98e2f5d1b3f64cc798884541c71c1e399cd46befe6678711f819888f054",
+            "result": "unsat"
+          },
+          {
+            "name": "negative_first_slot_from_process_register",
+            "query_sha256": "8cfe29a67d7c97cefa523a98055165c1a315301203e1b4aa38ab3ca95251cba9",
+            "result": "sat"
+          }
+        ],
+        "worst_stack_bytes_including_rounding": 1711
+      },
+      "refusals": [
+        {
+          "case": "truncated",
+          "reason": "image extent"
+        },
+        {
+          "case": "unexpected_suffix",
+          "reason": "image extent"
+        },
+        {
+          "case": "wrong_class",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "entry_skips_setup",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "rx_wrong_extent",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "executable_stack",
+          "reason": "ET_EXEC header or segments"
+        },
+        {
+          "case": "wrong_alignment",
+          "reason": "startup alignment"
+        },
+        {
+          "case": "wrong_call",
+          "reason": "startup target"
+        },
+        {
+          "case": "wrong_argument",
+          "reason": "return handoff"
+        },
+        {
+          "case": "wrong_number",
+          "reason": "return handoff"
+        },
+        {
+          "case": "no_syscall",
+          "reason": "return handoff"
+        },
+        {
+          "case": "missing_failure_trap",
+          "reason": "returned syscall trap"
+        },
+        {
+          "case": "alignment_byte",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_body",
+          "reason": "body or padding"
+        },
+        {
+          "case": "changed_tail",
+          "reason": "body or padding"
+        }
+      ],
+      "static_readers": {
+        "objdump_sha256": [
+          "1d3f4c3425bf6f4bf02806d0d2ac9433fc23af814213460f23f8ba2a2169fde0",
+          "dfa05c571500530f9920e79fe9f24eaf6307be5abbe22b9688e1d7435c8c1769",
+          "02479198023d621ac797659557b96d8836da27af37aa92711e6ea04e3a8c2c97"
+        ],
+        "readelf_sha256": "893545a37f3c26846f2230bac2527b536c2b7e5b925de76435392c1b10fb0a03"
+      }
+    }
+  ],
+  "schema": "hia.external.link-start.proof.v1",
+  "scripts": {
+    "audit_start.py": "d46df4b60fe56a2fcdee5d1e2e7d6452d0e9096a03c0fdce8d3317ca66d0fb75",
+    "start_model.py": "158be917399ca782add486887221fa8be27bfbf73165ba7aaf888af89c866fa2",
+    "start_structure.py": "974abf0ff03c70630bcd2a033a81604f8e8f0694f9cf135f42db802fbbcf0cd0"
+  },
+  "solver": {
+    "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+    "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+    "name": "Z3",
+    "version": "4.15.4"
+  },
+  "static_tools": {
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  }
+}
