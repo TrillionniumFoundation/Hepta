@@ -1,0 +1,322 @@
+{
+  "archives": {
+    "6": "dd53a340bd6d4a4bedbc9639fcb6210c8b33e4e23002b41b43fa9d591d288820",
+    "7": "5cae8a11b3008d9e49522c40b817616fe76ae94f1233dac6d426e3de2c504939"
+  },
+  "checked_files": 4608,
+  "checkers": {
+    "consumer.py": "27edfaa32c8ea4834b9205a7d1631746002522b97c30a4aa953b7c08b0a700bc",
+    "image.py": "a10027b54365b09da9f52e9fae993a1ba7fb190095951f600358b7ba58454d80",
+    "model.py": "1e351a83230d81a98da9ab87e99886072c3382b9ca2c3036137908df01c0ba5c",
+    "verify.py": "3ed9e04af2a7a75529f5f3a1298596ab8d3b33263d45486d3acdb20b06b3e1cf"
+  },
+  "commands": [
+    [
+      "/dll",
+      "/noentry",
+      "/nodefaultlib",
+      "/machine:x64",
+      "/timestamp:0",
+      "/subsystem:windows",
+      "/dynamicbase",
+      "/nxcompat",
+      "/highentropyva",
+      "/manifest:no",
+      "/opt:ref,noicf",
+      "/threads:1",
+      "/incremental:no",
+      "/WX",
+      "/export:weighted",
+      "/out:weighted.dll",
+      "/implib:weighted.lib",
+      "weighted.obj"
+    ],
+    [
+      "/dll",
+      "/noentry",
+      "/nodefaultlib",
+      "/machine:x64",
+      "/timestamp:0",
+      "/subsystem:windows",
+      "/dynamicbase",
+      "/nxcompat",
+      "/highentropyva",
+      "/manifest:no",
+      "/opt:ref,noicf",
+      "/threads:1",
+      "/incremental:no",
+      "/WX",
+      "/out:consumer.dll",
+      "/noimplib",
+      "/base:0x190000000",
+      "consumer.obj",
+      "weighted.lib"
+    ]
+  ],
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "disassembler": "GNU objdump 2.44",
+  "emulation": false,
+  "hepta": "3a3ccca949ca6e4bf3a42240af62d63968a984bb",
+  "import_client_ir_sha256": "c458ecbd1aa9bb95bca159888a37127c3d0773b69a9be8cb1db9359825f19687",
+  "independent_builds": 2,
+  "linked_proof": {
+    "args": [
+      "RCX",
+      "RDX",
+      "R8",
+      "R9"
+    ],
+    "controls": {
+      "charge_and_bias_swapped": {
+        "cvc5": "sat",
+        "smt2_sha256": "1e1da5559a5f96624e707e01c2a43307fb395e8d59b015b44f87a39d64ac7c18",
+        "z3": "sat"
+      },
+      "clobbered_rbx": {
+        "cvc5": "sat",
+        "smt2_sha256": "c3e667ed8de5601d211226a0609f0b161e0c8a72cb88c14238fc8f0b8b39c900",
+        "z3": "sat"
+      },
+      "imbalanced_epilogue": {
+        "cvc5": "sat",
+        "smt2_sha256": "cdb491c5d4a7973c7caaa4df396bb27d5de28bf9480f5398b68a7264bd41a44b",
+        "z3": "sat"
+      },
+      "mismatched_slot": {
+        "cvc5": "sat",
+        "smt2_sha256": "c906d081f67beb85f9915f01a0d7aec9b942fd22b711324c1030a073e75ec594",
+        "z3": "sat"
+      },
+      "missing_home_space": {
+        "cvc5": "sat",
+        "smt2_sha256": "2c87a5c0e2b2b5b99f9ab59581c4a03da451d9025e7054b690ce7403e2157356",
+        "z3": "sat"
+      },
+      "sub_to_add": {
+        "cvc5": "sat",
+        "smt2_sha256": "e89e30e3f371fef340649b8568f10aa1ebef25c552320bcc7859c2f7fb0d9078",
+        "z3": "sat"
+      },
+      "unaligned_call": {
+        "cvc5": "sat",
+        "smt2_sha256": "7cd12220ea83ab26f38190b02f6845330437a4c9c7abc18aa9d5b44384cb4866",
+        "z3": "sat"
+      }
+    },
+    "expected": 49,
+    "home_bytes": 32,
+    "obligations": {
+      "alignment": {
+        "cvc5": "unsat",
+        "smt2_sha256": "0572254d60ecb49b368cd63fa1cd498af465b651effe86d4bc8f7ae6bc7741d3",
+        "z3": "unsat"
+      },
+      "caller_exists": {
+        "cvc5": "sat",
+        "smt2_sha256": "b0e33cb0a21e23ed25f9cb7bd9b4c91c8217f394a9af43f72aa5c58097137032",
+        "z3": "sat"
+      },
+      "formula": {
+        "cvc5": "unsat",
+        "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+        "z3": "unsat"
+      },
+      "frame": {
+        "cvc5": "unsat",
+        "smt2_sha256": "0a573c6e40874c5bc7c3966744dad867b51a91eef44352a06623fa555361acfe",
+        "z3": "unsat"
+      },
+      "home_space": {
+        "cvc5": "unsat",
+        "smt2_sha256": "1f5ab2fdc5fba1ff438138985b67a6e5e15084c8792b40d67d134a5d28c6c156",
+        "z3": "unsat"
+      },
+      "import": {
+        "cvc5": "unsat",
+        "smt2_sha256": "e8561f1cf510f0e2f80013bb4e2d0ebb590bfa4d868e1de8aac024806cc8920d",
+        "z3": "unsat"
+      },
+      "nonvolatile": {
+        "cvc5": "unsat",
+        "smt2_sha256": "5649cc2b28b62f628e5cc0228edba720da462ac32b1f765a73e9e712d0024419",
+        "z3": "unsat"
+      },
+      "result": {
+        "cvc5": "unsat",
+        "smt2_sha256": "edbd985bff217a232e757099d134c667c48d1d5db26c5ccb12ff75c7e015fa66",
+        "z3": "unsat"
+      },
+      "returns": {
+        "cvc5": "unsat",
+        "smt2_sha256": "052b1aceb1a8bfe5307a63834231203b7d1a4a4f46f284b8e7f2ae2d4547b6f7",
+        "z3": "unsat"
+      }
+    },
+    "private_stack_bytes": 48,
+    "provider_destinations": [
+      "RAX",
+      "R10",
+      "R11"
+    ],
+    "sp_after_return_delta": 8,
+    "swapped": 35,
+    "witness": [
+      7,
+      6,
+      9,
+      2
+    ]
+  },
+  "linker": "LLD 20.1.8",
+  "native_execution": false,
+  "object_proof": {
+    "profile": "hepta.hia.windows-x64-coff-supplied-object-semantics.v1",
+    "query_bundle_sha256": "7cb585d853f9f7f17a7c7d1265914d2e3cd4f120b34e5bdc949de906722fa185",
+    "results": [
+      "unsat",
+      "unsat"
+    ],
+    "status": "smt_validated_not_executed"
+  },
+  "object_sha256": "788807824f24576ba52e645ce58807fb802a021758f41b759b147bab83b950ed",
+  "pair": {
+    "client": {
+      "base": 6710886400,
+      "disassembly": [
+        [
+          0,
+          "sub rsp,0x28"
+        ],
+        [
+          4,
+          "call QWORD PTR [rip+0x1076] # 0x190002080"
+        ],
+        [
+          10,
+          "nop"
+        ],
+        [
+          11,
+          "add rsp,0x28"
+        ],
+        [
+          15,
+          "ret"
+        ]
+      ],
+      "dll": "consumer.dll",
+      "entry_rva": 0,
+      "export": "invoke",
+      "export_ordinal": 1,
+      "export_rva": 4096,
+      "file_bytes": 2560,
+      "file_sha256": "4e6cd3c835af3c56dafc92e30e37af95c9f660e2c8bb5cdde0a26738e837ba38",
+      "iat_rva": 8320,
+      "image_bytes": 16384,
+      "imports": [
+        "weighted.dll!weighted"
+      ],
+      "sections": {
+        ".pdata": "R",
+        ".rdata": "R",
+        ".text": "RX"
+      },
+      "stack_allocation": 40,
+      "text_bytes": 16,
+      "text_sha256": "b9aba84ce22628c2ee7d8b46a55d3cf02913c846422d679298d948a1bfa832d9",
+      "unwind": {
+        "code": "UWOP_ALLOC_SMALL",
+        "info_rva": 8364,
+        "prologue": 4
+      }
+    },
+    "consumer_obj_sha256": "6be98eac248db13ec5c6b9916d11345deb7fbdd2d7eaea2964614a92c824a7c9",
+    "import_library_sha256": "1ab90e175dbd2c3113ce8b14a0965548c6b2d003ceec41ce0f4da98c18566a2d",
+    "linker_controls": {
+      "arm64": "link refused",
+      "bad_name": "link refused",
+      "no_import_library": "link refused"
+    },
+    "llvm_version": [
+      19,
+      1,
+      7
+    ],
+    "provider": {
+      "base": 6442450944,
+      "disassembly": [
+        [
+          0,
+          "mov rax,rcx"
+        ],
+        [
+          3,
+          "imul rax,rdx"
+        ],
+        [
+          7,
+          "mov r10,rax"
+        ],
+        [
+          10,
+          "add r10,r8"
+        ],
+        [
+          13,
+          "mov r11,r10"
+        ],
+        [
+          16,
+          "sub r11,r9"
+        ],
+        [
+          19,
+          "mov rax,r11"
+        ],
+        [
+          22,
+          "ret"
+        ]
+      ],
+      "dll": "weighted.dll",
+      "entry_rva": 0,
+      "export": "weighted",
+      "export_ordinal": 1,
+      "export_rva": 4096,
+      "file_bytes": 1536,
+      "file_sha256": "4e9acd8f0a51b4f004b4936263b953201d672d344f6cb1e07d55fc555b88dba0",
+      "image_bytes": 12288,
+      "imports": [],
+      "sections": {
+        ".rdata": "R",
+        ".text": "RX"
+      },
+      "text_bytes": 23,
+      "text_sha256": "f0dc40bcca79337cb442500f7ae5c41c903f239f6dbdc9b8d0661fc0182b203b"
+    }
+  },
+  "prior_sha256": "e58c21f868e8eb0c5d6955b649ce45f51bb80fb67cd0cdbc95ff918f96b6c0c8",
+  "schema": "weighted-win64-linked-pair.v1",
+  "solvers": {
+    "cvc5": "1.3.1",
+    "z3": "4.15.4"
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "structural_controls": {
+    "bad_unwind": "unwind allocation",
+    "coff_relocation": "IAT displacement",
+    "entry": "entry or layout",
+    "exception_range": "runtime function range",
+    "linked_code": "file digest",
+    "machine": "DLL machine",
+    "nonentry_export": "forwarded or wrong export",
+    "unexpected_import": "unexpected directory",
+    "unexpected_library": "import DLL",
+    "writable_text": "section boundaries or permissions",
+    "wrong_export": "export name or ordinal",
+    "wrong_thunk": "import name or IAT"
+  },
+  "target": "x86_64-pc-windows-msvc",
+  "tree": "98ce4d861bffe52626da7dd629cf62a9e09424e7",
+  "windows_loader": false
+}

@@ -254,3 +254,13 @@ count physical devices or show phone, local network or peer discovery support.
   and [local rollout simulation](device-loopback) distinguish container,
   machine model and scheduling evidence. No LAN discovery or physical device
   result follows from an in-process or local-pipe experiment.
+
+## Dispatch, linking and public ABI checks
+
+- [One Rust server at a time](single-runtime) compares three Runtime commits
+  on two installations. The interrupted cases check the original durable jobs.
+- [Internal text linking](native-link-loop) moves symbol resolution and rel32
+  patching to the HIA controller. It checks 35 distinct objects against GNU ld.
+- [Windows caller and DLL](six-windows-link) and [Apple caller and images](six-apple-proof)
+  use actual links and bounded instruction models. Neither experiment executes
+  a produced image. Check input platform metadata before Darwin linking.
