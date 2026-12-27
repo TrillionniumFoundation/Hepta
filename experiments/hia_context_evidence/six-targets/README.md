@@ -21,3 +21,12 @@ weighted.hepta 计算 (x × gain + bias − charge) mod 2⁶⁴。选用四个 u
 python3 -I -B check.py "$MOBILE" "$WIN" > replay.json
 cmp replay.json six.json
 ```
+
+## 为链接和装载实验生成五目标包
+
+在本目录执行以下命令。使用上面的第一份干净检出。输出文件必须尚不存在。只有生成的包与固定摘要一致，后续 Linux 或 Android 实验才会接受它。
+
+```sh
+python3 -I -B "$MOBILE/tools/build_hia_portable_scalar.py" weighted.hepta --output "$PWD/weighted-five.zip" --emulate
+printf '%s  %s\n' a5423c36b8d09df8de6a25e51a07ee9a677fdb1f85f55b3e505a0358ceccf7d7 weighted-five.zip | sha256sum -c -
+```

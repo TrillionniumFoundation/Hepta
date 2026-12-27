@@ -122,3 +122,40 @@ Windows x64 COFF emitter yield four distinct instruction images across
 six targets. Each image matched the same 43 rows under emulation.
 The extra Windows control swaps R8 and R9 and observes an incorrect
 result. No physical device, signed deployment or LAN exercise is claimed.
+
+## Native loading and scalar translation checks
+
+For the same four-argument source the [Linux x86-64 loader](portable-loader/README.md)
+verified the linked image and all 4,139 calls against independent unsigned arithmetic.
+The [Windows DLL](windows-linked/README.md) gave the same output digest under
+emulation at two image bases. Only the Linux test used a system loader.
+
+The [scalar planner](scalar-general/README.md) accepts an explicit bounded
+register plan or constructs one for single-block u64 arithmetic. It records 47
+distinct programs and 49 object and linked-image pairs. The Z3 checks cover
+245 obligations. The separate cvc5 decoder checked 49 return-value equivalences.
+All 21 negative controls were rejected. These checks cover this scalar subset and
+its stated ABI assumptions. The linked candidates in this experiment were
+checked statically, so their instruction sizes imply no timing result.
+
+The [Android arm64 check](portable-extra/README.md) linked the same source
+into a 2,000-byte ELF shared object and resolved its export under simulated
+4 KiB and 16 KiB mappings. The two mappings matched 8,278 calls in aggregate.
+The constrained A64 model also passed two solver checks. The system loader,
+a physical Android device and a LAN service remain outside this experiment.
+
+## Reconciliation of the earlier capacity-v97 transport run
+
+The [read-only reviewer](owner-recovery/README.md) examined the original
+private files without restarting either call. The [redacted results](observations/v97-original-terminal.json)
+confirm that Direct call 52 completed a 65,536-byte page at offset 589,824.
+Its retained response matches the full artifact. The exit witness covers
+the exit record only. Core call 25 actually timed out, with code 124 and no
+stdout. Both original MCP runs retain HOLD.
+
+A [concurrent replay](observations/v97-concurrent.json) using the same
+compiler source, Runtime binary and host passed 19 Direct checks and 23 Core
+checks. The prior [sequential run](observations/v97-serial.json) is retained
+separately. The replay includes aggregate host pressure observations.
+One successful concurrent run does not isolate the original failure cause or
+establish a reliability rate. No credentials or private job paths are included.

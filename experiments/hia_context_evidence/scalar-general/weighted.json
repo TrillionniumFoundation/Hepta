@@ -1,0 +1,103 @@
+{
+  "checkout": {
+    "file_inventory_sha256": "4b4794a1a47d2d194e06fab7ba9886c75480186ab8f6b02560a53da56af6127b",
+    "files": 4564,
+    "head": "3f622aba742181d329ff87e59e1868bad097c658",
+    "tree": "23a07778528b1cc5f78b0940c1c3b2f848bc3617"
+  },
+  "default_enabled": false,
+  "executed": false,
+  "image_bytes": 13168,
+  "object_bytes": 672,
+  "peak_live_registers": 4,
+  "plan_sha256": "56026e4775cf628127d0f63469ac80ea67262fe7a79be3360524865bde25e148",
+  "proof": {
+    "arguments": 4,
+    "checks": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "query_sha256": "375a7df9777b596d4684a1280325afa777ceb26700ded3605389f9e16cb2dec2",
+        "result": "unsat"
+      }
+    ],
+    "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+    "entry": "weighted",
+    "executed": false,
+    "image_binding": {
+      "dynamic_binding": "NOW",
+      "dynamic_imports": [],
+      "effective_relro_vaddr": [
+        8192,
+        12288
+      ],
+      "entry_offset": 0,
+      "entry_symbol": "weighted",
+      "external_semantics": "no imported calls or loader hooks",
+      "final_image_sha256": "13e3de3dddf75a8b1a73a048bdcc1a8bf7a45e0c7054eccd0320384f0192c8c2",
+      "layout": "hia.external.sysv-u64-zero-import.elf.v1",
+      "linked_text_file_offset": 4096,
+      "linked_text_sha256": "04676564b03be5b00206e2d75786071a5edd4005ee04dd40ade5cfbf619db4f9",
+      "linked_text_vaddr": 4096,
+      "object_sha256": "641fc809232f913b28a1f595a98bf79f03e7ec813ecc1d291be8dd55649042a4",
+      "relocations": []
+    },
+    "instructions": [
+      "imul rdi,rsi",
+      "add rdi,rdx",
+      "mov rax,rdi",
+      "sub rax,rcx",
+      "ret"
+    ],
+    "release_qualified": false,
+    "runtime_authority": false,
+    "schema": "hia.external.u64-register-proof.v1",
+    "solver": "4.15.4",
+    "stack_frame_bytes": 0,
+    "text_bytes": 14
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "text_hex": "480faffe4801d74889f84829c8c3",
+  "toolchain": {
+    "ld": {
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44"
+    },
+    "objdump": {
+      "sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+      "version": "GNU objdump (GNU Binutils for Debian) 2.44"
+    },
+    "solver": {
+      "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+      "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+      "name": "Z3",
+      "version": "4.15.4"
+    },
+    "sources": {
+      "allocate.py": "c0478d5cd23b5d74a4d2efa3f10e6568fc2432bb4d80929a4166b563d94b15d0",
+      "campaign.py": "38fd2ec3a7fdb68f93a836cf772c765d0417de3fbe3c90832dc56273fa12e12f",
+      "fixtures.py": "0b93fa581e69edf038a1d4fda0d1df361bd9cbf8c24dbf7fe1ea0bee472388b7",
+      "prove.py": "1ac94abefa7f1c3cd38ce1df4ac5db65e71bf229ee89971ee2946c3b10d46a72",
+      "scalar.py": "34a67cf5a4e8eef2bde1f1d8a5a24242c523b39f239c68a954b1b89f26a1896a"
+    }
+  }
+}
