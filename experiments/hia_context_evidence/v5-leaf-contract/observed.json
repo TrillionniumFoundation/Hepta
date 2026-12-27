@@ -1,0 +1,847 @@
+{
+  "executed": false,
+  "pass_count": 6,
+  "refusals": 27,
+  "reports": {
+    "arm_count": {
+      "diagnostic": {
+        "allowed": [
+          12,
+          2
+        ],
+        "arch": "aarch64",
+        "code": "resource",
+        "line": 6,
+        "observed": [
+          12,
+          3
+        ],
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "arm_result": {
+      "diagnostic": {
+        "code": "not_equivalent",
+        "lines": [
+          10,
+          11,
+          11
+        ],
+        "phase": "a64_values_core_and_rule"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "arm_text": {
+      "diagnostic": {
+        "allowed": [
+          11,
+          3
+        ],
+        "arch": "aarch64",
+        "code": "resource",
+        "line": 6,
+        "observed": [
+          12,
+          3
+        ],
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "clock": {
+      "canonical_sha256": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+      "caps": {
+        "aarch64": [
+          20,
+          5
+        ],
+        "x86_64": [
+          20,
+          6
+        ]
+      },
+      "core": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+      "effects": [],
+      "entry": "wsp_clock_select",
+      "executed": false,
+      "inputs": {
+        "aarch64": "1dc1e65525bce2aa1b48b52cc687f8c3effce5ae0e3f0290917312d8afdb4312",
+        "contract": "52fb88bad1d75aad1f8355c036043e567cd1f30168a4870588fcb2f3a12645d0",
+        "source": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+        "x86_64": "a791a9d623c1c9038931fbaccdb1ff518e37c25ae6b9c0101f5a2f0e6de75dc2"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "b02f036f1d9bd6a9a7a0188c8af817f98dacb7e993bc9fc271ce895ef1d958ae",
+        "x86_64": "176353c965d612fa3ef6a2b1a0defe69e2e125ede31a7eef410fd32e48825ee3"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "87d44d2bc434946b8cbb384a06f09ff183e24afc110899ffe99a36963346e139",
+          "z3": "unsat",
+          "z3_query_sha256": "87d44d2bc434946b8cbb384a06f09ff183e24afc110899ffe99a36963346e139"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e",
+          "z3": "unsat",
+          "z3_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "76d04466cc9865d9a0f460afc80c4187df53e202b6794d4746a9b3eab67d546f",
+        "aarch64-unknown-linux-gnu": "76d04466cc9865d9a0f460afc80c4187df53e202b6794d4746a9b3eab67d546f",
+        "arm64-apple-ios16": "7816f76219196298fb426212803c2c155363b523b8e296e1ddd6ee481c2b2d82",
+        "arm64-apple-ios16-simulator": "ae595bde7f83c86575e81451ca3af8ab839d090c49039de324ff5fc81c6cb10f",
+        "arm64-apple-macos13": "53c176b6c0ae694dd3a2a7f5891933ae71aa0c28c5374553ba9180f89726be20",
+        "x86_64-unknown-linux-gnu": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "4de1ea0c0ffac767ea22ee5bf792526746927e612157c9785224c5fb6b3feb6d",
+        "z3": "unsat",
+        "z3_query_sha256": "4de1ea0c0ffac767ea22ee5bf792526746927e612157c9785224c5fb6b3feb6d"
+      },
+      "usage": {
+        "aarch64": [
+          20,
+          5
+        ],
+        "x86_64": [
+          19,
+          6
+        ]
+      },
+      "witness": [
+        0,
+        1,
+        6,
+        6
+      ]
+    },
+    "clock_short": {
+      "canonical_sha256": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+      "caps": {
+        "aarch64": [
+          20,
+          5
+        ],
+        "x86_64": [
+          20,
+          6
+        ]
+      },
+      "core": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+      "effects": [],
+      "entry": "wsp_clock_select",
+      "executed": false,
+      "inputs": {
+        "aarch64": "80c03ae3169005c68f875dc7168fa6ac6daadab32e8dca38f3a85b6af14a42d1",
+        "contract": "52fb88bad1d75aad1f8355c036043e567cd1f30168a4870588fcb2f3a12645d0",
+        "source": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+        "x86_64": "a791a9d623c1c9038931fbaccdb1ff518e37c25ae6b9c0101f5a2f0e6de75dc2"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "f4b3ed4f93f86ac6c204216e7ffa3e90cbd2c9eedc8625e311d48f2fd92ae185",
+        "x86_64": "176353c965d612fa3ef6a2b1a0defe69e2e125ede31a7eef410fd32e48825ee3"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 4,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "27c6af37d7160648f84def4b2ef4db7be5a4f7d85ce3746712258722f8ae0132",
+          "z3": "unsat",
+          "z3_query_sha256": "27c6af37d7160648f84def4b2ef4db7be5a4f7d85ce3746712258722f8ae0132"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e",
+          "z3": "unsat",
+          "z3_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "e4bebca0c4099de9296bcaf150a6f3ec59ae80534932ec4780a185e98fe1b957",
+        "aarch64-unknown-linux-gnu": "e4bebca0c4099de9296bcaf150a6f3ec59ae80534932ec4780a185e98fe1b957",
+        "arm64-apple-ios16": "428a189e2cc08c0a871c7f19476808238d9501b292b8fd45e27b247d47705078",
+        "arm64-apple-ios16-simulator": "9a6da593fd41180ffd371bff95eabe50cade9d0d39b6603210ef58d6f810939f",
+        "arm64-apple-macos13": "1a58f74834b1b91e5abca204916e1eedcd8f824e8e741da5f50b6201187d4d32",
+        "x86_64-unknown-linux-gnu": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "42aadb9fd5a6e8df818daa4c69f58682927eb42bd41f7d440777e17da4cba1f5",
+        "z3": "unsat",
+        "z3_query_sha256": "42aadb9fd5a6e8df818daa4c69f58682927eb42bd41f7d440777e17da4cba1f5"
+      },
+      "usage": {
+        "aarch64": [
+          16,
+          4
+        ],
+        "x86_64": [
+          19,
+          6
+        ]
+      },
+      "witness": [
+        0,
+        1,
+        6,
+        6
+      ]
+    },
+    "clock_short_valid_ticks": {
+      "canonical_sha256": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+      "caps": {
+        "aarch64": [
+          16,
+          4
+        ],
+        "x86_64": [
+          20,
+          6
+        ]
+      },
+      "core": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+      "effects": [],
+      "entry": "wsp_clock_select",
+      "executed": false,
+      "inputs": {
+        "aarch64": "80c03ae3169005c68f875dc7168fa6ac6daadab32e8dca38f3a85b6af14a42d1",
+        "contract": "058bb82dad2680e43714af4a4d0987984f8bfc0d5cdb758d63004af7717d5642",
+        "source": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+        "x86_64": "a791a9d623c1c9038931fbaccdb1ff518e37c25ae6b9c0101f5a2f0e6de75dc2"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "f4b3ed4f93f86ac6c204216e7ffa3e90cbd2c9eedc8625e311d48f2fd92ae185",
+        "x86_64": "176353c965d612fa3ef6a2b1a0defe69e2e125ede31a7eef410fd32e48825ee3"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 4,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "27c6af37d7160648f84def4b2ef4db7be5a4f7d85ce3746712258722f8ae0132",
+          "z3": "unsat",
+          "z3_query_sha256": "27c6af37d7160648f84def4b2ef4db7be5a4f7d85ce3746712258722f8ae0132"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e",
+          "z3": "unsat",
+          "z3_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "e4bebca0c4099de9296bcaf150a6f3ec59ae80534932ec4780a185e98fe1b957",
+        "aarch64-unknown-linux-gnu": "e4bebca0c4099de9296bcaf150a6f3ec59ae80534932ec4780a185e98fe1b957",
+        "arm64-apple-ios16": "428a189e2cc08c0a871c7f19476808238d9501b292b8fd45e27b247d47705078",
+        "arm64-apple-ios16-simulator": "9a6da593fd41180ffd371bff95eabe50cade9d0d39b6603210ef58d6f810939f",
+        "arm64-apple-macos13": "1a58f74834b1b91e5abca204916e1eedcd8f824e8e741da5f50b6201187d4d32",
+        "x86_64-unknown-linux-gnu": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "8acdcf9af942b4e133227a6e09a7ba777b35c31a42b1d8f813912bd19fff7a61",
+        "z3": "unsat",
+        "z3_query_sha256": "8acdcf9af942b4e133227a6e09a7ba777b35c31a42b1d8f813912bd19fff7a61"
+      },
+      "usage": {
+        "aarch64": [
+          16,
+          4
+        ],
+        "x86_64": [
+          19,
+          6
+        ]
+      },
+      "witness": [
+        0,
+        1,
+        6,
+        6
+      ]
+    },
+    "clock_v2": {
+      "canonical_sha256": "68769db9702f09cdcca5491a672eb61a0f0d86bacaeb304fee59d3881a4f4801",
+      "caps": {
+        "aarch64": [
+          20,
+          5
+        ],
+        "x86_64": [
+          20,
+          6
+        ]
+      },
+      "core": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144",
+      "effects": [],
+      "entry": "wsp_clock_select",
+      "executed": false,
+      "inputs": {
+        "aarch64": "1dc1e65525bce2aa1b48b52cc687f8c3effce5ae0e3f0290917312d8afdb4312",
+        "contract": "52fb88bad1d75aad1f8355c036043e567cd1f30168a4870588fcb2f3a12645d0",
+        "source": "fc3abbf49168ec835b1a5cfc576ceceb3a0bdcaf3a33ff8cc5877f252f6c3974",
+        "x86_64": "a791a9d623c1c9038931fbaccdb1ff518e37c25ae6b9c0101f5a2f0e6de75dc2"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "b02f036f1d9bd6a9a7a0188c8af817f98dacb7e993bc9fc271ce895ef1d958ae",
+        "x86_64": "176353c965d612fa3ef6a2b1a0defe69e2e125ede31a7eef410fd32e48825ee3"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "87d44d2bc434946b8cbb384a06f09ff183e24afc110899ffe99a36963346e139",
+          "z3": "unsat",
+          "z3_query_sha256": "87d44d2bc434946b8cbb384a06f09ff183e24afc110899ffe99a36963346e139"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e",
+          "z3": "unsat",
+          "z3_query_sha256": "1270a9f0cb68a1d4af8a6a29a7609baf500d0e0af9d9a5dd7a2fd448ec617c7e"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "76d04466cc9865d9a0f460afc80c4187df53e202b6794d4746a9b3eab67d546f",
+        "aarch64-unknown-linux-gnu": "76d04466cc9865d9a0f460afc80c4187df53e202b6794d4746a9b3eab67d546f",
+        "arm64-apple-ios16": "7816f76219196298fb426212803c2c155363b523b8e296e1ddd6ee481c2b2d82",
+        "arm64-apple-ios16-simulator": "ae595bde7f83c86575e81451ca3af8ab839d090c49039de324ff5fc81c6cb10f",
+        "arm64-apple-macos13": "53c176b6c0ae694dd3a2a7f5891933ae71aa0c28c5374553ba9180f89726be20",
+        "x86_64-unknown-linux-gnu": "62e0ca4171a83da8983699fffeca59910b0d442c958fca52ec3e807da99f6e28"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 0,
+        "cvc5_query_sha256": "4de1ea0c0ffac767ea22ee5bf792526746927e612157c9785224c5fb6b3feb6d",
+        "z3": "unsat",
+        "z3_query_sha256": "4de1ea0c0ffac767ea22ee5bf792526746927e612157c9785224c5fb6b3feb6d"
+      },
+      "usage": {
+        "aarch64": [
+          20,
+          5
+        ],
+        "x86_64": [
+          19,
+          6
+        ]
+      },
+      "witness": [
+        0,
+        1,
+        6,
+        6
+      ]
+    },
+    "deep": {
+      "diagnostic": {
+        "code": "expression_shape",
+        "line": 7,
+        "phase": "contract",
+        "token": 18
+      },
+      "executed": false,
+      "ok": false
+    },
+    "duplicate": {
+      "diagnostic": {
+        "code": "header",
+        "line": 1,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "effect": {
+      "diagnostic": {
+        "allowed": [
+          "none"
+        ],
+        "code": "effects",
+        "line": 3,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "empty_domain": {
+      "diagnostic": {
+        "code": "witness_invalid",
+        "line": 9,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "export_not_sugar": {
+      "diagnostic": {
+        "code": "core",
+        "line": 2,
+        "phase": "contract",
+        "required": "4ef2b30ed223146c0c76f009f851215e1ebf0609b54fceb6f02985b7cd0ab33c"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "forged_core": {
+      "diagnostic": {
+        "code": "core",
+        "line": 2,
+        "phase": "contract",
+        "required": "877484ea227fac83fbdb02feae3700936ae758ae39d88f65ee8a560452aae144"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "invalid_witness": {
+      "diagnostic": {
+        "code": "witness_invalid",
+        "line": 9,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "local_stack": {
+      "diagnostic": {
+        "allowed": [
+          0
+        ],
+        "code": "stack",
+        "line": 4,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "noncanonical": {
+      "diagnostic": {
+        "code": "field",
+        "line": 9,
+        "phase": "contract",
+        "required": "witness"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "not_a_word": {
+      "diagnostic": {
+        "code": "range",
+        "line": 9,
+        "maximum": 18446744073709551615,
+        "minimum": 0,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "plan_too_long": {
+      "diagnostic": {
+        "allowed": [
+          16,
+          4
+        ],
+        "arch": "aarch64",
+        "code": "resource",
+        "line": 6,
+        "observed": [
+          20,
+          5
+        ],
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "predicate_as_word": {
+      "diagnostic": {
+        "code": "sort",
+        "line": 8,
+        "phase": "contract",
+        "token": 7
+      },
+      "executed": false,
+      "ok": false
+    },
+    "self_reference": {
+      "diagnostic": {
+        "allowed": [
+          "x",
+          "gain",
+          "bias",
+          "charge"
+        ],
+        "code": "unbound_input",
+        "line": 8,
+        "phase": "contract",
+        "token": 7
+      },
+      "executed": false,
+      "ok": false
+    },
+    "tick_boundary": {
+      "diagnostic": {
+        "code": "not_equivalent",
+        "lines": [
+          "post_core",
+          "post_x86",
+          "post_arm"
+        ],
+        "phase": "cross_target_return"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "tick_outside_domain": {
+      "diagnostic": {
+        "code": "not_equivalent",
+        "lines": [
+          "post_core",
+          "post_x86",
+          "post_arm"
+        ],
+        "phase": "cross_target_return"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "too_many_terms": {
+      "diagnostic": {
+        "code": "extra_operands",
+        "line": 8,
+        "phase": "contract",
+        "token": 8
+      },
+      "executed": false,
+      "ok": false
+    },
+    "unknown_key": {
+      "diagnostic": {
+        "allowed": [
+          "aarch64",
+          "contract",
+          "source",
+          "x86_64"
+        ],
+        "code": "fields",
+        "line": 0,
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "weighted": {
+      "canonical_sha256": "3c7a92710742b939db26ee6e5044292c53f0fe5bbbecef24fe3c696994579c96",
+      "caps": {
+        "aarch64": [
+          12,
+          3
+        ],
+        "x86_64": [
+          18,
+          5
+        ]
+      },
+      "core": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "effects": [],
+      "entry": "weighted",
+      "executed": false,
+      "inputs": {
+        "aarch64": "ca8663228435618f90bd06adfbe06c86fdbdbeb85220dcedd780d687e36cbb4f",
+        "contract": "a631f24847c764be481fb15cf6c10909c266baffb60149dcabc51e0103c4da59",
+        "source": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+        "x86_64": "586bfdbcc7c8ce55b6bba0c26bb70bd9580d0d85749c88d0c496d726f7070756"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "7ff9dfa082445ca684d4d3dbd328d72947c35c50a49c11f90354536d590c2b6f",
+        "x86_64": "e39bd5f8f82afb83529b145d4d22c6349338d7339d9e104e16233923190b6b01"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 4,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 1,
+          "cvc5_query_sha256": "0cd7bc1e6baff845001e0d97f6e9aab0930cba0732000b2cc66e11937c6989c9",
+          "z3": "unsat",
+          "z3_query_sha256": "c6148d6cba50f24088979cb76e831621530279a7eda527e1ae298cc9b243c48b"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 1,
+          "cvc5_query_sha256": "4f560d7f0e76be6a77fbc31af698e2a14cb5fd378964627f8c385ab0ada7a4ad",
+          "z3": "unsat",
+          "z3_query_sha256": "afc784bacca817fa610f064b3f85ae261d30afe38960d36ab9c54f5e7649b79d"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "629c6fa565057fa20da03b1974a9652e3b81c64d3be3e12669a4bf7cce846872",
+        "aarch64-unknown-linux-gnu": "629c6fa565057fa20da03b1974a9652e3b81c64d3be3e12669a4bf7cce846872",
+        "arm64-apple-ios16": "7292e5953d5284795af797e997794119dbf8ce1770922c682e335ad6e4b5f721",
+        "arm64-apple-ios16-simulator": "916315852dd9cd1ce7441907d55a7546ac6d17418493d6b75bb2f4adacb9989a",
+        "arm64-apple-macos13": "b331c0794d4a5c488d6c7bc9e31e9350a42cda4a10b64c1a3d3146a341059d9b",
+        "x86_64-unknown-linux-gnu": "641fc809232f913b28a1f595a98bf79f03e7ec813ecc1d291be8dd55649042a4"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 1,
+        "cvc5_query_sha256": "4e45d9ded3f1ec233e092938175ec3c84b630e9b4013f8d012265bed2d694800",
+        "z3": "unsat",
+        "z3_query_sha256": "83bb1db64d98482dd2138d9d80952a3ff240280ba22a7145ad9f20b434752268"
+      },
+      "usage": {
+        "aarch64": [
+          12,
+          3
+        ],
+        "x86_64": [
+          14,
+          5
+        ]
+      },
+      "witness": [
+        18446744073709551615,
+        2,
+        4,
+        3
+      ]
+    },
+    "weighted_v1": {
+      "canonical_sha256": "3c7a92710742b939db26ee6e5044292c53f0fe5bbbecef24fe3c696994579c96",
+      "caps": {
+        "aarch64": [
+          12,
+          3
+        ],
+        "x86_64": [
+          18,
+          5
+        ]
+      },
+      "core": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+      "effects": [],
+      "entry": "weighted",
+      "executed": false,
+      "inputs": {
+        "aarch64": "ca8663228435618f90bd06adfbe06c86fdbdbeb85220dcedd780d687e36cbb4f",
+        "contract": "a631f24847c764be481fb15cf6c10909c266baffb60149dcabc51e0103c4da59",
+        "source": "3c7a92710742b939db26ee6e5044292c53f0fe5bbbecef24fe3c696994579c96",
+        "x86_64": "586bfdbcc7c8ce55b6bba0c26bb70bd9580d0d85749c88d0c496d726f7070756"
+      },
+      "local_stack": 0,
+      "maps": {
+        "aarch64": "7ff9dfa082445ca684d4d3dbd328d72947c35c50a49c11f90354536d590c2b6f",
+        "x86_64": "e39bd5f8f82afb83529b145d4d22c6349338d7339d9e104e16233923190b6b01"
+      },
+      "named_values": {
+        "aarch64": {
+          "assertions": 4,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 1,
+          "cvc5_query_sha256": "0cd7bc1e6baff845001e0d97f6e9aab0930cba0732000b2cc66e11937c6989c9",
+          "z3": "unsat",
+          "z3_query_sha256": "c6148d6cba50f24088979cb76e831621530279a7eda527e1ae298cc9b243c48b"
+        },
+        "x86_64": {
+          "assertions": 5,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 1,
+          "cvc5_query_sha256": "4f560d7f0e76be6a77fbc31af698e2a14cb5fd378964627f8c385ab0ada7a4ad",
+          "z3": "unsat",
+          "z3_query_sha256": "afc784bacca817fa610f064b3f85ae261d30afe38960d36ab9c54f5e7649b79d"
+        }
+      },
+      "objects": {
+        "aarch64-linux-android": "629c6fa565057fa20da03b1974a9652e3b81c64d3be3e12669a4bf7cce846872",
+        "aarch64-unknown-linux-gnu": "629c6fa565057fa20da03b1974a9652e3b81c64d3be3e12669a4bf7cce846872",
+        "arm64-apple-ios16": "7292e5953d5284795af797e997794119dbf8ce1770922c682e335ad6e4b5f721",
+        "arm64-apple-ios16-simulator": "916315852dd9cd1ce7441907d55a7546ac6d17418493d6b75bb2f4adacb9989a",
+        "arm64-apple-macos13": "b331c0794d4a5c488d6c7bc9e31e9350a42cda4a10b64c1a3d3146a341059d9b",
+        "x86_64-unknown-linux-gnu": "641fc809232f913b28a1f595a98bf79f03e7ec813ecc1d291be8dd55649042a4"
+      },
+      "ok": true,
+      "proof": {
+        "assertions": 7,
+        "cvc5": "unsat",
+        "cvc5_commuted_bvadd_bvmul_nodes": 1,
+        "cvc5_query_sha256": "4e45d9ded3f1ec233e092938175ec3c84b630e9b4013f8d012265bed2d694800",
+        "z3": "unsat",
+        "z3_query_sha256": "83bb1db64d98482dd2138d9d80952a3ff240280ba22a7145ad9f20b434752268"
+      },
+      "usage": {
+        "aarch64": [
+          12,
+          3
+        ],
+        "x86_64": [
+          14,
+          5
+        ]
+      },
+      "witness": [
+        18446744073709551615,
+        2,
+        4,
+        3
+      ]
+    },
+    "word_as_predicate": {
+      "diagnostic": {
+        "code": "sort",
+        "line": 7,
+        "phase": "contract",
+        "token": 1
+      },
+      "executed": false,
+      "ok": false
+    },
+    "word_missing": {
+      "diagnostic": {
+        "code": "expression_shape",
+        "line": 8,
+        "phase": "contract",
+        "token": 7
+      },
+      "executed": false,
+      "ok": false
+    },
+    "wrong_post": {
+      "diagnostic": {
+        "code": "not_equivalent",
+        "lines": [
+          "post_core",
+          "post_x86",
+          "post_arm"
+        ],
+        "phase": "cross_target_return"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "wrong_witness_length": {
+      "diagnostic": {
+        "code": "witness_arity",
+        "line": 9,
+        "phase": "contract",
+        "required": 4
+      },
+      "executed": false,
+      "ok": false
+    },
+    "x86_count": {
+      "diagnostic": {
+        "allowed": [
+          18,
+          4
+        ],
+        "arch": "x86_64",
+        "code": "resource",
+        "line": 5,
+        "observed": [
+          14,
+          5
+        ],
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    },
+    "x86_result": {
+      "diagnostic": {
+        "code": "not_equivalent",
+        "lines": [
+          13,
+          14
+        ],
+        "origin": {
+          "canonical": {
+            "block": "entry",
+            "byte_end": 288,
+            "byte_start": 249,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          },
+          "kind": "instruction",
+          "path": "/functions/0/blocks/0/ops/2",
+          "source": {
+            "block": "entry",
+            "byte_end": 255,
+            "byte_start": 216,
+            "column": 3,
+            "end_column": 42,
+            "end_line": 6,
+            "function": "weighted",
+            "kind": "instruction",
+            "line": 6,
+            "path": "/functions/0/blocks/0/ops/2"
+          }
+        },
+        "phase": "value_and_return",
+        "plan_line": 13
+      },
+      "executed": false,
+      "ok": false
+    },
+    "x86_text": {
+      "diagnostic": {
+        "allowed": [
+          13,
+          5
+        ],
+        "arch": "x86_64",
+        "code": "resource",
+        "line": 5,
+        "observed": [
+          14,
+          5
+        ],
+        "phase": "contract"
+      },
+      "executed": false,
+      "ok": false
+    }
+  }
+}

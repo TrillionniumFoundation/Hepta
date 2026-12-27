@@ -111,4 +111,3 @@ def audit(h,a,b,merged,linked):
                 relocatable_bytes=len(merged),text_bytes=len(linked),relocatable_sha256=sha(merged),
                 original_text_sha256=sha(code),linked_text_sha256=sha(linked))
 
-

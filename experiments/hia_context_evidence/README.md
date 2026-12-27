@@ -398,3 +398,6 @@ count physical devices or show phone, local network or peer discovery support.
 - [Arm leaf plans](v5-arm-leaf) emits six plans for five targets, including
   two clock implementations from the same Core. The 30 target records bind
   24 distinct files. This experiment checks models and bytes only.
+- [Shared return contract](v5-leaf-contract) proves two explicit machine
+  plans against one Core, checks nonempty preconditions and per-architecture
+  budgets, and binds their object bytes on six targets.
