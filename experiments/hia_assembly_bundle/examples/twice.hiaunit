@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v9 joined
+exports(answer)
+fn twice(x:u32) -> (u32) effects() entry(start)
+block start(*)
+  y:u32 = int.add.wrap(x,x)
+  ret(y)
+end
