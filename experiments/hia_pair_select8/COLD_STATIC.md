@@ -29,6 +29,32 @@ the order of the executable digests. Keep new results separate from the
 immutable fixture. [The static proof](STATIC_PROOF.md) pins the executable
 inventory separately. Its claims do not depend on the erroneous wire field.
 
+## Independent follow-up
+
+[The reconstruction](vm_frontend_inventory.py) runs the HIA assembly
+frontend, descriptor selector, machine encoder and object writer in the
+Core VM. It rebuilds all 12 wire byte strings from v2 sources, checks
+the parsed Core against independent hosted admission and reproduces
+the exact 1,469-byte alignment refusal frame. The two wire digests for
+the first case are listed in [the new evidence](vm-frontend-inventory.json).
+The old receipt remains unchanged.
+
+With `--execute`, a second path in [static_images.py](static_images.py)
+uses the same checked corpus to regenerate all 192 static images with
+the VM. It checks the pinned inventory before yielding each case. The
+driver compares that case to its exact historical digest again, seals
+the bytes, runs the executable under Linux x86-64, and records the exit
+codes in the same order as the original image digests. Two runs on a
+second Linux x86-64 host with CPython 3.14.4 produced byte-identical
+reports. This adds independent VM and Linux evidence. The corrected
+B3-based control driver still requires its own fresh cold replay.
+
+```sh
+set -eu
+d=experiments/hia_pair_select8
+python3 -I -B "$d/vm_frontend_inventory.py" --execute | cmp - "$d/vm-frontend-inventory.json"
+```
+
 ## Reproduce
 
 Use a trusted Linux x86-64 checkout with CPython 3.12 and the intact
