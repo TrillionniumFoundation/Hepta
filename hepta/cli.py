@@ -142,7 +142,13 @@ def _reference_hia_main(argv=None):
         if action in {"edit-apply", "edit-batch-apply"}:
             command.add_argument("--query", required=True)
             command.add_argument("--response", required=True)
+    from .hia_optimization import native_optimization_cli_profile
+    modern = native_optimization_cli_profile()
+    command = actions.add_parser(modern["action"], description=modern["description"])
+    _optimization_arguments(command, modern["profiles"])
     args = parser.parse_args(argv)
+    if args.hia_action == modern["action"]:
+        return _run_hosted_optimization(args)
     if args.hia_action == "build":
         selected = (args.selfhost_manifest, args.selfhost_manifest_sha256)
         if args.backend in PINNED_BUILD_BACKENDS and not all(selected):
@@ -311,25 +317,21 @@ def _migration_main(argv):
         output_json(driver_error_document(error, args))
         return 2
 
-def _optimization_main(argv):
-    """Explicit hosted verification; the selected native CLI never falls back."""
-    from .hia_optimization import optimization_entrypoints
+def _optimization_arguments(parser, profiles):
+    from .hia_optimization import native_optimization_cli_profile
+    help_text = native_optimization_cli_profile()["argument_help"]
+    parser.add_argument("input", help=help_text["input"])
+    parser.add_argument("--candidate", required=True, help=help_text["candidate"])
+    parser.add_argument("--profile", required=True, choices=profiles)
+    parser.add_argument("--policy", help=help_text["policy"])
 
+
+def _run_hosted_optimization(args):
     def hosted():
         from .hia_native_helpers import _manifest_environment, native_helpers_scope_active
         if _manifest_environment() or native_helpers_scope_active():
             raise ValueError("E_HIA_OPT_HOSTED: optimization verification requires no native helper selection")
 
-    declaration = optimization_entrypoints()
-    parser = argparse.ArgumentParser(
-        prog="hia " + declaration["cli"]["action"],
-        description="Check one explicit whole-Core structural relation; no execution or backend-refinement authority.")
-    parser.set_defaults(hia_action=declaration["cli"]["action"])
-    parser.add_argument("input", help="Original standalone Core JSON bytes")
-    parser.add_argument("--candidate", required=True, help="Proposed standalone Core JSON bytes, never a proof receipt")
-    parser.add_argument("--profile", required=True, choices=declaration["profiles"])
-    parser.add_argument("--policy", help="Exact versioned optimization policy JSON")
-    args = parser.parse_args(argv)
     try:
         hosted()
         from .hia_core_api import verify_core_optimization
@@ -347,6 +349,18 @@ def _optimization_main(argv):
     except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
         output_json(driver_error_document(error, args))
         return 2
+
+
+def _optimization_main(argv):
+    """Explicit hosted verification; the selected native CLI never falls back."""
+    from .hia_optimization import optimization_entrypoints
+    declaration = optimization_entrypoints()
+    parser = argparse.ArgumentParser(
+        prog="hia " + declaration["cli"]["action"],
+        description=declaration["native_cli"]["description"])
+    parser.set_defaults(hia_action=declaration["cli"]["action"])
+    _optimization_arguments(parser, declaration["profiles"])
+    return _run_hosted_optimization(parser.parse_args(argv))
 
 
 def hia_main(argv=None):

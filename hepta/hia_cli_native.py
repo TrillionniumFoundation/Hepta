@@ -1,4 +1,4 @@
-"""Explicit HIA argv, presentation and fifteen-action CLI continuation.
+"""Explicit HIA argv, presentation and versioned CLI continuation.
 
 The two immutable images own argument decisions, help/error bytes, action
 sequencing, read budgets, report updates and exit selection. This foreign
@@ -28,9 +28,11 @@ from .hia_json_preflight_native import (
 )
 
 SELECTOR = "HEPTA_HIA_CLI_MANIFEST"
-SCHEMA = "hepta.hia.cli-native-bundle.v1"
-CONTROL_SCHEMA = "hepta.hia.cli-control-native.v1"
-FORMAT_SCHEMA = "hepta.hia.cli-format-native.v1"
+from .hia_optimization import native_optimization_cli_profile
+CLI_PROFILE = native_optimization_cli_profile()
+SCHEMA = CLI_PROFILE["bundle_schema"]
+CONTROL_SCHEMA = CLI_PROFILE["control_schema"]
+FORMAT_SCHEMA = CLI_PROFILE["format_schema"]
 SOURCES = {
     "control": _source_resource_path("examples/hia_bootstrap/cli_control.hepta"),
     "format": _source_resource_path("examples/hia_bootstrap/cli_format.hepta"),
@@ -42,7 +44,7 @@ COMMAND_MAGIC = int.from_bytes(b"HCLICMD4", "little")
 ERROR_MAGIC = int.from_bytes(b"HCLIERR4", "little")
 OBSERVE_MAGIC = int.from_bytes(b"HCLIOBS4", "little")
 HIGH = 1 << 63
-NAMESPACE_FIELD_COUNT = 20
+NAMESPACE_FIELD_COUNT = CLI_PROFILE["namespace_field_count"]
 DOMAIN_ERRORS = (OSError, ValueError, UnicodeError, subprocess.SubprocessError)
 
 
@@ -154,10 +156,16 @@ def _publish_assembly(program, text, destination):
             "publication": receipt, "deployment_authority": False}
 
 
+def _selection_state():
+    from .hia_native_helpers import _manifest_environment, native_helpers_scope_active
+    return tuple(sorted(_manifest_environment().items())), native_helpers_scope_active()
+
+
 class NativeCli:
-    def __init__(self, control, formatter):
+    def __init__(self, control, formatter, *, selection_binding=None):
         self.control = control
         self.formatter = formatter
+        self._selection_binding = selection_binding
 
     def _format_call(self, raw, workspace):
         # This allocation scales with complete input and worst-case escapes;
@@ -184,6 +192,7 @@ class NativeCli:
         return request
 
     def prepare(self, argv, cli):
+        selection_state = _selection_state()
         # Iteration is performed once, as argparse.parse_known_args does.
         arguments = sys.argv[1:] if argv is None else list(argv)
         profile = _runtime_profile()
@@ -197,7 +206,8 @@ class NativeCli:
         if self._needs_color_terminal(raw):
             facts["color_terminal"] = _color_terminal()
         facts["columns"] = _terminal_columns()
-        return CliSession(self, _frame(arguments, version, environment, **facts), cli)
+        return CliSession(self, _frame(arguments, version, environment, **facts), cli,
+                          selection_state=selection_state)
 
     def format_result(self, session):
         workspace = ctypes.create_string_buffer(131072 + session.argc * 24)
@@ -239,8 +249,10 @@ class NativeCli:
 
 class CliSession:
     """A single native continuation; every foreign-effect permission is spent once."""
-    def __init__(self, owner, raw, cli):
+    def __init__(self, owner, raw, cli, *, selection_state=None):
         self.owner, self.raw, self.cli = owner, raw, cli
+        self.selection_state = _selection_state() if selection_state is None else selection_state
+        self.optimization_fields = None
         self.argc = struct.unpack_from("<Q", raw, 16)[0]
         self.workspace = ctypes.create_string_buffer(65536 + self.argc * 80 + len(raw))
         self.output = ctypes.create_string_buffer(128)
@@ -261,6 +273,10 @@ class CliSession:
             if self.kind not in (0, 1, 2, 3) or self.exit_code not in (0, 2):
                 raise RuntimeError("invalid native CLI argument result")
             self.namespace = self._namespace() if self.kind == 0 else None
+            if self.namespace is not None and self.namespace.hia_action == CLI_PROFILE["action"]:
+                if set(vars(self.namespace)) != {"hia_action", "input", "candidate", "profile", "policy"}:
+                    raise RuntimeError("invalid native optimization namespace")
+                self.optimization_fields = tuple(sorted(vars(self.namespace).items()))
             self.packet = self._packet(0, 0, 0, self.register(self.namespace), 0, 0)
         except BaseException:
             self.finished = True
@@ -347,7 +363,7 @@ class CliSession:
                 raise RuntimeError("invalid native CLI command envelope")
             if code == 1:
                 operation, sequence, catching, a, b, c, d = command[1:8]
-                if not 1 <= operation <= 44 or sequence == 0 or catching not in (0, 1):
+                if not 1 <= operation <= CLI_PROFILE["semantic_effect"] or sequence == 0 or catching not in (0, 1):
                     raise RuntimeError("invalid native CLI effect instruction")
                 self.command = (operation, sequence, catching, a, b, c, d)
                 self.pending = True
@@ -363,6 +379,25 @@ class CliSession:
             self.finished = True
             self.pending = False
             raise
+
+    def _check_optimization_selection(self):
+        if self.optimization_fields is None:
+            return
+        binding = self.owner._selection_binding
+        if binding is None:
+            raise ValueError("native optimization requires its explicitly selected versioned bundle")
+        if (self.selection_state != _selection_state()
+                or self.optimization_fields != tuple(sorted(vars(self.namespace).items()))):
+            raise ValueError("native optimization selection changed")
+        selected, active_scope = self.selection_state
+        if active_scope or any(key != SELECTOR for key, _ in selected):
+            raise ValueError("native optimization profile rejects other native helper selections")
+        if selected and Path(dict(selected)[SELECTOR]).resolve(strict=True) != binding[0][0]:
+            raise ValueError("native optimization bundle differs from the selected route")
+        if self.namespace.profile not in CLI_PROFILE["profiles"]:
+            raise ValueError("native optimization requires one of its declared modern profiles")
+        if any(path.read_bytes() != raw for path, raw in binding):
+            raise ValueError("native optimization bundle or route source changed")
 
     def _effect(self, operation, a, b, c, d):
         value, register, field = self.value, self.register, self.field
@@ -413,6 +448,18 @@ class CliSession:
                 kind=arguments.kind, target=arguments.target,
                 manifest=arguments.selfhost_manifest,
                 manifest_sha256=arguments.selfhost_manifest_sha256)
+        elif operation == 45:
+            from .hia_core_api import verify_core_optimization
+            if self.optimization_fields is None or value(c) is not self.namespace:
+                raise RuntimeError("native optimization effect has no bound argument namespace")
+            self._check_optimization_selection()
+            result = verify_core_optimization(value(a), value(b),
+                profile=self.namespace.profile, policy=value(d) if d else None)
+            self._check_optimization_selection()
+            statuses = ("verified", "rejected", "unknown", "timeout")
+            if type(result) is not dict or result.get("status") not in statuses:
+                raise RuntimeError("native optimization checker returned an undeclared outcome")
+            return register(result), statuses.index(result["status"]) + 1, 0
         elif operation == 12:
             result = self.common["decode_json"](value(a))
         elif operation == 13:
@@ -545,7 +592,16 @@ class CliSession:
         self.domain_failure = False
         try:
             try:
+                if self.optimization_fields is not None and operation not in (32, 33, 34):
+                    self._check_optimization_selection()
                 result = self._effect(operation, a, b, c, d)
+                if self.optimization_fields is not None and operation not in (32, 33, 34):
+                    try:
+                        self._check_optimization_selection()
+                    except DOMAIN_ERRORS as error:
+                        if operation == 22:
+                            raise RuntimeError("native optimization selection changed after output") from error
+                        raise
             except DOMAIN_ERRORS:
                 if catching:
                     self.domain_failure = True
@@ -605,10 +661,16 @@ def installed_cli(manifest_path):
     if len(raw) > 8192:
         raise ValueError("native CLI bundle exceeds manifest extent")
     bundle = json.JSONDecoder(object_pairs_hook=_unique_manifest_pairs).decode(raw.decode("utf-8"))
-    keys = {"schema", "control_manifest", "control_manifest_sha256",
+    keys = {"schema", "profile", "route_sources", "control_manifest", "control_manifest_sha256",
             "format_manifest", "format_manifest_sha256"}
-    if type(bundle) is not dict or set(bundle) != keys or bundle["schema"] != SCHEMA:
+    if (type(bundle) is not dict or set(bundle) != keys or bundle["schema"] != SCHEMA
+            or bundle["profile"] != CLI_PROFILE):
         raise ValueError("invalid native CLI bundle")
+    route_paths = {name: Path(__file__).resolve().parent / name
+                   for name in CLI_PROFILE["route_source_files"]}
+    route_raw = {name: source.read_bytes() for name, source in route_paths.items()}
+    if bundle["route_sources"] != {name: sha256(value).hexdigest() for name, value in route_raw.items()}:
+        raise ValueError("native CLI route source identity mismatch")
     children = {}
     compilers = []
     for name in ("control", "format"):
@@ -630,14 +692,18 @@ def installed_cli(manifest_path):
         children[name] = (child, child_raw)
     if compilers[0] != compilers[1]:
         raise ValueError("native CLI companion compilers differ")
-    source_hashes = {name: sha256(source.read_bytes()).hexdigest() for name, source in SOURCES.items()}
+    source_raw = {name: source.read_bytes() for name, source in SOURCES.items()}
+    source_hashes = {name: sha256(value).hexdigest() for name, value in source_raw.items()}
     control = _load_manifest(str(children["control"][0]), children["control"][1],
                              source_hashes["control"], CONTROL_SCHEMA, NativeHiaJsonImage)
     formatter = _load_manifest(str(children["format"][0]), children["format"][1],
                                source_hashes["format"], FORMAT_SCHEMA, NativeHiaJsonImage)
     if (path.read_bytes() != raw
             or any(child.read_bytes() != child_raw for child, child_raw in children.values())
-            or any(sha256(source.read_bytes()).hexdigest() != source_hashes[name]
-                   for name, source in SOURCES.items())):
+            or any(source.read_bytes() != source_raw[name] for name, source in SOURCES.items())
+            or any(source.read_bytes() != route_raw[name] for name, source in route_paths.items())):
         raise ValueError("native CLI selection changed while loading")
-    return NativeCli(control, formatter)
+    binding = ((path, raw), *children.values(),
+               *((source, source_raw[name]) for name, source in SOURCES.items()),
+               *((source, route_raw[name]) for name, source in route_paths.items()))
+    return NativeCli(control, formatter, selection_binding=binding)

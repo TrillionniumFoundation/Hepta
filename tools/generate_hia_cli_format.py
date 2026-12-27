@@ -21,6 +21,8 @@ SYMBOLS = {
     "ARGV_MAGIC": grammar.SYMBOLS["ARGV_MAGIC"],
     "RESULT_MAGIC": grammar.SYMBOLS["RESULT_MAGIC"],
     "FIELD_COUNT": len(grammar.FIELDS), "TOKEN_COUNT": len(grammar.TOKENS),
+    "ACTION_COUNT": len(grammar.ACTIONS), "SCOPE_COUNT": len(grammar.ACTIONS) + 1,
+    "MODERN_ACTION": grammar.MODERN_CLI_PROFILE["action_number"],
     "OBSERVE_MAGIC": int.from_bytes(b"HCLIOBS4", "little"),
     "ERROR_MAGIC": int.from_bytes(b"HCLIERR4", "little"),
     "F_CURSOR": 1024, "F_SPLIT": 1032, "F_COLUMNS": 1040,
@@ -29,8 +31,8 @@ SYMBOLS = {
     "F_USAGE_ROW": 1096, "F_HELP_ROW": 1104, "F_LINE": 1112,
     "F_WORDS": 1120, "F_VAR_CURSOR": 1128,
     "F_LITERAL_TABLE": 8192, "F_LITERAL_DATA": 12288,
-    "F_USAGE_ROWS": 40960, "F_USAGE_PARTS": 41216,
-    "F_HELP_ROWS": 43008, "F_HELP_LABELS": 43264,
+    "F_USAGE_ROWS": 40960, "F_USAGE_PARTS": 40960 + (len(grammar.ACTIONS) + 1) * 16,
+    "F_HELP_ROWS": 43008, "F_HELP_LABELS": 43008 + (len(grammar.ACTIONS) + 1) * 16,
     "F_UNICODE_COMPRESSED": 49152, "F_UNICODE_TABLE": 65536,
     "F_EXTRAS": 131072,
 }
@@ -56,7 +58,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         return 199
     if read64(s, 24) != get(w, 128) or (get(w, 128) != 312 and get(w, 128) != 314 and get(w, 128) != 31410):
         return 199
-    if get(w, 24) > 15 or get(w, 8) < 1 or get(w, 8) > 3 or get(w, 80) > argc:
+    if get(w, 24) > ACTION_COUNT or get(w, 8) < 1 or get(w, 8) > 3 or get(w, 80) > argc:
         return 199
     cursor = 192 + argc * 16
     record = 96
@@ -85,7 +87,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         index = index + 1
     settings(s, w)
     expand_printable(w)
-    row = choose(get(w, 128) == 312, 0, 16) + get(w, 24)
+    row = choose(get(w, 128) == 312, 0, SCOPE_COUNT) + get(w, 24)
     put(w, F_USAGE_ROW, F_USAGE_ROWS + row * 8)
     put(w, F_HELP_ROW, F_HELP_ROWS + row * 8)
     kind = get(w, 8)
@@ -562,8 +564,9 @@ def help_sections(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         cap = choose(get(w, F_COLUMNS) - 22 < 24, get(w, F_COLUMNS) - 22, 24)
     position = choose(maximum + 2 < cap, maximum + 2, cap)
     put(w, F_HELP_POSITION, position)
-    if get(w, 24) == 0:
-        wrap_text(s, o, w, 0, literal_at(w, L_DESCRIPTION), literal_size(w, L_DESCRIPTION), text_width(w, 0), 0)
+    if get(w, 24) == 0 or get(w, 24) == MODERN_ACTION:
+        description = choose(get(w, 24) == 0, L_DESCRIPTION, L_MODERN_DESCRIPTION)
+        wrap_text(s, o, w, 0, literal_at(w, description), literal_size(w, description), text_width(w, 0), 0)
         point(o, w, 10)
         point(o, w, 10)
     if positionals != 0:
@@ -802,6 +805,7 @@ def _metadata():
     fixed = {
         "L_ZERO": "0", "L_ONE": "1", "L_DUMB": "dumb",
         "L_USAGE": "usage: ", "L_DESCRIPTION": "HIA Core Agent interface",
+        "L_MODERN_DESCRIPTION": grammar.MODERN_CLI_PROFILE["description"],
         "L_POSITIONALS": "positional arguments:", "L_OPTIONS": "options:",
         "L_SHORT_HELP": "-h", "L_LONG_HELP": "--help", "L_SHORT_OUTPUT": "-o",
         "L_COMMA_SPACE": ", ", "L_ERROR": ": error: ",
@@ -836,7 +840,7 @@ def _metadata():
     help_rows = bytearray()
     help_labels = bytearray()
     for profile in (312, 314):
-        for scope in range(16):
+        for scope in range(len(grammar.ACTIONS) + 1):
             options = grammar.allowed_fields(scope)
             required = set(grammar.required_fields(scope))
             parts = []
@@ -878,7 +882,13 @@ def _metadata():
                 elif field == 19:
                     help_text = "Explicit layout-only JSON plan for hosted aarch64-direct"
                 elif field == 15:
-                    help_text = "Explicit HIA assembly or standalone Core JSON"
+                    help_text = (grammar.MODERN_CLI_PROFILE["argument_help"]["input"]
+                                 if scope == grammar.MODERN_CLI_PROFILE["action_number"]
+                                 else "Explicit HIA assembly or standalone Core JSON")
+                elif field == 20:
+                    help_text = grammar.MODERN_CLI_PROFILE["argument_help"]["candidate"]
+                elif field == 22:
+                    help_text = grammar.MODERN_CLI_PROFILE["argument_help"]["policy"]
                 if field == 15 or field == 16:
                     label = metavar(field)
                 elif field < 2:
@@ -913,7 +923,11 @@ def _metadata():
         raw = text.encode("ascii")
         table += struct.pack("<HH", SYMBOLS["F_LITERAL_DATA"] + len(data), len(raw))
         data += raw
-    if len(table) > 4096 or len(data) > 20480 or len(usage_parts) > 1792 or len(help_labels) > 5888:
+    if (len(table) > 4096 or len(data) > 20480
+            or len(usage_rows) > SYMBOLS["F_USAGE_PARTS"] - SYMBOLS["F_USAGE_ROWS"]
+            or len(usage_parts) > SYMBOLS["F_HELP_ROWS"] - SYMBOLS["F_USAGE_PARTS"]
+            or len(help_rows) > SYMBOLS["F_HELP_LABELS"] - SYMBOLS["F_HELP_ROWS"]
+            or len(help_labels) > SYMBOLS["F_UNICODE_COMPRESSED"] - SYMBOLS["F_HELP_LABELS"]):
         raise ValueError("formatter metadata exceeded private regions")
     unicode = json.loads(Path(__file__).with_name("hia_cli_unicode_tables.json").read_text())
     events = {}

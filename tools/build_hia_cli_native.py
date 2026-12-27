@@ -13,17 +13,20 @@ import struct
 
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage
+from hepta.hia_optimization import native_optimization_cli_profile
 
 SOURCES = {
     "control": "examples/hia_bootstrap/cli_control.hepta",
     "format": "examples/hia_bootstrap/cli_format.hepta",
 }
+CLI_PROFILE = native_optimization_cli_profile()
 SCHEMAS = {
-    "control": "hepta.hia.cli-control-native.v1",
-    "format": "hepta.hia.cli-format-native.v1",
+    "control": CLI_PROFILE["control_schema"],
+    "format": CLI_PROFILE["format_schema"],
 }
 OWNER_FILES = (
     "hepta/cli.py", "hepta/hia_cli_native.py", "hepta/hia_core_api.py",
+    "hepta/hia_optimization.py", "hepta/hia_native_helpers.py",
     "tools/build_hia_cli_native.py",
     "tools/generate_hia_cli_control.py", "tools/hia_cli_control_phases.py",
     "tools/generate_hia_cli_format.py", "tools/hia_cli_unicode_tables.json",
@@ -265,7 +268,9 @@ def _build(output, compiler, *, cold_report=None,
     native_images, native_receipts = ({}, {})
     if selection is not None:
         native_images, native_receipts = _native_cli_images(output, selection, compiler_raw, inputs)
-    bundle = {"schema": "hepta.hia.cli-native-bundle.v1"}
+    bundle = {"schema": CLI_PROFILE["bundle_schema"], "profile": CLI_PROFILE,
+              "route_sources": {name: sha256((ROOT / "hepta" / name).read_bytes()).hexdigest()
+                                for name in CLI_PROFILE["route_source_files"]}}
     receipts = {}
     for name, raw in inputs.items():
         directory = output / name
@@ -312,6 +317,8 @@ def _build(output, compiler, *, cold_report=None,
         "native_compiler_profile_expanded": False,
         "retained_foreign_owners": ["semantic action bodies", "read_bounded file policy",
                                     "publication bodies", "ordinary successful pretty-JSON presentation"],
+        "optimization_control_profile": CLI_PROFILE,
+        "optimization_semantic_checker_owned_by_HIA": False,
         "production_activated": False, "whole_cli_native": False,
         "whole_native_delivery_qualified": False,
     }, indent=2, sort_keys=True) + "\n")

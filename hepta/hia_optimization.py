@@ -181,6 +181,45 @@ def optimization_profiles():
     return json.loads(_wire(rows))
 
 
+
+def native_optimization_cli_profile():
+    """Closed native control route over the existing foreign semantic checker.
+
+    This profile grants neither native proof semantics nor machine refinement.
+    Future structural profiles do not acquire this route by enumeration.
+    """
+    return json.loads(_wire({
+        "schema": "hepta.hia.cli-native-modern-profile.v1",
+        "profile": "hia.cli.native-control-modern-optimization.v1",
+        "bundle_schema": "hepta.hia.cli-native-bundle.v2",
+        "control_schema": "hepta.hia.cli-control-native.v2",
+        "format_schema": "hepta.hia.cli-format-native.v2",
+        "action": "verify-optimization", "action_number": 16,
+        "appended_namespace_fields": ["candidate", "profile", "policy"],
+        "namespace_field_count": 23, "semantic_effect": 45,
+        "profiles": [SCALAR_CFG_PROFILE, RESOURCE_V89_PROFILE],
+        "description": "Check one explicit whole-Core structural relation; no execution or backend-refinement authority.",
+        "argument_help": {
+            "input": "Original standalone Core JSON bytes",
+            "candidate": "Proposed standalone Core JSON bytes, never a proof receipt",
+            "policy": "Exact versioned optimization policy JSON",
+        },
+        "route_source_files": ["cli.py", "hia_cli_native.py", "hia_core_api.py",
+                               "hia_native_helpers.py", "hia_optimization.py"],
+        "control_owner": "HIA argument, presentation and continuation images",
+        "semantic_checker": "hepta.hia_core_api.verify_core_optimization",
+        "foreign_semantic_owners": ["Python Core admission and obligation encoding", "pinned Z3"],
+        "other_native_helper_selection": "rejected",
+        "selection_checks": "entry, after each input read, before and after semantic checking, and before publication",
+        "atomic_selection_lock_held": False,
+        "profile_selection_is_admission": False,
+        "native_semantic_checker_implemented": False,
+        "backend_refinement_proved": False,
+        "native_execution_qualified": False,
+        "receipt_grants_admission": False, "receipt_grants_execution": False,
+        "fallback_used": False,
+    }))
+
 def optimization_entrypoints():
     """Describe executable routes over the existing closed proof declarations.
 
@@ -200,6 +239,7 @@ def optimization_entrypoints():
                 "native_helper_selection": "rejected",
                 "selection_checks": "entry, after each input read, and before result publication",
                 "atomic_selection_lock_held": False},
+        "native_cli": native_optimization_cli_profile(),
         "research_cli": "hia-reference verify-optimization",
         "agent": {"tool": "hia_verify", "claim": "behavior_equivalence",
                   "selection": "existing structural fallback",
