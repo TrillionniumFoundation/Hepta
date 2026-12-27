@@ -66,6 +66,30 @@ class CapacityV97GenerationContractTests(unittest.TestCase):
         self.assertNotEqual(compiled.sha256, observer.CAPACITY_V96_COMPLETE_CORE_SHA256)
 
 
+    def test_both_native_controls_use_the_frozen_v97_core_and_reject_previous_pins(self):
+        from unittest.mock import patch
+        from experiments.hia_compiler_modules_v9_generations import run_core_controls as core
+        from experiments.hia_compiler_modules_v9_generations import run_json_core_controls as private
+        checked, document, facts = private.original_complete()
+        self.assertEqual(facts['canonical_core_sha256'], observer.CAPACITY_V97_COMPLETE_CORE_SHA256)
+        self.assertEqual(facts['canonical_core_bytes'], observer.CAPACITY_V97_COMPLETE_CORE_BYTES)
+        self.assertEqual(core.validate_complete_compiler(checked), (document, (126, 1520, 8057)))
+        for key, value in [('COMPLETE_COMPILER_CORE_SHA256', observer.CAPACITY_V96_COMPLETE_CORE_SHA256),
+                           ('COMPLETE_COMPILER_CORE_SHA256', observer.COMPLETE_CORE_SHA256),
+                           ('COMPLETE_COMPILER_CORE_BYTES', observer.COMPLETE_CORE_BYTES)]:
+            with (self.subTest(field=key, value=value), patch.object(core.reference, key, value),
+                  self.assertRaisesRegex(core.policy.SelfhostBuildRejected, 'compiler bodies changed')):
+                core.validate_complete_compiler(checked)
+
+    def test_refused_child_does_not_imply_timeout(self):
+        from experiments.hia_compiler_modules_v9_generations.run_core_controls import case_failure
+        result = case_failure("complete", dict(status="QUALIFICATION_FAILED", returncode=1,
+                                                timed_out=False, exit_observed_before_deadline=True))
+        for field in ("complete", "QUALIFICATION_FAILED", "returncode=1", "timed_out=False",
+                      "exit_observed_before_deadline=True"):
+            self.assertIn(field, result)
+
+
 class CurrentWireCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -414,6 +438,8 @@ class GenerationalNativeCoreMcpObserverSourceTests(unittest.TestCase):
             else:
                 reason = {observer.PROFILE: 'E_HIA_MODULE_V9_INSTALLATION:',
                     observer.NATIVE_CORE_PROFILE: 'E_HIA_MODULE_V9_CORE_INSTALLATION:',
+                    observer.CAPACITY_V97_PROFILE: 'E_HIA_MODULE_V9_CAPACITY_V97_INSTALLATION:',
+                    observer.CAPACITY_V97_NATIVE_CORE_PROFILE: 'E_HIA_MODULE_V9_CAPACITY_V97_CORE_INSTALLATION:',
                     observer.GENERATION_PROFILE: 'E_HIA_MODULE_GENERATION_INSTALLATION:',
                     observer.GENERATION_NATIVE_CORE_PROFILE: 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:'}[profile]
             kwargs['stdout_path'].write_bytes(b'')
@@ -435,8 +461,10 @@ class GenerationalNativeCoreMcpObserverSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='m3-core-observer-') as directory:
             selection, calls, records = self.refusals(Path(directory))
             self.assertEqual(selection.checks, 2)
-            self.assertEqual(len(calls), 9)
-            self.assertEqual(len(records), 9)
+            self.assertEqual(len(calls), 11)
+            self.assertEqual(len(records), 11)
+            self.assertIn('capacity-v97-m0-with-generation-manifest', records)
+            self.assertIn('capacity-v97-core-with-generation-manifest', records)
             self.assertIn('m3-core-with-m0-manifest', records)
             self.assertIn('m3-core-with-m3-manifest', records)
             self.assertIn('core-with-m3-core-manifest', records)
@@ -461,12 +489,14 @@ class GenerationalNativeCoreMcpObserverSourceTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     self.refusals(Path(directory), mutate=mutate)
 
-    def test_existing_m3_refusal_count_and_false_opt_in_are_preserved(self):
+    def test_m3_refusals_cover_current_capacity_and_false_opt_in_is_refused(self):
         with tempfile.TemporaryDirectory(prefix='m3-original-refusal-') as directory:
             selection, calls, records = self.refusals(Path(directory), native_core=False)
             self.assertEqual(selection.checks, 2)
-            self.assertEqual(len(calls), 7)
-            self.assertEqual(len(records), 7)
+            self.assertEqual(len(calls), 9)
+            self.assertEqual(len(records), 9)
+            self.assertIn('capacity-v97-m0-with-generation-manifest', records)
+            self.assertIn('capacity-v97-core-with-generation-manifest', records)
         with tempfile.TemporaryDirectory(prefix='m3-explicit-refusal-') as directory:
             with self.assertRaises(RuntimeError):
                 self.refusals(Path(directory), native_core=1)
@@ -744,6 +774,8 @@ class GenerationalPrivateJsonMcpObserverSourceTests(unittest.TestCase):
             else:
                 reason = {observer.PROFILE: 'E_HIA_MODULE_V9_INSTALLATION:',
                     observer.NATIVE_CORE_PROFILE: 'E_HIA_MODULE_V9_CORE_INSTALLATION:',
+                    observer.CAPACITY_V97_PROFILE: 'E_HIA_MODULE_V9_CAPACITY_V97_INSTALLATION:',
+                    observer.CAPACITY_V97_NATIVE_CORE_PROFILE: 'E_HIA_MODULE_V9_CAPACITY_V97_CORE_INSTALLATION:',
                     observer.GENERATION_PROFILE: 'E_HIA_MODULE_GENERATION_INSTALLATION:',
                     observer.GENERATION_NATIVE_CORE_PROFILE: 'E_HIA_MODULE_GENERATION_CORE_INSTALLATION:',
                     observer.GENERATION_NATIVE_JSON_CORE_PROFILE: 'E_HIA_MODULE_GENERATION_JSON_INSTALLATION:'}[profile]
@@ -764,8 +796,10 @@ class GenerationalPrivateJsonMcpObserverSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='m3-json-observer-') as directory:
             checks, calls, records = self.fifth_refusals(Path(directory))
             self.assertEqual(len(checks), 2)
-            self.assertEqual(len(calls), 11)
-            self.assertEqual(len(records), 11)
+            self.assertEqual(len(calls), 13)
+            self.assertEqual(len(records), 13)
+            self.assertIn('capacity-v97-m0-with-generation-manifest', records)
+            self.assertIn('capacity-v97-core-with-generation-manifest', records)
             for label in ('m3-core-with-m3-json-manifest', 'm3-with-m3-json-manifest',
                           'm0-with-m3-json-manifest', 'core-with-m3-json-manifest'):
                 self.assertIn(label, records)

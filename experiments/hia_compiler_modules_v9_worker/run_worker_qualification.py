@@ -205,6 +205,10 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
 def run(manifest, pin, output, *, native_core=False, generational=False, native_json=False):
     policy.require(type(native_core) is bool and type(generational) is bool and type(native_json) is bool
         and (not native_json or native_core and generational), 'explicit ordinary worker profile flags required')
+    # A Boolean does not identify a source generation. Current M3 requires
+    # an explicit v97 profile and its versioned admission observer.
+    policy.require(not generational,
+                   'use capacity_v97.run_generation with the selected capacity-v97 profile')
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inputs = output / 'inputs'
     inputs.mkdir(mode=0o700)

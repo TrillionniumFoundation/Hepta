@@ -21,7 +21,7 @@ from hepta.hia_program import HIAProgramRejected, verify_program
 from tools.hia_word_memory_cases import owned_program
 from tools.hia_selfhost_process_owner import run_owned
 from experiments.hia_compiler_modules_v9_generations import run as generation
-from experiments.hia_compiler_modules_v9_worker.run_core_controls import small_program, rejected_inputs, reject_observations
+from experiments.hia_compiler_modules_v9_worker.capacity_v97 import run_core_controls as reference
 
 save = generation.save
 
@@ -29,6 +29,26 @@ save = generation.save
 def source_identity(expected_head):
     raw, captures = policy.capture_sources()
     return generation.git_identity(ROOT, clean=True, expected_head=expected_head), raw, captures
+
+
+def validate_complete_compiler(checked):
+    """Verify the full input against the frozen v97 reference before using it."""
+    reference.require_complete_compiler_reference()
+    document = checked.as_dict()
+    counts = (len(document['functions']), sum(len(f['blocks']) for f in document['functions']),
+              sum(len(b['ops']) for f in document['functions'] for b in f['blocks']))
+    policy.require(counts == (126, 1520, 8057) and 'exports' not in document
+                   and len(checked.canonical_bytes) == reference.COMPLETE_COMPILER_CORE_BYTES
+                   and checked.sha256 == reference.COMPLETE_COMPILER_CORE_SHA256,
+                   'complete capacity-v97 compiler bodies changed')
+    return document, counts
+
+
+def case_failure(case, owner):
+    return (f"native case {case} failed ownership or completion checks "
+            f"(status={owner.get('status')}, returncode={owner.get('returncode')}, "
+            f"timed_out={owner.get('timed_out')}, "
+            f"exit_observed_before_deadline={owner.get('exit_observed_before_deadline')})")
 
 
 def native_case(args):
@@ -54,15 +74,15 @@ def native_case(args):
                 checked = verify_program(owned_program())
                 observation = producer.core_admission_evidence(checked)
                 policy.validate_observation(observation, checked, binding)
-                old = verify_program(small_program())
+                old = verify_program(reference.small_program())
                 old_observation = producer.core_admission_evidence(old)
                 report['positive_observations'] = [observation, old_observation]
                 policy.require(observation['observation_scope'] == old_observation['observation_scope']
                     and old_observation['invocation'] == observation['invocation'] + 1,
                     'actual native observations lost their original owner sequence')
-                report['retained_observation_rejections'] = reject_observations(observation, checked, binding)
+                report['retained_observation_rejections'] = reference.reject_observations(observation, checked, binding)
                 report['native_input_rejections'] = []
-                for label, value, expected in rejected_inputs():
+                for label, value, expected in reference.rejected_inputs():
                     try:
                         verify_program(value)
                     except HIAProgramRejected as error:
@@ -88,13 +108,7 @@ def native_case(args):
                 source = module._read(ROOT / 'examples/hia_bootstrap/selfhost.hepta', module.SOURCE_FILE_LIMIT).raw
                 policy.require(policy.digest(source) == module.SOURCE_SHA, 'complete compiler source changed')
                 checked = assemble_program(source)
-                document = checked.as_dict()
-                counts = (len(document['functions']), sum(len(f['blocks']) for f in document['functions']),
-                    sum(len(b['ops']) for f in document['functions'] for b in f['blocks']))
-                policy.require(counts == (126, 1520, 8057)
-                    and len(checked.canonical_bytes) == 1170914 and 'exports' not in document
-                    and checked.sha256 == '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e',
-                    'complete original v9 compiler bodies changed')
+                document, counts = validate_complete_compiler(checked)
                 report['complete_compiler'] = {'source_sha256':policy.digest(source),
                     'canonical_core_sha256':checked.sha256, 'canonical_core_bytes':len(checked.canonical_bytes),
                     'functions':counts[0], 'blocks':counts[1], 'operations':counts[2],
@@ -235,7 +249,7 @@ def run(args):
                 qualification_seconds=20, cleanup_seconds=3)
             row = {"case": case, "owner": owner, "directory": directory.name}
             report["native_cases"].append(row)
-            policy.require(module.completed_owner(owner), "M3 Core case missed its original owner deadline: " + case)
+            policy.require(module.completed_owner(owner), case_failure(case, owner))
             raw = module._read(directory / "result.json", policy.LIMIT).raw
             result = policy.decode(raw)
             policy.require(result.get("status") == "ACTUAL_M3_NATIVE_CORE_CASE_PASS" and

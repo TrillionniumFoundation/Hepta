@@ -515,6 +515,13 @@ def generation_selection_refusals(selection, manifest, pin, *, hepta, output, en
              ('--hosted-scalar-object-profile', 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'),
              'hosted scalar object selection is exclusive with native helpers and selfhost selections'),
         )
+    # Check the matching-capacity M0 selectors as well as the historical ones.
+    cases += (
+        ('capacity-v97-m0-with-generation-manifest', CAPACITY_V97_PROFILE, str(manifest), pin,
+         (), 'E_HIA_MODULE_V9_CAPACITY_V97_INSTALLATION:'),
+        ('capacity-v97-core-with-generation-manifest', CAPACITY_V97_NATIVE_CORE_PROFILE, str(manifest), pin,
+         (), 'E_HIA_MODULE_V9_CAPACITY_V97_CORE_INSTALLATION:'),
+    )
     for label, profile, path, digest, extras, reason in cases:
         command = [sys.executable, '-B', '-E', '-s', '-m', 'hepta.hia_agent_worker',
             '--selfhost-module-profile', profile, '--selfhost-compiler-manifest', path,

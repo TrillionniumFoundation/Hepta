@@ -244,7 +244,8 @@ class SelectionAndPathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "must-not-be-created"
             for core, generations, private in ((False, False, True), (True, False, True),
-                    (False, True, True), (True, True, 1), ("yes", True, True)):
+                    (False, True, True), (True, True, 1), ("yes", True, True),
+                    (False, True, False), (True, True, False), (True, True, True)):
                 with self.subTest(core=core, generations=generations, private=private), self.assertRaises(ValueError):
                     run(Path(directory) / "missing.json", "0" * 64, output,
                         native_core=core, generational=generations, native_json=private)

@@ -32,6 +32,10 @@ from tools.hia_word_memory_cases import owned_program
 from tools.hia_selfhost_process_owner import run_owned
 from experiments.hia_compiler_modules_v9_generations import run as generation
 
+from experiments.hia_compiler_modules_v9_generations.run_core_controls import (
+    case_failure, validate_complete_compiler,
+)
+
 save = generation.save
 CASES = ("words", "failures", "complete", "borrowed-export", "buffer-boundaries")
 
@@ -73,12 +77,7 @@ def original_complete():
     source = module._read(ROOT / "examples/hia_bootstrap/selfhost.hepta", module.SOURCE_FILE_LIMIT).raw
     policy.require(policy.digest(source) == module.SOURCE_SHA, "complete compiler source differs")
     checked = assemble_program(source)
-    document = checked.as_dict()
-    counts = (len(document["functions"]), sum(len(f["blocks"]) for f in document["functions"]),
-        sum(len(b["ops"]) for f in document["functions"] for b in f["blocks"]))
-    policy.require(counts == (126, 1520, 8057) and len(checked.canonical_bytes) == 1170914
-        and checked.sha256 == "9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e"
-        and "exports" not in document, "complete original compiler bodies changed")
+    document, counts = validate_complete_compiler(checked)
     return checked, document, {"source_sha256": policy.digest(source), "functions": counts[0],
         "blocks": counts[1], "operations": counts[2], "canonical_core_bytes": len(checked.canonical_bytes),
         "canonical_core_sha256": checked.sha256, "all_original_function_bodies_retained": True,
@@ -449,7 +448,7 @@ def run(args):
                 qualification_seconds=20, cleanup_seconds=3)
             row = {"case": case, "owner": owner, "directory": directory.name}
             report["native_cases"].append(row)
-            policy.require(module.completed_owner(owner), "actual private JSON case missed its original owner: " + case)
+            policy.require(module.completed_owner(owner), case_failure(case, owner))
             raw = module._read(directory / "result.json", policy.LIMIT).raw
             result = policy.decode(raw)
             policy.require(result.get("status") == "ACTUAL_M3_NATIVE_JSON_CORE_CASE_PASS"
