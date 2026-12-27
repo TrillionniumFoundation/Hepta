@@ -384,3 +384,9 @@ count physical devices or show phone, local network or peer discovery support.
   calls in a 310-function static image without running it.
 - [Instruction plan](v5-leaf-plan) binds 53 explicit plans to actual object
   bytes and distinguishes direct assertions from indirect consumer attribution.
+- [Mobile transport](device-tls) replays 24 pinned loopback TLS exchanges
+  through the offline verifier with independent status reads and two lost
+  responses. No physical device or LAN discovery was involved.
+- [Runtime leaf MCP](https://github.com/TrillionniumFoundation/hepta-runtime/tree/d63f2221431a2dbe30f6c3b773888b77cee99ae4/experiments/hia_leaf_mcp)
+  exposes diagnosis and repair with the official Python client, plus offline
+  compatibility replay against all 53 instruction plans. No service was installed.
