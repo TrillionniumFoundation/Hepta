@@ -418,3 +418,8 @@ count physical devices or show phone, local network or peer discovery support.
   objects and streams for the Rust and C++ counterparts.
 - [Native module facts](native-module-facts) derives definition, type,
   effect and call metadata from canonical bytes in the HIA VM.
+- [Parameter transaction replay](wsp147) rebuilds two pinned ELF variants
+  and checks 2,806 synthetic calls each, including full recovery and refusals.
+- [Versioned batch admission](native-memory-grant) gives the 14-argument
+  selection rule its own symbol and checks a distinct 22-argument grant entry.
+  Publishing the proposed state atomically remains an external obligation.
