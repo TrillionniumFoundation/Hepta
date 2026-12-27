@@ -113,3 +113,67 @@ class PortableScalarTests(unittest.TestCase):
             portable.build(SOURCE, self.out)
         self.assertTrue(self.out.is_symlink())
         self.assertFalse((self.out.parent / "missing").exists())
+
+
+class IOSSimulatorTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.out = self.root / 'targets.zip'
+
+    def test_explicit_dual_apple_build_keeps_original_members(self):
+        first = self.root / 'five.zip'
+        default = portable.build(SOURCE, first)
+        report = portable.build(SOURCE, self.out, ios_simulator=True)
+        self.assertTrue(default['schema'].endswith('.v1'))
+        self.assertTrue(report['schema'].endswith('.v2'))
+        self.assertFalse(report['simulator_execution'] or report['device_execution'])
+        self.assertNotIn(portable.IOS_SIM, default['objects'])
+        self.assertEqual(set(report['objects']), set(default['objects']) | {portable.IOS_SIM})
+        self.assertEqual(default['core_sha256'], report['core_sha256'])
+        self.assertEqual(report['common_text']['targets'],
+                         [portable.MAC, portable.ANDROID, portable.IOS, portable.IOS_SIM])
+        with zipfile.ZipFile(first) as old, zipfile.ZipFile(self.out) as z:
+            for member in old.namelist():
+                if member != 'manifest.json':
+                    self.assertEqual(z.read(member), old.read(member))
+            rec = json.loads(z.read('manifest.json'))['objects'][portable.IOS_SIM]
+            sim = z.read(portable.IOS_SIM + '.o')
+            ios = z.read(portable.IOS + '.o')
+            self.assertEqual(rec, report['objects'][portable.IOS_SIM])
+            self.assertEqual(rec['sha256'], sha256(sim).hexdigest())
+            self.assertEqual(rec['imports'], [])
+            self.assertFalse(rec['registered_backend'])
+            self.assertEqual(struct.unpack_from('<6I', sim, 184), (0x32, 24, 7, 16 << 16, 0, 0))
+            self.assertEqual(struct.unpack_from('<6I', ios, 184), (0x32, 24, 2, 16 << 16, 0, 0))
+            self.assertEqual(ios[:192] + ios[196:], sim[:192] + sim[196:])
+            with self.assertRaises(ValueError):
+                bind_arm64_scalar_object(sim, 'affine', portable.MAC)
+        other = self.root / 'again.zip'
+        portable.build(SOURCE, other, ios_simulator=True)
+        self.assertEqual(self.out.read_bytes(), other.read_bytes())
+
+    def test_neither_wrong_platform_nor_instruction_change_publishes(self):
+        writer = portable.write_macho_object
+        for mutation in ('platform', 'text', 'minimum', 'sdk', 'tail'):
+            def corrupt(*args, **kwargs):
+                raw = writer(*args, **kwargs)
+                if kwargs['platform'] != 'ios-simulator':
+                    return raw
+                if mutation == 'platform':
+                    return writer(*args, platform='ios')
+                ix = {'text': 320, 'minimum': 196, 'sdk': 200, 'tail': len(raw) - 1}[mutation]
+                return raw[:ix] + bytes([raw[ix] ^ 1]) + raw[ix+1:]
+            with self.subTest(mutation=mutation), patch.object(portable, 'write_macho_object', corrupt):
+                with self.assertRaisesRegex(ValueError, 'exact platform command'):
+                    portable.build(SOURCE, self.out, ios_simulator=True)
+                self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_simulator_must_be_explicit(self):
+        for arg in (None, 'false', 1, [], {}):
+            with self.subTest(arg=arg), self.assertRaisesRegex(ValueError, 'boolean'):
+                portable.build(SOURCE, self.out, ios_simulator=arg)
+        with self.assertRaisesRegex(ValueError, 'explicit iOS'):
+            portable._apple_phone(b'', '', b'', target=portable.MAC)
+        self.assertEqual(list(self.root.iterdir()), [])

@@ -28,6 +28,7 @@ from hepta.object_symbols import inspect_object_symbols
 MAC = "arm64-apple-macos13"
 ANDROID = "aarch64-linux-android"
 IOS = "arm64-apple-ios16"
+IOS_SIM = "arm64-apple-ios16-simulator"
 LINUX_X86 = "x86_64-unknown-linux-gnu"
 LINUX_ARM = "aarch64-unknown-linux-gnu"
 # Admit the narrowest domains first. Never infer the backend from the host.
@@ -54,22 +55,25 @@ def _snapshot():
     }
 
 
-def _apple_phone(text, symbol, mac):
-    """Write an iOS device object directly from the checked common A64 text."""
+def _apple_phone(text, symbol, mac, *, target=IOS):
+    """Emit a separate Mach-O per platform from the same checked A64 text."""
+    if target not in (IOS, IOS_SIM):
+        raise ValueError("expected an explicit iOS device or simulator target")
+    platform, ident = ("ios", 2) if target == IOS else ("ios-simulator", 7)
     obj = write_macho_object(text, [
         {"name": symbol, "offset": 0, "size": len(text), "global": True},
-    ], [], platform="ios")
+    ], [], platform=platform)
     # The independent macOS binder has already checked the full sibling object.
     # Only LC_BUILD_VERSION may differ. Verify the whole iOS command including
-    # platform=2 (device, not simulator), minOS=16.0, SDK=0 and ntools=0.
-    command = struct.pack("<6I", 0x32, 24, 2, 16 << 16, 0, 0)
+    # the target-specific platform, minOS=16.0, SDK=0 and ntools=0.
+    command = struct.pack("<6I", 0x32, 24, ident, 16 << 16, 0, 0)
     if obj != mac[:184] + command + mac[208:]:
         raise ValueError("iOS object differs outside the exact platform command")
     return obj
 
 
 def _inventory(obj, target, symbol):
-    fmt = "MACHO64" if target in (MAC, IOS) else "ELF64"
+    fmt = "MACHO64" if target in (MAC, IOS, IOS_SIM) else "ELF64"
     machine = CPU_TYPE_ARM64 if fmt == "MACHO64" else (62 if target == LINUX_X86 else 183)
     expected = {"abort"} if target in (LINUX_X86, LINUX_ARM) else set()
     if inspect_object_symbols(obj, fmt, machine) != {"defined": {symbol}, "undefined": expected}:
@@ -112,8 +116,10 @@ def _archive(files, report):
     return buffer.getvalue()
 
 
-def build(source, output, *, emulate=False):
+def build(source, output, *, emulate=False, ios_simulator=False):
     """Capture one source, check all objects, then publish a new ZIP or nothing."""
+    if type(ios_simulator) is not bool:
+        raise ValueError("ios_simulator must be a boolean")
     source, output = Path(source), Path(output).absolute()
     if source.suffix != ".hepta" or source.is_symlink():
         raise ValueError("a regular .hepta assembly source is required")
@@ -136,6 +142,15 @@ def build(source, output, *, emulate=False):
             "emulation": None, "device_execution": False, "application_delivery": False,
             "lan_transport": False, "backend_refinement_proved": False,
         }
+        if ios_simulator:
+            sim = _apple_phone(text, symbol, objects[MAC], target=IOS_SIM)
+            objects[IOS_SIM] = sim
+            records[IOS_SIM] = {**_inventory(sim, IOS_SIM, symbol),
+                                "backend": "experimental-ios-simulator-scalar",
+                                "registered_backend": False}
+            report["schema"] = "hepta.hia.portable-scalar-object-set.v2"
+            report["common_text"]["targets"].append(IOS_SIM)
+            report["simulator_execution"] = False
         if emulate:
             from tools.hia_portable_scalar_emulation import compare
             report["emulation"] = compare(checked, text, objects[LINUX_X86], objects[LINUX_ARM])
@@ -159,9 +174,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="new ZIP in an existing directory")
     parser.add_argument("--emulate", action="store_true",
                         help="compare the three distinct text images with the Core VM")
+    parser.add_argument("--ios-simulator", action="store_true",
+                        help="also emit a separate arm64 iOS Simulator object (v2 archive)")
     args = parser.parse_args()
     try:
-        report = build(args.source, args.output, emulate=args.emulate)
+        report = build(args.source, args.output, emulate=args.emulate,
+                       ios_simulator=args.ios_simulator)
     except (ValueError, OSError, ImportError, RuntimeError, TimeoutError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, sort_keys=True))

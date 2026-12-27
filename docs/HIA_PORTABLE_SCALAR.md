@@ -1,4 +1,4 @@
-# Building one scalar HIA source for five targets
+# Building a scalar HIA source for multiple targets
 
 The standalone builder takes one `.hepta` assembly file, admits it once through
 the public frontend and passes that immutable Core to four existing hosted
@@ -50,6 +50,27 @@ The example exports `uint32_t affine(uint32_t, uint32_t, uint32_t)` and
 computes `x * gain + bias - 1` modulo 2³². Supply the object for the intended
 target to the platform's ordinary application linker. Never select a file
 solely by CPU architecture.
+
+## Optional iOS Simulator object
+
+Add `--ios-simulator` for an arm64-only Simulator member. The default archive
+uses schema v1 with five objects. The optional v2 archive adds
+`arm64-apple-ios16-simulator.o`, a separate experimental object with
+`LC_BUILD_VERSION` platform 7. Its minimum OS is 16.0. The two iOS objects
+have the same text but distinct platform requirements. Neither experimental
+target is a registered backend. The flag grants no device execution.
+
+```sh
+python -B tools/build_hia_portable_scalar.py \
+  examples/hia_program/portable_scalar.hepta --ios-simulator --output "$work/paired.zip"
+```
+
+For the two Apple mobile members, the builder checks the entire object against
+the verified macOS sibling with the independently expected 24-byte platform
+command. Check the input object's own platform before linking or creating an
+archive. A linker can accept a device object for a simulator output and stamp
+the requested simulator platform on that output. Successful linking alone
+does not establish that the correct input member was used.
 
 ## Reproducing the checks
 
