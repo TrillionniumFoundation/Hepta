@@ -776,6 +776,121 @@ class SchemaAuthorCompactionTests(unittest.TestCase):
                 _share_constant_return_tails(document)
             self.assertEqual(document, frozen)
 
+    def execute_lowered_schema_rule(self, schema, memory, expected):
+        """Lower real resource signatures, then call them from a scalar owner."""
+        import ast
+        from hepta.hia_opcodes import EFFECTS
+        from hepta.hia_program import execute_program, verify_program
+        from tools import generate_hia_agent_schema as author
+        catalog = author.Catalog()
+        selected = catalog.add(schema)
+        helpers = ("def get(w:mutbuf, offset:u64) -> u64:\n"
+                   "    value = 0\n"
+                   "    index = 0\n"
+                   "    while index < 8:\n"
+                   "        value = value | (byte(w, offset + index) << (index * 8))\n"
+                   "        index = index + 1\n"
+                   "    return value\n"
+                   "def value_symbol(w:mutbuf, start:u64, size:u64) -> u64:\n"
+                   "    return get(w, start)\n")
+        source = helpers + "\n".join(body for _, body in catalog.rules.values())
+        nodes = ast.parse(source).body
+        names = {node.name: f"f{index}" for index, node in enumerate(nodes)}
+        signatures = {node.name: ([arg.annotation.id for arg in node.args.args],
+                                  node.returns.id) for node in nodes}
+        total = author.total_scalar_functions(nodes)
+        functions = []
+        for node in nodes:
+            builder = author.LinkerBuilder(node, names, signatures, total)
+            builder.statements(node.body)
+            functions.append({"name": names[node.name],
+                "params": [builder.param(value) for value in builder.params],
+                "returns": [builder.returns], "effects": ["read", "write", "trap"],
+                "entry": "b0", "blocks": builder.blocks})
+        operations = []
+        serial = 0
+        def emit(op, arguments=(), typ=None, **attributes):
+            nonlocal serial
+            outputs = []
+            name = None
+            if typ is not None:
+                name = "value_" + str(serial)
+                serial += 1
+                outputs = [{"name": name, "type": typ}]
+            operations.append({"op": op, "args": list(arguments),
+                               "out": outputs, "attrs": attributes})
+            return name
+        def constant(value, typ="u64"):
+            return emit("const", typ=typ, value=value)
+        source_owner = emit("buffer.new", [constant(1, "usize")], "buffer")
+        workspace_owner = emit("buffer.new", [constant(4096, "usize")], "buffer")
+        source_view = emit("borrow.read", [source_owner], "readbuf")
+        workspace_view = emit("borrow.mut", [workspace_owner], "mutbuf")
+        for offset, value in sorted(memory.items()):
+            for index in range(8):
+                emit("buffer.store", [workspace_view, constant(offset + index, "usize"),
+                                      constant((value >> (index * 8)) & 255, "u8")])
+        value = emit("call", [source_view, workspace_view, constant(64)], "u64",
+                     function=names[selected])
+        emit("loan.end", [workspace_view])
+        emit("loan.end", [source_view])
+        emit("owner.drop", [workspace_owner])
+        emit("owner.drop", [source_owner])
+        functions.append({"name": "scalar_fixture", "params": [], "returns": ["u64"],
+                          "effects": sorted(EFFECTS), "entry": "entry",
+                          "blocks": [{"id": "entry", "params": [], "ops": operations,
+                                      "term": {"op": "ret", "values": [value]}}]})
+        document = {"schema": "hepta.hia.program.v8", "module": "schema_inline_ssa",
+                    "functions": functions}
+        # In particular, verification must reject a stale pre-short-circuit
+        # SSA name. The scalar entry owns and closes every real resource.
+        verify_program(document)
+        result = execute_program(document, "scalar_fixture", [])
+        self.assertEqual(result["status"], "returned")
+        self.assertEqual(result["values"], [expected])
+
+    def test_inline_choice_accumulation_keeps_values_local_after_each_short_circuit(self):
+        leaves = [{"type": "string"}, {"enum": ["first", "second"]},
+                  {"type": "boolean"}, {"const": None}]
+        for keyword in ("oneOf", "anyOf"):
+            for kind in range(7):
+                for symbol in (0, 1, 2):
+                    with self.subTest(keyword=keyword, kind=kind, symbol=symbol):
+                        matches = (int(kind == 4) +
+                                   int(kind == 4 and symbol in (1, 2)) +
+                                   int(kind in (1, 2)) + int(kind == 0))
+                        expected = int(matches == 1 if keyword == "oneOf" else matches != 0)
+                        # A non-string payload address is deliberately out of
+                        # range: preserved short circuit must prevent its read.
+                        memory = {64: kind, 88: 1024 if kind == 4 else 65536,
+                                  96: 1, 1024: symbol}
+                        self.execute_lowered_schema_rule({keyword: leaves}, memory, expected)
+
+    def test_inline_contains_accumulation_keeps_the_previous_value_and_closed_resources(self):
+        from tools.generate_hia_agent_schema import END
+        members = ((), ((4, 1),), ((4, 0),), ((1, 0), (4, 1)),
+                   ((4, 1), (4, 0)), ((4, 0), (2, 0)),
+                   ((4, 2), (3, 0), (4, 0)), ((3, 0), (3, 1)))
+        for predicate in ({"enum": ["first", "second"]}, {"type": "boolean"}):
+            for records in members:
+                with self.subTest(predicate=predicate, records=records):
+                    memory = {64: 5, 88: 1 if records else END}
+                    for index, (kind, symbol) in enumerate(records, 1):
+                        record = 64 + index * 56
+                        payload = 1024 + index * 8
+                        memory.update({record: kind,
+                            record + 16: index + 1 if index < len(records) else END,
+                            record + 24: payload if kind == 4 else 65536,
+                            record + 32: 1, payload: symbol})
+                    expected = int(any(kind in (1, 2) if predicate.get("type") == "boolean"
+                                       else kind == 4 and symbol in (1, 2)
+                                       for kind, symbol in records))
+                    self.execute_lowered_schema_rule({"contains": predicate}, memory, expected)
+            for kind in (0, 4, 6):
+                with self.subTest(predicate=predicate, nonarray_kind=kind):
+                    self.execute_lowered_schema_rule({"contains": predicate},
+                                                     {64: kind, 88: 65536}, 1)
+
     def test_all_five_profiles_fit_the_original_structural_limits(self):
         from tools import generate_hia_agent_schema as author
         from tools.hia_selfhost_contract import validate_contract

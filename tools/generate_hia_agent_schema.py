@@ -511,7 +511,10 @@ class Catalog:
 
         for keyword in ('oneOf', 'anyOf'):
             if keyword in schema:
-                add('matches = ' + ' + '.join(call(sub) for sub in schema[keyword]))
+                for index, sub in enumerate(schema[keyword]):
+                    add(f'schema_match = {call(sub)}')
+                    add('matches = schema_match' if index == 0
+                        else 'matches = matches + schema_match')
                 reject('matches != 1' if keyword == 'oneOf' else 'matches == 0')
         for sub in schema.get('allOf', ()):
             reject(f'{call(sub)} == 0')
@@ -605,7 +608,8 @@ class Catalog:
                     reject('(seen & bit) != 0', scope + 1)
                     add('seen = seen | bit', scope + 1)
                 if 'contains' in schema:
-                    add(f'contains = contains | {call(schema["contains"], "record")}', scope + 1)
+                    add(f'schema_match = {call(schema["contains"], "record")}', scope + 1)
+                    add('contains = contains | schema_match', scope + 1)
                 add('item = get(w, record + 16)', scope + 1)
                 if unique and not choice:
                     reject('unique_strings(w, node) == 0', scope)
