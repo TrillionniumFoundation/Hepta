@@ -1,0 +1,6 @@
+hia-store8.v1 hepta.hia.program.v9 packet
+fn write(out:mutbuf,a:u8,b:u8) -> (usize) effects(write,trap) entry(start)
+block start(*)
+  @store8 out[1:usize,3] first=a,second=b,last=a
+  ret(last)
+end
