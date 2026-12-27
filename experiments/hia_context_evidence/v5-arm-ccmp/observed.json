@@ -1,0 +1,1030 @@
+{
+  "archive_sha256": "f52a1739dcea823fcb5d1d900520fa57a604c79f5d0ab73bfad9848e24f43bcd",
+  "changes": {
+    "wsp_local_fosd_select": {
+      "candidate": {
+        "canonical_sha256": "c4fe85ea6df7b556612a5d7b4c0c0035405d738a0b2c1b42c9dab9f601438c32",
+        "concrete_model": {
+          "input_output_sha256": "2f11deaedfb978f88720cbb83c74efa60465b0996375ae21fdd06a7251193671",
+          "matched": 309,
+          "origin": "frozen_wsp_workload"
+        },
+        "core_sha256": "f9f04c757370735ceb61648bfab0187c7de28e097ac04f0508247b04f10ee3b7",
+        "name": "wsp_local_fosd_select",
+        "objects": [
+          "bb6a901cea369f3f72b25c76ed3d41bb322286365ab57f60ffe5277c82af8420",
+          "90cee95ffdc367520bdc9b3a18aacf970ffde929dee3199f65b71b3a3f0efcc4",
+          "59af342da032b215575d8ce9cbf4dfc3893e9f5c7fdbd74f995fcfee946dcb82"
+        ],
+        "plan_sha256": "38426b4e75d38d180461ef9ac8d8f7655555fd3494f974acda4172b936b3dad8",
+        "proof": {
+          "assertions": 7,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "7c462e98ae317627ac8ff42f8ed9d4ee5394336f16bfdefd0163af033c56f078",
+          "z3": "unsat",
+          "z3_query_sha256": "7c462e98ae317627ac8ff42f8ed9d4ee5394336f16bfdefd0163af033c56f078"
+        },
+        "source_sha256": "c4fe85ea6df7b556612a5d7b4c0c0035405d738a0b2c1b42c9dab9f601438c32",
+        "text_bytes": 72,
+        "text_sha256": "5049df05075081d99e506ae033f54daee13039616b6d2d61823d98e285d96389"
+      },
+      "failures": [
+        {
+          "code": "not_equivalent",
+          "lines": [
+            26,
+            27,
+            27
+          ],
+          "phase": "a64_values_core_and_rule"
+        },
+        {
+          "code": "not_equivalent",
+          "lines": [
+            26,
+            27,
+            27
+          ],
+          "phase": "a64_values_core_and_rule"
+        },
+        {
+          "code": "not_equivalent",
+          "lines": [
+            26,
+            27,
+            27
+          ],
+          "phase": "a64_values_core_and_rule"
+        }
+      ],
+      "instructions": [
+        {
+          "asm": "mov x5, #9218868437227405312",
+          "constant": "/functions/0/blocks/0/ops/7",
+          "consumers": [
+            "/functions/0/blocks/0/ops/21",
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/7",
+          "line": 10,
+          "parameters": [],
+          "pc": 0,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "mov x6, #-9223372036854775808",
+          "constant": "/functions/0/blocks/0/ops/5",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/5",
+          "line": 11,
+          "parameters": [],
+          "pc": 4,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x2, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            4
+          ],
+          "direct": null,
+          "line": 12,
+          "parameters": [
+            "/functions/0/params/2"
+          ],
+          "pc": 8,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "csel x2, xzr, x2, eq",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            8
+          ],
+          "direct": null,
+          "line": 13,
+          "parameters": [
+            "/functions/0/params/2"
+          ],
+          "pc": 12,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x2, x5",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            0,
+            12
+          ],
+          "direct": null,
+          "line": 14,
+          "parameters": [],
+          "pc": 16,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "ccmp x4, #1, #0, lo",
+          "constant": "/functions/0/blocks/0/ops/1",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            16
+          ],
+          "direct": null,
+          "line": 15,
+          "parameters": [
+            "/functions/0/params/4"
+          ],
+          "pc": 20,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "csel x9, x1, x0, eq",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            20
+          ],
+          "direct": null,
+          "line": 16,
+          "parameters": [
+            "/functions/0/params/0",
+            "/functions/0/params/1"
+          ],
+          "pc": 24,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x3, x5",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/21",
+          "line": 17,
+          "parameters": [
+            "/functions/0/params/3"
+          ],
+          "pc": 28,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "ccmp x3, #0, #4, lo",
+          "constant": "/functions/0/blocks/0/ops/0",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            28
+          ],
+          "direct": null,
+          "line": 18,
+          "parameters": [
+            "/functions/0/params/3"
+          ],
+          "pc": 32,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "csel x9, x9, x0, ne",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            24,
+            32
+          ],
+          "direct": null,
+          "line": 19,
+          "parameters": [
+            "/functions/0/params/0"
+          ],
+          "pc": 36,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "sub x6, x1, #4",
+          "constant": "/functions/0/blocks/0/ops/3",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [],
+          "direct": null,
+          "line": 20,
+          "parameters": [
+            "/functions/0/params/1"
+          ],
+          "pc": 40,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x1, #0",
+          "constant": "/functions/0/blocks/0/ops/0",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/11",
+          "line": 21,
+          "parameters": [
+            "/functions/0/params/1"
+          ],
+          "pc": 44,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "csel x6, xzr, x6, eq",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            40,
+            44
+          ],
+          "direct": null,
+          "line": 22,
+          "parameters": [],
+          "pc": 48,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "sub x7, x0, #1",
+          "constant": "/functions/0/blocks/0/ops/1",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [],
+          "direct": null,
+          "line": 23,
+          "parameters": [
+            "/functions/0/params/0"
+          ],
+          "pc": 52,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x6, #1",
+          "constant": "/functions/0/blocks/0/ops/1",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            48
+          ],
+          "direct": null,
+          "line": 24,
+          "parameters": [],
+          "pc": 56,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ccmp x7, #3, #2, ls",
+          "constant": "/functions/0/blocks/0/ops/2",
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            52,
+            56
+          ],
+          "direct": null,
+          "line": 25,
+          "parameters": [],
+          "pc": 60,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "csel x0, x9, x0, lo",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/term"
+          ],
+          "depends_on": [
+            36,
+            60
+          ],
+          "direct": "/functions/0/blocks/0/ops/28",
+          "line": 26,
+          "parameters": [
+            "/functions/0/params/0"
+          ],
+          "pc": 64,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ret",
+          "constant": null,
+          "consumers": [],
+          "depends_on": [
+            64
+          ],
+          "direct": "/functions/0/blocks/0/term",
+          "line": 27,
+          "parameters": [],
+          "pc": 68,
+          "producer": "A64Code"
+        }
+      ],
+      "objects": {
+        "aarch64-linux-android": "b8cc1a3954bc4161aa684e2aabf3192acf22996cd031febf14214c15209d02b6",
+        "aarch64-unknown-linux-gnu": "b8cc1a3954bc4161aa684e2aabf3192acf22996cd031febf14214c15209d02b6",
+        "arm64-apple-ios16": "90cee95ffdc367520bdc9b3a18aacf970ffde929dee3199f65b71b3a3f0efcc4",
+        "arm64-apple-ios16-simulator": "59af342da032b215575d8ce9cbf4dfc3893e9f5c7fdbd74f995fcfee946dcb82",
+        "arm64-apple-macos13": "bb6a901cea369f3f72b25c76ed3d41bb322286365ab57f60ffe5277c82af8420"
+      },
+      "original": {
+        "canonical_sha256": "c4fe85ea6df7b556612a5d7b4c0c0035405d738a0b2c1b42c9dab9f601438c32",
+        "concrete_model": {
+          "input_output_sha256": "2f11deaedfb978f88720cbb83c74efa60465b0996375ae21fdd06a7251193671",
+          "matched": 309,
+          "origin": "frozen_wsp_workload"
+        },
+        "core_sha256": "f9f04c757370735ceb61648bfab0187c7de28e097ac04f0508247b04f10ee3b7",
+        "name": "wsp_local_fosd_select",
+        "objects": [
+          "ce82107260b83c8d5d09fcace9958619c62189f75de867c2b8a1043ef345eb17",
+          "cd88a4d6a4a87eeead91d0142d9bd7efb7ea8d9653403c9311069dfbca259c51",
+          "c3c67412411877fd712c6fefe1f4aed51d66185738d47552013d3b9fce497a03"
+        ],
+        "plan_sha256": "1926ec695e9bc0fed3dd657f28ecb3b6aa87c38e479b2c4928f5da8b36952886",
+        "proof": {
+          "assertions": 9,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "ac4658804d4993f8c46313801be74ddfac2650d21da34af7511cf40c4de37a4b",
+          "z3": "unsat",
+          "z3_query_sha256": "ac4658804d4993f8c46313801be74ddfac2650d21da34af7511cf40c4de37a4b"
+        },
+        "source_sha256": "c4fe85ea6df7b556612a5d7b4c0c0035405d738a0b2c1b42c9dab9f601438c32",
+        "text_bytes": 84,
+        "text_sha256": "ace5cff8e27c5e72cdc9f1a26ecb152bdd00b914fc3fcb3d09dc2f022f522f82"
+      }
+    },
+    "wsp_quality_gate": {
+      "candidate": {
+        "canonical_sha256": "084744c2c80d854dcc72e7f403fa24de3ed7ab7c040bc029a79d3b0048d9b478",
+        "concrete_model": {
+          "input_output_sha256": "3c22c2b85effe4331ccfd8c4a5d35b7bafda4c58528a30a18fb3c47a1d1a69f5",
+          "matched": 320,
+          "origin": "frozen_wsp_workload"
+        },
+        "core_sha256": "d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132",
+        "name": "wsp_quality_gate",
+        "objects": [
+          "e5b7de5c80a2ed1c8d16fe6b383ea8a30a6204978739c6534c9269d383ba8c32",
+          "3b8d929ec233bef20ed0c3daf25926f0df8862d44cb3a35f3f8baa5aa83be540",
+          "f84dcd5cfd9f96a105e00ec34b3ffabf7804b0a93f6c1f6fe2abe4c54c4959c4"
+        ],
+        "plan_sha256": "27dab10f380237146b0418933fb3daf44959c1b236c9c4b19ec3fff5ec396baa",
+        "proof": {
+          "assertions": 18,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "957557d44fdce68e48c4b82450fde233b39749a99aad5f83006664ba28e53497",
+          "z3": "unsat",
+          "z3_query_sha256": "957557d44fdce68e48c4b82450fde233b39749a99aad5f83006664ba28e53497"
+        },
+        "source_sha256": "084744c2c80d854dcc72e7f403fa24de3ed7ab7c040bc029a79d3b0048d9b478",
+        "text_bytes": 132,
+        "text_sha256": "bc3b433a19aba9afcb7e0054ceaf5ecf72505f2e77d02118783c84f804d97173"
+      },
+      "failures": [
+        {
+          "code": "not_equivalent",
+          "lines": [
+            40,
+            42,
+            43,
+            43
+          ],
+          "phase": "a64_values_core_and_rule"
+        },
+        {
+          "code": "not_equivalent",
+          "lines": [
+            42,
+            43,
+            43
+          ],
+          "phase": "a64_values_core_and_rule"
+        },
+        {
+          "code": "not_equivalent",
+          "lines": [
+            23,
+            37,
+            40,
+            42,
+            43,
+            43
+          ],
+          "phase": "a64_values_core_and_rule"
+        },
+        {
+          "code": "not_equivalent",
+          "lines": [
+            42,
+            43,
+            43
+          ],
+          "phase": "a64_values_core_and_rule"
+        }
+      ],
+      "instructions": [
+        {
+          "asm": "mov x6, #-9223372036854775808",
+          "constant": "/functions/0/blocks/0/ops/1",
+          "consumers": [
+            "/functions/0/blocks/0/ops/11",
+            "/functions/0/blocks/0/ops/13",
+            "/functions/0/blocks/0/ops/15",
+            "/functions/0/blocks/0/ops/17",
+            "/functions/0/blocks/0/ops/19",
+            "/functions/0/blocks/0/ops/26",
+            "/functions/0/blocks/0/ops/29",
+            "/functions/0/blocks/0/ops/32",
+            "/functions/0/blocks/0/ops/40",
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/1",
+          "line": 11,
+          "parameters": [],
+          "pc": 0,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "mov x7, #9218868437227405312",
+          "constant": "/functions/0/blocks/0/ops/3",
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/3",
+          "line": 12,
+          "parameters": [],
+          "pc": 4,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "bic x9, x0, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/11",
+          "line": 13,
+          "parameters": [
+            "/functions/0/params/0"
+          ],
+          "pc": 8,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "bic x10, x1, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/13",
+          "line": 14,
+          "parameters": [
+            "/functions/0/params/1"
+          ],
+          "pc": 12,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "bic x11, x2, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/15",
+          "line": 15,
+          "parameters": [
+            "/functions/0/params/2"
+          ],
+          "pc": 16,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "bic x12, x3, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/17",
+          "line": 16,
+          "parameters": [
+            "/functions/0/params/3"
+          ],
+          "pc": 20,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "bic x13, x4, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/19",
+          "line": 17,
+          "parameters": [
+            "/functions/0/params/4"
+          ],
+          "pc": 24,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cmp x9, x7",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            4,
+            8
+          ],
+          "direct": null,
+          "line": 18,
+          "parameters": [],
+          "pc": 28,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "ccmp x10, x7, #2, lo",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            4,
+            12,
+            28
+          ],
+          "direct": null,
+          "line": 19,
+          "parameters": [],
+          "pc": 32,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ccmp x11, x7, #2, lo",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            4,
+            16,
+            32
+          ],
+          "direct": null,
+          "line": 20,
+          "parameters": [],
+          "pc": 36,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ccmp x12, x7, #2, lo",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            4,
+            20,
+            36
+          ],
+          "direct": null,
+          "line": 21,
+          "parameters": [],
+          "pc": 40,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ccmp x13, x7, #2, lo",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/25"
+          ],
+          "depends_on": [
+            4,
+            24,
+            40
+          ],
+          "direct": null,
+          "line": 22,
+          "parameters": [],
+          "pc": 44,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cset x9, hs",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            44
+          ],
+          "direct": "/functions/0/blocks/0/ops/25",
+          "line": 23,
+          "parameters": [],
+          "pc": 48,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x0, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/26",
+          "line": 24,
+          "parameters": [
+            "/functions/0/params/0"
+          ],
+          "pc": 52,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cset x0, hi",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/28"
+          ],
+          "depends_on": [
+            52
+          ],
+          "direct": null,
+          "line": 25,
+          "parameters": [],
+          "pc": 56,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x1, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/29",
+          "line": 26,
+          "parameters": [
+            "/functions/0/params/1"
+          ],
+          "pc": 60,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cset x1, hi",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            60
+          ],
+          "direct": null,
+          "line": 27,
+          "parameters": [],
+          "pc": 64,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x2, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/32",
+          "line": 28,
+          "parameters": [
+            "/functions/0/params/2"
+          ],
+          "pc": 68,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cset x2, hi",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            68
+          ],
+          "direct": null,
+          "line": 29,
+          "parameters": [],
+          "pc": 72,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x3, x4",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [],
+          "direct": null,
+          "line": 30,
+          "parameters": [
+            "/functions/0/params/3",
+            "/functions/0/params/4"
+          ],
+          "pc": 76,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "ccmp x3, x6, #2, hi",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            0,
+            76
+          ],
+          "direct": null,
+          "line": 31,
+          "parameters": [
+            "/functions/0/params/3"
+          ],
+          "pc": 80,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cset x3, hs",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            80
+          ],
+          "direct": null,
+          "line": 32,
+          "parameters": [],
+          "pc": 84,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x4, x6",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            0
+          ],
+          "direct": "/functions/0/blocks/0/ops/40",
+          "line": 33,
+          "parameters": [
+            "/functions/0/params/4"
+          ],
+          "pc": 88,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cset x4, hs",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            88
+          ],
+          "direct": null,
+          "line": 34,
+          "parameters": [],
+          "pc": 92,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "cmp x5, #2",
+          "constant": "/functions/0/blocks/0/ops/5",
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [],
+          "direct": "/functions/0/blocks/0/ops/43",
+          "line": 35,
+          "parameters": [
+            "/functions/0/params/5"
+          ],
+          "pc": 96,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "cset x5, ne",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            96
+          ],
+          "direct": null,
+          "line": 36,
+          "parameters": [],
+          "pc": 100,
+          "producer": "A64Code"
+        },
+        {
+          "asm": "orr x0, x9, x0, lsl #1",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            48,
+            56
+          ],
+          "direct": "/functions/0/blocks/0/ops/28",
+          "line": 37,
+          "parameters": [],
+          "pc": 104,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "orr x1, x1, x2, lsl #1",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/34"
+          ],
+          "depends_on": [
+            64,
+            72
+          ],
+          "direct": null,
+          "line": 38,
+          "parameters": [],
+          "pc": 108,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "orr x3, x3, x4, lsl #1",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            84,
+            92
+          ],
+          "direct": null,
+          "line": 39,
+          "parameters": [],
+          "pc": 112,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "orr x0, x0, x1, lsl #2",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            104,
+            108
+          ],
+          "direct": "/functions/0/blocks/0/ops/34",
+          "line": 40,
+          "parameters": [],
+          "pc": 116,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "orr x3, x3, x5, lsl #2",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/ops/45"
+          ],
+          "depends_on": [
+            100,
+            112
+          ],
+          "direct": null,
+          "line": 41,
+          "parameters": [],
+          "pc": 120,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "orr x0, x0, x3, lsl #4",
+          "constant": null,
+          "consumers": [
+            "/functions/0/blocks/0/term"
+          ],
+          "depends_on": [
+            116,
+            120
+          ],
+          "direct": "/functions/0/blocks/0/ops/45",
+          "line": 42,
+          "parameters": [],
+          "pc": 124,
+          "producer": "explicit_extension"
+        },
+        {
+          "asm": "ret",
+          "constant": null,
+          "consumers": [],
+          "depends_on": [
+            124
+          ],
+          "direct": "/functions/0/blocks/0/term",
+          "line": 43,
+          "parameters": [],
+          "pc": 128,
+          "producer": "A64Code"
+        }
+      ],
+      "objects": {
+        "aarch64-linux-android": "2234cbde45c9cb1f8f6b5aa7dd836952253916a500cfa09a45776483fb29054a",
+        "aarch64-unknown-linux-gnu": "2234cbde45c9cb1f8f6b5aa7dd836952253916a500cfa09a45776483fb29054a",
+        "arm64-apple-ios16": "3b8d929ec233bef20ed0c3daf25926f0df8862d44cb3a35f3f8baa5aa83be540",
+        "arm64-apple-ios16-simulator": "f84dcd5cfd9f96a105e00ec34b3ffabf7804b0a93f6c1f6fe2abe4c54c4959c4",
+        "arm64-apple-macos13": "e5b7de5c80a2ed1c8d16fe6b383ea8a30a6204978739c6534c9269d383ba8c32"
+      },
+      "original": {
+        "canonical_sha256": "084744c2c80d854dcc72e7f403fa24de3ed7ab7c040bc029a79d3b0048d9b478",
+        "concrete_model": {
+          "input_output_sha256": "3c22c2b85effe4331ccfd8c4a5d35b7bafda4c58528a30a18fb3c47a1d1a69f5",
+          "matched": 320,
+          "origin": "frozen_wsp_workload"
+        },
+        "core_sha256": "d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132",
+        "name": "wsp_quality_gate",
+        "objects": [
+          "3682a5bad87c040a42a0773b9c8283db1542feb6880f30db4b99243b9277fabc",
+          "fc9f8be85df29b9b3aeb57d45dc4e63871912702f50e8b85a6852c01fc6285fa",
+          "e2ada287675a91d7778945e14910fac2ece25567647a68d378d41f386c50eed0"
+        ],
+        "plan_sha256": "7569914e42385ac5751b838fa57635867f47c7993b24659589e57db1a4680376",
+        "proof": {
+          "assertions": 22,
+          "cvc5": "unsat",
+          "cvc5_commuted_bvadd_bvmul_nodes": 0,
+          "cvc5_query_sha256": "50698458022005efef780393e93f7484d898f6b2dcfcb6b3205112abfa4485f8",
+          "z3": "unsat",
+          "z3_query_sha256": "50698458022005efef780393e93f7484d898f6b2dcfcb6b3205112abfa4485f8"
+        },
+        "source_sha256": "084744c2c80d854dcc72e7f403fa24de3ed7ab7c040bc029a79d3b0048d9b478",
+        "text_bytes": 152,
+        "text_sha256": "9ca3a147853fca2a62427877fd9d6e675facc390f890418df2232c43d24e8e3e"
+      }
+    }
+  },
+  "hepta": "0785eef9cebb818efdf88cfb31617acaeb839466",
+  "prior": "aab3a7daa82a93f711dcd489eee82a62cf452b1c85b2f8103073e44ae4d27b1a"
+}

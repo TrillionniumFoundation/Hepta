@@ -404,3 +404,11 @@ count physical devices or show phone, local network or peer discovery support.
 - [Fixed Runtime Cargo checks](pf-runtime-cargo) cover two feature settings.
 - [Apple execution kit](v5-arm-run) and [Apple Silicon observations](mac-arm-leaf)
   preserve two 2,112-block HIA/C++ runs and the separate iOS SDK link checks.
+- [Partitioning in HIA](native-module-partition) admits 126 + 184 definitions
+  under the unmodified Core limits, with a 218-function whole-program control.
+- [Composed memory model](native-memory-compose) binds four actual workers to
+  a 14-argument research entry and 180 interleavings. Keep this ABI isolated.
+- [Arm plan changes](v5-arm-tune) and [conditional comparisons](v5-arm-ccmp)
+  cover two additional balanced 16,896-block rounds on Apple Silicon.
+- [Unified opt-in MCP](https://github.com/TrillionniumFoundation/hepta-runtime/tree/9021862e6c591c9e8b2637cf70df571dae6409e0/experiments/hia_leaf_mcp)
+  adds contract discovery, checking and choices to the default six leaf tools.
