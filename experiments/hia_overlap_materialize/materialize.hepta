@@ -1,0 +1,238 @@
+hia-asm.v2 hepta.hia.program.v9 overlap_writer
+# One complete-record shard, one page. Header and tail are part of this program.
+# meta = page, start, count, all 310 record lengths (little-endian u64).
+# records has all bodies of this shard, with NO separators or page filtering.
+# masks = 310 A words then 310 B words. pair = A witness then B witness.
+# Returns a byte count (possibly zero), or UINT32_MAX before any store.
+fn materialize(meta:readbuf,records:readbuf,masks:readbuf,pair:readbuf,out:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  lm:usize = buffer.len(meta)
+  lr:usize = buffer.len(records)
+  lb:usize = buffer.len(masks)
+  lw:usize = buffer.len(pair)
+  lo:usize = buffer.len(out)
+  ml:usize = const 2504
+  limit:usize = const 1047552
+  bl:usize = const 4960
+  wl:usize = const 962
+  ol:usize = const 1048576
+  a0:bool = compare.eq(lm,ml)
+  a1:bool = compare.le(lr,limit)
+  a2:bool = compare.eq(lb,bl)
+  a3:bool = compare.eq(lw,wl)
+  a4:bool = compare.eq(lo,ol)
+  a5:bool = bool.and(a0,a1)
+  a6:bool = bool.and(a2,a3)
+  a7:bool = bool.and(a5,a6)
+  sizes:bool = bool.and(a7,a4)
+  branch sizes bounds(meta,records,masks,pair,out) refuse()
+block refuse()
+  sentinel:u32 = const 4294967295
+  ret(sentinel)
+block bounds(bm:readbuf,br:readbuf,bb:readbuf,bw:readbuf,bo:mutbuf)
+  z:usize = const 0
+  eight:usize = const 8
+  sixteen:usize = const 16
+  stride:usize = const 2480
+  page:u64 = buffer.load.u64.le(bm,z)
+  start:u64 = buffer.load.u64.le(bm,eight)
+  count:u64 = buffer.load.u64.le(bm,sixteen)
+  root_a:u64 = buffer.load.u64.le(bb,z)
+  root_b:u64 = buffer.load.u64.le(bb,stride)
+  one:u64 = const 1
+  zero:u64 = const 0
+  n:u64 = const 310
+  b0:bool = compare.le(page,one)
+  b1:bool = compare.lt(start,n)
+  b2:bool = compare.le(one,count)
+  b3:bool = compare.le(count,n)
+  b4:bool = compare.eq(root_a,one)
+  b5:bool = compare.eq(root_b,one)
+  stop:u64 = int.add.wrap(start,count)
+  b6:bool = compare.le(stop,n)
+  b7:bool = bool.and(b0,b1)
+  b8:bool = bool.and(b2,b3)
+  b9:bool = bool.and(b4,b5)
+  b10:bool = bool.and(b6,b7)
+  b11:bool = bool.and(b8,b9)
+  valid:bool = bool.and(b10,b11)
+  first:usize = int.cast(start) {"mode":"wrap"}
+  endpos:usize = int.cast(stop) {"mode":"wrap"}
+  is_b:bool = compare.eq(page,one)
+  base:usize = select(is_b,stride,z)
+  branch valid scan(bm,br,bb,bw,bo,first,endpos,base,first,zero) refuse()
+# First pass over the indicated slice. Accumulator entering each iteration
+# is bounded by 309 * 1047552. A bad new word always selects refuse().
+block scan(sm:readbuf,sr:readbuf,sb:readbuf,sw:readbuf,so:mutbuf,sfirst:usize,send:usize,sbase:usize,si:usize,sum:u64)
+  step:usize = const 8
+  lengths:usize = const 24
+  second:usize = const 2480
+  bit:usize = int.mul.wrap(si,step)
+  bit_b:usize = int.add.wrap(second,bit)
+  lenpos:usize = int.add.wrap(lengths,bit)
+  size:u64 = buffer.load.u64.le(sm,lenpos)
+  ma:u64 = buffer.load.u64.le(sb,bit)
+  mb:u64 = buffer.load.u64.le(sb,bit_b)
+  min:u64 = const 1
+  max:u64 = const 1047552
+  c0:bool = compare.le(min,size)
+  c1:bool = compare.le(size,max)
+  c2:bool = compare.le(ma,min)
+  c3:bool = compare.le(mb,min)
+  bits:u64 = int.add.wrap(ma,mb)
+  c4:bool = compare.le(min,bits)
+  c5:bool = bool.and(c0,c1)
+  c6:bool = bool.and(c2,c3)
+  c7:bool = bool.and(c4,c5)
+  row_ok:bool = bool.and(c6,c7)
+  inc:usize = const 1
+  next:usize = int.add.wrap(si,inc)
+  subtotal:u64 = int.add.wrap(sum,size)
+  branch row_ok scanned(sm,sr,sb,sw,so,sfirst,send,sbase,next,subtotal) refuse()
+block scanned(tm:readbuf,tr:readbuf,tb:readbuf,tw:readbuf,to:mutbuf,tfirst:usize,tend:usize,tbase:usize,ti:usize,total:u64)
+  more:bool = compare.lt(ti,tend)
+  branch more scan(tm,tr,tb,tw,to,tfirst,tend,tbase,ti,total) exact(tm,tr,tb,tw,to,tfirst,tend,tbase,total)
+block exact(xm:readbuf,xr:readbuf,xb:readbuf,xw:readbuf,xo:mutbuf,xfirst:usize,xend:usize,xbase:usize,expected:u64)
+  extent:usize = buffer.len(xr)
+  full:u64 = int.cast(extent) {"mode":"wrap"}
+  same:bool = compare.eq(expected,full)
+  branch same ready(xm,xr,xb,xw,xo,xfirst,xend,xbase) refuse()
+# From here at most 1047552 + 310 + 14 + 514 + 58 bytes can be written.
+block ready(rm:readbuf,rr:readbuf,rb:readbuf,rw:readbuf,ro:mutbuf,rfirst:usize,rend:usize,rbase:usize)
+  empty:usize = const 0
+  begins:bool = compare.eq(rfirst,empty)
+  branch begins header(rm,rr,rb,rw,ro,rend,rbase) emit(rm,rr,rb,rw,ro,rfirst,rend,rbase,empty,empty)
+block header(hm:readbuf,hr:readbuf,hb:readbuf,hw:readbuf,ho:mutbuf,hend:usize,hbase:usize)
+  # "{\"functi"
+  prefix0_off:usize = const 0
+  prefix0:u64 = const 7598807797348049531
+  _ = buffer.store.u64.le(ho,prefix0_off,prefix0)
+  # "o"
+  prefix8_off:usize = const 8
+  prefix8:u8 = const 111
+  _ = buffer.store(ho,prefix8_off,prefix8)
+  # "n"
+  prefix9_off:usize = const 9
+  prefix9:u8 = const 110
+  _ = buffer.store(ho,prefix9_off,prefix9)
+  # "s"
+  prefix10_off:usize = const 10
+  prefix10:u8 = const 115
+  _ = buffer.store(ho,prefix10_off,prefix10)
+  # "\""
+  prefix11_off:usize = const 11
+  prefix11:u8 = const 34
+  _ = buffer.store(ho,prefix11_off,prefix11)
+  # ":"
+  prefix12_off:usize = const 12
+  prefix12:u8 = const 58
+  _ = buffer.store(ho,prefix12_off,prefix12)
+  # "["
+  prefix13_off:usize = const 13
+  prefix13:u8 = const 91
+  _ = buffer.store(ho,prefix13_off,prefix13)
+  hzero:usize = const 0
+  hsize:usize = const 14
+  jump emit(hm,hr,hb,hw,ho,hzero,hend,hbase,hzero,hsize)
+# Second pass: source cursor always advances by the original record length.
+# The first record is present in both pages. Every later kept record gets
+# one comma, even if it begins a new shard after a completely skipped one.
+block emit(em:readbuf,er:readbuf,eb:readbuf,ew:readbuf,eo:mutbuf,ei:usize,eend:usize,ebase:usize,src:usize,dst:usize)
+  width:usize = const 8
+  begin:usize = const 24
+  offset:usize = int.mul.wrap(ei,width)
+  maskpos:usize = int.add.wrap(ebase,offset)
+  entrypos:usize = int.add.wrap(begin,offset)
+  flag:u64 = buffer.load.u64.le(eb,maskpos)
+  span:u64 = buffer.load.u64.le(em,entrypos)
+  length:usize = int.cast(span) {"mode":"wrap"}
+  yes:u64 = const 1
+  keep:bool = compare.eq(flag,yes)
+  ezero:usize = const 0
+  data:usize = select(keep,length,ezero)
+  prior:bool = compare.lt(ezero,ei)
+  sep:bool = bool.and(keep,prior)
+  eone:usize = const 1
+  ei2:usize = int.add.wrap(ei,eone)
+  src2:usize = int.add.wrap(src,length)
+  branch sep comma(em,er,eb,ew,eo,ei2,eend,ebase,src,src2,dst,data) transfer(em,er,eb,ew,eo,ei2,eend,ebase,src,src2,dst,data)
+block comma(cm:readbuf,cr:readbuf,cb:readbuf,cw:readbuf,co:mutbuf,ci:usize,cend:usize,cbase:usize,cs:usize,cs2:usize,cd:usize,cl:usize)
+  delimiter:u8 = const 44
+  _ = buffer.store(co,cd,delimiter)
+  add:usize = const 1
+  cd2:usize = int.add.wrap(cd,add)
+  jump transfer(cm,cr,cb,cw,co,ci,cend,cbase,cs,cs2,cd2,cl)
+block transfer(mm:readbuf,mr:readbuf,mbits:readbuf,mw:readbuf,mo:mutbuf,mi:usize,mend:usize,mbase:usize,ms:usize,ms2:usize,md:usize,mlen:usize)
+  _ = buffer.copy_range(mo,mr,md,ms,mlen)
+  md2:usize = int.add.wrap(md,mlen)
+  again:bool = compare.lt(mi,mend)
+  branch again emit(mm,mr,mbits,mw,mo,mi,mend,mbase,ms2,md2) done(mo,mw,mend,mbase,md2)
+block done(do:mutbuf,dw:readbuf,dend:usize,dbase:usize,bytes:usize)
+  all_rows:usize = const 310
+  last:bool = compare.eq(dend,all_rows)
+  branch last trailer(do,dw,dbase,bytes) finish(bytes)
+block trailer(fo:mutbuf,fw:readbuf,fbase:usize,fd:usize)
+  last_comma:u8 = const 44
+  _ = buffer.store(fo,fd,last_comma)
+  plus:usize = const 1
+  after:usize = int.add.wrap(fd,plus)
+  fzero:usize = const 0
+  has_a:bool = compare.eq(fbase,fzero)
+  a_size:usize = const 514
+  b_size:usize = const 448
+  witness_off:usize = select(has_a,fzero,a_size)
+  witness_len:usize = select(has_a,a_size,b_size)
+  _ = buffer.copy_range(fo,fw,after,witness_off,witness_len)
+  pos:usize = int.add.wrap(after,witness_len)
+  # "],\"modul"
+  suffix0_off:usize = const 0
+  suffix0_pos:usize = int.add.wrap(pos,suffix0_off)
+  suffix0:u64 = const 7815263158106467421
+  _ = buffer.store.u64.le(fo,suffix0_pos,suffix0)
+  # "e\":\"full"
+  suffix8_off:usize = const 8
+  suffix8_pos:usize = int.add.wrap(pos,suffix8_off)
+  suffix8:u64 = const 7812748535102317157
+  _ = buffer.store.u64.le(fo,suffix8_pos,suffix8)
+  # "_handoff"
+  suffix16_off:usize = const 16
+  suffix16_pos:usize = int.add.wrap(pos,suffix16_off)
+  suffix16:u64 = const 7378707516632426591
+  _ = buffer.store.u64.le(fo,suffix16_pos,suffix16)
+  # "\",\"schem"
+  suffix24_off:usize = const 24
+  suffix24_pos:usize = int.add.wrap(pos,suffix24_off)
+  suffix24:u64 = const 7882821499124591650
+  _ = buffer.store.u64.le(fo,suffix24_pos,suffix24)
+  # "a\":\"hept"
+  suffix32_off:usize = const 32
+  suffix32_pos:usize = int.add.wrap(pos,suffix32_off)
+  suffix32:u64 = const 8390317603716473441
+  _ = buffer.store.u64.le(fo,suffix32_pos,suffix32)
+  # "a.hia.pr"
+  suffix40_off:usize = const 40
+  suffix40_pos:usize = int.add.wrap(pos,suffix40_off)
+  suffix40:u64 = const 8246141913630518881
+  _ = buffer.store.u64.le(fo,suffix40_pos,suffix40)
+  # "ogram.v9"
+  suffix48_off:usize = const 48
+  suffix48_pos:usize = int.add.wrap(pos,suffix48_off)
+  suffix48:u64 = const 4140547954734950255
+  _ = buffer.store.u64.le(fo,suffix48_pos,suffix48)
+  # "\""
+  suffix56_off:usize = const 56
+  suffix56_pos:usize = int.add.wrap(pos,suffix56_off)
+  suffix56:u8 = const 34
+  _ = buffer.store(fo,suffix56_pos,suffix56)
+  # "}"
+  suffix57_off:usize = const 57
+  suffix57_pos:usize = int.add.wrap(pos,suffix57_off)
+  suffix57:u8 = const 125
+  _ = buffer.store(fo,suffix57_pos,suffix57)
+  close_size:usize = const 58
+  final:usize = int.add.wrap(pos,close_size)
+  jump finish(final)
+block finish(used:usize)
+  result:u32 = int.cast(used) {"mode":"wrap"}
+  ret(result)
+end
