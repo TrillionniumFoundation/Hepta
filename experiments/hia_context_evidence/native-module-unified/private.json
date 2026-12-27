@@ -1,0 +1,64 @@
+{
+  "abi": {
+    "claims": {
+      "backend_refinement_proven": false,
+      "binary_abi_observed": true,
+      "native_execution_proven": false,
+      "whole_language_memory_safety_proven": false
+    },
+    "dynamic_exports": [
+      "source_pair"
+    ],
+    "format": "ELF64",
+    "kind": "ET_DYN",
+    "machine": 62,
+    "schema": "hepta.elf-shared-abi.v1",
+    "source_exports_rechecked": true,
+    "unresolved_imports": [
+      "abort",
+      "calloc",
+      "free",
+      "memcpy",
+      "memset"
+    ]
+  },
+  "core": "9976d4461ac8bdac24f807a9dbef20498d8de08f8b9f635fdf0bbec8b5388996",
+  "export_list": "{ global: source_pair; local: *; };\n",
+  "flags": [
+    "-m",
+    "elf_x86_64",
+    "-shared",
+    "-z",
+    "defs",
+    "-z",
+    "noexecstack",
+    "-z",
+    "relro",
+    "-z",
+    "now",
+    "--build-id=none",
+    "--hash-style=both",
+    "--version-script=visible.list",
+    "program.o",
+    "-lc",
+    "-o",
+    "private.so"
+  ],
+  "identical_code": {
+    ".plt": {
+      "address": 4096,
+      "length": 96,
+      "sha256": "8c8ba17c9dff3559d81fd9c971b95bbff886f7ade77952cdb72aaa24f5879afc"
+    },
+    ".text": {
+      "address": 4192,
+      "length": 1374429,
+      "sha256": "1d3c65d31e12bf2b2095978cacd6c5f7b03125101ffe996c3c956fdec084ac02"
+    }
+  },
+  "image_bytes": 1395880,
+  "image_sha256": "265bf7cbd4cab32a56dd7b20363da7d9d97c06dabec6592b3bbe191f5f71d6d4",
+  "ld_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+  "object": "dadbde9cf80100c1e3a1cdd73cc19e7a422b87da2c97fcbb831edaf095672976",
+  "reference": "bec2b8512e7d8d34042b5d8849daeda03de1dcfe65c14d6d3e5aa0714a9a62f2"
+}

@@ -348,3 +348,13 @@ count physical devices or show phone, local network or peer discovery support.
   existing Safe Core verifier and a separate model of stack and caller memory.
 - [Specialization](v5-specialized) compares source-level algorithm changes
   against matching Rust and C++ implementations, including an effect mismatch.
+
+## Corrected pairing and component checks
+
+- [Source pair](pair-gate) reproduces an omitted tool in the previous support
+  manifest and rechecks both identities with the revised Runtime checker.
+- [One controller](native-module-unified) joins parsing, complete Core
+  admission and emission for a restricted two-module scalar language.
+- [Aligned entries](v5-alignment) keeps default rejection while testing an
+  explicit layout. [Two borrows](v5-interference) composes fixed machine traces.
+- [WSP comparison](v5-wsp-timing) retains all block timings for five implementations.
