@@ -13,10 +13,18 @@ import struct
 
 MAX_OBJECT_BYTES = 65536
 MAX_TEXT_BYTES = 4096
+# Only these targets are registered for the existing Agent proof profile.
 TARGETS = {
     "arm64-apple-macos13": "MACHO64",
     "aarch64-linux-android": "ELF64",
 }
+# Independent consumer constants. Never import the producer platform table.
+_APPLE = {
+    "arm64-apple-macos13": (1, 13 << 16),
+    "arm64-apple-ios16": (2, 16 << 16),
+    "arm64-apple-ios16-simulator": (7, 16 << 16),
+}
+SUPPLIED_TARGETS = {**TARGETS, **{name: "MACHO64" for name in _APPLE}}
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,191}\Z")
 
 
@@ -61,7 +69,7 @@ class BoundArm64Object:
     binding: dict
 
 
-def _macho(data, export):
+def _macho(data, export, target):
     require(_unpack(data, "<8I", 0) == (0xfeedfacf, 0x0100000c, 0, 1, 4, 280, 0, 0),
             "only the closed ARM64 MH_OBJECT header is supported")
     segment = _unpack(data, "<II16sQQQQiiII", 32)
@@ -75,8 +83,9 @@ def _macho(data, export):
     require(section == (b"__text" + bytes(10), b"__TEXT" + bytes(10), 0, text_size,
         text_offset, 4, relocation_offset, 0, 0x80000400, 0, 0, 0),
         "Mach-O text flags, alignment, reserved fields or relocations differ")
-    require(_unpack(data, "<6I", 184) == (0x32, 24, 1, 13 << 16, 0, 0),
-            "only the explicit macOS 13 build-version command is supported")
+    ident, minimum = _APPLE[target]
+    require(_unpack(data, "<6I", 184) == (0x32, 24, ident, minimum, 0, 0),
+            "Mach-O build-version command differs from the requested target")
     symbols = _unpack(data, "<6I", 208)
     require(symbols[:2] == (2, 24) and symbols[3] == 1,
             "one complete external definition is required")
@@ -154,14 +163,23 @@ def _elf(data, export):
 
 
 def bind_arm64_scalar_object(data, export, target):
-    """Consume actual supplied bytes, never a producer's object description."""
+    """Keep the original Agent and producer admission domain unchanged."""
+    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
+    return bind_supplied_arm64_scalar_object(data, export, target)
+
+
+def bind_supplied_arm64_scalar_object(data, export, target):
+    """Bind explicit standalone inputs including iOS device and Simulator."""
     require(type(data) is bytes and 0 < len(data) <= MAX_OBJECT_BYTES,
             "object must be immutable bytes within the 64 KiB limit")
     require(type(export) is str and _NAME.fullmatch(export) is not None,
             "one bounded ordinary C export is required")
-    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
-    text, binding = (_macho(data, export) if target == "arm64-apple-macos13" else _elf(data, export))
-    binding.update(target=target, object_format=TARGETS[target], entry_symbol=export,
+    require(type(target) is str and target in SUPPLIED_TARGETS, "unknown ARM64 object target")
+    text, binding = (_macho(data, export, target) if target in _APPLE else _elf(data, export))
+    if target not in TARGETS:
+        ident, minimum = _APPLE[target]
+        binding.update(apple_platform=ident, apple_minimum_os=minimum, standalone_only=True)
+    binding.update(target=target, object_format=SUPPLIED_TARGETS[target], entry_symbol=export,
                    object_sha256=sha256(data).hexdigest(), object_bytes=len(data),
                    text_sha256=sha256(text).hexdigest(), entry_offset=0,
                    imports=[], relocations=[], supplied_object_consumed=True,

@@ -105,22 +105,24 @@ linker to reject each swapped Apple platform. It also checks the Android
 shared object's exported text, nonexecuting stack declaration and 16 KiB
 load alignment. These libraries are disposable test outputs.
 
-To validate the two currently supported narrow ARM object formats with the
+To validate the supplied ARM scalar objects with the
 existing independent [bounded SMT checker](HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md),
-use the original ZIP from the first command.
+use the optional v2 ZIP. Extract it into a new directory.
 
 ```sh
 python -m pip install z3-solver==4.15.4.0
-for target in arm64-apple-macos13 aarch64-linux-android
+python -m zipfile -e "$work/paired.zip" "$work/paired"
+for target in arm64-apple-macos13 aarch64-linux-android arm64-apple-ios16 arm64-apple-ios16-simulator
 do
   python -B tools/check_hia_arm64_scalar_object.py \
-    --source "$work/objects/program.core.hepta" --target "$target" \
-    --object "$work/objects/$target.o" --output "$work/check-$target"
+    --source "$work/paired/program.core.hepta" --target "$target" \
+    --object "$work/paired/$target.o" --output "$work/check-$target"
 done
 ```
 
-The SMT checker retains its two-target admission policy. It issues no iOS
-certificate. Device acceptance still requires the actual platform toolchain,
+The standalone checker can verify each supplied object under its scalar
+model. The Agent proof profile retains its two-target policy. Device
+acceptance still requires the actual platform toolchain,
 application packaging and signing, platform-specific bindings, installation,
 observed calls, restart, upgrade and rollback. LAN clients also require a
 transport, authenticated peer identities and explicit device permissions.

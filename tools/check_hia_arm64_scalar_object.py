@@ -25,7 +25,7 @@ if __package__ in {None, ""}:
 
 from hepta import clang_capture
 from hepta import hia_arm64_object_validation as validator_module
-from hepta.hia_arm64_object_format import MAX_OBJECT_BYTES, TARGETS
+from hepta.hia_arm64_object_format import MAX_OBJECT_BYTES, SUPPLIED_TARGETS
 from hepta.hia_arm64_object_validation import (
     Budget, MAX_CORE_BYTES, SCHEMA, ValidationDeadline, _save, _validate, capture_regular,
 )
@@ -139,7 +139,7 @@ def check(source, object_path, output, *, target, timeout_ms=15000, expected_sha
     _save(result_path, record)
     try:
         budget.check()
-        if type(target) is not str or target not in TARGETS:
+        if type(target) is not str or target not in SUPPLIED_TARGETS:
             raise ValueError("one exact supported ARM64 object target is required")
         pins = {} if expected_sha256 is None else expected_sha256
         if (type(pins) is not dict or set(pins) - {"source", "object"}
@@ -248,7 +248,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True)
     parser.add_argument("--object", dest="object_path", required=True)
-    parser.add_argument("--target", choices=tuple(TARGETS), required=True)
+    parser.add_argument("--target", choices=tuple(SUPPLIED_TARGETS), required=True)
     parser.add_argument("--output", required=True, help="new evidence directory under an existing parent")
     parser.add_argument("--timeout-ms", type=int, default=15000)
     parser.add_argument("--source-sha256")
