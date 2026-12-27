@@ -107,7 +107,9 @@ def _fixture(folder, *, now=100.0):
     # Production current_sources() binds the complete generated source domain.
     obj = _object()
     from hepta.hia_core_upgrade import migration_declaration
+    from hepta.hia_optimization import optimization_entrypoints
     migration_declaration()
+    optimization_entrypoints()
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)
