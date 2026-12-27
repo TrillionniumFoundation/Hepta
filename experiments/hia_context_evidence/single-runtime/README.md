@@ -37,3 +37,5 @@ python3 -I -B "$FRESH/wide.py" --help
 ```
 
 真机复验需操作者提供已有的私有 unified 安装、完整 Git 树、固定版本的开发二进制、原始 M3 报告和本机回环测试环境。每次新建 trial，禁止复用旧目录。extract.py 仅汇总已停止的轮次。另用 count.py 对相应私有 single-N 目录分别选择 resume、cancel-old、cancel --owner-evidence、abrupt-16 或 abrupt-32。原始操作键与主机配置均不在仓库。
+
+[同参并发与去重](DEDUP.md) 另列第 13 轮。两台主机最初分别发送 16 个相同参数的请求，检查已受理后、中断恢复后和完成后的行为。这两轮与上表的不同参数实验分别计数。

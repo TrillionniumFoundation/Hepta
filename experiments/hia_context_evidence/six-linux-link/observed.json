@@ -1,0 +1,1217 @@
+{
+  "archives": {
+    "6": "dd53a340bd6d4a4bedbc9639fcb6210c8b33e4e23002b41b43fa9d591d288820",
+    "7": "5cae8a11b3008d9e49522c40b817616fe76ae94f1233dac6d426e3de2c504939"
+  },
+  "builds_per_target": 2,
+  "checker_sha256": {
+    "layout.py": "a95016983ec0b3c35b37d1f464711c6a6f40c77c4da7070943aab97c9a6de7a2",
+    "machine.py": "364628e20d9f8081a36c92e084189b00e68fb81e62a56d44796f5dc96b09858f",
+    "probe.py": "e0f3673563fae7c058b1d44e8cd887d80568caac1083fdc186e40f5d8d168b3f",
+    "verify.py": "a9eec60f24e5ded8c05b7c183f624aa26980ad07d752e92c873e8c5b7a69d1b6"
+  },
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "emulation": false,
+  "files": 4608,
+  "hepta": "3a3ccca949ca6e4bf3a42240af62d63968a984bb",
+  "link_flags": [
+    "-shared",
+    "-Bsymbolic-functions",
+    "-z",
+    "noexecstack",
+    "-z",
+    "now",
+    "-z",
+    "relro",
+    "--hash-style=both",
+    "-soname",
+    "libweighted.so",
+    "-o",
+    "libweighted.so",
+    "weighted.o",
+    "probe.o"
+  ],
+  "linker": "LLD 20.1.8",
+  "linux_loader": false,
+  "llvm": [
+    19,
+    1,
+    7
+  ],
+  "object_execution": false,
+  "prior_sha256": "e58c21f868e8eb0c5d6955b649ce45f51bb80fb67cd0cdbc95ff918f96b6c0c8",
+  "pyelftools": "0.32",
+  "schema": "weighted-linux-linked.v1",
+  "solvers": {
+    "cvc5": "1.3.1",
+    "z3": "4.15.4"
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "targets": {
+    "aarch64-unknown-linux-gnu": {
+      "abi": "AAPCS64",
+      "abort_patch_at": 216,
+      "controls": {
+        "abort_branch": "resolved text",
+        "caller_branch": "resolved text",
+        "machine": "ELF identity",
+        "no_execute": "load permissions",
+        "no_undefined": "abort unresolved",
+        "relro_extent": "RELRO coverage",
+        "slot_addend": "JUMP_SLOT",
+        "slot_decode": "A64 abort slot",
+        "slot_destination": "JUMP_SLOT",
+        "slot_symbol": "JUMP_SLOT",
+        "wrapper_branch": "resolved text",
+        "wrong_probe_architecture": "link refused"
+      },
+      "disassembly": {
+        "0": "stp x29, x30, [sp, #-16]!",
+        "4": "mov x29, sp",
+        "8": "sub sp, sp, #144",
+        "12": "ldr x12, [sp]",
+        "16": "sub x16, x29, #8",
+        "20": "str x1, [x16]",
+        "24": "ldr x9, [x0]",
+        "28": "sub x16, x29, #16",
+        "32": "str x9, [x16]",
+        "36": "add x16, x0, #8",
+        "40": "ldr x9, [x16]",
+        "44": "sub x16, x29, #24",
+        "48": "str x9, [x16]",
+        "52": "add x16, x0, #16",
+        "56": "ldr x9, [x16]",
+        "60": "sub x16, x29, #32",
+        "64": "str x9, [x16]",
+        "68": "add x16, x0, #24",
+        "72": "ldr x9, [x16]",
+        "76": "sub x16, x29, #40",
+        "80": "str x9, [x16]",
+        "84": "b #4",
+        "88": "sub x16, x29, #16",
+        "92": "ldr x9, [x16]",
+        "96": "sub x16, x29, #24",
+        "100": "ldr x10, [x16]",
+        "104": "smulh x14, x9, x10",
+        "108": "mul x9, x9, x10",
+        "112": "asr x15, x9, #63",
+        "116": "cmp x14, x15",
+        "120": "sub x16, x29, #48",
+        "124": "str x9, [x16]",
+        "128": "sub x16, x29, #48",
+        "132": "ldr x9, [x16]",
+        "136": "sub x16, x29, #32",
+        "140": "ldr x10, [x16]",
+        "144": "adds x9, x9, x10",
+        "148": "sub x16, x29, #56",
+        "152": "str x9, [x16]",
+        "156": "sub x16, x29, #56",
+        "160": "ldr x9, [x16]",
+        "164": "sub x16, x29, #40",
+        "168": "ldr x10, [x16]",
+        "172": "subs x9, x9, x10",
+        "176": "sub x16, x29, #64",
+        "180": "str x9, [x16]",
+        "184": "sub x16, x29, #8",
+        "188": "ldr x11, [x16]",
+        "192": "sub x16, x29, #64",
+        "196": "ldr x9, [x16]",
+        "200": "str x9, [x11]",
+        "204": "mov sp, x29",
+        "208": "ldp x29, x30, [sp], #16",
+        "212": "ret",
+        "216": "bl #184",
+        "220": "mov x9, x0",
+        "224": "brk #0",
+        "228": "stp x29, x30, [sp, #-16]!",
+        "232": "mov x29, sp",
+        "236": "sub sp, sp, #48",
+        "240": "ldr x12, [sp]",
+        "244": "mov x9, x0",
+        "248": "sub x16, x29, #48",
+        "252": "str x9, [x16]",
+        "256": "mov x9, x1",
+        "260": "sub x16, x29, #40",
+        "264": "str x9, [x16]",
+        "268": "mov x9, x2",
+        "272": "sub x16, x29, #32",
+        "276": "str x9, [x16]",
+        "280": "mov x9, x3",
+        "284": "sub x16, x29, #24",
+        "288": "str x9, [x16]",
+        "292": "sub x16, x29, #48",
+        "296": "add x0, x16, #0",
+        "300": "sub x16, x29, #8",
+        "304": "add x1, x16, #0",
+        "308": "bl #-308",
+        "312": "mov x9, x0",
+        "316": "sub x16, x29, #8",
+        "320": "ldr x0, [x16]",
+        "324": "mov sp, x29",
+        "328": "ldp x29, x30, [sp], #16",
+        "332": "ret",
+        "336": "stp x29, x30, [sp, #-16]!",
+        "340": "mov x29, sp",
+        "344": "bl #-116",
+        "348": "ldp x29, x30, [sp], #16",
+        "352": "ret"
+      },
+      "linked": {
+        "abort_plt": 66640,
+        "abort_slot": 132440,
+        "bind_now": true,
+        "bytes": 2840,
+        "dynamic_relocations": [
+          "abort:JUMP_SLOT"
+        ],
+        "exports": {
+          "hia_probe": 66576,
+          "weighted": 66468
+        },
+        "hidden_body": 66240,
+        "imports": [
+          "abort"
+        ],
+        "input_relocations": [
+          {
+            "addend": 0,
+            "relocation": "R_AARCH64_CALL26",
+            "site": 66456,
+            "symbol": "abort",
+            "target": 66640
+          },
+          {
+            "addend": 0,
+            "relocation": "R_AARCH64_CALL26",
+            "site": 66548,
+            "symbol": "__hia_aarch64_fn_0",
+            "target": 66240
+          },
+          {
+            "addend": 0,
+            "relocation": "R_AARCH64_CALL26",
+            "site": 66584,
+            "symbol": "weighted",
+            "target": 66468
+          }
+        ],
+        "linked_hia_sha256": "ab42a49cabaeb5f1b35fdc9736f15aeafe26acecc415e6eacd6babede84296cc",
+        "load_flags": [
+          "R",
+          "RX",
+          "RW"
+        ],
+        "needed": [],
+        "padding_bytes": 0,
+        "page_alignment": 65536,
+        "probe_sha256": "7a675c83f0a6ee536bc23c4b498eeb14b02210b0f0c791d8063e0fa41fe9813e",
+        "relro_covers_rw": true,
+        "sha256": "545b8c2d3bcd0d79e93f1f1a6bd838b93d1c7281131d53ba70977b3d801badd7",
+        "text_sha256": "f7cb6779cfd485173a5eda88a37a43e4abee8fd891f16a3da763ca56fae62733"
+      },
+      "object_sha256": "095fb89cdb5e3a2cc64bb4c77676778d6d25f91aae6f79c5004f114c02ff341e",
+      "object_text_sha256": "803452fa3491174ff666f2c6a77d1a753d38cabd15d45a8311dcc70c15b4f366",
+      "prior_resolved_sha256": "b424b1d7e193e1dc5c8c8b052d542f6447304a87562cfc09948af23868099787",
+      "probe_ir_sha256": "d621b8a4dd111d975ffc962aa464c6e024bbea8f70c9f9f1f98bcdd6cd2aec5d",
+      "proof": {
+        "controls": {
+          "insufficient_stack": {
+            "cvc5": "sat",
+            "smt2_sha256": "de9e7d37b8aa4ba00d7b37d10f7fdd7416238152f97b763043d41f0d2c72b67e",
+            "z3": "sat"
+          },
+          "probe_bad_return": {
+            "cvc5": "sat",
+            "smt2_sha256": "a0ee467b479edb869f0d0d86732cfe69ba839a92c447a170df0903214cb56539",
+            "z3": "sat"
+          },
+          "reachable_abort": "refused",
+          "saved_register": {
+            "cvc5": "sat",
+            "smt2_sha256": "b3e6045a0446eb4dff713a8506290350210995ffbe5aea5905bc3290ef252645",
+            "z3": "sat"
+          },
+          "wrong_arithmetic": {
+            "cvc5": "sat",
+            "smt2_sha256": "26f5d8439d0da8afa135a93d772e433c2f766e691bdb8e6b0fa8323e638abcf6",
+            "z3": "sat"
+          },
+          "wrong_input": {
+            "cvc5": "sat",
+            "smt2_sha256": "a410777cadd10aa93ef9feffa4425d08a7757c38d24b95e2f20373a959711d17",
+            "z3": "sat"
+          }
+        },
+        "entries": {
+          "formula": {
+            "cvc5": "unsat",
+            "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+            "z3": "unsat"
+          },
+          "hia_probe": {
+            "obligations": {
+              "alignment": {
+                "cvc5": "unsat",
+                "smt2_sha256": "2b81a7e44ef6419129876710a2e002e5dac8f3890dea2202501c3b589a2185cd",
+                "z3": "unsat"
+              },
+              "contract": {
+                "cvc5": "sat",
+                "smt2_sha256": "d3f054d8acc51390954508554bc1733366d347e2d292a4bed547d3e6ddcdad4f",
+                "z3": "sat"
+              },
+              "control": {
+                "cvc5": "unsat",
+                "smt2_sha256": "50d0afd538927e77e59d8801e7c52dcb3fdb8c37cc0f96227b14fe2c028158dc",
+                "z3": "unsat"
+              },
+              "params": {
+                "cvc5": "unsat",
+                "smt2_sha256": "b4a34420867ac664315ba8e65e997e1fc536a9ae455de3e284d41c646b3a5f6d",
+                "z3": "unsat"
+              },
+              "preserved": {
+                "cvc5": "unsat",
+                "smt2_sha256": "2978b4af1bee230ab1808647424e1eeba9746b882ef6f4c41f5cc76192e2e90d",
+                "z3": "unsat"
+              },
+              "result": {
+                "cvc5": "unsat",
+                "smt2_sha256": "1195f23755b3c3343e3f1d4a132bd8ca1db6a8a4409516ff82a20692b3fd3f44",
+                "z3": "unsat"
+              },
+              "stack": {
+                "cvc5": "unsat",
+                "smt2_sha256": "d27d1c2d022ddecc31e6c67ed784a5dc5ba408742e0af225b47be5957bb09d06",
+                "z3": "unsat"
+              }
+            },
+            "trace": {
+              "active_stack_bytes": 240,
+              "alignment_checks": 131,
+              "argument_slots": [
+                -80,
+                -72,
+                -64,
+                -56
+              ],
+              "callee_preserved": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29
+              ],
+              "caller_frame_transfers": [
+                [
+                  "R",
+                  -80
+                ],
+                [
+                  "R",
+                  -72
+                ],
+                [
+                  "R",
+                  -64
+                ],
+                [
+                  "R",
+                  -56
+                ],
+                [
+                  "W",
+                  -40
+                ]
+              ],
+              "decoded": 89,
+              "entry_sp_mod16": 0,
+              "flag_consumers": [],
+              "flag_writers": [
+                116,
+                144,
+                172
+              ],
+              "initial_stack_probes": [
+                [
+                  240,
+                  -80
+                ],
+                [
+                  12,
+                  -240
+                ]
+              ],
+              "nested_calls": [
+                [
+                  344,
+                  228,
+                  348
+                ],
+                [
+                  308,
+                  0,
+                  312
+                ]
+              ],
+              "result_slot": -40,
+              "sp_after_ret_delta": 0,
+              "stack_accesses": 40,
+              "stack_word_operations": {
+                "R": 21,
+                "W": 19
+              },
+              "unreachable": [
+                216,
+                220,
+                224
+              ],
+              "visited": 86,
+              "visited_offsets": [
+                336,
+                340,
+                344,
+                228,
+                232,
+                236,
+                240,
+                244,
+                248,
+                252,
+                256,
+                260,
+                264,
+                268,
+                272,
+                276,
+                280,
+                284,
+                288,
+                292,
+                296,
+                300,
+                304,
+                308,
+                0,
+                4,
+                8,
+                12,
+                16,
+                20,
+                24,
+                28,
+                32,
+                36,
+                40,
+                44,
+                48,
+                52,
+                56,
+                60,
+                64,
+                68,
+                72,
+                76,
+                80,
+                84,
+                88,
+                92,
+                96,
+                100,
+                104,
+                108,
+                112,
+                116,
+                120,
+                124,
+                128,
+                132,
+                136,
+                140,
+                144,
+                148,
+                152,
+                156,
+                160,
+                164,
+                168,
+                172,
+                176,
+                180,
+                184,
+                188,
+                192,
+                196,
+                200,
+                204,
+                208,
+                212,
+                312,
+                316,
+                320,
+                324,
+                328,
+                332,
+                348,
+                352
+              ]
+            }
+          },
+          "weighted": {
+            "obligations": {
+              "alignment": {
+                "cvc5": "unsat",
+                "smt2_sha256": "c2869ef2d4690d5cde25a57dff8e5228b87803bb7272c2c14fe336cd489710db",
+                "z3": "unsat"
+              },
+              "contract": {
+                "cvc5": "sat",
+                "smt2_sha256": "ceebed1df5162a9b7b2d513a689512f07649aec7a0f39a34eba8ce16195ebb4d",
+                "z3": "sat"
+              },
+              "control": {
+                "cvc5": "unsat",
+                "smt2_sha256": "71abb7270c4607ed1c4939be34f3de3b4ec7e9c557a981398f99017a6ed4cb1b",
+                "z3": "unsat"
+              },
+              "params": {
+                "cvc5": "unsat",
+                "smt2_sha256": "58b76aef867ad701d689e6fc077252d90c9321fc0d5b17bab98bd1e734912787",
+                "z3": "unsat"
+              },
+              "preserved": {
+                "cvc5": "unsat",
+                "smt2_sha256": "69cb1db7ee6a51a71205077125831a81a5e60a393ed8dde634ce4054d1dc6d46",
+                "z3": "unsat"
+              },
+              "result": {
+                "cvc5": "unsat",
+                "smt2_sha256": "ae6f6b3001b24b3d790835dfe18650ce54b8f129333983d7d84e202b2f49fa81",
+                "z3": "unsat"
+              },
+              "stack": {
+                "cvc5": "unsat",
+                "smt2_sha256": "bc5ebff36269d26f14407a2f666d0c59782641efe8c4e7be98d61c79ba67bf8c",
+                "z3": "unsat"
+              }
+            },
+            "trace": {
+              "active_stack_bytes": 224,
+              "alignment_checks": 120,
+              "argument_slots": [
+                -64,
+                -56,
+                -48,
+                -40
+              ],
+              "callee_preserved": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29
+              ],
+              "caller_frame_transfers": [
+                [
+                  "R",
+                  -64
+                ],
+                [
+                  "R",
+                  -56
+                ],
+                [
+                  "R",
+                  -48
+                ],
+                [
+                  "R",
+                  -40
+                ],
+                [
+                  "W",
+                  -24
+                ]
+              ],
+              "decoded": 89,
+              "entry_sp_mod16": 0,
+              "flag_consumers": [],
+              "flag_writers": [
+                116,
+                144,
+                172
+              ],
+              "initial_stack_probes": [
+                [
+                  240,
+                  -64
+                ],
+                [
+                  12,
+                  -224
+                ]
+              ],
+              "nested_calls": [
+                [
+                  308,
+                  0,
+                  312
+                ]
+              ],
+              "result_slot": -24,
+              "sp_after_ret_delta": 0,
+              "stack_accesses": 36,
+              "stack_word_operations": {
+                "R": 19,
+                "W": 17
+              },
+              "unreachable": [
+                216,
+                220,
+                224,
+                336,
+                340,
+                344,
+                348,
+                352
+              ],
+              "visited": 81,
+              "visited_offsets": [
+                228,
+                232,
+                236,
+                240,
+                244,
+                248,
+                252,
+                256,
+                260,
+                264,
+                268,
+                272,
+                276,
+                280,
+                284,
+                288,
+                292,
+                296,
+                300,
+                304,
+                308,
+                0,
+                4,
+                8,
+                12,
+                16,
+                20,
+                24,
+                28,
+                32,
+                36,
+                40,
+                44,
+                48,
+                52,
+                56,
+                60,
+                64,
+                68,
+                72,
+                76,
+                80,
+                84,
+                88,
+                92,
+                96,
+                100,
+                104,
+                108,
+                112,
+                116,
+                120,
+                124,
+                128,
+                132,
+                136,
+                140,
+                144,
+                148,
+                152,
+                156,
+                160,
+                164,
+                168,
+                172,
+                176,
+                180,
+                184,
+                188,
+                192,
+                196,
+                200,
+                204,
+                208,
+                212,
+                312,
+                316,
+                320,
+                324,
+                328,
+                332
+              ]
+            }
+          }
+        }
+      }
+    },
+    "x86_64-unknown-linux-gnu": {
+      "abi": "SysV AMD64",
+      "abort_patch_at": 184,
+      "controls": {
+        "abort_branch": "resolved text",
+        "caller_branch": "resolved text",
+        "machine": "ELF identity",
+        "no_execute": "load permissions",
+        "no_undefined": "abort unresolved",
+        "relro_extent": "RELRO coverage",
+        "slot_addend": "JUMP_SLOT",
+        "slot_decode": "RIP-relative abort slot",
+        "slot_destination": "JUMP_SLOT",
+        "slot_symbol": "JUMP_SLOT",
+        "wrapper_branch": "resolved text",
+        "wrong_probe_architecture": "link refused"
+      },
+      "disassembly": {
+        "0": "pushq %rbp",
+        "1": "movq %rsp, %rbp",
+        "4": "subq $144, %rsp",
+        "11": "movq (%rsp), %r11",
+        "19": "movq %rsi, -8(%rbp)",
+        "26": "movq (%rdi), %rax",
+        "33": "movq %rax, -16(%rbp)",
+        "40": "movq 8(%rdi), %rax",
+        "47": "movq %rax, -24(%rbp)",
+        "54": "movq 16(%rdi), %rax",
+        "61": "movq %rax, -32(%rbp)",
+        "68": "movq 24(%rdi), %rax",
+        "75": "movq %rax, -40(%rbp)",
+        "82": "jmp 0",
+        "87": "movq -16(%rbp), %rax",
+        "94": "movq -24(%rbp), %rcx",
+        "101": "imulq %rcx, %rax",
+        "105": "movq %rax, -48(%rbp)",
+        "112": "movq -48(%rbp), %rax",
+        "119": "movq -32(%rbp), %rcx",
+        "126": "addq %rcx, %rax",
+        "129": "movq %rax, -56(%rbp)",
+        "136": "movq -56(%rbp), %rax",
+        "143": "movq -40(%rbp), %rcx",
+        "150": "subq %rcx, %rax",
+        "153": "movq %rax, -64(%rbp)",
+        "160": "movq -8(%rbp), %r10",
+        "167": "movq -64(%rbp), %rax",
+        "174": "movq %rax, (%r10)",
+        "181": "leave",
+        "182": "retq",
+        "183": "callq 132",
+        "188": "ud2",
+        "190": "pushq %rbp",
+        "191": "movq %rsp, %rbp",
+        "194": "subq $48, %rsp",
+        "201": "movq (%rsp), %r11",
+        "209": "movq %rdi, %rax",
+        "212": "movq %rax, -48(%rbp)",
+        "219": "movq %rsi, %rax",
+        "222": "movq %rax, -40(%rbp)",
+        "229": "movq %rdx, %rax",
+        "232": "movq %rax, -32(%rbp)",
+        "239": "movq %rcx, %rax",
+        "242": "movq %rax, -24(%rbp)",
+        "249": "leaq -48(%rbp), %rdi",
+        "256": "leaq -8(%rbp), %rsi",
+        "263": "callq -268",
+        "268": "movq -8(%rbp), %rax",
+        "275": "leave",
+        "276": "retq",
+        "277": "int3",
+        "278": "int3",
+        "279": "int3",
+        "280": "int3",
+        "281": "int3",
+        "282": "int3",
+        "283": "int3",
+        "284": "int3",
+        "285": "int3",
+        "286": "int3",
+        "287": "int3",
+        "288": "pushq %rbp",
+        "289": "movq %rsp, %rbp",
+        "292": "callq -107",
+        "297": "popq %rbp",
+        "298": "retq"
+      },
+      "linked": {
+        "abort_plt": 5120,
+        "abort_slot": 9480,
+        "bind_now": true,
+        "bytes": 2704,
+        "dynamic_relocations": [
+          "abort:JUMP_SLOT"
+        ],
+        "exports": {
+          "hia_probe": 5088,
+          "weighted": 4990
+        },
+        "hidden_body": 4800,
+        "imports": [
+          "abort"
+        ],
+        "input_relocations": [
+          {
+            "addend": -4,
+            "relocation": "R_X86_64_PLT32",
+            "site": 4983,
+            "symbol": "abort",
+            "target": 5120
+          },
+          {
+            "addend": -4,
+            "relocation": "R_X86_64_PLT32",
+            "site": 5063,
+            "symbol": "__hia_native_fn_0",
+            "target": 4800
+          },
+          {
+            "addend": -4,
+            "relocation": "R_X86_64_PLT32",
+            "site": 5092,
+            "symbol": "weighted",
+            "target": 4990
+          }
+        ],
+        "linked_hia_sha256": "72ada77bb71659c599f66db794c19c3a8c5ab7708876696f4bfbefb2a272e739",
+        "load_flags": [
+          "R",
+          "RX",
+          "RW"
+        ],
+        "needed": [],
+        "padding_bytes": 11,
+        "page_alignment": 4096,
+        "probe_sha256": "2fc3debfa980d21f9928007513436389ea005be39339b3d5fa700e2ebb225365",
+        "relro_covers_rw": true,
+        "sha256": "2690b30095d21088f58375fd9ae24083ff679b6ef1ece35f85196cde8c9e2cfe",
+        "text_sha256": "ce2a4cba65b68c17769832aa620a0298ab9ba3aa490d3a92b9f8b751f3b84a2e"
+      },
+      "object_sha256": "33633e17df5689d8999dfd7551f2305e5c3c0a7bf2cd234d9b962a4e68d3d4ed",
+      "object_text_sha256": "38c235eb1b976de6826a22d7a9aa1a3d41ffef99ced5ed7b16439bfc650a3994",
+      "prior_resolved_sha256": "94db03cfe8b07d329ced3fc8c8bec80c0fb0a5c19742864c0f517b4f239fd3a5",
+      "probe_ir_sha256": "052a7f3b94cad8af7a0b7f853580b04b8e5f7a5c40e21a1680668af7948e2d78",
+      "proof": {
+        "controls": {
+          "insufficient_stack": {
+            "cvc5": "sat",
+            "smt2_sha256": "9d4a2c82f2912ab2b904c03c7d625335769c249b50e0aa798747ae93623f4339",
+            "z3": "sat"
+          },
+          "probe_bad_return": {
+            "cvc5": "sat",
+            "smt2_sha256": "01de7213cb4ea843f24cd78395a926b38462e2a9e861e73490c1c4aa9c45f14c",
+            "z3": "sat"
+          },
+          "reachable_abort": "refused",
+          "saved_register": {
+            "cvc5": "sat",
+            "smt2_sha256": "8a26093b180c3d7270ce63f9adacb146898552b680b711d5afe4408e591c2151",
+            "z3": "sat"
+          },
+          "wrong_arithmetic": {
+            "cvc5": "sat",
+            "smt2_sha256": "28370710d99813f6f042cf3b6654c36761d350225353e3d298b791634d38e97f",
+            "z3": "sat"
+          },
+          "wrong_input": {
+            "cvc5": "sat",
+            "smt2_sha256": "0b6690f27e8450488c7a798129d349a6ab51983e7ea60385054022cfe8db0b91",
+            "z3": "sat"
+          }
+        },
+        "entries": {
+          "formula": {
+            "cvc5": "unsat",
+            "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+            "z3": "unsat"
+          },
+          "hia_probe": {
+            "obligations": {
+              "alignment": {
+                "cvc5": "unsat",
+                "smt2_sha256": "5398139f15802c031fc5fad16d54c46dce253b36c00b877af5f19746bf190a53",
+                "z3": "unsat"
+              },
+              "contract": {
+                "cvc5": "sat",
+                "smt2_sha256": "2eee31ec4ccda416c32e43b0c39209ef7c473e824f9964199f211a6bac91290b",
+                "z3": "sat"
+              },
+              "control": {
+                "cvc5": "unsat",
+                "smt2_sha256": "df3674806778582dfa424c1a9573d82238042b49b2663701d2de3bc5b5ddc66b",
+                "z3": "unsat"
+              },
+              "params": {
+                "cvc5": "unsat",
+                "smt2_sha256": "aecd2baad0c5fd79564940153e93216156ba5d54d6e364b1056ac7422dc11514",
+                "z3": "unsat"
+              },
+              "preserved": {
+                "cvc5": "unsat",
+                "smt2_sha256": "6e5dd251beb5bd40cdcffad25aec5303305744f6c3e8bc6980a1abe23383cdd3",
+                "z3": "unsat"
+              },
+              "result": {
+                "cvc5": "unsat",
+                "smt2_sha256": "5ec200a1e9b16a8e700de3bf6d6c3bcf93b4d770bafb3f3a5628dd436ba456f0",
+                "z3": "unsat"
+              },
+              "stack": {
+                "cvc5": "unsat",
+                "smt2_sha256": "a453956df7ca6bc253042d98924cc5b033dc9e306eff344d42a45452c3498fe3",
+                "z3": "unsat"
+              }
+            },
+            "trace": {
+              "active_stack_bytes": 232,
+              "alignment_checks": 97,
+              "argument_slots": [
+                -72,
+                -64,
+                -56,
+                -48
+              ],
+              "callee_preserved": [
+                3,
+                5,
+                12,
+                13,
+                14,
+                15
+              ],
+              "caller_frame_transfers": [
+                [
+                  "R",
+                  -72
+                ],
+                [
+                  "R",
+                  -64
+                ],
+                [
+                  "R",
+                  -56
+                ],
+                [
+                  "R",
+                  -48
+                ],
+                [
+                  "W",
+                  -32
+                ]
+              ],
+              "decoded": 56,
+              "entry_sp_mod16": 8,
+              "flag_consumers": [],
+              "flag_writers": [
+                4,
+                101,
+                126,
+                150,
+                194
+              ],
+              "initial_stack_probes": [
+                [
+                  201,
+                  -72
+                ],
+                [
+                  11,
+                  -232
+                ]
+              ],
+              "nested_calls": [
+                [
+                  292,
+                  190,
+                  297
+                ],
+                [
+                  263,
+                  0,
+                  268
+                ]
+              ],
+              "result_slot": -32,
+              "sp_after_ret_delta": 8,
+              "stack_accesses": 39,
+              "stack_word_operations": {
+                "R": 21,
+                "W": 18
+              },
+              "unreachable": [
+                183,
+                188
+              ],
+              "visited": 54,
+              "visited_offsets": [
+                288,
+                289,
+                292,
+                190,
+                191,
+                194,
+                201,
+                209,
+                212,
+                219,
+                222,
+                229,
+                232,
+                239,
+                242,
+                249,
+                256,
+                263,
+                0,
+                1,
+                4,
+                11,
+                19,
+                26,
+                33,
+                40,
+                47,
+                54,
+                61,
+                68,
+                75,
+                82,
+                87,
+                94,
+                101,
+                105,
+                112,
+                119,
+                126,
+                129,
+                136,
+                143,
+                150,
+                153,
+                160,
+                167,
+                174,
+                181,
+                182,
+                268,
+                275,
+                276,
+                297,
+                298
+              ]
+            }
+          },
+          "weighted": {
+            "obligations": {
+              "alignment": {
+                "cvc5": "unsat",
+                "smt2_sha256": "1630c12c2f7894e09cce0ede8c71d6a37bc1e65cd7ca25aea0c7781860d7f3b5",
+                "z3": "unsat"
+              },
+              "contract": {
+                "cvc5": "sat",
+                "smt2_sha256": "2125bf61de1739452d48f8b3090a7c76fed52dd6145f2f1a0df5192b237d0dce",
+                "z3": "sat"
+              },
+              "control": {
+                "cvc5": "unsat",
+                "smt2_sha256": "3c73545849e89d70c551e36d7cd4c1b010b21ede647ba61414b5c9d07b9aad62",
+                "z3": "unsat"
+              },
+              "params": {
+                "cvc5": "unsat",
+                "smt2_sha256": "7d1027ce1bdff75bc0f19e51a4b6104c6b022093a3c9a7b5fdd61323e9d783d6",
+                "z3": "unsat"
+              },
+              "preserved": {
+                "cvc5": "unsat",
+                "smt2_sha256": "73c4e3b1db1883ef998c7e768f839439b4f2e2e072250cdb852a39322c1303dc",
+                "z3": "unsat"
+              },
+              "result": {
+                "cvc5": "unsat",
+                "smt2_sha256": "39e290f4ba839bf3bfa2cb66bb4dcbe3653f9495bba3b8ac450835a7056939b9",
+                "z3": "unsat"
+              },
+              "stack": {
+                "cvc5": "unsat",
+                "smt2_sha256": "0919bb1bb01c7aa5067f12b27fe5f9e30ae3d3946def56d70e69955ae987db61",
+                "z3": "unsat"
+              }
+            },
+            "trace": {
+              "active_stack_bytes": 216,
+              "alignment_checks": 87,
+              "argument_slots": [
+                -56,
+                -48,
+                -40,
+                -32
+              ],
+              "callee_preserved": [
+                3,
+                5,
+                12,
+                13,
+                14,
+                15
+              ],
+              "caller_frame_transfers": [
+                [
+                  "R",
+                  -56
+                ],
+                [
+                  "R",
+                  -48
+                ],
+                [
+                  "R",
+                  -40
+                ],
+                [
+                  "R",
+                  -32
+                ],
+                [
+                  "W",
+                  -16
+                ]
+              ],
+              "decoded": 56,
+              "entry_sp_mod16": 8,
+              "flag_consumers": [],
+              "flag_writers": [
+                4,
+                101,
+                126,
+                150,
+                194
+              ],
+              "initial_stack_probes": [
+                [
+                  201,
+                  -56
+                ],
+                [
+                  11,
+                  -216
+                ]
+              ],
+              "nested_calls": [
+                [
+                  263,
+                  0,
+                  268
+                ]
+              ],
+              "result_slot": -16,
+              "sp_after_ret_delta": 8,
+              "stack_accesses": 35,
+              "stack_word_operations": {
+                "R": 19,
+                "W": 16
+              },
+              "unreachable": [
+                183,
+                188,
+                288,
+                289,
+                292,
+                297,
+                298
+              ],
+              "visited": 49,
+              "visited_offsets": [
+                190,
+                191,
+                194,
+                201,
+                209,
+                212,
+                219,
+                222,
+                229,
+                232,
+                239,
+                242,
+                249,
+                256,
+                263,
+                0,
+                1,
+                4,
+                11,
+                19,
+                26,
+                33,
+                40,
+                47,
+                54,
+                61,
+                68,
+                75,
+                82,
+                87,
+                94,
+                101,
+                105,
+                112,
+                119,
+                126,
+                129,
+                136,
+                143,
+                150,
+                153,
+                160,
+                167,
+                174,
+                181,
+                182,
+                268,
+                275,
+                276
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "tree": "98ce4d861bffe52626da7dd629cf62a9e09424e7"
+}

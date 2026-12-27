@@ -264,3 +264,16 @@ count physical devices or show phone, local network or peer discovery support.
 - [Windows caller and DLL](six-windows-link) and [Apple caller and images](six-apple-proof)
   use actual links and bounded instruction models. Neither experiment executes
   a produced image. Check input platform metadata before Darwin linking.
+
+## Rechecking Runtime changes and exact plans
+
+- The [dispatch revision](dispatch-pair) repeats ten fresh MCP qualifications
+  with the same installed workers. [Concurrent duplicates](single-runtime/DEDUP.md)
+  check that repeated read calls preserve the original job. The [admission
+  model](dispatch-model) tests the stated transitions and lists proof assumptions.
+- [Machine syntax](machine-syntax) freezes 96 explicit layouts, then recovers
+  every plan in a new client session. [Feedback timing](scalar-feedback)
+  introduces one or eight dependent streams into the 47-function comparison.
+- [Seven target links](six-linked-summary) collect nine real offline links
+  and separate historical execution evidence. The included [Linux](six-linux-link)
+  and [Android](six-android-link) drivers check the caller and final image.

@@ -1,0 +1,124 @@
+{
+  "counterexamples": {
+    "double_refund": {
+      "bad": 0,
+      "charged": 0,
+      "free": 5,
+      "live": 0,
+      "phases": {
+        "F": 1,
+        "W": 4
+      },
+      "steps": [
+        "poll_free",
+        "acquire_direct",
+        "check_admit",
+        "enter_body",
+        "double_refund"
+      ]
+    },
+    "early_release": {
+      "bad": 0,
+      "charged": 4,
+      "free": 0,
+      "live": 5,
+      "phases": {
+        "B": 4,
+        "E": 1
+      },
+      "steps": [
+        "poll_free",
+        "poll_free",
+        "poll_free",
+        "poll_free",
+        "poll_free",
+        "acquire_direct",
+        "acquire_direct",
+        "acquire_direct",
+        "acquire_direct",
+        "check_admit",
+        "check_admit",
+        "check_admit",
+        "check_admit",
+        "enter_body",
+        "enter_body",
+        "enter_body",
+        "enter_body",
+        "early_release",
+        "acquire_direct",
+        "check_admit",
+        "enter_body"
+      ]
+    },
+    "lost_refund": {
+      "bad": 0,
+      "charged": 0,
+      "free": 3,
+      "live": 0,
+      "phases": {
+        "F": 1,
+        "W": 4
+      },
+      "steps": [
+        "poll_free",
+        "cancel_P",
+        "acquire_directc",
+        "lost_refund"
+      ]
+    },
+    "miss_recheck": {
+      "bad": 1,
+      "charged": 1,
+      "free": 3,
+      "live": 1,
+      "phases": {
+        "Ac": 1,
+        "W": 4
+      },
+      "steps": [
+        "poll_free",
+        "cancel_P",
+        "acquire_directc",
+        "miss_recheck"
+      ]
+    }
+  },
+  "finite": {
+    "callers": 5,
+    "capacity": 4,
+    "covered_labels": 41,
+    "edges": 103295,
+    "full_witness": [
+      "poll_free",
+      "poll_free",
+      "poll_free",
+      "poll_free",
+      "acquire_direct",
+      "acquire_direct",
+      "acquire_direct",
+      "acquire_direct",
+      "check_admit",
+      "check_admit",
+      "check_admit",
+      "check_admit"
+    ],
+    "late_cancellation_then_body_witness": [
+      "poll_free",
+      "acquire_direct",
+      "check_admit",
+      "cancel_A",
+      "enter_bodyc"
+    ],
+    "max_live": 4,
+    "states": 9626
+  },
+  "implementation_verified": false,
+  "rule_count": 42,
+  "runtime_reference": "4334fd2a23041b5e565cfdca1a8bd82b140b857b",
+  "schema": "hia.dispatch-model.v1",
+  "smt_expected_counts": {
+    "sat": 51,
+    "unsat": 45
+  },
+  "smt_sha256": "999f411525e7b51dac01aa8ae40011aa8129f13845bd30fb482c21a0226380bb"
+}

@@ -1,0 +1,20 @@
+hia-plan.v1
+target x86_64-unknown-linux-gnu sysv-amd64 baseline
+function weighted
+source 91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670
+core e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d
+requires valid-sysv-call
+ensures same-u64-return-as-core
+effects no-body-memory
+layout ELF64-ET_REL .text file-offset 64 align 16
+max-text-bytes 14
+step product reg rdi keep
+step total reg rdi keep
+step result reg rax keep
+return rax
+at 0 4 imul op0
+at 4 3 add op1
+at 7 3 copy op2
+at 10 3 sub op2
+at 13 1 ret term
+end
