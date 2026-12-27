@@ -43,7 +43,7 @@ def fallback(*args,**kwargs):
     raise AssertionError("host primitive or function verifier called")
 
 
-def main():
+def main(*,observed_pages=None):
     assert sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode and __debug__
     parser=ov.options(argparse.ArgumentParser(description=__doc__))
     parser.add_argument("--manifest",type=Path,required=True)
@@ -51,7 +51,9 @@ def main():
     root=arg.hepta.resolve(strict=True)
     core,policy=ov.policy(root)
     raw,old,compose,aliases=ov.fixtures(arg.fixtures.resolve(strict=True))
-    pages=ov.project(compose.snapshot(raw))
+    expected_pages=ov.project(compose.snapshot(raw))
+    pages=expected_pages if observed_pages is None else observed_pages
+    assert type(pages) is tuple and all(type(p) is bytes for p in pages) and pages==expected_pages
     from hepta.hia_core_admission_native import (
         CoreAdmissionSelection,SELECTOR,installed_core_admission,ERROR_CODES)
     path=arg.manifest.resolve(strict=True)
