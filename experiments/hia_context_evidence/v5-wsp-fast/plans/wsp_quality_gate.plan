@@ -1,0 +1,57 @@
+hia-fast-leaf.v1
+target x86_64-unknown-linux-gnu sysv-amd64
+core d93d6ef2348d62171905597635426e2666bc3c11b834ff0017a2923f40e88132
+entry wsp_quality_gate
+bind mean rdi
+bind risk rsi
+bind calls rdx
+bind j rcx
+bind margin r8
+bind scope r9
+align 32
+cmp r9 @flag_mean_decline
+set.ne rax
+shl rax 6
+mov r9 r8
+shr r9 63
+shl r9 5
+or rax r9
+mov r10 rcx
+shr r10 63
+cmp rcx r8
+set.be r11
+or r11 r10
+shl r11 4
+or rax r11
+mov r10 @sign
+cmp rdi r10
+set.a r9
+shl r9 1
+cmp rsi r10
+set.a r11
+shl r11 2
+or r9 r11
+cmp rdx r10
+set.a r11
+shl r11 3
+or rax r9
+or rax r11
+mov r10 @abs_mask
+and rdi r10
+and rsi r10
+and rdx r10
+and rcx r10
+and r8 r10
+cmp rsi rdi
+cmov.b rsi rdi
+cmp rdx rcx
+cmov.b rdx rcx
+cmp rsi r8
+cmov.b rsi r8
+cmp rsi rdx
+cmov.b rsi rdx
+mov r10 @infinity
+cmp rsi r10
+set.ae r9
+or rax r9
+ret

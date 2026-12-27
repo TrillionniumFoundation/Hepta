@@ -358,3 +358,10 @@ count physical devices or show phone, local network or peer discovery support.
 - [Aligned entries](v5-alignment) keeps default rejection while testing an
   explicit layout. [Two borrows](v5-interference) composes fixed machine traces.
 - [WSP comparison](v5-wsp-timing) retains all block timings for five implementations.
+
+## Reusable assembly units and short scalar paths
+
+- [Controller replay](bundle-replay) exports and reads back the large controller
+  without relaxing the ordinary parser or bypassing whole-program verification.
+- [Leaf comparison](v5-wsp-fast) tests explicit instruction choices in three
+  layouts. The apparent clock advantage over Rust changes direction.

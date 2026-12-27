@@ -1,0 +1,12 @@
+hia-fast-leaf.v1
+target x86_64-unknown-linux-gnu sysv-amd64
+core d224602f68ba3279d2569d06fc579501509ab129b51172982ea4ca7a4afa8b3d
+entry merge_bits
+bind first rdi
+bind second rsi
+bind mask rdx
+align 16
+mov rax rdi
+and rax rdx
+or rax rsi
+ret
