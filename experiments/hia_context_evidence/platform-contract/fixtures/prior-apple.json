@@ -1,0 +1,767 @@
+{
+  "apple_sdk": false,
+  "archives": {
+    "6": "dd53a340bd6d4a4bedbc9639fcb6210c8b33e4e23002b41b43fa9d591d288820",
+    "7": "5cae8a11b3008d9e49522c40b817616fe76ae94f1233dac6d426e3de2c504939"
+  },
+  "builds_per_target": 2,
+  "checker_sha256": {
+    "macho.py": "9a72407f876c6381fa8aa0a9b7c24c9d4dd09c89ebadcffbb333c50ef28483eb",
+    "model.py": "6b8fd64e0e23b9a1937075ebfec750d74004d47c66e8181178d34731eb7b9a15",
+    "probe.py": "f504a8ec2cb8b481079474d3fd48377ce801f87fd66d7a9ea0833e995c88344b",
+    "verify.py": "fbc66074f38b100cc5b3947b0ecd6929195dedd7371a47b5284c5570527a6ac8"
+  },
+  "controls": {
+    "crossed_inputs": [
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "weighted.o",
+        "requested": "macos",
+        "substitute": "ios"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "probe.o",
+        "requested": "macos",
+        "substitute": "ios"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "weighted.o",
+        "requested": "macos",
+        "substitute": "ios-simulator"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "probe.o",
+        "requested": "macos",
+        "substitute": "ios-simulator"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "weighted.o",
+        "requested": "ios",
+        "substitute": "macos"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "probe.o",
+        "requested": "ios",
+        "substitute": "macos"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "accepted_identical_output",
+        "file": "weighted.o",
+        "requested": "ios",
+        "substitute": "ios-simulator"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "accepted_identical_output",
+        "file": "probe.o",
+        "requested": "ios",
+        "substitute": "ios-simulator"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "weighted.o",
+        "requested": "ios-simulator",
+        "substitute": "macos"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "refused",
+        "file": "probe.o",
+        "requested": "ios-simulator",
+        "substitute": "macos"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "accepted_identical_output",
+        "file": "weighted.o",
+        "requested": "ios-simulator",
+        "substitute": "ios"
+      },
+      {
+        "checker": "refused",
+        "darwin_lld": "accepted_identical_output",
+        "file": "probe.o",
+        "requested": "ios-simulator",
+        "substitute": "ios"
+      }
+    ],
+    "structural": {
+      "body": "linked branch, padding or HIA text",
+      "branch": "linked branch, padding or HIA text",
+      "dynamic_fixup": "nonempty dynamic fixups",
+      "function_start": "function starts",
+      "incorrect_minimum": "Apple platform or deployment target",
+      "padding": "linked branch, padding or HIA text",
+      "probe_relocation": "ARM64_RELOC_BRANCH26",
+      "segment_permissions": "segment permissions",
+      "trie_address": "entry disagreement",
+      "unexpected_body_relocation": "object text or relocation extent"
+    }
+  },
+  "core_sha256": "e080725cd1576eb145cf579792ee882f61c906b85884b05f908c20f61cdc476d",
+  "emulation": false,
+  "files": 4608,
+  "hepta": "3a3ccca949ca6e4bf3a42240af62d63968a984bb",
+  "link_options": [
+    "-Z",
+    "-no_adhoc_codesign",
+    "-fatal_warnings",
+    "-undefined",
+    "error",
+    "-exported_symbol",
+    "_hia_probe",
+    "-exported_symbol",
+    "_weighted",
+    "probe.o",
+    "weighted.o",
+    "-o",
+    "check.dylib"
+  ],
+  "linked_layouts": 1,
+  "linked_proof": {
+    "controls": {
+      "below_sp_store": "outside active stack",
+      "nested_ret_x29": {
+        "cvc5": "sat",
+        "smt2_sha256": "401fbfd911435dc3b733f7e85fd826a56d5bbbc6a9bb41615e43d1a08c241fb6",
+        "z3": "sat"
+      },
+      "outer_ret_x29": {
+        "cvc5": "sat",
+        "smt2_sha256": "122803f83124b2de57c9361056c475038b3bc73544b2a329e525097627bb8ce3",
+        "z3": "sat"
+      },
+      "overwrite_frame": "body touches frame record",
+      "reserved_x18": {
+        "cvc5": "sat",
+        "smt2_sha256": "0f5b4f5b2b338b6b1f4c8fdaf4bcf963caf174819157548b912ff4f2c3a464ec",
+        "z3": "sat"
+      },
+      "sub_to_add": {
+        "cvc5": "sat",
+        "smt2_sha256": "3dbb2b3ccc9c4b8ad96c6a19263e6cfd762824ace641abbf9e52f80c3a5aeea1",
+        "z3": "sat"
+      },
+      "uninitialized_slot": "uninitialized load",
+      "wrong_arg4": {
+        "cvc5": "sat",
+        "smt2_sha256": "8ba2c52fc0dd382ccc15ddc3f52005aca25290b730bc75efc40ea29319161f47",
+        "z3": "sat"
+      },
+      "wrong_bl": "wrong BL target"
+    },
+    "disassembly": {
+      "0": "stp x29, x30, [sp, #-16]!",
+      "4": "mov x29, sp",
+      "8": "bl #24",
+      "12": "ldp x29, x30, [sp], #16",
+      "16": "ret",
+      "20": "udf #0",
+      "24": "udf #0",
+      "28": "udf #0",
+      "32": "stp x29, x30, [sp, #-16]!",
+      "36": "mov x29, sp",
+      "40": "sub sp, sp, #64",
+      "44": "mov x9, x0",
+      "48": "sub x16, x29, #8",
+      "52": "str x9, [x16]",
+      "56": "mov x9, x1",
+      "60": "sub x16, x29, #16",
+      "64": "str x9, [x16]",
+      "68": "mov x9, x2",
+      "72": "sub x16, x29, #24",
+      "76": "str x9, [x16]",
+      "80": "mov x9, x3",
+      "84": "sub x16, x29, #32",
+      "88": "str x9, [x16]",
+      "92": "sub x16, x29, #8",
+      "96": "ldr x9, [x16]",
+      "100": "sub x16, x29, #16",
+      "104": "ldr x10, [x16]",
+      "108": "mul x9, x9, x10",
+      "112": "sub x16, x29, #40",
+      "116": "str x9, [x16]",
+      "120": "sub x16, x29, #40",
+      "124": "ldr x9, [x16]",
+      "128": "sub x16, x29, #24",
+      "132": "ldr x10, [x16]",
+      "136": "adds x9, x9, x10",
+      "140": "sub x16, x29, #48",
+      "144": "str x9, [x16]",
+      "148": "sub x16, x29, #48",
+      "152": "ldr x9, [x16]",
+      "156": "sub x16, x29, #32",
+      "160": "ldr x10, [x16]",
+      "164": "subs x9, x9, x10",
+      "168": "sub x16, x29, #56",
+      "172": "str x9, [x16]",
+      "176": "sub x16, x29, #56",
+      "180": "ldr x0, [x16]",
+      "184": "mov sp, x29",
+      "188": "ldp x29, x30, [sp], #16",
+      "192": "ret"
+    },
+    "formula": {
+      "cvc5": "unsat",
+      "smt2_sha256": "f4e2a3c119822547f4deae88fa21ec283a920483c373da551578165fc64e175b",
+      "z3": "unsat"
+    },
+    "hia_probe": {
+      "obligations": {
+        "contract": {
+          "cvc5": "sat",
+          "smt2_sha256": "b85dba1ff37ae4cb60bbaeae27e96c6d210d446cf333d46a45c902494ee18b8e",
+          "z3": "sat"
+        },
+        "control": {
+          "cvc5": "unsat",
+          "smt2_sha256": "2aef6d51a48d5eb7f52f051d16ca62643f587c64e0751a6ba2d33968a6ea630e",
+          "z3": "unsat"
+        },
+        "frames": {
+          "cvc5": "unsat",
+          "smt2_sha256": "1f8307987c3dee53f508d9d43fe3473fb97b3aaca277c56affa2bc1d8562b539",
+          "z3": "unsat"
+        },
+        "preserved": {
+          "cvc5": "unsat",
+          "smt2_sha256": "3e7851feec2c6226b74f336b1b4956bc0783982041f71492405c329a988d6650",
+          "z3": "unsat"
+        },
+        "result": {
+          "cvc5": "unsat",
+          "smt2_sha256": "72a7018a1ba4b8dfb5621f548122c0254dc2ee4479f701c5a32cc8220c00ba06",
+          "z3": "unsat"
+        },
+        "stack": {
+          "cvc5": "unsat",
+          "smt2_sha256": "7b10051925674fe43dc0ec2db29d3386590a9a12e31a236b42a4a458c726d1f1",
+          "z3": "unsat"
+        }
+      },
+      "trace": {
+        "instructions": 46,
+        "min_access": -88,
+        "offsets": [
+          0,
+          4,
+          8,
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          92,
+          96,
+          100,
+          104,
+          108,
+          112,
+          116,
+          120,
+          124,
+          128,
+          132,
+          136,
+          140,
+          144,
+          148,
+          152,
+          156,
+          160,
+          164,
+          168,
+          172,
+          176,
+          180,
+          184,
+          188,
+          192,
+          12,
+          16
+        ],
+        "reads": 11,
+        "stack_bytes": 96,
+        "word_accesses": [
+          [
+            0,
+            -16,
+            "W"
+          ],
+          [
+            0,
+            -8,
+            "W"
+          ],
+          [
+            32,
+            -32,
+            "W"
+          ],
+          [
+            32,
+            -24,
+            "W"
+          ],
+          [
+            52,
+            -40,
+            "W"
+          ],
+          [
+            64,
+            -48,
+            "W"
+          ],
+          [
+            76,
+            -56,
+            "W"
+          ],
+          [
+            88,
+            -64,
+            "W"
+          ],
+          [
+            96,
+            -40,
+            "R"
+          ],
+          [
+            104,
+            -48,
+            "R"
+          ],
+          [
+            116,
+            -72,
+            "W"
+          ],
+          [
+            124,
+            -72,
+            "R"
+          ],
+          [
+            132,
+            -56,
+            "R"
+          ],
+          [
+            144,
+            -80,
+            "W"
+          ],
+          [
+            152,
+            -80,
+            "R"
+          ],
+          [
+            160,
+            -64,
+            "R"
+          ],
+          [
+            172,
+            -88,
+            "W"
+          ],
+          [
+            180,
+            -88,
+            "R"
+          ],
+          [
+            188,
+            -32,
+            "R"
+          ],
+          [
+            188,
+            -24,
+            "R"
+          ],
+          [
+            12,
+            -16,
+            "R"
+          ],
+          [
+            12,
+            -8,
+            "R"
+          ]
+        ],
+        "writes": 11
+      }
+    },
+    "reserved_x18_unused": true,
+    "unreachable_padding": [
+      20,
+      24,
+      28
+    ],
+    "weighted": {
+      "obligations": {
+        "contract": {
+          "cvc5": "sat",
+          "smt2_sha256": "dae35fb621abc56c048a1ca8a06b877200543971e56e309a558370bf786a9e80",
+          "z3": "sat"
+        },
+        "control": {
+          "cvc5": "unsat",
+          "smt2_sha256": "e6810876b3707b4a7f1a2a1ab53f98a9ab9999b34a45c83f93a93fbac6cfe206",
+          "z3": "unsat"
+        },
+        "frames": {
+          "cvc5": "unsat",
+          "smt2_sha256": "62a122a58d5b16584aca93c4bcec4063510d6f32deab6c0540f94c1551c68979",
+          "z3": "unsat"
+        },
+        "preserved": {
+          "cvc5": "unsat",
+          "smt2_sha256": "5702477045909c19d34f65bef07fa48a3f6e29ced95902fd6bef82e9e693933a",
+          "z3": "unsat"
+        },
+        "result": {
+          "cvc5": "unsat",
+          "smt2_sha256": "a7bbf5473a97a0121ce13dc8aaca62873c65bafcba052e33b68d7324b7fde745",
+          "z3": "unsat"
+        },
+        "stack": {
+          "cvc5": "unsat",
+          "smt2_sha256": "ffa7249621071697e0dbc382250804e3a42655c50f304430dea1a24e65f7d8b2",
+          "z3": "unsat"
+        }
+      },
+      "trace": {
+        "instructions": 41,
+        "min_access": -72,
+        "offsets": [
+          32,
+          36,
+          40,
+          44,
+          48,
+          52,
+          56,
+          60,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          92,
+          96,
+          100,
+          104,
+          108,
+          112,
+          116,
+          120,
+          124,
+          128,
+          132,
+          136,
+          140,
+          144,
+          148,
+          152,
+          156,
+          160,
+          164,
+          168,
+          172,
+          176,
+          180,
+          184,
+          188,
+          192
+        ],
+        "reads": 9,
+        "stack_bytes": 80,
+        "word_accesses": [
+          [
+            32,
+            -16,
+            "W"
+          ],
+          [
+            32,
+            -8,
+            "W"
+          ],
+          [
+            52,
+            -24,
+            "W"
+          ],
+          [
+            64,
+            -32,
+            "W"
+          ],
+          [
+            76,
+            -40,
+            "W"
+          ],
+          [
+            88,
+            -48,
+            "W"
+          ],
+          [
+            96,
+            -24,
+            "R"
+          ],
+          [
+            104,
+            -32,
+            "R"
+          ],
+          [
+            116,
+            -56,
+            "W"
+          ],
+          [
+            124,
+            -56,
+            "R"
+          ],
+          [
+            132,
+            -40,
+            "R"
+          ],
+          [
+            144,
+            -64,
+            "W"
+          ],
+          [
+            152,
+            -64,
+            "R"
+          ],
+          [
+            160,
+            -48,
+            "R"
+          ],
+          [
+            172,
+            -72,
+            "W"
+          ],
+          [
+            180,
+            -72,
+            "R"
+          ],
+          [
+            188,
+            -16,
+            "R"
+          ],
+          [
+            188,
+            -8,
+            "R"
+          ]
+        ],
+        "writes": 9
+      }
+    }
+  },
+  "linker": "LLD 20.1.8",
+  "native_execution": false,
+  "prior_sha256": "e58c21f868e8eb0c5d6955b649ce45f51bb80fb67cd0cdbc95ff918f96b6c0c8",
+  "schema": "weighted-apple-linked-pair.v1",
+  "signing": false,
+  "simulator_execution": false,
+  "solvers": {
+    "cvc5": "1.3.1",
+    "z3": "4.15.4"
+  },
+  "source_sha256": "91086f9ade3e59a722b2a5f08ef6140d9689fc18c023fb518303a6a91bf95670",
+  "targets": {
+    "ios": {
+      "caller_ir_sha256": "797ef8084505cea2ae31c2db983b57e7a8ed8f12cea9fa81476a39bf4df3907c",
+      "caller_obj_sha256": "9bc06e2f7bcbb043b4cd8b4c653520037147e445e813f0e8a95c153cbe1b89ea",
+      "code_bytes": 196,
+      "dylib_bytes": 32920,
+      "dylib_sha256": "64819849ebf39dd7a1315add746a065dbdffee0b7d9081cdf914ff659bd990a1",
+      "dynamic_fixups": 0,
+      "exports": {
+        "_hia_probe": 16384,
+        "_weighted": 16416
+      },
+      "imports": [],
+      "llvm": [
+        19,
+        1,
+        7
+      ],
+      "minimum_os": 16,
+      "object_export": "_weighted",
+      "object_proof": {
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "status": "smt_validated_not_executed"
+      },
+      "object_relocations": 0,
+      "object_sha256": "6d1c42db72a308c3fdb891e05dd268c755432da2fe66eef0c99d3eb00949f92b",
+      "object_text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e",
+      "platform": 2,
+      "probe_relocation": {
+        "offset": 8,
+        "symbol": "_weighted",
+        "type": "ARM64_RELOC_BRANCH26"
+      },
+      "resolved_bl_delta": 24,
+      "sdk_field": 0,
+      "segments": {
+        "__LINKEDIT": "R",
+        "__TEXT": "RX"
+      },
+      "target": "arm64-apple-ios16",
+      "text_sha256": "c5cb49fdf4fdff464dcf717e70bdf0e2b45bf76656bd284edf63492552f3cef5"
+    },
+    "ios-simulator": {
+      "caller_ir_sha256": "ebd6d5e2f25e90853122335b34055fe40ec2488c056f3572248242e320c45199",
+      "caller_obj_sha256": "3b486805481e0fb5ea43ad3b443f3cf553e7b5c69e7efda5586e59f1b81248ed",
+      "code_bytes": 196,
+      "dylib_bytes": 16536,
+      "dylib_sha256": "bbe7f5c1d0159092fb9ab23e599ded4fe258059dd5c70d9f745a2e1de9924f5b",
+      "dynamic_fixups": 0,
+      "exports": {
+        "_hia_probe": 560,
+        "_weighted": 592
+      },
+      "imports": [],
+      "llvm": [
+        19,
+        1,
+        7
+      ],
+      "minimum_os": 16,
+      "object_export": "_weighted",
+      "object_proof": {
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "status": "smt_validated_not_executed"
+      },
+      "object_relocations": 0,
+      "object_sha256": "7e35e20fa9de3df7b119222e140fd1defddbdd69a2611075fe4f7c5747442de4",
+      "object_text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e",
+      "platform": 7,
+      "probe_relocation": {
+        "offset": 8,
+        "symbol": "_weighted",
+        "type": "ARM64_RELOC_BRANCH26"
+      },
+      "resolved_bl_delta": 24,
+      "sdk_field": 0,
+      "segments": {
+        "__LINKEDIT": "R",
+        "__TEXT": "RX"
+      },
+      "target": "arm64-apple-ios16-simulator",
+      "text_sha256": "c5cb49fdf4fdff464dcf717e70bdf0e2b45bf76656bd284edf63492552f3cef5"
+    },
+    "macos": {
+      "caller_ir_sha256": "7cf2bead2367d914796af8268ffd1435a3db56b6881615869f6d69fee90a05bc",
+      "caller_obj_sha256": "5dc33c324984ed477407b8ed9f31d443fb27bd81bfd9b29c1419de0c7e0a80c4",
+      "code_bytes": 196,
+      "dylib_bytes": 16536,
+      "dylib_sha256": "995156a29bd9ed5512f0d2f6aac506b506135ac8f41cc77d8ce68370827776aa",
+      "dynamic_fixups": 0,
+      "exports": {
+        "_hia_probe": 560,
+        "_weighted": 592
+      },
+      "imports": [],
+      "llvm": [
+        19,
+        1,
+        7
+      ],
+      "minimum_os": 13,
+      "object_export": "_weighted",
+      "object_proof": {
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "query_bundle_sha256": "54ad45945b2bd753ede8aed7a5ad104e776563631d4f4f00f67c24c05d3309bf",
+        "results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "status": "smt_validated_not_executed"
+      },
+      "object_relocations": 0,
+      "object_sha256": "ad4280073362ff0cb1c2a1e86c10dd76d4eeea03a0e1e0f20943419658359505",
+      "object_text_sha256": "81cd876eaebff8f713b0365efd0da3b36b4f9c3a9fd564325511a2800737c11e",
+      "platform": 1,
+      "probe_relocation": {
+        "offset": 8,
+        "symbol": "_weighted",
+        "type": "ARM64_RELOC_BRANCH26"
+      },
+      "resolved_bl_delta": 24,
+      "sdk_field": 0,
+      "segments": {
+        "__LINKEDIT": "R",
+        "__TEXT": "RX"
+      },
+      "target": "arm64-apple-macos13",
+      "text_sha256": "c5cb49fdf4fdff464dcf717e70bdf0e2b45bf76656bd284edf63492552f3cef5"
+    }
+  },
+  "tree": "98ce4d861bffe52626da7dd629cf62a9e09424e7"
+}

@@ -287,3 +287,14 @@ count physical devices or show phone, local network or peer discovery support.
   slower cases and prior proof timeouts. A [fixed policy](scalar-context/protocol.json)
   specifies the next input seed, contexts, fixed baseline and acceptance rule
   before the additional measurements.
+
+## Held-out result, process entry and target selection
+
+- [Context decision](scalar-context) reports HOLD on both new logical CPUs.
+  The four differing cells regressed against the strong fixed policy.
+- [Linux process entry](native-link-entry) separates six function contracts
+  from an initial stack and register contract. Only one entry has no arguments.
+- [Apple platform inputs](platform-contract) checks both sides of a link.
+  [Device selection](device-target-selection) rechecks the selected object
+  against explicit registrations on each end of a local pipe. Neither step
+  demonstrates a smartphone installation.
