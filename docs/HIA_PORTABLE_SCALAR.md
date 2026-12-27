@@ -72,6 +72,42 @@ archive. A linker can accept a device object for a simulator output and stamp
 the requested simulator platform on that output. Successful linking alone
 does not establish that the correct input member was used.
 
+## Optional Microsoft x64 object
+
+Use `--windows-x64` with `z3-solver==4.15.4.0` to request an additional
+`x86_64-pc-windows-msvc.obj` in a v3 ZIP. The flag accepts one effect-free,
+single-block primitive v8 function with zero to four `u64` parameters, one
+`u64` result and at most three operations from `const`, `int.add.wrap`,
+`int.sub.wrap` and `int.mul.wrap`. The original u32 example exceeds this
+profile. Use the four-argument weighted example for all six targets.
+
+```sh
+python -B tools/build_hia_portable_scalar.py \
+  examples/hia_program/portable_weighted.hepta --windows-x64 --output "$work/six.zip"
+```
+
+Add `--ios-simulator` for seven members in the object inventory. Without
+`--windows-x64`, the v1 and v2 choices retain their existing target sets and
+do not need Z3. Tool source identities change when the implementation changes.
+
+The COFF emitter and independent checker are the two modules from Hepta
+`d3782be7dde0e1c78ed29db37a18d029c1b0dac0`. Hosted Python emits a register-only
+Microsoft x64 integer leaf directly from canonical Core bytes. The supplied-byte
+checker binds the full object and export, decodes every instruction and checks
+the result in RAX and preservation of integer nonvolatile registers and RSP
+before RET under the Win64 caller assumptions. Failed, inconclusive or
+unavailable checks prevent archive publication. The manifest retains both
+query hashes. This option leaves the backend registry unchanged and grants no
+execution authority. PE linking, Windows loading, unwind handling, full ABI
+correctness and actual Windows execution remain outside its scope.
+
+With the optional emulation dependencies, `--emulate --windows-x64` also
+compares a fourth image against the Core VM, with arguments in RCX, RDX, R8
+and R9, a 32-byte home area and the extra Windows nonvolatile registers RSI
+and RDI. The weighted fixture checks 43 cases across four images, or 172
+emulated calls. Run `python -B -m unittest tests.hia_portable_windows`
+with all three optional dependencies for the Windows integration controls.
+
 ## Reproducing the checks
 
 The first gate uses the standard library. The second adds finite instruction
@@ -88,7 +124,7 @@ python -B tools/run_hia_unittest_gate.py tests.hia_portable_scalar_emulation
 python -B tools/run_hia_unittest_gate.py tests.hia_portable_scalar_link
 ```
 
-The optional emulator compares **three distinct instruction images** against
+For the default five objects the emulator compares **three distinct instruction images** against
 the Core VM. It resolves the two Linux wrappers' internal calls and points
 their `abort` imports at unmapped memory. The shared arm64 text runs once per
 case. Every call receives fresh register and stack state and must return

@@ -2,7 +2,7 @@
 
 The mobile and Darwin objects are bound to the same instruction bytes before
 this function is called. Emulate that code once, separately from the two Linux
-wrappers. This is instruction emulation, without operating system services.
+wrappers and optional Microsoft x64 leaf. No OS services are emulated.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def _linux_image(obj, symbol, x86):
     return bytes(code), exports[0]["st_value"]
 
 
-def _call(code, entry, x86, arguments):
+def _call(code, entry, x86, arguments, *, windows=False):
     import unicorn as uc
     from unicorn import arm64_const as arm, x86_const as x
 
@@ -75,6 +75,11 @@ def _call(code, entry, x86, arguments):
                   x.UC_X86_REG_RCX, x.UC_X86_REG_R8, x.UC_X86_REG_R9)
         saved = (x.UC_X86_REG_RBX, x.UC_X86_REG_RBP, x.UC_X86_REG_R12,
                  x.UC_X86_REG_R13, x.UC_X86_REG_R14, x.UC_X86_REG_R15)
+        if windows:
+            if len(arguments) > 4:
+                raise ValueError("Microsoft x64 scalar arguments must fit four registers")
+            params = (x.UC_X86_REG_RCX, x.UC_X86_REG_RDX, x.UC_X86_REG_R8, x.UC_X86_REG_R9)
+            saved += (x.UC_X86_REG_RDI, x.UC_X86_REG_RSI)
         pc, sp, result = x.UC_X86_REG_RIP, x.UC_X86_REG_RSP, x.UC_X86_REG_RAX
     else:
         vm = uc.Uc(uc.UC_ARCH_ARM64, uc.UC_MODE_ARM)
@@ -83,8 +88,8 @@ def _call(code, entry, x86, arguments):
         pc, sp, result = arm.UC_ARM64_REG_PC, arm.UC_ARM64_REG_SP, arm.UC_ARM64_REG_X0
     vm.mem_map(CODE, LIMIT, uc.UC_PROT_READ | uc.UC_PROT_EXEC)
     vm.mem_write(CODE, code)
-    vm.mem_map(STACK, LIMIT, uc.UC_PROT_READ | uc.UC_PROT_WRITE)
-    top = STACK + LIMIT
+    vm.mem_map(STACK, LIMIT, uc.UC_PROT_READ if windows else uc.UC_PROT_READ | uc.UC_PROT_WRITE)
+    top = STACK + LIMIT - (32 if windows else 0)  # caller home space on Win64
     if x86:
         vm.reg_write(sp, top - 8)
         vm.mem_write(top - 8, struct.pack("<Q", RETURN))
@@ -118,7 +123,7 @@ def _cases(params):
     return cases
 
 
-def compare(checked, common, linux_x86, linux_arm):
+def compare(checked, common, linux_x86, linux_arm, *, windows=None):
     import elftools
     import unicorn
 
@@ -127,6 +132,10 @@ def compare(checked, common, linux_x86, linux_arm):
     images = {"linux_x86_64": _linux_image(linux_x86, symbol, True),
               "linux_aarch64": _linux_image(linux_arm, symbol, False),
               "common_arm64": (common, 0)}
+    if windows is not None:
+        from hepta.hia_windows_x64_scalar_validation import bind_windows_x64_scalar_object
+        code, _ = bind_windows_x64_scalar_object(windows, export=symbol)
+        images["windows_x64"] = (code, 0)
     rows = []
     mask = (1 << int(fn["returns"][0][1:])) - 1
     for args in _cases(fn["params"]):
@@ -135,7 +144,8 @@ def compare(checked, common, linux_x86, linux_arm):
             raise ValueError("unexpected VM outcome")
         for name, (code, entry) in images.items():
             try:
-                observed = _call(code, entry, name == "linux_x86_64", args) & mask
+                observed = _call(code, entry, name in ("linux_x86_64", "windows_x64"),
+                                 args, windows=name == "windows_x64") & mask
             except unicorn.UcError as exc:
                 raise ValueError(f"{name} emulation failed for {args}: {exc}") from exc
             if observed != expected["result"]:

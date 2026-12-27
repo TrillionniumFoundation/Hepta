@@ -1,4 +1,4 @@
-"""Build one checked HIA scalar source for four public targets and experimental iOS."""
+"""Build one checked HIA scalar source for five targets, optionally iOS Simulator and Windows x64."""
 from __future__ import annotations
 
 import argparse
@@ -31,6 +31,7 @@ IOS = "arm64-apple-ios16"
 IOS_SIM = "arm64-apple-ios16-simulator"
 LINUX_X86 = "x86_64-unknown-linux-gnu"
 LINUX_ARM = "aarch64-unknown-linux-gnu"
+WINDOWS = "x86_64-pc-windows-msvc"
 # Admit the narrowest domains first. Never infer the backend from the host.
 BACKENDS = {
     MAC: "macos-arm64-scalar-object-hosted",
@@ -106,6 +107,44 @@ def _objects(checked, symbol, work):
     return objects, records, text
 
 
+def _windows_leaf(checked, symbol, snapshot):
+    """Emit directly from the same canonical Core. Require an independent COFF check."""
+    from hepta.hia_windows_x64_scalar import PROFILE, emit_windows_x64_scalar_object
+    from hepta.hia_windows_x64_scalar_validation import validate_windows_x64_scalar_object
+
+    core = checked.canonical_bytes
+    image = emit_windows_x64_scalar_object(core, target=WINDOWS)
+    obj = image.object_bytes
+    proof = validate_windows_x64_scalar_object(core, obj, target=WINDOWS)
+    if proof.get("ok") is not True or proof.get("status") != "smt_validated_not_executed":
+        raise ValueError("Windows x64 object validation failed (requires z3-solver 4.15.4.0): "
+                         + str(proof.get("status")))
+    rows = proof["obligations"]
+    binding = proof["object_binding"]
+    if not (checked.sha256 == image.core_sha256 == image.source_sha256
+            == proof["input_sha256"] == proof["core_sha256"] == _digest(core)
+            and snapshot["package_sha256"] == image.source_snapshot_sha256
+            and _digest(obj) == proof["object_sha256"] == binding["object_sha256"]
+            and binding["target"] == WINDOWS and image.export == symbol
+            and binding["exports"][symbol]["text_sha256"] == _digest(image.text_bytes)
+            and not binding["imports"] and not binding["relocations"]
+            and proof["scope"]["execution_authorized"] is False
+            and [row["name"] for row in rows] == ["full_rax_equals_core_u64_result",
+                "nonvolatile_gprs_and_rsp_unchanged_before_ret"]
+            and all(row["result"] == row["expected"] == "unsat"
+                    and row["smt2_sha256"] == _digest(row["smt2"].encode()) for row in rows)):
+        raise ValueError("inconsistent Windows x64 object proof")
+    return obj, {
+        "path": WINDOWS + ".obj", "format": "COFF", "imports": [], "profile": PROFILE,
+        "backend": "experimental-windows-x64-scalar", "registered_backend": False,
+        "sha256": _digest(obj), "bytes": len(obj), "text_sha256": _digest(image.text_bytes),
+        "text_bytes": len(image.text_bytes), "native_execution": False,
+        "validation": {"profile": proof["profile"], "status": proof["status"],
+                       "z3": proof["solver_before"]["version"], "core_sha256": checked.sha256,
+                       "unsat": {r["name"]: r["smt2_sha256"] for r in rows}},
+    }
+
+
 def _archive(files, report):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
@@ -116,10 +155,12 @@ def _archive(files, report):
     return buffer.getvalue()
 
 
-def build(source, output, *, emulate=False, ios_simulator=False):
+def build(source, output, *, emulate=False, ios_simulator=False, windows_x64=False):
     """Capture one source, check all objects, then publish a new ZIP or nothing."""
     if type(ios_simulator) is not bool:
         raise ValueError("ios_simulator must be a boolean")
+    if type(windows_x64) is not bool:
+        raise ValueError("windows_x64 must be a boolean")
     source, output = Path(source), Path(output).absolute()
     if source.suffix != ".hepta" or source.is_symlink():
         raise ValueError("a regular .hepta assembly source is required")
@@ -151,11 +192,15 @@ def build(source, output, *, emulate=False, ios_simulator=False):
             report["schema"] = "hepta.hia.portable-scalar-object-set.v2"
             report["common_text"]["targets"].append(IOS_SIM)
             report["simulator_execution"] = False
+        if windows_x64:
+            objects[WINDOWS], records[WINDOWS] = _windows_leaf(checked, symbol, snapshot)
+            report["schema"] = "hepta.hia.portable-scalar-object-set.v3"
         if emulate:
             from tools.hia_portable_scalar_emulation import compare
-            report["emulation"] = compare(checked, text, objects[LINUX_X86], objects[LINUX_ARM])
+            report["emulation"] = compare(checked, text, objects[LINUX_X86], objects[LINUX_ARM],
+                                          windows=objects.get(WINDOWS))
         files = {"source.hepta": raw, "program.core.hepta": checked.canonical_bytes}
-        files.update({target + ".o": data for target, data in objects.items()})
+        files.update({records[target]["path"]: data for target, data in objects.items()})
         payload = _archive(files, report)
         stage = work / "bundle.zip"
         with stage.open("xb") as stream:
@@ -173,13 +218,15 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path, required=True, help="new ZIP in an existing directory")
     parser.add_argument("--emulate", action="store_true",
-                        help="compare the three distinct text images with the Core VM")
+                        help="compare all distinct instruction images with the Core VM")
     parser.add_argument("--ios-simulator", action="store_true",
-                        help="also emit a separate arm64 iOS Simulator object (v2 archive)")
+                        help="also emit a separate arm64 iOS Simulator object")
+    parser.add_argument("--windows-x64", action="store_true",
+                        help="also emit a checked u64 Microsoft x64 COFF leaf (v3, Z3 4.15.4)")
     args = parser.parse_args()
     try:
         report = build(args.source, args.output, emulate=args.emulate,
-                       ios_simulator=args.ios_simulator)
+                       ios_simulator=args.ios_simulator, windows_x64=args.windows_x64)
     except (ValueError, OSError, ImportError, RuntimeError, TimeoutError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2, sort_keys=True))
