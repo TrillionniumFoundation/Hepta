@@ -32,6 +32,13 @@ class AgentRejected(ValueError):
         self.details_artifact = details_artifact
 
 
+class AgentStoreTransactionUnknown(RuntimeError):
+    """No terminal response may be written until the journal is reopened."""
+    code = "E_HIA_STORE_TRANSACTION_UNKNOWN"
+    phase = "journal"
+    retry_action = "observe_original"
+
+
 def wire(value):
     selected = os.environ.get('HEPTA_HIA_AGENT_BINARY64_FORMAT_MANIFEST')
     renderer = None
@@ -362,17 +369,45 @@ class AgentStore:
                 error.add_note('AgentStore construction cleanup failed: ' + type(failure).__name__)
             raise
 
+    def _require_transaction_connection(self):
+        if getattr(self, "_transaction_unknown", False):
+            raise AgentStoreTransactionUnknown(
+                "official journal transaction outcome is unknown; reopen and observe the original request")
+
+    def _invalidate_transaction(self, error, phase):
+        # Set the guard before cleanup: even a failed close cannot permit reuse.
+        self._transaction_unknown = True
+        failure = AgentStoreTransactionUnknown(
+            "official journal " + phase + " outcome is unknown; no terminal response was confirmed")
+        try:
+            self.db.close()
+        except BaseException as cleanup_error:
+            failure.add_note("official journal close failed: " + type(cleanup_error).__name__)
+        raise failure from error
+
     @contextmanager
     def transaction(self):
         with self.lock:
-            self.db.execute("BEGIN IMMEDIATE")
+            self._require_transaction_connection()
+            if self.db.in_transaction:
+                reject("E_HIA_STORE_TRANSACTION", "official journal requires an idle connection", "journal")
+            phase = "begin"
             try:
+                self.db.execute("BEGIN IMMEDIATE")
+                phase = "body"
                 yield
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
-            else:
+                phase = "commit"
                 self.db.execute("COMMIT")
+            except BaseException as error:
+                if phase == "commit":
+                    self._invalidate_transaction(error, "commit")
+                try:
+                    if self.db.in_transaction:
+                        self.db.execute("ROLLBACK")
+                except BaseException as rollback_error:
+                    error.add_note("official journal rollback failed: " + type(rollback_error).__name__)
+                    self._invalidate_transaction(error, "rollback")
+                raise
 
     def close(self):
         self.execution_budgets.close()

@@ -16,7 +16,7 @@ import struct
 import sys
 
 from .hia_agent_data_json_native import materialize_data
-from .hia_agent_store import AgentRejected, _agent_resource_path, wire
+from .hia_agent_store import AgentRejected, AgentStoreTransactionUnknown, _agent_resource_path, wire
 from .hia_json_decode_native import arena_sizes
 from .hia_json_preflight_native import NativeHiaJsonImage, SYNTAX_REASONS, _installed_json_image, _source_resource_path
 
@@ -368,6 +368,7 @@ def call_with_native_journal(service, tool, arguments, manifest):
                          'max_bytes': arguments.get('max_bytes', 65536)}
             native_step(session.aliased)
             tool = session.tool
+        cache_hit = False
         if step.action == LOOKUP:
             with service.store.transaction():
                 previous = service.store.db.execute(
@@ -382,10 +383,14 @@ def call_with_native_journal(service, tool, arguments, manifest):
                     native_step(session.reserved, acknowledgement=True)
                 elif row.action == CACHE:
                     replay, cached = native_step(session.cached, previous['response'])
-                    service._check_journal_replay_identity()
-                    if replay.action == VERIFY_REPLAY:
-                        service._replay_verification(cached, arguments)
-                    return cached
+                    cache_hit = True
+            # Preserve the native LOOKUP/CACHE sequence; hosted proof admission
+            # runs only after the read transaction has committed successfully.
+            if cache_hit:
+                service._check_journal_replay_identity()
+                if replay.action == VERIFY_REPLAY:
+                    service._replay_verification(cached, arguments)
+                return cached
         hosted.validate(arguments, service.tools[tool]['inputSchema'])
         if tool != 'hia_describe' and arguments['catalog_sha256'] != service.catalog_sha256:
             hosted.reject('E_HIA_CATALOG_STALE', 'tool catalog digest differs from installed catalog')
@@ -401,7 +406,8 @@ def call_with_native_journal(service, tool, arguments, manifest):
                                if tool == 'hia_slot_status' else None)
         if mode.action == ATOMIC:
             try:
-                with service.store.transaction():
+                with service._effect_transaction(tool, arguments, session.key,
+                        session.request_digest, inline_ack_required=True) as effect_clock:
                     result = getattr(service, '_' + tool)(arguments)
                     response = {'contract_version': hosted.VERSION, 'request_id': request_id,
                                 'status': 'completed', 'result': result}
@@ -411,7 +417,12 @@ def call_with_native_journal(service, tool, arguments, manifest):
                         service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
                                                  (instruction.response.decode('utf-8'), session.key))
                         # UPDATE succeeded; acknowledgement still precedes COMMIT.
-                        native_step(session.committed_inline, acknowledgement=True)
+                        if effect_clock is None:
+                            native_step(session.committed_inline, acknowledgement=True)
+                        else:
+                            effect_clock.bind_response(instruction.response)
+                            effect_clock.acknowledge_inline(
+                                lambda: native_step(session.committed_inline, acknowledgement=True))
             except BaseException as exc:
                 # Also cover an asynchronous exception after SQL UPDATE returns
                 # but before Python enters the ACK helper's own try boundary.
@@ -425,8 +436,14 @@ def call_with_native_journal(service, tool, arguments, manifest):
             response = {'contract_version': hosted.VERSION, 'request_id': request_id,
                         'status': 'completed', 'result': result}
             hosted.validate(response, service.tools[tool]['outputSchema'], 'result')
+    except AgentStoreTransactionUnknown:
+        # The original SQL commit is unresolved. Do not issue FINISH, cost or
+        # response writes, or invoke the native decision image again.
+        native_failed = True
+        raise
     except (ValueError, TypeError, OSError, OverflowError, RecursionError, hosted.sqlite3.Error) as exc:
         try:
+            service.store._require_transaction_connection()
             response = service._error(request_id, exc)
         except BaseException:
             native_failed = True
@@ -439,13 +456,19 @@ def call_with_native_journal(service, tool, arguments, manifest):
         raise
     finally:
         if not native_failed:
-            instruction = session.finish(response)
-            if instruction.flags & COST_WRITE:
-                service.store.db.execute(
-                    'INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)',
-                    (context_id, str(tool), request_id, str(hosted.time.monotonic_ns() - started),
-                     instruction.status, instruction.cost_details.decode('utf-8')))
-            if instruction.flags & JOURNAL_WRITE:
-                service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
-                                        (instruction.response.decode('utf-8'), session.key))
+            # FINISH and the decision to write share the official Store lock.
+            # A cached no-write decision needs no extra SQL transaction.
+            with service.store.lock:
+                service.store._require_transaction_connection()
+                instruction = session.finish(response)
+                if instruction.flags & (COST_WRITE | JOURNAL_WRITE):
+                    with service.store.transaction():
+                        if instruction.flags & COST_WRITE:
+                            service.store.db.execute(
+                                'INSERT INTO costs (context_id,tool,request_id,wall_ns,status,details) VALUES (?,?,?,?,?,?)',
+                                (context_id, str(tool), request_id, str(hosted.time.monotonic_ns() - started),
+                                 instruction.status, instruction.cost_details.decode('utf-8')))
+                        if instruction.flags & JOURNAL_WRITE:
+                            service.store.db.execute("UPDATE requests SET state='completed',response=? WHERE key=?",
+                                                    (instruction.response.decode('utf-8'), session.key))
     return response
