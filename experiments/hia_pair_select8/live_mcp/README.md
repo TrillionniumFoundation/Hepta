@@ -103,27 +103,15 @@ default preserved. Clang 21.1.8 and Rust 1.100.0 emitted the exact
 same three bytes as the HIA projection. The HIA variants differ in
 wrapper and checking overhead.
 
-| Implementation | .text bytes | Median ns/call | Process median range |
-| --- | ---: | ---: | ---: |
-| MCP baseline | 267 | 2.4033 | 2.3776–2.6218 |
-| MCP direct return | 180 | 2.2074 | 2.1917–2.4228 |
-| MCP same-name control | 212 | 2.2058 | 2.1880–2.4230 |
-| HIA eight-byte leaf | 8 | 2.3829 | 2.2078–2.4241 |
-| HIA three-byte projection | 3 | 1.3937 | 1.2028–1.4121 |
-| G++ | 7 | 1.3715 | 1.2045–1.4155 |
-| Clang++ | 3 | 1.4016 | 1.2107–1.5115 |
-| Rust | 3 | 1.3870 | 1.2024–1.4164 |
-
-The unit is an indirect call including the surrounding array and sum
-loop. Each of five fresh processes used three fixed input seeds,
-65,536 pairs and 16 repetitions per sample. Every function was checked
-element by element before and after timing. Each timed sample checked
-the 64-bit sum. Each seed used 24 rounds, balanced in blocks of eight
-positions with a shuffled initial order. The table reports the median
-of the five process medians and their observed range. Raw timings are
-[retained here](timing.jsonl). Repeated rounds within a process are
-not independent machines. Identical code shows timing variation.
-These observations support no general advantage over Rust or C++.
+**Timing attribution withdrawn.** After each seed the original harness
+closed its memfds while the dynamic loader could keep the previous
+libraries mapped. Reusing a /proc/self/fd path under a different label
+can yield the old symbol. All these functions return the first argument,
+so the output checks cannot distinguish a wrong binding. The historical
+timing files and summary have no reliable per-implementation meaning.
+The separate ELF size checks and live Worker results are unaffected.
+A replacement must bind mapped file identities and actual code addresses
+throughout timing.
 
 ## Reproduce offline
 
