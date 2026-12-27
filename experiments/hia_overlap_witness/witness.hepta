@@ -1,0 +1,326 @@
+hia-asm.v2 hepta.hia.program.v9 overlap_witness
+# Fixed full_handoff inventory. No witness, template or selected function
+# bytes arrive from the caller. Table = all 310 original record lengths.
+# The first two complete, unfiltered shards hold prepare (#1), approve (#150).
+fn witness_pair(lengths:readbuf,first:readbuf,second:readbuf,out:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  n0:usize = buffer.len(lengths)
+  n1:usize = buffer.len(first)
+  n2:usize = buffer.len(second)
+  no:usize = buffer.len(out)
+  table_bytes:usize = const 2480
+  first_bytes:usize = const 1041370
+  second_bytes:usize = const 1046387
+  capacity:usize = const 1024
+  b0:bool = compare.eq(n0,table_bytes)
+  b1:bool = compare.eq(n1,first_bytes)
+  b2:bool = compare.eq(n2,second_bytes)
+  b3:bool = compare.eq(no,capacity)
+  b4:bool = bool.and(b0,b1)
+  b5:bool = bool.and(b2,b3)
+  bounded:bool = bool.and(b4,b5)
+  branch bounded locate(lengths,first,second,out,n1,n2) refuse()
+block refuse()
+  failure:u32 = const 4294967295
+  ret(failure)
+block locate(table:readbuf,s0:readbuf,s1:readbuf,d:mutbuf,l0:usize,l1:usize)
+  i0:usize = const 0
+  i1:usize = const 1
+  i2:usize = const 2
+  i90:usize = const 90
+  i150:usize = const 150
+  i151:usize = const 151
+  i194:usize = const 194
+  i292:usize = const 292
+  i310:usize = const 310
+  pos_p:usize = call span(table,i0,i1)
+  len_p:usize = call span(table,i1,i2)
+  rest0:usize = call span(table,i2,i90)
+  pos_a:usize = call span(table,i90,i150)
+  len_a:usize = call span(table,i150,i151)
+  rest1:usize = call span(table,i151,i194)
+  sum2:usize = call span(table,i194,i292)
+  sum3:usize = call span(table,i292,i310)
+  end_p:usize = int.add.wrap(pos_p,len_p)
+  end_a:usize = int.add.wrap(pos_a,len_a)
+  sum0:usize = int.add.wrap(end_p,rest0)
+  sum1:usize = int.add.wrap(end_a,rest1)
+  l2:usize = const 1044966
+  l3:usize = const 272632
+  prepare_bytes:usize = const 5596
+  approve_bytes:usize = const 3102
+  c0:bool = compare.eq(sum0,l0)
+  c1:bool = compare.eq(sum1,l1)
+  c2:bool = compare.eq(sum2,l2)
+  c3:bool = compare.eq(sum3,l3)
+  c4:bool = compare.eq(len_p,prepare_bytes)
+  c5:bool = compare.eq(len_a,approve_bytes)
+  c6:bool = bool.and(c0,c1)
+  c7:bool = bool.and(c2,c3)
+  c8:bool = bool.and(c4,c5)
+  c9:bool = bool.and(c6,c7)
+  valid:bool = bool.and(c8,c9)
+  branch valid preflight(s0,s1,d,pos_p,pos_a) refuse()
+# Both records must pass before the first output store.
+block preflight(prep:readbuf,approve:readbuf,output:mutbuf,p:usize,a:usize)
+  is_p:bool = const false
+  is_a:bool = const true
+  ok_a:bool = call inspect(approve,a,is_a)
+  ok_p:bool = call inspect(prep,p,is_p)
+  good:bool = bool.and(ok_a,ok_p)
+  branch good build(prep,approve,output,p,a,is_p,is_a) refuse()
+block build(src_p:readbuf,src_a:readbuf,dest:mutbuf,p0:usize,a0:usize,fp:bool,fa:bool)
+  zero:usize = const 0
+  used:usize = call append_stub(src_a,dest,a0,zero,fa)
+  end:usize = call append_stub(src_p,dest,p0,used,fp)
+  result:u32 = int.cast(end) {"mode":"wrap"}
+  ret(result)
+end
+
+# Only internal calls on constant nonempty ranges in [0,310). A failed
+# word returns 2^32. Any three such results still add exactly in usize.
+fn span(t:readbuf,lo:usize,hi:usize) -> (usize) effects(read,trap) entry(entry)
+block entry(*)
+  zero:usize = const 0
+  jump sum(t,lo,hi,zero)
+block sum(tab:readbuf,i:usize,limit:usize,acc:usize)
+  eight:usize = const 8
+  at:usize = int.mul.wrap(i,eight)
+  word:u64 = buffer.load.u64.le(tab,at)
+  len:usize = int.cast(word) {"mode":"wrap"}
+  inc:usize = const 1
+  cap:usize = const 1047552
+  positive:bool = compare.le(inc,len)
+  bounded:bool = compare.le(len,cap)
+  valid:bool = bool.and(positive,bounded)
+  next:usize = int.add.wrap(i,inc)
+  total:usize = int.add.wrap(acc,len)
+  branch valid advance(tab,next,limit,total) refuse()
+block advance(data:readbuf,j:usize,stop:usize,count:usize)
+  more:bool = compare.lt(j,stop)
+  branch more sum(data,j,stop,count) finish(count)
+block finish(size:usize)
+  ret(size)
+block refuse()
+  invalid:usize = const 4294967296
+  ret(invalid)
+end
+
+# Offsets below are specific to these two canonical records. Check the
+# entry id, effects including trap, name, params delimiters and return.
+# Also compare the complete parameter array to the entry block's copy.
+fn inspect(raw:readbuf,row:usize,is_approve:bool) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  asig:usize = const 2829
+  psig:usize = const 5356
+  alast:usize = const 3082
+  plast:usize = const 5576
+  soff:usize = select(is_approve,asig,psig)
+  roff:usize = select(is_approve,alast,plast)
+  sig:usize = int.add.wrap(row,soff)
+  retpos:usize = int.add.wrap(row,roff)
+  # Require {"blocks":[{"id":"entry","ops":[
+  head0_d:usize = const 0
+  head0_at:usize = int.add.wrap(row,head0_d)
+  head0_word:u64 = buffer.load.u64.le(raw,head0_at)
+  head0_want:u64 = const 8316850467080643195
+  head0_ok:bool = compare.eq(head0_word,head0_want)
+  head8_d:usize = const 8
+  head8_at:usize = int.add.wrap(row,head8_d)
+  head8_word:u64 = buffer.load.u64.le(raw,head8_at)
+  head8_want:u64 = const 2478221291779996194
+  head8_ok:bool = compare.eq(head8_word,head8_want)
+  ok1:bool = bool.and(head0_ok,head8_ok)
+  head16_d:usize = const 16
+  head16_at:usize = int.add.wrap(row,head16_d)
+  head16_word:u64 = buffer.load.u64.le(raw,head16_at)
+  head16_want:u64 = const 2484142513865433658
+  head16_ok:bool = compare.eq(head16_word,head16_want)
+  ok2:bool = bool.and(ok1,head16_ok)
+  head24_d:usize = const 24
+  head24_at:usize = int.add.wrap(row,head24_d)
+  head24_word:u64 = buffer.load.u64.le(raw,head24_at)
+  head24_want:u64 = const 6573604485303575084
+  head24_ok:bool = compare.eq(head24_word,head24_want)
+  ok3:bool = bool.and(ok2,head24_ok)
+  # Require ],"effects":["alloc","read","write","trap"],"entry":"entry","name":"[approve_stage or prepare_stage]","params":[
+  decl0_d:usize = const 0
+  decl0_at:usize = int.add.wrap(sig,decl0_d)
+  decl0_word:u64 = buffer.load.u64.le(raw,decl0_at)
+  decl0_want:u64 = const 7162243372372077661
+  decl0_ok:bool = compare.eq(decl0_word,decl0_want)
+  ok4:bool = bool.and(ok3,decl0_ok)
+  decl8_d:usize = const 8
+  decl8_at:usize = int.add.wrap(sig,decl8_d)
+  decl8_word:u64 = buffer.load.u64.le(raw,decl8_at)
+  decl8_want:u64 = const 7809561004049855348
+  decl8_ok:bool = compare.eq(decl8_word,decl8_want)
+  ok5:bool = bool.and(ok4,decl8_ok)
+  decl16_d:usize = const 16
+  decl16_at:usize = int.add.wrap(sig,decl16_d)
+  decl16_word:u64 = buffer.load.u64.le(raw,decl16_at)
+  decl16_want:u64 = const 7309942718126583660
+  decl16_ok:bool = compare.eq(decl16_word,decl16_want)
+  ok6:bool = bool.and(ok5,decl16_ok)
+  decl24_d:usize = const 24
+  decl24_at:usize = int.add.wrap(sig,decl24_d)
+  decl24_word:u64 = buffer.load.u64.le(raw,decl24_at)
+  decl24_want:u64 = const 7598266509980492897
+  decl24_ok:bool = compare.eq(decl24_word,decl24_want)
+  ok7:bool = bool.and(ok6,decl24_ok)
+  decl32_d:usize = const 32
+  decl32_at:usize = int.add.wrap(sig,decl32_d)
+  decl32_word:u64 = buffer.load.u64.le(raw,decl32_at)
+  decl32_want:u64 = const 7021802459142186356
+  decl32_ok:bool = compare.eq(decl32_word,decl32_want)
+  ok8:bool = bool.and(ok7,decl32_ok)
+  decl40_d:usize = const 40
+  decl40_at:usize = int.add.wrap(sig,decl40_d)
+  decl40_word:u64 = buffer.load.u64.le(raw,decl40_at)
+  decl40_want:u64 = const 8389754353285407344
+  decl40_ok:bool = compare.eq(decl40_word,decl40_want)
+  ok9:bool = bool.and(ok8,decl40_ok)
+  decl48_d:usize = const 48
+  decl48_at:usize = int.add.wrap(sig,decl48_d)
+  decl48_word:u64 = buffer.load.u64.le(raw,decl48_at)
+  decl48_want:u64 = const 8389754353516444018
+  decl48_ok:bool = compare.eq(decl48_word,decl48_want)
+  ok10:bool = bool.and(ok9,decl48_ok)
+  decl56_d:usize = const 56
+  decl56_at:usize = int.add.wrap(sig,decl56_d)
+  decl56_word:u64 = buffer.load.u64.le(raw,decl56_at)
+  decl56_want:u64 = const 7881701915923478898
+  decl56_ok:bool = compare.eq(decl56_word,decl56_want)
+  ok11:bool = bool.and(ok10,decl56_ok)
+  decl64_d:usize = const 64
+  decl64_at:usize = int.add.wrap(sig,decl64_d)
+  decl64_word:u64 = buffer.load.u64.le(raw,decl64_at)
+  decl64_approve:u64 = const 8246214480203752037
+  decl64_prepare:u64 = const 8099005330831843941
+  decl64_want:u64 = select(is_approve,decl64_approve,decl64_prepare)
+  decl64_ok:bool = compare.eq(decl64_word,decl64_want)
+  ok12:bool = bool.and(ok11,decl64_ok)
+  decl72_d:usize = const 72
+  decl72_at:usize = int.add.wrap(sig,decl72_d)
+  decl72_word:u64 = buffer.load.u64.le(raw,decl72_at)
+  decl72_approve:u64 = const 7449363297518057071
+  decl72_prepare:u64 = const 7449363297518056033
+  decl72_want:u64 = select(is_approve,decl72_approve,decl72_prepare)
+  decl72_ok:bool = compare.eq(decl72_word,decl72_want)
+  ok13:bool = bool.and(ok12,decl72_ok)
+  decl80_d:usize = const 80
+  decl80_at:usize = int.add.wrap(sig,decl80_d)
+  decl80_word:u64 = buffer.load.u64.le(raw,decl80_at)
+  decl80_want:u64 = const 7021781903261573733
+  decl80_ok:bool = compare.eq(decl80_word,decl80_want)
+  ok14:bool = bool.and(ok13,decl80_ok)
+  decl85_d:usize = const 85
+  decl85_at:usize = int.add.wrap(sig,decl85_d)
+  decl85_word:u64 = buffer.load.u64.le(raw,decl85_at)
+  decl85_want:u64 = const 6573604485252346465
+  decl85_ok:bool = compare.eq(decl85_word,decl85_want)
+  ok15:bool = bool.and(ok14,decl85_ok)
+  # Require ],"returns":["u32"]}
+  tail0_d:usize = const 0
+  tail0_at:usize = int.add.wrap(retpos,tail0_d)
+  tail0_word:u64 = buffer.load.u64.le(raw,tail0_at)
+  tail0_want:u64 = const 8247626271654292573
+  tail0_ok:bool = compare.eq(tail0_word,tail0_want)
+  ok16:bool = bool.and(ok15,tail0_ok)
+  tail8_d:usize = const 8
+  tail8_at:usize = int.add.wrap(retpos,tail8_d)
+  tail8_word:u64 = buffer.load.u64.le(raw,tail8_at)
+  tail8_want:u64 = const 3707907643422176110
+  tail8_ok:bool = compare.eq(tail8_word,tail8_want)
+  ok17:bool = bool.and(ok16,tail8_ok)
+  tail12_d:usize = const 12
+  tail12_at:usize = int.add.wrap(retpos,tail12_d)
+  tail12_word:u64 = buffer.load.u64.le(raw,tail12_at)
+  tail12_want:u64 = const 9033414026582106715
+  tail12_ok:bool = compare.eq(tail12_word,tail12_want)
+  ok18:bool = bool.and(ok17,tail12_ok)
+  aparams:usize = const 557
+  pparams:usize = const 1691
+  entry_off:usize = select(is_approve,aparams,pparams)
+  decl_off:usize = const 82
+  left:usize = int.add.wrap(row,entry_off)
+  right:usize = int.add.wrap(sig,decl_off)
+  branch ok18 same(raw,left,right,retpos) fail()
+block same(r:readbuf,x:usize,y:usize,through:usize)
+  bx:u8 = buffer.load(r,x)
+  by:u8 = buffer.load(r,y)
+  eq:bool = compare.eq(bx,by)
+  one:usize = const 1
+  xx:usize = int.add.wrap(x,one)
+  yy:usize = int.add.wrap(y,one)
+  branch eq step(r,xx,yy,through) fail()
+block step(src:readbuf,u:usize,v:usize,last:usize)
+  remains:bool = compare.le(v,last)
+  branch remains same(src,u,v,last) pass()
+block pass()
+  yes:bool = const true
+  ret(yes)
+block fail()
+  no:bool = const false
+  ret(no)
+end
+
+# Construct a single entry block. Reuse the source entry prefix through
+# the opening ops bracket. Replace the ops with an empty array, duplicate
+# the actual declaration parameters, emit a user trap, retain all other
+# declaration bytes. The witness has no implementation authority.
+fn append_stub(src:readbuf,dst:mutbuf,row:usize,start:usize,is_approve:bool) -> (usize) effects(read,write,trap) entry(entry)
+block entry(*)
+  header:usize = const 32
+  _ = buffer.copy_range(dst,src,start,row,header)
+  close_ops:usize = int.add.wrap(start,header)
+  bracket:u8 = const 93
+  _ = buffer.store(dst,close_ops,bracket)
+  one:usize = const 1
+  params:usize = int.add.wrap(close_ops,one)
+  a_decl:usize = const 2830
+  p_decl:usize = const 5357
+  a_arg_bytes:usize = const 172
+  p_arg_bytes:usize = const 139
+  a_decl_bytes:usize = const 272
+  p_decl_bytes:usize = const 239
+  offset:usize = select(is_approve,a_decl,p_decl)
+  arg_bytes:usize = select(is_approve,a_arg_bytes,p_arg_bytes)
+  decl_bytes:usize = select(is_approve,a_decl_bytes,p_decl_bytes)
+  decl:usize = int.add.wrap(row,offset)
+  arg_off:usize = const 81
+  args:usize = int.add.wrap(decl,arg_off)
+  _ = buffer.copy_range(dst,src,params,args,arg_bytes)
+  term:usize = int.add.wrap(params,arg_bytes)
+  # The final word overlaps the previous word in three equal bytes.
+  # ,"term":
+  term0_d:usize = const 0
+  term0_at:usize = int.add.wrap(term,term0_d)
+  term0:u64 = const 4189030941503791660
+  _ = buffer.store.u64.le(dst,term0_at,term0)
+  # {"code":
+  term8_d:usize = const 8
+  term8_at:usize = int.add.wrap(term,term8_d)
+  term8:u64 = const 4189022085447885435
+  _ = buffer.store.u64.le(dst,term8_at,term8)
+  # "user","
+  term16_d:usize = const 16
+  term16_at:usize = int.add.wrap(term,term16_d)
+  term16:u64 = const 2462380970988500258
+  _ = buffer.store.u64.le(dst,term16_at,term16)
+  # op":"tra
+  term24_d:usize = const 24
+  term24_at:usize = int.add.wrap(term,term24_d)
+  term24:u64 = const 7021802459377070191
+  _ = buffer.store.u64.le(dst,term24_at,term24)
+  # trap"}}]
+  term29_d:usize = const 29
+  term29_at:usize = int.add.wrap(term,term29_d)
+  term29:u64 = const 6736678204483924596
+  _ = buffer.store.u64.le(dst,term29_at,term29)
+  term_bytes:usize = const 37
+  suffix:usize = int.add.wrap(term,term_bytes)
+  _ = buffer.copy_range(dst,src,suffix,decl,decl_bytes)
+  finish:usize = int.add.wrap(suffix,decl_bytes)
+  ret(finish)
+end
