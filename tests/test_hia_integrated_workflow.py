@@ -36,28 +36,37 @@ class CoreWorkflowContractTests(unittest.TestCase):
         components = command.split('for component in ', 1)[1].split('; do', 1)[0].split()
         for mode, expected in [('clean', 0), ('mutation', 1), ('failure', 7)]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory(prefix='hia-ci-shell-') as d:
-                root = Path(d)
-                (root / 'tools').mkdir()
+                root = Path(d) / 'repo'
+                (root / 'tools').mkdir(parents=True)
+                # setup-python publishes 'python' even on python3-only hosts.
+                # Keep that binding outside the Git fixture and local to its children.
+                bindir = Path(d) / 'bin'
+                bindir.mkdir()
+                (bindir / 'python').symlink_to(sys.executable)
+                env = {'PATH': os.pathsep.join((str(bindir), '/usr/bin', '/bin')),
+                       'HOME': d, 'GIT_CONFIG_NOSYSTEM': '1', 'PYTHONDONTWRITEBYTECODE': '1'}
                 (root / 'marker').write_text('committed bytes')
                 for i, name in enumerate(components):
-                    code = ''
+                    code = ("with open('../ran', 'a') as log:\n"
+                            f"    log.write({name!r} + '\\n')\n")
                     if i == 0 and mode == 'mutation':
-                        code = "from pathlib import Path\nPath('marker').write_text('changed bytes')\n"
+                        code += "from pathlib import Path\nPath('marker').write_text('changed bytes')\n"
                     if i == 0 and mode == 'failure':
-                        code = 'raise SystemExit(7)\n'
+                        code += 'raise SystemExit(7)\n'
                     (root / ('tools/generate_hia_' + name + '.py')).write_text(code)
                 def git(*args):
-                    subprocess.run(['git', '-C', str(root), *args], check=True, capture_output=True, timeout=10)
+                    subprocess.run(['git', '-C', str(root), *args], env=env, check=True, capture_output=True, timeout=10)
                 git('init', '--quiet')
                 for key, value in [('user.name', 'Core CI fixture'), ('user.email', 'fixture@example.invalid'),
                                    ('commit.gpgsign', 'false'), ('core.hooksPath', '/dev/null')]:
                     git('config', key, value)
                 git('add', '.')
                 git('commit', '--quiet', '-m', 'explicit workflow fixture')
-                env = dict(os.environ, PATH=str(Path(sys.executable).parent) + ':/usr/bin:/bin', PYTHONDONTWRITEBYTECODE='1')
                 result = subprocess.run(['bash', '--noprofile', '--norc', '-c', command], cwd=root,
                                         env=env, capture_output=True, timeout=20)
                 self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+                self.assertEqual((Path(d) / 'ran').read_text().splitlines(),
+                                 components[:1] if mode == 'failure' else components)
 
     def test_actual_native_ci_requires_complete_nonempty_execution_and_zero_anomalies(self):
         self._assert_complete_native_ci(

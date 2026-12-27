@@ -1,6 +1,6 @@
 # Current Core MCP author closure
 
-The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 217 Hepta
+The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 220 Hepta
 source members. Its canonical role map contains all 64 service, bridge and audit
 roles and their 62 complete HIA sources. The full HTTP session is one additional
 source, outside those canonical counts. The public catalog retains all 12 tools
@@ -35,7 +35,15 @@ are required for such consumers. Source replay supplies no native acceptance.
 
 ## Reproduction
 
-Run from a checkout containing GNU `as`, `nm`, `objcopy` and `objdump`:
+Use a fresh checkout beneath a private directory with no symlink ancestors.
+Set `umask 022` for checkout on a filesystem without inherited mode changes.
+The listed source members and `docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json` must
+be regular files with one hard link and mode `0644`. Git records the executable
+bit but does not enforce these exact permissions. A clean `git status` alone
+cannot establish them. Check the original inputs before running the author
+replay. Keep the private directory at `0700`.
+
+The replay also requires GNU `as`, `nm`, `objcopy` and `objdump`.
 
 ```sh
 python -B tools/qualify_hia_mcp_author_closure.py --check-contract
