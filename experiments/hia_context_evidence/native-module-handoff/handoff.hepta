@@ -1,0 +1,74 @@
+hia-asm.v2 hepta.hia.program.v9 module_handoff
+# The only public ABI. A and B receive the same immutable source views.
+# A has no access to the external mutable ranges. B receives a fresh,
+# exact-length copy of the prepared Core, never a caller-supplied Core.
+fn handoff(app:readbuf,lib:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  n:usize = buffer.len(out)
+  m:usize = buffer.len(proof)
+  out_size:usize = const 16384
+  trace_size:usize = const 8208
+  a:bool = compare.eq(n,out_size)
+  b:bool = compare.eq(m,trace_size)
+  room:bool = bool.and(a,b)
+  branch room run(app,lib,out,proof,out_size,trace_size) bad()
+block bad()
+  extent:u32 = const 20
+  ret(extent)
+block run(left:readbuf,right:readbuf,dest:mutbuf,log:mutbuf,ncore:usize,nwork:usize)
+  payload:buffer = buffer.new(ncore)
+  work:buffer = buffer.new(nwork)
+  x:mutbuf = borrow.mut(payload)
+  y:mutbuf = borrow.mut(work)
+  status:u32 = call prepare_stage(left,right,x,y)
+  _ = loan.end(y)
+  _ = loan.end(x)
+  _ = owner.drop(work)
+  zero:u32 = const 0
+  passed:bool = compare.eq(status,zero)
+  branch passed unpack(left,right,dest,log,payload) failed(payload,status)
+block failed(discard:buffer,error:u32)
+  _ = owner.drop(discard)
+  ret(error)
+block unpack(first:readbuf,second:readbuf,target:mutbuf,trace:mutbuf,source:buffer)
+  start:usize = const 0
+  src:readbuf = borrow.read(source)
+  width:u64 = buffer.load.u64.le(src,start)
+  _ = loan.end(src)
+  min:u64 = const 0
+  max:u64 = const 16376
+  nonempty:bool = compare.gt(width,min)
+  fits:bool = compare.le(width,max)
+  ok:bool = bool.and(nonempty,fits)
+  invalid:u32 = const 35
+  branch ok check(first,second,target,trace,source,width) failed(source,invalid)
+block check(u:readbuf,v:readbuf,t:mutbuf,r:mutbuf,owner:buffer,bytes:u64)
+  len:usize = int.cast(bytes) {"mode":"wrap"}
+  exact:buffer = buffer.new(len)
+  from:readbuf = borrow.read(owner)
+  to:mutbuf = borrow.mut(exact)
+  at:usize = const 8
+  origin:usize = const 0
+  _ = buffer.copy_range(to,from,origin,at,len)
+  _ = loan.end(to)
+  _ = loan.end(from)
+  _ = owner.drop(owner)
+  core:readbuf = borrow.read(exact)
+  code:u32 = call approve_stage(core,u,v,t,r)
+  _ = loan.end(core)
+  _ = owner.drop(exact)
+  ret(code)
+end
+
+# Fail-closed signatures for separate verification only. Each projection
+# replaces one of these with the complete owner program. Neither trap body
+# is selected for the combined object or entered by any runner.
+fn prepare_stage(app:readbuf,lib:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  trap user
+end
+
+fn approve_stage(core:readbuf,app:readbuf,lib:readbuf,out:mutbuf,proof:mutbuf) -> (u32) effects(alloc,read,write,trap) entry(entry)
+block entry(*)
+  trap user
+end

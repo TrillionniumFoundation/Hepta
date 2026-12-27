@@ -1,0 +1,14 @@
+hia-asm.v2 hepta.hia.program.v9 checked_byte
+fn lookup(buffer:readbuf,index:usize) -> (u32) effects(read,trap) entry(begin)
+block begin(*)
+  n:usize = buffer.len(buffer)
+  fits:bool = compare.lt(index,n)
+  branch fits read(buffer,index) miss()
+block read(view:readbuf,at:usize)
+  b:u8 = buffer.load(view,at)
+  answer:u32 = int.cast(b) {"mode":"wrap"}
+  ret(answer)
+block miss()
+  missing:u32 = const 256
+  ret(missing)
+end

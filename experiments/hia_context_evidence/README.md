@@ -339,3 +339,12 @@ count physical devices or show phone, local network or peer discovery support.
   compares the direct emitter with separately optimized Rust and C++.
 - [WSP decisions](v5-wsp) replays the three new Runtime gates, both linked plan
   variants, independent bit-vector rules and a separate fixed-image native test.
+
+## Native handoff, borrowed buffers and matched specialization
+
+- [Native handoff](native-module-handoff) replaces the host between two
+  module phases and retains the original two separately checked Core programs.
+- [Borrowed buffers](v5-borrow-proof) checks ten final images with the
+  existing Safe Core verifier and a separate model of stack and caller memory.
+- [Specialization](v5-specialized) compares source-level algorithm changes
+  against matching Rust and C++ implementations, including an effect mismatch.

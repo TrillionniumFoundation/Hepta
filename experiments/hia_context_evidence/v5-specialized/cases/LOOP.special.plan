@@ -1,0 +1,27 @@
+hia-machine.v1
+target x86_64-unknown-linux-gnu sysv-amd64 elf64-et-rel
+source 7cbf6428bc78e22e2fc2ff649772d8017298ede479ff9f6c6eec2b4e8cbbb8ef
+canonical 0cabc724c3ca7bdf334ad10538616a15a3edd9e33289abd6f51f38aea809ed39
+core 8019d870146a64ece9b9302b44d2b22e6024bdda8d6a8f2e68121f9d0c95ff5a
+entry scalar
+limit text 2147483647
+limit frame 2147483647
+scratch r10 r11
+align 1
+move_immediate mov32_if_exact
+alu_immediate imm8_if_exact
+scalar_select cmov_scalar
+function fold
+effects trap
+block entry
+place n r8
+place wide r9
+place one stack
+place next r8
+place product stack
+place half r8
+place limit r9
+place fits stack
+place answer stack
+place out r8
+end

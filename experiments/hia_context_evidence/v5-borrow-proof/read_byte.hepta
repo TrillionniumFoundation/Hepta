@@ -1,0 +1,7 @@
+hia-asm.v1 hepta.hia.program.v8 safe_reader
+fn read_byte(buffer:readbuf,index:usize) -> (u32) effects(read,trap) entry(entry)
+block entry(buffer:readbuf,index:usize)
+  byte:u8 = buffer.load(buffer,index)
+  answer:u32 = int.cast(byte) {"mode":"wrap"}
+  ret(answer)
+end
