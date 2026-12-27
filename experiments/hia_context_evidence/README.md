@@ -401,3 +401,6 @@ count physical devices or show phone, local network or peer discovery support.
 - [Shared return contract](v5-leaf-contract) proves two explicit machine
   plans against one Core, checks nonempty preconditions and per-architecture
   budgets, and binds their object bytes on six targets.
+- [Fixed Runtime Cargo checks](pf-runtime-cargo) cover two feature settings.
+- [Apple execution kit](v5-arm-run) and [Apple Silicon observations](mac-arm-leaf)
+  preserve two 2,112-block HIA/C++ runs and the separate iOS SDK link checks.
