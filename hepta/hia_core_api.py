@@ -52,6 +52,18 @@ def verify_core_with_map(raw, *, source_name="<memory>"):
     from .hia_core_json_source_map import mapping_for_admitted_core
     return checked, mapping_for_admitted_core(checked, raw, source_name)
 
+def verify_source_with_map(raw, *, source_format="core-json", source_name="<memory>"):
+    """Return whole-admitted Core and complete original-source provenance."""
+    from .hia_complete_source_map import verify_source_with_map as verify
+    return verify(raw, source_format=source_format, source_name=source_name)
+
+
+def validate_complete_source_map(raw, mapping, *, source_format="core-json", source_name="<memory>"):
+    """Re-admit source and compare a submitted sidecar to actual provenance."""
+    from .hia_complete_source_map import validate_complete_source_map as validate
+    return validate(raw, mapping, source_format=source_format, source_name=source_name)
+
+
 COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
 PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
 

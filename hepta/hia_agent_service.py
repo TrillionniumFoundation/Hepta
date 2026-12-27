@@ -1890,6 +1890,31 @@ class HIAAgentService:
             if assembly_mapping is not None:
                 from .hia_source_map import publish_source_map
                 diagnostics["source_map"] = publish_source_map(self.store, assembly_mapping)
+            from .hia_complete_source_map import (
+                complete_source_map_available, verify_source_with_map, CompleteSourceMapUnavailable,
+            )
+            if self.hosted_scalar is None and complete_source_map_available():
+                try:
+                    mapped, complete = verify_source_with_map(
+                        data, source_format=change["format"], source_name=change["source"]["uri"])
+                    if (mapped.canonical_bytes != program.canonical_bytes
+                            or mapped.structured_bytes != program.structured_bytes):
+                        reject("E_HIA_RECEIPT_BINDING", "complete map differs from this admitted source")
+                    from .hia_source_map import publish_source_map
+                    diagnostics["complete_source_map"] = publish_source_map(self.store, complete)
+                    diagnostics["complete_source_mapping"] = {
+                        "status": "complete", "mapping_grants_admission": False,
+                        "mapping_grants_execution": False,
+                    }
+                except CompleteSourceMapUnavailable as failure:
+                    diagnostics["complete_source_mapping"] = {
+                        "status": "unavailable", "complete": False, "reason": str(failure)[:4096],
+                    }
+            else:
+                diagnostics["complete_source_mapping"] = {
+                    "status": "unavailable", "complete": False,
+                    "reason": "complete provenance requires the ordinary unselected hosted source owner",
+                }
         else:
             base = change["base_program"]
             selected = os.environ.get('HEPTA_HIA_CORE_PATCH_MANIFEST')

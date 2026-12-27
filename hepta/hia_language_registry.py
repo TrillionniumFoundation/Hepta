@@ -94,6 +94,7 @@ def _capability_layers(data):
                 "workspace_schema", "interface_schema", "core_schemas", "targets",
                 "link_api", "build_api", "MCP_available")},
             "module_packages": data["module_packages"],
+            "complete_source_maps": data["complete_source_maps"],
         },
         "compiler": {name: {key: row[key] for key in (
             "profile", "producer", "core_schemas", "assembly_core_schemas",
@@ -218,6 +219,7 @@ def language_registry():
     from .hia_core_api import build_profiles
     from .hia_current_module_sources import module_build_profile_registry
     from .hia_core_json_source_map import core_source_map_profile
+    from .hia_complete_source_map import complete_source_map_profile
     from .hia_machine_plan import LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5
     from .hia_module_interface import module_interface_profile
     from .hia_composite_origin import composite_origin_profile
@@ -243,6 +245,7 @@ def language_registry():
             execution_mode=mode["execution_mode"]) for mode in ordinary_execution_modes()},
         "module_build_profiles": module_build_profile_registry(),
         "core_source_maps": core_source_map_profile(),
+        "complete_source_maps": complete_source_map_profile(),
         "module_packages": module_package_profile(),
         "composite_origins": composite_origin_profile(),
         "optimization_profiles": optimization_profiles(),
@@ -315,6 +318,16 @@ def render_language_reference():
         "declarations and related loans. Mapping leaves canonical Core unchanged.", "",
         "| Property | Implemented contract |", "| --- | --- |"]
     for key, value in data["core_source_maps"].items():
+        encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Complete hosted source provenance", "",
+        "The explicit hosted SDK and CLI map original source tokens, definition/use identities, "
+        "loan relationships and actual parser/elaborator expansion. Ordinary unselected Agent "
+        "imports publish the same bounded metadata as a separate diagnostics artifact. "
+        "An unavailable selected owner or metadata budget is stated explicitly. "
+        "These records change no canonical Core, machine proof or execution permission.", "",
+        "| Property | Implemented contract |", "| --- | --- |"]
+    for key, value in data["complete_source_maps"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
     native = data["capability_layers"]["frontend"]["native_stdio"]

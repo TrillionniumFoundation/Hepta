@@ -24,6 +24,8 @@ def agent_capabilities():
     from .hia_core_upgrade import migration_declaration
     from .hia_optimization import optimization_entrypoints
     migrations = migration_declaration()
+    from .hia_complete_source_map import complete_source_map_profile
+    source_maps = complete_source_map_profile()
     optimization = optimization_entrypoints()
     documents = {}
     for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
@@ -36,7 +38,9 @@ def agent_capabilities():
         "schema": "hepta.hia.agent-entry.v1",
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
         "actions": list(HIA_AGENT_ACTIONS),
-        "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"], optimization["cli"]["action"]],
+        "hosted_additional_actions": [migrations["entrypoints"]["cli"]["action"], optimization["cli"]["action"],
+                                      source_maps["cli"]["action"]],
+        "complete_source_maps": source_maps,
         "optimization_entrypoints": optimization,
         "migration": migrations,
         "high_level_hepta": "removed",
@@ -363,12 +367,41 @@ def _optimization_main(argv):
     return _run_hosted_optimization(parser.parse_args(argv))
 
 
+def _source_map_main(argv):
+    """The declared hosted source-map route never replaces a selected native CLI."""
+    from .hia_complete_source_map import complete_source_map_profile, require_hosted_source_map
+    declaration = complete_source_map_profile()
+    parser = argparse.ArgumentParser(
+        prog="hia " + declaration["cli"]["action"], description=declaration["cli"]["description"])
+    parser.set_defaults(hia_action=declaration["cli"]["action"])
+    parser.add_argument("input", help="Original immutable UTF-8 source; format is explicit")
+    parser.add_argument("--format", required=True, choices=declaration["source_formats"])
+    parser.add_argument("--output", "-o", help="Publish the complete non-executable map to a new path")
+    args = parser.parse_args(argv)
+    try:
+        require_hosted_source_map()
+        from .hia_program_tools import read_bounded
+        from .hia_core_api import verify_source_with_map
+        raw = read_bounded(args.input)
+        require_hosted_source_map()
+        _, mapping = verify_source_with_map(raw, source_format=args.format, source_name=str(args.input))
+        require_hosted_source_map()
+        output_json(publish_json_view(mapping, args.output) if args.output else mapping)
+        return 0
+    except (OSError, ValueError, UnicodeError, subprocess.SubprocessError) as error:
+        output_json(driver_error_document(error, args))
+        return 2
+
+
 def hia_main(argv=None):
     selected = os.environ.get("HEPTA_HIA_CLI_MANIFEST")
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
     arguments = sys.argv[1:] if argv is None else list(argv)
+    from .hia_complete_source_map import complete_source_map_profile
+    if arguments and arguments[0] == complete_source_map_profile()["cli"]["action"]:
+        return _source_map_main(arguments[1:])
     from .hia_core_upgrade import migration_declaration
     if arguments and arguments[0] == migration_declaration()["entrypoints"]["cli"]["action"]:
         return _migration_main(arguments[1:])
