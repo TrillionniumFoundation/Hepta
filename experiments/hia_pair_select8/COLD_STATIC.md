@@ -8,6 +8,27 @@ zero-argument function `entry` that calls `calculate` and checks its
 ET_EXEC images. This experiment uses no GNU ld, C compiler, assembler,
 libc startup or dynamic loader for the generated programs.
 
+## Correction to the archived run
+
+The [original receipt](cold-static.json) is preserved byte for byte. Its
+`valid.0000.native_wire_sha256` identifies the final malformed alignment
+request sent to the linker (`c003fc61…`). The original driver reused its
+parser variable for that loop. The [native front-end run](native-front.json)
+records the matching v2 wire as
+`95c5f145244c6cec37d6ad40a2371e983434b425692bd964fc288c7d3af29a8e`.
+Comparing the twelve v2 inputs locates exactly one different field among
+the 48 source, wire, Core and leaf identities. Treat the historical PASS
+as insufficient evidence for the complete wire inventory.
+
+The driver now keeps these requests separate and checks the full inventory
+before returning a result. Its pinned digest covers compact, sorted JSON
+mapping each request to the array of v2 source digest, wire digest, Core
+digest and leaf hex from the front-end run. The regression requires the
+original mismatch to be detected. New runs record actual exit codes in
+the order of the executable digests. Keep new results separate from the
+immutable fixture. [The static proof](STATIC_PROOF.md) pins the executable
+inventory separately. Its claims do not depend on the erroneous wire field.
+
 ## Reproduce
 
 Use a trusted Linux x86-64 checkout with CPython 3.12 and the intact

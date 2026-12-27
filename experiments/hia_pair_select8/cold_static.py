@@ -192,6 +192,16 @@ def _answer(core, r, d, left, right):
     return VALUES.index(result)
 
 
+def check_frontend_inventory(rows):
+    """Bind the exact v2 source, native parser output, Core and leaf to each request."""
+    # Pinned independently from native-front.json, not from the static replay.
+    inventory = {key: [row["assembly_sha256"], row["native_wire_sha256"],
+                       row["core_sha256"], row["text"]] for key, row in rows.items()}
+    raw = json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode()
+    require(digest(raw) == "0a9b89ee8e7d9b1f5a15e21dfee164ea4e0dee92eee5b7c0965004fe88889f48",
+            "native frontend inventory mismatch")
+
+
 def run(path, expected):
     require(platform.system() == "Linux" and platform.machine() == "x86_64", "Linux x86-64 required")
     n._standalone()
@@ -234,8 +244,8 @@ def run(path, expected):
             source = files[n.BASE].replace(b"compare.lt", b"compare." + n.RELATIONS[r].encode())
             if d:
                 source = source.replace(b"select(lt,x,y)", b"select(lt,y,x)")
-            wire = select.frontend_json(work, observer, frontend, source)
-            core, name, request = select.select_checked(work, selector, wire, source)
+            frontend_wire = select.frontend_json(work, observer, frontend, source)
+            core, name, request = select.select_checked(work, selector, frontend_wire, source)
             require(request == bytes((r, d)) and name == "calculate", "source descriptor differs")
             text = n._encode(work, encoder, request, table)
             obj = e._emit(work, object_writer, text, table)
@@ -244,9 +254,9 @@ def run(path, expected):
                     and old["subject"]["object_sha256"] == digest(obj), "unreviewed leaf object")
             if not rows:
                 refusals = _controls(callers[FLAGS[0]], obj)
-                for wire in refusals.values():
-                    _link(work, linker, wire, refuse=True)
-            runs, results = [], []
+                for refusal_wire in refusals.values():
+                    _link(work, linker, refusal_wire, refuse=True)
+            runs, results, exits = [], [], []
             for left, right in ORDERS:
                 answer = _answer(core, r, d, left, right)
                 results.append(VALUES[answer])
@@ -259,10 +269,14 @@ def run(path, expected):
                         layouts["leaf_first" if reverse else "entry_first"] = layout
                         codes[status] += 1
                         runs.append(identity)
+                        exits.append(status)
                         seen.add(identity)
-            rows[request.hex()] = {"assembly_sha256": digest(source), "native_wire_sha256": digest(wire),
+            rows[request.hex()] = {"assembly_sha256": digest(source),
+                                   "native_wire_sha256": digest(frontend_wire),
                                    "core_sha256": core.sha256, "object_sha256": digest(obj),
-                                   "text": text.hex(), "expected_u32": results, "executables": runs}
+                                   "text": text.hex(), "expected_u32": results, "executables": runs,
+                                   "exit_codes": exits}
+    check_frontend_inventory(rows)
     n._standalone()
     require(len(rows) == 12 and len(seen) == 192 and len(layouts) == 2 and codes == {64: 96, 65: 96}
             and n.current_sources() == sources and all(n._read(x.path, len(x.raw)) == x for x in [*captures, *extras]),

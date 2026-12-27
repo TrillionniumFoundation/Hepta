@@ -24,6 +24,32 @@ def _vm(program, data, capacity, workspace=0, steps=1024):
     return result, bytes(dst.data), machine.steps
 
 
+class FrontendInventoryTest(unittest.TestCase):
+    def test_native_v2_witness_and_historical_mismatch(self):
+        front = json.loads((HERE / "native-front.json").read_bytes())
+        old = json.loads((HERE / "cold-static.json").read_bytes())
+        rows = {key: {"assembly_sha256": row["v2"]["assembly_sha256"],
+                      "native_wire_sha256": row["v2"]["wire_sha256"],
+                      "core_sha256": row["v2"]["core_sha256"], "text": row["v2"]["x64"]}
+                for key, row in front["rows"].items()}
+        self.assertEqual(len(rows), 12)
+        s.check_frontend_inventory(rows)
+        for key in rows:
+            for field in rows[key]:
+                with self.subTest(key=key, field=field):
+                    changed = {**rows, key: {**rows[key], field: rows[key][field] + "0"}}
+                    with self.assertRaisesRegex(ValueError, "frontend inventory"):
+                        s.check_frontend_inventory(changed)
+        with self.assertRaisesRegex(ValueError, "frontend inventory"):
+            s.check_frontend_inventory(dict(list(rows.items())[1:]))
+        # Preserve the original evidence and report its one known error explicitly.
+        self.assertEqual(set(rows), set(old["valid"]))
+        self.assertEqual([(k, f) for k in sorted(rows) for f in rows[k]
+                          if rows[k][f] != old["valid"][k][f]], [("0000", "native_wire_sha256")])
+        with self.assertRaisesRegex(ValueError, "frontend inventory"):
+            s.check_frontend_inventory(old["valid"])
+
+
 class StaticTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
