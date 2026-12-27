@@ -63,6 +63,7 @@ _DIRECT_MACHINE_VALIDATION_CHOICES = (
     ("none", ("object", "shared"), None),
     ("safe-core", ("shared",), "single-function"),
     ("safe-core-scalar-calls", ("shared",), "scalar-calls"),
+    ("safe-core-word64-calls", ("shared",), "word64-calls"),
 )
 
 
@@ -72,8 +73,11 @@ def optimized_direct_build_profile():
         ARTIFACT_PROFILE_V2, ARTIFACT_PROFILE_V3, LIMITS,
         SCALAR_CALL_OPERATIONS, WIDTHS_V2,
     )
-    from .hia_safe_core_discovery import scalar_call_validation_description
+    from .hia_safe_core_discovery import (
+        borrowed_word64_call_validation_description, scalar_call_validation_description,
+    )
     calls = scalar_call_validation_description()
+    word_calls = borrowed_word64_call_validation_description()
     selections = []
     for selector, kinds, model in _DIRECT_MACHINE_VALIDATION_CHOICES:
         row = {"machine_validation": selector, "kinds": list(kinds),
@@ -102,6 +106,11 @@ def optimized_direct_build_profile():
             # obligations and source identity instead of copying a wider CFG scope.
             row.update(scope="two to four reachable explicit primitive v8/v9 unsigned/bool functions; one block/result per function; acyclic call graph; no resources",
                        model=calls)
+        elif model == "word64-calls":
+            row.update(scope="two to four reachable explicit primitive v9 unsigned/bool functions; straight-line acyclic calls; one unchanged borrowed range; explicit entry and extent",
+                       model=word_calls,
+                       required_keyword_argument="foreign_buffer_exports",
+                       foreign_buffer_exports="exact immutable ((entry_name, maximum_bytes),) tuple; no inferred range or entry")
         else:
             raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
         selections.append(row)
@@ -825,7 +834,7 @@ def build_optimized_native(base, candidate, output, *, policy=None, clang="clang
 
 def build_optimized_direct(base, candidate, output, *, policy=None, kind="object",
                            linker="ld", machine_validation="none", timeout_seconds=60,
-                           required_profile=None):
+                           required_profile=None, foreign_buffer_exports=()):
     """Prove Core equivalence and publish exact direct x86-64 bytes.
 
     The legacy LLVM builder above keeps its existing API. This explicit route
@@ -835,8 +844,10 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     additionally requires the existing independent unsigned, acyclic,
     single-function final-ELF model before publication. The separate explicit
     'safe-core-scalar-calls' selection uses the existing two-to-four unsigned,
-    straight-line call-DAG model. Unsupported machine profiles and incomplete
-    proofs fail, rather than dropping that requirement. No selection loads or
+    straight-line call-DAG model. Explicit safe-core-word64-calls reuses the
+    existing primitive-v9 borrowed-word64 call model with one immutable entry /
+    maximum-extent manifest. The other selections still expose no foreign range.
+    Unsupported machine profiles and incomplete proofs fail, rather than dropping that requirement. No selection loads or
     executes the resulting artifact. An explicit required_profile restricts the
     fresh Core proof before emission; it never changes the machine model.
     """
@@ -851,11 +862,14 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     selection = next((row for row in _DIRECT_MACHINE_VALIDATION_CHOICES
                       if type(machine_validation) is str and row[0] == machine_validation), None)
     if selection is None:
-        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit none, safe-core or safe-core-scalar-calls validation required")
-    if selection[2] not in {None, "single-function", "scalar-calls"}:
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit declared machine validation required")
+    if selection[2] not in {None, "single-function", "scalar-calls", "word64-calls"}:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
     if kind not in selection[1]:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
+    word64_calls = selection[2] == "word64-calls"
+    if type(foreign_buffer_exports) is not tuple or (not word64_calls and foreign_buffer_exports):
+        raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: foreign ranges require the explicit borrowed-word64 call selection")
     selected_policy = _policy(policy)
     required_profile = _required_optimization_profile(required_profile)
     from .hia_program_native import (
@@ -880,8 +894,18 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
         raise OptimizationRejected("E_HIA_OPT_OUTPUT: new path in an existing directory required")
-    image = emit_program_machine(program, target=TARGET)
-    if (image.core_sha256 != verified["candidate_sha256"]
+    borrowed_call_scope = None
+    if word64_calls:
+        from .hia_safe_core import _word64_call_profile, SafeCoreRejected
+        try:
+            _, _, borrowed_call_scope = _word64_call_profile(program, foreign_buffer_exports)
+        except SafeCoreRejected as exc:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: borrowed-word64 source domain did not qualify: " + str(exc)) from exc
+        remaining()
+    emit_options = {"foreign_buffer_exports": foreign_buffer_exports} if word64_calls else {}
+    image = emit_program_machine(program, target=TARGET, **emit_options)
+    if (image.foreign_buffer_exports != foreign_buffer_exports
+            or image.core_sha256 != verified["candidate_sha256"]
             or image.input_sha256 != verified["candidate_input_sha256"]):
         raise OptimizationRejected("E_HIA_OPT_DIRECT_BINDING: emitter input differs from proved candidate")
     import z3
@@ -919,7 +943,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
         if selection[2] is not None:
             from .hia_safe_core import (
                 ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT,
-                SCALAR_CALL_LIMITS, validate_safe_core_artifact, SafeCoreRejected,
+                SCALAR_CALL_LIMITS, WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT,
+                WORD64_CALL_LIMITS, CLAIMS, WORD_MEMORY_CLAIMS, WORD64_CALL_CLAIMS,
+                validate_safe_core_artifact, SafeCoreRejected,
             )
             milliseconds = min(60000, int(remaining() * 1000))
             if milliseconds < 100:
@@ -927,7 +953,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
             call_profile = selection[2] == "scalar-calls"
             document = program.as_dict()
             version = 2 if call_profile else 3 if document["schema"] == "hepta.hia.program.v9" else 2
-            options = {"artifact_layout": SCALAR_CALL_LAYOUT} if call_profile else {}
+            options = ({"artifact_layout": WORD64_CALL_LAYOUT, "foreign_buffer_exports": foreign_buffer_exports}
+                       if word64_calls else {"artifact_layout": SCALAR_CALL_LAYOUT} if call_profile else {})
             try:
                 machine_proof = validate_safe_core_artifact(
                     program, image.object_bytes, data, profile_version=version,
@@ -964,6 +991,25 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                         or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
                             != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
                     raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: scalar-call scope or obligation inventory differs")
+            if word64_calls:
+                manifest = [list(pair) for pair in foreign_buffer_exports]
+                rows = machine_proof.get("obligations")
+                if (machine_proof.get("profile") != WORD64_CALL_ARTIFACT_PROFILE
+                        or machine_proof.get("artifact_input_profile") != WORD64_CALL_ARTIFACT_PROFILE
+                        or machine_proof.get("core_schema") != document["schema"]
+                        or machine_proof.get("limits") != WORD64_CALL_LIMITS
+                        or machine_proof.get("word64_call_profile") != borrowed_call_scope
+                        or machine_proof.get("claims") != {**CLAIMS, **WORD_MEMORY_CLAIMS, **WORD64_CALL_CLAIMS}
+                        or subject.get("artifact_layout") != WORD64_CALL_LAYOUT
+                        or subject.get("entry_symbol") != foreign_buffer_exports[0][0]
+                        or subject.get("foreign_buffer_exports") != manifest
+                        or machine_proof.get("foreign_buffer_exports") != manifest
+                        or native.get("foreign_buffer_exports") != manifest
+                        or native.get("exports") != [foreign_buffer_exports[0][0]]
+                        or type(rows) is not list or not all(type(row) is dict for row in rows)
+                        or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
+                            != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
+                    raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: borrowed-word64 call scope or obligation inventory differs")
         recheck(native)
         publish_verified(stage, destination, data)
         try:
@@ -981,6 +1027,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                "linker_sha256": None if native["toolchain"] is None else native["toolchain"]["sha256"],
                "machine_validation": machine_validation,
                "machine_validation_sha256": None if machine_proof is None else _digest(machine_proof)}
+    if word64_calls:
+        binding["foreign_buffer_exports"] = [list(pair) for pair in foreign_buffer_exports]
     return {"schema": "hepta.hia.optimized-direct-native.v1",
             "status": "verified_core_direct_native_bound", "backend": "native",
             "verification": verified, "native": native, "machine_validation": machine_proof,

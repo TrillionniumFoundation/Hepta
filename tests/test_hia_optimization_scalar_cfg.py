@@ -1,8 +1,8 @@
 """Real modern Core semantics, scalar-call composition and direct-byte builds.
 
 These are functional equivalence checks of admitted programs. Native execution
-uses only small pure arithmetic examples; trap outcomes are checked in Core or
-the independent final-byte model, never by aborting the test process.
+uses bounded arithmetic and borrowed word-memory examples; trap outcomes use
+Core, the independent final-byte model or the explicit foreign status ABI.
 """
 from copy import deepcopy
 import ctypes
@@ -620,6 +620,305 @@ class OptimizedDirectScalarCallBuildTests(unittest.TestCase):
                     self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
                 build_optimized_direct(original, changed, path, kind="shared",
                     machine_validation="safe-core-scalar-calls")
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+@unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
+class OptimizedDirectWord64CallBuildTests(unittest.TestCase):
+    """Compose the existing Core relation and borrowed-call ELF model explicitly."""
+
+    def build(self, original, candidate, path, **options):
+        return build_optimized_direct(original, candidate, path, kind="shared",
+            machine_validation="safe-core-word64-calls",
+            foreign_buffer_exports=(("entry", 32),), **options)
+
+    def test_discovery_uses_the_existing_exact_model_without_agent_authority(self):
+        from hepta.hia_optimization import optimized_direct_build_profile
+        from hepta.hia_safe_core_discovery import borrowed_word64_call_validation_description
+        description = optimized_direct_build_profile()
+        rows = {row["machine_validation"]: row for row in description["selections"]}
+        self.assertEqual(set(rows), {"none", "safe-core", "safe-core-scalar-calls", "safe-core-word64-calls"})
+        row = rows["safe-core-word64-calls"]
+        self.assertEqual(row["model"], borrowed_word64_call_validation_description())
+        self.assertEqual(row["required_keyword_argument"], "foreign_buffer_exports")
+        self.assertEqual(row["kinds"], ["shared"])
+        self.assertTrue(row["independent_final_image_check_required"])
+        self.assertEqual(description["default"], "none")
+        self.assertFalse(description["selection_by_program_shape"])
+        self.assertFalse(description["receipt_grants_execution"])
+        row["model"]["limits"]["functions"] = 999
+        fresh = optimized_direct_build_profile()
+        self.assertEqual(fresh["selections"][-1]["model"]["limits"]["functions"], 4)
+
+    def test_changed_word_candidates_bind_all_queries_and_actual_sealed_calls(self):
+        import _ctypes
+        import os
+        from contextlib import ExitStack
+        from hepta.hia_core_api import build_optimized_core_direct
+        from hepta.hia_native_differential import _pin_native_artifact
+        from hepta.native_mapping_identity import verify_loaded_symbols
+        from hepta.hia_optimization import RESOURCE_V89_PROFILE
+        from hepta.hia_program_native import compile_program_machine
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT
+        from tests.test_hia_safe_core_word_calls import document
+        from tests.test_hia_optimization_v89 import equivalent_literal
+        for kind in ("load", "store"):
+            for order in ("le", "be"):
+                original = document(kind, order, depth=3)
+                candidate = equivalent_literal(original)
+                actual = {}
+                def compile_actual(image, **options):
+                    actual["object"] = image.object_bytes
+                    return compile_program_machine(image, **options)
+                with self.subTest(kind=kind, order=order), tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "word-calls.so"
+                    with patch("hepta.hia_program_native.compile_program_machine", side_effect=compile_actual):
+                        result = build_optimized_core_direct(original, candidate, path, kind="shared",
+                            machine_validation="safe-core-word64-calls", foreign_buffer_exports=(("entry", 32),),
+                            required_profile=RESOURCE_V89_PROFILE)
+                    proof, relation = result["machine_validation"], result["verification"]
+                    self.assertEqual(relation["profile"], RESOURCE_V89_PROFILE)
+                    self.assertNotEqual(relation["base_sha256"], relation["candidate_sha256"])
+                    self.assertEqual(result["binding"]["verification_sha256"], relation["verification_sha256"])
+                    self.assertEqual(proof["profile"], WORD64_CALL_ARTIFACT_PROFILE)
+                    self.assertEqual(proof["subject"]["artifact_layout"], WORD64_CALL_LAYOUT)
+                    self.assertEqual(proof["subject"]["core_sha256"], relation["candidate_sha256"])
+                    self.assertEqual(proof["subject"]["input_sha256"], relation["candidate_input_sha256"])
+                    self.assertEqual(proof["subject"]["object_sha256"], sha256(actual["object"]).hexdigest())
+                    self.assertEqual(proof["subject"]["final_image_sha256"], sha256(path.read_bytes()).hexdigest())
+                    self.assertEqual([(r["name"], r["result"]) for r in proof["obligations"]],
+                                     list(ARTIFACT_OBLIGATIONS))
+                    self.assertEqual(result["binding"]["foreign_buffer_exports"], [["entry", 32]])
+                    self.assertEqual(proof["word64_call_profile"]["expanded_calls"], 2)
+                    self.assertTrue(proof["claims"]["per_callee_data_permissions_checked"])
+                    self.assertFalse(proof["checker"]["producer_reemission_used"])
+                    for claim in ("backend_refinement_proved", "whole_language_soundness_proved",
+                                  "native_execution_qualified", "loaded_bytes_bound", "fallback_used"):
+                        self.assertFalse(result["claims"][claim])
+                    final, _, fd = _pin_native_artifact(path)
+                    self.assertEqual(sha256(final).hexdigest(), result["binding"]["artifact_sha256"])
+                    with ExitStack() as custody:
+                        custody.callback(os.close, fd)
+                        library = ctypes.CDLL("/proc/self/fd/" + str(fd), mode=os.RTLD_LOCAL | os.RTLD_NOW)
+                        custody.callback(_ctypes.dlclose, library._handle)
+                        function = library.entry
+                        function.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_uint64, ctypes.c_uint64]
+                        function.restype = ctypes.c_uint64
+                        try:
+                            before = verify_loaded_symbols(fd, {"entry": function})
+                            self.assertEqual(os.pread(fd, len(final), 0), final)
+                            buffer = (ctypes.c_ubyte * 16).from_buffer_copy(bytes(range(16)))
+                            value = (int.from_bytes(bytes(buffer)[1:9], "little" if order == "le" else "big")
+                                     if kind == "load" else 0xFEDCBA9876543210)
+                            self.assertEqual(function(buffer, 16, 1, value), 1 if kind == "load" else 0)
+                            expected = (bytes(range(16)) if kind == "load" else
+                                        b"\x00" + value.to_bytes(8, "little" if order == "le" else "big") + bytes(range(9, 16)))
+                            self.assertEqual(bytes(buffer), expected)
+                            self.assertEqual(function(buffer, 33, 1, value), 1 << 32)
+                            self.assertEqual(function(None, 1, 0, value), 2 << 32)
+                            self.assertEqual(bytes(buffer), expected)
+                            self.assertEqual(verify_loaded_symbols(fd, {"entry": function}), before)
+                            self.assertEqual(os.pread(fd, len(final), 0), final)
+                        finally:
+                            del function
+                            del library.entry
+                    with self.assertRaises(OSError):
+                        os.fstat(fd)
+
+    def test_repeated_calls_and_entry_order_use_the_complete_existing_call_graph(self):
+        from tests.test_hia_safe_core_word_calls import document, repeated_document
+        from tests.test_hia_optimization_v89 import equivalent_literal
+        reordered = document("load", "be", depth=4)
+        reordered["functions"].reverse()
+        for original in (reordered, repeated_document()):
+            candidate = equivalent_literal(original)
+            with self.subTest(module=original["module"]), tempfile.TemporaryDirectory() as directory:
+                result = self.build(original, candidate, Path(directory) / "calls.so")
+                call = result["machine_validation"]["word64_call_profile"]
+                self.assertEqual(call["functions"], [f["name"] for f in original["functions"]])
+                self.assertEqual(call["expanded_calls"], 3)
+                self.assertEqual(set(call["call_graph"]), set(call["functions"]))
+                self.assertTrue(result["machine_validation"]["claims"]["same_borrowed_range_across_calls_checked"])
+
+    def test_explicit_manifest_is_exact_and_other_modes_never_infer_borrowed_ranges(self):
+        from tests.test_hia_safe_core_word_calls import document
+        original = document()
+        manifests = ((), [], (("entry", True),), (("entry", 0),), (("entry", 1048577),),
+                     (("entry", 32), ("helper1", 32)), (["entry", 32],), (("absent", 32),))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "absent.so"
+            for manifest in manifests:
+                with self.subTest(manifest=manifest), patch("hepta.hia_program_native.emit_program_machine",
+                        side_effect=AssertionError("invalid manifest reached emission")), self.assertRaises(OptimizationRejected):
+                    build_optimized_direct(original, original, path, kind="shared",
+                        machine_validation="safe-core-word64-calls", foreign_buffer_exports=manifest)
+                self.assertFalse(path.exists())
+            for mode in ("none", "safe-core", "safe-core-scalar-calls"):
+                with self.subTest(mode=mode), patch("hepta.hia_program_native.emit_program_machine",
+                        side_effect=AssertionError("unselected borrowed emission")), self.assertRaises(OptimizationRejected):
+                    build_optimized_direct(original, original, path, kind="shared",
+                        machine_validation=mode, foreign_buffer_exports=(("entry", 32),))
+            with patch("hepta.hia_program_native.emit_program_machine",
+                    side_effect=AssertionError("object-only proof selection")), self.assertRaises(OptimizationRejected):
+                build_optimized_direct(original, original, path, kind="object",
+                    machine_validation="safe-core-word64-calls", foreign_buffer_exports=(("entry", 32),))
+
+    def test_resource_core_equivalence_does_not_expand_the_finite_machine_domain(self):
+        from tests.test_hia_safe_core_word_calls import document
+        cases = [document(depth=1), document(depth=5)]
+        recursive = document()
+        recursive["functions"][1]["blocks"][0]["ops"].insert(0,
+            i("call", ["buffer", "offset", "expected"], [("again", "u32")], function="entry"))
+        cases.append(recursive)
+        dead = document()
+        dead["functions"].append(deepcopy(dead["functions"][-1]))
+        dead["functions"][-1]["name"] = "unreachable"
+        cases.append(dead)
+        owned = document()
+        for fn in owned["functions"]:
+            fn["effects"].append("alloc")
+        leaf = owned["functions"][-1]["blocks"][0]
+        leaf["ops"][:0] = [c("size", "usize", 8), i("buffer.new", ["size"], [("owned", "buffer")]),
+                          i("owner.drop", ["owned"])]
+        cases.append(owned)
+        branching = document()
+        fn = branching["functions"][-1]
+        params = [(p["name"], p["type"]) for p in fn["params"]]
+        fn["blocks"] = [b("entry", params, [c("yes", "bool", True)],
+            branch("yes", ("left", *[p[0] for p in params]), ("right", *[p[0] for p in params]))),
+            deepcopy(fn["blocks"][0]), deepcopy(fn["blocks"][0])]
+        for block, label in zip(fn["blocks"][1:], ("left", "right")):
+            block["id"] = label
+            values = block["params"] + [v for op in block["ops"] for v in op["out"]]
+            names = {v["name"]: label + "_" + v["name"] for v in values}
+            for value in values:
+                value["name"] = names[value["name"]]
+            for op in block["ops"]:
+                op["args"] = [names[n] for n in op["args"]]
+            block["term"]["values"] = [names[n] for n in block["term"]["values"]]
+        cases.append(branching)
+        looping = deepcopy(branching)
+        loop_function = looping["functions"][-1]
+        entry_params = [(p["name"], p["type"]) for p in loop_function["params"]]
+        head_params = [("head_" + name, typ) for name, typ in entry_params]
+        head_names = [name for name, _ in head_params]
+        left, right = loop_function["blocks"][1:]
+        left["term"] = jump("head", *[p["name"] for p in left["params"]])
+        loop_function["blocks"] = [
+            b("entry", entry_params, [], jump("head", *[name for name, _ in entry_params])),
+            b("head", head_params, [c("again", "bool", True)],
+              branch("again", ("left", *head_names), ("right", *head_names))),
+            left, right,
+        ]
+        cases.append(looping)
+        for index, original in enumerate(cases):
+            relation = verify_optimization(original, original)
+            self.assertEqual(relation["status"], "verified", (index, relation))
+            with self.subTest(case=index), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "unsupported.so"
+                with patch("hepta.hia_program_native.emit_program_machine",
+                           side_effect=AssertionError("unsupported machine domain reached emission")), \
+                        self.assertRaisesRegex(OptimizationRejected, "borrowed-word64 source domain"):
+                    self.build(original, original, path)
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+
+    def test_proof_subject_range_call_scope_claims_and_complete_obligations_are_rebound(self):
+        from hepta.hia_safe_core import validate_safe_core_artifact
+        from tests.test_hia_safe_core_word_calls import document
+        original = document("load", "le")
+        def extent(r): r["subject"]["foreign_buffer_exports"][0][1] = 31
+        def input_identity(r): r["subject"]["input_sha256"] = "0" * 64
+        def calls(r): r["word64_call_profile"]["call_graph"]["entry"] = []
+        def permission(r): r["word64_call_profile"]["signatures"]["helper1"]["parameter_types"][0] = "mutbuf"
+        def claim(r): r["claims"]["returned_borrowed_values_proved"] = True
+        def limits(r): r["limits"]["functions"] = 5
+        def missing(r): r["obligations"].pop()
+        def unknown(r): r["obligations"][-1]["result"] = "unknown"
+        def profile(r): r["artifact_input_profile"] = "another-profile"
+        for mutation in (extent, input_identity, calls, permission, claim, limits, missing, unknown, profile):
+            def validate_then_change(*args, **options):
+                result = validate_safe_core_artifact(*args, **options)
+                mutation(result)
+                return result
+            with self.subTest(mutation=mutation.__name__), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "wrong.so"
+                with patch("hepta.hia_safe_core.validate_safe_core_artifact", side_effect=validate_then_change), \
+                        self.assertRaisesRegex(OptimizationRejected, "DIRECT_PROOF"):
+                    self.build(original, original, path)
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_coherent_wrong_word_backend_is_refuted_before_any_publication(self):
+        import hepta.hia_program_native as native
+        from tests.test_hia_safe_core_word_calls import document
+        operation = native._Function.operation
+        def wrong_order(function, op):
+            if op["op"] == "buffer.load.u64.be":
+                op = {**op, "op": "buffer.load.u64.le"}
+            return operation(function, op)
+        original = document("load", "be")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "wrong-backend.so"
+            with patch.object(native._Function, "operation", wrong_order), \
+                    self.assertRaisesRegex(OptimizationRejected, "final-image validation") as failed:
+                self.build(original, original, path)
+            self.assertEqual(failed.exception.__cause__.validation["status"], "refuted")
+            self.assertEqual(failed.exception.__cause__.validation["obligations"][-1]["result"], "sat")
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_rehashed_changed_final_bytes_do_not_substitute_for_the_independent_model(self):
+        from hepta.hia_program_native import compile_program_machine
+        from hepta.hia_safe_core_elf import _ELF, SafeCoreELFRejected
+        from tests.test_hia_safe_core_word_calls import document
+        def change_final(image, **options):
+            result = compile_program_machine(image, **options)
+            path = Path(options["output"])
+            final = bytearray(path.read_bytes())
+            text = _ELF(bytes(final), 3).section(".text")
+            final[text["offset"] + text["size"] - 1] ^= 1
+            path.write_bytes(final)
+            result["artifact_sha256"] = sha256(final).hexdigest()
+            return result
+        original = document()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "changed.so"
+            with patch("hepta.hia_program_native.compile_program_machine", side_effect=change_final), \
+                    self.assertRaises(SafeCoreELFRejected):
+                self.build(original, original, path)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_unproved_core_and_late_valid_machine_proof_never_publish(self):
+        import time
+        from hepta.hia_safe_core import validate_safe_core_artifact
+        from tests.test_hia_safe_core_word_calls import document
+        original = document("store", "le")
+        changed = deepcopy(original)
+        changed["functions"][-1]["blocks"][0]["ops"][-1]["attrs"]["value"] = 1
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "unproved.so"
+            with patch("hepta.hia_program_native.emit_program_machine",
+                       side_effect=AssertionError("unproved Core reached emission")), \
+                    self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
+                self.build(original, changed, path)
+            with patch("hepta.hia_program_native.emit_program_machine",
+                       side_effect=AssertionError("unknown Core reached emission")), \
+                    self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
+                self.build(original, original, path, policy={**DEFAULT_POLICY, "max_obligations": 0})
+        monotonic = time.monotonic
+        expired = False
+        def clock(): return monotonic() + (61 if expired else 0)
+        def validate_then_expire(*args, **options):
+            nonlocal expired
+            result = validate_safe_core_artifact(*args, **options)
+            expired = True
+            return result
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "late.so"
+            with patch("hepta.hia_optimization.time.monotonic", side_effect=clock), \
+                    patch("hepta.hia_safe_core.validate_safe_core_artifact", side_effect=validate_then_expire), \
+                    patch("hepta.artifact_publication.publish_verified", side_effect=AssertionError("late publication")), \
+                    self.assertRaisesRegex(OptimizationRejected, "DIRECT_BUDGET"):
+                self.build(original, original, path, timeout_seconds=60)
             self.assertEqual(list(Path(directory).iterdir()), [])
 
 

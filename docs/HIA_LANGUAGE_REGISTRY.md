@@ -158,6 +158,7 @@ The explicit Python/SDK builder selects `machine_validation` from the same close
 | none | object, shared | false | verified structural Core equivalence and exact direct build bindings; no independent machine model |
 | safe-core | shared | true | one explicit primitive unsigned/bool scalar function; acyclic CFG; no calls, signed values or borrowed/owned resources |
 | safe-core-scalar-calls | shared | true | two to four reachable explicit primitive v8/v9 unsigned/bool functions; one block/result per function; acyclic call graph; no resources |
+| safe-core-word64-calls | shared | true | two to four reachable explicit primitive v9 unsigned/bool functions; straight-line acyclic calls; one unchanged borrowed range; explicit entry and extent |
 
 Default: `none`. API: `hepta.hia_optimization.build_optimized_direct`; SDK: `hepta.hia_core_api.build_optimized_core_direct`. The scalar-call selection reuses the existing call checker's exact v8/v9 scope, limits, five obligations and source-bound description in HIA_LANGUAGE_REGISTRY.json. See HIA_SCALAR_CFG_OPTIMIZATION_V8_V9.md and HIA_SAFE_CORE_SCALAR_CALLS_V1.md.
 
