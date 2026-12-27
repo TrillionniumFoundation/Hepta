@@ -45,6 +45,52 @@ def _test_executable(code):
 
 
 class SelfhostBuildSourceTests(unittest.TestCase):
+    def test_snapshot_reads_only_the_observed_size_plus_one_and_rejects_drift(self):
+        # Exercise the real descriptor, checks after the read and final path lookup.
+        fdopen = os.fdopen
+        with tempfile.TemporaryDirectory(prefix="hia-snapshot-") as directory:
+            path = Path(directory) / "input"
+            for case in ("unchanged", "growth", "shorter", "mode", "replacement"):
+                with self.subTest(case=case):
+                    path.write_bytes(b"fixed")
+                    path.chmod(0o600)
+                    requests = []
+
+                    def observe(fd, mode):
+                        stream = fdopen(fd, mode)
+                        read = stream.read
+
+                        def read_once(size):
+                            requests.append(size)
+                            if case == "growth":
+                                with path.open("ab") as output:
+                                    output.write(b"!")
+                            elif case == "shorter":
+                                path.write_bytes(b"x")
+                            elif case == "mode":
+                                path.chmod(0o400)
+                            elif case == "replacement":
+                                other = path.with_name("new")
+                                other.write_bytes(b"fixed")
+                                other.replace(path)
+                            return read(size)
+
+                        stream.read = read_once
+                        return stream
+
+                    with patch.object(native.os, "fdopen", side_effect=observe):
+                        if case == "unchanged":
+                            self.assertEqual(native._read(path, 4 << 20).raw, b"fixed")
+                        else:
+                            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                                native._read(path, 4 << 20)
+                            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+                    self.assertEqual(requests, [6])
+                    path.chmod(0o600)
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                native._read(path, 4)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_FILE")
+
     def test_unsupported_hosts_refuse_before_input_output_or_child_effects(self):
         from hepta.hia_core_api import build_core
         hosts = [patch.object(native.sys, "platform", "win32"),

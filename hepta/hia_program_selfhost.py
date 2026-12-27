@@ -172,7 +172,8 @@ def _read(path, limit):
                     or before.st_uid not in (0, os.getuid()) or before.st_mode & 0o022
                     or not 0 < before.st_size <= limit):
                 _reject("E_HIA_SELFHOST_FILE", "compiler input must be an owned bounded regular file")
-            raw = stream.read(limit + 1)
+            # The verified size is already within limit. An extra byte detects growth.
+            raw = stream.read(before.st_size + 1)
             after = os.fstat(stream.fileno())
             if len(raw) != before.st_size or _identity(before) != _identity(after):
                 _reject("E_HIA_SELFHOST_STALE", "compiler input changed during read")
