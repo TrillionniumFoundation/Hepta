@@ -1,0 +1,45 @@
+hia-asm.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(request:readbuf,text:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(request:readbuf,text:mutbuf,scratch:mutbuf)
+  received:usize = buffer.len(request)
+  expected:usize = const() {"value":2}
+  exact:bool = compare.eq(received,expected)
+  branch exact fields(request,text) invalid()
+block fields(input:readbuf,destination:mutbuf)
+  first:usize = const() {"value":0}
+  second:usize = const() {"value":1}
+  relation:u8 = buffer.load(input,first)
+  direction:u8 = buffer.load(input,second)
+  relations:u8 = const() {"value":2}
+  directions:u8 = const() {"value":2}
+  valid_relation:bool = compare.lt(relation,relations)
+  valid_direction:bool = compare.lt(direction,directions)
+  valid:bool = bool.and(valid_relation,valid_direction)
+  branch valid capacity(destination,relation,direction) invalid()
+block invalid()
+  refused:u32 = const() {"value":4294967295}
+  ret(refused)
+block capacity(buf:mutbuf,condition:u8,order:u8)
+  space:usize = buffer.len(buf)
+  required:usize = const() {"value":3}
+  fits:bool = compare.ge(space,required)
+  branch fits emit(buf,condition,order) full()
+block full()
+  insufficient:u32 = const() {"value":4294967294}
+  ret(insufficient)
+block emit(out:mutbuf,op:u8,reverse:u8)
+  take_y:bool = compare.eq(op,reverse)
+  src_y:u8 = const() {"value":240}
+  src_x:u8 = const() {"value":248}
+  source:u8 = select(take_y,src_y,src_x)
+  move:u8 = const() {"value":137}
+  ret_op:u8 = const() {"value":195}
+  i0:usize = const() {"value":0}
+  i1:usize = const() {"value":1}
+  i2:usize = const() {"value":2}
+  _ = buffer.store(out,i0,move)
+  _ = buffer.store(out,i1,source)
+  _ = buffer.store(out,i2,ret_op)
+  length:u32 = const() {"value":3}
+  ret(length)
+end
