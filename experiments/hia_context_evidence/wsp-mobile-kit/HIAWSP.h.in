@@ -1,0 +1,28 @@
+#ifndef HIA_WSP_H
+#define HIA_WSP_H
+#if !defined(__clang__) || !defined(__APPLE__) || !defined(__arm64__)
+#error "HIAWSP requires Apple arm64"
+#elif !__is_target_os(ios) || __is_target_environment(macabi)
+#error "HIAWSP requires iOS"
+#elif __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ < 160000
+#error "HIAWSP requires iOS 16 or later"
+#elif __is_target_environment(simulator) != @SIMULATOR@
+#error "HIAWSP requires the matching iOS slice"
+#endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef __UINT64_TYPE__ HIAWSPWord;
+HIAWSPWord wsp_quality_gate(HIAWSPWord mean, HIAWSPWord risk, HIAWSPWord calls,
+                            HIAWSPWord j, HIAWSPWord margin, HIAWSPWord scope);
+HIAWSPWord wsp_clock_select(HIAWSPWord parent, HIAWSPWord candidate,
+                            HIAWSPWord actualTick, HIAWSPWord targetTick);
+HIAWSPWord wsp_local_fosd_select(HIAWSPWord parent, HIAWSPWord candidate,
+                                 HIAWSPWord cdfMargin, HIAWSPWord meanGain, HIAWSPWord scope);
+HIAWSPWord weighted(HIAWSPWord value, HIAWSPWord gain, HIAWSPWord bias, HIAWSPWord charge);
+HIAWSPWord merge_bits(HIAWSPWord first, HIAWSPWord second, HIAWSPWord mask);
+#ifdef __cplusplus
+}
+#endif
+#endif

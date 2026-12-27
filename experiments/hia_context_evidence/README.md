@@ -435,3 +435,9 @@ count physical devices or show phone, local network or peer discovery support.
 - [Twelve-tool Runtime experiment](https://github.com/TrillionniumFoundation/hepta-runtime/tree/7edfe364f4aa7a49e76fa9629bf5cd0300548807/experiments/hia_leaf_mcp)
   adds explicit WSP budgets, single-line plan edits and per-target PC lookup
   to the optional local agent interface. No production route was changed.
+- [Synthetic transaction recovery](wsp147-recovery) exercises 209 process
+  interruptions and one seven-interruption sequence with the original store.
+  Restoring the parent does not clean up orphaned temporary files.
+- [Mobile development kit](wsp-mobile-kit) packages five checked ARM functions
+  for Android and iOS with 892 test rows. Two Apple SDK link runs agree.
+  The libraries have not been run on either phone platform.
