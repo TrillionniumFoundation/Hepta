@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class LanguageRegistryTests(unittest.TestCase):
     def test_direct_build_selections_share_the_closed_machine_scope(self):
         from hepta import hia_optimization as optimization
-        from hepta.hia_safe_core_discovery import scalar_call_validation_description
+        from hepta.hia_safe_core_discovery import (
+            borrowed_word64_call_validation_description, scalar_call_validation_description)
         describe = getattr(optimization, "optimized_direct_build_profile", None)
         self.assertTrue(callable(describe), "the actual direct builder needs discoverable selections")
         with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")), \
@@ -34,7 +35,8 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(route_inventory()["optimized_direct_build"], profile)
             self.assertEqual(agent_capabilities()["language_registry"]["optimized_direct_build"], profile)
             rows = {row["machine_validation"]: row for row in profile["selections"]}
-            self.assertEqual(tuple(rows), ("none", "safe-core", "safe-core-scalar-calls"))
+            self.assertEqual(tuple(rows), (
+                "none", "safe-core", "safe-core-scalar-calls", "safe-core-word64-calls"))
             self.assertEqual(profile["default"], "none")
             self.assertEqual(rows["none"]["kinds"], ["object", "shared"])
             self.assertFalse(rows["none"]["independent_final_image_check_required"])
@@ -60,6 +62,28 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(calls["model"]["scope"]["blocks_per_function"], 1)
             self.assertFalse(calls["model"]["available_via_hia_verify"])
             self.assertFalse(calls["model"]["proof_receipt_consumable_via_hia_evaluate_or_hia_adopt"])
+            word_calls = rows["safe-core-word64-calls"]
+            self.assertEqual(word_calls["kinds"], ["shared"])
+            self.assertTrue(word_calls["independent_final_image_check_required"])
+            self.assertTrue(word_calls["unsupported_required_model_prevents_publication"])
+            self.assertEqual(word_calls["required_keyword_argument"], "foreign_buffer_exports")
+            self.assertEqual(word_calls["foreign_buffer_exports"],
+                             "exact immutable ((entry_name, maximum_bytes),) tuple; no inferred range or entry")
+            self.assertEqual(word_calls["model"], borrowed_word64_call_validation_description())
+            self.assertEqual(word_calls["model"]["scope"]["core_schemas"], ["hepta.hia.program.v9"])
+            self.assertEqual(word_calls["model"]["scope"]["minimum_functions"], 2)
+            self.assertEqual(word_calls["model"]["limits"]["functions"], 4)
+            for key in ("straight_line_functions_required", "acyclic_call_graph_required",
+                        "every_function_reachable_required", "unchanged_borrowed_range_required"):
+                self.assertIs(word_calls["model"]["scope"][key], True, key)
+            self.assertEqual(word_calls["model"]["scope"]["terminators"], ["ret", "trap"])
+            for excluded in ("owned memory", "recursive calls", "branching function calls",
+                             "loops", "returned borrowed values"):
+                self.assertIn(excluded, word_calls["model"]["excluded"])
+            for key in ("available_via_hia_verify",
+                        "proof_receipt_consumable_via_hia_evaluate_or_hia_adopt",
+                        "execution_authority_granted", "whole_language_soundness_proved"):
+                self.assertIs(word_calls["model"][key], False, key)
             for key in ("structural_profile_implies_machine_support", "selection_by_program_shape",
                         "receipt_grants_admission", "receipt_grants_execution", "backend_refinement_proved",
                         "whole_language_soundness_proved", "native_execution_qualified", "loaded_bytes_bound",
@@ -73,11 +97,15 @@ class LanguageRegistryTests(unittest.TestCase):
             reference = render_language_reference()
             for selector in rows:
                 self.assertIn("| " + selector + " |", reference)
+            word_calls["model"]["scope"]["minimum_functions"] = 1
+            word_calls["model"]["excluded"].clear()
             calls["model"]["scope"]["minimum_functions"] = 1
             rows["none"]["kinds"].append("static")
             fresh = describe()["selections"]
             self.assertEqual(fresh[0]["kinds"], ["object", "shared"])
             self.assertEqual(fresh[2]["model"]["scope"]["minimum_functions"], 2)
+            self.assertEqual(fresh[3]["model"]["scope"]["minimum_functions"], 2)
+            self.assertIn("returned borrowed values", fresh[3]["model"]["excluded"])
 
     def test_a_new_selector_declaration_cannot_silently_choose_a_model(self):
         from hepta import hia_optimization as optimization
