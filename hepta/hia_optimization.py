@@ -294,13 +294,16 @@ def _resource_inventory(document):
                                for op in b["ops"] if op["op"] not in PURE).items()))
 
 
-def _skeleton(document):
+def _skeleton(document, *, scalar_returns=False):
     # Each barrier keeps its complete operands/results/attributes. Numeric
     # values of those operands are proved separately, not inferred from names.
     result = json.loads(json.dumps(document))
     for fn in result["functions"]:
         for b in fn["blocks"]:
             b["ops"] = [op for op in b["ops"] if op["op"] not in PURE]
+            if scalar_returns and b["term"]["op"] == "ret":
+                # Only names are local. Arity, signature and every other edge stay fixed.
+                b["term"]["values"] = [None] * len(b["term"]["values"])
     return result
 
 
@@ -459,7 +462,8 @@ def verify_optimization(base, candidate, policy=None):
     report["profile"] = profiles[0]["profile"]
     report["domain"] = next(row["scope"] for row in optimization_profiles()
                             if row["profile"] == report["profile"])
-    if _skeleton(left) != _skeleton(right):
+    scalar_returns = report["profile"] == SCALAR_CFG_PROFILE
+    if _skeleton(left, scalar_returns=scalar_returns) != _skeleton(right, scalar_returns=scalar_returns):
         return finish("unknown", "CFG, interface, ordered effects or resource operations differ")
     if report["profile"] == RESOURCE_V89_PROFILE:
         if profiles[0]["resource_model"] != profiles[1]["resource_model"]:
@@ -541,12 +545,23 @@ def verify_optimization(base, candidate, policy=None):
                         re.operation(op)
                     observed = barrier["args"] if barrier is not None else _term_names(lb["term"])
                     differences = []
-                    for name in observed:
-                        if name not in le.env and name not in re.env:
-                            continue  # exact resource operands already agree in the skeleton
-                        if name not in le.env or name not in re.env or le.env[name][1] != re.env[name][1]:
-                            return finish("unknown", "scalar effect operand correspondence is unavailable")
-                        differences.append(le.env[name][0] != re.env[name][0])
+                    paired_return = scalar_returns and barrier is None and lb["term"]["op"] == "ret"
+                    if paired_return:
+                        candidate_observed = rb["term"]["values"]
+                        if not len(observed) == len(candidate_observed) == len(lf["returns"]):
+                            return finish("unknown", "scalar return arity mismatch")
+                        for lname, rname, typ in zip(observed, candidate_observed, lf["returns"], strict=True):
+                            if (lname not in le.env or rname not in re.env
+                                    or le.env[lname][1] != typ or re.env[rname][1] != typ):
+                                return finish("unknown", "scalar return correspondence is unavailable")
+                            differences.append(le.env[lname][0] != re.env[rname][0])
+                    else:
+                        for name in observed:
+                            if name not in le.env and name not in re.env:
+                                continue  # exact resource operands already agree in the skeleton
+                            if name not in le.env or name not in re.env or le.env[name][1] != re.env[name][1]:
+                                return finish("unknown", "scalar effect operand correspondence is unavailable")
+                            differences.append(le.env[name][0] != re.env[name][0])
                     different_values = z3.Or(*differences) if differences else z3.BoolVal(False, ctx=context)
                     mismatch = z3.Or(le.trap != re.trap,
                                      z3.And(le.trap == 0, re.trap == 0, different_values))
@@ -565,6 +580,8 @@ def verify_optimization(base, candidate, policy=None):
                 obligation = {"function": lf["name"], "block": lb["id"], "segment": si,
                               "observed": observed, "result": str(outcome),
                               "smt2_sha256": sha256(smt.encode()).hexdigest(), "smt2": smt}
+                if paired_return and observed != candidate_observed:
+                    obligation["candidate_observed"] = candidate_observed
                 report["obligations"].append(obligation)
                 if time.monotonic_ns() >= deadline:
                     return finish("timeout", "total verification deadline exhausted during solving")
