@@ -1,0 +1,35 @@
+hia-asm.v2 hepta.hia.program.v8 wsp_terminal_interval
+exports(wsp_terminal_interval)
+fn wsp_terminal_interval(parent_action:u64,lower_bits:u64,upper_bits:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  zero:u64 = const() {"value":0}
+  four:u64 = const() {"value":4}
+  five:u64 = const() {"value":5}
+  bad_probability:u64 = const() {"value":6}
+  bad_action:u64 = const() {"value":7}
+  bad_order:u64 = const() {"value":8}
+  one_bits:u64 = const() {"value":4607182418800017408}
+  half_bits:u64 = const() {"value":4602678819172646912}
+  negative_zero:u64 = const() {"value":9223372036854775808}
+  action_valid:bool = compare.le(parent_action,five)
+  lower_nonnegative:bool = compare.le(lower_bits,one_bits)
+  lower_minus_zero:bool = compare.eq(lower_bits,negative_zero)
+  lower_valid:bool = bool.or(lower_nonnegative,lower_minus_zero)
+  lower_normalized:u64 = select(lower_minus_zero,zero,lower_bits)
+  upper_nonnegative:bool = compare.le(upper_bits,one_bits)
+  upper_minus_zero:bool = compare.eq(upper_bits,negative_zero)
+  upper_valid:bool = bool.or(upper_nonnegative,upper_minus_zero)
+  upper_normalized:u64 = select(upper_minus_zero,zero,upper_bits)
+  bounds_valid:bool = bool.and(lower_valid,upper_valid)
+  ordered:bool = compare.le(lower_normalized,upper_normalized)
+  terminal:bool = compare.ge(parent_action,four)
+  lower_above_half:bool = compare.gt(lower_normalized,half_bits)
+  upper_below_half:bool = compare.gt(half_bits,upper_normalized)
+  below_or_parent:u64 = select(upper_below_half,four,parent_action)
+  terminal_choice:u64 = select(lower_above_half,five,below_or_parent)
+  selected:u64 = select(terminal,terminal_choice,parent_action)
+  order_checked:u64 = select(ordered,selected,bad_order)
+  bounds_checked:u64 = select(bounds_valid,order_checked,bad_probability)
+  result:u64 = select(action_valid,bounds_checked,bad_action)
+  ret(result)
+end
