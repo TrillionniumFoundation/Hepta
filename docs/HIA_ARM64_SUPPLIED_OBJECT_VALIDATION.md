@@ -39,15 +39,26 @@ input; an old receipt or a manually constructed verified value is not authority.
 | Time | One default 15,000 ms deadline; explicit integer range 100–60,000 ms |
 | Query retention | At most 16 MiB of original SMT2 across all obligations |
 
-The exact targets are `arm64-apple-macos13` and `aarch64-linux-android`.
+The standalone Python API and CLI accept `arm64-apple-macos13`,
+`aarch64-linux-android`, `arm64-apple-ios16` and
+`arm64-apple-ios16-simulator`. The registered Agent proof scope remains
+limited to the first two targets. The mobile Apple bindings record
+`standalone_only`, `apple_platform` and `apple_minimum_os` in the supplied-object
+result. They add no app permissions or execution claims.
 Native helper manifests or an active selected native helper scope are refused;
 the consumer never clears an operator's selection to obtain a hosted fallback.
 
 The Mach-O layout is closed: ARM64 `MH_OBJECT`, one `__TEXT,__text` section,
-the macOS 13 build-version command, one external function starting at text byte
+the exact target build-version command, one external function starting at text byte
 zero, no relocation entries and exact symbol/string inventories. The segment's
 object-file protection metadata is recorded; it is **not** runtime permission
 evidence.
+
+The independent reader matches all 24 bytes of the Apple build-version
+command. Platform 1 requires macOS 13. Platform 2 requires iOS 16 and platform
+7 requires iOS Simulator 16. Each layout uses SDK field zero and no tool entries.
+The inputs under review are the original objects before linking. A linker can
+record the requested output platform even if a member came from another target.
 
 The ELF layout is closed: little-endian AArch64 `ET_REL`, seven exact sections,
 one complete public `STT_FUNC`, a local `$x` mapping symbol, an empty relocation

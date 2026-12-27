@@ -1,0 +1,190 @@
+{
+  "adoption_authorized": false,
+  "decision_calls": 155,
+  "decision_controls": {
+    "direct": 104,
+    "leaf_v2": 23,
+    "v5": 19
+  },
+  "estimate_excludes_build_and_dispatch": true,
+  "first_pass_decisions": {
+    "affine": {
+      "lifecycle_selection": "direct",
+      "selected_image_sha256": "6e16c9997401eb8494fd1bd40fef13547261b54334fddc23cbbf3934323b0210",
+      "warm_arguments_ns": [
+        12208943,
+        11603532,
+        5614873,
+        173388,
+        169853,
+        122090
+      ],
+      "warm_selection": "leaf_v2",
+      "without_leaf_control": "v5"
+    },
+    "mix": {
+      "lifecycle_selection": "direct",
+      "selected_image_sha256": "02c5e896e68451ebaf08016738c4ca92b4011eaefbd10d95b5a54b010aff99eb",
+      "warm_arguments_ns": [
+        13177083,
+        12088433,
+        5009272,
+        144555,
+        96804,
+        131771
+      ],
+      "warm_selection": "leaf_v2",
+      "without_leaf_control": "v5"
+    },
+    "offset": {
+      "lifecycle_selection": "direct",
+      "selected_image_sha256": "47e3863d3a0d93afdf6557b8d21adf14aae99e2e6bd1b6f1aa9d07baa3e18a68",
+      "warm_arguments_ns": [
+        10697534,
+        10817692,
+        4264103,
+        394177,
+        1106085,
+        106976
+      ],
+      "warm_selection": "leaf_v2",
+      "without_leaf_control": "direct"
+    }
+  },
+  "first_sha256": "b7575453d615bd4962cc947d656a179f9816ee9fa2122fe211f1f3f38dcd5349",
+  "frozen_decisions_sha256": "d26b1d15c746cd372de5bf995e477dee725cddf4f105c190c5ced914ab5ff346",
+  "general_speedup_established": false,
+  "lifecycle_costs_observed": false,
+  "production_policy_changed": false,
+  "rechecked_calls_per_image": 256,
+  "rechecked_hia_images": 9,
+  "retrospective_replay": true,
+  "schema": "hia.measured-plan-selection.v1",
+  "second_pass": {
+    "best_fixed_hia_on_second_pass": "leaf_v2",
+    "cases": {
+      "affine": {
+        "selected_ns": 153249044,
+        "selection": "leaf_v2",
+        "slower_than_direct": false,
+        "total_ns": {
+          "cpp": 156313572,
+          "direct": 376659840,
+          "leaf_v2": 153249044,
+          "rust": 150731139,
+          "v5": 344990935
+        }
+      },
+      "mix": {
+        "selected_ns": 151389362,
+        "selection": "leaf_v2",
+        "slower_than_direct": false,
+        "total_ns": {
+          "cpp": 143184922,
+          "direct": 426933436,
+          "leaf_v2": 151389362,
+          "rust": 155247910,
+          "v5": 422434110
+        }
+      },
+      "offset": {
+        "selected_ns": 157751422,
+        "selection": "leaf_v2",
+        "slower_than_direct": false,
+        "total_ns": {
+          "cpp": 165745338,
+          "direct": 347560933,
+          "leaf_v2": 157751422,
+          "rust": 156285692,
+          "v5": 343985326
+        }
+      }
+    },
+    "fixed_plan_from_first_pass": "leaf_v2",
+    "selected_minus_fixed_ns": 0,
+    "selected_over_reference": {
+      "cpp": 0.9938655736977078,
+      "direct": 0.4016749662077637,
+      "leaf_v2": 1.0,
+      "rust": 1.000270596021945,
+      "v5": 0.4160387918496398
+    },
+    "selected_total_ns": 462389828,
+    "total_ns": {
+      "cpp": 465243832,
+      "direct": 1151154209,
+      "leaf_v2": 462389828,
+      "rust": 462264741,
+      "v5": 1111410371
+    }
+  },
+  "second_sha256": "8d993eb8a907596853430f6a5bd6db5121f677f7a77eee38574bdd9c8e196b90",
+  "selector": {
+    "machine_text_bytes": 1129,
+    "matched_live_mapping_before_and_after": true,
+    "obligations": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "query_sha256": "80702bdee376dfc3a984c0835e41f1b66460d5c1aee87d147f16c0333f22db4c",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "query_sha256": "091fffa338c656a34428bd29c47d43ed853d8fa066fae05341550bd3dcb2814a",
+        "result": "unsat"
+      }
+    ],
+    "plan": {
+      "block_order": {},
+      "core_sha256": "b528186e9f7e57d5d9b63459090e69ed2a5437bb6dc052b178d2b2b40bff2381",
+      "function_alignment": 1,
+      "function_order": [
+        "choose"
+      ],
+      "instruction_selection": {
+        "alu_immediate": "imm32",
+        "move_immediate": "movabs",
+        "scalar_select": "cmov_scalar"
+      },
+      "schema": "hepta.hia.agent.machine-plan.v3",
+      "scratch_registers": {
+        "r10": "r10",
+        "r11": "r11"
+      },
+      "value_registers": {}
+    },
+    "policy": {
+      "input_words": 6,
+      "objective_bits": 66,
+      "policy_disagreement": "unsat",
+      "query_sha256": "671856254f5d0fa6921ecfb0ce2a0369984bcf2d33813ac74a81aa3a5b78d8d4",
+      "solver_version": "4.15.4"
+    },
+    "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+    "subject": {
+      "core_sha256": "b528186e9f7e57d5d9b63459090e69ed2a5437bb6dc052b178d2b2b40bff2381",
+      "entry_symbol": "choose",
+      "final_image_sha256": "ef2162ea73ec4a145798a2d24ec971a30586b2c507650a4822eb5f0c4467631e",
+      "foreign_buffer_exports": [],
+      "input_sha256": "b528186e9f7e57d5d9b63459090e69ed2a5437bb6dc052b178d2b2b40bff2381",
+      "object_sha256": "da701bf6ef810f9c4d9f3508dcdd479d224f74229c83fb424bd5027501af9936"
+    }
+  },
+  "selector_source_sha256": "6f7e1192c2768f2c97b8ab25167dc86bfc0189c21f6090d00180533e79f18478",
+  "status": "PASS"
+}

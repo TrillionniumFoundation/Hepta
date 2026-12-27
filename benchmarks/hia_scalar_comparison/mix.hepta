@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v8 mix
+fn calculate(x:u8) -> (u8) effects() entry(entry)
+block entry(*)
+  bias:u8 = const 7
+  added:u8 = int.add.wrap(x,bias)
+  pattern:u8 = const 165
+  flipped:u8 = bit.xor(added,pattern)
+  mask:u8 = const 191
+  masked:u8 = bit.and(flipped,mask)
+  delta:u8 = const 19
+  result:u8 = int.sub.wrap(masked,delta)
+  ret(result)
+end

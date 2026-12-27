@@ -113,16 +113,15 @@ GENERATION_ROSTER = generation_roster()
 FILES = tuple(sorted((*GENERATION_ROSTER, *INSTALL_IMAGES, *INSTALL_RECORDS)))
 
 def capture_sources():
-    original, _originals = module.capture_sources()
-    names = tuple(sorted(set(decode(original)["files"]) | set(SOURCE_EXTRA)))
-    captures = tuple(module._read(ROOT / name, module.SOURCE_FILE_LIMIT) for name in names)
-    raw = wire({"schema": SOURCE_SCHEMA, "files": {
-        name: {"bytes": len(item.raw), "sha256": digest(item.raw)}
-        for name, item in zip(names, captures, strict=True)}})
+    # M0 already captures every source and reopens it after constructing the
+    # map. Re-encode only the outer schema, never accept a narrower roster.
+    original, captures = module.capture_sources()
+    files = decode(original)["files"]
+    require(set(SOURCE_EXTRA) <= set(files), "generation sources must belong to the original M0 closure")
+    raw = wire({"schema": SOURCE_SCHEMA, "files": files})
     require(len(raw) <= LIMIT, "closed generation source map exceeds its bound")
-    for item in captures:
-        require(module._read(item.path, module.SOURCE_FILE_LIMIT) == item, "generation source changed during capture")
     return raw, captures
+
 
 def scope():
     return {"default_selected": False, "release_qualified": False, "execution_authority": False,
@@ -573,6 +572,23 @@ def check_snapshots(snapshots):
         require(module._read(item.path, limit) == item, "generation selection source or artifact changed during use")
 
 
+def check_shared_sources(child, binding):
+    """Verify one composition against the just-rechecked original source set.
+
+    Every layer still holds its own independently captured paths, file identities
+    and bytes. The M0 selector reopens each path on every call. Compare all
+    layers to that same observation without sharing it across calls.
+    """
+    owner, captures = binding
+    require(child is owner and type(child) in (module.ModuleV9CapacityV97Selection, ModuleV9GenerationSelection),
+            "generation source owner changed")
+    child.check()
+    baseline = child if type(child) is module.ModuleV9CapacityV97Selection else child.baseline
+    require(captures and captures == tuple(item for item, limit in baseline.snapshots
+                                           if limit == module.SOURCE_FILE_LIMIT),
+            "generation source custody differs from the original M0 closure")
+
+
 class ModuleV9GenerationSelection:
     def __init__(self, path, expected_sha256):
         path = Path(path)
@@ -605,7 +621,7 @@ class ModuleV9GenerationSelection:
         current_source, captures = capture_sources()
         require(files["source-map.json"] == current_source and value["source_map_sha256"] == digest(current_source),
                 "current selector/builder/driver source closure differs")
-        self.snapshots.extend((item, module.SOURCE_FILE_LIMIT) for item in captures)
+        self._source_binding = (self.baseline, captures)
         self.generation = validate_generation(files, self.baseline, generation_root, decode(current_source)["files"])
         require(value["generation_inputs_sha256"] == self.generation["inputs_sha256"] and
                 value["generation_result_sha256"] == self.generation["result_sha256"],
@@ -622,11 +638,11 @@ class ModuleV9GenerationSelection:
 
     def check(self):
         require_checkout(self.checkout)
-        self.baseline.check()
         self.base.check()
         require(wire({"manifest": self.value, "proof": self.proof, "generation": self.generation,
                       "checkout": self.checkout}) == self._metadata_preimage, "generation metadata changed")
         check_snapshots(self.snapshots)
+        check_shared_sources(self.baseline, self._source_binding)
 
     def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,

@@ -9,6 +9,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from experiments.hia_compiler_modules_v9_worker import run_mcp_qualification as observer
 
@@ -88,6 +89,60 @@ class CapacityV97GenerationContractTests(unittest.TestCase):
         for field in ("complete", "QUALIFICATION_FAILED", "returncode=1", "timed_out=False",
                       "exit_observed_before_deadline=True"):
             self.assertIn(field, result)
+
+
+class ReportPublicationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / 'report.json'
+        self.value = {'status': 'STARTED', 'transport_sessions': [{'protocol': [
+            {'request': {'id': 1, 'params': {'arguments': {'inline': '原始字节'}}},
+             'response': {'value': None, 'adopted': False, 'tag': 2**64 - 1}}]}]}
+        self.flags = []
+
+    def write(self, path, value, *, compact=False):
+        self.flags.append(compact)
+        layout = {'separators': (',', ':')} if compact else {'indent': 2}
+        path.write_text(json.dumps(value, sort_keys=True, ensure_ascii=False, **layout) + '\n')
+
+    def test_complete_intermediate_snapshots_and_original_final_bytes(self):
+        observer.publish_report(self.path, self.value, self.write)
+        first = self.path.read_bytes()
+        self.assertEqual(json.loads(first), self.value)
+        self.value['status'] = 'PASS'
+        observer.publish_report(self.path, self.value, self.write)
+        self.assertEqual(self.value['status'], 'PASS')
+        self.assertEqual(self.path.read_bytes(), first)
+        for errors in (None, ['owner incomplete']):
+            with self.assertRaisesRegex(RuntimeError, 'cleanup'):
+                observer.publish_report(self.path, {**self.value, 'cleanup_errors': errors}, self.write, final=True)
+        self.value['cleanup_errors'] = []
+        observer.publish_report(self.path, self.value, self.write, final=True)
+        self.assertEqual(self.flags, [True, True, False])
+        self.assertEqual(self.path.read_text(), json.dumps(self.value, sort_keys=True,
+            ensure_ascii=False, indent=2) + '\n')
+
+    def test_failed_write_or_publication_preserves_prior_complete_report(self):
+        observer.publish_report(self.path, self.value, self.write)
+        first = self.path.read_bytes()
+        def partial(staged, _value, *, compact=False):
+            staged.write_bytes(b'{"status":')
+            self.assertEqual(self.path.read_bytes(), first)
+            raise OSError('file sync failed')
+        with self.assertRaisesRegex(OSError, 'sync failed'):
+            observer.publish_report(self.path, self.value, partial)
+        with patch.object(observer.os, 'replace', side_effect=OSError('replace failed')), self.assertRaisesRegex(
+                OSError, 'replace failed'):
+            observer.publish_report(self.path, {'status': 'HOLD'}, self.write, final=True)
+        self.assertEqual(self.path.read_bytes(), first)
+        self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+
+    def test_older_writer_receives_all_observations_and_hold(self):
+        self.value['status'] = 'HOLD'
+        observer.publish_report(self.path, self.value, lambda path, value: self.write(path, value))
+        self.assertEqual(self.flags, [False])
+        self.assertEqual(json.loads(self.path.read_bytes()), self.value)
 
 
 class CurrentWireCatalogTests(unittest.TestCase):

@@ -6,6 +6,7 @@ compiler/interruption/functional/Worker evidence requires fresh real builders.
 from __future__ import annotations
 from contextlib import contextmanager, redirect_stderr
 from copy import deepcopy
+from dataclasses import replace
 import io
 import os
 from pathlib import Path
@@ -175,6 +176,100 @@ class ClosedCompositionTests(unittest.TestCase):
                 with patch.object(current, "SOURCE_SHA", old.SOURCE_SHA):
                     with self.assertRaisesRegex(current.SelfhostBuildRejected, "complete current v9"):
                         policy.capture_sources()
+
+
+class SharedSourceTests(unittest.TestCase):
+    """Real file reads with metadata fixtures, never an installation or native qualification."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.source = self.root / "source.py"
+        self.source.write_bytes(b"original source")
+        self.limit = policy.module.SOURCE_FILE_LIMIT
+        generation = policy.generation
+        for owner, name, result in ((policy.module, "source_paths", (self.source.name,)),
+                                    (policy.module, "check_repository_imports", None),
+                                    (generation, "require_checkout", None)):
+            hook = patch.object(owner, name, return_value=result)
+            hook.start()
+            self.addCleanup(hook.stop)
+        self.m0 = m0 = object.__new__(policy.module.ModuleV9CapacityV97Selection)
+        m0.value, m0.proof = {}, {}
+        m0._metadata_preimage = policy.wire({"manifest": {}, "proof": {}})
+        m0.source_names = (self.source.name,)
+        m0.base = SimpleNamespace(check=lambda: None)
+        m0.snapshots = [(policy.module._read(self.source, self.limit), self.limit)]
+        self.m3 = m3 = object.__new__(generation.ModuleV9GenerationSelection)
+        m3.baseline, m3.base = m0, m0.base
+        m3.value, m3.proof, m3.generation, m3.checkout = {}, {}, {}, {}
+        m3._metadata_preimage = policy.wire({"manifest": {}, "proof": {}, "generation": {}, "checkout": {}})
+        self.core = core = object.__new__(policy.ModuleV9GenerationCoreSelection)
+        core.module_selection = m3
+        core.value, core.core_manifest = {}, {}
+        core._preimage = policy.wire({"manifest": {}, "core": {}})
+        core.originals = []
+        for selection, child, filename in ((m3, m0, "m3.bin"), (core, m3, "core.bin")):
+            path = self.root / filename
+            path.write_bytes(filename.encode())
+            selection.snapshots = [(policy.module._read(path, 1024), 1024)]
+            selection._source_binding = (child, (policy.module._read(self.source, self.limit),))
+
+    def test_every_pass_reopens_the_shared_source_and_each_distinct_artifact(self):
+        with patch.object(policy.module, "_read", wraps=policy.module._read) as reader:
+            for _ in range(2):
+                self.core.check()
+                self.assertCountEqual([args.args[0] for args in reader.call_args_list],
+                    (self.source, self.root / "m3.bin", self.root / "core.bin"))
+                reader.reset_mock()
+        for layer in (self.m3, self.core):
+            path = layer.snapshots[0][0].path
+            with self.subTest(path=path), self.assertRaisesRegex(ValueError, "artifact changed"):
+                path.write_bytes(b"different artifact")
+                self.core.check()
+            path.write_bytes(path.name.encode())
+            layer.snapshots = [(policy.module._read(path, 1024), 1024)]
+
+    def test_new_inode_cannot_replace_one_or_all_lower_source_snapshots(self):
+        self.core.check()
+        copy = self.root / "replacement.py"
+        copy.write_bytes(self.source.read_bytes())
+        copy.replace(self.source)
+        with self.assertRaisesRegex(ValueError, "selection changed"):
+            self.core.check()
+        renewed = policy.module._read(self.source, self.limit)
+        self.m0.snapshots = [(renewed, self.limit)]
+        with self.assertRaisesRegex(ValueError, "source custody"):
+            self.core.check()
+        self.m3._source_binding = (self.m0, (renewed,))
+        with self.assertRaisesRegex(ValueError, "source custody"):
+            self.core.check()
+
+    def test_missing_extra_changed_or_rebound_snapshots_are_refused(self):
+        for layer in (self.m3, self.core):
+            owner, captures = layer._source_binding
+            for changed in ((), captures * 2, (replace(captures[0], raw=b"altered"),),
+                            (replace(captures[0], path=self.root / "other.py"),)):
+                with patch.object(layer, "_source_binding", (owner, changed)), self.assertRaisesRegex(
+                        ValueError, "source custody"):
+                    self.core.check()
+            with patch.object(layer, "_source_binding", (object(), captures)), self.assertRaisesRegex(
+                    ValueError, "source owner"):
+                self.core.check()
+
+    def test_source_change_during_package_recheck_cannot_return_success(self):
+        def change_original():
+            self.source.write_bytes(b"changed in flight")
+        self.core.originals.append(SimpleNamespace(recheck=change_original))
+        with self.assertRaisesRegex(ValueError, "selection changed"):
+            self.core.check()
+
+    def test_generation_requires_the_original_closed_roster(self):
+        missing = policy.wire({"schema": policy.module.SOURCE_MAP_SCHEMA, "files": {}})
+        with patch.object(policy.module, "capture_sources", return_value=(missing, ())), self.assertRaisesRegex(
+                ValueError, "original M0 closure"):
+            policy.generation.capture_sources()
 
 
 class NativeRecordWireTests(unittest.TestCase):

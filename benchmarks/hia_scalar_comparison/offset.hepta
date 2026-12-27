@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v8 offset
+fn calculate(x:u8) -> (u8) effects() entry(entry)
+block entry(*)
+  bias:u8 = const 7
+  result:u8 = int.add.wrap(x,bias)
+  ret(result)
+end

@@ -323,6 +323,72 @@ class SelectionAndPathTests(unittest.TestCase):
                         policy.capture_sources()
 
 
+class DescriptionProjectionTests(unittest.TestCase):
+    """Exercise the actual nested projection without mapping executable fixtures."""
+
+    def setUp(self):
+        self.events = []
+        child = SimpleNamespace(_identity_fields=lambda: {"generation": [3]})
+        core = SimpleNamespace(module_selection=child, _identity_fields=lambda value:
+            {"module_installation": deepcopy(value)}, identity=lambda: self.fail("duplicate Core admission"))
+        selected = object.__new__(policy.ModuleV9GenerationJsonSelection)
+        selected.core_selection = core
+        selected.module_selection = child
+        selected.sha256 = "1" * 64
+        selected.value = {"source_map_sha256": "2" * 64,
+            "files": {"private-json-owners.json": {"sha256": "3" * 64}}}
+        selected.check_json_files = lambda: self.events.append("files")
+        selected.owner_identities = lambda: self.events.append("project") or {"tag": ["current"]}
+        p = object.__new__(policy.ModuleV9GenerationJsonProducer)
+        p.json_composition, p.composition, p.module_selection = selected, core, child
+        p.json_owner = SimpleNamespace(check_state=lambda: self.events.append("mapped"))
+        self.producer = p
+        for cls, name, action in (
+            (policy.core_install.ModuleV9GenerationCoreProducer, "check_selection",
+             lambda _: self.events.append("core")),
+            (policy.module.SelfhostProducer, "description",
+             lambda _: self.events.append("base") or {"kind": "selfhost"}),
+        ):
+            scope = patch.object(cls, name, action)
+            scope.start()
+            self.addCleanup(scope.stop)
+
+    def test_one_projection_between_two_checks_on_every_request(self):
+        p = self.producer
+        expected = ["core", "files", "mapped", "base", "project", "core", "files", "mapped"]
+        result = p.description()
+        self.assertEqual(self.events, expected)
+        core = result["native_core_installation"]
+        nested = result["native_json_installation"]
+        self.assertEqual(core, nested["native_core_installation"])
+        self.assertEqual(nested["private_json_owner_descriptor_sha256"], "3" * 64)
+        self.assertEqual(nested["owner_binding"], {"tag": ["current"]})
+        core["module_installation"]["generation"].append(4)
+        self.assertEqual(nested["native_core_installation"]["module_installation"]["generation"], [3])
+        p.json_composition.owner_identities = lambda: self.events.append("project") or {"tag": ["next"]}
+        self.assertEqual(p.description()["native_json_installation"]["owner_binding"], {"tag": ["next"]})
+        self.assertEqual(self.events, expected * 2)
+
+    def test_changed_child_or_failed_exit_check_cannot_return_a_description(self):
+        p = self.producer
+        for field in ("module_selection", "core_selection"):
+            with patch.object(p.json_composition, field, object()), self.assertRaisesRegex(
+                    ValueError, "child selection changed"):
+                p.description()
+        self.assertEqual(self.events, [])
+        with patch.object(p.json_owner, "check_state", side_effect=[None, ValueError("mapped change")]):
+            with self.assertRaisesRegex(ValueError, "mapped change"):
+                p.description()
+        self.assertEqual(self.events.count("project"), 1)
+
+    def test_standalone_identity_still_admits_core_independently(self):
+        selected = self.producer.json_composition
+        selected.check = lambda: self.events.append("standalone")
+        selected.core_selection.identity = lambda: self.events.append("child") or {"fresh": True}
+        self.assertEqual(selected.identity()["native_core_installation"], {"fresh": True})
+        self.assertEqual(self.events, ["standalone", "child", "project"])
+
+
 class RequestProgramReaderTests(unittest.TestCase):
     """Wire and physical-custody controls; these fixtures execute no native owner.
 

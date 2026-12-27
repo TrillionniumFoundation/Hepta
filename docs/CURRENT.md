@@ -1,5 +1,10 @@
 # HIA: current implementation and acceptance
 
+See the [26 December backend audit](HIA_BACKEND_AUDIT_20261226.md) for the
+historical source snapshots, measured limits and remaining acceptance criteria.
+Its v95 and early v97 results belong to those named revisions. The current
+compiler limits are listed in the generated table below.
+
 ## Language and contract integration — 2026-12-23
 
 Current source adds an explicit `hia_describe.observation_key`: identical retries

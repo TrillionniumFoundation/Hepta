@@ -1,0 +1,9 @@
+hia-asm.v2 hepta.hia.program.v8 portable_scalar
+fn affine(x:u32,gain:u32,bias:u32) -> (u32) effects() entry(entry)
+block entry(*)
+  product:u32 = int.mul.wrap(x,gain)
+  sum:u32 = int.add.wrap(product,bias)
+  one:u32 = const 1
+  result:u32 = int.sub.wrap(sum,one)
+  ret(result)
+end

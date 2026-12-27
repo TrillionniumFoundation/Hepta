@@ -343,6 +343,54 @@ print('consumer import closure has no machine producer')
                              timeout=5, stdout_limit=4096, stderr_limit=4096)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_ios_supplied_objects_require_exact_platform_outside_agent(self):
+        from hepta.hia_arm64_object_format import TARGETS as agent_targets
+        from hepta.hia_arm64_object_format import bind_supplied_arm64_scalar_object as bind
+        self.assertEqual(set(agent_targets), set(TARGETS))
+        word = struct.pack("<" + "I" * len(ENTRY + EXIT), *(ENTRY + EXIT))
+        symbols = [{"name": "scalar", "offset": 0, "size": len(word), "global": True}]
+        targets = ("arm64-apple-ios16", "arm64-apple-ios16-simulator")
+        for i, platform in enumerate(("ios", "ios-simulator")):
+            target = targets[i]
+            data = write_macho_object(word, symbols, [], platform=platform)
+            approved = self.validate(identity_core(), data, target)
+            self.assert_validated(approved)
+            binding = approved["object_binding"]
+            self.assertTrue(binding["standalone_only"])
+            self.assertEqual(binding["apple_platform"], (2, 7)[i])
+            self.assertEqual(binding["apple_minimum_os"], 16 << 16)
+            self.assertEqual(binding["object_sha256"], sha256(data).hexdigest())
+            with self.assertRaises(Arm64ObjectUnsupported):
+                bind_arm64_scalar_object(data, "scalar", target)
+            for other in (*TARGETS, targets[1-i], "arm64-apple-ios", None):
+                with self.subTest(platform=platform, other=other), self.assertRaises(Arm64ObjectUnsupported):
+                    bind(data, "scalar", other)
+            rejected = self.validate(identity_core(), data, targets[1-i])
+            self.assertEqual(rejected["status"], "unsupported")
+            self.assertFalse(rejected["ok"] or rejected["claims"] or rejected["obligations"])
+            for offset in range(184, 208):
+                changed = data[:offset] + bytes([data[offset] ^ 1]) + data[offset+1:]
+                with self.subTest(offset=offset), self.assertRaises(Arm64ObjectUnsupported):
+                    bind(changed, "scalar", target)
+            wrong = self.validate(identity_core(constant=0), data, target)
+            self.assertFalse(wrong["ok"])
+            self.assertTrue(any(x["result"] == "sat" and "witness" in x for x in wrong["obligations"]))
+
+    def test_both_mobile_objects_through_bounded_public_validator(self):
+        source, obj = self._command_inputs()
+        word = struct.pack("<" + "I" * len(ENTRY + EXIT), *(ENTRY + EXIT))
+        symbols = [{"name": "scalar", "offset": 0, "size": len(word), "global": True}]
+        for target, platform in (("arm64-apple-ios16", "ios"),
+                                 ("arm64-apple-ios16-simulator", "ios-simulator")):
+            obj.write_bytes(write_macho_object(word, symbols, [], platform=platform))
+            pins = {"source": sha256(source.read_bytes()).hexdigest(), "object": sha256(obj.read_bytes()).hexdigest()}
+            result = command.check(source, obj, self.root / platform, target=target, expected_sha256=pins)
+            self.assertTrue(result["ok"], result.get("error"))
+            self.assert_validated(result["validation"])
+            self.assertTrue(result["process"]["leader_reaped"] and result["process"]["cleanup_confirmed"])
+            self.assertEqual(result["validation"]["target"], target)
+            self.assertEqual(result["validation"]["object_sha256"], pins["object"])
+
     def _command_inputs(self):
         source, obj = self.root / "input.core.json", self.root / "input.o"
         source.write_bytes(canonical(identity_core()))
