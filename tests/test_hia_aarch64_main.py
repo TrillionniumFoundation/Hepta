@@ -184,6 +184,100 @@ print(receipt["artifact_sha256"])
                         build_core(source, root/(backend+"-shared"), backend=backend,
                                    kind="shared", target=target)
 
+class LinuxProcfsObservationControls(unittest.TestCase):
+    RECORD = (b"processor\t: 0\nvendor_id\t: Vendor\ncpu family\t: 6\n"
+              b"model\t: 42\nmodel name\t: Example CPU\nstepping\t: 1\n"
+              b"flags\t: fpu lm hypervisor\npower management:\n\n")
+
+    def test_kernel_view_preserves_affinity_and_refuses_partial_cpu_data(self):
+        from tools.hia_platform_evidence import procfs_cpu_observation
+        two = self.RECORD + self.RECORD.replace(b": 0\n", b": 3\n")
+        observed = procfs_cpu_observation(two, 2, {3})
+        self.assertEqual(observed["logical_cpu_ids"], [0, 3])
+        self.assertEqual(observed["models"], ["Example CPU"])
+        self.assertEqual(observed["process_affinity"], [3])
+        self.assertTrue(observed["kernel_view_only"])
+        self.assertFalse(observed["physical_cpu_attested"])
+        self.assertFalse(observed["sysfs_topology_observed"])
+        for raw in (b"", two[:-1], self.RECORD, self.RECORD * 2,
+                    two.replace(b" lm ", b" "), two.replace(b"Example CPU", b""),
+                    two.replace(b"model name", b"model"), two.replace(b"Vendor", b"\0")):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                procfs_cpu_observation(raw, 2, {0})
+        for affinity in (set(), {1}, {0, 3, 4}):
+            with self.subTest(affinity=affinity), self.assertRaises(ValueError):
+                procfs_cpu_observation(two, 2, affinity)
+
+    def test_non_x64_modes_refuse_the_selector_before_output_or_tool_use(self):
+        from tools import hia_platform_evidence as evidence
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(evidence, "run_bounded", side_effect=AssertionError("tool launch")):
+            output = Path(directory) / "uncreated"
+            for mode in evidence.MODES[1:]:
+                with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "only to the Linux"):
+                    evidence.main(["--mode", mode, "--cpu-source", evidence.PROCFS_SOURCE,
+                                   "--expected-commit", "0" * 40, "--output", str(output)])
+                self.assertFalse(output.exists())
+
+    def test_original_failure_and_incomplete_procfs_both_stop_before_qualifier(self):
+        from hepta.clang_capture import CaptureResult
+        from tools import hia_platform_evidence as evidence
+        for selector, command, result, reason in (
+                ([], ["lscpu", "--json"], CaptureResult(1, "", "sysfs unavailable"), "command failed"),
+                (["--cpu-source", evidence.PROCFS_SOURCE], ["/bin/cat", "/proc/cpuinfo"],
+                 CaptureResult(0, "", "", self.RECORD[:-1], b""), "complete /proc/cpuinfo")):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as directory, \
+                 patch("sys.platform", "linux"), patch("platform.machine", return_value="x86_64"), \
+                 patch("platform.system", return_value="Linux"), \
+                 patch.object(evidence, "source_snapshot", return_value=({}, {})), \
+                 patch.object(evidence.os, "sysconf", return_value=1, create=True), \
+                 patch.object(evidence.os, "sched_getaffinity", return_value={0}, create=True), \
+                 patch.object(evidence, "run_bounded",
+                              side_effect=[CaptureResult(0, "Linux", ""), result]) as capture:
+                output = Path(directory) / "evidence"
+                with self.assertRaisesRegex(ValueError, reason):
+                    evidence.main(["--mode", evidence.MODES[0], "--fixtures", directory,
+                                   "--expected-commit", "0" * 40, "--output", str(output), *selector])
+                self.assertEqual(capture.call_count, 2)
+                self.assertEqual(capture.call_args.args[0], command)
+                self.assertEqual(capture.call_args.kwargs["timeout"], 10)
+                report = json.loads((output / "TERMINAL.json").read_bytes())
+                expected = ("hepta.hia.linux-x86_64-procfs-terminal.v1" if selector else
+                            "hepta.hia.native-platform-terminal.v1")
+                self.assertEqual(report["schema"], expected)
+                self.assertEqual(report["status"], "FAIL")
+                self.assertFalse(report["physical_device_release_qualified"])
+                self.assertNotIn("cpu_observation", report)
+                self.assertEqual((output / "cpu.stderr").read_bytes(), result.stderr.encode())
+                self.assertEqual((output / "cpu.stdout").read_bytes(), result.raw_stdout or b"")
+
+    def test_complete_procfs_observation_does_not_mask_a_qualifier_failure(self):
+        from hepta.clang_capture import CaptureResult
+        from tools import hia_platform_evidence as evidence
+        results = [CaptureResult(0, "Linux", ""), CaptureResult(0, "", "", self.RECORD, b""),
+                   CaptureResult(7, "incomplete", "observer failed")]
+        with tempfile.TemporaryDirectory() as directory, \
+             patch("platform.system", return_value="Linux"), patch("platform.machine", return_value="x86_64"), \
+             patch.object(evidence, "source_snapshot", return_value=({}, {})), \
+             patch.object(evidence.os, "sysconf", return_value=1, create=True), \
+             patch.object(evidence.os, "sched_getaffinity", return_value={0}, create=True), \
+             patch.object(evidence, "run_bounded", side_effect=results) as capture:
+            output = Path(directory) / "evidence"
+            with self.assertRaisesRegex(ValueError, "command failed: qualifier"):
+                evidence.main(["--mode", evidence.MODES[0], "--fixtures", directory,
+                               "--expected-commit", "0" * 40, "--output", str(output),
+                               "--cpu-source", evidence.PROCFS_SOURCE])
+            report = json.loads((output / "TERMINAL.json").read_bytes())
+            self.assertEqual(report["cpu_source"], evidence.PROCFS_SOURCE)
+            self.assertEqual(report["cpu_observation"]["process_affinity"], [0])
+            self.assertEqual(report["commands"][1]["stdout_sha256"], sha256(self.RECORD).hexdigest())
+            self.assertEqual(report["commands"][2]["returncode"], 7)
+            self.assertEqual(report["status"], "FAIL")
+            self.assertEqual(capture.call_count, 3)
+            self.assertIn("linux-x86_64-reference", capture.call_args.args[0])
+            self.assertEqual(capture.call_args.kwargs["timeout"], 180)
+
+
 class NativePlatformQualificationControls(unittest.TestCase):
     @staticmethod
     def _shared_scalar_inputs(root, scalar):

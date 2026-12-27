@@ -1,0 +1,8 @@
+hia-asm.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(input:readbuf,output:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(input:readbuf,output:mutbuf,scratch:mutbuf)
+  size:usize = buffer.len(input)
+  _ = buffer.copy(output,input,size)
+  count:u32 = int.cast(size) {"mode":"wrap"}
+  ret(count)
+end

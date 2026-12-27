@@ -57,3 +57,28 @@ restart/upgrade/rollback, physical phone execution or universal ABI correctness.
 The Mac route remains the existing finite scalar domain; Linux resource results
 do not extend it. Android has no new job because no physical Android device is
 provided by this workflow. No emulator is relabeled as a phone.
+
+## Restricted Linux x86-64 containers
+
+Some containers expose `/proc/cpuinfo` while hiding the sysfs CPU inventory
+required by `lscpu --json`. For a separate local functional run, select the
+procfs observation **before** starting. The default CI invocation is unchanged.
+A failed CPU observation ends its run without switching commands.
+
+```sh
+work="$(mktemp -d)"
+python3 -B tools/qualify_hia_macos_arm64_scalar.py --prepare-fixtures "$work/fixtures"
+python3 -B tools/hia_platform_evidence.py --mode linux-x86_64-reference \
+    --cpu-source linux-x86_64-procfs --expected-commit "$(git rev-parse HEAD)" \
+    --fixtures "$work/fixtures" --output "$work/evidence"
+```
+
+This mode records the original uname output, raw `/proc/cpuinfo` bytes and
+stream hashes. Each logical CPU must report an x86-64 identity and long mode.
+The count must match `SC_NPROCESSORS_ONLN` and the inventory must include all
+CPUs in the process affinity mask. The same ten-second CPU command limit,
+source checks, 22 input files, 868 logical calls and qualifier limits apply.
+The separate `hepta.hia.linux-x86_64-procfs-terminal.v1` record describes
+the kernel's view, which may include virtual CPUs. It makes no sysfs
+topology, hardware attestation or physical-device claim. The selector is
+unavailable for Linux ARM64 and macOS. Keep raw host observations private.

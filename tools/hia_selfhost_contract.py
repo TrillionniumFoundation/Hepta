@@ -21,7 +21,14 @@ PROFILE = 'selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffe
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'Makefile',
+    'tools/qualify_hia_pair_select.py',
+    'tools/hia_pair_select.py',
+    'examples/hia_bootstrap/pair_select.hepta',
+    'tests/test_hia_pair_select_encoder.py',
+    'tests/test_hia_pair_select_proof.py',
     'tests/test_hia_selfhost_exec_roundtrip.py',
+    'examples/hia_bootstrap/stdio_identity.hepta',
+    'docs/HIA_SELFHOST_EXEC_RECOVERY.md',
     'tests/test_hia_checked_plan.py',
     'tools/measure_hia_checked_plan.py',
     'benchmarks/hia_checked_plan/driver.c',

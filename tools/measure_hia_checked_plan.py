@@ -12,6 +12,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
@@ -22,9 +23,11 @@ from hepta.hia_core_api import build_optimized_core_direct
 from hepta.hia_native_differential import _pin_native_artifact
 from hepta.hia_program_native import emit_program_machine
 from hepta.hia_safe_core_loaded import bind_loaded_safe_core_artifact
+from hepta.hia_safe_core_leaf_elf import PAIR_LAYOUT
+from tools.qualify_hia_pair_select import build_pair
 
 SOURCE = ROOT / "benchmarks/hia_checked_plan"
-N, REPEAT, ROUNDS = 65536, 16, 16
+N, REPEAT, ROUNDS = 65536, 16, 20
 U32 = c.c_uint32
 Array = U32 * N
 
@@ -57,25 +60,34 @@ def measure(directory, stack):
     driver.argtypes = [c.c_void_p, c.POINTER(U32), c.POINTER(U32), c.c_size_t, c.c_size_t]
     driver.restype = c.c_uint64
     kernels, proofs, live, binaries, bindings = {}, {}, {}, {}, {}
-    for name, choices in (("canonical", None), ("planned", plan)):
+    for name, choices in (("canonical", None), ("planned", plan), ("hia_pair", None)):
         path = directory / (name + ".so")
-        receipt = build_optimized_core_direct(program, program, path, kind="shared",
-            machine_validation="safe-core", machine_plan=choices)
-        image = emit_program_machine(program, machine_plan=choices)
+        start = time.monotonic()
+        if name == "hia_pair":
+            obj, result = build_pair(program, path)
+            proof = result["validation"]
+            extra = {k: v for k, v in result.items() if k != "validation"}
+        else:
+            receipt = build_optimized_core_direct(program, program, path, kind="shared",
+                machine_validation="safe-core", machine_plan=choices)
+            image = emit_program_machine(program, machine_plan=choices)
+            obj = image.object_bytes
+            proof = receipt["machine_validation"]
+            extra = {"binding": receipt["binding"], "text_bytes": len(image.text_bytes),
+                     "frames": dict(image.function_frames)}
+        elapsed = time.monotonic() - start
         raw, _, fd = _pin_native_artifact(path)
         stack.callback(os.close, fd)
-        proof = receipt["machine_validation"]
         bindings[name] = proof["image_binding"]
-        if (image.sha256 != proof["subject"]["object_sha256"]
+        if (sha256(obj).hexdigest() != proof["subject"]["object_sha256"]
                 or sha256(raw).hexdigest() != proof["subject"]["final_image_sha256"]):
             raise RuntimeError("build and pinned snapshot differ")
         fn = c.CDLL("/proc/self/fd/" + str(fd), mode=os.RTLD_LOCAL | os.RTLD_NOW).calculate
         kernels[name] = fn
-        live[name] = (image.object_bytes, raw, "calculate", fd, fn)
-        proofs[name] = {"binding": receipt["binding"], "profile": proof["profile"],
-                        "text_bytes": len(image.text_bytes), "frames": dict(image.function_frames),
+        live[name] = (obj, raw, "calculate", fd, fn)
+        proofs[name] = {**extra, "profile": proof["profile"], "subject": proof["subject"],
                         "queries": [row["result"] for row in proof["obligations"]],
-                        "build_and_check_seconds": receipt["elapsed_seconds"]}
+                        "build_and_check_seconds": elapsed}
         binaries[name] = sha256(raw).hexdigest()
     for name in ("cpp", "rust"):
         path = directory / (name + ".so")
@@ -84,7 +96,8 @@ def measure(directory, stack):
 
     def observe():
         for name, args in live.items():
-            observation = bind_loaded_safe_core_artifact(*args)
+            layout = PAIR_LAYOUT if name == "hia_pair" else None
+            observation = bind_loaded_safe_core_artifact(*args, artifact_layout=layout)
             if (observation["image_binding"] != bindings[name]
                     or not observation["exact_live_executable_bytes_observed"]):
                 raise RuntimeError("loaded mapping differs from validated ELF")
@@ -99,10 +112,10 @@ def measure(directory, stack):
         samples = {name: [] for name in kernels}
         orders = []
         for turn in range(ROUNDS):
-            if turn % 4 == 0:
+            if turn % len(kernels) == 0:
                 names = list(kernels)
                 rng.shuffle(names)
-            order = names[turn % 4:] + names[:turn % 4]
+            order = names[turn % len(kernels):] + names[:turn % len(kernels)]
             orders.append(order)
             for name in order:
                 elapsed = driver(kernels[name], left, right, N, REPEAT)
@@ -112,7 +125,7 @@ def measure(directory, stack):
         rows[case] = {"ns_per_call": samples, "orders": orders,
                       "median_ns": {name: statistics.median(values) for name, values in samples.items()}}
     observe()
-    return {"schema": "hepta.hia.checked-plan-minimum-observation.v1",
+    return {"schema": "hepta.hia.checked-plan-minimum-observation.v2",
             "scope": "Out-of-line unsigned minimum, public C ABI, Linux x86-64. No adoption authority.",
             "checked_hia_live_rx_before_after": True, "reference_binaries_formally_verified": False,
             "proofs": proofs, "binary_sha256": binaries, "reference_commands": commands,

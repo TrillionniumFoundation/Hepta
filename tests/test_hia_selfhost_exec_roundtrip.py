@@ -14,10 +14,13 @@ import shutil
 import tempfile
 import unittest
 
+from hepta.hia_agent_assembly import assemble_program, render_assembly
+from tools.hia_authoring_cfg import thread_authoring_branches
+from tools.hia_authoring_return_tails import share_authoring_return_tails
 from tools.hia_selfhost_contract import validate_contract
 from tools.hia_selfhost_names import profile_source
-from tools.qualify_hia_selfhost import SOURCE, build_seed, compile_stage, mutate_compiler
-from tools.qualify_hia_selfhost_cli import echo_source, execute, inspect_executable
+from tools.qualify_hia_selfhost import SAMPLE, SOURCE, build_seed, compile_stage, mutate_compiler
+from tools.qualify_hia_selfhost_cli import CAPACITY, execute, inspect_executable
 
 NATIVE = (platform.system() == "Linux"
           and platform.machine().lower() in {"x86_64", "amd64"}
@@ -34,8 +37,27 @@ class SelfhostExecutableRecoveryTests(unittest.TestCase):
         original = profile_source(source, "selfhost_exec")
         modified = profile_source(mutate_compiler(source), "selfhost_exec")
         self.assertNotEqual(original, modified)
-        probe = echo_source()
-        probe_exec = profile_source(probe, "selfhost_exec")
+        probe_exec = SOURCE.with_name("stdio_identity.hepta").read_bytes()
+        probe = profile_source(probe_exec, "selfhost")
+
+        # Explicit authoring choices for the compiler itself. Perform and
+        # recheck these source edits before any bootstrapped ELF is launched.
+        original_core = assemble_program(source)
+        threaded = thread_authoring_branches(original_core)
+        compact_core = share_authoring_return_tails(threaded)
+        compact = render_assembly(compact_core).encode("utf-8")
+        self.assertTrue(assemble_program(compact).as_dict() == compact_core)
+        self.assertLess(len(compact), len(source))
+
+        def shape(program):
+            blocks = [b for f in program["functions"] for b in f["blocks"]]
+            return len(program["functions"]), len(blocks), sum(len(b["ops"]) for b in blocks)
+
+        functions, blocks, ops = shape(original_core.as_dict())
+        self.assertEqual(shape(compact_core)[0], functions)
+        self.assertLess(shape(compact_core)[1], blocks)
+        self.assertLess(shape(compact_core)[2], ops)
+        compact_exec = profile_source(compact, "selfhost_exec")
 
         with tempfile.TemporaryDirectory(prefix="hia-exec-recovery-") as tmp:
             directory = Path(tmp)
@@ -84,16 +106,33 @@ class SelfhostExecutableRecoveryTests(unittest.TestCase):
             r3 = rebuild("R3", r2, original)
             self.assertTrue(r1.read_bytes() != r2.read_bytes() == r3.read_bytes() == baseline)
 
+            # The explicitly compacted source must bootstrap as well. Its
+            # compiler must reproduce the original from the original source.
+            c1 = rebuild("C1", e3, compact_exec)
+            c2 = rebuild("C2", c1, compact_exec)
+            c3 = rebuild("C3", c2, compact_exec)
+            self.assertTrue(c1.read_bytes() == c2.read_bytes() == c3.read_bytes())
+            self.assertLess(c3.stat().st_size, len(baseline))
+            self.assertTrue(invoke("recover-from-compact", c3, original) == baseline)
+            for key, payload in (("original", source), ("compact", compact),
+                                 ("bytesum", SAMPLE.read_bytes()), ("identity", probe_exec)):
+                expected = invoke("baseline-" + key, e3, payload)
+                actual = invoke("compact-" + key, c3, payload)
+                self.assertTrue(expected and expected == actual, key)
+            self.assertEqual(invoke("compact-refuse", c3, b"bad", code=2), b"")
+
             # A distinct program witnesses the emitter change, recovery of
-            # identical flat bytes, and actual output from all three CLIs.
+            # identical flat bytes, and actual output from all four CLIs.
             flat = {}
-            for label, compiler in (("old", e3), ("changed", m3), ("restored", r3)):
+            for label, compiler in (("old", e3), ("changed", m3), ("restored", r3), ("compact", c3)):
                 flat[label] = invoke(label + "-flat", compiler, probe)
                 echo = rebuild(label + "-echo", compiler, probe_exec)
-                for byte in (0, 73, 255):
-                    data = bytes([byte])
-                    self.assertEqual(invoke(label + "-" + str(byte), echo, data), data)
+                for index, data in enumerate((b"", b"\x00I\xff", bytes(range(256)) * (CAPACITY // 256))):
+                    actual = invoke(label + "-" + str(index), echo, data)
+                    self.assertTrue(actual == data, (label, index, len(actual)))
+                self.assertEqual(invoke(label + "-too-large", echo, b"x" * (CAPACITY + 1), code=3), b"")
             self.assertEqual(flat["old"][:8], bytes.fromhex("554889e54883ec40"))
             self.assertEqual(flat["changed"][:8], bytes.fromhex("554889e54883ec50"))
             self.assertEqual(flat["restored"], flat["old"])
+            self.assertEqual(flat["compact"], flat["old"])
             self.assertEqual(SOURCE.read_bytes(), source)

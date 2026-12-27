@@ -21,6 +21,7 @@ from hepta.clang_capture import run_bounded
 
 MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted", "linux-aarch64-native",
          "linux-aarch64-reference")
+PROCFS_SOURCE = "linux-x86_64-procfs"
 
 
 def canonical(value):
@@ -75,6 +76,37 @@ def require_host(mode):
         raise ValueError("actual native host differs from explicit qualification mode")
 
 
+def procfs_cpu_observation(raw, online, affinity):
+    """Check a complete kernel-visible x86 CPU inventory, including virtual CPUs."""
+    if not raw.endswith(b"\n\n") or b"\0" in raw:
+        raise ValueError("complete /proc/cpuinfo records required")
+    processors, models = set(), set()
+    for record in raw[:-2].decode("ascii").split("\n\n"):
+        fields = {}
+        for line in record.split("\n"):
+            key, sep, value = line.partition(":")
+            key = key.strip()
+            if not sep or not key or key in fields:
+                raise ValueError("malformed or repeated /proc/cpuinfo field")
+            fields[key] = value.strip()
+        if (not all(fields.get(key, "").isdecimal() for key in
+                    ("processor", "cpu family", "model", "stepping"))
+                or not fields.get("vendor_id") or not fields.get("model name")
+                or "lm" not in fields.get("flags", "").split()):
+            raise ValueError("x86-64 CPU identity and long mode flag required")
+        number = int(fields["processor"])
+        if number in processors:
+            raise ValueError("duplicate /proc/cpuinfo logical CPU")
+        processors.add(number)
+        models.add(fields["model name"])
+    if len(processors) != online or not affinity or not processors.issuperset(affinity):
+        raise ValueError("CPU inventory disagrees with online count or process affinity")
+    return {"logical_cpu_ids": sorted(processors), "online_count": online,
+            "process_affinity": sorted(affinity), "models": sorted(models),
+            "byte_order": sys.byteorder, "kernel_view_only": True,
+            "physical_cpu_attested": False, "sysfs_topology_observed": False}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=MODES, required=True)
@@ -83,7 +115,13 @@ def main(argv=None):
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--linker", default="ld.lld")
+    parser.add_argument("--cpu-source", choices=("platform-default", PROCFS_SOURCE),
+                        default="platform-default",
+                        help="Explicit Linux x86-64 procfs observation for restricted containers")
     args = parser.parse_args(argv)
+    procfs = args.cpu_source == PROCFS_SOURCE
+    if procfs and args.mode != MODES[0]:
+        raise ValueError("procfs CPU observation applies only to the Linux x86-64 reference")
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or (args.mode != MODES[2]) != bool(args.fixtures):
         raise ValueError("fresh external evidence directory and exact scalar fixture selection required")
@@ -94,6 +132,9 @@ def main(argv=None):
         "runner_arch": os.environ.get("RUNNER_ARCH"), "runner_image": os.environ.get("ImageVersion"),
         "commands": [], "emulator_fallback": False, "lan_installation_recovery_qualified": False,
         "physical_device_release_qualified": False, "formal_refinement_proved": False}
+    if procfs:
+        report.update(schema="hepta.hia.linux-x86_64-procfs-terminal.v1",
+                      cpu_source=PROCFS_SOURCE)
     def save():
         (output / "TERMINAL.json").write_bytes(canonical(report))
     def capture(label, command, timeout):
@@ -122,14 +163,20 @@ def main(argv=None):
             save()
         if result.returncode != 0:
             raise ValueError("qualification command failed: " + label)
+        return out
     try:
         require_host(args.mode)
         report["source_before"], manifest = source_snapshot(ROOT, args.expected_commit)
         manifest_path = output / "source-manifest.json"
         manifest_path.write_bytes(canonical(manifest))
         capture("uname", ["uname", "-a"], 10)
-        capture("cpu", (["sysctl", "-n", "machdep.cpu.brand_string"]
-                         if sys.platform == "darwin" else ["lscpu", "--json"]), 10)
+        if procfs:
+            raw = capture("cpu", ["/bin/cat", "/proc/cpuinfo"], 10)
+            report["cpu_observation"] = procfs_cpu_observation(
+                raw, os.sysconf("SC_NPROCESSORS_ONLN"), os.sched_getaffinity(0))
+        else:
+            capture("cpu", (["sysctl", "-n", "machdep.cpu.brand_string"]
+                             if sys.platform == "darwin" else ["lscpu", "--json"]), 10)
         if args.mode == MODES[2]:
             command = [sys.executable, "-B", str(ROOT / "tools/qualify_hia_aarch64_main.py"),
                 "--execution", "native", "--clang", args.clang, "--linker", args.linker,
@@ -162,8 +209,11 @@ def main(argv=None):
         raise
     finally:
         save()
-    print(json.dumps({"status": report["status"], "mode": args.mode,
-                      "source": report["source_before"], "output": str(output)}, sort_keys=True))
+    summary = {"status": report["status"], "mode": args.mode,
+               "source": report["source_before"], "output": str(output)}
+    if procfs:
+        summary.update(schema=report["schema"], cpu_source=PROCFS_SOURCE)
+    print(json.dumps(summary, sort_keys=True))
     return 0
 
 

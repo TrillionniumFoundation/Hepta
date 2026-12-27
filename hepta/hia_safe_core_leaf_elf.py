@@ -15,6 +15,13 @@ from .hia_safe_core_elf import _ELF, _elf_hash, _functions, _gnu_hash, require
 
 
 LEAF_LAYOUT = "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1"
+PAIR_LAYOUT = "hia.safe-core.u32-pair-select.elf.x86_64.v1"
+
+
+def bind_pair_artifact(object_bytes, final_bytes, export):
+    """Use the closed single-symbol layout with a distinct ABI identity."""
+    return _bind_zero_import_scalar_artifact(object_bytes, final_bytes, export,
+                                             layout=PAIR_LAYOUT)
 
 
 def _lookup_tables(final, tags, export):
