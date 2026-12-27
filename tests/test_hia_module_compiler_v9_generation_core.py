@@ -152,14 +152,29 @@ class ClosedCompositionTests(unittest.TestCase):
         self.assertEqual(len(captures), len(value["files"]))
 
     def test_frozen_m3_core_profile_refuses_the_new_capacity_compiler_source(self):
-        source = policy.module._read(policy.ROOT / "examples/hia_bootstrap/selfhost.hepta",
-                                     policy.module.SOURCE_FILE_LIMIT)
-        self.assertNotEqual(policy.digest(source.raw), policy.module.SOURCE_SHA)
-        with self.assertRaises(policy.SelfhostBuildRejected) as caught:
-            policy.capture_sources()
-        self.assertEqual(caught.exception.code, "E_HIA_MODULE_V9_INSTALLATION")
-        self.assertEqual(str(caught.exception), "E_HIA_MODULE_V9_INSTALLATION: "
-            "this explicit profile requires its complete current v9 compiler source")
+        from hepta import hia_module_compiler_v9_producer as classic
+        from hepta import hia_module_compiler_v9_capacity_v96_producer as previous
+        from hepta import hia_module_compiler_v9_capacity_v97_producer as current
+        source = "examples/hia_bootstrap/selfhost.hepta"
+        pin = policy.digest((policy.ROOT / source).read_bytes())
+        self.assertIs(policy.module, current)
+        self.assertEqual(pin, current.SOURCE_SHA)
+        capture, _ = policy.capture_sources()
+        roster = current._decode(capture)
+        self.assertEqual(roster["schema"], policy.SOURCE_SCHEMA)
+        self.assertEqual(roster["files"][source]["sha256"], pin)
+        for old, reason in ((classic, "E_HIA_MODULE_V9_INSTALLATION"),
+                            (previous, "E_HIA_MODULE_V9_CAPACITY_V96_INSTALLATION")):
+            with self.subTest(profile=old.PROFILE):
+                self.assertNotEqual(pin, old.SOURCE_SHA)
+                with self.assertRaises(current.SelfhostBuildRejected) as caught:
+                    old.capture_sources()
+                self.assertEqual(caught.exception.code, reason)
+                self.assertEqual(str(caught.exception), reason + ": "
+                    "this explicit profile requires its complete current v9 compiler source")
+                with patch.object(current, "SOURCE_SHA", old.SOURCE_SHA):
+                    with self.assertRaisesRegex(current.SelfhostBuildRejected, "complete current v9"):
+                        policy.capture_sources()
 
 
 class NativeRecordWireTests(unittest.TestCase):
@@ -295,7 +310,7 @@ class ExplicitRoutingTests(unittest.TestCase):
             yield None
         with (patch.object(policy, "module_compiler_v9_generation_core_scope", side_effect=route),
               patch.object(policy.generation, "module_compiler_v9_generation_scope", side_effect=AssertionError("old M3 route")),
-              patch.object(policy.core_policy, "module_compiler_v9_core_scope", side_effect=AssertionError("old Core route")),
+              patch.object(policy.core_policy, "module_compiler_v9_capacity_v97_core_scope", side_effect=AssertionError("old Core route")),
               patch.object(worker, "_reference_run", return_value=37)):
             self.assertEqual(worker.main(self.flags()), 37)
         self.assertEqual(entered, [("/operator/module-generation-core-manifest.json", "1" * 64)])
@@ -305,9 +320,9 @@ class ExplicitRoutingTests(unittest.TestCase):
         @contextmanager
         def route(*args, **kwargs):
             yield None
-        for owner, name, profile in ((policy.module, "module_compiler_v9_scope", policy.module.WORKER_PROFILE),
+        for owner, name, profile in ((policy.module, "module_compiler_v9_capacity_v97_scope", policy.module.WORKER_PROFILE),
                 (policy.generation, "module_compiler_v9_generation_scope", policy.generation.WORKER_PROFILE),
-                (policy.core_policy, "module_compiler_v9_core_scope", policy.core_policy.WORKER_PROFILE)):
+                (policy.core_policy, "module_compiler_v9_capacity_v97_core_scope", policy.core_policy.WORKER_PROFILE)):
             with self.subTest(profile=profile), patch.object(owner, name, side_effect=route), patch.object(
                     policy, "module_compiler_v9_generation_core_scope", side_effect=AssertionError("implicit upgrade")), patch.object(
                     worker, "_reference_run", return_value=29):

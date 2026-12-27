@@ -1,3 +1,13 @@
+# Capacity v97 generation qualification
+
+This development checkout binds M0 and all three M3 profiles to capacity v97.
+Use the original v95 checkout and matching runtime for a v95 deployment.
+A v95 or v96 receipt cannot qualify a v97 build. Build the fresh M0 with
+`experiments/hia_compiler_modules_v9_worker/capacity_v97/build.py`.
+All three generational worker names contain `capacity-v97-generational`.
+Preserve the original checkout, file identities and full captures throughout
+the run. Previous observations are historical and do not qualify this tree.
+
 # Current-source complete v9 module compiler generations
 
 This opt-in development profile runs M0 -> M1 -> M2 -> M3 using the complete
@@ -98,9 +108,9 @@ executable basename, so the rename does not alter its executable binding. A
 failed final readback retires the directory under an unselectable name.
 
 The new manifest schema is
-hepta.audit.current-v9-generation-worker-installation.v1; its leaf is
+hepta.audit.current-v9-capacity-v97-generation-worker-installation.v1; its leaf is
 module-generation-manifest.json. The only new administrator worker profile is
-module-built-classic-v9-generational-object-development-v1. It uses the normal
+module-built-classic-v9-capacity-v97-generational-object-development-v1. It uses the normal
 selfhost manifest/pin flags. No public tool argument may select it.
 
 The ordinary-worker observer keeps the original full compiler object case,

@@ -18,8 +18,8 @@ import subprocess
 import sys
 import time
 
-PROFILE = "hia.experimental-installed-v9-generations.v2"
-SCHEMA = "hepta.audit.installed-v9-generations.v2"
+PROFILE = "hia.experimental-installed-v9-capacity-v97-generations.v1"
+SCHEMA = "hepta.audit.installed-v9-capacity-v97-generations.v1"
 LIMIT = 1 << 20
 IMPLEMENTATION_FILES = (
     "experiments/hia_compiler_modules_v9_generations/run.py",
@@ -138,10 +138,12 @@ def bootstrap(root, folder):
     require(root.is_absolute() and root.resolve(strict=True) == root and
             root == EXPERIMENT_ROOT, "generation driver must belong to its original source checkout")
     sys.path.insert(0, str(root))
-    from experiments.hia_compiler_modules_v9_worker import build
+    from experiments.hia_compiler_modules_v9_worker.capacity_v97 import build
     require(build.ROOT == root, "baseline implementation import differs")
     selection, observer, transport = build.imports(root, folder)
-    from hepta import hia_module_compiler_v9_producer as policy
+    from hepta import hia_module_compiler_v9_capacity_v97_producer as policy
+    require(build.policy is policy and policy.ROOT == root, "capacity v97 source owners differ")
+    policy.require_frozen_capacity_v97_artifacts()
     from hepta.hia_json_preflight_native import NativeHiaJsonImage
     from owned_compiler_adapter import OwnedCompiler
     return build, policy, selection, observer, transport, NativeHiaJsonImage, OwnedCompiler
@@ -310,7 +312,7 @@ def stage_child(args):
     _implementation, implementation_captures = check_implementation(selection, inputs["implementation"]["files"])
     current_source, source_captures = policy.capture_sources()
     require(digest(current_source) == inputs["source_map_sha256"], "baseline source closure differs")
-    selected = policy.ModuleV9Selection(inputs["module_manifest"], inputs["module_manifest_sha256"])
+    selected = policy.ModuleV9CapacityV97Selection(inputs["module_manifest"], inputs["module_manifest_sha256"])
     require(selected.proof["head"] == inputs["baseline"]["head"], "M0 actual build belongs to another baseline")
     prior = {name: load_admission(output, name, pin, cap, digest(inputs_raw))
              for name, pin in request["prior"].items()}
@@ -516,7 +518,7 @@ def controller(args):
             "explicit frozen source HEAD and exact freshly built M0 manifest pin required")
     ordinary_git(root)
     baseline = git_identity(root, clean=True, expected_head=args.expected_baseline_head)
-    selected = policy.ModuleV9Selection(args.module_manifest, args.module_manifest_sha256)
+    selected = policy.ModuleV9CapacityV97Selection(args.module_manifest, args.module_manifest_sha256)
     require(selected.proof["head"] == args.expected_baseline_head, "M0 build report HEAD differs")
     source_raw, original_sources = policy.capture_sources()
     implementation_files, implementation_captures = check_implementation(selection)

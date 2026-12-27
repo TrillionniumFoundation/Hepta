@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hepta import hia_module_compiler_v9_generation_producer as policy
 from experiments.hia_compiler_modules_v9_generations import run as generation
-from experiments.hia_compiler_modules_v9_worker import build
+from experiments.hia_compiler_modules_v9_worker.capacity_v97 import build
 require, digest, wire, save = policy.require, policy.digest, policy.wire, generation.save
 LIMIT, CLEAN_ENV = policy.LIMIT, generation.CLEAN_ENV
 
@@ -110,7 +110,7 @@ def child(args):
     source_raw, source_captures = policy.capture_sources()
     require(source_raw == cap.take(folder.parent / "source-before.json", request["source_map_sha256"], LIMIT),
             "native installation source closure differs")
-    baseline = policy.module.ModuleV9Selection(request["module_manifest"], request["module_manifest_sha256"])
+    baseline = policy.module.ModuleV9CapacityV97Selection(request["module_manifest"], request["module_manifest_sha256"])
     original = policy.canonical_external_directory(request["generation_root"])
     files = gather_generation(original, request["generation_inputs_sha256"], request["generation_result_sha256"], cap)
     identity = policy.validate_generation(files, baseline, original, policy.decode(source_raw)["files"])
@@ -217,7 +217,7 @@ def build_installation(args):
     original, output = validate_arguments(args)
     generation.ordinary_git(ROOT)
     checkout = generation.git_identity(ROOT, clean=True, expected_head=args.expected_head)
-    baseline = policy.module.ModuleV9Selection(args.module_manifest, args.module_manifest_sha256)
+    baseline = policy.module.ModuleV9CapacityV97Selection(args.module_manifest, args.module_manifest_sha256)
     require(baseline.proof["head"] == args.expected_head, "fresh M0 belongs to another frozen source HEAD")
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     result = {"schema": policy.BUILD_SCHEMA, "status": "HOLD", "head": args.expected_head,

@@ -203,10 +203,27 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
 
 
 def run(manifest, pin, output, *, native_core=False, generational=False, native_json=False):
+    policy.require(generational is False and native_json is False,
+        'capacity-v97 observer supports only its explicit module or module plus Core profile')
+    return _observe(manifest, pin, output, native_core=native_core, generational=False, native_json=False)
+
+
+def run_generation(manifest, pin, output, *, profile):
+    """Select only a complete, explicit v97 M3 composition, never an implicit M0 upgrade."""
+    from hepta import hia_module_compiler_v9_generation_producer as m3
+    from hepta import hia_module_compiler_v9_generation_core_producer as core
+    from hepta import hia_module_compiler_v9_generation_json_producer as private
+    profiles = (m3.WORKER_PROFILE, core.WORKER_PROFILE, private.WORKER_PROFILE)
+    policy.require(type(profile) is str and profile in profiles and len(set(profiles)) == 3
+                   and m3.module is core.module is private.module is policy,
+                   'explicit capacity-v97 M3 worker profile required')
+    return _observe(manifest, pin, output, native_core=profile != m3.WORKER_PROFILE,
+                    generational=True, native_json=profile == private.WORKER_PROFILE)
+
+
+def _observe(manifest, pin, output, *, native_core, generational, native_json):
     policy.require(type(native_core) is bool and type(generational) is bool and type(native_json) is bool
         and (not native_json or native_core and generational), 'explicit ordinary worker profile flags required')
-    policy.require(not generational and not native_json,
-        'capacity-v97 observer supports only its explicit module or module plus Core profile')
     policy.require_frozen_capacity_v97_artifacts()
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inputs = output / 'inputs'
@@ -234,17 +251,17 @@ def run(manifest, pin, output, *, native_core=False, generational=False, native_
         selection = policy.ModuleV9CapacityV97Selection(manifest, pin)
         module_pin, composition = pin, None
     source_map_sha = policy.digest(selected_policy.capture_sources()[0])
-    report = {'schema': ('hepta.audit.current-v9-generation-native-json-core-installed-worker-local.v1'
-            if native_json else 'hepta.audit.current-v9-generation-native-core-installed-worker-local.v1'
+    report = {'schema': ('hepta.audit.current-v9-capacity-v97-generation-native-json-core-installed-worker-local.v1'
+            if native_json else 'hepta.audit.current-v9-capacity-v97-generation-native-core-installed-worker-local.v1'
             if native_core and generational else 'hepta.audit.current-v9-capacity-v97-module-native-core-installed-worker-local.v1'
-            if native_core else 'hepta.audit.current-v9-generation-installed-worker-local.v1'
+            if native_core else 'hepta.audit.current-v9-capacity-v97-generation-installed-worker-local.v1'
             if generational else 'hepta.audit.current-v9-capacity-v97-module-installed-worker-local.v1'),
         'status': 'PENDING', 'checks': {}, 'worker_calls': [], 'tool_calls': [],
         'manifest_sha256': pin, 'source_map_sha256': source_map_sha,
         'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
         'scope': {'actual_installed_worker': True, 'rust_mcp_exercised': False,
-            'capacity_v97_profile': True, 'generational_profile_supported': False,
-            'native_raw_json_profile_supported': False,
+            'capacity_v97_profile': True, 'generational_profile_supported': True,
+            'native_raw_json_profile_supported': True,
             'ssh_exercised': False, 'generated_object_invocations': 0,
             'full_cold_qualification_passed': False, 'default_selected': False,
             'object_only': True, 'copied_state_restores_physical_custody': False,
@@ -434,10 +451,10 @@ def run(manifest, pin, output, *, native_core=False, generational=False, native_
         selection.check()
         require('all current source pins unchanged', policy.digest(selected_policy.capture_sources()[0])==source_map_sha)
         report['tool_calls']=client.records
-        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_JSON_CORE_WORKER_TOOL_PATH_PASS'
-            if native_json else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
+        report['status']=('ACTUAL_INSTALLED_CURRENT_V9_CAPACITY_V97_GENERATION_NATIVE_JSON_CORE_WORKER_TOOL_PATH_PASS'
+            if native_json else 'ACTUAL_INSTALLED_CURRENT_V9_CAPACITY_V97_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
             if native_core and generational else 'ACTUAL_INSTALLED_CURRENT_V9_CAPACITY_V97_MODULE_NATIVE_CORE_WORKER_TOOL_PATH_PASS'
-            if native_core else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_WORKER_TOOL_PATH_PASS'
+            if native_core else 'ACTUAL_INSTALLED_CURRENT_V9_CAPACITY_V97_GENERATION_WORKER_TOOL_PATH_PASS'
             if generational else 'ACTUAL_INSTALLED_CURRENT_V9_CAPACITY_V97_MODULE_WORKER_TOOL_PATH_PASS')
     except BaseException as exc:
         report.update(status='FAIL',error={'type':type(exc).__name__,'message':str(exc)})

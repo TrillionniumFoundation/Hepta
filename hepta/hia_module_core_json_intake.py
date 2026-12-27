@@ -21,7 +21,7 @@ from .hia_core_json_intake_native import (
 )
 from .hia_producer_scope_state import MODULE_CORE_JSON_OWNER, MODULE_CORE_JSON_INTAKE
 
-PROFILE = "hia.current-v9-generational-module-native-json-core-compiler-linux-x86_64.v1"
+PROFILE = "hia.current-v9-capacity-v97-generational-module-native-json-core-compiler-linux-x86_64.v1"
 OBSERVATION_SCHEMA = "hepta.hia.module-core-json-intake-observation.v1"
 ADMISSION_SCHEMA = "hepta.hia.module-core-json-admission-observation.v1"
 COUNTS = {"json_decode_identity": 3, "json_canonical_identity": 1,

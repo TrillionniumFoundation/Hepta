@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hepta import hia_module_compiler_v9_generation_core_producer as policy
-from hepta import hia_module_compiler_v9_producer as module
+from hepta import hia_module_compiler_v9_capacity_v97_producer as module
 from hepta.hia_program import HIAProgramRejected, verify_program
 from tools.hia_word_memory_cases import owned_program
 from tools.hia_selfhost_process_owner import run_owned
@@ -37,7 +37,7 @@ def native_case(args):
     policy.require(not any(key.startswith(('HEPTA_', 'HIA_')) for key in os.environ),
         'ambient native owner refused')
     before, source_raw, _ = source_identity(args.expected_head)
-    report = {'schema':'hepta.audit.current-v9-generation-native-core-functional-case.v1',
+    report = {'schema':'hepta.audit.current-v9-capacity-v97-generation-native-core-functional-case.v1',
         'case':args.native_case, 'head':args.expected_head, 'status':'PENDING',
         'manifest_sha256':args.manifest_sha256,
         'host_declaration_and_body_functions_forbidden':True,
@@ -193,7 +193,7 @@ def run(args):
     policy.require(selection.module_selection.checkout == before, "Core controls must use their original M3 source checkout")
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     save(args.output / "source-before.json", source_raw)
-    report = {"schema": "hepta.audit.current-v9-generation-native-core-controls.v1", "status": "HOLD",
+    report = {"schema": "hepta.audit.current-v9-capacity-v97-generation-native-core-controls.v1", "status": "HOLD",
         "head": args.expected_head, "manifest_sha256": args.manifest_sha256, "source_checkout": before,
         "package_positives": [], "package_rejections": [], "native_cases": [],
         "scope": {"native_case_wall_seconds": 20, "cleanup_seconds": 3,

@@ -14,20 +14,20 @@ from pathlib import Path
 import stat
 import struct
 import subprocess
-from . import hia_module_compiler_v9_producer as module
+from . import hia_module_compiler_v9_capacity_v97_producer as module
 from .hia_producer_scope_state import COMPILER_PRODUCER
 from .hia_program_selfhost import SelfhostBuildRejected, _Selection, manifest_value
 
 ROOT = module.ROOT
-SCHEMA = "hepta.audit.current-v9-generation-worker-installation.v1"
-PROFILE = "hia.current-v9-generational-module-compiler-linux-x86_64.v1"
-WORKER_PROFILE = "module-built-classic-v9-generational-object-development-v1"
-SOURCE_SCHEMA = "hepta.audit.current-v9-generation-installation-source-map.v1"
-BUILD_SCHEMA = "hepta.audit.current-v9-generation-installation-build.v1"
-REQUEST_SCHEMA = "hepta.audit.current-v9-generation-installation-request.v1"
-NATIVE_SCHEMA = "hepta.audit.current-v9-generation-installation-native.v1"
-GEN_SCHEMA = "hepta.audit.installed-v9-generations.v2"
-GEN_PROFILE = "hia.experimental-installed-v9-generations.v2"
+SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-worker-installation.v1"
+PROFILE = "hia.current-v9-capacity-v97-generational-module-compiler-linux-x86_64.v1"
+WORKER_PROFILE = "module-built-classic-v9-capacity-v97-generational-object-development-v1"
+SOURCE_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-installation-source-map.v1"
+BUILD_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-installation-build.v1"
+REQUEST_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-installation-request.v1"
+NATIVE_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-installation-native.v1"
+GEN_SCHEMA = "hepta.audit.installed-v9-capacity-v97-generations.v1"
+GEN_PROFILE = "hia.experimental-installed-v9-capacity-v97-generations.v1"
 MANIFEST_NAME = "module-generation-manifest.json"
 SOURCE_EXTRA = (
     "experiments/hia_compiler_modules_v9_generations/run.py",
@@ -591,7 +591,7 @@ class ModuleV9GenerationSelection:
                 all(module._digest(value[k]) for k in ("source_map_sha256", "baseline_module_manifest_sha256",
                     "generation_inputs_sha256", "generation_result_sha256", "compiler_manifest_sha256")),
                 "closed explicit M3 development installation required")
-        self.baseline = module.ModuleV9Selection(value["baseline_module_manifest"], value["baseline_module_manifest_sha256"])
+        self.baseline = module.ModuleV9CapacityV97Selection(value["baseline_module_manifest"], value["baseline_module_manifest_sha256"])
         generation_root = canonical_external_directory(value["generation_root"])
         files, self.snapshots = {}, [(manifest, module.MANIFEST_LIMIT)]
         for name in FILES:
@@ -640,7 +640,7 @@ class ModuleV9GenerationSelection:
         return self._identity_fields()
 
 
-class ModuleV9GenerationProducer(module.ModuleV9Producer):
+class ModuleV9GenerationProducer(module.ModuleV9CapacityV97Producer):
     def __init__(self, manifest, manifest_sha256):
         self.module_selection = ModuleV9GenerationSelection(manifest, manifest_sha256)
         module.SelfhostProducer.__init__(self, self.module_selection.base_path,

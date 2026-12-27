@@ -297,14 +297,29 @@ class SelectionAndPathTests(unittest.TestCase):
         self.assertEqual(len(captures), len(files))
 
     def test_frozen_json_profile_refuses_the_new_capacity_compiler_source(self):
-        source = policy.module._read(policy.ROOT / "examples/hia_bootstrap/selfhost.hepta",
-                                     policy.module.SOURCE_FILE_LIMIT)
-        self.assertNotEqual(policy.digest(source.raw), policy.module.SOURCE_SHA)
-        with self.assertRaises(policy.module.SelfhostBuildRejected) as caught:
-            policy.capture_sources()
-        self.assertEqual(caught.exception.code, "E_HIA_MODULE_V9_INSTALLATION")
-        self.assertEqual(str(caught.exception), "E_HIA_MODULE_V9_INSTALLATION: "
-            "this explicit profile requires its complete current v9 compiler source")
+        from hepta import hia_module_compiler_v9_producer as classic
+        from hepta import hia_module_compiler_v9_capacity_v96_producer as previous
+        from hepta import hia_module_compiler_v9_capacity_v97_producer as current
+        source = "examples/hia_bootstrap/selfhost.hepta"
+        pin = policy.digest((policy.ROOT / source).read_bytes())
+        self.assertIs(policy.module, current)
+        self.assertEqual(pin, current.SOURCE_SHA)
+        capture, _ = policy.capture_sources()
+        roster = current._decode(capture)
+        self.assertEqual(roster["schema"], policy.SOURCE_SCHEMA)
+        self.assertEqual(roster["files"][source]["sha256"], pin)
+        for old, reason in ((classic, "E_HIA_MODULE_V9_INSTALLATION"),
+                            (previous, "E_HIA_MODULE_V9_CAPACITY_V96_INSTALLATION")):
+            with self.subTest(profile=old.PROFILE):
+                self.assertNotEqual(pin, old.SOURCE_SHA)
+                with self.assertRaises(current.SelfhostBuildRejected) as caught:
+                    old.capture_sources()
+                self.assertEqual(caught.exception.code, reason)
+                self.assertEqual(str(caught.exception), reason + ": "
+                    "this explicit profile requires its complete current v9 compiler source")
+                with patch.object(current, "SOURCE_SHA", old.SOURCE_SHA):
+                    with self.assertRaisesRegex(current.SelfhostBuildRejected, "complete current v9"):
+                        policy.capture_sources()
 
 
 class RequestProgramReaderTests(unittest.TestCase):

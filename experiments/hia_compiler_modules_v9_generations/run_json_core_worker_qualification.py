@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from experiments.hia_compiler_modules_v9_generations.run_worker_qualification import require_observer_environment
-from experiments.hia_compiler_modules_v9_worker.run_worker_qualification import run
+from experiments.hia_compiler_modules_v9_worker.capacity_v97.run_worker_qualification import run_generation
 from hepta import hia_module_compiler_v9_generation_json_producer as policy
 
 
@@ -26,8 +26,7 @@ def main():
                    args.output.is_absolute() and args.output.resolve() == args.output and
                    args.output != ROOT and ROOT not in args.output.parents,
                    "canonical selected M3 JSON/Core manifest and fresh external observer output required")
-    run(args.manifest, args.manifest_sha256, args.output,
-        native_core=True, generational=True, native_json=True)
+    run_generation(args.manifest, args.manifest_sha256, args.output, profile=policy.WORKER_PROFILE)
 
 
 if __name__ == "__main__":

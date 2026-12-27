@@ -39,14 +39,14 @@ CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v96-mod
 CAPACITY_V97_PROFILE = 'module-built-classic-v9-capacity-v97-object-development-v1'
 CAPACITY_V97_NATIVE_CORE_PROFILE = 'module-built-classic-v9-capacity-v97-native-core-object-development-v1'
 CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v97-module-native-core-compiler-linux-x86_64.v1'
-GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
-GENERATION_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-compiler-linux-x86_64.v1'
-GENERATION_NATIVE_CORE_PROFILE = 'module-built-classic-v9-generational-native-core-object-development-v1'
-GENERATION_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-native-core-compiler-linux-x86_64.v1'
-GENERATION_NATIVE_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-core-installation.v1'
-GENERATION_NATIVE_JSON_CORE_PROFILE = 'module-built-classic-v9-generational-native-json-core-object-development-v1'
-GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-native-json-core-compiler-linux-x86_64.v1'
-GENERATION_NATIVE_JSON_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-json-core-installation.v1'
+GENERATION_PROFILE = 'module-built-classic-v9-capacity-v97-generational-object-development-v1'
+GENERATION_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v97-generational-module-compiler-linux-x86_64.v1'
+GENERATION_NATIVE_CORE_PROFILE = 'module-built-classic-v9-capacity-v97-generational-native-core-object-development-v1'
+GENERATION_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v97-generational-module-native-core-compiler-linux-x86_64.v1'
+GENERATION_NATIVE_CORE_SCHEMA = 'hepta.audit.current-v9-capacity-v97-generation-native-core-installation.v1'
+GENERATION_NATIVE_JSON_CORE_PROFILE = 'module-built-classic-v9-capacity-v97-generational-native-json-core-object-development-v1'
+GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v97-generational-module-native-json-core-compiler-linux-x86_64.v1'
+GENERATION_NATIVE_JSON_CORE_SCHEMA = 'hepta.audit.current-v9-capacity-v97-generation-native-json-core-installation.v1'
 COMPLETE_CORE_BYTES = 1170914
 COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
 # Separate actual f8 capacity-v96 subject; the original five profile pins stay fixed.
@@ -64,6 +64,9 @@ PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+GENERATION_PROFILES = (GENERATION_PROFILE, GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE)
 
 
 def require_frozen_capacity_v97_core_reference():
@@ -361,6 +364,11 @@ def native_core_observations(session, admitted, built, encoded, program, composi
                 and composition.get('profile') == CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE,
                 'capacity-v97 observations require their exact native Core composition')
         from hepta.hia_module_compiler_v9_capacity_v97_core_producer import validate_observation
+    elif (not capacity_v96 and type(composition) is dict
+          and composition.get('profile') == GENERATION_NATIVE_CORE_INSTALLATION_PROFILE):
+        require(composition.get('schema') == GENERATION_NATIVE_CORE_SCHEMA,
+                'capacity-v97 M3 observations require their matching generation schema')
+        from hepta.hia_module_compiler_v9_generation_core_producer import validate_observation
     elif capacity_v96:
         require(type(composition) is dict
                 and composition.get('profile') == CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE,
@@ -658,7 +666,7 @@ def main(argv=None):
     parser.add_argument('--allow-private-local-sshd', action='store_true')
     parser.add_argument('--private-local-root', type=Path)
     args = parser.parse_args(argv)
-    if args.worker_profile in (CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE):
+    if args.worker_profile in (CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE, *GENERATION_PROFILES):
         require_frozen_capacity_v97_core_reference()
     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
             'unoptimized Python -I -B required')
@@ -1006,8 +1014,10 @@ def main(argv=None):
         sys.path.insert(0, str(hepta))
         capacity_v96 = args.worker_profile in (CAPACITY_V96_PROFILE, CAPACITY_V96_NATIVE_CORE_PROFILE)
         capacity_v97 = args.worker_profile in (CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE)
-        if capacity_v97:
+        v97_generation = args.worker_profile in GENERATION_PROFILES
+        if capacity_v97 or v97_generation:
             from hepta import hia_module_compiler_v9_capacity_v97_producer as policy
+            policy.require_frozen_capacity_v97_artifacts()
         elif capacity_v96:
             from hepta import hia_module_compiler_v9_capacity_v96_producer as policy
         else:
@@ -1192,9 +1202,9 @@ def main(argv=None):
         counts = (len(complete_document['functions']),
             sum(len(function['blocks']) for function in complete_document['functions']),
             sum(len(block['ops']) for function in complete_document['functions'] for block in function['blocks']))
-        complete_core_bytes = (CAPACITY_V97_COMPLETE_CORE_BYTES if capacity_v97 else
+        complete_core_bytes = (CAPACITY_V97_COMPLETE_CORE_BYTES if capacity_v97 or v97_generation else
                                CAPACITY_V96_COMPLETE_CORE_BYTES if capacity_v96 else COMPLETE_CORE_BYTES)
-        complete_core_sha256 = (CAPACITY_V97_COMPLETE_CORE_SHA256 if capacity_v97 else
+        complete_core_sha256 = (CAPACITY_V97_COMPLETE_CORE_SHA256 if capacity_v97 or v97_generation else
                                 CAPACITY_V96_COMPLETE_CORE_SHA256 if capacity_v96 else COMPLETE_CORE_SHA256)
         require(counts == (126, 1520, 8057) and 'exports' not in complete_document
                 and len(complete_checked.canonical_bytes) == complete_core_bytes

@@ -20,7 +20,7 @@ from hepta import hia_module_compiler_v9_generation_json_producer as policy
 from experiments.hia_compiler_modules_v9_generations import run as generation
 from experiments.hia_compiler_modules_v9_generations import build_installation as installation
 from experiments.hia_compiler_modules_v9_generations import build_core_profile as core_builder
-from experiments.hia_compiler_modules_v9_worker import build as original
+from experiments.hia_compiler_modules_v9_worker.capacity_v97 import build as original
 require, wire, digest, save = policy.require, policy.wire, policy.digest, generation.save
 LIMIT, CLEAN_ENV = policy.LIMIT, generation.CLEAN_ENV
 

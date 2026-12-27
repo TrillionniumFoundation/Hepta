@@ -22,6 +22,50 @@ POLICY = SimpleNamespace(PROFILE='hia.current-v9-module-compiler-linux-x86_64.v1
 PIN = 'a' * 64
 
 
+class CapacityV97GenerationContractTests(unittest.TestCase):
+    def test_exact_profile_routing_and_rejection_before_observation(self):
+        from unittest.mock import patch
+        from experiments.hia_compiler_modules_v9_worker.capacity_v97 import run_worker_qualification as local
+        from hepta import hia_module_compiler_v9_generation_producer as m3
+        from hepta import hia_module_compiler_v9_generation_core_producer as core
+        from hepta import hia_module_compiler_v9_generation_json_producer as private
+        self.assertEqual(observer.GENERATION_PROFILES,
+                         (m3.WORKER_PROFILE, core.WORKER_PROFILE, private.WORKER_PROFILE))
+        self.assertEqual(observer.GENERATION_NATIVE_CORE_SCHEMA, core.SCHEMA)
+        self.assertEqual(observer.GENERATION_NATIVE_JSON_CORE_SCHEMA, private.SCHEMA)
+        for index, name in enumerate(observer.GENERATION_PROFILES):
+            self.assertIn("capacity-v97-generational-",name)
+            with patch.object(local, "_observe") as dispatch:
+                local.run_generation("manifest", PIN, "output", profile=name)
+                dispatch.assert_called_once_with("manifest", PIN, "output", native_core=index>0,
+                                                 generational=True, native_json=index==2)
+        with patch.object(local, "_observe", side_effect=AssertionError("unadmitted profile")):
+            for name in (None, 1, [], observer.PROFILE, observer.CAPACITY_V97_PROFILE,
+                         observer.CAPACITY_V97_NATIVE_CORE_PROFILE, *(
+                             name.replace("capacity-v97-", "") for name in observer.GENERATION_PROFILES)):
+                with self.subTest(profile=name), self.assertRaisesRegex(ValueError, "explicit capacity-v97"):
+                    local.run_generation("manifest", PIN, "output", profile=name)
+
+    def test_current_complete_compiler_bytes_and_generation_bindings(self):
+        from hepta.hia_agent_assembly import assemble_program
+        from hepta import hia_module_compiler_v9_generation_producer as m3
+        from hepta import hia_module_compiler_v9_generation_core_producer as core
+        from hepta import hia_module_compiler_v9_generation_json_producer as private
+        from experiments.hia_compiler_modules_v9_generations import run
+        self.assertEqual((run.SCHEMA, run.PROFILE), (m3.GEN_SCHEMA, m3.GEN_PROFILE))
+        self.assertEqual((m3.PROFILE, core.PROFILE, private.PROFILE),
+                         (observer.GENERATION_INSTALLATION_PROFILE,
+                          observer.GENERATION_NATIVE_CORE_INSTALLATION_PROFILE,
+                          observer.GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE))
+        raw = (m3.ROOT / "examples/hia_bootstrap/selfhost.hepta").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(), m3.module.SOURCE_SHA)
+        compiled = assemble_program(raw)
+        self.assertEqual(compiled.sha256, observer.CAPACITY_V97_COMPLETE_CORE_SHA256)
+        self.assertEqual(len(compiled.canonical_bytes), observer.CAPACITY_V97_COMPLETE_CORE_BYTES)
+        self.assertNotEqual(compiled.sha256, observer.COMPLETE_CORE_SHA256)
+        self.assertNotEqual(compiled.sha256, observer.CAPACITY_V96_COMPLETE_CORE_SHA256)
+
+
 class CurrentWireCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -131,7 +175,7 @@ def legacy():
 
 
 def generation():
-    return {'schema': 'hepta.audit.current-v9-generation-worker-installation.v1',
+    return {'schema': 'hepta.audit.current-v9-capacity-v97-generation-worker-installation.v1',
         'profile': observer.GENERATION_INSTALLATION_PROFILE, 'manifest_sha256': PIN,
         'qualification': 'development', 'source_map_sha256': 'b' * 64,
         'linked_image_sha256': '1' * 64,

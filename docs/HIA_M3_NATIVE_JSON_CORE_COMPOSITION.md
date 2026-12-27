@@ -6,9 +6,9 @@ profiles. It is an explicit selection, not a default Worker or Runtime upgrade.
 
 | Contract | Exact value |
 | --- | --- |
-| Worker wire | `module-built-classic-v9-generational-native-json-core-object-development-v1` |
-| Composition profile | `hia.current-v9-generational-module-native-json-core-compiler-linux-x86_64.v1` |
-| Outer schema | `hepta.audit.current-v9-generation-native-json-core-installation.v1` |
+| Worker wire | `module-built-classic-v9-capacity-v97-generational-native-json-core-object-development-v1` |
+| Composition profile | `hia.current-v9-capacity-v97-generational-module-native-json-core-compiler-linux-x86_64.v1` |
+| Outer schema | `hepta.audit.current-v9-capacity-v97-generation-native-json-core-installation.v1` |
 | Manifest basename | `module-generation-json-core-manifest.json` |
 | CI projection kind | `generation_core_json` |
 | Private descriptor schema | `hepta.hia.m3-private-json-owners.v1` |

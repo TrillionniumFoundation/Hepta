@@ -7,10 +7,10 @@ first three worker profiles distinct.
 ## Identity and authority
 
 The worker profile is
-`module-built-classic-v9-generational-native-core-object-development-v1`.
+`module-built-classic-v9-capacity-v97-generational-native-core-object-development-v1`.
 The outer schema is
-`hepta.audit.current-v9-generation-native-core-installation.v1`, with profile
-`hia.current-v9-generational-module-native-core-compiler-linux-x86_64.v1`.
+`hepta.audit.current-v9-capacity-v97-generation-native-core-installation.v1`, with profile
+`hia.current-v9-capacity-v97-generational-module-native-core-compiler-linux-x86_64.v1`.
 The selectable basename is
 `installation-files/module-generation-core-manifest.json`.
 
@@ -102,7 +102,7 @@ Finally use the configured jsonschema-capable observer interpreter with
 normal-site isolated mode and dependency availability before worker dispatch.
 It uses the original complete ordinary-worker object corpus with both explicit
 M3 and native Core selection. Its schema is
-`hepta.audit.current-v9-generation-native-core-installed-worker-local.v1`;
+`hepta.audit.current-v9-capacity-v97-generation-native-core-installed-worker-local.v1`;
 success is
 `ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS`.
 The first three report schemas remain distinct.

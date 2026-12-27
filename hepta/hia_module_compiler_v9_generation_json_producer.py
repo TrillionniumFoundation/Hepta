@@ -18,12 +18,12 @@ from .hia_program_selfhost import SelfhostBuildRejected
 
 module, generation, helpers = core_install.module, core_install.generation, core_install.helpers
 ROOT, LIMIT = module.ROOT, module.LIMIT
-SCHEMA = "hepta.audit.current-v9-generation-native-json-core-installation.v1"
-WORKER_PROFILE = "module-built-classic-v9-generational-native-json-core-object-development-v1"
-SOURCE_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-source-map.v1"
-BUILD_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-build.v1"
-REQUEST_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-request.v1"
-NATIVE_SCHEMA = "hepta.audit.current-v9-generation-native-json-core-native.v1"
+SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-native-json-core-installation.v1"
+WORKER_PROFILE = "module-built-classic-v9-capacity-v97-generational-native-json-core-object-development-v1"
+SOURCE_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-native-json-core-source-map.v1"
+BUILD_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-native-json-core-build.v1"
+REQUEST_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-native-json-core-request.v1"
+NATIVE_SCHEMA = "hepta.audit.current-v9-capacity-v97-generation-native-json-core-native.v1"
 DESCRIPTOR_SCHEMA = "hepta.hia.m3-private-json-owners.v1"
 MANIFEST_NAME = "module-generation-json-core-manifest.json"
 BUILDER = "experiments/hia_compiler_modules_v9_generations/build_json_core_profile.py"
