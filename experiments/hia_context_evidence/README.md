@@ -98,3 +98,18 @@ the [serial follow-up](observations/v97-serial.json). The latter completed all
 106 and 109 calls with no cleanup errors. It does not establish concurrency
 reliability. The [ELF writer observation](observations/elf-arena.json)
 covers selected in-process callers only, on another source branch.
+
+## Explicit register plans for the same HIA source
+
+The [offline context and verification tool](register/README.md) takes a
+bounded plan on stdin. It has no installation or execution authority. A
+[separate checker](register/independent/README.md) decodes all 86 bytes of
+the fixed x86-64 body and compares its result to a widened cost rule. The
+[four-way benchmark](register/timing/README.md) retained all 256 batches.
+On this function the median paired time fell by 77.88% and 78.87% versus
+shortened B3. The comparison with Rust varied by logical CPU.
+
+The [AArch64 register plan](register-arm/README.md) binds the same Core
+and corpus, checks 19 instructions and emulates 4,096 calls. Both plans are
+specific to this selector. Neither plan changes the installed backend or
+establishes real mobile performance.

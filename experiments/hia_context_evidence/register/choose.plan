@@ -1,0 +1,25 @@
+hia.context.experimental.v1 x86_64-linux-sysv choose
+core f07b576ec75c7a264dc3fca029b2441c73412c456d8fafa9938335e088ef3d6c
+mov r11 -1
+mov rax 0
+mov r10 rdi
+sub r10 r9
+cmp r10 rdi
+cmovae r10 rax
+cmp rdi r11
+cmove r10 rax
+add rsi rcx
+cmp rsi rcx
+cmovbe rsi r11
+add rdx r8
+cmp rdx r8
+cmovbe rdx r11
+mov rcx 1
+mov r8 2
+cmp rsi rdx
+cmove rcx rax
+cmova rcx r8
+cmova rsi rdx
+cmp rsi r10
+cmovbe rax rcx
+ret

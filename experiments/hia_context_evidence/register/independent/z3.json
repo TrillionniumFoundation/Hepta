@@ -1,0 +1,81 @@
+{
+  "abi": {
+    "arguments": [
+      "rdi",
+      "rsi",
+      "rdx",
+      "rcx",
+      "r8",
+      "r9"
+    ],
+    "callee_saved_preserved": true,
+    "entry_offset": 0,
+    "explicit_data_reads": 0,
+    "final_rsp_delta": 8,
+    "memory_writes": 0,
+    "ret_reads_caller_address_bytes": 8,
+    "return_register": "rax",
+    "stack_frame_bytes": 0,
+    "written": [
+      "r10",
+      "r11",
+      "r8",
+      "rax",
+      "rcx",
+      "rdx",
+      "rsi"
+    ]
+  },
+  "checked_et_rel_sha256": "cf2ab652040b1468bf7df5470782a7eedbf1035cd789b1ddebdcb21cbd638a88",
+  "compact_sha256": "365aa02edf042df0aa938bc95fd3d6f552c9cc7b3639169aa4cf706361713c61",
+  "compiler_provenance_proved": false,
+  "disassembler": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "execution_observed": false,
+  "independent_objective_bits": 65,
+  "instruction_count": 23,
+  "operations": {
+    "add": 2,
+    "cmova": 2,
+    "cmovae": 1,
+    "cmovbe": 3,
+    "cmove": 2,
+    "cmp": 6,
+    "mov": 5,
+    "ret": 1,
+    "sub": 1
+  },
+  "queries": {
+    "compact": {
+      "query_sha256": "0ce5f69f96a42cff6e5b76e0c27fde0130be3c01ec73545b4113c5777fdca975",
+      "result": "unsat"
+    },
+    "counterexample": {
+      "query_sha256": "3f36afea974228d6026f7e4ff6278aecc33c8a3dc463f26607e498076973b9ae",
+      "result": "sat"
+    },
+    "register": {
+      "query_sha256": "724d8aa75edad268b9c106242f0edde36ed39f99acd7dedc79461f2c997eeeec",
+      "result": "unsat"
+    }
+  },
+  "schema": "hia.register-independent.v1",
+  "solver": "Z3",
+  "symbolic_control": {
+    "altered": 0,
+    "expected": 1,
+    "input": [
+      100,
+      90,
+      0,
+      0,
+      0,
+      10
+    ],
+    "offset": 81,
+    "original": "cmovbe",
+    "replacement": "cmovb"
+  },
+  "text_bytes": 86,
+  "text_sha256": "231670d1a3de7f0e3a3c7f7556adc58af90d30d830b95827cb84467b0cc99449",
+  "version": "4.15.4"
+}
