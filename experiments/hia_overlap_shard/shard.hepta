@@ -1,0 +1,263 @@
+hia-asm.v2 hepta.hia.program.v9 overlap_shard
+# Full canonical wire, paged by address only. No host-selected record offsets,
+# separators, projected pages or shard boundaries in this entry's inputs.
+fn extract_shard(p0:readbuf,p1:readbuf,p2:readbuf,p3:readbuf,lengths:readbuf,ordinal:u64,out:mutbuf) -> (u32) effects(read,write,trap) entry(entry)
+block entry(*)
+  page:usize = const 1048576
+  tail:usize = const 260008
+  table:usize = const 2480
+  four:u64 = const 4
+  l0:usize = buffer.len(p0)
+  l1:usize = buffer.len(p1)
+  l2:usize = buffer.len(p2)
+  l3:usize = buffer.len(p3)
+  lt:usize = buffer.len(lengths)
+  lo:usize = buffer.len(out)
+  a0:bool = compare.eq(l0,page)
+  a1:bool = compare.eq(l1,page)
+  a2:bool = compare.eq(l2,page)
+  a3:bool = compare.eq(l3,tail)
+  a4:bool = compare.eq(lt,table)
+  a5:bool = compare.eq(lo,page)
+  a6:bool = compare.lt(ordinal,four)
+  a7:bool = bool.and(a0,a1)
+  a8:bool = bool.and(a2,a3)
+  a9:bool = bool.and(a4,a5)
+  a10:bool = bool.and(a7,a8)
+  a11:bool = bool.and(a9,a6)
+  sizes:bool = bool.and(a10,a11)
+  order:usize = int.cast(ordinal) {"mode":"wrap"}
+  branch sizes envelope(p0,p1,p2,p3,lengths,out,order) refuse()
+block refuse()
+  rejected:u32 = const 4294967295
+  ret(rejected)
+block envelope(h0:readbuf,h1:readbuf,h2:readbuf,h3:readbuf,ht:readbuf,ho:mutbuf,which:usize)
+  exact:bool = call shell(h0,h3)
+  head:usize = const 14
+  zero:usize = const 0
+  branch exact scan(h0,h1,h2,h3,ht,ho,which,zero,head,zero,zero,zero,zero,zero,zero) refuse()
+# Greedy scan over all 310 rows. Per step, i and pos locate the next
+# record. group and used track the current shard. first, from, count and
+# bytes describe only the requested group. No stores during this pass.
+block scan(b0:readbuf,b1:readbuf,b2:readbuf,b3:readbuf,bt:readbuf,bo:mutbuf,target:usize,i:usize,pos:usize,group:usize,used:usize,first:usize,from:usize,count:usize,bytes:usize)
+  span:usize = call length_at(bt,i)
+  row:bool = call check_row(b0,b1,b2,b3,pos,span,i)
+  limit:usize = const 1047552
+  one:usize = const 1
+  z:usize = const 0
+  tentative:usize = int.add.wrap(used,span)
+  split:bool = compare.lt(limit,tentative)
+  increment:usize = select(split,one,z)
+  current:usize = int.add.wrap(group,increment)
+  consumed:usize = select(split,span,tentative)
+  selected:bool = compare.eq(current,target)
+  empty:bool = compare.eq(count,z)
+  new:bool = bool.and(selected,empty)
+  start:usize = select(new,i,first)
+  source:usize = select(new,pos,from)
+  add:usize = select(selected,one,z)
+  seen:usize = int.add.wrap(count,add)
+  extent:usize = select(selected,consumed,bytes)
+  next:usize = int.add.wrap(i,one)
+  delimiter:usize = int.add.wrap(pos,span)
+  after:usize = int.add.wrap(delimiter,one)
+  branch row advance(b0,b1,b2,b3,bt,bo,target,next,after,current,consumed,start,source,seen,extent) refuse()
+block advance(s0:readbuf,s1:readbuf,s2:readbuf,s3:readbuf,st:readbuf,so:mutbuf,want:usize,j:usize,at:usize,part:usize,amount:usize,offset:usize,begin:usize,rows:usize,total:usize)
+  n:usize = const 310
+  more:bool = compare.lt(j,n)
+  branch more scan(s0,s1,s2,s3,st,so,want,j,at,part,amount,offset,begin,rows,total) finish(s0,s1,s2,s3,st,so,part,offset,begin,rows,total)
+block finish(f0:readbuf,f1:readbuf,f2:readbuf,f3:readbuf,ft:readbuf,fo:mutbuf,last:usize,base:usize,addr:usize,k:usize,size:usize)
+  three:usize = const 3
+  none:usize = const 0
+  four_groups:bool = compare.eq(last,three)
+  nonempty:bool = compare.lt(none,k)
+  valid:bool = bool.and(four_groups,nonempty)
+  branch valid publish(f0,f1,f2,f3,ft,fo,base,addr,k,size) refuse()
+# Result = LE u64 first, count, payload length, then raw records.
+block publish(m0:readbuf,m1:readbuf,m2:readbuf,m3:readbuf,mt:readbuf,mo:mutbuf,mfirst:usize,msrc:usize,mcount:usize,mlen:usize)
+  o0:usize = const 0
+  o8:usize = const 8
+  o16:usize = const 16
+  o24:usize = const 24
+  first64:u64 = int.cast(mfirst) {"mode":"wrap"}
+  count64:u64 = int.cast(mcount) {"mode":"wrap"}
+  size64:u64 = int.cast(mlen) {"mode":"wrap"}
+  _ = buffer.store.u64.le(mo,o0,first64)
+  _ = buffer.store.u64.le(mo,o8,count64)
+  _ = buffer.store.u64.le(mo,o16,size64)
+  stop:usize = int.add.wrap(mfirst,mcount)
+  jump emit(m0,m1,m2,m3,mt,mo,mfirst,stop,msrc,o24)
+block emit(e0:readbuf,e1:readbuf,e2:readbuf,e3:readbuf,et:readbuf,eo:mutbuf,index:usize,end:usize,src:usize,dst:usize)
+  length:usize = call length_at(et,index)
+  written:usize = call copy_record(e0,e1,e2,e3,eo,src,dst,length)
+  plus:usize = const 1
+  sep:usize = int.add.wrap(src,length)
+  src2:usize = int.add.wrap(sep,plus)
+  index2:usize = int.add.wrap(index,plus)
+  again:bool = compare.lt(index2,end)
+  branch again emit(e0,e1,e2,e3,et,eo,index2,end,src2,written) done(written)
+block done(past:usize)
+  header:usize = const 24
+  payload:usize = int.sub.wrap(past,header)
+  result:u32 = int.cast(payload) {"mode":"wrap"}
+  ret(result)
+end
+
+fn length_at(table:readbuf,i:usize) -> (usize) effects(read,trap) entry(entry)
+block entry(*)
+  word:usize = const 8
+  off:usize = int.mul.wrap(i,word)
+  n:u64 = buffer.load.u64.le(table,off)
+  length:usize = int.cast(n) {"mode":"wrap"}
+  ret(length)
+end
+
+# The checked cursor starts at 14 and only advances after a valid row.
+# If span is out of range, no address computed from it is dereferenced.
+fn check_row(p0:readbuf,p1:readbuf,p2:readbuf,p3:readbuf,pos:usize,span:usize,index:usize) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  stop:usize = const 3405678
+  low:usize = const 2
+  high:usize = const 1047552
+  last:usize = const 309
+  end:usize = int.add.wrap(pos,span)
+  positive:bool = compare.le(low,span)
+  small:bool = compare.le(span,high)
+  range:bool = bool.and(positive,small)
+  terminal:bool = compare.eq(index,last)
+  nonfinal:bool = compare.lt(end,stop)
+  final:bool = compare.eq(end,stop)
+  inside:bool = select(terminal,final,nonfinal)
+  valid:bool = bool.and(range,inside)
+  comma:u8 = const 44
+  close:u8 = const 93
+  sep:u8 = select(terminal,close,comma)
+  branch valid check(p0,p1,p2,p3,pos,end,sep) fail()
+block fail()
+  no:bool = const false
+  ret(no)
+block check(a:readbuf,b:readbuf,c:readbuf,d:readbuf,start:usize,past:usize,expected:u8)
+  one:usize = const 1
+  finish:usize = int.sub.wrap(past,one)
+  left:u8 = call byte_at(a,b,c,d,start)
+  right:u8 = call byte_at(a,b,c,d,finish)
+  mark:u8 = call byte_at(a,b,c,d,past)
+  open:u8 = const 123
+  closed:u8 = const 125
+  ok1:bool = compare.eq(left,open)
+  ok2:bool = compare.eq(right,closed)
+  ok3:bool = compare.eq(mark,expected)
+  ok4:bool = bool.and(ok1,ok2)
+  ok:bool = bool.and(ok3,ok4)
+  ret(ok)
+end
+
+fn byte_at(a:readbuf,b:readbuf,c:readbuf,d:readbuf,pos:usize) -> (u8) effects(read,trap) entry(entry)
+block entry(*)
+  mid:usize = const 2097152
+  early:bool = compare.lt(pos,mid)
+  back:usize = int.sub.wrap(pos,mid)
+  branch early get(a,b,pos) get(c,d,back)
+block get(left:readbuf,right:readbuf,off:usize)
+  page:usize = const 1048576
+  here:bool = compare.lt(off,page)
+  local:usize = int.sub.wrap(off,page)
+  branch here load(left,off) load(right,local)
+block load(data:readbuf,at:usize)
+  value:u8 = buffer.load(data,at)
+  ret(value)
+end
+
+# Records are strictly shorter than a physical page. Each intersects one
+# or two adjacent pages. The final page uses its actual shorter extent.
+fn copy_record(a:readbuf,b:readbuf,c:readbuf,d:readbuf,out:mutbuf,pos:usize,target:usize,n:usize) -> (usize) effects(read,write,trap) entry(entry)
+block entry(*)
+  m:usize = const 2097152
+  early:bool = compare.lt(pos,m)
+  back:usize = int.sub.wrap(pos,m)
+  branch early front(a,b,c,out,pos,target,n) rear(c,d,out,back,target,n)
+block front(x:readbuf,y:readbuf,z:readbuf,o:mutbuf,s:usize,t:usize,len:usize)
+  page:usize = const 1048576
+  first:bool = compare.lt(s,page)
+  s2:usize = int.sub.wrap(s,page)
+  branch first transfer(x,y,o,s,t,len) transfer(y,z,o,s2,t,len)
+block rear(u:readbuf,v:readbuf,w:mutbuf,p:usize,q:usize,size:usize)
+  width:usize = const 1048576
+  third:bool = compare.lt(p,width)
+  p2:usize = int.sub.wrap(p,width)
+  branch third transfer(u,v,w,p,q,size) last(v,w,p2,q,size)
+block last(src:readbuf,dst:mutbuf,srcpos:usize,dstpos:usize,bytes:usize)
+  _ = buffer.copy_range(dst,src,dstpos,srcpos,bytes)
+  finish:usize = int.add.wrap(dstpos,bytes)
+  ret(finish)
+block transfer(left:readbuf,right:readbuf,result:mutbuf,at:usize,place:usize,amount:usize)
+  full:usize = const 1048576
+  space:usize = int.sub.wrap(full,at)
+  fits:bool = compare.le(amount,space)
+  before:usize = select(fits,amount,space)
+  rest:usize = int.sub.wrap(amount,before)
+  _ = buffer.copy_range(result,left,place,at,before)
+  next:usize = int.add.wrap(place,before)
+  zero:usize = const 0
+  _ = buffer.copy_range(result,right,next,zero,rest)
+  after:usize = int.add.wrap(next,rest)
+  ret(after)
+end
+
+# Exact 14-byte prefix and 58-byte suffix, compared with overlapping
+# windows where needed. The first and last loan sizes are already checked.
+fn shell(p0:readbuf,p3:readbuf) -> (bool) effects(read,trap) entry(entry)
+block entry(*)
+  # {"functions":[
+  at0:usize = const 0
+  want0:u64 = const 7598807797348049531
+  w0:u64 = buffer.load.u64.le(p0,at0)
+  ok0:bool = compare.eq(w0,want0)
+  at1:usize = const 6
+  want1:u64 = const 6573604485270038900
+  w1:u64 = buffer.load.u64.le(p0,at1)
+  ok1:bool = compare.eq(w1,want1)
+  all1:bool = bool.and(ok0,ok1)
+  # ],"module":"full_handoff","schema":"hepta.hia.program.v9"}
+  at2:usize = const 259950
+  want2:u64 = const 7815263158106467421
+  w2:u64 = buffer.load.u64.le(p3,at2)
+  ok2:bool = compare.eq(w2,want2)
+  all2:bool = bool.and(all1,ok2)
+  at3:usize = const 259958
+  want3:u64 = const 7812748535102317157
+  w3:u64 = buffer.load.u64.le(p3,at3)
+  ok3:bool = compare.eq(w3,want3)
+  all3:bool = bool.and(all2,ok3)
+  at4:usize = const 259966
+  want4:u64 = const 7378707516632426591
+  w4:u64 = buffer.load.u64.le(p3,at4)
+  ok4:bool = compare.eq(w4,want4)
+  all4:bool = bool.and(all3,ok4)
+  at5:usize = const 259974
+  want5:u64 = const 7882821499124591650
+  w5:u64 = buffer.load.u64.le(p3,at5)
+  ok5:bool = compare.eq(w5,want5)
+  all5:bool = bool.and(all4,ok5)
+  at6:usize = const 259982
+  want6:u64 = const 8390317603716473441
+  w6:u64 = buffer.load.u64.le(p3,at6)
+  ok6:bool = compare.eq(w6,want6)
+  all6:bool = bool.and(all5,ok6)
+  at7:usize = const 259990
+  want7:u64 = const 8246141913630518881
+  w7:u64 = buffer.load.u64.le(p3,at7)
+  ok7:bool = compare.eq(w7,want7)
+  all7:bool = bool.and(all6,ok7)
+  at8:usize = const 259998
+  want8:u64 = const 4140547954734950255
+  w8:u64 = buffer.load.u64.le(p3,at8)
+  ok8:bool = compare.eq(w8,want8)
+  all8:bool = bool.and(all7,ok8)
+  at9:usize = const 260000
+  want9:u64 = const 9016832583696998770
+  w9:u64 = buffer.load.u64.le(p3,at9)
+  ok9:bool = compare.eq(w9,want9)
+  all9:bool = bool.and(all8,ok9)
+  ret(all9)
+end
