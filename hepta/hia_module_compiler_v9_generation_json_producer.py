@@ -292,9 +292,12 @@ class ModuleV9GenerationJsonSelection:
 
     def identity(self):
         self.check()
+        return self._identity_fields(self.core_selection.identity())
+
+    def _identity_fields(self, core_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"], "qualification": "development", "scope": scope(),
-            "native_core_installation": self.core_selection.identity(),
+            "native_core_installation": core_identity,
             "private_json_owner_descriptor_sha256": self.value["files"]["private-json-owners.json"]["sha256"],
             "owner_binding": self.owner_identities()})
 
@@ -318,12 +321,19 @@ class ModuleV9GenerationJsonProducer(core_install.ModuleV9GenerationCoreProducer
 
     def check_selection(self):
         super().check_selection()
+        require(self.json_composition.core_selection is self.composition
+            and self.json_composition.module_selection is self.module_selection,
+            "private JSON selection differs from the bound Core and M3 selectors")
         self.json_composition.check_json_files()
         if self.json_owner is not None:
             self.json_owner.check_state()
 
-    def description(self):
-        return {**super().description(), "native_json_installation": self.json_composition.identity()}
+    def _description_fields(self):
+        # The inherited description brackets this whole assembly with fresh
+        # source, file, mapped-owner and process/thread checks on both sides.
+        value = super()._description_fields()
+        value["native_json_installation"] = self.json_composition._identity_fields(value["native_core_installation"])
+        return value
 
     def check_raw_core_intake(self, observation, raw, program, artifact_ref):
         from .hia_agent_store import reject

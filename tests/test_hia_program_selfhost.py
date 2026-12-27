@@ -45,6 +45,26 @@ def _test_executable(code):
 
 
 class SelfhostBuildSourceTests(unittest.TestCase):
+    def test_snapshot_identity_checks_all_fields_on_descriptor_and_path(self):
+        from types import SimpleNamespace
+        fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_nlink", "st_size",
+                  "st_mtime_ns", "st_ctime_ns")
+        with tempfile.TemporaryDirectory(prefix="hia-identity-") as directory:
+            path = Path(directory) / "input"
+            path.write_bytes(b"fixed")
+            path.chmod(0o600)
+            first = path.stat()
+            self.assertEqual(native._read(path, 5).identity, tuple(getattr(first, key) for key in fields))
+            for field in fields:
+                changed = SimpleNamespace(**{key: getattr(first, key) + int(key == field) for key in fields})
+                for where in ("descriptor", "path"):
+                    with self.subTest(field=field, where=where):
+                        control = (patch.object(native.os, "fstat", side_effect=[first, changed])
+                                   if where == "descriptor" else patch.object(native.os, "stat", return_value=changed))
+                        with control, self.assertRaises(native.SelfhostBuildRejected) as caught:
+                            native._read(path, 5)
+                        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+
     def test_snapshot_reads_only_the_observed_size_plus_one_and_rejects_drift(self):
         # Exercise the real descriptor, checks after the read and final path lookup.
         fdopen = os.fdopen

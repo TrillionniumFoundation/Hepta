@@ -92,11 +92,19 @@ def require(condition, message):
 
 def source_paths():
     paths = set(SOURCE_EXTRA)
+    # These are lexical names from a fresh glob under the canonical root.
+    # Avoid rebuilding the entire ancestor chain for every member on every
+    # recheck. Physical reads still validate each component independently.
+    prefix = ROOT.as_posix()
+    if not prefix.endswith("/"):
+        prefix += "/"
     for name in SOURCE_DIRECTORIES:
         directory = ROOT / name
         require(directory.is_dir() and directory.resolve(strict=True) == directory,
                 "ordinary current-module source directory required")
-        paths.update(path.relative_to(ROOT).as_posix() for path in directory.rglob("*.py"))
+        for path in directory.rglob("*.py"):
+            member = path.as_posix()
+            paths.add(member[len(prefix):] if member.startswith(prefix) else path.relative_to(ROOT).as_posix())
     require(0 < len(paths) <= MAX_SOURCE_FILES, "current-module source inventory exceeds its original bound")
     return tuple(sorted(paths))
 

@@ -341,11 +341,15 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
         # fields once between complete source, package and mapped-owner checks;
         # do not re-admit the same child separately for each nested identity.
         self.check_selection()
+        value = self._description_fields()
+        self.check_selection()
+        return value
+
+    def _description_fields(self):
         value = module.SelfhostProducer.description(self)
         module_identity = self.module_selection._identity_fields()
         value["module_installation"] = module_identity
         value["native_core_installation"] = self.composition._identity_fields(module_identity)
-        self.check_selection()
         return value
 
     def core_admission_evidence(self, program):

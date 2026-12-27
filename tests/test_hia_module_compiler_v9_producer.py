@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 
 from hepta import hia_module_compiler_v9_producer as policy
@@ -18,6 +19,34 @@ from tools.hia_word_memory_cases import owned_program
 
 
 class CurrentModuleProfileTests(unittest.TestCase):
+    def test_fresh_source_names_match_glob_across_renames_and_nested_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / "long checkout" / "tree"
+            nested = root / "src" / ".nested"
+            nested.mkdir(parents=True)
+            (nested / "plain.py").write_bytes(b"# original")
+            (nested / "ignore.pyc").touch()
+            (nested / "directory.py").mkdir()
+            (root / "src" / ".hidden.py").touch()
+            (root / "src" / "link.py").symlink_to(nested / "plain.py")
+            (root / "src" / "loop").symlink_to(root / "src", target_is_directory=True)
+            with (patch.object(policy, "ROOT", root), patch.object(policy, "SOURCE_DIRECTORIES", ("src",)),
+                  patch.object(policy, "SOURCE_EXTRA", ("extra", "src/.hidden.py"))):
+                def reference():
+                    return tuple(sorted({"extra", *(p.relative_to(root).as_posix()
+                        for p in (root / "src").rglob("*.py"))}))
+                first = policy.source_paths()
+                self.assertEqual(first, reference())
+                (nested / "plain.py").rename(nested / "other.py")
+                self.assertNotEqual(policy.source_paths(), first)
+                self.assertEqual(policy.source_paths(), reference())
+                with patch.object(policy, "MAX_SOURCE_FILES", len(first) - 1):
+                    with self.assertRaisesRegex(SelfhostBuildRejected, "inventory"):
+                        policy.source_paths()
+                with patch.object(policy, "SOURCE_DIRECTORIES", ("src/loop",)):
+                    with self.assertRaisesRegex(SelfhostBuildRejected, "ordinary"):
+                        policy.source_paths()
+
     def test_object_only_service_refuses_execution_and_slots_before_state_access(self):
         from hepta.hia_agent_service import HIAAgentService
         from hepta.hia_agent_store import AgentRejected

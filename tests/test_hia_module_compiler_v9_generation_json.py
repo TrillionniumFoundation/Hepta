@@ -578,5 +578,67 @@ class RequestProgramReaderTests(unittest.TestCase):
                 self.assertEqual(admission.call_count, 1)
 
 
+class DescriptionAssemblyTests(unittest.TestCase):
+    """Only detached metadata and check order. These fixtures never map an image."""
+
+    def setUp(self):
+        module = SimpleNamespace(_identity_fields=lambda: {"generation": {"number": 3}})
+        core = SimpleNamespace(module_selection=module, _identity_fields=lambda identity:
+            {"module_installation": deepcopy(identity)})
+        selection = object.__new__(policy.ModuleV9GenerationJsonSelection)
+        selection.core_selection, selection.module_selection = core, module
+        selection.sha256 = "f" * 64
+        selection.value = {"source_map_sha256": "c" * 64,
+            "files": {"private-json-owners.json": {"sha256": "d" * 64}}}
+        selection.owner_identities = lambda: {"fixture": True}
+        self.events = []
+        selection.check_json_files = lambda: self.events.append("json")
+        self.producer = object.__new__(policy.ModuleV9GenerationJsonProducer)
+        self.producer.composition, self.producer.module_selection = core, module
+        self.producer.json_composition = selection
+        self.producer.json_owner = SimpleNamespace(check_state=lambda: self.events.append("mapped"))
+        for replacement in (
+                patch.object(policy.core_install.core_policy.ModuleV9CoreProducer,
+                    "check_selection", side_effect=lambda: self.events.append("core")),
+                patch.object(policy.module.SelfhostProducer, "description",
+                    side_effect=lambda _producer: {"schema": "fixture"})):
+            replacement.start()
+            self.addCleanup(replacement.stop)
+
+    def test_description_is_detached_and_bracketed_on_every_call(self):
+        result = self.producer.description()
+        module = result["module_installation"]
+        core = result["native_core_installation"]
+        outer = result["native_json_installation"]
+        self.assertEqual(outer["native_core_installation"], core)
+        self.assertEqual(core["module_installation"], module)
+        module["generation"]["number"] = 2
+        self.assertEqual(core["module_installation"]["generation"]["number"], 3)
+        core["module_installation"]["generation"]["number"] = 1
+        self.assertEqual(outer["native_core_installation"]["module_installation"]["generation"]["number"], 3)
+        outer["owner_binding"].clear()
+        again = self.producer.description()
+        self.assertEqual(again["native_json_installation"]["owner_binding"], {"fixture": True})
+        self.assertEqual(self.events, ["core", "json", "mapped"] * 4)
+
+    def test_reject_distinct_child_before_or_during_description(self):
+        for field in ("core_selection", "module_selection"):
+            for during in (False, True):
+                with self.subTest(field=field, during=during):
+                    selection = self.producer.json_composition
+                    saved = getattr(selection, field)
+                    def change():
+                        setattr(selection, field, SimpleNamespace())
+                        return {}
+                    try:
+                        if not during:
+                            change()
+                        with patch.object(selection, "owner_identities", side_effect=change):
+                            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "bound Core"):
+                                self.producer.description()
+                    finally:
+                        setattr(selection, field, saved)
+
+
 if __name__ == "__main__":
     unittest.main()

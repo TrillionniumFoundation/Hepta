@@ -103,9 +103,8 @@ def _path(value):
 
 
 def _identity(info):
-    return tuple(getattr(info, name) for name in (
-        "st_dev", "st_ino", "st_mode", "st_uid", "st_nlink", "st_size",
-        "st_mtime_ns", "st_ctime_ns"))
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _open_directory(path):
@@ -157,11 +156,12 @@ class _Snapshot:
 def _read(path, limit):
     """Open every directory and the file without following any symlink."""
     path = _path(path)
-    directory = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC
+    directory = os.open("/", flags)
     try:
+        child_flags = flags | os.O_NOFOLLOW
         for part in path.parts[1:-1]:
-            following = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC
-                                | os.O_NOFOLLOW, dir_fd=directory)
+            following = os.open(part, child_flags, dir_fd=directory)
             os.close(directory)
             directory = following
         fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -173,14 +173,16 @@ def _read(path, limit):
                     or not 0 < before.st_size <= limit):
                 _reject("E_HIA_SELFHOST_FILE", "compiler input must be an owned bounded regular file")
             # The verified size is already within limit. An extra byte detects growth.
+            # Reuse only the immutable pre-read stat tuple for this descriptor.
+            identity = _identity(before)
             raw = stream.read(before.st_size + 1)
             after = os.fstat(stream.fileno())
-            if len(raw) != before.st_size or _identity(before) != _identity(after):
+            if len(raw) != before.st_size or identity != _identity(after):
                 _reject("E_HIA_SELFHOST_STALE", "compiler input changed during read")
         observed = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
-        if _identity(observed) != _identity(before):
+        if _identity(observed) != identity:
             _reject("E_HIA_SELFHOST_STALE", "compiler pathname changed during read")
-        return _Snapshot(path, raw, _identity(before))
+        return _Snapshot(path, raw, identity)
     finally:
         os.close(directory)
 
