@@ -103,15 +103,45 @@ default preserved. Clang 21.1.8 and Rust 1.100.0 emitted the exact
 same three bytes as the HIA projection. The HIA variants differ in
 wrapper and checking overhead.
 
-**Timing attribution withdrawn.** After each seed the original harness
-closed its memfds while the dynamic loader could keep the previous
-libraries mapped. Reusing a /proc/self/fd path under a different label
-can yield the old symbol. All these functions return the first argument,
-so the output checks cannot distinguish a wrong binding. The historical
-timing files and summary have no reliable per-implementation meaning.
-The separate ELF size checks and live Worker results are unaffected.
-A replacement must bind mapped file identities and actual code addresses
-throughout timing.
+| Implementation | .text bytes | Median ns/call | Process median range |
+| --- | ---: | ---: | ---: |
+| MCP baseline | 267 | 2.66983 | 2.39641–4.02942 |
+| MCP direct return | 180 | 2.40631 | 2.20017–3.50390 |
+| MCP same-name control | 212 | 2.41430 | 2.19728–3.58412 |
+| HIA eight-byte leaf | 8 | 1.30188 | 1.19790–1.55561 |
+| HIA three-byte projection | 3 | 1.31421 | 1.20087–1.55650 |
+| G++ | 7 | 1.33126 | 1.19801–1.55849 |
+| Clang++ | 3 | 1.31011 | 1.20187–1.55693 |
+| Rust | 3 | 1.33854 | 1.19577–1.55602 |
+
+**Correction.** The original v1 driver closed descriptors between seeds
+while the dynamic loader could retain the old library by pathname.
+Its timing attribution was withdrawn in 34f246f. A separate
+[regression](test_loader.py) observed that reuse on this host and
+rejected the wrong mapping before calling through the symbol. The table
+and raw observations here are entirely new v3 runs. No historical timing
+sample is reused or relabelled.
+
+Each process keeps all 27 memfds and library handles alive until every
+seed finishes. For the driver and all eight subjects the checks resolve
+each function in .dynsym, bind its address to the sealed fd by device,
+inode and file offset, confirm RX permissions and compare the complete
+mapped .text with the file before and after timing. Every seed also
+rejects 56 off-diagonal pairings of addresses and libraries, including
+identical text in distinct files. The 15 batches rejected all 840 such
+pairings. The summarizer checks fresh nonces, mappings, exact load
+and call orders and sampling balance. Eight changed reports were rejected.
+
+The CPU was an AMD Ryzen AI Max+ 395. The unit is an indirect call including the surrounding array and sum
+loop. Each of five fresh processes used three fixed input seeds,
+65,536 pairs and 16 repetitions per sample. Every function was checked
+element by element before and after timing. Each timed sample checked
+the 64-bit sum. Each seed used 24 rounds, balanced in blocks of eight
+positions with a shuffled initial order. The table reports the median
+of the five process medians and their observed range. Raw timings are
+[retained here](timing.jsonl). Repeated rounds within a process are
+not independent machines. Identical code shows timing variation.
+These observations support no general advantage over Rust or C++.
 
 ## Reproduce offline
 
@@ -127,6 +157,7 @@ set -eu
 d=experiments/hia_pair_select8/live_mcp
 python3 -I -B "$d/check_observation.py"
 python3 -I -B "$d/summarize.py" | cmp - "$d/summary.json"
+python3 -I -B "$d/test_loader.py"
 out=$(mktemp -d)
 for i in 1 2 3 4 5
 do
