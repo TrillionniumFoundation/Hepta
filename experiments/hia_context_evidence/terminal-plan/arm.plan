@@ -1,0 +1,24 @@
+hia-a64-leaf.v1
+target aarch64 aapcs64
+core ccad7143de5da67d7049c47f6d753bcb2f390a891ff034823ca746b323824fc0
+entry wsp_terminal_majority
+bind parent_action x0
+bind probability_bits x1
+movz x2 @negative_zero 48 => negative_zero
+movz x3 @half_bits 48 => half_bits
+movz x4 @one_bits 48 => one_bits
+movz x5 @four 0 => four
+movz x6 @five 0 => five
+movz x7 @bad_probability 0 => bad_probability
+movz x9 @bad_action 0 => bad_action
+cmp x1 x2 => minus_zero
+csel.eq x2 xzr x1 => -
+cmp x2 x3 => -
+csel.hi x3 x6 x5 => -
+cmp.i x0 @four => terminal
+csel.lo x3 x0 x3 => -
+cmp x2 x4 => -
+csel.hi x3 x7 x3 => probability_checked
+cmp.i x0 @five => action_valid
+csel.hi x0 x9 x3 => result
+ret

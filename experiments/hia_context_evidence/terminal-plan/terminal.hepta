@@ -1,0 +1,24 @@
+hia-asm.v2 hepta.hia.program.v8 wsp_terminal_majority
+exports(wsp_terminal_majority)
+fn wsp_terminal_majority(parent_action:u64,probability_bits:u64) -> (u64) effects() entry(entry)
+block entry(*)
+  four:u64 = const() {"value":4}
+  five:u64 = const() {"value":5}
+  bad_probability:u64 = const() {"value":6}
+  bad_action:u64 = const() {"value":7}
+  one_bits:u64 = const() {"value":4607182418800017408}
+  half_bits:u64 = const() {"value":4602678819172646912}
+  negative_zero:u64 = const() {"value":9223372036854775808}
+  action_valid:bool = compare.le(parent_action,five)
+  positive_probability:bool = compare.le(probability_bits,one_bits)
+  minus_zero:bool = compare.eq(probability_bits,negative_zero)
+  probability_valid:bool = bool.or(positive_probability,minus_zero)
+  greater_half_raw:bool = compare.gt(probability_bits,half_bits)
+  greater_half:bool = bool.and(positive_probability,greater_half_raw)
+  majority_action:u64 = select(greater_half,five,four)
+  terminal:bool = compare.ge(parent_action,four)
+  selected_action:u64 = select(terminal,majority_action,parent_action)
+  probability_checked:u64 = select(probability_valid,selected_action,bad_probability)
+  result:u64 = select(action_valid,probability_checked,bad_action)
+  ret(result)
+end
