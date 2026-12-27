@@ -72,6 +72,23 @@ class TestMac(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "row digest"):
             api["compare"](rows, self.values[1::-1]+self.values[2:])
 
+    def test_saved_native_observation(self):
+        self.assertEqual(api["digest"](SCRIPT.read_bytes()),
+                         "7892840b3583e27c49017e0f292952a71297a9ba98710a8b85990daaebe1666a")
+        r = json.loads((HERE / "observed.json").read_bytes())
+        self.assertIs(r["ok"], True)
+        self.assertIs(r["native_execution"], True)
+        for key, pin in (("source", "SOURCE"), ("core", "CORE"), ("object", "OBJ"),
+                         ("verified_zip", "ZIP"), ("text", "TEXT"), ("expected_rows", "PACKED")):
+            self.assertEqual(r[key + "_sha256"], api[pin])
+        e = r["execution"]
+        self.assertIs(e["rx_text_verified"], True)
+        self.assertEqual(e["link_args"], api["LINK"])
+        self.assertEqual(e["caller_sha256"], api["digest"](api["CALLER"]))
+        self.assertEqual(e["live_before_after_sha256"], api["TEXT"])
+        self.assertEqual(e["packed_sha256"], api["compare"](self.rows, self.values))
+        self.assertEqual((e["matched"], e["distinct"], e["extra_controls"]), (4139, 4128, [49, 35]))
+
     def test_linked_identity(self):
         image = layout(self.obj[320:484])
         self.assertEqual(api["linked_offset"](image), 256)

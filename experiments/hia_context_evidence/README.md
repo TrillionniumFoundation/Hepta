@@ -1,6 +1,6 @@
 # HIA contextual optimization and native replay
 
-These are development measurements for two independent source pairs. This
+These are development measurements for separately pinned source pairs. This
 directory is a review kit. Use separate clean checkouts at the listed commits
 when replaying experiments. Adding the kit to either compiler checkout changes
 its source inventory.
@@ -9,6 +9,7 @@ its source inventory.
 | --- | --- | --- |
 | Scalar plans, primary transport, Android | [3f622ab](https://github.com/TrillionniumFoundation/Hepta/tree/3f622aba742181d329ff87e59e1868bad097c658) | [9db1a70](https://github.com/TrillionniumFoundation/hepta-runtime/tree/9db1a70606c6710b77e4b4fcb53a6b59995e623d) |
 | Capacity v97 | [13e4401](https://github.com/TrillionniumFoundation/Hepta/tree/13e44015971731d0e0e2efe6ef74fc8e868eb507) | [37b0be9](https://github.com/TrillionniumFoundation/hepta-runtime/tree/37b0be91a5c20335a60bcbe6df870b1fb3825037) |
+| Capacity v97 M3 and discovery | [0ef53ce](https://github.com/TrillionniumFoundation/Hepta/tree/0ef53ce37e3faf910b85c13d7d74c731cc16f481) | [69204b8](https://github.com/TrillionniumFoundation/hepta-runtime/tree/69204b81f1cbf0a3cb40ec60a556a1cf44401a2c) |
 
 ## Six fewer HIA operations
 
@@ -175,3 +176,27 @@ loader produced the same packed digest across 4,139 calls. The [Android JNI
 experiment](weighted-jni/README.md) has an explicit four-argument bridge and
 a matching Java method. A Linux JVM and two emulated arm64 layouts agreed.
 A physical Android runtime and iOS device are still untested.
+
+## Entry points for an agent
+
+The [discovery example](agent-discovery/README.md) starts at a clean Python
+Worker, consults the public catalog and requests program revision, verification,
+a v5 register plan and emission through the default direct backend. It checks
+all 256 inputs. Code size fell from 246 to 148 to 134 instruction bytes, while
+all shared objects remained 13,712 bytes. The original wins the tie on the
+declared metric. This is a deterministic client with a known rewrite. Its
+60 requests do not measure the ability of a new model to learn the language.
+
+The [syntax experiment](syntax-trial/README.md) preserves explicit modulo
+arithmetic, identifiers and definition order in a local block. The 94 source,
+Core and object round trips include 75 different inputs. The 47 original
+programs used 29.7% fewer text bytes in aggregate. Some short programs got
+longer. The experiment leaves the official grammar unchanged.
+
+## Hardware observations
+
+[Seven configured runs](fleet-weighted/README.md) of one fixed package
+matched 28,973 results and 14 argument-order checks on Linux x86-64 and macOS
+arm64, counting the first macOS observation once. All runs repeat one
+4,128-input set. Only three receipt contents are distinct. This does not
+count physical devices or show phone, local network or peer discovery support.
