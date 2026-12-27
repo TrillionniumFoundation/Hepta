@@ -2149,6 +2149,7 @@
         "adapter_source_profile": null,
         "ambiguous_primitive_v2_requires": "closed-ssa-integer-byte-resources-bulk-64-v2",
         "behavior_equivalence_proved": false,
+        "finite_behavior_profile": "hia.migration.scalar-straight-line.v1-v7.v1",
         "legacy_profiles": [
           null,
           "closed-ssa-integer-byte-resources-bulk-64-v2"
@@ -2176,6 +2177,7 @@
         "adapter_source_profile": null,
         "ambiguous_primitive_v2_requires": "closed-ssa-integer-byte-resources-bulk-64-v2",
         "behavior_equivalence_proved": false,
+        "finite_behavior_profile": "hia.migration.scalar-straight-line.v1-v7.v1",
         "legacy_profiles": [
           null,
           "closed-ssa-integer-byte-resources-bulk-64-v2"
@@ -2204,6 +2206,7 @@
         "adapter_source_profile": "nominal-products-enums-cooperative-tasks-over-closed-ssa-v2",
         "ambiguous_primitive_v2_requires": null,
         "behavior_equivalence_proved": false,
+        "finite_behavior_profile": null,
         "legacy_profiles": [
           null
         ],
@@ -2220,6 +2223,107 @@
         "target_core_schema": "hepta.hia.program.v6"
       }
     ],
+    "behavior_relation": {
+      "allowed_declared_effects": [
+        "trap"
+      ],
+      "backend_refinement_proved": false,
+      "behavior_equivalence_proved": false,
+      "execution_authority_granted": false,
+      "function_shape": "one entry block, scalar parameters/results, ret terminator",
+      "input": "independently reverified direct primitive Core; explicit legacy-v2 selection",
+      "integer_model": "declared finite-width bit-vectors; usize/isize are 64-bit",
+      "limits": {
+        "max_functions": 64,
+        "max_query_bytes": 2097152,
+        "max_scalar_operations": 4096,
+        "timeout_ms": 5000
+      },
+      "observables": [
+        "ordered scalar return values",
+        "first arithmetic trap class and operation ordinal"
+      ],
+      "preconditions": [],
+      "profile": "hia.migration.scalar-straight-line.v1-v7.v1",
+      "proof_method": "UNSAT counterexample query for every function and all scalar inputs",
+      "scalar_operations": [
+        "bit.and",
+        "bit.not",
+        "bit.or",
+        "bit.xor",
+        "bool.and",
+        "bool.not",
+        "bool.or",
+        "compare.eq",
+        "compare.ge",
+        "compare.gt",
+        "compare.le",
+        "compare.lt",
+        "compare.ne",
+        "const",
+        "int.add.checked",
+        "int.add.wrap",
+        "int.cast",
+        "int.div.checked",
+        "int.mul.checked",
+        "int.mul.wrap",
+        "int.neg.checked",
+        "int.rem.checked",
+        "int.shl.checked",
+        "int.shr.checked",
+        "int.sub.checked",
+        "int.sub.wrap",
+        "select"
+      ],
+      "schema": "hepta.hia.migration-behavior-profile.v1",
+      "selection": "automatic bounded check after the explicitly selected original adapter",
+      "source_core_schemas": [
+        "hepta.hia.program.v1",
+        "hepta.hia.program.v2",
+        "hepta.hia.program.v3",
+        "hepta.hia.program.v4",
+        "hepta.hia.program.v5",
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7"
+      ],
+      "target_core_schemas": [
+        "hepta.hia.program.v6",
+        "hepta.hia.program.v7"
+      ],
+      "trap_classes": {
+        "1": "overflow, invalid shift, or checked cast",
+        "2": "division or remainder by zero"
+      },
+      "trusted_components": [
+        "Core admission",
+        "existing scalar bit-vector encoder",
+        "Z3 4.15.4"
+      ],
+      "unsupported": [
+        "resources or ownership transitions",
+        "returned loans",
+        "calls",
+        "branches or loops",
+        "nominal expansion",
+        "Core v8/v9 migration",
+        "machine or backend equivalence"
+      ],
+      "value_types": [
+        "bool",
+        "unit",
+        "i8",
+        "u8",
+        "i16",
+        "u16",
+        "i32",
+        "u32",
+        "i64",
+        "u64",
+        "isize",
+        "usize"
+      ],
+      "whole_language_soundness_proved": false
+    },
     "entrypoints": {
       "cli": {
         "action": "migrate",
@@ -2232,6 +2336,7 @@
           "--target-core-schema",
           "SCHEMA"
         ],
+        "description": "Explicit hosted migration through a reverified adapter. Finite behavior profile hia.migration.scalar-straight-line.v1-v7.v1: one entry block, scalar parameters/results, ret terminator. Verification requires UNSAT counterexample query for every function and all scalar inputs and compares ordered scalar return values; first arithmetic trap class and operation ordinal. Unsupported or inconclusive checks remain unknown: resources or ownership transitions; returned loans; calls; branches or loops; nominal expansion; Core v8/v9 migration; machine or backend equivalence. A declaration is not a proof receipt and grants no backend or execution authority.",
         "help_command": [
           "hia",
           "migrate",
@@ -2264,7 +2369,7 @@
       }
     },
     "guarantees": {
-      "behavior_relation": "not_performed",
+      "behavior_relation": "bounded finite scalar model; unsupported inputs remain unknown",
       "context_supplies_overflow_effects_ownership_or_release": false,
       "original_nominal_input_rewritten": false,
       "registry_grants_admission": false,
@@ -18933,7 +19038,7 @@
       ]
     }
   ],
-  "registry_sha256": "438d4547caa16d7be5248d789372009094fc1fd504d8828af1019c8ad597e301",
+  "registry_sha256": "6764a5e85cf301f2a9f5e1ba9e8a8dccbee3b2d6e8c820a0a0860d61a0cefefe",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

@@ -282,7 +282,7 @@ def _migration_main(argv):
     rows = declaration["adapters"]
     parser = argparse.ArgumentParser(
         prog="hia " + declaration["entrypoints"]["cli"]["action"],
-        description="Explicit hosted migration through a reverified adapter; no behavior-equivalence or execution claim.")
+        description=declaration["entrypoints"]["cli"]["description"])
     parser.set_defaults(hia_action=declaration["entrypoints"]["cli"]["action"])
     parser.add_argument("input", help="Original standalone JSON bytes; no implicit schema or adapter inference")
     parser.add_argument("--adapter", required=True, choices=[row["adapter"] for row in rows])

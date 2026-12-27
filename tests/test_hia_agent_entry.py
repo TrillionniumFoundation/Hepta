@@ -271,8 +271,11 @@ class ExplicitMigrationEntryTests(unittest.TestCase):
         self.assertEqual(result["target"]["core_sha256"], expected.sha256)
         self.assertEqual(result["adapter_relation"],
                          {"status": "checked_by_original_adapter", "receipt": original})
-        self.assertEqual(result["behavior_relation"],
-                         {"status": "not_performed", "behavior_equivalence_proved": False})
+        self.assertEqual(result["behavior_relation"]["status"], "unknown")
+        self.assertFalse(result["behavior_relation"]["behavior_equivalence_proved"])
+        self.assertEqual(result["behavior_relation"]["profile"],
+                         "hia.migration.scalar-straight-line.v1-v7.v1")
+        self.assertFalse(any(result["behavior_relation"]["claims"].values()))
         self.assertTrue(result["admission"]["source_reverified"])
         self.assertTrue(result["admission"]["target_reverified"])
         self.assertFalse(result["claims"]["execution_authority_granted"])
@@ -494,7 +497,10 @@ class ExplicitMigrationEntryTests(unittest.TestCase):
                                          ensure_ascii=False, allow_nan=False).encode()
             self.assertEqual(report["source"]["input_sha256"], sha256(canonical_input).hexdigest())
             self.assertEqual(report["source"]["input_representation"], "detached-canonical-json")
-            self.assertFalse(report["behavior_relation"]["behavior_equivalence_proved"])
+            self.assertEqual(report["behavior_relation"]["behavior_equivalence_proved"],
+                             name == "compute")
+            self.assertEqual(report["behavior_relation"]["status"],
+                             "verified" if name == "compute" else "unknown")
             report["selection"]["adapter"] = "forged"
             again, receipt = migrate(source, adapter="upgrade_core_to_v7",
                                      target_core_schema=SCHEMA_V7)
