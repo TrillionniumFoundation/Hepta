@@ -365,3 +365,12 @@ count physical devices or show phone, local network or peer discovery support.
   without relaxing the ordinary parser or bypassing whole-program verification.
 - [Leaf comparison](v5-wsp-fast) tests explicit instruction choices in three
   layouts. The apparent clock advantage over Rust changes direction.
+
+## Fresh v97 pairing, composition and scheduling
+
+- [Fresh pair](pf-pair) repeats five transports on each host after checking
+  the dynamic source inventory, and replays all 52 source commands on B.
+- [Composition](native-module-composition) checks how two verified projections
+  bind to a common 310-function document. Direct whole-program admission still refuses.
+- [Pair scheduling](native-borrow-schedule) verifies a fixed HIA function over
+  view descriptors, with explicit allocation and lifetime assumptions.
