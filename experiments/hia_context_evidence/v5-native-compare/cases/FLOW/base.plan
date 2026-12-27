@@ -1,0 +1,34 @@
+hia-machine.v1
+target x86_64-unknown-linux-gnu sysv-amd64 elf64-et-rel
+source f776a8b275852299362cbdd4dc99e120f228fbd86ff1cc7cc135d8a1108d8652
+canonical 2a92d8ee657f4cfbf2a15897705f83a4678d3736f269b05333514ee70abac8bd
+core 72b845bc607e30a9d29b346c8e6b20f42d17bd58bb2f8d5371eec556db462588
+entry scalar
+limit text 2147483647
+limit frame 2147483647
+scratch r10 r11
+align 1
+move_immediate movabs
+alu_immediate imm32
+scalar_select branch
+function helper
+effects -
+block entry
+place x stack
+place copy stack
+end
+function choose
+effects -
+block entry
+place x stack
+place flag stack
+block left
+place a stack
+place one stack
+place answer stack
+block right
+place b stack
+place two stack
+place other stack
+place result stack
+end

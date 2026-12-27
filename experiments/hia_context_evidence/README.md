@@ -331,3 +331,11 @@ count physical devices or show phone, local network or peer discovery support.
 - [Module admission](native-module-admit) checks an entire program before
   its object phase. [Runtime argc](native-entry-argc) models a separate entry
   using the Linux initial stack. Neither experiment executes the output image.
+
+## Context selection and externally specified decisions
+
+- [Held-out switch](scalar-switch) retains the failed aggregate criterion even
+  though five of six measurements passed. [Branch and loop timing](v5-native-compare)
+  compares the direct emitter with separately optimized Rust and C++.
+- [WSP decisions](v5-wsp) replays the three new Runtime gates, both linked plan
+  variants, independent bit-vector rules and a separate fixed-image native test.

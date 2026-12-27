@@ -1,0 +1,261 @@
+{
+  "asm_sha256": "ce0dba70b63c237b8d319dd5b1dbcd054dcc7bd94a6a6ababc8815165ed1c920",
+  "commands": [
+    [
+      "gcc",
+      "--version"
+    ],
+    [
+      "g++",
+      "--version"
+    ],
+    [
+      "ld",
+      "--version"
+    ],
+    [
+      "objcopy",
+      "--version"
+    ],
+    [
+      "objdump",
+      "--version"
+    ],
+    [
+      "nm",
+      "--version"
+    ],
+    [
+      "rustc",
+      "-vV"
+    ],
+    [
+      "gcc",
+      "-O3",
+      "-std=c11",
+      "-fno-lto",
+      "-fno-pie",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-c",
+      "runner.c",
+      "-o",
+      "runner.o"
+    ],
+    [
+      "g++",
+      "-O3",
+      "-std=c++17",
+      "-march=native",
+      "-fno-lto",
+      "-c",
+      "kernels.cpp",
+      "-o",
+      "cpp.o"
+    ],
+    [
+      "rustc",
+      "--edition=2021",
+      "--crate-name",
+      "kernels",
+      "--crate-type",
+      "lib",
+      "--emit=obj",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "panic=abort",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "overflow-checks=no",
+      "kernels.rs",
+      "-o",
+      "rust.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=base_choose",
+      "cases/FLOW/base.o",
+      "base_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "choose=changed_choose",
+      "cases/FLOW/changed.o",
+      "changed_choose.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=base_fold",
+      "cases/LOOP/base.o",
+      "base_fold.o"
+    ],
+    [
+      "objcopy",
+      "--redefine-sym",
+      "fold=changed_fold",
+      "cases/LOOP/changed.o",
+      "changed_fold.o"
+    ],
+    [
+      "gcc",
+      "-no-pie",
+      "-Wl,-z,noexecstack,-z,now,-z,relro,--build-id=none",
+      "-o",
+      "bench",
+      "runner.o",
+      "cpp.o",
+      "rust.o",
+      "base_choose.o",
+      "changed_choose.o",
+      "base_fold.o",
+      "changed_fold.o"
+    ],
+    [
+      "objdump",
+      "-dw",
+      "-Mintel",
+      "bench"
+    ],
+    [
+      "nm",
+      "-Sn",
+      "--defined-only",
+      "bench"
+    ]
+  ],
+  "commit": "1f4cca1f35bd5ee2b93d5c3d8b9e92b676192636",
+  "csv_sha256": "5fd257546c9189fc0da60ae343686cac1b7fe799d7a31dc1932b6ed4e8cccb69",
+  "host": {
+    "cpu": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "logical_available": 9,
+    "python": "3.12.16",
+    "system": "Linux x86_64"
+  },
+  "inputs_manifest": "fce461d4d01c90444257f1edcf0e7058f6f69c423a1d0c455ce17a2a93bfd7e4",
+  "linked": {
+    "entries_bytes": {
+      "base_choose": 90,
+      "base_fold": 73,
+      "changed_choose": 84,
+      "changed_fold": 70,
+      "cpp_choose": 12,
+      "cpp_fold": 33,
+      "rust_choose": 18,
+      "rust_fold": 307
+    },
+    "hia": {
+      "base_choose": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "70d8689e3d73a96b1f3fcfeccca4a2219d2d2cf73b00ab938c2fe3533194a27c",
+        "original_object_sha256": "ce28df809ee8aed3f2d4c97082b83ec067fd6b7165c906defbe6d4a94c9641f0",
+        "text_bytes": 536
+      },
+      "base_fold": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "27f69b1522afad5b6671f5ce02e08bb29537b6bb90c0602acdc397b9585d1ecd",
+        "original_object_sha256": "6045b6a99bfe23415be8f6de162ab80fc32257023a5e1eac0a348af42186ec4b",
+        "text_bytes": 742
+      },
+      "changed_choose": {
+        "calls": [
+          "__hia_native_fn_0",
+          "abort",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "efa284822f0aabb7c3c47518888a69ea997b09d368666d185abe4e93c4100ed5",
+        "original_object_sha256": "6e71b032596b9b06729e865d5594dd7589851194735fb2301969a66e3a5d0355",
+        "text_bytes": 528
+      },
+      "changed_fold": {
+        "calls": [
+          "abort",
+          "__hia_native_fn_0",
+          "abort",
+          "__hia_native_fn_1"
+        ],
+        "linked_text_sha256": "69f47463fc63d532944c32ad3f4dc50143fb58c3580c8eea03f913070f0b09e2",
+        "original_object_sha256": "4c3836f51b2c1fe1750c3be445fb0d31db9c3e491bc5e4b311dff7de51aaa9cd",
+        "text_bytes": 710
+      }
+    },
+    "indirect_calls_per_driver": 1,
+    "sha256": "ada717b415f100a3e0f642f1d9b1840227c05be5d9d811e5926282e0636f7569"
+  },
+  "symbols_sha256": "247916e6e9c63c2f951002261918970472efda1e4379c76a0540dc6f5e386719",
+  "trials": [
+    {
+      "exit": 0,
+      "load_after": [
+        2.716796875,
+        5.30908203125,
+        6.25048828125
+      ],
+      "load_before": [
+        2.86669921875,
+        5.3818359375,
+        6.279296875
+      ],
+      "pinned_cpu": 0,
+      "stdout_sha256": "72de6796a8eba2d96daab19d2ba3968e1bb738cb3f0a96ed8ebbd16625926967",
+      "stream_sha256": "a6b94f6fe90b06e473ad2e90a8183e817e2fb2aac0518bc90a35a835caeea59b",
+      "trial": 0
+    },
+    {
+      "exit": 0,
+      "load_after": [
+        2.5791015625,
+        5.2373046875,
+        6.22216796875
+      ],
+      "load_before": [
+        2.716796875,
+        5.30908203125,
+        6.25048828125
+      ],
+      "pinned_cpu": 8,
+      "stdout_sha256": "8a775127a33dc4c644b1b9e0fad076616c87af90d8750c17f115dd655fa917cd",
+      "stream_sha256": "83d4bb14d6a8badba6e40b1d6831e2067f16bae436a2dd66692e01576ac36ac5",
+      "trial": 1
+    }
+  ],
+  "versions": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+    "nm": "GNU nm (GNU Binutils for Debian) 2.44",
+    "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "rustc": [
+      "rustc 1.90.0 (1159e78c4 2025-09-14)",
+      "binary: rustc",
+      "commit-hash: 1159e78c4747b02ef996e55082b704c09b970588",
+      "commit-date: 2025-09-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.90.0",
+      "LLVM version: 20.1.8"
+    ]
+  }
+}
