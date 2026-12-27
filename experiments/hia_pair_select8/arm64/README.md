@@ -1,5 +1,7 @@
 # One Core program on x86-64 and AArch64
 
+See also [the Linux AArch64 static writer and QEMU replay](LINUX256.md).
+
 This Linux-hosted experiment rebuilds twelve pure u32 selectors from the same
 [minimum source](../../../benchmarks/hia_checked_plan/minimum.hepta). The test
 changes only the six comparison names and two select operand orders. For each
