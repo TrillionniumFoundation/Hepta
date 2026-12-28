@@ -18,7 +18,14 @@ from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys,
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if any(arg.partition("=")[0] == "--pair8-package-review-profile" for arg in argv):
+        # Distinct operator protocol. Its parser rejects ordinary requests,
+        # inherited producer selections and all mixed dispatch modes.
+        from .hia_pair8_worker import review_command
+        return review_command(argv)
+    parser = argparse.ArgumentParser(description=__doc__,
+        epilog="For explicit retained Pair8 review use --pair8-package-review-profile u32-pair-select8.supplied-package.v1 --help.")
     parser.add_argument("--installation-manifest", action="store_true")
     parser.add_argument("--state-root")
     parser.add_argument("--artifact-root", action="append", default=[])
