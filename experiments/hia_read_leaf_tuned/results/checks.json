@@ -1,0 +1,189 @@
+{
+  "addressing": {
+    "encoded_sha256": "144537e6c704fca267432f0fdbbfc14dc2956a016d6385aeb56ca7beb4a09558",
+    "instructions": 420,
+    "rejected_rsp": 2
+  },
+  "checker_sha256": {
+    "check_next.py": "671b21006786fda045acaa606e65c62971e0d067bcc914038c385892364a4efc",
+    "check_steps.py": "359e7954229a47d63eac2ab8c74667a15d753be0a4a1a108e3c7ee1ba7c2cf96",
+    "check_tuned.py": "5f6745cb7d01cc7508895ddf2be9cc1795f405afe5f131d7d9216d460eb18ec9"
+  },
+  "checks": [
+    {
+      "case": "initial_lane",
+      "checks": 16,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "582d1efebd042d868fb6f0634c087f92cf86941059bdc6b1eb038137dabc3c7d"
+    },
+    {
+      "case": "read_and_shift",
+      "checks": 16,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "ac1c8344696bd5ca6f05b74b38bacfa3b10fcd57af528b0f0951328fc350fe5d"
+    },
+    {
+      "case": "carry_lane",
+      "checks": 17,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "5895006f59d9ac0635ccf4a56c4ba3502c4dc438f79754f2bd9096957fe21d5d"
+    },
+    {
+      "case": "candidate_flags",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "0bc2a72fb8e9e8c49e73445c879d4867dfecbfdeaf6c7aa30c7834d7a433e08b"
+    },
+    {
+      "case": "stop_flags",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "5b28070caa390bbf196915cd6502354c9f942e47f423de7e700cbec9ed253b4d"
+    },
+    {
+      "case": "guard",
+      "checks": 2,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "977174a9b4431252a4ee2e6ec4528a9b818a416ba2372fcf30f55808b230c1b2"
+    },
+    {
+      "case": "first_marker",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "5ac4cf0f85eebdebd6c79a5823feb76cf601301ee0b00d6ca1150a96f436ed3a"
+    },
+    {
+      "case": "count32",
+      "checks": 5,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "0ebca634e693b5690b0934a0750d5c48c5e7d6075b5f5e547953486f77d3fa15"
+    },
+    {
+      "case": "cursor",
+      "checks": 3,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "90c81248c071b07e34340601b32ab36819eec6387e98b958517df96581aee035"
+    },
+    {
+      "case": "branch",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "02cc8c6da09dca2f0ee6c723990de60bc729aaae7d6bf3ebaf63cd3755660949"
+    },
+    {
+      "case": "guard_reentry",
+      "checks": 2,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "cc6efc7825196055213e1cb603ca0c7aabb06cb70e3ab0a8d7b962dd435e5c4b"
+    }
+  ],
+  "core_sha256": "9ac8f0dd17b156ca687641489f6e727f43f5ebb7b8123a31aed4d8163f56fd66",
+  "full_machine_refinement": false,
+  "negatives": [
+    {
+      "case": "carry_lane",
+      "disagreement": "sat",
+      "mutation": "letter_bound"
+    },
+    {
+      "case": "carry_lane",
+      "disagreement": "sat",
+      "mutation": "cross_word_carry"
+    },
+    {
+      "case": "stop_flags",
+      "disagreement": "sat",
+      "mutation": "lost_high_bit"
+    },
+    {
+      "case": "count32",
+      "disagreement": "sat",
+      "mutation": "population_product"
+    },
+    {
+      "mutation": "wrong_index",
+      "refused": "unaccounted scalar, edge or wrapper change"
+    },
+    {
+      "mutation": "skip_boundary",
+      "refused": "wrong guard"
+    },
+    {
+      "core_sha256": "9ac8f0dd17b156ca687641489f6e727f43f5ebb7b8123a31aed4d8163f56fd66",
+      "mutation": "homes",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf unexpected word homes"
+    },
+    {
+      "core_sha256": "05799bd5ca291c73b5240680208d6d96925bed694e46d327d236c66096d835ef",
+      "mutation": "renamed_classifier",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf different word loop"
+    },
+    {
+      "core_sha256": "19f07a81223cdddb74f00b38cb61ba8023bd259c93a763c3932de9ab0f9e2145",
+      "mutation": "word_marker",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf different word loop"
+    }
+  ],
+  "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "object_sha256": "1f38ca0101020ea39aae617e21d6de85aca9beb340dd7f24daf258a82acc19a5",
+  "prior_proof_sha256": "2040dac878a1f47aabb0aca9c5ec1a3fb9006b9e4700234bc9af753b5ec597f1",
+  "scope": "decoded classifier, carry, count, local branch and normalized outer instructions",
+  "scratch": {
+    "decoded_rows": 957,
+    "object_sha256": "860e11b4fbbeb963a5eb0590b947674f52ce97ca921049982428e40d330892bb",
+    "renamed_operands": 57
+  },
+  "solver": "4.15.4",
+  "whole_program_equivalence": false,
+  "word_loop": {
+    "back_edge": "0x2c0",
+    "bytes": 294,
+    "frame_operands": 0,
+    "indexed_scalar_loads": {
+      "BYTE": 9,
+      "QWORD": 7
+    },
+    "instructions": 73,
+    "normalized_outer_instructions": 857,
+    "opcodes": {
+      "add": 4,
+      "and": 6,
+      "cmp": 1,
+      "imul": 1,
+      "ja": 1,
+      "je": 1,
+      "lea": 1,
+      "mov": 4,
+      "movdqa": 12,
+      "movdqu": 1,
+      "neg": 1,
+      "or": 1,
+      "paddb": 2,
+      "pand": 5,
+      "pandn": 1,
+      "pcmpeqb": 7,
+      "pcmpgtb": 2,
+      "pmovmskb": 3,
+      "por": 9,
+      "pslldq": 1,
+      "psrldq": 1,
+      "pxor": 2,
+      "shr": 4,
+      "sub": 1,
+      "test": 1
+    },
+    "preheader_instructions": 12,
+    "word_start": "0x1a0"
+  }
+}
