@@ -1,0 +1,140 @@
+{
+  "code": "1dd557a738810ab1a9623bdb0e2169cdfa2130dad8b507184fbf30c3ef95db28",
+  "driver": "4e2ab7cebb7e34e7b74d70f3e3ac4472dcad80772c22e0f2dc002cfe08efc73d",
+  "flags": {
+    "cpp": [
+      "-std=c++20",
+      "-O3",
+      "-march=native",
+      "-mtune=native",
+      "-flto",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections",
+      "-static",
+      "-no-pie",
+      "-s",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "rust": [
+      "--edition=2021",
+      "-D",
+      "warnings",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "lto=fat",
+      "-C",
+      "panic=abort",
+      "-C",
+      "target-feature=+crt-static",
+      "-C",
+      "relocation-model=static",
+      "-C",
+      "link-arg=-no-pie",
+      "-C",
+      "strip=symbols"
+    ]
+  },
+  "head": "d4d84c54d67ace8e32f55f20c7a9d3a2db17b0c9",
+  "images": {
+    "cpp": {
+      "bytes": 821736,
+      "sha256": "edca3cf6b40ef6dfa25e9b60f8fcc0e46c619f6106676439400d599b674c91bb",
+      "static_exec": true
+    },
+    "hia": {
+      "bytes": 65707,
+      "sha256": "918a9ce4b2201fa618a305a0c7bb58620e78b4fa5c8a549a2c6b1f22da54e135",
+      "static_exec": true
+    },
+    "lanes_short": {
+      "bytes": 89589,
+      "sha256": "674a6ac513c669bc42d7e4e80cb28edefd8cbffd0fc9362b24e23454084bb31a",
+      "static_exec": true
+    },
+    "plan_cpp": {
+      "bytes": 821736,
+      "sha256": "b3e0696688eab30c0b3495f3889811e26bed4ec50b580f843746b57776af588f",
+      "static_exec": true
+    },
+    "plan_fused": {
+      "bytes": 44381,
+      "sha256": "47eeb1653a9bb507efd0ec5679aaaf446deafecb2b952c092dcdccea7ffa1d16",
+      "static_exec": true
+    },
+    "plan_opt": {
+      "bytes": 29412,
+      "sha256": "a5b650cabc1d3c2f6ce75abeb66dd1af69c3bf230c9a5d4b14388692885a6154",
+      "static_exec": true
+    },
+    "plan_rust": {
+      "bytes": 1169664,
+      "sha256": "28813a994c42a3fc7e0bf4a44bd7d0984db66e533bb1f98c4254304f746148bd",
+      "static_exec": true
+    },
+    "planner": {
+      "bytes": 64014,
+      "sha256": "9724ebb67c30cbc21bd5b34f647cfd654fdc2d4377fcc04edaea6d462328070f",
+      "static_exec": true
+    },
+    "reader": {
+      "bytes": 303616,
+      "sha256": "5991f1fedfa9c249f2812dcde5be0ac75b6a5c11e2143e86e6a2779c3ea47631",
+      "static_exec": true
+    },
+    "reader_opt": {
+      "bytes": 145975,
+      "sha256": "33ebe4c3045fd4416214365d81d676a3d380ab038eb98c4fba456f26ba152c3f",
+      "static_exec": true
+    },
+    "rust": {
+      "bytes": 1167616,
+      "sha256": "fe09151f1ac95b3bdde8a82bbe3c25b6168823601bc80102771e4f772e448754",
+      "static_exec": true
+    },
+    "writer": {
+      "bytes": 71259,
+      "sha256": "f50a33c484fe5aaf5580334900dbb5da45da70ef8618a8f78c5cbc29e34fbef9",
+      "static_exec": true
+    },
+    "writer_opt": {
+      "bytes": 40070,
+      "sha256": "1b5b88f1b003986d2fb640a725baa8b410860e6eb45d4107ba65d25837c4a18c",
+      "static_exec": true
+    }
+  },
+  "planner_sources": {
+    "measure.py": "2f4a82af3f2703172df6751327d59a0a6603432adffe89d9ae0b0247d516ab63",
+    "partition.cpp": "d6d58aa1fdbbdb7b4a9265ee188d1ac00584c9dc7cb3fec39c93458964ed8bb2",
+    "partition.rs": "8876e55e4a54fc2f27d2ab6e1271a5149e5017e1d4134af2e46514249cdb7d0c",
+    "reference.py": "e185415ed5a4dfacecb6835e868d0a29412a486120fca6eebc52bd2d34084f31"
+  },
+  "record_sources": {
+    "measure_records.py": "501e3faea254926b35c39fb58c99cb20a49081336d0576c87f7b1a84832ad771",
+    "records.cpp": "010c5c87a8bcf0c93d7f6cbd50386a07fe0c04313e20b89cebf0d19f13745afe",
+    "records.rs": "4b82b30fb1d9df2777e2b70c6c173e1fe369d2d2005ff28e163392f2009e377b"
+  },
+  "schema": "hia.workspace.flow-build.v1",
+  "seed": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+  "sources": {
+    "lanes_short": "b4704a521e5eb09c95ee46a7f0eb468915861ca72f90322e3cb1ae694de368c5",
+    "plan_fused": "f0af5e6eeb6b7c4aa3ab3cc2b2bb004346884e695c2b9d4db3efc5ea5ed6e38e",
+    "plan_opt": "6043d84a68df495c0bbdcc1fbead863460708230054c4161e2fe0ac247d060a8",
+    "reader_opt": "01f207047541f9b9b91abdcc29fc34c67721fa2a9621d9d1fee8e6d87dec7e30",
+    "writer": "58b65a2ff34eeb7bfc7986fc0d731c3c004a9d4e09dc70e91577f36bbb64289c",
+    "writer_opt": "58b65a2ff34eeb7bfc7986fc0d731c3c004a9d4e09dc70e91577f36bbb64289c"
+  },
+  "tight": "4b8f0c1766f1582c79b9a5f7a97fd12334277eeb4b23400bca6ea5970eb74061",
+  "tree": "0d12ea4ccf46c7c3034001ca0c506814333580db",
+  "versions": {
+    "cpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  }
+}
