@@ -151,18 +151,18 @@ class Evidence:
         return decode(self.read(name))
 
 
-def header(d, binary):
-    fields(d, schema="hepta.runtime.pair8-mcp.v1", status="PASS", checks=dict.fromkeys(CHECKS, True),
-           sources=SOURCES, sources_after=SOURCES, environment_profile=PROFILE, cleanup_errors=[], scope=SCOPE,
+def header(d, binary, *, sources=SOURCES, checks=CHECKS, pins=PINS, inputs_sha=INPUTS_SHA, imports=None):
+    fields(d, schema="hepta.runtime.pair8-mcp.v1", status="PASS", checks=dict.fromkeys(checks, True),
+           sources=sources, sources_after=sources, environment_profile=PROFILE, cleanup_errors=[], scope=SCOPE,
            runtime_binary_sha256=digest(binary),
            private_local_ssh_fixture_sha256="67aac151fcc6337766f3e52703ac49a12c700665b21a6ccf9c3725f9ebc7ede9",
-           python_source_imports=[
+           python_source_imports=imports if imports is not None else [
                dict(files=1673, source_sha256="74e17432d077e93f733bb732fc1395473fc67a666c078eb1fa50af503335755a"),
                dict(files=536, source_sha256="19c32653da26aacf051563f39a04c9e952253d0fdadbbf83ac543bcee3c72bbd")])
-    need("error" not in d and fingerprint(d["qualification_inputs"]) == INPUTS_SHA)
+    need("error" not in d and fingerprint(d["qualification_inputs"]) == inputs_sha)
     same(d["pair"], dict(schema="hepta.runtime.source-pair-check.v1", status="SOURCE_PAIR_CHECKED",
          catalog_sha256=CATALOG, changed=[], cross_repository_checked=True, mode="check", tool_count=12,
-         default_worker_installation=PINS, default_worker_observed=True, hepta_source_sha=SOURCES["hepta"]["commit"],
+         default_worker_installation=pins, default_worker_observed=True, hepta_source_sha=sources["hepta"]["commit"],
          deployment_contract_sha256="8cad7615b46fd308b465f2b767d0c487ea29e86768a780202c9f30f07ed95c43",
          native_or_mcp_qualified=False, production_activated=False, source_bytes_checked=True, source_revision_checked=True))
     need(len(d["calls"]) == len(d["original_owners"]) == len(d["replayed_terminals"]) == 14)
@@ -171,13 +171,13 @@ def header(d, binary):
         need(len({o[key] for o in d["original_owners"]}) == 14)
 
 
-def private(e, d):
+def private(e, d, *, pins=PINS, private_root=None):
     raw = e.read("runtime-config.json")
     cfg = decode(raw)
     need(sha(raw) == d["config_sha256"] and raw == wire(cfg) + b"\n")
     p, host = cfg["hia_worker"], cfg["hosts"]["loopback"]
     out, = cfg["controller_workspace_roots"]
-    root, wd, py = out + ".private", p["working_directory"], p["python_executable"]
+    root, wd, py = private_root if private_root is not None else out + ".private", p["working_directory"], p["python_executable"]
     need(all(Path(x).is_absolute() and ".." not in Path(x).parts for x in (out, wd, py)))
     target = host["ssh_target"]
     user, port = re.fullmatch(r"ssh://([a-zA-Z0-9_-]+)@127\.0\.0\.1:([1-9][0-9]{3,4})", target).groups()
@@ -188,7 +188,7 @@ def private(e, d):
                     allowed_read_path_prefixes=[wd, out, root, str(Path(py).parent), "/usr/bin"],
                     allowed_write_path_prefixes=[root, out], ssh_config_file=ssh+"ssh_config")
     same(cfg, dict(hosts={"loopback": expected}, state_dir=root+"/controller-state", controller_workspace_roots=[out],
-         hia_worker=dict(PINS, host="loopback", python_executable=py, working_directory=wd, state_root=root+"/worker-state",
+         hia_worker=dict(pins, host="loopback", python_executable=py, working_directory=wd, state_root=root+"/worker-state",
                          artifact_roots=[out+"/inputs"], timeout_seconds=120, memory_max_bytes=1073741824)))
     identity = e.json("private-local-ssh-identity.json")
     fields(identity, schema="hepta.runtime.private-local-ssh.v1", profile=PROFILE, ssh_target=target,
@@ -246,7 +246,9 @@ def without(row, *keys):
     return {k: v for k, v in row.items() if k not in keys}
 
 
-def snapshots(calls, roots):
+def snapshots(calls, roots, *, pins=PINS,
+              context_sha="5753175fcd09d2cd64c8762332fa5eabcd0afac63691ecb181edbee0499926d7",
+              verify_sha="15432cccd415c25f932cb924fa3b810f42c04ecd19210b3c0d08ad9327c3d4f1"):
     """Reconstruct the fixed manifest, imports, claim and three exact single-page reads."""
     same([x["tool"] for x in calls], TOOLS)
     a = [x["arguments"] for x in calls]
@@ -269,7 +271,7 @@ def snapshots(calls, roots):
 
     same(a[0], dict(section="manifest"))
     fields(r[0], catalog_sha256=CATALOG, next_cursor=None)
-    profile = artifact_profile(decode(page(1, r[0]["manifest"])), roots)
+    profile = artifact_profile(decode(page(1, r[0]["manifest"])), roots, pins=pins)
     for i, pin in {
         2: "1bf00a4cf28e6d5f73934ab3b449d1ae9a025538fd7a4dcf38d0d911a85e7f78",
         3: "8a7ea3fd70e710584ad0d585d91115f252077d59da418212ef60d3004eacb886",
@@ -281,8 +283,7 @@ def snapshots(calls, roots):
         need(fingerprint(without(a[i], "artifact_profile")) == pin and a[i]["artifact_profile"] == profile and r[i]["artifact"]["sha256"] == sha(raw))
         fields(r[i], byte_length=str(len(raw)), execution_authority_granted=False, content_admitted_as_program=False)
     ctx = r[5]["context"]
-    need(fingerprint(without(a[5], "workload", "objective", "budget")) ==
-         "5753175fcd09d2cd64c8762332fa5eabcd0afac63691ecb181edbee0499926d7")
+    need(fingerprint(without(a[5], "workload", "objective", "budget")) == context_sha)
     fields(a[5], workload=r[3]["artifact"], objective=r[4]["artifact"],
            budget=dict(cost_policy=r[2]["artifact"], max_candidates=128, max_model_tokens=0,
                        max_total_wall_ms=600000, max_native_wall_ms=10000, max_memory_bytes="536870912"))
@@ -294,8 +295,7 @@ def snapshots(calls, roots):
                         change=dict(kind="import", format="hia-asm.v2", source=r[i-1]["artifact"])))
         fields(r[i], core_admitted=True, behavior_equivalence_proved=False, adopted=False, base_program=None)
     base, candidate = r[7]["candidate"], r[9]["candidate"]
-    need(fingerprint(without(a[10], "context", "candidate", "base_program")) ==
-         "15432cccd415c25f932cb924fa3b810f42c04ecd19210b3c0d08ad9327c3d4f1")
+    need(fingerprint(without(a[10], "context", "candidate", "base_program")) == verify_sha)
     fields(a[10], context=ctx, base_program=base, candidate=candidate)
     fields(r[10], subject={"kind": "core"}, candidate=candidate, adopted=False)
     claim, equivalence = r[10]["checks"]
@@ -308,16 +308,17 @@ def snapshots(calls, roots):
     return dict(base=page(12, base), candidate=page(13, candidate), proof=proof)
 
 
-def terminal(status, job, nonce, length):
+def terminal(status, job, nonce, length, *, exit_code=0):
+    need(type(exit_code) is int and exit_code in (0, 2))
     both = lambda v: dict(stdout=v, stderr=v)
-    fields(status, job_id=job, launch_nonce=nonce, state="succeeded", exit_code=0,
+    fields(status, job_id=job, launch_nonce=nonce, state="succeeded" if exit_code == 0 else "failed", exit_code=exit_code,
            terminal_publication_protocol=1, terminal_publication_confirmed=True,
            output_complete=True, output_durable=True, automatic_retry=False, cancelled=False, timed_out=False,
            log_bytes=dict(stdout=dict(seen=length, stored=length), stderr=dict(seen=0, stored=0)), log_synced=both(True), log_truncated=both(False),
            log_errors=both(None), audit_recorded=True)
 
 
-def original(e, cfg, c, receipt, replay, index):
+def original(e, cfg, c, receipt, replay, index, *, pins=PINS):
     """Bind an original owner to a complete request, terminal and byte-preserving output."""
     job, nonce, tool, args = receipt["owner"], receipt["nonce"], c["tool"], c["arguments"]
     need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,191}", job) and re.fullmatch("[a-f0-9]{32}", nonce))
@@ -333,7 +334,7 @@ def original(e, cfg, c, receipt, replay, index):
     proc, capture = e.json(path+"request.json"), e.json(path+"capture.json")
     owner, status = capture["owner"], capture["status"]
     argv = ["-B", "-E", "-s", "-m", "hepta.hia_agent_worker", "--state-root", p["state_root"]]
-    for k, v in PINS.items():
+    for k, v in pins.items():
         argv.extend(["--expected-"+k.replace("_", "-"), v])
     argv.extend(["--artifact-root", p["artifact_roots"][0], "--request-json-stdin"])
     env = {"LC_ALL": "C.UTF-8", "HIA_TRANSPORT_ARGUMENTS_SHA256": fingerprint(args)}
@@ -351,7 +352,7 @@ def original(e, cfg, c, receipt, replay, index):
            system_jobctl=False, idempotency_key="hia-agent-"+fingerprint(identity),
            launch_state="launched", launch_error=None, args=argv, cwd=process["cwd"], executable=process["executable"])
     same(sorted(owner["env_keys"]), sorted(env))
-    worker = dict(PINS, schema="hia-agent-worker-report-v1", profile_sha256=body["profile_sha256"],
+    worker = dict(pins, schema="hia-agent-worker-report-v1", profile_sha256=body["profile_sha256"],
                   request_sha256=request, tool=tool, complete=True, response=c["response"])
     same(capture["worker"], worker)
     raw = e.read(path+job+".stdout", 512 << 10)
@@ -413,7 +414,7 @@ class Session:
         need(self.i == len(self.records))
 
 
-def transcript(e, d, originals):
+def transcript(e, d, originals, *, reviews=None):
     journal = e.read("calls.jsonl", 12 << 20)
     need(journal.endswith(b"\n"))
     events = iter(journal.splitlines())
@@ -442,7 +443,11 @@ def transcript(e, d, originals):
         same(decode(next(events)), dict(phase="owner_response", tool=tool, result=result))
         return unpack(result)
 
+    inventories = 0
+
     def inventory(session):
+        nonlocal inventories
+        inventories += 1
         result = owner(session, "process_list")
         need(result["inventory_complete"] is True and sorted(x["id"] for x in result["jobs"]) == sorted(jobs))
 
@@ -457,16 +462,22 @@ def transcript(e, d, originals):
                 stop = start+len(block)
                 fields(page[key], offset=start, next_offset=stop, size=len(data), eof=stop == len(data),
                        bytes_hex=block.hex())
+    if reviews is not None:
+        inventory(first)
+        reviews(first, owner, inventory, jobs, False)
+        inventory(first)
     first.done()
     inventory(second)
     second.hia(d)
-    for job, status in zip(jobs, d["replayed_terminals"], strict=True):
+    for job, status in zip(jobs[:len(originals)], d["replayed_terminals"], strict=True):
         same(owner(second, "process_status", job_id=job), status)
+    if reviews is not None:
+        reviews(second, owner, inventory, jobs, True)
     inventory(second)
     second.done()
     need(next(events, None) is None)
     return dict(mcp_requests=[first.i, second.i], journal_records=journal.count(b"\n"), original_jobs=len(jobs),
-                matching_replayed_responses=len(jobs), matching_terminals=len(jobs), complete_inventories=16)
+                matching_replayed_responses=len(originals), matching_terminals=len(jobs), complete_inventories=inventories)
 
 
 def solve(raw, expected_hash, answer):
@@ -592,13 +603,13 @@ def summarize(directory: Path, report_sha256=REPORT_SHA, runtime_sha256=BINARY_S
                              "local/behavior.json", "local/build.json", "local/recheck.json")})
 
 
-def artifact_profile(manifest, roots):
+def artifact_profile(manifest, roots, *, pins=PINS):
     """Reconstruct the authority-specific profile from the retained resolved artifact root."""
     body = dict(schema="hepta.hia.agent.artifact-profile.v1", inline_utf8_characters=65536,
                 max_path_bytes=8*1024**2, path_root_count=1, path_roots_sha256=fingerprint(roots),
                 symlink_capture=False, path_authority="administrator configured roots only")
     profile = dict(id="hia-artifact-v1", sha256=fingerprint(body))
-    fields(manifest, installation=PINS, catalog_sha256=CATALOG)
+    fields(manifest, installation=pins, catalog_sha256=CATALOG)
     same(manifest["profiles"]["artifact"], profile)
     need(manifest["profile_manifests"]["artifact"]["sha256"] == profile["sha256"])
     return profile
