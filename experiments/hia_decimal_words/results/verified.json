@@ -1,0 +1,192 @@
+{
+  "calls": 1374,
+  "corpus": {
+    "digits": 1488384,
+    "input_sha256": "ecd4d60b107958aeac0466a2753b3acacc83cb2a470e05f62251a736c7b1c041",
+    "invalid": 0,
+    "lengths": [
+      0,
+      124206,
+      117333,
+      53977,
+      27343,
+      8609,
+      4234,
+      5436,
+      1641,
+      1391,
+      12104,
+      447,
+      1129,
+      458,
+      416,
+      1725,
+      947,
+      1517,
+      979,
+      17220,
+      8158
+    ],
+    "max_rows": 3992,
+    "minus_adjacent": 9,
+    "nonempty": 404,
+    "rows": 389270,
+    "rows_crc32": "0c137a88",
+    "sha256": "0ac2a2f1ca85fa2549b4bf4ae3f217811c0e1c1a3340fb24fc0c5958d624ea6c",
+    "spans_crc32": "5c386788",
+    "value_fields": 389259
+  },
+  "generated_examples": 16982,
+  "guards": {
+    "hia_fast": 26,
+    "hia_stream": 26,
+    "hia_word": 26,
+    "host_stream": 26
+  },
+  "host": "9707d77958860e96fb0129c3d9e92f81fba4070b4dbf604a8ab82e521069c067",
+  "objects_sha256": "92b161890279043277dd71ed81ae48db0d1cd3b557ad94507641a7f65acfa5f7",
+  "official_arm": "008e2ff5028a163aa63d19866a4f60455cd8ef525c9891b4fc4337c547d43c49",
+  "plans": {
+    "hia_fast": {
+      "bytes": 1844,
+      "plan": {
+        "blocks": 21,
+        "changes": {
+          "direct_condition": 6,
+          "fallthrough": 8,
+          "inverted": 3,
+          "madd": 1,
+          "threaded": 8,
+          "unreachable": 7
+        },
+        "copies": {
+          "decimal_batch": 1,
+          "read_offset": 2,
+          "unsigned_decimal": 1,
+          "write_u32": 1,
+          "write_u64": 1
+        },
+        "core_sha256": "3a3f76840b27b170703381e0a199e4161852040d8611c809862d164ac158698d",
+        "entry": "decimal_batch",
+        "exit": 1276,
+        "guarded_sites": 4,
+        "registers": 17,
+        "root": 640,
+        "rules": {
+          "read_offset": {
+            "proof_sha256": "19f1fadf3111002f4e041d0e124491505df58ccc5cf3600edf4a114d06e4fdaf",
+            "size": 4,
+            "write": false
+          },
+          "write_u32": {
+            "proof_sha256": "8d0c578fe692d68e9d954263a27f2533c36ed7b526e2bbdf84116feea2fc4488",
+            "size": 4,
+            "write": true
+          },
+          "write_u64": {
+            "proof_sha256": "4eccfdd6c7c78ce11ff9fc9e5c7b98770e91d1b75b44165b8cb8c003e5468981",
+            "size": 8,
+            "write": true
+          }
+        },
+        "trap": 1304
+      },
+      "sha256": "ff3d0f4cbc7ab6925c4d42ffc656c2bb9872daba4b2f8c8eda4b75d1a38ed3b8",
+      "text_sha256": "c959324fb467196bd21fa56c6cab28146646f71088a1d4f95b6da538d236c302"
+    },
+    "hia_stream": {
+      "bytes": 1756,
+      "plan": {
+        "blocks": 21,
+        "changes": {
+          "direct_condition": 8,
+          "fallthrough": 10,
+          "inverted": 3,
+          "madd": 1,
+          "threaded": 9,
+          "unreachable": 9
+        },
+        "copies": {
+          "decimal_batch": 1,
+          "read_pair": 1,
+          "write_u32": 1,
+          "write_u64": 1
+        },
+        "core_sha256": "90734f90b3213796f56cbc6aa363e0ebad50e441e4b6ed86e31c44f31160465a",
+        "entry": "decimal_batch",
+        "exit": 1192,
+        "guarded_sites": 3,
+        "registers": 18,
+        "root": 640,
+        "rules": {
+          "read_pair": {
+            "proof_sha256": "999643514f8bfe855592da8c4341f00e4380d82f317cf0b71db8a5aea3b3f8e0",
+            "size": 8,
+            "write": false
+          },
+          "write_u32": {
+            "proof_sha256": "8d0c578fe692d68e9d954263a27f2533c36ed7b526e2bbdf84116feea2fc4488",
+            "size": 4,
+            "write": true
+          },
+          "write_u64": {
+            "proof_sha256": "4eccfdd6c7c78ce11ff9fc9e5c7b98770e91d1b75b44165b8cb8c003e5468981",
+            "size": 8,
+            "write": true
+          }
+        },
+        "trap": 1220
+      },
+      "sha256": "e824f29a758b995715a492d74899772a3775ac5198b67610414923e7862f5c25",
+      "text_sha256": "0285bfcaa39cd3d1aa229b1649df3b76a2e245d8a1d4f0101239b17ba51cb95f"
+    },
+    "hia_word": {
+      "bytes": 1728,
+      "plan": {
+        "blocks": 20,
+        "changes": {
+          "direct_condition": 5,
+          "fallthrough": 7,
+          "inverted": 4,
+          "madd": 1,
+          "threaded": 6,
+          "unreachable": 5
+        },
+        "copies": {
+          "ascii_digit": 1,
+          "decimal_batch": 1,
+          "read_offset": 2,
+          "unsigned_decimal": 1,
+          "write_u32": 1,
+          "write_u64": 1
+        },
+        "core_sha256": "fd24e29bca2bc8adacd27831b52f2cd0c0e6382c873136a266ce7e40931396a6",
+        "entry": "decimal_batch",
+        "exit": 1160,
+        "guarded_sites": 4,
+        "registers": 18,
+        "root": 640,
+        "rules": {
+          "read_offset": {
+            "proof_sha256": "19f1fadf3111002f4e041d0e124491505df58ccc5cf3600edf4a114d06e4fdaf",
+            "size": 4,
+            "write": false
+          },
+          "write_u32": {
+            "proof_sha256": "8d0c578fe692d68e9d954263a27f2533c36ed7b526e2bbdf84116feea2fc4488",
+            "size": 4,
+            "write": true
+          },
+          "write_u64": {
+            "proof_sha256": "4eccfdd6c7c78ce11ff9fc9e5c7b98770e91d1b75b44165b8cb8c003e5468981",
+            "size": 8,
+            "write": true
+          }
+        },
+        "trap": 1188
+      },
+      "sha256": "d6d4c1902298f70006b71e5a6445ed90ac86a0e8b7294590a6bf7bbf12e4ed2d",
+      "text_sha256": "53032d6c0a25f5787979b9417b405bdb05d099a467cb8f9f737dfa7b9609fbfe"
+    }
+  }
+}

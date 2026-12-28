@@ -1,0 +1,110 @@
+{
+  "abi": "arm64-v8a",
+  "api": 26,
+  "bundle_sha256": "92b161890279043277dd71ed81ae48db0d1cd3b557ad94507641a7f65acfa5f7",
+  "bytes": 29632,
+  "commands": [
+    [
+      "clang++",
+      "--target=aarch64-linux-android26",
+      "-O3",
+      "-march=armv8-a",
+      "-fPIE",
+      "-fno-lto",
+      "-std=c++17",
+      "-fno-exceptions",
+      "-fno-rtti",
+      "-c",
+      "controls.cc",
+      "-o",
+      "cpp.o"
+    ],
+    [
+      "clang",
+      "--target=aarch64-linux-android26",
+      "-O3",
+      "-march=armv8-a",
+      "-fPIE",
+      "-fno-lto",
+      "-std=c11",
+      "-c",
+      "runner.c",
+      "-o",
+      "main.o"
+    ],
+    [
+      "clang",
+      "--target=aarch64-linux-android26",
+      "-O3",
+      "-march=armv8-a",
+      "-fPIE",
+      "-fno-lto",
+      "-fuse-ld=lld",
+      "-pie",
+      "-Wl,-z,noexecstack,-z,max-page-size=16384,--icf=none",
+      "main.o",
+      "cpp.o",
+      "hia_decimal.o",
+      "hia_fast.o",
+      "hia_stream.o",
+      "hia_word.o",
+      "rust_decimal.o",
+      "-o",
+      "probe"
+    ]
+  ],
+  "compiler": "Android (13324770, +pgo, -bolt, +lto, -mlgo, based on r530567d) clang version 19.0.0 (https://android.googlesource.com/toolchain/llvm-project 97a699bf4812a18fb657c2779f5296a4ab2694d2)",
+  "core_sha256": "fd24e29bca2bc8adacd27831b52f2cd0c0e6382c873136a266ce7e40931396a6",
+  "device_execution": false,
+  "linked": {
+    "cpp_decimal": {
+      "bytes": 956,
+      "offset": 14968,
+      "sha256": "ac3c4e8b71001607db63ddf8e6189a3091358133171ad01feb9cc75bf4510d51"
+    },
+    "hia_decimal": {
+      "bytes": 480,
+      "offset": 16384,
+      "sha256": "01b4a6231009c8debefabc9430078705f52c42e18295f0e23fef2c867d8059ce"
+    },
+    "hia_fast": {
+      "bytes": 1844,
+      "offset": 16896,
+      "sha256": "c959324fb467196bd21fa56c6cab28146646f71088a1d4f95b6da538d236c302"
+    },
+    "hia_stream": {
+      "bytes": 1756,
+      "offset": 18752,
+      "sha256": "0285bfcaa39cd3d1aa229b1649df3b76a2e245d8a1d4f0101239b17ba51cb95f"
+    },
+    "hia_word": {
+      "bytes": 1728,
+      "offset": 20544,
+      "sha256": "53032d6c0a25f5787979b9417b405bdb05d099a467cb8f9f737dfa7b9609fbfe"
+    },
+    "rust_decimal": {
+      "bytes": 1020,
+      "offset": 22272,
+      "sha256": "a4e73f7eaa8fd4ebfce2dcda5caf9b4e1aa4e6df625c29a5820aaa53e0ba5763"
+    }
+  },
+  "minimum_load_alignment": 16384,
+  "ndk": [
+    "Pkg.Desc = Android NDK",
+    "Pkg.Revision = 28.1.13356709",
+    "Pkg.BaseRevision = 28.1.13356709",
+    "Pkg.ReleaseName = r28b"
+  ],
+  "negative_mutations": 5,
+  "sha256": "d13774d08a38b0c2fa36595ffa6485a835b69115449d3f46f9a6e75a384db819",
+  "source_sha256": "4f4c369bc3156e3266d1ad39747b77f0e48a5ecd90473d869d7444e45b93d1e3",
+  "sources": {
+    "controls.cc": "92418b1f77ab05caf21a980f3f6454b2a33c525892103814088eb5be845ab48e",
+    "decimal_batch.hia": "4f4c369bc3156e3266d1ad39747b77f0e48a5ecd90473d869d7444e45b93d1e3",
+    "revised.hia": "dc8381ef91ac3d8a9343bbc4ffcf64b59966f982ff170ab22480276982ac8839",
+    "runner.c": "859d455f3f3cc914397791bbcd7f941335e7e7eb10ff80d0e6cc822d60333b7c",
+    "rust_common.rs": "3188967b116feb6b57c39fd2ca58b53047c7ca6fed53a8fe3527ea4707eb1b4d",
+    "rust_decimal.rs": "2fec23834edae94f52b49021de203cbf70fbd4e00afc389821f17f5410a3e521",
+    "stream.hia": "e123bf4c485b6ca09df5e18bf68168660d0b9dde1795f03f6723d346e9db116b"
+  }
+}
