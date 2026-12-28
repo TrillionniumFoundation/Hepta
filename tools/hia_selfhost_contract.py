@@ -273,6 +273,7 @@ SOURCE_FILES = (
     'tools/build_hia_machine_object.py',
     'tools/generate_hia_machine_build.py',
     'examples/hia_bootstrap/machine_build.hepta',
+    'examples/hia_bootstrap/backend_build.hepta',
     'tools/hia_machine_native_build.py',
     'tests/test_hia_machine_build.py',
     'tools/qualify_hia_machine_object_callers.py',
