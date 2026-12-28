@@ -17,7 +17,7 @@ import sys
 import tempfile
 import unittest
 
-from hepta.hia_agent_assembly import assemble_program, render_assembly
+from hepta.hia_agent_assembly import HIAAssemblyRejected, assemble_program, render_assembly
 from hepta.hia_native_byte_runner import invoke_byte_program
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +38,7 @@ def constant_source(value, *, module="scalar_seed", function="answer", block="en
 def reference_tokens(source):
     """Independent bounded ASCII oracle, not called from any native component."""
     text = source.decode("ascii")
-    pattern = re.compile(r'[ \t\r\n]+|[A-Za-z_][A-Za-z_0-9.]*|[0-9]+|"(?:[ !#-\[\]-~]|\\["\\/bfnrt])*"|[(){}\[\],:=\->]')
+    pattern = re.compile(r'[ \t\r\n]+|[A-Za-z_][A-Za-z_0-9.]*|[0-9]+|"(?:[ !#-\[\]-~]|\\["\\/bfnrt])*"|[(){}\[\],:=\->*]')
     result, position = [], 0
     while position < len(text):
         match = pattern.match(text, position)
@@ -111,6 +111,32 @@ class BootstrapNativeTests(unittest.TestCase):
             result = self.invoke("lex_assembly", source, 128)
             self.assertEqual(result["core_status"], INVALID, source)
             self.assertEqual(result["arguments"][1], bytes([0xa5]) * 128)
+
+    def test_v2_entry_abbreviation_has_an_exact_punctuation_record(self):
+        for relative in ("benchmarks/hia_checked_plan/minimum.hepta",
+                         "examples/hia_ndu_root_coin/root_coin.hepta"):
+            with self.subTest(relative=relative):
+                raw = (ROOT / relative).read_bytes()
+                assemble_program(raw)
+                i = raw.index(b"(*)") + 1
+                expected = reference_tokens(raw)
+                self.assertIn((170, i, i + 1), expected)
+                size = 12 * len(expected)
+                result = self.invoke("lex_assembly", raw, size)
+                self.assertEqual(result["core_status"], len(expected))
+                self.assertEqual(list(struct.iter_unpack("<III", result["arguments"][1])), expected)
+                short = self.invoke("lex_assembly", raw, size - 1)
+                self.assertEqual(short["core_status"], NO_SPACE)
+                self.assertEqual(short["arguments"][1], b"\xa5" * (size - 1))
+                invalid = self.invoke("lex_assembly", raw + b"!", size)
+                self.assertEqual(invalid["core_status"], INVALID)
+                self.assertEqual(invalid["arguments"][1], b"\xa5" * size)
+                # Punctuation alone cannot extend either compiler's grammar.
+                with self.assertRaises(HIAAssemblyRejected):
+                    assemble_program(raw.replace(b"hia-asm.v2", b"hia-asm.v1"))
+                finite = self.invoke("compile_constant", raw, 11)
+                self.assertEqual(finite["core_status"], INVALID)
+                self.assertEqual(finite["arguments"][1], b"\xa5" * 11)
 
     def test_lexer_capacity_rejection_has_no_partial_output(self):
         source = b"alpha beta"

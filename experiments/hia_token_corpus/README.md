@@ -133,3 +133,22 @@ python3 -I -B "$bench/run.py" --output "$out/fresh"
   linked functions using GNU nm and objdump. For a different toolchain
   use a fresh measurement directory. Replay does not attest historical
   clock readings.
+
+## Follow-up on the two rejected files
+
+[check_star.py](check_star.py) rebuilds the counter from the revised
+bootstrap source and replays the same 411 historical inputs by Git path
+and digest. It links with GNU ld and libc for the native trap handler.
+[The replay](results/star.json) counted 64 and 72 tokens on the two
+additional files. All 409 previous counts stayed equal. The new total was
+16,664,705 tokens. Of 1,301 controls, exactly three changed their result,
+the strings `*`, `a*` and `1*`. The separate native byte tests exercise
+the real output records, rejection without partial output, and the boundary
+between lexical acceptance and admission. The timing baseline and its
+original lexer remain frozen.
+
+```sh
+python3 -I -B experiments/hia_token_corpus/check_star.py > "$out/star.json"
+cmp "$out/star.json" experiments/hia_token_corpus/results/star.json
+python3 -B -m unittest tests.test_hia_bootstrap_components
+```

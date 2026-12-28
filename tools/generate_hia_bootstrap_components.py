@@ -385,7 +385,7 @@ def component_document():
         ascii_predicate("ascii_name_continue", ranges=((65, 90), (97, 122), (48, 57)), singles=(95, 46)),
         ascii_predicate("ascii_ident_continue", ranges=((65, 90), (97, 122), (48, 57)), singles=(95,)),
         ascii_predicate("ascii_digit", ranges=((48, 57),)),
-        ascii_predicate("ascii_punct", singles=tuple(map(ord, "(){}[],:=->"))),
+        ascii_predicate("ascii_punct", singles=tuple(map(ord, "(){}[],:=->*"))),
         ascii_predicate("ascii_escape", singles=tuple(map(ord, '\\"/bfnrt'))),
         token_scanner(), byte_writer(32), byte_writer(64), token_count(), lexer(),
         identifier_check(), span_equal(), gap_lines(), unsigned_decimal(),

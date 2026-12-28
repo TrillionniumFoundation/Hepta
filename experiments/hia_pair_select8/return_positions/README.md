@@ -139,7 +139,16 @@ python3 -I -B experiments/hia_pair_select8/return_positions/worker.py
 
 The [new installation](worker-pair.json) uses the same catalog and backend
 as the preceding coverage run. The Worker pin changed after adding the
-pair8 build and recheck commands. The current driver ran twice in a checkout
+pair8 build and recheck commands. The [83d2284 driver](https://github.com/TrillionniumFoundation/Hepta/blob/b8347d6cd6bffb768e93e4073341d243301156d7/experiments/hia_pair_select8/return_positions/worker.py) ran twice in a checkout
 of 83d2284 with identical reports. Each run launched 27 Worker processes.
 The new CLI commands have their own tests. This replay exercises ordinary
 Worker behavior and does not select the specialized emitter through MCP.
+
+## Bootstrap punctuation revision
+
+The current driver pins the installation after updating the bootstrap
+punctuation generator and exercising the actual shared seed in three
+native frontend suites. Two runs reproduced [worker-lexer.json](worker-lexer.json).
+Compared with the pair8 run only the driver and Worker pins changed.
+All 27 tool results and the observed program, solver and candidate evidence
+were unchanged.

@@ -39,7 +39,7 @@ class AssemblyCoreNativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(root)
             compiler, _ = compile_stage(root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         image, _ = compile_stage(root, 'assembly-core', compiler, SOURCE_PATH.read_bytes())
         raw = image.read_bytes()
         cls.compiler, cls.image = compiler, raw

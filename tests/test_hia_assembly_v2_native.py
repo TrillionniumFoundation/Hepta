@@ -52,7 +52,7 @@ class AssemblyV2NativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(cls.root)
             cls.compiler, _ = compile_stage(cls.root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         cls.frontend, cls.receipt = compile_stage(
             cls.root, 'assembly-frontend', cls.compiler, SOURCE_PATH.read_bytes())
         cls.serial = 0

@@ -41,7 +41,7 @@ class AssemblyRendererNativeTests(unittest.TestCase):
         else:
             seed, _ = build_seed(cls.root)
             cls.compiler, _ = compile_stage(cls.root, 'B1', seed,
-                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='shared')
+                (ROOT/'examples/hia_bootstrap/selfhost.hepta').read_bytes(), image_format='seed-shared')
         image, cls.receipt = compile_stage(cls.root, 'renderer', cls.compiler, SOURCE.read_bytes())
         cls.image = image.read_bytes()
         cls.renderer = NativeAssemblyRenderer(cls.image, sha256(cls.image).hexdigest())

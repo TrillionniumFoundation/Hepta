@@ -138,7 +138,10 @@ block entry(ch:u8)
   ascii_punct_v32:u8 = const() {"value":62}
   ascii_punct_v33:bool = compare.eq(ch,ascii_punct_v32)
   ascii_punct_v34:bool = bool.or(ascii_punct_v31,ascii_punct_v33)
-  ret(ascii_punct_v34)
+  ascii_punct_v35:u8 = const() {"value":42}
+  ascii_punct_v36:bool = compare.eq(ch,ascii_punct_v35)
+  ascii_punct_v37:bool = bool.or(ascii_punct_v34,ascii_punct_v36)
+  ret(ascii_punct_v37)
 end
 fn ascii_escape(ch:u8) -> (bool) effects() entry(entry)
 block entry(ch:u8)

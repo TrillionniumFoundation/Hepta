@@ -114,6 +114,12 @@ punctuation, quoted ASCII strings and the JSON short escapes. It rejects invalid
 bytes, unterminated strings and unsupported escapes. This finite lexer excludes
 Unicode strings and `\u` escapes; it is not the full general HIA attribute parser.
 
+The punctuation set includes `*` (kind 170) to tokenize the v2 abbreviation
+`block entry(*)`. The assembler checks the version and named entry. This
+scanner does not expand the abbreviation. Its finite constant compiler still
+accepts only the v1 shape below. A hash outside strings still fails this
+scanner. Use the v2 authoring frontend to handle comments.
+
 A successful Core result is the token count. Each output record contains three
 little-endian `u32` values: token kind, source start and exclusive source end.
 Kinds are 1 for identifiers, 2 for decimals, 3 for strings, and `128 + ASCII`
