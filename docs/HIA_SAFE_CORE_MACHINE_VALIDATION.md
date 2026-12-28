@@ -214,9 +214,12 @@ that build and image in the `native_artifact` subject, set `base_program` to
 export name and extent as well as the exact supplied bytes. Its property
 includes the final caller bytes on both return and abort.
 
-The v3 limits still exclude loops, multiple functions, multiple ranges and
-owned memory. Object-only builds and explicit machine plans are outside this
-projection. A valid proof can satisfy the exact artifact's required lowering
+The single-range configuration continues to reject multiple ranges. Select
+`validation_borrowed_ranges` explicitly for the separate
+[two- or three-range proof](HIA_SAFE_CORE_WORD_MEMORY_V3.md#two-or-three-borrowed-ranges).
+The two projections share the same one-function and six-ABI-word limits and
+exclude loops, calls, owned memory, object-only builds and explicit machine
+plans. A valid proof can satisfy the exact artifact's required lowering
 claim. The existing workload, equivalence, resource and conditional adoption
 gates still apply.
 
@@ -235,6 +238,7 @@ The integration regressions run with:
 python -B -m unittest tests.test_hia_agent_native_machine_validation -v
 python -B -m unittest tests.test_hia_agent_native_proof_contract -v
 python -B -m unittest tests.test_hia_agent_buffer_lifecycle.BorrowedWordProofTests -v
+python -B -m unittest tests.test_hia_agent_buffer_lifecycle.BorrowedRangesProofTests -v
 ```
 
 ## Trust and caller assumptions

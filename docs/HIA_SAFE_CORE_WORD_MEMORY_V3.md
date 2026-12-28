@@ -58,6 +58,36 @@ has status `smt_validated_not_executed`. The paired build command accepts the
 same explicit profile version; it emits and links bytes for verification.
 Neither command changes Agent capability selection or existing defaults.
 
+## Two or three borrowed ranges
+
+The supplied-byte API exposes a separate projection. Pass both
+`profile_version=3` and `artifact_layout=MULTI_WORD_LAYOUT` to
+`validate_safe_core_artifact`, with the same single frozen export and maximum
+extent as the canonical shared build. Its artifact profile is
+`hia.safe-core.unsigned-acyclic-borrowed-ranges-word64.supplied-elf.x86_64.v1`.
+Selecting v3 alone keeps the original one-range limit. Agent callers select
+the separately issued `validation_borrowed_ranges` reference. The existing
+CLI and loaded single-range profile retain their original selection rules.
+
+The primitive v9 function must have two or three readbuf or mutbuf parameters,
+at least one covered word operation and a u32 result. Each range uses two
+SysV argument words, leaving room for at most two scalar words with two
+ranges and none with three. Only one acyclic function is admitted. The same
+five solver obligations apply. One byte array represents all caller memory.
+
+For every argument in order the reference first checks the frozen extent,
+nonempty null pointer and unsigned address wrap, returning packed statuses
+1, 2 and 3 respectively. Only after all ranges pass does it check each pair.
+Read-only ranges may coincide or partially overlap. Empty intervals and
+adjacent intervals do not conflict. Any nonempty overlap involving mutable
+memory returns packed status 4 before Core. The model checks the full RAX
+value and forbids foreign memory access on all rejected inputs. Each machine
+access must fit one interval with the required permission, including all
+eight bytes of a word. Adjacent intervals cannot combine to admit a wider
+access. Numeric validity and pairwise separation are verified in the model.
+The caller remains responsible for live initialized memory disjoint from
+the active stack and exclusive mutable access on admitted calls.
+
 ## Regression and adversarial controls
 
 `tests.test_hia_safe_core_word_memory` checks supplied ELF data without

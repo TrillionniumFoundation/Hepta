@@ -61,6 +61,19 @@ WORD_DOMAIN = (
     "bounds, SysV preservation and termination under the stated model assumptions."
 )
 
+MULTI_WORD_SERVICE_PROFILE = "hia.agent.safe-core.borrowed-word-ranges-supplied-elf.x86_64.v1"
+MULTI_WORD_PROPERTY = (
+    "For the exact retained single-function v9 shared ELF with two or three borrowed ranges, "
+    "the independent models establish the packed ABI status, return/abort and final caller bytes, "
+    "per-range access permissions and bounds, SysV preservation and termination. Rejected ABI "
+    "inputs grant no foreign byte access. The caller supplies live initialized storage on admission."
+)
+MULTI_WORD_DOMAIN = (
+    MULTI_WORD_SERVICE_PROFILE + ": one primitive acyclic v9 function, two or three borrowed ranges, "
+    "a u32 result and a word access. Read-only overlap is allowed. Nonempty mutable overlap "
+    "is rejected by the modeled ABI. No caller liveness or general compiler proof."
+)
+
 _CHECKERS = {
     "core_admission": "hepta.hia_program.verify_program",
     "canonical_core_identity": "hepta.hia_agent_service.HIAAgentService._behavior_equivalence",
@@ -108,11 +121,17 @@ def _safe_core_method(status, subject, evidence):
     """Consume the independent checker's exact identity and ordered obligations."""
     from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROFILE_V3, ARTIFACT_PROPERTY,
         ARTIFACT_OBLIGATIONS, SCHEMA, CLAIMS, WORD_MEMORY_CLAIMS, ASSUMPTIONS, LIMITS,
-        UNPROVED_OBLIGATIONS, _checker_source_identity, _solver_identity)
+        MULTI_WORD_ARTIFACT_PROFILE, MULTI_WORD_LAYOUT, MULTI_WORD_ASSUMPTIONS,
+        MULTI_WORD_LIMITS, MULTI_WORD_CLAIMS, UNPROVED_OBLIGATIONS, _checker_source_identity, _solver_identity)
     method = evidence.get("method")
-    word = evidence.get("service_profile") == WORD_SERVICE_PROFILE
-    artifact_profile = ARTIFACT_PROFILE_V3 if word else ARTIFACT_PROFILE
-    service_profile = WORD_SERVICE_PROFILE if word else SAFE_CORE_SERVICE_PROFILE
+    multi_word = evidence.get("service_profile") == MULTI_WORD_SERVICE_PROFILE
+    word = multi_word or evidence.get("service_profile") == WORD_SERVICE_PROFILE
+    artifact_profile = (MULTI_WORD_ARTIFACT_PROFILE if multi_word else
+                        ARTIFACT_PROFILE_V3 if word else ARTIFACT_PROFILE)
+    service_profile = (MULTI_WORD_SERVICE_PROFILE if multi_word else
+                       WORD_SERVICE_PROFILE if word else SAFE_CORE_SERVICE_PROFILE)
+    limits = MULTI_WORD_LIMITS if multi_word else LIMITS
+    assumptions = MULTI_WORD_ASSUMPTIONS if multi_word else ASSUMPTIONS
     _require(method == SAFE_CORE_METHOD and evidence.get("outcome") == status
              and evidence.get("profile") == artifact_profile
              and evidence.get("service_profile") == service_profile,
@@ -153,6 +172,8 @@ def _safe_core_method(status, subject, evidence):
     raw_subject = {"core_sha256": subject["candidate_core_sha256"], "input_sha256": binding.get("input_sha256"),
         "object_sha256": binding["object_sha256"], "final_image_sha256": binding["final_image_sha256"],
         "entry_symbol": entry, "foreign_buffer_exports": exports}
+    if multi_word:
+        raw_subject["artifact_layout"] = MULTI_WORD_LAYOUT
     solver = evidence.get("solver")
     try:
         import importlib
@@ -173,7 +194,7 @@ def _safe_core_method(status, subject, evidence):
              and validation.get("function") == entry and validation.get("foreign_buffer_exports") == exports
              and validation.get("backend_implementation_sha256") is None
              and validation.get("source_identity") == identity and validation.get("checker") == checker
-             and validation.get("assumptions") == ASSUMPTIONS and validation.get("limits") == LIMITS
+             and validation.get("assumptions") == assumptions and validation.get("limits") == limits
              and validation.get("unproved_obligations") == UNPROVED_OBLIGATIONS,
              "raw machine checker scope or exact input identity differs")
     image = validation.get("image_binding")
@@ -190,7 +211,7 @@ def _safe_core_method(status, subject, evidence):
                  and row.get("query_file") == f"{index:02d}-{row['name']}.smt2"
                  for index, row in enumerate(rows)), "machine proof lacks exact retained query identities")
     if status == "proved":
-        claims = {**CLAIMS, **WORD_MEMORY_CLAIMS} if word else CLAIMS
+        claims = {**CLAIMS, **(MULTI_WORD_CLAIMS if multi_word else WORD_MEMORY_CLAIMS)} if word else CLAIMS
         _require(evidence.get("deadline_met") is True and "counterexample" not in evidence
                  and validation.get("ok") is True and validation.get("complete") is True
                  and validation.get("status") == "smt_validated"
@@ -469,18 +490,22 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
         assumptions.append(_item("same_implementation_rederivation", "The retained Core/plan is rechecked and emitted with the same identified lowering, encoder and linkage implementation; matching bytes can preserve a common implementation defect."))
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
     borrowed_word = method == SAFE_CORE_METHOD and evidence.get("service_profile") == WORD_SERVICE_PROFILE
-    _require(borrowed_word == (profile.get("id") == "hia-validation_borrowed_word-v1"),
+    multi_word = method == SAFE_CORE_METHOD and evidence.get("service_profile") == MULTI_WORD_SERVICE_PROFILE
+    _require(borrowed_word == (profile.get("id") == "hia-validation_borrowed_word-v1")
+             and multi_word == (profile.get("id") == "hia-validation_borrowed_ranges-v1"),
              "borrowed word proof requires its own explicit validation profile")
     if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD}:
-        from .hia_safe_core import ASSUMPTIONS
+        from .hia_safe_core import ASSUMPTIONS, MULTI_WORD_ASSUMPTIONS
         expected_domain = (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else
-                           WORD_DOMAIN if borrowed_word else SAFE_CORE_DOMAIN)
+                           MULTI_WORD_DOMAIN if multi_word else WORD_DOMAIN if borrowed_word else SAFE_CORE_DOMAIN)
         _require(domain == expected_domain,
                  "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
-                           for index, statement in enumerate(ASSUMPTIONS))
+                           for index, statement in enumerate(MULTI_WORD_ASSUMPTIONS if multi_word else ASSUMPTIONS))
         if method == SCALAR_CALL_METHOD:
             assumptions.append(_item("agent_scalar_call_projection", "This explicitly selected profile proves only the complete exported invocation of two to four reachable straight-line unsigned scalar functions, an acyclic call graph and an empty foreign manifest. It establishes no independent external callee ABI contract, resource or loop theorem. Other claims and the default single-function profile remain separate."))
+        elif multi_word:
+            assumptions.append(_item("agent_borrowed_ranges_projection", "The canonical single-function v9 shared image uses two or three ranges and one frozen export. The ABI checks numeric errors in parameter order then rejects nonempty overlaps involving mutable memory. Read-only overlaps share one caller array. No owner, loop, arbitrary mapping or execution guarantee."))
         elif borrowed_word:
             assumptions.append(_item("agent_borrowed_word_projection", "One supplied canonical v9 shared image, one acyclic function with one readbuf or mutbuf, a frozen extent and u32 result. The caller supplies live initialized storage, exclusive for mutable access. Multiple ranges, owners, loops and foreign pointer liveness are outside scope."))
         else:
@@ -542,7 +567,8 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     return {
         "schema": PROOF_SCHEMA, "claim": claim, "status": status, "domain": domain,
         "subject": deepcopy(subject),
-        "property": {"id": claim, "statement": WORD_PROPERTY if borrowed_word else _PROPERTIES[method]},
+        "property": {"id": claim, "statement": (MULTI_WORD_PROPERTY if multi_word else
+                                                 WORD_PROPERTY if borrowed_word else _PROPERTIES[method])},
         "profile": deepcopy(profile), "validator": deepcopy(profile),
         "assumptions": assumptions,
         "checker": {
@@ -585,6 +611,11 @@ def proof_contract_description():
             "producer_reemission_used": False, "whole_language_refinement": False},
         "explicit_borrowed_word_native_refinement": {"method": SAFE_CORE_METHOD,
             "profile": WORD_SERVICE_PROFILE, "domain": WORD_DOMAIN,
+            "explicit_validation_profile_required": True, "retained_object_required": True,
+            "producer_reemission_used": False, "whole_language_refinement": False,
+            "proof_grants_execution_or_adoption": False},
+        "explicit_borrowed_ranges_native_refinement": {"method": SAFE_CORE_METHOD,
+            "profile": MULTI_WORD_SERVICE_PROFILE, "domain": MULTI_WORD_DOMAIN,
             "explicit_validation_profile_required": True, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False,
             "proof_grants_execution_or_adoption": False},

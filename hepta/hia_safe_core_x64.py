@@ -223,7 +223,7 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, borrowed_ranges=(), ranges_admitted=None):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
@@ -239,6 +239,11 @@ class Executor:
                 require(target in self.code and self.code[pc].args == (target,),
                         "call target is not an admitted function boundary")
         self.loan = loan
+        self.borrowed_ranges = borrowed_ranges
+        self.ranges_admitted = ranges_admitted
+        if borrowed_ranges:
+            require(word_memory_forms and loan is None and len(borrowed_ranges) in (2, 3)
+                    and self.z.is_bool(ranges_admitted), "explicit word ranges need a complete ABI guard")
         self.words = words
         self.initial = {i: self.z.BitVec("native_register_" + str(i), 64, ctx=self.ctx) for i in range(16)}
         self.sp = self.z.BitVec("initial_rsp", 64, ctx=self.ctx)
@@ -300,22 +305,28 @@ class Executor:
                 result.append(state.stack.get(at, self.unknown_stack[at]))
             return self.z.Concat(*reversed(result)) if size > 1 else result[0]
         sizes = (1, 8) if self.word_memory_forms else (1,)
-        if self.loan is None or size not in sizes or (write and self.loan[2] != "mutbuf"):
+        ranges = self.borrowed_ranges or (() if self.loan is None else (self.loan,))
+        permitted = []
+        for pointer, length, typ in ranges:
+            if size not in sizes or write and typ != "mutbuf":
+                continue
+            if self.word_memory_forms:
+                end = pointer + length
+                # A single permitted range must cover every byte. Adjacent
+                # ranges cannot jointly authorize a crossing word access.
+                permitted.append(self.z.And(self.z.UGE(length, size), self.z.UGE(end, pointer),
+                    self.z.UGE(address, pointer), self.z.ULE(address, end),
+                    self.z.UGE(end - address, size)))
+            else:
+                permitted.append(self.z.And(length != 0, self.z.UGE(address, pointer),
+                                            self.z.ULT(address, pointer + length)))
+        if not permitted:
             self.faults.append(state.path)
             state.path = self.z.BoolVal(False, ctx=self.ctx)
             return self.z.BitVecVal(0, size * 8, ctx=self.ctx)
-        pointer, length, typ = self.loan
-        if self.word_memory_forms:
-            end = pointer + length
-            # Check the complete interval without address + size wrapping.
-            # Every byte must be below the nonwrapping exclusive endpoint;
-            # no alignment premise is needed for the admitted x86 MOV form.
-            allowed = self.z.And(self.z.UGE(length, size), self.z.UGE(end, pointer),
-                                 self.z.UGE(address, pointer), self.z.ULE(address, end),
-                                 self.z.UGE(end - address, size))
-        else:
-            allowed = self.z.And(length != 0, self.z.UGE(address, pointer),
-                                 self.z.ULT(address, pointer + length))
+        allowed = permitted[0] if len(permitted) == 1 else self.z.Or(*permitted)
+        if self.borrowed_ranges:
+            allowed = self.z.And(self.ranges_admitted, allowed)
         self.faults.append(self.z.And(state.path, self.z.Not(allowed)))
         state.path = self.z.simplify(self.z.And(state.path, allowed))
         if write:

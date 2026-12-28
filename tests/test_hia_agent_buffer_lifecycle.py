@@ -390,5 +390,101 @@ class BorrowedWordProofTests(AgentToolCase):
         self.assertEqual(self.client.result("hia_verify", self.request)["checks"][0]["status"], "unsupported")
 
 
+@unittest.skipUnless(NATIVE and importlib.util.find_spec("z3"), "Linux x86-64, GNU ld and pinned Z3 required")
+class BorrowedRangesProofTests(AgentToolCase):
+    def prepare_ranges(self, *, three=False):
+        from tests.test_hia_safe_core_word_memory import ranges_document
+
+        kinds = ["readbuf", "mutbuf"] + (["mutbuf"] if three else [])
+        source = {"bytes_hex": "0102030405060708"}
+        output = {"bytes_hex": "0000000000000000"}
+        self.inputs = [source, output] + ([{"bytes_hex": "1111111111111111"}] if three else [0, 0])
+        short = [source, {"bytes_hex": "dd" * 7}, *self.inputs[2:]]
+        cases = [{"function": "ranges", "arguments": self.inputs, "expected": {"status": "returned", "values": [0]}},
+                 {"function": "ranges", "arguments": short, "expected": {"status": "trapped"}}]
+        self.session.freeze(workload(cases, function="ranges", extent=32),
+            objective={"schema": "hepta.hia.agent.objective.v1", "metric": "artifact_bytes",
+                       "required_claims": ["core_admission", "encoding_check", "lowering_refinement"],
+                       "allow_unchanged": True, "min_improvement_ratio": 0})
+        candidate = self.session.import_program(ranges_document(kinds))
+        admission = self.session.verify(candidate)["verification_receipt"]
+        self.build = self.session.emit(candidate, receipts=[admission])
+        encoding = self.session.encoding(candidate, self.build)
+        self.assertEqual(encoding["checks"][0]["status"], "proved")
+        self.receipts = [admission, encoding["verification_receipt"]]
+        self.request = self.session.arguments(candidate=candidate, base_program=None,
+            validation_profile=self.session.profiles["validation_borrowed_ranges"],
+            claims=["lowering_refinement"], subject={"kind": "native_artifact",
+                "backend_profile": self.session.backend, "native_artifact": self.build["native_artifact"],
+                "build_receipt": self.build["build_receipt"]})
+
+    def test_three_ranges_proof_flows_through_evaluation_and_lease(self):
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, MULTI_WORD_ARTIFACT_PROFILE
+
+        self.prepare_ranges(three=True)
+        for name in ("validation", "validation_borrowed_word"):
+            old = dict(self.request, validation_profile=self.session.profiles[name],
+                       request_key=self.session.key("other-profile"))
+            self.assertEqual(self.client.result("hia_verify", old)["checks"][0]["status"], "unsupported")
+        with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("re-emitted")), \
+             patch("hepta.hia_program_native.compile_program_machine", side_effect=AssertionError("relinked")):
+            proof = self.client.result("hia_verify", self.request)
+            self.assertEqual(self.client.result("hia_verify", self.request), proof)
+        check = proof["checks"][0]
+        self.assertEqual(check["status"], "proved")
+        self.assertFalse(check["execution_authority_granted"])
+        evidence = self.session.read_json(check["evidence_artifact"])
+        self.assertEqual(evidence["profile"], MULTI_WORD_ARTIFACT_PROFILE)
+        report = evidence["validation"]
+        self.assertTrue(report["claims"]["foreign_access_on_rejected_arguments_excluded"])
+        self.assertEqual(tuple((row["name"], row["result"]) for row in report["obligations"]),
+                         ARTIFACT_OBLIGATIONS)
+        receipts = self.receipts + [proof["verification_receipt"]]
+        evaluated = self.session.evaluate(self.build, self.build, receipts=receipts)
+        self.assertTrue(evaluated["planned_workload_complete"])
+        success, trap = self.session.read_json(evaluated["measurements"])["observations"]
+        expected = bytes.fromhex("1916171415121310")
+        for name in ("baseline_vm", "candidate_vm", "baseline_native", "candidate_native"):
+            self.assertEqual(success[name]["buffers"][1], buffer_observation(1, "mutbuf", expected))
+            self.assertEqual(trap[name]["buffers"][1], buffer_observation(1, "mutbuf", b"\xdd" * 7))
+        self.client.result("hia_adopt", self.session.arguments(target_slot="word-ranges",
+            expected_current={"generation": "0", "epoch": "0"}, candidate_artifact=self.build["native_artifact"],
+            evaluation_receipt=evaluated["evaluation_receipt"], verification_receipts=receipts))
+        lease = self.service.acquire_slot("word-ranges")
+        try:
+            result = self.service.invoke_lease(lease, "ranges", self.inputs)
+            self.assertEqual(result["values"], [0])
+            self.assertEqual(self.session.read(result["buffers"][1]["artifact"]), expected)
+        finally:
+            self.service.release_slot(lease)
+
+    def test_two_ranges_cannot_lose_alias_claim_or_change_projection(self):
+        self.prepare_ranges()
+        proof = self.client.result("hia_verify", self.request)
+        self.assertEqual(proof["checks"][0]["status"], "proved")
+        for edit in ("alias", "layout", "projection", "assumptions", "range_count"):
+            with self.subTest(edit=edit):
+                record = self.session.read_json(proof["verification_receipt"])
+                check = record["checks"][0]
+                evidence = self.session.read_json(check["evidence_artifact"])
+                raw = evidence["validation"]
+                if edit == "alias":
+                    del raw["claims"]["ordered_range_guards_and_mutable_alias_status_checked"]
+                elif edit == "layout":
+                    del raw["subject"]["artifact_layout"]
+                elif edit == "projection":
+                    record["validation_profile"] = self.session.profiles["validation_borrowed_word"]
+                elif edit == "assumptions":
+                    raw["assumptions"][1] = "Disjoint ranges assumed."
+                else:
+                    raw["limits"]["borrowed_ranges"] = 4
+                check["evidence_artifact"] = self.service.store.json(evidence, "verification-evidence")
+                ref = self.service.store.json(record, "verification-receipt")
+                rejected = self.reject("hia_evaluate", self.session.arguments(
+                    baseline_artifact=self.build["native_artifact"], candidate_artifact=self.build["native_artifact"],
+                    build_receipt=self.build["build_receipt"], verification_receipts=self.receipts + [ref]))
+                self.assertEqual(rejected["error"]["code"], "E_HIA_PROOF_SCOPE")
+
+
 if __name__ == "__main__":
     unittest.main()

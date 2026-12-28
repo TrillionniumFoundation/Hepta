@@ -42,6 +42,10 @@ PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v2"
 ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v2"
 PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
 ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
+# A separate projection of v3 word instructions on the same supplied ELF
+# layout. Selecting v3 alone retains the single-range ABI and proof scope.
+MULTI_WORD_LAYOUT = "hia.borrowed-word-ranges.elf.v1"
+MULTI_WORD_ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-borrowed-ranges-word64.supplied-elf.x86_64.v1"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
@@ -79,6 +83,7 @@ LIMITS = {
     "stack_bytes": 16384, "machine_steps_across_paths": 65536, "machine_paths": 4096,
     "core_paths": 1024,
 }
+MULTI_WORD_LIMITS = {**LIMITS, "minimum_borrowed_ranges": 2, "borrowed_ranges": 3}
 SCALAR_CALL_LIMITS = {**LIMITS, "functions": 4, "blocks": 4, "operations": 64,
                       "borrowed_ranges": 0, "source_call_sites": 32,
                       "expanded_operations": 256, "expanded_calls": 128}
@@ -104,6 +109,13 @@ WORD_MEMORY_CLAIMS = {
     "v9_owned_word_memory_proved": False,
     "selfhost_word_memory_lowering_proved": False,
 }
+MULTI_WORD_CLAIMS = {
+    **WORD_MEMORY_CLAIMS,
+    "ordered_range_guards_and_mutable_alias_status_checked": True,
+    "read_only_overlap_uses_one_caller_byte_array": True,
+    "access_must_fit_one_permitted_range": True,
+    "foreign_access_on_rejected_arguments_excluded": True,
+}
 ASSUMPTIONS = [
     "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
     "For ABI-admitted nonempty borrowed ranges the caller supplies a live initialized allocation disjoint from the active stack; mutable ranges are exclusive for the synchronous call.",
@@ -111,6 +123,12 @@ ASSUMPTIONS = [
     "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
     "Native traps are observed as nonreturning abort, with preceding caller-memory effects retained; distinct HIA trap codes are not promised by the existing native ABI.",
     "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made.",
+]
+
+MULTI_WORD_ASSUMPTIONS = [
+    ASSUMPTIONS[0],
+    "For an ABI-admitted call, nonempty ranges name live initialized storage disjoint from the active stack. Mutable ranges are exclusive for the synchronous call. Read-only ranges may overlap.",
+    *ASSUMPTIONS[2:],
 ]
 
 UNPROVED_OBLIGATIONS = [
@@ -179,7 +197,7 @@ def _profile_configuration(profile_version):
             3: (PROFILE_V3, ARTIFACT_PROFILE_V3, WIDTHS_V2)}[profile_version]
 
 
-def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1):
+def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1, multi_word=False):
     _, _, widths = _profile_configuration(profile_version)
     require(checked.structured_bytes is None, "an explicit primitive Core is required")
     document = checked.as_dict()
@@ -196,8 +214,16 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
             "exactly one scalar entry/return is required")
     require(set(fn["effects"]) <= {"read", "write", "trap"}, "unreviewed resource effects")
     loan_count = sum(p["type"] in LOANS for p in fn["params"])
-    require(loan_count <= 1 and sum(2 if p["type"] in LOANS else 1 for p in fn["params"]) <= 6,
-            "one borrowed range and at most six ABI argument words are admitted")
+    if multi_word:
+        require(multi_word is True and profile_version == 3 and image is None
+                and 2 <= loan_count <= 3, "borrowed word ranges require two or three v9 ranges")
+        require("exports" not in document, "a nominal export cannot acquire a borrowed ABI")
+        require(any(op["op"] in WORD_MEMORY for block in fn["blocks"] for op in block["ops"]),
+                "borrowed word ranges require an explicit v9 word access")
+    else:
+        require(loan_count <= 1, "one borrowed range is admitted")
+    require(sum(2 if p["type"] in LOANS else 1 for p in fn["params"]) <= 6,
+            "at most six ABI argument words are admitted")
     if loan_count:
         require(type(foreign_buffer_exports) is tuple and len(foreign_buffer_exports) == 1 and
                 type(foreign_buffer_exports[0]) is tuple and len(foreign_buffer_exports[0]) == 2 and
@@ -454,7 +480,8 @@ class _Theory:
         self.started = time.monotonic()
         self.deadline = self.started + timeout_ms / 1000
         self.memory = z.Array("initial_caller_bytes", z.BitVecSort(64, self.ctx), z.BitVecSort(8, self.ctx))
-        self.inputs, self.words, self.loan = {}, [], None
+        self.inputs, self.words, self.loans = {}, [], []
+        self.loan = None
 
     def check_time(self):
         require(time.monotonic() < self.deadline, "total validation deadline exhausted")
@@ -473,10 +500,11 @@ class _Theory:
             if typ in LOANS:
                 length = self.z.BitVec("abi_word_" + str(len(self.words)), 64, ctx=self.ctx)
                 self.words.append(length)
-                self.loan = (first, length, typ)
-                self.inputs[name] = self.loan
+                self.inputs[name] = (first, length, typ)
+                self.loans.append(self.inputs[name])
             else:
                 self.inputs[name] = self.normalized(first, typ)
+        self.loan = self.loans[0] if len(self.loans) == 1 else None
 
     def reference(self, fn, blocks, extent):
         z = self.z
@@ -486,12 +514,24 @@ class _Theory:
             outcomes.append(dict(kind=kind, path=z.simplify(path), memory=memory,
                                  value=self.bv(0) if value is None else value))
 
-        if self.loan is not None:
-            pointer, length, typ = self.loan
+        # Check every numeric range in argument order, before any alias
+        # decision. Invalid words remain modeled inputs with packed status.
+        for pointer, length, typ in self.loans:
             for code, bad in ((1, z.UGT(length, extent)), (2, z.And(length != 0, pointer == 0)),
                               (3, z.And(length != 0, z.ULT(pointer + length, pointer)))):
                 outcome("return", z.And(path, bad), self.memory, self.bv(code << 32))
                 path = z.simplify(z.And(path, z.Not(bad)))
+        # Empty intervals never conflict. Two nonempty read-only intervals
+        # may share any bytes. Every other overlap returns ABI_ALIAS before
+        # the first caller-memory access, even if Core would itself abort.
+        for i, (p, n, left) in enumerate(self.loans):
+            for q, m, right in self.loans[i + 1:]:
+                if left == right == "readbuf":
+                    continue
+                alias = z.And(n != 0, m != 0, z.ULT(p, q + m), z.ULT(q, p + n))
+                outcome("return", z.And(path, alias), self.memory, self.bv(4 << 32))
+                path = z.simplify(z.And(path, z.Not(alias)))
+        self.ranges_admitted = path
         pending = [(fn["entry"], dict(self.inputs), self.memory, path)]
         paths = 0
         while pending:
@@ -646,7 +686,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
             "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT, MULTI_WORD_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
@@ -663,7 +703,14 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     static_calls = artifact_layout == HIA_SOURCE_STATIC_CALL_LAYOUT
     scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT or hia_source_calls
     call_profile = None
-    if scalar_calls:
+    multi_word = artifact_layout == MULTI_WORD_LAYOUT
+    if multi_word:
+        require(profile_version == 3 and final_refinement_strategy is None,
+                "borrowed word ranges require v3 and the original five queries")
+        fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
+                              profile_version=profile_version, multi_word=True)
+        artifact_profile = MULTI_WORD_ARTIFACT_PROFILE
+    elif scalar_calls:
         require(profile_version == 2 and foreign_buffer_exports == (),
                 "scalar-call layout requires explicit unsigned profile version 2 without borrowed ranges")
         fn, blocks, call_profile = _scalar_call_profile(checked)
@@ -714,7 +761,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
-    machine = Executor(t, binding, t.words, t.loan, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
+    ranges = ({"borrowed_ranges": tuple(t.loans), "ranges_admitted": t.ranges_admitted}
+              if multi_word else {})
+    machine = Executor(t, binding, t.words, t.loan, **ranges, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
                        selfhost_u32_arithmetic_forms=hia_source_u32_calls)
@@ -726,7 +775,14 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     # are still modelled and proved for every invalid pointer/length word pair.
     assumptions = [z.UGE(machine.sp, 16384), z.ULE(machine.sp, (1 << 64) - 16),
                    machine.sp & t.bv(15) == 8]
-    if t.loan is not None:
+    if multi_word:
+        # No pairwise disjointness or guard success is assumed. Rejected
+        # inputs impose no stack-separation premise and grant no byte access.
+        for pointer, length, _ in t.loans:
+            disjoint = z.Or(length == 0, z.ULE(pointer + length, machine.sp - 16384),
+                            z.UGE(pointer, machine.sp + 8))
+            assumptions.append(z.Implies(t.ranges_admitted, disjoint))
+    elif t.loan is not None:
         pointer, length, typ = t.loan
         admitted = z.And(z.ULE(length, extent), z.Or(length == 0, z.And(pointer != 0, z.UGE(pointer + length, pointer))))
         disjoint = z.Or(length == 0, z.ULE(pointer + length, machine.sp - 16384), z.UGE(pointer, machine.sp + 8))
@@ -764,7 +820,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        if leaf or selfhost_scalar or scalar_calls:
+        if leaf or selfhost_scalar or scalar_calls or multi_word:
             subject["artifact_layout"] = artifact_layout
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
@@ -772,7 +828,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             subject["final_refinement_strategy"] = final_refinement_strategy
         claims = dict(CLAIMS) if complete else {}
         if profile_version == 3 and complete:
-            claims.update(WORD_MEMORY_CLAIMS)
+            claims.update(MULTI_WORD_CLAIMS if multi_word else WORD_MEMORY_CLAIMS)
         if leaf and complete:
             claims.update(no_explicit_stack_or_caller_memory_access=True,
                           no_calls_imports_or_relocations=True, entire_function_is_straight_line=True)
@@ -799,7 +855,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           shared_object_callable=False,
                           live_mapping_observed=False,
                           kernel_loader_or_syscall_proved=False)
-        assumptions = list(ASSUMPTIONS)
+        assumptions = list(MULTI_WORD_ASSUMPTIONS if multi_word else ASSUMPTIONS)
         if leaf or selfhost_scalar or hia_source_calls:
             assumptions = [ASSUMPTIONS[0],
                 "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
@@ -828,7 +884,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
                 "obligations": list(reports), "claims": claims,
                 "assumptions": assumptions,
-                "limits": dict(SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
+                "limits": dict(SCALAR_CALL_LIMITS if scalar_calls else MULTI_WORD_LIMITS if multi_word else LIMITS),
                 **({"scalar_call_profile": call_profile} if scalar_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}
 

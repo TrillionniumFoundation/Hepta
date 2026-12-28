@@ -279,5 +279,170 @@ class WordMemorySuppliedArtifactTests(unittest.TestCase):
                          "core_to_final_image_return_abort_and_caller_bytes")
 
 
+def ranges_document(kinds=("readbuf", "mutbuf")):
+    """Copy a big-endian word to little-endian, or compare two read-only words."""
+    params = [(name, kind) for name, kind in zip(("src", "dst", "other"), kinds)]
+    if len(kinds) == 2:
+        params += [("at", "usize"), ("to", "usize")]
+        ops = []
+    else:
+        ops = [c("at", "usize", 0), c("to", "usize", 0)]
+    ops.append(i("buffer.load.u64.be", ["src", "at"], [("first", "u64")]))
+    if len(kinds) == 3:
+        ops.append(i("buffer.load.u64.le", ["other", "to"], [("extra", "u64")]))
+        ops.append(i("bit.xor", ["first", "extra"], [("combined", "u64")]))
+    effects = ["read", "trap"]
+    prior = "combined" if len(kinds) == 3 else "first"
+    if kinds[1] == "mutbuf":
+        effects.append("write")
+        ops += [i("buffer.store.u64.le", ["dst", "to", prior]), c("result", "u32", 0)]
+    else:
+        ops += [i("buffer.load.u64.be", ["dst", "to"], [("second", "u64")]),
+                i("compare.eq", [prior, "second"], [("same", "bool")]),
+                c("one", "u32", 1), c("zero", "u32", 0),
+                i("select", ["same", "one", "zero"], [("result", "u32")])]
+    return {"schema": "hepta.hia.program.v9", "module": "ranges",
+            "functions": [f("ranges", params, ["u32"], effects,
+                [b("entry", params, ops, ret("result"))])]}
+
+
+class MultiRangeWordTests(unittest.TestCase):
+    exports = (("ranges", 32),)
+
+    def make(self, kinds):
+        program = verify_program(ranges_document(kinds))
+        image = emit_program_machine(program, foreign_buffer_exports=self.exports)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "candidate.so"
+            compile_program_machine(image, program=program, output=output, linker="ld")
+            return program, image, output.read_bytes()
+
+    def check_bytes(self, program, obj, final):
+        from hepta.hia_safe_core import MULTI_WORD_LAYOUT
+        return validate_safe_core_artifact(program, obj, final, foreign_buffer_exports=self.exports,
+            profile_version=3, artifact_layout=MULTI_WORD_LAYOUT, timeout_ms=60000)
+
+    def test_all_two_and_three_range_permission_orders(self):
+        from itertools import product
+        from hepta.hia_safe_core import MULTI_WORD_ARTIFACT_PROFILE, MULTI_WORD_LAYOUT
+
+        for count in (2, 3):
+            for order in product(("readbuf", "mutbuf"), repeat=count):
+                with self.subTest(order=order):
+                    core, image, final = self.make(order)
+                    with self.assertRaises(SafeCoreRejected):
+                        _profile(core, foreign_buffer_exports=self.exports, profile_version=3)
+                    report = self.check_bytes(core, image.object_bytes, final)
+                    self.assertEqual(report["profile"], MULTI_WORD_ARTIFACT_PROFILE)
+                    self.assertEqual(report["subject"]["artifact_layout"], MULTI_WORD_LAYOUT)
+                    self.assertEqual(tuple((r["name"], r["result"]) for r in report["obligations"]),
+                                     ARTIFACT_OBLIGATIONS)
+                    self.assertTrue(report["claims"]["ordered_range_guards_and_mutable_alias_status_checked"])
+                    self.assertFalse(report["claims"]["selfhost_word_memory_lowering_proved"])
+
+    def test_alias_rejection_is_proved_and_rejected_inputs_grant_no_access(self):
+        program, image, final = self.make(("readbuf", "mutbuf"))
+        rows = decode(image.text_bytes, word_memory_forms=True)
+        matches = [(pc, ins) for pc, ins in rows.items() if ins.op == "imm" and ins.args == (0, 4 << 32)]
+        self.assertEqual(len(matches), 1)
+        at, ins = matches[0]
+        # At this rejection label RAX still points at a nonempty first
+        # range. Even a read of one otherwise in-bounds byte is forbidden.
+        bad_read = bytes.fromhex("48 0f b6 80 00 00 00 00 90 90")
+        bad_status = image.text_bytes[at:at + ins.size - 8] + (1 << 32).to_bytes(8, "little")
+        for replacement, obligation in ((bad_status, ARTIFACT_OBLIGATIONS[-1][0]),
+                                         (bad_read, "machine_memory_access_bounds")):
+            with self.subTest(obligation=obligation):
+                self.assertEqual(len(replacement), ins.size)
+                pair = WordMemorySuppliedArtifactTests.mutate(self, image, final, at, replacement)
+                with self.assertRaises(SafeCoreRejected) as caught:
+                    self.check_bytes(program, *pair)
+                error = caught.exception
+                self.assertEqual(error.validation["status"], "refuted")
+                self.assertEqual(error.counterexample["obligation"], obligation)
+                p, n, q, m, _, _ = error.counterexample["abi_words"]
+                self.assertTrue(0 < n <= 32 and 0 < m <= 32 and p < q + m and q < p + n)
+
+    def test_readonly_source_is_protected_even_with_a_writable_destination(self):
+        program, image, final = self.make(("readbuf", "mutbuf"))
+        rows = decode(image.text_bytes, word_memory_forms=True)
+        matches = [(pc, ins) for pc, ins in rows.items() if ins.op == "load" and ins.args == (0, 0, 0)]
+        self.assertEqual(len(matches), 1)
+        at, ins = matches[0]
+        original = image.text_bytes[at:at + ins.size]
+        self.assertEqual(original[:2], bytes.fromhex("48 8b"))
+        pair = WordMemorySuppliedArtifactTests.mutate(self, image, final, at, bytes.fromhex("48 89") + original[2:])
+        with self.assertRaises(SafeCoreRejected) as caught:
+            self.check_bytes(program, *pair)
+        self.assertEqual(caught.exception.counterexample["obligation"], "machine_memory_access_bounds")
+
+    def test_adjoining_ranges_do_not_combine_into_one_legal_word(self):
+        # One load spans the union of the first two intervals. Its bytes
+        # are mapped but neither interval grants an eight-byte read.
+        code = Code()
+        code.load("rax", "rdi", 0)
+        code.ret()
+        text, relocations = code.finalize()
+        self.assertEqual(relocations, [])
+        for first, allowed in ((4, False), (8, True)):
+            with self.subTest(first=first):
+                t = _Theory(z3, 15000, widths=WIDTHS_V2)
+                ranges = ((t.bv(64), t.bv(first), "readbuf"),
+                          (t.bv(64 + first), t.bv(4), "readbuf"))
+                words = [value for ptr, length, _ in ranges for value in (ptr, length)]
+                machine = Executor(t, {"text": text, "entry": 0, "calls": {}}, words, None,
+                    word_memory_forms=True, borrowed_ranges=ranges, ranges_admitted=z3.BoolVal(True, ctx=t.ctx))
+                machine.run()
+                fault = z3.simplify(z3.Or(*machine.faults))
+                self.assertTrue(z3.is_false(fault) if allowed else z3.is_true(fault))
+
+    def test_reference_guard_precedence_and_shared_readonly_bytes(self):
+        for kinds, words, status in (
+                ("rm", (0, 33, 0, 1, 0, 0), 1),
+                ("rm", (0, 1, 0, 33, 0, 0), 2),
+                ("rm", ((1 << 64) - 1, 1, 0, 1, 0, 0), 3),
+                ("rmm", (64, 8, 65, 8, 0, 1), 2),
+                ("rmm", (64, 8, 65, 8, 90, 7), 4),
+                ("rmm", (64, 8, 90, 8, 65, 8), 4),
+                ("rmm", (64, 8, 90, 8, 97, 8), 4),
+                ("rm", (64, 8, 72, 8, 0, 0), 0),
+                ("rm", (64, 8, 65, 0, 0, 0), 0),
+                ("rr", (64, 9, 65, 8, 1, 0), 0)):
+            with self.subTest(kinds=kinds, words=words):
+                types = ["readbuf" if k == "r" else "mutbuf" for k in kinds]
+                fn, blocks = _profile(verify_program(ranges_document(types)), multi_word=True,
+                                      foreign_buffer_exports=self.exports, profile_version=3)
+                t = _Theory(z3, 15000, widths=WIDTHS_V2)
+                t.arguments(fn)
+                covered, abort, result, memory = t.merge(t.reference(fn, blocks, 32))
+                pairs = list(zip(t.words, map(t.bv, words)))
+
+                def concrete(expression):
+                    return z3.simplify(z3.substitute(expression, *pairs))
+
+                self.assertTrue(z3.is_true(concrete(covered)))
+                self.assertTrue(z3.is_true(concrete(t.ranges_admitted == (status == 0))))
+                if status:
+                    self.assertTrue(z3.is_false(concrete(abort)))
+                    self.assertEqual(concrete(result).as_long(), status << 32)
+                    self.assertTrue(z3.is_true(concrete(memory == t.memory)))
+                elif kinds == "rr":
+                    self.assertEqual(concrete(result).as_long(), 1)
+                else:
+                    self.assertEqual(z3.is_true(concrete(abort)), words[3] == 0)
+
+    def test_original_profile_and_partial_selection_stay_closed(self):
+        from hepta.hia_safe_core import MULTI_WORD_LAYOUT
+        core, image, final = self.make(("readbuf", "mutbuf"))
+        for options in ({"profile_version": 3}, {"artifact_layout": MULTI_WORD_LAYOUT},
+                        {"artifact_layout": MULTI_WORD_LAYOUT, "profile_version": 2}):
+            with self.subTest(options=options), self.assertRaises(SafeCoreRejected):
+                validate_safe_core_artifact(core, image.object_bytes, final,
+                    foreign_buffer_exports=self.exports, **options)
+        with self.assertRaises(SafeCoreRejected):
+            _profile(verify_program(word_document("store")), profile_version=3, multi_word=True,
+                     foreign_buffer_exports=(("word_access", 32),))
+
+
 if __name__ == "__main__":
     unittest.main()

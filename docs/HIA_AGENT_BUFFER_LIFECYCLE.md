@@ -110,12 +110,15 @@ generation; released leases are rejected.
 Core admission, exact-Core reflexivity and complete native rederivation retain
 their stated scopes. The default independent Safe Core profile still excludes
 foreign exports. For an explicit v9 word access through a single borrowed
-range, a direct x86-64 service can issue `validation_borrowed_word`. Select it
-for the retained native artifact as described in
+range, a direct x86-64 service can issue `validation_borrowed_word`. For two
+or three such ranges it can issue `validation_borrowed_ranges`. The invocation
+protocol still supplies fresh distinct snapshots. The independent checker
+also considers externally overlapping arguments under the original ABI.
+Select the matching profile for the retained native artifact as described in
 [Agent artifact consumption](HIA_SAFE_CORE_MACHINE_VALIDATION.md#agent-artifact-consumption).
 
-The full compiler has multiple functions, several borrowed ranges and loops.
-Its `lowering_refinement` request remains unsupported under both profiles.
+The full compiler has multiple functions and loops.
+Its `lowering_refinement` request remains unsupported under these profiles.
 If the frozen objective requires it, evaluation and adoption remain blocked
 even after successful finite native tests.
 

@@ -31,6 +31,7 @@ from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
     SAFE_CORE_SERVICE_PROFILE, WORD_SERVICE_PROFILE, WORD_DOMAIN,
+    MULTI_WORD_SERVICE_PROFILE, MULTI_WORD_DOMAIN,
     SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
 from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
@@ -633,6 +634,16 @@ class HIAAgentService:
                     "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING,
                     "default_validation_profile_changed": False,
                     "receipt_consumption": "exact retained bytes, extent and queries with the same explicit profile on replay, evaluation and adoption",
+                }
+                from .hia_safe_core import MULTI_WORD_ARTIFACT_PROFILE, MULTI_WORD_LIMITS, MULTI_WORD_LAYOUT
+                bodies["validation_borrowed_ranges"] = {
+                    **bodies["validation_borrowed_word"],
+                    "schema": "hepta.hia.agent.borrowed-ranges-validation-profile.v1",
+                    "service_profile": MULTI_WORD_SERVICE_PROFILE,
+                    "artifact_profile": MULTI_WORD_ARTIFACT_PROFILE, "artifact_layout": MULTI_WORD_LAYOUT,
+                    "borrowed_ranges": [2, 3], "limits": dict(MULTI_WORD_LIMITS),
+                    "alias_contract": "Read-only overlap is allowed. Nonempty overlap involving any mutable range returns ABI status 4 before Core or foreign memory access.",
+                    "proof_scope": MULTI_WORD_DOMAIN,
                 }
             bodies["validation_scalar_calls"] = {
                 **common, "schema": "hepta.hia.agent.scalar-call-validation-profile.v1",
@@ -1265,7 +1276,7 @@ class HIAAgentService:
 
     def _validation_profile(self, ref):
         """Select one issued profile; the original default remains unchanged."""
-        for name in ("validation_scalar_calls", "validation_borrowed_word"):
+        for name in ("validation_scalar_calls", "validation_borrowed_word", "validation_borrowed_ranges"):
             if name in self.profiles and ref == self.profiles[name]:
                 self._profile(ref, name)
                 return name
@@ -1462,8 +1473,9 @@ class HIAAgentService:
                 resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
-        if section == "backend" and "validation_borrowed_word" in self.profile_artifacts:
-            resources.append(self.profile_artifacts["validation_borrowed_word"])
+        for name in ("validation_borrowed_word", "validation_borrowed_ranges"):
+            if section == "backend" and name in self.profile_artifacts:
+                resources.append(self.profile_artifacts[name])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -2227,7 +2239,8 @@ class HIAAgentService:
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
                     scalar_calls=validation_name == "validation_scalar_calls",
-                    borrowed_word=validation_name == "validation_borrowed_word",
+                    borrowed_profile=validation_name if validation_name in (
+                        "validation_borrowed_word", "validation_borrowed_ranges") else None,
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2807,7 +2820,7 @@ class HIAAgentService:
         return binding
 
     @staticmethod
-    def _borrowed_word_inputs(program, built):
+    def _borrowed_word_inputs(program, built, *, multi_word=False):
         """The exact v3 source projection is required at issue and consumption."""
         from .hia_safe_core import WORD_MEMORY, _profile, require
         exports = built.get("foreign_buffer_exports")
@@ -2817,7 +2830,7 @@ class HIAAgentService:
                 and len(exports) == 1 and type(exports[0]) is list,
                 "borrowed word validation requires a canonical shared image and one frozen export")
         manifest = (tuple(exports[0]),)
-        _, blocks = _profile(program, foreign_buffer_exports=manifest, profile_version=3)
+        _, blocks = _profile(program, foreign_buffer_exports=manifest, profile_version=3, multi_word=multi_word)
         require(any(op["op"] in WORD_MEMORY for block in blocks.values() for op in block["ops"]),
                 "borrowed word validation requires a v9 word access")
         return manifest
@@ -2833,6 +2846,7 @@ class HIAAgentService:
         selected_shared = self._selfhost_shared()
         selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
         selected_word = args["validation_profile"] == self.profiles.get("validation_borrowed_word")
+        selected_ranges = args["validation_profile"] == self.profiles.get("validation_borrowed_ranges")
         method, service_profile, artifact_profile, domain = (
             SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
         validation_options = {}
@@ -2842,6 +2856,11 @@ class HIAAgentService:
                 SCALAR_CALL_METHOD, SCALAR_CALL_SERVICE_PROFILE,
                 SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_DOMAIN)
             validation_options.update(profile_version=2, artifact_layout=SCALAR_CALL_LAYOUT)
+        elif selected_ranges:
+            from .hia_safe_core import MULTI_WORD_ARTIFACT_PROFILE, MULTI_WORD_LAYOUT
+            service_profile, artifact_profile, domain = (
+                MULTI_WORD_SERVICE_PROFILE, MULTI_WORD_ARTIFACT_PROFILE, MULTI_WORD_DOMAIN)
+            validation_options["artifact_layout"] = MULTI_WORD_LAYOUT
         elif selected_word:
             from .hia_safe_core import ARTIFACT_PROFILE_V3
             method, service_profile, artifact_profile, domain = (
@@ -2874,16 +2893,16 @@ class HIAAgentService:
                 evidence["reason"] = reason
             return status, domain, evidence
 
-        if not selected_word and (built["output_kind"] != "shared"
-                                  or built["native_build"].get("foreign_buffer_exports") != []):
+        if not (selected_word or selected_ranges) and (built["output_kind"] != "shared"
+                or built["native_build"].get("foreign_buffer_exports") != []):
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
             if selected_calls:
                 from .hia_safe_core import _scalar_call_profile
                 _scalar_call_profile(program)
-            elif selected_word:
+            elif selected_word or selected_ranges:
                 validation_options.update(profile_version=3,
-                    foreign_buffer_exports=self._borrowed_word_inputs(program, built))
+                    foreign_buffer_exports=self._borrowed_word_inputs(program, built, multi_word=selected_ranges))
             elif selected_shared:
                 from .hia_selfhost_scalar_shared import _admit
                 _admit(program)
@@ -2929,7 +2948,7 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
-                                          scalar_calls=False, borrowed_word=False):
+                                          scalar_calls=False, borrowed_profile=None):
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
@@ -2948,8 +2967,10 @@ class HIAAgentService:
                                                   scalar_calls=scalar_calls)
         method = (SCALAR_CALL_METHOD if scalar_calls else
                   SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
+        selected_ranges = borrowed_profile == "validation_borrowed_ranges"
         if (evidence.get("method") != method or program.sha256 != retained.sha256
-                or borrowed_word != (evidence.get("service_profile") == WORD_SERVICE_PROFILE)
+                or selected_ranges != (evidence.get("service_profile") == MULTI_WORD_SERVICE_PROFILE)
+                or (borrowed_profile == "validation_borrowed_word") != (evidence.get("service_profile") == WORD_SERVICE_PROFILE)
                 or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
         validation = evidence.get("validation")
@@ -2969,9 +2990,9 @@ class HIAAgentService:
                 from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
             else:
                 from .hia_safe_core_elf import bind_final_artifact as binder
-                if borrowed_word:
+                if borrowed_profile:
                     try:
-                        self._borrowed_word_inputs(retained, built)
+                        self._borrowed_word_inputs(retained, built, multi_word=selected_ranges)
                     except ValueError as exc:
                         reject("E_HIA_PROOF_SCOPE", "retained borrowed word inputs differ: " + str(exc), "verification")
             if not scalar_calls:
