@@ -2,6 +2,14 @@
 
 ## Native compiler and transport verification
 
+The [sealed source builder](../experiments/hia_encoder_source_builder/README.md)
+compiled the dedicated byte encoder in one HIA child. The runtime manifest
+and image matched the original compiler route. The selected-caller trial
+passed 79 tests with the pinned solver, including checked release.
+[iOS device objects](../experiments/hia_ios_scan/README.md) linked against
+the iPhoneOS SDK. All 18 linked functions matched their HIA code. Signing,
+installation and device execution remain open.
+
 On [8fb0a07](evidence/hia-native-8fb0a07/m3.json), the optional leaf
 optimizer coexisted with all 14 original M3 steps. The three Worker
 builds again emitted identical compiler objects. The [HIA partitioner](../experiments/hia_native_partition/README.md)

@@ -51,7 +51,13 @@ def main():
     selection.add_argument('--cold-report', type=Path)
     selection.add_argument('--development-manifest', type=Path)
     parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
+    builder = (args.source_builder_manifest, args.source_builder_manifest_sha256)
+    if any(x is not None for x in builder) and (
+            args.cold_report is None or any(x is None for x in builder)):
+        parser.error('source-builder manifest and SHA256 require --cold-report together')
     directory = args.evidence.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     from hepta import hia_machine_x64 as reference
@@ -90,7 +96,25 @@ def main():
             from tools.build_hia_machine_encoding import build
             outer = json.loads(args.cold_report.read_bytes())
             nested = json.loads(Path(outer['nested_report']).read_bytes())
-            manifest = build(directory / 'build', Path(nested['generations'][-1]['produced_image']), args.cold_report)
+            manifest = build(directory / 'build', Path(nested['generations'][-1]['produced_image']),
+                             args.cold_report, source_builder_manifest=builder[0],
+                             source_builder_manifest_sha256=builder[1])
+            if builder[0] is not None:
+                record = json.loads((manifest.parent / 'build.json').read_bytes())
+                receipt = (manifest.parent / 'native-source-builder/receipt.json').read_bytes()
+                if (record.get('schema') != 'hepta.hia.machine-encoding-build.v2'
+                        or record.get('bootstrap_compile_transport') != 'sealed-native-source-cli'
+                        or record.get('source_builder_manifest_sha256') != builder[1]
+                        or record.get('source_builder_receipt_sha256') != sha256(receipt).hexdigest()
+                        or record.get('native_compile_receipt') != json.loads(receipt)
+                        or record.get('manifest') != json.loads(manifest.read_bytes())
+                        or type(record.get('python_compiler_children_started')) is not int
+                        or record['python_compiler_children_started'] != 0):
+                    raise ValueError('selected source-builder receipt differs')
+                report.update(bootstrap_compile_transport=record['bootstrap_compile_transport'],
+                              source_builder_manifest_sha256=builder[1],
+                              source_builder_receipt_sha256=sha256(receipt).hexdigest(),
+                              python_compiler_children_started=0)
         else:
             original_manifest = args.development_manifest.resolve(strict=True)
             raw = original_manifest.read_bytes()

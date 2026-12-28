@@ -95,6 +95,25 @@ and the current complete source manifest before creating output. The separate
 loaded unique tests to execute and rejects failures, errors, skips, expected
 failures and unexpected successes.
 
+### Optional native source builder
+
+Supply both `--source-builder-manifest /absolute/builder/build.json` and
+`--source-builder-manifest-sha256 "$trusted_builder_sha256"` to either
+cold command above to compile the original machine encoding assembly using
+a sealed local `hia-source-build` executable. The corresponding Python
+keywords are `source_builder_manifest` and `source_builder_manifest_sha256`.
+The builder must match the full cold report, compiler and source contract.
+A development manifest cannot select this route.
+
+One native subprocess runs with empty PATH, a 20 second timeout and a
+1 MiB limit each on source and result. The driver verifies the echoed
+source, image extent, full source identity and builder inputs. The new
+build.v2 record identifies this transport. The runtime manifest and its
+machine-encoding-native.v2 schema remain unchanged. The driver retains
+hosted admission, receipt handling and publication. Omitting the two
+options preserves the original build. Failed native selections have no
+Python compile fallback.
+
 ## Actual development observations
 
 The reused compiler is SHA-256

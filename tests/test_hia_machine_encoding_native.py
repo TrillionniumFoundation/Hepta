@@ -197,6 +197,84 @@ class MachineEncodingSourceTests(unittest.TestCase):
         self.assertEqual(len(cases()), 159)
         self.assertTrue(all(row['live_owners'] == row['live_local_loans'] == 0 for row in resources))
 
+    def test_encoder_source_batch_exact_source_and_extent(self):
+        from tools.build_hia_machine_encoding import _bundle, _result
+        import struct
+        source, name = SOURCE.read_bytes(), b'machine_encoding.hepta'
+        def row(label, payload):
+            return struct.pack('<3Q', len(label), 0o400, len(payload)) + label + payload
+        wire = b'HIAREL01' + struct.pack('<2Q', 1, 0) + row(name, source)
+        self.assertEqual(_bundle(source), wire)
+        prefix = b'HIAREL01' + struct.pack('<2Q', 2, 0) + row(name, source)
+        pair = prefix + row(name + b'.bin', b'image')
+        self.assertEqual(_result(pair, source), b'image')
+        for value in (b'', bytearray(source), bytes((1 << 20) + 1)):
+            with self.assertRaises(ValueError):
+                _bundle(value)
+        for value in (wire, pair + b'x', pair[:-1], pair[1:], bytearray(pair),
+                      pair.replace(source, b'!' + source[1:]), pair.replace(b'.bin', b'.bad'),
+                      prefix + row(name + b'.bin', b''), prefix + row(name + b'.bin', bytes((1 << 20) + 1)),
+                      prefix + row(name + b'.bin', b'image').replace(struct.pack('<Q', 0o400), bytes(8)),
+                      pair.replace(struct.pack('<2Q', 2, 0), struct.pack('<2Q', 2, 1), 1)):
+            with self.assertRaises(ValueError):
+                _result(value, source)
+
+    def test_selected_encoder_fails_closed_and_retains_child_failure(self):
+        from tools.build_hia_machine_encoding import _compile, build
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            dest = directory / 'new-bundle'
+            for kwargs in ({'source_builder_manifest': 'builder.json'},
+                           {'source_builder_manifest_sha256': 'a' * 64}):
+                with self.assertRaisesRegex(ValueError, 'selected together'):
+                    build(dest, None, None, **kwargs)
+            self.assertFalse(dest.exists())
+            failures = (subprocess.CompletedProcess(['sealed', 'build'], 27, b'partial', b'failure'),
+                        subprocess.CompletedProcess(['sealed', 'build'], 0, b'partial', b''),
+                        subprocess.TimeoutExpired(['sealed', 'build'], 20, b'partial', b'timed-out'))
+            for i, outcome in enumerate(failures):
+                output = directory / str(i)
+                output.mkdir()
+                selection = {'manifest': b'manifest', 'image': b'never executed'}
+                options = {'side_effect': outcome} if isinstance(outcome, BaseException) else {'return_value': outcome}
+                with patch('subprocess.run', **options) as run, \
+                        patch('hepta.hia_program_selfhost._sealed_executable',
+                              side_effect=lambda _: (os.open(os.devnull, os.O_RDONLY), 15)), \
+                        patch('tools.qualify_hia_selfhost.compile_stage', side_effect=AssertionError('fallback')), \
+                        self.assertRaises((ValueError, subprocess.TimeoutExpired)):
+                    _compile(output, selection, SOURCE.read_bytes(), 'a' * 64)
+                self.assertEqual(run.call_count, 1)
+                self.assertEqual(run.call_args.args[0][1:], ['build'])
+                self.assertEqual(run.call_args.kwargs['timeout'], 20)
+                self.assertEqual(run.call_args.kwargs['env'], {'PATH': ''})
+                proof = output / 'native-source-builder'
+                self.assertEqual((proof / 'stdout.hiapack').read_bytes(), b'partial')
+                self.assertEqual((proof / 'stderr.bin').read_bytes(), outcome.stderr)
+                self.assertEqual(json.loads((proof / 'receipt.json').read_bytes())['status'], 'FAILED')
+                self.assertEqual(list(output.iterdir()), [proof])
+
+    def test_encoder_manifest_published_last_and_withdrawn_on_input_drift(self):
+        from tools.build_hia_machine_encoding import _publish, IMAGE
+        files = {IMAGE: b'example', 'build.json': b'build', 'manifest.json': b'manifest'}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True):
+            output = Path(tmp)
+            calls = []
+            def check():
+                calls.append(tuple(x for x in files if (output / x).exists()))
+                if len(calls) == 2:
+                    dest = output / 'build.json'
+                    dest.unlink()
+                    dest.write_bytes(b'other')
+                    raise ValueError('input drift')
+            with self.assertRaisesRegex(ValueError, 'input drift'):
+                _publish(output, files, check)
+            self.assertEqual(calls, [(), tuple(files)])
+            self.assertEqual(list(output.iterdir()), [output / 'build.json'])
+            self.assertEqual((output / 'build.json').read_bytes(), b'other')
+            with self.assertRaises(ValueError):
+                _publish(output, files, lambda: None)
+            self.assertEqual(list(output.iterdir()), [output / 'build.json'])
+
     def test_cold_admission_precedes_build_output(self):
         from tools.build_hia_machine_encoding import build
         with tempfile.TemporaryDirectory() as temporary:
@@ -206,6 +284,10 @@ class MachineEncodingSourceTests(unittest.TestCase):
             cold.write_text('{"status":"DEVELOPMENT_ONLY"}')
             with self.assertRaisesRegex(ValueError, 'completed matching native cold'):
                 build(directory / 'new-parent' / 'image', compiler, cold)
+            with self.assertRaisesRegex(ValueError, 'completed matching native cold'):
+                build(directory / 'new-parent' / 'image', compiler, cold,
+                      source_builder_manifest=directory / 'builder.json',
+                      source_builder_manifest_sha256='a' * 64)
             self.assertFalse((directory / 'new-parent').exists())
 
     def test_unselected_identity_and_subclasses_remain_original(self):
