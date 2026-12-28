@@ -115,6 +115,11 @@ class Chain:
     def build(self):
         cold = self.call("cold", "tools/replay_hia_selfhost_cold.py", [], site=True)
         exact(cold, status="COLD_SELFHOST_REPLAY_PASS", qualification_wall_limit_seconds=180)
+        # The owner limits the nested child. Our independent installation
+        # audit also counts cleanup, report reading and source rehashing.
+        elapsed = cold.get("wall_elapsed_ns")
+        require(type(elapsed) is int and 0 < elapsed < 180_000_000_000,
+                "cold replay must finish in less than 180 seconds including source checks")
         require(len(cold["checks"]) == 11 and all(v is True for v in cold["checks"].values())
                 and len(cold["generation_sha256"]) == 3 and len(set(cold["generation_sha256"])) == 1,
                 "cold fixed point differs")

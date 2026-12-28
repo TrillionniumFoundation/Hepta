@@ -25,6 +25,7 @@ from tools import generate_hia_core_loan_module_object as generator
 from tools import generate_hia_selfhost as original
 
 OBSERVATIONS = []
+NATIVE_BUILD_OPTIONS = {}
 SCALARS = ((1, "u64"), (2, "usize"), (3, "u32"), (4, "u8"), (5, "bool"),
            (10, "u16"), (11, "i64"), (12, "isize"), (13, "i32"),
            (14, "i8"), (15, "i16"))
@@ -97,7 +98,7 @@ class CoreLoanModuleObjectTests(unittest.TestCase):
             compiler_raw = compiler.read_bytes()
             cls.source_map = admit_cold_build(compiler_raw, cold_raw)
             folder.mkdir(mode=0o700)
-            manifest = build(folder / 'object', compiler, cold_path)
+            manifest = build(folder / 'object', compiler, cold_path, **NATIVE_BUILD_OPTIONS)
             cls.selection = ObjectImageSelection(str(manifest), sha256(manifest.read_bytes()).hexdigest())
             cls.retained = [(cold_path, cold_raw), (nested_path, nested_raw), (compiler, compiler_raw)]
             cls.mode = 'MATCHING_COMPLETE_SOURCE_COLD'

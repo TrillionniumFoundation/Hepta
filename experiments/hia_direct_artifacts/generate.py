@@ -79,13 +79,20 @@ def helper():
         "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9",
         "79cae843c3fa7080805b283be88eacaa9ef3cd735614aaa5cbfc6b31a9ec3997",
         "e418b275005ab2a48a582c1ef3d67d31cefad32d41317ba0e675923442482af4")]
+    return manifest(b"worker-request",pins)
+
+
+def manifest(role,pins):
+    if role not in (b"worker-request",b"agent-store-transport") or len(pins)!=3 or any(len(p)!=32 for p in pins):
+        raise ValueError("invalid manifest profile")
     template=[b'{\n  "compiler_sha256": "',
-              b'",\n  "image_path": "worker-request.image.bin",\n  "image_sha256": "',
-              b'",\n  "schema": "hepta.hia.worker-request-native.v1",\n  "source_sha256": "',
+              b'",\n  "image_path": "'+role+b'.image.bin",\n  "image_sha256": "',
+              b'",\n  "schema": "hepta.hia.'+role+b'-native.v1",\n  "source_sha256": "',
               b'"\n}\n']
-    program="""
+    extent=sum(map(len,template))+192
+    program=f"""
 def run(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
-    if length(s) != 96 or length(o) < 359:
+    if length(s) != 96 or length(o) < {extent}:
         return 4294967295
 """
     offset=0
@@ -106,9 +113,9 @@ def run(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         if i<3:
             program+=f"    nextpos = encode(s,o,{i*32},{offset})\n"
             offset+=64
-    if offset!=359:
+    if offset!=extent:
         raise ValueError("manifest extent")
-    program+="""    return 359
+    program+=f"""    return {extent}
 
 def encode(s:readbuf,o:mutbuf,pos:u64,at:u64) -> u64:
     i = 0

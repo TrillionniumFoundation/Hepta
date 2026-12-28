@@ -38,6 +38,25 @@ class ChainTests(unittest.TestCase):
                 chain.installation("m3", self.root, self.hold, self.head, True)
             path.unlink()
 
+    def test_late_cold_success_never_starts_m0(self):
+        runner = chain.Chain(self.root, self.root, self.head)
+        record = dict(status="COLD_SELFHOST_REPLAY_PASS", qualification_wall_limit_seconds=180,
+                      checks={str(i): True for i in range(11)}, generation_sha256=["e" * 64] * 3)
+        for elapsed in (None, False, True, 0, -1, 0.5, "123", 180_000_000_000, 190_396_096_378):
+            with self.subTest(elapsed=elapsed):
+                cold = dict(record)
+                if elapsed is not None:
+                    cold["wall_elapsed_ns"] = elapsed
+                with patch.object(runner, "call", return_value=cold) as call:
+                    with self.assertRaisesRegex(ValueError, "cold replay must finish"):
+                        runner.build()
+                    call.assert_called_once_with("cold", "tools/replay_hia_selfhost_cold.py", [], site=True)
+        cold = dict(record, wall_elapsed_ns=179_999_999_999)
+        with patch.object(runner, "call", side_effect=[cold, RuntimeError("entered M0")]) as call:
+            with self.assertRaisesRegex(RuntimeError, "entered M0"):
+                runner.build()
+            self.assertEqual([item.args[0] for item in call.call_args_list], ["cold", "m0"])
+
     def test_later_compositions_require_actual_m3_execution(self):
         for stage in ("core", "json"):
             fields = dict(self.hold, original_installation_native_calls_reconciled=16)
