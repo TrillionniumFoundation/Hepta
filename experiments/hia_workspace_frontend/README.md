@@ -64,3 +64,44 @@ writer flags together with `--native-reader "$OUT/reader"` and
 `--native-records "$OUT/batch"`. Use four parts. Rebuild the Word64
 object and slot packer under the chosen driver directory. The original
 receipt admission binds their provenance to that directory.
+
+## Complete package comparison
+
+Two independent builds used the original compiler, G3 and application
+reference at [f94386a](../../docs/evidence/hia-native-f94386a/package.json).
+The [segments run](segments.json) used the native planner and writer. The
+[records run](records.json) also used the HIA reader and record producer.
+Both completed 620 compiler calls, 1,550 bridge calls and 35 packer calls.
+Each included all 62 complete sources for the 64 roles. Reopening the
+physical work directories rechecked the original workspaces, component
+graphs, frame streams, compilation and bridge observations, publication
+records, and bytes of all three native products.
+
+| Native ELF | Bytes in both runs |
+| --- | ---: |
+| Job bridge | 2,625,510 |
+| Request audit | 2,528,219 |
+| MCP service | 10,656,506 |
+
+Admission did not start the applications. A subsequent isolated
+[release check](../hia_mcp_release/README.md) selected each rebuilt
+service in a separate run. Each reproduced the original release report
+`ecb18d94a12699d733e6441a4a2238c9b27a1fc92ae0d59a270e52f376f9af98`.
+Each run covered two installations and a rollback, with 21 service
+launches. This checks discovery, refusals and empty-state readbacks.
+It leaves Worker execution and persistent-state migration open.
+
+Run `python3 -IB experiments/hia_workspace_frontend/check_readmission.py`
+to verify the published receipts. For a new physical build, keep the
+exact driver directories and the `build.json` digest printed by the
+package command. For the records profile use the current package and
+consumer drivers. The segment-only profile uses the corresponding
+earlier drivers with the digests specified in [readmit.py](readmit.py).
+Use absolute paths for the following invocation.
+
+~~~sh
+python3 -IB "$dir/readmit.py" --profile records --build-sha256 "$BUILD_SHA" \
+  --root "$COMPILER" --build "$DEST" --drivers "$DRIVERS" --output "$FRESH_RECHECK" \
+  --reference "$PWD/docs/evidence/hia-native-f94386a/package.json" \
+  --records "$PWD/experiments/hia_workspace_frontend/results.json"
+~~~
