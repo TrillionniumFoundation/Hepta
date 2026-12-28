@@ -4,7 +4,7 @@
 
 | Path | Reproduced result | Remaining boundary |
 | --- | --- | --- |
-| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Twelve 14-step installations through 630afeb, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. |
+| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Thirteen 14-step installations through 0bb03a5, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. |
 | [Rust MCP and OpenSSH](evidence/hia-mcp-399323c/README.md) | Nine profiles, 56 sessions, 287 checks and 512 distinct terminal jobs on 399323c with Runtime ea03612 | One development host. Separate controller and Worker machines remain unverified. |
 | [Dedicated encoder and native manifests](../experiments/hia_runtime_manifest/README.md) | 195 tests and 93,605 native encoder entries in each measured trial | Explicit selection. The host admits and checks inputs. |
 | [Artifact publisher](../experiments/hia_native_publisher/README.md) and [ledger](../experiments/hia_native_ledger/README.md) | HIA produced identical publisher and ledger images on selected builder routes | The host retains publication control, independent checking and journal orchestration. |
@@ -16,6 +16,7 @@
 | [Android ARM64 cold bootstrap](../experiments/hia_a64_cold/README.md) | Two physical Android runs produced identical compiler generations from HIA. Each used 144 processes and 968 calls. HIA emits the caller and ELF without prebuilt objects. | Linux executes the first HIA pass in a restricted interpreter and relays the products. Service qualification remains open. |
 | [Single-call ARM64 compiler](../experiments/hia_a64_native/README.md) | All 62 programs compiled, linked and launched. [All 28 workspace guard cases](../experiments/hia_a64_arena/README.md) returned with larger sparse memory. | The earlier trial used a restart kit. |
 | [Planner and backend qualification](../experiments/hia_partition_qualify/README.md) | Two snapshots passed 5,157 fixed Core checks each. Median times per pass were 27.702 ms for full + fused, 23.545 ms for Rust and 20.144 ms for C++. | The earlier compact variant failed qualification. The full variant remains experimental. |
+| [Direct record packing](../experiments/hia_records_pack/README.md) | Four independent builds, 46,008 timed processes. Median elapsed times per 71 batches were 56.586 ms for HIA, 54.144 ms for Rust and 52.274 ms for C++. | Single-output specialization on one Linux machine. HIA remained 3.99% and 8.37% slower in paired comparisons. |
 | [Word scan and descriptor reuse](../experiments/hia_records_words/README.md) | 20,448 interleaved processes. The measured HIA variant took 66.823 ms per 71-batch pass against 54.548 ms for Rust and 52.689 ms for C++. | One host and the compact reader dialect. [Backend qualification](../experiments/hia_records_borrow/README.md) applies to an isolated compiler. |
 
 These measurements use different frozen revisions. Each linked report

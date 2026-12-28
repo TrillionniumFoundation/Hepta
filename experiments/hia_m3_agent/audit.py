@@ -31,6 +31,8 @@ PINS = {
                 "ef2228240b49544b383711fa0e323b93f6415390fd098cec1afceac7359b6105"),
     "630afeb": ("236c5bb726f0167181859ae0195d141932ca0f39c68b7e96219d5d66b2da416f",
                 "c8bd8f34ab46f81ecb2af9f73d5fec1c0ad67069ef53907cb1e5c5f2f316c9ee"),
+    "0bb03a5": ("9cf5de4df4b73d4fc906f73a7c290fefe7c9162470bc3fc49ddcb6d02083b708",
+                "69a273ea56306073c1bd3678f54ddef06cd2b926d134aefebbb1751642ecaa08"),
 }
 
 

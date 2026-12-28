@@ -18,6 +18,7 @@ The cold measurements use the original 180 second wall limit.
 | [0daf438](0daf438.json) | 79.20 | [14 steps](../../docs/evidence/hia-native-0daf438/m3.json) |
 | [7d5a2e5](7d5a2e5.json) | 121.12 | [14 steps](../../docs/evidence/hia-native-7d5a2e5/m3.json) |
 | [630afeb](630afeb.json) | 112.09 | [14 steps](../../docs/evidence/hia-native-630afeb/m3.json) |
+| [0bb03a5](0bb03a5.json) | 75.86 | [14 steps](../../docs/evidence/hia-native-0bb03a5/m3.json) |
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
