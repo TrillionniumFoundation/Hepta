@@ -1,0 +1,665 @@
+{
+  "checker_sha256": {
+    "check_attributes.py": "2f03e24a462af1604c8852f9b7a3a6560c871e9b7c0c24f25b63286b7c5faf31",
+    "check_next.py": "671b21006786fda045acaa606e65c62971e0d067bcc914038c385892364a4efc",
+    "check_steps.py": "359e7954229a47d63eac2ab8c74667a15d753be0a4a1a108e3c7ee1ba7c2cf96",
+    "check_vector.py": "d5945417a12b93f398c19217b1d75324b512e37ba74028d421e83fef1809e35c",
+    "verify.py": "585b0e5cc89ad39327f0189a0aa6846cf4b86a0ee639c42f32e2ae885f2894fc"
+  },
+  "checks": {
+    "masks": [
+      {
+        "case": "guards",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "7e9d70001476033ffe36c42a13a4f33e62aa1e9e8d0389f92b05f130f20edfe0"
+      },
+      {
+        "case": "word_reads_shifts",
+        "checks": 17,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "0f852ba5a83342ad9c72bf725fa3508af2ba00ef9a16437b6d817743fe135062"
+      },
+      {
+        "case": "carry",
+        "checks": 1,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "e35b9c0dae088bc58ef903e16d3e01b95f98a6a6ea36729db0b7efade0f98437"
+      },
+      {
+        "case": "candidate_flags",
+        "checks": 1,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "29993371ccd52d30bf4380e3509668fa34ee73172114e48a689dd1b805f379ad"
+      },
+      {
+        "case": "stop_flags",
+        "checks": 1,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "cbed394055f08a50d8fe2b2c17146cdbf6ac2038a607b6539c532b7376122bd6"
+      },
+      {
+        "case": "lane0",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "b708278187b90eb9cc501795d9fa28c3950d4720141c0e58c32897276e5ba4d8"
+      },
+      {
+        "case": "lane1",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "94885b04a0fa26503cbf9b3d788024b3c4901f7cccb67b3bb3258dcee7db2f7e"
+      },
+      {
+        "case": "lane2",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "e12efdfde8af9bed7590ce9f57c59ed7621470706f837ce43f283e628da80bd5"
+      },
+      {
+        "case": "lane3",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "605904e31087d29968383f461debdd1e84902979c5a0def06084e35cbec675c0"
+      },
+      {
+        "case": "lane4",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "298405e1da2e78d15a3ab75cc1b6c1578f95514f6fec5b49b929772a4a54821f"
+      },
+      {
+        "case": "lane5",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "c7248896db15b4c545fe6e2db8fad0c982ef630ec34bc9c68536474c6327419b"
+      },
+      {
+        "case": "lane6",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "685ca8f006921e41def30af88a0e0f9864a550c3126aa2b4ede2f84e101b2465"
+      },
+      {
+        "case": "lane7",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "891ba4dfcfeaa0763f2475636f6e5b203617fca275af3e4664b3a387dd6fe919"
+      },
+      {
+        "case": "lane8",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "d79ba7788e4d86817ef1a937d7de25b464cfb3a176b50c603779e55475f5a34d"
+      },
+      {
+        "case": "lane9",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "0c56c5dd89fb0db2ae224e1820c8f064cd4d52c46613358e0a8c1e50e12266b9"
+      },
+      {
+        "case": "lane10",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "42382c4501777ac67fc6f3361fde92aab8d740419a6ba2aff4ea420fd0b7594e"
+      },
+      {
+        "case": "lane11",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "bac7d40566caad7ea131626dab1d9318baeb4848d3166c31c8f020e02b57374b"
+      },
+      {
+        "case": "lane12",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "81750d9a2b8e1e563aec2f89e18db2994a881747e68eb34b2db45e0e7c76f1c9"
+      },
+      {
+        "case": "lane13",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "f88646cbb4ce6f604139388c6b7b563278903b2634f26de697108a4932c32d2d"
+      },
+      {
+        "case": "lane14",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "a67bbc31ad2f12e50f2782b6fdb08361100e9af6d4e3fa77385215ed77bccf19"
+      },
+      {
+        "case": "lane15",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "45d6ae7767e94888d6b2be661375d326ce1a6a7129340a965d6d0ab514c3b00e"
+      },
+      {
+        "case": "next_carry",
+        "checks": 1,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "92b501abc260c7daf56e1a53eb282530cf426cdf5394842487f82264f4a0d5ec"
+      }
+    ],
+    "post": [
+      {
+        "case": "decoded_suffix",
+        "checks": 10,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "84268805252dccf14bc037eae77b9c47b426760793750a2b3fa6c452d8011a62"
+      },
+      {
+        "case": "bsf_nonzero",
+        "checks": 2,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "b68560297a1b5935443ae45100ff3a2b674a6f8fadd63abce53c175a883bc6ff"
+      },
+      {
+        "case": "prefix_population",
+        "checks": 5,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "39c8b7f6ff26f00ebc02b48a85f376de2c05cb192f3aa7ca577b000274c0d7fc"
+      },
+      {
+        "case": "exit0",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "f0a57211d6d45200cf5f85e28a5f3865d4d2d8430f14fd3c987960815e1cd7c8"
+      },
+      {
+        "case": "exit1",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "c550ee04ce6f917510ba850e2bfeaba1056a8f057debb978ea2f7841433a15d2"
+      },
+      {
+        "case": "exit2",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "659caa811e52fed50db0e8ce966cf11c8a48db28304f1987cba8c071c07a7df6"
+      },
+      {
+        "case": "exit3",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "5b9744f5dfa4bf9b606e36a4d533b8179ec69bbb0561d58654019778aeb36b1f"
+      },
+      {
+        "case": "exit4",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "e724e9c86ab3bf7235727cd8b56825098080e149d44da6942f1b08c54165e880"
+      },
+      {
+        "case": "exit5",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "70f6c5fe7570ffa2ec1f3e053479b7e56d428d8e007eeaa73eac5553fa4561eb"
+      },
+      {
+        "case": "exit6",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "5e95ea219b8725437a655014785ba40d67615e2e5d515b00a9293686449cbcb1"
+      },
+      {
+        "case": "exit7",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "9789b455803a7c7ff38d52d4ddc9c2ed85e2ed49e5dd01a4bcd4e11c06520ba3"
+      },
+      {
+        "case": "exit8",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "4ed46468d88b1c30ee8b2cfb174a12b0a79b3f84b1c2a0326e8aa0019d8b0181"
+      },
+      {
+        "case": "exit9",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "04235cc7aa4f0abe82a143d96c2f18924e47d49c3a135307e52dc54a0aeda8fe"
+      },
+      {
+        "case": "exit10",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "e20448c5bded09d416ff4c71fd63b5e32b2db2a24bfefcd7e61654a7b2fff292"
+      },
+      {
+        "case": "exit11",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "6b19462c92fda2df92af02ec256ef7fba46bcbd5510d371f4a679bfd303d4762"
+      },
+      {
+        "case": "exit12",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "f5d1485a1c456927ac46e16e1d7df35e7a3f658c96060cb8380dfa1fbef1dc55"
+      },
+      {
+        "case": "exit13",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "86abb4688ab2b75f0c003763afa4218354de5bf5fd9e2cd9c8944465c586693b"
+      },
+      {
+        "case": "exit14",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "49f560e1f02d4cb5667db49b72cfda3ff208aac06665ccfff0d680d2c2a98e45"
+      },
+      {
+        "case": "exit15",
+        "checks": 16,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "ba335b393a868292c991ade53d73bd868440e1f617b2b1c6768d39fb9bf76edb"
+      },
+      {
+        "case": "exit16",
+        "checks": 20,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "619e1d06ce9f7d74e05b639585ea7efe4798eb3172e5c387883e882611b268bd"
+      },
+      {
+        "case": "exit_coverage",
+        "checks": 1,
+        "disagreement": "unsat",
+        "premise": "sat",
+        "query_sha256": "e229d048bfeb141f3e518b6b406e89536f8d252b8216d6604aacb668ffb85413"
+      }
+    ],
+    "scalar": [
+      {
+        "block": "entry",
+        "checks": 5,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "94b439f383ad9bf3adccefb8501bb0d1082b697baf677e1fd110fd9c2bf7ffa8"
+      },
+      {
+        "block": "step",
+        "checks": 8,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "478fd68ec933d3e43a8511a7f5f2d59da673ba64854abf91e718f84ec6f93c8e"
+      },
+      {
+        "block": "attribute",
+        "checks": 11,
+        "disagreement": "unsat",
+        "minimum_remaining": 32,
+        "premise": "sat",
+        "query_sha256": "aa695eb5a388c95a87d98cf7688c3936822d15ea4a73e11ae3f5006bc209a13a"
+      },
+      {
+        "block": "morekeys",
+        "checks": 9,
+        "disagreement": "unsat",
+        "minimum_remaining": 32,
+        "premise": "sat",
+        "query_sha256": "3ea545b8d8c53691ab3f7494992f5180f3fcd9e11a472b2e0bf568530ba34081"
+      },
+      {
+        "block": "decimal",
+        "checks": 13,
+        "disagreement": "unsat",
+        "minimum_remaining": 24,
+        "premise": "sat",
+        "query_sha256": "f1eed15cccd7891c3abf4ff2eb3953e491a5b1a4a9196cfb37a12a7f836548ee"
+      },
+      {
+        "block": "tail",
+        "checks": 11,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "20f05eea06f1622047edeff7d444561656ab3ac5e75a38fcbaa9427284463068"
+      },
+      {
+        "block": "wide",
+        "checks": 15,
+        "disagreement": "unsat",
+        "minimum_remaining": 8,
+        "premise": "sat",
+        "query_sha256": "3fb21fa73e2d104a98d86f876b900cae656a4a9ef2b4e62a018d0e8188c21de2"
+      },
+      {
+        "block": "name",
+        "checks": 7,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "d408cb15f682813695861f02398e62f479994b74580ff6e1688ae4d6a2c2c3ce"
+      },
+      {
+        "block": "extend",
+        "checks": 12,
+        "disagreement": "unsat",
+        "minimum_remaining": 8,
+        "premise": "sat",
+        "query_sha256": "e219bbe720eccc80d4c4d76c0fe15c94d4e8bb3feb1e02230065777fc6fe2013"
+      },
+      {
+        "block": "name_byte",
+        "checks": 12,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "679984f472f5abdc39df30f9a5f76940104345b61ada2680b235ee627703e4de"
+      },
+      {
+        "block": "finish_name",
+        "checks": 8,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "126591b9279b47d14413f121ba095bb1a43b23130f6ca74f3c486a6d93a80cd2"
+      },
+      {
+        "block": "symbol",
+        "checks": 13,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "e8f4e3a307fad78823c1a944a5b0fd165818e718145e58c6ff02ad42d21e8c94"
+      },
+      {
+        "block": "skip",
+        "checks": 7,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "1fd4b49add727f06df8c1a657098d51b97855150fb685787932e467f2d0685aa"
+      },
+      {
+        "block": "rare",
+        "checks": 6,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "e28dc108e37036670bda04af210cb000e024a99633168a3d64bf55ae5b7b831e"
+      },
+      {
+        "block": "classify",
+        "checks": 8,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "83c7e7a9b6c96c9bc94a20fc2a42896a97d6f99eb6b69a8116a948e2177ae56e"
+      },
+      {
+        "block": "alnum",
+        "checks": 8,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "b71c1ba7dbd2a9871971aa50ddc247db2fd5f086bb8e1a9a902202d98e8be37b"
+      },
+      {
+        "block": "check_name",
+        "checks": 5,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "cb2c938031561c5eceba748202e56ae1085affed097d5fa82b1d5a0f4a046c13"
+      },
+      {
+        "block": "number",
+        "checks": 4,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "b7c36eeb053c7affccc8f2c64d72b80027a5077a360efb011d91d486d1e8d2c1"
+      },
+      {
+        "block": "number_next",
+        "checks": 7,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "9194170f87995d669917d007b59f23acf3b8e2fb915cd5df39a63d1a85ff0320"
+      },
+      {
+        "block": "short_number",
+        "checks": 5,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "ff1bfd101f117f0d0f16b51ee1eef48a83c19eba9624f67274db10246bbaa1f0"
+      },
+      {
+        "block": "digit_span",
+        "checks": 12,
+        "disagreement": "unsat",
+        "minimum_remaining": 8,
+        "premise": "sat",
+        "query_sha256": "91d30fe243d73b26028915ca4ca54a280a04bd041f96e73e92cb9e6817c16769"
+      },
+      {
+        "block": "number_look",
+        "checks": 9,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "284ee83757e3f4d15cfe7bd30a88b471fc955a8b0e084e5c4f86d1b075062969"
+      },
+      {
+        "block": "string",
+        "checks": 7,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "9ec86c65fe2cb4ff068d73029bae6068c4c19108004b2deedb2a5c167084413d"
+      },
+      {
+        "block": "short_string",
+        "checks": 4,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "e60750173b72389de9100448a68f2b00ed82fd3d38789205240f746e5b49bf44"
+      },
+      {
+        "block": "string_span",
+        "checks": 16,
+        "disagreement": "unsat",
+        "minimum_remaining": 8,
+        "premise": "sat",
+        "query_sha256": "79b3d7ff183b4d3991e223b06ddc74aa0f90e688f7b2306275437c4981ff5cc9"
+      },
+      {
+        "block": "quote_retry",
+        "checks": 7,
+        "disagreement": "unsat",
+        "minimum_remaining": 8,
+        "premise": "sat",
+        "query_sha256": "f60491c5293b301e0b554d16d2a0252b5cb9566e223de4f1cd3e90fd0093786c"
+      },
+      {
+        "block": "string_read",
+        "checks": 12,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "daefb2cce380fcff3e1b0784cc4733ec7e4da19c740c92c9275817e08087863e"
+      },
+      {
+        "block": "content",
+        "checks": 8,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "897cf2c082d20a4bc13a2fcb33caa268d0094b6ef0a620bdf9eda1bef2d3d629"
+      },
+      {
+        "block": "escaped",
+        "checks": 4,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "3aeb0a98cafae6dc88af3ead48799805c8139ca5f26a27a6e3ee863903e388c0"
+      },
+      {
+        "block": "read_escape",
+        "checks": 6,
+        "disagreement": "unsat",
+        "minimum_remaining": 1,
+        "premise": "sat",
+        "query_sha256": "a2ecad520b6c4c5aa3b5195b33bb225464f6fa573490e2a3dc393ac3adfe8be2"
+      },
+      {
+        "block": "resume",
+        "checks": 5,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "cbf45f2008fd96a408fa590f5c438eca7a32825f021cb03d845674ac76745f2d"
+      },
+      {
+        "block": "done",
+        "checks": 1,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "bcc8fe17fc4ab3824f1178c36998f4641d76a1945ff1af81593ca1ceedc14e37"
+      },
+      {
+        "block": "bad",
+        "checks": 1,
+        "disagreement": "unsat",
+        "minimum_remaining": 0,
+        "premise": "sat",
+        "query_sha256": "813eea4f0ec404ced0459eda7678fe9dfb0a2c7ee37474fa99faba08794e9baa"
+      }
+    ]
+  },
+  "core_sha256": "9ac8f0dd17b156ca687641489f6e727f43f5ebb7b8123a31aed4d8163f56fd66",
+  "full_machine_refinement": false,
+  "negatives": [
+    {
+      "case": "candidate_flags",
+      "core_sha256": "c99050ac3826bc7dd1ca68692db05e36a69102545d39fba4b4267c6d6445e904",
+      "disagreement": "sat",
+      "mutation": "masked_digit",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf required pair classifier missing"
+    },
+    {
+      "case": "bsf_nonzero",
+      "core_sha256": "5630fc5408a8bf132499ba0f34197f16fb9efc3fdc004b5c05e079f0ca65bb01",
+      "disagreement": "sat",
+      "mutation": "low_sentinel",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf index region missing"
+    },
+    {
+      "case": "exit0",
+      "core_sha256": "1ccea3e0aab650c4582004fd7c187ca3c01478c76f89c8e17f55a131ac91ccaa",
+      "disagreement": "sat",
+      "mutation": "wrong_byte_minimum"
+    },
+    {
+      "case": "decoded_suffix",
+      "core_sha256": "19f07a81223cdddb74f00b38cb61ba8023bd259c93a763c3932de9ab0f9e2145",
+      "disagreement": "sat",
+      "mutation": "lost_marker"
+    },
+    {
+      "core_sha256": "b737d5e965a0750a36e51a6d6f2a5a2f8397bfcb5e0d3a369fa85ab9b7f23d99",
+      "mutation": "escaped_word",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf different live outputs"
+    },
+    {
+      "core_sha256": "5c9931043b387b23575a94b8b0b7d30c1bca737eb80fcca627b889e72230b3f7",
+      "mutation": "escaped_index",
+      "refused": "E_HIA_MACHINE_PLAN: read leaf unexpected index live output"
+    },
+    {
+      "case": "carry",
+      "disagreement": "sat",
+      "mutation": "decoded_comparison"
+    }
+  ],
+  "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "object_sha256": "f0993a6428eaefd6b80d75f712f03053e7623fa6cfd74011572e9212c8fbc033",
+  "scope": "local Core block and 16-lane contracts; selected decoded word path and BSF",
+  "solver": "4.15.4",
+  "whole_program_equivalence": false,
+  "word_loop": {
+    "end": "0x309",
+    "frame_operands": 0,
+    "instructions": 96,
+    "opcodes": {
+      "add": 6,
+      "and": 9,
+      "cmp": 2,
+      "ja": 1,
+      "jb": 2,
+      "jmp": 1,
+      "jne": 1,
+      "mov": 13,
+      "movabs": 1,
+      "movdqa": 10,
+      "movdqu": 1,
+      "movq": 2,
+      "or": 1,
+      "pand": 7,
+      "pandn": 1,
+      "pcmpeqb": 7,
+      "pcmpgtb": 4,
+      "pmovmskb": 4,
+      "por": 8,
+      "pslldq": 1,
+      "punpcklqdq": 1,
+      "pxor": 2,
+      "shr": 5,
+      "sub": 5,
+      "test": 1
+    },
+    "start": "0x177"
+  }
+}

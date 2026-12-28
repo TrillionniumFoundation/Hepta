@@ -1,0 +1,5712 @@
+{
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cpu": 8,
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "identity": {
+    "build": {
+      "binary_sha256": {
+        "advanced.o": "f0993a6428eaefd6b80d75f712f03053e7623fa6cfd74011572e9212c8fbc033",
+        "lane_cpp.o": "fa50e1b6da0c5f8aa900b0bfc773746efe596ed66c07345b0c42c77888683da7",
+        "lane_rs.o": "51c3bff22490e98c7e495a88d4c73751fa124b6306b9de6b78c2013dcdf4380b",
+        "lexer.o": "db54684e6bc11efd334c27122ddcbc73f6d7041b8efa4443c64234091cd897f8",
+        "mixed_cpp.o": "843919139b4b09217f226dad083d699290a78c29d1dd32cdd5b71a7c7649759c",
+        "mixed_rs.o": "96b5ae11f633b765e80bc29dc8edb6e7b72f54259aa23745854c0554e954aee9",
+        "nextcanary": "8e1e5271a5180b2ed48bae1598d3a19f0d0dc9da836655b9edd572a67ff37332",
+        "ordinary": "26c1475a0d7c38265be2f3e952baf324e98ec4a304babad92e6d92e2429722f1",
+        "ordinary.o": "c094b906dde133327fde772a37a07283091b609e383f78519f6b86c4ef94f3c8",
+        "register.o": "8cd7461be0cfc4c4a1250882c884da7a927439c00adda644515e45b6c8ddc7d0",
+        "runner": "3a3bafc3a39137469a964894a35981733ec76dac9be9487d1d04811c7330cd88"
+      },
+      "canary_calls": 1545,
+      "candidate_sha256": "f0993a6428eaefd6b80d75f712f03053e7623fa6cfd74011572e9212c8fbc033",
+      "canonical_sha256": "c094b906dde133327fde772a37a07283091b609e383f78519f6b86c4ef94f3c8",
+      "commands": [
+        [
+          "gcc",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-fno-omit-frame-pointer",
+          "-no-pie",
+          "-Wl,-z,noexecstack",
+          "nextcanary.c",
+          "advanced.o",
+          "register.o",
+          "-o",
+          "nextcanary"
+        ],
+        [
+          "rustc",
+          "--edition=2021",
+          "--crate-type=lib",
+          "--emit=obj",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "opt-level=3",
+          "-C",
+          "panic=abort",
+          "lane_rs.rs",
+          "-o",
+          "lane_rs.o"
+        ],
+        [
+          "g++",
+          "-std=c++17",
+          "-O3",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-c",
+          "lane_cpp.cpp",
+          "-o",
+          "lane_cpp.o"
+        ],
+        [
+          "gcc",
+          "-std=c11",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O3",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-c",
+          "runner.c",
+          "-o",
+          "runner.o"
+        ],
+        [
+          "gcc",
+          "-no-pie",
+          "-Wl,-z,noexecstack",
+          "-o",
+          "runner",
+          "runner.o",
+          "lexer.o",
+          "register.o",
+          "advanced.o",
+          "mixed_rs.o",
+          "mixed_cpp.o",
+          "lane_rs.o",
+          "lane_cpp.o"
+        ],
+        [
+          "gcc",
+          "-no-pie",
+          "-Wl,-z,noexecstack",
+          "-o",
+          "ordinary",
+          "runner.o",
+          "lexer.o",
+          "register.o",
+          "ordinary.o",
+          "mixed_rs.o",
+          "mixed_cpp.o",
+          "lane_rs.o",
+          "lane_cpp.o"
+        ]
+      ],
+      "core_sha256": "9ac8f0dd17b156ca687641489f6e727f43f5ebb7b8123a31aed4d8163f56fd66",
+      "frame_bytes": 2464,
+      "implementation_sha256": "9a3321fa550afd443c067b2d511608f45074d994ca17a1d18ed910c71eb39d69",
+      "linked": {
+        "context_tokens": {
+          "address": "0000000000407c73",
+          "bytes": 175
+        },
+        "count_tokens": {
+          "address": "0000000000404fd1",
+          "bytes": 183
+        },
+        "lane_cpp_tokens": {
+          "address": "0000000000408d40",
+          "bytes": 1340
+        },
+        "lane_rs_tokens": {
+          "address": "0000000000408870",
+          "bytes": 1203
+        },
+        "mixed_cpp_tokens": {
+          "address": "00000000004083c0",
+          "bytes": 1190
+        },
+        "mixed_rs_tokens": {
+          "address": "0000000000407d30",
+          "bytes": 1661
+        },
+        "register_tokens": {
+          "address": "0000000000406ad8",
+          "bytes": 175
+        }
+      },
+      "plan_sha256": "7147bad9e87922459cc8a90bc66613dd055f9b81388900397827a7804ac7ef0b",
+      "profile": "hepta.hia.program.direct-linux-x86_64-packed-bounded.v1",
+      "runner_source_sha256": "5dd63b8ed729d8f1fc16d599c40dba55f821bf9bc0d0f355f3234bebdaa5aab2",
+      "sources": {
+        "advanced": "cad458fee1e414e595dd25efcf88d61364af956b8c07bf050b6a47c877a30d1a",
+        "lane_cpp": "030286e49ff6256b3e43f8ab8b8df1ca62833628badc202112e208dc8c9d8360",
+        "lane_rs": "73fd0f7adb04a97a307a2b9b123ae382e7ed5efa9dfcc8f8ae6abb857ed39112"
+      },
+      "text_bytes": 4498,
+      "text_sha256": "94b1722a36a4c353e0163cd89fefce553bbd059516fd9d1f86d84288b835c9ea",
+      "ties": 140,
+      "transients": 64,
+      "versions": {
+        "g++": {
+          "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+          "version": "x86_64-linux-gnu-g++-14 (Debian 14.2.0-19) 14.2.0"
+        },
+        "gcc": {
+          "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+          "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+        },
+        "ld": {
+          "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+          "version": "GNU ld (GNU Binutils for Debian) 2.44"
+        },
+        "rustc": {
+          "sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+          "version": [
+            "rustc 1.95.0 (59807616e 2026-04-14)",
+            "binary: rustc",
+            "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+            "commit-date: 2026-04-14",
+            "host: x86_64-unknown-linux-gnu",
+            "release: 1.95.0",
+            "LLVM version: 22.1.2"
+          ]
+        }
+      }
+    },
+    "controls": {
+      "checked": 107055,
+      "guards": [
+        0,
+        8589934592,
+        4294967296,
+        4294967296,
+        12884901888,
+        12884901888
+      ],
+      "input_sha256": "cf1577572efac78901e3ad2fff2358b3dc66437f7ee730f7d4ab5eafc95f7f84",
+      "outputs_sha256": "fed025d59a71fd378200f76fc4c8da08b8845668c54e5e7909710be4ee863df4",
+      "rejected": 87620
+    },
+    "freeze": {
+      "../../hepta/hia_read_leaf_machine.py": "1b691836dd57ebba969b60885353cd2c9adf9eeb1fb3d76c1abca44e67e16e59",
+      "../hia_read_leaf/agent_plan.py": "0f879efd622ce1d651ebf7b7393f08eb9cc7544bc65565974a22884c0c145d2a",
+      "../hia_read_leaf/canary.c": "0bff27995ce4959f1c360162d61187d30175045b188985c0a6a51183c1bfd626",
+      "../hia_read_leaf/compare.py": "9b732935db946e629d529c8f188e68a058c23e62ac90e9a1b3d92b58bf548504",
+      "../hia_read_leaf/results/measurements.json": "a5e6f680c1c3ae2a984afc8bcccd19a357bd9e99530d10d1a7a9e79fbb9687f5",
+      "../hia_token_transfer/results/measurements.json": "8ffa89121e37fde69d20d9abf6560369dcee4275a3508f738c6a3c43dab9f867",
+      "bounded.py": "24f6675e1c8037dd51321e995f45232314f1ac01fbf14adf4b4039dc55da7da8",
+      "controls.py": "c90f8966e73e3bb43aa4f0683cf436717ee13722b52ca6023371532191e64f99",
+      "guard.py": "90cca04da818377006aec9fbc46c4799b4b8c6640d1e52c721a58b59270db472",
+      "lane.cpp": "3c625a142553946e34636159317928e94fcd705db59b1461a030dd787b583f12",
+      "lane.rs": "0d69807208912a3f0622525aeb44842d5ee9b64639ac833d05def35f700d0207",
+      "measure_next.py": "9a53b9bbafed037f6655e5a31fefae3b25d4309a6aa65b42b78bf21a49e09b24",
+      "packed.py": "b58412c9743c7ff399b0ed8d83a6c28e2aee1eac82f4dc11bdb6ae745bcc7788",
+      "schedule.py": "e6c79403715034d5da820e7fba28f2c656cbad945630f8205eee9d764caea59f",
+      "source.py": "bda78ff46d14d253468f612ee1b6d10cc75cac9abd51856284f5ea4a2065e775",
+      "wide.py": "9615d1ddd830bc2bc12b8b76c5680c90948c5b880f98e1bac1a264e2818238e8"
+    },
+    "lane_cases": {
+      "checked": 13507,
+      "guards": [
+        0,
+        8589934592,
+        4294967296,
+        4294967296,
+        12884901888,
+        12884901888
+      ],
+      "input_sha256": "aff9ae33051a4bb3087417ac759f3511e094fa333e7ebf4559e801054dff8134",
+      "outputs_sha256": "ebc56e401f3a36602323077878dcdc33e1257c92d04983c163b9308dee190752",
+      "rejected": 10997
+    }
+  },
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "workloads": {
+    "historical": {
+      "checks": {
+        "checked": 411,
+        "guards": [
+          0,
+          8589934592,
+          4294967296,
+          4294967296,
+          12884901888,
+          12884901888
+        ],
+        "input_sha256": "ecd4d60b107958aeac0466a2753b3acacc83cb2a470e05f62251a736c7b1c041",
+        "outputs_sha256": "c68ebaeeefc750bd97afe8190b2f540d580fc15ed1b5f20ce94df03c7ba4cf4b",
+        "rejected": 0
+      },
+      "population": {
+        "bytes": 50109325,
+        "decisions": {
+          "timed": 411
+        },
+        "files": 411,
+        "manifest_sha256": "247427a250f0a64c71912fc9dbd42bd2e4160beb7273e1b8f1dd2a79ce1ae728",
+        "timed_bytes": 50109325,
+        "timed_files": 411,
+        "timed_sha256": "ecd4d60b107958aeac0466a2753b3acacc83cb2a470e05f62251a736c7b1c041",
+        "tokens": 16664705
+      },
+      "raw": [
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 119567466,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 119574171,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 52935487,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 52876282,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 34756619,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 34759086,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38667948,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 38671001,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 36951190,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 36953134,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 40193893,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 40032420,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 79922058,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 79931091,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 58439837,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 58443065,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 49536062,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 49538452,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42430290,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 42432740,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32068088,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 32070704,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 39180102,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 39182649,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 59770709,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 59773144,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 78076522,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 78078165,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 59989124,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 59990955,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32486483,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 32488195,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 49239377,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 49241786,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35867164,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 35869708,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 38202872,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 38204582,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32711307,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 32706305,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38813045,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 38814448,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 30048645,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 30050935,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 32456949,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 32459458,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46961643,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 46963394,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 30679361,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 30680858,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36675797,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 36677617,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 45455948,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 45458620,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 54811884,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 54729601,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39583641,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 39585482,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 32940668,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 32943428,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 34411173,
+          "pid": 144,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 34412960,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 49411960,
+          "pid": 144,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 49413880,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 30772053,
+          "pid": 144,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 30773709,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 69990586,
+          "pid": 144,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 69993200,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 58729773,
+          "pid": 144,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 58731639,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 47566979,
+          "pid": 144,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 47568756,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 33545876,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 33551599,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39555123,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 39558017,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 88479376,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 88454838,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 56695766,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 56698949,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 64979209,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 61577863,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 30117058,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 30119580,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 57844903,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 57869259,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 60751045,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 60754587,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 35020601,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 35022651,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 30842901,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 30845097,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 51215411,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 51218111,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 33534231,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 33536026,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 44160316,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 44162426,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 49668424,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 49671356,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 55790408,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 55793170,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 49566883,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 49569782,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 58146770,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 58148964,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 92192463,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 92186547,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 36907361,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 36910161,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 41805967,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 41807828,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 84040193,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 84053442,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 57925247,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 57928378,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 40432215,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 40435050,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 33235877,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 33237814,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32195697,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 32098568,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 52717086,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 52719206,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 38353346,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 38356181,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 36138654,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 36141455,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42299078,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 42301830,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39584588,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 39587354,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47521748,
+          "pid": 145,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 47523528,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 35309470,
+          "pid": 145,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 35311527,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 59347428,
+          "pid": 145,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 59288362,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41805836,
+          "pid": 145,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 41808626,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 35316308,
+          "pid": 145,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 35317573,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 50301206,
+          "pid": 145,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 50302988,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 37237181,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 37242411,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 39361923,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 39364110,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34162841,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 34164616,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32958263,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 32877807,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46850613,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 46852352,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32049421,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 32051288,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37419238,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 37421493,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 50501886,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 50503748,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 84113798,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 84129032,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 34131133,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 34134228,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 36715125,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 36717886,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47795013,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 47797559,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 33156698,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 33158255,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32347171,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 32348863,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 43488689,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 43490329,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46316344,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 46318754,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 46422582,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 46424796,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34332015,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 34334502,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 31271030,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 31266172,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 50709134,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 50711088,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 31520778,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 31522752,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 32687057,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 32689391,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42027957,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 42030325,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39349456,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 39352041,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 56178222,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 56181187,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34824313,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 34826875,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37514100,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 37516687,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41292718,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 41294698,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 36053149,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 35808955,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 46680283,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 46682835,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 36368505,
+          "pid": 146,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 36370258,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 40851210,
+          "pid": 146,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 40853032,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47835413,
+          "pid": 146,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 47837333,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 38060180,
+          "pid": 146,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 38062521,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 67608217,
+          "pid": 146,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 67611222,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 46069415,
+          "pid": 146,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 46071014,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 48423825,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 48402172,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32840529,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 32843553,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41634998,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 41637927,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37559960,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 37562554,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 30933342,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 30934909,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 52273528,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 52275107,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 40041845,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 39961417,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36378926,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 36380872,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42033516,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 42036197,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 51270065,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 51272713,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38686148,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 38687833,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 66354942,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 66358149,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 41786327,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 41789004,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 51043370,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 51045113,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 35309388,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 35311938,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 37104449,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 37106258,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37241393,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 37243825,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41641916,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 41639412,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 54569125,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 54566994,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 38266798,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 38261696,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37370560,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 37373045,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 51228704,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 51230590,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 48674620,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 48677935,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 39974963,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 39977484,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 37374715,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 37377406,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39445438,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 39448112,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 45713169,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 45714774,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 40291317,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 40293214,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 31087995,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 31089606,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 38078004,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 38080678,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 46571997,
+          "pid": 147,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 46516010,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 41279295,
+          "pid": 147,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 41281745,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34092610,
+          "pid": 147,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 34094269,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 52803931,
+          "pid": 147,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 52805946,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 57587934,
+          "pid": 147,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 57590438,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35596261,
+          "pid": 147,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 35598929,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 47274110,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 47281195,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 40639157,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 40641735,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 49562587,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 49537271,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 49399151,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 49402298,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 42792045,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 42794800,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34514858,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 34517072,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42563776,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 42566910,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 57846332,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 57619000,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 40752678,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 40755801,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 51492592,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 51494941,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 50651731,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 50654456,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39037884,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 39040470,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 125703399,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 125705739,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 42430144,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 42433365,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32710161,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 32713335,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41591815,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 41594527,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32568821,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 32571132,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37757494,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 37760228,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 50762570,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 50756945,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 40065424,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 40067849,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47836561,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 47838846,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 47636109,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 47638490,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 46871874,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 46873767,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 32461383,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 32463364,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38304886,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 38307341,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42052184,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 42054453,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 32394390,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 32396883,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 30907191,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 30908924,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 48400515,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 48402565,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 31424563,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 31426310,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 51360755,
+          "pid": 148,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 51157661,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 36738042,
+          "pid": 148,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 36740353,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 48930185,
+          "pid": 148,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 48943093,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35549784,
+          "pid": 148,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 35551824,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 37468728,
+          "pid": 148,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 37471270,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 57681073,
+          "pid": 148,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 57683108,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 33268416,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 33275565,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 56326512,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 56328694,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 43713378,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 43682581,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 44678757,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 44680869,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 50259580,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 50262343,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 45285086,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 45286848,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44875677,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 44877354,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 37450302,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 37452838,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35759795,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 35762358,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39693869,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 39661143,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 35773803,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 35776305,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 38015334,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 38016930,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 34016184,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 34018602,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41352873,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 41355330,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44889645,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 44891245,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 44043115,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 44044815,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32768789,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 32771027,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 31309113,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 31310605,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 42064812,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 42067201,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 38842445,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 38447814,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 31710705,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 31712615,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 31945950,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 31941226,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 54361924,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 54364235,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36103715,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 36106167,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 40687204,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 40688760,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 67066581,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 67069529,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 45432894,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 45435092,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 32260992,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 32263432,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 43710996,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 43713202,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46910654,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 46913224,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 33050409,
+          "pid": 149,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 33052612,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 33140027,
+          "pid": 149,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 33142495,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 38406436,
+          "pid": 149,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 38408097,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 48425035,
+          "pid": 149,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 48427138,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38675842,
+          "pid": 149,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 38506439,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 32293660,
+          "pid": 149,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 32296251,
+          "tokens": 16664705
+        }
+      ],
+      "summary": {
+        "elapsed_ns": {
+          "ratios": {
+            "advanced_over_lane_cpp": {
+              "first_slower": 24,
+              "median": 1.0479958931505096,
+              "process_ratios": [
+                1.5977846475395379,
+                0.919663574782726,
+                1.0533215290647417,
+                0.9908703184208483,
+                1.0684930561960484,
+                1.0426702572362774
+              ]
+            },
+            "advanced_over_lane_rs": {
+              "first_slower": 21,
+              "median": 1.0320941313654974,
+              "process_ratios": [
+                1.6395829449852157,
+                1.0568280388989988,
+                1.0006816672999461,
+                0.9617280609167775,
+                1.155828536033118,
+                1.0073602238319963
+              ]
+            },
+            "advanced_over_mixed_cpp": {
+              "first_slower": 9,
+              "median": 0.8791846310156786,
+              "process_ratios": [
+                1.0206669510627917,
+                0.646821456142294,
+                0.8286814768648934,
+                0.9424406369979694,
+                0.8934693539825076,
+                0.8648999080488495
+              ]
+            },
+            "advanced_over_mixed_rs": {
+              "first_slower": 9,
+              "median": 0.8677865972435793,
+              "process_ratios": [
+                1.185624856448956,
+                0.8463427070278009,
+                0.8370193900567322,
+                0.8190078443329769,
+                0.9329273726748638,
+                0.8892304874593577
+              ]
+            },
+            "register_over_advanced": {
+              "first_slower": 31,
+              "median": 1.3805367954991423,
+              "process_ratios": [
+                1.1338476581518773,
+                1.5239748614669826,
+                1.3602312695979184,
+                1.4008423214003662,
+                1.4626724085525524,
+                1.2901777943550998
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 30,
+              "median": 1.1766786238601363,
+              "process_ratios": [
+                1.1866467827389413,
+                1.0955188420565016,
+                1.2050125469333968,
+                1.2924125215696425,
+                1.132548958603753,
+                1.1667104649813311
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 31,
+              "median": 1.2216638547490521,
+              "process_ratios": [
+                1.12436591942458,
+                1.3822043501108325,
+                1.2145672066159834,
+                1.2311523219505909,
+                1.228760502882121,
+                1.1871823259992618
+              ]
+            }
+          },
+          "timings": {
+            "advanced": {
+              "MB_per_s": 1373.3694700732772,
+              "median_ns": 36486412.5,
+              "process_ns": [
+                56462305.5,
+                35165035.5,
+                34578164.0,
+                37239582.0,
+                39949436.0,
+                35733243.0
+              ]
+            },
+            "lane_cpp": {
+              "MB_per_s": 1402.4707355537516,
+              "median_ns": 35729319.5,
+              "process_ns": [
+                34583896.0,
+                45686425.0,
+                33239152.0,
+                36874743.0,
+                38094470.5,
+                33204221.5
+              ]
+            },
+            "lane_rs": {
+              "MB_per_s": 1447.026138579237,
+              "median_ns": 34629177.5,
+              "process_ns": [
+                32598895.0,
+                36111834.5,
+                34604923.5,
+                39059924.5,
+                34653431.5,
+                34412106.0
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1182.8220576506644,
+              "median_ns": 42364212.5,
+              "process_ns": [
+                43943119.0,
+                53498486.0,
+                40694940.0,
+                40785306.0,
+                48599348.0,
+                39764824.5
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1210.9920090911417,
+              "median_ns": 41378741.25,
+              "process_ns": [
+                43575310.0,
+                41119025.5,
+                41071964.0,
+                41638457.0,
+                40828619.5,
+                41708842.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 989.8548144820712,
+              "median_ns": 50622903.75,
+              "process_ns": [
+                49474011.0,
+                55321166.5,
+                47815213.0,
+                51771796.5,
+                53540112.0,
+                47667844.5
+              ]
+            }
+          }
+        },
+        "thread_ns": {
+          "ratios": {
+            "advanced_over_lane_cpp": {
+              "first_slower": 24,
+              "median": 1.0480601874332933,
+              "process_ratios": [
+                1.5968451636399243,
+                0.919671661906956,
+                1.0534507426190822,
+                0.9907554286202968,
+                1.0684166973932543,
+                1.0426696322475042
+              ]
+            },
+            "advanced_over_lane_rs": {
+              "first_slower": 21,
+              "median": 1.0323678105670364,
+              "process_ratios": [
+                1.638723706296584,
+                1.0568876266230576,
+                1.004024094214685,
+                0.9617094252069434,
+                1.155819888578672,
+                1.0078479945110153
+              ]
+            },
+            "advanced_over_mixed_cpp": {
+              "first_slower": 9,
+              "median": 0.8791930436127691,
+              "process_ratios": [
+                1.0206840959367176,
+                0.64686332884891,
+                0.8286936205737105,
+                0.9423581999271615,
+                0.8934740548263901,
+                0.8649120323991482
+              ]
+            },
+            "advanced_over_mixed_rs": {
+              "first_slower": 9,
+              "median": 0.868951240402116,
+              "process_ratios": [
+                1.1854903706250417,
+                0.8463804405584429,
+                0.837032564307469,
+                0.8189928138170117,
+                0.9329382745092948,
+                0.8915220402457893
+              ]
+            },
+            "register_over_advanced": {
+              "first_slower": 31,
+              "median": 1.38055341725238,
+              "process_ratios": [
+                1.1338262625603794,
+                1.5238898265529555,
+                1.3602073313307663,
+                1.4008995031739935,
+                1.4626462450713984,
+                1.2901490330380438
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 30,
+              "median": 1.1762090243902805,
+              "process_ratios": [
+                1.1857007707470086,
+                1.095504319301406,
+                1.2050006651741136,
+                1.292335427747553,
+                1.1325234286977308,
+                1.1667172780335522
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 31,
+              "median": 1.2216193761748384,
+              "process_ratios": [
+                1.1243673865383101,
+                1.382173093934351,
+                1.214499597559992,
+                1.23198117465786,
+                1.228739154789685,
+                1.1876697902029256
+              ]
+            }
+          },
+          "timings": {
+            "advanced": {
+              "MB_per_s": 1373.280512341658,
+              "median_ns": 36488776.0,
+              "process_ns": [
+                56433618.5,
+                35167089.0,
+                34580688.5,
+                37241832.0,
+                39952317.5,
+                35735720.0
+              ]
+            },
+            "lane_cpp": {
+              "MB_per_s": 1402.385513400389,
+              "median_ns": 35731490.75,
+              "process_ns": [
+                34586023.0,
+                45688805.0,
+                33241545.5,
+                36876958.5,
+                38096779.5,
+                33209030.0
+              ]
+            },
+            "lane_rs": {
+              "MB_per_s": 1449.516861581605,
+              "median_ns": 34569673.75,
+              "process_ns": [
+                32597250.0,
+                36113867.0,
+                34483605.0,
+                39021047.5,
+                34655742.5,
+                34414458.5
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1182.7559669836223,
+              "median_ns": 42366579.75,
+              "process_ns": [
+                43945680.0,
+                53500968.5,
+                40697217.5,
+                40787479.5,
+                48587880.5,
+                39568287.0
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1210.9477458194658,
+              "median_ns": 41380253.75,
+              "process_ns": [
+                43577119.0,
+                41121838.0,
+                41073865.0,
+                41638669.5,
+                40831188.0,
+                41711265.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 989.8130841896849,
+              "median_ns": 50625038.0,
+              "process_ns": [
+                49476166.0,
+                55323792.0,
+                47817446.0,
+                51773910.0,
+                53510649.0,
+                47670181.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "checks": {
+        "checked": 787,
+        "guards": [
+          0,
+          8589934592,
+          4294967296,
+          4294967296,
+          12884901888,
+          12884901888
+        ],
+        "input_sha256": "2eeb0e20a56801107ab2a66e4f3803471c88f7817a66f21891abc0bff8e47ae2",
+        "outputs_sha256": "f032d600fcedbbfb0aa7f9d2fc99ec1755bf1476d92fb70c168aca048e47b779",
+        "rejected": 0
+      },
+      "population": {
+        "bytes": 121086400,
+        "decisions": {
+          "historical_bytes": 104,
+          "historical_window_majority": 319,
+          "not_admitted_by_pinned_core": 3,
+          "runtime_duplicate": 112,
+          "same_normalized_body": 10,
+          "timed": 239
+        },
+        "files": 787,
+        "manifest_sha256": "7306c457600fee2cdb61e419a6f15cc1379b7a1fbc343806d742acfa7859291b",
+        "timed_bytes": 34398623,
+        "timed_files": 239,
+        "timed_sha256": "e060029a6e72e8c40e204bbdec77fe03e3728dbf7e63c76e389dfb31ec06cff4",
+        "tokens": 11595268
+      },
+      "raw": [
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29799454,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 29845576,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19387844,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 19390634,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21856251,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 21858156,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24838596,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 24840646,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19736610,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 19738988,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24395380,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 24397740,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19450272,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 19452513,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26489343,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 26487504,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30187687,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 30189713,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24600907,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 24603378,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19545799,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 19548465,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20822723,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 20825322,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25339592,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 25341172,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24625332,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 24627026,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20820049,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 20822418,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20607413,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 20609967,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31284112,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 31286537,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19421565,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 19423763,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25407446,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 25409976,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20429528,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 20423807,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25590999,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 25592616,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20461108,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 20463380,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19505835,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 19507650,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30078214,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 30081027,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20642257,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 20644977,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21042341,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 21043882,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24365427,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 24366905,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30049004,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 30051734,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26671691,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 26668289,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20060493,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 20062907,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 23106426,
+          "pid": 154,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 23108088,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30020384,
+          "pid": 154,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 30022999,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19999620,
+          "pid": 154,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 20002332,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20959852,
+          "pid": 154,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 20962327,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 26593318,
+          "pid": 154,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 26595662,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25697871,
+          "pid": 154,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 25653042,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20486837,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 20494300,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25415372,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 25417425,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 28724197,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 28726047,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 28075983,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 28071884,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21246055,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 21248143,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19753811,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 19756097,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 23720862,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 23723161,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25283783,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 25286139,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20543663,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 20546156,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20848418,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 20850058,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31111565,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 31114166,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19631319,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 19717227,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25702935,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 25704881,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 21611077,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 21613272,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25103867,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 25106507,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21725999,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 21728530,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 22377293,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 22371802,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 32874664,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 32876462,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20109190,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 20111033,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20639926,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 20642412,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 27503471,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 27505161,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30794407,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 30797194,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25554192,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 25556355,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 22858823,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 22860276,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21604295,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 21606814,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31294398,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 31290847,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20348004,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 20350368,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19586520,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 19588496,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25669187,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 25671914,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24458350,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 24460648,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31815108,
+          "pid": 155,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 31790936,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19041185,
+          "pid": 155,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 19043359,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20428654,
+          "pid": 155,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 20431139,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25443105,
+          "pid": 155,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 25471757,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 25090526,
+          "pid": 155,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 25092555,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37754708,
+          "pid": 155,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 37759027,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25090877,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 25135872,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25847462,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 25850360,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20024744,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 20027482,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 44132638,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 44145488,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 41422669,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 41426031,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20105208,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 20108163,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25865306,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 25868048,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 26268109,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 26262519,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26001081,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 26004002,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24719809,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 24722510,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 60922073,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 60924909,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31766504,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 31769005,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19109402,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 19111617,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20392044,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 20394632,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25436811,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 25439376,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 32168093,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 32170542,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24730819,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 24725888,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19404138,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 19405541,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20271173,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 20272622,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31857889,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 31859374,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19305078,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 19307552,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20755097,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 20707936,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24479473,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 24481334,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25054159,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 25056097,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29295992,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 29298208,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19812167,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 19814463,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19864082,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 19866587,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26932018,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 26741606,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20118641,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 20120804,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24323984,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 24325929,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19740280,
+          "pid": 156,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 19742377,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24487644,
+          "pid": 156,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 24490109,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31046671,
+          "pid": 156,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 31048801,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25079456,
+          "pid": 156,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 25081850,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19205018,
+          "pid": 156,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 19207487,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20259611,
+          "pid": 156,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 20262173,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25734467,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 25741742,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20732973,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 20735839,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24605763,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 24607992,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 22001171,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 21995717,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20367325,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 20369662,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30681792,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 30683378,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19776988,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 19778603,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19102764,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 19104848,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 26480623,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 26483013,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 32122855,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 32125336,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26019026,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 26021478,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20505352,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 20507131,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20480288,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 20482267,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30869040,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 30871640,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20357283,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 20358807,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19893110,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 19887924,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24518761,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 24520822,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26690657,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 26693248,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30657438,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 30659761,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20305845,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 20262230,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20025807,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 20027805,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24738000,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 24740401,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19800955,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 19803271,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25667000,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 25668406,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19512150,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 19513601,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25632344,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 25634871,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30538861,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 30373586,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24991049,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 24992881,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 18905090,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 18906161,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 26907581,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 26935232,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 46007411,
+          "pid": 157,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 46011907,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 51297231,
+          "pid": 157,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 51299185,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 35982870,
+          "pid": 157,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 35984908,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 28971994,
+          "pid": 157,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 28974694,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30054066,
+          "pid": 157,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 30051126,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20324579,
+          "pid": 157,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 20327186,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19747691,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 19752480,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19985972,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 19987983,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25821836,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 25824392,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29776209,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 29777653,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24566492,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 24568272,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 21972401,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 21974688,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19874265,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 19876458,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30044134,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 30046099,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20827521,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 20829899,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20855527,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 20852286,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25169459,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 25172096,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24874760,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 24876323,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30913278,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 30869511,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20719947,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 20721351,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21376995,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 21379059,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24305481,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 24308035,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20156253,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 20158547,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 28269110,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 28271202,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 21321727,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 21130091,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24891762,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 24893266,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30305345,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 30307468,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25206346,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 25208886,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21058442,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 21060514,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20850917,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 20853478,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24591351,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 24593529,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24860114,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 24862704,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 21178226,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 21180154,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19809165,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 19810586,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30329502,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 30331955,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19576345,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 19578565,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25216565,
+          "pid": 158,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 25213716,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20360233,
+          "pid": 158,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 20362618,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25514027,
+          "pid": 158,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 25516328,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19762834,
+          "pid": 158,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 19764816,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20625029,
+          "pid": 158,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 20627494,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30634218,
+          "pid": 158,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 30635689,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 21274532,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 21282845,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30852161,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 30855171,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19296871,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 19299531,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 22811323,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 22813705,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 27425007,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 27426754,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25809282,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 25811752,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 33109707,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 33112189,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19973288,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 19975960,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20788504,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 20784486,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25754543,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 25757004,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 19963330,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 19938505,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24560101,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 24562208,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20950592,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 20953020,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25484281,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 25486151,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29787373,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 29789971,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24349656,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 24352064,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20475654,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 20478233,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20976137,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 20966019,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25106917,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 25109048,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 23897164,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 23899096,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 20393142,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 20395368,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20953391,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 20955888,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30897470,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 30899627,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 19444004,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 19446085,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24803602,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 24806074,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 58974247,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 59017740,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 92250207,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 92264968,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24316588,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 24319376,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19762075,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 19764350,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31102091,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 31103756,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_rs",
+          "cpu": 8,
+          "elapsed_ns": 20512124,
+          "pid": 159,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 20514273,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "lane_cpp",
+          "cpu": 8,
+          "elapsed_ns": 20995143,
+          "pid": 159,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 20997343,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25337397,
+          "pid": 159,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 25333023,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30478712,
+          "pid": 159,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 30481015,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26001874,
+          "pid": 159,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 26004284,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "advanced",
+          "cpu": 8,
+          "elapsed_ns": 19598107,
+          "pid": 159,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 19600412,
+          "tokens": 11595268
+        }
+      ],
+      "summary": {
+        "elapsed_ns": {
+          "ratios": {
+            "advanced_over_lane_cpp": {
+              "first_slower": 19,
+              "median": 1.0038755254146958,
+              "process_ratios": [
+                0.9533260777821934,
+                0.9971215459870185,
+                1.010629504842373,
+                1.0230473923935834,
+                1.0465002960013308,
+                0.9919902518065996
+              ]
+            },
+            "advanced_over_lane_rs": {
+              "first_slower": 19,
+              "median": 1.0020131199445386,
+              "process_ratios": [
+                0.9770729115311518,
+                1.0104185625080828,
+                1.0000951384003929,
+                1.0039311014886843,
+                1.025273016029902,
+                0.9860221598585435
+              ]
+            },
+            "advanced_over_mixed_cpp": {
+              "first_slower": 1,
+              "median": 0.7967469333492427,
+              "process_ratios": [
+                0.7926832808637063,
+                0.7877797752801297,
+                0.8008105858347793,
+                0.7859460445534785,
+                0.8372458811405312,
+                0.8225060949944845
+              ]
+            },
+            "advanced_over_mixed_rs": {
+              "first_slower": 1,
+              "median": 0.7979994241814822,
+              "process_ratios": [
+                0.7713839057462395,
+                0.8360697104915646,
+                0.8021104560539765,
+                0.785100491839654,
+                0.8545290422094662,
+                0.7938883923089879
+              ]
+            },
+            "register_over_advanced": {
+              "first_slower": 34,
+              "median": 1.5252855336699365,
+              "process_ratios": [
+                1.5198064624308174,
+                1.4917599695751678,
+                1.5538501439757453,
+                1.5307646049090557,
+                1.4363457767063916,
+                1.5351388648711248
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 34,
+              "median": 1.2140293072957256,
+              "process_ratios": [
+                1.2243084456280848,
+                1.169398921800675,
+                1.2512799920274624,
+                1.2037501689633663,
+                1.1979822474160946,
+                1.2386262350635246
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 34,
+              "median": 1.2138902147320176,
+              "process_ratios": [
+                1.1717742942429101,
+                1.2649693811649902,
+                1.2697056865900493,
+                1.2130049808909011,
+                1.2147754485731344,
+                1.1837818992618905
+              ]
+            }
+          },
+          "timings": {
+            "advanced": {
+              "MB_per_s": 1697.8673636098895,
+              "median_ns": 20259900.0,
+              "process_ns": [
+                19783164.0,
+                20515250.0,
+                19918455.5,
+                20336585.0,
+                21016876.5,
+                20183215.0
+              ]
+            },
+            "lane_cpp": {
+              "MB_per_s": 1680.444280355736,
+              "median_ns": 20469957.5,
+              "process_ns": [
+                20751724.5,
+                20942990.5,
+                20188190.5,
+                20175193.0,
+                19930118.5,
+                20891823.5
+              ]
+            },
+            "lane_rs": {
+              "MB_per_s": 1675.382784584746,
+              "median_ns": 20531799.25,
+              "process_ns": [
+                20518470.5,
+                20598211.0,
+                20189126.0,
+                20545128.0,
+                20258243.0,
+                20732757.5
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1363.1425847355324,
+              "median_ns": 25234794.5,
+              "process_ns": [
+                24613119.5,
+                26603203.0,
+                25258133.5,
+                25700733.5,
+                25211455.5,
+                24681851.5
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1351.5081789801243,
+              "median_ns": 25452027.25,
+              "process_ns": [
+                25644435.0,
+                25259619.5,
+                25072518.0,
+                25825685.0,
+                24733055.5,
+                25781912.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 1117.8468212489188,
+              "median_ns": 30772215.25,
+              "process_ns": [
+                30063609.0,
+                31202981.5,
+                31812196.5,
+                30669615.0,
+                30317423.5,
+                30874815.5
+              ]
+            }
+          }
+        },
+        "thread_ns": {
+          "ratios": {
+            "advanced_over_lane_cpp": {
+              "first_slower": 19,
+              "median": 1.0032440451237163,
+              "process_ratios": [
+                0.9533399540808408,
+                0.9970634414466729,
+                1.0094246488007597,
+                1.021917093126505,
+                1.0463709091365554,
+                0.9921422512772465
+              ]
+            },
+            "advanced_over_lane_rs": {
+              "first_slower": 19,
+              "median": 1.001417758116734,
+              "process_ratios": [
+                0.9770788577418326,
+                1.010259985204443,
+                1.0000771248268818,
+                1.0027583914065863,
+                1.0205917375824005,
+                0.9863161914506549
+              ]
+            },
+            "advanced_over_mixed_cpp": {
+              "first_slower": 1,
+              "median": 0.796768657784926,
+              "process_ratios": [
+                0.7927078604567768,
+                0.7877891770731993,
+                0.8008294551130752,
+                0.7850752049580185,
+                0.8332945261685722,
+                0.8225425408155703
+              ]
+            },
+            "advanced_over_mixed_rs": {
+              "first_slower": 1,
+              "median": 0.797682958395145,
+              "process_ratios": [
+                0.771419235942214,
+                0.8361945440307397,
+                0.8014528457447034,
+                0.7850814792481575,
+                0.8506381075300365,
+                0.7939130710455866
+              ]
+            },
+            "register_over_advanced": {
+              "first_slower": 34,
+              "median": 1.5267862318105263,
+              "process_ratios": [
+                1.5208579260646593,
+                1.491951864926179,
+                1.5556042840885573,
+                1.5327145375563935,
+                1.4376146500923186,
+                1.535076368290667
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 34,
+              "median": 1.2144644698326217,
+              "process_ratios": [
+                1.2251741296216283,
+                1.1692812746056807,
+                1.2512477533729394,
+                1.2037548100436148,
+                1.1979402926703617,
+                1.238590176172084
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 34,
+              "median": 1.2122394587088345,
+              "process_ratios": [
+                1.1728638159160694,
+                1.2636589247898011,
+                1.2696658252824986,
+                1.209712126060892,
+                1.214766791356777,
+                1.1837729752685866
+              ]
+            }
+          },
+          "timings": {
+            "advanced": {
+              "MB_per_s": 1698.6299063173044,
+              "median_ns": 20250805.0,
+              "process_ns": [
+                19785278.5,
+                20520228.0,
+                19920972.5,
+                20315946.0,
+                20991188.5,
+                20185664.0
+              ]
+            },
+            "lane_cpp": {
+              "MB_per_s": 1680.2756573251772,
+              "median_ns": 20472011.75,
+              "process_ns": [
+                20753631.0,
+                20945277.5,
+                20190392.5,
+                20177495.5,
+                19932220.5,
+                20890914.5
+              ]
+            },
+            "lane_rs": {
+              "MB_per_s": 1675.3578359354776,
+              "median_ns": 20532105.0,
+              "process_ns": [
+                20516887.0,
+                20600213.0,
+                20191488.5,
+                20547323.0,
+                20260582.5,
+                20735080.5
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1363.0797912676742,
+              "median_ns": 25235957.0,
+              "process_ns": [
+                24615202.0,
+                26605021.0,
+                25260613.0,
+                25705074.0,
+                25211301.0,
+                24684141.0
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1352.0197143370629,
+              "median_ns": 25442397.5,
+              "process_ns": [
+                25622829.0,
+                25261966.0,
+                25095984.5,
+                25828174.5,
+                24734926.0,
+                25784378.0
+              ]
+            },
+            "register": {
+              "MB_per_s": 1117.764402501725,
+              "median_ns": 30774484.25,
+              "process_ns": [
+                30066380.5,
+                31202506.5,
+                31814189.5,
+                30671569.5,
+                30319711.5,
+                30877399.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
