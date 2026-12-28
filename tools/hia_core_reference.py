@@ -29,12 +29,61 @@ def publish_json_view(value, destination):
         receipt = publish_verified(stage, target, payload)
     return {'schema': 'hepta.hia.json-view-output.v1', 'ok': True, 'output': str(target), 'view_schema': value['schema'], 'publication': receipt}
 
+def _pair8(args):
+    """Explicit local selection. Neither command loads a native artifact."""
+    from hepta.hia_program_tools import read_bounded, decode_json
+    from hepta.hia_routes import admit_route
+    from hepta.hia_pair8_checked import PROFILE, recheck_pair8
+    base = admit_route(args.route, read_bounded(args.input))
+    candidate = admit_route(args.route, read_bounded(args.candidate))
+    policy = None
+    if args.policy is not None:
+        policy = decode_json(read_bounded(args.policy, limit=65536))
+        if type(policy) is not dict:
+            raise ValueError('explicit policy must be a JSON object')
+    if args.hia_action == 'build-pair8':
+        from hepta.hia_core_api import build_optimized_core_direct
+        return build_optimized_core_direct(base, candidate, args.output, kind='shared',
+            policy=policy, instruction_profile=PROFILE, machine_validation='safe-core')
+    if args.object_from is not None:
+        # Extract untrusted object bytes only. The original proof, path, claims,
+        # policy and tool selection are not inputs to the new validation.
+        from hepta.hia_agent_store import decode_data
+        report = decode_data(read_bounded(args.object_from))
+        native = report.get('native') if type(report) is dict else None
+        raw = native.get('object_bytes_hex') if type(native) is dict else None
+        if type(raw) is not str or not 0 < len(raw) <= 131072:
+            raise ValueError('bounded native.object_bytes_hex required')
+        obj = bytes.fromhex(raw)
+        if obj.hex() != raw:
+            raise ValueError('canonical lowercase object hex required')
+    else:
+        obj = read_bounded(args.object, limit=65536)
+    return recheck_pair8(base, candidate, obj, read_bounded(args.image), policy=policy,
+                         timeout_ms=args.timeout_ms, query_directory=args.query_directory)
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='hia-reference', description=__doc__)
     parser.add_argument('--version', action='version', version='hia-reference ' + __version__)
     hia = parser
     hia_actions = parser.add_subparsers(dest='hia_action', required=True)
     hia_actions.add_parser('routes')
+    for action in ('build-pair8', 'recheck-pair8'):
+        h = hia_actions.add_parser(action, help='Prove the requested u32-pair-select8.v1 image')
+        h.add_argument('input', help='Original program')
+        h.add_argument('--candidate', required=True, help='Proposed program')
+        h.add_argument('--route', required=True, choices=('agent-assembly', 'standalone-hia'),
+                       help='Explicit assembly or Core JSON route for both inputs')
+        h.add_argument('--policy', help='Exact versioned Core optimization policy JSON')
+        if action == 'build-pair8':
+            h.add_argument('--output', '-o', required=True, help='New shared ELF path')
+        else:
+            obj = h.add_mutually_exclusive_group(required=True)
+            obj.add_argument('--object', help='ET_REL object file')
+            obj.add_argument('--object-from', help='Read only native.object_bytes_hex from a JSON file')
+            h.add_argument('--image', required=True, help='Actual linked shared ELF path')
+            h.add_argument('--timeout-ms', type=int, default=15000, help='Final ELF proof budget (100..60000)')
+            h.add_argument('--query-directory', help='New directory for the five machine queries and results')
     from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
     catalog_parser = hia_actions.add_parser('catalog', help='Complete generated instruction and resource contract for an exact Core version')
     catalog_parser.add_argument('--schema', choices=tuple(PRIMITIVE_PROFILES), default=LATEST_CORE_SCHEMA)
@@ -109,6 +158,9 @@ def main(argv=None):
         from hepta.hia_program import verify_program
         from hepta.hia_routes import admit_route, route_inventory
         from hepta.hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
+        if args.hia_action in {'build-pair8', 'recheck-pair8'}:
+            output_json(_pair8(args))
+            return 0
         if args.hia_action == 'routes':
             output_json(route_inventory())
             return 0

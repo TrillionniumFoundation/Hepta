@@ -4,10 +4,13 @@ import ctypes
 from dataclasses import replace
 from hashlib import sha256
 from importlib.util import find_spec
+import json
 import os
 from pathlib import Path
 import platform
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -20,7 +23,8 @@ from hepta.hia_native_differential import _pin_native_artifact
 from hepta.hia_safe_core_loaded import bind_loaded_safe_core_artifact
 from hepta.hia_safe_core_leaf_elf import PAIR_LAYOUT, PAIR8_LAYOUT
 
-SOURCE = (Path(__file__).resolve().parents[1] / "benchmarks/hia_checked_plan/minimum.hepta").read_text()
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "benchmarks/hia_checked_plan/minimum.hepta").read_text()
 AVAILABLE = (platform.system() == "Linux" and platform.machine().lower() in {"x86_64", "amd64"}
              and shutil.which("ld") and find_spec("z3"))
 
@@ -125,6 +129,124 @@ class Pair8CheckedTests(unittest.TestCase):
                 safe.validate_safe_core_artifact(self.candidate, actual.object_bytes, actual.final_bytes,
                                                  artifact_layout=layout, profile_version=version)
 
+    def test_descriptor_and_encoder_agreement_cannot_substitute_equivalent_literal(self):
+        # An erroneous request extractor would otherwise be shared by both producer calls.
+        wrong = producer.build_pair8(assemble_program(source("le")))
+        for item in (replace(wrong, core_sha256=self.candidate.sha256, input_sha256=self.candidate.input_sha256),
+                     replace(producer.build_pair8(self.candidate), export="other")):
+            with self.subTest(export=item.export), patch.object(
+                    producer, "request_for", return_value=(self.candidate, item.export, item.request)), \
+                    patch.object(producer, "build_pair8", return_value=item), \
+                    self.assertRaisesRegex(opt.OptimizationRejected, "DIRECT_BINDING"):
+                self.build()
+            self.assert_clean()
+
+    def test_fresh_recheck_does_not_call_the_producer_and_refuses_changed_subjects(self):
+        actual = producer.build_pair8(self.candidate)
+        other = producer.build_pair8(assemble_program(source("le")))
+        changed = assemble_program(source("gt"))
+        with patch.object(producer, "request_for", side_effect=AssertionError("request was rederived by producer")), \
+                patch.object(producer, "build_pair8", side_effect=AssertionError("producer was invoked")):
+            result = checked.recheck_pair8(self.base, self.candidate, actual.object_bytes, actual.final_bytes)
+            self.assertEqual(result["status"], "verified")
+            for name, base, obj, image in (
+                ("changed base", changed, actual.object_bytes, actual.final_bytes),
+                ("equivalent plan", self.base, other.object_bytes, other.final_bytes),
+                ("object", self.base, other.object_bytes, actual.final_bytes),
+                ("final", self.base, actual.object_bytes, other.final_bytes),
+                ("mutable", self.base, bytearray(actual.object_bytes), actual.final_bytes),
+            ):
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    checked.recheck_pair8(base, self.candidate, obj, image)
+        for options in ({"timeout_ms": True}, {"timeout_ms": 0},
+                        {"policy": dict(opt.DEFAULT_POLICY, target="aarch64-unknown-linux-gnu")}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                checked.recheck_pair8(self.base, self.candidate, actual.object_bytes, actual.final_bytes, **options)
+        self.assert_clean()
+
+    def command(self, *args, success=True):
+        env = dict(os.environ)
+        if args[0] == "recheck-pair8":
+            env["PATH"] = "/nonexistent"
+        run = subprocess.run([sys.executable, "-B", "-E", "-s", "-m", "tools.hia_core_reference", *args],
+                             cwd=ROOT, capture_output=True, timeout=90, env=env)
+        self.assertEqual(run.returncode, 0 if success else 2, (run.stdout[:512], run.stderr[:512]))
+        return json.loads(run.stdout)
+
+    def test_cli_assembly_publication_and_untrusted_object_replay(self):
+        work = self.output.parent
+        before, after, report = work / "base.hepta", work / "candidate.hepta", work / "report.json"
+        before.write_text(SOURCE.replace("compare.lt(x,y)", "compare.gt(y,x)"))
+        after.write_text(SOURCE)
+        args = [before, "--candidate", after, "--route", "agent-assembly"]
+        built = self.command("build-pair8", *args, "-o", self.output)
+        report.write_text(json.dumps(built))
+        final = self.output.read_bytes()
+        queries = work / "queries"
+        invocation = ["recheck-pair8", *args, "--object-from", report, "--image", self.output]
+        replay = self.command(*invocation, "--query-directory", queries)
+        self.assertEqual(replay["machine_validation"]["subject"], built["machine_validation"]["subject"])
+        self.assertFalse(replay["claims"]["producer_reemission_used"])
+        self.assertFalse(replay["claims"]["deployment_authority"])
+        self.assertEqual(len(list(queries.glob("*.smt2"))), len(safe.ARTIFACT_OBLIGATIONS))
+        import z3
+        for row in replay["machine_validation"]["obligations"]:
+            query = (queries / row["query_file"]).read_bytes()
+            self.assertEqual(sha256(query).hexdigest(), row["query_sha256"])
+            solver = z3.Solver()
+            solver.set(timeout=5000)
+            solver.from_string(query.decode("utf-8"))
+            self.assertEqual(str(solver.check()), row["expected"])
+        # No old verdict is needed when the exact object and linked bytes are available.
+        raw = built["native"]["object_bytes_hex"]
+        report.write_text(json.dumps({"native": {"object_bytes_hex": raw}}))
+        self.assertEqual(self.command(*invocation)["status"], "verified")
+        policy = work / "policy.json"
+        policy.write_text("null")
+        self.command(*invocation, "--policy", policy, success=False)
+        alias = work / "alias.so"
+        alias.symlink_to(self.output)
+        self.command(*invocation[:-1], alias, success=False)
+        report.write_text('{"native":{"object_bytes_hex":"","object_bytes_hex":"' + raw + '"}}')
+        self.command(*invocation, success=False)
+        for damaged in (raw.upper(), raw[:-2], "00", None):
+            built["native"]["object_bytes_hex"] = damaged
+            report.write_text(json.dumps(built))
+            self.assertEqual(self.command(*invocation, success=False)["status"], "error")
+        self.command("build-pair8", *args, "-o", self.output, success=False)
+        self.assertEqual(self.output.read_bytes(), final)
+
+    def test_checked_tool_consumes_exact_worker_cores(self):
+        from tools.qualify_hia_agent_buffer_lifecycle import PinnedWorker, Session, ToolClient
+        work = self.output.parent
+        out, inputs = work / "worker", work / "inputs"
+        out.mkdir(mode=0o700)
+        inputs.mkdir(mode=0o700)
+        worker = PinnedWorker(out, inputs)
+        session = Session(ToolClient(worker.call), prefix="select8")
+        self.assertEqual(session.manifest["installation"], worker.identities)
+        session.freeze({"schema": "hepta.hia.agent.workload.v1", "warmup_iterations": 0, "repetitions": 1,
+                        "cases": [{"function": "calculate", "arguments": [1, 2]}]})
+        a = session.import_program(SOURCE.replace("compare.lt(x,y)", "compare.gt(y,x)"), format="hia-asm.v2")
+        b = session.import_program(SOURCE, format="hia-asm.v2")
+        proof = session.verify(b, base=a, claims=["core_admission", "behavior_equivalence"])
+        self.assertEqual({r["claim"]: r["status"] for r in proof["checks"]},
+                         {"core_admission": "proved", "behavior_equivalence": "proved"})
+        before, after = inputs / "base.json", inputs / "candidate.json"
+        before.write_bytes(session.read(a))
+        after.write_bytes(session.read(b))
+        args = [before, "--candidate", after, "--route", "standalone-hia"]
+        build = self.command("build-pair8", *args, "-o", self.output)
+        obj = inputs / "pair.o"
+        obj.write_bytes(bytes.fromhex(build["native"]["object_bytes_hex"]))
+        replay = self.command("recheck-pair8", *args, "--image", self.output, "--object", obj)
+        for report in (build, replay):
+            self.assertEqual(report["binding"]["base_core_sha256"], a["sha256"])
+            self.assertEqual(report["binding"]["candidate_core_sha256"], b["sha256"])
+            self.assertEqual(report["binding"]["request"], [2, 0])
+            self.assertEqual(report["binding"]["object_sha256"], sha256(obj.read_bytes()).hexdigest())
+            self.assertEqual(report["binding"]["artifact_sha256"], sha256(self.output.read_bytes()).hexdigest())
+
     def test_rewrite_and_live_bytes_all_relations_both_directions(self):
         # Keep every descriptor until the final dlopen. Reusing one path
         # could cause the loader to return an earlier mapping.
@@ -162,6 +284,11 @@ class Pair8CheckedTests(unittest.TestCase):
         self.assertEqual(data, built.final_bytes)
         self.assertEqual(sha256(data).hexdigest(), binding["artifact_sha256"])
         self.assertEqual(sha256(built.object_bytes).hexdigest(), binding["object_sha256"])
+        obj = bytes.fromhex(result["native"]["object_bytes_hex"])
+        self.assertEqual(obj, built.object_bytes)
+        replay = checked.recheck_pair8(self.base, self.candidate, obj, data)
+        self.assertEqual(replay["machine_validation"]["subject"], proof["subject"])
+        self.assertEqual(replay["binding"]["request"], [i, direction])
         import _ctypes
         library = ctypes.CDLL("/proc/self/fd/" + str(fd), mode=os.RTLD_NOW | os.RTLD_LOCAL)
         owned.callback(_ctypes.dlclose, library._handle)

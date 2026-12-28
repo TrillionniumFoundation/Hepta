@@ -20,6 +20,43 @@ receipt = build_optimized_core_direct(
 print(receipt["binding"]["text_sha256"], receipt["machine_validation"]["model_counts"])
 ```
 
+## Local Agent commands
+
+The source-checkout reference CLI accepts both programs on one explicit
+route. Use `agent-assembly` for HIA assembly or `standalone-hia` for actual
+Core JSON bytes, including candidate snapshots obtained with `hia_read`.
+The following example rewrites a comparison of reversed operands.
+
+```sh
+set -eu
+work=$(mktemp -d)
+after=benchmarks/hia_checked_plan/minimum.hepta
+sed 's/compare.lt(x,y)/compare.gt(y,x)/' "$after" > "$work/before.hepta"
+python -B -m tools.hia_core_reference build-pair8 "$work/before.hepta" \
+  --candidate "$after" --route agent-assembly \
+  -o "$work/minimum.so" > "$work/build.json"
+python -B -m tools.hia_core_reference recheck-pair8 "$work/before.hepta" \
+  --candidate "$after" --route agent-assembly \
+  --object-from "$work/build.json" --image "$work/minimum.so" \
+  --query-directory "$work/queries" > "$work/recheck.json"
+```
+
+The first command fixes the instruction profile, shared output, GNU ld
+and independent Safe Core verification. It returns the exact relocatable
+object in `native.object_bytes_hex` alongside its hash. The second command
+extracts only that byte string from bounded JSON. It also accepts a raw
+ET_REL via `--object` in place of `--object-from`. It takes the actual linked
+bytes from the explicit image path. It runs Core equivalence and all five
+machine checks afresh, without invoking the producer or linker. The optional
+query directory must be new. A failed verification can leave diagnostic
+files, so require a successful exit and a complete validation report.
+
+Rechecking concerns the supplied snapshots. It does not authenticate the
+build history, certify other fields of the old JSON, check a live mapping or
+grant execution rights. In particular, only the Worker owns its own candidates
+and issuer records. The Agent chooses this local build separately after
+reading the two Core artifacts. Existing MCP capabilities stay unchanged.
+
 ## Eligibility and proof
 
 The candidate must be a single primitive v9 function with two u32 arguments,
@@ -41,8 +78,9 @@ refinement for every modeled ABI input. An earlier 32-byte profile remains
 separate.
 
 A correct minimum using another condition could still differ from the selected
-encoding. The build therefore also checks the requested literal against the
-reviewed table. Publication rechecks the source identities, solver, linker and
+encoding. Both commands derive the requested literal independently from the
+admitted Core operands and compare it with the complete bound text. Publication
+rechecks the source identities, solver, linker and
 file. A failed post-publication check withdraws its own link. A receipt grants
 no right to load, execute or adopt code.
 
