@@ -28,7 +28,7 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False, _compiler_shift=False):
+           selfhost_u32_arithmetic_forms=False, _compiler_shift=False, _compiler_buffer=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
@@ -38,6 +38,8 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     require(type(selfhost_u32_arithmetic_forms) is bool and
             (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
             "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
+    require(type(_compiler_buffer) is bool and (not _compiler_buffer or _compiler_shift is True),
+            "compiler buffer forms need their own compiler decoder")
     require(type(_compiler_shift) is bool and not (_compiler_shift and (selfhost_scalar_forms or word_memory_forms)),
             "explicit independent compiler instruction selection required")
     result, pc = {}, 0
@@ -180,9 +182,10 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
             immediate = int.from_bytes(take(4 if opcode == 0x81 else 1), "little", signed=True)
             op, args = "immediate_alu", ({0: "add", 1: "or", 4: "and", 5: "sub", 6: "xor", 7: "cmp"}[group], rm, immediate)
         elif opcode == 0xd3 and _compiler_shift:
-            require(rex == 0x48 and take(1) == b"\xe8",
-                    "only the exact compiler SHR RAX, CL form is admitted")
-            op, args = "shr_rax_cl", ()
+            form = take(1)
+            require(rex == 0x48 and (form == b"\xe8" or (_compiler_buffer and form == b"\xe0")),
+                    "only selected compiler RAX, CL forms are admitted")
+            op, args = ("shr_rax_cl" if form == b"\xe8" else "shl_rax_cl"), ()
         elif opcode == 0xc1:
             mode, reg, rm, disp, group = modrm()
             count = take(1)[0]
@@ -207,10 +210,10 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     return result
 
 
-def _decode_compiler_ranges(data, ranges):
+def _decode_compiler_ranges(data, ranges, *, internal=False):
     """Decode complete symbol bodies at their actual PCs in the original linked text."""
     require(type(data) is bytes and len(data) <= 8 * 1024 * 1024 and type(ranges) is tuple
-            and 2 <= len(ranges) <= 3, "expected a wrapper and one or two compiler bodies")
+            and (1 <= len(ranges) <= 5 if internal else 2 <= len(ranges) <= 3), "invalid compiler body count")
     code, last, total = {}, 0, 0
     for start, end in ranges:
         require(type(start) is int and type(end) is int and last <= start < end <= len(data),
@@ -219,7 +222,7 @@ def _decode_compiler_ranges(data, ranges):
         require(total <= 65536, "selected text exceeds the ordinary machine budget")
         # decode() rejects branch targets outside this exact function. Relative
         # calls can cross these intervals only at independently bound targets.
-        body = decode(data[start:end], _compiler_shift=True)
+        body = decode(data[start:end], _compiler_shift=True, _compiler_buffer=internal)
         for off, insn in body.items():
             args = insn.args
             if insn.op in ("jmp", "jcc", "call"):
@@ -242,10 +245,12 @@ class State:
     memory: object
     visited: frozenset = field(default_factory=frozenset)
     call_frames: tuple = ()
+    backedges: int = 0
+    output_word: object = None
 
     def fork(self, pc, path):
         return State(pc, path, dict(self.registers), dict(self.flags), dict(self.stack),
-                     dict(self.stack_words), self.memory, self.visited, self.call_frames)
+                     dict(self.stack_words), self.memory, self.visited, self.call_frames, self.backedges, self.output_word)
 
 
 class Executor:
@@ -254,18 +259,28 @@ class Executor:
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
                  selfhost_u32_arithmetic_forms=False, borrowed_ranges=(), ranges_admitted=None,
-                 _compiler_ranges=None):
+                 _compiler_ranges=None, _buffer_backedges=None):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
+        self.internal = _buffer_backedges is not None
+        if self.internal:
+            require(_compiler_ranges is not None and type(_buffer_backedges) is int and 0 <= _buffer_backedges <= 24
+                    and loan is not None and loan[2] == "mutbuf" and 2 <= len(words) <= 4,
+                    "invalid internal buffer compiler call contract")
+            self.backedge_limit = _buffer_backedges
+            self.max_backedges = 0
         if _compiler_ranges is None:
             self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                                word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
                                selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
         else:
-            require(acyclic_scalar_calls is True and loan is None and not borrowed_ranges
+            require(acyclic_scalar_calls is True and (self.internal or loan is None) and not borrowed_ranges
                     and not (selfhost_scalar_forms or word_memory_forms or selfhost_u32_forms
                              or selfhost_u32_arithmetic_forms), "mixed compiler fragment profiles")
-            self.code = _decode_compiler_ranges(binding["text"], _compiler_ranges)
-        self.word_memory_forms = word_memory_forms
+            self.code = _decode_compiler_ranges(binding["text"], _compiler_ranges, internal=self.internal)
+            if self.internal:
+                back = [op.op for pc, op in self.code.items() if op.op in ("jmp", "jcc") and op.args[-1] <= pc]
+                require(back == (["jmp"] if self.backedge_limit else []), "unexpected compiler machine backedge")
+        self.word_memory_forms = word_memory_forms or self.internal
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
         self.calls, self.entry = binding["calls"], binding["entry"]
@@ -287,7 +302,11 @@ class Executor:
         self.codebase = self.z.BitVec("loaded_text_base", 64, ctx=self.ctx)
         self.return_address = self.z.BitVec("caller_return_address", 64, ctx=self.ctx)
         self.initial[4] = self.sp
-        for reg, value in zip((7, 6, 2, 1, 8, 9), words):
+        if self.internal:
+            # RDI/RSI point to private caller storage, independent of the data
+            # loan and of this frame. Additional registers stay unconstrained.
+            self.inptr, self.outptr = self.initial[7], self.initial[6]
+        for reg, value in zip((7, 6, 2, 1, 8, 9), () if self.internal else words):
             self.initial[reg] = value
         self.unknown_stack = {}
         self.outcomes, self.faults, self.abi_faults = [], [], []
@@ -309,6 +328,17 @@ class Executor:
                 "stack pointer is not a bounded displacement of the caller stack")
         self.minimum_stack_offset = min(self.minimum_stack_offset, offset)
         return offset
+
+    def _compiler_access(self, address, size):
+        # For a nonwrapping loan the modular displacement is in [0,length)
+        # exactly for addresses inside it. An address below pointer has
+        # displacement >= 2^64-pointer. A separate SMT obligation checks
+        # this predicate against absolute bounds for every address.
+        require(self.internal and size in (1, 8), "unexpected compiler data access")
+        pointer, length, _ = self.loan
+        delta = self.z.simplify(address - pointer)
+        return (self.z.ULT(delta, length) if size == 1 else
+                self.z.And(self.z.ULE(delta, length), self.z.UGE(length - delta, size)))
 
     def memory(self, state, address, size, value=None):
         write = value is not None
@@ -341,13 +371,31 @@ class Executor:
                     self.unknown_stack[at] = self.z.BitVec("initial_stack_byte_" + str(at), 8, ctx=self.ctx)
                 result.append(state.stack.get(at, self.unknown_stack[at]))
             return self.z.Concat(*reversed(result)) if size > 1 else result[0]
+        if self.internal:
+            # Recognize only an exact offset from an ABI pointer. No heuristic
+            # conversion of a symbolic data address to an argument or result.
+            for pointer, is_output in ((self.inptr, False), (self.outptr, True)):
+                delta = self.z.simplify(address - pointer)
+                if not self.z.is_bv_value(delta):
+                    continue
+                disp = delta.as_signed_long()
+                require(size == 8 and write == is_output and disp >= 0 and disp % 8 == 0,
+                        "invalid internal compiler argument or result access")
+                if is_output:
+                    require(disp == 0 and state.output_word is None, "unexpected internal result store")
+                    state.output_word = value
+                    return None
+                require(disp // 8 < len(self.words), "internal compiler argument overread")
+                return self.words[disp // 8]
         sizes = (1, 8) if self.word_memory_forms else (1,)
         ranges = self.borrowed_ranges or (() if self.loan is None else (self.loan,))
         permitted = []
         for pointer, length, typ in ranges:
             if size not in sizes or write and typ != "mutbuf":
                 continue
-            if self.word_memory_forms:
+            if self.internal:
+                permitted.append(self._compiler_access(address, size))
+            elif self.word_memory_forms:
                 end = pointer + length
                 # A single permitted range must cover every byte. Adjacent
                 # ranges cannot jointly authorize a crossing word access.
@@ -409,6 +457,8 @@ class Executor:
                 self.steps += 1
                 require(self.steps <= 65536, "machine execution budget exceeded")
                 visit = (state.pc, state.call_frames) if self.acyclic_scalar_calls else state.pc
+                if self.internal:
+                    visit = (visit, state.backedges)
                 require(state.pc in self.code and visit not in state.visited,
                         "unknown instruction entry, machine cycle or recursion")
                 state.visited = state.visited | {visit}
@@ -466,15 +516,17 @@ class Executor:
                     self.alu(state, args[0], args[1], self.value(args[2]))
                 elif op == "not":
                     regs[args[0]] = ~regs[args[0]]
-                elif op == "shr_rax_cl":
+                elif op in ("shr_rax_cl", "shl_rax_cl"):
                     # x86 reads the low six count bits. A zero effective
                     # count preserves both flags observed by this model.
                     old, count = regs[0], regs[1] & self.value(63)
-                    regs[0] = z.simplify(z.LShR(old, count))
+                    left = op == "shl_rax_cl"
+                    regs[0] = z.simplify(old << count if left else z.LShR(old, count))
+                    carry_bit = self.value(64) - count if left else count - 1
                     state.flags = {
                         "zf": z.If(count == 0, state.flags["zf"], regs[0] == 0),
                         "cf": z.If(count == 0, state.flags["cf"],
-                                   z.Extract(0, 0, z.LShR(old, count - 1)) == 1)}
+                                   z.Extract(0, 0, z.LShR(old, carry_bit)) == 1)}
                 elif op in ("shl", "shr"):
                     register, count = args
                     if count:
@@ -507,6 +559,7 @@ class Executor:
                     regs[4] = z.simplify(regs[4] - self.value(8))
                     self.memory(state, regs[4], 8, self.codebase + self.value(nextpc))
                     if target == "abort":
+                        require(not self.internal or state.output_word is None, "internal output written before abort")
                         self.outcomes.append(dict(kind="abort", path=state.path, value=self.value(0), memory=state.memory))
                         break
                     if self.acyclic_scalar_calls:
@@ -530,8 +583,11 @@ class Executor:
                         restored = z.And(regs[4] == self.sp + self.value(8),
                                          *[regs[r] == self.initial[r] for r in (3, 5, 12, 13, 14, 15)])
                         self.abi_faults.append(z.And(state.path, z.Not(restored)))
-                        self.outcomes.append(dict(kind="return", path=state.path, value=regs[0], memory=state.memory))
+                        result = state.output_word if self.internal else regs[0]
+                        require(result is not None, "internal compiler return without result store")
+                        self.outcomes.append(dict(kind="return", path=state.path, value=result, memory=state.memory))
                         break
+                    require(not self.internal, "unexpected internal compiler return address")
                     displacement = z.simplify(address - self.codebase)
                     if not z.is_bv_value(displacement) or displacement.as_long() not in self.code:
                         self.faults.append(state.path)
@@ -539,6 +595,10 @@ class Executor:
                     state.pc = displacement.as_long()
                     continue
                 elif op == "jmp":
+                    if self.internal and args[0] <= state.pc:
+                        state.backedges += 1
+                        require(state.backedges <= self.backedge_limit, "compiler machine backedge budget exhausted")
+                        self.max_backedges = max(self.max_backedges, state.backedges)
                     state.pc = args[0]
                     continue
                 elif op == "jcc":

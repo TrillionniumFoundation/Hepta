@@ -64,3 +64,59 @@ image under the SysV caller contract. Dynamic lookup, startup and actual
 loading remain outside the scope. The receipt grants no execution or adoption
 authority. It proves no semantics of `f0`, no loop or recursive-call property,
 and no whole-compiler or whole-language claim.
+
+## Explicit internal buffer closures
+
+Add `--internal-buffers` to both qualification commands above to select the
+separate `hia.selfhost-compiler.buffer-fragment.elf.v1` layout. The default
+remains the scalar entry selection. The buffer run uses a 60-second budget per
+entry and per replay query under the existing validator ceiling. It requires
+the same complete source and unchanged original object and image. No hidden
+symbol becomes callable through this option.
+
+| Internal entry | Checked behavior |
+| --- | --- |
+| `f26` | Four iterations of the byte-store loop or an earlier abort |
+| `f36` | Eight-byte little-endian store or byte loop with abort effects |
+| `f37`, `f38`, `f39` | Little-endian word load, four byte stores, four byte loads and shifts |
+| `f15` | Index computation and a nested `f37` read |
+| `f35`, `f44`, `f91` | Conditional nested calls with shared caller bytes |
+| `f55` | Two calls to `f37` and three to `f36`, including loop paths |
+
+The selected bodies contain 175 distinct Core operations. Of 1,815 syntactic
+calls, 801 target this set, including 26 of 50 directly in `f0`. Those counts
+do not establish caller preconditions at the call sites. The checked entries
+are hidden `__hia_native_fn_N` bodies. The direct API takes the original
+Core, object, image and full build exports as above, with `profile_version=2`,
+this buffer layout and one of the ten Core names as `compiler_entry`.
+
+The private caller provides an initialized argument vector through RDI and
+one writable u64 result slot through RSI. The first two argument words are
+the pointer and length of one initialized exclusive mutable loan, followed
+by zero, one or two arbitrary u64 words. Live, nonwrapping caller regions
+are separate from each other and from the active stack. The loan may be
+empty and has the 1 MiB upper bound of this build. Its nonempty base must
+be non-null. Offsets can be out of range. A return requires exactly one
+result store, regardless of RAX. An abort requires no store to that slot.
+As in the other memory profile, an external abort is assumed nonreturning.
+The model compares the complete caller byte array even on abort.
+
+The Core model resumes a caller with its saved local variables, the result
+and the callee's resulting memory. Machine execution uses the original
+linked PCs, stack argument arrays and exact call returns. Both models explore
+every branch until a terminal outcome or a path simplified to false.
+Exceeding a work or loop budget rejects the proof. The machine backedge
+budgets are 4 for `f26`, 8 for `f36` and 24 across `f55`'s three calls.
+A symbolic trace can include infeasible branches. Its maximum backedge count
+is an exploration statistic. The internal decoder additionally admits the
+exact `SHL RAX, CL` encoding, including x86 zero-count flag preservation.
+The Core model traps on a shift count of at least 64.
+
+The five ordinary obligations are supplemented by two universal checks of
+the modular displacement test against absolute bounds at widths 1 and 8,
+plus two satisfiability checks witnessing return and abort. For `f26`,
+`f35`, `f36`, `f38` and `f55` a further query witnesses changed bytes on
+abort. Each run retains and independently replays all 95 queries.
+
+No call into `f0`, range fill or recursion is admitted by this selection.
+The proof provides no execution, lookup, publication or adoption authority.
