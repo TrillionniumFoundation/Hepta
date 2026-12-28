@@ -145,6 +145,15 @@ def _reference_bounds(typ):
     return (-(1 << (bits - 1)), (1 << (bits - 1)) - 1) if typ.startswith("i") else (0, (1 << bits) - 1)
 
 
+def _word_bswap(code, register):
+    """Swap the physical RAX load or RCX store of the v9 word lowering."""
+    from .hia_machine_encoding_native import NativeEncodedCode
+    if isinstance(code, NativeEncodedCode):
+        code.emit(code._bytes("bswap", r=register))
+    else:
+        code.emit(bytes((0x48, 0x0f, 0xc8 | register)))
+
+
 def _normalize(code, reg, typ):
     from .hia_core_lowering_selection import active_core_lowering
     owner = active_core_lowering()
@@ -460,12 +469,12 @@ class _Function:
             if op in WORD_LOADS:
                 c.load("rax", "rax")
                 if WORD_LOADS[op] == "big":
-                    c.emit(b"\x48\x0f\xc8")  # bswap rax
+                    _word_bswap(c, 0)  # rax
                 self.store(out[0])
             else:
                 self.load(args[2], "rcx")
                 if WORD_STORES[op] == "big":
-                    c.emit(b"\x48\x0f\xc9")  # bswap rcx
+                    _word_bswap(c, 1)  # rcx
                 c.store("rax", 0, "rcx")
         elif op in {"buffer.load", "buffer.store"}:
             self.load(args[0], "rdx", 1); self.load(args[1], "rcx")

@@ -122,6 +122,16 @@ def observe_foreign_alu(factory, values, immediate, rebind):
     return {'data_hex': code.data.hex(), 'events': events, 'exception': error,
             'labels': code.labels, 'fixups': code.fixups, 'relocations': code.relocations}
 
+def check_word_swaps(test, owner):
+    for register in range(16):
+        with test.subTest(register=register):
+            test.assertEqual(owner.encode("bswap", r=register),
+                             bytes((0x48 | (register >> 3), 0x0f, 0xc8 | (register & 7))))
+    for field in ("r", "m", "value", "auxiliary", "mode", "offset"):
+        with test.subTest(invalid=field), test.assertRaisesRegex(RuntimeError, "0xfffffffd"):
+            owner.encode("bswap", **{field: 16 if field == "r" else 1})
+
+
 class MachineEncodingSourceTests(unittest.TestCase):
     def test_explicit_build_rejects_invalid_selections_before_core_or_manifest_reads(self):
         from hepta.hia_core_api import build_core
@@ -194,6 +204,7 @@ class MachineEncodingSourceTests(unittest.TestCase):
                 with self.subTest(case=row['id']):
                     self.assertEqual(observe(selected, row), observe(reference.Code, row))
         self.assertEqual(set(owner.calls), set(COMMANDS))
+        check_word_swaps(self, owner)
         self.assertEqual(len(cases()), 159)
         self.assertTrue(all(row['live_owners'] == row['live_local_loans'] == 0 for row in resources))
 
@@ -351,6 +362,21 @@ class MachineEncodingNativeTests(unittest.TestCase):
                 with self.subTest(case=row['id']):
                     self.assertEqual(observe(reference.Code, row), expected)
         self.assertEqual(set(self.native.calls), set(COMMANDS))
+        check_word_swaps(self, self.native)
+
+    def test_big_endian_word_access_uses_two_native_swap_packets(self):
+        from hepta.hia_program import verify_program
+        from hepta.hia_program_native import emit_program_machine
+        from tools.hia_word_memory_cases import owned_program
+
+        program = verify_program(owned_program())
+        with patch.dict(os.environ, {SELECTOR: ""}):
+            expected = emit_program_machine(program)
+        self.native.calls.clear()
+        with self.selected():
+            actual = emit_program_machine(program)
+        self.assertEqual(actual.object_bytes, expected.object_bytes)
+        self.assertEqual(self.native.calls["bswap"], 2)
 
     def test_explicit_object_pin_no_fallback_and_clean_next_build(self):
         from hepta.hia_core_api import build_core

@@ -27,7 +27,10 @@ COMMANDS = (
     'set_byte', 'cmov', 'push', 'pop', 'ret', 'leave', 'ud2',
     'jmp_prefix', 'jcc_prefix', 'call_prefix', 'zero_rel32', 'rel32',
 )
-COMMAND_IDS = {name: index for index, name in enumerate(COMMANDS, 1)}
+# COMMANDS is also the instruction dispatcher allowlist. Word lowering
+# invokes its own packet directly and does not extend that dispatcher.
+LOWERING_COMMANDS = ('bswap',)
+COMMAND_IDS = {name: index for index, name in enumerate(COMMANDS + LOWERING_COMMANDS, 1)}
 MAGIC = int.from_bytes(b'HIAX6402', 'little')
 MASK = (1 << 64) - 1
 
