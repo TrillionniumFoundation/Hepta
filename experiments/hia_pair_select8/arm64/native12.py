@@ -24,7 +24,7 @@ from hepta.hia_machine_aarch64_macho import write_macho_object
 from tools.qualify_hia_pair8_matrix import digest, vm
 
 FIXTURES = Path(cold.__file__).resolve().parent / "arm64"
-MATRIX_SHA = "9a427cc62265a8d61f26ce1d3b238bc786f056e9b522ce54efe4c7684b8843cc"
+MATRIX_SHA = "7ef4889ca1ed01ae199d315d72553d1930951ad9a60e9a8aedb461e713d24762"
 SOURCE_SHA = "1ece6fbf019d845a5df05b7c66996daba396a4e025def177dff57d3673ea51eb"
 REFERENCE_SHA = "237cc4c2539bfe7b6fef859e0ca2bffbaa466dce91856190cfed2ea1ba0bec79"
 ELF_SHA = "f431548978ceb7e83943066408110f9f554e4b61c1fd048dd86c8759e3e21b87"
@@ -39,8 +39,8 @@ PROBES = ((0, 0), (1, 0), (0, 1), (0xffffffff00000001, 1), (MASK, 1 << 63), (1 <
 def _fixtures():
     # The ARM input is an experiment outside the compiler's cold source contract.
     # Its exact prior matrix independently identifies the HIA and checker sources.
-    matrix = cold._read(FIXTURES / "matrix.json", cold.LIMIT)
-    cold._pin(matrix.raw, MATRIX_SHA, 52557, "pair12 matrix")
+    matrix = cold._read(FIXTURES / "matrix-195.json", cold.LIMIT)
+    cold._pin(matrix.raw, MATRIX_SHA, 52686, "pair12 matrix")
     prior = cold._decode(matrix.raw)
     require(prior["schema"] == "hia.experiment.pair12.v1" and prior["status"] == "PASS"
             and prior["encoder_source"] == prior["source_files"][SOURCE] == SOURCE_SHA

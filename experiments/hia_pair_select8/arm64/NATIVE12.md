@@ -64,3 +64,34 @@ does not relink the target libraries or rerun Clang. Only code bytes enter
 the emulator. No AArch64 hardware, OS loader, mobile application, signing
 identity, network or deployment service participates. The result covers the
 fixed twelve programs and confers no release or execution authority.
+
+## Requalification after the build receipt change
+
+The prior 15-file inventory correctly refused the new producer at
+[f28961a](https://github.com/TrillionniumFoundation/Hepta/commit/f28961aebb93b4eedc4ccf6534a79ef09e1e5b6e)
+with `matrix source drift`. Only `hepta/hia_pair8.py` had changed among
+the 15 files. It now accepts an expected linker digest and checks it
+before invocation. Keep the original matrix and native receipt with
+the original Apple and Android evidence.
+
+The [new matrix](matrix-195.json) was built twice with an identical
+file digest, using fixed LLVM 19 and Rust 1.95 tools. It records
+the additional driver as a sixteenth source. To reproduce, run from
+the Hepta root. Choose an unused output path and supply the exact
+tools identified in [the driver](check_pairs_195.py).
+
+```sh
+set -eu
+d=experiments/hia_pair_select8/arm64
+python -IB "$d/check_pairs_195.py" --llvm "$LLVM19" --lld "$RUST_LLD_195" --output "$MATRIX"
+cmp "$MATRIX" "$d/matrix-195.json"
+```
+
+All 144 cell records, the twelve x86 subjects, twelve AArch64 instruction
+sequences and 36 relocatable objects agree with the prior matrix. Each
+of the 36 linked library digests changed with the toolchain. The matrix
+repeated 18,432 emulator calls, all 104 counterexamples and the refusal
+controls. The [fresh encoder record](native12-195.json) was generated
+using the f28961a cold source contract and the new matrix. Run the
+commands above to reproduce the encoder with that contract. The fresh
+matrix gives no signed-app or new on-device result.

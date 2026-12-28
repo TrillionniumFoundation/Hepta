@@ -26,7 +26,7 @@ class NativeArmTests(unittest.TestCase):
         cls.code = bytes.fromhex(cls.ref["lt:0"])
 
     def test_receipt_matches_every_original_subject(self):
-        receipt = json.loads((HERE / "native12.json").read_bytes())
+        receipt = json.loads((HERE / "native12-195.json").read_bytes())
         self.assertEqual(receipt["status"], "PASS")
         self.assertEqual(receipt["prior_matrix_sha256"], n.MATRIX_SHA)
         self.assertEqual(receipt["script_sha256"], n.digest(Path(n.__file__).read_bytes()))
