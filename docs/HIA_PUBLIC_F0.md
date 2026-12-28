@@ -9,11 +9,14 @@ one installed console command, `hia`.
 
 ## Fixed input
 
-The producer checkout must be a clean copy of either
-[93bea8c](https://github.com/TrillionniumFoundation/Hepta/tree/93bea8ccc50e7114404e6299920811e754cd39bd)
-or [db96470](https://github.com/TrillionniumFoundation/Hepta/tree/db96470bc69b6f1120a0f63c9037e58792eb025b).
+The producer checkout must be a clean copy of one of these reviewed revisions,
+[93bea8c](https://github.com/TrillionniumFoundation/Hepta/tree/93bea8ccc50e7114404e6299920811e754cd39bd),
+[db96470](https://github.com/TrillionniumFoundation/Hepta/tree/db96470bc69b6f1120a0f63c9037e58792eb025b),
+[221e5f3](https://github.com/TrillionniumFoundation/Hepta/tree/221e5f3717945c52a911c1997aaa79b3f1468fb1),
+[f25d77c](https://github.com/TrillionniumFoundation/Hepta/tree/f25d77c3cf910420afa2e5e6e53bda045d8c2884),
+or [f68c664](https://github.com/TrillionniumFoundation/Hepta/tree/f68c664c60a8bcae03153f36d8aabfc41290cd5d).
 The installation must come from the same original checkout, including its
-absolute path, commit and tree as one tuple. An install from the other
+absolute path, commit and tree as one tuple. An install from any other
 revision is rejected even if it produces identical code. The build receipt
 identifies the selected revision.
 Install the CLI containing this document separately. Keep the complete
@@ -91,3 +94,26 @@ objects compared equal in full. The [crossed selection](../experiments/hia_worke
 used the genuine newer manifest and its correct digest with the older
 checkout. It failed before production and left no object. Eight unit
 tests also cover mixed commit/tree pairs and manifest identity changes.
+
+### Three more installations
+
+The [cross-check matrix](../experiments/hia_worker_public_f0/cli/three-revisions.json)
+uses the following keys. Each row lists the installation, requested
+checkout, exit code, manifest digest and object digest. A null digest
+means the operation produced no file.
+
+| Key | Producer and fresh output |
+| --- | --- |
+| op2 | [221e5f3](../experiments/hia_worker_public_f0/cli/221e5f3.json) |
+| reg | [f25d77c](../experiments/hia_worker_public_f0/cli/f25d77c.json) |
+| review | [f68c664](../experiments/hia_worker_public_f0/cli/f68c664.json) |
+
+Restoring the older 221e5f3 installation from its archive changed the
+identity of retained files. The isolated producer refused that installation.
+A [new cold build](../experiments/hia_pair_select8/generation_replay/cold-op2.json)
+of the same commit and a clean M0 through M3 installation supplied op2.
+The original identity requirements remain in force. The three matching
+requests passed the standalone recheck and compared byte for byte with
+the retained db96470 object. All six mismatched requests returned 2 and
+left their output paths absent. This run used the source CLI on Linux
+x86-64 and kept target execution disabled.

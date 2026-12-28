@@ -89,13 +89,15 @@ class PublicF0Tests(unittest.TestCase):
 
     def test_reviewed_revisions_are_whole_pairs(self):
         root = self.folder.resolve()
-        old, new = public.REVIEWED
-        for rev in (old, new, (old[0], new[1]), (new[0], old[1]), ("0"*40, old[1])):
+        heads, trees = zip(*public.REVIEWED)
+        self.assertEqual(len(set(heads)), len(public.REVIEWED))
+        self.assertEqual(len(set(trees)), len(public.REVIEWED))
+        for rev in ((h, t) for h in (*heads, "0"*40) for t in (*trees, "0"*40)):
             with self.subTest(revision=rev), patch.object(public.sys, "platform", "linux"), \
                     patch.object(public.platform, "machine", return_value="x86_64"), \
                     patch.object(public.subprocess, "check_output", side_effect=[
                         ("\n".join(rev)+"\n").encode(), b""]):
-                if rev in (old, new):
+                if rev in public.REVIEWED:
                     self.assertEqual(public.check_checkout(root), rev)
                 else:
                     with self.assertRaisesRegex(ValueError, "wrong bootstrap revision"):
