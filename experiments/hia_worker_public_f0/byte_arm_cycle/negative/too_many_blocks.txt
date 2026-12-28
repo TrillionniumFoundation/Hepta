@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  a:u8 = const() {"value":20}
+  b:u8 = const() {"value":180}
+  tiny:bool = compare.lt(x,a)
+  branch tiny under(a) test(x,b)
+block test(u:u8,cap:u8)
+  large:bool = compare.gt(u,cap)
+  branch large over(cap) carry(u)
+block under(v:u8)
+  jump done(v)
+block over(w:u8)
+  jump done(w)
+block carry(t:u8)
+  jump done(t)
+block done(answer:u8)
+  jump extra(answer)
+block extra(y:u8)
+  ret(y)
+end

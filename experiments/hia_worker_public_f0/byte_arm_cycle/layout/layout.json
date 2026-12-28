@@ -1,0 +1,83 @@
+{
+  "conditional_on": [
+    "fixed non-aliasing buffers",
+    "workspace >= 2080 bytes",
+    "approved digest selects its matching arity"
+  ],
+  "digest_proof": false,
+  "layout": {
+    "3": {
+      "accepted_permutations": 6,
+      "input_bytes": 1091654,
+      "output_header_bytes": 777,
+      "visited_prefixes": 41
+    },
+    "4": {
+      "accepted_permutations": 24,
+      "input_bytes": 1165023,
+      "output_header_bytes": 1606,
+      "visited_prefixes": 65
+    }
+  },
+  "logic": "QF_BV",
+  "native_code_proof": false,
+  "rejected_ir_mutations": [
+    "f7.selectpart.marker",
+    "f7.selectpart.legal",
+    "f1.b16.v347",
+    "f2.b0.v5",
+    "f8.start.position1",
+    "f0.emit1.skip1_4"
+  ],
+  "sat_controls": [
+    "wrong header offset",
+    "omit freshness",
+    "wrong separator 3",
+    "wrong separator 4"
+  ],
+  "schema": "hia.public-f0.arm-cycle.layout.v1",
+  "scratch_table": [
+    2048,
+    2080
+  ],
+  "source": "8a108d0f94d1623b63634f0cd73e6b9a91d659959c2b80de34e1f17cf8fdeac1",
+  "unsat": [
+    "input extents",
+    "cursor initialization",
+    "walk guard",
+    "advance or reject",
+    "all requested roles present",
+    "header fits",
+    "all header and table reads stay in bounds",
+    "only complete known and fresh roles",
+    "store and advance 0",
+    "store and advance 1",
+    "store and advance 2",
+    "store and advance 3",
+    "canonical reader bounded by file length",
+    "bounded dynamic store b15",
+    "bounded dynamic store b17",
+    "workspace writes stop before layout table",
+    "digest size guard",
+    "approval result 0",
+    "approval result 1",
+    "canonical address 3-0",
+    "canonical address 3-1",
+    "canonical address 3-2",
+    "exact capacity 0",
+    "body copy 3-0",
+    "body copy 3-1",
+    "body copy 3-2",
+    "canonical address 4-0",
+    "canonical address 4-1",
+    "canonical address 4-2",
+    "canonical address 4-3",
+    "exact capacity 1",
+    "body copy 4-0",
+    "body copy 4-1",
+    "body copy 4-2",
+    "body copy 4-3"
+  ],
+  "verified_program": "3589f86fb37fcd94704f4aa282150df6833e6f8cdcab579e7338c921035e2032",
+  "word_bits": 64
+}

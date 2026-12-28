@@ -1,0 +1,23 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  k:u8 = const() {"value":100}
+  lower:bool = call(x,k) {"function":"below"}
+  result:u8 = call(x,x,k) {"function":"choose"}
+  ret(result)
+end
+fn below(a:u8,b:u8) -> (bool) effects() entry(start)
+block start(*)
+  answer:bool = compare.lt(a,b)
+  ret(answer)
+end
+fn choose(c:bool,v:u8,t:u8) -> (u8) effects() entry(start)
+block start(*)
+  branch c low(v,t) high(v,t)
+block low(w:u8,delta:u8)
+  m:u8 = int.add.wrap(w,delta)
+  ret(m)
+block high(z:u8,less:u8)
+  n:u8 = int.sub.wrap(z,less)
+  ret(n)
+end

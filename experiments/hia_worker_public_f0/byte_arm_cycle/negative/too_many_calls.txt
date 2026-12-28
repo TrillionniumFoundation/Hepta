@@ -1,0 +1,29 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  a:u8 = call(x) {"function":"step_A"}
+  b:u8 = call(a) {"function":"step_A"}
+  c:u8 = call(b) {"function":"step_A"}
+  d:u8 = call(c) {"function":"step_A"}
+  ret(d)
+end
+fn step_A(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  a:u8 = call(x) {"function":"step_B"}
+  b:u8 = call(a) {"function":"step_B"}
+  c:u8 = call(b) {"function":"step_B"}
+  ret(c)
+end
+fn step_B(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  a:u8 = call(x) {"function":"step_C"}
+  b:u8 = call(a) {"function":"step_C"}
+  c:u8 = call(b) {"function":"step_C"}
+  ret(c)
+end
+fn step_C(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  one:u8 = const() {"value":1}
+  y:u8 = int.add.wrap(x,one)
+  ret(y)
+end

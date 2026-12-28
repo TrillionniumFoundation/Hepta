@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  center:u8 = const() {"value":73}
+  low:bool = compare.lt(x,center)
+  branch low smaller(x,center) larger(x,center)
+block smaller(a:u8,b:u8)
+  p:u8 = call(b,a) {"function":"difference"}
+  jump done(p)
+block larger(c:u8,d:u8)
+  q:u8 = call(c,d) {"function":"difference"}
+  jump done(q)
+block done(result:bool)
+  ret(result)
+end
+fn difference(n:u8,m:u8) -> (u8) effects() entry(start)
+block start(*)
+  diff:u8 = int.sub.wrap(n,m)
+  ret(diff)
+end
