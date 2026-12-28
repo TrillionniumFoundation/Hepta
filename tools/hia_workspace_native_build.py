@@ -42,16 +42,15 @@ def check_frame(raw, parts):
         offset += len(part)
 
 
-class Pipeline(ApplicationBuild):
-    framing_source = BRIDGE
-    framing_image = BRIDGE_COMMAND
+class BoundedTransport(ApplicationBuild):
+    """Seal the selected flat programs as standalones with a per-product bundle cap."""
 
     def _bundle(self, label, binary, data):
         # Only these two reviewed application commands use the original
         # pipeline bundle bound. All compiler and qualification limits stay put.
         self.phase = label
-        if (digest(binary) != {'bundle-frame': FRAME_COMMAND, 'bundle-pack': PACK_COMMAND}[label]
-                or type(data) is not bytes or not 0 < len(data) <= BUNDLE_LIMIT):
+        if (digest(binary) != self.bundle_commands[label]
+                or type(data) is not bytes or not 0 < len(data) <= self.bundle_limit):
             raise ValueError('unexpected workspace bundle command or input')
         self.check()
         directory = self.directory / label
@@ -71,7 +70,7 @@ class Pipeline(ApplicationBuild):
         (directory / 'stdout.bin').write_bytes(p.stdout)
         (directory / 'stderr.bin').write_bytes(p.stderr)
         if (type(p.returncode) is not int or p.returncode or p.stderr
-                or type(p.stdout) is not bytes or not 0 < len(p.stdout) <= BUNDLE_LIMIT):
+                or type(p.stdout) is not bytes or not 0 < len(p.stdout) <= self.bundle_limit):
             raise ValueError('workspace bundle command failed at ' + label)
         self.commands.append({'label': label, 'operation': 'standalone', 'kernel_seals': seals,
                               'wall_limit_seconds': 20, 'returncode': 0, 'executable_sha256': digest(binary),
@@ -107,17 +106,27 @@ class Pipeline(ApplicationBuild):
         inspect_executable(cli)
         return cli
 
-    def _tools(self, output, pins):
+    def _transport(self, output, pins, profile):
         helpers = self._compile(output, 'helpers', self.helpers)
         self.length, self.bridge = helpers['frame'], helpers['release']
         if digest(self.length) != FRAME or digest(self.bridge) != self.framing_image:
             raise ValueError('unreviewed workspace helper')
         original = pins[ROOT / TRANSPORT]
-        source = self._run(output, 'profile', self.bridge, b'PM' + original)
+        source = self._run(output, 'profile', self.bridge, profile + original)
         if source != b'hia-asm.v1 hepta.hia.program.v8 selfhost_exec\n' + original.split(b'\n', 1)[1]:
             raise ValueError('workspace transport profile differs')
         self.transport = self._flat(output, 'transport', source, PROFILES['agent-slice'].command)
         inspect_executable(self.transport)
+
+
+class Pipeline(BoundedTransport):
+    framing_source = BRIDGE
+    framing_image = BRIDGE_COMMAND
+    bundle_commands = {'bundle-frame': FRAME_COMMAND, 'bundle-pack': PACK_COMMAND}
+    bundle_limit = BUNDLE_LIMIT
+
+    def _tools(self, output, pins):
+        self._transport(output, pins, b'PM')
         framer = self._flat(output, 'framer', pins[ROOT / FRAMER], FRAME_IMAGE)
         packer_source = pins[ROOT / SOURCES[3]]
         packer = self._flat(output, 'packer', packer_source, PACK_IMAGE)

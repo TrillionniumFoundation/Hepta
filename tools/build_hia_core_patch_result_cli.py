@@ -39,7 +39,10 @@ def current_sources():
             CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
-def build(output, compiler, cold_report):
+def build(output, compiler, cold_report, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     paths = (compiler, cold_report, SOURCE, ADMISSION, PACKER)
     pins = {path: path.read_bytes() for path in paths}
     cold = json.loads(pins[cold_report])
@@ -56,6 +59,31 @@ def build(output, compiler, cold_report):
             or any(sources.get(path.relative_to(ROOT).as_posix()) != sha256(pins[path]).hexdigest()
                    for path in (SOURCE, ADMISSION, PACKER))):
         raise ValueError('completed matching-source native cold qualification required for Core patch-result CLI')
+
+    def record(executable, raw, inspection, images, receipts, frame, manifests):
+        return {'schema': SCHEMA, 'status': 'NATIVE_CORE_PATCH_RESULT_CLI_BUILT', 'profile': PROFILE,
+            'source_manifest': sources, 'executable_path': executable.name,
+            'executable_sha256': sha256(raw).hexdigest(), 'executable': inspection,
+            'source_sha256': {str(path.relative_to(ROOT)): sha256(pins[path]).hexdigest()
+                              for path in (SOURCE, ADMISSION, PACKER)},
+            'cold_report_sha256': sha256(pins[cold_report]).hexdigest(),
+            'image_sha256': {name: sha256(data).hexdigest() for name, (_, data) in images.items()},
+            'native_compile_receipts': receipts, 'frame_sha256': sha256(frame).hexdigest(),
+            'manifests': manifests, 'arguments': ['v1', 'v2'],
+            'input': '[raw primitive Core, snapshot-bound patch] JSON array',
+            'output': {'magic_ascii': 'HIAPAR01', 'header': ['magic_u64_le', 'candidate_bytes_u64_le',
+                       'diagnostic_bytes_u64_le', 'reserved_zero_u64_le'],
+                       'payloads': ['canonical candidate Core JSON', 'canonical complete patch-result JSON']},
+            'output_after_full_base_and_candidate_admission': True,
+            'runtime_foreign_payload_parser_or_interpreter': False,
+            'host_authoring_build_and_filesystem_custody': True,
+            'durable_Agent_publication_implemented': False, 'default_changed': False,
+            'whole_native_delivery_qualified': False}
+
+    if source_builder_manifest is not None:
+        from tools.hia_core_pair_native_build import build_pair
+        return build_pair('patch_result', output, compiler, cold_report, pins, sources,
+                          source_builder_manifest, source_builder_manifest_sha256, record)
     output.mkdir(mode=0o700)
     images = {}; receipts = {}
     for name, source in (('patch', SOURCE), ('admission', ADMISSION), ('packer', PACKER)):
@@ -91,31 +119,20 @@ def build(output, compiler, cold_report):
     executable = output / 'hia-patch-result'
     with executable.open('xb') as stream: stream.write(raw)
     executable.chmod(0o700)
-    record = {'schema': SCHEMA, 'status': 'NATIVE_CORE_PATCH_RESULT_CLI_BUILT', 'profile': PROFILE,
-        'source_manifest': sources, 'executable_path': executable.name,
-        'executable_sha256': sha256(raw).hexdigest(), 'executable': inspection,
-        'source_sha256': {str(path.relative_to(ROOT)): sha256(pins[path]).hexdigest()
-                          for path in (SOURCE, ADMISSION, PACKER)},
-        'cold_report_sha256': sha256(pins[cold_report]).hexdigest(),
-        'image_sha256': {name: sha256(data).hexdigest() for name, (_, data) in images.items()},
-        'native_compile_receipts': receipts, 'frame_sha256': sha256(frame).hexdigest(),
-        'manifests': manifests, 'arguments': ['v1', 'v2'],
-        'input': '[raw primitive Core, snapshot-bound patch] JSON array',
-        'output': {'magic_ascii': 'HIAPAR01', 'header': ['magic_u64_le', 'candidate_bytes_u64_le',
-                   'diagnostic_bytes_u64_le', 'reserved_zero_u64_le'],
-                   'payloads': ['canonical candidate Core JSON', 'canonical complete patch-result JSON']},
-        'output_after_full_base_and_candidate_admission': True,
-        'runtime_foreign_payload_parser_or_interpreter': False,
-        'host_authoring_build_and_filesystem_custody': True,
-        'durable_Agent_publication_implemented': False, 'default_changed': False,
-        'whole_native_delivery_qualified': False}
+    value = record(executable, raw, inspection, images, receipts, frame, manifests)
     with (output / 'build.json').open('x') as stream:
-        json.dump(record, stream, indent=2, sort_keys=True); stream.write('\n')
+        json.dump(value, stream, indent=2, sort_keys=True); stream.write('\n')
     return executable
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     for key in ('output', 'compiler', 'cold-report'): p.add_argument('--' + key, type=Path, required=True)
+    p.add_argument('--source-builder-manifest', type=Path)
+    p.add_argument('--source-builder-manifest-sha256')
     a = p.parse_args()
-    print(build(a.output.resolve(), a.compiler.resolve(), a.cold_report.resolve()))
+    if (a.source_builder_manifest is None) != (a.source_builder_manifest_sha256 is None):
+        p.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(a.output.resolve(), a.compiler.resolve(), a.cold_report.resolve(),
+                source_builder_manifest=a.source_builder_manifest,
+                source_builder_manifest_sha256=a.source_builder_manifest_sha256))
