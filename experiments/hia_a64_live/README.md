@@ -146,7 +146,7 @@ Linux strace. A separate Linux output is required for an x86 trial.
 
 ```sh
 python3 -IB "$D/trace_live.py" --root "$ROOT" --manifest "$MANIFEST" --output "$PHONE"
-python3 -IB "$D/live_x86.py" --root "$ROOT" --compiler "$NATIVE/compiler-3" --agent "$NATIVE/hia-native" --output "$LINUX"
+python3 -IB "$D/verify_live.py" --root "$ROOT" --compiler "$NATIVE/compiler-3" --agent "$NATIVE/hia-native" --run-linux "$LINUX"
 python3 -IB "$D/verify_live.py" --root "$ROOT" --compiler "$NATIVE/compiler-3" --agent "$NATIVE/hia-native" --compare "$PHONE/results.json" --compare-linux "$LINUX/results.json"
 ```
 
@@ -156,3 +156,20 @@ and [second](second.sessions.json) observations before checking
 original hashes. Session IDs and timings must be fresh. The Linux
 and Android responses match byte for byte on the ordinary requests.
 Metadata responses must incorporate each run's own IDs and times.
+
+## Full reconstruction and fresh Linux comparison
+
+The integrated verifier binds the ARM64 qualification helper before loading
+the historical producer. That producer imports a build module which adds
+a second directory containing another qualify.py. In a fresh isolated
+interpreter the partition qualifier could previously shadow the ARM64
+input checker. The historical producer, its source digest, the original
+Linux observer and the two Android streams remain unchanged.
+
+A fresh Linux run used the recovered b348e7a private Agent and compiler
+with the original source revision above. Its 39,144-byte report had
+SHA-256 `1638cd1aa500d3837da7b7cc3d66146f4269d07ca0c41429b57a451d10cb53b2`.
+The verifier reconstructed both retained Android responses and both
+Linux responses, checked session independence and passed 433 negative
+cases in the separate test driver. No new phone execution is counted here.
+Use the --run-linux form above with a fresh directory for a new comparison.

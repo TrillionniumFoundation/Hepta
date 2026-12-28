@@ -177,8 +177,24 @@ def compare(a,b,l):
             need(len({r["payload_sha256"] for r in sessions})==3, "owner-specific generated metadata")
 
 
+def load_arm_builder(root):
+    """Resolve the historical driver's imports before build prepends its partition helper."""
+    sys.path.insert(0, str(root))
+    prior = HERE.parent / "hia_v9_arm64"
+    # The original producer imports build first, which prepends another
+    # directory containing a different qualify.py. Keep the measured
+    # producer intact and bind its intended helper in this process.
+    sys.path.insert(0, str(prior))
+    import qualify
+    import build
+    for module in (qualify, build):
+        need(Path(module.__file__).resolve() == prior / (module.__name__ + ".py"),
+             "AArch64 build helper identity")
+    need(callable(qualify.inputs), "AArch64 input verifier")
+
+
 def rebuild(root,docs):
-    sys.path.insert(0,str(root))
+    load_arm_builder(root)
     from plan import r
     from live_plan import Replay
     seed = r.reference(r.inputs(root)[0])[0][0]
@@ -210,7 +226,18 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("root","compiler","agent","compare","compare-linux"):
         parser.add_argument("--"+key,type=Path)
+    parser.add_argument("--run-linux",type=Path,
+                        help="Generate a fresh Linux comparison with the original driver.")
     args = parser.parse_args()
+    if args.run_linux:
+        if not (args.root and args.compiler and args.agent) or args.compare_linux:
+            parser.error("--run-linux requires --root, --compiler and --agent and excludes --compare-linux")
+        # Bind the same build helpers before the original Linux entry point imports plan.
+        root = args.root.resolve(strict=True)
+        load_arm_builder(root)
+        linux.execute(root, args.compiler.resolve(strict=True), args.agent.resolve(strict=True),
+                      args.run_linux.resolve())
+        args.compare_linux = args.run_linux / "results.json"
     old,first,second,l = retained()
     docs = [first,second]
     if args.compare:
