@@ -27,9 +27,14 @@ The actual component gate is:
     python3 -I -S -B tools/replay_hia_selfhost_cold.py \
       --output /private/entry-cold.json
     python3 -I -S -B tools/qualify_hia_installed_worker_entry.py \
-      --compiler /private/entry-cold.cold/qualification/base/B3.flat \
+      --compiler /private/entry-cold.cold/qualification.evidence/B3.image.bin \
       --cold-report /private/entry-cold.json \
       --output /private/entry-component
+
+The compiler path is the third generation's produced_image in the nested
+qualification report named by entry-cold.json. Verify that nested report's
+recorded SHA-256 before using the path; historical cold runners used different
+artifact names.
 
 NATIVE_WORKER_ENTRY_COMPONENT_PASS requires the real matching cold compiler,
 real compiled admission and packer images, three exact adapter relocations,
