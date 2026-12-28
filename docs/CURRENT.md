@@ -14,7 +14,7 @@
 | [MCP release](../experiments/hia_mcp_release/README.md) | Three private selections including rollback and 21 direct service launches | Local discovery and empty-state readbacks. No live migration. |
 | [Single-call ARM64 compiler](../experiments/hia_a64_native/README.md) | Two Android runs, three identical generations each. All 62 sources compiled, linked and launched on the device. | A restart kit still supplies support objects. [All 28 workspace guard cases](../experiments/hia_a64_arena/README.md) returned with larger sparse memory. The service itself remains unqualified. |
 | [Planner and backend qualification](../experiments/hia_partition_qualify/README.md) | Two snapshots passed 5,157 fixed Core checks each. Median times per pass were 27.702 ms for full + fused, 23.545 ms for Rust and 20.144 ms for C++. | The earlier compact variant failed qualification. The full variant remains experimental. |
-| [Function records](../experiments/hia_record_bulk/README.md) and [six-way measurement](../experiments/hia_records_full/README.md) | HIA fell from 909.106 to 105.077 ms per 71-batch pass with both changes. Rust took 67.460 ms and C++ took 65.887 ms. | One host and the compact reader dialect. The faster command and backend are experimental. |
+| [Word scan and descriptor reuse](../experiments/hia_records_words/README.md) | 20,448 interleaved processes. The measured HIA variant took 66.823 ms per 71-batch pass against 54.548 ms for Rust and 52.689 ms for C++. | One host and the compact reader dialect. [Backend qualification](../experiments/hia_records_borrow/README.md) applies to an isolated compiler. |
 
 These measurements use different frozen revisions. Each linked report
 identifies its inputs and replay requirements. The default compiler, runtime
