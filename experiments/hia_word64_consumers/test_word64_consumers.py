@@ -89,6 +89,102 @@ class Word64Sources(unittest.TestCase):
         self.assertEqual(protocol.TYPES, original.TYPES)
         self.assertEqual(protocol.EFFECTS, original.EFFECTS)
 
+    def comparison(self, version, op, left, right, result=5, arity=2, phase=2):
+        output = _Owner(1, bytearray(b"\xa5" * 128))
+        workspace = _Owner(2, bytearray(1 << 20))
+        struct.pack_into("<Q", workspace.data, 48, phase)
+        struct.pack_into("<Q", workspace.data, self.generator.SCHEMA_STATE, version)
+        # Synthetic live SSA slots in the entry block, passed to the real f22.
+        struct.pack_into("<4Q", workspace.data, 536576, left, 1, right, 1)
+        struct.pack_into("<2Q", workspace.data, 569344, 0, 1)
+        machine = _Machine(self.checked, 100000, 2 << 20, None, 64)
+        status = machine.invoke(machine.functions["f22"],
+            [_View(output, True), _View(workspace, True), op, arity, result])
+        self.assertEqual(status, [0])
+        error, _, size = struct.unpack_from("<3Q", workspace.data, 40)
+        self.assertEqual(output.data[size:], b"\xa5" * (128 - size))
+        return error, bytes(output.data[:size])
+
+    def test_unsigned_compare_widths_and_condition_codes(self):
+        loads = bytes.fromhex("48 8b 85 e0 ff ff ff 48 8b 8d d0 ff ff ff")
+        for typ, compare in ((1, "48 39 c8"), (2, "48 39 c8"), (3, "39 c8"), (4, "38 c8"), (5, "48 39 c8")):
+            for op, condition in enumerate((0x94, 0x95, 0x92, 0x96, 0x97, 0x93), 345):
+                for version in (8, 9):
+                    with self.subTest(typ=typ, op=op, version=version):
+                        if (typ == 5 and op > 346) or (version == 8 and typ in (2, 3, 4)):
+                            self.assertEqual(self.comparison(version, op, typ, typ), (33, b""))
+                            continue
+                        expected = loads + bytes.fromhex(compare) + bytes([15, condition, 192, 15, 182, 192])
+                        self.assertEqual(self.comparison(version, op, typ, typ), (0, expected))
+                        self.assertEqual(self.comparison(version, op, typ, typ, phase=1),
+                                         (0, b"\xa5" * len(expected)))
+
+    def test_compare_rejects_cross_types_resources_and_non_bool_results(self):
+        for left, right in ((2, 1), (1, 2), (3, 4), (4, 3), (5, 1), (6, 6), (7, 7), (10, 10)):
+            self.assertEqual(self.comparison(9, 345, left, right), (33, b""))
+        for typ in (2, 3, 4):
+            self.assertEqual(self.comparison(9, 347, typ, typ, result=typ), (33, b""))
+            self.assertEqual(self.comparison(9, 347, typ, typ, arity=3), (32, b""))
+
+    def packet_result(self, params, effects, operations, *, version=9, imports=(), result="u64"):
+        # Build actual v5 module packets independently of the native frontend.
+        name = b"sample"
+        source = (f"hia-asm.v1 hepta.hia.program.v{version} sample\n"
+                  f"fn test({params}) -> ({result}) effects({effects}) entry(entry)\n"
+                  f"block entry({params})\n{operations}\nend\n").encode("ascii")
+        packet = bytearray(struct.pack("<8Q", 3837999600220850504, 5, len(name),
+                                      len(imports), 1, len(source), 0, 0) + name)
+        for first, second, returned, mask in imports:
+            packet += struct.pack("<22Q", 3, 5, 3, 2, returned, first, second, *([0] * 14), mask)
+            packet += b"getotherget"
+        packet += struct.pack("<2Q", 4, 4) + b"testtest" + source
+        input_data = _Owner(0, packet)
+        output = _Owner(1, bytearray(1 << 20))
+        workspace = _Owner(2, bytearray(1 << 20))
+        machine = _Machine(self.checked, 8000000, 4 << 20, None, 128)
+        status, = machine.invoke(machine.functions["f0"],
+            [_View(input_data, False), _View(output, True), _View(workspace, True)])
+        error, = struct.unpack_from("<Q", workspace.data, 40)
+        if status == 0xffffffff:
+            return False, error
+        self.assertTrue(64 < status <= len(output.data))
+        self.assertEqual(output.data[:4], b"\x7fELF")
+        return True, error
+
+    def test_v9_precise_borrows_keep_signature_operation_and_readonly_checks(self):
+        read = "s:readbuf,i:usize"
+        write = "s:mutbuf,x:u64"
+        load = '  b:u8 = buffer.load(s,i)\n  r:u64 = int.cast(b) {"mode":"wrap"}\n  ret(r)'
+        store = ('  i:usize = const() {"value":0}\n  b:u8 = int.cast(x) {"mode":"wrap"}\n'
+                 '  _ = buffer.store(s,i,b)\n  ret(x)')
+        for params, effects, body in ((read, "read,trap", load), (write, "write,trap", store)):
+            self.assertEqual(self.packet_result(params, effects, body), (True, 0))
+            self.assertEqual(self.packet_result(params, effects, body, version=8), (False, 65))
+            self.assertEqual(self.packet_result(params, "read,write,trap", body, version=8), (True, 0))
+            for wrong in ("trap", effects.split(",")[0], effects + ",trap"):
+                self.assertEqual(self.packet_result(params, wrong, body), (False, 65))
+        for params, effects in (("s:mutbuf,i:usize", "read,trap"), ("s:readbuf,i:u64", "read,trap"),
+                                (read, "write,trap"), (write, "read,trap"), ("s:mutbuf,x:u32", "write,trap")):
+            self.assertEqual(self.packet_result(params, effects, load), (False, 65))
+        self.assertEqual(self.packet_result(read, "read,trap", load, result="u32"), (False, 65))
+        self.assertEqual(self.packet_result("s:readbuf,x:u64", "read,write,trap", store), (False, 29))
+        self.assertEqual(self.packet_result(write, "write,trap", "  n:usize = buffer.len(s)\n" + store),
+                         (False, 65))
+
+    def test_v9_precise_imports_keep_call_effects_and_exact_abi(self):
+        params = "s:readbuf,i:usize"
+        call = '  r:u64 = call(s,i) {"function":"get"}\n  ret(r)'
+        self.assertEqual(self.packet_result(params, "read,trap", call, imports=[(6, 2, 1, 10)]), (True, 0))
+        self.assertEqual(self.packet_result(params, "read,trap", call, imports=[(6, 2, 1, 14)]), (False, 65))
+        self.assertEqual(self.packet_result(params, "read,write,trap", call, version=8,
+                                            imports=[(6, 2, 1, 10)]), (False, 65))
+        self.assertEqual(self.packet_result(params, "read,write,trap", call,
+                                            imports=[(7, 1, 1, 12)]), (False, 25))
+        self.assertEqual(self.packet_result("s:mutbuf,i:u64", "write,trap", call,
+                                            imports=[(7, 1, 1, 12)]), (True, 0))
+        for sig in ((6, 2, 1, 12), (7, 1, 1, 10), (6, 2, 3, 10), (6, 2, 1, 8), (6, 2, 1, 11)):
+            self.assertEqual(self.packet_result(params, "read,write,trap", call, imports=[sig]), (False, 0))
+
     def emitted(self, operation, version=9, phase=2):
         output = _Owner(1, bytearray(b"\xa5" * 256))
         workspace = _Owner(2, bytearray(1 << 20))

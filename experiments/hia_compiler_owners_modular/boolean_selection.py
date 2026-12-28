@@ -16,8 +16,10 @@ BUILD_SCHEMA = "hepta.audit.current-recursive-bool-owner-build.v1"
 BUILD_STATUS = "CURRENT_RECURSIVE_BOOL_OWNER_BUILD_PASS"
 REPORT_SCHEMA = "hepta.audit.explicit-recursive-bool-modular-consumer.v1"
 STATUS = "COMPLETE_RECURSIVE_BOOL_CONSUMER_COMPILED_UNEXECUTED"
+# Fast child admission validates the same metadata bytes reproduced by the parent.
+FRONTEND_METADATA_SHA256 = "526808f0738f4d39632f17cdb4bc5cee0c67d06de7484545d3b55110eef43bf2"
 REPLACEMENTS = {
-    "frontend": ("frontend_bool_ops", "hia.explicit-recursive-bool-frontend-v1"),
+    "frontend": ("frontend_bool_word64_ops", "hia.explicit-recursive-bool-word64-frontend-v1"),
     "object": ("object_recursive_bool_ops", "hia.explicit-recursive-bool-object-v1"),
 }
 
@@ -34,9 +36,17 @@ def current_sources(observer, selection, *, regenerate):
                 and value["original_V5_sources_changed"] is False
                 and value["default_profile_changed"] is False,
                 "current explicit bool source identity differs")
+        if role == "frontend":
+            observer.require(observer.digest(facts.raw) == FRONTEND_METADATA_SHA256
+                    and value["schema"] == "hepta.audit.explicit-bool-word64-frontend-source.v1"
+                    and value["changed_functions"] == {"mp_metadata": "f1"}
+                    and value["v8_import_effect_mask"] == 14
+                    and value["wire_packet_version_changed"] is False
+                    and value["original_capacities_changed"] is False,
+                    "current precise frontend metadata differs")
         if regenerate:
             if role == "frontend":
-                from .generate_boolean_frontend import document
+                from .generate_word64_frontend import document
             else:
                 from .generate_boolean_object import document
             raw, _core, metadata = document()

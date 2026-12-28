@@ -64,7 +64,13 @@ The word fixture starts from the existing complete three-function
 `hia_word_memory_cases.foreign_program`. It retains all three functions and
 all four direct v9 word operations. Its explicitly declared framing profile
 uses eight wrapping index additions at known header positions 1..16, after
-the complete 17-byte header check. The byte-result writer returns an unused
+the complete 17-byte header check. Nine dispatch edges now carry the read-only
+source alongside the two mutable buffers, in the same order as the entry.
+The original fixture dropped that resource after decoding. Forwarding it
+preserves the compiler's origin and alias checks without introducing any
+extra reads or writes. The framing comparisons and the narrow effect
+declarations of both helpers retain their original types.
+The byte-result writer returns an unused
 u64 zero instead of void, matching the current borrowed-call result profile.
 Those adaptations are in the fixed fixture source and source facts; neither
 checked-add support nor void-callee support is claimed. The four tested word
