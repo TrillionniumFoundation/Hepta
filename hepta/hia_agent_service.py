@@ -166,21 +166,29 @@ class HIAAgentService:
                 and self.producer.execution_profile == SELFHOST_SCALAR_LEAF_EXECUTION))
 
     def _checked_execution(self):
-        return self.scalar_call_execution is not None or self._selfhost_execution()
+        return (self.scalar_call_execution is not None or self._selfhost_execution()
+                or getattr(self, "borrowed_execution", None) is not None)
 
     def _execution_field(self):
+        if getattr(self, "borrowed_execution", None):
+            return "borrowed_word_execution_profile"
         return "scalar_call_execution_profile" if self.scalar_call_execution is not None else "selfhost_execution_profile"
 
     def _execution_profile(self):
+        if getattr(self, "borrowed_execution", None):
+            return self.borrowed_execution
         return self.scalar_call_execution if self.scalar_call_execution is not None else (self.producer.execution_profile if self._selfhost_execution() else None)
 
     def _build_implementation_identity(self):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or getattr(self, "borrowed_execution", None):
             from .hia_program_native import _implementation_hash
             return _implementation_hash()
         return self.identities["backend_sha256"]
 
     def _execution_owner(self):
+        if getattr(self, "borrowed_execution", None):
+            from . import hia_agent_borrowed_execution
+            return hia_agent_borrowed_execution
         if self.scalar_call_execution is not None:
             from . import hia_agent_scalar_call_execution
             return hia_agent_scalar_call_execution
@@ -269,6 +277,8 @@ class HIAAgentService:
             binding["complete_pipeline_source_backend"] = self.identities["backend_sha256"]
         elif self.typed_workspace is not None:
             binding["typed_workspace_backend"] = self.identities["backend_sha256"]
+        elif self.borrowed_execution:
+            binding["borrowed_word_execution_backend"] = self.identities["backend_sha256"]
         elif self.scalar_call_execution is not None:
             binding["scalar_call_execution_backend"] = self.identities["backend_sha256"]
         elif self._module_object_only():
@@ -288,8 +298,9 @@ class HIAAgentService:
     def __init__(self, state_root, *, artifact_roots=()):
         from .hia_compiler_producer import selected_compiler_producer
         self.producer = selected_compiler_producer()
-        from .hia_scalar_call_execution_scope import selected_scalar_call_execution
+        from .hia_scalar_call_execution_scope import selected_scalar_call_execution, selected_borrowed_execution
         self.scalar_call_execution = selected_scalar_call_execution()
+        self.borrowed_execution = selected_borrowed_execution()
         self.hosted_scalar = selected_hosted_scalar_producer()
         self.typed_workspace = selected_typed_workspace_producer()
         self.complete_pipeline_source = selected_complete_pipeline_producer()
@@ -700,6 +711,8 @@ class HIAAgentService:
                 future_calls="each lease repeats all original proof obligations before load and before/after calls within the unchanged native cap",
                 retained_receipt_authorizes_execution=False,
                 full_rax_observed=True, foreign_buffer_exports=False)
+        if self.borrowed_execution:
+            self._execution_owner().configure(bodies, self.borrowed_execution)
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -722,11 +735,13 @@ class HIAAgentService:
             "proof_contract": self.store.json(proof_contract_description(), "discovery"),
         }
         from .hia_assurance_profile import PROFILE as RELEASE_PROFILE, release_description, release_objective
+        native_profile = ("validation_scalar_calls" if self.scalar_call_execution is not None else
+                          self._execution_owner().validation_name(self.borrowed_execution)
+                          if self.borrowed_execution else "validation")
         release = release_description(installation=self.identities,
             backend_profile=self.profiles["backend"], execution_profile=self._execution_profile(),
             core_validation_profile=self.profiles["validation"],
-            native_validation_profile=self.profiles.get("validation_scalar_calls", self.profiles["validation"])
-                if self.scalar_call_execution is not None else self.profiles["validation"])
+            native_validation_profile=self.profiles[native_profile])
         if self._checked_execution():
             self.profiles["checked_release"], self.profile_artifacts["checked_release"] = self.store.profile(
                 RELEASE_PROFILE, release)
@@ -792,6 +807,8 @@ class HIAAgentService:
         elif self.typed_workspace is not None:
             from .hia_typed_workspace_agent import discovery_examples
             examples = discovery_examples()
+        elif self.borrowed_execution:
+            examples = self._execution_owner().discovery_examples(self.borrowed_execution)
         elif self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_service import discovery_examples
             examples = discovery_examples()
@@ -891,6 +908,10 @@ class HIAAgentService:
                 ("evaluate/adopt only with qualifying evidence; each future lease repeats proof/load/RAX checks"
                  if self._selfhost_execution() else "delivery alone does not enable evaluate/adopt/lease execution"),
                 "retain missing model/discovery costs as null; strict net-benefit policy still requires complete costs"]
+        elif self.borrowed_execution:
+            cold_start += ["use the issued borrowed execution example and freeze its exact Core baseline",
+                "verify the exact supplied image using the checked release native validation profile",
+                "only returning cases can complete pre-load and both live RX observations"]
         elif self.scalar_call_execution is not None:
             cold_start += ["read scalar_call_execution_guide and the issued explicit backend execution profile",
                 "import finite nontrapping unsigned scalar-call Core; emit canonical shared images with immutable execution subjects",
@@ -1031,7 +1052,7 @@ class HIAAgentService:
                     "/subject/build_receipt": "hia_emit.result.build_receipt from that same candidate/context build"},
                 "scope": "Encoding rederivation and independent native refinement are distinct checks; the latter requires the discovered shared-only Safe Core profile."},
         }
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.borrowed_execution:
             examples = {
                 "core_admission": {"arguments": {**common, "request_key": "replace-example-call-core-key",
                     "subject": {"kind": "core"}, "claims": ["core_admission"]},
@@ -1043,13 +1064,19 @@ class HIAAgentService:
                     "bindings": {**bindings, "/base_program": "hia_candidate.result.candidate for the actual evaluation baseline"},
                     "scope": "Changed scalar-call Core requires this separate all-input baseline relation before evaluation or adoption; the exact same Core uses reflexivity. Native refinement remains a distinct obligation."},
                 "scalar_call_refinement": {"arguments": {**common, "request_key": "replace-example-call-proof-key",
-                    "validation_profile": self.profiles["validation_scalar_calls"],
+                    "validation_profile": self.profiles[self._execution_owner().validation_name(self.borrowed_execution)
+                        if self.borrowed_execution else "validation_scalar_calls"],
                     "subject": {"kind": "native_artifact", "backend_profile": self.profiles["backend"],
                         "native_artifact": artifact("native"), "build_receipt": artifact("build-receipt")},
                     "claims": ["lowering_refinement"]},
                     "bindings": {**bindings, "/subject/native_artifact": "hia_emit.result.native_artifact",
                         "/subject/build_receipt": "hia_emit.result.build_receipt from the same build"},
                     "scope": "Fresh supplied-byte scalar-call model check. Evaluation and each future lease still repeat proof and whole RX observation in their owned child."}}
+            if self.borrowed_execution:
+                examples["core_equivalence"]["scope"] = "The actual frozen identical Core requires a reflexive proof."
+                proof = examples.pop("scalar_call_refinement")
+                proof["scope"] = "Exact borrowed artifact proof. Each child repeats validation and RX checks."
+                examples["borrowed_word_refinement"] = proof
         elif self.hosted_scalar is not None:
             examples = {"core_admission": {
                 "arguments": {**common, "request_key": "replace-example-core-admission-request-key",
@@ -1396,6 +1423,8 @@ class HIAAgentService:
                 or self.typed_workspace is not None and typed != TYPED_WORKSPACE_PROFILE):
             reject("E_HIA_CONTEXT_STALE", "context Typed selection differs from the current service", "context")
         release = context.get("acceptance_profile")
+        if self.borrowed_execution and release is None:
+            reject("E_HIA_CONTEXT_STALE", "borrowed execution requires the checked release selection", "context")
         if release is not None:
             from .hia_assurance_profile import has_release_claims
             objective, _ = self.store.get_json(context["objective"])
@@ -1576,6 +1605,11 @@ class HIAAgentService:
         if snapshot_bytes > MAX_WORKLOAD_BUFFER_BYTES:
             reject("E_HIA_BUFFER_BUDGET", "frozen workload exceeds 32 MiB of external byte snapshots", "context")
         validate(objective, OBJECTIVE_SCHEMA, "objective")
+        if self.borrowed_execution:
+            from .hia_assurance_profile import has_release_claims
+            if (len(foreign_buffer_exports) != 1 or not has_release_claims(objective)
+                    or args["baseline_program"] is None):
+                reject("E_HIA_EXECUTION_PROFILE", "borrowed release requires one v2 export, all release claims and an explicit baseline", "context")
         if self.complete_pipeline_source is not None and (objective["metric"] != "artifact_bytes"
                 or objective["required_claims"] != ["core_admission"]
                 or objective.get("require_net_benefit", False)):
@@ -1608,6 +1642,8 @@ class HIAAgentService:
         baseline_sha = None
         if args["baseline_program"] is not None:
             baseline = self._program(args["baseline_program"])
+            if self.borrowed_execution:
+                self._execution_owner().admit_program(baseline, self.borrowed_execution, foreign_buffer_exports)
             if self.hosted_scalar is not None:
                 self.hosted_scalar.admit(baseline)
             baseline_sha = baseline.sha256
@@ -2448,6 +2484,12 @@ class HIAAgentService:
             for ref in args["verification_receipts"]:
                 self._verification(ref, args["context"], args["candidate"])
         codegen, plan = args["codegen"], None
+        if self.borrowed_execution:
+            if (codegen["kind"] != "canonical" or args["output_kind"] != "shared"
+                    or program.sha256 != context["baseline_core_sha256"]):
+                reject("E_HIA_EXECUTION_PROFILE", "borrowed release requires canonical shared output of the frozen Core", "codegen")
+            self._execution_owner().admit_program(program, self.borrowed_execution,
+                tuple(map(tuple, context["foreign_buffer_exports"])))
         if self.scalar_call_execution is not None:
             from .hia_agent_scalar_call_execution import admit_program
             admit_program(program)
@@ -2499,8 +2541,10 @@ class HIAAgentService:
             metadata["execution_profile"] = self._execution_profile()
             subject = {"schema": SUBJECT_SCHEMA, **metadata, "input_sha256": program.input_sha256,
                 "final_image_sha256": sha256(data).hexdigest(), "native_build": native_build}
-            metadata["execution_subject"] = self.store.json(subject, ("scalar-call-execution-subject"
-                if self.scalar_call_execution is not None else "selfhost-execution-subject"))
+            kind = (self._execution_owner().SUBJECT_KIND if self.borrowed_execution else
+                    "scalar-call-execution-subject" if self.scalar_call_execution is not None
+                    else "selfhost-execution-subject")
+            metadata["execution_subject"] = self.store.json(subject, kind)
         artifact = self.store.put(data, "native", metadata)
         receipt = self.store.json({"schema": (self.hosted_scalar.receipt_schema if self.hosted_scalar is not None
                                              else "hepta.hia.agent.build.v1" if self.producer is None
@@ -2634,7 +2678,7 @@ class HIAAgentService:
         return object_bytes
 
     def _execution_inputs(self, artifact, context=None):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.borrowed_execution:
             from .hia_agent_scalar_call_service import execution_inputs
             return execution_inputs(self, artifact, context)
         if self._selfhost_leaf():
@@ -2670,7 +2714,7 @@ class HIAAgentService:
         return inputs
 
     def _run_selfhost_execution(self, data, signatures, cases, *, execution_inputs, **options):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.borrowed_execution:
             from .hia_agent_scalar_call_service import run_execution
             return run_execution(self, data, signatures, cases, execution_inputs=execution_inputs, **options)
         if self._selfhost_leaf():
@@ -2692,9 +2736,14 @@ class HIAAgentService:
         return outcome
 
     def _check_execution_evaluation(self, evaluation, context):
-        if self.scalar_call_execution is not None:
+        if self.scalar_call_execution is not None or self.borrowed_execution:
             from .hia_agent_scalar_call_service import check_execution_evaluation
-            return check_execution_evaluation(self, evaluation, context)
+            try:
+                return check_execution_evaluation(self, evaluation, context)
+            except (KeyError, IndexError, AttributeError):
+                if not self.borrowed_execution:
+                    raise
+                reject("E_HIA_EXECUTION_BINDING", "borrowed execution originals are incomplete", "adoption")
         if self._selfhost_leaf():
             from .hia_agent_leaf_service import check_execution_evaluation
             return check_execution_evaluation(self, evaluation, context)
@@ -3075,11 +3124,14 @@ class HIAAgentService:
                         or query["name"] != reports[index].get("query_file"))):
                 reject("E_HIA_PROOF_SCOPE", "machine proof query bytes differ", "verification")
 
-    def _required_claims(self, context, candidate_artifact, refs, baseline_core_sha=None):
+    def _required_claims(self, context, candidate_artifact, refs, baseline_core_sha=None, *, build_receipt=None):
         _data, native, _program = self._native(candidate_artifact, context["ref"])
         objective, _ = self.store.get_json(context["objective"])
         receipts = [self._verification(ref, context["ref"], native["candidate"]) for ref in refs]
         required_claims = list(objective["required_claims"])
+        borrowed = getattr(self, "borrowed_execution", None)
+        if borrowed and (baseline_core_sha != _program.sha256 or baseline_core_sha != context["baseline_core_sha256"]):
+            reject("E_HIA_BASELINE", "borrowed release requires the actual frozen Core baseline", "verification")
         # Each checked scalar machine proof relates one Core to its own image.
         # A changed Core needs a separate all-input relation to the actual
         # evaluation baseline, even when the caller omitted it from the
@@ -3101,6 +3153,11 @@ class HIAAgentService:
                     if receipt["base_core_sha256"] != baseline_core_sha:
                         continue
                 elif claim == "lowering_refinement":
+                    if borrowed:
+                        selected = self._execution_owner().validation_name(borrowed)
+                        if (receipt["validation_profile"] != self.profiles[selected]
+                                or build_receipt is None or subject.get("build_receipt") != build_receipt):
+                            continue
                     if subject["kind"] == "native_artifact":
                         if subject["native_artifact"] != candidate_artifact:
                             continue
@@ -3165,7 +3222,8 @@ class HIAAgentService:
         if context["baseline_core_sha256"] is not None and context["baseline_core_sha256"] != baseline_program.sha256:
             reject("E_HIA_BASELINE", "evaluation baseline differs from the frozen Core snapshot", "execution")
         objective = self._required_claims(context, args["candidate_artifact"],
-                                         args["verification_receipts"], baseline_program.sha256)
+                                         args["verification_receipts"], baseline_program.sha256,
+                                         build_receipt=args["build_receipt"])
         workload, _ = self.store.get_json(context["workload"])
         validate(workload, WORKLOAD_SCHEMA, "workload")
         validate_cases(baseline_meta["signatures"], workload["cases"])
@@ -3224,6 +3282,8 @@ class HIAAgentService:
                 trapping.append((index, prepared))
             else:
                 normal.append((index, prepared))
+        if getattr(self, "borrowed_execution", None) and trapping:
+            reject("E_HIA_EXECUTION_PROFILE", "borrowed release requires returning VM cases for post-call observation", "execution")
         reference_ns = time.monotonic_ns() - reference_started
         runs, native_started = {}, time.monotonic_ns()
         owner = digest({"tool": "hia_evaluate", "key": args["request_key"]})
@@ -3326,7 +3386,7 @@ class HIAAgentService:
             "evaluation_receipt": receipt, "report_complete": True, "planned_workload_complete": complete,
             "termination_confirmed": True, "outcome": outcome, "measurements": measurements,
             "full_cost_ledger": ledger, "adopted": False,
-            **({self._execution_field(): self._execution_profile()} if execution_inputs else {})}
+            **({self._execution_field(): self._execution_profile()} if execution_inputs and not self.borrowed_execution else {})}
 
     def _slot_snapshot(self, slot):
         if self._slot_ledger is not None:
@@ -3447,9 +3507,12 @@ class HIAAgentService:
                 or evaluation["installation"] != self.identities):
             reject("E_HIA_RECEIPT_BINDING", "evaluation does not authorize this candidate/context", "adoption")
         self._build_receipt(evaluation["build_receipt"], args["context"], args["candidate_artifact"])
+        if getattr(self, "borrowed_execution", None) and evaluation.get("verification_receipts") != args["verification_receipts"]:
+            reject("E_HIA_RECEIPT_BINDING", "borrowed release requires the original evaluation proof set", "adoption")
         if self._checked_execution():
             self._check_execution_evaluation(evaluation, context)
-        objective = self._required_claims(context, args["candidate_artifact"], args["verification_receipts"], evaluation["baseline_core_sha256"])
+        objective = self._required_claims(context, args["candidate_artifact"], args["verification_receipts"],
+                                          evaluation["baseline_core_sha256"], build_receipt=evaluation["build_receipt"])
         if self._slot_ledger is not None:
             self._slot_ledger.admit_evaluation(evaluation, objective)
         else:
@@ -3480,7 +3543,7 @@ class HIAAgentService:
                 "execution_subjects": evaluation["execution_subjects"]} if self._checked_execution() else {})}, "adoption-receipt")
         return {"target_slot": args["target_slot"], "previous": snapshot["current"], "current": current,
                 "active_artifact": args["candidate_artifact"], "adoption_receipt": receipt, "future_calls_only": True,
-                **({self._execution_field(): self._execution_profile()} if self._checked_execution() else {})}
+                **({self._execution_field(): self._execution_profile()} if self._checked_execution() and not self.borrowed_execution else {})}
 
     def _reference_adoption_evaluation(self, evaluation, objective):
         if (not evaluation["report_complete"] or not evaluation["planned_workload_complete"]
@@ -3628,6 +3691,8 @@ class HIAAgentService:
             memory_bytes=uint64(context["budget"]["max_memory_bytes"], "max_memory_bytes"),
             capture_buffers=True, _temporary_root=self.store.root, **selected)
         buffers = []
+        if self.borrowed_execution and result["status"] != "returned":
+            result.pop("captured_buffers", None)
         for captured in result.pop("captured_buffers", []):
             data = captured.pop("data")
             buffers.append({**captured, "artifact": self.store.put(data, "invocation-buffer", {

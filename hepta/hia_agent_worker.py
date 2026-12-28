@@ -43,6 +43,10 @@ def main(argv=None):
     parser.add_argument("--scalar-call-execution-profile", choices=(SCALAR_CALL_EXECUTION,))
     parser.add_argument("--scalar-call-encoding-manifest")
     parser.add_argument("--scalar-call-encoding-manifest-sha256")
+    from .hia_scalar_call_execution_scope import BORROWED_PROFILES, borrowed_word_execution_scope
+    parser.add_argument("--borrowed-word-execution-profile", choices=BORROWED_PROFILES)
+    parser.add_argument("--borrowed-word-encoding-manifest")
+    parser.add_argument("--borrowed-word-encoding-manifest-sha256")
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
         JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
@@ -114,13 +118,22 @@ def main(argv=None):
         if any(value is not None for value in encoding):
             if args.scalar_call_execution_profile is None or not all(encoding):
                 raise ValueError("checked encoding requires scalar-call execution and both encoding manifest fields")
-        if args.scalar_call_execution_profile is not None:
+        borrowed = (args.borrowed_word_execution_profile, args.borrowed_word_encoding_manifest,
+                    args.borrowed_word_encoding_manifest_sha256)
+        if any(value is not None for value in borrowed):
+            if not all(borrowed) or args.scalar_call_execution_profile is not None:
+                raise ValueError("borrowed execution requires an exclusive profile and pinned encoder pair")
+        if args.scalar_call_execution_profile is not None or borrowed[0] is not None:
             other = (args.native_helpers_manifest, args.expected_native_helpers_sha256,
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256, args.selfhost_module_profile,
                 args.selfhost_delivery_profile, args.selfhost_execution_profile,
                 args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
             if any(value is not None for value in other):
                 raise ValueError("scalar-call execution selection is exclusive with other producers and helpers")
+            if borrowed[0] is not None:
+                with borrowed_word_execution_scope(borrowed[0], encoding_manifest=borrowed[1],
+                                                    encoding_manifest_sha256=borrowed[2]):
+                    return _reference_run(parser, args)
             with scalar_call_execution_scope(args.scalar_call_execution_profile,
                     encoding_manifest=encoding[0], encoding_manifest_sha256=encoding[1]):
                 return _reference_run(parser, args)

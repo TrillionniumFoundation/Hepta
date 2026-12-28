@@ -44,11 +44,13 @@ def require(value, message):
 
 
 class WorkerTransport:
-    def __init__(self, output, state, identities, *, encoding_args=()):
+    def __init__(self, output, state, identities, *, encoding_args=(), borrowed_profile=None):
+        self.selection = (("--scalar-call-execution-profile", PROFILE) if borrowed_profile is None else
+                          ("--borrowed-word-execution-profile", borrowed_profile))
         self.encoding_args = tuple(encoding_args)
         self.output, self.state, self.identities = output, state, identities
         self.count = 0
-        self.profile_sha256 = digest({"execution_profile": PROFILE, "installation": identities})
+        self.profile_sha256 = digest({"execution_profile": self.selection[1], "installation": identities})
 
     def __call__(self, tool, arguments):
         self.count += 1
@@ -60,7 +62,7 @@ class WorkerTransport:
         raw = wire(request)
         (directory / "stdin.json").write_bytes(raw)
         command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
-            "--scalar-call-execution-profile", PROFILE, *self.encoding_args,
+            *self.selection, *self.encoding_args,
             "--state-root", str(self.state), "--request-json-stdin"]
         for field in ("worker", "backend", "catalog"):
             command += ["--expected-" + field + "-sha256", self.identities[field + "_sha256"]]

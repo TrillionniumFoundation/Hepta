@@ -63,10 +63,13 @@ def _child_setup(parent_pid, memory_bytes, cpu_seconds, *, observe_own_memory=Fa
 
 
 def _execution_module(mode):
-    """Select only the two administrator-enabled finite execution owners."""
+    """Select only administrator-enabled finite execution owners."""
     from . import hia_agent_selfhost_execution as scalar
     if mode == scalar.MODE:
         return scalar
+    if mode == "borrowed-word-loaded-execution":
+        from . import hia_agent_borrowed_execution as borrowed
+        return borrowed
     if mode == "scalar-call-loaded-execution":
         from . import hia_agent_scalar_call_execution as calls
         return calls
@@ -126,7 +129,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         snapshot_files = []
         for index, case in enumerate(cases):
             files = []
-            if _mode == "native":
+            if _mode in ("native", "borrowed-word-loaded-execution"):
                 for argument, (typ, value) in enumerate(zip(signatures[case["function"]]["params"], case["arguments"])):
                     if typ not in LOANS:
                         continue
@@ -214,7 +217,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             snapshots.append({"case": index, "buffers": observed})
         if _execution_inputs is not None:
             from .hia_safe_core import ARTIFACT_OBLIGATIONS
-            names = (execution.query_names() if _mode == "scalar-call-loaded-execution" else
+            names = (execution.query_names() if _mode in ("scalar-call-loaded-execution", "borrowed-word-loaded-execution") else
                      tuple(f"{index:02d}-{name}.smt2" for index, (name, _expected) in enumerate(ARTIFACT_OBLIGATIONS)))
             for name in names:
                 path = Path(request["execution_query_directory"]) / name
@@ -227,7 +230,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
     elif timed_out or proc.returncode == -signal.SIGXCPU:
         status = "budget_exceeded"
     elif proc.returncode == -signal.SIGABRT:
-        status = "trapped"
+        status = "unproved" if _mode == "borrowed-word-loaded-execution" else "trapped"
     elif proc.returncode != 0:
         status = "faulted"
     else:
@@ -272,7 +275,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
         result["captured_buffers"] = captured
     if _execution_inputs is not None:
         result["_execution_queries"] = execution_queries
-    if _mode == "scalar-call-loaded-execution":
+    if _mode in ("scalar-call-loaded-execution", "borrowed-word-loaded-execution"):
         result["_execution_process_output"] = {"stdout": stdout, "stderr": stderr}
     return result
 
@@ -286,7 +289,7 @@ def run_reference_batch(program, cases, *, timeout_ms, memory_bytes, foreign_buf
 
 
 @contextmanager
-def _sealed_native_functions(data, signatures):
+def _sealed_native_functions(data, signatures, *, include_descriptor=False):
     """Keep the checked bytes and their actual loader entries under one owner."""
     import _ctypes
 
@@ -315,7 +318,7 @@ def _sealed_native_functions(data, signatures):
             # cache entry. Bind the actual functions to this sealed inode and
             # its nonwritable executable mapping before the first invocation.
             verify_loaded_symbols(fd, functions)
-            yield functions
+            yield (fd, functions) if include_descriptor else functions
         finally:
             functions.clear()
             for name in signatures:

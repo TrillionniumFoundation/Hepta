@@ -298,8 +298,9 @@ def installation_manifest():
         pipeline.check_identity_preparation()
         producer = pipeline
     worker_sha256 = sha256(wire(entries)).hexdigest()
-    from .hia_scalar_call_execution_scope import selected_scalar_call_execution, backend_identity
-    scalar_execution = selected_scalar_call_execution()
+    from .hia_scalar_call_execution_scope import (selected_scalar_call_execution,
+        selected_borrowed_execution, backend_identity)
+    scalar_execution = selected_scalar_call_execution() or selected_borrowed_execution()
     if scalar_execution is not None and producer is not None:
         raise ValueError("scalar-call execution cannot mix producer identities")
     direct_backend = _implementation_hash() if producer is None else None

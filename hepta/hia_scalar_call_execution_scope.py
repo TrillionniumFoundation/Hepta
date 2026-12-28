@@ -10,6 +10,10 @@ import os
 PROFILE = "scalar-call-loaded-execution-v1"
 _SELECTED = ContextVar("hia_operator_scalar_call_execution", default=None)
 _ENCODING = ContextVar("hia_checked_scalar_encoding", default=None)
+BORROWED_WORD = "borrowed-word-loaded-execution-v1"
+BORROWED_RANGES = "borrowed-ranges-loaded-execution-v1"
+BORROWED_PROFILES = (BORROWED_WORD, BORROWED_RANGES)
+_BORROWED = ContextVar("hia_operator_borrowed_word_execution", default=None)
 
 
 def checked_encoding_identity():
@@ -46,9 +50,18 @@ def selected_scalar_call_execution():
     return selected
 
 
+def selected_borrowed_execution():
+    selected = _BORROWED.get()
+    if selected is not None:
+        require_reference_selection()
+        if _SELECTED.get() is not None or checked_encoding_identity() is None:
+            raise ValueError("borrowed execution requires its own pinned encoder")
+    return selected
+
+
 def backend_identity(worker_sha256, implementation_sha256):
     from .hia_agent_store import digest
-    identity = {"profile": PROFILE, "worker_sha256": worker_sha256,
+    identity = {"profile": selected_borrowed_execution() or PROFILE, "worker_sha256": worker_sha256,
                 "direct_implementation_sha256": implementation_sha256}
     encoding = checked_encoding_identity()
     if encoding is not None:
@@ -56,9 +69,22 @@ def backend_identity(worker_sha256, implementation_sha256):
     return digest(identity)
 
 
-@contextmanager
 def scalar_call_execution_scope(profile, *, encoding_manifest=None, encoding_manifest_sha256=None):
-    if profile != PROFILE or _SELECTED.get() is not None:
+    if profile != PROFILE:
+        raise ValueError("one explicit scalar-call execution selection is required")
+    return _checked_scope(_SELECTED, profile, encoding_manifest, encoding_manifest_sha256)
+
+
+def borrowed_word_execution_scope(profile, *, encoding_manifest, encoding_manifest_sha256):
+    """A separate operator selection. No ambient selector or fallback is admitted."""
+    if profile not in BORROWED_PROFILES or not encoding_manifest or not encoding_manifest_sha256:
+        raise ValueError("one borrowed execution profile and both encoder pins are required")
+    return _checked_scope(_BORROWED, profile, encoding_manifest, encoding_manifest_sha256)
+
+
+@contextmanager
+def _checked_scope(slot, profile, encoding_manifest, encoding_manifest_sha256):
+    if _SELECTED.get() is not None or _BORROWED.get() is not None:
         raise ValueError("one explicit scalar-call execution selection is required")
     require_reference_selection()
     with ExitStack() as scope:
@@ -68,5 +94,5 @@ def scalar_call_execution_scope(profile, *, encoding_manifest=None, encoding_man
             selection = CheckedMachineEncoding(encoding_manifest, encoding_manifest_sha256)
             scope.enter_context(_checked_encoding_scope(selection.owner))
             scope.callback(_ENCODING.reset, _ENCODING.set(selection))
-        scope.callback(_SELECTED.reset, _SELECTED.set(profile))
+        scope.callback(slot.reset, slot.set(profile))
         yield profile
