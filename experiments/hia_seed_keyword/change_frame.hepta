@@ -1,0 +1,58 @@
+hia-asm.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = buffer.len(v0)
+  v4:u64 = int.cast(v3) {"mode":"wrap"}
+  v5:u64 = const() {"value":452203}
+  v6:bool = compare.eq(v4,v5)
+  branch v6 b2(v0,v1,v4) b1()
+block b1()
+  v7:u64 = const() {"value":4294967295}
+  v8:u32 = int.cast(v7) {"mode":"wrap"}
+  ret(v8)
+block b2(v9:readbuf,v10:mutbuf,v11:u64)
+  v12:usize = buffer.len(v10)
+  v13:u64 = int.cast(v12) {"mode":"wrap"}
+  v14:bool = compare.lt(v13,v11)
+  branch v14 b1() b3(v9,v10,v11)
+block b3(v15:readbuf,v16:mutbuf,v17:u64)
+  v18:u64 = const() {"value":128233}
+  v19:usize = int.cast(v18) {"mode":"wrap"}
+  v20:u8 = buffer.load(v15,v19)
+  v21:u64 = int.cast(v20) {"mode":"wrap"}
+  v22:u64 = const() {"value":54}
+  v23:bool = compare.eq(v21,v22)
+  branch v23 b4(v15,v16,v17) b1()
+block b4(v24:readbuf,v25:mutbuf,v26:u64)
+  v27:u64 = const() {"value":128234}
+  v28:usize = int.cast(v27) {"mode":"wrap"}
+  v29:u8 = buffer.load(v24,v28)
+  v30:u64 = int.cast(v29) {"mode":"wrap"}
+  v31:u64 = const() {"value":52}
+  v32:bool = compare.eq(v30,v31)
+  v33:u64 = const() {"value":0}
+  branch v32 b5(v24,v25,v26,v33) b1()
+block b5(v34:readbuf,v35:mutbuf,v36:u64,v37:u64)
+  v38:bool = compare.lt(v37,v36)
+  branch v38 b6(v34,v35,v36,v37) b7(v35,v36)
+block b6(v39:readbuf,v40:mutbuf,v41:u64,v42:u64)
+  v43:usize = int.cast(v42) {"mode":"wrap"}
+  v44:u8 = buffer.load(v39,v43)
+  _ = buffer.store(v40,v43,v44)
+  v45:u64 = const() {"value":1}
+  v46:u64 = int.add.wrap(v42,v45)
+  jump b5(v39,v40,v41,v46)
+block b7(v47:mutbuf,v48:u64)
+  v49:u64 = const() {"value":128233}
+  v50:usize = int.cast(v49) {"mode":"wrap"}
+  v51:u64 = const() {"value":56}
+  v52:u8 = int.cast(v51) {"mode":"wrap"}
+  _ = buffer.store(v47,v50,v52)
+  v53:u64 = const() {"value":128234}
+  v54:usize = int.cast(v53) {"mode":"wrap"}
+  v55:u64 = const() {"value":48}
+  v56:u8 = int.cast(v55) {"mode":"wrap"}
+  _ = buffer.store(v47,v54,v56)
+  v57:u32 = int.cast(v48) {"mode":"wrap"}
+  ret(v57)
+end
