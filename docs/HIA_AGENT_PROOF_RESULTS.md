@@ -64,6 +64,32 @@ proof contract implementation. It is not a claim that the checkout is clean.
 The optional SMT identity names the library and Python binding actually used,
 not merely a requested solver version.
 
+## Checking scalar entry coverage and counterexamples
+
+The finite-domain checker enumerates public Core scalar entries, including
+functions with multiple results and parameters of type `unit`. The native
+single-result calling convention describes a smaller set. A complete
+finite proof records the per-entry cardinalities in `entry_cases`. Consumers
+rebuild that inventory from both admitted programs and check the total.
+The 12-bit per-entry and 4,096-case aggregate limits still apply. A larger
+domain goes to the structural checker as a whole.
+
+The primitive v8/v9 scalar CFG checker can reject an optimization because
+a block relation has a distinguishing model. Some such models require an
+unreachable block state or a call result the actual callee cannot return.
+The Agent reports `refuted` for this profile only after replaying a common
+public input in both Core VMs and observing a different value or first trap.
+The optional `vm_counterexample` contains the case and the two observations.
+Without a confirmed difference, this rejection yields `unknown`. Neither
+outcome satisfies a mandatory equivalence claim.
+
+For verified scalar relations the consumer reconstructs the ordered
+functions, blocks, segments and observations. A different return operand
+name on the candidate side is retained in `candidate_observed`. Repeated
+positions and ordering matter. The consumer checks the report and query
+digests and reruns any VM counterexample. The solver result still depends
+on the checker and its encoding. These checks grant no machine-level proof.
+
 ## What each existing method establishes
 
 | Method | Positive conclusion | Obligations that remain open |

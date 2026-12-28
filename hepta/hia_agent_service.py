@@ -29,6 +29,7 @@ from .hia_agent_store import (AgentRejected, AgentStore, capture_path, digest, k
 from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
+    compositional_outcome, rebind_scalar_obligations,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
@@ -133,6 +134,77 @@ def _vm_observation(program, case, *, steps=1_000_000, heap=16 * 1024 * 1024,
     except HIAProgramBudgetExceeded as exc:
         return {"status": "budget_exceeded", "budget_code": exc.code, "ledger": exc.report}
     return {"status": "returned", "values": result["values"], "ledger": result}
+
+
+def _finite_entries(program, document):
+    """Count the entire public scalar domain independently of native ABI limits."""
+    from .hia_program import WIDTHS
+    public = program.scalar_entrypoints
+    entries = {}
+    total = 0
+    for fn in document["functions"]:
+        if fn["name"] not in public:
+            continue
+        params = tuple(p["type"] for p in fn["params"])
+        bits = sum(1 if t == "bool" else 0 if t == "unit" else WIDTHS[t] for t in params)
+        if bits > 12 or total + (1 << bits) > 4096:
+            return {}
+        entries[fn["name"]] = (params, tuple(fn["returns"]), 1 << bits)
+        total += 1 << bits
+    return entries if set(entries) == public else {}
+
+
+def _scalar_vm_counterexample(original, revised, report, expired):
+    """Try one public input. A solver's abstract call result is never an input."""
+    from .hia_program import WIDTHS
+    last = report["obligations"][-1]
+    name = last["function"]
+    if (expired() or last["result"] != "sat" or name not in original.scalar_entrypoints
+            or name not in revised.scalar_entrypoints):
+        return None
+    fn = next(f for f in original.as_dict()["functions"] if f["name"] == name)
+    if last["block"] != fn["entry"]:
+        return None
+    order = report["core_profile_selection"]["base"]["callee_order"]
+    index, entry = next((i, b) for i, b in enumerate(fn["blocks"]) if b["id"] == fn["entry"])
+    prefix = f"f{order.index(name)}.b{index}.input:"
+    model = last["counterexample"]
+    args = []
+    for param in entry["params"]:
+        typ = param["type"]
+        symbol = prefix + param["name"]
+        if typ == "bool":
+            value = model.get(symbol, "False")
+            if value not in ("False", "True"):
+                return None
+            args.append(value == "True")
+        elif typ == "unit":
+            args.append(None)
+        elif typ in WIDTHS:
+            value = model.get(symbol, "0")
+            if type(value) is not str or len(value) > 20 or not value.isascii() or not value.isdecimal():
+                return None
+            word, width = int(value), WIDTHS[typ]
+            if word >= 1 << width:
+                return None
+            if typ.startswith("i") and word >= 1 << (width - 1):
+                word -= 1 << width
+            args.append(word)
+        else:
+            return None
+    case = {"function": name, "arguments": args}
+    views = []
+    for program in (original, revised):
+        if expired():
+            return None
+        result = _vm_observation(program, case, steps=10000)
+        if result["status"] not in ("returned", "trapped") or expired():
+            return None
+        views.append({"status": result["status"], "values": result.get("values"),
+                      "first_trap": result.get("trap_code")})
+    if views[0] != views[1]:
+        return {"case": case, "before": views[0], "after": views[1]}
+    return None
 
 
 def _value_observation(observation):
@@ -1743,8 +1815,8 @@ class HIAAgentService:
                 "method": "context_budget_exhausted", "reason": "context wall budget exhausted",
                 "deadline_met": False, **evidence}
 
-        from .hia_optimization import PURE, DEFAULT_POLICY, verify_optimization
-        from .hia_program import WIDTHS, integer_range
+        from .hia_optimization import PURE, DEFAULT_POLICY, SCALAR_CFG_PROFILE, verify_optimization
+        from .hia_program import integer_range
         if expired():
             return exhausted()
         if original.canonical_bytes == revised.canonical_bytes:
@@ -1769,10 +1841,10 @@ class HIAAgentService:
         right = revised.as_dict()
         if expired():
             return exhausted()
-        signatures = _signatures(original)
+        entries = _finite_entries(original, left)
         if expired():
             return exhausted()
-        finite = signatures == _signatures(revised) and bool(signatures)
+        finite = bool(entries) and entries == _finite_entries(revised, right)
         if expired():
             return exhausted()
         # Only pure scalar functions without calls, allocation or ownership can
@@ -1819,16 +1891,13 @@ class HIAAgentService:
             return exhausted()
         domains, total = {}, 0
         if finite:
-            for name, signature in signatures.items():
+            for name, (params, _, size) in entries.items():
                 if expired():
                     return exhausted()
-                bits = sum(1 if typ == "bool" else WIDTHS.get(typ, 1000000) for typ in signature["params"])
-                if bits > 12 or total + (1 << bits) > 4096:
-                    finite = False
-                    break
-                domains[name] = [[False, True] if typ == "bool" else range(integer_range(typ)[0], integer_range(typ)[1] + 1)
-                                 for typ in signature["params"]]
-                total += 1 << bits
+                domains[name] = [[False, True] if typ == "bool" else [None] if typ == "unit"
+                                 else range(integer_range(typ)[0], integer_range(typ)[1] + 1)
+                                 for typ in params]
+                total += size
         if expired():
             return exhausted()
         if finite:
@@ -1869,6 +1938,7 @@ class HIAAgentService:
                         return "refuted", "All scalar inputs in a finite pure acyclic domain; return/first-trap/resource observations", evidence
             evidence = {
                 "method": "finite_domain", "checked": checked, "required": total, "complete": True,
+                "entry_cases": {name: row[2] for name, row in entries.items()},
                 "all_inputs_in_declared_widths": True, "transcript_sha256": transcript.hexdigest(),
                 "base_sha256": original.sha256, "candidate_sha256": revised.sha256}
             if expired():
@@ -1878,12 +1948,17 @@ class HIAAgentService:
         if remaining_ms <= 0:
             return exhausted()
         report = verify_optimization(original, revised, {**DEFAULT_POLICY, "timeout_ms": remaining_ms})
-        status = {"verified": "proved", "rejected": "refuted", "unknown": "unknown", "timeout": "unknown"}[report["status"]]
+        evidence = report
+        if report["status"] == "rejected" and report.get("profile") == SCALAR_CFG_PROFILE:
+            replay = _scalar_vm_counterexample(original, revised, report, expired)
+            if replay is not None:
+                evidence = {**report, "vm_counterexample": replay}
+        status = compositional_outcome(evidence)
         if expired():
             # Retain the checker's exact report and digest instead of changing
             # its conclusion to disguise a late result as timely evidence.
             return exhausted(checker_report=report)
-        return status, report["domain"], report
+        return status, report["domain"], evidence
 
     def _subject(self, args, program, *, program_reader=None):
         subject = args["subject"]
@@ -2183,6 +2258,27 @@ class HIAAgentService:
                 rebind_programs(evidence, original, program)
                 if self._remaining_ms(context_record) <= 0:
                     reject("E_HIA_BUDGET", "context expired while rebinding scalar Core equivalence", "verification")
+            if evidence.get("method") == "finite_domain" and check["status"] == "proved":
+                entries = _finite_entries(original, original.as_dict()) if original is not None else {}
+                counts = {name: row[2] for name, row in entries.items()}
+                if (not counts or entries != _finite_entries(program, program.as_dict())
+                        or wire(counts) != wire(evidence.get("entry_cases"))
+                        or sum(counts.values()) != evidence.get("required")):
+                    reject("E_HIA_PROOF_SCOPE", "finite enumeration omitted a public scalar domain", "verification")
+            if (evidence.get("schema") == "hepta.hia.optimization-verification.v1"
+                    and evidence.get("status") in ("verified", "rejected")
+                    and evidence.get("profile") == "hia.optimization.scalar-cfg.v8-v9.v1"):
+                try:
+                    rebind_scalar_obligations(original, program, evidence)
+                    if "vm_counterexample" in evidence:
+                        replay = _scalar_vm_counterexample(original, program, evidence,
+                            lambda: self._remaining_ms(context_record) <= 0)
+                        if replay is None or wire(replay) != wire(evidence["vm_counterexample"]):
+                            reject("E_HIA_PROOF_SCOPE", "scalar counterexample did not replay", "verification")
+                except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+                    reject("E_HIA_PROOF_SCOPE", "retained scalar proof differs from the admitted programs", "verification")
+                if self._remaining_ms(context_record) <= 0:
+                    reject("E_HIA_BUDGET", "context expired while rebinding scalar obligations", "verification")
             if (evidence.get("schema") == "hepta.hia.optimization-verification.v1"
                     and evidence.get("status") == "verified"
                     and evidence.get("profile") == "hia.optimization.scalar-resource-relations.v8-v9.v1"):

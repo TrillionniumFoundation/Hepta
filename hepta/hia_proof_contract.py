@@ -199,6 +199,83 @@ def proof_subject(record, target_profile):
     }
 
 
+def compositional_outcome(evidence):
+    """An abstract scalar block model can be unreachable in both programs."""
+    from .hia_optimization import SCALAR_CFG_PROFILE
+    status = evidence.get("status")
+    if status == "rejected" and evidence.get("profile") == SCALAR_CFG_PROFILE:
+        replay = evidence.get("vm_counterexample")
+        if replay is None:
+            return "unknown"
+        _require(type(replay) is dict and type(replay.get("case")) is dict
+                 and all(type(replay.get(side)) is dict
+                         and replay[side].get("status") in ("returned", "trapped")
+                         for side in ("before", "after"))
+                 and replay["before"] != replay["after"], "missing scalar VM distinction")
+        return "refuted"
+    _require("vm_counterexample" not in evidence, "unexpected scalar VM distinction")
+    return {"verified": "proved", "rejected": "refuted",
+            "unknown": "unknown", "timeout": "unknown"}.get(status)
+
+
+def rebind_scalar_obligations(original, revised, evidence):
+    """Reconstruct the observation order from both admitted Cores.
+
+    Check query integrity and structural correspondence at consumption. The
+    checker and its solver still own the translation and SMT result.
+    """
+    from hashlib import sha256
+    from .hia_optimization import (SCALAR_CFG_PROFILE, _digest, _optimization_core_profile,
+        _segments, _skeleton, _term_names, checker_identity, optimization_profiles)
+    message = "retained scalar obligations differ from the admitted programs"
+    _require(original is not None and revised is not None, message)
+    selection = {"base": _optimization_core_profile(original),
+                 "candidate": _optimization_core_profile(revised)}
+    scope = next(p["scope"] for p in optimization_profiles() if p["profile"] == SCALAR_CFG_PROFILE)
+    report = {k: v for k, v in evidence.items()
+              if k not in {"verification_sha256", "proof_binding", "vm_counterexample"}}
+    _require(report.get("domain") == scope and report.get("checker_sha256") == checker_identity()
+             and evidence.get("verification_sha256") == _digest(report)
+             and report.get("base_sha256") == original.sha256
+             and report.get("candidate_sha256") == revised.sha256
+             and _digest(report.get("core_profile_selection")) == _digest(selection)
+             and all(s["profile"] == SCALAR_CFG_PROFILE for s in selection.values())
+             and selection["base"]["core_schema"] == selection["candidate"]["core_schema"]
+             and report.get("model_obligations") == [], message)
+    left, right = original.as_dict(), revised.as_dict()
+    _require(_skeleton(left, scalar_returns=True) == _skeleton(right, scalar_returns=True), message)
+    pairs = {a["name"]: (a, b) for a, b in zip(left["functions"], right["functions"], strict=True)}
+    rows = report.get("obligations")
+    _require(type(rows) is list and rows, message)
+    rejected = report.get("status") == "rejected"
+    pos = 0
+    for name in selection["base"]["callee_order"]:
+        lf, rf = pairs[name]
+        for lb, rb in zip(lf["blocks"], rf["blocks"], strict=True):
+            for si, (_, barrier) in enumerate(_segments(lb)):
+                _require(pos < len(rows), message)
+                row = rows[pos]
+                pos += 1
+                observed = barrier["args"] if barrier is not None else _term_names(lb["term"])
+                returning = barrier is None and lb["term"]["op"] == "ret"
+                other = rb["term"]["values"] if returning else observed
+                expected = {"function": name, "block": lb["id"], "segment": si, "observed": observed}
+                if other != observed:
+                    expected["candidate_observed"] = other
+                last_sat = rejected and pos == len(rows)
+                expected["result"] = "sat" if last_sat else "unsat"
+                _require(type(row) is dict and type(row.get("segment")) is int
+                         and type(row.get("smt2")) is str
+                         and row.get("smt2_sha256") == sha256(row["smt2"].encode()).hexdigest()
+                         and {k: v for k, v in row.items()
+                              if k not in {"smt2", "smt2_sha256", "counterexample"}} == expected, message)
+                if last_sat:
+                    _require(type(row.get("counterexample")) is dict, message)
+                    return
+                _require("counterexample" not in row, message)
+    _require(not rejected and pos == len(rows), message)
+
+
 def _method(claim, status, subject, evidence, *, arm64_budget=None):
     """Reject a conclusion that contradicts the retained checker's own result."""
     _require(type(evidence) is dict, "verification evidence must be a retained object")
@@ -245,9 +322,7 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
             return method
         if evidence.get("schema") == "hepta.hia.optimization-verification.v1":
             from .hia_optimization import RESOURCE_V89_PROFILE, SCALAR_CFG_PROFILE, optimization_profiles
-            mapping = {"verified": "proved", "rejected": "refuted",
-                       "unknown": "unknown", "timeout": "unknown"}
-            _require(status == mapping.get(evidence.get("status"))
+            _require(status == compositional_outcome(evidence)
                      and evidence.get("base_sha256") == base
                      and evidence.get("candidate_sha256") == core,
                      "compositional checker conclusion or program binding differs")
