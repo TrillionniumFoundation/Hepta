@@ -1,4 +1,4 @@
-"""Compile and issue the machine control images with the selected HIA v3 builder."""
+"""Compile and issue the machine control and Core backend images with the selected HIA v3 builder."""
 import re
 
 from hepta.hia_program_selfhost import _decode
@@ -51,9 +51,76 @@ for owner, members in OWNERS.items():
         TAGS[owner] = bytes([len(TAGS) + 1])
 
 
+BACKEND_PROGRAM = 'examples/hia_bootstrap/backend_build.hepta'
+BACKEND_COMMAND = 'f9869c887d8d5520d5c88e707fdfac0a9a315b681108555b27beec996758e104'
+BACKEND_IMAGES = {
+    'core_lowering_pool': 'cf4468192e62e8899ef2343e7a51c3b48d77c0092bbe485ed0244f200dbad4fe',
+    'core_lowering_000': 'be53fb9fe510106bda5b827fe760c5a8e29debbeb6ceb84b76f2d5e0432b9d10',
+    'core_lowering_001': 'bfe61eb2c13eaf4de4e0c5ea6aa605008c3203e3f7c650e59297147ec390a962',
+    'core_lowering_002': 'b9f2f0f13bfa2ec801b57b6a357c6f471f987d8fc31ec5740d2690072fa4b0f2',
+    'core_lowering_003': 'e9c27ac617e82d81760d89cf61ea386ea5b1eb6ea4c7b9108d85b5025bac2f87',
+    'core_lowering_004': '52f9cbb9542d01359446e4723bf4ce975ed9d5321ead448a5dd3fdf0d1fab65d',
+    'core_lowering_005': 'e6758c97fd533b4bef046777db4b8882a20583f6ded05bd74527c89b5a32f585',
+    'core_lowering_006': '640889d90127b2267955a1f4dd11b2f5325b536baffeec0e272eb7cb6c28c877',
+    'core_lowering_007': '96d9212e30825b2ba258245c5a3fb1ec67a75d4c209f91ea273e7ba7eb788dba',
+    'core_lowering_008': '9a0f8aebfcca8881e58b309ef3539beb448c9dc07461a8d4e6186fba710a6144',
+    'core_lowering_009': '69e43125693a33724f5c6813bcb9a21327feb979baaafdd0b5dd51b1afac975e',
+    'core_lowering_010': '6a7e6cb6f579095e23d944be660b8789b8bbb6269e72f30ab31c4ed6e608564e',
+    'core_lowering_011': '6615c03c5275a4efd52d251ef5e7fc62666a0ec9229e3ece1edbea60e8c86d46',
+    'core_lowering_012': '11463802b0c9f15380ec291d3d10ae8c71b0ac31914f27825a3409d22227a6f0',
+    'core_lowering_013': 'f9ebd914c78db891d544d235423c7182b33488defbf2c760c6b312860a910dc0',
+    'core_lowering_014': '1b2bffd02655beb2402ab39b4b2be52aeb6ecfd2687892fb1541cce4d320b3d4',
+    'core_lowering_015': 'e5be2ab8bfbf49fb01a876204e0d0c5467a69514c7b1e6408d0bf6dbc66c2ed7',
+    'core_lowering_016': '86042d34cbe4dcbba1638f80941504936eaa3ca2a77c287a002581cc22eccc06',
+    'core_lowering_017': '7b0576d2ff4143cd87cbe6068117701521b0a6958b592852b27a1be92a053382',
+    'core_lowering_018': 'd4cfacf2252bba6164127b68a7d96d5cf7d70d6bc5491649004be87fc11652f9',
+    'core_lowering_019': '2682834a122f7ea4b6f24eb2c2cb550d5137bc9759d208e8771bf9eba2e0cff7',
+    'core_lowering_020': '1a59c90432f64090827cad3164b1726b89cc3acafef0076ff6441b64f07e1159',
+    'core_lowering_021': '10350ba06f6fdcbbd2b319822b5d2649b2af8e975cc838f98ad6cc84b66fdf5e',
+    'core_lowering_022': 'fd5586e84ef3a29f660390e2f5ae425a7c143429719117607376dcbfdf91a655',
+    'core_lowering_023': 'bc3d98829a168d2c02cc9565d0b47e9a38fb469b0880c6a4d639aa01aac3c8aa',
+    'core_lowering_024': '1e8088605add93a2a91dd3162a338f86e23cf0edadfa0119cff06eab098e9d7e',
+    'core_lowering_025': '773d698847bb25e8561f2e42a21e109852b1f53ecc4f14e6f5b87304f646fc61',
+    'core_lowering_026': '3cc36d23e26d4f757e3b283d558b62baf1f409c9003418b7f7b88d24e7191a1d',
+    'core_lowering_027': 'f3cf869ba1deda3a41f52c5f6de7b298562732c34fa5fa159675ad91fcaf7fbb',
+    'core_lowering_028': '81ef2c62a90b918f6fdc7d2cba5aa01aecab9eac157c440daf36e33d84fc84ad',
+    'core_lowering_029': '1510664fcd563a0fb36ecc91de49f50806d38f6cdddba2414a0e0ec9e7feba0a',
+    'core_lowering_030': 'de3ffbed92f4b56a514c89443523991cf9984bb007b30d3bcf9dabab9d8f7248',
+    'core_lowering_031': '913ff00707dff825fb1de51ea2225bf6b7969cf036f710a4d91676f9921c09ce',
+    'core_emitter_pool': 'cae102b75c03b2d941d8d9367468b8a7cfaa029cb3ca2b39cc11f256c343dc3e',
+    'core_emitter_000': '7712c390540d217151145a46bdfa8be9c39f0ee76fe9df1ec68dbf0caf896e5d',
+    'core_emitter_001': 'ed0dec8509df2ed1b7bb27a2720d6a4ab6acf85a9eebb3cfd26732fd6741363d',
+    'core_emitter_002': '121ed64572be490742819d6f89aeab68e6ff7a92f54d90ef93c30f9af206777f',
+    'core_emitter_003': 'ed3ba61287cd84f15e390ec14cdac3271eef92748a835f04a67e79f7db979981',
+    'core_emitter_004': '9f7e39768511f6373fa74f879f1d3f975b19778993f4b987c32ab151c7040d25',
+    'core_emitter_005': '44b5ee4833178b9013c902f9bed7613cd8925c0f98a59d80a1be0c63d4d7a602',
+    'core_emitter_006': '645c9ac46a7397edcf78449d433dfdfa03531b9ba600468252e2bbcc796d54c7',
+    'core_emitter_007': 'f841ba6b0e7cceb2a33583b5bea1f8be75d3914b2ceaead0f8f5ab92101f16c5',
+    'byte_wrapper_pool': 'aa843e0ef32e9ff6d59ad573912264a5828b91119c16154051eb99b14c75a1a7',
+    'byte_wrapper_000': 'ce26175ed004098a49b39be6196523889042904b8ba6c7aff163e942f181f691',
+    'byte_wrapper_001': '1e762f9eff30c28bb9f36dbcef813bd67de18322fd46a87e06ad048ea3337bad',
+    'byte_wrapper_002': '4c2aa5491b88b64412439ca62db5dba70c3b120c73f511e65dffa10eed4cc576',
+    'byte_wrapper_003': '038aa4dad048af8fbf3633643dec395853e80a17434b54946cab320e786e1399',
+    'byte_wrapper_004': '180476869a7ef998ebd199c82d715b6c9d523c1d09fd23b4d9c00ab806a02563',
+    'byte_wrapper_005': 'a9292341c09c0319f03b9dd0eb92dde00496e54f2641e367a8ee6d08c1884051',
+    'byte_wrapper_006': '120b3503f4f46e8902c51ea66846758418c99ef296db4d0c540d7b88aa9e519e',
+    'byte_wrapper_007': '5753f3f281f9e16158493fe9885ceaa9430cad872ae2b129a018fb3f8e5053d7',
+}
+BACKEND_OWNERS = {
+    'core_lowering': ('core_lowering_pool', *(f'core_lowering_{n:03d}' for n in range(32))),
+    'core_emitter': ('core_emitter_pool', *(f'core_emitter_{n:03d}' for n in range(8))),
+    'byte_wrapper': ('byte_wrapper_pool', *(f'byte_wrapper_{n:03d}' for n in range(8))),
+}
+BACKEND_TAGS = {}
+for owner, members in BACKEND_OWNERS.items():
+    for name in (*members, owner):
+        BACKEND_TAGS[name] = bytes([len(BACKEND_TAGS) + 65])
+
+
 def verify_bundle(raw, expected):
-    # These two bundles have longer nested tables than the leaf manifest grammar.
-    if type(raw) is not bytes or not 0 < len(raw) <= 2048 or _decode(raw) != expected:
+    # The 33-member lowering table has its own length cap. All original caps remain unchanged.
+    limit = 3072 if expected.get('schema') == 'hepta.hia.core-lowering-native.v1' else 2048
+    if type(raw) is not bytes or not 0 < len(raw) <= limit or _decode(raw) != expected:
         raise ValueError('machine bundle manifest identity differs')
     lines = raw.split(b'\n')
     names = sorted(expected['unit_manifests'])
@@ -73,6 +140,7 @@ def verify_bundle(raw, expected):
 class MachineBuild(ApplicationBuild):
     framing_source = PROGRAM
     framing_image = COMMAND
+    images, owners, tags = IMAGES, OWNERS, TAGS
 
     def check(self):
         super().check()
@@ -86,14 +154,14 @@ class MachineBuild(ApplicationBuild):
         package, self.envelopes[label] = form(self.selection, output, 'P', inputs)
         result = self._run(output, label, self.selection['image'], package, batch=True)
         image = _images(result, inputs)['cli']
-        if digest(image) != IMAGES[name]:
+        if digest(image) != self.images[name]:
             raise ValueError('unreviewed machine unit image: ' + name)
         receipt = {'schema': 'hepta.hia.machine-native-compile.v1', 'input_sha256': digest(source),
                    'produced_sha256': digest(image), 'produced_bytes': len(image), 'command': self.commands[-1]}
         self.phase = name + '-digests'
         image_hash = runtime.digest(name + '-image', image)
         source_hash = runtime.digest(name + '-source', source)
-        wire = self._run(output, 'manifest-' + name, command, TAGS[name] + compiler_hash + image_hash + source_hash)
+        wire = self._run(output, 'manifest-' + name, command, self.tags[name] + compiler_hash + image_hash + source_hash)
         protocol = self.kind.replace('_', '-')
         schema = protocol + ('-unit' if bundle else '')
         filename = (name if bundle else protocol) + '.image.bin'
@@ -110,7 +178,7 @@ class MachineBuild(ApplicationBuild):
 
     def build(self, output, pins, inputs, names, abi, record):
         bundle = abi is not None
-        if tuple(names) != OWNERS[self.kind] or bundle != (len(names) > 1):
+        if tuple(names) != self.owners[self.kind] or bundle != (len(names) > 1):
             raise ValueError('unreviewed machine owner inventory')
         output.mkdir(mode=0o700)
         self.directory = output / 'native-pack'
@@ -133,7 +201,7 @@ class MachineBuild(ApplicationBuild):
                 if bundle:
                     self.phase = 'abi-digest'
                     abi_hash = runtime.digest('abi', inputs[abi])
-                    wire = self._run(output, 'bundle', command, TAGS[self.kind] + abi_hash + compiler_hash)
+                    wire = self._run(output, 'bundle', command, self.tags[self.kind] + abi_hash + compiler_hash)
                     expected = {'schema': 'hepta.hia.' + self.kind.replace('_', '-') + '-native.v1',
                                 'abi_sha256': digest(inputs[abi]), 'compiler_sha256': digest(self.compiler),
                                 'unit_manifests': {name: name + '/manifest.json' for name in names}}
@@ -168,9 +236,16 @@ class MachineBuild(ApplicationBuild):
             raise
 
 
+class BackendBuild(MachineBuild):
+    framing_source = BACKEND_PROGRAM
+    framing_image = BACKEND_COMMAND
+    images, owners, tags = BACKEND_IMAGES, BACKEND_OWNERS, BACKEND_TAGS
+
+
 def build_machine(kind, output, compiler, cold, compiler_raw, cold_raw, sources, inputs, names, abi,
                   record, manifest, pin):
     pins = {compiler: compiler_raw, cold: cold_raw}
     pins.update({ROOT / path: raw for path, raw in inputs.items()})
-    native = MachineBuild(kind, manifest, pin, compiler_raw, cold_raw, sources)
+    builder = BackendBuild if kind in BACKEND_OWNERS else MachineBuild
+    native = builder(kind, manifest, pin, compiler_raw, cold_raw, sources)
     return native.build(output, pins, inputs, names, abi, record)

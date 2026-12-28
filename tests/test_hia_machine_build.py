@@ -5,8 +5,8 @@ import unittest
 
 from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_program_runtime import _Machine, _Owner, _View
-from tools.generate_hia_machine_build import OUTPUT, generate
-from tools.hia_machine_native_build import OWNERS, TAGS, verify_bundle
+from tools.generate_hia_machine_build import BACKEND_OUTPUT, OUTPUT, generate
+from tools.hia_machine_native_build import BACKEND_OWNERS, BACKEND_TAGS, OWNERS, TAGS, verify_bundle
 from tools.hia_runtime_manifest import verify
 
 
@@ -30,21 +30,31 @@ class MachineBuildTests(unittest.TestCase):
     def test_unit_and_bundle_manifests_and_no_partial_outputs(self):
         self.assertEqual(generate(), OUTPUT.read_bytes())
         self.assertEqual(len(TAGS), 25)
+        self.check_cases(OWNERS, TAGS, 'machine_state', 'machine_object')
+
+    def test_core_backend_manifests_and_no_partial_outputs(self):
+        self.assertEqual(generate(backend=True), BACKEND_OUTPUT.read_bytes())
+        self.assertEqual(len(BACKEND_TAGS), 54)
+        self.assertFalse(set(TAGS.values()) & set(BACKEND_TAGS.values()))
+        self.program = assemble_program(BACKEND_OUTPUT.read_bytes())
+        self.check_cases(BACKEND_OWNERS, BACKEND_TAGS, 'core_lowering_pool', 'core_lowering')
+
+    def check_cases(self, owners, tags, unit_name, bundle_name):
         a, b, c = (bytes(range(32 * i, 32 * (i + 1))) for i in range(3))
-        for owner, members in OWNERS.items():
+        for owner, members in owners.items():
             bundle = len(members) > 1
             family = owner.replace('_', '-')
             for name in (*members, *((owner,) if bundle else ())):
                 with self.subTest(name=name):
                     if bundle and name == owner:
                         check = verify_bundle
-                        request = TAGS[name] + a + b
+                        request = tags[name] + a + b
                         expected = {'schema': 'hepta.hia.' + family + '-native.v1',
                                     'abi_sha256': a.hex(), 'compiler_sha256': b.hex(),
                                     'unit_manifests': {k: k + '/manifest.json' for k in members}}
                     else:
                         check = verify
-                        request = TAGS[name] + a + b + c
+                        request = tags[name] + a + b + c
                         expected = {'schema': 'hepta.hia.' + family + ('-unit' if bundle else '') + '-native.v1',
                                     'compiler_sha256': a.hex(), 'image_sha256': b.hex(), 'source_sha256': c.hex(),
                                     'image_path': (name if bundle else family) + '.image.bin'}
@@ -52,8 +62,8 @@ class MachineBuildTests(unittest.TestCase):
                     self.invoke(request, wire, capacity=len(wire))
                     check(wire, expected)
                     self.invoke(request, capacity=len(wire)-1, code=0xfffffffe)
-                    for bad in (b'', b'X' + request[1:], request[:-1], request + b'x',
-                                TAGS['machine_state' if len(request) == 65 else 'machine_object'] + request[1:]):
+                    for bad in (b'', b'\xff' + request[1:], request[:-1], request + b'x',
+                                tags[unit_name if len(request) == 65 else bundle_name] + request[1:]):
                         self.invoke(bad)
                     invalid = [wire[::-1], wire[:-1], wire + b'\n', wire.replace(b'  "schema"', b'   "schema"'),
                                wire.replace(b'.v1"', b'.v2"'), wire.replace(a.hex().encode(), b'b' * 64)]
@@ -66,7 +76,7 @@ class MachineBuildTests(unittest.TestCase):
                             check(bad, expected)
 
     def test_unpaired_arguments_are_rejected_before_any_filesystem_access(self):
-        for owner in OWNERS:
+        for owner in (*OWNERS, *BACKEND_OWNERS):
             build = import_module('tools.build_hia_' + owner).build
             for kwargs in (dict(source_builder_manifest='builder'), dict(source_builder_manifest_sha256='a' * 64)):
                 with self.assertRaises(ValueError):
