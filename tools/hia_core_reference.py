@@ -67,6 +67,8 @@ def main(argv=None):
     parser.add_argument('--version', action='version', version='hia-reference ' + __version__)
     hia = parser
     hia_actions = parser.add_subparsers(dest='hia_action', required=True)
+    from hepta.hia_public_f0 import add_public_f0_commands, public_f0_command
+    add_public_f0_commands(hia_actions)
     hia_actions.add_parser('routes')
     for action in ('build-pair8', 'recheck-pair8'):
         h = hia_actions.add_parser(action, help='Prove the requested u32-pair-select8.v1 image')
@@ -158,6 +160,9 @@ def main(argv=None):
         from hepta.hia_program import verify_program
         from hepta.hia_routes import admit_route, route_inventory
         from hepta.hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
+        if args.hia_action in {'emit-public-f0', 'recheck-public-f0'}:
+            output_json(public_f0_command(args))
+            return 0
         if args.hia_action in {'build-pair8', 'recheck-pair8'}:
             output_json(_pair8(args))
             return 0

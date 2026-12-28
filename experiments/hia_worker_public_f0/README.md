@@ -39,3 +39,9 @@ env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 "$PY" -I -B "$D/test_worker.py" \
 ## 范围
 
 这是独立、显式选择的研究 Worker。常规 `hia_emit` 的标量限制、旧 Worker 历史证据、Rust MCP 工具目录、默认配置和部署权限均未改变。这项工具只支持锁定的编译器源码。此实验没有开放任意借用缓冲区导出或任意对象装载。Python 仍负责准入编排、监督和复核。单机、固定输入的结果不证明一般代码生成正确性、内存安全性、跨平台兼容性或发布资格。
+
+## 常规命令行的受限入口
+
+[命令行和库接口](../../docs/HIA_PUBLIC_F0.md)以 93bea8c 独立安装的 JSON/Core 选择器为输入。Python API 默认只向内存返回对象。源树的 `hia --bootstrap emit-public-f0`、安装轮包中的同名入口和 `tools.hia_core_reference emit-public-f0` 在相同清单下分别写入不同的新文件，得到相同的[构建记录](cli/emit.json)和 628,688 字节对象。另一次从主检出发射后通过[独立复核](cli/recheck.json)，对象和上述 83d2284 Worker 的交付物完全相同。
+
+常规 15 个 Agent 动作和 MCP 目录保持不变。这里显式选择了固定编译器的原生入口与版本，生成器仍依赖宿主监督。安装版另拒绝 11 种不支持的调用和输出条件。固定对象检查没有给任意编译器和任意源程序出具语义证明。

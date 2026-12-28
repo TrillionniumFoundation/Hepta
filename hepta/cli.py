@@ -260,6 +260,12 @@ def hia_main(argv=None):
     if selected is not None:
         from .hia_cli_native import installed_cli
         return installed_cli(selected).run(argv, sys.modules[__name__])
+    # Operator-only startup mode. The pinned native CLI and the fifteen
+    # ordinary Agent actions retain their original dispatch and schemas.
+    supplied = sys.argv[1:] if argv is None else argv
+    if isinstance(supplied, (list, tuple)) and supplied and supplied[0] == "--bootstrap":
+        from .hia_public_f0 import main as bootstrap
+        return bootstrap(supplied[1:])
     return _reference_hia_main(argv)
 
 main = hia_main

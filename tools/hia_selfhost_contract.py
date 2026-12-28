@@ -26,6 +26,8 @@ SOURCE_FILES = (
     'tests/test_hia_source_membership.py',
     'docs/HIA_ARM64_SCALAR_CROSS_CHECK.md',
     'docs/HIA_PAIR8_CHECKED.md',
+    'docs/HIA_PUBLIC_F0.md',
+    'tests/test_hia_public_f0.py',
     'tools/qualify_hia_pair8_matrix.py',
     'examples/hia_bootstrap/pair_select8.hepta',
     'tests/test_hia_pair8_encoder.py',
