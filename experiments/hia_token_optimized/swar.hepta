@@ -1,0 +1,296 @@
+hia-asm.v1 hepta.hia.program.v9 contextual_swar
+fn swar_tokens(source:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(source:readbuf)
+  n:usize = buffer.len(source)
+  first:usize = const() {"value":0}
+  zero:u64 = const() {"value":0}
+  nonempty:bool = compare.ne(n,first)
+  branch nonempty step(source,first,zero) done(zero)
+block step(s:readbuf,i:usize,count:u64)
+  raw:u8 = buffer.load(s,i)
+  start_a:u8 = const() {"value":97}
+  width:u8 = const() {"value":26}
+  distance:u8 = int.sub.wrap(raw,start_a)
+  lower:bool = compare.lt(distance,width)
+  one_pos:usize = const() {"value":1}
+  pos:usize = int.add.wrap(i,one_pos)
+  end:usize = buffer.len(s)
+  available:usize = int.sub.wrap(end,i)
+  eight:usize = const() {"value":8}
+  extra_bytes:bool = compare.ge(available,eight)
+  enter_name:bool = bool.and(lower,extra_bytes)
+  one:u64 = const() {"value":1}
+  new_total:u64 = int.add.wrap(count,one)
+  branch enter_name wide(s,i,new_total) symbol(s,pos,count,raw)
+block wide(asrc:readbuf,ap:usize,ac:u64)
+  word8:u64 = buffer.load.u64.le(asrc,ap)
+  seven_bits:u64 = const() {"value":9187201950435737471}
+  ascii7:u64 = bit.and(word8,seven_bits)
+  lt_a:u64 = const() {"value":2242545357980376863}
+  gt_z:u64 = const() {"value":361700864190383365}
+  lt_zero:u64 = const() {"value":5787213827046133840}
+  gt_nine:u64 = const() {"value":5063812098665367110}
+  a_start:u64 = int.add.wrap(ascii7,lt_a)
+  a_end:u64 = int.add.wrap(ascii7,gt_z)
+  alphas:u64 = bit.xor(a_start,a_end)
+  z_start:u64 = int.add.wrap(ascii7,lt_zero)
+  z_end:u64 = int.add.wrap(ascii7,gt_nine)
+  numbers:u64 = bit.xor(z_start,z_end)
+  letters_or_digits:u64 = bit.or(alphas,numbers)
+  boundary:u64 = bit.not(letters_or_digits)
+  nonname:u64 = bit.or(boundary,word8)
+  seven:u64 = const() {"value":7}
+  classes:u64 = int.shr.checked(nonname,seven)
+  low_bits:u64 = const() {"value":72340172838076673}
+  stops:u64 = bit.and(classes,low_bits)
+  last_byte:u64 = const() {"value":72057594037927936}
+  forced:u64 = bit.or(stops,last_byte)
+  nil:u64 = const() {"value":0}
+  minus:u64 = int.sub.wrap(nil,forced)
+  chosen:u64 = bit.and(minus,forced)
+  coeff:u64 = const() {"value":283686952306183}
+  lookup:u64 = int.mul.wrap(chosen,coeff)
+  sal:u64 = const() {"value":56}
+  amount:u64 = int.shr.checked(lookup,sal)
+  length:usize = int.cast(amount) {"mode":"wrap"}
+  advance:usize = int.add.wrap(ap,length)
+  fast_break:u8 = buffer.load(asrc,advance)
+  fast_next:usize = const() {"value":1}
+  fast_pos:usize = int.add.wrap(advance,fast_next)
+  fast_byte:u64 = int.cast(fast_break) {"mode":"wrap"}
+  fast_mod:u64 = const() {"value":63}
+  fast_bound:bool = compare.le(fast_byte,fast_mod)
+  fast_key:u64 = bit.and(fast_byte,fast_mod)
+  fast_unit:u64 = const() {"value":1}
+  fast_bit:u64 = int.shl.checked(fast_unit,fast_key)
+  fast_set:u64 = const() {"value":7205815483180787200}
+  fast_member:u64 = bit.and(fast_bit,fast_set)
+  fast_good:bool = compare.ne(fast_member,nil)
+  fast_done:bool = bool.and(fast_good,fast_bound)
+  fast_len:usize = buffer.len(asrc)
+  fast_left:bool = compare.lt(fast_pos,fast_len)
+  fast_return:bool = bool.and(fast_done,fast_left)
+  fast_limit:u8 = const() {"value":32}
+  fast_white:bool = compare.le(fast_break,fast_limit)
+  fast_delta:u64 = select(fast_white,nil,fast_unit)
+  fast_total:u64 = int.add.wrap(ac,fast_delta)
+  branch fast_return step(asrc,fast_pos,fast_total) name(asrc,advance,ac)
+block name(ns:readbuf,ni:usize,nc:u64)
+  b:u8 = buffer.load(ns,ni)
+  a:u8 = const() {"value":97}
+  range_a:u8 = const() {"value":26}
+  d_a:u8 = int.sub.wrap(b,a)
+  ascii_lower:bool = compare.lt(d_a,range_a)
+  z:u8 = const() {"value":48}
+  range_z:u8 = const() {"value":10}
+  d_z:u8 = int.sub.wrap(b,z)
+  is_digit:bool = compare.lt(d_z,range_z)
+  simple:bool = bool.or(ascii_lower,is_digit)
+  next_byte:usize = const() {"value":1}
+  np:usize = int.add.wrap(ni,next_byte)
+  nn:usize = buffer.len(ns)
+  remain:bool = compare.lt(np,nn)
+  more_name:bool = bool.and(simple,remain)
+  branch more_name name(ns,np,nc) finish_name(ns,np,nc,b,simple)
+block finish_name(fs:readbuf,fp:usize,fc:u64,fb:u8,part:bool)
+  upper_base:u8 = const() {"value":65}
+  upper_width:u8 = const() {"value":26}
+  upper_delta:u8 = int.sub.wrap(fb,upper_base)
+  upper:bool = compare.lt(upper_delta,upper_width)
+  underscore:u8 = const() {"value":95}
+  dot:u8 = const() {"value":46}
+  underscore_ok:bool = compare.eq(fb,underscore)
+  dot_ok:bool = compare.eq(fb,dot)
+  again0:bool = bool.or(underscore_ok,dot_ok)
+  again1:bool = bool.or(again0,upper)
+  again:bool = bool.or(again1,part)
+  branch again check_name(fs,fp,fc) symbol(fs,fp,fc,fb)
+block symbol(ps:readbuf,pp:usize,pc:u64,pb:u8)
+  xch:u64 = int.cast(pb) {"mode":"wrap"}
+  both:u64 = const() {"value":7205815483180787200}
+  upper_punct:u64 = const() {"value":2882303762188206080}
+  limit:u64 = const() {"value":64}
+  first_half:bool = compare.lt(xch,limit)
+  signs:u64 = select(first_half,both,upper_punct)
+  mask_shift:u64 = const() {"value":63}
+  shift:u64 = bit.and(xch,mask_shift)
+  unit:u64 = const() {"value":1}
+  marker:u64 = int.shl.checked(unit,shift)
+  seen:u64 = bit.and(signs,marker)
+  nothing:u64 = const() {"value":0}
+  match:bool = compare.ne(seen,nothing)
+  maximum:u64 = const() {"value":128}
+  ascii:bool = compare.lt(xch,maximum)
+  common:bool = bool.and(ascii,match)
+  space:u64 = const() {"value":32}
+  no_space:bool = compare.gt(xch,space)
+  plus:u64 = select(no_space,unit,nothing)
+  combined:u64 = int.add.wrap(pc,plus)
+  pn:usize = buffer.len(ps)
+  left:bool = compare.lt(pp,pn)
+  forward:bool = bool.and(common,left)
+  branch forward step(ps,pp,combined) rare(ps,pp,pc,pb,common,combined)
+block rare(js:readbuf,jp:usize,jc:u64,jb:u8,jend:bool,jcount:u64)
+  branch jend done(jcount) classify(js,jp,jc,jb)
+block classify(cs:readbuf,cp:usize,cc:u64,cb:u8)
+  quote:u8 = const() {"value":34}
+  start:bool = compare.eq(cb,quote)
+  branch start string(cs,cp,cc) alnum(cs,cp,cc,cb)
+block alnum(ls:readbuf,lp:usize,lc:u64,lb:u8)
+  alpha_bits:u8 = const() {"value":32}
+  fold:u8 = bit.or(lb,alpha_bits)
+  latin:u8 = const() {"value":97}
+  letters:u8 = const() {"value":26}
+  rel:u8 = int.sub.wrap(fold,latin)
+  letter:bool = compare.lt(rel,letters)
+  under:u8 = const() {"value":95}
+  bar:bool = compare.eq(lb,under)
+  alpha:bool = bool.or(letter,bar)
+  pone:u64 = const() {"value":1}
+  plus_one:u64 = int.add.wrap(lc,pone)
+  branch alpha check_name(ls,lp,plus_one) number(ls,lp,plus_one,lb)
+block check_name(hs:readbuf,hp:usize,hc:u64)
+  hn:usize = buffer.len(hs)
+  hmore:bool = compare.lt(hp,hn)
+  branch hmore name(hs,hp,hc) done(hc)
+block number(ms:readbuf,mp:usize,mc:u64,mb:u8)
+  zero_byte:u8 = const() {"value":48}
+  digits:u8 = const() {"value":10}
+  value:u8 = int.sub.wrap(mb,zero_byte)
+  numeric:bool = compare.lt(value,digits)
+  branch numeric number_next(ms,mp,mc) bad()
+block number_next(ds:readbuf,dp:usize,dc:u64)
+  dn:usize = buffer.len(ds)
+  dmore:bool = compare.lt(dp,dn)
+  branch dmore number_look(ds,dp,dc) done(dc)
+block number_look(vs:readbuf,vp:usize,vc:u64)
+  vb:u8 = buffer.load(vs,vp)
+  vi:usize = const() {"value":1}
+  vp1:usize = int.add.wrap(vp,vi)
+  vz:u8 = const() {"value":48}
+  vk:u8 = const() {"value":10}
+  vd:u8 = int.sub.wrap(vb,vz)
+  digit:bool = compare.lt(vd,vk)
+  branch digit number_next(vs,vp1,vc) step(vs,vp,vc)
+block string(qs:readbuf,qp:usize,qc:u64)
+  qn:usize = buffer.len(qs)
+  qleft:usize = int.sub.wrap(qn,qp)
+  qwidth:usize = const() {"value":8}
+  qwide:bool = compare.ge(qleft,qwidth)
+  branch qwide string_span(qs,qp,qc) short_string(qs,qp,qc)
+block short_string(short_s:readbuf,short_p:usize,short_c:u64)
+  short_len:usize = buffer.len(short_s)
+  qok:bool = compare.lt(short_p,short_len)
+  branch qok string_read(short_s,short_p,short_c) bad()
+block string_span(qbuf:readbuf,qpos:usize,qtotal:u64)
+  qword:u64 = buffer.load.u64.le(qbuf,qpos)
+  qmask:u64 = const() {"value":9187201950435737471}
+  qascii:u64 = bit.and(qword,qmask)
+  qstart:u64 = const() {"value":6944656592455360608}
+  qend:u64 = const() {"value":72340172838076673}
+  qbegin:u64 = int.add.wrap(qascii,qstart)
+  qfinish:u64 = int.add.wrap(qascii,qend)
+  qprintable:u64 = bit.xor(qbegin,qfinish)
+  qquote:u64 = const() {"value":2459565876494606882}
+  qescape:u64 = const() {"value":6655295901103053916}
+  neq_quote:u64 = bit.xor(qascii,qquote)
+  neq_escape:u64 = bit.xor(qascii,qescape)
+  not_quote:u64 = int.add.wrap(neq_quote,qmask)
+  not_escape:u64 = int.add.wrap(neq_escape,qmask)
+  plain_mask:u64 = bit.and(not_quote,not_escape)
+  content_mask:u64 = bit.and(qprintable,plain_mask)
+  special_mask:u64 = bit.not(content_mask)
+  qsigned:u64 = bit.or(special_mask,qword)
+  qseven:u64 = const() {"value":7}
+  qlane:u64 = int.shr.checked(qsigned,qseven)
+  qmarkers:u64 = bit.and(qlane,qend)
+  qstop:u64 = const() {"value":72057594037927936}
+  qforced:u64 = bit.or(qmarkers,qstop)
+  qzero:u64 = const() {"value":0}
+  qminus:u64 = int.sub.wrap(qzero,qforced)
+  qchosen:u64 = bit.and(qminus,qforced)
+  qcoeff:u64 = const() {"value":283686952306183}
+  qlookup:u64 = int.mul.wrap(qchosen,qcoeff)
+  qshift:u64 = const() {"value":56}
+  qamount:u64 = int.shr.checked(qlookup,qshift)
+  qlength:usize = int.cast(qamount) {"mode":"wrap"}
+  qadvance:usize = int.add.wrap(qpos,qlength)
+  qhit:u8 = buffer.load(qbuf,qadvance)
+  qmark:u8 = const() {"value":34}
+  qclose:bool = compare.eq(qhit,qmark)
+  qstep:usize = const() {"value":1}
+  qtail:usize = int.add.wrap(qadvance,qstep)
+  qlimit:usize = buffer.len(qbuf)
+  qmore:bool = compare.lt(qtail,qlimit)
+  qresume:bool = bool.and(qclose,qmore)
+  qplus:u64 = const() {"value":1}
+  qnew:u64 = int.add.wrap(qtotal,qplus)
+  branch qresume step(qbuf,qtail,qnew) string_read(qbuf,qadvance,qtotal)
+block string_read(rs:readbuf,rp:usize,rc:u64)
+  bch:u8 = buffer.load(rs,rp)
+  inc:usize = const() {"value":1}
+  endpos:usize = int.add.wrap(rp,inc)
+  low_bound:u8 = const() {"value":32}
+  span:u8 = const() {"value":95}
+  backslash:u8 = const() {"value":92}
+  delta_byte:u8 = int.sub.wrap(bch,low_bound)
+  in_range:bool = compare.lt(delta_byte,span)
+  plain:bool = compare.ne(bch,backslash)
+  plain_ok:bool = bool.and(in_range,plain)
+  dquote:u8 = const() {"value":34}
+  open:bool = compare.ne(bch,dquote)
+  regular:bool = bool.and(plain_ok,open)
+  string_len:usize = buffer.len(rs)
+  sufficient:bool = compare.lt(endpos,string_len)
+  keep:bool = bool.and(regular,sufficient)
+  branch keep string_read(rs,endpos,rc) content(rs,endpos,rc,bch,open)
+block content(ts:readbuf,tp:usize,tc:u64,tb:u8,unfinished:bool)
+  add_one:u64 = const() {"value":1}
+  quoted:u64 = int.add.wrap(tc,add_one)
+  branch unfinished escaped(ts,tp,tc,tb) resume(ts,tp,quoted)
+block escaped(es:readbuf,ep:usize,ec:u64,eb:u8)
+  slash:u8 = const() {"value":92}
+  is_slash:bool = compare.eq(eb,slash)
+  en:usize = buffer.len(es)
+  emore:bool = compare.lt(ep,en)
+  can_escape:bool = bool.and(is_slash,emore)
+  branch can_escape read_escape(es,ep,ec) bad()
+block read_escape(xs:readbuf,xp:usize,xc:u64)
+  x:u8 = buffer.load(xs,xp)
+  x1:u8 = const() {"value":92}
+  x2:u8 = const() {"value":34}
+  x3:u8 = const() {"value":47}
+  x4:u8 = const() {"value":98}
+  x5:u8 = const() {"value":102}
+  x6:u8 = const() {"value":110}
+  x7:u8 = const() {"value":114}
+  x8:u8 = const() {"value":116}
+  y1:bool = compare.eq(x,x1)
+  y2:bool = compare.eq(x,x2)
+  y3:bool = compare.eq(x,x3)
+  y4:bool = compare.eq(x,x4)
+  y5:bool = compare.eq(x,x5)
+  y6:bool = compare.eq(x,x6)
+  y7:bool = compare.eq(x,x7)
+  y8:bool = compare.eq(x,x8)
+  z1:bool = bool.or(y1,y2)
+  z2:bool = bool.or(y3,y4)
+  z3:bool = bool.or(y5,y6)
+  z4:bool = bool.or(y7,y8)
+  z5:bool = bool.or(z1,z2)
+  z6:bool = bool.or(z3,z4)
+  supported:bool = bool.or(z5,z6)
+  extra:usize = const() {"value":1}
+  ex_end:usize = int.add.wrap(xp,extra)
+  branch supported string(xs,ex_end,xc) bad()
+block resume(us:readbuf,up:usize,uc:u64)
+  un:usize = buffer.len(us)
+  uok:bool = compare.lt(up,un)
+  branch uok step(us,up,uc) done(uc)
+block done(result:u64)
+  word:u32 = int.cast(result) {"mode":"wrap"}
+  ret(word)
+block bad()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

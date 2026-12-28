@@ -42,6 +42,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 [修复版 8476a26 的安装与执行复验](../experiments/hia_worker_chain_replay/worker_8476/README.md)已通过三次中断恢复、3 个原生 Core 用例、5 个 JSON 用例和全部 19 项对象 Worker 检查。来自 M3、第三代独立可执行编译器和动态库入口的三份 629,272 字节重建件均与原件一致。经独立验证的重建件在 8 个公开标量入口上累计执行 5,424 次，与 VM 一致。编译器另有两种显式输出格式。独立构建的 `selfhost_elf` 产物只导出 f0，链接后能重建平坦镜像、编译器对象、独立可执行程序和标量对象。`selfhost_exec` 编译器在空 PATH 下经内核运行，三代字节一致。Worker 交付的原件保持对象模式，不能将独立编译器入口的执行结论移用到它上面。
 
+[公开入口的独立 Worker](../experiments/hia_worker_public_f0/README.md)在 83d2284 上完成。它接受固定编译器源和指定的 M3 选择器。四次请求得到相同的 628,688 字节对象，唯一公开入口为 f0。独立资格程序链接了该 Worker 交付的对象，三代后继对象逐字节一致。单请求工具没有执行调用者代码的权限，普通 MCP 的 `hia_emit` 尚未提供此选择。更新后的 93bea8c 又完成[独立冷重建](../experiments/hia_pair_select8/generation_replay/cold-lex.json)。
+
 **一处已确认的证据错误**　历史静态报告在请求 0000 处复用了循环变量，将最后一个无效链接帧的摘要记成前端 JSON 摘要。原报告保留。[修正](https://github.com/TrillionniumFoundation/Hepta/commit/58384b796770f416a4a1396b670d8f02a10c47bb)要求 12 条源、前端输出、Core、机器码的联合清单完全一致。[独立复验](../experiments/hia_pair_select8/vm-frontend-inventory.json)用 Core VM 重建 12 条前端输出及错误帧，在第二台 Linux 主机两次重建并实际运行全部 192 个固定镜像，结果逐项一致。[新 B3 与 M3 重放](../experiments/hia_pair_select8/generation_replay/README.md)在 41176ad 的新冷构建下通过。12 条前端绑定全部吻合，192 个静态镜像未变化。安装版 M3 编译并消费了九个组件，每轮执行 192 个 Linux x86 程序和 192 个 ARM64 仿真程序。
 
 [专用编码器命令](https://github.com/TrillionniumFoundation/Hepta/commit/83d22844fffdc0e9b6ce58c4301088f15716b1e1)已接到 `tools.hia_core_reference`。`build-pair8` 从 Core 构建目标文件和共享库，`recheck-pair8` 复核提交的两种实际产物。范围限于匹配的 8 位选择函数，并保留宿主与 GNU 链接器依赖。该版本通过 [159.927 秒的全新冷启动](../experiments/hia_pair_select8/generation_replay/cold-pair.json)，[两轮各 27 个 Worker 进程](../experiments/hia_pair_select8/return_positions/worker-pair.json)结果一致。这些测试不足以批准线上发布。
@@ -96,6 +98,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 ### 仓库源码的词法负载
 
 [实测基线](../experiments/hia_token_corpus/README.md)固定 8476a26 全部 411 个 HIA 源文件。四种实现逐文件结果一致。409 份可计时文件共 50,108,838 字节，计 16,664,569 个 token。另两份 v2 输入在自举词法阶段拒绝了 `block …(*)`，已单独留档。6 个新进程各跑 6 种顺序。36 组中，原 HIA 的耗时全部更长。配对比值中位数是 Rust 的 12.47 倍、G++ 的 16.71 倍。局部的三字节返回指令不能预示解析工作负载的性能。比较只覆盖计数，没有包含语义检查或完整编译。
+
+[上下文优化复验](../experiments/hia_token_optimized/README.md)把原实现、两份 HIA 改写及显式机器计划放在同一二进制内比较。重新实测原实现 1,050.55 毫秒，最佳 HIA 候选 242.50 毫秒，配对提速 4.36 倍。其配对耗时仍为 Rust 的 2.81 倍、G++ 的 3.64 倍。另做了 86,374 个控制输入与 6 个 ABI 边界，23 个局部 Core 块共 171 项公式检查。这些结果适用于固定的原始词法规则与同一组输入，没有整程序等价或独立语料的保证。
 
 ## 6. 跨平台与局域网
 
