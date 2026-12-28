@@ -27,7 +27,10 @@ SOURCE=ROOT/'examples/hia_bootstrap/core_workspace_materialize.hepta'
 PACKER=ROOT/'examples/hia_bootstrap/core_workspace_cli_packer.hepta'
 
 
-def build(output,compiler,cold_report):
+def build(output, compiler, cold_report, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     inputs={p:p.read_bytes() for p in (compiler,cold_report,SOURCE,PACKER)}
     qualification=json.loads(inputs[cold_report]);contract=validate_contract()
     expected={**contract['source_identity']['files'],CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
@@ -39,6 +42,24 @@ def build(output,compiler,cold_report):
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix())!=sha256(inputs[p]).hexdigest()
            for p in (SOURCE,PACKER)):
         raise ValueError('native workspace source differs from admitted cold source')
+
+    def record(executable, inspection, application, packer_raw, compiled, frame, in_process):
+        return {'schema':'hepta.hia.core-workspace-cli-build.v1',
+            'status':'NATIVE_WORKSPACE_ELF_FILTER_BUILT','output_profile':'elf-only',
+            'executable':inspection,'executable_sha256':sha256(executable).hexdigest(),
+            'input_sha256':{str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name:sha256(b).hexdigest() for p,b in inputs.items()},
+            'materializer_image_sha256':sha256(application).hexdigest(),'packer_image_sha256':sha256(packer_raw).hexdigest(),
+            'native_packer_compile_receipt':compiled,'frame_sha256':sha256(frame).hexdigest(),
+            'bundle_profile_bytes':BUNDLE_LIMIT,'compiler_source_output_workspace_caps_unchanged':True,
+            'trusted_in_process_build_packer':in_process,'runtime_foreign_payload_driver_or_second_executable_required':False,
+            'semantic_acceptance':'existing mandatory native HIA compiler; representation success alone grants nothing',
+            'host_build_custody_and_installation':True,'whole_native_workspace_qualified':False,
+            'production_activated':False}
+
+    if source_builder_manifest is not None:
+        from tools.hia_core_pair_native_build import build_pair
+        return build_pair('workspace', output, compiler, cold_report, inputs, admitted_sources,
+                          source_builder_manifest, source_builder_manifest_sha256, record)
     output.mkdir(mode=0o700)
     manifest=build_kernel(output/'materializer',compiler,cold_report,candidate='core-workspace-materialize')
     manifest_raw=manifest.read_bytes()
@@ -61,24 +82,24 @@ def build(output,compiler,cold_report):
             or current_sources()!=admitted_sources):
         raise ValueError('native workspace build inputs changed')
     target=output/'hia-workspace-elf';target.write_bytes(executable);target.chmod(0o700)
-    (output/'build.json').write_text(json.dumps({'schema':'hepta.hia.core-workspace-cli-build.v1',
-        'status':'NATIVE_WORKSPACE_ELF_FILTER_BUILT','output_profile':'elf-only',
-        'executable':inspection,'executable_sha256':sha256(executable).hexdigest(),
-        'input_sha256':{str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name:sha256(b).hexdigest() for p,b in inputs.items()},
-        'materializer_image_sha256':sha256(application).hexdigest(),'packer_image_sha256':sha256(packer_raw).hexdigest(),
-        'native_packer_compile_receipt':compiled,'frame_sha256':sha256(frame).hexdigest(),
-        'bundle_profile_bytes':BUNDLE_LIMIT,'compiler_source_output_workspace_caps_unchanged':True,
-        'trusted_in_process_build_packer':True,'runtime_foreign_payload_driver_or_second_executable_required':False,
-        'semantic_acceptance':'existing mandatory native HIA compiler; representation success alone grants nothing',
-        'host_build_custody_and_installation':True,'whole_native_workspace_qualified':False,
-        'production_activated':False},indent=2,sort_keys=True)+'\n')
+    value = record(executable, inspection, application, packer_raw, compiled, frame, True)
+    (output/'build.json').write_text(json.dumps(value, indent=2, sort_keys=True)+'\n')
     return target
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--compiler',type=Path,required=True)
-    p.add_argument('--cold-report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
-    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve()))
+    p = argparse.ArgumentParser(description=__doc__)
+    for key in ('output', 'compiler', 'cold-report'):
+        p.add_argument('--' + key, type=Path, required=True)
+    p.add_argument('--source-builder-manifest', type=Path)
+    p.add_argument('--source-builder-manifest-sha256')
+    a = p.parse_args()
+    if (a.source_builder_manifest is None) != (a.source_builder_manifest_sha256 is None):
+        p.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(a.output.resolve(), a.compiler.resolve(), a.cold_report.resolve(),
+                source_builder_manifest=a.source_builder_manifest,
+                source_builder_manifest_sha256=a.source_builder_manifest_sha256))
 
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()
