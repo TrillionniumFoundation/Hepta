@@ -32,6 +32,13 @@ of JSON. Its median histogram time was 24.88 times the Rust time and
 its structural index took 14.60 times the Rust time. The optimized scan
 results below cover narrower kernels.
 
+The [optional x86-64 leaf optimizer](../experiments/hia_leaf_opt/README.md)
+uses register allocation, verified bounds and shorter instruction sequences.
+On a second run it reduced median time by factors of 9.92 and 5.02 relative
+to ordinary HIA on these two workloads. It still used 2.28 to 2.90 times
+as much time as Rust or C++. This profile accepts bounded unsigned leaf
+functions with borrowed buffers and leaves the default compiler unchanged.
+
 The [ARM64 scan release](../experiments/hia_scan_mobile/README.md)
 compares 18 functions on Android 16 and macOS. Its Android measurements
 include explicit Rust and C++ NEON controls. A [signed Android application](../experiments/hia_android_lifecycle/README.md)
