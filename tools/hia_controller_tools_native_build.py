@@ -67,7 +67,8 @@ def validate(receipt, raw, source, image, work, expected):
         raise ValueError('controller tool byte ABI or produced bytes differ')
 
 
-class ControllerBuild(BoundedTransport):
+class ObservedBuild(BoundedTransport):
+    """Shared cold compiler and sealed HIA observation, before role-specific publication."""
     framing_source = PROGRAM
     framing_image = COMMAND
 
@@ -77,8 +78,8 @@ class ControllerBuild(BoundedTransport):
         image, cold = (self.inputs[Path(p)][0] for p in (compiler, cold_report))
         sources = admit_cold_build(image, cold)
         if digest(image) != COMPILER:
-            raise ValueError('unreviewed controller seed')
-        super().__init__('controller-install-tools', manifest, pin, image, cold, sources)
+            raise ValueError('unreviewed cold seed')
+        super().__init__(self.build_kind, manifest, pin, image, cold, sources)
 
     def _emit(self, emitter):
         # Only this exact command accepts empty input. Keep the generic builder
@@ -118,13 +119,13 @@ class ControllerBuild(BoundedTransport):
         self.calls = []
         for name, raw in sources.items():
             if self.sources.get('examples/hia_bootstrap/' + name + '.hepta') != digest(raw):
-                raise ValueError('controller source absent from cold report: ' + name)
+                raise ValueError('build source absent from cold report: ' + name)
         self.phase = 'independent-observer'
         vm = observer.independent_reference()
         # This build starts from a previously admitted compiler. Record only
         # the chronology local to this run, never a fresh cold B0 assertion.
         del vm['before_B0']
-        vm['before_controller_compilation'] = True
+        vm[self.reference_stage] = True
         self.reference = bytes(v for window in vm['vm_windows'] for v in window['result']['values'][1:])
         original = self.inputs[observer.PACKER][0]
         if (digest(self.reference) != OBSERVER or vm['expected_image_sha256'] != OBSERVER
@@ -141,7 +142,7 @@ class ControllerBuild(BoundedTransport):
             raise ValueError('observer profile or body differs')
         self.observer = self._emit(self._flat(output, 'emitter', source, EMITTER))
         self.seed = self._store('admitted-compiler.bin', self.compiler)
-        return {'schema': 'hepta.hia.controller-admitted-seed.v1', 'compiler_sha256': COMPILER,
+        return {'schema': self.seed_schema, 'compiler_sha256': COMPILER,
                 'cold_report_sha256': digest(self.cold), 'fresh_host_seed_created': False}
 
     def _store(self, name, raw):
@@ -155,17 +156,23 @@ class ControllerBuild(BoundedTransport):
         self.phase = name
         raw = image.read_bytes()
         if digest(raw) != self.evidence[image] or digest(self.observer.read_bytes()) != OBSERVER:
-            raise ValueError('controller image or observer changed')
+            raise ValueError('compiler image or observer changed')
         receipt, output = observer.invoke(self.stage, name, self.observer, image, source, capacity=LIMIT,
                                           workspace_size=workspace, workspace_fill=0)
         validate(receipt, output, source, raw, workspace, expected)
         if raw != image.read_bytes():
-            raise ValueError('controller image changed during execution')
+            raise ValueError('compiler image changed during execution')
         for suffix in ('.input.bin', '.output.bin', '.request.json', '.stdout.log', '.stderr.log', '.receipt.json'):
             path = self.stage / (name + suffix)
             self.evidence[path] = digest(path.read_bytes())
         self.calls.append(name)
         return receipt, output
+
+
+class ControllerBuild(ObservedBuild):
+    build_kind = 'controller-install-tools'
+    seed_schema = 'hepta.hia.controller-admitted-seed.v1'
+    reference_stage = 'before_controller_compilation'
 
     def compile(self, name, compiler, source):
         expected = COMPILER if name in ('B1', 'B2') else IMAGES[name]

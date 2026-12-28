@@ -34,13 +34,15 @@ def _cases(suite):
             yield item.id()
 
 
-def _run_tests(summary_path):
+def _run_tests(summary_path, native_options=None):
     """Fresh host test process; actual fixtures require their completed cold."""
     if any(key in os.environ for key in PROTOTYPE_SELECTORS):
         raise ValueError("Prototype selection is outside the post-cold product gate")
     suites, identities, modules = [], {}, {}
     for name in MODULES:
         module = importlib.import_module(name)
+        if native_options is not None:
+            module.NATIVE_BUILD_OPTIONS = dict(native_options)
         modules[name] = module
         suite = unittest.defaultTestLoader.loadTestsFromModule(module)
         identities[name] = list(_cases(suite))
@@ -75,13 +77,16 @@ def _run_tests(summary_path):
     return 0 if summary["status"] == "PASS" else 1
 
 
-def qualify(output: Path, compiler: Path, cold_report: Path):
+def qualify(output: Path, compiler: Path, cold_report: Path, *,
+            source_builder_manifest=None, source_builder_manifest_sha256=None):
     from tools.build_hia_json_preflight import admit_cold_build, current_sources
     from tools.hia_selfhost_process_owner import run_owned
     from tools.qualify_hia_selfhost import checkout_identity
 
     if any(key in os.environ for key in PROTOTYPE_SELECTORS):
         raise ValueError("Prototype selection is outside the post-cold product gate")
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError("Core loan qualification needs the native source-builder manifest and SHA256 together")
     compiler_raw = compiler.read_bytes()
     cold_raw = cold_report.read_bytes()
     sources = admit_cold_build(compiler_raw, cold_raw)
@@ -111,13 +116,23 @@ def qualify(output: Path, compiler: Path, cold_report: Path):
     }
     if not required <= sources.keys():
         raise ValueError("Both component sources/builders/tests must belong to the cold contract")
+    options = None
+    if source_builder_manifest is not None:
+        from tools.hia_core_loan_module_native_build import LoanBuild, verify_fixture
+        selected = Path(source_builder_manifest).absolute()
+        admission = LoanBuild(compiler, cold_report, selected, source_builder_manifest_sha256)
+        if admission.compiler != compiler_raw or admission.cold != cold_raw or admission.sources != sources:
+            raise ValueError("Core loan source-builder admission changed")
+        options = {"source_builder_manifest": str(selected),
+                   "source_builder_manifest_sha256": source_builder_manifest_sha256}
     output.mkdir(mode=0o700)
     temporary = output / "tmp"
     temporary.mkdir(mode=0o700)
     summary_path = output / "test-summary.json"
+    arguments = repr(str(summary_path)) + (", " + repr(options) if options is not None else "")
     child = ("import sys; sys.path.insert(0, " + repr(str(ROOT)) + "); "
              "from tools.qualify_hia_core_loan_modules import _run_tests; "
-             "raise SystemExit(_run_tests(" + repr(str(summary_path)) + "))")
+             "raise SystemExit(_run_tests(" + arguments + "))")
     command = [sys.executable, "-I", "-S", "-B", "-c", child]
     environment = {
         "PATH": "/usr/bin:/bin", "TMPDIR": str(temporary),
@@ -156,6 +171,18 @@ def qualify(output: Path, compiler: Path, cold_report: Path):
         "complete_source_contract_preserved": current_sources() == sources,
         "no_bytecode_cache_created": not any(ROOT.rglob("__pycache__")),
     }
+    fixture_pins = {}
+    if options is not None:
+        original_pass = all(checks.values())
+        checks["selected_builder_and_three_native_fixtures_preserved"] = False
+        if original_pass:
+            admission.check()
+            for parent, role in (("object", "object"), ("linker", "object"), ("linker", "linker")):
+                folder = output / (parent + "-fixture") / role
+                fixture_pins[parent + "/" + role] = verify_fixture(
+                    folder, role, source_builder_manifest_sha256, cold_raw, sources)
+            checks["selected_builder_and_three_native_fixtures_preserved"] = (
+                fixture_pins["object/object"] == fixture_pins["linker/object"])
     report = {
         "schema": "hepta.hia.core-loan-modules-qualification.v1",
         "status": "CORE_LOAN_MODULES_POST_COLD_PASS" if all(checks.values()) else "FAIL",
@@ -172,6 +199,9 @@ def qualify(output: Path, compiler: Path, cold_report: Path):
         "prototype_environment_used": False, "cold_started_recursively": False,
         "compiler_limits_changed": False, "production_activated": False,
     }
+    if options is not None:
+        report.update(native_fixture_manifest_sha256=fixture_pins,
+                      source_builder_manifest_sha256=source_builder_manifest_sha256)
     path = output / "qualification.json"
     path.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
     return report
@@ -182,8 +212,12 @@ def main():
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--cold-report", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source-builder-manifest", type=Path, help="select the native v3 fixtures")
+    parser.add_argument("--source-builder-manifest-sha256")
     args = parser.parse_args()
-    report = qualify(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve())
+    report = qualify(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                     source_builder_manifest=args.source_builder_manifest,
+                     source_builder_manifest_sha256=args.source_builder_manifest_sha256)
     print(json.dumps({"status": report["status"], "output": str(args.output),
                       "checks_passed": sum(report["checks"].values()),
                       "checks_total": len(report["checks"])}, sort_keys=True))

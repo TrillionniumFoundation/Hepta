@@ -17,10 +17,18 @@ if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
 
 
-def build(output: Path, compiler: Path, cold_report: Path) -> Path:
+def build(output: Path, compiler: Path, cold_report: Path, *,
+          source_builder_manifest=None, source_builder_manifest_sha256=None) -> Path:
     from tools.build_hia_json_preflight import admit_cold_build, current_sources
     from tools.qualify_hia_selfhost import compile_stage
     from hepta.hia_core_loan_module_object_native import PROFILE, SCHEMA
+
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('Core loan object requires the native source-builder manifest and SHA256 together')
+    if source_builder_manifest is not None:
+        from tools.hia_core_loan_module_native_build import LoanBuild
+        native = LoanBuild(compiler, cold_report, source_builder_manifest, source_builder_manifest_sha256)
+        return native.build(output, 'core-loan-module-object', SOURCE_RELATIVE, SCHEMA, PROFILE)
 
     compiler_raw = compiler.read_bytes()
     cold_raw = cold_report.read_bytes()
@@ -60,8 +68,12 @@ def main():
     parser.add_argument('--compiler', type=Path, required=True)
     parser.add_argument('--cold-report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--source-builder-manifest', type=Path, help='select the native v3 build')
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 
 
 if __name__ == '__main__':

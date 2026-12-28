@@ -35,6 +35,7 @@ from tools import generate_hia_elf_linker as legacy
 from tools import generate_hia_selfhost as original
 
 OBSERVATIONS = []
+NATIVE_BUILD_OPTIONS = {}
 EXECUTIONS = []
 INVALID, NO_SPACE = 0xffffffff, 0xfffffffe
 SCALARS = ((1, "u64"), (2, "usize"), (3, "u32"), (4, "u8"), (5, "bool"),
@@ -189,8 +190,8 @@ class CoreLoanModuleLinkerTests(unittest.TestCase):
             cls.source_map = admit_cold_build(compiler_raw, cold_raw)
             cls.compiler_hash = sha256(compiler_raw).hexdigest()
             folder.mkdir(mode=0o700)
-            opath = build_object(folder / "object", compiler, cold_path)
-            lpath = build_linker(folder / "linker", compiler, cold_path)
+            opath = build_object(folder / "object", compiler, cold_path, **NATIVE_BUILD_OPTIONS)
+            lpath = build_linker(folder / "linker", compiler, cold_path, **NATIVE_BUILD_OPTIONS)
             cls.producer = ObjectImageSelection(str(opath), sha256(opath.read_bytes()).hexdigest())
             cls.linker = LinkerImageSelection(str(lpath), sha256(lpath.read_bytes()).hexdigest())
             cls.selections = (cls.producer, cls.linker)
