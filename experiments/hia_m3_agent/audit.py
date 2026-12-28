@@ -57,6 +57,8 @@ PINS = {
                 "0017d0251bb4bcd4af16dbb9f42be81b14868f323949a412e1ccdeb82a0983a6"),
     "e61e613": ("ee109952da9cee5b2e4026c3d3d3cc20b09b613d9a3fb5ab4b4ec9c8f348fd3a",
                 "202af021ce2893bf5f2b72e9b40decd1ab060e3383369da795fdd868f8da0c73"),
+    "439ec91": ("241defc623a5ed47b65afadd60e7313d12a94c627bf5de0f15e6eb255a199f70",
+                "06a2d76115a78a1aadba7929b16b62c264b9448724318e57b24eb5bbf63b5611"),
 }
 
 
