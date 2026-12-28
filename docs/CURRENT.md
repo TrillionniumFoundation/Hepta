@@ -12,8 +12,10 @@
 | [Core JSON CLI](../experiments/hia_native_core_cli/README.md) | The selected v3 builder matched flat, ELF and executable classic products. The keyword path passed 5,171 inner checks. | The keyword compiler retains separate admission. Host checks and file publication remain. |
 | [Six single-image filters](../experiments/hia_native_filters/README.md) | The v3 builder matched all six executables and eight manifests in 150 sealed HIA calls. The test suite passed 164 tests, 78 refusals and 121 boundary cases. | Explicit selection. Host admission and final publication remain. |
 | [Four-stage workspace compiler](../experiments/hia_native_workspace_build/README.md) | Three routes matched the 1,729,325-byte product. The selected route used 53 sealed HIA commands. In 13 local Worker processes the initial emit compiled once and three restart replays compiled nothing. | Host checks and publication remain. The local Worker trial does not measure SSH. |
+| [Three composite builders](../experiments/hia_native_composite_build/README.md) | Nine kernels, nine runtime manifests and three group manifests matched on both selected entry points, with 103 sealed HIA commands per build. | Explicit v3 route with host verification and final publication. |
 | [Workspace frontend](../experiments/hia_workspace_frontend/README.md) and [HIA framing](../experiments/hia_workspace_stream/README.md) | 2,112 functions across 62 complete sources produced the original 256 segments | Semantic verification and resource policy remain independent. |
 | [MCP release](../experiments/hia_mcp_release/README.md) | Three private selections including rollback and 21 direct service launches | Local discovery and empty-state readbacks. No live migration. |
+| [Android text-only startup](../experiments/hia_a64_awk/README.md) | Two physical device trials made all four compiler images locally from text using system awk and shell. Each ran [93 additional products](../experiments/hia_a64_resident/README.md) in a suite with 689 calls in 212 processes. | Restricted first interpreter. No iOS qualification. |
 | [Android ARM64 cold bootstrap](../experiments/hia_a64_cold/README.md) | Two physical Android runs produced identical compiler generations from HIA. Each used 144 processes and 968 calls. HIA emits the caller and ELF without prebuilt objects. | Linux executes the first HIA pass in a restricted interpreter and relays the products. Service qualification remains open. |
 | [Single-call ARM64 compiler](../experiments/hia_a64_native/README.md) | All 62 programs compiled, linked and launched. [All 28 workspace guard cases](../experiments/hia_a64_arena/README.md) returned with larger sparse memory. | The earlier trial used a restart kit. |
 | [Planner and backend qualification](../experiments/hia_partition_qualify/README.md) | Two snapshots passed 5,157 fixed Core checks each. Median times per pass were 27.702 ms for full + fused, 23.545 ms for Rust and 20.144 ms for C++. | The earlier compact variant failed qualification. The full variant remains experimental. |
@@ -49,6 +51,8 @@ The [startup code](../hepta/hia_agent_store.py) now reads the table names
 first and takes one immediate transaction only if a table is missing.
 [Regression tests](../tests/test_hia_agent_store_wal_startup.py) cover a
 concurrent writer, partial databases, rollback and constructor cleanup.
+The [stress runs](../experiments/hia_mcp_recovery/schema/README.md) passed
+25,920 concurrent opens across ext4 and tmpfs.
 The ten-second wait for a writer remains finite. A slow filesystem can
 still exceed it.
 

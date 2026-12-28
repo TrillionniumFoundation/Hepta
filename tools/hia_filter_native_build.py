@@ -148,7 +148,7 @@ class ApplicationBuild(ReleasePack):
             if (any(p.read_bytes() != v for p, v in pins.items()) or current_sources() != self.sources
                     or (self.directory / 'receipt.json').read_bytes() != encode(proof)
                     or any(digest(p.read_bytes()) != value for p, value in self.evidence.items())
-                    or (path.exists() and stat.S_IMODE(path.stat().st_mode) != 0o700)):
+                    or (path is not None and path.exists() and stat.S_IMODE(path.stat().st_mode) != 0o700)):
                 raise ValueError('native filter build custody changed')
             for row in self.commands:
                 name = row['label']
@@ -157,7 +157,7 @@ class ApplicationBuild(ReleasePack):
                         or (self.directory / name / 'stderr.bin').read_bytes()):
                     raise ValueError('native filter command evidence changed')
 
-        _publish(output, self.files, check, executable=path.name)
+        _publish(output, self.files, check, executable=path.name if path is not None else None)
 
 
 class FilterBuild(ApplicationBuild):
