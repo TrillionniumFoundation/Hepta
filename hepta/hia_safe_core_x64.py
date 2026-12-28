@@ -28,7 +28,7 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, _compiler_shift=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
@@ -38,6 +38,8 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     require(type(selfhost_u32_arithmetic_forms) is bool and
             (not selfhost_u32_arithmetic_forms or selfhost_u32_forms),
             "u32 arithmetic requires its separate explicit normalization and arithmetic profiles")
+    require(type(_compiler_shift) is bool and not (_compiler_shift and (selfhost_scalar_forms or word_memory_forms)),
+            "explicit independent compiler instruction selection required")
     result, pc = {}, 0
     while pc < len(data):
         begin, rex = pc, None
@@ -177,6 +179,10 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
                     "unreviewed immediate ALU instruction")
             immediate = int.from_bytes(take(4 if opcode == 0x81 else 1), "little", signed=True)
             op, args = "immediate_alu", ({0: "add", 1: "or", 4: "and", 5: "sub", 6: "xor", 7: "cmp"}[group], rm, immediate)
+        elif opcode == 0xd3 and _compiler_shift:
+            require(rex == 0x48 and take(1) == b"\xe8",
+                    "only the exact compiler SHR RAX, CL form is admitted")
+            op, args = "shr_rax_cl", ()
         elif opcode == 0xc1:
             mode, reg, rm, disp, group = modrm()
             count = take(1)[0]
@@ -201,6 +207,30 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
     return result
 
 
+def _decode_compiler_ranges(data, ranges):
+    """Decode complete symbol bodies at their actual PCs in the original linked text."""
+    require(type(data) is bytes and len(data) <= 8 * 1024 * 1024 and type(ranges) is tuple
+            and 2 <= len(ranges) <= 3, "expected a wrapper and one or two compiler bodies")
+    code, last, total = {}, 0, 0
+    for start, end in ranges:
+        require(type(start) is int and type(end) is int and last <= start < end <= len(data),
+                "overlapping or out-of-bounds compiler body")
+        total += end - start
+        require(total <= 65536, "selected text exceeds the ordinary machine budget")
+        # decode() rejects branch targets outside this exact function. Relative
+        # calls can cross these intervals only at independently bound targets.
+        body = decode(data[start:end], _compiler_shift=True)
+        for off, insn in body.items():
+            args = insn.args
+            if insn.op in ("jmp", "jcc", "call"):
+                args = (*args[:-1], args[-1] + start)
+            code[off + start] = Instruction(insn.op, args, insn.size)
+        require(len(code) <= 8192 and body[next(reversed(body))].op in ("ret", "ud2", "jmp"),
+                "compiler function exceeds instruction budget or permits fallthrough")
+        last = end
+    return code
+
+
 @dataclass
 class State:
     pc: int
@@ -223,11 +253,18 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False, borrowed_ranges=(), ranges_admitted=None):
+                 selfhost_u32_arithmetic_forms=False, borrowed_ranges=(), ranges_admitted=None,
+                 _compiler_ranges=None):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
-        self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
-                           word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+        if _compiler_ranges is None:
+            self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
+                               word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
+                               selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+        else:
+            require(acyclic_scalar_calls is True and loan is None and not borrowed_ranges
+                    and not (selfhost_scalar_forms or word_memory_forms or selfhost_u32_forms
+                             or selfhost_u32_arithmetic_forms), "mixed compiler fragment profiles")
+            self.code = _decode_compiler_ranges(binding["text"], _compiler_ranges)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -429,6 +466,15 @@ class Executor:
                     self.alu(state, args[0], args[1], self.value(args[2]))
                 elif op == "not":
                     regs[args[0]] = ~regs[args[0]]
+                elif op == "shr_rax_cl":
+                    # x86 reads the low six count bits. A zero effective
+                    # count preserves both flags observed by this model.
+                    old, count = regs[0], regs[1] & self.value(63)
+                    regs[0] = z.simplify(z.LShR(old, count))
+                    state.flags = {
+                        "zf": z.If(count == 0, state.flags["zf"], regs[0] == 0),
+                        "cf": z.If(count == 0, state.flags["cf"],
+                                   z.Extract(0, 0, z.LShR(old, count - 1)) == 1)}
                 elif op in ("shl", "shr"):
                     register, count = args
                     if count:

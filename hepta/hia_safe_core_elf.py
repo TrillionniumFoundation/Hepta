@@ -109,9 +109,12 @@ class _ELF:
         return result
 
     def symbols(self, name):
+        return self._symbols(name, 32)
+
+    def _symbols(self, name, maximum):
         section = self.section(name)
         require(section["type"] in (2, 11) and section["entsize"] == 24 and
-                section["size"] % 24 == 0 and section["size"] <= 24 * 32,
+                section["size"] % 24 == 0 and section["size"] <= 24 * maximum,
                 "symbol table is outside the profile")
         require(section["link"] < len(self.sections), "invalid symbol string-table link")
         strings = self.sections[section["link"]]

@@ -30,6 +30,7 @@ from .hia_safe_core_static_elf import (HIA_SOURCE_STATIC_CALL_LAYOUT,
                                      bind_hia_source_static_calls_artifact,
                                      static_startup_obligations)
 from .hia_safe_core_x64 import Executor
+from . import hia_safe_core_compiler as _compiler
 from .hia_safe_core_partitions import (STRATEGY as TERMINAL_PARTITION_STRATEGY,
                                        LIMITS as TERMINAL_PARTITION_LIMITS,
                                        PartitionUnsupported, build_plan as build_terminal_partition_plan)
@@ -144,7 +145,7 @@ UNPROVED_OBLIGATIONS = [
      "reason": "A mathematical validation receipt does not authorize loading, execution or adoption."},
 ]
 CHECKER_SOURCE_FILES = (
-    "hia_safe_core.py", "hia_safe_core_partitions.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
+    "hia_safe_core.py", "hia_safe_core_compiler.py", "hia_safe_core_partitions.py", "hia_safe_core_x64.py", "hia_safe_core_elf.py",
     "hia_safe_core_leaf_elf.py", "hia_safe_core_selfhost_elf.py",
     "hia_safe_core_source_calls_elf.py", "hia_safe_core_static_elf.py",
     "elf_shared_abi.py", *CORE_ADMISSION_SOURCE_FILES,
@@ -323,6 +324,11 @@ def _scalar_call_profile(checked):
 
     visit(exports[0])
     require(done == set(by_name), "every scalar-call function must be reachable from the entry")
+    return _expand_scalar_calls(by_name, exports, graph, operation_count, call_count)
+
+
+def _expand_scalar_calls(by_name, exports, graph, operation_count, call_count):
+    """Expand an already admitted closed graph without changing source declarations."""
     expanded, serial, expanded_calls = [], 0, 0
     terminal = None
 
@@ -557,6 +563,11 @@ class _Theory:
                         trap = z.ULT(value, a) if name.startswith("int.add.") else z.ULT(a, b)
                 elif name == "int.mul.wrap":
                     value = self.normalized(args[0] * args[1], typ)
+                elif name == "int.shr.checked" and typ == "u64":
+                    # Only the explicit compiler projection admits this operation.
+                    # Core traps on a large count. x86 independently masks CL.
+                    trap = z.UGE(args[1], self.bv(64))
+                    value = z.LShR(args[0], args[1])
                 elif name in ("bit.and", "bool.and", "bit.or", "bool.or", "bit.xor"):
                     a, b = args
                     value = a & b if name.endswith("and") else a | b if name.endswith("or") and name != "bit.xor" else a ^ b
@@ -671,13 +682,16 @@ def validate_safe_core_image(document, image, final_bytes, *, timeout_ms=15000, 
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
                                 profile_version=1, artifact_layout=None, scalar_instruction_profile=None,
-                                final_refinement_strategy=None):
+                                final_refinement_strategy=None, compiler_entry=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
     bytes.  The compiler is neither invoked nor assumed correct.  This accepts a
     noncanonical encoding only when the independent model proves all obligations;
     producer receipts and matching hashes never substitute for that computation.
+    The explicit compiler fragment layout takes a complete pinned compiler Core
+    and image pair plus one compiler_entry. Its claim covers only the selected
+    public wrapper and reachable closure at the recorded original offsets.
     """
     require(type(object_bytes) is bytes and type(final_bytes) is bytes,
             "object and final image must be immutable bytes, not mutable buffers or subclasses")
@@ -688,7 +702,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     require(artifact_layout is None or type(artifact_layout) is str and
             artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT, MULTI_WORD_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
-                                HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
+                                HIA_SOURCE_U32_SCALAR_CALL_LAYOUT, _compiler.LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
             scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
@@ -704,7 +718,14 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT or hia_source_calls
     call_profile = None
     multi_word = artifact_layout == MULTI_WORD_LAYOUT
-    if multi_word:
+    fragment = artifact_layout == _compiler.LAYOUT
+    require(fragment or compiler_entry is None, "compiler entry requires explicit compiler fragment layout")
+    if fragment:
+        require(profile_version == 2 and final_refinement_strategy is None,
+                "compiler fragments require explicit v2 scalar widths and complete unpartitioned queries")
+        fn, blocks, scope = _compiler.reference(checked, compiler_entry, foreign_buffer_exports)
+        artifact_profile = _compiler.PROFILE
+    elif multi_word:
         require(profile_version == 3 and final_refinement_strategy is None,
                 "borrowed word ranges require v3 and the original five queries")
         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
@@ -745,7 +766,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
                    bind_hia_source_scalar_calls_artifact if hia_source_calls else
                    bind_scalar_calls_artifact)
-    binding = (call_binder(object_bytes, final_bytes, fn["name"],
+    binding = (_compiler.bind(object_bytes, final_bytes, scope) if fragment else
+               call_binder(object_bytes, final_bytes, fn["name"],
                                         len(call_profile["functions"])) if scalar_calls else
                binder(object_bytes, final_bytes, fn["name"]))
     try:
@@ -763,8 +785,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     reference = t.reference(fn, blocks, extent)
     ranges = ({"borrowed_ranges": tuple(t.loans), "ranges_admitted": t.ranges_admitted}
               if multi_word else {})
+    if fragment:
+        ranges = {"_compiler_ranges": binding["ranges"]}
     machine = Executor(t, binding, t.words, t.loan, **ranges, selfhost_scalar_forms=selfhost_scalar or hia_source_calls,
-                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
+                       word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls or fragment,
                        selfhost_u32_forms=hia_source_u32_calls,
                        selfhost_u32_arithmetic_forms=hia_source_u32_calls)
     if leaf:
@@ -803,6 +827,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     ]
     require(tuple((name, expected) for name, _, expected in obligations) == ARTIFACT_OBLIGATIONS,
             "the declared and executed obligation inventories differ")
+    if fragment:
+        # Prove that neither the selected Core nor its exact wrapper/body
+        # invokes an external abort. Its PLT entry need never be traversed.
+        obligations.append(("compiler_scalar_entry_always_returns", z.Or(ra, ma), "unsat"))
     startup_domain = None
     if static_calls:
         startup_domain, startup = static_startup_obligations(t)
@@ -820,13 +848,21 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        if leaf or selfhost_scalar or scalar_calls or multi_word:
+        if leaf or selfhost_scalar or scalar_calls or multi_word or fragment:
             subject["artifact_layout"] = artifact_layout
+        if fragment:
+            subject["compiler_fragment"] = scope
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
         if final_refinement_strategy is not None:
             subject["final_refinement_strategy"] = final_refinement_strategy
         claims = dict(CLAIMS) if complete else {}
+        if fragment and complete:
+            claims.update(exact_selected_scalar_closure_checked=True, all_selected_inputs_return=True,
+                          exact_nested_call_return_sites_checked=True,
+                          whole_compiler_semantics_proved=False, f0_refinement_proved=False,
+                          dynamic_loader_lookup_proved=False, live_mapping_observed=False,
+                          execution_authority_granted=False)
         if profile_version == 3 and complete:
             claims.update(MULTI_WORD_CLAIMS if multi_word else WORD_MEMORY_CLAIMS)
         if leaf and complete:
@@ -856,6 +892,10 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           live_mapping_observed=False,
                           kernel_loader_or_syscall_proved=False)
         assumptions = list(MULTI_WORD_ASSUMPTIONS if multi_word else ASSUMPTIONS)
+        if fragment:
+            assumptions = [ASSUMPTIONS[0],
+                "Control enters the selected public wrapper at its recorded address in the unmodified linked image. Startup and dynamic symbol lookup are outside the proof.",
+                ASSUMPTIONS[3], ASSUMPTIONS[5]]
         if leaf or selfhost_scalar or hia_source_calls:
             assumptions = [ASSUMPTIONS[0],
                 "The conforming loader maps the checked closed zero-import ELF with the inspected permissions; no external call semantics are assumed.",
@@ -872,7 +912,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
                 "validation_mode": "independent_supplied_bytes", "subject": subject,
-                "property": (ARTIFACT_PROPERTY + "; zero-argument static startup composition to Linux exit8"
+                "property": ("Selected compiler scalar closure only: " + ARTIFACT_PROPERTY if fragment else
+                             ARTIFACT_PROPERTY + "; zero-argument static startup composition to Linux exit8"
                              if static_calls else ARTIFACT_PROPERTY),
                 "checker": checker, "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
                 "core_sha256": checked.sha256, "input_sha256": checked.input_sha256,
@@ -884,7 +925,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
                 "obligations": list(reports), "claims": claims,
                 "assumptions": assumptions,
-                "limits": dict(SCALAR_CALL_LIMITS if scalar_calls else MULTI_WORD_LIMITS if multi_word else LIMITS),
+                "limits": dict(_compiler.LIMITS if fragment else SCALAR_CALL_LIMITS if scalar_calls else
+                               MULTI_WORD_LIMITS if multi_word else LIMITS),
                 **({"scalar_call_profile": call_profile} if scalar_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}
 
@@ -984,7 +1026,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             aggregate.update(result="unsat", complete=True)
         else:
             prove_query(index, name, violation, expected,
-                        assumptions if index < len(ARTIFACT_OBLIGATIONS) else [startup_domain],
+                        [startup_domain] if static_calls and index >= len(ARTIFACT_OBLIGATIONS) else assumptions,
                         output_rows=reports)
     require(identity == _checker_source_identity() and solver_identity == _solver_identity(z),
             "checker or solver source changed during validation")
