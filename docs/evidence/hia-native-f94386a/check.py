@@ -71,12 +71,45 @@ def verify():
                           "release_verified": True}, "selection readback drift")
 
 
+# The driver at these exact commits predates the early cold timing gate.
+# Retain the original hash and apply the total wall check to both versions.
+PRIOR_DRIVER = "7871de70f1f9739403e167402ab454ba8b5b03386f95852c3e6db9dfb6826ee6"
+PRIOR_HEADS = frozenset({
+    COMMIT,
+    "281b2e792282a83220db2e36ccfe481b86a01c44",
+    "0833b58fbced0cbeac2c45b3349ad9474f9aa81d",
+    "0bb03a5f3207b4c5cc422a0a35da88e21f82e638",
+    "0daf4382923ae3e4c93f2c968e2a508b77c09e48",
+    "135c62a1adedf3b6f5305546c867b4cdfa9aacbf",
+    "1bf9c52eff860b690035a26d36c0ffe5871ac3de",
+    "399323c908b81c55857b08ed94bba332d7121a73",
+    "42c18dc15b9fd93940264900eb969186aac872ab",
+    "439ec91e217a13deec50d91043088c2dd1ffaeb1",
+    "57627c2c9bf1f14af4938989fe1023ef56a3022c",
+    "623459582c4c929197faf9c386c4088382e7019a",
+    "630afeb50d97f85d5008cf8fcce3ba6626a6519b",
+    "6b03eb1f7299c668791090c4b31210a7527eb53e",
+    "7d5a2e5c7da34d7fed11ef0e99f238f438b55fb4",
+    "9874cb6a039f133e9d097cf693174d933ec14c7b",
+    "bb858187a9eca5801f2fd7c06c1f81d2210daf1a",
+    "c3c44092470b22cca50bf97e709bd76947d97232",
+    "c415ccc809b3c5e38ac12350494651d3ab242657",
+    "c462f377d6c8da77b61e2f1ede73a70ddd1b59a4",
+    "d4d84c54d67ace8e32f55f20c7a9d3a2db17b0c9",
+    "e1c140d986f5e87e96db9566a2c074895e6aa5ec",
+    "e24519bb0b20ff4df02c63801560eae6ff001d8b",
+    "eab610672a3c2e3ffeea5ffa07544adba51693a0",
+})
+
+
 def check_chain(name, expected_commit=COMMIT):
     record = json.loads((HERE / name).read_bytes())
     check(record["head"] == expected_commit and record["status"] == "LOCAL_M3_DEVELOPMENT_CHAIN_PASS"
           and not record["ssh_exercised"] and not record["rust_mcp_exercised"]
           and not record["active_service_changed"], "local chain scope")
-    check(record["driver_sha256"] == digest(HERE.parents[2] / "tools/qualify_hia_m3_chain.py"), "M3 driver")
+    driver = (PRIOR_DRIVER if expected_commit in PRIOR_HEADS else
+              digest(HERE.parents[2] / "tools/qualify_hia_m3_chain.py"))
+    check(record["driver_sha256"] == driver, "M3 driver")
     steps = record["steps"]
     check([r["step"] for r in steps] == [
         "cold", "m0", "generations", "m3-interrupted", "m3", "core-interrupted", "core",
@@ -90,7 +123,8 @@ def check_chain(name, expected_commit=COMMIT):
     alt = cold["modified_generation_sha256"]
     check(len(cold["checks"]) == 11 and all(cold["checks"].values())
           and cold["generation_sha256"] == [json.loads((HERE / "encoder.json").read_bytes())["manifest"]["compiler_sha256"]] * 3
-          and len(alt) == 3 and alt[0] != alt[1] == alt[2] and cold["wall_elapsed_ns"] < 180_000_000_000,
+          and len(alt) == 3 and alt[0] != alt[1] == alt[2] and type(cold.get("wall_elapsed_ns")) is int
+          and 0 < cold["wall_elapsed_ns"] < 180_000_000_000,
           "M3 cold inputs")
     check(m0["native_calls"] == 38 and m0["original_owned_storage_reconciled_after_ECHILD"]
           and gen["stage_count"] == 19 and gen["completed_transitions"] == 3
