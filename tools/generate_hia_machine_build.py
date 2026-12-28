@@ -35,13 +35,15 @@ def templates(backend=False):
 
 
 def source(backend=False):
+    return manifest_source(list(templates(backend)), 65 if backend else 1)
+
+
+def manifest_source(programs, first):
     text = '''def dispatch(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) == 0:
         return 4294967295
     tag = byte(s, 0)
 '''
-    programs = list(templates(backend))
-    first = 65 if backend else 1
     for i, _ in enumerate(programs, first):
         text += f'''    if tag == {i}:
         return render{i}(s, o)
