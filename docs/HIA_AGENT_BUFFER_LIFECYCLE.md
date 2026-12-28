@@ -108,12 +108,16 @@ generation; released leases are rejected.
 ## Proof boundary
 
 Core admission, exact-Core reflexivity and complete native rederivation retain
-their stated scopes. Adding a buffer invocation path supplies no new universal
-compiler theorem. The service's independent Safe Core supplied-ELF refinement
-profile still excludes these foreign-buffer exports, multiple functions and
-general compiler loops. Such a lowering_refinement request remains unsupported.
-If a frozen objective requires it, evaluation/adoption remains blocked even
-after successful finite native tests.
+their stated scopes. The default independent Safe Core profile still excludes
+foreign exports. For an explicit v9 word access through a single borrowed
+range, a direct x86-64 service can issue `validation_borrowed_word`. Select it
+for the retained native artifact as described in
+[Agent artifact consumption](HIA_SAFE_CORE_MACHINE_VALIDATION.md#agent-artifact-consumption).
+
+The full compiler has multiple functions, several borrowed ranges and loops.
+Its `lowering_refinement` request remains unsupported under both profiles.
+If the frozen objective requires it, evaluation and adoption remain blocked
+even after successful finite native tests.
 
 An isolated lifecycle continuation of an already frozen learner compiler is a
 new observation under this new service profile. It does not recover missing

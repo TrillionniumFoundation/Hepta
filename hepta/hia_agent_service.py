@@ -30,7 +30,8 @@ from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
-    SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
+    SAFE_CORE_SERVICE_PROFILE, WORD_SERVICE_PROFILE, WORD_DOMAIN,
+    SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
 from .hia_compiler_producer import (SELFHOST_SCALAR_SHARED_DELIVERY, SELFHOST_SCALAR_SHARED_EXECUTION,
     SELFHOST_SCALAR_LEAF_DELIVERY, SELFHOST_SCALAR_LEAF_EXECUTION)
@@ -617,6 +618,22 @@ class HIAAgentService:
         if (self.producer is None and self.hosted_scalar is None
                 and self.typed_workspace is None and self.complete_pipeline_source is None):
             from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LIMITS
+            if self.scalar_call_execution is None:
+                from .hia_safe_core import ARTIFACT_PROFILE_V3, WORD_MEMORY
+                bodies["validation_borrowed_word"] = {
+                    **common, "schema": "hepta.hia.agent.borrowed-word-validation-profile.v1",
+                    "method": SAFE_CORE_METHOD, "service_profile": WORD_SERVICE_PROFILE,
+                    "artifact_profile": ARTIFACT_PROFILE_V3, "claims": ["lowering_refinement"],
+                    "subject_kind": "native_artifact", "base_program": None, "output_kind": "shared",
+                    "codegen": "canonical", "workload": "hepta.hia.agent.workload.v2",
+                    "core_schema": "hepta.hia.program.v9", "word_operations": sorted(WORD_MEMORY),
+                    "word_operation_required": True, "borrowed_ranges": 1, "result": "u32",
+                    "limits": dict(LIMITS), "proof_scope": WORD_DOMAIN,
+                    "producer_reemission_used": False, "execution_authority_granted": False,
+                    "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING,
+                    "default_validation_profile_changed": False,
+                    "receipt_consumption": "exact retained bytes, extent and queries with the same explicit profile on replay, evaluation and adoption",
+                }
             bodies["validation_scalar_calls"] = {
                 **common, "schema": "hepta.hia.agent.scalar-call-validation-profile.v1",
                 "method": SCALAR_CALL_METHOD, "service_profile": SCALAR_CALL_SERVICE_PROFILE,
@@ -1248,11 +1265,12 @@ class HIAAgentService:
 
     def _validation_profile(self, ref):
         """Select one issued profile; the original default remains unchanged."""
-        if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
-            self._profile(ref, "validation_scalar_calls")
-            return True
+        for name in ("validation_scalar_calls", "validation_borrowed_word"):
+            if name in self.profiles and ref == self.profiles[name]:
+                self._profile(ref, name)
+                return name
         self._profile(ref, "validation")
-        return False
+        return "validation"
 
     def _program(self, ref, *, with_intake=False, context=None):
         if self.complete_pipeline_source is not None:
@@ -1444,6 +1462,8 @@ class HIAAgentService:
                 resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
+        if section == "backend" and "validation_borrowed_word" in self.profile_artifacts:
+            resources.append(self.profile_artifacts["validation_borrowed_word"])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -1934,10 +1954,10 @@ class HIAAgentService:
                 and args["subject"] != {"kind": "core"}):
             reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires the exact Core comparison subject", "verification")
         arm64_budget = self._arm64_verification_budget(context)
-        scalar_calls = self._validation_profile(args["validation_profile"])
-        if scalar_calls and (args["subject"]["kind"] != "native_artifact"
+        validation_name = self._validation_profile(args["validation_profile"])
+        if validation_name != "validation" and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
-            reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
+            reject("E_HIA_PROOF_SCOPE", "explicit native validation requires its native subject, one lowering_refinement claim and no base program", "verification")
         typed_info = None
         pipeline_info = None
         if self.complete_pipeline_source is not None:
@@ -2109,7 +2129,7 @@ class HIAAgentService:
             if ((name in record) != (name in expected_fields)
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
-        scalar_calls = self._validation_profile(record["validation_profile"])
+        validation_name = self._validation_profile(record["validation_profile"])
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -2152,10 +2172,10 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "missing or invalid proof scope; rerun verification with a fresh request key: " + str(exc), "verification")
         if len({check["claim"] for check in record["checks"]}) != len(record["checks"]):
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
-        if scalar_calls and (record["subject"]["kind"] != "native_artifact"
+        if validation_name != "validation" and (record["subject"]["kind"] != "native_artifact"
                 or record["base_program"] is not None
                 or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
-            reject("E_HIA_PROOF_SCOPE", "retained scalar-call selection exceeds its exact native claim", "verification")
+            reject("E_HIA_PROOF_SCOPE", "retained validation selection exceeds its exact native claim", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
             if pipeline_info is not None:
@@ -2206,7 +2226,8 @@ class HIAAgentService:
             if evidence.get("method") in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD, SELFHOST_SHARED_METHOD, SELFHOST_LEAF_METHOD,
                                          "arm64-scalar-supplied-object-smt-v1"}:
                 self._check_native_refinement_evidence(evidence, record["subject"], context, program,
-                    scalar_calls=scalar_calls,
+                    scalar_calls=validation_name == "validation_scalar_calls",
+                    borrowed_word=validation_name == "validation_borrowed_word",
                     **({"arm64_budget": arm64_budget} if arm64_budget is not None else {}))
             expected = proof_result(claim=check["claim"], status=check["status"], domain=check["domain"],
                 subject=subject, profile=record["validation_profile"], installation=self.identities, evidence=evidence,
@@ -2785,6 +2806,22 @@ class HIAAgentService:
                            machine_plan_sha256=built["native_build"].get("machine_plan_sha256"))
         return binding
 
+    @staticmethod
+    def _borrowed_word_inputs(program, built):
+        """The exact v3 source projection is required at issue and consumption."""
+        from .hia_safe_core import WORD_MEMORY, _profile, require
+        exports = built.get("foreign_buffer_exports")
+        require(built.get("output_kind") == "shared" and built.get("machine_plan") is None
+                and built["codegen"]["kind"] == "canonical"
+                and built["native_build"].get("machine_plan_sha256") is None and type(exports) is list
+                and len(exports) == 1 and type(exports[0]) is list,
+                "borrowed word validation requires a canonical shared image and one frozen export")
+        manifest = (tuple(exports[0]),)
+        _, blocks = _profile(program, foreign_buffer_exports=manifest, profile_version=3)
+        require(any(op["op"] in WORD_MEMORY for block in blocks.values() for op in block["ops"]),
+                "borrowed word validation requires a v9 word access")
+        return manifest
+
     def _independent_native_refinement(self, args, program, context, *, arm64_budget=None):
         if self.hosted_scalar is not None:
             return self._arm64_object_refinement(args, program, context, budget=arm64_budget)
@@ -2795,6 +2832,7 @@ class HIAAgentService:
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
         selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
+        selected_word = args["validation_profile"] == self.profiles.get("validation_borrowed_word")
         method, service_profile, artifact_profile, domain = (
             SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
         validation_options = {}
@@ -2804,6 +2842,10 @@ class HIAAgentService:
                 SCALAR_CALL_METHOD, SCALAR_CALL_SERVICE_PROFILE,
                 SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_DOMAIN)
             validation_options.update(profile_version=2, artifact_layout=SCALAR_CALL_LAYOUT)
+        elif selected_word:
+            from .hia_safe_core import ARTIFACT_PROFILE_V3
+            method, service_profile, artifact_profile, domain = (
+                SAFE_CORE_METHOD, WORD_SERVICE_PROFILE, ARTIFACT_PROFILE_V3, WORD_DOMAIN)
         elif selected_shared:
             from .hia_safe_core import SELFHOST_SCALAR_ARTIFACT_PROFILE
             from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT
@@ -2832,12 +2874,16 @@ class HIAAgentService:
                 evidence["reason"] = reason
             return status, domain, evidence
 
-        if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
+        if not selected_word and (built["output_kind"] != "shared"
+                                  or built["native_build"].get("foreign_buffer_exports") != []):
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
             if selected_calls:
                 from .hia_safe_core import _scalar_call_profile
                 _scalar_call_profile(program)
+            elif selected_word:
+                validation_options.update(profile_version=3,
+                    foreign_buffer_exports=self._borrowed_word_inputs(program, built))
             elif selected_shared:
                 from .hia_selfhost_scalar_shared import _admit
                 _admit(program)
@@ -2883,7 +2929,7 @@ class HIAAgentService:
         return finish(status, reason)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
-                                          scalar_calls=False):
+                                          scalar_calls=False, borrowed_word=False):
         if evidence.get("method") == "arm64-scalar-supplied-object-smt-v1":
             if not self._hosted_scalar_proof():
                 reject("E_HIA_PROOF_SCOPE", "ARM object proof is not explicitly selected", "verification")
@@ -2903,6 +2949,7 @@ class HIAAgentService:
         method = (SCALAR_CALL_METHOD if scalar_calls else
                   SELFHOST_SHARED_METHOD if self._selfhost_shared() else SAFE_CORE_METHOD)
         if (evidence.get("method") != method or program.sha256 != retained.sha256
+                or borrowed_word != (evidence.get("service_profile") == WORD_SERVICE_PROFILE)
                 or evidence.get("artifact_binding") != expected):
             reject("E_HIA_PROOF_SCOPE", "machine evidence differs from retained Core/object/final build bytes", "verification")
         validation = evidence.get("validation")
@@ -2922,6 +2969,11 @@ class HIAAgentService:
                 from .hia_safe_core_selfhost_elf import bind_selfhost_scalar_artifact as binder
             else:
                 from .hia_safe_core_elf import bind_final_artifact as binder
+                if borrowed_word:
+                    try:
+                        self._borrowed_word_inputs(retained, built)
+                    except ValueError as exc:
+                        reject("E_HIA_PROOF_SCOPE", "retained borrowed word inputs differ: " + str(exc), "verification")
             if not scalar_calls:
                 binding = binder(object_bytes, final_bytes, retained.as_dict()["functions"][0]["name"])
             if validation.get("image_binding") != binding["binding"]:

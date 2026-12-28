@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from hashlib import sha256
+import importlib.util
 import platform
 import shutil
 import unittest
@@ -256,6 +257,137 @@ class BufferLifecycleTests(AgentToolCase):
         self.assertEqual(result["status"], "budget_exceeded")
         self.assertTrue(result["termination_confirmed"])
         self.assertEqual(result["buffer_snapshots"][0]["buffers"], [buffer_observation(0, "mutbuf", b"I")])
+
+
+@unittest.skipUnless(NATIVE and importlib.util.find_spec("z3"), "Linux x86-64, GNU ld and pinned Z3 required")
+class BorrowedWordProofTests(AgentToolCase):
+    def prepare_word(self, kind="load", *, document=None, output="shared"):
+        from tests.test_hia_safe_core_word_memory import word_document
+
+        arguments = [{"bytes_hex": "aa0000000000000011bb"}, 1, 17]
+        if kind == "store":
+            arguments = [{"bytes_hex": "aa0000000000000000bb"}, 1, 17]
+        frozen = workload([{"function": "word_access", "arguments": arguments}],
+                          function="word_access", extent=32)
+        self.session.freeze(frozen, objective={"schema": "hepta.hia.agent.objective.v1",
+            "metric": "artifact_bytes", "allow_unchanged": True, "min_improvement_ratio": 0,
+            "required_claims": ["core_admission", "encoding_check", "lowering_refinement"]})
+        candidate = self.session.import_program(document or word_document(kind, "be"))
+        admission = self.session.verify(candidate)["verification_receipt"]
+        built = self.session.emit(candidate, receipts=[admission], kind=output)
+        encoded = self.session.encoding(candidate, built)
+        self.assertEqual(encoded["checks"][0]["status"], "proved")
+        self.receipts = [admission, encoded["verification_receipt"]]
+        self.arguments = arguments
+        self.built = built
+        self.request = self.session.arguments(candidate=candidate, base_program=None,
+            validation_profile=self.session.profiles["validation_borrowed_word"],
+            claims=["lowering_refinement"], subject={"kind": "native_artifact",
+                "backend_profile": self.session.backend, "native_artifact": built["native_artifact"],
+                "build_receipt": built["build_receipt"]})
+
+    def refused(self, proof):
+        return self.reject("hia_evaluate", self.session.arguments(
+            baseline_artifact=self.built["native_artifact"], candidate_artifact=self.built["native_artifact"],
+            build_receipt=self.built["build_receipt"], verification_receipts=self.receipts + [proof]))["error"]["code"]
+
+    def test_explicit_word_proof_flows_through_replay_evaluation_and_adoption(self):
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, ARTIFACT_PROFILE_V3
+
+        self.prepare_word("store")
+        default = dict(self.request, validation_profile=self.session.profiles["validation"],
+                       request_key=self.session.key("ordinary"))
+        unavailable = self.client.result("hia_verify", default)
+        self.assertEqual(unavailable["checks"][0]["status"], "unsupported")
+        self.assertEqual(self.refused(unavailable["verification_receipt"]), "E_HIA_CLAIM_REQUIRED")
+        with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("re-emitted")), \
+             patch("hepta.hia_program_native.compile_program_machine", side_effect=AssertionError("relinked")):
+            proof = self.client.result("hia_verify", self.request)
+            self.assertEqual(self.client.result("hia_verify", self.request), proof)
+        check = proof["checks"][0]
+        self.assertEqual(check["status"], "proved")
+        self.assertFalse(check["execution_authority_granted"])
+        evidence = self.session.read_json(check["evidence_artifact"])
+        self.assertEqual(evidence["profile"], ARTIFACT_PROFILE_V3)
+        self.assertEqual(check["profile"], self.session.profiles["validation_borrowed_word"])
+        self.assertIn("caller", check["property"]["statement"])
+        self.assertTrue(evidence["validation"]["claims"]["v9_borrowed_word64_le_be_refinement_checked"])
+        self.assertFalse(evidence["validation"]["claims"]["selfhost_word_memory_lowering_proved"])
+        self.assertEqual(evidence["artifact_binding"]["foreign_buffer_exports"], [["word_access", 32]])
+        self.assertEqual(len(evidence["queries"]), 5)
+        self.assertEqual(tuple((row["name"], row["result"]) for row in evidence["validation"]["obligations"]),
+                         ARTIFACT_OBLIGATIONS)
+        receipts = self.receipts + [proof["verification_receipt"]]
+        evaluated = self.session.evaluate(self.built, self.built, receipts=receipts)
+        self.assertTrue(evaluated["planned_workload_complete"])
+        self.client.result("hia_adopt", self.session.arguments(target_slot="word-acceptance",
+            expected_current={"generation": "0", "epoch": "0"}, candidate_artifact=self.built["native_artifact"],
+            evaluation_receipt=evaluated["evaluation_receipt"], verification_receipts=receipts))
+        lease = self.service.acquire_slot("word-acceptance")
+        try:
+            result = self.service.invoke_lease(lease, "word_access", self.arguments)
+            self.assertEqual(result["values"], [0])
+            self.assertEqual(self.session.read(result["buffers"][0]["artifact"]),
+                             bytes.fromhex("aa0000000000000011bb"))
+        finally:
+            self.service.release_slot(lease)
+
+    def test_read_only_word_proof_rechecks_extent_and_profile_at_consumption(self):
+        self.prepare_word()
+        proof = self.client.result("hia_verify", self.request)
+        self.assertEqual(proof["checks"][0]["status"], "proved")
+        for mutation in ("extent", "profile", "query", "claim", "schema"):
+            with self.subTest(mutation=mutation):
+                record = self.session.read_json(proof["verification_receipt"])
+                check = record["checks"][0]
+                evidence = self.session.read_json(check["evidence_artifact"])
+                if mutation == "extent":
+                    evidence["validation"]["subject"]["foreign_buffer_exports"][0][1] = 31
+                elif mutation == "profile":
+                    record["validation_profile"] = self.session.profiles["validation"]
+                elif mutation == "claim":
+                    evidence["validation"]["claims"]["selfhost_word_memory_lowering_proved"] = True
+                elif mutation == "schema":
+                    evidence["validation"]["core_schema"] = "hepta.hia.program.v8"
+                else:
+                    evidence["queries"].pop()
+                check["evidence_artifact"] = self.service.store.json(evidence, "verification-evidence")
+                ref = self.service.store.json(record, "verification-receipt")
+                self.assertEqual(self.refused(ref), "E_HIA_PROOF_SCOPE")
+
+    def test_reemission_of_wrong_endian_bytes_cannot_satisfy_the_objective(self):
+        # Both emissions agree with the same bad producer. Never run that output.
+        with patch("hepta.hia_program_native._word_bswap", return_value=None):
+            self.prepare_word()
+        proof = self.client.result("hia_verify", self.request)
+        self.assertEqual(proof["checks"][0]["status"], "refuted")
+        evidence = self.session.read_json(proof["checks"][0]["evidence_artifact"])
+        self.assertEqual(evidence["counterexample"]["obligation"],
+                         "core_to_final_image_return_abort_and_caller_bytes")
+        self.assertEqual(evidence["validation"]["obligations"][-1]["result"], "sat")
+        self.assertEqual(self.refused(proof["verification_receipt"]), "E_HIA_CLAIM_REQUIRED")
+
+    def test_word_profile_excludes_object_output_and_other_claims(self):
+        self.prepare_word(output="object")
+        result = self.client.result("hia_verify", self.request)
+        self.assertEqual(result["checks"][0]["status"], "unsupported")
+        self.request.update(claims=["encoding_check"], request_key=self.session.key("wrong-claim"))
+        self.assertEqual(self.reject("hia_verify", self.request)["error"]["code"], "E_HIA_PROOF_SCOPE")
+
+    def test_second_borrowed_range_and_missing_word_remain_unsupported(self):
+        from tests.test_hia_safe_core_word_memory import word_document
+
+        doc = word_document("load", "be")
+        fn = doc["functions"][0]
+        extra = {"name": "other", "type": "readbuf"}
+        fn["params"].append(extra)
+        fn["blocks"][0]["params"].append(dict(extra))
+        self.prepare_word(document=doc)
+        self.assertEqual(self.client.result("hia_verify", self.request)["checks"][0]["status"], "unsupported")
+        other = word_document("load", "be")
+        other["functions"][0]["blocks"][0]["ops"] = [c("answer", "u32", 0)]
+        self.prepare_word(document=other)
+        self.assertEqual(self.client.result("hia_verify", self.request)["checks"][0]["status"], "unsupported")
 
 
 if __name__ == "__main__":

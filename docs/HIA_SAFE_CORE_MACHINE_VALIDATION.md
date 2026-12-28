@@ -196,14 +196,29 @@ for missing retained evidence. Core, object and final bytes used for checking
 and hashing are the same immutable observations; the raw API rejects
 `bytearray`, memory views and subclasses instead of accepting mutable inputs.
 
-This Agent profile admits only final shared ELF and one unsigned scalar acyclic
-function with an empty foreign export manifest. The broader raw borrowed-range
-profile remains available through its separate API/CLI; the Agent's existing
-scalar target ABI does not acquire that calling authority. Object-only builds,
-loops, multiple functions and other unsupported Core/ELF/instruction forms do
-not get a refinement proof. A valid scoped native proof can satisfy an exact
-artifact's required lowering claim while the existing workload, equivalence,
-resource and conditional adoption gates still apply.
+The default Agent profile admits only final shared ELF and one unsigned scalar
+acyclic function with an empty foreign export manifest. The direct x86-64
+service can also issue `validation_borrowed_word` for the explicit
+[Safe Core v3 word-memory profile](HIA_SAFE_CORE_WORD_MEMORY_V3.md). Its service
+profile is `hia.agent.safe-core.borrowed-word-supplied-elf.x86_64.v1` and it
+uses the same independent checker method. Operator-selected scalar execution
+does not issue this profile.
+
+Freeze a [v2 workload](HIA_AGENT_BUFFER_LIFECYCLE.md) with one exported
+function and its byte extent. Emit canonical shared ELF for a primitive v9
+function with one `readbuf` or `mutbuf`, a `u32` result and at least one
+little- or big-endian u64 buffer load or store. Select the service-issued
+`validation_borrowed_word` reference in `hia_verify.validation_profile`, name
+that build and image in the `native_artifact` subject, set `base_program` to
+`null` and request only `lowering_refinement`. The retained proof binds the
+export name and extent as well as the exact supplied bytes. Its property
+includes the final caller bytes on both return and abort.
+
+The v3 limits still exclude loops, multiple functions, multiple ranges and
+owned memory. Object-only builds and explicit machine plans are outside this
+projection. A valid proof can satisfy the exact artifact's required lowering
+claim. The existing workload, equivalence, resource and conditional adoption
+gates still apply.
 
 The proof envelope carries the raw report, all five ordered obligations, the
 actual independent checker and solver identities, and immutable SMT query
@@ -219,6 +234,7 @@ The integration regressions run with:
 ```sh
 python -B -m unittest tests.test_hia_agent_native_machine_validation -v
 python -B -m unittest tests.test_hia_agent_native_proof_contract -v
+python -B -m unittest tests.test_hia_agent_buffer_lifecycle.BorrowedWordProofTests -v
 ```
 
 ## Trust and caller assumptions

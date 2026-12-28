@@ -46,6 +46,21 @@ SAFE_CORE_DOMAIN = (
     "modeled memory bounds, SysV saved state and termination under explicit caller/loader assumptions."
 )
 
+# Both projections call validate_safe_core_artifact on retained bytes and require
+# the same five obligations. Bind the v3 projection to its separate issued profile.
+WORD_PROPERTY = (
+    "For every modeled input to the exact retained v9 single-borrow shared ELF, "
+    "the independent Core/x86/ELF models establish return/abort and final caller "
+    "bytes, modeled memory bounds, SysV preservation and termination. The caller "
+    "supplies a live initialized range and exclusive mutable access."
+)
+WORD_SERVICE_PROFILE = "hia.agent.safe-core.borrowed-word-supplied-elf.x86_64.v1"
+WORD_DOMAIN = (
+    WORD_SERVICE_PROFILE + ": one primitive acyclic v9 function with a single borrowed range, "
+    "a u32 result and a word access. All-input return/abort and caller byte effects, memory "
+    "bounds, SysV preservation and termination under the stated model assumptions."
+)
+
 _CHECKERS = {
     "core_admission": "hepta.hia_program.verify_program",
     "canonical_core_identity": "hepta.hia_agent_service.HIAAgentService._behavior_equivalence",
@@ -91,12 +106,16 @@ def _require(condition, message):
 
 def _safe_core_method(status, subject, evidence):
     """Consume the independent checker's exact identity and ordered obligations."""
-    from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROPERTY, ARTIFACT_OBLIGATIONS,
-        SCHEMA, CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS, _checker_source_identity,
-        _solver_identity)
-    _require(evidence.get("method") == SAFE_CORE_METHOD and evidence.get("outcome") == status
-             and evidence.get("profile") == ARTIFACT_PROFILE
-             and evidence.get("service_profile") == SAFE_CORE_SERVICE_PROFILE,
+    from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROFILE_V3, ARTIFACT_PROPERTY,
+        ARTIFACT_OBLIGATIONS, SCHEMA, CLAIMS, WORD_MEMORY_CLAIMS, ASSUMPTIONS, LIMITS,
+        UNPROVED_OBLIGATIONS, _checker_source_identity, _solver_identity)
+    method = evidence.get("method")
+    word = evidence.get("service_profile") == WORD_SERVICE_PROFILE
+    artifact_profile = ARTIFACT_PROFILE_V3 if word else ARTIFACT_PROFILE
+    service_profile = WORD_SERVICE_PROFILE if word else SAFE_CORE_SERVICE_PROFILE
+    _require(method == SAFE_CORE_METHOD and evidence.get("outcome") == status
+             and evidence.get("profile") == artifact_profile
+             and evidence.get("service_profile") == service_profile,
              "independent machine checker conclusion or profile differs")
     binding = evidence.get("artifact_binding")
     _require(type(binding) is dict and binding.get("candidate_core_sha256") == subject["candidate_core_sha256"]
@@ -114,15 +133,26 @@ def _safe_core_method(status, subject, evidence):
         _require(status in {"unknown", "unsupported"} and type(evidence.get("reason")) is str
                  and evidence.get("solver") is None,
                  "no independent checker result can establish a machine proof or refutation")
-        return SAFE_CORE_METHOD
+        return method
     _require(type(validation) is dict and binding.get("output_kind") == "shared"
-             and binding.get("foreign_buffer_exports") == []
              and type(binding.get("entry_symbols")) is list and len(binding["entry_symbols"]) == 1,
-             "machine validation exceeds the Agent shared scalar profile")
+             "machine validation requires a single shared entry")
     entry = binding["entry_symbols"][0]
+    exports = binding.get("foreign_buffer_exports")
+    if word:
+        _require(type(exports) is list and len(exports) == 1
+                 and type(exports[0]) is list and len(exports[0]) == 2 and exports[0][0] == entry
+                 and type(exports[0][1]) is int and 1 <= exports[0][1] <= LIMITS["foreign_extent"]
+                 and validation.get("core_schema") == "hepta.hia.program.v9"
+                 and digest(validation.get("foreign_buffer_exports")) == digest(exports)
+                 and type(validation.get("subject")) is dict
+                 and digest(validation["subject"].get("foreign_buffer_exports")) == digest(exports),
+                 "borrowed word validation requires its exact single v9 export and extent")
+    else:
+        _require(exports == [], "machine validation exceeds the Agent shared scalar profile")
     raw_subject = {"core_sha256": subject["candidate_core_sha256"], "input_sha256": binding.get("input_sha256"),
         "object_sha256": binding["object_sha256"], "final_image_sha256": binding["final_image_sha256"],
-        "entry_symbol": entry, "foreign_buffer_exports": []}
+        "entry_symbol": entry, "foreign_buffer_exports": exports}
     solver = evidence.get("solver")
     try:
         import importlib
@@ -131,16 +161,16 @@ def _safe_core_method(status, subject, evidence):
         _require(False, "the retained machine solver identity cannot be re-established")
     _require(solver == actual_solver and validation.get("solver") == solver,
              "independent machine solver binding or native library differs")
-    checker = {"name": _CHECKERS[SAFE_CORE_METHOD], "source_identity": identity,
+    checker = {"name": _CHECKERS[method], "source_identity": identity,
                "solver": solver, "producer_reemission_used": False}
-    _require(validation.get("schema") == SCHEMA and validation.get("profile") == ARTIFACT_PROFILE
-             and validation.get("artifact_input_profile") == ARTIFACT_PROFILE
+    _require(validation.get("schema") == SCHEMA and validation.get("profile") == artifact_profile
+             and validation.get("artifact_input_profile") == artifact_profile
              and validation.get("validation_mode") == "independent_supplied_bytes"
              and validation.get("subject") == raw_subject
              and validation.get("property") == ARTIFACT_PROPERTY
              and validation.get("core_sha256") == raw_subject["core_sha256"]
              and validation.get("input_sha256") == raw_subject["input_sha256"]
-             and validation.get("function") == entry and validation.get("foreign_buffer_exports") == []
+             and validation.get("function") == entry and validation.get("foreign_buffer_exports") == exports
              and validation.get("backend_implementation_sha256") is None
              and validation.get("source_identity") == identity and validation.get("checker") == checker
              and validation.get("assumptions") == ASSUMPTIONS and validation.get("limits") == LIMITS
@@ -160,9 +190,11 @@ def _safe_core_method(status, subject, evidence):
                  and row.get("query_file") == f"{index:02d}-{row['name']}.smt2"
                  for index, row in enumerate(rows)), "machine proof lacks exact retained query identities")
     if status == "proved":
+        claims = {**CLAIMS, **WORD_MEMORY_CLAIMS} if word else CLAIMS
         _require(evidence.get("deadline_met") is True and "counterexample" not in evidence
                  and validation.get("ok") is True and validation.get("complete") is True
-                 and validation.get("status") == "smt_validated" and validation.get("claims") == CLAIMS
+                 and validation.get("status") == "smt_validated"
+                 and digest(validation.get("claims")) == digest(claims)
                  and len(rows) == len(ARTIFACT_OBLIGATIONS)
                  and all(row.get("result") == row["expected"] for row in rows),
                  "incomplete, late or failing machine obligations cannot establish refinement")
@@ -183,7 +215,7 @@ def _safe_core_method(status, subject, evidence):
                       or validation.get("complete") is False and validation.get("ok") is False
                          and validation.get("status") == "unknown"),
                  "machine checker failure cannot be upgraded to a completed result")
-    return SAFE_CORE_METHOD
+    return method
 
 
 def proof_subject(record, target_profile):
@@ -436,16 +468,23 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "complete_native_rederivation":
         assumptions.append(_item("same_implementation_rederivation", "The retained Core/plan is rechecked and emitted with the same identified lowering, encoder and linkage implementation; matching bytes can preserve a common implementation defect."))
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
+    borrowed_word = method == SAFE_CORE_METHOD and evidence.get("service_profile") == WORD_SERVICE_PROFILE
+    _require(borrowed_word == (profile.get("id") == "hia-validation_borrowed_word-v1"),
+             "borrowed word proof requires its own explicit validation profile")
     if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD}:
         from .hia_safe_core import ASSUMPTIONS
-        _require(domain == (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else SAFE_CORE_DOMAIN),
+        expected_domain = (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else
+                           WORD_DOMAIN if borrowed_word else SAFE_CORE_DOMAIN)
+        _require(domain == expected_domain,
                  "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
                            for index, statement in enumerate(ASSUMPTIONS))
         if method == SCALAR_CALL_METHOD:
             assumptions.append(_item("agent_scalar_call_projection", "This explicitly selected profile proves only the complete exported invocation of two to four reachable straight-line unsigned scalar functions, an acyclic call graph and an empty foreign manifest. It establishes no independent external callee ABI contract, resource or loop theorem. Other claims and the default single-function profile remain separate."))
+        elif borrowed_word:
+            assumptions.append(_item("agent_borrowed_word_projection", "One supplied canonical v9 shared image, one acyclic function with one readbuf or mutbuf, a frozen extent and u32 result. The caller supplies live initialized storage, exclusive for mutable access. Multiple ranges, owners, loops and foreign pointer liveness are outside scope."))
         else:
-            assumptions.append(_item("agent_scalar_projection", "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here."))
+            assumptions.append(_item("agent_scalar_projection", "The default Agent profile admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest."))
         obligations = [item for item in obligations
                        if item["id"] not in {"core_to_machine_refinement", "abi_ffi_loading", "native_resources"}]
         obligations.extend([
@@ -503,7 +542,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     return {
         "schema": PROOF_SCHEMA, "claim": claim, "status": status, "domain": domain,
         "subject": deepcopy(subject),
-        "property": {"id": claim, "statement": _PROPERTIES[method]},
+        "property": {"id": claim, "statement": WORD_PROPERTY if borrowed_word else _PROPERTIES[method]},
         "profile": deepcopy(profile), "validator": deepcopy(profile),
         "assumptions": assumptions,
         "checker": {
@@ -544,6 +583,11 @@ def proof_contract_description():
         "independent_native_refinement": {"method": SAFE_CORE_METHOD, "profile": SAFE_CORE_SERVICE_PROFILE,
             "domain": SAFE_CORE_DOMAIN, "retained_object_required": True,
             "producer_reemission_used": False, "whole_language_refinement": False},
+        "explicit_borrowed_word_native_refinement": {"method": SAFE_CORE_METHOD,
+            "profile": WORD_SERVICE_PROFILE, "domain": WORD_DOMAIN,
+            "explicit_validation_profile_required": True, "retained_object_required": True,
+            "producer_reemission_used": False, "whole_language_refinement": False,
+            "proof_grants_execution_or_adoption": False},
         "explicit_scalar_call_native_refinement": {"method": SCALAR_CALL_METHOD,
             "profile": SCALAR_CALL_SERVICE_PROFILE, "domain": SCALAR_CALL_DOMAIN,
             "explicit_validation_profile_required": True, "retained_object_required": True,
