@@ -177,3 +177,28 @@ both `HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER` and
 `HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER_SHA256` to use this selection.
 The standalone generator and independent VM controls are in
 `tests.test_hia_source_build_bootstrap`.
+
+## Optional native source envelopes
+
+With the pin pair above, pass `--native-source-envelope` when building
+the source builder. The executable compiler also compiles the reviewed
+`source_envelope.hepta` command. Its exact bytes and receipt travel in
+the descriptor-published `hepta.hia.source-build-bootstrap.v2` build
+record. Pin that record through the original source-builder manifest
+options to select this route. Without the flag the builder still emits
+its original v1 record. V1 cannot carry an envelope command.
+
+The selected CLI companions, machine encoder, installer and selector
+send their original assembly bytes to a sealed HIA executable. HIA
+writes the lengths, labels, modes, headers and bodies of all six source
+bundle formats. Python transports the requests, checks every result
+against the original payloads and validates admission, executable
+identity and publication as before. The installer's release-pack batches
+still require `--native-pack`. Per-command input and output on this
+additional path are each capped at 1 MiB, including framing. The general
+builder's original member and aggregate limits do not change. Missing,
+changed, oversized or malformed selected inputs fail without a hosted
+framing retry. This does not change activation or release authorization.
+
+Use `python3 -m unittest tests.test_hia_source_envelope` for regeneration,
+independent wire comparisons, input rejection and short-buffer checks.

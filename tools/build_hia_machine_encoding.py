@@ -37,14 +37,17 @@ def _bundle(source):
 
 def _result(stdout, source):
     """Require exactly the input echoed verbatim and one bounded image."""
-    prefix = b'HIAREL01' + struct.pack('<2Q', 2, 0) + _bundle(source)[24:]
     label = NAME + b'.bin'
-    if (type(stdout) is not bytes or not len(prefix) + 24 + len(label) < len(stdout) <= 64 << 20
-            or not stdout.startswith(prefix)):
+    if type(source) is not bytes or not 0 < len(source) <= 1 << 20:
+        raise ValueError('machine encoding source exceeds compiler member bound')
+    at = 48 + len(NAME) + len(source)
+    if (type(stdout) is not bytes or not at + 24 + len(label) < len(stdout) <= 64 << 20
+            or struct.unpack_from('<8s5Q', stdout) != (b'HIAREL01', 2, 0, len(NAME), 0o400, len(source))
+            or not stdout.startswith(NAME, 48) or not stdout.startswith(source, 48 + len(NAME))):
         raise ValueError('native machine encoding result envelope or echoed source differs')
-    size = len(stdout) - len(prefix) - 24 - len(label)
-    if (size > 1 << 20 or not stdout.startswith(
-            struct.pack('<3Q', len(label), 0o400, size) + label, len(prefix))):
+    size = len(stdout) - at - 24 - len(label)
+    if (size > 1 << 20 or struct.unpack_from('<3Q', stdout, at) != (len(label), 0o400, size)
+            or not stdout.startswith(label, at + 24)):
         raise ValueError('native machine encoding result image differs')
     return stdout[-size:]
 
@@ -55,10 +58,16 @@ def _compile(output, selection, source, compiler_sha):
 
     directory = output / 'native-source-builder'
     directory.mkdir(mode=0o700)
-    wire = _bundle(source)
+    envelope = None
+    if 'source_envelope' in selection:
+        from tools.hia_source_envelope import form
+        wire, envelope = form(selection, directory, 'E', {'machine_encoding': source})
+    else:
+        wire = _bundle(source)
     captures = {'manifest.json': selection['manifest'], 'execution.elf': selection['image'],
                 'input.hiapack': wire}
     receipt = {
+        **({'source_envelope': envelope} if envelope is not None else {}),
         'schema': 'hepta.hia.machine-encoding-native-source-batch.v1', 'status': 'FAILED',
         'compiler_sha256': compiler_sha, 'transport': TRANSPORT, 'argv_operation': 'build',
         'selected_manifest_sha256': sha256(selection['manifest']).hexdigest(),

@@ -235,7 +235,9 @@ def _host_bootstrap(output, pinned_compiler, compiler_bytes, source_bytes):
 
 
 def build(output: Path, compiler: Path, cold_report: Path, *,
-          native_compiler=None, native_compiler_sha256=None):
+          native_compiler=None, native_compiler_sha256=None, native_source_envelope=False):
+    if type(native_source_envelope) is not bool or (native_source_envelope and native_compiler is None):
+        raise ValueError('native source envelopes require the pinned executable compiler')
     if (native_compiler is None) != (native_compiler_sha256 is None):
         raise ValueError('native compiler path and SHA256 must be selected together')
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
@@ -262,6 +264,9 @@ def build(output: Path, compiler: Path, cold_report: Path, *,
     else:
         images, receipts, receipt, executable_bytes, wire = native.construct(
             output, compiler_bytes, tuple(source_bytes[name] for name in SOURCES[:3]))
+    if native_source_envelope:
+        from tools.hia_source_envelope import issue
+        envelope = issue(native, output, admitted)
     inspection = inspect_executable(executable_bytes)
     built = _run_captured(executable_bytes, 'build', wire, output)
     if built.returncode or built.stderr:
@@ -277,7 +282,9 @@ def build(output: Path, compiler: Path, cold_report: Path, *,
         raise ValueError('source builder inputs changed before publication')
     executable = output / 'hia-source-build'
     report = {
-        'schema': 'hepta.hia.source-build-bootstrap.v1',
+        'schema': ('hepta.hia.source-build-bootstrap.v2' if native_source_envelope
+                   else 'hepta.hia.source-build-bootstrap.v1'),
+        **({'source_envelope': envelope} if native_source_envelope else {}),
         'status': 'NATIVE_SOURCE_BUILDER_BUILT',
         'source_manifest': admitted,
         'source_sha256': {name: sha256(raw).hexdigest() for name, raw in source_bytes.items()},
@@ -309,10 +316,14 @@ def main():
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--native-compiler', type=Path)
     parser.add_argument('--native-compiler-sha256')
+    parser.add_argument('--native-source-envelope', action='store_true')
     args = parser.parse_args()
     if (args.native_compiler is None) != (args.native_compiler_sha256 is None):
         parser.error('native compiler path and SHA256 must be selected together')
+    if args.native_source_envelope and args.native_compiler is None:
+        parser.error('--native-source-envelope requires a pinned executable compiler')
     print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                native_source_envelope=args.native_source_envelope,
                 native_compiler=args.native_compiler, native_compiler_sha256=args.native_compiler_sha256))
 
 

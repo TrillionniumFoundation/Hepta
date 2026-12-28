@@ -93,13 +93,19 @@ def _native_release_images(output, selection, compiler_raw, inputs):
         raise ValueError("native release installer source builder requires Linux x86-64")
     directory = output / "native-source-builder"
     directory.mkdir(mode=0o700)
-    wire = _release_source_bundle(inputs)
+    envelope = None
+    if 'source_envelope' in selection:
+        from tools.hia_source_envelope import form
+        wire, envelope = form(selection, directory, 'I', inputs)
+    else:
+        wire = _release_source_bundle(inputs)
     for filename, data in (("manifest.json", selection["manifest"]),
                            ("execution.elf", selection["image"]),
                            ("input.hiapack", wire)):
         with (directory / filename).open("xb") as stream:
             stream.write(data)
     receipt = {
+        **({'source_envelope': envelope} if envelope is not None else {}),
         "schema": "hepta.hia.release-install-native-source-batch.v1", "status": "FAILED",
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "selected_manifest_sha256": sha256(selection["manifest"]).hexdigest(),

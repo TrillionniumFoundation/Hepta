@@ -57,7 +57,8 @@ def _native_selection(manifest_path, manifest_sha256, compiler_raw, cold_raw, so
         return result
     record = json.loads(raw, object_pairs_hook=unique_pairs)
     if (type(record) is not dict
-            or record.get("schema") != "hepta.hia.source-build-bootstrap.v1"
+            or record.get("schema") not in ("hepta.hia.source-build-bootstrap.v1",
+                                            "hepta.hia.source-build-bootstrap.v2")
             or record.get("status") != "NATIVE_SOURCE_BUILDER_BUILT"
             or record.get("source_manifest") != sources
             or record.get("source_sha256") != {
@@ -85,6 +86,15 @@ def _native_selection(manifest_path, manifest_sha256, compiler_raw, cold_raw, so
         raise ValueError("native source-builder executable differs from its manifest")
     selection = {"manifest_path": path, "manifest": raw,
                  "image_path": image_path, "image": image}
+    if record["schema"] == "hepta.hia.source-build-bootstrap.v2":
+        from tools.hia_source_envelope import admit
+        selection["source_envelope"] = admit(record, sources)
+    elif ("source_envelope" in record
+          or (type(record.get("native_bootstrap")) is dict
+              and type(record["native_bootstrap"].get("commands")) is list
+              and any(type(c) is dict and c.get("label") == "source-envelope"
+                      for c in record["native_bootstrap"]["commands"]))):
+        raise ValueError("the native source-envelope command requires a v2 builder")
     _recheck_native_selection(selection)
     return selection
 
@@ -156,13 +166,19 @@ def _native_cli_images(output, selection, compiler_raw, inputs):
         raise ValueError("native CLI source builder requires Linux x86-64")
     directory = output / "native-source-builder"
     directory.mkdir(mode=0o700)
-    wire = _cli_source_bundle(inputs)
+    envelope = None
+    if 'source_envelope' in selection:
+        from tools.hia_source_envelope import form
+        wire, envelope = form(selection, directory, 'C', inputs)
+    else:
+        wire = _cli_source_bundle(inputs)
     for filename, data in (("manifest.json", selection["manifest"]),
                            ("execution.elf", selection["image"]),
                            ("input.hiapack", wire)):
         with (directory / filename).open("xb") as stream:
             stream.write(data)
     receipt = {
+        **({'source_envelope': envelope} if envelope is not None else {}),
         "schema": "hepta.hia.cli-native-source-batch.v1", "status": "FAILED",
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "selected_manifest_sha256": sha256(selection["manifest"]).hexdigest(),

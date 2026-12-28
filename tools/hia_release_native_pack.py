@@ -74,6 +74,7 @@ class ReleasePack:
         self.kind = kind
         self.selection = selection
         self.commands = []
+        self.envelopes = {}
         self.helpers = {'frame': (ROOT / HELPER).read_bytes(), 'release': (ROOT / FRAMING).read_bytes()}
         for key, name in (('frame', HELPER), ('release', FRAMING)):
             if admitted.get(name) != digest(self.helpers[key]):
@@ -118,7 +119,13 @@ class ReleasePack:
         return p.stdout
 
     def _compile(self, output, label, inputs):
-        raw = self._run(output, label, self.selection['image'], _batch(inputs), batch=True)
+        if 'source_envelope' in self.selection:
+            from tools.hia_source_envelope import form
+            profile = {'selection': 'S', 'helpers': 'H', 'cli': 'P'}[label]
+            wire, self.envelopes[label] = form(self.selection, output, profile, inputs)
+        else:
+            wire = _batch(inputs)
+        raw = self._run(output, label, self.selection['image'], wire, batch=True)
         return _images(raw, inputs)
 
     def selection_images(self, output, sources):
@@ -158,6 +165,7 @@ class ReleasePack:
             raise ValueError('unreviewed native release product')
         receipt = {
             'schema': 'hepta.hia.release-native-pack.v1', 'kind': self.kind,
+            **({'source_envelopes': self.envelopes} if self.envelopes else {}),
             'commands': self.commands, 'source_builder_manifest_sha256': digest(self.selection['manifest']),
             'source_builder_image_sha256': digest(self.selection['image']),
             'original_packer_sha256': digest(packer_source), 'executable_sha256': digest(product),
