@@ -66,14 +66,20 @@ exact exception. Every admitted instruction byte is produced by HIA.
 ## Private ABI and unchanged limits
 
 HIAX6402 is eight little-endian u64 words: magic, command, two register indices,
-value, auxiliary, mode and offset/width observation. There are 37 commands.
+value, auxiliary, mode and offset/width observation. The original 37 commands
+remain the instruction dispatcher's allowlist. Packet 38 encodes a 64-bit
+`BSWAP` for word lowering. Only the register word (0 through 15) may be
+nonzero after the command. The ordinary direct producer uses register 0 for
+big-endian loads and 1 for big-endian stores. The separate HIA Core lowering
+policy retains its original two literal forms. Existing bundles must be rebuilt
+because both the assembly source and the emitted encoder image have changed.
 Input is exactly 64 bytes, output at least 80 bytes and workspace at least
 8 bytes. Success returns zero and writes a count followed by at most 63 bytes;
 the remaining output is unchanged. ABI refusal is 0xfffffffd before any output
 or workspace write. The Code image limit remains exactly 64 MiB.
 
-The HIA source has 14 functions, 118 blocks, 563 operations, at most 21 blocks
-in a function and 201 SSA slots in a function. Its 828 lines and 30,894 bytes
+The HIA source has 14 functions, 122 blocks, 587 operations, at most 23 blocks
+in a function and 201 SSA slots in a function. Its 860 lines and 32,383 bytes
 fit the original compiler limits. No caller or cold deadline was increased.
 
 ## Build and qualify
@@ -119,7 +125,7 @@ Python compile fallback.
 The reused compiler is SHA-256
 0e09ccca227d8f8ed7e7fa37111d2c44e1329517b19763bd9f280d00135591c8.
 It originated in an older desktop cold run whose complete outcome remains HOLD.
-Current HIA source:
+Historical HIA source for the original 37 commands:
 9d7de302acb40d62ec03ba886eb9bd1b2ded495eaf585cc1af2070d3f301f712.
 Development image:
 e482bf718f0ec87a0e0ab71a29ca28ae1fcfc2db8ad5c54576600f6ebd70d657.

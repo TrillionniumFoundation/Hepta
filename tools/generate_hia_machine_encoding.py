@@ -23,7 +23,7 @@ COMMANDS = (
     'add', 'sub', 'and_', 'or_', 'xor', 'cmp', 'test', 'alu_imm', 'shift',
     'imul', 'mul', 'imul_full', 'div', 'idiv', 'neg', 'bitnot', 'cqo',
     'set_byte', 'cmov', 'push', 'pop', 'ret', 'leave', 'ud2',
-    'jmp_prefix', 'jcc_prefix', 'call_prefix', 'zero_rel32', 'rel32',
+    'jmp_prefix', 'jcc_prefix', 'call_prefix', 'zero_rel32', 'rel32', 'bswap',
 )
 MAGIC = int.from_bytes(b'HIAX6402', 'little')
 ABI = 0xfffffffd
@@ -54,7 +54,7 @@ def machine_encoding(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     return 0
 
 def valid(command:u64, r:u64, m:u64, value:u64, auxiliary:u64, mode:u64, offset:u64) -> u64:
-    if command == 0 or command > 37 or r > 15 or m > 15 or mode > 1:
+    if command == 0 or command > 38 or r > 15 or m > 15 or mode > 1:
         return 0
     if command == 1:
         return choose(auxiliary == 1 or auxiliary == 16 or auxiliary == 32 or auxiliary == 64, 1, 0)
@@ -72,6 +72,8 @@ def valid(command:u64, r:u64, m:u64, value:u64, auxiliary:u64, mode:u64, offset:
         return choose(auxiliary <= 15, 1, 0)
     if command == 37:
         return signed32(value)
+    if command == 38:
+        return choose((m | value | auxiliary | mode | offset) == 0, 1, 0)
     return 1
 
 def signed32(value:u64) -> u64:
@@ -188,6 +190,11 @@ def encode_control(o:mutbuf, w:mutbuf, command:u64, r:u64, value:u64, auxiliary:
         return 0
     if command == 35:
         emit(o, w, 232)
+        return 0
+    if command == 38:
+        emit(o, w, 72 | (r >> 3))
+        emit(o, w, 15)
+        emit(o, w, 200 | (r & 7))
         return 0
     if command == 36:
         little(o, w, 0, 4)

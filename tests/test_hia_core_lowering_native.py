@@ -125,7 +125,23 @@ class CoreLoweringSourceTests(unittest.TestCase):
         compaction = InsertCompactSlotGuard()
         expected = compaction.visit(expected)
         self.assertEqual(compaction.count, 1)
-        self.assertEqual(ast.dump(expected), ast.dump(after))
+        # Only the direct producer delegates these two physical-register
+        # swaps. The HIA lowering policy keeps its original literal forms.
+        class DelegateWordSwaps(ast.NodeTransformer):
+            def __init__(self):
+                self.registers = []
+
+            def visit_Call(self, node):
+                for register in (0, 1):
+                    original = ast.parse(f"c.emit({bytes((0x48, 0x0f, 0xc8 | register))!r})", mode="eval")
+                    if ast.dump(node) == ast.dump(original.body):
+                        self.registers.append(register)
+                        return ast.parse(f"_word_bswap(c, {register})", mode="eval").body
+                return self.generic_visit(node)
+        swaps = DelegateWordSwaps()
+        direct = swaps.visit(deepcopy(expected))
+        self.assertEqual(swaps.registers, [0, 1])
+        self.assertEqual(ast.dump(direct), ast.dump(after))
         # The authoring IR has finite scalar literals. Only byte constants are
         # spelled as bytes((...)); no policy branch may silently diverge.
         class ByteLiterals(ast.NodeTransformer):
