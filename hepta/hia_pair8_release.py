@@ -146,6 +146,25 @@ def _original_core(service, key, pin, doc):
                  and record[name+"_core_sha256"] == doc["subject_sha256"][name], "different Worker Core subject")
     check, = [item for item in checks if item["claim"] == "behavior_equivalence"]
     proof, _ = service.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+    return dict(request_sha256=row["digest"], receipt_sha256=pin, context_sha256=record["context"]["sha256"],
+                claims=claims, **_match_behavior(check, proof, doc))
+
+
+def _match_behavior(check, proof, doc):
+    """Require the exact original proof method, even for reflexive Core pairs."""
+    binding = {k: v for k, v in check.items() if k not in ("evidence_artifact", "assumptions_artifact")}
+    pin = check["evidence_artifact"]["sha256"]
+    _require(wire(proof["proof_binding"]) == wire(binding) and digest(proof) == pin,
+             "changed equivalence evidence")
+    if doc["subjects"]["base"] == doc["subjects"]["candidate"]:
+        raw = bytes.fromhex(doc["subjects"]["base"])
+        identity = sha256(raw).hexdigest()
+        expected = dict(method="canonical_core_identity", all_inputs=True,
+                        base_sha256=identity, candidate_sha256=identity, proof_binding=binding)
+        _require(doc["subject_sha256"]["base"] == doc["subject_sha256"]["candidate"] == identity
+                 and wire(proof) == wire(expected), "missing exact Core identity evidence")
+        return dict(method="canonical_core_identity", evidence_sha256=pin, worker_core_queries=0)
+    _require(proof.get("method") != "canonical_core_identity", "identity cannot prove different programs")
     body = {k: v for k, v in proof.items() if k not in ("proof_binding", "verification_sha256")}
     supplied = doc["proof"]
     _require(digest(body) == proof["verification_sha256"] and body["status"] == "verified"
@@ -158,8 +177,7 @@ def _original_core(service, key, pin, doc):
     queries = [dict(name=f"core_{i}", result=item["result"], query_sha256=item["smt2_sha256"], smt2=item["smt2"])
                for i, item in enumerate(body["obligations"])]
     _require(wire(queries) == wire(supplied["core_queries"]), "Worker Core queries differ from fresh package queries")
-    return dict(request_sha256=row["digest"], receipt_sha256=pin, context_sha256=record["context"]["sha256"],
-                claims=claims, verification_sha256=proof["verification_sha256"])
+    return dict(verification_sha256=proof["verification_sha256"])
 
 
 def _core_snapshot(root, args, doc, installation):

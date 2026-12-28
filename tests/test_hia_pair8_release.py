@@ -75,14 +75,8 @@ class CheckedPublication(unittest.TestCase):
             request = worker.request_bytes(service.identities, session.profiles["artifact"], ref,
                                            client.records[-1]["arguments"]["request_key"])
             pins = service.identities
-        command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
-                   "--pair8-package-review-profile", worker.PROFILE, "--state-root", str(cls.store),
-                   "--artifact-root", str(cls.inputs), "--expected-package-sha256", digest(cls.payload),
-                   "--request-json-stdin"]
-        for key, value in pins.items():
-            command += ["--expected-"+key.replace("_", "-"), value]
         cls.env = dict(PATH="/nonexistent", LC_ALL="C.UTF-8", HOME=str(work), TMPDIR=str(work))
-        result = subprocess.run(command, input=request, env=cls.env, cwd=ROOT, timeout=60, capture_output=True)
+        result = cls.review_request(cls.store, pins, cls.payload, request)
         if result.returncode or result.stderr or json.loads(result.stdout)["status"] != "verified":
             raise AssertionError("original Worker review failed")
         cls.raw_report = result.stdout
@@ -95,6 +89,16 @@ class CheckedPublication(unittest.TestCase):
                      "--worker-artifact-root", str(cls.inputs), "--worker-review-request", str(work/"request"),
                      "--worker-review-report", str(work/"report"), "--expected-worker-review-sha256", digest(result.stdout),
                      "--worker-verification-key", cls.hia_key, "--expected-core-receipt-sha256", cls.receipt_pin]
+
+    @classmethod
+    def review_request(cls, state, pins, payload, request):
+        command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
+                   "--pair8-package-review-profile", worker.PROFILE, "--state-root", str(state),
+                   "--artifact-root", str(cls.inputs), "--expected-package-sha256", digest(payload),
+                   "--request-json-stdin"]
+        for key, value in pins.items():
+            command += ["--expected-"+key.replace("_", "-"), value]
+        return subprocess.run(command, input=request, env=cls.env, cwd=ROOT, timeout=60, capture_output=True)
 
     def setUp(self):
         self.output = self.work/(self._testMethodName+".json")
@@ -225,6 +229,63 @@ class CheckedPublication(unittest.TestCase):
             subject[subject.index(flag)+1] = str(path)
         self.reject(self.flags, subject)
         self.assertNotEqual(self.cli(subject)["package_sha256"], digest(self.payload))
+
+    def test_same_store_reflexivity_retains_independent_package_proofs(self):
+        from hepta.hia_pair8_release import _match_behavior
+
+        state = self.work/"identity-store"
+        base = (self.work/"candidate").read_bytes()
+        payload, review = package.package_pair8(base, base, (self.work/"object").read_bytes(),
+                                                (self.work/"image").read_bytes())
+        with closing(HIAAgentService(state, artifact_roots=[self.inputs])) as service:
+            client = ToolClient(service.call, validate=False)
+            session = Session(client, prefix="identity-package")
+            session.freeze({"schema":"hepta.hia.agent.workload.v1", "warmup_iterations":0, "repetitions":1,
+                            "cases":[{"function":"calculate","arguments":[1,2]}]})
+            ref = session.import_program(SOURCE, format="hia-asm.v2")
+            proof = session.verify(ref, base=ref, claims=["core_admission", "behavior_equivalence"])
+            key = client.records[-1]["arguments"]["request_key"]
+            check = proof["checks"][-1]
+            identity = session.read_json(check["evidence_artifact"])
+            upload = session.artifact(payload.decode())
+            request = worker.request_bytes(service.identities, session.profiles["artifact"], upload,
+                                           client.records[-1]["arguments"]["request_key"])
+            pins = service.identities
+        run = self.review_request(state, pins, payload, request)
+        self.assertEqual((run.returncode, run.stderr), (0, b""))
+        self.assertEqual(json.loads(run.stdout)["review"], review)
+        stdin, stdout = self.work/"identity.stdin", self.work/"identity.stdout"
+        stdin.write_bytes(request)
+        stdout.write_bytes(run.stdout)
+        flags = self.override(worker_state_root=state, worker_verification_key=key,
+                              worker_review_request=stdin, worker_review_report=stdout,
+                              expected_worker_review_sha256=digest(run.stdout),
+                              expected_core_receipt_sha256=proof["verification_receipt"]["sha256"])
+        i = flags.index("--core-state-root")
+        del flags[i:i+2]
+        pack = self.package.copy()
+        pack[1] = pack[pack.index("--candidate")+1]
+        receipt = self.cli(pack+flags)
+        self.assertEqual(self.output.read_bytes(), payload)
+        gate = receipt["worker_release_evidence"]
+        core = gate["core_verification"]
+        self.assertEqual(core["method"], "canonical_core_identity")
+        self.assertEqual(core["evidence_sha256"], check["evidence_artifact"]["sha256"])
+        self.assertEqual(core["worker_core_queries"], 0)
+        self.assertNotIn("verification_sha256", core)
+        self.assertGreater(receipt["core_queries"], 0)
+        self.assertEqual(receipt["machine_queries"], 5)
+        self.assertIs(gate["release_qualified"], False)
+        repeated = self.cli(["recheck-pair8-package", str(self.output), "--expected-sha256", digest(payload), *flags])
+        self.assertEqual(gate, repeated["worker_release_evidence"])
+        for change in (dict(all_inputs=1), dict(candidate_sha256="0"*64), dict(verification_sha256="0"*64),
+                       dict(method="other"), dict(proof_binding={})):
+            changed = {**identity, **change}
+            repinned = {**check, "evidence_artifact": dict(check["evidence_artifact"], sha256=digest(wire(changed)))}
+            with self.subTest(field=tuple(change)), self.assertRaises(ValueError):
+                _match_behavior(repinned, changed, json.loads(payload))
+        with self.assertRaises(ValueError):
+            _match_behavior(check, identity, json.loads(self.payload))
 
     def test_post_publication_evidence_loss_withdraws_only_own_output(self):
         from argparse import ArgumentParser
