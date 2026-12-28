@@ -416,11 +416,15 @@ def source_step(block, env, memory, words):
     return events, branches, memory, faults
 
 
-def machine_step(code, calls, start, end, frame, memory, events, destinations, words):
+def machine_step(code, calls, start, end, frame, memory, events, destinations, words, *, scanner=None):
     """Execute one complete interval. Only explicit edge JMPs leave it."""
     p, n = words[4:6]
     rbp = z.BitVec("body_rbp", 64)
     output_ptr = rbp + 72  # hidden RBP = public RBP - 80, result at public RBP - 8
+    base_pc, trap_pc, size, argv, output = BODY, ABORT, FRAME, INPUT, OUTPUT
+    if scanner is not None:
+        base_pc, trap_pc, size, argv, output = scanner.layout
+        output_ptr = z.BitVec("scanner_result_ptr", 64)
     frame[-8] = output_ptr
     pending = [(start, {}, frame, z.BoolVal(True), None)]
     event_index, insns = 0, set()
@@ -437,7 +441,7 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                 regs[a[0]] = bv(a[1])
             elif op in ("load", "lea"):
                 dst, base, slot = a
-                require(base == 5 and -FRAME <= slot <= -8 and slot % 8 == 0, "unbounded frame load")
+                require(base == 5 and -size <= slot <= -8 and slot % 8 == 0, "unbounded frame load")
                 regs[dst] = stack[slot] if op == "load" else rbp + slot
             elif op == "store":
                 base, disp, src = a
@@ -446,7 +450,7 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                     faults.append(z.And(path, regs[10] != output_ptr))
                     result = regs[src]
                 else:
-                    require(base == 5 and -FRAME <= disp < -8 and disp % 8 == 0, "unbounded frame store")
+                    require(base == 5 and -size <= disp < -8 and disp % 8 == 0, "unbounded frame store")
                     stack[disp] = regs[src]
             elif op in ("cmp", "add", "sub", "test"):
                 dst, src = a
@@ -456,20 +460,36 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                 flags = (cf, val == 0)
                 if op in ("add", "sub"):
                     regs[dst] = z.simplify(val)
+            elif scanner is not None and op in ("and", "or", "imul", "shl_rax_cl", "shr_rax_cl"):
+                if op in ("and", "or", "imul"):
+                    dst, src = a
+                    left, right = regs[dst], regs[src]
+                    regs[dst] = z.simplify(left & right if op == "and" else left | right if op == "or" else left * right)
+                else:
+                    count = regs[1] & bv(63)
+                    regs[0] = z.simplify(regs[0] << count if op == "shl_rax_cl" else z.LShR(regs[0], count))
+                flags = None  # reject any subsequent use without redefinition
             elif op in ("shl", "shr"):
                 dst, count = a
                 regs[dst] = z.simplify(regs[dst] << count if op == "shl" else z.LShR(regs[dst], count))
                 flags = None  # no flag read after a shift is admitted
             elif op in ("setcc", "jcc"):
                 require(flags is not None, "undefined flags")
+                require(a[0] != 6 or scanner is not None, "unsigned LE requires the scanner profile")
                 cf, zf = flags
-                cond = {2: cf, 3: z.Not(cf), 4: zf, 5: z.Not(zf), 7: z.And(z.Not(cf), z.Not(zf))}[a[0]]
+                cond = {2: cf, 3: z.Not(cf), 4: zf, 5: z.Not(zf), 6: z.Or(cf, zf), 7: z.And(z.Not(cf), z.Not(zf))}[a[0]]
                 if op == "setcc":
                     regs[a[1]] = z.simplify((regs[a[1]] & bv(~255)) | z.If(cond, bv(1), bv(0)))
                 else:
-                    target = BODY + a[1]
-                    if target == ABORT:
-                        faults.append(z.And(path, cond))
+                    target = base_pc + a[1]
+                    if scanner is not None and a[0] == 5:
+                        pc = scanner.select(pc, code, insns, regs, stack, cond)
+                        continue
+                    if target == trap_pc:
+                        if scanner is None:
+                            faults.append(z.And(path, cond))
+                        else:
+                            faults.append(scanner.trap(path, cond, memory))
                     elif pc + i.size <= target < end and z.is_false(z.simplify(cond)):
                         # Zero-count memset bypass. Its decoded fallthrough
                         # remains mandatory and all interval bytes are checked.
@@ -482,7 +502,10 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
             elif op in ("load8", "store8"):
                 reg, base, disp = a if op == "load8" else (a[2], a[0], a[1])
                 address = z.simplify(regs[base] + disp)
-                faults.append(z.And(path, z.UGE(address - p, n)))
+                if scanner is None:
+                    faults.append(z.And(path, z.UGE(address - p, n)))
+                else:
+                    faults.append(scanner.data(path, address, op))
                 if op == "load8":
                     regs[reg] = z.ZeroExt(56, z.Select(memory, address))
                 else:
@@ -491,22 +514,29 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                 require(not pending and event_index < len(events) and result is None, "unmatched call")
                 name, args, value, before, after = events[event_index]
                 require(calls[pc] == name, "Core and original linked targets differ")
-                faults.extend([z.Not(path), memory != before])
+                if scanner is None:
+                    faults.extend([z.Not(path), memory != before])
+                else:
+                    faults.extend([path != scanner.call_paths[event_index], z.And(path, memory != before)])
                 if name == "memset":
                     actual = [regs[7], regs[6] & 255, regs[2]]
                     faults.extend([z.ULT(regs[7], p), z.UGT(regs[7], p + n), z.UGT(regs[2], p + n - regs[7])])
                 else:
-                    require(1 <= len(args) <= 6 and INPUT + 8 * len(args) <= -4528, "invalid argument area")
-                    faults.extend([regs[7] != rbp + INPUT, regs[6] != rbp + OUTPUT])
-                    actual = [stack[INPUT + 8 * k] for k in range(len(args))]
-                    stack[OUTPUT] = value
-                faults.extend(left != right for left, right in zip(actual, args, strict=True))
+                    if scanner is None:
+                        require(1 <= len(args) <= 6 and INPUT + 8 * len(args) <= -4528, "invalid argument area")
+                    else:
+                        scanner.check_call(name, len(args))
+                    faults.extend([regs[7] != rbp + argv, regs[6] != rbp + output])
+                    actual = [stack[argv + 8 * k] for k in range(len(args))]
+                    stack[output] = value
+                for left, right in zip(actual, args, strict=True):
+                    faults.append(left != right if scanner is None else z.And(path, left != right))
                 # The same summarized effect only follows a matched call.
                 # Every mismatch above is an unconditional proof failure.
                 memory = after
                 event_index += 1
                 trace.append({"pc": pc, "target": name, "argument_words": len(args),
-                              "kind": "libc" if name == "memset" else "verified" if name in PROVED else "open"})
+                              "kind": "libc" if name == "memset" else "verified" if name in PROVED or scanner is not None else "open"})
                 regs, flags = {}, None
             elif op in ("leave", "jmp"):
                 require(event_index == len(events), "missing expected calls")
@@ -517,7 +547,7 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                     target, actual = "return", [result]
                 else:
                     require(result is None, "result stored before outgoing jump")
-                    target, offsets = destinations[BODY + a[0]]
+                    target, offsets = destinations[base_pc + a[0]]
                     actual = [stack[k] for k in offsets]
                 require(target not in transfers, "duplicate outgoing transfer")
                 transfers[target] = (path, actual, memory)
@@ -526,6 +556,8 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                 raise ValueError(f"unexpected f0 instruction {op} at {pc:x}")
             pc += i.size
     require(insns == {pc for pc in code if start <= pc < end}, "unobserved instructions in f0 block")
+    if scanner is not None:
+        require(not scanner.traps and not scanner.accesses, "unmatched scanner trap or access")
     return transfers, trace, faults
 
 
