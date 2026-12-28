@@ -128,3 +128,41 @@ all timed binaries again after measuring, independently rebuilds the HIA
 shared library byte for byte, and retains the four executable artifacts.
 Results cover histogram updates and stateful JSON structural indexing; their
 performance is measured separately from the specialized SIMD scan profiles.
+
+## Explicit v5 plan on the unchanged programs
+
+`current_planned.py` adds a fourth arm, `hia_plan`, to the current-checkout
+experiment. `plan.py` supplies one hand-specified, Core-bound v5 machine plan
+for the original `tasks.hepta`. The existing production verifier checks the
+closed-block inclusive scalar lifetimes, staged edge copies, callee saves,
+leaf opcode inventory and compact stack frames. Histogram word loads and
+stores use only the existing callee-saved value-register set. They are not
+added to the r8/r9 leaf whitelist; only the JSON function uses those registers.
+The plan also explicitly selects exact short immediates and register-only
+scalar CMOV. It does not change the compiler's ordinary path or add automatic
+profitability search. These finite checks do not prove whole-backend refinement.
+
+```sh
+python3 -IB experiments/hia_state_workloads/current_planned.py \
+  --source /absolute/clean/checkout --commit FULL_40_CHARACTER_COMMIT \
+  --out /absolute/new/result --cpu ALLOWED_LOGICAL_CPU --cpp /usr/bin/clang++-20
+```
+
+All four libraries execute the original 1,068 ABI controls and both deliberately
+incorrect references. The same original observer and complete-output oracles
+read every tracked file and every tracked JSON document from the named current
+checkout. Rust and C++ retain their original sources and compiler options.
+One warmup and 24 measured rounds produce 200 native processes, of which 192
+are measured. All 24 arm permutations appear once in a deterministic shuffle;
+each arm occupies each position six times and each directed neighbour pair
+occurs six times. The two workloads continue to alternate position by round.
+
+The producer retains every sample, original process stream and terminal
+receipt, exact corpus and reference bytes, all five executables, the emitted
+plan and production preservation witnesses. It keeps that stage on failure
+as well as success. After timing it rechecks the entire checkout and every
+input and binary, then rebuilds both HIA libraries byte for byte. A failed or
+incomplete observation fails qualification. Performance summaries include all
+24 samples per arm, paired per-round plan speedups, median reductions (including
+negative reductions for a slower plan) and both HIA-to-Rust/C++ ratios. The
+historical result above is not used as a paired timing denominator.
