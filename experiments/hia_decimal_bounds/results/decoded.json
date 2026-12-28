@@ -1,0 +1,159 @@
+{
+  "arithmetic": [
+    {
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "name": "overflow threshold",
+      "premise": "sat",
+      "query_sha256": "deca5c9e68df635a93012a52481abc57aca96e904a9bd7b583fd2006203f7424"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "name": "decimal prefix induction",
+      "premise": "sat",
+      "query_sha256": "dc4d9939611cea27572441802d44b230b49c0cf56247c0a6723de5b57293d735"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "name": "digit 21 impossible after any valid 20-digit prefix",
+      "premise": "sat",
+      "query_sha256": "edfe37e53c383e48bdb003c9e50dd2afa4ca2618b7022bfe2f9cdb4941589a31"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "name": "paired index loads and disjoint row stores",
+      "premise": "sat",
+      "query_sha256": "771c2096dcaac8e1500377a859c08bc7d4b7d2a9b2330f76681bfa01d55dfc7b"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "name": "the two digit loops stay within a validated span",
+      "premise": "sat",
+      "query_sha256": "715e3e7aba87f4653c249d24632f87f5786835380b7169c39dbb1f032831a7c3"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "little-endian read_offset",
+      "premise": "sat",
+      "query_sha256": "d10c9255e6b5a96f9e4c570caf61819af2b5867e480433ad58953eb5d8cb0e48"
+    }
+  ],
+  "negative": [
+    {
+      "changed": "mov x15, #11",
+      "disagreement": "sat",
+      "instruction": 181,
+      "logic": "QF_BV",
+      "name": "entry",
+      "paths": 4,
+      "premise": "sat",
+      "query_sha256": "c0be4dc19fd76f86fc0eb32d53ddf6fc9a233fb9128e2fe5f20de1db769cc0f8"
+    },
+    {
+      "changed": "cmp x8, #20",
+      "disagreement": "sat",
+      "instruction": 197,
+      "logic": "QF_BV",
+      "name": "row",
+      "paths": 7,
+      "premise": "sat",
+      "query_sha256": "fed39e2acc2742e651fdb2422ca8e699e0712df1573174417f4d65c2c0688b0a"
+    },
+    {
+      "changed": "madd x10, x10, x3, x11",
+      "disagreement": "sat",
+      "instruction": 215,
+      "logic": "QF_BV",
+      "name": "digits",
+      "paths": 3,
+      "premise": "sat",
+      "query_sha256": "1d739eaa09c13fa2253c63c75b03554a75474b4364cb3fae88cc16bf71023f8f"
+    },
+    {
+      "changed": "cmp x8, #4",
+      "disagreement": "sat",
+      "instruction": 263,
+      "logic": "QF_BV",
+      "name": "last",
+      "paths": 2,
+      "premise": "sat",
+      "query_sha256": "a7e48b21026656c2ce9dfde5eb325427a32fdbb4e1b58b7dd1b74978d82faed1"
+    },
+    {
+      "changed": "add x10, x7, #5",
+      "disagreement": "sat",
+      "instruction": 221,
+      "logic": "QF_BV",
+      "name": "success",
+      "paths": 2,
+      "premise": "sat",
+      "query_sha256": "daed4e0f02ecfac9e78b6379c4ff71cb2dfe3c041b39289d8310975e61b5fa44"
+    }
+  ],
+  "solver": "4.15.4",
+  "text_sha256": "d818f8305ac89df8cc5ee366f70814814b16485b3a71d3eddb7a95b5d7e19343",
+  "transitions": [
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "entry",
+      "paths": 4,
+      "premise": "sat",
+      "query_sha256": "3dab8a630b24008c289b0a4234bc59bffa778c73fce6ce803941183c3fae10a3"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "row",
+      "paths": 7,
+      "premise": "sat",
+      "query_sha256": "e9a061987d4e79fe6e36a51891cf8575ecb60a1a09fc88c1403f9f3ee9c3a951"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "digits",
+      "paths": 3,
+      "premise": "sat",
+      "query_sha256": "0b9f91a8ad3710c9dc9a2f8ee6295185a0b0e99440a788b30371f7b237facd3a"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "success",
+      "paths": 2,
+      "premise": "sat",
+      "query_sha256": "445369b1d632c1aece666a2f43c2ca1540db3baa7671afa5f14b9517b24a6a3b"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "error",
+      "paths": 2,
+      "premise": "sat",
+      "query_sha256": "809bd4041f0e00f8e7deca084bd797da1077f35b0092bc88f7f0dd2b4c8bef6e"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "prefix",
+      "paths": 3,
+      "premise": "sat",
+      "query_sha256": "94f9809ffc3180aaebd1548d701364df9c46311c3e3c98b8b14bedacbbf8f7a4"
+    },
+    {
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "name": "last",
+      "paths": 2,
+      "premise": "sat",
+      "query_sha256": "589835e53e948e8ace220b3b81b6ba147bb288f5c66bae8b3b501b9167f44816"
+    }
+  ],
+  "wrapper_sha256": "e46ebf59952f4c24fdbba97ecd07bd42f1412016e3925c254e0db5da384d7d26"
+}
