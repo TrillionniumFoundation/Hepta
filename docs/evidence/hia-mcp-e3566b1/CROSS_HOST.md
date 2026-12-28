@@ -1,0 +1,15 @@
+# Two-machine HIA Worker trial on e3566b1
+
+The [Mac controller trial](cross_host.json) paired [Hepta e3566b1](https://github.com/TrillionniumFoundation/Hepta/commit/e3566b1c1eac3240dea3b3452502bf4fb174b91f) with [Runtime ea03612](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ea03612e3814a02c0121e68dab66cd26e2eca0d1). A newly built arm64 Rust stdio process on macOS used an existing SSH destination to reach a Linux x86-64 Worker. The controller and Worker each had a separate private state directory. The production service, its slots and the existing SSH settings were untouched.
+
+The original [qualification client](https://github.com/TrillionniumFoundation/Hepta/blob/e3566b1c1eac3240dea3b3452502bf4fb174b91f/tools/hia_agent_native_qualification.py) exercised Assembly v2 on all 256 unsigned byte inputs. The 42 calls across 12 HIA tools took 48.90 seconds. The [terminal records](cross_host_receipts.json) contain 41 completions and one expected refusal. Adoption installed generation 1 at epoch 1. The Worker refused the stale adoption, rolled back to generation 0 at epoch 2 and reported the original baseline artifact. The private Worker used the default hosted profile. No native helper bundle or M3 compiler was selected.
+
+The [restart check](replay_private.py) reopened the private controller and replayed one original request each for artifact storage, candidate import, adoption, rollback and slot status. Each typed reply matched. All 42 owner files retained their original bytes. A further independent controller process read every original terminal status and complete output through the Runtime. All 42 jobs exited successfully and matched their request digests, source pins and typed replies. The five raw report hashes matched both observations. The Worker state used a per-user runtime directory. The trial covers controller process restart and leaves machine reboot, loss of storage, whole-server upgrade and production activation open.
+
+## Verification
+
+Run `python3 -IB check_cross_host.py` to check the public counts, sequence, rollback and replay hashes. The public summaries omit deployment details and request handles. With the original private controller directory, add `--private-root "$ROOT"` to compare the binary, configuration, trial and all 42 retained Worker logs. Both modes passed. A new run creates its own operation identities and receipt digests.
+
+## Earlier observations
+
+Two startup attempts ended before a Worker request. The first private draft omitted the network capability required by the existing operator profile. The second retained the source-pinned Worker contract and correctly refused a different Runtime catalog. A separate trial using Hepta 9874cb6 and a copy of a locally installed controller timed out during discovery at the original 120-second Worker limit. Reopening that controller confirmed exit 124 with empty stdout and stderr and one original job. That result remains unresolved at the application layer. The e3566b1 trial used a separate configuration, fresh campaign, independently built Runtime and unchanged timeout. These runs do not isolate a cause of the timeout.
