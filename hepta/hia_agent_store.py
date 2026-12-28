@@ -15,6 +15,7 @@ from pathlib import Path
 import sqlite3
 import stat
 import threading
+import time
 import uuid
 import re
 
@@ -262,6 +263,36 @@ def _native_artifact_file(operation,root,*,data=b'',content_hash='-',_admission=
     except PublicationRejected as exc:_native_artifact_rejection(exc)
 
 
+_JOURNAL_TIMEOUT_SECONDS = 10
+
+
+def _enable_wal(db):
+    """Bound contention on the initial journal transition, before processing any request."""
+    # On a fresh database, concurrent readers upgrading to WAL can return
+    # SQLITE_BUSY immediately even with a busy handler. Use one deadline for
+    # this pragma, then restore the normal transaction busy timeout. A second
+    # opener can also observe SQLITE_BUSY_RECOVERY as another opens the WAL.
+    deadline = time.monotonic() + _JOURNAL_TIMEOUT_SECONDS
+    delay = 0.001
+    while True:
+        try:
+            mode = db.execute("PRAGMA journal_mode=WAL").fetchone()
+        except sqlite3.OperationalError as error:
+            remaining = deadline - time.monotonic()
+            code = getattr(error, "sqlite_errorcode", None)
+            if code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_BUSY_RECOVERY) or remaining <= 0:
+                raise
+            time.sleep(min(delay, remaining))
+            if time.monotonic() >= deadline:
+                raise
+            delay = min(delay * 2, 0.05)
+        else:
+            if mode is None or mode[0] != "wal":
+                reject("E_HIA_STORE", "journal must enter WAL mode")
+            db.execute(f"PRAGMA busy_timeout={_JOURNAL_TIMEOUT_SECONDS * 1000}")
+            return
+
+
 class AgentStore:
     def __init__(self, root):
         from .hia_execution_budget import admitted_execution_budget, execution_budget_store
@@ -286,7 +317,7 @@ class AgentStore:
             info = database.lstat()
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o022:
                 reject("E_HIA_STORE", "journal must be an owned private ordinary file")
-        self.db = sqlite3.connect(database, isolation_level=None, timeout=10, check_same_thread=False)
+        self.db = sqlite3.connect(database, isolation_level=None, timeout=0, check_same_thread=False)
         os.chmod(database, 0o600)
         self.database = database
         database_info = database.lstat()
@@ -294,7 +325,11 @@ class AgentStore:
             reject('E_HIA_STORE', 'journal must remain an ordinary file after opening')
         self.database_identity = (database_info.st_dev, database_info.st_ino)
         self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA journal_mode=WAL")
+        try:
+            _enable_wal(self.db)
+        except BaseException:
+            self.db.close()
+            raise
         self.db.execute("PRAGMA synchronous=FULL")
         self.lock = threading.RLock()
         self.db.executescript("""

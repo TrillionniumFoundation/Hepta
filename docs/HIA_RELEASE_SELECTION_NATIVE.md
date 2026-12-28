@@ -235,3 +235,20 @@ creating its output directory and rechecks all original sources/images/report
 bytes before publishing. Passing a development test does not qualify a later
 merged source, activate a default CLI, migrate a live worker or authorize
 retiring an unported production owner.
+
+## Optional sealed source builder
+
+Set `--source-builder-manifest` and `--source-builder-manifest-sha256` on
+`tools/build_hia_release_selection.py` alongside the original cold report
+and compiler to select HIA compilation and standalone HIA packing. The
+selected builder compiles all four original assembly roles, both framing
+helpers and the executable profile of the same packer. The packer body must
+match exactly. The build.v2 receipt records the actual native commands.
+Omitting both options retains the original hosted bootstrap.
+
+The existing cold gate, source and image readback and ELF inspection still
+apply. Helpers and the final ELF must match reviewed identities. The
+separate 20 second native command timeouts and original 1 MiB assembly
+and 64 MiB bundle limits are unchanged. No selector state or running
+service changes during construction. The host retains admission, transport,
+receipt handling and publication.
