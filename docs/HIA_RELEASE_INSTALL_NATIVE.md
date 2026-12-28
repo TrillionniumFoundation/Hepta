@@ -151,3 +151,21 @@ retained as a failure, not skipped or counted as a product pass. A supplied
 source contract and native compiler image. Without it, the suite records an
 explicit B0/B1/B2 development build after independent VM execution. That result
 does not qualify a later joint source or close whole-native delivery.
+
+## Optional standalone HIA packing
+
+Add `--native-pack` to an invocation of `tools/build_hia_release_install.py`
+with both the source-builder manifest and its SHA256. The original
+three-source batch still compiles and checks all roles. The selected
+builder also compiles the HIA record and release framing commands and an
+executable-profile copy of the original HIA packer. The body must be
+byte-identical. These commands form the length records, form the pack frame
+and emit the exact reviewed installer ELF. The resulting build.v3 receipt
+records the actual sealed commands. The original build.v1 and build.v2
+selections retain their existing behavior.
+
+All new commands use empty PATH, a 20 second timeout, sealed descriptors
+and the original compiler bounds. The full cold gate, independent compiler
+and source-builder identities, source readback, executable inspection and
+host publication remain required. The route performs no installation,
+activation or service migration.

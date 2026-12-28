@@ -1,0 +1,1222 @@
+{
+  "build_pins": {
+    "encoder/machine-encoding.image.bin": "3771c6f4674d24348bf135a631deadd49554cbca755d11d0a052f2585246ad20",
+    "encoder/manifest.json": "099dc37105e3a98129531eabca739cad7431c4e1f06ae75ea314a8b2b6f2c0ed",
+    "install/hia-release": "7e9308354b35debe06b440b4b2561d586c325c440c63c6dcfe1c6302a7cde7a9",
+    "selection/hia-select": "109cd418eec4b992e010af885e1d81cf99db29b0c22087ee2434cc2696a60556"
+  },
+  "default_changed": false,
+  "inputs": {
+    "cold_checks": 11,
+    "cold_sha256": "fd9714faec1953f432f8f05583f1722d38dd72d3ef2a46089359ddd25de19b15",
+    "cold_sources": 2075,
+    "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+    "scripts": {
+      "qualify.py": "497f30582a89431b1efa6435f7732747ed5cf052577d06b463a71a09c6a74ccd",
+      "run_installed.py": "72d54de949c31823601d512497e620c85b3cc13a977cd62c2101f3b5819381a7"
+    },
+    "source_commit": "15953e5f4ed37db5d45d226e5aab9745dd303d6c",
+    "source_tree": "6ff26137c02e554b2b3ea42755e97eb95d60aca7",
+    "tree_files": 4597,
+    "wheel_files": 512,
+    "wheel_payload_sha256": "32010849a35f278a9f3a3be405722cad00149db270f8a7050a9c96a07efca040",
+    "wheel_sha256": "5d60f9d254134f915bbc2caacbbc5a439ca46ed28c81090f1e8b208de291333d"
+  },
+  "native_calls": [
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": null,
+        "operation": "status",
+        "previous": null,
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 0
+      },
+      "stdout_sha256": "c766a9177f1f43f071665237b1c6bde5fef5992dc753cb6d0c5ede6a58d84414",
+      "tool": "hia-select"
+    },
+    {
+      "case": "install",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "install",
+      "receipt": {
+        "bytes": 6320530,
+        "files": 1,
+        "published": true,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3"
+      },
+      "stdout_sha256": "8deed8c903ddce2b9b5c7ad9a068fc91445bbbe984d2f23fc483df8b35fcbbe6",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6320530,
+        "files": 1,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3"
+      },
+      "stdout_sha256": "8bcc73f49fe48db5fd2f8051d629dbd5f678c7098dc465881010e017c4634b73",
+      "tool": "hia-release"
+    },
+    {
+      "case": "install",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "install",
+      "receipt": {
+        "bytes": 6358213,
+        "files": 3,
+        "published": true,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+      },
+      "stdout_sha256": "cc36ffbc7519ba94ec269dad9b3333345235f67108b83e0a4bf300f31167cae8",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6358213,
+        "files": 3,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+      },
+      "stdout_sha256": "e4e8333e52aa4c19e1225fd710868ea73d039300df1ccf14756330b725d43f67",
+      "tool": "hia-release"
+    },
+    {
+      "case": "wrong-package-digest",
+      "exit": 11,
+      "input_sha256": "5c116e9ae3e6e82698f22d7087e21e5fe96b1c0de7741ee0f18436640b037841",
+      "operation": "install",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-release"
+    },
+    {
+      "case": "install",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "install",
+      "receipt": {
+        "bytes": 6358213,
+        "files": 3,
+        "published": true,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+      },
+      "stdout_sha256": "cc36ffbc7519ba94ec269dad9b3333345235f67108b83e0a4bf300f31167cae8",
+      "tool": "hia-release"
+    },
+    {
+      "case": "no-overwrite",
+      "exit": 14,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "install",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-release"
+    },
+    {
+      "case": "changed-installed-image",
+      "exit": 11,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-release"
+    },
+    {
+      "case": "deny-corrupt-activation",
+      "exit": 11,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "activate",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "activate",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "activate",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "activate",
+        "previous": null,
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 1
+      },
+      "stdout_sha256": "d06e9c12bd50ed81d510b426ad0b5b73b2515101a4481ae15913842904def021",
+      "tool": "hia-select"
+    },
+    {
+      "case": "reject-noop",
+      "exit": 19,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "activate",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "reject-unknown-previous",
+      "exit": 20,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "rollback",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "status",
+        "previous": null,
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 1
+      },
+      "stdout_sha256": "5ddd2635f547e4006179b2a03b6520016c6833aae50848c3a0c8e1d8f80c32b1",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "verify",
+        "previous": null,
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 1
+      },
+      "stdout_sha256": "6b0d828365d3b4457cec653a16dd17911ad73d4b9cb745e25dd01523ca1675fa",
+      "tool": "hia-select"
+    },
+    {
+      "case": "busy-selection",
+      "exit": 18,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "activate",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6320530,
+        "files": 1,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3"
+      },
+      "stdout_sha256": "8bcc73f49fe48db5fd2f8051d629dbd5f678c7098dc465881010e017c4634b73",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "verify",
+        "previous": null,
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 1
+      },
+      "stdout_sha256": "6b0d828365d3b4457cec653a16dd17911ad73d4b9cb745e25dd01523ca1675fa",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "status",
+        "previous": null,
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 1
+      },
+      "stdout_sha256": "5ddd2635f547e4006179b2a03b6520016c6833aae50848c3a0c8e1d8f80c32b1",
+      "tool": "hia-select"
+    },
+    {
+      "case": "activate",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "activate",
+      "receipt": {
+        "current": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "operation": "activate",
+        "previous": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 2
+      },
+      "stdout_sha256": "80c3d8ad3e6af35b64ea68ed1ff0102b5538b2fd84381f1633239c0c1064391e",
+      "tool": "hia-select"
+    },
+    {
+      "case": "stale-sequence",
+      "exit": 19,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "swapped-package",
+      "exit": 11,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "rollback-to-current",
+      "exit": 19,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "rollback",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "operation": "status",
+        "previous": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 2
+      },
+      "stdout_sha256": "6d297840b666e1ff2f6eebe314509f9dbbe2926865d5ffb19eaa4fa6295080f9",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "receipt": {
+        "current": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "operation": "verify",
+        "previous": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 2
+      },
+      "stdout_sha256": "6ea3ca7d1cfed42ac378019b423cd4c5a80e532aa0afd05fe4695348fbb09e8f",
+      "tool": "hia-select"
+    },
+    {
+      "case": "busy-selection",
+      "exit": 18,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "activate",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6358213,
+        "files": 3,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+      },
+      "stdout_sha256": "e4e8333e52aa4c19e1225fd710868ea73d039300df1ccf14756330b725d43f67",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "receipt": {
+        "current": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "operation": "verify",
+        "previous": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 2
+      },
+      "stdout_sha256": "6ea3ca7d1cfed42ac378019b423cd4c5a80e532aa0afd05fe4695348fbb09e8f",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "operation": "status",
+        "previous": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 2
+      },
+      "stdout_sha256": "6d297840b666e1ff2f6eebe314509f9dbbe2926865d5ffb19eaa4fa6295080f9",
+      "tool": "hia-select"
+    },
+    {
+      "case": "rollback",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "rollback",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "rollback",
+        "previous": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 3
+      },
+      "stdout_sha256": "fb852dfcd75eb58fe63ee1977258c8b5dc783bcd72491d1018ec3fe4fe3a2cad",
+      "tool": "hia-select"
+    },
+    {
+      "case": "pre-rollback-sequence",
+      "exit": 19,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "status",
+        "previous": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 3
+      },
+      "stdout_sha256": "ea2593c85eea7105985c0cf6eb4b1b5e4240909dc3aacff7673ed41d6f3e2dd4",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "verify",
+        "previous": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 3
+      },
+      "stdout_sha256": "6b3a5a1e545fae0b5834d9933f54fcf174d9136fd142b7b6cc999e65bd9e1a63",
+      "tool": "hia-select"
+    },
+    {
+      "case": "busy-selection",
+      "exit": 18,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "activate",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6320530,
+        "files": 1,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3"
+      },
+      "stdout_sha256": "8bcc73f49fe48db5fd2f8051d629dbd5f678c7098dc465881010e017c4634b73",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "verify",
+        "previous": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "release_verified": true,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 3
+      },
+      "stdout_sha256": "6b3a5a1e545fae0b5834d9933f54fcf174d9136fd142b7b6cc999e65bd9e1a63",
+      "tool": "hia-select"
+    },
+    {
+      "case": "status",
+      "exit": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operation": "status",
+      "receipt": {
+        "current": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+        "operation": "status",
+        "previous": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+        "release_verified": false,
+        "schema": "hepta.hia.release-selection.v1",
+        "sequence": 3
+      },
+      "stdout_sha256": "ea2593c85eea7105985c0cf6eb4b1b5e4240909dc3aacff7673ed41d6f3e2dd4",
+      "tool": "hia-select"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6320530,
+        "files": 1,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3"
+      },
+      "stdout_sha256": "8bcc73f49fe48db5fd2f8051d629dbd5f678c7098dc465881010e017c4634b73",
+      "tool": "hia-release"
+    },
+    {
+      "case": "verify",
+      "exit": 0,
+      "input_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "operation": "verify",
+      "receipt": {
+        "bytes": 6358213,
+        "files": 3,
+        "published": false,
+        "schema": "hepta.hia.release-install.v1",
+        "sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+      },
+      "stdout_sha256": "e4e8333e52aa4c19e1225fd710868ea73d039300df1ccf14756330b725d43f67",
+      "tool": "hia-release"
+    }
+  ],
+  "observations": [
+    {
+      "installation": {
+        "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+      },
+      "jsonschema": "4.26.0",
+      "observer_report_sha256": "e76b006eeab8e4bd5e06dae000652866d7fe0ce4f146df5c4b5f08b4fba3d948",
+      "operator": "default",
+      "python": "3.12.14",
+      "release_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "results": {
+        "depth4": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "500cf43598b1011e1822e91e29700d064dd7171dc2402684ed65e290b829d4de",
+              "object_bytes": 1608,
+              "object_sha256": "0a79b592883870c45b629ed47eb33f7efff7d88f0b2be6a809ce7112a5c27057",
+              "shared_bytes": 13840,
+              "shared_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+              "text_bytes": 563,
+              "text_sha256": "fd268b508568d0d078df7ea50fcb8ba48790119326a287782bddcc94cda02faa"
+            },
+            "candidate": {
+              "core_sha256": "3f7255699808117f100005d602e46cea5dba19fe728526c7c1a18552de20e4d9",
+              "object_bytes": 1184,
+              "object_sha256": "b6dd9f0b4689c14861df3657a65511132d38fd34679a2a7d15aba32168fc63bc",
+              "shared_bytes": 13752,
+              "shared_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+              "text_bytes": 319,
+              "text_sha256": "cb15bbf2b9918f436c89e2cf3e33adf76fdcd23d92b94db2d2c1c29e0b3b6f16"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              175
+            ],
+            "divergent": [
+              47
+            ],
+            "input": [
+              178
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "e25a1963fc08a96f8740ec5766d44488c8f884887b4461e7bc038449003de390",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            32
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "60b10f1e6a4cb66ddedab4cfba68bd095eabea74d2cfd6175d42abf502953def",
+          "outcome": "improved",
+          "owner": null,
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "ed449faa9e06f329a22fcda8ab5e935e1a6db3cecf9b979e417b5d7b49b70d46"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "f9dcb38e76803b87e6ff37b4bfcb6deceaaeda94d0b4ed7a03e59bb772fb5603"
+        },
+        "repeated": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "f6e340d997418848ceb8029b664264453429dd2db7aa56b9410e406d2e041ae6",
+              "object_bytes": 1256,
+              "object_sha256": "6dd7f55fa55aecaa709f6894b748702945c91c4b8ab1ed9ce06d1a9000f3f6c3",
+              "shared_bytes": 13752,
+              "shared_sha256": "09c7ed90d48e94d0432188c3cfc59feb0e0c2ca2899a020b64bdc651deb9dfd2",
+              "text_bytes": 366,
+              "text_sha256": "5132c3380ca6b64ad9dabfe74ed7f96ca95b517671e9386cb36ceb7cf049778d"
+            },
+            "candidate": {
+              "core_sha256": "cc986e74bfe2ccdc736a36c3b3fdf6f2555d3cc27d43838d8aa589a7463b23c6",
+              "object_bytes": 1184,
+              "object_sha256": "f196c51f37ff0708f1f47a96836655265ef9d5b12039aace330e8f037a87c59f",
+              "shared_bytes": 13752,
+              "shared_sha256": "4925f1205ef41bf82e861fca2affb6dfd261da5a6bda4cb89c4c51797c36a4b9",
+              "text_bytes": 319,
+              "text_sha256": "c691ed04a36f4ead1eda83d457689ec6f0e24ee1f0c6fa3bc28ff2d55af5c96b"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              982319872
+            ],
+            "divergent": [
+              982450944
+            ],
+            "input": [
+              982319870
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "e25a1963fc08a96f8740ec5766d44488c8f884887b4461e7bc038449003de390",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            37
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "01ce01ada48f00b3e6f79298807f08334a20ee67079f4bcaefbe9235bb93abab",
+          "outcome": "unchanged",
+          "owner": null,
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "ed449faa9e06f329a22fcda8ab5e935e1a6db3cecf9b979e417b5d7b49b70d46"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "37514e0c8cede6abcd8e497d35a6f27c83d01fad1d674120e1d62c05b9de11eb"
+        }
+      },
+      "selector_exits": {
+        "identity": 0
+      },
+      "sequence": 1,
+      "status": "PASS",
+      "wheel_payload_sha256": "32010849a35f278a9f3a3be405722cad00149db270f8a7050a9c96a07efca040",
+      "z3": "4.15.4.0"
+    },
+    {
+      "installation": {
+        "backend_sha256": "220fa2ff7e8a1b3b7a53e591ac94369f064500578415bcc8ded225e5c28d0c07",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+      },
+      "jsonschema": "4.26.0",
+      "observer_report_sha256": "7776c00f75955c501d81b02c336da5c85bea80510ddcd7f6fc693d20ed22ddee",
+      "operator": "hia",
+      "python": "3.12.14",
+      "release_sha256": "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802",
+      "results": {
+        "depth4": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "500cf43598b1011e1822e91e29700d064dd7171dc2402684ed65e290b829d4de",
+              "object_bytes": 1608,
+              "object_sha256": "0a79b592883870c45b629ed47eb33f7efff7d88f0b2be6a809ce7112a5c27057",
+              "shared_bytes": 13840,
+              "shared_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+              "text_bytes": 563,
+              "text_sha256": "fd268b508568d0d078df7ea50fcb8ba48790119326a287782bddcc94cda02faa"
+            },
+            "candidate": {
+              "core_sha256": "3f7255699808117f100005d602e46cea5dba19fe728526c7c1a18552de20e4d9",
+              "object_bytes": 1184,
+              "object_sha256": "b6dd9f0b4689c14861df3657a65511132d38fd34679a2a7d15aba32168fc63bc",
+              "shared_bytes": 13752,
+              "shared_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+              "text_bytes": 319,
+              "text_sha256": "cb15bbf2b9918f436c89e2cf3e33adf76fdcd23d92b94db2d2c1c29e0b3b6f16"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              175
+            ],
+            "divergent": [
+              47
+            ],
+            "input": [
+              178
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "6aba84351b4dd32df386b6f5cade8e0ef137534bc5c37842d10ac8d95a17ed88",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "220fa2ff7e8a1b3b7a53e591ac94369f064500578415bcc8ded225e5c28d0c07",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            32
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "60b10f1e6a4cb66ddedab4cfba68bd095eabea74d2cfd6175d42abf502953def",
+          "outcome": "improved",
+          "owner": {
+            "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+            "image_sha256": "3771c6f4674d24348bf135a631deadd49554cbca755d11d0a052f2585246ad20",
+            "manifest_sha256": "099dc37105e3a98129531eabca739cad7431c4e1f06ae75ea314a8b2b6f2c0ed",
+            "schema": "hepta.hia.machine-encoding-native.v2",
+            "source_sha256": "77e8894d68889a79d1dd97b6e5f6f5b1fe712871bfcc4618dc7f4e8632e88b90"
+          },
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "213ad76600563728b0ec459d874d04735b7ccd886593d555a55047852028a085"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "f9dcb38e76803b87e6ff37b4bfcb6deceaaeda94d0b4ed7a03e59bb772fb5603"
+        },
+        "repeated": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "f6e340d997418848ceb8029b664264453429dd2db7aa56b9410e406d2e041ae6",
+              "object_bytes": 1256,
+              "object_sha256": "6dd7f55fa55aecaa709f6894b748702945c91c4b8ab1ed9ce06d1a9000f3f6c3",
+              "shared_bytes": 13752,
+              "shared_sha256": "09c7ed90d48e94d0432188c3cfc59feb0e0c2ca2899a020b64bdc651deb9dfd2",
+              "text_bytes": 366,
+              "text_sha256": "5132c3380ca6b64ad9dabfe74ed7f96ca95b517671e9386cb36ceb7cf049778d"
+            },
+            "candidate": {
+              "core_sha256": "cc986e74bfe2ccdc736a36c3b3fdf6f2555d3cc27d43838d8aa589a7463b23c6",
+              "object_bytes": 1184,
+              "object_sha256": "f196c51f37ff0708f1f47a96836655265ef9d5b12039aace330e8f037a87c59f",
+              "shared_bytes": 13752,
+              "shared_sha256": "4925f1205ef41bf82e861fca2affb6dfd261da5a6bda4cb89c4c51797c36a4b9",
+              "text_bytes": 319,
+              "text_sha256": "c691ed04a36f4ead1eda83d457689ec6f0e24ee1f0c6fa3bc28ff2d55af5c96b"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              982319872
+            ],
+            "divergent": [
+              982450944
+            ],
+            "input": [
+              982319870
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "6aba84351b4dd32df386b6f5cade8e0ef137534bc5c37842d10ac8d95a17ed88",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "220fa2ff7e8a1b3b7a53e591ac94369f064500578415bcc8ded225e5c28d0c07",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            37
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "01ce01ada48f00b3e6f79298807f08334a20ee67079f4bcaefbe9235bb93abab",
+          "outcome": "unchanged",
+          "owner": {
+            "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+            "image_sha256": "3771c6f4674d24348bf135a631deadd49554cbca755d11d0a052f2585246ad20",
+            "manifest_sha256": "099dc37105e3a98129531eabca739cad7431c4e1f06ae75ea314a8b2b6f2c0ed",
+            "schema": "hepta.hia.machine-encoding-native.v2",
+            "source_sha256": "77e8894d68889a79d1dd97b6e5f6f5b1fe712871bfcc4618dc7f4e8632e88b90"
+          },
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "213ad76600563728b0ec459d874d04735b7ccd886593d555a55047852028a085"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "37514e0c8cede6abcd8e497d35a6f27c83d01fad1d674120e1d62c05b9de11eb"
+        }
+      },
+      "selector_exits": {
+        "ambient": 2,
+        "cli-missing": 2,
+        "identity": 0,
+        "missing-manifest": 2,
+        "missing-path": 2,
+        "missing-pin": 2,
+        "missing-profile": 2,
+        "mixed-producer": 2,
+        "wrong-pin": 2
+      },
+      "sequence": 2,
+      "stale_backend_exit": 2,
+      "status": "PASS",
+      "wheel_payload_sha256": "32010849a35f278a9f3a3be405722cad00149db270f8a7050a9c96a07efca040",
+      "z3": "4.15.4.0"
+    },
+    {
+      "installation": {
+        "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+      },
+      "jsonschema": "4.26.0",
+      "observer_report_sha256": "e76b006eeab8e4bd5e06dae000652866d7fe0ce4f146df5c4b5f08b4fba3d948",
+      "operator": "default",
+      "python": "3.12.14",
+      "release_sha256": "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+      "results": {
+        "depth4": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "500cf43598b1011e1822e91e29700d064dd7171dc2402684ed65e290b829d4de",
+              "object_bytes": 1608,
+              "object_sha256": "0a79b592883870c45b629ed47eb33f7efff7d88f0b2be6a809ce7112a5c27057",
+              "shared_bytes": 13840,
+              "shared_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+              "text_bytes": 563,
+              "text_sha256": "fd268b508568d0d078df7ea50fcb8ba48790119326a287782bddcc94cda02faa"
+            },
+            "candidate": {
+              "core_sha256": "3f7255699808117f100005d602e46cea5dba19fe728526c7c1a18552de20e4d9",
+              "object_bytes": 1184,
+              "object_sha256": "b6dd9f0b4689c14861df3657a65511132d38fd34679a2a7d15aba32168fc63bc",
+              "shared_bytes": 13752,
+              "shared_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+              "text_bytes": 319,
+              "text_sha256": "cb15bbf2b9918f436c89e2cf3e33adf76fdcd23d92b94db2d2c1c29e0b3b6f16"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              175
+            ],
+            "divergent": [
+              47
+            ],
+            "input": [
+              178
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "e25a1963fc08a96f8740ec5766d44488c8f884887b4461e7bc038449003de390",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            32
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "60b10f1e6a4cb66ddedab4cfba68bd095eabea74d2cfd6175d42abf502953def",
+          "outcome": "improved",
+          "owner": null,
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "ed449faa9e06f329a22fcda8ab5e935e1a6db3cecf9b979e417b5d7b49b70d46"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "f9dcb38e76803b87e6ff37b4bfcb6deceaaeda94d0b4ed7a03e59bb772fb5603"
+        },
+        "repeated": {
+          "all_input_relation": "independent_scalar_call_core_equivalence",
+          "audit": {
+            "calls": {
+              "hia_adopt": 4,
+              "hia_artifact": 7,
+              "hia_candidate": 3,
+              "hia_context": 1,
+              "hia_describe": 1,
+              "hia_emit": 4,
+              "hia_evaluate": 8,
+              "hia_read": 2,
+              "hia_verify": 10
+            },
+            "rejections": {
+              "E_HIA_BASELINE": 1,
+              "E_HIA_CLAIM_REQUIRED": 6,
+              "E_HIA_RECEIPT_BINDING": 1
+            }
+          },
+          "builds": {
+            "baseline": {
+              "core_sha256": "f6e340d997418848ceb8029b664264453429dd2db7aa56b9410e406d2e041ae6",
+              "object_bytes": 1256,
+              "object_sha256": "6dd7f55fa55aecaa709f6894b748702945c91c4b8ab1ed9ce06d1a9000f3f6c3",
+              "shared_bytes": 13752,
+              "shared_sha256": "09c7ed90d48e94d0432188c3cfc59feb0e0c2ca2899a020b64bdc651deb9dfd2",
+              "text_bytes": 366,
+              "text_sha256": "5132c3380ca6b64ad9dabfe74ed7f96ca95b517671e9386cb36ceb7cf049778d"
+            },
+            "candidate": {
+              "core_sha256": "cc986e74bfe2ccdc736a36c3b3fdf6f2555d3cc27d43838d8aa589a7463b23c6",
+              "object_bytes": 1184,
+              "object_sha256": "f196c51f37ff0708f1f47a96836655265ef9d5b12039aace330e8f037a87c59f",
+              "shared_bytes": 13752,
+              "shared_sha256": "4925f1205ef41bf82e861fca2affb6dfd261da5a6bda4cb89c4c51797c36a4b9",
+              "text_bytes": 319,
+              "text_sha256": "c691ed04a36f4ead1eda83d457689ec6f0e24ee1f0c6fa3bc28ff2d55af5c96b"
+            }
+          },
+          "counterexample": {
+            "baseline": [
+              982319872
+            ],
+            "divergent": [
+              982450944
+            ],
+            "input": [
+              982319870
+            ]
+          },
+          "counterexample_agrees_on_original_three_examples": true,
+          "distinct_execution_children": 3,
+          "exact_replay_pairs": 4,
+          "execution_queries": 45,
+          "implementation_sha256": "e25a1963fc08a96f8740ec5766d44488c8f884887b4461e7bc038449003de390",
+          "inputs": 256,
+          "installation": {
+            "backend_sha256": "ec859b6cb83c59b8958445bd6ee81209319fa484b212ea03831290ad1d7bcd09",
+            "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+            "worker_sha256": "530a71c10abc8435351b2ec229aaa866f1cbcfb85b38129fb851233ab3ea3f82"
+          },
+          "lease_result": [
+            37
+          ],
+          "loaded_checks": 6,
+          "oracle_output_sha256": "01ce01ada48f00b3e6f79298807f08334a20ee67079f4bcaefbe9235bb93abab",
+          "outcome": "unchanged",
+          "owner": null,
+          "profile": {
+            "id": "hia-checked-release-v1",
+            "sha256": "ed449faa9e06f329a22fcda8ab5e935e1a6db3cecf9b979e417b5d7b49b70d46"
+          },
+          "proof": [
+            "sat",
+            "unsat",
+            "unsat"
+          ],
+          "refutation": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "rejections": {
+            "adopt_with_reflexivity": "E_HIA_CLAIM_REQUIRED",
+            "adopt_without_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "foreign_receipt": "E_HIA_RECEIPT_BINDING",
+            "omitted_equivalence": "E_HIA_CLAIM_REQUIRED",
+            "omitted_native": "E_HIA_CLAIM_REQUIRED",
+            "reflexive_substitution": "E_HIA_CLAIM_REQUIRED",
+            "refuted": "E_HIA_CLAIM_REQUIRED",
+            "released_lease": "E_HIA_LEASE",
+            "wrong_baseline": "E_HIA_BASELINE"
+          },
+          "worker_calls": 40,
+          "workload_sha256": "37514e0c8cede6abcd8e497d35a6f27c83d01fad1d674120e1d62c05b9de11eb"
+        }
+      },
+      "selector_exits": {
+        "identity": 0
+      },
+      "sequence": 3,
+      "stale_backend_exit": 2,
+      "status": "PASS",
+      "wheel_payload_sha256": "32010849a35f278a9f3a3be405722cad00149db270f8a7050a9c96a07efca040",
+      "z3": "4.15.4.0"
+    }
+  ],
+  "private_release_root": true,
+  "production_activated": false,
+  "release_ids": [
+    "49261d1dad523c4a861dfe496bcfb9ddd41bb7d00ee6d6aa92f1951536783df3",
+    "1c3046859cd5f3668d928f9f50d350bb47f94dac3473b0a75c0f862e3bf24802"
+  ],
+  "runtime_mcp_qualified": false,
+  "status": "PASS",
+  "totals": {
+    "distinct_execution_children": 18,
+    "execution_queries": 270,
+    "loaded_checks": 36,
+    "publication_refusals": 13,
+    "worker_calls": 240,
+    "worker_rejections": 48
+  }
+}

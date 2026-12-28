@@ -255,14 +255,20 @@ class ReleaseSelectionKernelTests(unittest.TestCase):
             cls.temporary=tempfile.TemporaryDirectory(prefix='hia-selection-kernel-')
             cls.folder=Path(cls.temporary.name)
         cold_path=os.environ.get('HEPTA_HIA_RELEASE_SELECTION_COLD_REPORT')
+        builder=os.environ.get('HEPTA_HIA_RELEASE_SELECTION_SOURCE_BUILDER_MANIFEST')
+        pin=os.environ.get('HEPTA_HIA_RELEASE_SELECTION_SOURCE_BUILDER_SHA256')
+        if (builder is None)!=(pin is None) or (builder is not None and not cold_path):
+            raise AssertionError('source builder requires both pins and a full cold report')
         if cold_path:
             from tools.build_hia_release_selection import build
             from tools.build_hia_release_install import build as build_install
             outer=json.loads(Path(cold_path).read_bytes())
             inner=json.loads(Path(outer['nested_report']).read_bytes())
             compiler=Path(inner['generations'][-1]['produced_image'])
-            cls.app=build(cls.folder/'selection',compiler,Path(cold_path))
-            cls.installer=build_install(cls.folder/'installer',compiler,Path(cold_path))
+            options=dict(source_builder_manifest=builder,source_builder_manifest_sha256=pin)
+            cls.app=build(cls.folder/'selection',compiler,Path(cold_path),**options)
+            cls.installer=build_install(cls.folder/'installer',compiler,Path(cold_path),
+                                        native_pack=builder is not None,**options)
         else:
             assert observe(packet('status','/tmp'),fields(p0=0))[0] == 98
             vm_pack()

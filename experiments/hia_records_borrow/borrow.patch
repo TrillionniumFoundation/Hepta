@@ -1,0 +1,93 @@
+diff --git a/tools/generate_hia_selfhost.py b/tools/generate_hia_selfhost.py
+index b056976..7692b70 100644
+--- a/tools/generate_hia_selfhost.py
++++ b/tools/generate_hia_selfhost.py
+@@ -392,9 +392,19 @@ def edge(s:readbuf, o:mutbuf, w:mutbuf, arm:u64) -> u64:
+             t = variable(w, v)
+             if t != get(w, bb + 40 + i * 16):
+                 fail(w, 20)
+-            copy_argument(o, w, v, i, t)
++            # SSA IDs are unique across blocks. Retain parallel copies on a self edge.
++            if bid == get(w, 88):
++                copy_argument(o, w, v, i, t)
++            else:
++                if formal_slot(w, v) == 0:
++                    target = get(w, bb + 32 + i * 16)
++                    load_var(o, w, 0, v, 0)
++                    store_var(o, w, target, 0)
++                    if t >= 6 and t <= 9:
++                        load_var(o, w, 0, v, 1)
++                        store_var(o, w, target, 1)
+             i = i + 1
+-        i = 0
++        i = choose(bid == get(w, 88),0,n)
+         while i < n:
+             v = get(w, bb + 32 + i * 16)
+             t = get(w, bb + 40 + i * 16)
+@@ -907,10 +917,11 @@ def copy_argument(o:mutbuf, w:mutbuf, v:u64, i:u64, t:u64) -> u64:
+     return 0
+
+ def load_var(o:mutbuf, w:mutbuf, reg:u64, v:u64, word:u64) -> u64:
+-    if reg == 0 and v < 2048 and word < 2:
++    if reg < 8 and v < 2048 and word < 2:
+         if get(w, RAX_VALUE) == v * 2 + word + 1 and get(w, RAX_POSITION) == get(w, 56):
+-            # The preceding MOV to this SSA slot left RAX unchanged. Exact
+-            # emission-position equality excludes intervening clobbers.
++            # Exact prior store leaves RAX live. MOV preserves flags.
++            if reg != 0:
++                emit_bytes(o, w, 0xc08948 + reg * 65536, 3)
+             return 0
+     if word == 0 and v < 2048:
+         if byte(w, LITERAL_FLAGS + v) == 1:
+@@ -919,8 +930,18 @@ def load_var(o:mutbuf, w:mutbuf, reg:u64, v:u64, word:u64) -> u64:
+             emit_bytes(o, w, 0xb848 + reg * 256, 2)
+             emit8(o, w, get(w, LITERAL_VALUES + v * 8))
+             return 0
++    slot = formal_slot(w, v)
++    v = choose(slot != 0,slot - 1,v)
+     return mem(o, w, 139, reg, 5, 0 - 32 - v * 16 + word * 8)
+
++def formal_slot(w:mutbuf, v:u64) -> u64:
++    # Only a root external descriptor can share its function parameter slot.
++    # The verifier requires identical origin and parent on every incoming edge.
++    if v < 2048:
++        if get(w, CAPBASE + v * 24 + 8) == 0:
++            return byte(w, ORIGINBASE + v)
++    return 0
++
+ def store_var(o:mutbuf, w:mutbuf, v:u64, word:u64) -> u64:
+     mem(o, w, 137, 0, 5, 0 - 32 - v * 16 + word * 8)
+     put(w, RAX_VALUE, v * 2 + word + 1)
+diff --git a/tools/hia_selfhost_word_memory.py b/tools/hia_selfhost_word_memory.py
+index 7164e09..77947e2 100644
+--- a/tools/hia_selfhost_word_memory.py
++++ b/tools/hia_selfhost_word_memory.py
+@@ -36,23 +36,22 @@ def word_memory(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64,
+     else:
+         # Original byte access: cmp rcx,rdx; jb +2; ud2.
+         emit_bytes(o, w, 0x0b0f0272d13948, 7)
++    # The effective address [RAX+RCX] is used only after the guards.
+     load_var(o, w, 0, a, 0)
+-    # The base+offset calculation occurs only after both guards.
+-    emit_bytes(o, w, 0xc80148, 3)
+     if is_load:
+         if word:
+-            emit_bytes(o, w, 0x008b48, 3)
++            emit_bytes(o, w, 0x08048b48, 4)
+             if op == @buffer.load.u64.be@:
+                 emit_bytes(o, w, 0xc80f48, 3)
+         else:
+-            emit_bytes(o, w, 0x00b60f, 3)
++            emit_bytes(o, w, 0x0804b60f, 4)
+     else:
+         load_var(o, w, 2, get(w, ARGS + 16), 0)
+         if word:
+             if op == @buffer.store.u64.be@:
+                 emit_bytes(o, w, 0xca0f48, 3)
+-            emit_bytes(o, w, 0x108948, 3)
++            emit_bytes(o, w, 0x08148948, 4)
+         else:
+-            emit_bytes(o, w, 0x1088, 2)
++            emit_bytes(o, w, 0x081488, 3)
+     return 0
+ '''

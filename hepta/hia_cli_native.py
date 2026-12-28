@@ -45,6 +45,7 @@ ERROR_MAGIC = int.from_bytes(b"HCLIERR4", "little")
 OBSERVE_MAGIC = int.from_bytes(b"HCLIOBS4", "little")
 HIGH = 1 << 63
 NAMESPACE_FIELD_COUNT = CLI_PROFILE["namespace_field_count"]
+FORMAT_STATE_BASE = CLI_PROFILE["formatter_state_base"]
 DOMAIN_ERRORS = (OSError, ValueError, UnicodeError, subprocess.SubprocessError)
 
 
@@ -177,7 +178,7 @@ class NativeCli:
                                      workspace, len(workspace))
         if code not in (0, 3):
             raise RuntimeError("native CLI formatter protocol or profile refused")
-        count, split = struct.unpack_from("<2Q", workspace, 1024)
+        count, split = struct.unpack_from("<2Q", workspace, FORMAT_STATE_BASE)
         if count > len(output) // 4 or split > count:
             raise RuntimeError("invalid native CLI formatter output extent")
         return code, ctypes.string_at(output, count * 4), split
@@ -186,7 +187,7 @@ class NativeCli:
         workspace = ctypes.create_string_buffer(131072)
         struct.pack_into("<Q", workspace, 0, OBSERVE_MAGIC)
         code, text, split = self._format_call(raw, workspace)
-        request = _q(workspace, 1064)
+        request = _q(workspace, FORMAT_STATE_BASE + 40)
         if code != 3 or text or split or request not in (0, 1):
             raise RuntimeError("invalid native CLI environment observation request")
         return request
@@ -211,7 +212,7 @@ class NativeCli:
 
     def format_result(self, session):
         workspace = ctypes.create_string_buffer(131072 + session.argc * 24)
-        ctypes.memmove(workspace, session.workspace, 1024)
+        ctypes.memmove(workspace, session.workspace, FORMAT_STATE_BASE)
         extras = _q(session.workspace, 80)
         if extras > session.argc:
             raise RuntimeError("invalid native CLI extra-argument extent")
@@ -428,7 +429,8 @@ class CliSession:
             from .hia_core_api import build_core
             arguments = value(b)
             result = build_core(value(a), arguments.output, backend="native",
-                kind=arguments.kind, linker="cc", target=arguments.target)
+                kind=arguments.kind, linker="cc", target=arguments.target,
+                encoding_manifest=arguments.encoding_manifest, encoding_manifest_sha256=arguments.encoding_manifest_sha256)
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
@@ -544,7 +546,9 @@ class CliSession:
                     kind=arguments.kind, target=arguments.target,
                     linker="cc" if arguments.backend == "native" else None,
                     manifest=arguments.selfhost_manifest,
-                    manifest_sha256=arguments.selfhost_manifest_sha256)
+                    manifest_sha256=arguments.selfhost_manifest_sha256,
+                    encoding_manifest=arguments.encoding_manifest,
+                    encoding_manifest_sha256=arguments.encoding_manifest_sha256)
             from .hia_program_tools import (
                 read_bounded, decode_json, inspect_program, apply_program_patch, publish_program,
             )

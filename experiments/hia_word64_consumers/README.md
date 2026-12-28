@@ -2,8 +2,8 @@
 
 This explicit profile retains the complete source and every original function,
 SCC, CFG, operation, parameter, return, effect and resource-origin check. It
-extends the complete recursive/bool **object owner** to accept v9 word loads
-and stores. The actual final G3 graph, frontend and linker remain unchanged.
+extends the complete recursive/bool **object owner** with v9 word access,
+unsigned comparisons and two precise borrowed effect signatures. The actual final G3 graph, frontend and linker remain unchanged.
 The existing frontend already transports v9 Core and renders its operations.
 
 The new object is itself a complete HIA v8 program, compiled by the unchanged
@@ -13,17 +13,45 @@ The new consumer cannot accept a caller-supplied executable or metadata-only
 claim of a successful object build. The original complete 160-call G0–G3
 lineage and source custody are retained and rechecked.
 
+
+The explicit development consumer selects `object_precise_word64.hepta`.
+The installed M0 to M3 producer keeps its previous `object_recursive_bool_word64.hepta`
+and its original source and image identities. The author regenerates both
+complete sources and both metadata documents. The 18-file development
+inventory binds all four. Selection does not transfer a cold, installed or
+behavior qualification between them.
+
 ## Exact change
 
-The original 88 object functions retain their identities. Four functions change:
-`compile` reads a v8/v9 header into unused bytes in the existing 1 MiB workspace;
-`module_instruction` admits the two word-load spellings;
+The original 88 object functions retain their identities. Seven functions
+change. `compile` reads the v8/v9 header into unused bytes in the existing
+1 MiB workspace and enforces the original full import effect mask for v8.
+`module_instruction` admits the two word-load spellings.
 `module_value_operation` checks the existing resource origin, usize offset,
-u64 result and read/trap effects; and `borrowed_store_instruction` checks the
-existing mutable origin, usize offset, u64 value and write/trap effects. One
-compiler helper emits the four word operations. All other complete functions,
-including recursive calls, slot staging, normalization, frame probes,
-relocations and duplicate-alias checks, reproduce exactly.
+u64 result and read/trap effects. `borrowed_store_instruction` checks the
+existing mutable origin, usize offset, u64 value and write/trap effects.
+
+The v9 comparison path in `module_value_operation` accepts matching usize,
+u8 and u32 operands with a bool result. It emits an unsigned comparison at
+the operand width, followed by the original SETcc and zero extension. The
+original u64 and bool rules remain in force, including equality-only bool
+comparisons. Mixed operand widths and borrowed comparisons are rejected.
+
+`module_frame`, `module_function` and `borrowed_signature` admit the following
+two additional v9 signatures for internal definitions and imports.
+
+| Parameters | Result | Exact effects |
+| --- | --- | --- |
+| readbuf, usize | u64 | read, trap |
+| mutbuf, u64 | u64 | write, trap |
+
+The original read/write/trap mask remains valid. The public wrapper still
+requires that full mask. Each operation and callee must fit its caller's
+declared effects. Resource origins and parameter types remain exact at
+calls and block edges, including edges where one buffer stops being used.
+One compiler helper emits the four word operations. All other complete
+functions, including frame probes, normalization, relocation, effect
+requirements and duplicate-alias checks, reproduce exactly.
 
 Word access emits `offset <= extent`, followed by `8 <= extent - offset`.
 Only after both guards may it form the address and read or write one unaligned
@@ -96,7 +124,7 @@ python3.14 -I -B experiments/hia_word64_consumers/run_word64_consumer.py \
   --generations-report-sha256 GENERATIONS_REPORT_SHA256 \
   --object /absolute/new-word64-object \
   --object-report-sha256 WORD64_OBJECT_REPORT_SHA256 \
-  --source /absolute/driver-tree/experiments/hia_word64_consumers/word64_sources/object_recursive_bool_word64.hepta \
+  --source /absolute/driver-tree/experiments/hia_word64_consumers/word64_sources/object_precise_word64.hepta \
   --source-sha256 COMPLETE_WORD64_OBJECT_SOURCE_SHA256 \
   --namespace word64_object --parts 4 \
   --output /absolute/new-word64-selfhost
@@ -154,3 +182,4 @@ or a complete HIA product. Native exact-byte, full-width-offset, short-buffer,
 no-partial-store, readonly/type/alias refusal, recursion/bool regression and
 complete service-family execution gates remain required before those claims
 or ordinary selection change.
+.

@@ -779,14 +779,15 @@ def validate_block_layout_plan(program, machine_plan):
         _reject(str(exc).split(": ", 1)[-1], "E_HIA_MACHINE_PLAN")
 
 
-def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=()):
+def emit_program_machine(program, *, target=TARGET, machine_plan=None, foreign_buffer_exports=(),
+                         scan_simd=None):
     """Pin the selected HIA machine byte/state/instruction owners for one emit."""
     return _emit_program_machine_scoped(program, target=target, machine_plan=machine_plan,
-                                        foreign_buffer_exports=foreign_buffer_exports)
+                                        foreign_buffer_exports=foreign_buffer_exports, scan_simd=scan_simd)
 
 
 def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
-                                 foreign_buffer_exports=(), source_capture=None):
+                                 foreign_buffer_exports=(), source_capture=None, scan_simd=None):
     if target != TARGET:
         _reject("direct machine backend supports only x86_64 Linux", "E_HIA_PROGRAM_TARGET")
     from .hia_machine_x64 import native_encoding_scope
@@ -797,6 +798,9 @@ def _emit_program_machine_scoped(program, *, target=TARGET, machine_plan=None,
     from . import hia_machine_elf as elf
     from .hia_machine_object_selection import native_machine_object_scope
     with native_encoding_scope(), native_core_lowering_scope(globals()), native_core_emitter_scope(globals()), native_byte_wrapper_scope(vars(byte_abi)), native_machine_object_scope(vars(elf)):
+        if scan_simd is not None:
+            from .hia_scan_simd import emit_checked
+            return emit_checked(program, foreign_buffer_exports, scan_simd, machine_plan)
         return _emit_program_machine_with_encoding(
             program, target=target, machine_plan=machine_plan,
             foreign_buffer_exports=foreign_buffer_exports, _source_capture=source_capture)
@@ -965,7 +969,7 @@ def _host():
 
 
 def compile_program_machine(image, *, program, output, kind="shared", linker="cc", command_log=None,
-                            machine_plan=None, parent_death_guard=False, timeout_seconds=None):
+                            machine_plan=None, parent_death_guard=False, timeout_seconds=None, scan_simd=None):
     """Publish a rederived object, or link and inspect a native shared library."""
     if command_log is not None and type(command_log) is not list:
         _reject("command log must be a plain list", "E_HIA_COMMAND_LOG")
@@ -984,9 +988,11 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
         # inspection and publication must honor the same caller deadline.
         if deadline is not None:
             remaining(3600)
+    if scan_simd is not None and type(image) is not HIAProgramMachine:
+        _reject("exact machine image required", "E_HIA_PROGRAM_ORIGIN")
     if not isinstance(image, HIAProgramMachine) or image != emit_program_machine(
             program, target=image.target, machine_plan=machine_plan,
-            foreign_buffer_exports=image.foreign_buffer_exports):
+            foreign_buffer_exports=image.foreign_buffer_exports, scan_simd=scan_simd):
         _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
     check_deadline()
     if kind not in {"object", "shared"}:
@@ -1022,6 +1028,8 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                     {"x86_64-linux-gnu", "x86_64-pc-linux-gnu", "x86_64-unknown-linux-gnu"}):
                 _reject("linker driver must target x86_64 GNU/Linux")
             default_target = triple.stdout.strip()
+        if scan_simd is not None and linker_mode != "gnu-ld":
+            _reject("scan SIMD linkage requires explicit GNU ld", "E_HIA_SCAN_SIMD")
         toolchain = {"path": str(tool), "sha256": tool_digest,
                      "version": version.stdout.splitlines()[0] if version.stdout else "",
                      "default_target": default_target, "mode": linker_mode,
@@ -1038,7 +1046,7 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
             flags = (["-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack", "-z", "relro", "-z", "now", "--build-id=none", "--hash-style=both"]
                      if linker_mode == "gnu-ld" else
                      ["-shared", "-Wl,-z,defs", "-Wl,-z,noexecstack", "-Wl,-z,relro", "-Wl,-z,now", "-Wl,--build-id=none", "-Wl,--hash-style=both"])
-            libraries = ["-lc"] if linker_mode == "gnu-ld" else []
+            libraries = ["-lc"] if linker_mode == "gnu-ld" and scan_simd is None else []
             result = _run_logged([str(tool), *flags, str(obj), *libraries, "-o", str(artifact)],
                                  command_log=command_log, parent_death_guard=parent_death_guard,
                                  timeout=remaining(60), stdout_limit=65536, stderr_limit=1048576)
@@ -1046,8 +1054,16 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                 _reject("linker rejected generated machine object: " + result.stderr[:3000])
         data = _read_artifact(artifact)
         inventory = inspect_owned_shared_elf(data, image.exports) if kind == "shared" else _inspect_object(data, image.exports)
+        scan_fields = {}
+        if scan_simd is not None:
+            from .hia_scan_simd import inspect_image, implementation_hash
+            scan_fields["scan_simd"] = inspect_image(data, image, program, scan_simd, kind)
+
         def recheck():
-            if _implementation_hash() != image.implementation_sha256 or (tool is not None and digest_executable(tool) != tool_digest):
+            identity = _implementation_hash()
+            if scan_simd is not None:
+                identity = implementation_hash(identity, scan_simd)
+            if identity != image.implementation_sha256 or (tool is not None and digest_executable(tool) != tool_digest):
                 _reject("implementation or linker driver changed during build", "E_HIA_PROGRAM_STALE")
         recheck()
         check_deadline()
@@ -1058,10 +1074,12 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
         except BaseException:
             withdraw_own_link(artifact, destination)
             raise
-    return {"schema": "hepta.hia.program.direct-native.v1", "ok": True,
+    return {"schema": "hepta.hia.program.direct-native.v1", "ok": True, **scan_fields,
             "status": "native_emitted_not_executed", "profile": image.profile,
             "target": image.target, "kind": kind, "output": str(destination),
-            "supported_core_schemas": sorted(CORE_SCHEMAS), "supported_opcodes": sorted(SUPPORTED_OPCODES),
+            "supported_core_schemas": sorted(CORE_SCHEMAS) if scan_simd is None else ["hepta.hia.program.v9"],
+            "supported_opcodes": sorted(SUPPORTED_OPCODES) if scan_simd is None else sorted({
+                op["op"] for fn in program.as_dict()["functions"] for b in fn["blocks"] for op in b["ops"]}),
             "input_sha256": image.input_sha256, "core_sha256": image.core_sha256,
             "implementation_sha256": image.implementation_sha256,
             "machine_text_sha256": sha256(image.text_bytes).hexdigest(), "object_sha256": image.sha256,
@@ -1083,7 +1101,9 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
                 "linker, loader, libc and host hardware are trusted; native execution has no VM step/heap/call quotas"] +
                 (["foreign caller supplies live, correctly sized allocations for the synchronous call",
                   "mutable foreign ranges are exclusive and read-only ranges are not concurrently mutated",
-                  "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []),
+                  "numeric guards do not prove allocation provenance or pointer liveness"] if image.foreign_buffer_exports else []) +
+                (["all CPUs available to the caller retain the verified scan ISA for the lifetime of use"]
+                 if scan_simd is not None else []),
             "claims": {"standalone_core_reverified": True, "direct_machine_code": True,
                 "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
                 "source_ast_required": False, "rust_reference_required": False,
@@ -1095,7 +1115,7 @@ def compile_program_machine(image, *, program, output, kind="shared", linker="cc
 
 def build_program_machine(document, output, *, kind="shared", linker="cc", target=TARGET,
                           command_log=None, bounded_resource_limits=None, foreign_buffer_exports=(),
-                          machine_plan=None):
+                          machine_plan=None, scan_simd=None):
     """Build direct bytes with the same explicit checked plan at publication."""
     from .hia_program import verify_program
     program = verify_program(document)
@@ -1104,9 +1124,10 @@ def build_program_machine(document, output, *, kind="shared", linker="cc", targe
         from .hia_static_budget import qualify_bounded_resources
         budget = qualify_bounded_resources(program, limits=bounded_resource_limits)
     image = emit_program_machine(program, target=target, machine_plan=machine_plan,
-                                 foreign_buffer_exports=foreign_buffer_exports)
+                                 foreign_buffer_exports=foreign_buffer_exports, scan_simd=scan_simd)
     result = compile_program_machine(image, program=program, output=output, kind=kind,
-                                     linker=linker, command_log=command_log, machine_plan=machine_plan)
+                                     linker=linker, command_log=command_log, machine_plan=machine_plan,
+                                     scan_simd=scan_simd)
     if budget is not None:
         result["bounded_resources"] = budget
     return result

@@ -3,12 +3,26 @@
 This selection grants no loading authority. Each disposable execution child
 must independently discharge the original model and observe its complete RX.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from contextvars import ContextVar
 import os
 
 PROFILE = "scalar-call-loaded-execution-v1"
 _SELECTED = ContextVar("hia_operator_scalar_call_execution", default=None)
+_ENCODING = ContextVar("hia_checked_scalar_encoding", default=None)
+
+
+def checked_encoding_identity():
+    from .hia_machine_x64 import _selected_owner
+    selection = _ENCODING.get()
+    if selection is None:
+        if _selected_owner() is not None:
+            raise ValueError("checked scalar encoding requires a pinned selection")
+        return None
+    selection.check()
+    if _selected_owner() is not selection.owner:
+        raise ValueError("checked scalar encoder selection changed")
+    return dict(selection.identity)
 
 
 def require_reference_selection():
@@ -34,17 +48,25 @@ def selected_scalar_call_execution():
 
 def backend_identity(worker_sha256, implementation_sha256):
     from .hia_agent_store import digest
-    return digest({"profile": PROFILE, "worker_sha256": worker_sha256,
-                   "direct_implementation_sha256": implementation_sha256})
+    identity = {"profile": PROFILE, "worker_sha256": worker_sha256,
+                "direct_implementation_sha256": implementation_sha256}
+    encoding = checked_encoding_identity()
+    if encoding is not None:
+        identity["machine_encoding"] = encoding
+    return digest(identity)
 
 
 @contextmanager
-def scalar_call_execution_scope(profile):
+def scalar_call_execution_scope(profile, *, encoding_manifest=None, encoding_manifest_sha256=None):
     if profile != PROFILE or _SELECTED.get() is not None:
         raise ValueError("one explicit scalar-call execution selection is required")
     require_reference_selection()
-    token = _SELECTED.set(profile)
-    try:
+    with ExitStack() as scope:
+        if encoding_manifest is not None or encoding_manifest_sha256 is not None:
+            from .hia_machine_encoding_native import CheckedMachineEncoding
+            from .hia_machine_x64 import _checked_encoding_scope
+            selection = CheckedMachineEncoding(encoding_manifest, encoding_manifest_sha256)
+            scope.enter_context(_checked_encoding_scope(selection.owner))
+            scope.callback(_ENCODING.reset, _ENCODING.set(selection))
+        scope.callback(_SELECTED.reset, _SELECTED.set(profile))
         yield profile
-    finally:
-        _SELECTED.reset(token)

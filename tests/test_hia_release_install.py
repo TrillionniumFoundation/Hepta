@@ -312,6 +312,10 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
         if (selected is None) != (selected_sha is None) or (selected is not None and not cold_path):
             raise AssertionError("native source-builder selection requires both pins and the original cold report")
         cls.source_builder, cls.source_builder_sha = selected, selected_sha
+        choice = os.environ.get('HEPTA_HIA_RELEASE_INSTALL_NATIVE_PACK')
+        if choice is not None and (choice != '1' or selected is None):
+            raise AssertionError('native pack requires a pinned source builder and exactly 1')
+        cls.native_pack = choice == '1'
         if cold_path:
             from tools.build_hia_release_install import build
             outer = json.loads(Path(cold_path).read_bytes())
@@ -324,7 +328,8 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
                            side_effect=AssertionError("Python compiler child fallback entered")):
                     cls.app = build(cls.folder/'build', cls.compiler, Path(cold_path),
                                     source_builder_manifest=selected,
-                                    source_builder_manifest_sha256=selected_sha)
+                                    source_builder_manifest_sha256=selected_sha,
+                                    native_pack=cls.native_pack)
         else:
             # Real independent VM execution precedes B0. This is development
             # evidence, never a replacement for a completed matching cold run.
@@ -407,14 +412,18 @@ class ReleaseInstallerKernelTests(unittest.TestCase):
                              (ordinary.parent / name).read_bytes(), name)
         current = json.loads((self.app.parent / 'build.json').read_bytes())
         reference = json.loads((ordinary.parent / 'build.json').read_bytes())
-        self.assertEqual(current['schema'], 'hepta.hia.release-install-build.v2')
+        self.assertEqual(current['schema'], 'hepta.hia.release-install-build.v3' if self.native_pack
+                         else 'hepta.hia.release-install-build.v2')
         self.assertEqual(reference['schema'], 'hepta.hia.release-install-build.v1')
         self.assertEqual(current['source_manifest'], reference['source_manifest'])
         self.assertEqual(current['source_sha256'], reference['source_sha256'])
         self.assertEqual(current['image_sha256'], reference['image_sha256'])
         self.assertEqual(current['executable_sha256'], reference['executable_sha256'])
         self.assertEqual(current['python_compiler_children_started'], 0)
-        self.assertIs(current['host_pack_child_retained'], True)
+        self.assertIs(current['host_pack_child_retained'], not self.native_pack)
+        if self.native_pack:
+            self.assertEqual(current['pack_receipt']['schema'], 'hepta.hia.release-native-pack.v1')
+            self.assertEqual(current['pack_receipt']['executable_sha256'], current['executable_sha256'])
         self.assertIs(current['whole_native_delivery_qualified'], False)
         batch = json.loads((self.app.parent / 'native-source-builder/receipt.json').read_bytes())
         self.assertEqual(batch['status'], 'COMPILED_THREE_ORIGINAL_RELEASE_SOURCES')

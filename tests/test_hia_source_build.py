@@ -257,12 +257,17 @@ class SourceBuilderNativeTests(unittest.TestCase):
         cold = os.environ.get('HEPTA_HIA_SOURCE_BUILD_COLD_REPORT')
         development = os.environ.get('HEPTA_HIA_SOURCE_BUILD_DEVELOPMENT_MANIFEST')
         cls.generations = []
+        if not cold and any(key in os.environ for key in (
+                'HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER', 'HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER_SHA256')):
+            raise ValueError('native compiler bootstrap requires the full matching cold report')
         if cold:
             from tools.build_hia_source_build import build
             outer = json.loads(Path(cold).read_bytes())
             nested = json.loads(Path(outer['nested_report']).read_bytes())
             cls.compiler = Path(nested['generations'][-1]['produced_image'])
-            cls.app = build(cls.folder / 'cold-build', cls.compiler, Path(cold))
+            cls.app = build(cls.folder / 'cold-build', cls.compiler, Path(cold),
+                            native_compiler=os.environ.get('HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER'),
+                            native_compiler_sha256=os.environ.get('HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER_SHA256'))
             cls.policy_image = (cls.app.parent / 'policy.image.bin').read_bytes()
             cls.packer_image = (cls.app.parent / 'packer.image.bin').read_bytes()
             cls.generations = list(outer['generation_sha256'])

@@ -205,7 +205,8 @@ def native_optimization_cli_profile():
         "format_schema": "hepta.hia.cli-format-native.v2",
         "action": "verify-optimization", "action_number": 16,
         "appended_namespace_fields": ["candidate", "profile", "policy"],
-        "namespace_field_count": 23, "semantic_effect": 45,
+        "build_encoding_namespace_fields": ["encoding_manifest", "encoding_manifest_sha256"],
+        "namespace_field_count": 25, "formatter_state_base": 1280, "semantic_effect": 45,
         "profiles": [SCALAR_CFG_PROFILE, RESOURCE_V89_PROFILE],
         "description": "Check one explicit whole-Core structural relation; no execution or backend-refinement authority.",
         "argument_help": {

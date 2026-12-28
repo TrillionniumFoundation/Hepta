@@ -27,12 +27,35 @@ from tools.qualify_hia_selfhost_cli import inspect_executable
 SOURCE = ROOT/'examples/hia_bootstrap/core_json_cli_packer.hepta'
 
 
+def build_record(output_profile, inspection, compiler_raw, frontend_raw, frontend_source, packer_source,
+                 packer_raw, cold_raw, frame, compile_receipt, result):
+    return {'schema':'hepta.hia.core-json-cli-build.v1', 'status':'NATIVE_JSON_CLI_BUILT',
+        'output_profile':output_profile, 'executable':inspection,
+        'compiler_sha256':sha256(compiler_raw).hexdigest(),
+        'frontend_sha256':sha256(frontend_raw).hexdigest(),
+        'frontend_source_sha256':sha256(frontend_source).hexdigest(),
+        'packer_source_sha256':sha256(packer_source).hexdigest(),
+        'packer_sha256':sha256(packer_raw).hexdigest(),
+        'cold_report_sha256':sha256(cold_raw).hexdigest(),
+        'frame_sha256':sha256(frame).hexdigest(),
+        'native_compile_receipt':compile_receipt, 'native_pack_receipt':result,
+        'runtime_Python_or_host_payload_parser_required':False,
+        'host_filesystem_build_and_evidence_driver':True,
+        'production_activated':False, 'whole_production_cli_replaced':False,
+        'whole_stack_rewritten_in_hia':False}
+
+
 def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='flat',
-          keyword_qualification: Path | None = None) -> Path:
+          keyword_qualification: Path | None = None, source_builder_manifest=None,
+          source_builder_manifest_sha256=None) -> Path:
     if type(output_profile) is not str or output_profile not in ('flat','elf','exec'):
         raise ValueError('unknown native JSON CLI output profile')
     if keyword_qualification is not None and output_profile != 'elf':
         raise ValueError('keyword compiler selection requires the explicit elf output profile')
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
+    if source_builder_manifest is not None and keyword_qualification is not None:
+        raise ValueError('keyword compiler and source-builder selections are mutually exclusive')
     compiler_raw, cold_raw, packer_source = compiler.read_bytes(), cold_report.read_bytes(), SOURCE.read_bytes()
     frontend_source = (ROOT/'examples/hia_bootstrap/core_json_frontend.hepta').read_bytes()
     keyword = None
@@ -45,6 +68,12 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     if (admitted_sources.get(SOURCE.relative_to(ROOT).as_posix()) != sha256(packer_source).hexdigest()
             or admitted_sources.get('examples/hia_bootstrap/core_json_frontend.hepta') != sha256(frontend_source).hexdigest()):
         raise ValueError('native JSON CLI source differs from admitted cold source')
+    if source_builder_manifest is not None:
+        from tools.hia_core_json_native_build import CoreJsonBuild
+        native = CoreJsonBuild(output_profile, source_builder_manifest, source_builder_manifest_sha256,
+                               compiler_raw, cold_raw, admitted_sources)
+        return native.build(output, compiler, cold_report, packer_source, frontend_source,
+                            build_frontend, build_record)
     output.mkdir(mode=0o700)
     frontend_options = {} if keyword is None else {'keyword_qualification': keyword_qualification}
     frontend_manifest = build_frontend(output/'frontend', compiler, cold_report,
@@ -99,20 +128,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, output_profile='fl
     executable = output/'hia-core-json'
     executable.write_bytes(executable_bytes)
     executable.chmod(0o700)
-    report = {'schema':'hepta.hia.core-json-cli-build.v1', 'status':'NATIVE_JSON_CLI_BUILT',
-        'output_profile':output_profile, 'executable':inspection,
-        'compiler_sha256':sha256(compiler_raw).hexdigest(),
-        'frontend_sha256':sha256(frontend_raw).hexdigest(),
-        'frontend_source_sha256':sha256(frontend_source).hexdigest(),
-        'packer_source_sha256':sha256(packer_source).hexdigest(),
-        'packer_sha256':sha256(packer_raw).hexdigest(),
-        'cold_report_sha256':sha256(cold_raw).hexdigest(),
-        'frame_sha256':sha256(frame).hexdigest(),
-        'native_compile_receipt':compile_receipt, 'native_pack_receipt':result,
-        'runtime_Python_or_host_payload_parser_required':False,
-        'host_filesystem_build_and_evidence_driver':True,
-        'production_activated':False, 'whole_production_cli_replaced':False,
-        'whole_stack_rewritten_in_hia':False}
+    report = build_record(output_profile, inspection, compiler_raw, frontend_raw, frontend_source,
+                          packer_source, packer_raw, cold_raw, frame, compile_receipt, result)
     if keyword is not None:
         from tools.hia_keyword_compiler_admission import FAMILY
         report.update(compiler_family=FAMILY, keyword_bundle=keyword.provenance())
@@ -144,9 +161,16 @@ def main():
     parser.add_argument('--keyword-qualification', type=Path,
                         help='explicit completed matching-source keyword bundle qualification')
     parser.add_argument('--output-profile', choices=('flat','elf','exec'), default='flat')
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('native source-builder manifest and SHA256 must be selected together')
+    if args.source_builder_manifest is not None and args.keyword_qualification is not None:
+        parser.error('keyword compiler and source-builder selections are mutually exclusive')
     print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
-                output_profile=args.output_profile,
+                output_profile=args.output_profile, source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256,
                 keyword_qualification=args.keyword_qualification.resolve() if args.keyword_qualification else None))
 
 

@@ -25,6 +25,31 @@ def canonical(value):
     return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
 
 
+def forward_source(blocks):
+    """Keep the original read-only buffer on every borrowed CFG edge."""
+    by_id = {block["id"]: block for block in blocks}
+    pending = {"bad_command", *(f"select{i}" for i in range(4)), *(f"operation{i}" for i in range(4))}
+    require(len(by_id) == len(blocks) and pending <= by_id.keys(), "fixed command blocks required")
+    for name in sorted(pending):
+        params = by_id[name]["params"]
+        require([p["type"] for p in params] == ["mutbuf", "mutbuf", "usize", "u64", "u8"],
+                "command block signature changed")
+        params.insert(0, {"name": name + "_source", "type": "readbuf"})
+    count = 0
+    for block in blocks:
+        term = block["term"]
+        edges = ([term] if term["op"] == "jump" else
+                 [term["then"], term["else"]] if term["op"] == "branch" else [])
+        for edge in edges:
+            if edge["target"] in pending:
+                param = block["params"][0]
+                require(param["type"] == "readbuf" and len(edge["args"]) == 5, "source must be forwarded once")
+                edge["args"].insert(0, param["name"])
+                count += 1
+    require(count == len(pending), "incomplete borrowed edge inventory")
+    return count
+
+
 def document(kind):
     require(kind in KINDS, "fixed complete word64 behavior source required")
     if kind != "word64":
@@ -62,12 +87,14 @@ def document(kind):
             function["blocks"][0]["term"] = {"op": "ret", "values": ["put_status"]}
     require(changed == 8 and put_calls == 2 and [f["name"] for f in core["functions"]] == ["f0", "get", "put"],
             "complete original three-function word framing required")
+    forwarded = forward_source(core["functions"][0]["blocks"])
     core["module"] = "finite_word64_classic"
     checked = verify_program(core).as_dict()
     raw = render_assembly(checked).encode()
     return raw, checked, {"schema": "hepta.audit.word64-classic-behavior-source.v1", "case": kind,
         "source_sha256": sha256(raw).hexdigest(), "source_bytes": len(raw), "parts": 3,
         "complete_functions": ["f0", "get", "put"], "framing_index_additions": changed,
+        "forwarded_readonly_edges": forwarded,
         "framing_indices_proved_within_1_to_16": True, "checked_add_support_claimed": False,
         "byte_writer_result": "unused u64 zero, matching the current borrowed-call profile",
         "void_callee_support_claimed": False,

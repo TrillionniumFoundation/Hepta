@@ -1,0 +1,102 @@
+"""Join original local M3 observations to independent Agent bootstraps."""
+from hashlib import sha256
+import json
+import runpy
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DOCS = HERE.parents[1] / "docs/evidence"
+PINS = {
+    "0833b58": ("70824391bf41d581cd1f8abc1a0cad1a76c146ec0c4fcacba1d6c718c3f0d4a9",
+                "e1c3f53f1057a072ba64233e4f1bff498086ff0f61b74736ab8a202d4614bff8"),
+    "c462f37": ("23ad777b0b60fdf37f3df1adea7bdf811787b7f054a0755a885b0c745946a0e4",
+                "e81e09ef071bce8f874567e23e718a78add60f90067f8ce7cc6af6f093300098"),
+    "c415ccc": ("33dee3bbcdd16cd286e332b6c90f568636414e0dfca32a08e2f1ecf6b3dfb204",
+                "824f8fd79dd1bd9542f76805e689cf974663aca9b002c9c30cefad02b84dafb7"),
+    "57627c2": ("4ed61150843c78bae633fb2a014c882c25d39474011231a847cd3b0e5a4861ed",
+                "1566d0780a5967415e43621ff7100a17802d7930cd702b14b5043e134204c63b"),
+    "135c62a": ("3c7b6f278f2489f192e4a52b3bb3c22be30e0ff69655758c2490cfab92598408",
+                "8a3444d3bd9de38e3d58616b0b53e281556686d63af6ae63314e370b6b6a6429"),
+    "e24519b": ("8f5ae4bac235e1cb243a327467e1617b49db485b960be9daf84571de7c96aa05",
+                "1fcb5e1b584592ca4cf5fa19180b588288864e5598e593c229810dc888a330db"),
+    "399323c": ("d99ef573f716a07bcf4ca9eb9fa82deb3bc246089790793f419d6e0f7a424a54",
+                "909129a729f49172b590b5e1b9f1e0a29e562ecde722586ad111a732f01e74ae"),
+    "6b03eb1": ("9789e76d980688126c8c20f06323125f2a0a6e214564a1e3a973f2d8eea346b5",
+                "1206965b9db9c94694cc01b1d5bccd5d0f32e760db2bfc7bf66004a29eb3f3d4"),
+    "d4d84c5": ("206dd80228f617649381b53b81a4366231b54929d4883243d7f7f941a2ccff90",
+                "e8639d19fa27e7e3a0fee9673bb54f53188fb021a645b10aaea302c112d33975"),
+    "0daf438": ("575a3b4bec2da6ebab7fda5c05e793154f278b2e0629b737f4e6a714fe9e6f06",
+                "4b52dde2f2e984e24b2d81ae5e78230238abffa0847d389a8539f77ba2593dc6"),
+    "7d5a2e5": ("2909f090f304868453ee8264df0e147cdbbf018974f1f6d50800925a97fb839a",
+                "ef2228240b49544b383711fa0e323b93f6415390fd098cec1afceac7359b6105"),
+    "630afeb": ("236c5bb726f0167181859ae0195d141932ca0f39c68b7e96219d5d66b2da416f",
+                "c8bd8f34ab46f81ecb2af9f73d5fec1c0ad67069ef53907cb1e5c5f2f316c9ee"),
+    "0bb03a5": ("9cf5de4df4b73d4fc906f73a7c290fefe7c9162470bc3fc49ddcb6d02083b708",
+                "69a273ea56306073c1bd3678f54ddef06cd2b926d134aefebbb1751642ecaa08"),
+    "eab6106": ("eff10c0cd3e6e4410dde40bebbe41aca337db3741d31c2f83c2baac7473ea5c3",
+                "c27bef60a1798623441e9e90ecb14ae33fe7cd9d55cde6a9f4922a4252d3dd69"),
+    "9874cb6": ("a93ff45aa00994061b31e8fe378311aee71d098e29946f20be98ffded49b7031",
+                "2e599fd75bcba1ba51c117c3e0c9b4f9ecd58fc867efae5359e281b701f6f5d2"),
+    "42c18dc": ("7bb32d3eae5fd77b309277758b89719f64832ac68cf0d52f098d100217496ca0",
+                "36903a0954976099423dcff93e99d7cfa9b9614e2a6965e0586e8331a93df315"),
+    "6234595": ("9999558f50bbe99ddd6ccecc6ded48cce81459889f25d0580199b69e0f8c2f80",
+                "d92db58013d17d9fb196cb52865cff49eeede27294ff79ad8a4a6388423291d6"),
+}
+
+
+def need(value, label):
+    if not value:
+        raise ValueError(label)
+
+
+def pin(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def verify():
+    records = []
+    for name, (expected, public) in PINS.items():
+        path = HERE / (name + ".json")
+        need(pin(path) == expected, "changed observation")
+        report = json.loads(path.read_bytes())
+        chain_file = DOCS / ("hia-native-" + name) / "m3.json"
+        need(pin(chain_file) == public, "changed public chain")
+        chain = json.loads(chain_file.read_bytes())
+        need(report["head"][:7] == name, "wrong source")
+        runpy.run_path(str(DOCS / "hia-native-f94386a/check.py"))["check_chain"](chain_file, report["head"])
+        steps = chain["steps"]
+        need(report["head"] == chain["head"] and report["chain_sha256"] == chain["private_chain_sha256"]
+             and report["m3_manifest_sha256"] == steps[4]["manifest_sha256"]
+             and report["driver_sha256"] == pin(HERE / "qualify.py") and report["shell_sha256"] ==
+             pin(HERE / "standalone.sh"), "input pins")
+        need(report["status"] == "M3_TO_PRIVATE_AGENT_PASS" and not report["worker_objects_executed"]
+             and not report["active_service_changed"] and report["connections"] == 0
+             and report["release_controls"] == {"positive": 4, "negative": 19, "status": "PASS"}
+             and sum(report["child_exec_attempts"].values()) == 389, "observation scope")
+        elf, files = report["private_f0"], report["files"]
+        need(elf["text_sha256"] == report["flat_sha256"] == steps[0]["generation_sha256"][2]
+             and elf["exports"] == ["f0"] and report["modified"] == steps[0]["modified_generation_sha256"]
+             and all(files["compiler-" + str(i)] == files["seed"] and
+                     files["flat-" + str(i)] == elf["text_sha256"] for i in (1, 2, 3))
+             and files["private/g3/capabilities-1.json"] == files["private/g3/capabilities-3.json"],
+             "compiler or rollback drift")
+        for row in steps[-3:]:
+            comp = row["compiler"]
+            body = report["worker_text"][row["step"]]
+            need(comp["object_sha256"] == report["worker_object_sha256"]
+                 and comp["source_sha256"] == report["compiler_source_sha256"]
+                 and body["wrapper_bytes"] == elf["entry_wrapper_bytes"] == 78
+                 and body["body_bytes"] + 78 == elf["text_bytes"] == 628108
+                 and len(body["scalar_exports"]) == 8 and "f0" not in body["scalar_exports"], "object")
+        records.append(report)
+    for key in ("head", "chain_sha256", "m3_manifest_sha256"):
+        need(len({r[key] for r in records}) == len(records), "reused observation")
+    x = records[0]
+    for y in records[1:]:
+        need({k for k in x.keys() | y.keys() if x.get(k) != y.get(k)} ==
+             {"head", "chain_sha256", "m3_manifest_sha256"}, "unexpected cross-run difference")
+    print(len(records), "M3 installations with Worker bodies, private f0, executable successors and releases verified.")
+
+
+if __name__ == "__main__":
+    verify()

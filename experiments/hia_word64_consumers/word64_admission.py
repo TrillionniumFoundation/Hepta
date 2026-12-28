@@ -18,14 +18,15 @@ REQUEST_SCHEMA = "hepta.audit.current-G3-word64-consumer-request.v1"
 CHILD_SCHEMA = "hepta.audit.current-G3-word64-consumer-child.v1"
 REPORT_SCHEMA = "hepta.audit.current-G3-word64-consumer.v1"
 STATUS = "CURRENT_G3_WORD64_COMPLETE_CONSUMER_COMPILED_UNEXECUTED"
-SOURCE_NAME = "word64_sources/object_recursive_bool_word64.hepta"
-METADATA_NAME = "word64_sources/object_recursive_bool_word64.json"
+SOURCE_NAME = "word64_sources/object_precise_word64.hepta"
+METADATA_NAME = "word64_sources/object_precise_word64.json"
 SOURCE_FILES = (
     "README.md", "build_word64_owner.py", "generate_word64_object.py", "generate_word64_workspace.py",
     "run_word64_consumer.py", "verify_word64_selfhost.py", "test_word64_consumers.py", "word64_admission.py",
     "word64_consumer_partition.py", "word64_partition_binding.py", "word64_pipeline.py",
     "word64_products.py", "word64_workspace_protocol.py", "word64_workspace_sources.json",
     SOURCE_NAME, METADATA_NAME,
+    "word64_sources/object_recursive_bool_word64.hepta", "word64_sources/object_recursive_bool_word64.json",
 )
 EXTRA_BINDINGS = ("word64_driver_source_map_sha256", "current_g3_selection_sha256",
                   "object_report_sha256", "object_source_metadata_sha256")
@@ -76,6 +77,11 @@ def current_source(selection):
         and value["profile"] == "hia.explicit-recursive-bool-word64-object.v1"
         and value["source_sha256"] == a.digest(source.raw) and value["source_bytes"] == len(source.raw)
         and value["accepted_target_schemas"] == ["hepta.hia.program.v8", "hepta.hia.program.v9"]
+        and value["v9_new_unsigned_comparison_types"] == ["usize", "u8", "u32"]
+        and value["v9_precise_borrowed_signatures"] == [
+            {"params": ["readbuf", "usize"], "returns": ["u64"], "effects": ["read", "trap"]},
+            {"params": ["mutbuf", "u64"], "returns": ["u64"], "effects": ["write", "trap"]}]
+        and value["per_operation_and_callee_effect_requirements_retained"] is True
         and value["word_operations_require_schema_v9"] is True
         and value["complete_width_checked_before_address_and_access"] is True
         and value["target_helpers_or_frames_added"] is False

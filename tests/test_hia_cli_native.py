@@ -285,8 +285,9 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
         self.assertEqual(control.ACTIONS, (*cli.HIA_AGENT_ACTIONS, declaration["action"]))
         self.assertEqual(len(cli.HIA_AGENT_ACTIONS), 15)
         self.assertEqual(declaration["action_number"], 16)
-        self.assertEqual(len(control.FIELDS), 23)
-        self.assertEqual(control.FIELDS[-3:], tuple(declaration["appended_namespace_fields"]))
+        self.assertEqual(len(control.FIELDS), 25)
+        self.assertEqual(control.FIELDS[20:23], tuple(declaration["appended_namespace_fields"]))
+        self.assertEqual(control.FIELDS[23:], tuple(declaration["build_encoding_namespace_fields"]))
         self.assertEqual(declaration["semantic_effect"], 45)
         self.assertEqual(COMMANDS[45], "verify_core_optimization")
         self.assertEqual(control.CHOICES[21], tuple(declaration["profiles"]))
@@ -303,6 +304,104 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
         declaration["profiles"].clear()
         self.assertEqual(len(native_optimization_cli_profile()["profiles"]), 2)
 
+
+
+    def test_merged_namespace_and_formatter_regions_are_disjoint(self):
+        from hepta.hia_optimization import native_optimization_cli_profile
+        from hepta import hia_cli_native
+        from tools import generate_hia_cli_control as control, generate_hia_cli_format as formatter
+        declaration = native_optimization_cli_profile()
+        original = ("help", "version", "schema", "output", "backend", "kind", "target",
+                    "request", "function", "block", "value", "fields", "selections",
+                    "query", "response", "input", "hia_action", "selfhost_manifest",
+                    "selfhost_manifest_sha256", "machine_plan", "candidate", "profile", "policy")
+        self.assertEqual(control.FIELDS[:23], original)
+        self.assertEqual(control.FIELDS[23:], ("encoding_manifest", "encoding_manifest_sha256"))
+        self.assertEqual(declaration["namespace_field_count"], 25)
+        self.assertEqual(declaration["formatter_state_base"], 1280)
+        self.assertEqual(hia_cli_native.NAMESPACE_FIELD_COUNT, len(control.FIELDS))
+        self.assertEqual(hia_cli_native.FORMAT_STATE_BASE, formatter.FORMAT_STATE_BASE)
+        field_end = control.SYMBOLS["FIELD_BASE"] + len(control.FIELDS) * control.SYMBOLS["FIELD_STRIDE"]
+        self.assertEqual(field_end, 1056)
+        self.assertLessEqual(field_end, formatter.FORMAT_STATE_BASE)
+        state = ("F_CURSOR", "F_SPLIT", "F_COLUMNS", "F_WIDTH", "F_NEGATIVE", "F_COLOR",
+                 "F_OVERFLOW", "F_HELP_POSITION", "F_UNICODE_COUNT", "F_USAGE_ROW",
+                 "F_HELP_ROW", "F_LINE", "F_WORDS", "F_VAR_CURSOR")
+        self.assertEqual([formatter.SYMBOLS[name] for name in state],
+                         list(range(1280, 1280 + 8 * len(state), 8)))
+        self.assertLessEqual(formatter.SYMBOLS[state[-1]] + 8, control.SYMBOLS["CONTROL_BASE"])
+        self.assertEqual(dict(control.TOKENS)["--machine-plan"], 19)
+        self.assertEqual(dict(control.TOKENS)["--candidate"], 20)
+        self.assertEqual(dict(control.TOKENS)["--profile"], 21)
+        self.assertEqual(dict(control.TOKENS)["--policy"], 22)
+        self.assertEqual(dict(control.TOKENS)["--encoding-manifest"], 23)
+        self.assertEqual(dict(control.TOKENS)["--encoding-manifest-sha256"], 24)
+
+    def test_merged_encoding_plan_and_modern_cli_in_independent_core_vm(self):
+        script = r'''
+import ctypes,io,json,os,resource
+from contextlib import redirect_stdout,redirect_stderr
+from unittest.mock import patch
+resource.setrlimit(resource.RLIMIT_AS,(384<<20,384<<20))
+from hepta import cli
+from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_program_runtime import _Machine,_Owner,_View
+from hepta.hia_cli_native import NativeCli,SOURCES,_print_parser_message
+from hepta.hia_optimization import native_optimization_cli_profile
+from tests.test_hia_cli_native import entry_outcome,parser_outcome
+from hepta import hia_program_tools,hia_core_api
+class VM:
+ def __init__(self,path):self.program=assemble_program(path.read_bytes());self.calls=0
+ def _entry(self,s,ns,o,no,w,nw):
+  owners=[_Owner(-1,bytearray(ctypes.string_at(s,ns))),_Owner(-2,bytearray(ctypes.string_at(o,no))),_Owner(-3,bytearray(ctypes.string_at(w,nw)))]
+  machine=_Machine(self.program,25000000,64<<20,None,128)
+  result=machine.invoke(self.program.as_dict()['functions'][0],[_View(owners[0],False),_View(owners[1],True),_View(owners[2],True)])[0]
+  ctypes.memmove(o,bytes(owners[1].data),no);ctypes.memmove(w,bytes(owners[2].data),nw)
+  self.calls+=1
+  return result
+control,formatter=VM(SOURCES['control']),VM(SOURCES['format'])
+owner=NativeCli(control,formatter)
+with patch.dict(os.environ,{'COLUMNS':'80','LINES':'24','PYTHON_COLORS':'0','TERM':'dumb'},clear=True), \
+     patch.object(hia_program_tools,'read_bounded',side_effect=AssertionError('input read')) as input_read, \
+     patch.object(hia_core_api,'build_core',side_effect=AssertionError('backend entered')) as backend:
+ build=['build','unread.core.hepta','-o','unpublished.o']
+ encoding=['--encoding-manifest','雪 encoder.json','--encoding-manifest-sha256','a'*64]
+ session=owner.prepare(build+encoding,cli)
+ assert session.kind==0 and session.namespace.encoding_manifest=='雪 encoder.json'
+ assert session.namespace.encoding_manifest_sha256=='a'*64 and session.namespace.machine_plan is None
+ assert not hasattr(session.namespace,'candidate')
+ modern=['verify-optimization','source.core.hepta','--candidate','candidate.core.hepta',
+         '--profile',native_optimization_cli_profile()['profiles'][0]]
+ assert parser_outcome(owner,modern,selected=True)==parser_outcome(owner,modern,selected=False)
+ cases=[
+  (build+['--machine-plan','plan.json']+encoding,'--machine-plan requires the explicit hosted --backend aarch64-direct'),
+  (build+['--backend','aarch64-direct']+encoding,'encoding options require --backend native'),
+  (build+encoding[:2],'supply both --encoding-manifest and --encoding-manifest-sha256'),
+  (modern+encoding,'unrecognized arguments:')]
+ for argv,message in cases:
+  session=owner.prepare(argv,cli)
+  assert session.kind==3 and session.exit_code==2
+  first,second=owner.format_result(session)
+  errors=io.StringIO()
+  _print_parser_message(first,errors);_print_parser_message(second,errors)
+  actual=(('exit',2),'',errors.getvalue())
+  assert message in actual[2],actual
+  # Modern native parsing is bound to the declared native reference grammar.
+  # The default public optimization entry has a separate hosted profile scope.
+  expected=(parser_outcome(owner,argv,selected=False) if argv[0]=='verify-optimization'
+            else entry_outcome(argv))
+  assert actual==expected,(argv,actual,expected)
+ input_read.assert_not_called();backend.assert_not_called()
+print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False,'input_or_backend_entered':False}))
+'''
+        process = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                 capture_output=True, timeout=60)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        report = json.loads(process.stdout)
+        self.assertEqual(report["control_calls"], 6)
+        self.assertEqual(report["formatter_calls"], 10)
+        self.assertIs(report["native_image_loaded"], False)
+        self.assertIs(report["input_or_backend_entered"], False)
 
 
 class CliNativeTests(unittest.TestCase):
@@ -457,6 +556,17 @@ class CliNativeTests(unittest.TestCase):
             ['--selfhost-manifest', ''],
             ['--backend', 'native', '--selfhost-manifest-sha256', 'a' * 64],
             ['--selfhost', 'ambiguous'],
+            ['--encoding', 'ambiguous'],
+            ['--encoding-manifest', ''],
+            ['--encoding-manifest', '/encoding.json'],
+            ['--encoding-manifest-sha256', 'a' * 64],
+            ['--encoding-manifest', '/encoding.json', '--encoding-manifest-sha256', ''],
+            ['--encoding-manifest', '/encoding.json', '--encoding-manifest-sha256', 'z' * 64],
+            ['--encoding-manifest=/encoding.json', '--encoding-manifest-sha256=' + 'a' * 64],
+            ['--backend', 'aarch64-direct', '--encoding-manifest', '/encoding.json'],
+            ['--backend', 'selfhost', '--selfhost-manifest', '/compiler.json',
+             '--selfhost-manifest-sha256', 'a' * 64, '--encoding-manifest', '/encoding.json',
+             '--encoding-manifest-sha256', 'b' * 64],
             ['--backend', 'selfhost', '--selfhost-manifest', 'compiler.json',
              '--selfhost-manifest-sha256', 'a' * 64],
             ['--backend=selfhost', '--selfhost-manifest=compiler.json',
@@ -1422,6 +1532,34 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
                 report["status"] = "HOLD"
             (case / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         self.assertTrue(report["original_sources_preserved"])
+
+
+    def test_merged_encoder_options_preserve_modern_fields_and_plan_error_precedence(self):
+        prefix = ["build", str(self.folder / "merged-unread.core.hepta"),
+                  "-o", str(self.folder / "merged-unpublished.o")]
+        encoding = ["--encoding-manifest", "雪 encoding.json",
+                    "--encoding-manifest-sha256", "a" * 64]
+        result = self.assert_parse_same(prefix + encoding)
+        self.assertEqual(result[0][0], "namespace")
+        self.assertEqual(result[0][1]["encoding_manifest"], "雪 encoding.json")
+        self.assertEqual(result[0][1]["encoding_manifest_sha256"], "a" * 64)
+        self.assertIsNone(result[0][1]["machine_plan"])
+        self.assertNotIn("candidate", result[0][1])
+        for tail, message in (
+                (["--machine-plan", "plan.json"] + encoding,
+                 "--machine-plan requires the explicit hosted --backend aarch64-direct"),
+                (["--backend", "aarch64-direct"] + encoding,
+                 "encoding options require --backend native"),
+                (encoding[:2],
+                 "supply both --encoding-manifest and --encoding-manifest-sha256")):
+            with self.subTest(tail=tail), patch.dict(os.environ, environment(), clear=True):
+                expected = entry_outcome(prefix + tail)
+                actual = entry_outcome(prefix + tail, self.manifest)
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual[0], ("exit", 2))
+            self.assertEqual(actual[1], "")
+            self.assertIn(message, actual[2])
+        self.assertFalse(Path(prefix[3]).exists())
 
 
     def test_machine_plan_namespace_and_option_forms_match_reference(self):

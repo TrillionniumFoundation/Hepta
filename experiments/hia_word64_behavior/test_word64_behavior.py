@@ -87,6 +87,23 @@ class Word64BehaviorSources(unittest.TestCase):
         self.assertEqual(len(after), 4)
         self.assertEqual([f["name"] for f in core["functions"]], ["f0", "get", "put"])
         self.assertEqual(facts["framing_index_additions"], 8)
+        self.assertEqual(facts["forwarded_readonly_edges"], 9)
+        original_blocks = original["functions"][0]["blocks"]
+        blocks = core["functions"][0]["blocks"]
+        self.assertEqual([b["id"] for b in blocks], [b["id"] for b in original_blocks])
+        for b in blocks:
+            self.assertEqual([p["type"] for p in b["params"][:3]], ["readbuf", "mutbuf", "mutbuf"])
+            term = b["term"]
+            edges = ([term] if term["op"] == "jump" else
+                     [term["then"], term["else"]] if term["op"] == "branch" else [])
+            for edge in edges:
+                self.assertEqual(edge["args"][:3], [p["name"] for p in b["params"][:3]])
+        for fn, prior in zip(core["functions"], original["functions"], strict=True):
+            self.assertEqual(fn["effects"], prior["effects"])
+            self.assertEqual(fn["params"], prior["params"])
+            def comparisons(f):
+                return [op for b in f["blocks"] for op in b["ops"] if op["op"].startswith("compare.")]
+            self.assertEqual(comparisons(fn), comparisons(prior))
         self.assertFalse(facts["checked_add_support_claimed"])
         self.assertFalse(facts["void_callee_support_claimed"])
         self.assertFalse(facts["word_operations_lowered_through_helpers"])

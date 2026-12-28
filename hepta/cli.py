@@ -136,6 +136,8 @@ def _reference_hia_main(argv=None):
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
             command.add_argument("--machine-plan",
                                  help="Explicit layout-only JSON plan for hosted aarch64-direct")
+            command.add_argument("--encoding-manifest", help="HIA x86-64 instruction encoder manifest")
+            command.add_argument("--encoding-manifest-sha256", help="Exact SHA256 of the encoder manifest")
         if action in {"patch", "impact"}: command.add_argument("--request", required=True)
         if action=="edit-query":
             command.add_argument("--function", required=True)
@@ -161,12 +163,19 @@ def _reference_hia_main(argv=None):
             parser.error("native compiler options require --backend selfhost or complete-pipeline-source-object")
         if args.machine_plan is not None and args.backend != "aarch64-direct":
             parser.error("--machine-plan requires the explicit hosted --backend aarch64-direct")
+        encoding = (args.encoding_manifest, args.encoding_manifest_sha256)
+        if any(value is not None for value in encoding):
+            if args.backend != "native":
+                parser.error("encoding options require --backend native")
+            if not all(encoding):
+                parser.error("supply both --encoding-manifest and --encoding-manifest-sha256")
     try:
         if args.hia_action == "build":
             from .hia_core_api import _validate_build_selection
             _validate_build_selection(backend=args.backend, kind=args.kind,
                 target=args.target, linker="cc" if args.backend == "native" else None,
-                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
+                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
+                encoding_manifest=args.encoding_manifest, encoding_manifest_sha256=args.encoding_manifest_sha256)
         if args.hia_action=="capabilities":
             output_json(agent_capabilities())
             return 0
@@ -261,6 +270,7 @@ def _reference_hia_main(argv=None):
                 kind=args.kind, target=args.target,
                 linker="cc" if args.backend == "native" else None,
                 manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
+                encoding_manifest=args.encoding_manifest, encoding_manifest_sha256=args.encoding_manifest_sha256,
                 **options)
             output_json(result)
             return 0 if result.get('ok') is True else 1

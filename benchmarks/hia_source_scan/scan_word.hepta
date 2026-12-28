@@ -1,0 +1,96 @@
+hia-asm.v1 hepta.hia.program.v9 source_metrics
+fn count_lf(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump batch(input,zero,initial)
+block batch(bytes:readbuf,i:usize,value:u32)
+  extent:usize = buffer.len(bytes)
+  remaining:usize = int.sub.checked(extent,i)
+  stride:usize = const() {"value":8}
+  ready:bool = compare.ge(remaining,stride)
+  branch ready word(bytes,i,value,stride) scan(bytes,i,value)
+block word(source:readbuf,at:usize,acc:u32,width:usize)
+  w:u64 = buffer.load.u64.le(source,at)
+  flags:u64 = const() {"value":9259542123273814144}
+  linefeeds:u64 = const() {"value":723401728380766730}
+  mixed:u64 = bit.xor(w,linefeeds)
+  low:u64 = const() {"value":9187201950435737471}
+  seven_bits:u64 = bit.and(mixed,low)
+  high_when_nonzero:u64 = int.add.wrap(seven_bits,low)
+  nonzero:u64 = bit.or(high_when_nonzero,mixed)
+  zeros:u64 = bit.not(nonzero)
+  hits:u64 = bit.and(zeros,flags)
+  seven:u64 = const() {"value":7}
+  bits:u64 = int.shr.checked(hits,seven)
+  ones:u64 = const() {"value":72340172838076673}
+  sum:u64 = int.mul.wrap(bits,ones)
+  shift:u64 = const() {"value":56}
+  top:u64 = int.shr.checked(sum,shift)
+  delta:u32 = int.cast(top) {"mode":"wrap"}
+  new_total:u32 = int.add.wrap(acc,delta)
+  after:usize = int.add.checked(at,width)
+  jump batch(source,after,new_total)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  lf:u8 = const() {"value":10}
+  match:bool = compare.eq(byte,lf)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end
+fn count_starts(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump batch(input,zero,initial)
+block batch(bytes:readbuf,i:usize,value:u32)
+  extent:usize = buffer.len(bytes)
+  remaining:usize = int.sub.checked(extent,i)
+  stride:usize = const() {"value":8}
+  ready:bool = compare.ge(remaining,stride)
+  branch ready word(bytes,i,value,stride) scan(bytes,i,value)
+block word(source:readbuf,at:usize,acc:u32,width:usize)
+  w:u64 = buffer.load.u64.le(source,at)
+  flags:u64 = const() {"value":9259542123273814144}
+  twice:u64 = int.add.wrap(w,w)
+  not_second:u64 = bit.not(twice)
+  continuation_bits:u64 = bit.and(w,not_second)
+  lead:u64 = bit.not(continuation_bits)
+  hits:u64 = bit.and(lead,flags)
+  seven:u64 = const() {"value":7}
+  bits:u64 = int.shr.checked(hits,seven)
+  ones:u64 = const() {"value":72340172838076673}
+  sum:u64 = int.mul.wrap(bits,ones)
+  shift:u64 = const() {"value":56}
+  top:u64 = int.shr.checked(sum,shift)
+  delta:u32 = int.cast(top) {"mode":"wrap"}
+  new_total:u32 = int.add.wrap(acc,delta)
+  after:usize = int.add.checked(at,width)
+  jump batch(source,after,new_total)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  mask:u8 = const() {"value":192}
+  tag:u8 = bit.and(byte,mask)
+  continuation:u8 = const() {"value":128}
+  match:bool = compare.ne(tag,continuation)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end

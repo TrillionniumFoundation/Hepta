@@ -18,6 +18,31 @@ captures one selection, including no selection, for the entire emit operation.
 Its implementation identity includes the adapter, HIA source and actual image;
 environment changes during a foreign hook cannot switch that captured owner.
 
+## Pinning an ordinary native object build
+
+An operator with a trusted encoder bundle can pass an absolute manifest path
+and its independently trusted, lowercase SHA256 to either ordinary CLI parser.
+
+```sh
+hia build input.core.json -o result.o --backend native \
+    --encoding-manifest "$absolute_manifest" --encoding-manifest-sha256 "$trusted_sha256"
+```
+
+The corresponding `build_core` keywords are `encoding_manifest` (absolute
+string) and `encoding_manifest_sha256`. This selection accepts an ordinary
+x86-64 GNU/Linux object only. The HIA CLI parser selector may be present.
+Keep other HIA manifest selectors unset. The pinned route rejects additional
+producer scopes, shared linkage, foreign exports, machine plans and SIMD
+options. Omitting both flags preserves existing selection behavior.
+
+The build maps the admitted image once. The same owner performs the original
+emission and independent re-emission. The product rechecks the manifest,
+packaged source and image around no-replace publication. The direct build
+receipt adds `machine_encoding` with five identity fields and `encoding_calls`
+with per-command counts for both emissions. The pin binds trusted input
+bytes. Execution, optimization and checked Worker releases retain their
+separate authorization and verification requirements.
+
 ## Ownership
 
 | Responsibility | Owner |
@@ -70,6 +95,25 @@ and the current complete source manifest before creating output. The separate
 loaded unique tests to execute and rejects failures, errors, skips, expected
 failures and unexpected successes.
 
+### Optional native source builder
+
+Supply both `--source-builder-manifest /absolute/builder/build.json` and
+`--source-builder-manifest-sha256 "$trusted_builder_sha256"` to either
+cold command above to compile the original machine encoding assembly using
+a sealed local `hia-source-build` executable. The corresponding Python
+keywords are `source_builder_manifest` and `source_builder_manifest_sha256`.
+The builder must match the full cold report, compiler and source contract.
+A development manifest cannot select this route.
+
+One native subprocess runs with empty PATH, a 20 second timeout and a
+1 MiB limit each on source and result. The driver verifies the echoed
+source, image extent, full source identity and builder inputs. The new
+build.v2 record identifies this transport. The runtime manifest and its
+machine-encoding-native.v2 schema remain unchanged. The driver retains
+hosted admission, receipt handling and publication. Omitting the two
+options preserves the original build. Failed native selections have no
+Python compile fallback.
+
 ## Actual development observations
 
 The reused compiler is SHA-256
@@ -107,3 +151,40 @@ bytes are retained; no selected rerun replaced an earlier result.
 
 These observations do not qualify the final combined-source cold run, a complete
 backend, default activation or removal of supported hosted owners.
+
+## Checked scalar release
+
+A Linux x86-64 Worker can use the HIA byte encoder with the independent
+scalar-call checker. Supply the administrator's reviewed manifest and digest
+with the existing execution selection on every invocation.
+
+```sh
+python -B -m hepta.hia_agent_worker \
+  --scalar-call-execution-profile scalar-call-loaded-execution-v1 \
+  --scalar-call-encoding-manifest /absolute/new-encoding-bundle/manifest.json \
+  --scalar-call-encoding-manifest-sha256 "$REVIEWED_MANIFEST_SHA256" \
+  --installation-manifest
+```
+
+Use the resulting Worker, backend and catalog pins on the corresponding
+request invocation. The backend profile exposes machine_encoding with the
+manifest, source, compiler and image SHA256 values. The service rechecks the
+selected files on installation identity reads. Other producers, helper
+bundles and ambient manifest selectors remain excluded. The selection grants
+no tool-level authority. Without the two encoding fields the existing
+scalar-call profile still uses the reference encoder.
+
+The selected-caller qualifier runs the original checked-release cases under
+this encoder with retained instruction methods forbidden. It also checks the
+Worker identity, wrong or incomplete selections, file drift and source mismatch.
+Each disposable child independently proves the supplied object and shared
+image and observes loaded bytes. The scope is unchanged from
+[checked release](HIA_CHECKED_RELEASE.md) for scalar calls.
+
+To run the same encoder through separate Worker processes, use
+`tools/qualify_hia_agent_scalar_call_execution.py --transport worker` with
+the two encoding flags above, a fresh `--output` directory and either
+`--case repeated` or `--case depth4`. These cases compare each program with
+itself, require the explicit equivalence proof, replay the original requests
+and invoke a recovered lease with fresh proof queries. The selected-caller
+suite separately tests changed Core and rejection of a false equivalence.

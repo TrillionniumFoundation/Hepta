@@ -1,0 +1,88 @@
+# Explicit machine plans on real source scans
+
+On the same 64-byte HIA program, selecting a verified v5 register layout
+and compact immediates reduced median elapsed time by **34.6–35.6%**.
+A 128-byte batch with its own checked plan took **41.3–41.9%** less time
+than the default 64-byte program. It was faster in all 448 paired rounds
+across the two corpora and both operations. These are repeated measurements
+on one machine. They do not establish an advantage on other workloads.
+
+## Data and comparison
+
+The input checkout was [f94386a](https://github.com/TrillionniumFoundation/Hepta/commit/f94386a753e5812a18f73afab68d749010ac271d).
+The driver checked 4,538 files against the Git tree before and after timing.
+It measured all 403 HIA files (49,970,403 bytes) and all 3,429 files ending
+in .py, .md or .json (56,003,186 bytes). The two operations count LF bytes
+and UTF-8 leading bytes on prevalidated text. The UTF-8 count includes every
+ASCII byte. The original benchmark driver and Rust and C++ sources came
+from that exact checkout.
+
+Median elapsed milliseconds for one complete scan are shown below. Each row
+uses one input stream and the same checked 1 MiB borrowed-buffer interface
+for all eight arms. The CPU was an AMD Ryzen AI Max+ 395 with the process
+pinned to logical CPU 30 on Linux x86-64.
+
+| Input | Count | HIA 64 | HIA 64 v5 | HIA 128 | HIA 128 v5 | Rust | C++ | Rust native | C++ native |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| HIA | LF | 15.208 | 9.924 | 13.907 | 8.911 | 3.545 | 3.549 | 1.420 | 1.407 |
+| HIA | UTF-8 starts | 13.775 | 8.866 | 12.330 | 8.015 | 3.554 | 3.558 | 1.437 | 1.418 |
+| Other | LF | 16.910 | 11.051 | 15.436 | 9.926 | 3.967 | 3.966 | 1.578 | 1.559 |
+| Other | UTF-8 starts | 15.195 | 9.786 | 13.602 | 8.823 | 3.932 | 3.936 | 1.510 | 1.504 |
+
+The fastest HIA variant took **2.24–2.51×** the time of the generic
+Rust/C++ builds and **5.58–6.37×** the time of the CPU-specific builds.
+All four controls used level 3 optimization. Native adds
+`-Ctarget-cpu=native` for rustc 1.99.1 or `-march=native` for Clang++ 20.1.8.
+Static disassembly found XMM references in the generic scans and XMM, YMM
+and ZMM references in the native scans. HIA's direct scalar code used none
+of these register classes. These static observations motivate testing
+vector lowering. They cannot isolate the cause of the full speed gap.
+
+## What changed
+
+The plan places the running offset in RBX, alternates the accumulating
+byte lanes between R12 and R13, and reuses temporary registers only after
+their previous values expire. HIA checks the complete inclusive lifetimes
+and validates the compact frame. The experiment also requires rejection
+of an interfering assignment for each batch width. Both 64-byte frames
+shrank to 400 bytes from 1,184 and 1,120 bytes. For 128-byte batches the
+frames shrank to 400 bytes from 1,888 and 1,760 bytes.
+
+The 128-byte source repeats the eight-word body at the next eight offsets.
+Each of eight independent byte lanes accumulates at most 16 flags. The final
+sum is at most 128, so the horizontal reduction still cannot carry past an
+eight-bit lane. The tail uses the existing byte loop. Loads retain Core
+bounds checks. Within a width the planned and default objects have identical
+source and Core digests.
+
+## Evidence and reproduction
+
+Each corpus and kernel used one warmup per arm and 112 rounds. Each arm
+occupied each position 14 times. Each ordered pair of distinct arms was
+adjacent 14 times within rounds. The same order was used for all four cells.
+The timer includes Python iteration, ABI calls, execution and return-value
+collection. Builds, disk reads and comparisons with the oracle are outside
+the timed region. All chunk results were checked for every scan. In addition
+to 128 ABI and value controls the driver verified 98,945 buffers per arm,
+including every byte in each position, every adjacent byte pair, unaligned
+starts and lengths up to 1 MiB.
+
+The raw samples, quantiles, command flags and hashes are in `results.json`.
+The two plan files bind the exact Core programs. The 128-byte program is
+retained as `scan128.hepta`. The driver regenerates it from the pinned source.
+Run `python3 -IB audit.py` in this directory to check sample coverage,
+quantiles, digests and order balance. To repeat the experiment with a clean
+input checkout and a CPU allowed by your host, run the following commands.
+
+```sh
+set -eu
+root=/absolute/path/to/Hepta-at-f94386a
+work=$(mktemp -d)
+export TMPDIR="$work"
+python3 -IB run_plan.py --source "$root" --cpu 30 --out "$work/results"
+python3 -IB vectors.py "$work/results" > "$work/vectors.json"
+```
+
+The experiment uses Python 3.14, Clang++ 20, Rust and the system C linker.
+Disassembly uses GNU objdump. Timing and binary identities can depend on the
+host and toolchain. No release acceptance threshold is changed.

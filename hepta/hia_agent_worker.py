@@ -48,6 +48,8 @@ def main(argv=None):
     parser.add_argument("--linux-owned-access", choices=("observe_only", "mutate"))
     parser.add_argument("--macos-clang")
     parser.add_argument("--macos-sdk")
+    parser.add_argument("--scalar-call-encoding-manifest")
+    parser.add_argument("--scalar-call-encoding-manifest-sha256")
     from .hia_hosted_scalar_producer import (
         PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
         JSON_CORE_NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILES, CORE_NATIVE_OWNER_PROFILES,
@@ -115,6 +117,10 @@ def main(argv=None):
         pipeline_fields = (args.complete_pipeline_source_profile, args.complete_pipeline_source_root,
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
+        encoding = (args.scalar_call_encoding_manifest, args.scalar_call_encoding_manifest_sha256)
+        if any(value is not None for value in encoding):
+            if args.scalar_call_execution_profile is None or not all(encoding):
+                raise ValueError("checked encoding requires scalar-call execution and both encoding manifest fields")
         from .hia_linux_owned_profile import MODE as LINUX_OWNED_MODE
         owned_fields = (args.linux_owned_owner, args.linux_owned_namespace,
                         args.linux_owned_binding_sha256, args.linux_owned_access)
@@ -157,7 +163,8 @@ def main(argv=None):
                 args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields
             if any(value is not None for value in other):
                 raise ValueError("scalar-call execution selection is exclusive with other producers and helpers")
-            with scalar_call_execution_scope(args.scalar_call_execution_profile):
+            with scalar_call_execution_scope(args.scalar_call_execution_profile,
+                    encoding_manifest=encoding[0], encoding_manifest_sha256=encoding[1]):
                 return _reference_run(parser, args)
         if any(value is not None for value in pipeline_fields):
             from pathlib import Path

@@ -1,0 +1,342 @@
+{
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "cpus": [
+    3,
+    6
+  ],
+  "kernel": "7.0.0-38-generic",
+  "python": "3.12.16",
+  "runner_sha256": "63931eccb46cc7856fb16907ebc700c9e4c26b91cb96707630287be1f65a952f",
+  "schema": "hia.partition.full-comparison.v1",
+  "siblings": [
+    "3,19",
+    "6,22"
+  ],
+  "source": "f0af5e6eeb6b7c4aa3ab3cc2b2bb004346884e695c2b9d4db3efc5ea5ed6e38e",
+  "trials": [
+    {
+      "compiler_flags": {
+        "cpp": [
+          "-std=c++20",
+          "-O3",
+          "-march=native",
+          "-mtune=native",
+          "-flto",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-Wl,--gc-sections",
+          "-static",
+          "-no-pie",
+          "-s",
+          "-Wall",
+          "-Wextra",
+          "-Werror"
+        ],
+        "rust": [
+          "--edition=2021",
+          "-D",
+          "warnings",
+          "-C",
+          "opt-level=3",
+          "-C",
+          "target-cpu=native",
+          "-C",
+          "codegen-units=1",
+          "-C",
+          "lto=fat",
+          "-C",
+          "panic=abort",
+          "-C",
+          "target-feature=+crt-static",
+          "-C",
+          "relocation-model=static",
+          "-C",
+          "link-arg=-no-pie",
+          "-C",
+          "strip=symbols"
+        ]
+      },
+      "compilers": {
+        "compact": {
+          "bytes": 427567,
+          "sha256": "88356122db8c5b7305b4694175fc7325342fb116caf8fda1f9e7824594d9a7ef",
+          "static_exec": true
+        },
+        "full": {
+          "bytes": 460484,
+          "sha256": "8f71eb93ddbed6ea3a54b8f351af3110e2e51f53c5cfbb9fb04fefd77574ec66",
+          "static_exec": true
+        }
+      },
+      "finished": "2026-12-28T09:30:47.312557+00:00",
+      "images": {
+        "compact": {
+          "bytes": 53765,
+          "sha256": "ad91184c35013a8729387935735f5b098210ea14cb6b3ecd8b7b0ab2066a5033",
+          "static_exec": true
+        },
+        "cpp": {
+          "bytes": 821736,
+          "sha256": "b3e0696688eab30c0b3495f3889811e26bed4ec50b580f843746b57776af588f",
+          "static_exec": true
+        },
+        "fast": {
+          "bytes": 79367,
+          "sha256": "5e3abe97a48b57c11e80f70336de33b11aae83ecf4d1e4de8fa5e9039e11c860",
+          "static_exec": true
+        },
+        "full": {
+          "bytes": 56946,
+          "sha256": "e1c81e4c6d01ba0ac483ae4aa2798b7512cb8bea3549b60c613f7ff5f4545c7f",
+          "static_exec": true
+        },
+        "hia": {
+          "bytes": 64014,
+          "sha256": "9724ebb67c30cbc21bd5b34f647cfd654fdc2d4377fcc04edaea6d462328070f",
+          "static_exec": true
+        },
+        "rust": {
+          "bytes": 1168576,
+          "sha256": "19146b27241391495ce8b5d1e70f450d63cfff7b24ccd10324ddb990d167f2e7",
+          "static_exec": true
+        }
+      },
+      "names": [
+        "agent_response_schema",
+        "job_terminal_receipt",
+        "mcp_canonical",
+        "mcp_catalog_wire",
+        "mcp_input_diagnostic",
+        "mcp_job_bridge_audit",
+        "mcp_job_bridge_bootstrap",
+        "mcp_job_bridge_compat",
+        "mcp_job_bridge_fence",
+        "mcp_job_bridge_files",
+        "mcp_job_bridge_json",
+        "mcp_job_bridge_packer",
+        "mcp_job_bridge_pages",
+        "mcp_job_bridge_process",
+        "mcp_job_bridge_provider",
+        "mcp_job_bridge_registry",
+        "mcp_job_bridge_replay",
+        "mcp_job_bridge_result",
+        "mcp_job_bridge_status",
+        "mcp_job_bridge_transactions",
+        "mcp_job_bridge_transport",
+        "mcp_request_audit_archive",
+        "mcp_request_audit_archive_query",
+        "mcp_request_audit_batch",
+        "mcp_request_audit_files",
+        "mcp_request_audit_history",
+        "mcp_request_audit_index",
+        "mcp_request_audit_index_tree",
+        "mcp_request_audit_intent",
+        "mcp_request_audit_json",
+        "mcp_request_audit_layout",
+        "mcp_request_audit_leases",
+        "mcp_request_audit_metadata",
+        "mcp_request_audit_open",
+        "mcp_request_audit_packer",
+        "mcp_request_audit_records",
+        "mcp_request_audit_recovery",
+        "mcp_request_audit_response",
+        "mcp_request_audit_retention",
+        "mcp_request_audit_root",
+        "mcp_request_audit_scan",
+        "mcp_request_audit_session",
+        "mcp_request_audit_write",
+        "mcp_sdk_request",
+        "mcp_service_admission",
+        "mcp_service_audit_transport",
+        "mcp_service_bootstrap",
+        "mcp_service_config",
+        "mcp_service_dispatch",
+        "mcp_service_files",
+        "mcp_service_json",
+        "mcp_service_packer",
+        "mcp_service_reply",
+        "mcp_service_response",
+        "mcp_service_scheduler",
+        "mcp_service_session",
+        "mcp_service_setup",
+        "mcp_service_state",
+        "mcp_service_stream",
+        "mcp_service_transport",
+        "sha256_stream",
+        "worker_config_json"
+      ],
+      "rejected_per_tool": 182,
+      "started": "2026-12-28T09:30:37.679042+00:00",
+      "stream_sha256": "1ab06705b92aa404be9ed41ae822af179f3cd723a5dd00e25868c6cb81670bc8",
+      "trial": 1,
+      "trials_per_source": 24,
+      "valid_per_tool": 333,
+      "versions": {
+        "cpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+      }
+    },
+    {
+      "compiler_flags": {
+        "cpp": [
+          "-std=c++20",
+          "-O3",
+          "-march=native",
+          "-mtune=native",
+          "-flto",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-Wl,--gc-sections",
+          "-static",
+          "-no-pie",
+          "-s",
+          "-Wall",
+          "-Wextra",
+          "-Werror"
+        ],
+        "rust": [
+          "--edition=2021",
+          "-D",
+          "warnings",
+          "-C",
+          "opt-level=3",
+          "-C",
+          "target-cpu=native",
+          "-C",
+          "codegen-units=1",
+          "-C",
+          "lto=fat",
+          "-C",
+          "panic=abort",
+          "-C",
+          "target-feature=+crt-static",
+          "-C",
+          "relocation-model=static",
+          "-C",
+          "link-arg=-no-pie",
+          "-C",
+          "strip=symbols"
+        ]
+      },
+      "compilers": {
+        "compact": {
+          "bytes": 427567,
+          "sha256": "88356122db8c5b7305b4694175fc7325342fb116caf8fda1f9e7824594d9a7ef",
+          "static_exec": true
+        },
+        "full": {
+          "bytes": 460484,
+          "sha256": "8f71eb93ddbed6ea3a54b8f351af3110e2e51f53c5cfbb9fb04fefd77574ec66",
+          "static_exec": true
+        }
+      },
+      "finished": "2026-12-28T09:31:20.861251+00:00",
+      "images": {
+        "compact": {
+          "bytes": 53765,
+          "sha256": "ad91184c35013a8729387935735f5b098210ea14cb6b3ecd8b7b0ab2066a5033",
+          "static_exec": true
+        },
+        "cpp": {
+          "bytes": 821736,
+          "sha256": "b3e0696688eab30c0b3495f3889811e26bed4ec50b580f843746b57776af588f",
+          "static_exec": true
+        },
+        "fast": {
+          "bytes": 79367,
+          "sha256": "5e3abe97a48b57c11e80f70336de33b11aae83ecf4d1e4de8fa5e9039e11c860",
+          "static_exec": true
+        },
+        "full": {
+          "bytes": 56946,
+          "sha256": "e1c81e4c6d01ba0ac483ae4aa2798b7512cb8bea3549b60c613f7ff5f4545c7f",
+          "static_exec": true
+        },
+        "hia": {
+          "bytes": 64014,
+          "sha256": "9724ebb67c30cbc21bd5b34f647cfd654fdc2d4377fcc04edaea6d462328070f",
+          "static_exec": true
+        },
+        "rust": {
+          "bytes": 1168576,
+          "sha256": "19146b27241391495ce8b5d1e70f450d63cfff7b24ccd10324ddb990d167f2e7",
+          "static_exec": true
+        }
+      },
+      "names": [
+        "agent_response_schema",
+        "job_terminal_receipt",
+        "mcp_canonical",
+        "mcp_catalog_wire",
+        "mcp_input_diagnostic",
+        "mcp_job_bridge_audit",
+        "mcp_job_bridge_bootstrap",
+        "mcp_job_bridge_compat",
+        "mcp_job_bridge_fence",
+        "mcp_job_bridge_files",
+        "mcp_job_bridge_json",
+        "mcp_job_bridge_packer",
+        "mcp_job_bridge_pages",
+        "mcp_job_bridge_process",
+        "mcp_job_bridge_provider",
+        "mcp_job_bridge_registry",
+        "mcp_job_bridge_replay",
+        "mcp_job_bridge_result",
+        "mcp_job_bridge_status",
+        "mcp_job_bridge_transactions",
+        "mcp_job_bridge_transport",
+        "mcp_request_audit_archive",
+        "mcp_request_audit_archive_query",
+        "mcp_request_audit_batch",
+        "mcp_request_audit_files",
+        "mcp_request_audit_history",
+        "mcp_request_audit_index",
+        "mcp_request_audit_index_tree",
+        "mcp_request_audit_intent",
+        "mcp_request_audit_json",
+        "mcp_request_audit_layout",
+        "mcp_request_audit_leases",
+        "mcp_request_audit_metadata",
+        "mcp_request_audit_open",
+        "mcp_request_audit_packer",
+        "mcp_request_audit_records",
+        "mcp_request_audit_recovery",
+        "mcp_request_audit_response",
+        "mcp_request_audit_retention",
+        "mcp_request_audit_root",
+        "mcp_request_audit_scan",
+        "mcp_request_audit_session",
+        "mcp_request_audit_write",
+        "mcp_sdk_request",
+        "mcp_service_admission",
+        "mcp_service_audit_transport",
+        "mcp_service_bootstrap",
+        "mcp_service_config",
+        "mcp_service_dispatch",
+        "mcp_service_files",
+        "mcp_service_json",
+        "mcp_service_packer",
+        "mcp_service_reply",
+        "mcp_service_response",
+        "mcp_service_scheduler",
+        "mcp_service_session",
+        "mcp_service_setup",
+        "mcp_service_state",
+        "mcp_service_stream",
+        "mcp_service_transport",
+        "sha256_stream",
+        "worker_config_json"
+      ],
+      "rejected_per_tool": 182,
+      "started": "2026-12-28T09:31:12.991782+00:00",
+      "stream_sha256": "f225f95976eb89088e7ab399fb694c6a3dc270e34db94affd05ed18e64e402e6",
+      "trial": 2,
+      "trials_per_source": 24,
+      "valid_per_tool": 333,
+      "versions": {
+        "cpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+        "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+      }
+    }
+  ]
+}

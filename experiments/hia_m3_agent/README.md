@@ -1,0 +1,101 @@
+# From a private M3 installation to a rebuilt Agent
+
+Clean Linux x86-64 installations used independent evidence for each revision.
+All rebuilt the same compiler, Agent, release installer, selector and packages.
+The cold measurements use the original 180 second wall limit.
+
+| Revision and Agent replay | Cold run (s) | Installation |
+| --- | ---: | --- |
+| [0833b58](0833b58.json) | 63.43 | [14 steps](../../docs/evidence/hia-native-0833b58/m3.json) |
+| [c462f37](c462f37.json) | 74.67 | [14 steps](../../docs/evidence/hia-native-c462f37/m3.json) |
+| [c415ccc](c415ccc.json) | 67.46 | [14 steps](../../docs/evidence/hia-native-c415ccc/m3.json) |
+| [57627c2](57627c2.json) | 178.13 | [14 steps](../../docs/evidence/hia-native-57627c2/m3.json) |
+| [135c62a](135c62a.json) | 69.76 | [14 steps](../../docs/evidence/hia-native-135c62a/m3.json) |
+| [e24519b](e24519b.json) | 76.70 | [14 steps](../../docs/evidence/hia-native-e24519b/m3.json) |
+| [399323c](399323c.json) | 86.16 | [14 steps](../../docs/evidence/hia-native-399323c/m3.json) |
+| [6b03eb1](6b03eb1.json) | 90.05 | [14 steps](../../docs/evidence/hia-native-6b03eb1/m3.json) |
+| [d4d84c5](d4d84c5.json) | 81.23 | [14 steps](../../docs/evidence/hia-native-d4d84c5/m3.json) |
+| [0daf438](0daf438.json) | 79.20 | [14 steps](../../docs/evidence/hia-native-0daf438/m3.json) |
+| [7d5a2e5](7d5a2e5.json) | 121.12 | [14 steps](../../docs/evidence/hia-native-7d5a2e5/m3.json) |
+| [630afeb](630afeb.json) | 112.09 | [14 steps](../../docs/evidence/hia-native-630afeb/m3.json) |
+| [0bb03a5](0bb03a5.json) | 75.86 | [14 steps](../../docs/evidence/hia-native-0bb03a5/m3.json) |
+| [eab6106](eab6106.json) | 142.28 | [14 steps](../../docs/evidence/hia-native-eab6106/m3.json) |
+| [9874cb6](9874cb6.json) | 71.44 | [14 steps](../../docs/evidence/hia-native-9874cb6/m3.json) |
+| [42c18dc](42c18dc.json) | 106.43 | [14 steps](../../docs/evidence/hia-native-42c18dc/m3.json) |
+| [6234595](6234595.json) | 158.72 | [14 steps](../../docs/evidence/hia-native-6234595/m3.json) |
+
+Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
+filesystem quota. A subsequent 135c62a generation stage exceeded its
+20 second owner limit and was reaped. These runs did not pass. The
+replacement installations used fresh directories and unmodified limits.
+On 7d5a2e5 the first cold replay reached the 180 second limit. The owner
+reaped it and recorded 181.31 seconds including cleanup. Its cold receipt
+has SHA-256 6cad189cfbac137a3fb252a33d0dbadff2547afd0c29922d43877021a1a72ae1.
+The listed rerun used CPUs 0, 1, 2, 4, 5 and 7 with the original limits.
+On 630afeb one m3-modules attempt reached its 20 second limit and was
+reaped. Its receipt hash was 358e3af2f86a7953c48c77240aaabb50ad7619f3fc88dce591877652acec77eb.
+The successful run used the same six CPUs and unchanged time limits.
+On eab6106 two earlier JSON Worker owners reached the deadline. Both were reaped.
+The failed chain hashes were 06ac17a8c17476394633b447dcb07f30cf22536bcd005f107460b4960003f4af
+and e469b8a921c57b8d0d6cfdb655671d275d19df1d2ffa725c864b604f3df7b371.
+The third run used private temporary storage with the same deadlines.
+On 6234595 the initial cold run reached its 180 second deadline.
+The cold receipt had digest d8ea99201b8c0eef01c2868edfaa914289dd97313bbfbac161f033296069d0fd.
+The rerun used CPUs 0 to 3 with the same limits.
+The 178.13 second cold pass leaves less than two seconds of margin.
+These runs reproduce the artifacts. Timing varied across runs.
+
+The observer reopens the original installation with
+`ModuleV9GenerationSelection` and verifies all 14 receipt digests.
+It compares the 628,030 bytes preceding the eight public scalar wrappers
+in each Worker object with the same function bodies after the 78-byte
+entry wrapper of M3. All bodies match. The Worker retains its original
+refusal of a public borrowed-buffer export. None of the Worker objects
+are modified, linked or run.
+
+The selected private M3 compiler builds two independent source profiles.
+The ELF object has a private `f0` entry and its entire text matches M3.
+The executable compiler has its own fixed digest. A source modification
+also reproduces all three corresponding cold successor digests.
+
+Starting with that executable, [standalone.sh](standalone.sh) runs three
+compiler generations. Each generates an identical executable and flat
+image and rejects a malformed input. The third builds the original
+Agent parts, HIA framing program and native packer. Its assembled Agent
+then [rebuilds itself](../hia_agent_rebuild/README.md) three times and
+installs, switches and rolls back two private releases. The two construction
+paths must agree on all four component records, compiler, framer, packer
+and final Agent. The separate framing oracle checks four positive cases
+and nineteen refusals.
+
+The standalone process tree recorded 389 program launch attempts per
+run. Bash and ordinary file utilities coordinate HIA producers. No Python,
+C compiler, Rust compiler or external linker ran in that tree. Each trace
+has six failed local Bash name-service lookups and no connections. An
+earlier observer rejected those missing local sockets. Only a Bash lookup
+of that exact UNIX socket returning ENOENT is allowed in the final observer.
+The outer source, M3 and release checks use Python. The result concerns
+the stdio Agent and its private release tools. It leaves service deployment,
+the module workspace adapter and the initial cold bootstrap separate.
+
+## Replay
+
+Use the original checkout and physical evidence from a successful
+[local M3 chain](../../tools/qualify_hia_m3_chain.py). Give the observer
+an independently recorded chain SHA-256, absolute canonical paths,
+an unused output directory, Python, strace and executable storage.
+The observer can live outside that earlier checkout.
+
+```sh
+python3 -IB experiments/hia_m3_agent/qualify.py --root "$CHECKOUT" \
+    --head "$HEAD_SHA" --chain "$CHAIN" --digest "$CHAIN_SHA256" --output "$FRESH"
+python3 -IB experiments/hia_m3_agent/audit.py
+```
+
+The second command checks the published records and both script hashes.
+To replay the native portion alone after verifying the first command,
+use a fresh directory and the checked executable from that run.
+
+```sh
+bash experiments/hia_m3_agent/standalone.sh "$CHECKOUT" "$FRESH/compiler-exec.exe" "$NEW"
+```

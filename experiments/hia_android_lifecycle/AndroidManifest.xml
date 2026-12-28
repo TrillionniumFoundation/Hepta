@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.hepta.qualification.run_ID">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <application android:label="HIA private verification" android:allowBackup="false"
+        android:hasCode="true" android:testOnly="true" android:extractNativeLibs="true">
+        <activity android:name="org.hepta.qualification.Probe$Screen"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true"
+            android:exported="false"/>
+        <service android:name="org.hepta.qualification.Probe$Counter" android:exported="false"/>
+    </application>
+    <instrumentation android:name="org.hepta.qualification.Probe"
+        android:targetPackage="org.hepta.qualification.run_ID"/>
+</manifest>

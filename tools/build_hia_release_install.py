@@ -93,13 +93,19 @@ def _native_release_images(output, selection, compiler_raw, inputs):
         raise ValueError("native release installer source builder requires Linux x86-64")
     directory = output / "native-source-builder"
     directory.mkdir(mode=0o700)
-    wire = _release_source_bundle(inputs)
+    envelope = None
+    if 'source_envelope' in selection:
+        from tools.hia_source_envelope import form
+        wire, envelope = form(selection, directory, 'I', inputs)
+    else:
+        wire = _release_source_bundle(inputs)
     for filename, data in (("manifest.json", selection["manifest"]),
                            ("execution.elf", selection["image"]),
                            ("input.hiapack", wire)):
         with (directory / filename).open("xb") as stream:
             stream.write(data)
     receipt = {
+        **({'source_envelope': envelope} if envelope is not None else {}),
         "schema": "hepta.hia.release-install-native-source-batch.v1", "status": "FAILED",
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "selected_manifest_sha256": sha256(selection["manifest"]).hexdigest(),
@@ -183,7 +189,9 @@ def _native_release_images(output, selection, compiler_raw, inputs):
 
 
 def build(output: Path, compiler: Path, cold_report: Path, *,
-          source_builder_manifest=None, source_builder_manifest_sha256=None):
+          source_builder_manifest=None, source_builder_manifest_sha256=None, native_pack=False):
+    if type(native_pack) is not bool or (native_pack and source_builder_manifest is None):
+        raise ValueError('native packing requires the pinned source builder')
     if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
         raise ValueError("native source-builder manifest and SHA256 must be selected together")
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
@@ -196,6 +204,10 @@ def build(output: Path, compiler: Path, cold_report: Path, *,
         from tools.build_hia_cli_native import _native_selection
         selection = _native_selection(source_builder_manifest, source_builder_manifest_sha256,
                                       compiler_bytes, cold_bytes, admitted)
+    packing = None
+    if native_pack:
+        from tools.hia_release_native_pack import ReleasePack
+        packing = ReleasePack('install', selection, admitted)
     output.mkdir(mode=0o700)
     native_images, native_receipts = ({}, {})
     if selection is not None:
@@ -214,12 +226,15 @@ def build(output: Path, compiler: Path, cold_report: Path, *,
             receipts[label] = native_receipts[label]
         images[label] = (image, image.read_bytes())
     policy, sha = images['policy'][1], images['sha256'][1]
-    frame = struct.pack('<3Q', MAGIC, len(policy), len(sha)) + policy + sha
-    result, packed = invoke(output, 'release-pack', images['packer'][0], frame)
-    size = result.get('core_u32')
-    if result.get('status') != 'returned' or type(size) is not int or not 0 < size <= len(packed):
-        raise ValueError('native HIA release packer refused image frame')
-    raw = packed[:size]
+    if packing is None:
+        frame = struct.pack('<3Q', MAGIC, len(policy), len(sha)) + policy + sha
+        result, packed = invoke(output, 'release-pack', images['packer'][0], frame)
+        size = result.get('core_u32')
+        if result.get('status') != 'returned' or type(size) is not int or not 0 < size <= len(packed):
+            raise ValueError('native HIA release packer refused image frame')
+        raw = packed[:size]
+    else:
+        result, raw = packing.pack(output, source_bytes[SOURCES[1]], (policy, sha))
     inspection = inspect_executable(raw)
     if (compiler.read_bytes() != compiler_bytes or cold_report.read_bytes() != cold_bytes
             or any((ROOT/name).read_bytes() != data for name, data in source_bytes.items())
@@ -229,19 +244,22 @@ def build(output: Path, compiler: Path, cold_report: Path, *,
     if selection is not None:
         from tools.build_hia_cli_native import _recheck_native_selection
         _recheck_native_selection(selection)
+    if packing is not None:
+        packing.check()
     executable = output/'hia-release'
     with executable.open('xb') as stream:
         stream.write(raw)
     executable.chmod(0o700)
     report = {
         'schema': ('hepta.hia.release-install-build.v1' if selection is None
+                   else 'hepta.hia.release-install-build.v3' if native_pack
                    else 'hepta.hia.release-install-build.v2'),
         **({"bootstrap_compile_transport": "sealed-native-source-cli",
             "source_builder_manifest_sha256": sha256(selection["manifest"]).hexdigest(),
             "source_builder_image_sha256": sha256(selection["image"]).hexdigest(),
             "source_builder_receipt_sha256": sha256((output / "native-source-builder/receipt.json").read_bytes()).hexdigest(),
             "python_compiler_children_started": 0,
-            "host_pack_child_retained": True,
+            "host_pack_child_retained": not native_pack,
             "host_bootstrap_admission_custody_and_publication": True}
            if selection is not None else {}),
         'status': 'NATIVE_RELEASE_INSTALLER_BUILT',
@@ -274,10 +292,14 @@ def main():
         parser.add_argument('--'+name, type=Path, required=True)
     parser.add_argument("--source-builder-manifest", type=Path)
     parser.add_argument("--source-builder-manifest-sha256")
+    parser.add_argument("--native-pack", action="store_true")
     args = parser.parse_args()
     if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
         parser.error("source-builder manifest and SHA256 must be selected together")
+    if args.native_pack and args.source_builder_manifest is None:
+        parser.error("--native-pack requires a pinned source builder")
     print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                native_pack=args.native_pack,
                 source_builder_manifest=args.source_builder_manifest,
                 source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 

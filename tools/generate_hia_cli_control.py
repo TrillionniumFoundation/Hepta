@@ -27,7 +27,8 @@ if len(ACTIONS) != MODERN_CLI_PROFILE["action_number"]:
 FIELDS = ("help", "version", "schema", "output", "backend", "kind", "target",
           "request", "function", "block", "value", "fields", "selections",
           "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256",
-          "machine_plan", *MODERN_CLI_PROFILE["appended_namespace_fields"])
+          "machine_plan", *MODERN_CLI_PROFILE["appended_namespace_fields"],
+          *MODERN_CLI_PROFILE["build_encoding_namespace_fields"])
 if len(FIELDS) != MODERN_CLI_PROFILE["namespace_field_count"]:
     raise ValueError("native modern fields must preserve the original field indices")
 OUTPUT_ACTIONS = frozenset((3, 4, 8, 9, 10, 12, 13, 14, 15))
@@ -40,6 +41,7 @@ TOKENS = (
     ("--selfhost-manifest", 17), ("--selfhost-manifest-sha256", 18),
     ("--machine-plan", 19),
     ("--candidate", 20), ("--profile", 21), ("--policy", 22),
+    ("--encoding-manifest", 23), ("--encoding-manifest-sha256", 24),
 )
 SCHEMAS = tuple(PRIMITIVE_PROFILES)
 DEFAULTS = {2: LATEST_CORE_SCHEMA, 4: "native", 5: "object",
@@ -153,6 +155,15 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
             if get(w, 8) == 0 and get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1 and backend != AARCH64_PLAN_BACKEND:
                 put(w, 24, 0)
                 refusal(w, 11, 0, 0, 0, 0)
+            if get(w, 8) == 0:
+                if get(w, FIELD_BASE + 23 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 24 * FIELD_STRIDE) > 1:
+                    if backend != 0:
+                        put(w, 24, 0)
+                        refusal(w, 12, 0, 0, 0, 0)
+                    else:
+                        if field_truth(w, 23) == 0 or field_truth(w, 24) == 0:
+                            put(w, 24, 0)
+                            refusal(w, 13, 0, 0, 0, 0)
         if get(w, 8) == 0:
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
@@ -552,7 +563,7 @@ def allowed_fields(scope):
     if scope in OUTPUT_ACTIONS:
         result.append(3)
     if scope == 9:
-        result += [4, 5, 6, 17, 18, 19]
+        result += [4, 5, 6, 17, 18, 19, 23, 24]
     if scope in (10, 11):
         result.append(7)
     if scope == 12:

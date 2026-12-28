@@ -43,3 +43,26 @@ No default Worker route, executable selector, lease recovery rule or retirement
 permission is changed. Unknown or cross-boot owners remain blocked. Rust/Python
 effect adapters and the old production stack remain required until their actual
 replacement paths pass their own qualifications.
+
+## Optional cold-matched native construction
+
+The ledger builder also accepts the existing `--source-builder-manifest`
+and `--source-builder-manifest-sha256` pair. Use a v3 source builder
+produced with both native source envelopes and runtime manifests. Both
+options are required to select the route. Earlier builder records are
+refused before creating the output directory.
+
+A sealed source builder compiles the HIA ledger build command, then compiles
+the exact original ledger source from its HIA-generated source bundle.
+The reviewed v3 digest command hashes the current compiler, image and
+assembly. HIA emits the runtime JSON, deriving the decimal image length
+from the bytes themselves. The host checks every digest, original input,
+source echo and exact runtime field, and verifies publication with the
+root manifest last. No host compiler or manifest writer is retried after
+a selected-path failure. Private evidence is kept in
+`native-source-builder` and `native-runtime-manifest`.
+
+Both existing qualification tools still require separate runs against the
+exact resulting image. Keep the archived prepared subject confined to
+new test journals and supply the current image pin explicitly. Selection
+does not enable Worker dispatch, retirement, recovery or activation.

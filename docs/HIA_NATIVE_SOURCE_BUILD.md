@@ -142,3 +142,89 @@ published kit back to identical ELF bytes. This is a positive product-integrity
 control. It does not claim an observed sourcekit substitution counterexample.
 The private publisher retains its original three positional arguments; the
 sourcekit is an optional keyword for existing executable-only test callers.
+
+## Optional bootstrap with a standalone HIA compiler
+
+Supply both `--native-compiler /absolute/path/to/compiler` and
+`--native-compiler-sha256 763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60`
+to `tools/build_hia_source_build.py` alongside the mandatory cold report and
+flat compiler. This selection admits only the reviewed Linux x86-64
+executable compiler. The ordinary cold gate and its eleven checks run
+first. The executable compiler must reproduce itself and the matching flat
+compiler, which are distinct artifacts. This route requires no existing
+source builder, Python compiler or packer subprocess, assembler or linker.
+
+The executable compiler builds the checked-in `source_build_bootstrap.hepta`.
+This HIA program prepares the two executable-profile sources, the three
+length-prefixed roles, the complete assembly bundle and the packer frame.
+The selected compiler emits the original policy, compiler and packer bodies.
+An executable profile of the HIA packer emits the first source builder.
+All executable inputs are pinned before use. Each bootstrap command has
+an empty PATH, a sealed descriptor, the 1 MiB CLI bounds and a 20 second
+timeout. The original builder then performs its existing six-member rebuild
+and identity-checking repack under the original limits. Source, executable,
+kit and cold identity checks precede descriptor-bound publication.
+
+The optional `native_bootstrap` receipt records each actual command. Its
+bootstrap command records describe native stdin/stdout execution and do
+not assert flat-image ABI observations. Python retains cold admission,
+transport, readback, receipt handling and publication. The source authoring
+generator is outside the construction path. The operation leaves all
+activation and delivery decisions to the original owners.
+
+Run the existing source builder suite with the cold-report variable and
+both `HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER` and
+`HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER_SHA256` to use this selection.
+The standalone generator and independent VM controls are in
+`tests.test_hia_source_build_bootstrap`.
+
+## Optional native source envelopes
+
+With the pin pair above, pass `--native-source-envelope` when building
+the source builder. The executable compiler also compiles the reviewed
+`source_envelope.hepta` command. Its exact bytes and receipt travel in
+the descriptor-published `hepta.hia.source-build-bootstrap.v2` build
+record. Pin that record through the original source-builder manifest
+options to select this route. Without the flag the builder still emits
+its original v1 record. V1 cannot carry an envelope command.
+
+The selected CLI companions, machine encoder, installer and selector
+send their original assembly bytes to a sealed HIA executable. HIA
+writes the lengths, labels, modes, headers and bodies of all six source
+bundle formats. Python transports the requests, checks every result
+against the original payloads and validates admission, executable
+identity and publication as before. The installer's release-pack batches
+still require `--native-pack`. Per-command input and output on this
+additional path are each capped at 1 MiB, including framing. The general
+builder's original member and aggregate limits do not change. Missing,
+changed, oversized or malformed selected inputs fail without a hosted
+framing retry. This does not change activation or release authorization.
+
+Use `python3 -m unittest tests.test_hia_source_envelope` for regeneration,
+independent wire comparisons, input rejection and short-buffer checks.
+
+## Native runtime manifests
+
+Add `--native-runtime-manifest` alongside `--native-source-envelope` and
+the executable compiler pin pair to issue a v3 builder record. The compiler
+emits two more pinned standalone commands. One has the body of the original
+HIA SHA-256 program. The second converts binary digests and a role tag into
+the exact CLI control, CLI format, CLI bundle and machine-encoding JSON
+formats used by the existing runtime loaders. Their schemas and selectors
+are unchanged.
+
+For this explicit selection, each source, image and compiler is hashed
+inside sealed native processes. HIA also hashes the actual generated CLI
+control and format manifests before writing the bundle. The host independently
+verifies every digest and the exact canonical ASCII grammar, then rechecks
+source custody and command evidence around no-replace publication. The
+consumable root manifest is last. A failed command has no hosted generation
+retry. The private `native-runtime-manifest` directory retains command
+outputs, errors and a receipt. A successful receipt records verification
+before publication and grants no activation authority.
+
+The v1 and v2 builds retain their original hosted runtime JSON writers.
+The selected v3 route still uses hosted diagnostic JSON, staging, validation
+and publication. Run `python3 -m unittest tests.test_hia_runtime_manifest`
+to compare the generated programs, original digest body, JSON bytes and
+refusal behavior.

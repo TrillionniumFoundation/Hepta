@@ -17,6 +17,7 @@ from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_sc
 from tools import generate_hia_cli_control as grammar
 
 SOURCE_PATH = "examples/hia_bootstrap/cli_format.hepta"
+FORMAT_STATE_BASE = grammar.MODERN_CLI_PROFILE["formatter_state_base"]
 SYMBOLS = {
     "ARGV_MAGIC": grammar.SYMBOLS["ARGV_MAGIC"],
     "RESULT_MAGIC": grammar.SYMBOLS["RESULT_MAGIC"],
@@ -25,11 +26,13 @@ SYMBOLS = {
     "MODERN_ACTION": grammar.MODERN_CLI_PROFILE["action_number"],
     "OBSERVE_MAGIC": int.from_bytes(b"HCLIOBS4", "little"),
     "ERROR_MAGIC": int.from_bytes(b"HCLIERR4", "little"),
-    "F_CURSOR": 1024, "F_SPLIT": 1032, "F_COLUMNS": 1040,
-    "F_WIDTH": 1048, "F_NEGATIVE": 1056, "F_COLOR": 1064,
-    "F_OVERFLOW": 1072, "F_HELP_POSITION": 1080, "F_UNICODE_COUNT": 1088,
-    "F_USAGE_ROW": 1096, "F_HELP_ROW": 1104, "F_LINE": 1112,
-    "F_WORDS": 1120, "F_VAR_CURSOR": 1128,
+    "F_CURSOR": FORMAT_STATE_BASE, "F_SPLIT": FORMAT_STATE_BASE + 8,
+    "F_COLUMNS": FORMAT_STATE_BASE + 16, "F_WIDTH": FORMAT_STATE_BASE + 24,
+    "F_NEGATIVE": FORMAT_STATE_BASE + 32, "F_COLOR": FORMAT_STATE_BASE + 40,
+    "F_OVERFLOW": FORMAT_STATE_BASE + 48, "F_HELP_POSITION": FORMAT_STATE_BASE + 56,
+    "F_UNICODE_COUNT": FORMAT_STATE_BASE + 64, "F_USAGE_ROW": FORMAT_STATE_BASE + 72,
+    "F_HELP_ROW": FORMAT_STATE_BASE + 80, "F_LINE": FORMAT_STATE_BASE + 88,
+    "F_WORDS": FORMAT_STATE_BASE + 96, "F_VAR_CURSOR": FORMAT_STATE_BASE + 104,
     "F_LITERAL_TABLE": 8192, "F_LITERAL_DATA": 12288,
     "F_USAGE_ROWS": 40960, "F_USAGE_PARTS": 40960 + (len(grammar.ACTIONS) + 1) * 16,
     "F_HELP_ROWS": 43008, "F_HELP_LABELS": 43008 + (len(grammar.ACTIONS) + 1) * 16,
@@ -75,7 +78,7 @@ def format_cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if cursor != length(s):
         return 199
     if get(w, 8) == 3:
-        if get(w, 32) < 1 or get(w, 32) > 11 or get(w, 40) >= FIELD_COUNT:
+        if get(w, 32) < 1 or get(w, 32) > 13 or get(w, 40) >= FIELD_COUNT:
             return 199
         if get(w, 48) > length(s) or get(w, 56) > (length(s) - get(w, 48)) >> 2:
             return 199
@@ -706,6 +709,10 @@ def error_message(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return literal(o, w, L_PIPELINE_REQUIRED)
     if reason == 11:
         return literal(o, w, L_MACHINE_PLAN_BACKEND)
+    if reason == 12:
+        return literal(o, w, L_ENCODING_BACKEND)
+    if reason == 13:
+        return literal(o, w, L_ENCODING_REQUIRED)
     if reason == 1:
         return required_error(o, w)
     if reason == 7:
@@ -819,6 +826,8 @@ def _metadata():
         "L_SELFHOST_BACKEND": "native compiler options require --backend selfhost or complete-pipeline-source-object",
         "L_PIPELINE_REQUIRED": "--backend complete-pipeline-source-object requires --selfhost-manifest and --selfhost-manifest-sha256",
         "L_MACHINE_PLAN_BACKEND": "--machine-plan requires the explicit hosted --backend aarch64-direct",
+        "L_ENCODING_BACKEND": "encoding options require --backend native",
+        "L_ENCODING_REQUIRED": "supply both --encoding-manifest and --encoding-manifest-sha256",
         "L_RESET": "\x1b[0m", "L_GREEN": "\x1b[32m", "L_CYAN": "\x1b[36m",
         "L_YELLOW": "\x1b[33m", "L_BOLD_BLUE": "\x1b[1;34m",
         "L_BOLD_MAGENTA": "\x1b[1;35m", "L_BOLD_CYAN": "\x1b[1;36m",
@@ -881,6 +890,10 @@ def _metadata():
                     help_text = "Exact operator pin for that manifest"
                 elif field == 19:
                     help_text = "Explicit layout-only JSON plan for hosted aarch64-direct"
+                elif field == 23:
+                    help_text = "HIA x86-64 instruction encoder manifest"
+                elif field == 24:
+                    help_text = "Exact SHA256 of the encoder manifest"
                 elif field == 15:
                     help_text = (grammar.MODERN_CLI_PROFILE["argument_help"]["input"]
                                  if scope == grammar.MODERN_CLI_PROFILE["action_number"]

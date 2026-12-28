@@ -1,0 +1,182 @@
+{
+  "base": {
+    "measure.py": "2f4a82af3f2703172df6751327d59a0a6603432adffe89d9ae0b0247d516ab63",
+    "partition.cpp": "d6d58aa1fdbbdb7b4a9265ee188d1ac00584c9dc7cb3fec39c93458964ed8bb2",
+    "partition.rs": "8876e55e4a54fc2f27d2ab6e1271a5149e5017e1d4134af2e46514249cdb7d0c",
+    "reference.py": "e185415ed5a4dfacecb6835e868d0a29412a486120fca6eebc52bd2d34084f31"
+  },
+  "compiler_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+  "controls": {
+    "alignment": 128,
+    "cyclic": 110,
+    "dense_row": 14,
+    "insufficient": 43,
+    "invalid_entry_call": 128,
+    "long_line": 2,
+    "refusal": 11,
+    "singletons": 79
+  },
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "end_utc": "2026-12-28T08:37:33.598581+00:00",
+  "flags": {
+    "cpp": [
+      "-std=c++20",
+      "-O3",
+      "-march=native",
+      "-mtune=native",
+      "-flto",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections",
+      "-static",
+      "-no-pie",
+      "-s",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "rust": [
+      "--edition=2021",
+      "-D",
+      "warnings",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "lto=fat",
+      "-C",
+      "panic=abort",
+      "-C",
+      "target-feature=+crt-static",
+      "-C",
+      "relocation-model=static",
+      "-C",
+      "link-arg=-no-pie",
+      "-C",
+      "strip=symbols"
+    ]
+  },
+  "images": {
+    "cpp": {
+      "bytes": 821736,
+      "sha256": "b3e0696688eab30c0b3495f3889811e26bed4ec50b580f843746b57776af588f",
+      "static_exec": true
+    },
+    "fast": {
+      "bytes": 79367,
+      "sha256": "5e3abe97a48b57c11e80f70336de33b11aae83ecf4d1e4de8fa5e9039e11c860",
+      "static_exec": true
+    },
+    "hia": {
+      "bytes": 64014,
+      "sha256": "9724ebb67c30cbc21bd5b34f647cfd654fdc2d4377fcc04edaea6d462328070f",
+      "static_exec": true
+    },
+    "rust": {
+      "bytes": 1168576,
+      "sha256": "19146b27241391495ce8b5d1e70f450d63cfff7b24ccd10324ddb990d167f2e7",
+      "static_exec": true
+    }
+  },
+  "input_order": [
+    "agent_response_schema",
+    "job_terminal_receipt",
+    "mcp_canonical",
+    "mcp_catalog_wire",
+    "mcp_input_diagnostic",
+    "mcp_job_bridge_audit",
+    "mcp_job_bridge_bootstrap",
+    "mcp_job_bridge_compat",
+    "mcp_job_bridge_fence",
+    "mcp_job_bridge_files",
+    "mcp_job_bridge_json",
+    "mcp_job_bridge_packer",
+    "mcp_job_bridge_pages",
+    "mcp_job_bridge_process",
+    "mcp_job_bridge_provider",
+    "mcp_job_bridge_registry",
+    "mcp_job_bridge_replay",
+    "mcp_job_bridge_result",
+    "mcp_job_bridge_status",
+    "mcp_job_bridge_transactions",
+    "mcp_job_bridge_transport",
+    "mcp_request_audit_archive",
+    "mcp_request_audit_archive_query",
+    "mcp_request_audit_batch",
+    "mcp_request_audit_files",
+    "mcp_request_audit_history",
+    "mcp_request_audit_index",
+    "mcp_request_audit_index_tree",
+    "mcp_request_audit_intent",
+    "mcp_request_audit_json",
+    "mcp_request_audit_layout",
+    "mcp_request_audit_leases",
+    "mcp_request_audit_metadata",
+    "mcp_request_audit_open",
+    "mcp_request_audit_packer",
+    "mcp_request_audit_records",
+    "mcp_request_audit_recovery",
+    "mcp_request_audit_response",
+    "mcp_request_audit_retention",
+    "mcp_request_audit_root",
+    "mcp_request_audit_scan",
+    "mcp_request_audit_session",
+    "mcp_request_audit_write",
+    "mcp_sdk_request",
+    "mcp_service_admission",
+    "mcp_service_audit_transport",
+    "mcp_service_bootstrap",
+    "mcp_service_config",
+    "mcp_service_dispatch",
+    "mcp_service_files",
+    "mcp_service_json",
+    "mcp_service_packer",
+    "mcp_service_reply",
+    "mcp_service_response",
+    "mcp_service_scheduler",
+    "mcp_service_session",
+    "mcp_service_setup",
+    "mcp_service_state",
+    "mcp_service_stream",
+    "mcp_service_transport",
+    "sha256_stream",
+    "worker_config_json"
+  ],
+  "inputs": {
+    "compare.py": "9426c974809daefa568cf63d0f6dd17f3e918f48919fc00ec9110e786d6b5895",
+    "generate.py": "67cac991ed415bab06949f70f919c1450afbc10ddef6bd8f7a0a983ede12ab8b",
+    "partition.hepta": "d1fd8f92955e2772955275e1db93bc0e04597445cb515ae5aeacb16287f60667"
+  },
+  "linux": "7.0.0-38-generic",
+  "load_after": [
+    9.1494140625,
+    10.68212890625,
+    11.66650390625
+  ],
+  "load_before": [
+    9.16259765625,
+    10.7109375,
+    11.68115234375
+  ],
+  "logical_cpus": [
+    3,
+    6
+  ],
+  "python": "3.12.16",
+  "root": "57627c2c9bf1f14af4938989fe1023ef56a3022c",
+  "samples_sha256": "d202b14a5864e6be9614d0d43e7fe8ef52b2b75ad7b16ed817387facf7f35d06",
+  "schema": "hia.partition.word-scanner.v1",
+  "siblings": [
+    "3,19",
+    "6,22"
+  ],
+  "start_utc": "2026-12-28T08:37:27.156936+00:00",
+  "tree": "08f4ddd2a518b5726b37cb604ce70838de88cf67",
+  "versions": {
+    "cpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  }
+}

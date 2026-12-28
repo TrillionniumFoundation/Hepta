@@ -74,11 +74,27 @@ def _selected_instruction_owner(encoding, state):
 
 
 @contextmanager
+def _checked_encoding_scope(owner):
+    """Keep one admitted byte owner and the reference state/dispatch owners."""
+    if any(slot.get() is not _UNSELECTED for slot in (
+            _NATIVE_OWNER, _NATIVE_STATE_OWNER, _NATIVE_INSTRUCTION_OWNER)):
+        raise ValueError("a checked encoder cannot replace an active emission")
+    with _bound_encoding_scope(owner, None, None):
+        yield
+
+
+@contextmanager
 def native_encoding_scope():
     """Pin one explicit selection, including no selection, across a whole emit."""
     owner = _selected_owner()
     state = _selected_state_owner(owner)
     instructions = _selected_instruction_owner(owner, state)
+    with _bound_encoding_scope(owner, state, instructions):
+        yield
+
+
+@contextmanager
+def _bound_encoding_scope(owner, state, instructions):
     token = _NATIVE_OWNER.set(owner)
     state_token = _NATIVE_STATE_OWNER.set(state)
     instruction_token = _NATIVE_INSTRUCTION_OWNER.set(instructions)

@@ -6,14 +6,16 @@ matching full-source cold report; neither mode expands the native profile.
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from hashlib import sha256
 import json
 from pathlib import Path
 import struct
 
+from hepta.hia_optimization import native_optimization_cli_profile
+
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage
-from hepta.hia_optimization import native_optimization_cli_profile
 
 SOURCES = {
     "control": "examples/hia_bootstrap/cli_control.hepta",
@@ -60,7 +62,9 @@ def _native_selection(manifest_path, manifest_sha256, compiler_raw, cold_raw, so
         return result
     record = json.loads(raw, object_pairs_hook=unique_pairs)
     if (type(record) is not dict
-            or record.get("schema") != "hepta.hia.source-build-bootstrap.v1"
+            or record.get("schema") not in ("hepta.hia.source-build-bootstrap.v1",
+                                            "hepta.hia.source-build-bootstrap.v2",
+                                            "hepta.hia.source-build-bootstrap.v3")
             or record.get("status") != "NATIVE_SOURCE_BUILDER_BUILT"
             or record.get("source_manifest") != sources
             or record.get("source_sha256") != {
@@ -88,6 +92,21 @@ def _native_selection(manifest_path, manifest_sha256, compiler_raw, cold_raw, so
         raise ValueError("native source-builder executable differs from its manifest")
     selection = {"manifest_path": path, "manifest": raw,
                  "image_path": image_path, "image": image}
+    if record["schema"] == "hepta.hia.source-build-bootstrap.v3":
+        from tools.hia_runtime_manifest import admit
+        selection["source_envelope"], selection["runtime_manifest"] = admit(record, sources)
+    elif "runtime_manifest" in record:
+        raise ValueError("native runtime manifest programs require a v3 builder")
+    elif record["schema"] == "hepta.hia.source-build-bootstrap.v2":
+        from tools.hia_source_envelope import admit
+        selection["source_envelope"] = admit(record, sources)
+    elif ("source_envelope" in record
+          or (type(record.get("native_bootstrap")) is dict
+              and type(record["native_bootstrap"].get("commands")) is list
+              and any(type(c) is dict and c.get("label") in
+                      ("source-envelope", "runtime-digest", "runtime-manifest")
+                      for c in record["native_bootstrap"]["commands"]))):
+        raise ValueError("the native source-envelope command requires a v2 builder")
     _recheck_native_selection(selection)
     return selection
 
@@ -159,13 +178,19 @@ def _native_cli_images(output, selection, compiler_raw, inputs):
         raise ValueError("native CLI source builder requires Linux x86-64")
     directory = output / "native-source-builder"
     directory.mkdir(mode=0o700)
-    wire = _cli_source_bundle(inputs)
+    envelope = None
+    if 'source_envelope' in selection:
+        from tools.hia_source_envelope import form
+        wire, envelope = form(selection, directory, 'C', inputs)
+    else:
+        wire = _cli_source_bundle(inputs)
     for filename, data in (("manifest.json", selection["manifest"]),
                            ("execution.elf", selection["image"]),
                            ("input.hiapack", wire)):
         with (directory / filename).open("xb") as stream:
             stream.write(data)
     receipt = {
+        **({'source_envelope': envelope} if envelope is not None else {}),
         "schema": "hepta.hia.cli-native-source-batch.v1", "status": "FAILED",
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "selected_manifest_sha256": sha256(selection["manifest"]).hexdigest(),
@@ -258,6 +283,11 @@ def _build(output, compiler, *, cold_report=None,
     sources = admit_cold_build(compiler_raw, cold_raw) if cold_raw is not None else None
     before = owner_sources()
     inputs = {name: (ROOT / path).read_bytes() for name, path in SOURCES.items()}
+    route_inputs = {name: (ROOT / "hepta" / name).read_bytes()
+                    for name in CLI_PROFILE["route_source_files"]}
+    if any(before["hepta/" + name] != sha256(raw).hexdigest()
+           for name, raw in route_inputs.items()):
+        raise ValueError("CLI route inputs changed during capture")
     if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
         raise ValueError("CLI bundle inputs are outside the matching current cold closure")
     selection = None
@@ -269,38 +299,74 @@ def _build(output, compiler, *, cold_report=None,
     if selection is not None:
         native_images, native_receipts = _native_cli_images(output, selection, compiler_raw, inputs)
     bundle = {"schema": CLI_PROFILE["bundle_schema"], "profile": CLI_PROFILE,
-              "route_sources": {name: sha256((ROOT / "hepta" / name).read_bytes()).hexdigest()
-                                for name in CLI_PROFILE["route_source_files"]}}
-    receipts = {}
-    for name, raw in inputs.items():
-        directory = output / name
-        directory.mkdir(mode=0o700)
-        if selection is None:
-            image, receipt = compile_stage(directory, "cli-" + name, compiler, raw)
-        else:
-            image = directory / ("cli-" + name + ".image.bin")
-            with image.open("xb") as stream:
-                stream.write(native_images[name])
-            receipt = native_receipts[name]
-        manifest = {"schema": SCHEMAS[name], "source_sha256": sha256(raw).hexdigest(),
-                    "image_path": image.name, "image_sha256": sha256(image.read_bytes()).hexdigest(),
-                    "compiler_sha256": sha256(compiler_raw).hexdigest()}
-        target = directory / "manifest.json"
-        target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
-        bundle[name + "_manifest"] = name + "/manifest.json"
-        bundle[name + "_manifest_sha256"] = sha256(target.read_bytes()).hexdigest()
-        receipts[name] = {"manifest": manifest, "native_compile_receipt": receipt}
-    after = owner_sources()
-    if (before != after or compiler.read_bytes() != compiler_raw
-            or any((ROOT / SOURCES[name]).read_bytes() != raw for name, raw in inputs.items())
-            or (cold_report is not None
-                and (cold_report.read_bytes() != cold_raw or current_sources() != sources))):
-        raise ValueError("CLI bundle build inputs changed")
-    if selection is not None:
-        _recheck_native_selection(selection)
+              "route_sources": {name: sha256(raw).hexdigest()
+                                for name, raw in route_inputs.items()}}
+    receipts, pending = {}, {}
+    context = nullcontext()
+    if selection is not None and "runtime_manifest" in selection:
+        from tools.hia_runtime_manifest import RuntimeManifest
+        source_receipt = (output / "native-source-builder/receipt.json").read_bytes()
+        context = RuntimeManifest(output, selection)
+    with context as runtime:
+        if runtime is not None:
+            compiler_key = runtime.digest("compiler", compiler_raw)
+        for name, raw in inputs.items():
+            directory = output / name
+            directory.mkdir(mode=0o700)
+            if selection is None:
+                image, receipt = compile_stage(directory, "cli-" + name, compiler, raw)
+                body = image.read_bytes()
+            else:
+                image = directory / ("cli-" + name + ".image.bin")
+                body, receipt = native_images[name], native_receipts[name]
+                if runtime is None:
+                    with image.open("xb") as stream:
+                        stream.write(body)
+                    body = image.read_bytes()
+                else:
+                    pending[name + "/" + image.name] = body
+            manifest = {"schema": SCHEMAS[name], "source_sha256": sha256(raw).hexdigest(),
+                        "image_path": image.name, "image_sha256": sha256(body).hexdigest(),
+                        "compiler_sha256": sha256(compiler_raw).hexdigest()}
+            member = name + "/manifest.json"
+            if runtime is None:
+                target = output / member
+                target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+                rendered = target.read_bytes()
+            else:
+                tag = {"control": b"c", "format": b"f"}[name]
+                rendered = runtime.member(tag, name, compiler_key, raw, body, manifest)
+                pending[member] = rendered
+            bundle[name + "_manifest"] = member
+            bundle[name + "_manifest_sha256"] = sha256(rendered).hexdigest()
+            receipts[name] = {"manifest": manifest, "native_compile_receipt": receipt}
+        if runtime is not None:
+            wire = runtime.bundle(pending["control/manifest.json"], pending["format/manifest.json"],
+                                  bundle, route_sources=route_inputs)
+
+    def recheck():
+        after = owner_sources()
+        if (before != after or compiler.read_bytes() != compiler_raw
+                or any((ROOT / SOURCES[name]).read_bytes() != raw for name, raw in inputs.items())
+                or any((ROOT / "hepta" / name).read_bytes() != raw
+                       for name, raw in route_inputs.items())
+                or (cold_report is not None
+                    and (cold_report.read_bytes() != cold_raw or current_sources() != sources))):
+            raise ValueError("CLI bundle build inputs changed")
+        if selection is not None:
+            _recheck_native_selection(selection)
+        if runtime is not None:
+            runtime.recheck()
+            if (output / "native-source-builder/receipt.json").read_bytes() != source_receipt:
+                raise ValueError("CLI source builder receipt changed")
+        return after
+
+    after = recheck()
     target = output / "manifest.json"
-    target.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n")
-    (output / "build.json").write_text(json.dumps({
+    if runtime is None:
+        target.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n")
+    report = {
+        **({"runtime_manifest_receipt": runtime.receipt} if runtime is not None else {}),
         "schema": "hepta.hia.cli-native-build.v1" if selection is None else "hepta.hia.cli-native-build.v2",
         **({"bootstrap_compile_transport": "sealed-native-source-cli",
             "source_builder_manifest_sha256": sha256(selection["manifest"]).hexdigest(),
@@ -314,14 +380,22 @@ def _build(output, compiler, *, cold_report=None,
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "cold_report_sha256": sha256(cold_raw).hexdigest() if cold_raw is not None else None,
         "children": receipts, "bundle": bundle,
+        "optimization_control_profile": CLI_PROFILE,
+        "optimization_semantic_checker_owned_by_HIA": False,
         "native_compiler_profile_expanded": False,
         "retained_foreign_owners": ["semantic action bodies", "read_bounded file policy",
                                     "publication bodies", "ordinary successful pretty-JSON presentation"],
-        "optimization_control_profile": CLI_PROFILE,
-        "optimization_semantic_checker_owned_by_HIA": False,
         "production_activated": False, "whole_cli_native": False,
         "whole_native_delivery_qualified": False,
-    }, indent=2, sort_keys=True) + "\n")
+    }
+    serialized = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if runtime is None:
+        (output / "build.json").write_text(serialized)
+    else:
+        from tools.build_hia_machine_encoding import _publish
+        pending["build.json"] = serialized.encode()
+        pending["manifest.json"] = wire
+        _publish(output, pending, recheck)
     return target
 
 

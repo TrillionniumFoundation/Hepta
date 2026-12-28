@@ -51,7 +51,13 @@ def main():
     selection.add_argument('--cold-report', type=Path)
     selection.add_argument('--development-manifest', type=Path)
     parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
+    builder = (args.source_builder_manifest, args.source_builder_manifest_sha256)
+    if any(x is not None for x in builder) and (
+            args.cold_report is None or any(x is None for x in builder)):
+        parser.error('source-builder manifest and SHA256 require --cold-report together')
     directory = args.evidence.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     from hepta import hia_machine_x64 as reference
@@ -62,7 +68,7 @@ def main():
         for name in (CONTRACT_PATH, 'tools/generate_hia_machine_encoding.py',
                      'tools/build_hia_machine_encoding.py', 'tools/qualify_hia_machine_encoding_native_callers.py',
                      'hepta/hia_machine_encoding_native.py', 'examples/hia_bootstrap/machine_encoding.hepta',
-                     'tests/test_hia_machine_encoding_native.py'):
+                     'tests/test_hia_machine_encoding_native.py', 'tests/test_hia_agent_checked_release.py'):
             result[name] = sha256((ROOT / name).read_bytes()).hexdigest()
         return result
     before = source_pins()
@@ -90,7 +96,25 @@ def main():
             from tools.build_hia_machine_encoding import build
             outer = json.loads(args.cold_report.read_bytes())
             nested = json.loads(Path(outer['nested_report']).read_bytes())
-            manifest = build(directory / 'build', Path(nested['generations'][-1]['produced_image']), args.cold_report)
+            manifest = build(directory / 'build', Path(nested['generations'][-1]['produced_image']),
+                             args.cold_report, source_builder_manifest=builder[0],
+                             source_builder_manifest_sha256=builder[1])
+            if builder[0] is not None:
+                record = json.loads((manifest.parent / 'build.json').read_bytes())
+                receipt = (manifest.parent / 'native-source-builder/receipt.json').read_bytes()
+                if (record.get('schema') != 'hepta.hia.machine-encoding-build.v2'
+                        or record.get('bootstrap_compile_transport') != 'sealed-native-source-cli'
+                        or record.get('source_builder_manifest_sha256') != builder[1]
+                        or record.get('source_builder_receipt_sha256') != sha256(receipt).hexdigest()
+                        or record.get('native_compile_receipt') != json.loads(receipt)
+                        or record.get('manifest') != json.loads(manifest.read_bytes())
+                        or type(record.get('python_compiler_children_started')) is not int
+                        or record['python_compiler_children_started'] != 0):
+                    raise ValueError('selected source-builder receipt differs')
+                report.update(bootstrap_compile_transport=record['bootstrap_compile_transport'],
+                              source_builder_manifest_sha256=builder[1],
+                              source_builder_receipt_sha256=sha256(receipt).hexdigest(),
+                              python_compiler_children_started=0)
         else:
             original_manifest = args.development_manifest.resolve(strict=True)
             raw = original_manifest.read_bytes()
@@ -120,9 +144,16 @@ def main():
         with patch.object(NativeMachineEncoding, 'encode', tracked):
             for label, modules, guard_reference in (
                     ('component', COMPONENT_MODULES, False),
-                    ('original-callers', ORIGINAL_MODULES, True)):
+                    ('original-callers', ORIGINAL_MODULES, True),
+                    ('checked-release', ('tests.test_hia_agent_checked_release',), True)):
                 loader = unittest.TestLoader()
-                suite = loader.loadTestsFromNames(modules)
+                if label == 'checked-release':
+                    from tests.test_hia_agent_checked_release import checked_encoding_case
+                    suite = loader.loadTestsFromTestCase(checked_encoding_case(manifest))
+                else:
+                    suite = loader.loadTestsFromNames(modules)
+                entries_before = native_entries.copy()
+                active_test[0] = label + '.setUpClass'
                 loaded = [test.id() for test in flatten(suite)]
                 executed = []
                 class Result(unittest.TextTestResult):
@@ -137,7 +168,8 @@ def main():
                     raise AssertionError('complete unique caller suite did not load')
                 with ExitStack() as guards:
                     if guard_reference:
-                        guards.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
+                        if label == 'original-callers':
+                            guards.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
                         for name, member in reference.Code.__dict__.items():
                             if inspect.isfunction(member) and name not in {'__new__', '__init__', '_reg', 'emit', 'label'}:
                                 guards.enter_context(patch.object(reference.Code, name, forbidden(name)))
@@ -154,7 +186,8 @@ def main():
                 for key in ('failures', 'errors', 'skipped', 'expectedFailures'):
                     row[key] = [[test.id(), detail] for test, detail in getattr(result, key)]
                 row['unexpectedSuccesses'] = [test.id() for test in result.unexpectedSuccesses]
-                row['strict_pass'] = strict_pass(result, loaded, executed)
+                row['native_entries'] = dict(native_entries - entries_before)
+                row['strict_pass'] = strict_pass(result, loaded, executed) and bool(row['native_entries'])
                 if not row['strict_pass']:
                     raise AssertionError('selected caller group failed: ' + label)
         if report['retained_encoding_entries'] or not native_entries:

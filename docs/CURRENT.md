@@ -1,5 +1,240 @@
 # HIA: current implementation and acceptance
 
+## Verified paths and remaining host dependencies
+
+| Path | Reproduced result | Remaining boundary |
+| --- | --- | --- |
+| [Single-seed Store installation](../experiments/hia_direct_companions/README.md) | Two hosts built, installed and activated an eight-file Store release. Each passed 33 installed calls and reconstructed the package before and after testing. | Private native CLI. The typed Agent and public Worker remain separate. |
+| [HIA Store engine and modules](../experiments/hia_direct_store/README.md) | Both builds reproduced 25 units, all four modules and the 1,025,895-byte Store executable. The original suite passed 33 calls on one host. | The tests used three reference companions. The original SQLite default is unchanged. |
+| [Seed to service and v26 controller](../experiments/hia_direct_controller/README.md) | Two hosts rebuilt the service and a 20-file controller package. Each recovered the package using the installed tools and checked 681 stdio calls, 362 schema cases and seven service launches. | Trusted compiler seed, catalog and shell transport. The complete Worker and Store are separate. |
+| [Seed to installed release](../experiments/hia_seed_release/README.md) | Two Linux hosts rebuilt the compiler, Agent, direct service and all eight release members from one compiler seed and text. Flat and executable packages each contained 11,803,057 bytes. Each run verified three selections. | Private Linux x86-64 trial with shell transport and a trusted compiler seed. The controller is checked in the combined build above. |
+| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Seventeen 14-step installations through 6234595, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. |
+| [Rust MCP and OpenSSH](evidence/hia-mcp-9874cb6/README.md) | Nine profiles, 56 sessions, 287 checks and 512 distinct terminal jobs on 9874cb6 with Runtime ea03612 | One development host. Separate controller and Worker machines remain unverified. |
+| [Dedicated encoder and native manifests](../experiments/hia_runtime_manifest/README.md) | 195 tests and 93,605 native encoder entries in each measured trial | Explicit selection. The host admits and checks inputs. |
+| [Artifact publisher](../experiments/hia_native_publisher/README.md) and [ledger](../experiments/hia_native_ledger/README.md) | HIA produced identical publisher and ledger images on selected builder routes | The host retains publication control, independent checking and journal orchestration. |
+| [Shared candidate builder](../experiments/hia_native_candidates/README.md) | 54 candidate images and manifests matched the original route in two runs. Each used 486 sealed HIA commands. | Explicit v3 builder. Host admission, publication, diagnostic handling and independent checks remain. |
+| [Scalar leaf producers](../experiments/hia_native_leaf_build/README.md) | Two HIA routes used 54 commands and matched 51 objects and 51 final images. Each installed wheel completed 1,024 calls. | Host admission, publication and independent proof checks remain. |
+| [Core patch and workspace commands](../experiments/hia_native_core_pair_build/README.md) | Three selected builders reproduced 16 files with 107 sealed commands. All 148 tests and 214 rejection cases passed. | Host verification, supervision and final publication remain. |
+| [Keyword compiler](../experiments/hia_native_keyword_build/README.md) | Selected HIA packing matched three formats. The installed executable reproduced original and edited fixed points. Independent qualification checked 5 outer and 5,171 inner cases. | Host verification and publication remain. Successor qualification stays separate. |
+| [Core JSON CLI](../experiments/hia_native_core_cli/README.md) | The selected v3 builder matched flat, ELF and executable classic products. The keyword path passed 5,171 inner checks. | The keyword compiler retains separate admission. Host checks and file publication remain. |
+| [Six single-image filters](../experiments/hia_native_filters/README.md) | The v3 builder matched all six executables and eight manifests in 150 sealed HIA calls. The test suite passed 164 tests, 78 refusals and 121 boundary cases. | Explicit selection. Host admission and final publication remain. |
+| [Four-stage workspace compiler](../experiments/hia_native_workspace_build/README.md) | Three routes matched the 1,729,325-byte product. The selected route used 53 sealed HIA commands. In 13 local Worker processes the initial emit compiled once and three restart replays compiled nothing. | Host checks and publication remain. The local Worker trial does not measure SSH. |
+| [Three composite builders](../experiments/hia_native_composite_build/README.md) | Nine kernels, nine runtime manifests and three group manifests matched on both selected entry points, with 103 sealed HIA commands per build. | Explicit v3 route with host verification and final publication. |
+| [Continuation builders](../experiments/hia_native_continuation_build/README.md) | Five families reproduced six transport images and six manifests with 548 sealed commands and six guard processes. Both installed wheel tests passed. | The host retains guard scheduling, independent validation, publication and diagnostics. |
+| [Core backend builders](../experiments/hia_native_backend_build/README.md) | The explicit HIA route reproduced 51 images and 54 manifests in 324 sealed commands. Three wheels passed installation tests. | Independent host validation and final publication remain. |
+| [Machine backend builders](../experiments/hia_native_machine_build/README.md) | All 23 images and 25 manifests matched. Four wheels were built, installed and exercised. | Source verification, scheduling and publication remain on the host. |
+| [Direct x86-64 compilation](../experiments/hia_wide_direct/README.md) | All 62 MCP sources produced matching flat and ELF object results from assembly alone with a native seed. The rebuilt direct MCP service passed 21 private launches across selection and rollback. | Three sources require explicit stack metering. The installed compiler retains its original limits. Worker state migration was not exercised. |
+| [Standalone application packaging](../experiments/hia_direct_bundle/README.md) | Two Linux hosts produced identical bridge, audit and MCP service ELF files with HIA. Each ran 35 packer cases. The second host repeated the private release and rollback. | A native G3 seed, host file transport, independent comparison and process control remain. |
+| [Workspace frontend](../experiments/hia_workspace_frontend/README.md) and [HIA framing](../experiments/hia_workspace_stream/README.md) | Two physical 62-source admissions each passed 2,205 native calls. All three products matched after all 256 segments were reproduced. | Semantic verification and resource policy remain independent. |
+| [MCP release](../experiments/hia_mcp_release/README.md) | Three private selections including rollback and 21 direct service launches | Local discovery and empty-state readbacks. No live migration. |
+| [Paged reads and cursor recovery](../experiments/hia_a64_store/README.md) | Four runs across Android ARM64 and two Linux x86-64 machines checked 84 processes. Each refused an unpublished cursor after interruption and recovered by reissuing the first page. | Private references up to 1 MiB. Concurrency and the full 64 MiB limit remain unverified. |
+| [Durable read requests](../experiments/hia_a64_read/README.md) | Two Android and one Linux trials each read three times, rejected one changed file and reopened two audit scopes across six queries. | Two registered sources and synthetic callers. Remote Worker admission remains separate. |
+| [Request-driven audit sessions](../experiments/hia_a64_live/README.md) | Two Android trials and one Linux trial recorded real request IDs and clocks across ten processes each. Interrupted requests remained unknown on restart. | Synthetic identity. Successful business execution through a remote Worker remains open. |
+| [Linux and Android persistent JSON-RPC](../experiments/hia_rpc_x86/README.md) | Three x86-64 and two Android runs each used 21 processes. Matching the directory depth gave 469,973 identical output bytes. | Synthetic caller and sequential writes. Five x86 write steps used a longer outer wait after a timeout. |
+| [Android persistent JSON-RPC](../experiments/hia_a64_rpc/README.md) | Two device trials each ran 13 JSON-RPC batches and eight direct operations in separate processes. Both snapshots of eight records matched. | Synthetic caller and direct setup. Remote execution and crash recovery remain open. |
+| [Android audit persistence](../experiments/hia_a64_persistence/README.md) | Two device runs used 24 processes each to check actual archive writes, reopening, pagination and session isolation. | Isolated audit entry point with rename-based publication. Service integration remains open. |
+| [Android service](../experiments/hia_a64_service/README.md) | Two device runs built a 479-function service and checked two sessions and restart. Each batch returned 15 replies and one notification without a reply. | In-memory dispatch, a replacement query entry, synthetic metadata and host-planned layouts. Persistent storage and SSH remain open. |
+| [Android text-only startup](../experiments/hia_a64_awk/README.md) | Two physical device trials made all four compiler images locally from text using system awk and shell. Each ran [93 additional products](../experiments/hia_a64_resident/README.md) in a suite with 689 calls in 212 processes. | Restricted first interpreter. No iOS qualification. |
+| [Android ARM64 cold bootstrap](../experiments/hia_a64_cold/README.md) | Two physical Android runs produced identical compiler generations from HIA. Each used 144 processes and 968 calls. HIA emits the caller and ELF without prebuilt objects. | Linux executes the first HIA pass in a restricted interpreter and relays the products. Service qualification remains open. |
+| [Single-call ARM64 compiler](../experiments/hia_a64_native/README.md) | All 62 programs compiled, linked and launched. [All 28 workspace guard cases](../experiments/hia_a64_arena/README.md) returned with larger sparse memory. | The earlier trial used a restart kit. |
+| [Planner and backend qualification](../experiments/hia_partition_qualify/README.md) | Two snapshots passed 5,157 fixed Core checks each. Median times per pass were 27.702 ms for full + fused, 23.545 ms for Rust and 20.144 ms for C++. | The earlier compact variant failed qualification. The full variant remains experimental. |
+| [Branch optimization in the reader](../experiments/hia_records_thread/README.md) | On 62 sources HIA took 376.453 ms, Rust 344.899 ms and C++ 323.942 ms. The HIA time fell 9.66% in a paired comparison. | Experimental reader, one Linux host. HIA lost all 24 paired passes against both comparators. |
+| [Fused reader and independent commands](../experiments/hia_records_fast/README.md) | The HIA route saved 27.08% in a fresh paired comparison. It still took 21.86% longer than Rust and 29.17% longer than C++. | Experimental reader measured on a shared Linux host. |
+| [Independent four-stage workloads](../experiments/hia_records_native/README.md) | Median pass times over 62 sources were 557.004 ms for optimized HIA, 320.218 ms for Rust and 310.478 ms for C++. HIA lost all 24 paired passes against both. | One Linux host, distinct static commands and common Python orchestration. The largest remaining cost is the assembly reader. |
+| [Assembly reader](../experiments/hia_records_reader/README.md) and [word scanning](../experiments/hia_records_scan/README.md) | Paired elapsed time fell 26.16% in the first comparison and 12.49% in a separate follow-up. The latter measured 576.679 ms per 62-source pass. | Native combinations share the HIA reader and writer. The small paired margins over Rust and C++ apply only to this host and workload. |
+| [End-to-end workspace production](../experiments/hia_records_flow/README.md) | A 62-source pass fell from 2,871.7 to 886.1 ms. All 8,928 workspaces matched the reference across 66,240 timed processes. | The Rust and C++ routes substitute the planner and record packer. They share the HIA assembly reader and writer. |
+| [Short record scan and SSE2 copy](../experiments/hia_records_tight/README.md) | Two trials with 81,792 and 28,400 timed processes reduced paired time by 10.71% and 6.57% versus Rust, 5.79% and 2.94% versus C++. | One shared Linux host and the compact record language. No deployment change. |
+| [Direct record packing](../experiments/hia_records_pack/README.md) | Four independent builds, 46,008 timed processes. Median elapsed times per 71 batches were 56.586 ms for HIA, 54.144 ms for Rust and 52.274 ms for C++. | Single-output specialization on one Linux machine. HIA remained 3.99% and 8.37% slower in paired comparisons. |
+| [Word scan and descriptor reuse](../experiments/hia_records_words/README.md) | 20,448 interleaved processes. The measured HIA variant took 66.823 ms per 71-batch pass against 54.548 ms for Rust and 52.689 ms for C++. | One host and the compact reader dialect. [Backend qualification](../experiments/hia_records_borrow/README.md) applies to an isolated compiler. |
+
+These measurements use different frozen revisions. Each linked report
+identifies its inputs and replay requirements. The default compiler, runtime
+and active Worker remain unchanged.
+
+## Native compiler and transport verification
+
+The [sealed source builder](../experiments/hia_encoder_source_builder/README.md)
+compiled the dedicated byte encoder in one HIA child. The runtime manifest
+and image matched the original compiler route. The selected-caller trial
+passed 79 tests with the pinned solver, including checked release.
+[iOS device objects](../experiments/hia_ios_scan/README.md) linked against
+the iPhoneOS SDK. All 18 linked functions matched their HIA code. Signing,
+installation and device execution remain open.
+
+On [8fb0a07](evidence/hia-native-8fb0a07/m3.json), the optional leaf
+optimizer coexisted with all 14 original M3 steps. The three Worker
+builds again emitted identical compiler objects. The [HIA partitioner](../experiments/hia_native_partition/README.md)
+derived the call graphs and component assignments for all 62 MCP sources.
+The resulting workspaces matched the earlier build byte for byte.
+
+Two concurrent AgentStore initialization trials returned a database lock
+during schema creation. Both failures occurred in the four-thread test
+after enabling WAL. The log digests are
+`bd0ca9583e6938b39befb0145ea83e4a38ccfff7519f9dbc98c6e81818ed4068`
+and `c69e73665fe42b05cc1261fe98a85357340a2210ad18252b1c73b3a1b70655c9`.
+The [startup code](../hepta/hia_agent_store.py) now reads the table names
+first and takes one immediate transaction only if a table is missing.
+[Regression tests](../tests/test_hia_agent_store_wal_startup.py) cover a
+concurrent writer, partial databases, rollback and constructor cleanup.
+The [stress runs](../experiments/hia_mcp_recovery/schema/README.md) passed
+25,920 concurrent opens across ext4 and tmpfs.
+The ten-second wait for a writer remains finite. A slow filesystem can
+still exceed it.
+
+[Three concurrency trials](../experiments/hia_mcp_parallel/README.md)
+used four independent Rust controllers sharing one Worker state directory.
+Of 12 simultaneous first-use responses for shared keys, four completed
+and eight remained uncertain. Precise retries and controller restarts
+preserved those results without starting replacement jobs.
+
+The [stream optimization](../experiments/hia_leaf_stream/README.md)
+adds indexed addressing and finite state tables to optional x86 leaf
+lowering. On one Intel host, median times for a histogram and two JSON
+structural index inputs were 89.95, 49.07 and 104.55 ms, compared with
+90.91, 49.94 and 114.02 ms for the original optimized Rust controls.
+The measurements exclude full grammar validation and object construction.
+They do not establish a speed advantage across workloads or processors.
+
+The [c462f37 installation](evidence/hia-native-c462f37/README.md) passed
+all 14 local steps. The three Worker outputs were byte-identical to the
+compiler object from [0833b58](evidence/hia-native-0833b58/README.md).
+[Both installed M3 compilers](../experiments/hia_m3_agent/README.md)
+rebuilt an executable compiler and the stdio Agent from source. Three
+compiler generations, three Agent generations and private release
+switches agreed in each run. The six Worker objects were inspected only.
+The [0833b58 transport trial](evidence/hia-mcp-0833b58/README.md)
+completed all nine private SSH profiles with Runtime ea03612.
+
+[The explicit Word64 compiler](../experiments/hia_word64_consumers/README.md)
+supports unsigned comparisons of equal-width u8, u32 and usize operands.
+Its v9 frontend and object stages agree on two additional borrowed helper
+signatures. The installed module producer retains its prior source and
+image pins. The word-memory fixture forwards all borrowed buffers through
+its command dispatch. In [two independent Word64 trials](evidence/hia-word64-15953e5/README.md),
+19 fixed-point products and seven target images agreed byte for byte.
+Each host ran 1,183 target invocations including 74 expected signals.
+
+The [second MCP run](evidence/hia-mcp-15953e5/README.md) pairs Hepta
+15953e5 with hepta-runtime ea03612. It passed all nine profiles and 287
+checks over real loopback SSH. The [encoder release trial](../experiments/hia_encoder_release/README.md)
+exercised the native installer and selector, selected the dedicated encoder
+and rolled back through 240 Worker invocations. The
+[0833b58 wheel tests](evidence/hia-native-0833b58/README.md) independently
+verified installed encoder and machine-plan behavior. A separate
+[installed release test](../experiments/hia_encoder_scan_isolation/README.md)
+ran 276 vector calls across three ISAs. Fifteen incompatible operations
+were refused when the dedicated byte encoder was selected.
+
+The [ordinary x86-64 compiler](../experiments/hia_state_workloads/README.md)
+produced the reference outputs on 135 MB of tracked files and 24.9 MB
+of JSON. Its median histogram time was 24.88 times the Rust time and
+its structural index took 14.60 times the Rust time. The optimized scan
+results below cover narrower kernels.
+
+The [optional x86-64 leaf optimizer](../experiments/hia_leaf_opt/README.md)
+uses register allocation, verified bounds and shorter instruction sequences.
+On a second run it reduced median time by factors of 9.92 and 5.02 relative
+to ordinary HIA on these two workloads. It still used 2.28 to 2.90 times
+as much time as Rust or C++. This profile accepts bounded unsigned leaf
+functions with borrowed buffers and leaves the default compiler unchanged.
+
+An [installed CLI trial](../experiments/hia_encoder_cli_pin/README.md)
+built 12 identical objects with the two option parsers. A [manifest and
+SHA-256](HIA_MACHINE_ENCODING_NATIVE.md#pinning-an-ordinary-native-object-build)
+select the HIA byte encoder for ordinary native object builds. The CLI
+refused all 24 negative requests. An independent caller linked the objects
+and checked 168 exported results.
+
+The [ARM64 scan release](../experiments/hia_scan_mobile/README.md)
+compares 18 functions on Android 16 and macOS. Its Android measurements
+include explicit Rust and C++ NEON controls. A [signed Android application](../experiments/hia_android_lifecycle/README.md)
+ran 1,872 checks across two processes, exercising Activity and Service
+lifecycles and persistent state. A general ARM64 compiler remains open.
+
+The [MCP qualification](evidence/hia-mcp-20261228/README.md) pairs Hepta
+f94386a with hepta-runtime da8f1cf. It includes a private OpenSSH loopback,
+five separate module profiles, keyed retries across restarts, typed
+workspace checks and scalar execution with lease rollback and release.
+The [Android JNI checks](../benchmarks/hia_source_scan_android/README.md)
+and [AArch64 comparisons](../benchmarks/hia_source_scan_arm64/README.md)
+cover fixed programs on physical hardware. They leave general AArch64
+v9 admission and full service deployment open.
+
+The [direct x86 SIMD comparison](../benchmarks/hia_source_scan_x86_simd/README.md)
+adds explicit AVX2 and SSE2 controls on the same two scans. It measures
+a fixed verified Core. The [optional scan backend](../experiments/hia_scan_release/README.md)
+accepts one to sixteen verified read-only v9 scan functions. An explicit
+ISA selection enables direct emission, byte inspection, private installation
+and independent relinking. The ordinary compiler still uses its original
+selection rules. The MCP scalar proof domain remains unchanged.
+
+## Native qualification at f94386a
+
+[Controller installation](../experiments/hia_controller_components/README.md)
+reproduced the same private v26 package twice from 19 roles. Each assembly
+passed 36 refusal cases. The three schema filters were checked against the
+[original adapter](../experiments/hia_schema_controller/README.md).
+
+The [local M3 chain and encoder observations](evidence/hia-native-f94386a/README.md)
+cover interrupted installation and recovery, native Core and JSON, and
+three fresh Worker replays. All three produced the same compiler object.
+The private Agent replay installed two packages, selected each and
+rolled back. The [installed encoder comparison](../experiments/hia_encoder_comparison/README.md)
+checks different programs, including failures found beyond the finite examples.
+
+[Scalar execution](evidence/hia-portable-scalar-f94386a/README.md) was repeated
+on Linux x86-64, macOS arm64 and physical Android arm64. The
+[AMD](../benchmarks/hia_source_scan_plan/README.md) and
+[Intel](../benchmarks/hia_source_scan_plan/ivy_bridge/README.md)
+whole-source comparisons retain generic and CPU-specific Rust and C++
+controls. The fastest HIA plan still took longer on both processors.
+
+The [MCP role comparison](evidence/hia-native-f94386a/roles.json) retains
+four single-module refusals. All four original sources compiled through
+the modular path. [The uniform package build](../experiments/hia_mcp_native_rebuild/README.md)
+requires fresh compilation and ABI bridging for every source before the
+three service packages can be assembled.
+
+## Native rebuild and qualification — 2026-12-28
+
+The [Agent rebuild](../experiments/hia_agent_rebuild/README.md) uses a single
+reviewed Linux x86-64 exec Agent to produce its compiler, framer, packer and
+all four component images. The HIA framer selects the two executable source
+headers, checks length-prefixed records and emits HIAAGNT2. In the observation
+against `e8e4620`, three generations reproduced all three Agent profiles
+byte for byte. The standalone shell replay reproduced the same nine outputs
+and refused a changed seed. Filesystem coordination and the original cold seed
+remain external to the Agent.
+
+[Checked scalar release](HIA_MACHINE_ENCODING_NATIVE.md#checked-scalar-release)
+now supports an explicit administrator-pinned HIA instruction encoder. Default
+selection stays unchanged. The independent final-byte checker and loaded
+execution observations still apply.
+
+For the Linux development chain run the following command in a clean,
+non-promisor Git checkout with jsonschema available. Use an absolute fresh
+output path outside the source and keep the entire original output tree.
+
+```sh
+python3 -I -B tools/qualify_hia_m3_chain.py --root "$PWD" \
+  --expected-head "$(git rev-parse HEAD)" --output /absolute/new-m3-chain
+```
+
+The driver joins source-only cold, 38-call M0 installation, 19 generation
+stages with 175 calls, and three interruption/recovery pairs for M3, native
+Core and private JSON. A controlled interruption requires HOLD with reconciled
+storage and no selectable manifest. Local Core and JSON functional controls
+and the three Worker observers retain separate results. The final report
+binds each receipt. Rust MCP over SSH and default service activation require
+their own evidence.
+
+The [three-platform observation](evidence/hia-portable-scalar-e8e4620/README.md)
+covered 868 scalar calls per target on Linux x86-64, macOS arm64 and a physical
+Android arm64 device. [Source scans](../benchmarks/hia_source_scan/README.md)
+covered 105,816,380 input bytes. The batched HIA implementation took
+3.95–4.37 times the Rust or C++ median on the measured host. These numbers
+belong to the recorded source and workloads.
+
 ## Language and contract integration — 2026-12-23
 
 Current source adds an explicit `hia_describe.observation_key`: identical retries
