@@ -39,7 +39,10 @@ def build(output: Path, compiler: Path, cold_report: Path, *, source_builder_man
             'whole_stack_rewritten_in_hia': False}
 
     if source_builder_manifest is not None:
-        raise ValueError('managed lease transitions require the current direct compiler route')
+        from tools.hia_worker_native_build import build_worker
+        return build_worker('owned_lease_transition', output, compiler, cold_report,
+                            compiler_bytes, cold_bytes, sources, {name: source},
+                            build_record, source_builder_manifest, source_builder_manifest_sha256)
     output.mkdir(mode=0o700)
     image, receipt = compile_stage(output, 'owned-lease-transition', compiler, source)
     image_bytes = image.read_bytes()

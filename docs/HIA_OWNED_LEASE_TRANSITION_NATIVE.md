@@ -73,3 +73,37 @@ three six-process races, pending-call fences, terminal replay and the compiled
 u8 workload. Additional native cases check every strict terminal-packet prefix,
 reverse and unchanged transitions, a terminal-result rewrite, selector removal,
 and rollback of both ordinary and managed lease writes after refusal.
+
+## Sealed native source-builder construction
+
+The builder also accepts an explicitly selected v3 SourceBuildCLI record through
+`--source-builder-manifest` and its `--source-builder-manifest-sha256` pin. The
+record must include native source envelopes and native runtime manifests and
+match the same complete current-source cold report and compiler. Both options
+are required together; omission retains the direct compiler route above.
+
+```sh
+python -B tools/build_hia_owned_lease_transition.py \
+  --compiler "$COMPILER" --cold-report "$COLD" --output "$NATIVE_OUT" \
+  --source-builder-manifest "$SOURCE_BUILDER/build.json" \
+  --source-builder-manifest-sha256 "$SOURCE_BUILDER_SHA256"
+```
+
+The sealed HIA builder compiles the same flat transition program. Native HIA
+commands calculate its digests and emit the existing runtime manifest. The
+Worker build wire keeps the original ten owner tags 129 through 138 and report
+bundle tag 139; the additional transition owner uses tag 140. Its construction
+receipt records the executed native commands, source envelopes and digest
+results, zero Python compiler children and no hosted manifest fallback. Python
+still admits and verifies the inputs and publishes the checked artifacts.
+This selection changes construction only; transaction limits, selection and
+activation authority remain as described above.
+
+The Core CI gate constructs both routes from one complete current-source cold
+report. It compares the flat images byte for byte and compares the existing
+runtime manifest fields, then runs all 21 original lease tests in a fresh process
+for each route. Skips and incomplete suites fail the gate. The source-builder
+and selected-build phases reject Python compiler fallback and filesystem child
+execution, and retain the observed sealed native child identities with the
+original build receipts. Both routes and failure logs remain under the existing
+`hia-owned-lease-transition` CI artifact directory.
