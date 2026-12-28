@@ -337,13 +337,21 @@ class RecordingResult(unittest.TextTestResult):
         self.started = time.monotonic()
         super().startTest(test)
 
+    def stopTest(self, test):
+        self.started = None
+        super().stopTest(test)
+
     def _record(self, test, status):
+        # Class and module fixtures can fail outside startTest/stopTest.
+        # Preserve the original error without borrowing an earlier case's time.
+        elapsed = None if self.started is None else time.monotonic() - self.started
         self.case_records.append({"case": test.id(), "status": status,
-                                  "duration_seconds": time.monotonic() - self.started})
+                                  "duration_seconds": elapsed})
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.case_records = []
+        self.started = None
 
     def addSuccess(self, test):
         self._record(test, "passed")
@@ -380,7 +388,8 @@ def main(argv=None):
               "runtime_commit": args.runtime_revision, "runtime_checkout": str(args.runtime_checkout),
               "tests_run": result.testsRun, "expected_tests": len(names), "skipped": len(result.skipped),
               "cases": result.case_records, "source_sha256_before": before, "source_sha256_after": after,
-              "real_local_mcp_processes": True, "real_git_fixtures": True, "production_qualification": False,
+              "real_local_mcp_processes": True if success else None,
+              "real_git_fixtures": True if success else None, "production_qualification": False,
               "source_pair_gate_replaced": False, "production_deployed": False}
     with args.report.open("x") as stream:
         json.dump(report, stream, sort_keys=True, indent=2)
