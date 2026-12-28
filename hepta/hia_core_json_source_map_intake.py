@@ -112,8 +112,9 @@ class PositionedRawCoreArtifactIntake(RawCoreArtifactIntake):
         self.check()
         return payload
 
-    def complete_mapping_bytes(self, checked, raw, source_name):
-        """Complete metadata from this live original arena, without raw replay."""
+    def _complete_mapping_inputs(self, checked, raw):
+        """Release same-call position inputs, without importing metadata consumers."""
+        from copy import deepcopy
         from .hia_program import VerifiedProgram
         self.check()
         if (self.failed or self.finished or self.active_phase is not None
@@ -123,16 +124,9 @@ class PositionedRawCoreArtifactIntake(RawCoreArtifactIntake):
                 or self.binding.observation(checked.canonical_bytes, self.checkpoint) != self.admission):
             raise ValueError("complete source mapping requires this intake's actual admitted program")
         observation = self._complete_observation(checked.canonical_bytes)
-        from .hia_context_source_map import _primitive_map_from_positions
-        mapping = _primitive_map_from_positions(
-            checked, raw, source_name, self.positions_for_raw(raw), {
-                "kind": "same-call-v4-native-position-arena",
-                "native_intake_positions": observation["source_positions"],
-                "additional_native_owner": False, "raw_replay": False,
-            })
-        payload = _wire(mapping)
+        positioned = self.positions_for_raw(raw)
         self.check()
-        return payload
+        return positioned, deepcopy(observation["source_positions"])
 
     def finish(self, canonical, *, primitive_document):
         self.check()

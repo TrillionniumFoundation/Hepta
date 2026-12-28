@@ -269,7 +269,7 @@ class ContextCompleteSourceMapTests(unittest.TestCase):
               patch("hepta.hia_program.verify_program", side_effect=AssertionError("admission replay")),
               patch("hepta.hia_json_source_positions.source_positions", side_effect=AssertionError("position owner")),
               patch.object(json, "loads", side_effect=AssertionError("raw parser"))):
-            payload = intake.complete_mapping_bytes(checked, raw, "original.json")
+            payload = context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "original.json")
         mapping = json.loads(payload)
         self.assert_complete(checked, raw, mapping)
         self.assertEqual(mapping["metadata_owner"]["native_intake_positions"],
@@ -301,7 +301,7 @@ class ContextCompleteSourceMapTests(unittest.TestCase):
         self.assertIsNot(other, checked)
         with patch.object(intake, "positions_for_raw", side_effect=AssertionError("arena")):
             with self.assertRaisesRegex(ValueError, "actual admitted program"):
-                intake.complete_mapping_bytes(other, raw, "source")
+                context_maps._complete_mapping_bytes_for_live_intake(intake, other, raw, "source")
 
     def test_live_v4_after_finish_or_abort_cannot_reopen_positions(self):
         for operation in ("finish", "abort"):
@@ -313,7 +313,7 @@ class ContextCompleteSourceMapTests(unittest.TestCase):
             with self.subTest(operation=operation), \
                     patch.object(intake, "positions_for_raw", side_effect=AssertionError("reopened")):
                 with self.assertRaises(ValueError):
-                    intake.complete_mapping_bytes(checked, raw, "source")
+                    context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "source")
 
     def test_live_v4_active_phase_and_missing_stage_are_refused(self):
         for change in ("phase", "event"):
@@ -325,24 +325,66 @@ class ContextCompleteSourceMapTests(unittest.TestCase):
             with self.subTest(change=change), \
                     patch.object(intake, "positions_for_raw", side_effect=AssertionError("arena")):
                 with self.assertRaises(ValueError):
-                    intake.complete_mapping_bytes(checked, raw, "source")
+                    context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "source")
 
     def test_live_v4_position_value_or_original_wire_mismatch_is_fatal(self):
         intake, checked, raw = synthetic_live_intake()
         foreign = wire(simple_program(8))
         with patch.object(intake, "positions_for_raw", return_value=ReferenceJsonPositions(foreign)):
             with self.assertRaises(ValueError):
-                intake.complete_mapping_bytes(checked, raw, "source")
+                context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "source")
 
     def test_live_v4_finite_metadata_budget_is_not_admission_authority(self):
         intake, checked, raw = synthetic_live_intake()
         with (patch.object(intake, "positions_for_raw", return_value=ReferenceJsonPositions(raw)),
               patch("hepta.hia_complete_source_map.MAX_MAP_RECORDS", 1)):
             with self.assertRaises(maps.CompleteSourceMapUnavailable):
-                intake.complete_mapping_bytes(checked, raw, "source")
+                context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "source")
         self.assertIs(intake._verified_program, checked)
         self.assertEqual(intake.canonical, checked.canonical_bytes)
         intake.finish(checked.canonical_bytes, primitive_document=True)
+
+    def test_live_v4_input_release_does_not_import_metadata_consumers(self):
+        import builtins
+        intake, checked, raw = synthetic_live_intake()
+        positions = ReferenceJsonPositions(raw)
+        original_import = builtins.__import__
+
+        def import_without_metadata(name, globals=None, locals=None, fromlist=(), level=0):
+            if level == 1 and name in {
+                    "hia_context_source_map", "hia_complete_source_map", "hia_core_api"}:
+                raise AssertionError("admission-side input release imported metadata")
+            return original_import(name, globals, locals, fromlist, level)
+
+        with (patch.object(intake, "positions_for_raw", return_value=positions),
+              patch.object(builtins, "__import__", side_effect=import_without_metadata),
+              patch.object(context_maps, "_primitive_map_from_positions",
+                           side_effect=AssertionError("metadata projection during input release"))):
+            actual, receipt = intake._complete_mapping_inputs(checked, raw)
+        self.assertIs(actual, positions)
+        self.assertEqual(receipt, intake._position_binding())
+        receipt["arena_sha256"] = "0" * 64
+        receipt["decoder_identity"].clear()
+        self.assertNotEqual(receipt, intake._position_binding())
+        self.assertIs(intake._verified_program, checked)
+        self.assertEqual(intake.counts, {"json_decode_identity": 3,
+            "json_canonical_identity": 1, "core_admission_identity": 1,
+            "packet_identity": 0, "lowering_identity": 0, "container_identity": 0})
+
+    def test_live_v4_metadata_projection_rechecks_owner_before_publication(self):
+        intake, checked, raw = synthetic_live_intake()
+        original = context_maps._primitive_map_from_positions
+
+        def close_during_projection(*args, **kwargs):
+            result = original(*args, **kwargs)
+            intake.closed = True
+            return result
+
+        with (patch.object(intake, "positions_for_raw", return_value=ReferenceJsonPositions(raw)),
+              patch.object(context_maps, "_primitive_map_from_positions",
+                           side_effect=close_during_projection)):
+            with self.assertRaisesRegex(ValueError, "active composition"):
+                context_maps._complete_mapping_bytes_for_live_intake(intake, checked, raw, "source")
 
     def test_module_complete_metadata_preserves_all_structural_ids(self):
         checked, receipt, positioned = synthetic_module_receipt(loan_workspace())

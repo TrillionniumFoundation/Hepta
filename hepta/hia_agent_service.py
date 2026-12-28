@@ -107,10 +107,11 @@ def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False, with_co
             mapping_bytes = intake.mapping_bytes(checked, raw, ref["uri"])
             if with_complete_source_map:
                 from .hia_complete_source_map import CompleteSourceMapUnavailable
+                from .hia_context_source_map import _complete_mapping_bytes_for_live_intake
                 try:
                     complete_mapping = {
                         "status": "complete",
-                        "payload": intake.complete_mapping_bytes(checked, raw, ref["uri"]),
+                        "payload": _complete_mapping_bytes_for_live_intake(intake, checked, raw, ref["uri"]),
                     }
                 except CompleteSourceMapUnavailable as failure:
                     complete_mapping = {

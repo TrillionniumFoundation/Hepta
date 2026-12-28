@@ -143,6 +143,19 @@ def verify_macos_core_with_complete_map(raw, *, source_name="<memory>"):
     return checked, mapping
 
 
+def _complete_mapping_bytes_for_live_intake(intake, checked, raw, source_name):
+    """Project metadata after admission while the original owner remains live."""
+    positioned, source_positions = intake._complete_mapping_inputs(checked, raw)
+    mapping = _primitive_map_from_positions(checked, raw, source_name, positioned, {
+        "kind": "same-call-v4-native-position-arena",
+        "native_intake_positions": source_positions,
+        "additional_native_owner": False, "raw_replay": False,
+    })
+    payload = _wire(mapping)
+    intake.check()
+    return payload
+
+
 def complete_map_for_live_core_intake(checked, raw, *, source_name="<memory>"):
     """Use only the actual same-call v4 owner; never reopen a completed intake."""
     from .hia_native_helpers import current_core_json_intake
@@ -151,7 +164,7 @@ def complete_map_for_live_core_intake(checked, raw, *, source_name="<memory>"):
     if type(intake) is not PositionedRawCoreArtifactIntake:
         raise CompleteSourceMapUnavailable("a live same-call v4 position intake is required")
     # These are immutable owned metadata bytes, not a replay of submitted JSON.
-    return json.loads(intake.complete_mapping_bytes(checked, raw, source_name))
+    return json.loads(_complete_mapping_bytes_for_live_intake(intake, checked, raw, source_name))
 
 
 def _source_node(graph, path, kind, *, token=None, **fields):
