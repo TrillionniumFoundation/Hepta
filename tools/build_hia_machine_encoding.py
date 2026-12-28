@@ -111,7 +111,7 @@ def _compile(output, selection, source, compiler_sha):
     return image, receipt
 
 
-def _publish(output, files, recheck):
+def _publish(output, files, recheck, *, executable=None):
     """Keep the consumable manifest last and withdraw only our links on drift."""
     from hepta.artifact_publication import publish_verified, verify_published, withdraw_own_link
 
@@ -124,6 +124,8 @@ def _publish(output, files, recheck):
                 if stage.parent != Path(temp):
                     stage.parent.mkdir(mode=0o700, exist_ok=True)
                 stage.write_bytes(raw)
+                if executable is not None and name == executable:
+                    stage.chmod(0o700)
                 publish_verified(stage, dest, raw)
                 pairs.append((stage, dest, raw))
             recheck()

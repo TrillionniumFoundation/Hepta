@@ -13,13 +13,14 @@ The cold measurements use the original 180 second wall limit.
 | [135c62a](135c62a.json) | 69.76 | [14 steps](../../docs/evidence/hia-native-135c62a/m3.json) |
 | [e24519b](e24519b.json) | 76.70 | [14 steps](../../docs/evidence/hia-native-e24519b/m3.json) |
 | [399323c](399323c.json) | 86.16 | [14 steps](../../docs/evidence/hia-native-399323c/m3.json) |
+| [6b03eb1](6b03eb1.json) | 90.05 | [14 steps](../../docs/evidence/hia-native-6b03eb1/m3.json) |
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
 20 second owner limit and was reaped. These runs did not pass. The
 replacement installations used fresh directories and unmodified limits.
 The 178.13 second cold pass leaves less than two seconds of margin.
-These runs reproduce the artifacts. Timing varied across runs.
+These runs show reproducibility of the artifacts, not a bound on runtime.
 
 The observer reopens the original installation with
 `ModuleV9GenerationSelection` and verifies all 14 receipt digests.

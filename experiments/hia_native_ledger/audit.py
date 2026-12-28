@@ -40,6 +40,32 @@ def test_ids(path, count):
     return sorted(names)
 
 
+def policy_exits(observations):
+    """Only the two competing processes in the one-winner case are exchangeable."""
+    race = '__main__.NativeLedgerControls.test_independent_processes_have_one_sequence_winner'
+    ends = [i for i, x in enumerate(observations) if x.get('test') == race]
+    need(len(ends) == 1 and ends[0] >= 2, 'one concurrent test marker')
+    end = ends[0]
+    pair = observations[end-2:end]
+    need(all(set(x) == {'child_pid', 'actual_exit', 'original_child_reaped'}
+             and type(x['child_pid']) is int and x['child_pid'] > 0 and type(x['actual_exit']) is int
+             and x['original_child_reaped'] is True for x in pair)
+         and pair[0]['child_pid'] != pair[1]['child_pid']
+         and sorted(x['actual_exit'] for x in pair) == [0, 73], 'two reaped original competitors')
+    exits = []
+    for i, x in enumerate(observations):
+        if i == end-2:
+            exits.append((race, (0, 73), True))
+        if end-2 <= i < end or 'actual_exit' not in x:
+            continue
+        need(type(x.get('expected_exit')) is int and type(x['actual_exit']) is int
+             and x['actual_exit'] == x['expected_exit'] and x.get('original_child_reaped') is True,
+             'ordered original child exit')
+        exits.append((x['expected_exit'], x['actual_exit'], True))
+    need(len(exits) == 13, 'original twelve ordered exits plus one race')
+    return exits
+
+
 def controls(work):
     evidence = {}
     reference = None
@@ -60,10 +86,7 @@ def controls(work):
                      and report['complete_input_bytes_unchanged'] and report['actual_native_policy']
                      and report['python_policy_fallback'] is False and report['synthetic_subject_only']
                      and report['real_worker_lifecycle_qualification'] is False, 'ledger gate')
-                exits = [(x.get('expected_exit'), x['actual_exit'], x['original_child_reaped'])
-                         for x in report['observations'] if 'actual_exit' in x]
-                need(exits and all(c and (a is None or a == b) for a, b, c in exits)
-                     and sorted(b for a, b, _ in exits if a is None) == [0, 73], 'original children')
+                exits = policy_exits(report['observations'])
             else:
                 need(report['passed'] and report['tests'] == count and not report['skips']
                      and report['source_before'] == report['source_after']

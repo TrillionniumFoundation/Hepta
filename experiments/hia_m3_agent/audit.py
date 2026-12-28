@@ -21,6 +21,8 @@ PINS = {
                 "1fcb5e1b584592ca4cf5fa19180b588288864e5598e593c229810dc888a330db"),
     "399323c": ("d99ef573f716a07bcf4ca9eb9fa82deb3bc246089790793f419d6e0f7a424a54",
                 "909129a729f49172b590b5e1b9f1e0a29e562ecde722586ad111a732f01e74ae"),
+    "6b03eb1": ("9789e76d980688126c8c20f06323125f2a0a6e214564a1e3a973f2d8eea346b5",
+                "1206965b9db9c94694cc01b1d5bccd5d0f32e760db2bfc7bf66004a29eb3f3d4"),
 }
 
 
@@ -40,6 +42,8 @@ def verify():
         need(pin(path) == expected, "changed observation")
         report = json.loads(path.read_bytes())
         chain_file = DOCS / ("hia-native-" + name) / "m3.json"
+        need(pin(chain_file) == public, "changed public chain")
+        chain = json.loads(chain_file.read_bytes())
         need(pin(chain_file) == public, "changed public chain")
         chain = json.loads(chain_file.read_bytes())
         need(pin(chain_file) == public, "changed public chain")

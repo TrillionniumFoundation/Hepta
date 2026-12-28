@@ -62,6 +62,23 @@ the original archived prepared subject. No live Worker dispatch, activation,
 lease removal on a deployment, retirement or deletion is authorized here.
 The checks do not qualify a complete production Worker lifecycle.
 
+## Concurrent process comparison
+
+The [integrated d4d84c5 run](recheck-d4d84c5.json) passed all underlying
+tests on the first run. The original observer then rejected opposite
+winner orders in `test_independent_processes_have_one_sequence_winner`.
+The ordinary policy observed exits 0 and 73. The selected policy observed
+73 and 0. Both children were reaped in each run. The original qualifier
+requires exactly one success and one conflict.
+
+The updated observer identifies that test by name and requires two distinct
+positive PIDs, both original children reaped and exactly those two outcomes.
+All other 12 exits remain ordered. Helper observations remain ordered too.
+The observer was rerun against the same unmodified qualification reports,
+then completed the command and publication checks. The 53 distinct tests
+and 20 refusal cases passed. Run `python3 -IB experiments/hia_native_ledger/test_race.py`
+from the repository root for the ordering and failure tests.
+
 ## Reproduction
 
 On Linux x86-64 use the project prerequisites and an executable private

@@ -130,3 +130,27 @@ The Python custody bridge and SQLite request/ref authority remain dependencies.
 The standalone HIA executable is still the only filesystem payload hash/read/
 write implementation on the selected route. This does not select a live default,
 qualify a native-only installed worker, or replace its journal.
+
+## Native publisher construction
+
+An optional `--source-builder-manifest` and
+`--source-builder-manifest-sha256` pair selects a current cold-bound
+source builder with native source envelopes (v2 or v3). Leave any
+artifact publication selector unset while constructing this executable.
+A v1 builder lacks the required native framing program. The original
+route is unchanged when the options are absent.
+
+The selected builder compiles the original policy, packer and streaming
+SHA assembly. HIA creates the source batches and changes only the
+packer's module name to its executable profile, frames both actual image
+payloads, and emits the final publisher. The host verifies source and
+component identities, the independent frame layout, the reviewed final
+ELF, and command evidence before and after verified publication. The
+runtime selection document is published last. A failed selected build
+retains diagnostics under the private output directory and never retries
+the hosted compiler or packer.
+
+The runtime operation set, installation checks, payload limits and
+selection authority remain unchanged. The host still handles the cold
+contract, diagnostic and selection JSON, transport and verified links.
+The build does not select a Worker or authorize an artifact store.

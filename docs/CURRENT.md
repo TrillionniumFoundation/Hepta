@@ -1,5 +1,22 @@
 # HIA: current implementation and acceptance
 
+## Verified paths and remaining host dependencies
+
+| Path | Reproduced result | Remaining boundary |
+| --- | --- | --- |
+| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Eight 14-step installations through 6b03eb1, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. |
+| [Rust MCP and OpenSSH](evidence/hia-mcp-399323c/README.md) | Nine profiles, 56 sessions, 287 checks and 512 distinct terminal jobs on 399323c with Runtime ea03612 | One development host. Separate controller and Worker machines remain unverified. |
+| [Dedicated encoder and native manifests](../experiments/hia_runtime_manifest/README.md) | 195 tests and 93,605 native encoder entries in each measured trial | Explicit selection. The host admits and checks inputs. |
+| [Artifact publisher](../experiments/hia_native_publisher/README.md) and [ledger](../experiments/hia_native_ledger/README.md) | HIA produced identical publisher and ledger images on selected builder routes | The host retains publication control, independent checking and journal orchestration. |
+| [Workspace frontend](../experiments/hia_workspace_frontend/README.md) | 2,112 functions across 62 complete sources produced the original 256 segments | Semantic verification and resource policy remain independent. |
+| [MCP release](../experiments/hia_mcp_release/README.md) | Three private selections including rollback and 21 direct service launches | Local discovery and empty-state readbacks. No live migration. |
+| [Android A64 self-generation](../experiments/hia_a64_self/README.md) | Two physical runs, three generations of source reader, emitter and ELF writer, 22 successor objects per run | A bounded assembly profile with host verification and observer linkage. |
+| [Native planner comparison](../experiments/hia_partition_next/README.md) | 35,712 measured commands. Median time per 62-source pass was 26.124 ms for the experimental HIA variant, 23.625 ms for Rust and 20.477 ms for C++. | The optimized variant is experimental and does not select a production compiler. |
+
+These measurements use different frozen revisions. Each linked report
+identifies its inputs and replay requirements. The default compiler, runtime
+and active Worker remain unchanged.
+
 ## Native compiler and transport verification
 
 The [sealed source builder](../experiments/hia_encoder_source_builder/README.md)

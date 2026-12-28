@@ -70,13 +70,18 @@ def _images(raw, inputs):
 
 
 class ReleasePack:
+    framing_source = FRAMING
+    framing_image = RELEASE
+    packer_profiles = PACKERS
+    payload_counts = {'install': 2, 'selection': 3}
+
     def __init__(self, kind, selection, admitted):
         self.kind = kind
         self.selection = selection
         self.commands = []
         self.envelopes = {}
-        self.helpers = {'frame': (ROOT / HELPER).read_bytes(), 'release': (ROOT / FRAMING).read_bytes()}
-        for key, name in (('frame', HELPER), ('release', FRAMING)):
+        self.helpers = {'frame': (ROOT / HELPER).read_bytes(), 'release': (ROOT / self.framing_source).read_bytes()}
+        for key, name in (('frame', HELPER), ('release', self.framing_source)):
             if admitted.get(name) != digest(self.helpers[key]):
                 raise ValueError('release helper missing from matching cold contract')
         self.check()
@@ -84,7 +89,7 @@ class ReleasePack:
     def check(self):
         _recheck_native_selection(self.selection)
         if ((ROOT / HELPER).read_bytes() != self.helpers['frame']
-                or (ROOT / FRAMING).read_bytes() != self.helpers['release']):
+                or (ROOT / self.framing_source).read_bytes() != self.helpers['release']):
             raise ValueError('release helper source changed')
 
     def _run(self, output, label, binary, data, *, batch=False):
@@ -139,12 +144,12 @@ class ReleasePack:
         return images, receipts
 
     def pack(self, output, packer_source, payloads):
-        profile, tag, expected_command, expected_elf = PACKERS[self.kind]
-        if len(payloads) != (2 if self.kind == 'install' else 3):
+        profile, tag, expected_command, expected_elf = self.packer_profiles[self.kind]
+        if len(payloads) != self.payload_counts[self.kind]:
             raise ValueError('release pack role count differs')
         helpers = self._compile(output, 'helpers', self.helpers)
         frame, release = helpers['frame'], helpers['release']
-        if digest(frame) != FRAME or digest(release) != RELEASE:
+        if digest(frame) != FRAME or digest(release) != self.framing_image:
             raise ValueError('unreviewed HIA release helper executable')
         source = self._run(output, 'profile', release, profile + packer_source)
         if source != b'hia-asm.v1 hepta.hia.program.v8 selfhost_exec\n' + packer_source.split(b'\n', 1)[1]:
