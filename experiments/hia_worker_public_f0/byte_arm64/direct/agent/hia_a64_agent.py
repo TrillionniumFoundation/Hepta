@@ -270,6 +270,17 @@ class Session:
         bad = error(token, -32602, "Invalid params")
         if type(params) is not dict:
             return bad
+        # rmcp injects a progress token even for a one-page list request.
+        # Transport metadata is never part of the checked tool arguments.
+        if "_meta" in params:
+            meta = params.pop("_meta")
+            if type(meta) is not dict or set(meta) - {"progressToken"}:
+                return bad
+            if "progressToken" in meta:
+                progress = meta["progressToken"]
+                if not ((type(progress) is int and abs(progress) < 2**53) or
+                        (type(progress) is str and len(progress) <= 256)):
+                    return bad
         if method == "initialize" and self.phase == "new":
             client = params.get("clientInfo")
             if (type(params.get("protocolVersion")) is not str or type(params.get("capabilities")) is not dict

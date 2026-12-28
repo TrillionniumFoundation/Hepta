@@ -22,6 +22,21 @@ def ready(compiler):
 
 
 class AgentTests(unittest.TestCase):
+    def test_transport_metadata(self):
+        session = ready(agent.Compiler(None))
+        params = dict(name="hia_a64_examples", arguments={})
+        for method, base in (("tools/list", {}), ("tools/call", params), ("ping", {})):
+            expected = session.handle(request(2, method, base))
+            for token in (0, 1, "cmp-2"):
+                tagged = dict(base, _meta={"progressToken": token})
+                self.assertEqual(expected, session.handle(request(2, method, tagged)))
+            for meta in (None, [], {"progressToken": False}, {"progressToken": 2**53},
+                         {"progressToken": "x"*257}, {"source": "bad"}, {"execute": True}):
+                tagged = dict(base, _meta=meta)
+                self.assertEqual(-32602, session.handle(request(2, method, tagged))["error"]["code"])
+        nested = dict(params, arguments={"_meta": {"progressToken": 1}})
+        self.assertEqual(-32602, session.handle(request(2, "tools/call", nested))["error"]["code"])
+
     def test_lifecycle_and_discovery(self):
         c = agent.Compiler(None)
         session = agent.Session(c)
