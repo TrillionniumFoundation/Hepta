@@ -62,7 +62,7 @@ def main():
         for name in (CONTRACT_PATH, 'tools/generate_hia_machine_encoding.py',
                      'tools/build_hia_machine_encoding.py', 'tools/qualify_hia_machine_encoding_native_callers.py',
                      'hepta/hia_machine_encoding_native.py', 'examples/hia_bootstrap/machine_encoding.hepta',
-                     'tests/test_hia_machine_encoding_native.py'):
+                     'tests/test_hia_machine_encoding_native.py', 'tests/test_hia_agent_checked_release.py'):
             result[name] = sha256((ROOT / name).read_bytes()).hexdigest()
         return result
     before = source_pins()
@@ -120,9 +120,16 @@ def main():
         with patch.object(NativeMachineEncoding, 'encode', tracked):
             for label, modules, guard_reference in (
                     ('component', COMPONENT_MODULES, False),
-                    ('original-callers', ORIGINAL_MODULES, True)):
+                    ('original-callers', ORIGINAL_MODULES, True),
+                    ('checked-release', ('tests.test_hia_agent_checked_release',), True)):
                 loader = unittest.TestLoader()
-                suite = loader.loadTestsFromNames(modules)
+                if label == 'checked-release':
+                    from tests.test_hia_agent_checked_release import checked_encoding_case
+                    suite = loader.loadTestsFromTestCase(checked_encoding_case(manifest))
+                else:
+                    suite = loader.loadTestsFromNames(modules)
+                entries_before = native_entries.copy()
+                active_test[0] = label + '.setUpClass'
                 loaded = [test.id() for test in flatten(suite)]
                 executed = []
                 class Result(unittest.TextTestResult):
@@ -137,7 +144,8 @@ def main():
                     raise AssertionError('complete unique caller suite did not load')
                 with ExitStack() as guards:
                     if guard_reference:
-                        guards.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
+                        if label == 'original-callers':
+                            guards.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
                         for name, member in reference.Code.__dict__.items():
                             if inspect.isfunction(member) and name not in {'__new__', '__init__', '_reg', 'emit', 'label'}:
                                 guards.enter_context(patch.object(reference.Code, name, forbidden(name)))
@@ -154,7 +162,8 @@ def main():
                 for key in ('failures', 'errors', 'skipped', 'expectedFailures'):
                     row[key] = [[test.id(), detail] for test, detail in getattr(result, key)]
                 row['unexpectedSuccesses'] = [test.id() for test in result.unexpectedSuccesses]
-                row['strict_pass'] = strict_pass(result, loaded, executed)
+                row['native_entries'] = dict(native_entries - entries_before)
+                row['strict_pass'] = strict_pass(result, loaded, executed) and bool(row['native_entries'])
                 if not row['strict_pass']:
                     raise AssertionError('selected caller group failed: ' + label)
         if report['retained_encoding_entries'] or not native_entries:

@@ -1,5 +1,45 @@
 # HIA: current implementation and acceptance
 
+## Native rebuild and qualification — 2026-12-28
+
+The [Agent rebuild](../experiments/hia_agent_rebuild/README.md) uses a single
+reviewed Linux x86-64 exec Agent to produce its compiler, framer, packer and
+all four component images. The HIA framer selects the two executable source
+headers, checks length-prefixed records and emits HIAAGNT2. In the observation
+against `e8e4620`, three generations reproduced all three Agent profiles
+byte for byte. The standalone shell replay reproduced the same nine outputs
+and refused a changed seed. Filesystem coordination and the original cold seed
+remain external to the Agent.
+
+[Checked scalar release](HIA_MACHINE_ENCODING_NATIVE.md#checked-scalar-release)
+now supports an explicit administrator-pinned HIA instruction encoder. Default
+selection stays unchanged. The independent final-byte checker and loaded
+execution observations still apply.
+
+For the Linux development chain run the following command in a clean,
+non-promisor Git checkout with jsonschema available. Use an absolute fresh
+output path outside the source and keep the entire original output tree.
+
+```sh
+python3 -I -B tools/qualify_hia_m3_chain.py --root "$PWD" \
+  --expected-head "$(git rev-parse HEAD)" --output /absolute/new-m3-chain
+```
+
+The driver joins source-only cold, 38-call M0 installation, 19 generation
+stages with 175 calls, and three interruption/recovery pairs for M3, native
+Core and private JSON. A controlled interruption requires HOLD with reconciled
+storage and no selectable manifest. Local Core and JSON functional controls
+and the three Worker observers retain separate results. The final report
+binds each receipt. Rust MCP over SSH and default service activation require
+their own evidence.
+
+The [three-platform observation](evidence/hia-portable-scalar-e8e4620/README.md)
+covered 868 scalar calls per target on Linux x86-64, macOS arm64 and a physical
+Android arm64 device. [Source scans](../benchmarks/hia_source_scan/README.md)
+covered 105,816,380 input bytes. The batched HIA implementation took
+3.95–4.37 times the Rust or C++ median on the measured host. These numbers
+belong to the recorded source and workloads.
+
 ## Language and contract integration — 2026-12-23
 
 Current source adds an explicit `hia_describe.observation_key`: identical retries

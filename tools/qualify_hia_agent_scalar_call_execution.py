@@ -44,7 +44,8 @@ def require(value, message):
 
 
 class WorkerTransport:
-    def __init__(self, output, state, identities):
+    def __init__(self, output, state, identities, *, encoding_args=()):
+        self.encoding_args = tuple(encoding_args)
         self.output, self.state, self.identities = output, state, identities
         self.count = 0
         self.profile_sha256 = digest({"execution_profile": PROFILE, "installation": identities})
@@ -59,7 +60,8 @@ class WorkerTransport:
         raw = wire(request)
         (directory / "stdin.json").write_bytes(raw)
         command = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
-            "--scalar-call-execution-profile", PROFILE, "--state-root", str(self.state), "--request-json-stdin"]
+            "--scalar-call-execution-profile", PROFILE, *self.encoding_args,
+            "--state-root", str(self.state), "--request-json-stdin"]
         for field in ("worker", "backend", "catalog"):
             command += ["--expected-" + field + "-sha256", self.identities[field + "_sha256"]]
         started = time.monotonic_ns()
@@ -88,7 +90,8 @@ class WorkerTransport:
         return report["response"]
 
 
-def run_case(output, case, *, transport="worker", expected_head=None):
+def run_case(output, case, *, transport="worker", expected_head=None,
+             encoding_manifest=None, encoding_manifest_sha256=None):
     from hepta.hia_program import execute_program, verify_program
     names = {"repeated": "scalar_calls_repeated.core.hepta", "depth4": "scalar_calls_depth4.core.hepta"}
     source = ROOT / "examples/hia_safe_core" / names[case]
@@ -102,21 +105,42 @@ def run_case(output, case, *, transport="worker", expected_head=None):
               "expected": {"status": "returned", "values": execute_program(program, entry, [n])["values"]}}
              for n in arguments]
     state = output / "state"
-    with scalar_call_execution_scope(PROFILE):
-        checkout = checkout_identity(expected_head, required_sources=SOURCE_FILES)
+    with scalar_call_execution_scope(PROFILE, encoding_manifest=encoding_manifest,
+                                     encoding_manifest_sha256=encoding_manifest_sha256):
+        from hepta.hia_scalar_call_execution_scope import checked_encoding_identity
+        encoding = checked_encoding_identity()
+        encoding_args = ()
+        sources = SOURCE_FILES
+        if encoding is not None:
+            encoding_args = ("--scalar-call-encoding-manifest", encoding_manifest,
+                             "--scalar-call-encoding-manifest-sha256", encoding_manifest_sha256)
+            sources += ("examples/hia_bootstrap/machine_encoding.hepta",)
+        checkout = checkout_identity(expected_head, required_sources=sources)
         identities = installation_manifest()
         service = HIAAgentService(state)
-        client = ToolClient(WorkerTransport(output, state, identities) if transport == "worker" else service.call)
+        client = ToolClient(WorkerTransport(output, state, identities,
+            encoding_args=encoding_args) if transport == "worker" else service.call)
         session = Session(client, prefix="scalar-call-" + case)
         result = {"schema": "hepta.hia.agent.scalar-call-execution-qualification.v1", "case": case,
             "transport": transport, "runtime_mcp_qualified": False, "installation": identities,
             "source_sha256": sha256(source.read_bytes()).hexdigest(), "source_checkout": checkout, "complete": False}
         try:
-            session.freeze({"schema": "hepta.hia.agent.workload.v1", "cases": cases,
-                "warmup_iterations": 0, "repetitions": 1}, objective={
-                    "schema": "hepta.hia.agent.objective.v1", "metric": "artifact_bytes",
-                    "required_claims": ["core_admission", "lowering_refinement"],
-                    "allow_unchanged": True, "min_improvement_ratio": 0.0})
+            objective = {"schema": "hepta.hia.agent.objective.v1", "metric": "artifact_bytes",
+                "required_claims": ["core_admission", "lowering_refinement"],
+                "allow_unchanged": True, "min_improvement_ratio": 0.0}
+            baseline = None
+            if encoding is not None:
+                from hepta.hia_assurance_profile import release_objective
+                objective = release_objective()
+                baseline = session.artifact(document)
+                result["machine_encoding"] = encoding
+            frozen = session.freeze({"schema": "hepta.hia.agent.workload.v1", "cases": cases,
+                "warmup_iterations": 0, "repetitions": 1}, baseline=baseline, objective=objective)
+            if encoding is not None:
+                context = session.read_json(frozen["manifest"])
+                require(context.get("acceptance_profile") == session.profiles["checked_release"],
+                        "pinned encoder did not select checked release")
+                result["acceptance_profile"] = context["acceptance_profile"]
             candidate = session.import_program(document)
             admitted = session.verify(candidate)
             build_args = session.arguments(candidate=candidate, backend_profile=session.backend,
@@ -133,6 +157,10 @@ def run_case(output, case, *, transport="worker", expected_head=None):
             require(proof_response["result"]["checks"][0]["status"] == "proved", "actual call proof incomplete")
             require(client.call("hia_verify", proof_args) == proof_response, "proof replay differs")
             receipts = [admitted["verification_receipt"], proof_response["result"]["verification_receipt"]]
+            if encoding is not None:
+                behavior = session.verify(candidate, base=candidate, claims=["behavior_equivalence"])
+                require(behavior["checks"][0]["status"] == "proved", "baseline equivalence incomplete")
+                receipts.append(behavior["verification_receipt"])
             eval_args = session.arguments(baseline_artifact=built["native_artifact"], candidate_artifact=built["native_artifact"],
                                           build_receipt=built["build_receipt"], verification_receipts=receipts)
             evaluated_response = client.call("hia_evaluate", eval_args)
@@ -175,7 +203,7 @@ def run_case(output, case, *, transport="worker", expected_head=None):
             else:
                 raise ValueError("released lease remained callable")
             require(installation_manifest() == identities, "installation changed during qualification")
-            require(checkout_identity(expected_head, required_sources=SOURCE_FILES) == checkout,
+            require(checkout_identity(expected_head, required_sources=sources) == checkout,
                     "source checkout changed during qualification")
             result.update(complete=True, actual_owned_children=3, retained_query_sets=9,
                 repeated_emit_proof_evaluate_adopt_replayed=True, durable_lease_reopened=True,
@@ -194,9 +222,13 @@ def main(argv=None):
     parser.add_argument("--case", choices=("repeated", "depth4"), default="repeated")
     parser.add_argument("--transport", choices=("worker", "direct"), default="worker")
     parser.add_argument("--expected-head")
+    parser.add_argument("--scalar-call-encoding-manifest")
+    parser.add_argument("--scalar-call-encoding-manifest-sha256")
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=False)
-    result = run_case(args.output.resolve(), args.case, transport=args.transport, expected_head=args.expected_head)
+    result = run_case(args.output.resolve(), args.case, transport=args.transport, expected_head=args.expected_head,
+        encoding_manifest=args.scalar_call_encoding_manifest,
+        encoding_manifest_sha256=args.scalar_call_encoding_manifest_sha256)
     print(json.dumps({key: result[key] for key in ("case", "transport", "complete", "runtime_mcp_qualified")}))
 
 

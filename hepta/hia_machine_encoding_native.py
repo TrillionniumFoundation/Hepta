@@ -253,3 +253,49 @@ def selected_code_class(encoding, state=None, instructions=None):
 def installed_machine_encoding(manifest_path):
     """Bind immutable image bytes to the package-owned HIA source on every selection."""
     return _installed_json_image(manifest_path, SOURCE, SCHEMA, NativeMachineEncoding)
+
+
+class CheckedMachineEncoding:
+    """An operator-pinned encoder for checked scalar releases.
+
+    Map only the admitted bytes, without reopening the executable by pathname
+    or relying on a development selector's cached, earlier mapping.
+    """
+
+    def __init__(self, path, expected_sha256):
+        from hashlib import sha256
+        from .hia_json_preflight_native import MAX_IMAGE_BYTES
+        from .hia_native_helpers import _decode, _digest, _path, _read
+
+        if not _digest(expected_sha256):
+            raise ValueError("an exact machine encoding manifest SHA256 is required")
+        manifest = _read(_path(path), 16384)
+        if sha256(manifest.raw).hexdigest() != expected_sha256:
+            raise ValueError("machine encoding manifest identity mismatch")
+        value = _decode(manifest.raw)
+        if (type(value) is not dict or set(value) != {
+                "schema", "source_sha256", "image_path", "image_sha256", "compiler_sha256"}
+                or value["schema"] != SCHEMA
+                or not all(_digest(value[key]) for key in (
+                    "source_sha256", "image_sha256", "compiler_sha256"))):
+            raise ValueError("invalid machine encoding manifest")
+        source = _read(SOURCE, 1 << 20)
+        if sha256(source.raw).hexdigest() != value["source_sha256"]:
+            raise ValueError("machine encoding source identity mismatch")
+        image = _read(_path(value["image_path"], manifest.path.parent), MAX_IMAGE_BYTES)
+        self._snapshots = (manifest, source, image)
+        self.identity = tuple(sorted({
+            "schema": SCHEMA, "manifest_sha256": expected_sha256,
+            "source_sha256": value["source_sha256"], "image_sha256": value["image_sha256"],
+            "compiler_sha256": value["compiler_sha256"],
+        }.items()))
+        self.owner = NativeMachineEncoding(image.raw, value["image_sha256"])
+        self.owner.admitted_source_sha256 = value["source_sha256"]
+        self.owner.admitted_manifest_sha256 = expected_sha256
+        self.check()
+
+    def check(self):
+        from .hia_native_helpers import _read
+        for snapshot in self._snapshots:
+            if _read(snapshot.path, len(snapshot.raw)) != snapshot:
+                raise ValueError("checked machine encoding input changed")

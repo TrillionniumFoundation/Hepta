@@ -107,3 +107,40 @@ bytes are retained; no selected rerun replaced an earlier result.
 
 These observations do not qualify the final combined-source cold run, a complete
 backend, default activation or removal of supported hosted owners.
+
+## Checked scalar release
+
+A Linux x86-64 Worker can use the HIA byte encoder with the independent
+scalar-call checker. Supply the administrator's reviewed manifest and digest
+with the existing execution selection on every invocation.
+
+```sh
+python -B -m hepta.hia_agent_worker \
+  --scalar-call-execution-profile scalar-call-loaded-execution-v1 \
+  --scalar-call-encoding-manifest /absolute/new-encoding-bundle/manifest.json \
+  --scalar-call-encoding-manifest-sha256 "$REVIEWED_MANIFEST_SHA256" \
+  --installation-manifest
+```
+
+Use the resulting Worker, backend and catalog pins on the corresponding
+request invocation. The backend profile exposes machine_encoding with the
+manifest, source, compiler and image SHA256 values. The service rechecks the
+selected files on installation identity reads. Other producers, helper
+bundles and ambient manifest selectors remain excluded. The selection grants
+no tool-level authority. Without the two encoding fields the existing
+scalar-call profile still uses the reference encoder.
+
+The selected-caller qualifier runs the original checked-release cases under
+this encoder with retained instruction methods forbidden. It also checks the
+Worker identity, wrong or incomplete selections, file drift and source mismatch.
+Each disposable child independently proves the supplied object and shared
+image and observes loaded bytes. The scope is unchanged from
+[checked release](HIA_CHECKED_RELEASE.md) for scalar calls.
+
+To run the same encoder through separate Worker processes, use
+`tools/qualify_hia_agent_scalar_call_execution.py --transport worker` with
+the two encoding flags above, a fresh `--output` directory and either
+`--case repeated` or `--case depth4`. These cases compare each program with
+itself, require the explicit equivalence proof, replay the original requests
+and invoke a recovered lease with fresh proof queries. The selected-caller
+suite separately tests changed Core and rejection of a false equivalence.

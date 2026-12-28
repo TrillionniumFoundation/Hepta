@@ -76,11 +76,13 @@ class DiscoveryTests(unittest.TestCase):
 
 
 class ActualReleaseTests(unittest.TestCase):
+    encoding_options = {}
+
     @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory(prefix="hia-checked-release-")
         cls.addClassCleanup(cls.temporary.cleanup)
-        cls.selection = scalar_call_execution_scope(PROFILE)
+        cls.selection = scalar_call_execution_scope(PROFILE, **cls.encoding_options)
         cls.selection.__enter__()
         cls.addClassCleanup(cls.selection.__exit__, None, None, None)
         cls.service = HIAAgentService(Path(cls.temporary.name) / "state")
@@ -216,6 +218,78 @@ class ActualReleaseTests(unittest.TestCase):
                 for result in (admitted, behavior, machine)]), expected_status="rejected")
         self.assertEqual(response["error"]["code"], "E_HIA_CLAIM_REQUIRED")
         self.assertIn("behavior_equivalence", response["error"]["message"])
+
+
+def checked_encoding_case(manifest):
+    """Reuse every original release acceptance and refusal with the pinned image."""
+    from hashlib import sha256
+    import json
+    import subprocess
+    import sys
+
+    raw = manifest.read_bytes()
+    pin = sha256(raw).hexdigest()
+    value = json.loads(raw)
+
+    class CheckedEncodingTests(ActualReleaseTests):
+        encoding_options = {"encoding_manifest": str(manifest), "encoding_manifest_sha256": pin}
+
+        def test_checked_backend_discovery_and_actual_encoding(self):
+            from hepta.hia_machine_x64 import _selected_owner
+            from hepta.hia_machine_encoding_native import NativeMachineEncoding
+            from hepta.hia_scalar_call_execution_scope import checked_encoding_identity
+            owner = _selected_owner()
+            self.assertIs(type(owner), NativeMachineEncoding)
+            self.assertGreater(owner.calls["ret"], 0)
+            self.assertGreater(owner.calls["call_prefix"], 0)
+            expected = {key: value[key] for key in (
+                "schema", "source_sha256", "compiler_sha256", "image_sha256")}
+            expected["manifest_sha256"] = pin
+            self.assertEqual(checked_encoding_identity(), expected)
+            backend, _ = self.service.store.get_json(self.service.profile_artifacts["backend"])
+            self.assertEqual(backend["machine_encoding"], expected)
+
+        def test_worker_selects_only_the_pinned_backend(self):
+            worker = [sys.executable, "-B", "-E", "-s", "-m", "hepta.hia_agent_worker",
+                      "--installation-manifest"]
+            profile = ["--scalar-call-execution-profile", PROFILE]
+            owner = ["--scalar-call-encoding-manifest", str(manifest),
+                     "--scalar-call-encoding-manifest-sha256", pin]
+
+            def observe(args):
+                return subprocess.run(worker + args, capture_output=True, timeout=30)
+
+            selected, reference = observe(profile + owner), observe(profile)
+            self.assertEqual(selected.returncode, 0, selected.stderr)
+            self.assertEqual(reference.returncode, 0, reference.stderr)
+            self.assertEqual(json.loads(selected.stdout), self.service.identities)
+            self.assertNotEqual(json.loads(reference.stdout)["backend_sha256"],
+                                self.service.identities["backend_sha256"])
+            for args in (owner, profile + owner[:2], profile + owner[2:],
+                         profile + owner[:-1] + ["0" * 64]):
+                with self.subTest(arguments=args):
+                    failed = observe(args)
+                    self.assertEqual((failed.returncode, failed.stdout), (2, b""))
+
+        def test_selection_rejects_snapshot_drift_and_wrong_source(self):
+            from hepta.hia_machine_encoding_native import CheckedMachineEncoding
+            with tempfile.TemporaryDirectory() as directory:
+                local = Path(directory) / "manifest.json"
+                image = Path(directory) / "image.bin"
+                image.write_bytes((manifest.parent / value["image_path"]).read_bytes())
+                local.write_text(json.dumps(dict(value, image_path=image.name)))
+                digest = sha256(local.read_bytes()).hexdigest()
+                selection = CheckedMachineEncoding(str(local), digest)
+                image.write_bytes(image.read_bytes() + b"x")
+                with self.assertRaises(ValueError):
+                    selection.check()
+                with self.assertRaisesRegex(ValueError, "executable identity"):
+                    CheckedMachineEncoding(str(local), digest)
+                local.write_text(json.dumps(dict(value, image_path=image.name, source_sha256="0" * 64)))
+                with self.assertRaisesRegex(ValueError, "source identity"):
+                    CheckedMachineEncoding(str(local), sha256(local.read_bytes()).hexdigest())
+
+    return CheckedEncodingTests
 
 
 if __name__ == "__main__":

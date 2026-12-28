@@ -1,0 +1,45 @@
+hia-asm.v1 hepta.hia.program.v8 source_metrics
+fn count_lf(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump scan(input,zero,initial)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  lf:u8 = const() {"value":10}
+  match:bool = compare.eq(byte,lf)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end
+fn count_starts(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump scan(input,zero,initial)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  mask:u8 = const() {"value":192}
+  tag:u8 = bit.and(byte,mask)
+  continuation:u8 = const() {"value":128}
+  match:bool = compare.ne(tag,continuation)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end
