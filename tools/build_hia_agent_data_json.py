@@ -15,7 +15,10 @@ from tools.qualify_hia_selfhost import compile_stage
 SOURCE = 'examples/hia_bootstrap/agent_data_json.hepta'
 
 
-def build(output, compiler, cold_report):
+def build(output, compiler, cold_report, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('source builder manifest and SHA256 must be selected together')
     compiler_raw = compiler.read_bytes()
     cold_raw = cold_report.read_bytes()
     try:
@@ -28,6 +31,19 @@ def build(output, compiler, cold_report):
     source = (ROOT / SOURCE).read_bytes()
     if SOURCE not in sources or sha256(source).hexdigest() != sources[SOURCE]:
         raise ValueError('Agent-data JSON source differs from admitted cold source')
+
+    def build_record(manifest, receipt):
+        return {'status': 'NATIVE_AGENT_DATA_JSON_BUILT', 'source_manifest': sources,
+            'cold_report_sha256': sha256(cold_raw).hexdigest(), 'native_compile_receipt': receipt,
+            'native_grammar_unicode_keys_hierarchy_and_budgets': True,
+            'numeric_lexemes_preserved': True, 'binary64_conversion_and_foreign_objects_are_hosted': True,
+            'native_Agent_persistence': False, 'default_changed': False, 'whole_native_delivery_qualified': False}
+
+    if source_builder_manifest is not None:
+        from tools.hia_worker_native_build import build_worker
+        return build_worker('agent_data_json', output, compiler, cold_report,
+                            compiler_raw, cold_raw, sources, {SOURCE: source},
+                            build_record, source_builder_manifest, source_builder_manifest_sha256)
     output.mkdir(mode=0o700)
     image, receipt = compile_stage(output, 'agent-data-json', compiler, source)
     image_bytes = image.read_bytes()
@@ -40,11 +56,7 @@ def build(output, compiler, cold_report):
         'compiler_sha256': sha256(compiler_raw).hexdigest()}
     path = output / 'manifest.json'
     with path.open('x') as stream: json.dump(manifest, stream, indent=2, sort_keys=True); stream.write('\n')
-    record = {'status': 'NATIVE_AGENT_DATA_JSON_BUILT', 'source_manifest': sources,
-        'cold_report_sha256': sha256(cold_raw).hexdigest(), 'native_compile_receipt': receipt,
-        'native_grammar_unicode_keys_hierarchy_and_budgets': True,
-        'numeric_lexemes_preserved': True, 'binary64_conversion_and_foreign_objects_are_hosted': True,
-        'native_Agent_persistence': False, 'default_changed': False, 'whole_native_delivery_qualified': False}
+    record = build_record(manifest, receipt)
     with (output / 'build.json').open('x') as stream: json.dump(record, stream, indent=2, sort_keys=True); stream.write('\n')
     return path
 
@@ -52,5 +64,11 @@ def build(output, compiler, cold_report):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('output', 'compiler', 'cold-report'): parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('source builder manifest and SHA256 must be selected together')
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
