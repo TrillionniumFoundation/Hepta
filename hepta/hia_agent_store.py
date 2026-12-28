@@ -299,6 +299,15 @@ def _enable_wal(db):
 
 class AgentStore:
     def __init__(self, root):
+        from .hia_agent_store_selection import selected_native_store, initialize_agent_store, BINDING
+        self.native_store_selection = selected_native_store()
+        if self.native_store_selection is not None:
+            initialize_agent_store(self, root, self.native_store_selection)
+            return
+        candidate = Path(root).absolute()
+        if (os.path.lexists(candidate / BINDING)
+                or os.path.lexists(candidate / 'store' / 'namespace.bin')):
+            reject('E_HIA_STORE', 'SQLite cannot open a native or unbound historical Store namespace')
         from .hia_execution_budget import admitted_execution_budget, execution_budget_store
         budget_admission = admitted_execution_budget()
         supplied = Path(root).absolute()

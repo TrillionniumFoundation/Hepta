@@ -105,3 +105,26 @@ The checkout identity, compiler and object hashes, source files,
 input and reference hashes, controls, order and per-process measurements
 are in `results.json`. The audit pins this historical observation.
 Fresh runs have their own observations and timing hashes.
+
+## Explicit current-checkout runs
+
+`current.py` runs the same two programs, independent complete-output oracles,
+1,068 controls per library, six deliberately incorrect references, 24 measured
+processes per cell and original shuffled order on a named current commit.
+The producer must run from its own clean checkout, including ignored files;
+source selectors and hidden index flags are rejected before building or timing.
+The historical driver, source programs, observer and published observations
+above remain pinned to their original revision.
+
+```sh
+python3 -IB experiments/hia_state_workloads/current.py \
+  --source /absolute/clean/checkout --commit FULL_40_CHARACTER_COMMIT \
+  --out /absolute/new/result --cpu ALLOWED_LOGICAL_CPU --cpp /usr/bin/clang++-20
+```
+
+The current driver keeps every child process's original output and terminal
+outcome, including failures and timeouts. It checks the complete source and
+all timed binaries again after measuring, independently rebuilds the HIA
+shared library byte for byte, and retains the four executable artifacts.
+Results cover histogram updates and stateful JSON structural indexing; their
+performance is measured separately from the specialized SIMD scan profiles.

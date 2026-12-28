@@ -625,7 +625,8 @@ class AArch64MachinePlanTests(unittest.TestCase):
                     ("aarch64-direct", {"kind": "shared"}),
                     ("aarch64-direct", {"target": "aarch64-linux-android"}),
                     ("macos-arm64-scalar-object-hosted", {}),
-                    ("android-arm64-scalar-object-hosted", {})):
+                    ("android-arm64-scalar-object-hosted", {}),
+                    ("android-arm64-direct-object-hosted", {})):
                 with self.subTest(backend=backend, options=options), self.assertRaises(ValueError):
                     build_core(self.document, root / "refused.o", backend=backend,
                                machine_plan=plan, **options)
@@ -634,6 +635,15 @@ class AArch64MachinePlanTests(unittest.TestCase):
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
+        # The separate Android producer was added after this frozen baseline.
+        # Retain the full original profile equality and reject an inherited
+        # Linux plan on the one explicit additional target route.
+        self.assertEqual(set(profiles), set(self.baseline["build_profiles"])
+                         | {"android-arm64-direct-object-hosted"})
+        android = profiles.pop("android-arm64-direct-object-hosted")
+        self.assertEqual(android["target"], "aarch64-linux-android")
+        self.assertFalse(android["machine_plan_supported"])
+        self.assertNotIn("machine_plan", android)
         self.assertEqual(profiles, self.baseline["build_profiles"])
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
