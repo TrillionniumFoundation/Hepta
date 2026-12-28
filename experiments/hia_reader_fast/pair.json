@@ -1,0 +1,110 @@
+{
+  "after": [
+    1.0703125,
+    0.9267578125,
+    0.57373046875
+  ],
+  "before": [
+    0.880859375,
+    0.8837890625,
+    0.55078125
+  ],
+  "code": "9ca0a473e18c9ab21042694e9dd7a65f9a41e8d2155c1a9d4a5ac77a97e63cdd",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cross": {
+    "code": "3bb3d281f39306866650c265ef57414ac062d4ce8f0944f81863de9615045c2c",
+    "commands_per_route": 460,
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "flags": [
+      "-std=c++20",
+      "-O3",
+      "-march=native",
+      "-mtune=native",
+      "-flto",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections",
+      "-static",
+      "-no-pie",
+      "-s",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "images": {
+      "combined": {
+        "bytes": 192797,
+        "sha256": "472166f86198a922d75e91400fc55f5ce12bacd14d88f090566a651ee693dc86",
+        "static_exec": true
+      },
+      "cpp": {
+        "bytes": 754504,
+        "sha256": "36cb60dd27cf55f3242131202e9b722e11ab5df6558a61a69507091652f3e5f0",
+        "static_exec": true
+      },
+      "lanes_short": {
+        "bytes": 89589,
+        "sha256": "674a6ac513c669bc42d7e4e80cb28edefd8cbffd0fc9362b24e23454084bb31a",
+        "static_exec": true
+      },
+      "plan_cpp": {
+        "bytes": 754504,
+        "sha256": "81a9a950f89d4a860c071f18ff22cec703e8aa8f96515970b5b55599480701b4",
+        "static_exec": true
+      },
+      "plan_fused": {
+        "bytes": 44381,
+        "sha256": "47eeb1653a9bb507efd0ec5679aaaf446deafecb2b952c092dcdccea7ffa1d16",
+        "static_exec": true
+      },
+      "reader_cpp": {
+        "bytes": 709024,
+        "sha256": "5622fe2546008720db68d6a35916da02bde292dd998b44a43ff6e08455b6407e",
+        "static_exec": true
+      },
+      "writer_cpp": {
+        "bytes": 676256,
+        "sha256": "fc23ceb8590845fa9e1d2ba45bd707eb42465e64915e7de31e2ecfab0f2188f5",
+        "static_exec": true
+      },
+      "writer_opt": {
+        "bytes": 40070,
+        "sha256": "1b5b88f1b003986d2fb640a725baa8b410860e6eb45d4107ba65d25837c4a18c",
+        "static_exec": true
+      }
+    },
+    "language": "cpp",
+    "native_reference": "94055463dcc23ce5e78048ed491f1a2b76b60e13afa6f59a223ca9c7682415ce",
+    "routes": {
+      "combined": [
+        "plan_fused",
+        "combined",
+        "lanes_short",
+        "writer_opt"
+      ],
+      "cpp": [
+        "plan_cpp",
+        "reader_cpp",
+        "cpp",
+        "writer_cpp"
+      ]
+    },
+    "schema": "hia.workspace.compact-lists-native.v1",
+    "transcript": "66ffd3b83978a93ae6b9f0c9ac17d0440f0675a21abfa4435c20c20291892f70",
+    "workspaces_per_route": 62
+  },
+  "finish": "2026-12-28T12:02:32.726609+00:00",
+  "schema": "hia.workspace.compact-lists-pair.v1",
+  "sha256": "35a84c727e74ec61a63668ce3279a5ebfbcae2e6269df31fe473c2869f532cc7",
+  "start": "2026-12-28T12:02:07.081980+00:00"
+}
