@@ -5,6 +5,12 @@
 The [c462f37 installation](evidence/hia-native-c462f37/README.md) passed
 all 14 local steps. The three Worker outputs were byte-identical to the
 compiler object from [0833b58](evidence/hia-native-0833b58/README.md).
+[Both installed M3 compilers](../experiments/hia_m3_agent/README.md)
+rebuilt an executable compiler and the stdio Agent from source. Three
+compiler generations, three Agent generations and private release
+switches agreed in each run. The six Worker objects were inspected only.
+The [0833b58 transport trial](evidence/hia-mcp-0833b58/README.md)
+completed all nine private SSH profiles with Runtime ea03612.
 
 [The explicit Word64 compiler](../experiments/hia_word64_consumers/README.md)
 supports unsigned comparisons of equal-width u8, u32 and usize operands.
