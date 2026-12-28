@@ -338,16 +338,19 @@ def workers(e, cfg, d, *, pins=PINS):
 
 
 def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False,
-              publication=False, native=False) -> dict:
-    need(sum(map(int, (publication, worker_review, native))) <= 1)
+              publication=False, native=False, scalar_v9=False) -> dict:
+    need(sum(map(int, (publication, worker_review, native, scalar_v9))) <= 1)
     count_expected = 14
     static_pins, local_pins = {}, {}
-    if native:
+    if native or scalar_v9:
         import check_native as n
-        sources, checks, pins = n.SOURCES, PUBLICATION_CHECKS + n.CHECKS, n.PINS
-        inputs, imports, selection = n.INPUTS, n.IMPORTS, n.SELECTION
-        count_expected = 22
-        static_pins, local_pins = dict(pins=pins, release=n.RELEASE), n.BUILD
+        selected, count_expected = n, 22
+        if scalar_v9:
+            import check_scalar_v9 as selected
+            count_expected = 32
+        sources, checks, pins = selected.SOURCES, PUBLICATION_CHECKS + selected.CHECKS, selected.PINS
+        inputs, imports, selection = selected.INPUTS, selected.IMPORTS, selected.SELECTION
+        static_pins, local_pins = dict(pins=pins, release=selected.RELEASE), n.BUILD
         publication = worker_review = True
         scope, mode = WORKER_SCOPE, "worker"
     elif publication:
@@ -401,12 +404,17 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
         second = c.transcript(extra, phase, workers(extra, cfg2, phase, pins=pins),
                               reviews=reviews(extra, cfg2, phase, cases, worker_review=worker_review, pins=pins))
         need(("static_publication" in d) == publication)
+        need(("scalar_v9" in d) == scalar_v9)
         if publication:
             mode = "publication"
             extra_result = dict(static_publication=static_publication(e, d, phase, cases[0], **static_pins))
-            if native:
+            if native or scalar_v9:
                 mode = "native-refinement"
-                extra_result["native_refinement"] = n.verify(e, d)
+                previous = dict(d, calls=d["calls"][:22]) if scalar_v9 else d
+                extra_result["native_refinement"] = n.verify(e, previous, pins=pins)
+            if scalar_v9:
+                mode = "scalar-v9"
+                extra_result["scalar_v9"] = selected.verify(e, d)
         else:
             extra_result = {}
         return dict(schema=f"hepta.hia.pair8-{mode}-offline-receipt.v1", status="PASS", sources=sources,
@@ -432,13 +440,14 @@ def main(argv=None):
     mode.add_argument("--worker-package-review", action="store_true")
     mode.add_argument("--worker-checked-publication", action="store_true")
     mode.add_argument("--worker-native-refinement", action="store_true")
+    mode.add_argument("--worker-scalar-v9", action="store_true")
     parser.add_argument("--report-sha256", default=REPORT)
     parser.add_argument("--runtime-sha256", default=c.BINARY_SHA)
     args = parser.parse_args(argv)
     try:
         result = summarize(args.directory, args.report_sha256, args.runtime_sha256,
                            worker_review=args.worker_package_review, publication=args.worker_checked_publication,
-                           native=args.worker_native_refinement)
+                           native=args.worker_native_refinement, scalar_v9=args.worker_scalar_v9)
     except Exception as exc:
         tb = exc.__traceback__
         lines = []
@@ -448,6 +457,8 @@ def main(argv=None):
                 lines.append(("base" if filename == c.__file__ else "operator", tb.tb_lineno))
             elif filename.endswith("/check_native.py"):
                 lines.append(("native", tb.tb_lineno))
+            elif filename.endswith("/check_scalar_v9.py"):
+                lines.append(("scalar_v9", tb.tb_lineno))
             tb = tb.tb_next
         print(wire(dict(status="HOLD", checker_lines=lines)).decode())
         return 1

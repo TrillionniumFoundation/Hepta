@@ -16,7 +16,7 @@ from check_operator import c
 
 RETAINED = None
 REPORT = op.REPORT
-WORKER = PUBLICATION = NATIVE = False
+WORKER = PUBLICATION = NATIVE = V9 = False
 BINARY = c.BINARY_SHA
 
 
@@ -152,13 +152,45 @@ def native_mutations(raw, evidence, refuse):
             refuse(path, copy.read_bytes())
 
 
+def scalar_mutations(raw, evidence, refuse):
+    """The report digest is recomputed after edits. All retained files stay read-only."""
+    for path, changed in (
+        (("calls",22,"arguments","artifact","sha256"), "0"*64),
+        (("calls",23,"arguments","validation_profile","id"), "hia-validation-v1"),
+        (("calls",23,"arguments","subject","build_receipt","sha256"), "0"*64),
+        (("calls",23,"arguments","claims"), ["encoding_check"]),
+        (("calls",23,"response","result","checks",0,"status"), "unsupported"),
+        (("calls",24,"response","result","next_cursor"), "more"),
+        (("calls",25,"response","result","content"), "{}"),
+        (("calls",26,"response","result","encoding"), "base64"),
+        (("calls",31,"arguments","artifact","sha256"), "0"*64),
+        (("scalar_v9","status"), "unknown"),
+        (("scalar_v9","matching_independent_client_queries"), 4),
+        (("scalar_v9","default_lowering_refinement"), "proved"),
+        (("scalar_v9","original_build_receipt_sha256"), "0"*64),
+        (("scalar_v9","execution_authority"), 0),
+        (("scalar_v9","release_qualified"), True),
+        (("scalar_v9","subject","object_sha256"), "0"*64),
+    ):
+        report = c.decode(raw)
+        target = report
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = changed
+        data = c.wire(report)
+        refuse("report.json",data,c.sha(data))
+    for name in c.decode(raw)["scalar_v9"]["sha256"]:
+        path = "worker-scalar-v9/"+name
+        refuse(path, evidence.read(path)+b"\n")
+
+
 class Retained(unittest.TestCase):
     def test_full_private_original_and_mutations(self):
         if RETAINED is None:
             self.skipTest("supply --retained for the full private receipt")
-        result = op.summarize(RETAINED, REPORT, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE)
+        result = op.summarize(RETAINED, REPORT, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9)
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["transport"]["original_jobs"], 22 if NATIVE else 14)
+        self.assertEqual(result["transport"]["original_jobs"], 32 if V9 else 22 if NATIVE else 14)
         self.assertEqual(result["operator"]["transport"]["original_jobs"], 8 if WORKER else 6)
         self.assertEqual(result["operator"]["transport"]["complete_inventories"], 18 if WORKER else 16)
         self.assertIs(result["operator"]["scope"]["worker_package_verification"], WORKER)
@@ -184,7 +216,7 @@ class Retained(unittest.TestCase):
 
                 with patch.object(c.Evidence, "read", change):
                     with self.assertRaises((ValueError, KeyError, IndexError, StopIteration)):
-                        op.summarize(RETAINED, pin, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE)
+                        op.summarize(RETAINED, pin, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9)
 
             # All mutations live in memory. Repin modified reports to reach deep checks.
             for path, value in (
@@ -265,6 +297,8 @@ class Retained(unittest.TestCase):
                     refuse("report.json", data, c.sha(data))
             if NATIVE:
                 native_mutations(raw,evidence,refuse)
+            if V9:
+                scalar_mutations(raw,evidence,refuse)
             journal = evidence.read("operator/calls.jsonl", 12 << 20)
             refuse("operator/calls.jsonl", journal.split(b"\n",1)[1])
             refuse("operator/calls.jsonl", journal + b"{}\n")
@@ -278,9 +312,11 @@ if __name__ == "__main__":
     mode.add_argument("--worker-package-review", action="store_true")
     mode.add_argument("--worker-checked-publication", action="store_true")
     mode.add_argument("--worker-native-refinement", action="store_true")
+    mode.add_argument("--worker-scalar-v9", action="store_true")
     parser.add_argument("--runtime-sha256", default=BINARY)
     args = parser.parse_args()
-    NATIVE, BINARY = args.worker_native_refinement, args.runtime_sha256
+    V9 = args.worker_scalar_v9
+    NATIVE, BINARY = args.worker_native_refinement or V9, args.runtime_sha256
     PUBLICATION = args.worker_checked_publication or NATIVE
     RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review or PUBLICATION
     unittest.main(argv=[sys.argv[0]], verbosity=2)

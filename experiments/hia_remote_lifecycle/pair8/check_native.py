@@ -39,7 +39,7 @@ PREFIX = "native-refinement/"
 STATE = PREFIX+"build-state/"
 
 
-def ordinary(e, d):
+def ordinary(e, d, *, pins=PINS):
     """Bind ordinary Worker receipts and bytes to both sessions and the separate v3 client proof."""
     calls = d["calls"]
     need(len(calls) == 22)
@@ -82,19 +82,19 @@ def ordinary(e, d):
         need(sha(raw[name]) == r["sha256"])
         same(results[i], dict(artifact=r, encoding="base64" if binary else "utf8", next_cursor=None,
              content=(b64encode(raw[name]) if binary else raw[name]).decode()))
-    fields(record, **common, schema="hepta.hia.agent.build.v1", core_sha256=CANDIDATE, installation=PINS,
+    fields(record, **common, schema="hepta.hia.agent.build.v1", core_sha256=CANDIDATE, installation=pins,
            backend_profile=p["backend"], target_profile=p["target"], output_kind="shared", codegen=codegen,
            native_artifact=artifact, verification_receipts=[core], object_sha256=OBJECT, machine_plan=None,
            foreign_buffer_exports=[])
     need(sha(raw["worker.o"]) == OBJECT and sha(raw["worker.so"]) == IMAGE)
     same(receipt, dict(**common, schema="hepta.hia.agent.verification.v1", base_program=None, base_core_sha256=None,
-         candidate_core_sha256=CANDIDATE, subject=subject, checks=checks, installation=PINS, validation_profile=p["validation"]))
+         candidate_core_sha256=CANDIDATE, subject=subject, checks=checks, installation=pins, validation_profile=p["validation"]))
     for ck, (name, status, method) in zip(checks, (("encoding_check","proved","complete_native_rederivation"),
             ("lowering_refinement","unsupported",METHOD)), strict=True):
         fields(ck, claim=name, status=status, profile=p["validation"], global_safety_proved=False,
                execution_authority_granted=False, subject=dict(**subject, **common, target_profile=p["target"],
                candidate_core_sha256=CANDIDATE, base_program=None, base_core_sha256=None))
-        fields(ck["checker"], method=method, installation=PINS)
+        fields(ck["checker"], method=method, installation=pins)
         ev = decode(raw[name+".json"])
         fields(ev, method=method, proof_binding=without(ck,"evidence_artifact","assumptions_artifact"))
         if name == "encoding_check":
@@ -102,7 +102,7 @@ def ordinary(e, d):
                    no_llvm_or_external_assembler=True)
             for b in (record["native_build"],ev["native_build"]):
                 fields(b, core_sha256=CANDIDATE, input_sha256=CANDIDATE, object_sha256=OBJECT, artifact_sha256=IMAGE,
-                       implementation_sha256=PINS["backend_sha256"], machine_text_bytes=267,
+                       implementation_sha256=pins["backend_sha256"], machine_text_bytes=267,
                        machine_text_sha256="2480c5b873cec04e16be512b9e3861d42161f48842522cf499ad6809152e77d2")
                 fields(b["claims"], native_execution_qualified=False, backend_refinement_proved=False)
         else:
@@ -313,20 +313,20 @@ def _store(e, proof, db):
     same(sorted(r[0] for r in db.execute("SELECT key FROM requests LIMIT 12")),sorted(used))
 
 
-def verify(e,d):
-    reference = ordinary(e,d)
+def verify(e,d, *, pins=PINS):
+    reference = ordinary(e,d,pins=pins)
     gate = d["static_publication"]["worker_release_evidence"]
     review = d["worker_package"]["expected_review"]
     selection = dict(profile=SERVICE,linker_sha256=d["local"]["linker_sha256"],
                      producer_sha256="3df681aed54d63e4fa4aa8b5923bb1e69f94e67e76ac38677a83c4ef0484acda",
                      package_sha256=review["package_sha256"],worker_evidence_sha256=fingerprint(gate))
-    backend = fingerprint(dict(ordinary=PINS,selection=selection))
+    backend = fingerprint(dict(ordinary=pins,selection=selection))
     proof = d["native_refinement"]["proof"]
     refs = {key:c.digest(proof[key]) for key in
             ("core_receipt_sha256","build_receipt_sha256","refinement_receipt_sha256")}
     need(len(set(refs.values())) == len(refs))
     same(proof,dict(schema="hepta.hia.pair8-native-refinement.v1",profile=SERVICE,method=METHOD,
-         installation=dict(PINS,backend_sha256=backend),selection=selection,subject_sha256=c.HASHES,**refs,
+         installation=dict(pins,backend_sha256=backend),selection=selection,subject_sha256=c.HASHES,**refs,
          required_claims_checked=CLAIMS, machine_query_sha256=[q[2] for q in c.QUERIES],
          checked_release_profile="hia-checked-release-v1",checked_release_available=False,
          outstanding=["adoption","baseline_equivalence","future_calls","loaded_bytes"], native_build_receipt_checked=True,
