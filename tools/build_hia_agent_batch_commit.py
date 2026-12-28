@@ -101,7 +101,20 @@ def verify_placement(binary, binding, parts, *, instructions=None):
     verify_adapter(binary, images, binding, entries=entries, instructions=instructions)
 
 
-def build(output, compiler, cold_report, *, kind='batch'):
+def build(output, compiler, cold_report, *, kind='batch',
+          source_builder_manifest=None, source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('transaction build requires both a v3 source-builder manifest and its SHA256')
+    if source_builder_manifest is None:
+        return _build(output, compiler, cold_report, kind)
+    from tools.hia_agent_transaction_native_build import TransactionBuild
+    if kind not in VARIANTS:
+        raise ValueError('unknown native Agent transaction kind')
+    native = TransactionBuild(compiler, cold_report, source_builder_manifest, source_builder_manifest_sha256)
+    return _build(output, compiler, cold_report, kind, native)
+
+
+def _build(output, compiler, cold_report, kind, native=None):
     executable_name, tag, packer, adapter, call_symbols = VARIANTS[kind]
     source_units = {label: PARTS[label] for label in call_symbols}
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
@@ -113,19 +126,43 @@ def build(output, compiler, cold_report, *, kind='batch'):
     if any(admitted.get(name) != digest(raw) for name, raw in sources.items()):
         raise ValueError('transaction commit build source differs from admitted cold source')
     binding = read_adapter_binding(sources[packer], sources[adapter], calls=len(call_symbols))
+    units = {**source_units, 'packer': packer}
+    if native is not None:
+        native.select(kind, admitted, sources, compiler_bytes, cold_bytes)
     output.mkdir(mode=0o700)
+    try:
+        return _produce(output, compiler, cold_report, kind, native, units, binding,
+                        sources, admitted, compiler_bytes, cold_bytes)
+    except BaseException as error:
+        if native is not None:
+            native.failed(output, error)
+        raise
+
+
+def _produce(output, compiler, cold_report, kind, native, units, binding,
+             sources, admitted, compiler_bytes, cold_bytes):
+    executable_name, tag, _, adapter, call_symbols = VARIANTS[kind]
+    if native is not None:
+        native.start(output, {name.removeprefix('examples/hia_bootstrap/').removesuffix('.hepta'): sources[name]
+                              for name in units.values()})
     compiled = {}
     receipts = {}
-    for label, source_name in {**source_units, 'packer': packer}.items():
-        image_path, receipts[label] = compile_stage(output, label, compiler, sources[source_name])
+    for label, source_name in units.items():
+        if native is None:
+            image_path, receipts[label] = compile_stage(output, label, compiler, sources[source_name])
+        else:
+            image_path, receipts[label] = native.compile(output, label, sources[source_name])
         compiled[label] = (image_path, image_path.read_bytes())
         if digest(compiled[label][1]) != receipts[label]['produced_sha256']:
             raise ValueError('compiled transaction image identity changed')
-    parts = {label: compiled[label][1] for label in source_units}
-    payload = tag + b''.join(struct.pack('<Q', len(image)) for image in parts.values())
-    payload += b''.join(parts.values())
-    native_path, pack_receipt = compile_stage(output, executable_name, compiled['packer'][0],
-                                             payload, output_extension='.elf')
+    parts = {label: compiled[label][1] for label in call_symbols}
+    if native is None:
+        payload = tag + b''.join(struct.pack('<Q', len(image)) for image in parts.values())
+        payload += b''.join(parts.values())
+        native_path, pack_receipt = compile_stage(output, executable_name, compiled['packer'][0],
+                                                 payload, output_extension='.elf')
+    else:
+        native_path, pack_receipt = native.pack_tool(output, executable_name, tag, parts, compiled['packer'][0])
     binary = native_path.read_bytes()
     if digest(binary) != pack_receipt['produced_sha256']:
         raise ValueError('native transaction executable identity changed')
@@ -138,9 +175,10 @@ def build(output, compiler, cold_report, *, kind='batch'):
             or native_path.read_bytes() != binary):
         raise ValueError('transaction commit build input changed before publication')
     executable = output / executable_name
-    with executable.open('xb') as stream:
-        stream.write(binary)
-        os.fchmod(stream.fileno(), 0o500)
+    if native is None:
+        with executable.open('xb') as stream:
+            stream.write(binary)
+            os.fchmod(stream.fileno(), 0o500)
     report = {
         'schema': ('hepta.hia.agent-store-init-build.v1' if kind == 'initialize'
                    else 'hepta.hia.agent-batch-commit-build.v1'),
@@ -159,9 +197,12 @@ def build(output, compiler, cold_report, *, kind='batch'):
         'pack_receipt': pack_receipt,
         'agent_store_replaced': False,
     }
-    with (output / 'build.json').open('x') as stream:
-        json.dump(report, stream, indent=2, sort_keys=True)
-        stream.write('\n')
+    if native is None:
+        with (output / 'build.json').open('x') as stream:
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write('\n')
+    else:
+        native.publish_transaction(output, report, executable_name, binary)
     return executable
 
 
@@ -170,8 +211,12 @@ def main():
     for name in ('compiler', 'cold-report', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--kind', choices=VARIANTS, default='batch')
+    parser.add_argument('--source-builder-manifest', type=Path, help='explicit v3 HIA compiler transport')
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(), kind=args.kind))
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(), kind=args.kind,
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 
 
 if __name__ == '__main__':
