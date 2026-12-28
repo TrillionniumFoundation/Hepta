@@ -2,6 +2,26 @@
 
 ## Native compiler and transport verification
 
+On [8fb0a07](evidence/hia-native-8fb0a07/m3.json), the optional leaf
+optimizer coexisted with all 14 original M3 steps. The three Worker
+builds again emitted identical compiler objects. The [HIA partitioner](../experiments/hia_native_partition/README.md)
+derived the call graphs and component assignments for all 62 MCP sources.
+The resulting workspaces matched the earlier build byte for byte.
+
+[Three concurrency trials](../experiments/hia_mcp_parallel/README.md)
+used four independent Rust controllers sharing one Worker state directory.
+Of 12 simultaneous first-use responses for shared keys, four completed
+and eight remained uncertain. Precise retries and controller restarts
+preserved those results without starting replacement jobs.
+
+The [stream optimization](../experiments/hia_leaf_stream/README.md)
+adds indexed addressing and finite state tables to optional x86 leaf
+lowering. On one Intel host, median times for a histogram and two JSON
+structural index inputs were 89.95, 49.07 and 104.55 ms, compared with
+90.91, 49.94 and 114.02 ms for the original optimized Rust controls.
+The measurements exclude full grammar validation and object construction.
+They do not establish a speed advantage across workloads or processors.
+
 The [c462f37 installation](evidence/hia-native-c462f37/README.md) passed
 all 14 local steps. The three Worker outputs were byte-identical to the
 compiler object from [0833b58](evidence/hia-native-0833b58/README.md).
