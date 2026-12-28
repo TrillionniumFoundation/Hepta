@@ -85,8 +85,12 @@ The original source/reference suite and the separate Mac source gate remain.
 It requires a complete reviewed relative-path/SHA256 manifest and exact Git
 tree, the previously observed compiler/linker/ADB binaries and unique device
 transport/boot/build binding, and those exact 22 fixture files. It verifies the
-whole ordinary source inventory and Git tree before and after execution. An
-operator-provided manifest is an identity input, not proof of trusted origin.
+whole ordinary source inventory and Git tree before and after execution.
+Ordinary source files may have Git mode `100644` or `100755`; the reconstructed
+tree binds each file's owner execute bit as Git does. Changing that bit fails
+the same exact tree comparison. All-nonexecutable source trees retain their
+original identity. An operator-provided manifest is an identity input, not
+proof of trusted origin.
 Selected tool executable hashes do not cover their shared libraries or OS.
 
 The existing compiler first runs 24 bounded C parser controls on the operator

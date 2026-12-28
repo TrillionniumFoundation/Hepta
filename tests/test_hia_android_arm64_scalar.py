@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -25,7 +26,10 @@ from hepta.hia_program import HIAProgramRejected, execute_program, verify_progra
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
-from tools.qualify_hia_android_arm64_scalar import elf_function, require_shell_v2_feature, validate_android_observer
+from tools.qualify_hia_android_arm64_scalar import (
+    REQUIRED_SOURCE, complete_source_snapshot, elf_function,
+    require_shell_v2_feature, validate_android_observer,
+)
 from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
 
 
@@ -260,6 +264,91 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         for unavailable in ("", "cmd\nstat_v2\n", "shell_v2,cmd\n", "shell_v2_extra\n"):
             with self.assertRaises(ValueError):
                 require_shell_v2_feature(unavailable)
+
+
+class AndroidSourceTreeIdentityTests(unittest.TestCase):
+    def source_fixture(self, *, executable=True, permissions=None):
+        temporary = tempfile.TemporaryDirectory(prefix="android-source-tree-")
+        self.addCleanup(temporary.cleanup)
+        source = Path(temporary.name).resolve() / "source"
+        source.mkdir()
+        for index, name in enumerate(REQUIRED_SOURCE):
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(f"source identity control {index}\n".encode())
+            path.chmod(0o644)
+        entry = source / "scripts/entry.sh"
+        entry.parent.mkdir()
+        entry.write_bytes(b"#!/bin/sh\nexit 0\n")
+        entry.chmod(permissions if permissions is not None else (0o755 if executable else 0o644))
+        manifest = {path.relative_to(source).as_posix(): sha256(path.read_bytes()).hexdigest()
+                    for path in source.rglob("*") if path.is_file()}
+        # The expected tree comes from Git independently of the snapshot encoder.
+        subprocess.run(["git", "init", "-q", str(source)], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(source), "-c", "core.filemode=true",
+                        "add", "-f", "--", "."], check=True, capture_output=True)
+        expected = subprocess.check_output(["git", "-C", str(source), "write-tree"],
+                                           text=True).strip()
+        return source, manifest, expected
+
+    def test_complete_source_matches_independent_git_tree_with_execute_bits(self):
+        source, manifest, expected = self.source_fixture()
+        result = complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+        self.assertEqual(result["git_tree"], expected)
+        self.assertEqual(result["files"], manifest)
+        self.assertEqual(result["scope"], "complete-tracked-tree")
+
+    def test_original_all_nonexecutable_source_tree_is_preserved(self):
+        source, manifest, expected = self.source_fixture(executable=False)
+        result = complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+        self.assertEqual(result["git_tree"], expected)
+        self.assertEqual(result["files"], manifest)
+
+    def test_git_owner_execute_bit_matches_independent_asymmetric_file_modes(self):
+        for permissions in (0o645, 0o654, 0o655, 0o744, 0o754, 0o764, 0o755):
+            with self.subTest(permissions=oct(permissions)):
+                source, manifest, expected = self.source_fixture(permissions=permissions)
+                result = complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+                self.assertEqual(result["git_tree"], expected)
+
+    def test_source_execute_bit_changes_in_both_directions_are_refused(self):
+        source, manifest, expected = self.source_fixture()
+        entry = source / "scripts/entry.sh"
+        entry.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "source Git tree differs"):
+            complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+        entry.chmod(0o755)
+        (source / REQUIRED_SOURCE[0]).chmod(0o755)
+        with self.assertRaisesRegex(ValueError, "source Git tree differs"):
+            complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+
+    def test_source_inventory_bytes_and_symlink_refusals_are_preserved(self):
+        source, manifest, expected = self.source_fixture()
+        omitted = dict(manifest)
+        omitted.pop(REQUIRED_SOURCE[-1])
+        with self.assertRaises(ValueError):
+            complete_source_snapshot(source, omitted, expected, time.monotonic() + 10)
+        extra = source / "unlisted"
+        extra.write_bytes(b"extra source")
+        with self.assertRaisesRegex(ValueError, "source file inventory"):
+            complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+        extra.unlink()
+        original = source / REQUIRED_SOURCE[0]
+        raw = original.read_bytes()
+        original.write_bytes(raw + b"changed")
+        with self.assertRaisesRegex(ValueError, "source hash differs"):
+            complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+        original.unlink()
+        outside = source.parent / "outside"
+        outside.write_bytes(raw)
+        original.symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, "ordinary source members"):
+            complete_source_snapshot(source, manifest, expected, time.monotonic() + 10)
+
+    def test_original_whole_deadline_still_refuses_source_capture(self):
+        source, manifest, expected = self.source_fixture()
+        with self.assertRaisesRegex(ValueError, "whole qualification deadline expired"):
+            complete_source_snapshot(source, manifest, expected, 0)
 
 
 if __name__ == "__main__":
