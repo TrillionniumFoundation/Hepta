@@ -1,5 +1,27 @@
 # HIA: current implementation and acceptance
 
+## Native qualification at f94386a
+
+The [local M3 chain and encoder observations](evidence/hia-native-f94386a/README.md)
+cover interrupted installation and recovery, native Core and JSON, and
+three fresh Worker replays. All three produced the same compiler object.
+The private Agent replay installed two packages, selected each and
+rolled back. The [installed encoder comparison](../experiments/hia_encoder_comparison/README.md)
+checks different programs, including failures found beyond the finite examples.
+
+[Scalar execution](evidence/hia-portable-scalar-f94386a/README.md) was repeated
+on Linux x86-64, macOS arm64 and physical Android arm64. The
+[AMD](../benchmarks/hia_source_scan_plan/README.md) and
+[Intel](../benchmarks/hia_source_scan_plan/ivy_bridge/README.md)
+whole-source comparisons retain generic and CPU-specific Rust and C++
+controls. The fastest HIA plan still took longer on both processors.
+
+The [MCP role comparison](evidence/hia-native-f94386a/roles.json) retains
+four single-module refusals. All four original sources compiled through
+the modular path. [The uniform package build](../experiments/hia_mcp_native_rebuild/README.md)
+requires fresh compilation and ABI bridging for every source before the
+three service packages can be assembled.
+
 ## Native rebuild and qualification — 2026-12-28
 
 The [Agent rebuild](../experiments/hia_agent_rebuild/README.md) uses a single

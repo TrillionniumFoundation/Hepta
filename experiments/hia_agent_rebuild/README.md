@@ -53,3 +53,37 @@ the separately identified observer and HIA framing source. All nine outputs
 matched their three reference builds. This experiment covers the stdio Agent.
 The original seed, filesystem orchestration, durable service, Rust MCP,
 cross-target delivery and production deployment remain separate.
+
+## Installing and switching a private Agent
+
+The [follow-up replay](f94386a-release.json) starts with the reviewed exec
+Agent and the bootstrap sources at `f94386a`. Use a new private directory
+on a Linux x86-64 filesystem with executable files and directory fsync.
+
+```sh
+bash experiments/hia_agent_rebuild/release.sh "$PWD" /absolute/reviewed/exec/hia-native /absolute/new-private-run
+```
+
+After three rebuilds, the HIA program `release_rebuild.hepta` selects the
+executable headers for the install and selection packers. It frames two
+images for HIAINS01 and three for HIASPK01. The native packers produce
+`hia-release` and `hia-select`. Both programs matched the original
+cold-source builders byte for byte. Operation B makes one HIAREL01 entry
+named `hia-native` with mode 0500. The ELF prefix check only screens the
+format. The replay checks exact package digests before installation.
+
+The two private packages contain the flat and exec profiles of the same
+revision. The selector activates flat, changes to exec, then rolls back to
+flat. Each step starts new processes, checks the installed bytes against
+the selected package and compares the installed capabilities output.
+The replay rejects a mismatched install, stale activation and mismatched
+rollback. It verifies sequence 2 again before the successful rollback.
+All changes are confined to the new directory. These results cover a
+private profile change, leaving cross-version data migration and running
+service replacement untested.
+
+For an independent framing check after that replay, run
+`python3 -IB experiments/hia_agent_rebuild/check_release.py /absolute/new-private-run`.
+Four positive comparisons cover the two packer frames and both full packages.
+Nineteen refusals cover truncated, empty, oversized and trailing records,
+unsupported ELF formats and incorrect request tags.
