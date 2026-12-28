@@ -15,7 +15,10 @@ from tools.build_hia_json_preflight import admit_cold_build, current_sources
 from tools.hia_selfhost_contract import PROFILE
 
 
-def build(output: Path, compiler: Path, cold_report: Path) -> Path:
+def build(output: Path, compiler: Path, cold_report: Path, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None) -> Path:
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('source builder manifest and SHA256 must be selected together')
     from tools.qualify_hia_selfhost import compile_stage
     cold = cold_report.read_bytes()
     compiler_bytes = compiler.read_bytes()
@@ -25,6 +28,24 @@ def build(output: Path, compiler: Path, cold_report: Path) -> Path:
     source = source_path.read_bytes()
     if sources.get(source_name) != sha256(source).hexdigest():
         raise ValueError('HIA retirement state source differs from admitted cold source')
+
+    def build_record(manifest, receipt):
+        return {
+            'schema': 'hepta.hia.retirement-state-build.v1',
+            'status': 'NATIVE_CANDIDATE_BUILT', 'profile': PROFILE,
+            'source_manifest': sources, 'manifest': manifest,
+            'cold_report_sha256': sha256(cold).hexdigest(), 'native_compile_receipt': receipt,
+            'production_activated': False, 'retained_retirement_state_is_native': True,
+            'foreign_loader_handles_and_effect_adapter_are_hosted': True,
+            'durable_agent_journal_replaced': False, 'release_garbage_collection_implemented': False,
+            'all_input_equivalence_proved': False, 'whole_stack_rewritten_in_hia': False,
+        }
+
+    if source_builder_manifest is not None:
+        from tools.hia_worker_native_build import build_worker
+        return build_worker('retirement_state', output, compiler, cold_report,
+                            compiler_bytes, cold, sources, {source_name: source},
+                            build_record, source_builder_manifest, source_builder_manifest_sha256)
     output.mkdir(mode=0o700)
     image, receipt = compile_stage(output, 'retirement-state', compiler, source)
     image_bytes = image.read_bytes()
@@ -38,16 +59,7 @@ def build(output: Path, compiler: Path, cold_report: Path) -> Path:
         'compiler_sha256': sha256(compiler_bytes).hexdigest()}
     path = output / 'manifest.json'
     path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
-    (output / 'build.json').write_text(json.dumps({
-        'schema': 'hepta.hia.retirement-state-build.v1',
-        'status': 'NATIVE_CANDIDATE_BUILT', 'profile': PROFILE,
-        'source_manifest': sources, 'manifest': manifest,
-        'cold_report_sha256': sha256(cold).hexdigest(), 'native_compile_receipt': receipt,
-        'production_activated': False, 'retained_retirement_state_is_native': True,
-        'foreign_loader_handles_and_effect_adapter_are_hosted': True,
-        'durable_agent_journal_replaced': False, 'release_garbage_collection_implemented': False,
-        'all_input_equivalence_proved': False, 'whole_stack_rewritten_in_hia': False,
-    }, indent=2, sort_keys=True) + '\n')
+    (output / 'build.json').write_text(json.dumps(build_record(manifest, receipt), indent=2, sort_keys=True) + '\n')
     return path
 
 
@@ -56,8 +68,14 @@ def main():
     parser.add_argument('--compiler', required=True, type=Path)
     parser.add_argument('--cold-report', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('source builder manifest and SHA256 must be selected together')
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 
 
 if __name__ == '__main__':

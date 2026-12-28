@@ -100,11 +100,17 @@ def runtime_suite(executable, module_root, initializer, batch, cost_sequence, ou
     return unittest.defaultTestLoader.loadTestsFromTestCase(RetainedNativeStoreCases)
 
 
-def qualify(output, compiler, cold_report, *, compiler_profile='matching-current-cold'):
+def qualify(output, compiler, cold_report, *, compiler_profile='matching-current-cold',
+            transaction_source_builder_manifest=None, transaction_source_builder_manifest_sha256=None,
+            cost_source_builder_manifest=None, cost_source_builder_manifest_sha256=None):
     from tools.build_hia_agent_store import build as build_store
     from tools.build_hia_agent_batch_commit import build as build_companion
     from tools.build_hia_agent_store_cost_sequence import build as build_cost
 
+    if (transaction_source_builder_manifest is None) != (transaction_source_builder_manifest_sha256 is None):
+        raise ValueError('transaction qualification needs the v3 manifest and its SHA256 together')
+    if (cost_source_builder_manifest is None) != (cost_source_builder_manifest_sha256 is None):
+        raise ValueError('cost qualification needs the v3 manifest and its SHA256 together')
     output, compiler, cold_report = map(Path, (output, compiler, cold_report))
     compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
     admitted = admit_cold_build(compiler_bytes, cold_bytes)
@@ -112,6 +118,25 @@ def qualify(output, compiler, cold_report, *, compiler_profile='matching-current
         raise ValueError('unknown explicit Store compiler profile')
     require_registered_sources(admitted)
     validate_original_sources()
+    transaction_options = {}
+    if transaction_source_builder_manifest is not None:
+        from tools.hia_agent_transaction_native_build import TransactionBuild, verify_companion
+        admission = TransactionBuild(compiler, cold_report, transaction_source_builder_manifest,
+                                     transaction_source_builder_manifest_sha256)
+        if admission.compiler != compiler_bytes or admission.cold != cold_bytes or admission.sources != admitted:
+            raise ValueError('Store transaction source-builder admission changed')
+        transaction_options = dict(source_builder_manifest=transaction_source_builder_manifest,
+                                   source_builder_manifest_sha256=transaction_source_builder_manifest_sha256)
+    cost_options = {}
+    if cost_source_builder_manifest is not None:
+        from tools.hia_store_cost_native_build import CostBuild, verify_cost
+        cost_admission = CostBuild(compiler, cold_report, cost_source_builder_manifest,
+                                   cost_source_builder_manifest_sha256)
+        if (cost_admission.compiler != compiler_bytes or cost_admission.cold != cold_bytes
+                or cost_admission.sources != admitted):
+            raise ValueError('Store cost source-builder admission changed')
+        cost_options = dict(source_builder_manifest=cost_source_builder_manifest,
+                            source_builder_manifest_sha256=cost_source_builder_manifest_sha256)
     output.mkdir(mode=0o700)
     report = {
         "schema": "hepta.hia.native-store-direct-qualification.v1",
@@ -149,14 +174,32 @@ def qualify(output, compiler, cold_report, *, compiler_profile='matching-current
         module_root = output / "engine" / "module-root"
         report["phase"] = "initializer"
         save()
-        initializer = build_companion(output / "initialize", compiler, cold_report, kind="initialize")
+        initializer = build_companion(output / "initialize", compiler, cold_report, kind="initialize",
+                                      **transaction_options)
         report["phase"] = "batch"
         save()
-        batch = build_companion(output / "batch", compiler, cold_report, kind="batch")
+        batch = build_companion(output / "batch", compiler, cold_report, kind="batch", **transaction_options)
         report["phase"] = "cost-sequence"
         save()
-        cost = build_cost(output / "cost-sequence", compiler, cold_report)
+        cost = build_cost(output / "cost-sequence", compiler, cold_report, **cost_options)
         selected = (engine, module_root, initializer, batch, cost)
+        def transaction_receipts():
+            admission.check()
+            return {kind: verify_companion(path, kind, transaction_source_builder_manifest_sha256,
+                                           compiler_bytes, cold_bytes)
+                    for kind, path in (('initialize', initializer), ('batch', batch))}
+
+        if transaction_options:
+            report['native_transaction_receipts'] = transaction_receipts()
+            report['transaction_source_builder_manifest_sha256'] = transaction_source_builder_manifest_sha256
+
+        def cost_receipt():
+            cost_admission.check()
+            return verify_cost(cost, cost_source_builder_manifest_sha256, compiler_bytes, cold_bytes)
+
+        if cost_options:
+            report['native_cost_receipt'] = cost_receipt()
+            report['cost_source_builder_manifest_sha256'] = cost_source_builder_manifest_sha256
         before = artifacts(*selected)
         report.update(phase="original-native-controls", artifacts=before)
         save()
@@ -176,6 +219,10 @@ def qualify(output, compiler, cold_report, *, compiler_profile='matching-current
                 or admit_cold_build(compiler_bytes, cold_bytes) != admitted):
             raise ValueError("native Store qualification inputs changed")
         validate_original_sources()
+        if transaction_options and report['native_transaction_receipts'] != transaction_receipts():
+            raise ValueError('Store transaction receipts changed during original controls')
+        if cost_options and report['native_cost_receipt'] != cost_receipt():
+            raise ValueError('Store cost receipt changed during original controls')
         if compatibility is not None:
             compatibility.recheck()
         report.update(status="NATIVE_STORE_DIRECT_PASS", phase="completed",
@@ -197,9 +244,19 @@ def main():
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument('--compiler-profile', choices=('matching-current-cold', 'historical-v95-source'),
                         default='matching-current-cold')
+    parser.add_argument('--transaction-source-builder-manifest', type=Path,
+                        help='explicit v3 route for the initializer and batch companions only')
+    parser.add_argument('--transaction-source-builder-manifest-sha256')
+    parser.add_argument('--cost-source-builder-manifest', type=Path,
+                        help='explicit v3 route for the cost-sequence companion only')
+    parser.add_argument('--cost-source-builder-manifest-sha256')
     args = parser.parse_args()
     result = qualify(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
-                     compiler_profile=args.compiler_profile)
+                     compiler_profile=args.compiler_profile,
+                     transaction_source_builder_manifest=args.transaction_source_builder_manifest,
+                     transaction_source_builder_manifest_sha256=args.transaction_source_builder_manifest_sha256,
+                     cost_source_builder_manifest=args.cost_source_builder_manifest,
+                     cost_source_builder_manifest_sha256=args.cost_source_builder_manifest_sha256)
     print(json.dumps({"status": result["status"], "tests_run": result["tests_run"],
                       "qualification": str(args.output.resolve() / "qualification.json")}, sort_keys=True))
 

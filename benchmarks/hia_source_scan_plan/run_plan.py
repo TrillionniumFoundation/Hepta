@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import platform
 import random
+import re
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -17,6 +19,41 @@ ARMS = ("batch64", "plan64", "batch128", "plan128",
         "cpp", "rust", "cpp_native", "rust_native")
 sys.path.insert(0, str(HERE))
 from choices import make_plan, scan_source
+
+
+def exact_commit(value):
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        raise argparse.ArgumentTypeError("commit must be one full lowercase Git commit ID")
+    return value
+
+
+def source_identity(root, commit):
+    """Admit the explicit checkout before importing its compiler or creating output."""
+    exact_commit(commit)
+    if any(os.environ.get(key) for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR",
+            "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES")):
+        raise ValueError("ambient Git source overrides are not admitted")
+    if any(key.startswith("HEPTA_HIA_") and value for key, value in os.environ.items()):
+        raise ValueError("ordinary compiler environment requires no selected HIA helpers")
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args],
+                                       stderr=subprocess.PIPE, timeout=90)
+
+    if Path(os.fsdecode(git("rev-parse", "--show-toplevel")).strip()).resolve() != root:
+        raise ValueError("source must be the actual Git checkout root")
+    if git("rev-parse", "HEAD").decode("ascii").strip() != commit:
+        raise ValueError("source commit mismatch")
+    if git("status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching", "-z"):
+        raise ValueError("source checkout must be clean, including untracked and ignored files")
+    if any(row and (row[:1].islower() or row[:1] == b"S")
+           for row in git("ls-files", "-v", "-z").split(b"\0")):
+        raise ValueError("source checkout has hidden index flags")
+    if commit != ROOT and HERE != root / "benchmarks/hia_source_scan_plan":
+        raise ValueError("an explicit current commit requires its own source scan driver")
+    return {"root": str(root), "commit": commit,
+            "tree": git("rev-parse", "HEAD^{tree}").decode("ascii").strip(),
+            "historical_profile": commit == ROOT}
 
 
 def schedule():
@@ -114,15 +151,22 @@ def extra_controls(base, functions):
     return count
 
 
-def main():
+def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--commit", type=exact_commit, default=ROOT,
+                        help="exact source commit; defaults to the frozen historical profile")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--cpu", type=int, required=True)
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = arguments(argv)
     root, work = args.source.resolve(), args.out.resolve()
     if platform.system() != "Linux" or platform.machine() != "x86_64" or work.is_relative_to(root):
         raise ValueError("Linux x86-64 and external output directory required")
+    identity = source_identity(root, args.commit)
     os.sched_setaffinity(0, {args.cpu})
     work.mkdir(mode=0o700, exist_ok=False)
     sys.path.insert(0, str(root))
@@ -130,12 +174,14 @@ def main():
 
     base.check(base.HERE == root / "benchmarks/hia_source_scan", "driver provenance")
     base.BACKENDS = ARMS
-    manifest, tree = base.snapshot(root, ROOT)
+    manifest, tree = base.snapshot(root, args.commit)
+    base.check(tree == identity["tree"], "source tree changed during admission")
     drivers = inputs()
     builds, functions = build(base, root, work)
     versions = [base.command(c, "--version", cwd=work).decode().splitlines()[0]
                 for c in ("cc", "clang++-20", "rustc")]
-    report = dict(schema="hepta.scan.machine-plan.v1", commit=ROOT, tree=tree,
+    report = dict(schema="hepta.scan.machine-plan.v1", commit=args.commit, tree=tree,
+                  source_checkout=identity,
                   files=len(manifest), sources=drivers, builds=builds, versions=versions,
                   cpu_affinity=sorted(os.sched_getaffinity(0)), python=platform.python_version(),
                   platform=platform.platform(), order=schedule(), corpora={}, warmups_per_arm=1,
@@ -150,7 +196,8 @@ def main():
             row[kernel] = base.run_kernel(functions, kernel, raw, report["order"])
             print(name, kernel, {a: t["median_ns"] for a, t in row[kernel]["summary"].items()}, flush=True)
     gc.enable()
-    base.check(base.snapshot(root, ROOT) == (manifest, tree), "source changed")
+    base.check(base.snapshot(root, args.commit) == (manifest, tree), "source changed")
+    base.check(source_identity(root, args.commit) == identity, "source checkout changed")
     base.check(inputs() == drivers, "benchmark code changed")
     for name, details in builds.items():
         base.check(base.digest((work / (name + ".so")).read_bytes()) == details["sha256"], "image changed")

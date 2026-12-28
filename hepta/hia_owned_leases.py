@@ -9,6 +9,7 @@ entrypoints reject managed leases. This module does not infer crash termination.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import time
 
 from .hia_agent_store import decode_data, reject, uint64, wire
@@ -33,6 +34,20 @@ def _frozen(value):
 
 def _text(value):
     return wire(value).decode("utf-8")
+
+
+def _bind_transition(view, binding):
+    session = _frozen(binding)
+    view._session_binding = _text(session)
+    from .hia_owned_lease_transition_native import selected_owned_lease_transition
+    view._transition = selected_owned_lease_transition()
+    view._transition_identity = (view._transition._observation_identity()
+                                 if view._transition is not None else None)
+    value = {"schema": "hepta.hia.owned-slot-leases.v1", "owner": view.owner,
+             "session": session, "implementation": _frozen(view.service.identities)}
+    if view._transition_identity is not None:
+        value["native_transition"] = view._transition_identity
+    view.binding = _text(value)
 
 
 def reject_managed_lease(service, lease):
@@ -81,11 +96,7 @@ class OwnedSlotLeases:
         self.owner = _identifier(owner, "owner")
         if type(binding) is not dict or not binding:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
-        session = _frozen(binding)
-        self._session_binding = _text(session)
-        self.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
-                              "owner": self.owner, "session": session,
-                              "implementation": _frozen(service.identities)})
+        _bind_transition(self, binding)
         if type(create) is not bool:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "create must be an explicit boolean")
         self._guard(mutation=create)
@@ -100,7 +111,7 @@ class OwnedSlotLeases:
                         reject("E_HIA_OWNED_LEASE_BINDING", "owned journal is not initialized")
                 self._owner()
             return
-        with self.store.transaction():
+        with self._transaction((1, 2)):
             db = self.store.db
             db.execute("CREATE TABLE IF NOT EXISTS " + OWNERS + " ("
                        "owner TEXT PRIMARY KEY, binding TEXT NOT NULL, "
@@ -172,6 +183,23 @@ class OwnedSlotLeases:
                    "execution")
         self.service._reject_hosted_execution()
         self.service._check_journal_replay_identity()
+        from .hia_owned_lease_transition_native import selected_owned_lease_transition
+        current = selected_owned_lease_transition()
+        identity = current._observation_identity() if current is not None else None
+        if identity != self._transition_identity:
+            reject("E_HIA_OWNED_LEASE_BINDING", "native owner transition selection changed")
+
+    @contextmanager
+    def _transaction(self, allowed=()):
+        """Retain the operation authority through the original commit."""
+        with self.store.transaction():
+            if self._transition is not None:
+                from .hia_owned_lease_transition_native import snapshot
+                before = snapshot(self.store.db)
+            yield
+            self._guard(mutation=bool(allowed))
+            if self._transition is not None:
+                self._transition.verify(before, snapshot(self.store.db), allowed)
 
     def _owner(self):
         row = self.store.db.execute("SELECT * FROM " + OWNERS + " WHERE owner=?", (self.owner,)).fetchone()
@@ -207,7 +235,7 @@ class OwnedSlotLeases:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "expected_artifact must be a complete artifact reference")
         request = _text({"target_slot": target_slot, "expected_generation": expected_generation,
                          "expected_artifact": _frozen(expected_artifact)})
-        with self.store.transaction():
+        with self._transaction((4,)):
             owner = self._owner()
             row = self.store.db.execute("SELECT * FROM " + LEASES + " WHERE owner=? AND request_id=?",
                                         (self.owner, request_id)).fetchone()
@@ -240,7 +268,7 @@ class OwnedSlotLeases:
         """Read only the original acquisition key, including an unreturned commit."""
         self._guard()
         request_id = _identifier(request_id, "acquisition request_id")
-        with self.store.transaction():
+        with self._transaction():
             owner, row = self._owner(), self._lease_row(request_id)
             return {"owner": self.owner, "owner_state": owner["state"], "request_id": request_id,
                     "request": decode_data(row["request"]), "lease": decode_data(row["lease"]),
@@ -259,7 +287,7 @@ class OwnedSlotLeases:
         # connection from accidentally sharing a transaction. Other processes
         # can still observe the committed pending row and must keep it fenced.
         with self.store.lock:
-            with self.store.transaction():
+            with self._transaction((5,)):
                 owner, lease_row = self._owner(), self._lease_row(acquire_request_id)
                 lease = decode_data(lease_row["lease"])
                 request = _text({"acquire_request_id": acquire_request_id, "lease": lease,
@@ -292,7 +320,7 @@ class OwnedSlotLeases:
                     or result.get("artifact") != lease["artifact"]):
                 reject("E_HIA_OWNED_INVOCATION_UNKNOWN", "native result lacks matching confirmed termination",
                        retry_action="inspect_owner_request")
-            with self.store.transaction():
+            with self._transaction((6,)):
                 self._owner()
                 row = self.store.db.execute("SELECT * FROM " + CALLS + " WHERE owner=? AND request_id=?",
                                             (self.owner, request_id)).fetchone()
@@ -308,7 +336,7 @@ class OwnedSlotLeases:
         """Idempotent, atomic release; unfinished calls always retain the lease."""
         self._guard(mutation=True)
         acquire_request_id = _identifier(acquire_request_id, "acquisition request_id")
-        with self.store.transaction():
+        with self._transaction((7,)):
             self._owner()
             row = self._lease_row(acquire_request_id)
             if row["state"] == "released":
@@ -349,7 +377,7 @@ class OwnedSlotLeases:
                         "target_slot", "expected_generation", "expected_artifact"}:
                     reject("E_HIA_OWNED_LEASE_ARGUMENT", "expected acquisition request is malformed")
                 expected[key] = _text(request)
-        with self.store.transaction():
+        with self._transaction((8,)):
             self._owner()
             # Validate and fence in the same transaction, before any release.
             # New owned acquisitions cannot slip between observation and close.
@@ -377,7 +405,7 @@ class OwnedSlotLeases:
             except Exception as error:
                 blocked.append({"request_id": request_id,
                                 "code": getattr(error, "code", type(error).__name__)})
-        with self.store.transaction():
+        with self._transaction((9,)):
             self._owner()
             active = [row["request_id"] for row in self.store.db.execute(
                 "SELECT request_id FROM " + LEASES + " WHERE owner=? AND state='active' ORDER BY request_id",
@@ -401,11 +429,7 @@ class OwnedSlotLeases:
         view.owner = _identifier(owner, "owner")
         if type(binding) is not dict or not binding:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
-        session = _frozen(binding)
-        view._session_binding = _text(session)
-        view.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
-                              "owner": view.owner, "session": session,
-                              "implementation": _frozen(service.identities)})
+        _bind_transition(view, binding)
         view._guard()
         with view.store.lock:
             db = view.store.db
@@ -486,9 +510,5 @@ class OwnedSlotLeases:
         view.owner = _identifier(owner, "owner")
         if type(binding) is not dict or not binding:
             reject("E_HIA_OWNED_LEASE_ARGUMENT", "binding must be a nonempty owner-supplied object")
-        session = _frozen(binding)
-        view._session_binding = _text(session)
-        view.binding = _text({"schema": "hepta.hia.owned-slot-leases.v1",
-                              "owner": view.owner, "session": session,
-                              "implementation": _frozen(service.identities)})
+        _bind_transition(view, binding)
         return view.close(expected_acquisitions=expected_acquisitions)

@@ -14,7 +14,8 @@
       "assembly_core_schemas": [
         "hepta.hia.program.v6",
         "hepta.hia.program.v7",
-        "hepta.hia.program.v8"
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
       ],
       "assembly_header": "hia-asm.v1",
       "backend": "aarch64-direct",
@@ -39,7 +40,8 @@
         "hepta.hia.program.v5",
         "hepta.hia.program.v6",
         "hepta.hia.program.v7",
-        "hepta.hia.program.v8"
+        "hepta.hia.program.v8",
+        "hepta.hia.program.v9"
       ],
       "default_kind": "object",
       "default_selected": false,
@@ -96,9 +98,13 @@
         "buffer.fill_range",
         "buffer.len",
         "buffer.load",
+        "buffer.load.u64.be",
+        "buffer.load.u64.le",
         "buffer.move_within",
         "buffer.new",
         "buffer.store",
+        "buffer.store.u64.be",
+        "buffer.store.u64.le",
         "buffer.swap",
         "buffer.try_new",
         "call",
@@ -675,7 +681,8 @@
         "assembly_core_schemas": [
           "hepta.hia.program.v6",
           "hepta.hia.program.v7",
-          "hepta.hia.program.v8"
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
         ],
         "compiler_host": null,
         "core_schemas": [
@@ -686,7 +693,8 @@
           "hepta.hia.program.v5",
           "hepta.hia.program.v6",
           "hepta.hia.program.v7",
-          "hepta.hia.program.v8"
+          "hepta.hia.program.v8",
+          "hepta.hia.program.v9"
         ],
         "hosted_admission_and_publication": true,
         "producer": "hosted-python",
@@ -1607,7 +1615,7 @@
           "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
           "hia_module_core_json_intake.py": "faec2e73198d9e2bf58ce77b7e8c617603feb83f058d91a480d19a13981b4666",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-          "hia_native_helpers.py": "e594865f1762f5d6904974ad77a1c997a3245a4332f9463cdab40b3b37330ecc",
+          "hia_native_helpers.py": "90b484def56fefae6f7538df6ae4dd216290507e455f22e695d7dcfe77bdcda6",
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
@@ -1875,7 +1883,7 @@
           "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
           "hia_module_core_json_intake.py": "faec2e73198d9e2bf58ce77b7e8c617603feb83f058d91a480d19a13981b4666",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-          "hia_native_helpers.py": "e594865f1762f5d6904974ad77a1c997a3245a4332f9463cdab40b3b37330ecc",
+          "hia_native_helpers.py": "90b484def56fefae6f7538df6ae4dd216290507e455f22e695d7dcfe77bdcda6",
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
@@ -2171,7 +2179,7 @@
           "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
           "hia_module_core_json_intake.py": "faec2e73198d9e2bf58ce77b7e8c617603feb83f058d91a480d19a13981b4666",
           "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-          "hia_native_helpers.py": "e594865f1762f5d6904974ad77a1c997a3245a4332f9463cdab40b3b37330ecc",
+          "hia_native_helpers.py": "90b484def56fefae6f7538df6ae4dd216290507e455f22e695d7dcfe77bdcda6",
           "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
           "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
           "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
@@ -4040,7 +4048,7 @@
               "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
               "hia_module_core_json_intake.py": "faec2e73198d9e2bf58ce77b7e8c617603feb83f058d91a480d19a13981b4666",
               "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-              "hia_native_helpers.py": "e594865f1762f5d6904974ad77a1c997a3245a4332f9463cdab40b3b37330ecc",
+              "hia_native_helpers.py": "90b484def56fefae6f7538df6ae4dd216290507e455f22e695d7dcfe77bdcda6",
               "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
               "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
               "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
@@ -4318,7 +4326,7 @@
               "hia_loaded_source.py": "5a87d223045d7d1f0042b0ccccbd1e38bb5f5619c5fa15115246a01406cc6781",
               "hia_module_core_json_intake.py": "faec2e73198d9e2bf58ce77b7e8c617603feb83f058d91a480d19a13981b4666",
               "hia_native_admission_io.py": "0fd10458b236c0732a5ff797bf1d1696b81ff5e45900c7006a38c244192d7f67",
-              "hia_native_helpers.py": "e594865f1762f5d6904974ad77a1c997a3245a4332f9463cdab40b3b37330ecc",
+              "hia_native_helpers.py": "90b484def56fefae6f7538df6ae4dd216290507e455f22e695d7dcfe77bdcda6",
               "hia_opcodes.py": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
               "hia_producer_scope_state.py": "43e5a2a38bf8f812a9947ab226bb88357b35df3f9d3761ca07f2a8bf827e96f9",
               "hia_program.py": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
@@ -20085,7 +20093,7 @@
       ]
     }
   ],
-  "registry_sha256": "5f2726dc0c237fc240487687028fff8aaad4c87b943294551f7624c237ba587e",
+  "registry_sha256": "33351b1ed603d652ea52f1e287791ed155fbd252d9f678386670f6b627c5f7bb",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

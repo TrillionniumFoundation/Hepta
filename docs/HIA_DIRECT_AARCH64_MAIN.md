@@ -1,11 +1,12 @@
 # Hosted direct AArch64 main Core profile
 
 The explicit `aarch64-direct` backend accepts reverified primitive Core
-v1 through v8 and directly writes A64 instructions and Linux ELF64 objects.
+v1 through v9 and directly writes A64 instructions and Linux ELF64 objects.
 It supports scalar functions, typed control flow, calls, byte ownership,
 borrowed bytes, recursive chains and returned loans within the current
 checker's admitted domain. Structured/nominal input must be lowered by its
-separate owner before this profile; Core v9 remains excluded. Optional layout
+separate owner before this profile. Core v9 adds bounded u64 LE/BE loads and
+stores. Optional layout
 choices use the independent AArch64 plan described below.
 
 This is a hosted Python producer. Object construction invokes no LLVM,
@@ -33,7 +34,7 @@ The hosted CLI and Core API also expose the two existing narrower routes:
 
 | Explicit backend | Target | Current input domain | Object |
 | --- | --- | --- | --- |
-| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v8, admitted scalar/control/resource operations | ELF64 |
+| `aarch64-direct` | `aarch64-unknown-linux-gnu` | Primitive v1-v9, admitted scalar/control/resource operations and u64 LE/BE memory | ELF64 |
 | `macos-arm64-scalar-object-hosted` | `arm64-apple-macos13` | Primitive v8, one function/block, u8/u32/u64, at most six parameters, const/wrapping add/sub/mul | Mach-O |
 | `android-arm64-scalar-object-hosted` | `aarch64-linux-android` | Same bounded scalar input as the Mac route | ELF64 |
 
@@ -71,9 +72,10 @@ linker/loader correctness or final executed machine bytes.
 
 The Linux instruction encoder, Core lowerer and borrowed-byte boundary derive
 from this repository at `589b7f63c4d0942660a85b42ebb1c3e651b4519b`.
-The port removes that branch's Core-v9 word-memory path and absent loaded-source/
-input-execution framework. It supplies an explicit new hosted reference profile;
-no stubs pretend to restore the stronger branch-specific framework.
+The initial port omitted that branch's Core-v9 word-memory path and absent
+loaded-source/input-execution framework. The current hosted profile implements
+the four v9 word operations directly, retaining its declared source identity
+and execution boundaries.
 
 The pure ELF writer is shared verbatim with the Android candidate
 `03f5536aaf6d393cebcf47c9ff1959731b39360d`, including its source provenance.
@@ -83,13 +85,13 @@ features. Repository licensing is unchanged.
 
 ## Independent finite qualification
 
-The source gate checks all eight schema selections, direct object/public API/CLI
+The source gate checks all nine schema selections, direct object/public API/CLI
 behavior, immutable publication, the x86 default, explicit borrowed export
 selection, and a fresh process that forbids LLVM/x64 imports and any external
 process launch during object construction.
 
 ```sh
-python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory
 ```
 
 The 34 frozen instruction/fixup/relocation vectors were independently assembled
@@ -119,6 +121,51 @@ execution, Android/Bionic/JNI/App behavior, macOS resource support, performance
 superiority, termination, whole-language safety or all-input backend refinement.
 Physical Mac and Android scalar qualifiers keep their own exact source/device
 binding and original acceptance budgets.
+
+## Core v9 word-memory qualification
+
+The four additional operations are `buffer.load.u64.le`, `buffer.load.u64.be`,
+`buffer.store.u64.le` and `buffer.store.u64.be`. Every operation checks the
+full-width unsigned offset against the buffer length before subtraction, then
+requires at least eight remaining bytes. Address formation and the single word
+load or store occur after both checks. Big-endian operations use the existing
+64-bit byte-reversal instruction. Ordinary byte allocations and the existing
+synchronous borrowed-buffer lifetime and exclusivity rules remain required.
+
+The independent word qualifier retains the original 34 encoding controls and
+467-call corpus, then adds four assembler comparisons, 186 owned-buffer calls,
+240 borrowed-buffer calls and 40 expected bounds traps. Its callers compare all
+source, target and result bytes, including bytes outside the logical range and
+surrounding guards. Cases cover every byte alignment, both byte orders, complete
+u64 values and invalid offsets at 2^32, 2^63 and 2^64-1. A bounds-trap caller
+accepts only the expected abort after confirming that every caller buffer is
+unchanged; a normal return or partial write fails the case.
+
+```sh
+python -B tools/qualify_hia_aarch64_word_memory.py \
+  --clang clang-20 --linker ld.lld --qemu qemu-aarch64 \
+  --output /absolute/new/a64-word-evidence
+```
+
+Use `--execution native` on an actual Linux AArch64 host. The report identifies
+the selected mode and retains the complete original corpus separately from the
+word cases. Adding the command or CI step alone is not an execution result.
+
+The native-platform CI job selects the combined original and word-memory
+corpus through the existing source-bound wrapper:
+
+```sh
+python -B tools/hia_platform_evidence.py \
+  --mode linux-aarch64-native --expected-commit "$HIA_PLATFORM_SOURCE_SHA" \
+  --word-memory --clang clang --linker ld.lld \
+  --output /absolute/new/a64-native-word-evidence
+```
+
+The wrapper checks every tracked source byte and mode before and after the
+run, retains original command limits and raw terminal artifacts, and requires
+both corpus results. It rejects `--word-memory` for the narrower scalar
+profiles; it cannot substitute QEMU for a native runner.
+
 ## Explicit AArch64 layout plans
 
 The existing Python object API also accepts the independent

@@ -56,6 +56,7 @@ HELPERS = {
     "HEPTA_HIA_SLOT_LEDGER_MANIFEST": ("hia_slot_ledger_native", "NativeSlotLedger"),
     "HEPTA_HIA_SLOT_RESULT_MANIFEST": ("hia_slot_result_native", "NativeSlotResult"),
     "HEPTA_HIA_RETIREMENT_STATE_MANIFEST": ("hia_retirement_state_native", "NativeRetirementImage"),
+    "HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST": ("hia_owned_lease_transition_native", "NativeOwnedLeaseTransition"),
 }
 # The ordinary CLI and Agent use different methods on the same patch image.
 # Admit only these named views of its captured bytes, never arbitrary subclasses

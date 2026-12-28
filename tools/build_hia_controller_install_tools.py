@@ -1,6 +1,8 @@
 """Build the native tools consumed by the nineteen-role controller installer.
 
-The current HIA compiler is bootstrapped explicitly with B0 -> B1/B2. Actual
+By default the HIA compiler is bootstrapped explicitly with B0 -> B1/B2.
+Selecting a cold compiler and a v3 source builder together uses a freshly
+emitted HIA observer for both generations, all components and packers. Actual
 payload compilation and ELF packing are HIA operations. Each source, compiler
 receipt and output is retained, with the unchanged functional compiler limits.
 This component builder grants no complete cold-chain or production qualification.
@@ -39,7 +41,27 @@ def capture(path):
             'file changed during capture: ' + str(path))
     return raw, identity
 
-def build(output: Path):
+def build(output: Path, *, compiler=None, cold_report=None,
+          source_builder_manifest=None, source_builder_manifest_sha256=None):
+    selected = (compiler, cold_report, source_builder_manifest, source_builder_manifest_sha256)
+    if all(value is None for value in selected):
+        return _build(output)
+    if any(value is None for value in selected):
+        raise ValueError('native controller construction needs compiler, cold report, v3 manifest and SHA256')
+    from tools.hia_controller_tools_native_build import ControllerBuild
+    native = ControllerBuild(*selected, capture)
+    output.mkdir(mode=0o700)
+    try:
+        return _build(output, native)
+    except BaseException as exc:
+        with (output / 'FAILURE.json').open('x') as stream:
+            json.dump({'complete': False, 'phase': native.phase, 'type': type(exc).__name__,
+                       'message': str(exc), 'traceback': traceback.format_exc()}, stream, indent=2)
+            stream.write('\n')
+        raise
+
+
+def _build(output, native=None):
     started = time.monotonic()
     from hepta.hia_agent_assembly import assemble_program, render_assembly
     from tools.build_hia_agent_batch_commit import adapter_layout
@@ -51,7 +73,8 @@ def build(output: Path):
     from tools.generate_hia_artifact_publication import document
     process_author = importlib.import_module('tools.generate_hia_subprocess')
     release_author = importlib.import_module('tools.generate_hia_release_install')
-    output.mkdir(mode=0o700)
+    if native is None:
+        output.mkdir(mode=0o700)
     author_work = output / 'author'
     author_work.mkdir()
     adapter_source = (ROOT / process_author.ADAPTER_PATH).read_bytes()
@@ -99,13 +122,21 @@ def build(output: Path):
                 'source exceeds original functional producer limits: ' + name)
     compiled = output / 'compiled'
     compiled.mkdir()
-    seed, seed_receipt = build_seed(compiled)
-    first, first_receipt = compile_stage(compiled, 'B1', seed, sources['selfhost'], image_format='seed-shared')
-    second, second_receipt = compile_stage(compiled, 'B2', first, sources['selfhost'])
+    if native is None:
+        seed, seed_receipt = build_seed(compiled)
+        first, first_receipt = compile_stage(compiled, 'B1', seed, sources['selfhost'], image_format='seed-shared')
+        second, second_receipt = compile_stage(compiled, 'B2', first, sources['selfhost'])
+    else:
+        seed_receipt = native.start(output, sources)
+        first, first_receipt = native.compile('B1', native.seed, sources['selfhost'])
+        second, second_receipt = native.compile('B2', first, sources['selfhost'])
     require(first.read_bytes() == second.read_bytes(), 'functional B1/B2 fixed point differs')
     images, receipts = {}, {}
     for name in names:
-        image, receipt = compile_stage(compiled, name, second, sources[name])
+        if native is None:
+            image, receipt = compile_stage(compiled, name, second, sources[name])
+        else:
+            image, receipt = native.compile(name, second, sources[name])
         images[name], receipts[name] = image, receipt
         print(json.dumps({'compiled': name, **pin(image.read_bytes())}), flush=True)
     packed = output / 'packed'
@@ -129,10 +160,16 @@ def build(output: Path):
             prefix, release_holes = release_author.template(adapter_name)
             offsets = tuple(release_holes.values())
             targets = tuple(len(prefix) + (len(payloads[0]) if name == 'sha_hole' else 0) for name in release_holes)
-        wire = struct.pack('<' + 'Q' * (1 + len(payloads)), magic, *map(len, payloads)) + b''.join(payloads)
+        if native is None:
+            wire = struct.pack('<' + 'Q' * (1 + len(payloads)), magic, *map(len, payloads)) + b''.join(payloads)
+        else:
+            wire = native.frame(output, role, magic, payloads)
         require(len(wire) <= 1 << 20 and len(prefix) + sum(map(len, payloads)) <= 1 << 20,
                 'tool exceeds original observer arena: ' + role)
-        receipt, raw = invoke(packed, 'pack-' + role, images[packer], wire, capacity=1 << 20, workspace_size=0)
+        if native is None:
+            receipt, raw = invoke(packed, 'pack-' + role, images[packer], wire, capacity=1 << 20, workspace_size=0)
+        else:
+            receipt, raw = native.pack_tool(role, images[packer], wire)
         size = receipt.get('core_u32')
         require(receipt.get('status') == 'returned' and receipt.get('abi_status') == 0
                 and receipt.get('source_unchanged') is True and receipt.get('forbidden_compiler_modules_loaded') == []
@@ -146,16 +183,19 @@ def build(output: Path):
             binding = read_adapter_binding(sources[packer], adapter_source, calls=1)
             verify_adapter(raw[:size], payloads[0], binding, entries=(0,))
         path = packed / role
-        with path.open('xb') as stream:
-            stream.write(raw[:size])
-        path.chmod(0o500)
+        if native is None:
+            with path.open('xb') as stream:
+                stream.write(raw[:size])
+            path.chmod(0o500)
         products[role] = {'path': str(path), **pin(raw[:size]), 'source_components': list(components),
             'packer_source': packer, 'packing_receipt': receipt, 'elf_inventory': inspect_executable(raw[:size])}
         print(json.dumps({'packed': role, **pin(raw[:size])}), flush=True)
     for path, original in captures.items():
         require(capture(path) == original, 'source changed while building: ' + str(path))
     for value in products.values():
-        require(pin(Path(value['path']).read_bytes()) == {k: value[k] for k in ('bytes', 'sha256')}, 'product changed')
+        path = Path(value['path'])
+        raw = path.read_bytes() if native is None else native.files['packed/' + path.name]
+        require(pin(raw) == {k: value[k] for k in ('bytes', 'sha256')}, 'product changed')
     for name, module in tuple(sys.modules.items()):
         if name.startswith(('hepta.', 'tools.')) and getattr(module, '__file__', None):
             path = Path(module.__file__).resolve()
@@ -175,18 +215,28 @@ def build(output: Path):
         'installer_positive_gate_run': False, 'installer_refusal_gate_run': False,
         'full_cold_chain_qualified': False, 'whole_controller_qualified': False,
         'production_activated': False, 'legacy_removal_allowed': False}
-    (output / 'REPORT.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    if native is None:
+        (output / 'REPORT.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    else:
+        native.publish_tools(output, result, captures)
     return result
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--compiler', type=Path, help='admitted cold flat compiler for native construction')
+    parser.add_argument('--cold-report', type=Path)
+    parser.add_argument('--source-builder-manifest', type=Path, help='explicit native v3 build, all four options required')
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
     output = args.output.resolve()
     try:
-        result = build(output)
+        result = build(output, compiler=args.compiler, cold_report=args.cold_report,
+                       source_builder_manifest=args.source_builder_manifest,
+                       source_builder_manifest_sha256=args.source_builder_manifest_sha256)
     except BaseException as exc:
-        if output.is_dir():
+        if (output.is_dir() and args.compiler is None and args.cold_report is None
+                and args.source_builder_manifest is None and args.source_builder_manifest_sha256 is None):
             (output / 'FAILURE.json').write_text(json.dumps({'complete': False,
                 'type': type(exc).__name__, 'message': str(exc),
                 'traceback': traceback.format_exc()}, indent=2) + '\n')

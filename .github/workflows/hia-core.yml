@@ -91,7 +91,7 @@ jobs:
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -242,6 +242,13 @@ jobs:
               'tests.test_hia_publication_build',
               'tests.test_hia_runtime_manifest',
               'tests.test_hia_workspace_build',
+              'tests.test_hia_agent_stdio_build',
+              'tests.test_hia_agent_transaction_build',
+              'tests.test_hia_controller_tools_build',
+              'tests.test_hia_core_loan_module_build',
+              'tests.test_hia_store_cost_build',
+              'tests.test_hia_worker_build',
+              'tests.test_hia_source_scan_plan_current',
               'tests.test_hia_agent_slot_observation',
               'tests.test_hia_agent_slot_status.SlotStatusSourceTests',
               'tests.test_hia_slot_result_native.SlotResultSourceTests',
@@ -335,6 +342,7 @@ jobs:
               'tests.test_hia_installed_fixture_resources',
               'tests.test_hia_machine_plan_native.MachinePlanSourceTests',
               'tests.test_hia_machine_encoding_native.MachineEncodingSourceTests',
+              'tests.test_hia_machine_encoding_release.MachineEncodingReleaseSourceTests',
               'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests',
               'tests.test_hia_arm64_object_container_native.Arm64ObjectContainerSourceTests',
               'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests',
@@ -367,6 +375,7 @@ jobs:
               'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests',
               'tests.test_hia_candidate_budget_native.CandidateBudgetSourceTests',
               'tests.test_hia_slot_ledger_native.SlotLedgerSourceTests',
+              'tests.test_hia_owned_lease_transition_native.TransitionSourceTests',
               'tests.test_hia_owned_leases.OwnedSlotLeaseTests',
               'tests.test_hia_owned_leases.OwnedSlotLeaseProfileBoundaryTests',
           )
@@ -1172,6 +1181,13 @@ jobs:
           HEPTA_HIA_MACHINE_INSTRUCTIONS_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-instructions-fixture
       - name: Actual original callers with HIA machine encoding
         run: python -B tools/qualify_hia_machine_encoding_native_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-encoding-callers"
+      - name: Current-cold encoder release installation and Worker rollback
+        run: |
+          python -B tools/qualify_hia_machine_encoding_release.py \
+            --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin" \
+            --cold-report "$RUNNER_TEMP/hia-cold.json" \
+            --expected-head "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/machine-encoding-release"
       - name: Actual original callers with HIA machine state
         run: python -B tools/qualify_hia_machine_state_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-state-callers"
       - name: Actual original callers with HIA machine instructions
@@ -1612,6 +1628,152 @@ jobs:
         env:
           HEPTA_HIA_RETIREMENT_STATE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_RETIREMENT_STATE_EVIDENCE: ${{ runner.temp }}/hia-retirement-state
+      - name: Native managed lease transactions through both source build routes
+        run: |
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_worker_build
+          python -B - <<'PYOWNED'
+          import fcntl, json, os, subprocess, sys
+          from hashlib import sha256
+          from pathlib import Path
+          from unittest.mock import patch
+          from tools.build_hia_owned_lease_transition import build
+          from tools.build_hia_source_build import build as build_source_builder
+          from tools.build_hia_json_preflight import current_sources
+          from tools.hia_source_build_bootstrap import NATIVE_COMPILER
+          from tools import qualify_hia_selfhost as q
+
+          cold = Path(os.environ['HIA_OWNED_COLD']).resolve(strict=True)
+          original_sources = current_sources()
+          nested = json.loads(Path(json.loads(cold.read_bytes())['nested_report']).read_bytes())
+          compiler = Path(nested['generations'][-1]['produced_image']).resolve(strict=True)
+          output = Path(os.environ['HIA_OWNED_OUTPUT']).resolve()
+          output.mkdir(mode=0o700)
+          summary = {'status': 'FAIL', 'phase': 'direct-build', 'routes': {},
+                     'cold_report_sha256': sha256(cold.read_bytes()).hexdigest(),
+                     'source_manifest': original_sources, 'native_children': {}}
+
+          child = '''
+          import json, os, sys, unittest
+          from hashlib import sha256
+          from pathlib import Path
+          from tools.build_hia_json_preflight import current_sources
+          from tools.run_hia_unittest_gate import complete_result
+          before = current_sources()
+          manifest = Path(os.environ['HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST'])
+          suite = unittest.defaultTestLoader.loadTestsFromNames((
+              'tests.test_hia_owned_lease_transition_native', 'tests.test_hia_owned_leases'))
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          unchanged = current_sources() == before
+          passed = expected == 31 and complete_result(result, expected) and unchanged
+          report = {'status': 'PASS' if passed else 'FAIL', 'expected': expected,
+                    'tests_run': result.testsRun, 'source_unchanged': unchanged,
+                    'manifest_sha256': sha256(manifest.read_bytes()).hexdigest(),
+                    'errors': len(result.errors), 'failures': len(result.failures),
+                    'skipped': len(result.skipped), 'expected_failures': len(result.expectedFailures),
+                    'unexpected_successes': len(result.unexpectedSuccesses)}
+          Path(sys.argv[1]).write_text(json.dumps(report, sort_keys=True, indent=2) + '\\n')
+          raise SystemExit(0 if passed else 1)
+          '''
+
+          original_popen = subprocess.Popen
+          def native_child(*args, **kwargs):
+              argv = args[0] if args else kwargs.get('args')
+              if (not isinstance(argv, (list, tuple)) or not argv
+                      or not str(argv[0]).startswith('/proc/self/fd/')):
+                  raise RuntimeError('native construction tried a filesystem child')
+              fd = int(str(argv[0]).removeprefix('/proc/self/fd/'))
+              if fd not in kwargs.get('pass_fds', ()):
+                  raise RuntimeError('native construction lost its execution descriptor')
+              seals = fcntl.fcntl(fd, getattr(fcntl, 'F_GET_SEALS', 1034))
+              if seals & 15 != 15:
+                  raise RuntimeError('native construction descriptor is not sealed')
+              image = os.pread(fd, (1 << 20) + 1, 0)
+              if not image.startswith(b'\x7fELF') or not 0 < len(image) <= 1 << 20:
+                  raise RuntimeError('native construction child is not a bounded ELF')
+              process = original_popen(*args, **kwargs)
+              summary['native_children'].setdefault(summary['phase'], []).append({
+                  'executable_sha256': sha256(image).hexdigest(), 'executable_bytes': len(image),
+                  'sealed_descriptor_path': str(argv[0]), 'kernel_seals': seals,
+                  'arguments': list(argv[1:]), 'pid': process.pid})
+              return process
+
+          try:
+              manifests = {'direct': build(output / 'direct', compiler, cold)}
+              summary['phase'] = 'standalone-compiler'
+              bootstrap = output / 'bootstrap-compiler'
+              bootstrap.mkdir(mode=0o700)
+              executable, receipt = q.compile_stage(bootstrap, 'compiler-exec', compiler,
+                  q.profile_source(q.SOURCE.read_bytes(), 'selfhost_exec'))
+              if sha256(executable.read_bytes()).hexdigest() != NATIVE_COMPILER:
+                  raise RuntimeError('standalone compiler did not reproduce its reviewed bytes')
+              summary['phase'] = 'v3-source-builder'
+              source_builder = output / 'source-builder'
+              with patch('tools.build_hia_source_build.compile_stage',
+                         side_effect=AssertionError('Python compiler fallback')), \
+                      patch('subprocess.Popen', side_effect=native_child):
+                  build_source_builder(source_builder, compiler, cold,
+                      native_compiler=executable, native_compiler_sha256=NATIVE_COMPILER,
+                      native_source_envelope=True, native_runtime_manifest=True)
+              selected = source_builder / 'build.json'
+              builder_record = json.loads(selected.read_bytes())
+              bootstrap_count = builder_record['native_bootstrap']['python_compile_or_pack_children_started']
+              if (builder_record['schema'] != 'hepta.hia.source-build-bootstrap.v3'
+                      or type(bootstrap_count) is not int or bootstrap_count != 0):
+                  raise RuntimeError('source builder lacks the native v3 construction receipt')
+              summary['phase'] = 'selected-build'
+              with patch('tools.qualify_hia_selfhost.compile_stage',
+                         side_effect=AssertionError('Python compiler fallback')), \
+                      patch('subprocess.Popen', side_effect=native_child):
+                  manifests['selected-v3'] = build(output / 'selected-v3', compiler, cold,
+                      source_builder_manifest=selected,
+                      source_builder_manifest_sha256=sha256(selected.read_bytes()).hexdigest())
+              selected_record = json.loads((output / 'selected-v3/build.json').read_bytes())
+              proof = selected_record['native_build_receipt']
+              count = proof['python_compiler_children_started']
+              if (type(count) is not int or count != 0 or proof['hosted_manifest_fallback'] is not False
+                      or proof['runtime_digests']['hosted_manifest_fallback'] is not False
+                      or not proof['commands'] or not summary['native_children'].get('selected-build')):
+                  raise RuntimeError('selected build lacks native commands or has a hosted fallback')
+              direct = json.loads(manifests['direct'].read_bytes())
+              native = json.loads(manifests['selected-v3'].read_bytes())
+              direct_image = (manifests['direct'].parent / direct['image_path']).read_bytes()
+              native_image = (manifests['selected-v3'].parent / native['image_path']).read_bytes()
+              if (direct != native or direct_image != native_image or len(native_image) != 48226
+                      or native_image.startswith(b'\x7fELF')):
+                  raise RuntimeError('direct and selected flat images or runtime manifests differ')
+              summary['comparison'] = {'image_bytes_equal': True, 'manifest_semantics_equal': True,
+                  'image_bytes': len(native_image), 'image_sha256': sha256(native_image).hexdigest(),
+                  'python_compiler_children_started': count, 'hosted_manifest_fallback': False,
+                  'source_builder_manifest_sha256': sha256(selected.read_bytes()).hexdigest()}
+              for route, manifest in manifests.items():
+                  summary['phase'] = route + '-tests'
+                  directory = manifest.parent
+                  env = {**os.environ, 'HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST': str(manifest)}
+                  with (directory / 'tests.stdout.log').open('wb') as stdout, \
+                          (directory / 'tests.stderr.log').open('wb') as stderr:
+                      completed = subprocess.run([sys.executable, '-B', '-c', child,
+                          str(directory / 'tests.json')], env=env, stdout=stdout, stderr=stderr)
+                  report = json.loads((directory / 'tests.json').read_bytes())
+                  summary['routes'][route] = report
+                  if completed.returncode != 0 or report['status'] != 'PASS':
+                      raise RuntimeError(route + ' original lease suite failed')
+              summary['phase'] = 'complete'
+              summary['source_unchanged'] = current_sources() == original_sources
+              if not summary['source_unchanged']:
+                  raise RuntimeError('source changed during the two build routes')
+              summary['status'] = 'PASS'
+          except BaseException as error:
+              summary['error_type'] = type(error).__name__
+              raise
+          finally:
+              (output / 'tests.json').write_text(json.dumps(summary, sort_keys=True, indent=2) + '\n')
+          print(json.dumps({'status': summary['status'], 'routes': summary['routes'],
+                            'comparison': summary['comparison']}, sort_keys=True))
+          PYOWNED
+        env:
+          HIA_OWNED_COLD: ${{ runner.temp }}/hia-cold.json
+          HIA_OWNED_OUTPUT: ${{ runner.temp }}/hia-owned-lease-transition
       - name: Native assembly source build and self-repacking
         run: |
           python -B - <<'PYSOURCEBUILD'
@@ -1714,6 +1876,7 @@ jobs:
             ${{ runner.temp }}/hia-release-install/
             ${{ runner.temp }}/hia-release-selection/
             ${{ runner.temp }}/hia-retirement-state/
+            ${{ runner.temp }}/hia-owned-lease-transition/
             ${{ runner.temp }}/hia-slot-ledger/
             ${{ runner.temp }}/hia-source-build/
             ${{ runner.temp }}/hia-workspace-source-qualification/
@@ -1721,6 +1884,7 @@ jobs:
             ${{ runner.temp }}/json-wire-entry-fixture/
             ${{ runner.temp }}/json-wire-fixture/
             ${{ runner.temp }}/machine-encoding-callers/
+            ${{ runner.temp }}/machine-encoding-release/
             ${{ runner.temp }}/machine-encoding-fixture/
             ${{ runner.temp }}/arm64-encoding-fixture/
             ${{ runner.temp }}/arm64-object-container-fixture/

@@ -34,6 +34,8 @@ ARTIFACT = {'id': 'qualification-fixture', 'sha256': '0' * 64, 'uri': 'fixture:/
 BINDING = {'fixture': 'owned-slot-lease-regression', 'protocol_revision': 1}
 _selected_manifest = os.environ.get('HEPTA_OWNED_LEASE_TEST_NATIVE_MANIFEST')
 NATIVE_LEDGER_MANIFEST = Path(_selected_manifest).resolve(strict=True) if _selected_manifest else None
+_selected_transition = os.environ.get('HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST')
+NATIVE_TRANSITION_MANIFEST = Path(_selected_transition).resolve(strict=True) if _selected_transition else None
 _CHILDREN = []
 
 def persist(path, value):
@@ -161,6 +163,8 @@ def spawn(mode, state, **kwargs):
     command = [sys.executable, '-B', str(Path(__file__).resolve()), '--child', mode, '--state', str(state)]
     if NATIVE_LEDGER_MANIFEST is not None:
         command.extend(['--native-ledger-manifest', str(NATIVE_LEDGER_MANIFEST)])
+    if NATIVE_TRANSITION_MANIFEST is not None:
+        command.extend(['--native-transition-manifest', str(NATIVE_TRANSITION_MANIFEST)])
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, **kwargs)
     _CHILDREN.append(process)
     return process
@@ -340,6 +344,8 @@ class OwnedSlotLeaseTestBase(unittest.TestCase):
                 del os.environ[name]
         if NATIVE_LEDGER_MANIFEST is not None:
             os.environ['HEPTA_HIA_SLOT_LEDGER_MANIFEST'] = str(NATIVE_LEDGER_MANIFEST)
+        if NATIVE_TRANSITION_MANIFEST is not None:
+            os.environ['HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST'] = str(NATIVE_TRANSITION_MANIFEST)
         self.temporary = tempfile.TemporaryDirectory(prefix='hepta-owned-leases-')
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -373,6 +379,77 @@ class OwnedSlotLeaseTests(OwnedSlotLeaseTestBase):
 
     def test_exception_or_unconfirmed_result_retains_lease(self):
         test_unknown_return_and_exception(self.root / 'unconfirmed')
+
+    def test_mutation_commit_rechecks_its_original_tool_authority(self):
+        from hepta.hia_linux_owned_profile import TOOL
+        service, _owner = setup(self.root / 'mutation-authority')
+        authorized = []
+
+        class Selection:
+            owner = 'runtime-session'
+
+            def session_binding(self):
+                return BINDING
+
+            def authorize(self, operation):
+                authorized.append(operation)
+                if operation != TOOL:
+                    raise AssertionError('mutation requested observation authority')
+
+        try:
+            with patch.object(service, '_linux_owned_sdk_selection',
+                              return_value=Selection()):
+                owner = OwnedSlotLeases(service, 'runtime-session', BINDING)
+                acquire(owner, 'a')
+                self.assertTrue(owner.release('a')['released'])
+                self.assertTrue(owner.close()['closed'])
+            self.assertTrue(authorized)
+            self.assertEqual(set(authorized), {TOOL})
+            self.assertEqual((count(service)['active'], count(service)['owned']), (0, 1))
+        finally:
+            service.close()
+
+    def test_revoked_mutation_authority_rolls_back_the_original_acquisition(self):
+        from hepta.hia_linux_owned_profile import TOOL
+        service, owner = setup(self.root / 'revoked-mutation-authority')
+        authorized = [True]
+
+        class Selection:
+            owner = 'runtime-session'
+
+            def session_binding(self):
+                return BINDING
+
+            def authorize(self, operation):
+                if operation != TOOL:
+                    raise AssertionError('mutation requested observation authority')
+                if not authorized[0]:
+                    raise RuntimeError('mutation authority revoked before commit')
+
+        receiver = service._slot_ledger if service._slot_ledger is not None else service
+        method = 'acquire' if service._slot_ledger is not None else '_reference_slot_acquire'
+        original = getattr(receiver, method)
+
+        def acquire_then_revoke(*args, **kwargs):
+            lease = original(*args, **kwargs)
+            authorized[0] = False
+            return lease
+
+        try:
+            with patch.object(service, '_linux_owned_sdk_selection',
+                              return_value=Selection()):
+                with patch.object(receiver, method, side_effect=acquire_then_revoke):
+                    with self.assertRaisesRegex(RuntimeError, 'authority revoked'):
+                        acquire(owner, 'a')
+                rows = count(service)
+                self.assertEqual((rows['official'], rows['owned'], rows['active']), (0, 0, 0))
+                self.assertFalse(service.store.db.in_transaction)
+                authorized[0] = True
+                acquire(owner, 'a')
+                self.assertTrue(owner.close()['closed'])
+            self.assertEqual((count(service)['active'], count(service)['owned']), (0, 1))
+        finally:
+            service.close()
 
     @staticmethod
     def _recovery_plan(*keys):
@@ -685,6 +762,7 @@ if __name__ == '__main__':
         parser.add_argument('--child', required=True)
         parser.add_argument('--state', required=True)
         parser.add_argument('--native-ledger-manifest')
+        parser.add_argument('--native-transition-manifest')
         args = parser.parse_args()
         for name in tuple(os.environ):
             if name.startswith('HEPTA_'):
@@ -692,6 +770,9 @@ if __name__ == '__main__':
         if args.native_ledger_manifest:
             NATIVE_LEDGER_MANIFEST = Path(args.native_ledger_manifest).resolve(strict=True)
             os.environ['HEPTA_HIA_SLOT_LEDGER_MANIFEST'] = str(NATIVE_LEDGER_MANIFEST)
+        if args.native_transition_manifest:
+            NATIVE_TRANSITION_MANIFEST = Path(args.native_transition_manifest).resolve(strict=True)
+            os.environ['HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST'] = str(NATIVE_TRANSITION_MANIFEST)
         child_lifecycle(args.child, args.state)
     else:
         unittest.main()

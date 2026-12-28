@@ -23,6 +23,11 @@ The cold measurements use the original 180 second wall limit.
 | [9874cb6](9874cb6.json) | 71.44 | [14 steps](../../docs/evidence/hia-native-9874cb6/m3.json) |
 | [42c18dc](42c18dc.json) | 106.43 | [14 steps](../../docs/evidence/hia-native-42c18dc/m3.json) |
 | [6234595](6234595.json) | 158.72 | [14 steps](../../docs/evidence/hia-native-6234595/m3.json) |
+| [439ec91](439ec91.json) | 129.76 | [14 steps](../../docs/evidence/hia-native-439ec91/m3.json) |
+| [c3c4409](c3c4409.json) | 142.42 | [14 steps](../../docs/evidence/hia-native-c3c4409/m3.json) |
+| [e1c140d](e1c140d.json) | 97.07 | [14 steps](../../docs/evidence/hia-native-e1c140d/m3.json) |
+| [bb85818](bb85818.json) | 93.41 | [14 steps](../../docs/evidence/hia-native-bb85818/m3.json) |
+| [550254a](550254a.json) | 69.63 | [14 steps](../../docs/evidence/hia-native-550254a/m3.json) |
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
@@ -42,6 +47,9 @@ The third run used private temporary storage with the same deadlines.
 On 6234595 the initial cold run reached its 180 second deadline.
 The cold receipt had digest d8ea99201b8c0eef01c2868edfaa914289dd97313bbfbac161f033296069d0fd.
 The rerun used CPUs 0 to 3 with the same limits.
+The first 439ec91 run exhausted a temporary file quota and left an empty final receipt.
+Its log digest was 074efd877f3f2d2ff0b4182f237c165944544369b3ae56d4e7f7bb54d7d59e2e.
+The rerun used a clean private workspace on disk with unchanged limits.
 The 178.13 second cold pass leaves less than two seconds of margin.
 These runs reproduce the artifacts. Timing varied across runs.
 
