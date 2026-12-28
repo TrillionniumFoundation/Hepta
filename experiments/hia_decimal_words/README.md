@@ -38,7 +38,7 @@ instruction-emitter or loader proof.
 
 All six symbols share one linked Android arm64-v8a PIE. hia_word
 uses the original Core from hia_decimal_arm. hia_fast uses the
-previously verified length.hia helper. hia_stream explicitly rewrites
+previously verified length.hepta.inc helper. hia_stream explicitly rewrites
 the HIA loop to consume a pair of u32 offsets as one little-endian
 u64, traverse input and output with byte cursors, and stop checking
 overflow before the twentieth digit. Every accepted prefix shorter

@@ -16,7 +16,7 @@ def changed_source(repo):
     raw=env.source_text(repo)
     left,sep,right=raw.partition(b"fn unsigned_decimal(")
     require(sep and right.count(b"fn read_offset(")==1,"helper boundaries changed")
-    return left+(HERE/"length.hia").read_bytes()+b"fn read_offset("+right.split(b"fn read_offset(",1)[1]
+    return left+(HERE/"length.hepta.inc").read_bytes()+b"fn read_offset("+right.split(b"fn read_offset(",1)[1]
 
 
 def updated(repo):

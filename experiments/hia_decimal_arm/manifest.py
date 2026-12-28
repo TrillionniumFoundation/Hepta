@@ -25,7 +25,7 @@ def source_text(repo):
     for fn in (b"ascii_digit",b"write_u32",b"write_u64",b"unsigned_decimal"):
         original,=[x for x in defs[1:] if x.startswith(fn+b"(")]
         source+=b"fn "+original+b"\n"
-    source+=(HERE/"batch.hia").read_bytes()
+    source+=(HERE/"batch.hepta.inc").read_bytes()
     require(digest(source)==SOURCE,"unexpected batch source")
     return source
 

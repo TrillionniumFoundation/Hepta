@@ -31,7 +31,7 @@ are no function-name or source-hash recognizers in the optimizer.
   isolates the change of lowering. hia_decimal is the prior specialized
   direct encoder for this same Core.
 * hia_source uses the same register allocation and encoding code as
-  hia_plan. It replaces only unsigned_decimal with length.hia before
+  hia_plan. It replaces only unsigned_decimal with length.hepta.inc before
   ordinary assembly and verification. Length and leading-zero checks
   permit guarding overflow only at the last digit of a 20-digit value.
   All byte checks remain. The original read and write helpers, framing

@@ -16,7 +16,7 @@ NAMES=("hia_word","hia_fast","hia_stream")
 
 def stream_text(repo):
     prefix=env.source_text(repo).split(b"fn unsigned_decimal(",1)[0]
-    return prefix+(HERE/"stream.hia").read_bytes()
+    return prefix+(HERE/"stream.hepta.inc").read_bytes()
 
 
 def programs(repo):

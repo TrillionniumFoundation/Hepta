@@ -30,7 +30,7 @@ The workload is strongly shaped by generated HIA text.
 manifest.py extracts the exact ascii_digit, write_u32, write_u64 and
 unsigned_decimal definitions from examples/hia_bootstrap/components.hepta
 at 93bea8ccc50e7114404e6299920811e754cd39bd. It appends the new
-batch.hia and submits this complete v8 source to the stock assembler
+batch.hepta.inc and submits this complete v8 source to the stock assembler
 and verifier from the original inventory revision. The resulting Core
 SHA-256 is fd24e29bca2bc8adacd27831b52f2cd0c0e6382c873136a266ce7e40931396a6.
 The isolated batch interface is new. The scalar conversion algorithm
