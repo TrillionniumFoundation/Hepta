@@ -84,7 +84,7 @@ jobs:
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Supplied AArch64 static linked-function byte relation controls
@@ -293,6 +293,7 @@ jobs:
               'tests.test_hia_installed_fixture_resources',
               'tests.test_hia_machine_plan_native.MachinePlanSourceTests',
               'tests.test_hia_machine_encoding_native.MachineEncodingSourceTests',
+              'tests.test_hia_machine_encoding_release.MachineEncodingReleaseSourceTests',
               'tests.test_hia_arm64_encoding_native.Arm64EncodingSourceTests',
               'tests.test_hia_arm64_object_container_native.Arm64ObjectContainerSourceTests',
               'tests.test_hia_arm64_scalar_lowering_native.Arm64ScalarLoweringSourceTests',
@@ -1102,6 +1103,13 @@ jobs:
           HEPTA_HIA_MACHINE_INSTRUCTIONS_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-instructions-fixture
       - name: Actual original callers with HIA machine encoding
         run: python -B tools/qualify_hia_machine_encoding_native_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-encoding-callers"
+      - name: Current-cold encoder release installation and Worker rollback
+        run: |
+          python -B tools/qualify_hia_machine_encoding_release.py \
+            --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin" \
+            --cold-report "$RUNNER_TEMP/hia-cold.json" \
+            --expected-head "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/machine-encoding-release"
       - name: Actual original callers with HIA machine state
         run: python -B tools/qualify_hia_machine_state_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-state-callers"
       - name: Actual original callers with HIA machine instructions
@@ -1542,6 +1550,37 @@ jobs:
         env:
           HEPTA_HIA_RETIREMENT_STATE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_RETIREMENT_STATE_EVIDENCE: ${{ runner.temp }}/hia-retirement-state
+      - name: Native managed lease transactions and original recovery cases
+        run: |
+          python -B - <<'PYOWNED'
+          import json, os, unittest
+          from pathlib import Path
+          from tools.build_hia_owned_lease_transition import build
+          from tools.build_hia_json_preflight import current_sources
+          cold = Path(os.environ['HIA_OWNED_COLD'])
+          original_sources = current_sources()
+          nested = json.loads(Path(json.loads(cold.read_bytes())['nested_report']).read_bytes())
+          output = Path(os.environ['HIA_OWNED_OUTPUT'])
+          manifest = build(output, Path(nested['generations'][-1]['produced_image']), cold)
+          os.environ['HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST'] = str(manifest)
+          suite = unittest.defaultTestLoader.loadTestsFromNames((
+              'tests.test_hia_owned_lease_transition_native', 'tests.test_hia_owned_leases'))
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          source_unchanged = current_sources() == original_sources
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          passed = expected > 0 and result.testsRun == expected and clean and source_unchanged
+          (output / 'tests.json').write_text(json.dumps({
+              'expected': expected, 'tests_run': result.testsRun, 'source_unchanged': source_unchanged,
+              'status': 'PASS' if passed else 'FAIL', 'manifest': str(manifest),
+              'errors': len(result.errors), 'failures': len(result.failures),
+              'skipped': len(result.skipped)}, sort_keys=True, indent=2) + '\n')
+          raise SystemExit(0 if passed else 1)
+          PYOWNED
+        env:
+          HIA_OWNED_COLD: ${{ runner.temp }}/hia-cold.json
+          HIA_OWNED_OUTPUT: ${{ runner.temp }}/hia-owned-lease-transition
       - name: Native assembly source build and self-repacking
         run: |
           python -B - <<'PYSOURCEBUILD'
@@ -1643,6 +1682,7 @@ jobs:
             ${{ runner.temp }}/hia-release-install/
             ${{ runner.temp }}/hia-release-selection/
             ${{ runner.temp }}/hia-retirement-state/
+            ${{ runner.temp }}/hia-owned-lease-transition/
             ${{ runner.temp }}/hia-slot-ledger/
             ${{ runner.temp }}/hia-source-build/
             ${{ runner.temp }}/hia-workspace-source-qualification/
@@ -1650,6 +1690,7 @@ jobs:
             ${{ runner.temp }}/json-wire-entry-fixture/
             ${{ runner.temp }}/json-wire-fixture/
             ${{ runner.temp }}/machine-encoding-callers/
+            ${{ runner.temp }}/machine-encoding-release/
             ${{ runner.temp }}/machine-encoding-fixture/
             ${{ runner.temp }}/arm64-encoding-fixture/
             ${{ runner.temp }}/arm64-object-container-fixture/

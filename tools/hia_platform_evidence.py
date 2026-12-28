@@ -83,16 +83,26 @@ def main(argv=None):
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--clang", default="clang")
     parser.add_argument("--linker", default="ld.lld")
+    parser.add_argument("--word-memory", action="store_true",
+                        help="add Core v9 word-memory probes to the complete native AArch64 corpus")
     args = parser.parse_args(argv)
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or (args.mode != MODES[2]) != bool(args.fixtures):
         raise ValueError("fresh external evidence directory and exact scalar fixture selection required")
+    if args.word_memory and args.mode != MODES[2]:
+        raise ValueError("word-memory qualification requires the native Linux AArch64 profile")
     output.mkdir(parents=True, exist_ok=False)
+    uname = platform.uname()
+    # The lazy processor field can run an unbounded, unrecorded subprocess.
+    # CPU details are captured by the bounded command after host admission.
+    host = {field: getattr(uname, field)
+            for field in ("system", "node", "release", "version", "machine")}
     report = {"schema": "hepta.hia.native-platform-terminal.v1", "status": "STARTED",
-        "mode": args.mode, "uname": platform.uname()._asdict(), "python": sys.version,
+        "mode": args.mode, "uname": host, "python": sys.version,
         "python_executable": sys.executable, "python_sha256": sha256(Path(sys.executable).read_bytes()).hexdigest(),
         "runner_arch": os.environ.get("RUNNER_ARCH"), "runner_image": os.environ.get("ImageVersion"),
-        "commands": [], "emulator_fallback": False, "lan_installation_recovery_qualified": False,
+        "commands": [], "word_memory_requested": args.word_memory,
+        "emulator_fallback": False, "lan_installation_recovery_qualified": False,
         "physical_device_release_qualified": False, "formal_refinement_proved": False}
     def save():
         (output / "TERMINAL.json").write_bytes(canonical(report))
@@ -131,7 +141,9 @@ def main(argv=None):
         capture("cpu", (["sysctl", "-n", "machdep.cpu.brand_string"]
                          if sys.platform == "darwin" else ["lscpu", "--json"]), 10)
         if args.mode == MODES[2]:
-            command = [sys.executable, "-B", str(ROOT / "tools/qualify_hia_aarch64_main.py"),
+            qualifier = ("qualify_hia_aarch64_word_memory.py" if args.word_memory
+                         else "qualify_hia_aarch64_main.py")
+            command = [sys.executable, "-B", str(ROOT / "tools" / qualifier),
                 "--execution", "native", "--clang", args.clang, "--linker", args.linker,
                 "--output", str(output / "qualification")]
             result_path = output / "qualification/REPORT.json"
@@ -149,6 +161,9 @@ def main(argv=None):
             if (result.get("passed") is not True or result.get("native_runner_execution") is not True
                     or result.get("emulated_execution") is not False):
                 raise ValueError("native AArch64 qualifier did not finish its original execution domain")
+            if args.word_memory and (result.get("word_memory_passed") is not True
+                    or result.get("base_original_corpus_passed") is not True):
+                raise ValueError("native AArch64 qualifier did not finish both original and word-memory domains")
         elif result.get("status") != "PASS":
             raise ValueError("scalar qualifier did not finish its original native domain")
         report["source_after"], after = source_snapshot(ROOT, args.expected_commit)
