@@ -131,14 +131,36 @@ def native_workspace_programs(selection, a, planner, writer):
     return module, captures
 
 
+def native_function_records(selection, a, reader, records):
+    base = HERE.parent / "hia_workspace_frontend"
+    paths = (
+        (base / "producer.py", "564bcd3a18a7027b6022ac3ac237eaf7c058035304a0e27318c5dc6ee38b8685"),
+        (base / "batch.hepta", "bea68b98eca276771d245dd48a216ed0b7155da6e7b1c0d1c9d8d72540692585"),
+        (reader, "5991f1fedfa9c249f2812dcde5be0ac75b6a5c11e2143e86e6a2779c3ea47631"),
+        (records, "918a9ce4b2201fa618a305a0c7bb58620e78b4fa5c8a549a2c6b1f22da54e135"),
+    )
+    files = []
+    for path, pin in paths:
+        a.require(path == path.resolve(strict=True), "canonical absolute function-record path required")
+        item = selection.capture_file(path, a.LIMIT)
+        a.require(a.digest(item.raw) == pin, "native function-record input differs")
+        files.append(item)
+    module = types.ModuleType("_hia_record_producer")
+    exec(compile(files[0].raw, str(paths[0][0]), "exec"), module.__dict__)
+    return module, files
+
+
 def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
         object_folder, object_sha, source_path, source_sha, namespace, parts, output, *,
-        native_planner=None, native_writer=None):
+        native_planner=None, native_writer=None, native_reader=None, native_records=None):
     started, parent_cpu = time.monotonic_ns(), time.process_time_ns()
     children_start = resource.getrusage(resource.RUSAGE_CHILDREN)
     w = admission_module()
     a = w.current()
     a.require((native_planner is None) == (native_writer is None), "supply both native workspace commands")
+    a.require((native_reader is None) == (native_records is None) and
+              (native_reader is None or (native_planner is not None and parts == 4)),
+              "supply both record commands with the planner and writer for four parts")
     root, output = compiler_root.resolve(strict=True), output.resolve()
     a.require(output != root and root not in output.parents and output != HERE and HERE not in output.parents,
               "fresh word64 evidence must be outside compiler and driver sources")
@@ -157,11 +179,27 @@ def run(compiler_root, baseline, baseline_sha, generations, generations_sha,
         workspace, facts = binding.partition(source.raw, namespace, parts)
     else:
         writer, workspace_inputs = native_workspace_programs(selection, a, native_planner, native_writer)
-        workspace, facts, graph, fragments = writer.partition(native_planner, native_writer, source.raw,
-                                                             namespace, parts, binding=binding,
-                                                             protocol=w.sibling("word64_workspace_protocol"))
-        a.require(binding.partition(source.raw, namespace, parts) == (workspace, facts),
-                  "native workspace differs from complete Word64 partition")
+        if native_reader is None:
+            workspace, facts, graph, fragments = writer.partition(native_planner, native_writer, source.raw,
+                                                                 namespace, parts, binding=binding,
+                                                                 protocol=w.sibling("word64_workspace_protocol"))
+            a.require(binding.partition(source.raw, namespace, parts) == (workspace, facts),
+                      "native workspace differs from complete Word64 partition")
+        else:
+            frontend, captures = native_function_records(selection, a, native_reader, native_records)
+            workspace_inputs.extend(captures)
+            workspace, graph, frames, fragments = frontend.produce(
+                source.raw, namespace, native_planner, native_reader, native_records, native_writer)
+            # Keep the independently admitted metadata. Only the HIA output is supplied to the owner.
+            reference, facts = binding.partition(source.raw, namespace, parts)
+            a.require(reference == workspace, "native function stream differs from original Word64 workspace")
+            checked = writer.partition(native_planner, native_writer, source.raw, namespace, parts,
+                                       binding=binding, protocol=w.sibling("word64_workspace_protocol"))
+            a.require(checked == (workspace, facts, graph, fragments), "original segment or graph binding")
+            extra["native_records"] = {
+                "schema": "hepta.audit.hia-workspace-records.v1", "reader": frontend.READER,
+                "records": frontend.BATCH, "batches": frames, "independent_reference_equal": True,
+            }
         extra["native_workspace"] = {
             "schema": "hepta.audit.hia-workspace-stream.v1", "planner": writer.planner.IMAGE,
             "writer": writer.WRITER, "graph_sha256": a.digest(graph),
@@ -265,6 +303,8 @@ def main():
     parser.add_argument("--source-sha256")
     parser.add_argument("--native-planner", type=Path)
     parser.add_argument("--native-writer", type=Path)
+    parser.add_argument("--native-reader", type=Path)
+    parser.add_argument("--native-records", type=Path)
     parser.add_argument("--namespace", default="consumer")
     parser.add_argument("--parts", type=int, default=4)
     parser.add_argument("--output", type=Path)
@@ -272,7 +312,7 @@ def main():
     parser.add_argument("--request-sha256")
     args = parser.parse_args()
     if args.child is not None:
-        if args.native_planner is not None or args.native_writer is not None:
+        if any(v is not None for v in (args.native_planner, args.native_writer, args.native_reader, args.native_records)):
             parser.error("native workspace construction belongs to the parent")
         child(args.compiler_root, args.child, args.request_sha256)
     else:
@@ -283,7 +323,8 @@ def main():
         result = run(args.compiler_root, args.baseline, args.baseline_report_sha256,
             args.generations, args.generations_report_sha256, args.object, args.object_report_sha256,
             args.source, args.source_sha256, args.namespace, args.parts, args.output,
-            native_planner=args.native_planner, native_writer=args.native_writer)
+            native_planner=args.native_planner, native_writer=args.native_writer,
+            native_reader=args.native_reader, native_records=args.native_records)
         print(json.dumps({key: result[key] for key in ("status", "source_sha256", "completed_native_calls",
             "entry", "linked_image_sha256", "linked_payload_sha256")}, sort_keys=True), flush=True)
 

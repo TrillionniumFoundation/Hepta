@@ -48,7 +48,12 @@ def owners(rows):
     need(digest(HERE / "owners.json") ==
          "af3ed8ec07f1a7bee584328fee4ea57a8d0d16303f09e853a1ac1c6846c62499", "pilot observations")
     pilot = json.loads((HERE / "owners.json").read_bytes())
-    need(digest(HERE.parent / "hia_word64_consumers/run_word64_consumer.py") == pilot["driver"], "owner")
+    # The pilot used the pre-reader owner retained at 7fe6c72. The successor
+    # adds a separately selected HIA record path and keeps the same child.
+    need(pilot["driver"] == "15ad6d41c5c81d6e12b93dae158b33651989df0f24fe9bb2125ed3477faabbd1",
+         "historical pilot owner")
+    need(digest(HERE.parent / "hia_word64_consumers/run_word64_consumer.py") ==
+         "e83520b33dfffa89cf71c63e4e35146618b84ed2ae9b49717c9a6b70b8ca9119", "current owner")
     records = json.loads((PLAN / "records.json").read_bytes())
     need(set(pilot["reports"]) == {k for k, r in records.items() if r["prior_scalar_refused"]}, "pilot inputs")
     for name, proof in pilot["reports"].items():

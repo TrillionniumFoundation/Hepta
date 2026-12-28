@@ -13,7 +13,7 @@ DRIVERS = HERE.parent
 BUILD = DRIVERS / "hia_mcp_native_rebuild/build.py"
 PINS = {
     "hia_mcp_native_rebuild/build.py": "93f6f52a462e635e7deb0fbc21cb5c2ad0c89fa7170a9451b33b0d2c38d2bcae",
-    "hia_word64_consumers/run_word64_consumer.py": "15ad6d41c5c81d6e12b93dae158b33651989df0f24fe9bb2125ed3477faabbd1",
+    "hia_word64_consumers/run_word64_consumer.py": "e83520b33dfffa89cf71c63e4e35146618b84ed2ae9b49717c9a6b70b8ca9119",
     "hia_workspace_writer/writer.py": "ab89cab998419425538e8492749534d10631e97f81b52cfb5e134086c8665a5d",
     "hia_workspace_writer/results.json": "9b439c24196da23c26345862f08dfd267b7ec5e0b75da52d232f264569dbee5a",
 }
@@ -36,8 +36,12 @@ def main():
     for key in ("baseline", "generations", "object", "slot-packer"):
         parser.add_argument("--" + key, type=Path, required=True)
         parser.add_argument("--" + key + "-sha256", required=True)
+    parser.add_argument("--reader", type=Path)
+    parser.add_argument("--records", type=Path)
     parser.add_argument("--jobs", type=int, default=2)
     args = parser.parse_args()
+    need((args.reader is None) == (args.records is None), "paired reader and record writer required")
+    frontend = [] if args.reader is None else ["--native-reader", args.reader, "--native-records", args.records]
     def verify():
         need(all(pin(DRIVERS / name) == digest for name, digest in PINS.items()), "changed driver")
         need(pin(args.reference) == "bc4ce2574a3ffd38cf70c7e7082f54b9a0e10ee50cd68443c7e3ebf2546f2d45",
@@ -79,9 +83,15 @@ def main():
         command("hia_word64_consumers/run_word64_consumer.py", [*common, "--object", args.object,
                 "--object-report-sha256", args.object_sha256, "--source", root / path,
                 "--source-sha256", roster[path], "--namespace", name, "--parts", "4",
-                "--native-planner", args.planner, "--native-writer", args.writer], target)
+                "--native-planner", args.planner, "--native-writer", args.writer, *frontend], target)
         first, record = build["identity"](target, "report.json",
                                           "CURRENT_G3_WORD64_COMPLETE_CONSUMER_COMPILED_UNEXECUTED", 10)
+        if frontend:
+            log = record["native_records"]
+            need(log["independent_reference_equal"] is True and len(log["batches"]) > 0
+                 and log["reader"] == "5991f1fedfa9c249f2812dcde5be0ac75b6a5c11e2143e86e6a2779c3ea47631"
+                 and log["records"] == "918a9ce4b2201fa618a305a0c7bb58620e78b4fa5c8a549a2c6b1f22da54e135",
+                 "incomplete native function records")
         evidence = record["native_workspace"]
         need(evidence["writer"] == observations["writer"] and evidence["planner"] == observations["planner"]
              and evidence["segment_sha256"] == observed["stream"] and evidence["graph_sha256"] == observed["plan"]
