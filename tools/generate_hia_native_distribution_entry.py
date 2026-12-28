@@ -59,6 +59,14 @@ MEMORY = {
     "request": (400000, 65536),
     "program_records": (500000, 9 * 192),
     "proof_records": (530000, 64 * 192),
+    "bootstrap_receipts": (580000, 8 * 128),
+    "temporary_capture_pin": (608000, 192),
+    "subprocess_receipt": (610000, 128),
+    # HIASET01 admits 400 total members, each with its retained 384-byte row.
+    # Keep the whole table below the separately live source-bootstrap records.
+    "member_records": (696320, 400 * 384),
+    "source_bootstrap_records": (850000, 32 * 384),
+    "stage_stream_records": (880000, 8 * 432),
     "directory_records": (884000, 4 * 144),
     "constants": (900000, 65536),
     "authority": (1048576, 1048576),
@@ -912,7 +920,7 @@ def ordinary_receipt(w:mutbuf) -> u64:
     size = json_unsigned_field(w,1,99)
     files = json_unsigned_field(w,1,100)
     volumes = json_unsigned_field(w,1,101)
-    return choose(size >= 64 and size <= 1073872896 and files >= 1 and files <= 384 and volumes >= 1 and volumes <= 4 and json_object_count(w,1) == 7,1,0)
+    return choose(size >= 64 and size <= 1073872896 and files >= 1 and files <= 400 and volumes >= 1 and volumes <= 4 and json_object_count(w,1) == 7,1,0)
 
 def ordinary_matches(w:mutbuf) -> u64:
     if json_unsigned_field(w,1,99) != get(w,evidence(12)+8) or json_unsigned_field(w,1,100) != ctl(w,44) or json_unsigned_field(w,1,101) != ctl(w,45):
@@ -927,7 +935,7 @@ def installation_receipt(w:mutbuf) -> u64:
     return boolean_field(w,1,102,choose(ctl(w,15) == 4,1,0))
 
 def member(index:u64) -> u64:
-    return 700000+index*384
+    return 696320+index*384
 
 def collection_header(w:mutbuf) -> u64:
     at = 6291456
@@ -937,6 +945,8 @@ def collection_header(w:mutbuf) -> u64:
     volumes = get(w,at+16)
     count = get(w,at+24)
     manifest = get(w,at+32)
+    if volumes == 0 or volumes > 4 or count == 0 or count > 400:
+        return 0
     if volumes != ctl(w,45) or count != ctl(w,44):
         return 0
     if manifest < 64+volumes*64+count*73 or manifest > 131072 or manifest > size:
@@ -955,7 +965,7 @@ def collection_manifest(w:mutbuf) -> u64:
         row = base+64+index*64
         extent = get(w,row+8)
         count = get(w,row+24)
-        if get(w,row) != at or get(w,row+16) != first or extent < 24 or extent > 268435456 or at > get(w,evidence(12)+8) or extent > get(w,evidence(12)+8)-at or count == 0 or count > 384-first or nonzero(w,row+32) == 0:
+        if get(w,row) != at or get(w,row+16) != first or extent < 24 or extent > 268435456 or at > get(w,evidence(12)+8) or extent > get(w,evidence(12)+8)-at or count == 0 or count > 384 or first > ctl(w,44) or count > ctl(w,44)-first or nonzero(w,row+32) == 0:
             return 0
         at = at+extent
         first = first+count
@@ -987,6 +997,8 @@ def collection_manifest(w:mutbuf) -> u64:
         if index != 0 and lexical(w,member(index-1)+64,get(w,member(index-1)),at+72,n) == 0:
             return 0
         vr = base+64+volume*64
+        if index < get(w,vr+16) or index-get(w,vr+16) >= get(w,vr+24):
+            return 0
         if offset > get(w,vr+8) or extent > get(w,vr+8)-offset:
             return 0
         row = member(index)

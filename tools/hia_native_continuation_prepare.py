@@ -80,7 +80,8 @@ def _author_ast(raw):
     if not isinstance(guard, ast.If) or not isinstance(guard.body[0], ast.Raise):
         raise ValueError('original empty-cache guard moved')
     chosen.body[0].body.insert(3, ast.parse('_check_author_source()').body[0])
-    restored = deepcopy(chosen)
+    chosen = _collection_capacity_early_program(chosen)
+    restored = _collection_capacity_early_program(chosen, reverse=True)
     check = restored.body[0].body.pop(3)
     if ast.dump(check, include_attributes=False) != ast.dump(ast.parse('_check_author_source()').body[0], include_attributes=False):
         raise ValueError('early-author source admission changed')
@@ -100,6 +101,172 @@ def _check_author_source():
              if isinstance(node, ast.FunctionDef) and node.name == '_author_entry']
     if len(nodes) != 1 or ast.dump(ast.Module(body=nodes, type_ignores=[]), include_attributes=False) != ast.dump(expected, include_attributes=False):
         raise ValueError('complete selected early-author body differs')
+
+
+_COLLECTION_CAPACITY_BEFORE = (82194, 'c38355a798077ece8b916697106eb99e904db8106bf69bc396a5025c4ee802be')
+_COLLECTION_CAPACITY_AFTER = (82839, '31c7a5e22f305c070e55c2cf9636fb7e98a5d7807726d209ebfa9cf29d3906ed')
+_COLLECTION_CAPACITY_EDITS = (
+    (2641, 2641, b'', b'    "bootstrap_receipts": (580000, 8 * 128),\n    "temporary_capture_pin": (608000, 192),\n    "subprocess_receipt": (610000, 128),\n    # HIASET01 admits 400 total members, each with its retained 384-byte row.\n    # Keep the whole table below the separately live source-bootstrap records.\n    "member_records": (696320, 400 * 384),\n    "source_bootstrap_records": (850000, 32 * 384),\n    "stage_stream_records": (880000, 8 * 432),\n'),
+    (33193, 33622, b'    return choose(size >= 64 and size <= 1073872896 and files >= 1 and files <= 384 and volumes >= 1 and volumes <= 4 and json_object_count(w,1) == 7,1,0)\n', b'    return choose(size >= 64 and size <= 1073872896 and files >= 1 and files <= 400 and volumes >= 1 and volumes <= 4 and json_object_count(w,1) == 7,1,0)\n'),
+    (33929, 34358, b'    return 700000+index*384\n', b'    return 696320+index*384\n'),
+    (34237, 34666, b'', b'    if volumes == 0 or volumes > 4 or count == 0 or count > 400:\n        return 0\n'),
+    (34723, 35234, b'        if get(w,row) != at or get(w,row+16) != first or extent < 24 or extent > 268435456 or at > get(w,evidence(12)+8) or extent > get(w,evidence(12)+8)-at or count == 0 or count > 384-first or nonzero(w,row+32) == 0:\n', b'        if get(w,row) != at or get(w,row+16) != first or extent < 24 or extent > 268435456 or at > get(w,evidence(12)+8) or extent > get(w,evidence(12)+8)-at or count == 0 or count > 384 or first > ctl(w,44) or count > ctl(w,44)-first or nonzero(w,row+32) == 0:\n'),
+    (36044, 36597, b'', b'        if index < get(w,vr+16) or index-get(w,vr+16) >= get(w,vr+24):\n            return 0\n'),
+)
+
+def _collection_capacity_replace(tree, before, after):
+    expected = ast.dump(before, include_attributes=False)
+    count = 0
+
+    class Select(ast.NodeTransformer):
+        def visit(self, node):
+            nonlocal count
+            if ast.dump(node, include_attributes=False) == expected:
+                count += 1
+                return ast.copy_location(deepcopy(after), node)
+            return super().visit(node)
+
+    result = Select().visit(deepcopy(tree))
+    if count != 1:
+        raise ValueError('one complete collection-capacity author selection required')
+    return result
+
+
+def _collection_capacity_early_program(first, *, reverse=False):
+    edits = (
+        ('original_program(raw)', '_collection_capacity_author_program(original_program(raw))'),
+        ('return result', 'return _collection_capacity_history(result)'),
+    )
+    chosen = deepcopy(first)
+    for before, after in (tuple(reversed(edits)) if reverse else edits):
+        if reverse:
+            before, after = after, before
+        left, right = ast.parse(before).body[0], ast.parse(after).body[0]
+        if isinstance(left, ast.Expr):
+            left, right = left.value, right.value
+        chosen = _collection_capacity_replace(chosen, left, right)
+    return ast.fix_missing_locations(chosen)
+
+
+def _collection_capacity_author_program(first):
+    before = ast.parse('generated, layout = retained_output(source, read_source)').body[0]
+    after = ast.parse('generated, layout = history.collection_capacity_outputs(retained_output, scope, source, read_source)').body[0]
+    chosen = _collection_capacity_replace(first, before, after)
+    restored = _collection_capacity_replace(chosen, after, before)
+    if ast.dump(restored, include_attributes=False) != ast.dump(first, include_attributes=False):
+        raise ValueError('complete inherited collection-capacity author inverse differs')
+    return ast.fix_missing_locations(chosen)
+
+
+def _collection_capacity_history(history):
+    if hasattr(history, 'collection_capacity_outputs'):
+        raise ValueError('collection-capacity author scope is already selected')
+    history.collection_capacity_outputs = _collection_capacity_outputs
+    return history
+
+
+def _collection_capacity_predecessor(raw):
+    if type(raw) is not bytes or (len(raw), sha256(raw).hexdigest()) != _COLLECTION_CAPACITY_AFTER:
+        raise ValueError('complete current collection-capacity generator differs')
+    previous = raw
+    for old_at, new_at, removed, added in reversed(_COLLECTION_CAPACITY_EDITS):
+        if previous[new_at:new_at + len(added)] != added:
+            raise ValueError('collection-capacity source inverse changed an exact edit')
+        previous = previous[:new_at] + removed + previous[new_at + len(added):]
+    if (len(previous), sha256(previous).hexdigest()) != _COLLECTION_CAPACITY_BEFORE:
+        raise ValueError('complete retained collection-capacity generator differs')
+    replay = previous
+    for old_at, new_at, removed, added in reversed(_COLLECTION_CAPACITY_EDITS):
+        if replay[old_at:old_at + len(removed)] != removed:
+            raise ValueError('collection-capacity forward replay changed an exact edit')
+        replay = replay[:old_at] + added + replay[old_at + len(removed):]
+    if replay != raw:
+        raise ValueError('complete collection-capacity forward replay differs')
+    return previous
+
+
+def _collection_capacity_check_function(function, owner, expected, code_shape,
+                                        defaults=None, kwdefaults=None):
+    if (type(function) is not FunctionType or function.__globals__ is not owner
+            or code_shape(function.__code__) != code_shape(expected)
+            or function.__defaults__ != defaults or function.__kwdefaults__ != kwdefaults
+            or function.__closure__ is not None):
+        raise ValueError('complete loaded collection-capacity author function or owner differs')
+
+
+def _collection_capacity_outputs(retained_output, scope, source, read_source):
+    # Invoked only inside the unchanged original author's actual Git capture.
+    # The inherited private function scope selects a reviewed current generator;
+    # every physical capture row and the five complete output comparisons stay.
+    from types import CodeType
+    from hepta import hia_loaded_source as loaded
+    from tools import generate_hia_native_distribution_entry as entry
+    typed_name = 'tools/author_hia_typed_native_distribution_frontend.py'
+    entry_name = 'tools/generate_hia_native_distribution_entry.py'
+    typed_raw = read_source(typed_name)
+    actual = read_source(entry_name)
+    if (Path(source) != ROOT or read_source(_SELF_NAME) != _EARLY_SOURCE
+            or Path(__file__).read_bytes() != _EARLY_SOURCE
+            or Path(entry.__file__).absolute() != ROOT / entry_name
+            or (len(typed_raw), sha256(typed_raw).hexdigest()) != (
+                7162, 'a97addeaceefcb7e33049bf9e0d84719b9bc41c2ba8598554024affa28a448cb')):
+        raise ValueError('complete captured collection-capacity author source differs')
+    declarations = {target.id: ast.literal_eval(node.value)
+                    for node in ast.parse(typed_raw).body if isinstance(node, ast.Assign)
+                    for target in node.targets if isinstance(target, ast.Name) and target.id == 'ENTRY_PIN'}
+    if (declarations != {'ENTRY_PIN': _COLLECTION_CAPACITY_BEFORE}
+            or scope.get('ENTRY_PIN') != _COLLECTION_CAPACITY_BEFORE
+            or type(retained_output) is not FunctionType
+            or retained_output.__globals__ is not scope):
+        raise ValueError('complete retained collection-capacity entry binding differs')
+    previous = _collection_capacity_predecessor(actual)
+    for namespace, raw, filename, selected_names in (
+        (vars(entry), actual, str(ROOT / entry_name), None),
+        ({'_typed_outputs': retained_output}, typed_raw, str(ROOT / typed_name), {'_typed_outputs'}),
+    ):
+        code = compile(raw, filename, 'exec', dont_inherit=True, optimize=sys.flags.optimize)
+        codes = {item.co_name: item for item in code.co_consts if type(item) is CodeType}
+        declarations = {node.name: node for node in ast.parse(raw).body
+                        if isinstance(node, ast.FunctionDef)}
+        names = selected_names if selected_names is not None else {
+            name for name in declarations}
+        for name in names:
+            function = namespace.get(name)
+            if name not in codes:
+                raise ValueError('complete loaded collection-capacity author function differs: ' + name)
+            owner = scope if selected_names is not None else namespace
+            def default_value(node):
+                if isinstance(node, ast.Name) and node.id == 'ROOT':
+                    return ROOT
+                return ast.literal_eval(node)
+            declaration = declarations[name]
+            defaults = tuple(default_value(node) for node in declaration.args.defaults) or None
+            kwdefaults = {arg.arg: default_value(node) for arg, node in
+                          zip(declaration.args.kwonlyargs, declaration.args.kw_defaults)
+                          if node is not None} or None
+            _collection_capacity_check_function(function, owner, codes[name], loaded._code_shape,
+                                                defaults, kwdefaults)
+    old_pin = scope['ENTRY_PIN']
+    scope['ENTRY_PIN'] = _COLLECTION_CAPACITY_AFTER
+    try:
+        generated, layout = retained_output(source, read_source)
+    finally:
+        scope['ENTRY_PIN'] = old_pin
+    if read_source(entry_name) != actual or _collection_capacity_predecessor(actual) != previous:
+        raise ValueError('complete collection-capacity source changed during authoring')
+    relation = {
+        'path': entry_name,
+        'before': dict(zip(('bytes', 'sha256'), _COLLECTION_CAPACITY_BEFORE)),
+        'after': dict(zip(('bytes', 'sha256'), _COLLECTION_CAPACITY_AFTER)),
+        'exact_edits': len(_COLLECTION_CAPACITY_EDITS),
+        'complete_inverse_and_forward_replay_verified': True,
+        'physical_capture_rows_rewritten': False,
+        'original_five_output_comparison_required': True,
+        'native_executed': False,
+        'whole_native_distribution_qualified': False,
+    }
+    return generated, dict(layout, collection_capacity_source_selection=relation)
+
 
 
 def _author_entry():
@@ -134,7 +301,7 @@ def _author_entry():
         actual.update(leaf=leaf, selected=selected)
         result = original_history(leaf._frontend_history_reader(read_source, selected))
         result.native_continuation_source_selection = {'scope': 'ACTUAL_CONTINUATION_SOURCES_WITH_RETAINED_STAGE38_AND_WORKSPACE_COMPARISON', 'source_composition': leaf._relation_pin(), 'catalog': selected['source_relations'][leaf.CATALOG], 'owner': selected['source_relations'][leaf.OWNER], 'retained_workspace_comparison': result.scalar_workspace_source_selection, 'complete_inverse_and_forward_replay_verified': True, 'physical_capture_rows_rewritten': False, 'historical_qualification_transferred': False, 'native_executed': False, 'whole_native_distribution_qualified': False}
-        return result
+        return _collection_capacity_history(result)
 
     def catalog_predecessor(raw):
         leaf, selected = (actual['leaf'], actual['selected'])
@@ -152,7 +319,7 @@ def _author_entry():
         return dict(retained, after=relation['after'])
 
     def selected_program(raw):
-        original = original_program(raw)
+        original = _collection_capacity_author_program(original_program(raw))
         before = ast.parse('return generated, dict(layout, scalar_workspace_frontend_source_selection=history.scalar_workspace_source_selection)').body[0]
         after = ast.parse('return generated, dict(layout, scalar_workspace_frontend_source_selection=history.scalar_workspace_source_selection, native_continuation_frontend_source_selection=history.native_continuation_source_selection)').body[0]
         chosen = namespace['_replace'](deepcopy(original), before, after)

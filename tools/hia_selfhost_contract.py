@@ -5036,6 +5036,7 @@ SOURCE_FILES = (
     'tools/capture_hia_native_continuation_source_manifest.py',
     'tests/test_hia_native_continuation_source.py',
     'tests/test_hia_native_continuation_prepare.py',
+    'tests/test_hia_native_collection_capacity.py',
     'tests/test_hia_native_continuation_idempotent_author.py',
     'tests/test_hia_native_continuation_registration.py',
     'tests/test_hia_native_continuation_registration_retained.py',

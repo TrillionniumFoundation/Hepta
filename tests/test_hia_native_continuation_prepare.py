@@ -483,5 +483,77 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             current.preparation_program(Path(current.workspace.__file__).read_bytes(), old)
 
 
+class NativeCollectionCapacityAuthorTests(unittest.TestCase):
+    def generator(self):
+        return (ROOT / 'tools/generate_hia_native_distribution_entry.py').read_bytes()
+
+    def test_complete_generator_inverse_keeps_original_entry_pin(self):
+        from hashlib import sha256
+        original = current._collection_capacity_predecessor(self.generator())
+        self.assertEqual((len(original), sha256(original).hexdigest()),
+                         (82194, 'c38355a798077ece8b916697106eb99e904db8106bf69bc396a5025c4ee802be'))
+        self.assertEqual(len(current._COLLECTION_CAPACITY_EDITS), 6)
+
+    def test_changed_or_partial_current_generator_is_refused(self):
+        raw = self.generator()
+        for changed in (raw[:-1], raw + b'\n', b'X' + raw[1:]):
+            with self.subTest(bytes=len(changed)), self.assertRaises(ValueError):
+                current._collection_capacity_predecessor(changed)
+
+    def test_every_exact_inverse_edit_is_mandatory(self):
+        raw, original = self.generator(), current._COLLECTION_CAPACITY_EDITS
+        for index, row in enumerate(original):
+            changed = list(original)
+            changed[index] = (row[0], row[1], row[2] + b'\n', row[3])
+            with self.subTest(edit=index), patch.object(current, '_COLLECTION_CAPACITY_EDITS', tuple(changed)):
+                with self.assertRaises(ValueError):
+                    current._collection_capacity_predecessor(raw)
+
+    def test_complete_public_author_selection_has_exact_inverse(self):
+        first = ast.parse((ROOT / 'tools/author_hia_public_typed_native_distribution_frontend.py').read_bytes())
+        chosen = current._collection_capacity_author_program(first)
+        before = ast.parse('generated, layout = retained_output(source, read_source)').body[0]
+        after = ast.parse('generated, layout = history.collection_capacity_outputs(retained_output, scope, source, read_source)').body[0]
+        self.assertEqual(shape(current._collection_capacity_replace(chosen, after, before)), shape(first))
+
+    def test_missing_or_duplicate_inherited_output_calls_are_refused(self):
+        call = 'generated, layout = retained_output(source, read_source)\n'
+        for raw in ('pass\n', call + call):
+            with self.subTest(source=raw), self.assertRaises(ValueError):
+                current._collection_capacity_author_program(ast.parse(raw))
+
+    def test_complete_early_author_capacity_selection_roundtrips(self):
+        selected = current._author_ast((ROOT / current._LEAF_SOURCE).read_bytes())
+        restored = current._collection_capacity_early_program(selected, reverse=True)
+        self.assertEqual(shape(current._collection_capacity_early_program(restored)), shape(selected))
+        self.assertNotIn('_collection_capacity_', ast.unparse(restored))
+
+    def test_history_callback_has_one_private_owner(self):
+        history = SimpleNamespace(retained_value=17)
+        self.assertIs(current._collection_capacity_history(history), history)
+        self.assertIs(history.collection_capacity_outputs, current._collection_capacity_outputs)
+        self.assertEqual(history.retained_value, 17)
+        with self.assertRaises(ValueError):
+            current._collection_capacity_history(history)
+
+    def test_same_complete_code_with_foreign_globals_is_refused(self):
+        def probe():
+            return 17
+        expected, owner = probe.__code__, probe.__globals__
+        current._collection_capacity_check_function(probe, owner, expected, lambda code: code)
+        foreign = FunctionType(expected, dict(owner))
+        self.assertIs(foreign.__code__, expected)
+        with self.assertRaises(ValueError):
+            current._collection_capacity_check_function(foreign, owner, expected, lambda code: code)
+
+    def test_same_complete_code_with_changed_defaults_is_refused(self):
+        def probe(value=17):
+            return value
+        current._collection_capacity_check_function(probe, probe.__globals__, probe.__code__, lambda code: code, (17,))
+        changed = FunctionType(probe.__code__, probe.__globals__, argdefs=(19,))
+        with self.assertRaises(ValueError):
+            current._collection_capacity_check_function(changed, probe.__globals__, probe.__code__, lambda code: code, (17,))
+
+
 if __name__ == '__main__':
     unittest.main()
