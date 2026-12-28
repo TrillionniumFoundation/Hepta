@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  n:u8 = const() {"value":98}
+  y:u8 = int.add.wrap(x,n)
+  ret(y)
+end

@@ -1,0 +1,12 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  mask:u8 = const() {"value":195}
+  shift:u8 = const() {"value":7}
+  v:u8 = bit.xor(x,mask)
+  w:u8 = int.mul.wrap(v,shift)
+  parity:u8 = bit.and(x,shift)
+  z:u8 = int.add.wrap(parity,w)
+  result:u8 = bit.xor(z,x)
+  ret(result)
+end

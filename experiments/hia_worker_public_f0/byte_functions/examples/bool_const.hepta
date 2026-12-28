@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  yes:bool = const() {"value":true}
+  no:bool = const() {"value":false}
+  cond:bool = bool.or(yes,no)
+  k:u8 = const() {"value":5}
+  y:u8 = int.sub.wrap(x,k)
+  result:u8 = select(cond,y,x)
+  ret(result)
+end

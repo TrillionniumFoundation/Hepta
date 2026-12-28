@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  k:u8 = const() {"value":19}
+  mix:u8 = bit.xor(x,k)
+  t:u8 = int.mul.wrap(mix,x)
+  take:bool = compare.lt(t,mix)
+  out:u8 = select(take,t,mix)
+  ret(out)
+end

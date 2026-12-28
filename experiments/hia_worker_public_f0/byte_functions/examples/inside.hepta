@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  lo:u8 = const() {"value":65}
+  hi:u8 = const() {"value":90}
+  a:bool = compare.ge(x,lo)
+  b:bool = compare.le(x,hi)
+  c:bool = bool.and(a,b)
+  delta:u8 = const() {"value":32}
+  lower:u8 = int.add.wrap(x,delta)
+  result:u8 = select(c,lower,x)
+  ret(result)
+end

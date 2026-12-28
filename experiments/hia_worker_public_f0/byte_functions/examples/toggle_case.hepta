@@ -1,0 +1,15 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  mask:u8 = const() {"value":32}
+  A:u8 = const() {"value":65}
+  Z:u8 = const() {"value":90}
+  capital:u8 = bit.or(x,mask)
+  letter:u8 = bit.xor(capital,mask)
+  ok1:bool = compare.ge(letter,A)
+  ok2:bool = compare.le(letter,Z)
+  valid:bool = bool.and(ok1,ok2)
+  swapped:u8 = bit.xor(x,mask)
+  result:u8 = select(valid,swapped,x)
+  ret(result)
+end

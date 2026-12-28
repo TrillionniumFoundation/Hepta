@@ -1,0 +1,9 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  keep:u8 = const() {"value":15}
+  low:u8 = bit.and(x,keep)
+  hi:u8 = const() {"value":160}
+  result:u8 = bit.or(low,hi)
+  ret(result)
+end

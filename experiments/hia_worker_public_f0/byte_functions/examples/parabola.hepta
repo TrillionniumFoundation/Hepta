@@ -1,0 +1,8 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  step:u8 = const() {"value":13}
+  right:u8 = int.sub.wrap(x,step)
+  result:u8 = int.mul.wrap(x,right)
+  ret(result)
+end

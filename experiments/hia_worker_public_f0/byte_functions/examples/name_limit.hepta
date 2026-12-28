@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  _ABCdEFghIJklMNopQRst123:u8 = const() {"value":71}
+  result:u8 = bit.xor(_ABCdEFghIJklMNopQRst123,x)
+  ret(result)
+end
