@@ -218,6 +218,7 @@ class BuildProfileTests(unittest.TestCase):
             "native": 62, "aarch64-direct": 183,
             "macos-arm64-scalar-object-hosted": 0x0100000c,
             "android-arm64-scalar-object-hosted": 183,
+            "android-arm64-direct-object-hosted": 183,
         }
         for backend, machine in actual_machines.items():
             with self.subTest(backend=backend):

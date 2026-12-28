@@ -1,19 +1,39 @@
 # HIA: current implementation and acceptance
 
+The latest local M3/Core/JSON acceptance used
+`7877bdf2e758e5f7568c845be7b977965db043d5`; all fourteen original chain
+steps and the separate M3-to-Agent reconstruction passed. The published repair
+`f1c8a3b5039e19fa4daadcca2c67a5fb19e4ad56` has the identical source tree,
+`1b14cee0b0f2adad12a5f58c7d935f5ea7b3a085`, with different commit metadata.
+The [original receipt index](evidence/hia-native-7877bdf/README.md) preserves
+the actual tested identity. [The ownership inventory](HIA_TOOLCHAIN_OWNERSHIP_7877BDF.md)
+lists the concrete Python, Rust, C-runtime and state owners that still prevent
+whole-toolchain native delivery. Local composition acceptance is closed for
+this source; complete installed-service migration remains open.
+
+The later [formal native Store product gate](evidence/hia-native-store-5adee01/README.md)
+passed on clean `5adee01b4d338cbe79b116b78bb8c8b8799c087f`: 13 product
+controls and three unchanged actual native consumers. The ordinary Agent API
+and Worker CLI now have an explicit, pinned native Store selector and a separate
+bound namespace. Default SQLite, Python framing and the bounded hosted managed
+projection remain. Rust MCP selection and cross-host acceptance of this new
+Store profile require their own observations.
+
 ## Verified paths and remaining host dependencies
 
 | Path | Reproduced result | Remaining boundary |
 | --- | --- | --- |
+| [Explicit product native Store](evidence/hia-native-store-5adee01/README.md) | Clean 5adee01 passed 13 current-product controls plus three unchanged native consumers, with SQLite connections forbidden while selected. Actual Worker replay, initialization/commit deaths, six-process acquisition and a native unknown invocation were checked. | HIA durable journal; Python framing and a 256 KiB managed projection. Explicit new namespaces only, no SQLite migration. Rust MCP selector integration and this profile's cross-host acceptance are separate. |
 | [HIA lease transition checks](../experiments/hia_owner_transition/README.md) | Both hosts ran all nine changes before journal mutation. The native program refused 564 of 579 test inputs as expected. Five refused transactions preserved both projections. | Host identity checks, serialization and native lease binding remain. Private integration only. |
-| [Managed lease transactions](../experiments/hia_store_owners/README.md) | Two hosts ran the native u8 test, the three crash windows, three six-process races and unfinished calls. Each passed 15 extra controls. | One private 256 KiB projection. Host ownership logic and test-only constructor selection remain. |
-| [Current Agent with an HIA journal](../experiments/hia_store_current/README.md) | Three ordinary Agent cases, eleven controls and sixteen fresh local Worker processes checked the v4 bundle, journal restart and interrupted calls. | Private Store constructor fixture. The Worker uses host transport framing. The v4 selector does not authorize a different database. Managed leases remain unsupported here. |
+| [Historical managed lease transactions](../experiments/hia_store_owners/README.md) | Two hosts ran the native u8 test, the three crash windows, three six-process races and unfinished calls. Each passed 15 extra controls. | That experiment used a private 256 KiB projection and constructor fixture. The later formal product selection above has its own source and controls. |
+| [Historical current-Agent journal fixture](../experiments/hia_store_current/README.md) | Three ordinary Agent cases, eleven controls and sixteen fresh local Worker processes checked the v4 bundle, journal restart and interrupted calls. | That private constructor fixture did not authorize a product database selection or managed leases. Its evidence is distinct from the later 5adee01 product gate. |
 | [Artifact publication, capture and Worker request admission](../experiments/hia_direct_artifacts/README.md) | Two hosts installed and repacked the same ten files. Both passed the nine original Store and Worker tests plus 265 refusals. | The compatibility host uses historical Python. The current Agent still defaults to SQLite. |
 | [Single-seed Store installation](../experiments/hia_direct_companions/README.md) | Two hosts built, installed and activated an eight-file Store release. Each passed 33 installed calls and reconstructed the package before and after testing. | Private native CLI. The typed Agent and public Worker remain separate. |
 | [HIA Store engine and modules](../experiments/hia_direct_store/README.md) | Both builds reproduced 25 units, all four modules and the 1,025,895-byte Store executable. The original suite passed 33 calls on one host. | The tests used three reference companions. The original SQLite default is unchanged. |
 | [Seed to service and v26 controller](../experiments/hia_direct_controller/README.md) | Two hosts rebuilt the service and a 20-file controller package. Each recovered the package using the installed tools and checked 681 stdio calls, 362 schema cases and seven service launches. | Trusted compiler seed, catalog and shell transport. The complete Worker and Store are separate. |
 | [Seed to installed release](../experiments/hia_seed_release/README.md) | Two Linux hosts rebuilt the compiler, Agent, direct service and all eight release members from one compiler seed and text. Flat and executable packages each contained 11,803,057 bytes. Each run verified three selections. | Private Linux x86-64 trial with shell transport and a trusted compiler seed. The controller is checked in the combined build above. |
 | [Cold replay before M0](evidence/hia-native-c3c4409/README.md) | The driver and independent audit now both reject a recorded 190.396 s replay. The child succeeded within its separate time limit. | This attempt is excluded from accepted installations. |
-| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Twenty-two 14-step installations through 550254a, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. |
+| [M3 installation and Agent reconstruction](../experiments/hia_m3_agent/README.md) | Twenty-three 14-step installations through 7877bdf, each followed by three compiler and Agent generations | Worker objects were inspected. Executable successors came from the selected compiler. Private stdio Agent and release tools; hosted product owners remain. |
 | [Managed process calls across two machines](../experiments/hia_managed_worker/README.md) | A macOS ARM64 client and Linux x86-64 M3 Worker completed 38 distinct jobs. The 7,496-byte object matched the SSH trial and both proof checks passed. | Existing process API. Dedicated cross-machine Rust MCP routing and controller restart remain unverified. |
 | [Rust MCP and OpenSSH on 439ec91](evidence/hia-mcp-439ec91/README.md) | Nine profiles with Runtime ea03612 passed 287 checks. The audit reconciled 512 distinct terminal jobs, 585 calls and 3,257 pairs of journal entries. It rejected 108 altered records. | Private OpenSSH sessions on one Linux host. Separate observations of the registered Worker cover a different implementation. |
 | [Rust MCP and OpenSSH](evidence/hia-mcp-9874cb6/README.md) | Nine profiles, 56 sessions, 287 checks and 512 distinct terminal jobs on 9874cb6 with Runtime ea03612 | One development host. Separate controller and Worker machines remain unverified. |
@@ -302,16 +322,19 @@ MCP outcomes remain separate recorded gates. Further work includes loaded-addres
 source maps, broader nominal/target domains, complete native service ownership
 and measured NDU net benefit. Historical evidence below retains its source pins.
 
-## Integrated source and remaining migration — 2026-12-22
+## Integrated source and remaining migration — 2026-12-28
 
-The current integration joins the complete module-compiler development with the
-v9 language and twelve-tool Runtime adapter. The published `cc9c4ec` Hepta /
-`529d2c1` Runtime pair has retained source, cold, installed-compiler, Worker and
-actual Rust MCP/SSH outcomes described below. The later `d0be133` source has
-separate local M3 native-Core construction and ordinary Worker outcomes. The
-next fifth selection adds private M3 JSON owners to that composition; its final
-source and joint qualification remain required. Whole-product HIA ownership
-remains an active migration.
+The integration joins the complete module-compiler development with the v9
+language and twelve-tool Runtime adapter. The current local
+[7877bdf observation](evidence/hia-native-7877bdf/README.md) retains fresh cold,
+M0-to-M3, installation/interruption/recovery, native Core and JSON controls,
+all three M3 Worker configurations and the separate native Agent reconstruction.
+The historical [439ec91 / ea03612 pair](evidence/hia-mcp-439ec91/README.md)
+already passed all nine declared Rust MCP/SSH profiles, including both M3
+Core compositions. Its sessions were on one host. Those results supersede the
+older fourth/fifth-profile pending statements below, but do not supply a new
+source pair or a separate-machine outcome. Whole-product HIA ownership remains
+an active migration.
 
 The current acceptance surface now exposes `hia-checked-release-v1` through
 ordinary discovery and objective artifacts. It requires Core admission, exact
@@ -321,7 +344,7 @@ loaded-byte observations. See [bounded checked release](HIA_CHECKED_RELEASE.md).
 The v2 qualification client separately exercises all twelve tools with explicit
 `hia-asm.v2` source, including rollback and the keyed slot snapshot.
 
-Source-contract recovery was published in
+An earlier source-contract recovery was published in
 [`10a5caa`](https://github.com/TrillionniumFoundation/Hepta/commit/10a5caa6190cdc7022d2d337bbb3ef03f2027004).
 Its independent local source-only cold run passed source admission but reached
 the unchanged 180-second deadline under CPython 3.13.5 before completing all
@@ -338,10 +361,10 @@ budget changed; this diagnostic does not establish a cold or MCP pass.
 | Layer | Implemented and observed | Remaining acceptance |
 | --- | --- | --- |
 | Core and direct backends | Typed assembly/Core, explicit effects and resource rules, direct x86-64 ELF emission, and separately declared ARM64 object profiles | Complete target-specific calling, resource, OS and device semantics |
-| Native compiler | Bounded classic/keyword compiler sources; complete modular backend owners; actual fresh M0→M3 and separate M3 installation at the retained `cc9c4ec` source; three development profiles passed their Worker and Rust MCP/SSH gates; the fourth M3 native-Core composition has separate local construction and Worker results at `d0be133` | Fresh qualification of the fifth private JSON/Core composition and the final source pair; broader compiler/target domains and retirement of host admission/custody duties |
+| Native compiler | Bounded classic/keyword compiler sources, complete modular backend owners, and fresh fourteen-step M0→M3/Core/JSON acceptance at 7877bdf; all three M3 Worker profiles and separate private Agent reconstruction passed | Broader compiler/target domains, remaining hosted construction/admission/custody owners, and qualification of each new source pair |
 | Explicit module workspace | Caller-supplied Typed modules; HIA graph/frontend/object/linker chain; complete Core admission and native-output publication bindings; complete-pipeline source objects through API, CLI and Agent selection | General complete-compiler workspace ingress, automatic partitioning and retirement of host admission/custody duties; the complete-pipeline source selector currently frames one closed primitive-v8 module |
 | Agent service | Current source catalog has twelve tools including coherent slot status; selected native journal, ledger, helper and byte-proof paths | Complete HIA request service, durable storage, transport and deployment ownership |
-| Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the published pair passed the default twelve-tool cycle and three explicit module-profile MCP/SSH scenarios, including their declared restart/replay checks | Fourth and fifth composition qualification against their exact paired Runtime; replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
+| Runtime | Rust adapter, native helper contracts, exact Hepta pairing, launch-unknown preservation and dynamic descriptor preparation; the historical 439ec91 / ea03612 pair passed nine MCP/SSH profiles including all five module profiles | A new exact paired cross-machine observation, selected native Worker acceptance, replacement of remaining Rust/Python owners and product-wide installation/restart/upgrade qualification |
 
 ### Service-owned execution scratch
 
@@ -354,9 +377,9 @@ resource limits, proof queries and loaded-byte checks. No public path selector i
 introduced. Exact-source cold, selected-proof and paired MCP outcomes remain
 separate acceptance gates for this source change.
 
-### Latest retained qualification pair
+### Historical initial qualification pair
 
-The published pair is Hepta
+The earlier published pair was Hepta
 [`cc9c4ec0951037cf42123b6fa5330b38af5534c4`](https://github.com/TrillionniumFoundation/Hepta/commit/cc9c4ec0951037cf42123b6fa5330b38af5534c4)
 and Runtime
 [`529d2c1d53226b6670feed6e841ea777924a68cb`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/529d2c1d53226b6670feed6e841ea777924a68cb).
@@ -404,10 +427,12 @@ complete-compiler object case. Its local index is
 `2835aa65d06435519cc9ed4d9fe788c05dfa3d1c465624c5a336a66cada88f08`.
 Those are separate local outcomes, not a fourth-profile Rust MCP pass.
 
-This candidate adds the fifth private JSON/Core selection. Its new source
-requires fresh construction, failure/recovery, ordinary Worker and joint MCP
-outcomes. It inherits neither prior native/MCP successes nor product-wide HIA
-ownership, deployment, upgrade or rollback qualification.
+At that historical point the fifth private JSON/Core selection still needed
+its own construction, failure/recovery, Worker and joint MCP observations.
+Subsequent retained results include the nine-profile 439ec91 / ea03612 pair and
+the current 7877bdf local fourteen-step chain. These are distinct observations,
+with exact source and environment boundaries; none establishes product-wide
+HIA ownership, deployment, upgrade or rollback qualification.
 
 ### Integrated histories
 
@@ -529,8 +554,8 @@ The ordinary worker implements five explicit
 | `module-built-classic-v9-object-development-v1` | Four HIA owners construct the complete current compiler from the current M0 installation. |
 | `module-built-classic-v9-native-core-object-development-v1` | The same compiler installation is paired with the HIA whole primitive-Core admission owner. |
 | `module-built-classic-v9-generational-object-development-v1` | The installed M3 compiler comes from the original current-source M0→M3 generation chain and a separate atomic installation. |
-| `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Local construction and Worker results are retained at `d0be133`; a changed source and joint MCP pair need their own qualification. |
-| `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two new actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Construction, private five-stage raw-artifact intake and selection are implemented; final-source native and MCP qualification are pending. |
+| `module-built-classic-v9-generational-native-core-object-development-v1` | The selected actual M3 compiler constructs a new whole primitive-Core admission image; a separate outer manifest binds this call and the original M3 lineage. Fresh local construction, controls and Worker acceptance passed at 7877bdf; historical same-host MCP acceptance is retained for 439ec91 / ea03612. |
+| `module-built-classic-v9-generational-native-json-core-object-development-v1` | Two actual M3 compilations construct private JSON decoder/canonicalizer owners over the original M3 Core composition. Fresh construction, interruption/recovery, five-stage raw-artifact controls and Worker acceptance passed at 7877bdf; historical same-host MCP acceptance is retained for 439ec91 / ea03612. |
 
 The [M3 installation](../experiments/hia_compiler_modules_v9_generations/README.md)
 binds its original baseline, all 19 generation records and 175 native calls,
@@ -550,9 +575,10 @@ full output/workspace and guards, owned-process completion and atomic
 publication. A controlled interruption and fresh recovery have independent
 outcomes. Its manifest binds the actual M3 compiler image and the original
 nine-field file custody; the original three selections are not upgraded
-implicitly. The fresh composition then requires native admission controls,
-ordinary Worker and Rust MCP/SSH evidence for its exact final source pair.
-The earlier three-profile qualification does not supply these new results.
+implicitly. Each fresh composition requires native admission controls,
+ordinary Worker and Rust MCP/SSH evidence for its exact source pair. The
+7877bdf local record supplies the first two; the earlier cc9c4ec three-profile
+qualification remains historical and does not supply a new composition result.
 
 The fifth [private JSON/Core composition](HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md)
 binds the original M3 Core installation and two new actual M3-built JSON images.
@@ -617,7 +643,15 @@ ownership remain open.
 Ordinary `native` emission is a Python-hosted direct encoder. Explicit
 `selfhost` and selected native helpers execute HIA implementations in their
 published domains. Python generators, source admission/custody, process control,
-SQLite-backed state and Runtime transport still own material product behavior.
+default SQLite state and Runtime transport still own material product behavior.
+The explicit native Store composition on 5adee01 removes SQLite from its admitted
+journal path, while Python still frames native calls and validates its managed
+projection; it does not remove all hosted state owners.
+The [7877bdf ownership inventory](HIA_TOOLCHAIN_OWNERSHIP_7877BDF.md) names
+their concrete entry points, available HIA replacements, current selection
+boundaries and the original consumer gates needed to retire each owner. It
+distinguishes product runtime/build dependencies from independent acceptance
+oracles and the trusted initial cold seed.
 
 Runtime's frozen compact native route registered 39 of its original 136 declared
 handlers. These are historical snapshot counts, not a denominator for today's
@@ -636,12 +670,12 @@ mobile application lifecycle, Windows and GPU/NPU execution are separate work.
 
 ## Completion gates
 
-1. Check the live language projections and complete support identity against each
-   final source tree. Qualify the new private M3 JSON/Core composition from a fresh M0
-   in that exact source root, retaining the actual generation, installation,
-   controlled-interruption and recovery records. Repeat cold and selected-proof
-   gates for the combined source; earlier successful source identities remain
-   separate observations.
+1. Preserve the completed 7877bdf local M3/Core/JSON and private Agent records.
+   For each changed final source tree, check the live language projections and
+   complete support identity, then qualify its exact cold, generation,
+   installation, controlled-interruption/recovery and selected consumer paths.
+   Earlier source identities remain separate observations; equal commit trees
+   do not justify rewriting the original receipt's HEAD.
 2. Qualify all selected ordinary Worker and Rust MCP/SSH paths for the next exact
    Hepta/Runtime pair, preserving the published pair's completed outcomes. Then
    extend general complete-compiler workspace ingress. Preserve the finite Typed

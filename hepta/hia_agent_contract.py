@@ -298,6 +298,10 @@ def installation_manifest():
         # full fresh source/original check after encoding. No result is cached.
         pipeline.check_identity_preparation()
         producer = pipeline
+    from .hia_agent_store_selection import selected_native_store
+    native_store = selected_native_store()
+    if native_store is not None:
+        entries['selection/native-store-v1'] = sha256(wire(native_store.identity())).hexdigest()
     worker_sha256 = sha256(wire(entries)).hexdigest()
     from .hia_scalar_call_execution_scope import selected_scalar_call_execution, backend_identity
     scalar_execution = selected_scalar_call_execution()

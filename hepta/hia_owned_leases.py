@@ -1,7 +1,9 @@
 """Durable owner binding for HIA slot leases on the service's original journal.
 
 Owner names are administrator-bound session identities, not authentication.
-Every acquisition and its owner record commit in the same SQLite transaction.
+Every acquisition and its owner record commit in the same journal transaction.
+The default journal is SQLite; the explicitly selected native Store retains
+the same atomic boundary in its HIA journal and bounded owner projection.
 Native invocation intent commits before execution. An unfinished invocation is
 UNKNOWN: this module neither replays it nor releases its retained generation.
 All calls for a managed lease must use this API; the public legacy service

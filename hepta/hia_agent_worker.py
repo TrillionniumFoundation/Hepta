@@ -26,6 +26,8 @@ def main(argv=None):
     parser.add_argument("--expected-worker-sha256")
     parser.add_argument("--expected-backend-sha256")
     parser.add_argument("--expected-catalog-sha256")
+    parser.add_argument("--native-store-manifest")
+    parser.add_argument("--native-store-manifest-sha256")
     parser.add_argument("--native-helpers-manifest")
     parser.add_argument("--expected-native-helpers-sha256")
     parser.add_argument("--selfhost-compiler-manifest")
@@ -111,6 +113,19 @@ def main(argv=None):
             args.complete_pipeline_source_manifest, args.complete_pipeline_source_manifest_sha256,
             args.complete_pipeline_source_cold_report, args.complete_pipeline_source_cold_report_sha256)
         encoding = (args.scalar_call_encoding_manifest, args.scalar_call_encoding_manifest_sha256)
+        store_fields = (args.native_store_manifest, args.native_store_manifest_sha256)
+        if any(value is not None for value in store_fields):
+            if not all(type(value) is str and value for value in store_fields):
+                raise ValueError("native Store selection requires both administrator manifest pins")
+            store_exclusions = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_module_profile, args.selfhost_delivery_profile,
+                args.selfhost_execution_profile, args.scalar_call_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + pipeline_fields + encoding
+            if any(value is not None for value in store_exclusions):
+                raise ValueError("native Store v1 selection is exclusive with other producer and helper profiles")
         if any(value is not None for value in encoding):
             if args.scalar_call_execution_profile is None or not all(encoding):
                 raise ValueError("checked encoding requires scalar-call execution and both encoding manifest fields")
@@ -269,15 +284,29 @@ def main(argv=None):
 
 
 def _run(parser, args):
+    from .hia_agent_store_selection import native_store_scope
+    with native_store_scope(getattr(args, 'native_store_manifest', None),
+                            getattr(args, 'native_store_manifest_sha256', None)):
+        return _run_with_store(parser, args)
+
+
+def _run_with_store(parser, args):
     selected = os.environ.get('HEPTA_HIA_WORKER_REPORT_MANIFEST')
     if selected:
         identities = installation_manifest()
         from .hia_worker_report_native import installed_worker_report
         return installed_worker_report(selected).run(args, parser, identities, sys.modules[__name__])
-    return _reference_run(parser, args)
+    return _reference_run_with_store(parser, args)
 
 
 def _reference_run(parser, args):
+    from .hia_agent_store_selection import native_store_scope
+    with native_store_scope(getattr(args, 'native_store_manifest', None),
+                            getattr(args, 'native_store_manifest_sha256', None)):
+        return _reference_run_with_store(parser, args)
+
+
+def _reference_run_with_store(parser, args):
     identities = installation_manifest()
     if args.installation_manifest:
         if args.request_json_stdin:

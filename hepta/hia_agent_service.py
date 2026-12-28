@@ -261,6 +261,9 @@ class HIAAgentService:
                     and all(char.isalnum() or char in "_.:/-" for char in value)):
                 reject("E_HIA_OBSERVATION_KEY", "observation_key must be a complete ASCII identifier of 1-192 characters")
         binding = {"tool": tool, "arguments": arguments}
+        native_store = getattr(self.store, 'native_store_selection', None)
+        if native_store is not None:
+            binding['native_store_selection'] = native_store.identity()
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
         elif self.complete_pipeline_source is not None:
@@ -276,6 +279,14 @@ class HIAAgentService:
         return binding
 
     def _check_journal_replay_identity(self):
+        from .hia_agent_store_selection import selected_native_store
+        native_store = getattr(self.store, 'native_store_selection', None)
+        if native_store is not selected_native_store():
+            reject('E_HIA_IMPLEMENTATION_STALE', 'native Store selection changed before retained replay')
+        if native_store is not None:
+            native_store.check()
+            if installation_manifest() != self.identities:
+                reject('E_HIA_IMPLEMENTATION_STALE', 'installed native Store worker identity changed')
         from .hia_native_helpers import native_helpers_identity
         if native_helpers_identity().get("native_helpers_sha256") != self.identities.get("native_helpers_sha256"):
             reject("E_HIA_IMPLEMENTATION_STALE", "native helper bundle differs before retained replay")
@@ -307,6 +318,12 @@ class HIAAgentService:
         self._slot_result = selected_slot_result()
         candidate_budget_image = selected_candidate_budget()
         slot_ledger_image = selected_slot_ledger()
+        from .hia_agent_store_selection import selected_native_store
+        if selected_native_store() is not None and any(owner is not None for owner in (
+                self.producer, self.scalar_call_execution, self.hosted_scalar,
+                self.typed_workspace, self.complete_pipeline_source,
+                candidate_budget_image, slot_ledger_image, self._slot_result)):
+            reject('E_HIA_STORE_PROFILE', 'native Store requires its separately admitted default producer and state owners')
         self.catalog, self.catalog_sha256 = catalog()
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
         self.identities = installation_manifest()
@@ -900,6 +917,7 @@ class HIAAgentService:
             cold_start += ["read checked_release and use checked_release_objective as hia_context.objective for the bounded release gate; its context manifest records acceptance_profile",
                 "retain separate Core admission, exact baseline equivalence (including reflexivity), and exact native refinement receipts; a machine-plan preservation receipt cannot replace native refinement in this profile"]
         selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
+        native_store = getattr(self.store, 'native_store_selection', None)
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
@@ -911,6 +929,13 @@ class HIAAgentService:
                     or selfhost_delivery_only)),
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
+            **({'storage': {**native_store.identity(),
+                            'durable_engine_owner': 'HIA',
+                            'hosted_transport_and_managed_projection': True,
+                            'managed_projection_byte_limit': 262144,
+                            'read_transactions': 'serialized read-only snapshots',
+                            'sqlite_migration_supported': False}}
+               if native_store is not None else {}),
             "cold_start_learning_or_net_benefit_proved": False,
             "consumer_api": ("unexecuted complete-pipeline object and original receipt only; no execution or installation" if self.complete_pipeline_source is not None
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None

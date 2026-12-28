@@ -28,6 +28,15 @@ The cold measurements use the original 180 second wall limit.
 | [e1c140d](e1c140d.json) | 97.07 | [14 steps](../../docs/evidence/hia-native-e1c140d/m3.json) |
 | [bb85818](bb85818.json) | 93.41 | [14 steps](../../docs/evidence/hia-native-bb85818/m3.json) |
 | [550254a](550254a.json) | 69.63 | [14 steps](../../docs/evidence/hia-native-550254a/m3.json) |
+| [7877bdf](7877bdf.json) | 69.83 | [14 steps](../../docs/evidence/hia-native-7877bdf/m3.json) |
+
+The 7877bdf observation used original commit
+`7877bdf2e758e5f7568c845be7b977965db043d5`. The published repair
+`f1c8a3b5039e19fa4daadcca2c67a5fb19e4ad56` has the identical
+`1b14cee0b0f2adad12a5f58c7d935f5ea7b3a085` tree with different commit
+metadata. Its observations remain labeled with the actual tested commit;
+the [source and receipt index](../../docs/evidence/hia-native-7877bdf/README.md)
+retains the original bundle digest and gate boundaries.
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
