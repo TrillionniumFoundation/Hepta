@@ -55,31 +55,37 @@ def borrowed_rows():
 
 
 def borrowed_case(rows):
-    declarations = []
-    for index, row in enumerate(rows):
-        for name, values in [('command', row['command']), ('initial', row['initial']),
-                             ('target', row['target_after']), ('result', row['result_after'])]:
-            declarations.append('static const hepta_u8 ' + name + str(index) + '[] = ' + _bytes(values) + ';')
+    # Keep the complete independent oracle as data. Expanding every check into
+    # one large function makes the reference C compiler optimize 240 copies of
+    # the same buffer checks before the native HIA program can be exercised.
+    cases = ['  {' + str(row['size']) + ', ' + ', '.join(_bytes(row[key]) for key in
+             ('command', 'initial', 'target_after', 'result_after')) + '},' for row in rows]
     lines = [runtime_prefix('multi'), ADAPTER, OBSERVER,
         'extern hepta_u64 f0(const hepta_u8 *, hepta_size, hepta_u8 *, hepta_size, hepta_u8 *, hepta_size);',
-        *declarations, 'static int smoke(void) {',
-        '  if (!memory_primitives_ok()) return 39;',
-        '  hepta_u8 source[19], target[66], result[10];']
-    for index, row in enumerate(rows):
-        n = str(index)
-        lines += ['  memset(source, 0x5a, sizeof(source));',
-            '  memcpy(source + 1, command' + n + ', 17);',
-            '  memset(target, 0xa5, sizeof(target));',
-            '  memcpy(target + 1, initial' + n + ', 64);',
-            '  memset(result, 0xc3, sizeof(result));',
-            '  if (f0(source + 1, 17, target + 1, ' + str(row['size']) + ', result + 1, 8) != 8) return 50;',
-            '  for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != command' + n + '[i]) return 51;',
-            '  for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != target' + n + '[i]) return 52;',
-            '  for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != result' + n + '[i]) return 53;',
-            '  if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5',
-            '      || result[0] != 0xc3 || result[9] != 0xc3) return 54;',
-            '  trace_case(' + n + ', 8);']
-    lines += ['  write_counters();',
+        'struct word_case {',
+        '  hepta_size size;',
+        '  hepta_u8 command[17], initial[64], target[64], result[8];',
+        '};', 'static const struct word_case cases[] = {',
+        *(cases or ['  {0, {0}, {0}, {0}, {0}},']), '};',
+        '__attribute__((noinline)) static int probe_case(hepta_size n) {',
+        '  const struct word_case *row = &cases[n];',
+        '  hepta_u8 source[19], target[66], result[10];',
+        '  memset(source, 0x5a, sizeof(source));',
+        '  memcpy(source + 1, row->command, 17);',
+        '  memset(target, 0xa5, sizeof(target));',
+        '  memcpy(target + 1, row->initial, 64);',
+        '  memset(result, 0xc3, sizeof(result));',
+        '  if (f0(source + 1, 17, target + 1, row->size, result + 1, 8) != 8) return 50;',
+        '  for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != row->command[i]) return 51;',
+        '  for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != row->target[i]) return 52;',
+        '  for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != row->result[i]) return 53;',
+        '  if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5',
+        '      || result[0] != 0xc3 || result[9] != 0xc3) return 54;',
+        '  trace_case(n, 8);', '  return 0;', '}',
+        'static int smoke(void) {', '  if (!memory_primitives_ok()) return 39;',
+        '  for (hepta_size n = 0; n < ' + str(len(rows)) + '; ++n) {',
+        '    int status = probe_case(n);', '    if (status) return status;', '  }',
+        '  write_counters();',
         '  return successful_allocations || releases || outstanding || denied_allocations ? 55 : 0;',
         '}', '__attribute__((noreturn)) void _start(void) { hepta_exit((hepta_u32)smoke()); }']
     expected_lines = ['HIA_DIRECT_AARCH64 case ' + str(i) + ' 8' for i in range(len(rows))]
