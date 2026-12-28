@@ -48,6 +48,12 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 [专用编码器命令](https://github.com/TrillionniumFoundation/Hepta/commit/83d22844fffdc0e9b6ce58c4301088f15716b1e1)已接到 `tools.hia_core_reference`。`build-pair8` 从 Core 构建目标文件和共享库，`recheck-pair8` 复核提交的两种实际产物。范围限于匹配的 8 位选择函数，并保留宿主与 GNU 链接器依赖。该版本通过 [159.927 秒的全新冷启动](../experiments/hia_pair_select8/generation_replay/cold-pair.json)，[两轮各 27 个 Worker 进程](../experiments/hia_pair_select8/return_positions/worker-pair.json)结果一致。这些测试不足以批准线上发布。
 
+### 新源码的实际安装和公开编译器入口
+
+[93bea8c](../experiments/hia_worker_chain_replay/worker_93bea8c/README.md) 完成从 M0 到安装版 M3、原生 Core 和 JSON 的组合。三次中断后恢复，核对 534 份文件。重放两次产生相同报告。测试时将 Git 的工作树检查限定为单线程，保留原有的源文件和工作树一致性检查。此前一次因子线程资源上限在 lstat 处失败。
+
+[db96470](../experiments/hia_pair_select8/generation_replay/cold-cli.json) 的 CLI 新增显式引导入口 `emit-public-f0` 与 `recheck-public-f0`。五次独立冷资格见[清单](../experiments/hia_pair_select8/generation_replay/README.md)。本版固定点复验 118.709 秒，正式入口、源码清单和自举相关的 52 个测试在 CPython 3.14.4 下通过，标准错误输出 SHA-256 为 `77d70ac8f7361b953675153017f6cf44087bdfe326acb8a9c04038e834af4812`。本地 3.12 环境通过 51 项，余下一项在修改前同样未通过。安装和冷资格分别绑定各自提交。
+
 ## 3. Agent 从哪里进入
 
 保留 hepta-runtime 作为工具接入层。Agent 应在生成机器字节前就能查询语义与上下文，并在发射后读取真实产物。按以下步骤执行。
@@ -104,6 +110,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 [实测基线](../experiments/hia_token_corpus/README.md)固定 8476a26 全部 411 个 HIA 源文件。四种实现逐文件结果一致。409 份可计时文件共 50,108,838 字节，计 16,664,569 个 token。另两份 v2 输入在自举词法阶段拒绝了 `block …(*)`，已单独留档。6 个新进程各跑 6 种顺序。36 组中，原 HIA 的耗时全部更长。配对比值中位数是 Rust 的 12.47 倍、G++ 的 16.71 倍。局部的三字节返回指令不能预示解析工作负载的性能。比较只覆盖计数，没有包含语义检查或完整编译。
 
 [上下文优化复验](../experiments/hia_token_optimized/README.md)把原实现、两份 HIA 改写及显式机器计划放在同一二进制内比较。重新实测原实现 1,050.55 毫秒，最佳 HIA 候选 242.50 毫秒，配对提速 4.36 倍。其配对耗时仍为 Rust 的 2.81 倍、G++ 的 3.64 倍。另做了 86,374 个控制输入与 6 个 ABI 边界，23 个局部 Core 块共 171 项公式检查。这些结果适用于固定的原始词法规则与同一组输入，没有整程序等价或独立语料的保证。
+
+[第三轮实验](../experiments/hia_token_followup/README.md)加入新的算术程序和 JSON 字节，分别测量 HIA 源码与寄存器分配的贡献。相对上一轮字循环，三类输入上分别提速 1.075、2.405 和 1.496 倍。仅调整寄存器的收益在 0.4% 至 1.9% 之间。新版本在原仓语料上的耗时仍是 Rust 的 2.710 倍、G++ 的 3.637 倍。在新算术输入上最接近 Rust，耗时比为 1.032。29 个局部块的 224 项条件完成复核，不能推及整个词法器。
 
 ## 6. 跨平台与局域网
 
