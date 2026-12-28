@@ -6,6 +6,18 @@ The seven product files in `products.sha256` produce
 files. Check the paths from the repository root. If integrating with
 another source tree, regenerate the support contract and rerun admission.
 
+## Integrated checkout
+
+A subsequent clean checkout of 630afeb50d97f85d5008cf8fcce3ba6626a6519b
+passed the selected [54-role matrix](630afeb/matrix.json) and [170 distinct tests](630afeb/tests.json).
+Its cold run took 177.34 seconds against the unchanged 180-second limit.
+The [shared and dedicated encoder comparison](630afeb/encoder.json)
+again observed the same 79 tests and 93,605 native operations per run.
+The controls, consumer results and 383 direct boundary checks reproduced
+the earlier files byte for byte. Run
+`python3 -IB experiments/hia_native_candidates/630afeb/check.py`
+from the repository root to verify the integrated projection.
+
 ## Selection
 
 The shared `tools/build_hia_json_preflight.py` function and CLI accept
