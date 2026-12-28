@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -25,7 +26,10 @@ from hepta.hia_program import HIAProgramRejected, execute_program, verify_progra
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
-from tools.qualify_hia_android_arm64_scalar import elf_function, require_shell_v2_feature, validate_android_observer
+from tools.qualify_hia_android_arm64_scalar import (
+    REQUIRED_SOURCE, complete_source_snapshot, elf_function,
+    require_shell_v2_feature, validate_android_observer,
+)
 from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
 
 
@@ -55,6 +59,63 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="android-scalar-source-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+
+    def source_snapshot_fixture(self, *, executable=False):
+        # Git supplies the independent tree identity; no ADB or device is used.
+        for name in (*REQUIRED_SOURCE, "nested/run.sh"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(("source fixture: " + name + "\n").encode())
+            path.chmod(0o755 if executable and name == "nested/run.sh" else 0o644)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "-c", "core.filemode=true", "add", "."], check=True)
+        tree = subprocess.check_output(["git", "-C", str(self.root), "write-tree"], text=True).strip()
+        manifest = {name: sha256((self.root / name).read_bytes()).hexdigest()
+                    for name in (*REQUIRED_SOURCE, "nested/run.sh")}
+        return manifest, tree
+
+    def test_complete_source_tree_preserves_both_ordinary_git_modes(self):
+        manifest, tree = self.source_snapshot_fixture(executable=True)
+        snapshot = complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+        self.assertEqual(snapshot["git_tree"], tree)
+        self.assertEqual(snapshot["files"], manifest)
+        self.assertEqual(snapshot["executable_files"], ["nested/run.sh"])
+        (self.root / "nested/run.sh").chmod(0o744)
+        self.assertEqual(complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10), snapshot)
+        (self.root / "nested/run.sh").chmod(0o755)
+        for name, original, altered in (("nested/run.sh", 0o755, 0o644),
+                                       (REQUIRED_SOURCE[0], 0o644, 0o755)):
+            path = self.root / name
+            path.chmod(altered)
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Git tree differs"):
+                complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+            path.chmod(original)
+
+    def test_complete_source_tree_keeps_bytes_inventory_and_symlink_refusals(self):
+        manifest, tree = self.source_snapshot_fixture()
+        snapshot = complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+        self.assertEqual(snapshot["executable_files"], [])
+        for mode in (0o654, 0o645):
+            (self.root / "nested/run.sh").chmod(mode)
+            self.assertEqual(complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10), snapshot)
+        (self.root / "nested/run.sh").chmod(0o644)
+        source = self.root / REQUIRED_SOURCE[0]
+        original = source.read_bytes()
+        source.write_bytes(original + b"changed")
+        with self.assertRaisesRegex(ValueError, "source hash differs"):
+            complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+        source.write_bytes(original)
+        extra = self.root / "untracked.txt"
+        extra.write_bytes(b"untracked")
+        with self.assertRaisesRegex(ValueError, "exact complete source file inventory"):
+            complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+        extra.unlink()
+        source.unlink()
+        with self.assertRaisesRegex(ValueError, "exact complete source file inventory"):
+            complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
+        source.symlink_to(self.root / "nested/run.sh")
+        with self.assertRaisesRegex(ValueError, "ordinary source members only"):
+            complete_source_snapshot(self.root, manifest, tree, time.monotonic() + 10)
 
     def test_public_discovery_builds_actual_android_elf_without_host_tools(self):
         entries = {row["backend"]: row for row in route_inventory()["backends"]}
