@@ -173,7 +173,9 @@ def add_package_commands(actions):
         help="Reprove every subject of an externally pinned package without executing it")
     review.add_argument("input", type=Path, help="Pair8 package")
     review.add_argument("--expected-sha256", required=True, help="Independently trusted package SHA-256")
+    from .hia_pair8_release import add_arguments
     for parser in (pack, review):
+        add_arguments(parser)
         parser.add_argument("--timeout-ms", type=int, default=15000, help="Final ELF proof budget (100..60000)")
 
 
@@ -211,7 +213,10 @@ def package_command(args):
     _exclusive()
     from .hia_program_selfhost import _read
     from .hia_routes import admit_route
+    from .hia_pair8_release import guard, selected
+    require_worker = selected(args)
     retained = []
+    check_evidence = None
 
     def capture(path, limit):
         observed = _read(path, limit)
@@ -220,12 +225,16 @@ def package_command(args):
 
     def unchanged():
         _exclusive()
+        if check_evidence is not None:
+            check_evidence()
         for original in retained:
             _require(_read(original.path, len(original.raw)) == original, "original input changed")
 
     if args.hia_action == "recheck-pair8-package":
-        result = recheck_pair8_package(capture(args.input, LIMIT),
-            expected_sha256=args.expected_sha256, timeout_ms=args.timeout_ms)
+        payload = capture(args.input, LIMIT)
+        result = recheck_pair8_package(payload, expected_sha256=args.expected_sha256, timeout_ms=args.timeout_ms)
+        if require_worker:
+            result["worker_release_evidence"], check_evidence = guard(args, payload, result, capture)
         unchanged()
         return result
     _require(args.hia_action == "package-pair8", "unknown package action")
@@ -243,5 +252,7 @@ def package_command(args):
         obj = _unhex(native.get("object_bytes_hex") if type(native) is dict else None, 65536)
     image = capture(args.image, 65536)
     payload, receipt = package_pair8(base, candidate, obj, image, timeout_ms=args.timeout_ms)
+    if require_worker:
+        receipt["worker_release_evidence"], check_evidence = guard(args, payload, receipt, capture)
     receipt["publication"] = _publish(payload, output, unchanged)
     return receipt

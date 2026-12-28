@@ -46,3 +46,31 @@ The caller must require exit 0 and a complete `hepta.hia.worker.pair8-review-rep
 The Worker source digest changes with these Python modules and the regenerated support manifest. Existing pinned installations keep their original source pair. This operation remains an explicit operator process. It is outside the ordinary Worker tool envelope and adds no Rust MCP tool. A process owner must retain original process identity, cancellation and replay evidence separately.
 
 Run `python -B -m unittest tests.test_hia_pair8_worker` from the checkout. The tests launch ordinary and selected Worker subprocesses, upload two distinct valid packages, and exercise refusal and stale-evidence paths.
+
+## Require the original Core proof and Worker review for static publication
+
+Use this optional check on the host retaining the ordinary Worker state. It runs inside the existing `package-pair8` and `recheck-pair8-package` commands. It changes neither the portable package bytes nor the ordinary Worker tool catalog. An unselected invocation keeps the original static checks and returns no `worker_release_evidence`.
+
+1. Under one live context, obtain both canonical Core artifacts from `hia_candidate`. Call `hia_verify` with that exact base and candidate, subject `{"kind":"core"}`, and both `core_admission` and `behavior_equivalence`. Retain its request key and the SHA-256 of `result.verification_receipt` from the original terminal. Both checks must be proved.
+2. Use the issued bytes read through `hia_read` and the corresponding ET_REL and ET_DYN files to prepare a private draft with ordinary `package-pair8`. Upload and review the draft as described above. Require a successful process exit. Save the exact request and stdout bytes including the final newlines. Independently retain the stdout digest at the original process owner. A hash read from a replacement report provides no provenance.
+3. Before the original context expires, publish to a **new** destination. Use absolute paths for the stores and the artifact root used by the package upload. Omit only `--core-state-root` when both operations use the same store.
+
+```sh
+set -- --worker-state-root "$PACKAGE_STATE" --worker-artifact-root "$PACKAGE_INPUTS" \
+  --core-state-root "$CORE_STATE" --worker-verification-key "$VERIFY_KEY" \
+  --expected-core-receipt-sha256 "$CORE_RECEIPT_SHA" \
+  --worker-review-request "$REVIEW_REQUEST" --worker-review-report "$REVIEW_STDOUT" \
+  --expected-worker-review-sha256 "$REVIEW_STDOUT_SHA"
+
+python -B -E -s -m hepta --bootstrap package-pair8 "$BASE_CORE" \
+  --candidate "$CANDIDATE_CORE" --route standalone-hia \
+  --object "$OBJECT" --image "$IMAGE" --output "$NEW_PACKAGE" "$@" &&
+python -B -E -s -m hepta --bootstrap recheck-pair8-package "$NEW_PACKAGE" \
+  --expected-sha256 "$PACKAGE_SHA" "$@"
+```
+
+The command consumes the retained `hia_verify` response through the ordinary verification replay path. It compares both Core artifacts, proof scope, checker, solver, policy and the complete original Core queries to the freshly proved package. It reopens the exact completed upload, repeats Worker verification and compares the whole typed report with the pinned stdout. Partial or duplicate Worker selections fail. Missing records, an expired context, mismatched subjects or a changed installation stop publication. The original stores are opened read-only. Disposable state supplies the current profile identities. The retained proof, checked-release description, package, journals and inputs are read again around publication. If a final check fails, the command withdraws only its own output link.
+
+A successful `worker_release_evidence` binds the ordinary Worker's original `checked_release` description and records `checked_release_available=false`. Core equivalence here covers the supplied pair. The evaluation baseline still needs binding to the actual run. The evidence lists the remaining obligations from the existing profile, including independent native build refinement, before and after load observations, adoption and future calls. Nothing in this selection executes the supplied image, promotes the package to a native build receipt, grants deployment authority or changes a slot. A separate process owner remains responsible for the original terminal and transport identity. These live-store checks do not establish origin against a hostile owner of the installation and stores.
+
+Run `python -B -m unittest tests.test_hia_pair8_release` for the two-store workflow and refusal controls.
