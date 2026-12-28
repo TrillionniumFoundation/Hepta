@@ -1,0 +1,16 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  mask:u8 = const() {"value":80}
+  flip:u8 = bit.xor(x,mask)
+  choose:bool = compare.lt(x,flip)
+  branch choose take(x,flip,choose) skip(flip,x,choose)
+block take(small:u8,big:u8,left:bool)
+  jump yield(small,big,left)
+block skip(lo:u8,hi:u8,right:bool)
+  jump yield(lo,hi,right)
+block yield(smaller:u8,larger:u8,first:bool)
+  doubled:u8 = int.add.wrap(smaller,smaller)
+  result:u8 = select(first,doubled,larger)
+  ret(result)
+end

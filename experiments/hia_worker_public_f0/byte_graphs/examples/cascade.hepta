@@ -1,0 +1,25 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  y:u8 = call(x) {"function":"prep"}
+  ret(y)
+end
+fn prep(a:u8) -> (u8) effects() entry(start)
+block start(*)
+  k:u8 = const() {"value":130}
+  b:u8 = bit.xor(a,k)
+  z:u8 = call(b) {"function":"mult"}
+  ret(z)
+end
+fn mult(c:u8) -> (u8) effects() entry(start)
+block start(*)
+  d:u8 = int.mul.wrap(c,c)
+  y:u8 = call(d) {"function":"bias"}
+  ret(y)
+end
+fn bias(z:u8) -> (u8) effects() entry(start)
+block start(*)
+  k:u8 = const() {"value":11}
+  r:u8 = int.add.wrap(z,k)
+  ret(r)
+end

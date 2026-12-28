@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  y:u8 = call(x) {"function":"twice"}
+  z:u8 = call(y) {"function":"twice"}
+  k:u8 = const() {"value":45}
+  result:u8 = call(z,x,k) {"function":"combine"}
+  ret(result)
+end
+fn twice(a:u8) -> (u8) effects() entry(start)
+block start(*)
+  b:u8 = int.add.wrap(a,a)
+  ret(b)
+end
+fn combine(a:u8,b:u8,c:u8) -> (u8) effects() entry(start)
+block start(*)
+  mask:u8 = bit.xor(a,b)
+  result:u8 = bit.or(mask,c)
+  ret(result)
+end

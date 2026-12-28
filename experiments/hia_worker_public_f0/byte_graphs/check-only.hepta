@@ -1,0 +1,16 @@
+hia-asm.v2 hepta.hia.program.v9 byte_map
+fn transform(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  square:u8 = call(x) {"function":"square"}
+  choose:bool = compare.gt(square,x)
+  branch choose take(square) other(x)
+block take(a:u8)
+  ret(a)
+block other(b:u8)
+  ret(b)
+end
+fn square(v:u8) -> (u8) effects() entry(start)
+block start(*)
+  p:u8 = int.mul.wrap(v,v)
+  ret(p)
+end
