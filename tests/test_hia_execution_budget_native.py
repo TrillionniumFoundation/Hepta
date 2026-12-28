@@ -509,6 +509,102 @@ class ExecutionBudgetNativeTests(unittest.TestCase):
             finally:
                 release.set(); store.close()
 
+    def test_closed_handles_fail_before_start_on_owner_and_other_threads(self):
+        from hepta.hia_agent_store import AgentStore
+        for dedicated in (False, True):
+            for threaded in (False, True):
+                with self.subTest(dedicated=dedicated, threaded=threaded), self.selected(), \
+                        tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(1) as pool:
+                    store = AgentStore(directory)
+                    try:
+                        budget = store.execution_budgets
+                        budget.create(CONTEXT.decode())
+                        connection = budget.db if dedicated else store.db
+                        connection.close()
+                        with patch.object(budget, '_execute', wraps=budget._execute) as effects:
+                            with self.assertRaises(sqlite3.ProgrammingError):
+                                if threaded:
+                                    pool.submit(budget.claim, CONTEXT.decode(), OWNER.decode(), 1000, 0).result(timeout=5)
+                                else:
+                                    budget.claim(CONTEXT.decode(), OWNER.decode(), 1000, 0)
+                            effects.assert_not_called()
+                        with sqlite3.connect(store.database) as observer:
+                            self.assertEqual(observer.execute('SELECT owner FROM execution_budgets').fetchall(), [(None,)])
+                    finally:
+                        store.close()
+
+    def test_close_before_commit_leaves_no_owner_on_either_connection(self):
+        from hepta.hia_agent_store import AgentStore
+        for dedicated in (False, True):
+            for concurrent in (False, True):
+                with self.subTest(dedicated=dedicated, concurrent=concurrent), self.selected(), \
+                        tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(1) as pool:
+                    store = AgentStore(directory)
+                    try:
+                        budget = store.execution_budgets
+                        budget.create(CONTEXT.decode())
+                        execute = budget._execute
+                        connection = budget.db if dedicated else store.db
+                        closed = []
+                        statements = []
+
+                        def interrupt(sql, parameters=()):
+                            statements.append(sql)
+                            cursor = execute(sql, parameters)
+                            if sql.startswith('UPDATE main.execution_budgets SET owner=?'):
+                                if concurrent:
+                                    pool.submit(connection.close).result(timeout=5)
+                                else:
+                                    connection.close()
+                                closed.append(True)
+                            return cursor
+
+                        with patch.object(budget, '_execute', side_effect=interrupt):
+                            with self.assertRaises(sqlite3.ProgrammingError):
+                                budget.claim(CONTEXT.decode(), OWNER.decode(), 1000, 0)
+                        self.assertEqual(closed, [True])
+                        self.assertNotIn('COMMIT', statements)
+                        if dedicated:
+                            self.assertIsNotNone(budget.poisoned)
+                        else:
+                            self.assertEqual(statements[-1], 'ROLLBACK')
+                            self.assertFalse(budget.db.in_transaction)
+                        with sqlite3.connect(store.database) as observer:
+                            self.assertEqual(observer.execute('SELECT owner FROM execution_budgets').fetchall(), [(None,)])
+                    finally:
+                        store.close()
+
+    def test_preexisting_transaction_on_either_connection_survives_claim_refusal(self):
+        from hepta.hia_agent_store import AgentStore, AgentRejected
+        for dedicated in (False, True):
+            for threaded in (False, True):
+                with self.subTest(dedicated=dedicated, threaded=threaded), self.selected(), \
+                        tempfile.TemporaryDirectory() as directory, ThreadPoolExecutor(1) as pool:
+                    store = AgentStore(directory)
+                    try:
+                        budget = store.execution_budgets
+                        budget.create(CONTEXT.decode())
+                        connection = budget.db if dedicated else store.db
+                        connection.execute('BEGIN IMMEDIATE')
+                        connection.execute('INSERT INTO costs(context_id,tool,request_id,wall_ns,status,details) '
+                                           'VALUES (?,?,?,?,?,?)', (None, 'caller', 'test', '8', 'completed', '{}'))
+                        with patch.object(budget, '_execute', wraps=budget._execute) as effects:
+                            with self.assertRaises(AgentRejected) as error:
+                                if threaded:
+                                    pool.submit(budget.claim, CONTEXT.decode(), OWNER.decode(), 1000, 0).result(timeout=5)
+                                else:
+                                    budget.claim(CONTEXT.decode(), OWNER.decode(), 1000, 0)
+                            effects.assert_not_called()
+                        self.assertEqual(error.exception.code, 'E_HIA_BUDGET_NATIVE_CUSTODY')
+                        self.assertTrue(connection.in_transaction)
+                        self.assertEqual(connection.execute('SELECT count(*) FROM costs').fetchone()[0], 1)
+                        with sqlite3.connect(store.database) as observer:
+                            self.assertEqual(observer.execute('SELECT count(*) FROM costs').fetchone()[0], 0)
+                            self.assertEqual(observer.execute('SELECT owner FROM execution_budgets').fetchall(), [(None,)])
+                        connection.execute('ROLLBACK')
+                    finally:
+                        store.close()
+
     def test_actual_existing_transaction_is_not_borrowed_or_rolled_back(self):
         from hepta.hia_agent_store import AgentStore, AgentRejected
         with tempfile.TemporaryDirectory() as directory, self.selected():
