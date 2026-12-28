@@ -1,0 +1,205 @@
+{
+  "driver_checks": [
+    "exact_source_pair_and_ordinary_installation",
+    "registered_family_private_ssh",
+    "admission_equivalence_and_exact_core_reads",
+    "all_worker_stdin_reports_and_original_terminals",
+    "restart_exact_responses_original_owners_no_new_jobs",
+    "private_ssh_closed_before_client_build",
+    "pair8_build_fresh_recheck_queries_and_refusals",
+    "operator_package_bound_to_issued_subjects_and_queries",
+    "worker_review_both_packages_upload_readback_and_owners",
+    "worker_review_verified_and_rehashed_proof_refused",
+    "package_restart_retained_six_workers_two_worker_reviews",
+    "operator_package_fixture_closed"
+  ],
+  "evidence": {
+    "calls.jsonl": {
+      "bytes": 317634,
+      "sha256": "350bd659733a08941aa270a75b69f9fe38f977667c593bb67f4266f7ae210271"
+    },
+    "local/behavior.json": {
+      "bytes": 8968,
+      "sha256": "68c0c0c88210d63a932ec075ab0160a7387cab9b50fdfedc03ef89a3a8dec8fe"
+    },
+    "local/build.json": {
+      "bytes": 24667,
+      "sha256": "890b79bb8b7980d8d83dcf580c58462b30a4c800be7a529c853714481f75ee31"
+    },
+    "local/package-receipt.json": {
+      "bytes": 1272,
+      "sha256": "e4a6935314b0871676d6595f22eef7a4acec9471ab551517f2ed6e85240e797b"
+    },
+    "local/recheck.json": {
+      "bytes": 22257,
+      "sha256": "9aa59e88e4dfb23eb6a40cdf33217110751b189f9afac3445e62fd71974c0000"
+    },
+    "operator/calls.jsonl": {
+      "bytes": 662500,
+      "sha256": "f4f48e7f94d9d9d87c4c35b80a97986abc11ab7c63fb9c9f2ccbe08634021c47"
+    },
+    "operator/private-local-ssh-cleanup.json": {
+      "bytes": 302,
+      "sha256": "3ea99e0eef122df17d70b82a11fe014ffcf136b1b6cb3bc40c47d7f4c3c5aa15"
+    },
+    "private-local-ssh-cleanup.json": {
+      "bytes": 302,
+      "sha256": "b882ea792d243241e89a3c5a30f593d4910b993bf16e8d74d5c2c4a60f934baa"
+    },
+    "report.json": {
+      "bytes": 13000265,
+      "sha256": "d5ddb3fcd0001d30be46bd3a4ffc6e1542b7e4c569c861bd4c7a965d1130f772"
+    }
+  },
+  "installation": {
+    "backend_sha256": "8308a2fe5cc0641e8504f6fd0cd18ba4e0d89bef3e6a409cd9fc026cc06b2fcc",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "worker_sha256": "65b63bacd77d8eaec99cb1116901703895506955dcd1130acf2cb217445025ef"
+  },
+  "local": {
+    "artifacts": {
+      "base": {
+        "bytes": 533,
+        "sha256": "6ce05c83380a9ab5325e51edceb888c5fe716c6538683631da687d52e4f7f540"
+      },
+      "candidate": {
+        "bytes": 533,
+        "sha256": "59dc80bab9c1d52ec25ce5dc984270b7cafcb195a70442bcc39c186c6861375a"
+      },
+      "image": {
+        "bytes": 13168,
+        "sha256": "43c6406e7a7f292dab5b4c7b48bac765209d2403251fe177a4bf4c0b4bb70578"
+      },
+      "object": {
+        "bytes": 664,
+        "sha256": "add57e89b7e637319a63fa105316acf5622a18f90b35ca900e8889f6c6a1a243"
+      }
+    },
+    "core_query": {
+      "result": "unsat",
+      "sha256": "73da74ba1000cc3aa9c24319d3ba17465f081be7482572de8c3ccc8b4fb4aec4"
+    },
+    "fresh_solver_checks": 6,
+    "linker_sha256": "0dcc0b9181fe2263dc83173d516728c3894eab796e32c498539dcb778ecfe6ad",
+    "machine_queries": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "query_sha256": "ef30704bb9070868e3a75da5b96e3426bf1c69e4306beca9c3aa2d7333d3a9f3",
+        "result": "unsat"
+      }
+    ],
+    "recorded_refusals": 6,
+    "refusals_rerun": false,
+    "solver": "Z3 4.15.4",
+    "text_hex": "89f039f70f42c7c3"
+  },
+  "operator": {
+    "changed_proof_exit": 2,
+    "changed_proof_refusal": "E_HIA_PAIR8_PACKAGE",
+    "changed_proof_sha256": "b3653002b831715611d6e3dacd87f8dabf8e5e673119b126ba4bef3233ceabaa",
+    "claims": {
+      "artifact_executed": false,
+      "deployment_authority": false,
+      "fresh_core_equivalence_checked": true,
+      "fresh_final_image_checked": true,
+      "loaded_bytes_bound": false,
+      "producer_reemission_used": false
+    },
+    "execution_authority": false,
+    "matching_reused_verifiers": 2,
+    "package_bytes": 37555,
+    "package_sha256": "093d1c62da1dff5ded234006a5934164b2b759966bfd6177e6cf62c936a85e02",
+    "profile": "u32-pair-select8.supplied-package.v1",
+    "release_qualified": false,
+    "scope": {
+      "deployment_authority": false,
+      "explicit_operator_process": true,
+      "image_executed": false,
+      "ordinary_hia_verify_used_for_package": false,
+      "publication_or_execution_authority": false,
+      "worker_opaque_artifact_only": false,
+      "worker_package_verification": true
+    },
+    "transport": {
+      "complete_inventories": 18,
+      "journal_records": 122,
+      "matching_replayed_responses": 6,
+      "matching_terminals": 8,
+      "mcp_requests": [
+        58,
+        25
+      ],
+      "original_jobs": 8
+    },
+    "verified_exit": 0,
+    "verifier_processes": 2
+  },
+  "qualification_inputs_sha256": "e5c17726a4ced8dd9c9e4d0f6caaab518eb88a1889445c6951759c4f80490b0d",
+  "recorded_elapsed_ns": 101127840068,
+  "runtime_binary_sha256": "d3d4671813eb6bc9da45d1077089f1d80b931b1243984551d36781fc32eab325",
+  "schema": "hepta.hia.pair8-worker-offline-receipt.v1",
+  "scope": {
+    "deployment_authority": false,
+    "image_executed": false,
+    "local_cli": true,
+    "performance_qualified": false,
+    "production_deployed": false,
+    "transport": "Rust_stdio_MCP_private_loopback_SSH",
+    "whole_language_soundness_proved": false,
+    "whole_worker_native": false,
+    "worker_pair8_emission": false
+  },
+  "sources": {
+    "hepta": {
+      "commit": "f68c664c60a8bcae03153f36d8aabfc41290cd5d",
+      "tree": "2e835c84df2cfb86e63cc5b4be2fcc61f6ff0acf"
+    },
+    "runtime": {
+      "commit": "66645ef62088aeabe86b8b51b5d5b32e2d3969e2",
+      "tree": "d2a63d75772ea928a178d64dd63ce66891fa41a8"
+    }
+  },
+  "ssh": {
+    "command_captures": [
+      188,
+      148
+    ],
+    "credential_removals": 6,
+    "profile": "private-local-ssh-v1",
+    "recorded_cleanups": 2
+  },
+  "status": "PASS",
+  "transport": {
+    "complete_inventories": 16,
+    "journal_records": 146,
+    "matching_replayed_responses": 14,
+    "matching_terminals": 14,
+    "mcp_requests": [
+      88,
+      31
+    ],
+    "original_jobs": 14
+  },
+  "verified_files": 1184,
+  "verified_inventory_sha256": "9947800bfc306cdfa5a97ae25bbf06f933a50f8b91b0628656a96085556f126c"
+}

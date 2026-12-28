@@ -16,6 +16,7 @@ from check_operator import c
 
 RETAINED = None
 REPORT = op.REPORT
+WORKER = False
 
 
 class Controls(unittest.TestCase):
@@ -28,6 +29,13 @@ class Controls(unittest.TestCase):
         self.assertEqual(len(c.CHECKS), 7)
         self.assertEqual(len(op.CHECKS), 12)
         self.assertEqual(len(set(op.CHECKS)), 12)
+        self.assertNotEqual(op.WORKER_PINS["worker_sha256"], op.PINS["worker_sha256"])
+        self.assertEqual(op.WORKER_PINS["catalog_sha256"], op.PINS["catalog_sha256"])
+        self.assertNotEqual(op.WORKER_INPUTS, op.INPUTS)
+        self.assertEqual(len(set(op.WORKER_CHECKS)), 12)
+        self.assertIs(op.WORKER_SCOPE["worker_package_verification"], True)
+        self.assertIs(op.WORKER_SCOPE["ordinary_hia_verify_used_for_package"], False)
+        self.assertIs(op.SCOPE["worker_package_verification"], False)
 
     def test_failure_does_not_expose_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -62,16 +70,18 @@ class Retained(unittest.TestCase):
     def test_full_private_original_and_mutations(self):
         if RETAINED is None:
             self.skipTest("supply --retained for the full private receipt")
-        result = op.summarize(RETAINED, REPORT)
+        result = op.summarize(RETAINED, REPORT, worker_review=WORKER)
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["transport"]["original_jobs"], 14)
-        self.assertEqual(result["operator"]["transport"]["original_jobs"], 6)
-        self.assertEqual(result["operator"]["transport"]["complete_inventories"], 16)
+        self.assertEqual(result["operator"]["transport"]["original_jobs"], 8 if WORKER else 6)
+        self.assertEqual(result["operator"]["transport"]["complete_inventories"], 18 if WORKER else 16)
+        self.assertIs(result["operator"]["scope"]["worker_package_verification"], WORKER)
+        section = "worker_package" if WORKER else "operator_package"
         encoded = c.wire(result)
         self.assertLess(len(encoded), 9000)
         with c.Evidence(RETAINED) as evidence:
             raw = evidence.read("report.json", 24 << 20)
-            phase = c.decode(raw)["operator_package"]
+            phase = c.decode(raw)[section]
             worker = phase["original_owners"][2]
             first, second = phase["reviewers"]
             for row in phase["reviewers"]:
@@ -88,11 +98,11 @@ class Retained(unittest.TestCase):
 
                 with patch.object(c.Evidence, "read", change):
                     with self.assertRaises((ValueError, KeyError, IndexError, StopIteration)):
-                        op.summarize(RETAINED, pin)
+                        op.summarize(RETAINED, pin, worker_review=WORKER)
 
             # All mutations live in memory. Repin modified reports to reach deep checks.
             for path, value in (
-                (("worker_package_verification",), True),
+                (("worker_package_verification",), not WORKER),
                 (("expected_review","release_qualified"), True),
                 (("calls",2,"arguments","request_key"), "unexpected"),
                 (("calls",2,"response","result","execution_authority_granted"), True),
@@ -105,7 +115,7 @@ class Retained(unittest.TestCase):
                 (("transport_sessions",0,"stderr"), "changed"),
             ):
                 report = c.decode(raw)
-                target = report["operator_package"]
+                target = report[section]
                 for key in path[:-1]:
                     target = target[key]
                 target[path[-1]] = value
@@ -129,6 +139,23 @@ class Retained(unittest.TestCase):
                 record = evidence.json(path)
                 record[key] = value
                 refuse(path, c.wire(record))
+            if WORKER:
+                for label in ("issued-original", "issued-replay", "changed-proof-original", "changed-proof-replay"):
+                    path = "operator/" + label + "/stdin.bin"
+                    refuse(path, evidence.read(path) + b"\n")
+                for path, value in (
+                    (("calls", 4, "arguments", "request_key"), "pair8-worker-package/1/call"),
+                    (("calls", 5, "response", "result", "content"), "{}"),
+                    (("ordinary_hia_verify_used_for_package",), True),
+                    (("publication_or_execution_authority",), True),
+                ):
+                    report = c.decode(raw)
+                    target = report[section]
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = value
+                    changed = c.wire(report)
+                    refuse("report.json", changed, c.sha(changed))
             journal = evidence.read("operator/calls.jsonl", 12 << 20)
             refuse("operator/calls.jsonl", journal.split(b"\n",1)[1])
             refuse("operator/calls.jsonl", journal + b"{}\n")
@@ -138,6 +165,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--retained", type=Path)
     parser.add_argument("--report-sha256", default=REPORT)
+    parser.add_argument("--worker-package-review", action="store_true")
     args = parser.parse_args()
-    RETAINED, REPORT = args.retained, args.report_sha256
+    RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review
     unittest.main(argv=[sys.argv[0]], verbosity=2)

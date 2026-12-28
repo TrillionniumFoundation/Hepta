@@ -42,3 +42,40 @@ The summary authenticates consistency with selected originals. It grants no imag
 | In-memory changes rejected | 28 | 28 |
 
 The first review stopped when the checker tried to pair six process records with four Worker terminals in phase two. The checker now matches the four Worker terminals to the four corresponding requests. It checks the other two process records independently against the verification requests and terminal data. Both original directories passed without a new acquisition. The earlier private run of the original profile also passed all seven compatibility tests including its retained controls.
+
+## Explicit review inside the Worker
+
+A separate selection uses Hepta `f68c664c60a8bcae03153f36d8aabfc41290cd5d` and Runtime `66645ef62088aeabe86b8b51b5d5b32e2d3969e2`. Both the Runtime qualifier and this checker require `--worker-package-review`. Select the exact report digest from the trusted acquisition record. The first retained Worker review used `6410ab97dd13d39ade04ceab3c7d262a161fb5d569db2919683d05e6b6eac857`.
+
+```sh
+set -e
+python -IB check_operator.py "$OUT" --worker-package-review --report-sha256 "$REPORT_SHA" > "$PUBLIC"
+python -IB test_check_operator.py --retained "$OUT" --worker-package-review --report-sha256 "$REPORT_SHA"
+```
+
+After the original fourteen Worker operations, a fresh private loopback uses six ordinary Worker requests to register and read back the genuine and changed-proof packages. The two explicit verification processes now enter [the Worker's dedicated review protocol](../../../docs/HIA_PAIR8_WORKER_REVIEW.md). Each receives only its original artifact reference, upload key, authority profile, installation and request digest on standard input. An independent package digest is pinned on the command line. The Worker checks its completed upload journal and retained input, then regenerates the proofs. No package path is passed to either process.
+
+The checker reconstructs both complete review requests and reports, including the opaque input authority, upload identity, process limits, original and replayed stdin, and the positive and negative outcomes. It requires 22 unique owners and nonces and checks all original and replay inventories. The retained test overlays 36 changes, including four reviewer stdin substitutions, without writing to the originals.
+
+This profile still uses Runtime's explicitly authorized operator process transport. It adds no ordinary MCP tool and does not change `hia_verify`, native generation, adoption or execution policy. The offline checker compares the recorded Worker response to the original uploaded bytes. It does not independently inspect a live SQLite database.
+
+The second report digest was `d5ddb3fcd0001d30be46bd3a4ffc6e1542b7e4c569c861bd4c7a965d1130f772`. Independent review matched all 1,184 files in each directory. Both original directories passed all 36 in-memory mutation controls. The previous two operator directories also passed their earlier 28 controls with the updated checker.
+
+| Worker review | Time in seconds | Terminal matches | Cleanup errors | Verified / altered exit |
+| --- | ---: | ---: | ---: | --- |
+| [First](ssh-worker-1.json) | 91.830 | 22 | 0 | 0 / 2 |
+| [Second](ssh-worker-2.json) | 101.128 | 22 | 0 | 0 / 2 |
+
+Before either acquisition, the first remote cold attempt exhausted the temporary filesystem quota. The empty report was unusable. A clean checkout of the same commit on a separate private filesystem passed a new cold run. Its report digest was `a5585b0a6eb213db35778473b94ad7144b06aa7ed4da16a66253aa61f5425145`. Both acquisitions began after this check. Each summary binds observations for one private Linux loopback environment. No inference about live deployments or other machines follows.
+
+## Installed Worker coverage
+
+The separate local matrix uses a trusted clean source checkout of the selected Worker revision and a Python wheel target installed from that same revision. Provide Z3 4.15.4 and the fixture's GNU linker. The script verifies its test fixture and the archived matrix input before it creates temporary Worker state. Use a fresh target directory and a distinct output file.
+
+```sh
+set -e
+python -m pip install --no-deps --no-index --target "$TARGET" "$WHEEL"
+python -IB qualify_worker_matrix.py --hepta "$HEPTA" --installed "$TARGET" > "$MATRIX_RESULT"
+```
+
+The local matrix covers 144 Core-to-image combinations across 12 instruction encodings. For 104 combinations the Core equivalence checker produces a counterexample before packaging. The 40 admissible packages each pass fresh verification in a separate Worker process. For the 12 same-program cases the script also replaces the recorded Core solver answer, recomputes the package digest, registers the modified bytes and requires a fresh-proof refusal. These tests exercise the installed Python Worker subprocesses with a local fixture. They do not use the Rust controller, SSH, execution or deployment.
