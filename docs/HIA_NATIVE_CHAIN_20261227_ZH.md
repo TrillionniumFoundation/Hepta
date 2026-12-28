@@ -1,6 +1,6 @@
 # HIA 独立性、自举和跨平台验收
 
-**研发判断**　HIA 已经是一门独立的类型化抽象汇编语言。它有自己的文本、可执行 Core 语义、验证器和直接机器码路径。Agent 可以利用上下文决定怎样改写程序和选择机器计划。实验已覆盖编译器固定点、封闭子集的原生生产链、在线 MCP 发射与两种架构的程序执行。通用后端全流程自举、任意代码的绝对安全、全负载领先和局域网设备全覆盖仍不成立。
+**研发判断**　HIA 已经是一门独立的类型化抽象汇编语言。它有自己的文本、可执行 Core 语义、验证器和直接机器码路径。Agent 可以利用上下文决定怎样改写程序和选择机器计划。实验已覆盖受限编译器固定点、封闭子集的原生生产链、在线 MCP 发射与两种架构的程序执行。通用后端全流程自举、任意代码的绝对安全、全负载领先和局域网设备全覆盖仍不成立。
 
 ## 本次增量复核
 
@@ -8,8 +8,8 @@
 
 | 仓库 | 主线 | 受审研究提交 | 研究树文件 | 增加 / 改动 / 删除 |
 | --- | --- | --- | ---: | ---: |
-| Hepta | e8e4620 | [718b251](https://github.com/TrillionniumFoundation/Hepta/tree/718b2510b09b4d3070a780fed2221d94942f2710) | 5,028 | 513 / 49 / 0 |
-| hepta-runtime | ba4ff92 | [66645ef](https://github.com/TrillionniumFoundation/hepta-runtime/tree/66645ef62088aeabe86b8b51b5d5b32e2d3969e2) | 11,686 | 19 / 6 / 0 |
+| Hepta | e8e4620 | [cba1e12](https://github.com/TrillionniumFoundation/Hepta/tree/cba1e123ab76e15b305c2c491bb4d95ba59254a8) | 5,541 | 1026 / 49 / 0 |
+| hepta-runtime | ba4ff92 | [7daf753](https://github.com/TrillionniumFoundation/hepta-runtime/tree/7daf7537daf43a665a7b8adf385149bbddc22c8c) | 11,699 | 32 / 6 / 0 |
 
 两仓四个提交均可本地读取时，在 Hepta 根目录用下列命令重算。Python 需要 3.10 或更高版本。
 
@@ -19,16 +19,31 @@ D=docs/evidence/hia-dual-tree-20261227
 python3 -I -S -B "$D/inventory.py" . ../hepta-runtime | cmp - "$D/counts.json"
 ```
 
-### 现在能确认的结论
+### 当前判断
 
-1. **语言已独立，智能优化在 Agent 层。** 可从 HIA 文本构造类型化 Core，按目标生成机器码。工具发现、优化目标和上下文由 Runtime 协调。直接后端适合做受验证的发射接口。建议把 Agent 入口向前延伸到源码、Core 与代价反馈，在实际成品上重新验证。固定 ABI、指令编码、合法性和资源上限仍由确定性程序处理。
-2. **已经能用 HIA 构造受限的后端和组合编译器。** [四组件自举](../experiments/hia_worker_public_f0/byte_handoff/README.md)使用前端、Core 准入、JSON 前端和发射器的实际 HIA 文本。初始种子长 628,650 字节，两个后继代各由上一代产生。三个组合 ELF 都是 1,787,794 字节且全文件一致。每轮 166 次成功、41 次预期拒绝，末代重新处理 28 个程序与 7,168 组输入。四个工具源码按身份限制，辅助 HIA 消费整份 ELF 再打包。该轮仍由 Python 读取、拼接、调度并记录。任意修改工具源码后自举、完全独立的初始可信种子和整套通用工具链仍待实现。
-3. **安装链和公开编译器对象可以分开验证。** [公开 f0 的五个生产版本](HIA_PUBLIC_F0.md)均有实测。新增三版的三组正确配对产生完全相同的 628,688 字节对象，六组交叉配对均在输出前拒绝。旧安装解档后因文件身份改变而拒绝，221e5f3 从头重新冷构建并安装才进入本轮。对象、独立种子和四组件编译器是三种不同产物。
-4. **Rust MCP、SSH 和 Worker 已跑通限定生命周期。** [普通工具](../experiments/hia_remote_lifecycle/README.md)含真实 stdio、同机私有 SSH、重启、评估、采用、租约和回滚。另有[两轮隔离的生产与消费](../experiments/hia_remote_lifecycle/complete_pipeline/README.md)，新对象经 HIA 链接生成三个静态程序，VM 与实际运行均得 37、47、65。这里的隔离验收不能代表现网、跨主机网络故障或所有设备的持续服务。
-5. **专用编码器进入了显式验证路径。** [两轮 Worker 内复核](../experiments/hia_remote_lifecycle/pair8/OPERATOR.md)固定 Hepta f68c664 与 [Runtime 66645ef](https://github.com/TrillionniumFoundation/hepta-runtime/tree/66645ef62088aeabe86b8b51b5d5b32e2d3969e2)。每轮核对 1,184 个文件、22 个实际进程终态和 36 项变异。另在[安装版 Worker 矩阵](../experiments/hia_remote_lifecycle/pair8/installed-worker-matrix.json)中，144 个组合有 104 个在打包前发现反例，40 个包通过。12 个更改证明且重算摘要的包被拒绝。该功能需显式选择，普通 `hia_emit` 的默认行为保持不变。离线包复核不授予装载、执行、自动采用和生产发布权限。
-6. **只对明确属性给出保证。** 下文第 4 节列出可证范围。额外的[八字节词法循环](../experiments/hia_read_leaf/bulk/README.md)从实测对象独立解码 127 条机器指令，检查单次迭代的寄存器、分支和栈状态。结论依赖指定入口状态、内存、ABI 和求解器。不能把固定点、全域返回值证明或样例执行扩展成绝对安全、全程序无缺陷或稳定超过 Rust 的结论。
+1. **具备独立语言和直接机器码路径。** HIA 有自己的汇编文本、类型、规范 Core、VM、拒绝规则和机器码发射器。部分路径仍调用宿主目标文件工具、链接器或运行库。Agent 可以在上下文中做优化选择，汇编器不需要内置大模型。智能性来自整套工具交互。仅把 Agent 接在最后几个字节上，会失去算法、数据布局、调用方和资源约束的信息。
+2. **能编写并重建受限后端，整套通用工具仍有外部依赖。** [五组件](../experiments/hia_worker_public_f0/byte_syntax/README.md)把作者稿展开、前端、Core 准入、JSON 前端和发射合到一次调用。[六组件](../experiments/hia_worker_public_f0/byte_pack/README.md)又能直接发射两代打包器和 archive5，连续三轮逐字节一致。工具源的准入范围、初始种子、文件与进程传输层及部分辅助工具仍限制完整自举。
+3. **冷构建通过与已部署版本要分别记账。** [显式 v3 版](../experiments/hia_worker_chain_replay/worker_eb7e696/README.md)完成 M0 到 M3、三处中断恢复、原生 Core、JSON 和真实 Worker。两次重放报告相同，分别独立复算公开标量入口的 5,424 个结果。[冻结基线版](../experiments/hia_worker_chain_replay/worker_ad61c55/README.md)重新冷构建用时 126.701 秒，11 个外层、5,157 个内层检查全部通过。独立再跑安装、中断恢复、原生 Core 和 JSON，73 个 Worker 进程完成了 71 次调用，双重放报告一致。
+4. **Agent 可以先发现再决定如何验证。** [发现客户端](../experiments/hia_agent_v9_discovery/README.md)根据两次描述、两页清单、七页工具目录和一页指令定义区分「能读 v9」与「能用 v3 验证指定的 v9 ELF」。在线安装支持前者。隔离研究版本两项均支持。两者使用相同的工具目录和 54 项指令定义。当前连接只暴露 11 项工具，缺少槽位查询。
+5. **普通远程生命周期和专用发布各有独立条件。** [普通私有 SSH](../experiments/hia_remote_lifecycle/README.md)已经做到评估、采用、重启、租约、回滚。[专用构建](HIA_PAIR8_WORKER_REVIEW.md)能用 Worker 原始回执复核，已绑定普通基线。未批准更改线上执行、采用和发布策略。
+6. **只能证明写清楚的性质。** 代码生成器、求解器、机器语义、ABI、装载器和环境各有假设。对某个全输入域的返回值、终止和内存边界可给出比单纯类型检查更具体的保证。Rust 的所有权、借用、线程安全和生态属于其他维度。两套体系都不能给任意程序的绝对安全背书。
+7. **真实负载已出现明确收益，也存在相反结果。** 在一部 ARM64 手机，两轮完整词法解析相对匹配的 C++ 用时约少 8.3%，相对 Rust 加 LLVM 适配用时约少 12.8% 和 13.2%。x86-64 的独立短程序留出集，改进后仍慢于相同策略的 Rust 和 C++。没有覆盖所有负载的全局最优保证。
+8. **跨架构可行，全局域网覆盖尚缺条件。** 同一份受限程序可按平台构建。CPU 指令集、ABI、链接、系统权限与签名安装都要逐项满足。Android 原生进程、macOS 实机执行和 iOS SDK 链接是不同的证据等级。
 
-[Worker 内复核版的冷启动、安装与两次重放](../experiments/hia_worker_chain_replay/worker_f68c664/README.md)已覆盖上述安装路径。通过 19 项检查，共 73 个进程和 71 次调用。两次独立重放各有 5,424 次原生输出与 VM 一致。
+### 自举、语法和机器字节
+
+- [原生可逆改写](../experiments/hia_worker_public_f0/byte_evolve/README.md)用 HIA 在同一汇编器源上应用和撤回 f17。经过中间版本的结果与直接到达末版的结果相同。[有限 SSA 策略](../experiments/hia_worker_public_f0/byte_policy/README.md)允许 Agent 提交 2 到 10 行受类型检查的条件。[调度器](../experiments/hia_worker_public_f0/byte_guardian/README.md)用 HIA 决定输入和调用顺序，C 仍负责文件描述符和进程传输。
+- [短位移策略](../experiments/hia_worker_public_f0/byte_address/README.md)核对了 133,056 处地址编码。[合并后的单次调用](../experiments/hia_worker_public_f0/byte_syntax/README.md)支持显式 `@store8`，按作者原顺序产生写入。相同五组件源码的三代产物为 1,870,310、1,814,682、1,772,101 字节。28 个用户程序从 53,236 缩到 47,409 字节。两批 1,404 次平衡计时中，重建自身分别少用 2.58% 和多用 0.08%，用户程序生成均略慢。字节数下降不能当作速度证据。
+- [六组件打包](../experiments/hia_worker_public_f0/byte_pack/README.md)加入大输入打包通路。五组件与六组件分别连续三轮重建为 1,772,101 和 1,807,291 字节。每个布局 347 项，82 项按预期拒绝。裸打包器只检查结构和长度，完整流程在调用它之前核验整包摘要。该轮 archive6、adapter 和 editor 还要由当代单独的后端产生。
+- [机器码独立解码](../experiments/hia_worker_public_f0/byte_machine/README.md)核对 28 个程序、41 个用户函数和 7,168 个程序输入对。[跨端复验](../experiments/hia_worker_public_f0/byte_arm64/README.md)对同一组程序在 Android ARM64 和 x86-64 各执行两轮，得到 28,672 个匹配结果。ARM 路径为这组纯计算图单独做了 v8 验证，不能外推为完整 v9 跨端支持。[HIA 重定位](../experiments/hia_worker_public_f0/byte_arm64/native/README.md)覆盖 118 处 BL 和 116 项拒绝。
+- [四台 Linux 主机](../experiments/hia_pair_select8/generation_replay/LINUX_REPLICAS.md)在较早的 13b28c2 上取得一致产物。报告保留了此前资源或清理失败的运行。可复现产物和连续无人值守成功率是两项不同的指标。
+
+### 专用编码器的验收顺序
+
+1. 对每个源程序与目标策略先绑定完整 Core、入口、上下文，再验证行为。[安装版矩阵](../experiments/hia_remote_lifecycle/pair8/installed-worker-matrix.json)包含 144 个组合，104 个在打包前出现反例，40 个通过，其中 12 个是完全相同的程序。
+2. 从真实发射的对象和最终 ELF 重建静态证明义务。保留[默认、显式 v3 和专用构建的独立记录](../experiments/hia_remote_lifecycle/pair8/NATIVE_SSH.md)。显式 v3 的两轮真实私有 SSH 各完成 20 项检查，分别核对 2,021 份文件。五份查询逐一匹配另一端。普通机码为 267 字节，默认 v1 返回不支持。八字节 Pair8 入口另有独立构建、回执与约束。
+3. 冻结普通实现、候选、成本和 ABI，避免用不相干的基线替代。新增 [Runtime 资格入口](https://github.com/TrillionniumFoundation/hepta-runtime/blob/7daf7537daf43a665a7b8adf385149bbddc22c8c/docs/HIA_PAIR8_WORKER_PUBLICATION.md)要求原始回执和再次核验。首轮 52 条记录中一条 `hia_read` 的启动确认为 `launch_unknown`。请求、终态、退出码和响应均能核对，但验收仍停在第六项，未授予资格。
+4. 在执行端核对真正装载的字节、权限、调用者和生存期。[独立本地映射试验](../experiments/hia_remote_lifecycle/pair8/native/README.md)在 40 组双镜像上比较执行前后的完整可执行页，做了两次复跑。不能用这个测试进程代替生产执行者。正式服务仍需把同一次调用、实际装载、采用授权、后续调用和撤回绑定。
 
 ### 较早版本的对照
 
@@ -154,6 +169,19 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 对照组采用相同宽度的策略后，两组配对耗时中位数都略高于 Rust、C++。Runtime 语料已经用于多轮比较，不能当作新盲测。对数据布局、编译全流程和应用吞吐没有相同证据。优化搜索由 Agent 提案，建议严格分开探索语料、冻结后的未见语料、语义准入、独立计时与生产采用。记录失败的方案和模型、验证、重编译成本。即使候选略快，节省的运行时间不足以覆盖这些成本时仍应保留基线。
 
+### 后续实测和反例
+
+| 路径 | 结果 | 能说明什么 |
+| --- | --- | --- |
+| [x86-64 新版循环](../experiments/hia_read_leaf_tuned/README.md) | 快路径从 96 条指令缩至 73 条，Hepta 输入的 HIA 与 Rust、C++ 耗时比分别为 0.9507、0.9589。生成成本增加约 12.63%。 | 固定输入上的局部优化有效。 |
+| [108 份新程序](../experiments/hia_read_leaf_holdout/README.md) | 2,592 个测量值中按组汇总，慢约 6% 至 28%。 | 原有语料上的改进不能直接迁移到短输入。 |
+| [长度分流](../experiments/hia_read_leaf_length/README.md) | 29 份留出程序上比旧 HIA 快约 23.5%，仍慢于同策略的 Rust 和 C++ 约 5.07% 和 2.95%。 | Agent 改写有收益，强对照也能采用同一策略。 |
+| [手机计数](../experiments/hia_read_arm_table/README.md) | 同一张表、同宽 NEON，两轮 HIA 约 35 毫秒，C++ 约 42.6，Rust 对照约 43.6。 | 仅计 token 数量。 |
+| [手机完整词法](../experiments/hia_lex_arm/README.md) | 411 份文件输出全部 16,664,705 条记录，HIA 106.00/106.03 毫秒，C++ 115.55/115.65，Rust 对照 121.57/122.20。 | 49 个大文件触发重试，分块及位置修正计入时间。 |
+| [另 74 份源码](../experiments/hia_lex_arm_new/README.md) | 399,563 条记录，HIA 3.196/3.211 毫秒，C++ 3.344/3.342，Rust 对照 3.591/3.587。 | 全部是新增且内容不同的文件。短输入上领先幅度缩小，72 个预热块中 1 个慢于 C++。 |
+
+手机项目共用一台 USB 连接的 API 36 ARM64 设备。上述手机 Rust 对照使用 Rust 前端和 LLVM IR 适配，未测原生 Android rustc 工具链。计时不含部署和解压。对编译器整体吞吐、能耗、其他芯片和真实应用仍缺证据。
+
 ## 6. 跨平台与局域网
 
 | 目标 | 本轮证据 | 尚待验收 |
@@ -179,10 +207,10 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 | --- | --- | --- |
 | P0 | 直接机器码已存在，部分子集已做翻译验证。 | 将实际发射字节的检查扩到循环、跨函数调用、内存、陷阱和平台 ABI，拒绝未证明的发布主张。 |
 | P0 | 固定 Core 三轮冷启动、M0 到 M3 与原生 Core、JSON 安装已在受测版本通过。 | 新增生产代码后对新提交重新冷启动、检查改源收敛和三处中断恢复，避免借用旧回执。 |
-| P0 | Rust MCP 到 SSH Worker 私有生命周期已通过。 | 从同一已部署配置重复跨主机传输、中断、重试、状态查询和回滚，区分现网与隔离目录。 |
-| P0 | 专用发射器已接显式打包与 Worker 复核，普通发布仍受限。 | 绑定真实构建、实际装载前后可执行区观察、执行所有者与采用策略，并核对跨请求、重启和失效拒绝。 |
-| P0 | 限定四组件已经重建自身。 | 移除宿主对拼接和进程调度的依赖。扩大可修改源码、诊断、对象格式与自举覆盖，独立核对种子和下一代行为。 |
-| P1 | 已有大规模真实词法负载，尚无全面领先证据。 | 冻结未用过的语料，加入端到端解析、编译、调用和访存。记录时延、吞吐、能耗、栈和优化总成本。 |
+| P0 | Rust MCP 到 SSH Worker 私有生命周期已通过。 | 保留缺失启动确认的失败记录和终态，再从同一已部署配置重复跨主机传输、中断、重试、状态查询和回滚，区分现网与隔离目录。 |
+| P0 | 专用发射器已接显式打包与 Worker 复核，普通发布仍受限。 | 把专用构建、装载前后的可执行区和执行所有者绑定到同一采用策略，并核对跨请求、重启和失效拒绝。 |
+| P0 | 限定六组件和两代打包器已经重建。 | 让组合编译器直接重发所有辅助工具，减少对宿主进程传输的依赖。扩大可修改源码、诊断、对象格式与自举覆盖，独立核对种子和下一代行为。 |
+| P1 | 手机完整词法在两批真实源码上领先，x86-64 有落后结果。 | 冻结未用过的语料，加入端到端解析、编译、调用和访存。记录时延、吞吐、能耗、栈和优化总成本。 |
 | P1 | Android、macOS 有实际执行，iOS 有未签名构建。 | 获得可用运行目标，逐平台验证签名、安装、实际输入、断网恢复和撤回。 |
 
 各行的通过范围以链接中的提交和证据为准。研究分支未合并到主线，未开启生产策略或向用户设备发布。

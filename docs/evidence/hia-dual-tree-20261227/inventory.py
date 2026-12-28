@@ -7,8 +7,8 @@ import subprocess
 import sys
 
 PINS = {
-    "Hepta": ("e8e4620c38ddad64a57a8fc54aed027fb85b82b7", "718b2510b09b4d3070a780fed2221d94942f2710"),
-    "hepta-runtime": ("ba4ff924efcf02d166394bf6da010631de2f4eac", "66645ef62088aeabe86b8b51b5d5b32e2d3969e2"),
+    "Hepta": ("e8e4620c38ddad64a57a8fc54aed027fb85b82b7", "cba1e123ab76e15b305c2c491bb4d95ba59254a8"),
+    "hepta-runtime": ("ba4ff924efcf02d166394bf6da010631de2f4eac", "7daf7537daf43a665a7b8adf385149bbddc22c8c"),
 }
 
 
