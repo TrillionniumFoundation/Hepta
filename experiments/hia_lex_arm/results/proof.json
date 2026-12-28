@@ -1,0 +1,71 @@
+{
+  "checks": [
+    {
+      "case": "LF closes all live tokens",
+      "claims": 2,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "b63c177f42834b9b50993dab275f2aa3e17dad7f297af11a98d776528b274b96"
+    },
+    {
+      "case": "translation of the cursor and pending start",
+      "claims": 8,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "1c3caf4100d1f7a4de77a7172ad6f118c8edb4f07bdd834a3cd908646e4a3019"
+    },
+    {
+      "case": "EOF finalization plus fresh lookahead at a true token boundary",
+      "claims": 9,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "a3140831a45f86d4e05341f9d5d4e63302f0997e847eb47cfc1b56da6fe71e3e"
+    },
+    {
+      "case": "row count plus one possible pending token increases by at most one per byte",
+      "claims": 1,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "db27947da0b495dba0a701acea6e4381419a28ff891f20cc6b8068e586ee939e"
+    },
+    {
+      "case": "retry span stays in the original workspace",
+      "claims": 7,
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "premise": "sat",
+      "query_sha256": "7fa79237ccbd54529fd5fded408ecf555c6c0fd8968226a29a63433dddd8ed91"
+    },
+    {
+      "case": "12 byte store and 32 bit rebase",
+      "claims": 6,
+      "disagreement": "unsat",
+      "logic": "QF_LIA",
+      "premise": "sat",
+      "query_sha256": "b119b5f2909afa9b3f32bc0b7a56c16ca3f3ed1233c098a71784f6cc803696c0"
+    },
+    {
+      "case": "packed result and 12 byte stride are exact",
+      "claims": 4,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "37eaff9db2f692775ede19eb95d0fa5a37ec8caa218e6d28207663925b331306"
+    },
+    {
+      "case": "address and exclusive output overlap routing",
+      "claims": 1,
+      "disagreement": "unsat",
+      "logic": "QF_BV",
+      "premise": "sat",
+      "query_sha256": "444bc572c0ce4a8b69cb88ab51b262e4e23525f1cd7d83cd6dc3bc23b9709b77"
+    }
+  ],
+  "core": "90d22647a7e4e3b08a36b538c3edd1933baf660bb8e7b9f0996462458eb33c0d",
+  "solver": "4.15.4",
+  "vm_predicates": 1536
+}
