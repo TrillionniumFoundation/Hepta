@@ -71,9 +71,9 @@ def verify():
                           "release_verified": True}, "selection readback drift")
 
 
-def check_chain(name):
+def check_chain(name, expected_commit=COMMIT):
     record = json.loads((HERE / name).read_bytes())
-    check(record["head"] == COMMIT and record["status"] == "LOCAL_M3_DEVELOPMENT_CHAIN_PASS"
+    check(record["head"] == expected_commit and record["status"] == "LOCAL_M3_DEVELOPMENT_CHAIN_PASS"
           and not record["ssh_exercised"] and not record["rust_mcp_exercised"]
           and not record["active_service_changed"], "local chain scope")
     check(record["driver_sha256"] == digest(HERE.parents[2] / "tools/qualify_hia_m3_chain.py"), "M3 driver")

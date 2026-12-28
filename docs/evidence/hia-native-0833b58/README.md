@@ -43,3 +43,24 @@ do
 done
 sha256sum "$work"/*/fixed/*.whl
 ```
+
+## Second-host recovery
+
+On the host with the two timeouts, a [third cold trial](second-host.json)
+under lower observed load passed 11 of 11 checks in 126.46 seconds under
+the unchanged 180-second cap. The 21 native tests then ran without skips.
+The two hosts produced identical compiler, machine-plan and encoder
+images. Their installed execution outputs also matched. The original
+wheel archive digests differ. These observations leave the cause of
+the first two timeouts unresolved.
+
+## Installed compiler from the published checkout
+
+An independent [M3 chain](m3.json) at the published commit passed the
+14-step [qualification](../../../tools/qualify_hia_m3_chain.py).
+This is a separate cold run. Each of the three interrupted installs
+withheld publication. Clean installations then completed for M3, native
+Core and native JSON. The three Worker runs made 49, 51 and 73 calls.
+Each produced the same 629,272-byte compiler object. The qualification
+checks object emission and replay. Executing that emitted compiler and
+qualifying a remote service are separate tests.

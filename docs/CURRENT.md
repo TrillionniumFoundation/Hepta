@@ -2,12 +2,18 @@
 
 ## Native compiler and transport verification
 
+The [c462f37 installation](evidence/hia-native-c462f37/README.md) passed
+all 14 local steps. The three Worker outputs were byte-identical to the
+compiler object from [0833b58](evidence/hia-native-0833b58/README.md).
+
 [The explicit Word64 compiler](../experiments/hia_word64_consumers/README.md)
 supports unsigned comparisons of equal-width u8, u32 and usize operands.
 Its v9 frontend and object stages agree on two additional borrowed helper
 signatures. The installed module producer retains its prior source and
 image pins. The word-memory fixture forwards all borrowed buffers through
-its command dispatch.
+its command dispatch. In [two independent Word64 trials](evidence/hia-word64-15953e5/README.md),
+19 fixed-point products and seven target images agreed byte for byte.
+Each host ran 1,183 target invocations including 74 expected signals.
 
 The [second MCP run](evidence/hia-mcp-15953e5/README.md) pairs Hepta
 15953e5 with hepta-runtime ea03612. It passed all nine profiles and 287
@@ -15,12 +21,22 @@ checks over real loopback SSH. The [encoder release trial](../experiments/hia_en
 exercised the native installer and selector, selected the dedicated encoder
 and rolled back through 240 Worker invocations. The
 [0833b58 wheel tests](evidence/hia-native-0833b58/README.md) independently
-verified installed encoder and machine-plan behavior.
+verified installed encoder and machine-plan behavior. A separate
+[installed release test](../experiments/hia_encoder_scan_isolation/README.md)
+ran 276 vector calls across three ISAs. Fifteen incompatible operations
+were refused when the dedicated byte encoder was selected.
+
+The [ordinary x86-64 compiler](../experiments/hia_state_workloads/README.md)
+produced the reference outputs on 135 MB of tracked files and 24.9 MB
+of JSON. Its median histogram time was 24.88 times the Rust time and
+its structural index took 14.60 times the Rust time. The optimized scan
+results below cover narrower kernels.
 
 The [ARM64 scan release](../experiments/hia_scan_mobile/README.md)
 compares 18 functions on Android 16 and macOS. Its Android measurements
-include explicit Rust and C++ NEON controls. These object-file checks
-leave app lifecycle and a general ARM64 compiler open.
+include explicit Rust and C++ NEON controls. A [signed Android application](../experiments/hia_android_lifecycle/README.md)
+ran 1,872 checks across two processes, exercising Activity and Service
+lifecycles and persistent state. A general ARM64 compiler remains open.
 
 The [MCP qualification](evidence/hia-mcp-20261228/README.md) pairs Hepta
 f94386a with hepta-runtime da8f1cf. It includes a private OpenSSH loopback,
@@ -29,7 +45,7 @@ workspace checks and scalar execution with lease rollback and release.
 The [Android JNI checks](../benchmarks/hia_source_scan_android/README.md)
 and [AArch64 comparisons](../benchmarks/hia_source_scan_arm64/README.md)
 cover fixed programs on physical hardware. They leave general AArch64
-v9 admission, Android application lifecycle and full service deployment open.
+v9 admission and full service deployment open.
 
 The [direct x86 SIMD comparison](../benchmarks/hia_source_scan_x86_simd/README.md)
 adds explicit AVX2 and SSE2 controls on the same two scans. It measures

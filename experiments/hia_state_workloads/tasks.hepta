@@ -1,0 +1,105 @@
+hia-asm.v1 hepta.hia.program.v9 state_workloads
+fn histogram(input:readbuf,result:mutbuf,seed:u32) -> (u32) effects(read,write,trap) entry(entry)
+block entry(input:readbuf,result:mutbuf,seed:u32)
+  capacity:usize = buffer.len(result)
+  bytes:usize = const() {"value":2048}
+  size_ok:bool = compare.eq(capacity,bytes)
+  initial:u32 = const() {"value":0}
+  seed_ok:bool = compare.eq(seed,initial)
+  valid:bool = bool.and(size_ok,seed_ok)
+  zero:usize = const() {"value":0}
+  branch valid scan(input,result,zero) error()
+block error()
+  bad:u32 = const() {"value":8}
+  ret(bad)
+block scan(data:readbuf,out:mutbuf,index:usize)
+  n:usize = buffer.len(data)
+  more:bool = compare.lt(index,n)
+  branch more body(data,out,index) done()
+block body(src:readbuf,bins:mutbuf,at:usize)
+  value:u8 = buffer.load(src,at)
+  bin:usize = int.cast(value) {"mode":"wrap"}
+  width:usize = const() {"value":8}
+  offset:usize = int.mul.wrap(bin,width)
+  previous:u64 = buffer.load.u64.le(bins,offset)
+  one:u64 = const() {"value":1}
+  updated:u64 = int.add.wrap(previous,one)
+  _ = buffer.store.u64.le(bins,offset,updated)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(at,step)
+  jump scan(src,bins,next)
+block done()
+  ok:u32 = const() {"value":0}
+  ret(ok)
+end
+fn json_marks(input:readbuf,result:mutbuf,seed:u32) -> (u32) effects(read,write,trap) entry(entry)
+block entry(input:readbuf,result:mutbuf,seed:u32)
+  size:usize = buffer.len(input)
+  capacity:usize = buffer.len(result)
+  size_ok:bool = compare.eq(capacity,size)
+  max:u32 = const() {"value":2}
+  seed_ok:bool = compare.le(seed,max)
+  valid:bool = bool.and(size_ok,seed_ok)
+  zero:usize = const() {"value":0}
+  branch valid scan(input,result,zero,seed) error()
+block error()
+  bad:u32 = const() {"value":8}
+  ret(bad)
+block scan(data:readbuf,dst:mutbuf,index:usize,state:u32)
+  n:usize = buffer.len(data)
+  more:bool = compare.lt(index,n)
+  branch more body(data,dst,index,state) done(state)
+block body(src:readbuf,buf:mutbuf,pos:usize,mode:u32)
+  byte:u8 = buffer.load(src,pos)
+  plain:u32 = const() {"value":0}
+  inside:bool = compare.ne(mode,plain)
+  branch inside string(src,buf,pos,byte,mode) outside(src,buf,pos,byte)
+block string(s:readbuf,d:mutbuf,i:usize,b:u8,st:u32)
+  two:u32 = const() {"value":2}
+  one:u32 = const() {"value":1}
+  empty:u32 = const() {"value":0}
+  quote:u8 = const() {"value":34}
+  slash:u8 = const() {"value":92}
+  end_mark:u8 = const() {"value":2}
+  no_mark:u8 = const() {"value":0}
+  fresh:bool = compare.ne(st,two)
+  ending:bool = compare.eq(b,quote)
+  escape:bool = compare.eq(b,slash)
+  closing:bool = bool.and(fresh,ending)
+  escaping:bool = bool.and(fresh,escape)
+  mid:u32 = select(escaping,two,one)
+  advanced:u32 = select(closing,empty,mid)
+  token:u8 = select(closing,end_mark,no_mark)
+  jump put(s,d,i,token,advanced)
+block outside(raw:readbuf,marks:mutbuf,at:usize,value:u8)
+  mask:u8 = const() {"value":32}
+  folded:u8 = bit.or(value,mask)
+  left:u8 = const() {"value":123}
+  right:u8 = const() {"value":125}
+  colon:u8 = const() {"value":58}
+  comma:u8 = const() {"value":44}
+  q:u8 = const() {"value":34}
+  p0:bool = compare.eq(folded,left)
+  p1:bool = compare.eq(folded,right)
+  p2:bool = compare.eq(value,colon)
+  p3:bool = compare.eq(value,comma)
+  group:bool = bool.or(p0,p1)
+  pair:bool = bool.or(p2,p3)
+  punct:bool = bool.or(group,pair)
+  opening:bool = compare.eq(value,q)
+  none:u8 = const() {"value":0}
+  start:u8 = const() {"value":1}
+  ordinary:u8 = select(punct,value,none)
+  mark:u8 = select(opening,start,ordinary)
+  quoted:u32 = const() {"value":1}
+  bare:u32 = const() {"value":0}
+  after:u32 = select(opening,quoted,bare)
+  jump put(raw,marks,at,mark,after)
+block put(stream:readbuf,out:mutbuf,offset:usize,label:u8,carry:u32)
+  _ = buffer.store(out,offset,label)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  jump scan(stream,out,next,carry)
+block done(answer:u32)
+  ret(answer)
+end

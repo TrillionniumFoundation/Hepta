@@ -1,6 +1,7 @@
 """Check public cold and installed-wheel observations for 0833b58."""
 from hashlib import sha256
 import json
+import runpy
 from pathlib import Path
 
 
@@ -37,8 +38,23 @@ def verify():
                 and s["status"] == "FAIL" and s["wall_elapsed_ns"] >= 180_000_000_000
                 and s["cleanup_complete"] is True and set(s["checks"]) == set(gate["checks"])
                 and sum(s["checks"].values()) == 6 and s["receipt_sha256"] != gate["cold_sha256"], "timeout")
+    checker = runpy.run_path(str(HERE.parent / "hia-native-f94386a/check.py"))
+    checker["check_chain"](HERE / "m3.json", gate["source_commit"])
+    chain = read("m3.json")
+    require(chain["steps"][0]["sha256"] != gate["cold_sha256"]
+            and chain["private_chain_sha256"] == "5320d62ab57233bd4c0e3a37fd493fc30ce7869f0c4be4f70982d06cc2f209ff",
+            "new M3 chain")
+    other = read("second-host.json")
+    different = {"cold_sha256", "profiles", "test_log_sha256", "wall_elapsed_ns"}
+    require(set(gate) == set(other) and {k for k in gate if gate[k] != other[k]} == different
+            and 0 < other["wall_elapsed_ns"] <= 180_000_000_000, "second host")
     for i, name in enumerate(("encoding", "plan")):
         record = gate["profiles"][name]
+        peer = other["profiles"][name]
+        require(set(record) == set(peer)
+                and {k for k in record if record[k] != peer[k]} == {"record_sha256", "wheel_sha256", "wheel_commands"}
+                and peer["wheel_commands"]["installed-execution"] == record["wheel_commands"]["installed-execution"]
+                and all(r["returncode"] == 0 for r in peer["wheel_commands"].values()), "second installation")
         calls = record["wheel_commands"]
         installed = read(name + ".json")
         require(record["compiler_sha256"] == B3 and installed["image_sha256"] == record["image_sha256"]
@@ -62,4 +78,4 @@ def verify():
 
 if __name__ == "__main__":
     verify()
-    print("Verified the 11-check pass, both timeouts, 21 native tests, 90 encoder calls and wheel identities.")
+    print("Verified two 11-check passes, both timeouts, 21 native tests per host and matching installed outputs.")
