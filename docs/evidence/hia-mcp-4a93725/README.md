@@ -23,3 +23,17 @@ The ordinary Worker used a private home directory and no native helper
 selection. The [local M3 installation](../hia-native-4a93725/README.md)
 was a different run. This trial does not establish an active server
 upgrade or execution of the module compiler objects.
+
+## Module selections
+
+[The three two-host runs](MODULE_SSH.md) exercised the M3, Core and
+JSON selections from the same source pair. Each had its own controller
+and Worker observations. All 123 original jobs in the completed runs
+had terminal responses. Six replays reproduced the two emitted objects
+for each installation. An earlier incomplete JSON trial is retained
+separately. Run the two module checks from this directory.
+
+```sh
+python3 -IB module_ssh_check.py
+python3 -IB module_ssh_controls.py
+```
