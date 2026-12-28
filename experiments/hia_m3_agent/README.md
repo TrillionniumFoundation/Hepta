@@ -17,6 +17,7 @@ The cold measurements use the original 180 second wall limit.
 | [d4d84c5](d4d84c5.json) | 81.23 | [14 steps](../../docs/evidence/hia-native-d4d84c5/m3.json) |
 | [0daf438](0daf438.json) | 79.20 | [14 steps](../../docs/evidence/hia-native-0daf438/m3.json) |
 | [7d5a2e5](7d5a2e5.json) | 121.12 | [14 steps](../../docs/evidence/hia-native-7d5a2e5/m3.json) |
+| [630afeb](630afeb.json) | 112.09 | [14 steps](../../docs/evidence/hia-native-630afeb/m3.json) |
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
@@ -26,6 +27,9 @@ On 7d5a2e5 the first cold replay reached the 180 second limit. The owner
 reaped it and recorded 181.31 seconds including cleanup. Its cold receipt
 has SHA-256 6cad189cfbac137a3fb252a33d0dbadff2547afd0c29922d43877021a1a72ae1.
 The listed rerun used CPUs 0, 1, 2, 4, 5 and 7 with the original limits.
+On 630afeb one m3-modules attempt reached its 20 second limit and was
+reaped. Its receipt hash was 358e3af2f86a7953c48c77240aaabb50ad7619f3fc88dce591877652acec77eb.
+The successful run used the same six CPUs and unchanged time limits.
 The 178.13 second cold pass leaves less than two seconds of margin.
 These runs reproduce the artifacts. Timing varied across runs.
 

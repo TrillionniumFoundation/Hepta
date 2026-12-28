@@ -23,7 +23,10 @@ from tools.qualify_hia_selfhost import invoke
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
 
-def build(output:Path,compiler:Path,cold_report:Path)->Path:
+def build(output:Path,compiler:Path,cold_report:Path, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None)->Path:
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     pins={p:p.read_bytes() for p in (compiler,cold_report,
         ROOT/'examples/hia_bootstrap/elf_static_linker.hepta',
         ROOT/'examples/hia_bootstrap/native_filter_packer.hepta')}
@@ -31,6 +34,22 @@ def build(output:Path,compiler:Path,cold_report:Path)->Path:
     if any(admitted_sources.get(p.relative_to(ROOT).as_posix())!=sha256(pins[p]).hexdigest()
            for p in pins if p not in (compiler,cold_report)):
         raise ValueError('native linker source differs from admitted cold source')
+
+    def report(inspection, packed, manifests, frame):
+        return {'schema':'hepta.hia.elf-static-linker-build.v1','status':'NATIVE_ELF_LINKER_BUILT',
+            'executable':inspection,'compiler_sha256':sha256(pins[compiler]).hexdigest(),
+            'cold_report_sha256':sha256(pins[cold_report]).hexdigest(),
+            'applications':manifests,
+            'native_pack_receipt':packed,'frame_sha256':sha256(frame).hexdigest(),
+            'runtime_Python_or_external_linker_required':False,
+            'host_filesystem_build_and_evidence_driver':True,
+            'default_backend_switched':False,'whole_production_linker_replaced':False,
+            'whole_stack_rewritten_in_hia':False}
+
+    if source_builder_manifest is not None:
+        from tools.hia_filter_native_build import build_filter
+        return build_filter('elf-linker', output, compiler, cold_report, pins, admitted_sources,
+                            source_builder_manifest, source_builder_manifest_sha256, report)
     output.mkdir(mode=0o700)
     manifests={name:build_application(output/name,compiler,cold_report,candidate=name)
                for name in ('elf-linker','native-filter')}
@@ -55,15 +74,7 @@ def build(output:Path,compiler:Path,cold_report:Path)->Path:
             raise ValueError('native application build image changed')
     executable=output/'hia-elf-link'
     executable.write_bytes(executable_raw);executable.chmod(0o700)
-    record={'schema':'hepta.hia.elf-static-linker-build.v1','status':'NATIVE_ELF_LINKER_BUILT',
-        'executable':inspection,'compiler_sha256':sha256(pins[compiler]).hexdigest(),
-        'cold_report_sha256':sha256(pins[cold_report]).hexdigest(),
-        'applications':{name:metadata for name,(_,_,metadata) in applications.items()},
-        'native_pack_receipt':receipt,'frame_sha256':sha256(frame).hexdigest(),
-        'runtime_Python_or_external_linker_required':False,
-        'host_filesystem_build_and_evidence_driver':True,
-        'default_backend_switched':False,'whole_production_linker_replaced':False,
-        'whole_stack_rewritten_in_hia':False}
+    record=report(inspection, receipt, {name: row[2] for name, row in applications.items()}, frame)
     (output/'build.json').write_text(json.dumps(record,indent=2,sort_keys=True)+'\n')
     return executable
 
@@ -73,5 +84,12 @@ def main():
     p.add_argument('--compiler',type=Path,required=True)
     p.add_argument('--cold-report',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True)
-    args=p.parse_args();print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve()))
+    p.add_argument('--source-builder-manifest', type=Path)
+    p.add_argument('--source-builder-manifest-sha256')
+    args = p.parse_args()
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        p.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 if __name__=='__main__':main()
