@@ -45,15 +45,52 @@ def strict_pass(result, loaded, executed):
                     'failures', 'errors', 'skipped', 'expectedFailures', 'unexpectedSuccesses')))
 
 
+def checked_release(directory, manifest, pin, expected_head):
+    """Exercise both independent loaded-byte checks and fresh worker releases."""
+    from tools.qualify_hia_scalar_calls_loaded import qualify
+    from tools.qualify_hia_agent_scalar_call_execution import run_case
+
+    options = dict(encoding_manifest=str(manifest), encoding_manifest_sha256=pin)
+    loaded = qualify(directory / "loaded", expected_head, **options)
+    if not loaded["ok"]:
+        raise ValueError("loaded scalar checks failed: " + str(loaded.get("error")))
+    identity = loaded["machine_encoding"]
+    if identity["manifest_sha256"] != pin:
+        raise ValueError("loaded scalar checks used a different encoder")
+    result = {"head": expected_head, "machine_encoding": identity,
+              "loaded_cases": [row["case"] for row in loaded["cases"]],
+              "worker_cases": [], "runtime_mcp_qualified": False}
+    for case in ("repeated", "depth4"):
+        output = directory / ("worker-" + case)
+        output.mkdir()
+        worker = run_case(output, case, expected_head=expected_head, transport="worker", **options)
+        if (worker.get("complete") is not True or worker.get("transport") != "worker"
+                or worker.get("machine_encoding") != identity or not worker.get("acceptance_profile")
+                or worker.get("released_lease_rejected") != "E_HIA_LEASE"):
+            raise ValueError("incomplete checked encoder Worker release: " + case)
+        result["worker_cases"].append(case)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument('--cold-report', type=Path)
     selection.add_argument('--development-manifest', type=Path)
     parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--checked-release-head',
+                        help='clean Git commit for loaded-byte and separate Worker checks (cold mode)')
     parser.add_argument('--source-builder-manifest', type=Path)
     parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
+    head = args.checked_release_head
+    if head is not None and args.cold_report is None:
+        parser.error('--checked-release-head requires --cold-report')
+    if args.cold_report is not None and os.environ.get('GITHUB_ACTIONS') == 'true':
+        github_head = os.environ.get('GITHUB_SHA')
+        if not github_head or (head is not None and head != github_head):
+            parser.error('cold Actions qualification requires the current GITHUB_SHA')
+        head = github_head
     builder = (args.source_builder_manifest, args.source_builder_manifest_sha256)
     if any(x is not None for x in builder) and (
             args.cold_report is None or any(x is None for x in builder)):
@@ -192,6 +229,8 @@ def main():
                     raise AssertionError('selected caller group failed: ' + label)
         if report['retained_encoding_entries'] or not native_entries:
             raise AssertionError('native byte ownership not established')
+        if head is not None:
+            report['checked_release'] = checked_release(directory, manifest, report['manifest_sha256'], head)
         report['status'] = 'PASS'
     except BaseException:
         report['status'] = 'FAIL'

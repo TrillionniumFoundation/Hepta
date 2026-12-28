@@ -150,3 +150,32 @@ outside this scalar profile. The separate Lean resource-graph induction for
 returned-loan calls and cyclic CFGs does not become a machine-level theorem by
 appearing in the same repository. No whole-language soundness, absolute safety,
 production release, adoption or execution authority is asserted.
+
+## Dedicated HIA encoder and checked Worker release
+
+For a trusted x86-64 HIA encoder bundle, supply both an absolute
+`--encoding-manifest` and its independently reviewed `--encoding-manifest-sha256`
+to `tools/qualify_hia_scalar_calls_loaded.py`. The producer checks the pinned
+manifest, source and image. It records the command counts for emission and
+re-emission separately, requires matching counts including calls and returns,
+and exits the encoder scope before the independent supplied-ELF checks.
+The original Core checker and all five obligations stay in force.
+
+The cold native caller gate can build and qualify one encoder and carry its pin
+through both fresh Worker cases. Use a new output directory outside the clean
+checkout.
+
+```sh
+python -B tools/qualify_hia_machine_encoding_native_callers.py \
+  --cold-report "$COLD_REPORT" --checked-release-head "$(git rev-parse HEAD)" \
+  --evidence "$NEW_EVIDENCE"
+```
+
+On GitHub Actions the cold gate requires the current `GITHUB_SHA` automatically.
+Development manifests cannot select this gate. See `loaded/report.json`,
+`worker-repeated/report.json` and `worker-depth4/report.json` under the evidence
+directory. The Worker checks use the same encoder identity with a fresh state
+root per case. They exercise the existing checked-release objective, independent
+proofs, replay, adoption and invocation after reopening a lease. They do not
+establish Runtime MCP transport, authorize a live deployment or certify arbitrary
+programs. Default production selection is unchanged.
