@@ -124,8 +124,7 @@ yield unknown. The proof consumer reconstructs observation order and names
 from both programs and checks the complete report and query digests.
 
 The [previous driver](https://github.com/TrillionniumFoundation/Hepta/blob/41176ad44c34bbbf8e59f9c8d19e46176e97d13e/experiments/hia_pair_select8/return_positions/worker.py)
-goes with worker.json. The current driver pins the corrected Worker
-and produced [worker-coverage.json](worker-coverage.json) twice with the
+goes with worker.json. The [8476a26 Worker driver](https://github.com/TrillionniumFoundation/Hepta/blob/e12b89b4d68dc9329f24d93d5bffef12dce3e58d/experiments/hia_pair_select8/return_positions/worker.py) produced [worker-coverage.json](worker-coverage.json) twice with the
 same 27 requests and outcomes. The earlier 8-case comparison used only a
 single u32 output and the solver path. Its measured result remains unchanged.
 These runs used the direct Worker protocol on Linux, independently of the
@@ -135,3 +134,12 @@ Rust SSH transport. For tests run the following in a matching checkout.
 python3 -B -m unittest tests.test_hia_optimization_scalar_agent
 python3 -I -B experiments/hia_pair_select8/return_positions/worker.py
 ```
+
+## Pair8 command build at 83d2284
+
+The [new installation](worker-pair.json) uses the same catalog and backend
+as the preceding coverage run. The Worker pin changed after adding the
+pair8 build and recheck commands. The current driver ran twice in a checkout
+of 83d2284 with identical reports. Each run launched 27 Worker processes.
+The new CLI commands have their own tests. This replay exercises ordinary
+Worker behavior and does not select the specialized emitter through MCP.

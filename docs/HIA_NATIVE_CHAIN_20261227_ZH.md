@@ -42,6 +42,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 **一处已确认的证据错误**　历史静态报告在请求 0000 处复用了循环变量，将最后一个无效链接帧的摘要记成前端 JSON 摘要。原报告保留。[修正](https://github.com/TrillionniumFoundation/Hepta/commit/58384b796770f416a4a1396b670d8f02a10c47bb)要求 12 条源、前端输出、Core、机器码的联合清单完全一致。[独立复验](../experiments/hia_pair_select8/vm-frontend-inventory.json)用 Core VM 重建 12 条前端输出及错误帧，在第二台 Linux 主机两次重建并实际运行全部 192 个固定镜像，结果逐项一致。[新 B3 与 M3 重放](../experiments/hia_pair_select8/generation_replay/README.md)在 41176ad 的新冷构建下通过。12 条前端绑定全部吻合，192 个静态镜像未变化。安装版 M3 编译并消费了九个组件，每轮执行 192 个 Linux x86 程序和 192 个 ARM64 仿真程序。
 
+[专用编码器命令](https://github.com/TrillionniumFoundation/Hepta/commit/83d22844fffdc0e9b6ce58c4301088f15716b1e1)已接到 `tools.hia_core_reference`。`build-pair8` 从 Core 构建目标文件和共享库，`recheck-pair8` 复核提交的两种实际产物。范围限于匹配的 8 位选择函数，并保留宿主与 GNU 链接器依赖。该版本通过 [159.927 秒的全新冷启动](../experiments/hia_pair_select8/generation_replay/cold-pair.json)，[两轮各 27 个 Worker 进程](../experiments/hia_pair_select8/return_positions/worker-pair.json)结果一致。这些测试不足以批准线上发布。
+
 ## 3. Agent 从哪里进入
 
 保留 hepta-runtime 作为工具接入层。Agent 应在生成机器字节前就能查询语义与上下文，并在发射后读取真实产物。按以下步骤执行。
@@ -88,6 +90,10 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 | Rust 1.100.0 | 3 | 1.33854 | 1.19577–1.55602 |
 
 最短 HIA 路径与 Rust、Clang 的指令字节相同。G++ 保留了发行版默认的 ENDBR64。重复测量区间重叠，微小名次差异不支持普遍速度结论。三份在线对象大小分别为 1,048、960、992 字节。服务生成的三个共享库均为 13,720 字节，故两次在线决策均为 unchanged。这是为何必须先明确优化目标，再比较收益。
+
+### 仓库源码的词法负载
+
+[实测基线](../experiments/hia_token_corpus/README.md)固定 8476a26 全部 411 个 HIA 源文件。四种实现逐文件结果一致。409 份可计时文件共 50,108,838 字节，计 16,664,569 个 token。另两份 v2 输入在自举词法阶段拒绝了 `block …(*)`，已单独留档。6 个新进程各跑 6 种顺序。36 组中，原 HIA 的耗时全部更长。配对比值中位数是 Rust 的 12.47 倍、G++ 的 16.71 倍。局部的三字节返回指令不能预示解析工作负载的性能。比较只覆盖计数，没有包含语义检查或完整编译。
 
 ## 6. 跨平台与局域网
 
