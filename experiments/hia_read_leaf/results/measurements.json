@@ -1,0 +1,5763 @@
+{
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cpu": 8,
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "identity": {
+    "build": {
+      "binary_sha256": {
+        "canary": "5e0dcd503ad381866ae31b04b4164ec99d3e48a118a92ed723c77543fba16d2c",
+        "context.o": "281eb40d6dc2356b71034329995245244f372fd49a9999f02cdd52f9e488a604",
+        "cpp.o": "eb57e5cd1a9a0afb60083333ac6f7fc71df9122319165d67b5ca11d70888f86f",
+        "lexer.o": "db54684e6bc11efd334c27122ddcbc73f6d7041b8efa4443c64234091cd897f8",
+        "mixed_cpp.o": "843919139b4b09217f226dad083d699290a78c29d1dd32cdd5b71a7c7649759c",
+        "mixed_rs.o": "96b5ae11f633b765e80bc29dc8edb6e7b72f54259aa23745854c0554e954aee9",
+        "register.o": "8cd7461be0cfc4c4a1250882c884da7a927439c00adda644515e45b6c8ddc7d0",
+        "runner": "c64747c3fff4d9433549514a691720089fd90d275a97e54a34d4643655734514",
+        "rust.o": "966833e3538bc5bc5f9d5d63a50c3806caa9f8861042aad96f39def8462695df"
+      },
+      "canary_calls": 1545,
+      "candidate_sha256": "b72414e0c3d9f34f9bdc211256f44705397cb78e0cf3b4c29e1d8fee41dd18dd",
+      "canonical_sha256": "281eb40d6dc2356b71034329995245244f372fd49a9999f02cdd52f9e488a604",
+      "clean_word_loop": {
+        "context": {
+          "back_edge": "0x758",
+          "frame_operands": 61,
+          "instructions": 302,
+          "opcodes": {
+            "add": 13,
+            "and": 16,
+            "cmp": 7,
+            "imul": 2,
+            "ja": 1,
+            "jae": 3,
+            "jb": 1,
+            "je": 1,
+            "jmp": 1,
+            "mov": 218,
+            "movabs": 13,
+            "not": 3,
+            "or": 4,
+            "setae": 1,
+            "sete": 1,
+            "shr": 3,
+            "sub": 4,
+            "test": 1,
+            "xor": 9
+          },
+          "register_copies": 144,
+          "start": "0x24c"
+        },
+        "register": {
+          "back_edge": "0x34f",
+          "frame_operands": 11,
+          "instructions": 117,
+          "opcodes": {
+            "add": 13,
+            "and": 16,
+            "cmp": 4,
+            "imul": 1,
+            "ja": 1,
+            "jb": 1,
+            "je": 1,
+            "jmp": 1,
+            "mov": 36,
+            "movabs": 16,
+            "not": 3,
+            "or": 4,
+            "setae": 1,
+            "sete": 1,
+            "shl": 1,
+            "shr": 3,
+            "sub": 4,
+            "test": 1,
+            "xor": 9
+          },
+          "register_copies": 20,
+          "start": "0x134"
+        }
+      },
+      "commands": [
+        [
+          "objcopy",
+          "--redefine-sym",
+          "context_tokens=register_tokens",
+          "candidate.o",
+          "register.o"
+        ],
+        [
+          "objcopy",
+          "-O",
+          "binary",
+          "--only-section=.text",
+          "register.o",
+          "text.bin"
+        ],
+        [
+          "gcc",
+          "-std=c11",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-O3",
+          "-march=x86-64",
+          "-mtune=generic",
+          "-c",
+          "runner.c",
+          "-o",
+          "runner.o"
+        ],
+        [
+          "gcc",
+          "-no-pie",
+          "-Wl,-z,noexecstack",
+          "-o",
+          "runner",
+          "runner.o",
+          "lexer.o",
+          "register.o",
+          "context.o",
+          "mixed_rs.o",
+          "mixed_cpp.o",
+          "rust.o",
+          "cpp.o"
+        ],
+        [
+          "gcc",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-fno-omit-frame-pointer",
+          "-no-pie",
+          "-Wl,-z,noexecstack",
+          "canary.c",
+          "context.o",
+          "register.o",
+          "-o",
+          "canary"
+        ]
+      ],
+      "core_sha256": "262d7255e25513fc6e8b989dd6b340a45d719e7fd26e599b597af3b7b8295df8",
+      "frame_bytes": 1392,
+      "implementation_sha256": "2f43c814b2f4b081c12dabb53d5aa1bf3814b2ada9d5598b994d8b0eb09bff6a",
+      "linked": {
+        "context_tokens": "000000000040a85b",
+        "count_tokens": "0000000000404fd1",
+        "cpp_count_tokens": "000000000040b640",
+        "mixed_cpp_tokens": "000000000040afa0",
+        "mixed_rs_tokens": "000000000040a910",
+        "register_tokens": "0000000000406ad8",
+        "rust_count_tokens": "000000000040b450"
+      },
+      "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+      "plan_sha256": "08ffb520b5dd64d9e376bcf7ca4ad333c38758fbdab3ac3cca8c4558153ca9dd",
+      "prior_measurements_sha256": "8ffa89121e37fde69d20d9abf6560369dcee4275a3508f738c6a3c43dab9f867",
+      "profile": "hepta.hia.program.direct-linux-x86_64-read-leaf.v1",
+      "runner_source_sha256": "330f38848494c62e030645d180a50d6bfd2a0d3830818eecad5ae074b43954bf",
+      "text_bytes": 6903,
+      "text_sha256": "f9433cd255590a2a809a89e4d189dd7e3299cdf0827b1df534585c93c35412b9",
+      "ties": 154,
+      "transients": 58
+    },
+    "controls": {
+      "checked": 107055,
+      "guards": [
+        0,
+        8589934592,
+        4294967296,
+        4294967296,
+        12884901888,
+        12884901888
+      ],
+      "input_sha256": "cf1577572efac78901e3ad2fff2358b3dc66437f7ee730f7d4ab5eafc95f7f84",
+      "outputs_sha256": "fed025d59a71fd378200f76fc4c8da08b8845668c54e5e7909710be4ee863df4",
+      "rejected": 87620
+    },
+    "freeze": {
+      "agent_plan.py": "0f879efd622ce1d651ebf7b7393f08eb9cc7544bc65565974a22884c0c145d2a",
+      "canary.c": "0bff27995ce4959f1c360162d61187d30175045b188985c0a6a51183c1bfd626",
+      "compare.py": "9b732935db946e629d529c8f188e68a058c23e62ac90e9a1b3d92b58bf548504",
+      "hia_read_leaf_machine.py": "1b691836dd57ebba969b60885353cd2c9adf9eeb1fb3d76c1abca44e67e16e59",
+      "loop.py": "78b51698ddd6a68f2e9525012535d18cccf549da5e6c71ccab0dcc12604f50b5"
+    }
+  },
+  "kernel": "6.18.64",
+  "python": "3.12.16",
+  "workloads": {
+    "historical": {
+      "checks": {
+        "checked": 411,
+        "guards": [
+          0,
+          8589934592,
+          4294967296,
+          4294967296,
+          12884901888,
+          12884901888
+        ],
+        "input_sha256": "ecd4d60b107958aeac0466a2753b3acacc83cb2a470e05f62251a736c7b1c041",
+        "outputs_sha256": "c68ebaeeefc750bd97afe8190b2f540d580fc15ed1b5f20ce94df03c7ba4cf4b",
+        "rejected": 0
+      },
+      "population": {
+        "bytes": 50109325,
+        "decisions": {
+          "timed": 411
+        },
+        "files": 411,
+        "manifest_sha256": "247427a250f0a64c71912fc9dbd42bd2e4160beb7273e1b8f1dd2a79ce1ae728",
+        "timed_bytes": 50109325,
+        "timed_files": 411,
+        "timed_sha256": "ecd4d60b107958aeac0466a2753b3acacc83cb2a470e05f62251a736c7b1c041",
+        "tokens": 16664705
+      },
+      "raw": [
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43285042,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 43292279,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 119894924,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 119923555,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 77661260,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 77664504,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 37507437,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 37509795,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78227022,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 78229780,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37007264,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 37010106,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 116041924,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 98861918,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 67889973,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 36349002,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44727793,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 44729739,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 40228519,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 40230355,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63546364,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 63548245,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76405227,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 76407182,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36086565,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 36087998,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36549455,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 36551733,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99968413,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 99506874,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76564947,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 76429555,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43479480,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 43481467,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63880835,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 63882708,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35698839,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 35682114,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78734330,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 77638129,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36984439,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 36810948,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63355163,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 63358188,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 100730571,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 100733340,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 45390322,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 45393926,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 80020006,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 80014934,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65085459,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 65088029,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36609572,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 36612390,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 42743041,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 42745630,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38819618,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 38821965,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99319683,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 99321621,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64699165,
+          "pid": 117,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 64701308,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44011009,
+          "pid": 117,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 44013033,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76360756,
+          "pid": 117,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 76363071,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97776106,
+          "pid": 117,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 97706984,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 53113031,
+          "pid": 117,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 53128968,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 50142438,
+          "pid": 117,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 50146809,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 96973015,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 96982287,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35396116,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 35398788,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46075938,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 46077346,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37192394,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 37195071,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 68705567,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 68708082,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76064172,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 76067062,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36381391,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 36384205,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36317081,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 36319408,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 96253441,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 96256068,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77849945,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 77852230,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44000643,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 44003140,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64576525,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 64579182,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36170284,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 36172794,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 79448756,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 79424384,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35367603,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 35233392,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64452421,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 64454555,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98362358,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 98363905,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 42869448,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 42872153,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78723989,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 78726265,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65198728,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 65201452,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37137455,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 37139065,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44541087,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 44542915,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 37132727,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 37135445,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 102283742,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 102285368,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63243082,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 63245535,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43576109,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 43579404,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 110663367,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 110679973,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99834990,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 99837584,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37410571,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 37413678,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39040835,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 39016635,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43259828,
+          "pid": 118,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 43216547,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 100314744,
+          "pid": 118,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 100193548,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65127601,
+          "pid": 118,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 65130490,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35924862,
+          "pid": 118,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 35927587,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76959799,
+          "pid": 118,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 76962144,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37639846,
+          "pid": 118,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 37641933,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 37833346,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 37841760,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36799951,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 36801783,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 101920294,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 101914081,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 75414869,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 75417205,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44532268,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 44534687,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63341320,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 63343646,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36207763,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 36209916,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 75219210,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 75220760,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36983386,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 36985703,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65707085,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 65709601,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97280117,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 97281938,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 42671877,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 42674622,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77224267,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 77216789,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 62590973,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 62592688,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36486727,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 36488250,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43130203,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 43132869,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38743571,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 38767902,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 150157486,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 150160129,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 67393872,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 67378275,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 42826212,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 42828914,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77535707,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 77559790,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 96795935,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 96797435,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36035924,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 36037909,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35941160,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 35942621,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43877008,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 43878583,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99457016,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 99458406,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63225884,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 63228115,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35607277,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 35609727,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78234547,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 78142981,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35786318,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 35788035,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98434440,
+          "pid": 119,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 98436228,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36045997,
+          "pid": 119,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 36048329,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44349829,
+          "pid": 119,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 44351893,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37065165,
+          "pid": 119,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 37066752,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64612370,
+          "pid": 119,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 64614329,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78146000,
+          "pid": 119,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 78139833,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36516614,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 36521931,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76044876,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 76046782,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35581289,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 35582951,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64391117,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 64392692,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98082224,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 98084353,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44241832,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 44243922,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76414778,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 76416880,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 73718505,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 73739052,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 94134163,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 94108508,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 45687844,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 45689984,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36121663,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 36239547,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97553445,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 97555869,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63492215,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 63494615,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47232392,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 47234350,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77581553,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 77584146,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 100600492,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 100602183,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36256450,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 36258005,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35429465,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 35431693,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43864299,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 43866826,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99457535,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 99460095,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63759660,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 63762276,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36326473,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 36329209,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77589936,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 77591680,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36445826,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 36447551,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98392116,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 98386686,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35990557,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 35993179,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43430650,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 43432798,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37370033,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 37371528,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 62662421,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 62664619,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76411657,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 76413613,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35874280,
+          "pid": 120,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 35876368,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36298448,
+          "pid": 120,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 36301091,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 100356696,
+          "pid": 120,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 100357984,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77080312,
+          "pid": 120,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 77082304,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44981252,
+          "pid": 120,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 44983406,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65010276,
+          "pid": 120,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 65013084,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 79567793,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 79633494,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64515123,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 64517992,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36611803,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 36613812,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44282418,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 44283969,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35641306,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 35643577,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97522527,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 97524108,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63511053,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 63512779,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43423899,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 43425430,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 110426596,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 110429260,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 104624509,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 104626431,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37936245,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 37938305,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 63386774,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 63388521,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 45591167,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 45585730,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97003224,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 97005406,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63947487,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 63949484,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36007438,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 36009781,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76353455,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 76356012,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36576785,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 36578221,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98834697,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 98836914,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36413773,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 36416168,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43330665,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 43332667,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36710422,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 36712658,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64938319,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 64939904,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77302020,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 77303730,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35904204,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 35906519,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37485616,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 37488015,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 97531663,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 97533194,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77666871,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 77669025,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 45035352,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 45037593,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64035719,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 64030503,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 35899052,
+          "pid": 121,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 35903368,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 111202123,
+          "pid": 121,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 111228637,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36701454,
+          "pid": 121,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 36704306,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 62873885,
+          "pid": 121,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 62875964,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 104227109,
+          "pid": 121,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 104228868,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 44734179,
+          "pid": 121,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 44736578,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 66949702,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 66957954,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43013511,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 43008125,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 76556258,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 76558155,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98099165,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 98100779,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36154010,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 36156371,
+          "tokens": 16664705
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35503635,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 35505753,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 46175315,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 46176886,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99330404,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 99332648,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65982605,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 65984666,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35705856,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 35708328,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78619628,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 78621024,
+          "tokens": 16664705
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 37395770,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 37397838,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 99439037,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 99440573,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 39035315,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 39037923,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 47055712,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 47058177,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36611161,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 36613440,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 63998165,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 64000767,
+          "tokens": 16664705
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 79887804,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 79889936,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 35736551,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 35731556,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36122221,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 36124766,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 101950893,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 101952699,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 99645386,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 99206360,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43636130,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 43637504,
+          "tokens": 16664705
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 66416347,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 66006245,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36748275,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 36750224,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 75909074,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 75911116,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36060388,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 36062805,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64382606,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 64384070,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 98244963,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 98246702,
+          "tokens": 16664705
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43585068,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 43587254,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77454641,
+          "pid": 122,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 77457210,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 64089619,
+          "pid": 122,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 64091835,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 36822519,
+          "pid": 122,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 36823846,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 43941898,
+          "pid": 122,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 43943617,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 38692520,
+          "pid": 122,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 38695063,
+          "tokens": 16664705
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 96924475,
+          "pid": 122,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 96918710,
+          "tokens": 16664705
+        }
+      ],
+      "summary": {
+        "elapsed_ns": {
+          "ratios": {
+            "context_over_cpp": {
+              "first_slower": 36,
+              "median": 1.5407268825123759,
+              "process_ratios": [
+                1.5543696000539295,
+                1.5332017995203018,
+                1.54825196550445,
+                1.5517934747141695,
+                1.522530125724558,
+                1.5191411342815422
+              ]
+            },
+            "context_over_mixed_cpp": {
+              "first_slower": 36,
+              "median": 2.700425646502887,
+              "process_ratios": [
+                2.7784155342456156,
+                2.6668757392502007,
+                2.728148391798382,
+                2.707437953913499,
+                2.6779849402746967,
+                2.693413339092275
+              ]
+            },
+            "context_over_mixed_rs": {
+              "first_slower": 36,
+              "median": 2.7295459254069967,
+              "process_ratios": [
+                2.6410426715841018,
+                2.747097803687133,
+                2.712364222368798,
+                2.7472238906567332,
+                2.715326619444648,
+                2.7437652313693452
+              ]
+            },
+            "context_over_register": {
+              "first_slower": 36,
+              "median": 2.2574184590743833,
+              "process_ratios": [
+                2.311427359622828,
+                2.292755824616135,
+                2.27322359222884,
+                2.22401748723908,
+                2.2416133259199267,
+                2.2299192375215675
+              ]
+            },
+            "context_over_rust": {
+              "first_slower": 33,
+              "median": 1.2698390789979022,
+              "process_ratios": [
+                1.2930589196497402,
+                1.2564723218579628,
+                1.2822777178788813,
+                1.2887262209827286,
+                1.2407112338997215,
+                1.257400440116923
+              ]
+            },
+            "register_over_cpp": {
+              "first_slower": 0,
+              "median": 0.6845200881634713,
+              "process_ratios": [
+                0.6804374706516564,
+                0.6760004982834826,
+                0.6877393348958667,
+                0.6899365322731459,
+                0.694836523658799,
+                0.6813008414310759
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 34,
+              "median": 1.1965810753845305,
+              "process_ratios": [
+                1.168586838053919,
+                1.1922846826431288,
+                1.1924838725387992,
+                1.2075507295385821,
+                1.2054578131940394,
+                1.2006782782302619
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 33,
+              "median": 1.2084488455747748,
+              "process_ratios": [
+                1.1275534826363462,
+                1.2068011899456672,
+                1.1843142521961563,
+                1.2486297910492006,
+                1.2306566142405588,
+                1.2100965012038825
+              ]
+            },
+            "register_over_rust": {
+              "first_slower": 0,
+              "median": 0.5674096245525017,
+              "process_ratios": [
+                0.5721167402221936,
+                0.5636537729860684,
+                0.5640697737308671,
+                0.582674639421483,
+                0.5585371286028327,
+                0.5707494753741362
+              ]
+            }
+          },
+          "timings": {
+            "context": {
+              "MB_per_s": 506.4859233842493,
+              "median_ns": 98935276.75,
+              "process_ns": [
+                100349492.0,
+                99098674.0,
+                98945728.0,
+                98924825.5,
+                98183180.0,
+                98787683.5
+              ]
+            },
+            "cpp": {
+              "MB_per_s": 780.7295344258628,
+              "median_ns": 64182694.25,
+              "process_ns": [
+                64290000.0,
+                64852063.0,
+                63976845.0,
+                64075388.5,
+                63991603.0,
+                65182605.5
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1366.4782538834218,
+              "median_ns": 36670415.25,
+              "process_ns": [
+                36808418.0,
+                37164924.5,
+                36347245.0,
+                36481220.0,
+                36661112.5,
+                36679718.0
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1384.9292626311756,
+              "median_ns": 36181866.0,
+              "process_ns": [
+                38163527.5,
+                36153126.5,
+                36514691.5,
+                35932418.5,
+                36210605.5,
+                35898469.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 1144.343876884205,
+              "median_ns": 43788695.0,
+              "process_ns": [
+                43745244.5,
+                43788376.0,
+                43503605.5,
+                44611542.0,
+                44508298.5,
+                43789014.0
+              ]
+            },
+            "rust": {
+              "MB_per_s": 644.7702435926799,
+              "median_ns": 77716559.5,
+              "process_ns": [
+                77395984.5,
+                78286967.0,
+                77379987.0,
+                76747545.0,
+                78617332.0,
+                78037134.5
+              ]
+            }
+          }
+        },
+        "thread_ns": {
+          "ratios": {
+            "context_over_cpp": {
+              "first_slower": 36,
+              "median": 1.5402249563309653,
+              "process_ratios": [
+                1.5499108695582975,
+                1.5322239660444747,
+                1.5482259466174557,
+                1.551758118715246,
+                1.5226026130270842,
+                1.519066171000003
+              ]
+            },
+            "context_over_mixed_cpp": {
+              "first_slower": 36,
+              "median": 2.7002709809583054,
+              "process_ratios": [
+                2.7175721800939763,
+                2.6651158628168683,
+                2.7279403154930586,
+                2.7072421261333393,
+                2.6778816588722556,
+                2.6932998357832716
+              ]
+            },
+            "context_over_mixed_rs": {
+              "first_slower": 36,
+              "median": 2.7358947361981834,
+              "process_ratios": [
+                2.7281511126789577,
+                2.747046458508928,
+                2.711919108241631,
+                2.747121566813645,
+                2.715201556492462,
+                2.7436383597174094
+              ]
+            },
+            "context_over_register": {
+              "first_slower": 36,
+              "median": 2.247894014992721,
+              "process_ratios": [
+                2.2542225291309212,
+                2.2926446322427347,
+                2.273146765379377,
+                2.223950084152653,
+                2.2415655008545206,
+                2.2297739241089554
+              ]
+            },
+            "context_over_rust": {
+              "first_slower": 33,
+              "median": 1.2701878697078466,
+              "process_ratios": [
+                1.295677532487674,
+                1.2567087430050146,
+                1.2830302110948812,
+                1.2886720447983901,
+                1.2402079954927423,
+                1.257345528320812
+              ]
+            },
+            "register_over_cpp": {
+              "first_slower": 0,
+              "median": 0.6845342180313552,
+              "process_ratios": [
+                0.6804474205438789,
+                0.6760037865457007,
+                0.6877567575868293,
+                0.6899438590474959,
+                0.6948794270105292,
+                0.681311678475881
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 34,
+              "median": 1.1965737200419402,
+              "process_ratios": [
+                1.1686301256511502,
+                1.1922795659746583,
+                1.1924908579347222,
+                1.2074973365497317,
+                1.2054372591315587,
+                1.2006565821491582
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 34,
+              "median": 1.2080575278226564,
+              "process_ratios": [
+                1.1795163278369682,
+                1.2061407318528294,
+                1.1842287262059246,
+                1.2486236533680264,
+                1.2306241164735723,
+                1.2099743237924834
+              ]
+            },
+            "register_over_rust": {
+              "first_slower": 0,
+              "median": 0.5675893405282991,
+              "process_ratios": [
+                0.5726372414320429,
+                0.5633717680625404,
+                0.5644208415670497,
+                0.58268752186975,
+                0.558324032931928,
+                0.5707578394895485
+              ]
+            }
+          },
+          "timings": {
+            "context": {
+              "MB_per_s": 506.48552919334963,
+              "median_ns": 98935353.75,
+              "process_ns": [
+                99414247.5,
+                99100744.5,
+                98947317.0,
+                98923390.5,
+                98185054.0,
+                98789675.0
+              ]
+            },
+            "cpp": {
+              "MB_per_s": 780.7045773773102,
+              "median_ns": 64184746.0,
+              "process_ns": [
+                64292008.0,
+                64854836.0,
+                63978987.5,
+                64077484.0,
+                63989993.5,
+                65184368.0
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1366.3993244426376,
+              "median_ns": 36672533.5,
+              "process_ns": [
+                36811248.0,
+                37167068.0,
+                36349083.0,
+                36484741.0,
+                36663235.0,
+                36681832.0
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1384.83092671731,
+              "median_ns": 36184435.25,
+              "process_ns": [
+                37160371.5,
+                36155896.0,
+                36517016.0,
+                35934773.5,
+                36212974.5,
+                35897180.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 1144.2858311967839,
+              "median_ns": 43790916.25,
+              "process_ns": [
+                43747250.0,
+                43791272.0,
+                43505726.0,
+                44613664.0,
+                44510273.5,
+                43790560.5
+              ]
+            },
+            "rust": {
+              "MB_per_s": 644.7939411509128,
+              "median_ns": 77713703.25,
+              "process_ns": [
+                77033842.0,
+                78289247.5,
+                77388289.5,
+                76749592.0,
+                78651259.5,
+                78039117.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "checks": {
+        "checked": 787,
+        "guards": [
+          0,
+          8589934592,
+          4294967296,
+          4294967296,
+          12884901888,
+          12884901888
+        ],
+        "input_sha256": "2eeb0e20a56801107ab2a66e4f3803471c88f7817a66f21891abc0bff8e47ae2",
+        "outputs_sha256": "f032d600fcedbbfb0aa7f9d2fc99ec1755bf1476d92fb70c168aca048e47b779",
+        "rejected": 0
+      },
+      "population": {
+        "bytes": 121086400,
+        "decisions": {
+          "historical_bytes": 104,
+          "historical_window_majority": 319,
+          "not_admitted_by_pinned_core": 3,
+          "runtime_duplicate": 112,
+          "same_normalized_body": 10,
+          "timed": 239
+        },
+        "files": 787,
+        "manifest_sha256": "7306c457600fee2cdb61e419a6f15cc1379b7a1fbc343806d742acfa7859291b",
+        "timed_bytes": 34398623,
+        "timed_files": 239,
+        "timed_sha256": "e060029a6e72e8c40e204bbdec77fe03e3728dbf7e63c76e389dfb31ec06cff4",
+        "tokens": 11595268
+      },
+      "raw": [
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 49795779,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 49861240,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 103276778,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 103280560,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 65736403,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 65728482,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 36540910,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 36543967,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 88524344,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 88526754,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 28228052,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 28230955,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 126202724,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 126205013,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 44024270,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 44027235,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 37761784,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 37754117,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 42693104,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 42694915,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 57854353,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 57857069,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 123501636,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 123496740,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 41864054,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 41866015,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 28077518,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 28079537,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 92057159,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 92059343,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 78037034,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 78039248,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31910398,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 31913196,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 74174534,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 74176984,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 29406298,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 29409114,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 81559304,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 81548086,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25393476,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 25395691,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 75460761,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 75462793,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 82968190,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 82970933,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31042894,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 31045548,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 57133644,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 57042243,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 47285476,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 47277609,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25324661,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 25326357,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30956419,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 30958879,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 51178105,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 42137297,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 94054185,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 89160410,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 51927117,
+          "pid": 126,
+          "position": 0,
+          "rotation": 0,
+          "thread_ns": 51929295,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30850513,
+          "pid": 126,
+          "position": 1,
+          "rotation": 0,
+          "thread_ns": 30853656,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 65996606,
+          "pid": 126,
+          "position": 2,
+          "rotation": 0,
+          "thread_ns": 65999219,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 118004473,
+          "pid": 126,
+          "position": 3,
+          "rotation": 0,
+          "thread_ns": 118002375,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24332137,
+          "pid": 126,
+          "position": 4,
+          "rotation": 0,
+          "thread_ns": 24333686,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 28541948,
+          "pid": 126,
+          "position": 5,
+          "rotation": 0,
+          "thread_ns": 28543363,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67953736,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 67963287,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26402412,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 26404760,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30370227,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 30372853,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25144003,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 25134064,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 51074649,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 51077712,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54541270,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 54543383,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25802184,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 25804973,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25276537,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 25278778,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 68308678,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 68249938,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55555671,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 55557519,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30632195,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 30634712,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46691307,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 46693357,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 23632837,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 23634519,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 56088749,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 56090782,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25291448,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 25293716,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45554057,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 45555631,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 69565292,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 69567751,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30561649,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 30563644,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55006907,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 55009214,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 47812788,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 47769221,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25891518,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 25893414,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31083470,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 31085001,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24371353,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 24373479,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 70052949,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 70055382,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46717768,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 46720038,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31333183,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 31335149,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 56478848,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 56480891,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67916297,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 67907597,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24784277,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 24786592,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 23863240,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 23865596,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31061879,
+          "pid": 127,
+          "position": 0,
+          "rotation": 1,
+          "thread_ns": 31063641,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 130541599,
+          "pid": 127,
+          "position": 1,
+          "rotation": 1,
+          "thread_ns": 114359267,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 50779996,
+          "pid": 127,
+          "position": 2,
+          "rotation": 1,
+          "thread_ns": 50783049,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24909044,
+          "pid": 127,
+          "position": 3,
+          "rotation": 1,
+          "thread_ns": 24911559,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 53995180,
+          "pid": 127,
+          "position": 4,
+          "rotation": 1,
+          "thread_ns": 53997045,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24642699,
+          "pid": 127,
+          "position": 5,
+          "rotation": 1,
+          "thread_ns": 24645153,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24557347,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 24566398,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 27658749,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 27661280,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 70559582,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 70561297,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55653407,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 55655202,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30812952,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 30804515,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45493686,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 45495454,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25026405,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 25028905,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 73138211,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 73133020,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26389830,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 26392360,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46892161,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 46893989,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 72442379,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 72444608,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 34199004,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 34202014,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 56100348,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 56103250,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 52121967,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 52125185,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 27535539,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 27538340,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 33487317,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 33489117,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24753833,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 24755953,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67705577,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 67707509,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46959462,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 46961344,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30425614,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 30376020,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 58358782,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 58360631,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 71750165,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 71752660,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25493009,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 25495938,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26025639,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 26027302,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 36846180,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 36848117,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67624962,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 67626617,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45930282,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 45932502,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24050895,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 24041639,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54473198,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 54475292,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 26630883,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 26633677,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 66872882,
+          "pid": 128,
+          "position": 0,
+          "rotation": 2,
+          "thread_ns": 66848192,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25235003,
+          "pid": 128,
+          "position": 1,
+          "rotation": 2,
+          "thread_ns": 25237686,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 53100852,
+          "pid": 128,
+          "position": 2,
+          "rotation": 2,
+          "thread_ns": 46596226,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 65290639,
+          "pid": 128,
+          "position": 3,
+          "rotation": 2,
+          "thread_ns": 58071548,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44545456,
+          "pid": 128,
+          "position": 4,
+          "rotation": 2,
+          "thread_ns": 44548068,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55344445,
+          "pid": 128,
+          "position": 5,
+          "rotation": 2,
+          "thread_ns": 55347007,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25079613,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 25088888,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 59826977,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 59829769,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24171060,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 24173531,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44716872,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 44718509,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67664378,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 67666628,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30156555,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 30158783,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54504247,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 54505844,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45076798,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 45068678,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24023296,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 24025690,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31285350,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 31353136,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 26351892,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 26354359,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 66794113,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 66796123,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45170116,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 45172286,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29611724,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 29613595,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 53849835,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 53852303,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67305112,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 67307451,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25056454,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 25058921,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24342958,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 24345393,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30369992,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 30372356,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67128391,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 67130607,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45599334,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 45601704,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24670787,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 24673142,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 56842502,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 56843825,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24299321,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 24300679,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67218764,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 67210928,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24806086,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 24807963,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29021472,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 29023819,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24022301,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 24024680,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46722123,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 46723600,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55519196,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 55521653,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24952449,
+          "pid": 129,
+          "position": 0,
+          "rotation": 3,
+          "thread_ns": 24954256,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24816269,
+          "pid": 129,
+          "position": 1,
+          "rotation": 3,
+          "thread_ns": 24818730,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 65514046,
+          "pid": 129,
+          "position": 2,
+          "rotation": 3,
+          "thread_ns": 65505908,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55438362,
+          "pid": 129,
+          "position": 3,
+          "rotation": 3,
+          "thread_ns": 55432389,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29751941,
+          "pid": 129,
+          "position": 4,
+          "rotation": 3,
+          "thread_ns": 29753570,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46402432,
+          "pid": 129,
+          "position": 5,
+          "rotation": 3,
+          "thread_ns": 46404939,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55657955,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 55719088,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44371086,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 44373416,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25482740,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 25484882,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30058031,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 30060834,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24205023,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 24207748,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 68965331,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 68951512,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44499336,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 44501157,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29018525,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 29020829,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 57138194,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 57223489,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 105881970,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 105884333,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24683273,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 24685494,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25712762,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 25703435,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30738137,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 30733887,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 76669714,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 76692955,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 88148398,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 88183663,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 32936519,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 32939136,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 77111716,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 77134245,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 56788436,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 56807926,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 70248969,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 70251473,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25492187,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 25494564,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29311453,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 29314052,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24524130,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 24525731,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 80419481,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 80439680,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 56398906,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 56401317,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24485939,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 24439850,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25211566,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 25213945,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 66664856,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 66667066,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54001884,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 54004322,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30309809,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 30312250,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46375951,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 46268499,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24476660,
+          "pid": 130,
+          "position": 0,
+          "rotation": 4,
+          "thread_ns": 24478713,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54041611,
+          "pid": 130,
+          "position": 1,
+          "rotation": 4,
+          "thread_ns": 54044099,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24035952,
+          "pid": 130,
+          "position": 2,
+          "rotation": 4,
+          "thread_ns": 24038211,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46062278,
+          "pid": 130,
+          "position": 3,
+          "rotation": 4,
+          "thread_ns": 46049520,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 68210037,
+          "pid": 130,
+          "position": 4,
+          "rotation": 4,
+          "thread_ns": 68211611,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29755187,
+          "pid": 130,
+          "position": 5,
+          "rotation": 4,
+          "thread_ns": 29757474,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 51067726,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 51089356,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 31706181,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 31710080,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 66143904,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 66147516,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 75537707,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 75528079,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 26262627,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 26265892,
+          "tokens": 11595268
+        },
+        {
+          "block": 0,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 23588169,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 23590723,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29152321,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 29153900,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 67392449,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 67394746,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45911779,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 45913782,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24641285,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 24643851,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 53979944,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 53981541,
+          "tokens": 11595268
+        },
+        {
+          "block": 1,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24726087,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 24728320,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 68030040,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 68012572,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24480110,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 24482391,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30810029,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 30811383,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 29377830,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 29379942,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44436972,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 44439328,
+          "tokens": 11595268
+        },
+        {
+          "block": 2,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 54169082,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 54170589,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 23585620,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 23588111,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24608189,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 24609898,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 68330628,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 68332251,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55906868,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 55909115,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30636318,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 30638709,
+          "tokens": 11595268
+        },
+        {
+          "block": 3,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 44436011,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 44438397,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 24963295,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 24964971,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55164685,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 55166304,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 25043903,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 25045883,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 45970602,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 45972802,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 73112958,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 73103691,
+          "tokens": 11595268
+        },
+        {
+          "block": 4,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 30771451,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 30774173,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "rust",
+          "cpu": 8,
+          "elapsed_ns": 55538754,
+          "pid": 131,
+          "position": 0,
+          "rotation": 5,
+          "thread_ns": 55541433,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "cpp",
+          "cpu": 8,
+          "elapsed_ns": 46561062,
+          "pid": 131,
+          "position": 1,
+          "rotation": 5,
+          "thread_ns": 46562846,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_cpp",
+          "cpu": 8,
+          "elapsed_ns": 25984756,
+          "pid": 131,
+          "position": 2,
+          "rotation": 5,
+          "thread_ns": 25987057,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "register",
+          "cpu": 8,
+          "elapsed_ns": 29675641,
+          "pid": 131,
+          "position": 3,
+          "rotation": 5,
+          "thread_ns": 29677194,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "mixed_rs",
+          "cpu": 8,
+          "elapsed_ns": 24981031,
+          "pid": 131,
+          "position": 4,
+          "rotation": 5,
+          "thread_ns": 24983396,
+          "tokens": 11595268
+        },
+        {
+          "block": 5,
+          "counter": "context",
+          "cpu": 8,
+          "elapsed_ns": 66075412,
+          "pid": 131,
+          "position": 5,
+          "rotation": 5,
+          "thread_ns": 66077522,
+          "tokens": 11595268
+        }
+      ],
+      "summary": {
+        "elapsed_ns": {
+          "ratios": {
+            "context_over_cpp": {
+              "first_slower": 34,
+              "median": 1.491005160894606,
+              "process_ratios": [
+                1.7800728543761766,
+                1.4640679057473043,
+                1.5145725071590088,
+                1.4769600570196522,
+                1.4591548418632752,
+                1.5050502647695598
+              ]
+            },
+            "context_over_mixed_cpp": {
+              "first_slower": 36,
+              "median": 2.73840957730922,
+              "process_ratios": [
+                3.4686681463692435,
+                2.722965411955821,
+                2.545209997329496,
+                2.730272878512679,
+                2.746546276105761,
+                2.7511520423971367
+              ]
+            },
+            "context_over_mixed_rs": {
+              "first_slower": 36,
+              "median": 2.7975373043533214,
+              "process_ratios": [
+                2.8464977267507914,
+                2.798304780686475,
+                2.750995048076303,
+                2.7153678955969087,
+                2.7967698280201674,
+                2.8380616467791038
+              ]
+            },
+            "context_over_register": {
+              "first_slower": 36,
+              "median": 2.258332769934893,
+              "process_ratios": [
+                2.9615706569400224,
+                2.2456079470010786,
+                2.070043681944479,
+                2.2270613796994034,
+                2.3455225309011096,
+                2.271057592868708
+              ]
+            },
+            "context_over_rust": {
+              "first_slower": 34,
+              "median": 1.2271160776010124,
+              "process_ratios": [
+                1.1731541098371339,
+                1.2430929228601872,
+                1.2188849374614406,
+                1.1962379213132621,
+                1.2423326661044887,
+                1.235347217740584
+              ]
+            },
+            "register_over_cpp": {
+              "first_slower": 1,
+              "median": 0.6532217276167276,
+              "process_ratios": [
+                0.6234080420424762,
+                0.6530828251428344,
+                0.7033067374495052,
+                0.6607891924283269,
+                0.649044369021371,
+                0.6533606300906207
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 33,
+              "median": 1.1989804918700226,
+              "process_ratios": [
+                1.179446503239963,
+                1.2361863602293306,
+                1.2048187460624205,
+                1.2052692231757276,
+                1.1873766908691588,
+                1.193142237677625
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 32,
+              "median": 1.216043854033647,
+              "process_ratios": [
+                0.969316234445678,
+                1.2276954330764844,
+                1.324364720519855,
+                1.2043922749908094,
+                1.1938332623651355,
+                1.2436371277472256
+              ]
+            },
+            "register_over_rust": {
+              "first_slower": 0,
+              "median": 0.5397492561912463,
+              "process_ratios": [
+                0.4381847851754548,
+                0.555803758344628,
+                0.5752880663415276,
+                0.5354750978538205,
+                0.5298829196607211,
+                0.5440234145286719
+              ]
+            }
+          },
+          "timings": {
+            "context": {
+              "MB_per_s": 498.27959006852666,
+              "median_ns": 69034782.25,
+              "process_ns": [
+                98665481.5,
+                68936985.0,
+                69132579.5,
+                67173577.5,
+                69607150.0,
+                68180334.0
+              ]
+            },
+            "cpp": {
+              "MB_per_s": 742.7075078298324,
+              "median_ns": 46315168.0,
+              "process_ns": [
+                61795378.0,
+                47265278.0,
+                46411221.5,
+                45384725.0,
+                46219114.5,
+                45941190.5
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1363.99183669755,
+              "median_ns": 25219082.75,
+              "process_ns": [
+                28152785.0,
+                24964140.0,
+                27083211.0,
+                24557795.0,
+                24947419.5,
+                25474025.5
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1376.3996549179917,
+              "median_ns": 24991740.5,
+              "process_ns": [
+                39202482.0,
+                25100246.0,
+                24994418.0,
+                24738436.5,
+                24989063.0,
+                24560697.5
+              ]
+            },
+            "register": {
+              "MB_per_s": 1117.7289360322575,
+              "median_ns": 30775460.75,
+              "process_ns": [
+                31476646.0,
+                30847037.0,
+                33843160.5,
+                29954248.0,
+                29906609.0,
+                30703884.5
+              ]
+            },
+            "rust": {
+              "MB_per_s": 617.8154587055036,
+              "median_ns": 55677828.25,
+              "process_ns": [
+                79798169.0,
+                55281289.0,
+                55876877.5,
+                55478779.0,
+                56028430.5,
+                55351719.5
+              ]
+            }
+          }
+        },
+        "thread_ns": {
+          "ratios": {
+            "context_over_cpp": {
+              "first_slower": 34,
+              "median": 1.490753840651414,
+              "process_ratios": [
+                1.7286060438623192,
+                1.4641003908455426,
+                1.5142473281648114,
+                1.4771018851304967,
+                1.4610701252205707,
+                1.5044057961723312
+              ]
+            },
+            "context_over_mixed_cpp": {
+              "first_slower": 36,
+              "median": 2.7379320658996615,
+              "process_ratios": [
+                3.399490013677818,
+                2.7226098691166674,
+                2.5450221609715085,
+                2.7297874213224693,
+                2.7460767104768538,
+                2.7510119872580945
+              ]
+            },
+            "context_over_mixed_rs": {
+              "first_slower": 36,
+              "median": 2.797248594899851,
+              "process_ratios": [
+                2.846360725545656,
+                2.7979073218763633,
+                2.7508655577536114,
+                2.7150225020879875,
+                2.796589867923339,
+                2.8374568711493726
+              ]
+            },
+            "context_over_register": {
+              "first_slower": 36,
+              "median": 2.2583129637988386,
+              "process_ratios": [
+                2.882321002192753,
+                2.245652084804817,
+                2.0699575671979398,
+                2.2269662625856492,
+                2.3451221764611354,
+                2.27097384279286
+              ]
+            },
+            "context_over_rust": {
+              "first_slower": 34,
+              "median": 1.2269879018071042,
+              "process_ratios": [
+                1.1731568498221319,
+                1.2431557868972773,
+                1.2186358236672294,
+                1.1961308285442924,
+                1.2415244919275308,
+                1.2353399799469789
+              ]
+            },
+            "register_over_cpp": {
+              "first_slower": 1,
+              "median": 0.6533932726230808,
+              "process_ratios": [
+                0.6233442671856162,
+                0.6534078601411757,
+                0.7032187323970438,
+                0.6608027690499569,
+                0.6491712295316531,
+                0.6533786851049859
+              ]
+            },
+            "register_over_mixed_cpp": {
+              "first_slower": 33,
+              "median": 1.1984342778474089,
+              "process_ratios": [
+                1.1794631038895664,
+                1.2361554192990403,
+                1.203748437945062,
+                1.2050803946190287,
+                1.1873960885165835,
+                1.1931201177497557
+              ]
+            },
+            "register_over_mixed_rs": {
+              "first_slower": 32,
+              "median": 1.2160062244742182,
+              "process_ratios": [
+                0.9692285458107144,
+                1.2276531118929044,
+                1.3243380607952189,
+                1.204359337055532,
+                1.1938698004368864,
+                1.2436119231068
+              ]
+            },
+            "register_over_rust": {
+              "first_slower": 0,
+              "median": 0.539786851877855,
+              "process_ratios": [
+                0.43821146881796114,
+                0.5558244157243348,
+                0.5752039447029119,
+                0.5355332814236258,
+                0.5296237432896198,
+                0.5440404223320843
+              ]
+            }
+          },
+          "timings": {
+            "context": {
+              "MB_per_s": 498.3745836608198,
+              "median_ns": 69021623.75,
+              "process_ns": [
+                97669951.5,
+                68908844.5,
+                69134403.0,
+                67170767.5,
+                69601492.5,
+                68172411.5
+              ]
+            },
+            "cpp": {
+              "MB_per_s": 743.1734918847985,
+              "median_ns": 46286127.5,
+              "process_ns": [
+                61792775.5,
+                47244629.5,
+                46413245.5,
+                45386995.0,
+                46159009.5,
+                45943292.0
+              ]
+            },
+            "mixed_cpp": {
+              "MB_per_s": 1364.0411511207533,
+              "median_ns": 25218171.0,
+              "process_ns": [
+                28155246.0,
+                24960328.0,
+                27086008.5,
+                24559704.5,
+                24949719.5,
+                25476014.0
+              ]
+            },
+            "mixed_rs": {
+              "MB_per_s": 1376.9355838445085,
+              "median_ns": 24982013.25,
+              "process_ns": [
+                39204991.0,
+                25102637.5,
+                24996819.5,
+                24740552.5,
+                24967207.0,
+                24563121.0
+              ]
+            },
+            "register": {
+              "MB_per_s": 1117.6436659091269,
+              "median_ns": 30777808.75,
+              "process_ns": [
+                31479372.0,
+                30849176.5,
+                33845565.5,
+                29956176.5,
+                29909154.0,
+                30706441.0
+              ]
+            },
+            "rust": {
+              "MB_per_s": 617.8121825531709,
+              "median_ns": 55678123.5,
+              "process_ns": [
+                79793667.0,
+                55283366.5,
+                55879226.0,
+                55477021.0,
+                56060202.5,
+                55353868.5
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
