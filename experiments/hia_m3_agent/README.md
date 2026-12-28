@@ -1,10 +1,25 @@
 # From a private M3 installation to a rebuilt Agent
 
-Three clean Linux x86-64 runs used the retained installations at
-[0833b58](0833b58.json), [c462f37](c462f37.json) and
-[c415ccc](c415ccc.json). All rebuilt the same compiler, Agent,
-release installer, selector and packages. Their chain and manifest
-digests differ. All started without a prebuilt Agent.
+Clean Linux x86-64 installations used independent evidence for each revision.
+All rebuilt the same compiler, Agent, release installer, selector and packages.
+The cold measurements use the original 180 second wall limit.
+
+| Revision and Agent replay | Cold run (s) | Installation |
+| --- | ---: | --- |
+| [0833b58](0833b58.json) | 63.43 | [14 steps](../../docs/evidence/hia-native-0833b58/m3.json) |
+| [c462f37](c462f37.json) | 74.67 | [14 steps](../../docs/evidence/hia-native-c462f37/m3.json) |
+| [c415ccc](c415ccc.json) | 67.46 | [14 steps](../../docs/evidence/hia-native-c415ccc/m3.json) |
+| [57627c2](57627c2.json) | 178.13 | [14 steps](../../docs/evidence/hia-native-57627c2/m3.json) |
+| [135c62a](135c62a.json) | 69.76 | [14 steps](../../docs/evidence/hia-native-135c62a/m3.json) |
+| [e24519b](e24519b.json) | 76.70 | [14 steps](../../docs/evidence/hia-native-e24519b/m3.json) |
+| [399323c](399323c.json) | 86.16 | [14 steps](../../docs/evidence/hia-native-399323c/m3.json) |
+
+Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
+filesystem quota. A subsequent 135c62a generation stage exceeded its
+20 second owner limit and was reaped. These runs did not pass. The
+replacement installations used fresh directories and unmodified limits.
+The 178.13 second cold pass leaves less than two seconds of margin.
+These runs reproduce the artifacts. Timing varied across runs.
 
 The observer reopens the original installation with
 `ModuleV9GenerationSelection` and verifies all 14 receipt digests.

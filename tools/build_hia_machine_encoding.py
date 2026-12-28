@@ -121,6 +121,8 @@ def _publish(output, files, recheck):
             recheck()
             for name, raw in files.items():
                 stage, dest = Path(temp) / name, output / name
+                if stage.parent != Path(temp):
+                    stage.parent.mkdir(mode=0o700, exist_ok=True)
                 stage.write_bytes(raw)
                 publish_verified(stage, dest, raw)
                 pairs.append((stage, dest, raw))
@@ -158,7 +160,16 @@ def build(output, compiler, cold_report, *,
     manifest = {'schema': 'hepta.hia.machine-encoding-native.v2',
                 'source_sha256': sha256(source).hexdigest(), 'image_path': IMAGE,
                 'image_sha256': sha256(image).hexdigest(), 'compiler_sha256': compiler_sha}
+    runtime = None
+    if 'runtime_manifest' in selection:
+        from tools.hia_runtime_manifest import RuntimeManifest
+        with RuntimeManifest(output, selection) as runtime:
+            compiler_key = runtime.digest('compiler', compiler_raw)
+            wire = runtime.member(b'E', 'encoder', compiler_key, source, image, manifest)
+    else:
+        wire = _json(manifest)
     report = {
+        **({'runtime_manifest_receipt': runtime.receipt} if runtime is not None else {}),
         'schema': 'hepta.hia.machine-encoding-build.v2', 'status': 'NATIVE_CANDIDATE_BUILT',
         'profile': PROFILE, 'source_manifest': sources, 'manifest': manifest,
         'cold_report_sha256': sha256(cold).hexdigest(), 'native_compile_receipt': receipt,
@@ -172,13 +183,15 @@ def build(output, compiler, cold_report, *,
 
     def recheck():
         _recheck_native_selection(selection)
+        if runtime is not None:
+            runtime.recheck()
         if (os.environ.get('HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST')
                 or compiler.read_bytes() != compiler_raw or cold_report.read_bytes() != cold
                 or (ROOT / SOURCE).read_bytes() != source or current_sources() != sources
                 or (output / 'native-source-builder' / 'receipt.json').read_bytes() != _json(receipt)):
             raise ValueError('native machine encoding build inputs changed')
 
-    _publish(output, {IMAGE: image, 'build.json': _json(report), 'manifest.json': _json(manifest)}, recheck)
+    _publish(output, {IMAGE: image, 'build.json': _json(report), 'manifest.json': wire}, recheck)
     return output / 'manifest.json'
 
 

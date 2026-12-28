@@ -42,13 +42,13 @@ def issue(native, output, admitted):
             'image_sha256': digest(raw), 'image_hex': raw.hex()}
 
 
-def _bootstrap_commands(commands):
+def _bootstrap_commands(commands, extra_labels):
     labels = (
         'frame', 'compiler-source', 'compiler-successor', 'packer-source', 'packer-command',
         'policy', 'policy-source-record', 'policy-image-record',
         'compiler', 'compiler-source-record', 'compiler-image-record',
         'packer', 'packer-source-record', 'packer-image-record',
-        'source-bundle', 'pack-frame', 'pack', 'source-envelope',
+        'source-bundle', 'pack-frame', 'pack', 'source-envelope', *extra_labels,
     )
     if type(commands) is not list or len(commands) != len(labels):
         return False
@@ -64,7 +64,7 @@ def _bootstrap_commands(commands):
     return True
 
 
-def admit(record, sources):
+def admit(record, sources, *, extra_labels=()):
     owner = record.get('native_bootstrap')
     helper = record.get('source_envelope')
     source = (ROOT / SOURCE).read_bytes()
@@ -77,18 +77,18 @@ def admit(record, sources):
             or type(owner.get('python_compile_or_pack_children_started')) is not int
             or owner['python_compile_or_pack_children_started'] != 0
             or record.get('sourcekit_sha256') != KIT or record.get('executable_sha256') != BUILDER
-            or not _bootstrap_commands(owner.get('commands'))
+            or not _bootstrap_commands(owner.get('commands'), extra_labels)
             or type(helper) is not dict or set(helper) != {'schema', 'source_sha256', 'image_sha256', 'image_hex'}
             or helper['schema'] != SCHEMA or helper['source_sha256'] != digest(source)
             or helper['source_sha256'] != sources.get(SOURCE) or helper['image_sha256'] != IMAGE
             or type(helper['image_hex']) is not str or not 0 < len(helper['image_hex']) <= 2 * LIMIT):
         raise ValueError('source-envelope owner or source identity differs')
     raw = bytes.fromhex(helper['image_hex'])
-    command = owner['commands'][-1]
+    command = owner['commands'][17]
     if (raw.hex() != helper['image_hex'] or digest(raw) != IMAGE
             or owner['commands'][2].get('produced_sha256') != NATIVE_COMPILER
             or owner['commands'][8].get('produced_sha256') != record.get('compiler_sha256')
-            or owner['commands'][-2].get('produced_sha256') != BUILDER
+            or owner['commands'][16].get('produced_sha256') != BUILDER
             or command.get('artifact_sha256') != NATIVE_COMPILER
             or command.get('input_sha256') != digest(source) or command.get('produced_sha256') != IMAGE
             or any(type(command.get(k)) is not int or command[k] != v for k, v in (

@@ -202,3 +202,29 @@ framing retry. This does not change activation or release authorization.
 
 Use `python3 -m unittest tests.test_hia_source_envelope` for regeneration,
 independent wire comparisons, input rejection and short-buffer checks.
+
+## Native runtime manifests
+
+Add `--native-runtime-manifest` alongside `--native-source-envelope` and
+the executable compiler pin pair to issue a v3 builder record. The compiler
+emits two more pinned standalone commands. One has the body of the original
+HIA SHA-256 program. The second converts binary digests and a role tag into
+the exact CLI control, CLI format, CLI bundle and machine-encoding JSON
+formats used by the existing runtime loaders. Their schemas and selectors
+are unchanged.
+
+For this explicit selection, each source, image and compiler is hashed
+inside sealed native processes. HIA also hashes the actual generated CLI
+control and format manifests before writing the bundle. The host independently
+verifies every digest and the exact canonical ASCII grammar, then rechecks
+source custody and command evidence around no-replace publication. The
+consumable root manifest is last. A failed command has no hosted generation
+retry. The private `native-runtime-manifest` directory retains command
+outputs, errors and a receipt. A successful receipt records verification
+before publication and grants no activation authority.
+
+The v1 and v2 builds retain their original hosted runtime JSON writers.
+The selected v3 route still uses hosted diagnostic JSON, staging, validation
+and publication. Run `python3 -m unittest tests.test_hia_runtime_manifest`
+to compare the generated programs, original digest body, JSON bytes and
+refusal behavior.

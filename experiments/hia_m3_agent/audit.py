@@ -6,9 +6,22 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parents[1] / "docs/evidence"
-PINS = {"0833b58": "70824391bf41d581cd1f8abc1a0cad1a76c146ec0c4fcacba1d6c718c3f0d4a9",
-        "c462f37": "23ad777b0b60fdf37f3df1adea7bdf811787b7f054a0755a885b0c745946a0e4",
-        "c415ccc": "33dee3bbcdd16cd286e332b6c90f568636414e0dfca32a08e2f1ecf6b3dfb204"}
+PINS = {
+    "0833b58": ("70824391bf41d581cd1f8abc1a0cad1a76c146ec0c4fcacba1d6c718c3f0d4a9",
+                "e1c3f53f1057a072ba64233e4f1bff498086ff0f61b74736ab8a202d4614bff8"),
+    "c462f37": ("23ad777b0b60fdf37f3df1adea7bdf811787b7f054a0755a885b0c745946a0e4",
+                "e81e09ef071bce8f874567e23e718a78add60f90067f8ce7cc6af6f093300098"),
+    "c415ccc": ("33dee3bbcdd16cd286e332b6c90f568636414e0dfca32a08e2f1ecf6b3dfb204",
+                "824f8fd79dd1bd9542f76805e689cf974663aca9b002c9c30cefad02b84dafb7"),
+    "57627c2": ("4ed61150843c78bae633fb2a014c882c25d39474011231a847cd3b0e5a4861ed",
+                "1566d0780a5967415e43621ff7100a17802d7930cd702b14b5043e134204c63b"),
+    "135c62a": ("3c7b6f278f2489f192e4a52b3bb3c22be30e0ff69655758c2490cfab92598408",
+                "8a3444d3bd9de38e3d58616b0b53e281556686d63af6ae63314e370b6b6a6429"),
+    "e24519b": ("8f5ae4bac235e1cb243a327467e1617b49db485b960be9daf84571de7c96aa05",
+                "1fcb5e1b584592ca4cf5fa19180b588288864e5598e593c229810dc888a330db"),
+    "399323c": ("d99ef573f716a07bcf4ca9eb9fa82deb3bc246089790793f419d6e0f7a424a54",
+                "909129a729f49172b590b5e1b9f1e0a29e562ecde722586ad111a732f01e74ae"),
+}
 
 
 def need(value, label):
@@ -22,12 +35,15 @@ def pin(path):
 
 def verify():
     records = []
-    for name, expected in PINS.items():
+    for name, (expected, public) in PINS.items():
         path = HERE / (name + ".json")
         need(pin(path) == expected, "changed observation")
         report = json.loads(path.read_bytes())
-        chain = json.loads((DOCS / ("hia-native-" + name) / "m3.json").read_bytes())
         chain_file = DOCS / ("hia-native-" + name) / "m3.json"
+        need(pin(chain_file) == public, "changed public chain")
+        chain = json.loads(chain_file.read_bytes())
+        need(pin(chain_file) == public, "changed public chain")
+        chain = json.loads(chain_file.read_bytes())
         need(report["head"][:7] == name, "wrong source")
         runpy.run_path(str(DOCS / "hia-native-f94386a/check.py"))["check_chain"](chain_file, report["head"])
         steps = chain["steps"]
