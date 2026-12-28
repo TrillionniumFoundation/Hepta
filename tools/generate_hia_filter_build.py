@@ -35,7 +35,7 @@ def profile{tag}(s:readbuf, o:mutbuf) -> u32:
     return text
 
 
-def source():
+def source(roles=ROLES):
     text = '''def dispatch(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 2 or length(s) > 1048576:
         return 4294967295
@@ -43,7 +43,7 @@ def source():
     tag = byte(s, 1)
 '''
     headers = {}
-    for tag, (module, magic, expected) in ROLES.items():
+    for tag, (module, magic, expected) in roles.items():
         owner = headers.setdefault(module, tag)
         text += f'''    if tag == {ord(tag)}:
         if op == 80:

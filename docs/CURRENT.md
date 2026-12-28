@@ -11,6 +11,7 @@
 | [Shared candidate builder](../experiments/hia_native_candidates/README.md) | 54 candidate images and manifests matched the original route in two runs. Each used 486 sealed HIA commands. | Explicit v3 builder. Host admission, publication, diagnostic handling and independent checks remain. |
 | [Core JSON CLI](../experiments/hia_native_core_cli/README.md) | The selected v3 builder matched flat, ELF and executable classic products. The keyword path passed 5,171 inner checks. | The keyword compiler retains separate admission. Host checks and file publication remain. |
 | [Six single-image filters](../experiments/hia_native_filters/README.md) | The v3 builder matched all six executables and eight manifests in 150 sealed HIA calls. The test suite passed 164 tests, 78 refusals and 121 boundary cases. | Explicit selection. Host admission and final publication remain. |
+| [Four-stage workspace compiler](../experiments/hia_native_workspace_build/README.md) | Three routes matched the 1,729,325-byte product. The selected route used 53 sealed HIA commands. In 13 local Worker processes the initial emit compiled once and three restart replays compiled nothing. | Host checks and publication remain. The local Worker trial does not measure SSH. |
 | [Workspace frontend](../experiments/hia_workspace_frontend/README.md) and [HIA framing](../experiments/hia_workspace_stream/README.md) | 2,112 functions across 62 complete sources produced the original 256 segments | Semantic verification and resource policy remain independent. |
 | [MCP release](../experiments/hia_mcp_release/README.md) | Three private selections including rollback and 21 direct service launches | Local discovery and empty-state readbacks. No live migration. |
 | [Android ARM64 cold bootstrap](../experiments/hia_a64_cold/README.md) | Two physical Android runs produced identical compiler generations from HIA. Each used 144 processes and 968 calls. HIA emits the caller and ELF without prebuilt objects. | Linux executes the first HIA pass in a restricted interpreter and relays the products. Service qualification remains open. |
@@ -38,6 +39,18 @@ optimizer coexisted with all 14 original M3 steps. The three Worker
 builds again emitted identical compiler objects. The [HIA partitioner](../experiments/hia_native_partition/README.md)
 derived the call graphs and component assignments for all 62 MCP sources.
 The resulting workspaces matched the earlier build byte for byte.
+
+Two concurrent AgentStore initialization trials returned a database lock
+during schema creation. Both failures occurred in the four-thread test
+after enabling WAL. The log digests are
+`bd0ca9583e6938b39befb0145ea83e4a38ccfff7519f9dbc98c6e81818ed4068`
+and `c69e73665fe42b05cc1261fe98a85357340a2210ad18252b1c73b3a1b70655c9`.
+The [startup code](../hepta/hia_agent_store.py) now reads the table names
+first and takes one immediate transaction only if a table is missing.
+[Regression tests](../tests/test_hia_agent_store_wal_startup.py) cover a
+concurrent writer, partial databases, rollback and constructor cleanup.
+The ten-second wait for a writer remains finite. A slow filesystem can
+still exceed it.
 
 [Three concurrency trials](../experiments/hia_mcp_parallel/README.md)
 used four independent Rust controllers sharing one Worker state directory.

@@ -36,7 +36,10 @@ def current_sources():
             CONTRACT_PATH:sha256((ROOT/CONTRACT_PATH).read_bytes()).hexdigest()}
 
 
-def build(output,compiler,cold_report):
+def build(output,compiler,cold_report, *, source_builder_manifest=None,
+          source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     paths=[compiler,cold_report,*(ROOT/name for name in SOURCES)]
     pins={p:p.read_bytes() for p in paths};cold=json.loads(pins[cold_report]);sources=current_sources()
     required={'export_manifest_matches_qualification','isolated_python_without_site',
@@ -52,6 +55,25 @@ def build(output,compiler,cold_report):
             or cold.get('generation_sha256')!=[sha256(pins[compiler]).hexdigest()]*3
             or any(sources.get(name)!=sha256(pins[ROOT/name]).hexdigest() for name in SOURCES)):
         raise ValueError('completed matching-source cold qualification required for native workspace pipeline')
+
+    def build_record(executable, raw, inspection, images, compile_receipt, frame):
+        return {'schema':SCHEMA,'status':'NATIVE_WORKSPACE_PIPELINE_BUILT','profile':PROFILE,
+            'source_manifest':sources,'source_sha256':{name:sha256(pins[ROOT/name]).hexdigest() for name in SOURCES},
+            'executable_path':executable.name,'executable_sha256':sha256(raw).hexdigest(),'executable':inspection,
+            'cold_report_sha256':sha256(pins[cold_report]).hexdigest(),
+            'image_sha256':{name:sha256(data).hexdigest() for name,(_,data) in images.items()},
+            'native_packer_compile_receipt':compile_receipt,'frame_sha256':sha256(frame).hexdigest(),
+            'bundle_profile_bytes':BUNDLE_LIMIT,'compiler_and_qualification_child_caps_unchanged':True,
+            'runtime_host_payload_decoder_materializer_renderer_or_semantic_checker_required':False,
+            'host_authoring_build_filesystem_custody_and_installation':True,
+            'Core_profile':'primitive v8/v9; existing native compiler limits; ELF object only',
+            'mandatory_complete_primitive_Core_admission':True,
+            'whole_native_delivery_qualified':False,'production_activated':False}
+
+    if source_builder_manifest is not None:
+        from tools.hia_workspace_native_build import build_pipeline
+        return build_pipeline(output, compiler, cold_report, pins, sources, source_builder_manifest,
+                              source_builder_manifest_sha256, build_record)
     output.mkdir(mode=0o700)
     images={};manifest_inputs={}
     for name,candidate in [('workspace','core-workspace-json'),('admission','core-admission'),('frontend','core-frontend')]:
@@ -79,18 +101,7 @@ def build(output,compiler,cold_report):
     executable=output/'hia-workspace-compile'
     with executable.open('xb') as stream:stream.write(raw)
     executable.chmod(0o700)
-    record={'schema':SCHEMA,'status':'NATIVE_WORKSPACE_PIPELINE_BUILT','profile':PROFILE,
-        'source_manifest':sources,'source_sha256':{name:sha256(pins[ROOT/name]).hexdigest() for name in SOURCES},
-        'executable_path':executable.name,'executable_sha256':sha256(raw).hexdigest(),'executable':inspection,
-        'cold_report_sha256':sha256(pins[cold_report]).hexdigest(),
-        'image_sha256':{name:sha256(data).hexdigest() for name,(_,data) in images.items()},
-        'native_packer_compile_receipt':compile_receipt,'frame_sha256':sha256(frame).hexdigest(),
-        'bundle_profile_bytes':BUNDLE_LIMIT,'compiler_and_qualification_child_caps_unchanged':True,
-        'runtime_host_payload_decoder_materializer_renderer_or_semantic_checker_required':False,
-        'host_authoring_build_filesystem_custody_and_installation':True,
-        'Core_profile':'primitive v8/v9; existing native compiler limits; ELF object only',
-        'mandatory_complete_primitive_Core_admission':True,
-        'whole_native_delivery_qualified':False,'production_activated':False}
+    record = build_record(executable, raw, inspection, images, compile_receipt, frame)
     with (output/'build.json').open('x') as stream:json.dump(record,stream,indent=2,sort_keys=True);stream.write('\n')
     return executable
 
@@ -98,7 +109,14 @@ def build(output,compiler,cold_report):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('compiler','cold-report','output'):parser.add_argument('--'+name,type=Path,required=True)
-    args=parser.parse_args();print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve()))
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
+    args = parser.parse_args()
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 
 
 if __name__=='__main__':main()

@@ -80,14 +80,10 @@ def check_frame(raw, kernel, key):
         raise ValueError('native filter image or frame differs from selected role')
 
 
-class FilterBuild(ReleasePack):
-    framing_source = PROGRAM
-    framing_image = COMMAND
+class ApplicationBuild(ReleasePack):
+    """Shared candidate admission, isolated diagnostics and publication custody."""
 
     def __init__(self, key, manifest, pin, compiler, cold, sources):
-        self.profile = p = PROFILES[key]
-        self.packer_profiles = {key: (b'P' + p.tag, b'F' + p.tag, p.command, p.executable)}
-        self.payload_counts = {key: 1}
         selection = _native_selection(manifest, pin, compiler, cold, sources)
         if 'source_envelope' not in selection or 'runtime_manifest' not in selection:
             raise ValueError('native filter construction requires a v3 source builder')
@@ -101,11 +97,7 @@ class FilterBuild(ReleasePack):
         self.phase = label
         with (self.directory / (label + '.stdin.bin')).open('xb') as stream:
             stream.write(data)
-        result = super()._run(output, label, binary, data, batch=batch)
-        if label == 'frame':
-            check_frame(result, self.kernel, self.kind)
-            self.frame = result
-        return result
+        return super()._run(output, label, binary, data, batch=batch)
 
     def _candidate(self, output, compiler, cold, pins, role, prefix):
         self.phase = role
@@ -149,6 +141,41 @@ class FilterBuild(ReleasePack):
         self.manifests[role] = expected
         self.files.update({prefix + path: image, prefix + 'build.json': report, prefix + 'manifest.json': raw})
         return image
+
+    def publish(self, output, path, pins, proof):
+        def check():
+            self.check()
+            if (any(p.read_bytes() != v for p, v in pins.items()) or current_sources() != self.sources
+                    or (self.directory / 'receipt.json').read_bytes() != encode(proof)
+                    or any(digest(p.read_bytes()) != value for p, value in self.evidence.items())
+                    or (path.exists() and stat.S_IMODE(path.stat().st_mode) != 0o700)):
+                raise ValueError('native filter build custody changed')
+            for row in self.commands:
+                name = row['label']
+                if (digest((self.directory / (name + '.stdin.bin')).read_bytes()) != row['input_sha256']
+                        or digest((self.directory / name / 'stdout.bin').read_bytes()) != row['output_sha256']
+                        or (self.directory / name / 'stderr.bin').read_bytes()):
+                    raise ValueError('native filter command evidence changed')
+
+        _publish(output, self.files, check, executable=path.name)
+
+
+class FilterBuild(ApplicationBuild):
+    framing_source = PROGRAM
+    framing_image = COMMAND
+
+    def __init__(self, key, manifest, pin, compiler, cold, sources):
+        self.profile = p = PROFILES[key]
+        self.packer_profiles = {key: (b'P' + p.tag, b'F' + p.tag, p.command, p.executable)}
+        self.payload_counts = {key: 1}
+        super().__init__(key, manifest, pin, compiler, cold, sources)
+
+    def _run(self, output, label, binary, data, *, batch=False):
+        result = super()._run(output, label, binary, data, batch=batch)
+        if label == 'frame':
+            check_frame(result, self.kernel, self.kind)
+            self.frame = result
+        return result
 
     def _applications(self, output, compiler, cold, pins, source):
         if self.profile.flat_path is None:
@@ -195,21 +222,7 @@ class FilterBuild(ReleasePack):
                 self.files['manifest.json'] = self.files.pop('manifest.json')
             self.phase = 'publication'
 
-            def check():
-                self.check()
-                if (any(p.read_bytes() != v for p, v in pins.items()) or current_sources() != self.sources
-                        or (self.directory / 'receipt.json').read_bytes() != encode(proof)
-                        or any(digest(p.read_bytes()) != value for p, value in self.evidence.items())
-                        or (path.exists() and stat.S_IMODE(path.stat().st_mode) != 0o700)):
-                    raise ValueError('native filter build custody changed')
-                for row in self.commands:
-                    name = row['label']
-                    if (digest((self.directory / (name + '.stdin.bin')).read_bytes()) != row['input_sha256']
-                            or digest((self.directory / name / 'stdout.bin').read_bytes()) != row['output_sha256']
-                            or (self.directory / name / 'stderr.bin').read_bytes()):
-                        raise ValueError('native filter command evidence changed')
-
-            _publish(output, self.files, check, executable=path.name)
+            self.publish(output, path, pins, proof)
             return output / 'manifest.json' if agent else path
         except BaseException as error:
             with (output / 'failure.json').open('xb') as stream:

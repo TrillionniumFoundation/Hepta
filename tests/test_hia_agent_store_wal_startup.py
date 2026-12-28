@@ -81,6 +81,80 @@ class JournalStartupTests(unittest.TestCase):
                 store._enable_wal(db)
         self.assertEqual(raised.exception.code, "E_HIA_STORE")
 
+    def test_complete_schema_reopens_during_write_without_taking_lock(self):
+        with closing(store.AgentStore(self.root)) as writer:
+            writer.db.execute("INSERT INTO requests VALUES ('key', 'digest', 'tool', 'intent', NULL, '1')")
+            with writer.transaction():
+                writer.db.execute("UPDATE requests SET state='uncommitted'")
+                reader = sqlite3.connect(self.database, isolation_level=None, timeout=0)
+                trace = []
+                reader.set_trace_callback(trace.append)
+                with patch.object(store.sqlite3, "connect", return_value=reader), \
+                        closing(store.AgentStore(self.root)) as reopened:
+                    self.assertEqual(reopened.db.execute("SELECT state FROM requests").fetchone()[0], "intent")
+                    self.assertEqual(reopened.db.execute("PRAGMA busy_timeout").fetchone()[0], 10000)
+                    self.assertFalse(reopened.db.in_transaction)
+                self.assertFalse(any(s.strip().upper().startswith(("BEGIN", "CREATE")) for s in trace))
+
+    def test_partial_schema_repairs_in_one_writer_transaction(self):
+        with closing(store.AgentStore(self.root)) as agent:
+            agent.db.execute("INSERT INTO requests VALUES ('key', 'digest', 'tool', 'intent', NULL, '1')")
+            # The number of tables is unchanged, only their names differ.
+            agent.db.execute("DROP TABLE execution_budgets")
+            agent.db.execute("CREATE TABLE other (id INTEGER)")
+        attempt = sqlite3.connect(self.database, isolation_level=None, timeout=0)
+        trace = []
+        attempt.set_trace_callback(trace.append)
+        with patch.object(store.sqlite3, "connect", return_value=attempt), \
+                closing(store.AgentStore(self.root)) as reopened:
+            self.assertFalse(reopened.db.in_transaction)
+            self.assertEqual(reopened.db.execute("SELECT state FROM requests").fetchone()[0], "intent")
+            self.assertEqual(reopened.db.execute("SELECT COUNT(*) FROM execution_budgets").fetchone()[0], 0)
+            tables = {r[0] for r in reopened.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            self.assertEqual(tables - {"sqlite_sequence", "other"}, store._STORE_TABLES)
+        statements = [s.strip().upper().rstrip(";") for s in trace]
+        writes = [s for s in statements if s.startswith(("BEGIN", "CREATE", "COMMIT", "ROLLBACK"))]
+        self.assertEqual(writes[0], "BEGIN IMMEDIATE")
+        self.assertEqual(writes[-1], "COMMIT")
+        self.assertEqual(len(writes), len(store._STORE_TABLES) + 2)
+        self.assertTrue(all(s.startswith("CREATE TABLE IF NOT EXISTS") for s in writes[1:-1]))
+
+    def test_failed_ddl_rolls_back_all_new_tables_and_closes(self):
+        attempt = sqlite3.connect(self.database, isolation_level=None, timeout=0)
+        seen = []
+
+        def deny_last_table(op, name, *unused):
+            if op == sqlite3.SQLITE_CREATE_TABLE:
+                seen.append(name)
+                if name == "execution_budgets":
+                    return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        attempt.set_authorizer(deny_last_table)
+        with patch.object(store.sqlite3, "connect", return_value=attempt):
+            with self.assertRaises(sqlite3.DatabaseError) as raised:
+                store.AgentStore(self.root)
+        self.assertEqual(raised.exception.sqlite_errorcode, sqlite3.SQLITE_AUTH)
+        self.assertIn("requests", seen)
+        self.assertEqual(seen.count("execution_budgets"), 1)
+        with self.assertRaises(sqlite3.ProgrammingError):
+            attempt.execute("SELECT 1")
+        with closing(sqlite3.connect(self.database, timeout=0)) as check:
+            self.assertEqual(check.execute("SELECT count(*) FROM sqlite_master").fetchone()[0], 0)
+            check.execute("BEGIN IMMEDIATE")
+            check.rollback()
+
+    def test_failure_before_wal_closes_and_preserves_original_exception(self):
+        attempt = sqlite3.connect(self.database, isolation_level=None, timeout=0)
+        failure = PermissionError("mode")
+        with patch.object(store.sqlite3, "connect", return_value=attempt), \
+                patch.object(store.os, "chmod", side_effect=failure):
+            with self.assertRaises(PermissionError) as raised:
+                store.AgentStore(self.root)
+        self.assertIs(raised.exception, failure)
+        with self.assertRaises(sqlite3.ProgrammingError):
+            attempt.execute("SELECT 1")
+
     def test_four_openers_preserve_committed_intent(self):
         gate = threading.Barrier(4, timeout=20)
 

@@ -264,6 +264,10 @@ def _native_artifact_file(operation,root,*,data=b'',content_hash='-',_admission=
 
 
 _JOURNAL_TIMEOUT_SECONDS = 10
+_STORE_TABLES = frozenset({
+    "artifacts", "profiles", "contexts", "requests", "costs", "cursors",
+    "slots", "versions", "leases", "execution_budgets",
+})
 
 
 def _enable_wal(db):
@@ -318,21 +322,51 @@ class AgentStore:
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o022:
                 reject("E_HIA_STORE", "journal must be an owned private ordinary file")
         self.db = sqlite3.connect(database, isolation_level=None, timeout=0, check_same_thread=False)
-        os.chmod(database, 0o600)
-        self.database = database
-        database_info = database.lstat()
-        if not stat.S_ISREG(database_info.st_mode):
-            reject('E_HIA_STORE', 'journal must remain an ordinary file after opening')
-        self.database_identity = (database_info.st_dev, database_info.st_ino)
-        self.db.row_factory = sqlite3.Row
         try:
+            os.chmod(database, 0o600)
+            self.database = database
+            database_info = database.lstat()
+            if not stat.S_ISREG(database_info.st_mode):
+                reject('E_HIA_STORE', 'journal must remain an ordinary file after opening')
+            self.database_identity = (database_info.st_dev, database_info.st_ino)
+            self.db.row_factory = sqlite3.Row
             _enable_wal(self.db)
-        except BaseException:
-            self.db.close()
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.lock = threading.RLock()
+            self._ensure_schema()
+            self.database_sidecars = None
+            if budget_admission is not None:
+                # Bind the official WAL namespace before the budget adapter opens
+                # its dedicated connection to this same durable journal.
+                self.db.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+                sidecars = {}
+                for suffix in ('-wal', '-shm'):
+                    sidecar = Path(str(database) + suffix).lstat()
+                    if (not stat.S_ISREG(sidecar.st_mode) or sidecar.st_uid != os.geteuid()
+                            or sidecar.st_mode & 0o022):
+                        reject('E_HIA_STORE', 'journal sidecar must be an owned private ordinary file')
+                    sidecars[suffix] = (sidecar.st_dev, sidecar.st_ino)
+                self.database_sidecars = sidecars
+            self.execution_budgets = execution_budget_store(self, budget_admission)
+        except BaseException as error:
+            try:
+                self.db.close()
+            except BaseException as failure:
+                error.add_note('AgentStore construction cleanup failed: ' + type(failure).__name__)
             raise
-        self.db.execute("PRAGMA synchronous=FULL")
-        self.lock = threading.RLock()
+
+    def _ensure_schema(self):
+        # Finish the read before taking a writer lock. Opening a complete
+        # store must remain a read-only operation even during a WAL write.
+        tables = {row[0] for row in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if _STORE_TABLES <= tables:
+            return
+        # Concurrent first opens can discover the same missing table. Take
+        # the write lock before any DDL reads the schema. IF NOT EXISTS then
+        # rechecks it under that lock, using SQLite's normal busy timeout.
+        # Keep BEGIN inside executescript, which can commit a preceding BEGIN.
         self.db.executescript("""
+            BEGIN IMMEDIATE;
             CREATE TABLE IF NOT EXISTS artifacts (
                 id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, uri TEXT UNIQUE NOT NULL,
                 kind TEXT NOT NULL, metadata TEXT NOT NULL, content_key TEXT UNIQUE NOT NULL
@@ -374,28 +408,8 @@ class AgentStore:
                 context_id TEXT PRIMARY KEY, used_native_ns TEXT NOT NULL,
                 owner TEXT
             );
+            COMMIT;
         """)
-        self.database_sidecars = None
-        try:
-            if budget_admission is not None:
-                # Bind the official WAL namespace before the budget adapter opens
-                # its dedicated connection to this same durable journal.
-                self.db.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
-                sidecars = {}
-                for suffix in ('-wal', '-shm'):
-                    sidecar = Path(str(database) + suffix).lstat()
-                    if (not stat.S_ISREG(sidecar.st_mode) or sidecar.st_uid != os.geteuid()
-                            or sidecar.st_mode & 0o022):
-                        reject('E_HIA_STORE', 'journal sidecar must be an owned private ordinary file')
-                    sidecars[suffix] = (sidecar.st_dev, sidecar.st_ino)
-                self.database_sidecars = sidecars
-            self.execution_budgets = execution_budget_store(self, budget_admission)
-        except BaseException as error:
-            try:
-                self.db.close()
-            except BaseException as failure:
-                error.add_note('AgentStore construction cleanup failed: ' + type(failure).__name__)
-            raise
 
     @contextmanager
     def transaction(self):
