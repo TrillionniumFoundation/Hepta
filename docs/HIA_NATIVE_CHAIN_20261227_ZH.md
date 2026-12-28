@@ -40,6 +40,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 | 自身对象 | [静态对照](../experiments/hia_worker_chain_replay/OBJECT_ZH.md)核实对象内连续 628,030 字节与 B3 对应代码一致。 | 对象没有导出公共 f0。不能用相同字节代替对该对象的实际加载、执行与下一代重建。 |
 | HIA 原生小链路 | [五组件](../experiments/hia_pair_select8/NATIVE_FRONT.md)处理 12 个程序的 36 份输入。x86-64 原生前端、选择器、编码和对象写出接通。受限静态程序有 192 个执行案例。 | 固定算子和文件布局之外仍需通用指令选择、调用、资源、诊断、各平台文件与装载支持。宿主仍承担监督、参考验证和部分封装。 |
 
+[修复版 8476a26 的安装与执行复验](../experiments/hia_worker_chain_replay/worker_8476/README.md)已通过三次中断恢复、3 个原生 Core 用例、5 个 JSON 用例和全部 19 项对象 Worker 检查。来自 M3、第三代独立可执行编译器和动态库入口的三份 629,272 字节重建件均与原件一致。经独立验证的重建件在 8 个公开标量入口上累计执行 5,424 次，与 VM 一致。编译器另有两种显式输出格式。独立构建的 `selfhost_elf` 产物只导出 f0，链接后能重建平坦镜像、编译器对象、独立可执行程序和标量对象。`selfhost_exec` 编译器在空 PATH 下经内核运行，三代字节一致。Worker 交付的原件保持对象模式，不能将独立编译器入口的执行结论移用到它上面。
+
 **一处已确认的证据错误**　历史静态报告在请求 0000 处复用了循环变量，将最后一个无效链接帧的摘要记成前端 JSON 摘要。原报告保留。[修正](https://github.com/TrillionniumFoundation/Hepta/commit/58384b796770f416a4a1396b670d8f02a10c47bb)要求 12 条源、前端输出、Core、机器码的联合清单完全一致。[独立复验](../experiments/hia_pair_select8/vm-frontend-inventory.json)用 Core VM 重建 12 条前端输出及错误帧，在第二台 Linux 主机两次重建并实际运行全部 192 个固定镜像，结果逐项一致。[新 B3 与 M3 重放](../experiments/hia_pair_select8/generation_replay/README.md)在 41176ad 的新冷构建下通过。12 条前端绑定全部吻合，192 个静态镜像未变化。安装版 M3 编译并消费了九个组件，每轮执行 192 个 Linux x86 程序和 192 个 ARM64 仿真程序。
 
 [专用编码器命令](https://github.com/TrillionniumFoundation/Hepta/commit/83d22844fffdc0e9b6ce58c4301088f15716b1e1)已接到 `tools.hia_core_reference`。`build-pair8` 从 Core 构建目标文件和共享库，`recheck-pair8` 复核提交的两种实际产物。范围限于匹配的 8 位选择函数，并保留宿主与 GNU 链接器依赖。该版本通过 [159.927 秒的全新冷启动](../experiments/hia_pair_select8/generation_replay/cold-pair.json)，[两轮各 27 个 Worker 进程](../experiments/hia_pair_select8/return_positions/worker-pair.json)结果一致。这些测试不足以批准线上发布。
@@ -113,7 +115,7 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 | 顺序 | 要做的工作 | 通过条件 |
 | --- | --- | --- |
-| P0 | 用修复后的 Worker 复验安装版 M3、原生 Core 与 JSON 组合及编译器对象执行。 | 新报告独立保留，12 条输入绑定正确，所有程序逐项执行、交叉校验，含中断与恢复。 |
+| P0 | 在 Worker 中显式区分编译器入口和普通标量入口，接通受检查的编译器产品。 | 保留原对象模式的限制和错误配置拒绝，复核实际接口、下一代重建、冷启动和恢复。 |
 | P0 | 对齐 MCP 暴露目录、文本格式、上下文和槽位查询。将已通过隔离 Worker 的按位置返回值证明接到 Rust Provider 并重验。 | 同一版本的正式 Provider 与 Worker 互验。已知等价、错值、错类型、陷阱和跨上下文回执分别得到预期结论。 |
 | P1 | 将专用编码器扩到受验证的通用调用、资源和控制流，保持 Agent 选择可复核。 | 实际发射字节独立验证，明确未知项，冷重建和重放均通过。 |
 | P1 | 扩充 Rust/C++ 对照。 | 同语义、同安全与 ABI 约束，加入循环、访存、解析、向量、调用及端到端负载，报告延迟、吞吐、能耗、代码大小和搜索成本。 |
