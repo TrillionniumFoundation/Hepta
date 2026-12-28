@@ -1,0 +1,977 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn f0(src:readbuf,dst:mutbuf,tmp:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,tmp:mutbuf)
+  size:usize = buffer.len(src)
+  max:usize = const() {"value":512}
+  ok:bool = compare.le(size,max)
+  zero:usize = const() {"value":0}
+  empty:u64 = const() {"value":0}
+  branch ok loop(src,dst,zero,empty,empty) refuse()
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+block loop(doc:readbuf,output:mutbuf,at:usize,num:u64,flags:u64)
+  len:usize = buffer.len(doc)
+  four:usize = const() {"value":4}
+  stop:usize = int.add.wrap(at,four)
+  room:bool = compare.lt(stop,len)
+  ten:u64 = const() {"value":10}
+  free:bool = compare.lt(num,ten)
+  valid:bool = bool.and(room,free)
+  branch valid parse(doc,output,at,num,flags,stop) refuse()
+block parse(text:readbuf,buf:mutbuf,p:usize,index:u64,mask:u64,heading:usize)
+  head:bool = call(text,p) {"function":"f5"}
+  three:usize = const() {"value":3}
+  digit:usize = int.add.wrap(p,three)
+  ch:u8 = buffer.load(text,digit)
+  code:u64 = int.cast(ch) {"mode":"wrap"}
+  blank:u64 = const() {"value":48}
+  id:u64 = int.sub.wrap(code,blank)
+  ordered:bool = compare.eq(id,index)
+  tag:u64 = call(text,heading) {"function":"f1"}
+  split:u64 = const() {"value":8}
+  amount:u64 = int.shr.checked(tag,split)
+  width:usize = int.cast(amount) {"mode":"wrap"}
+  args:usize = int.add.wrap(heading,width)
+  bits:u64 = const() {"value":255}
+  kind:u64 = bit.and(tag,bits)
+  start:u64 = const() {"value":0}
+  known:bool = compare.ne(tag,start)
+  numbered:bool = bool.and(ordered,head)
+  recognized:bool = bool.and(numbered,known)
+  branch recognized step(text,buf,args,index,mask,kind) refuse()
+block step(input:readbuf,res:mutbuf,i:usize,row:u64,types:u64,op:u64)
+  integer:u64 = const() {"value":1}
+  isconst:bool = compare.eq(op,integer)
+  branch isconst value(input,res,i,row,types) predicate(input,res,i,row,types,op)
+block value(data:readbuf,d:mutbuf,pos:usize,k:u64,m:u64)
+  tail:usize = call(data,pos) {"function":"f2"}
+  never:bool = const() {"value":false}
+  jump advance(data,d,tail,k,m,never)
+block predicate(data2:readbuf,d2:mutbuf,pos2:usize,k2:u64,m2:u64,op2:u64)
+  tail2:usize = call(data2,pos2,k2,m2,op2) {"function":"f3"}
+  yes:bool = const() {"value":true}
+  one:u64 = const() {"value":1}
+  bit:u64 = int.shl.checked(one,k2)
+  newmask:u64 = bit.or(m2,bit)
+  jump advance(data2,d2,tail2,k2,newmask,yes)
+block advance(data3:readbuf,d3:mutbuf,endpos:usize,k3:u64,m3:u64,boolean:bool)
+  failed:usize = const() {"value":0}
+  accepted:bool = compare.ne(endpos,failed)
+  branch accepted next(data3,d3,endpos,k3,m3,boolean) refuse()
+block next(all:readbuf,result:mutbuf,pc:usize,j:u64,table:u64,logical:bool)
+  full:usize = buffer.len(all)
+  more:bool = compare.lt(pc,full)
+  unit:u64 = const() {"value":1}
+  after:u64 = int.add.wrap(j,unit)
+  branch more loop(all,result,pc,after,table) check(all,result,j,logical)
+block check(bytes:readbuf,target:mutbuf,final:u64,isbool:bool)
+  branch isbool emit(bytes,target,final) refuse()
+block emit(blocktext:readbuf,fragment:mutbuf,ordinal:u64)
+  base:usize = const() {"value":0}
+  n:usize = buffer.len(blocktext)
+  _ = buffer.copy_range(fragment,blocktext,base,base,n)
+  head0AtK:usize = const() {"value":0}
+  head0At:usize = int.add.wrap(n,head0AtK)
+  head0Byte:u64 = const() {"value":7234306451155460128}
+  _ = buffer.store.u64.le(fragment,head0At,head0Byte)
+  head8AtK:usize = const() {"value":8}
+  head8At:usize = int.add.wrap(n,head8AtK)
+  head8Byte:u64 = const() {"value":2323048632891171386}
+  _ = buffer.store.u64.le(fragment,head8At,head8Byte)
+  head16AtK:usize = const() {"value":16}
+  head16At:usize = int.add.wrap(n,head16AtK)
+  head16Byte:u64 = const() {"value":7236828503246597986}
+  _ = buffer.store.u64.le(fragment,head16At,head16Byte)
+  head24AtK:usize = const() {"value":24}
+  head24At:usize = int.add.wrap(n,head24AtK)
+  head24Byte:u64 = const() {"value":8386654066594243368}
+  _ = buffer.store.u64.le(fragment,head24At,head24Byte)
+  head32AtK:usize = const() {"value":32}
+  head32At:usize = int.add.wrap(n,head32AtK)
+  head32Byte:u8 = const() {"value":44}
+  _ = buffer.store(fragment,head32At,head32Byte)
+  head33AtK:usize = const() {"value":33}
+  head33At:usize = int.add.wrap(n,head33AtK)
+  head33Byte:u8 = const() {"value":112}
+  _ = buffer.store(fragment,head33At,head33Byte)
+  refK:usize = const() {"value":34}
+  ref:usize = int.add.wrap(n,refK)
+  lower:u64 = const() {"value":48}
+  ascii:u64 = int.add.wrap(ordinal,lower)
+  byte:u8 = int.cast(ascii) {"mode":"wrap"}
+  _ = buffer.store(fragment,ref,byte)
+  restK:usize = const() {"value":1}
+  rest:usize = int.add.wrap(ref,restK)
+  tail0AtK:usize = const() {"value":0}
+  tail0At:usize = int.add.wrap(rest,tail0AtK)
+  tail0Byte:u64 = const() {"value":7953764182684338729}
+  _ = buffer.store.u64.le(fragment,tail0At,tail0Byte)
+  tail8AtK:usize = const() {"value":8}
+  tail8At:usize = int.add.wrap(rest,tail8AtK)
+  tail8Byte:u64 = const() {"value":7308044124842649699}
+  _ = buffer.store.u64.le(fragment,tail8At,tail8Byte)
+  tail16AtK:usize = const() {"value":16}
+  tail16At:usize = int.add.wrap(rest,tail16AtK)
+  tail16Byte:u8 = const() {"value":100}
+  _ = buffer.store(fragment,tail16At,tail16Byte)
+  totalK:usize = const() {"value":17}
+  total:usize = int.add.wrap(rest,totalK)
+  count:u32 = int.cast(total) {"mode":"wrap"}
+  ret(count)
+end
+fn f1(src:readbuf,at:usize) -> (u64) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  jump test0(src,at)
+block test0(src0:readbuf,off0:usize)
+  hit0:bool = call(src0,off0) {"function":"f6"}
+  branch hit0 pass0() test1(src0,off0)
+block pass0()
+  yes0:u64 = const() {"value":6145}
+  ret(yes0)
+block test1(src1:readbuf,off1:usize)
+  hit1:bool = call(src1,off1) {"function":"f7"}
+  branch hit1 pass1() test2(src1,off1)
+block pass1()
+  yes1:u64 = const() {"value":6146}
+  ret(yes1)
+block test2(src2:readbuf,off2:usize)
+  hit2:bool = call(src2,off2) {"function":"f8"}
+  branch hit2 pass2() test3(src2,off2)
+block pass2()
+  yes2:u64 = const() {"value":7170}
+  ret(yes2)
+block test3(src3:readbuf,off3:usize)
+  hit3:bool = call(src3,off3) {"function":"f9"}
+  branch hit3 pass3() test4(src3,off3)
+block pass3()
+  yes3:u64 = const() {"value":6146}
+  ret(yes3)
+block test4(src4:readbuf,off4:usize)
+  hit4:bool = call(src4,off4) {"function":"f10"}
+  branch hit4 pass4() test5(src4,off4)
+block pass4()
+  yes4:u64 = const() {"value":7170}
+  ret(yes4)
+block test5(src5:readbuf,off5:usize)
+  hit5:bool = call(src5,off5) {"function":"f11"}
+  branch hit5 pass5() test6(src5,off5)
+block pass5()
+  yes5:u64 = const() {"value":6146}
+  ret(yes5)
+block test6(src6:readbuf,off6:usize)
+  hit6:bool = call(src6,off6) {"function":"f12"}
+  branch hit6 pass6() test7(src6,off6)
+block pass6()
+  yes6:u64 = const() {"value":7170}
+  ret(yes6)
+block test7(src7:readbuf,off7:usize)
+  hit7:bool = call(src7,off7) {"function":"f13"}
+  branch hit7 pass7() test8(src7,off7)
+block pass7()
+  yes7:u64 = const() {"value":6146}
+  ret(yes7)
+block test8(src8:readbuf,off8:usize)
+  hit8:bool = call(src8,off8) {"function":"f14"}
+  branch hit8 pass8() test9(src8,off8)
+block pass8()
+  yes8:u64 = const() {"value":7170}
+  ret(yes8)
+block test9(src9:readbuf,off9:usize)
+  hit9:bool = call(src9,off9) {"function":"f15"}
+  branch hit9 pass9() test10(src9,off9)
+block pass9()
+  yes9:u64 = const() {"value":6146}
+  ret(yes9)
+block test10(src10:readbuf,off10:usize)
+  hit10:bool = call(src10,off10) {"function":"f16"}
+  branch hit10 pass10() test11(src10,off10)
+block pass10()
+  yes10:u64 = const() {"value":7170}
+  ret(yes10)
+block test11(src11:readbuf,off11:usize)
+  hit11:bool = call(src11,off11) {"function":"f17"}
+  branch hit11 pass11() test12(src11,off11)
+block pass11()
+  yes11:u64 = const() {"value":6146}
+  ret(yes11)
+block test12(src12:readbuf,off12:usize)
+  hit12:bool = call(src12,off12) {"function":"f18"}
+  branch hit12 pass12() test13(src12,off12)
+block pass12()
+  yes12:u64 = const() {"value":7170}
+  ret(yes12)
+block test13(src13:readbuf,off13:usize)
+  hit13:bool = call(src13,off13) {"function":"f19"}
+  branch hit13 pass13() test14(src13,off13)
+block pass13()
+  yes13:u64 = const() {"value":4611}
+  ret(yes13)
+block test14(src14:readbuf,off14:usize)
+  hit14:bool = call(src14,off14) {"function":"f20"}
+  branch hit14 pass14() fail()
+block pass14()
+  yes14:u64 = const() {"value":4355}
+  ret(yes14)
+block fail()
+  no:u64 = const() {"value":0}
+  ret(no)
+end
+fn f2(src:readbuf,at:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  zero:u64 = const() {"value":0}
+  jump more(src,at,zero,zero)
+block fail()
+  error:usize = const() {"value":0}
+  ret(error)
+block more(data:readbuf,p:usize,k:u64,value:u64)
+  size:usize = buffer.len(data)
+  remain:usize = const() {"value":2}
+  stop:usize = int.add.wrap(p,remain)
+  ok:bool = compare.lt(stop,size)
+  branch ok digit(data,p,k,value) fail()
+block digit(doc:readbuf,i:usize,count:u64,n:u64)
+  raw:u8 = buffer.load(doc,i)
+  code:u64 = int.cast(raw) {"mode":"wrap"}
+  base:u64 = const() {"value":48}
+  d:u64 = int.sub.wrap(code,base)
+  ten:u64 = const() {"value":10}
+  numeric:bool = compare.lt(d,ten)
+  branch numeric accumulate(doc,i,count,n,d) endline(doc,i,count,raw)
+block accumulate(text:readbuf,offset:usize,index:u64,prior:u64,number:u64)
+  limit:u64 = const() {"value":10}
+  spare:bool = compare.lt(index,limit)
+  first:u64 = const() {"value":0}
+  initial:bool = compare.eq(index,first)
+  good:bool = compare.ne(prior,first)
+  minimal:bool = bool.or(initial,good)
+  legal:bool = bool.and(spare,minimal)
+  factor:u64 = int.mul.wrap(prior,limit)
+  total:u64 = int.add.wrap(factor,number)
+  max:u64 = const() {"value":4294967295}
+  fits:bool = compare.le(total,max)
+  pass:bool = bool.and(legal,fits)
+  one:u64 = const() {"value":1}
+  next:u64 = int.add.wrap(index,one)
+  width:usize = const() {"value":1}
+  cursor:usize = int.add.wrap(offset,width)
+  branch pass more(text,cursor,next,total) fail()
+block endline(input:readbuf,endpos:usize,digits:u64,ch:u8)
+  nil:u64 = const() {"value":0}
+  nonempty:bool = compare.ne(digits,nil)
+  close:u8 = const() {"value":125}
+  closed:bool = compare.eq(ch,close)
+  step:usize = const() {"value":1}
+  after:usize = int.add.wrap(endpos,step)
+  line:u8 = buffer.load(input,after)
+  lf:u8 = const() {"value":10}
+  newline:bool = compare.eq(line,lf)
+  eol:bool = bool.and(closed,newline)
+  valid:bool = bool.and(nonempty,eol)
+  last:usize = int.add.wrap(after,step)
+  branch valid done(last) fail()
+block done(result:usize)
+  ret(result)
+end
+fn f3(src:readbuf,at:usize,row:u64,flags:u64,kind:u64) -> (usize) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize,row:u64,flags:u64,kind:u64)
+  size:usize = buffer.len(src)
+  logic:u64 = const() {"value":3}
+  binary:bool = compare.eq(kind,logic)
+  long:usize = const() {"value":6}
+  short:usize = const() {"value":3}
+  need:usize = select(binary,long,short)
+  stop:usize = int.add.wrap(at,need)
+  fits:bool = compare.le(stop,size)
+  branch fits check(src,at,row,flags,binary) fail()
+block fail()
+  error:usize = const() {"value":0}
+  ret(error)
+block check(data:readbuf,p:usize,index:u64,mask:u64,isbool:bool)
+  first:u8 = buffer.load(data,p)
+  good:bool = call(first,index,mask,isbool) {"function":"f4"}
+  branch good mode(data,p,index,mask,isbool) fail()
+block mode(doc:readbuf,offset:usize,ordinal:u64,types:u64,both:bool)
+  branch both pair(doc,offset,ordinal,types) finish(doc,offset)
+block pair(raw:readbuf,i:usize,n:u64,bits:u64)
+  stride:usize = const() {"value":1}
+  j:usize = int.add.wrap(i,stride)
+  k:usize = int.add.wrap(j,stride)
+  m:usize = int.add.wrap(k,stride)
+  separator:u8 = buffer.load(raw,j)
+  prefix:u8 = buffer.load(raw,k)
+  second:u8 = buffer.load(raw,m)
+  comma:u8 = const() {"value":44}
+  letter:u8 = const() {"value":112}
+  match1:bool = compare.eq(separator,comma)
+  match2:bool = compare.eq(prefix,letter)
+  format:bool = bool.and(match1,match2)
+  yes:bool = const() {"value":true}
+  known:bool = call(second,n,bits,yes) {"function":"f4"}
+  okay:bool = bool.and(format,known)
+  branch okay finish(raw,m) fail()
+block finish(text:readbuf,last:usize)
+  one:usize = const() {"value":1}
+  a:usize = int.add.wrap(last,one)
+  b:usize = int.add.wrap(a,one)
+  endpos:usize = int.add.wrap(b,one)
+  head:u8 = buffer.load(text,a)
+  tail:u8 = buffer.load(text,b)
+  close:u8 = const() {"value":41}
+  line:u8 = const() {"value":10}
+  firstok:bool = compare.eq(head,close)
+  secondok:bool = compare.eq(tail,line)
+  valid:bool = bool.and(firstok,secondok)
+  branch valid done(endpos) fail()
+block done(result:usize)
+  ret(result)
+end
+fn f4(ch:u8,n:u64,mask:u64,logical:bool) -> (bool) effects(read,write,trap) entry(start)
+block start(ch:u8,n:u64,mask:u64,logical:bool)
+  code:u64 = int.cast(ch) {"mode":"wrap"}
+  zero:u64 = const() {"value":48}
+  id:u64 = int.sub.wrap(code,zero)
+  prior:bool = compare.lt(id,n)
+  branch prior check(id,mask,logical) fail()
+block check(index:u64,flags:u64,kind:bool)
+  one:u64 = const() {"value":1}
+  bit:u64 = int.shl.checked(one,index)
+  matched:u64 = bit.and(flags,bit)
+  absent:u64 = const() {"value":0}
+  expected:u64 = select(kind,bit,absent)
+  result:bool = compare.eq(matched,expected)
+  ret(result)
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+end
+fn f5(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":3}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u8 = const() {"value":32}
+  m0:u8 = buffer.load(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m1AtK:usize = const() {"value":1}
+  m1At:usize = int.add.wrap(offset,m1AtK)
+  m1K0:u8 = const() {"value":32}
+  m1:u8 = buffer.load(raw,m1At)
+  m1Eq:bool = compare.eq(m1,m1K0)
+  m1Ok:bool = bool.and(m0Eq,m1Eq)
+  m2AtK:usize = const() {"value":2}
+  m2At:usize = int.add.wrap(offset,m2AtK)
+  m2K0:u8 = const() {"value":112}
+  m2:u8 = buffer.load(raw,m2At)
+  m2Eq:bool = compare.eq(m2,m2K0)
+  m2Ok:bool = bool.and(m1Ok,m2Eq)
+  ret(m2Ok)
+end
+fn f6(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":7142776217533838650}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":8872136519649029743}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":4189022158411888162}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f7(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374883685}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f8(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106538853}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f9(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374880622}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f10(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106535790}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f11(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374884460}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f12(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106539628}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f13(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374880620}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f14(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106535788}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f15(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374884455}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f16(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106539623}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f17(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":24}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8082897246374880615}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end
+fn f18(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":28}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":3343204061216075619}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u64 = const() {"value":8243122689106535783}
+  m16:u64 = buffer.load.u64.le(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m24AtK:usize = const() {"value":24}
+  m24At:usize = int.add.wrap(offset,m24AtK)
+  m24K0:u8 = const() {"value":97}
+  m24:u8 = buffer.load(raw,m24At)
+  m24Eq:bool = compare.eq(m24,m24K0)
+  m24Ok:bool = bool.and(m16Ok,m24Eq)
+  m25AtK:usize = const() {"value":25}
+  m25At:usize = int.add.wrap(offset,m25AtK)
+  m25K0:u8 = const() {"value":108}
+  m25:u8 = buffer.load(raw,m25At)
+  m25Eq:bool = compare.eq(m25,m25K0)
+  m25Ok:bool = bool.and(m24Ok,m25Eq)
+  m26AtK:usize = const() {"value":26}
+  m26At:usize = int.add.wrap(offset,m26AtK)
+  m26K0:u8 = const() {"value":44}
+  m26:u8 = buffer.load(raw,m26At)
+  m26Eq:bool = compare.eq(m26,m26K0)
+  m26Ok:bool = bool.and(m25Ok,m26Eq)
+  m27AtK:usize = const() {"value":27}
+  m27At:usize = int.add.wrap(offset,m27AtK)
+  m27K0:u8 = const() {"value":112}
+  m27:u8 = buffer.load(raw,m27At)
+  m27Eq:bool = compare.eq(m27,m27K0)
+  m27Ok:bool = bool.and(m26Ok,m27Eq)
+  ret(m27Ok)
+end
+fn f19(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":18}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":7236828503246597986}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u8 = const() {"value":40}
+  m16:u8 = buffer.load(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  m17AtK:usize = const() {"value":17}
+  m17At:usize = int.add.wrap(offset,m17AtK)
+  m17K0:u8 = const() {"value":112}
+  m17:u8 = buffer.load(raw,m17At)
+  m17Eq:bool = compare.eq(m17,m17K0)
+  m17Ok:bool = bool.and(m16Ok,m17Eq)
+  ret(m17Ok)
+end
+fn f20(src:readbuf,at:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(src:readbuf,at:usize)
+  size:usize = buffer.len(src)
+  endposK:usize = const() {"value":17}
+  endpos:usize = int.add.wrap(at,endposK)
+  enough:bool = compare.le(endpos,size)
+  branch enough check(src,at) fail()
+block fail()
+  no:bool = const() {"value":false}
+  ret(no)
+block check(raw:readbuf,offset:usize)
+  m0AtK:usize = const() {"value":0}
+  m0At:usize = int.add.wrap(offset,m0AtK)
+  m0K0:u64 = const() {"value":2323048632891171386}
+  m0:u64 = buffer.load.u64.le(raw,m0At)
+  m0Eq:bool = compare.eq(m0,m0K0)
+  m8AtK:usize = const() {"value":8}
+  m8At:usize = int.add.wrap(offset,m8AtK)
+  m8K0:u64 = const() {"value":2914514154040553314}
+  m8:u64 = buffer.load.u64.le(raw,m8At)
+  m8Eq:bool = compare.eq(m8,m8K0)
+  m8Ok:bool = bool.and(m0Eq,m8Eq)
+  m16AtK:usize = const() {"value":16}
+  m16At:usize = int.add.wrap(offset,m16AtK)
+  m16K0:u8 = const() {"value":112}
+  m16:u8 = buffer.load(raw,m16At)
+  m16Eq:bool = compare.eq(m16,m16K0)
+  m16Ok:bool = bool.and(m8Ok,m16Eq)
+  ret(m16Ok)
+end

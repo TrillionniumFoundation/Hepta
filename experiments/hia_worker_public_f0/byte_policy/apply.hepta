@@ -1,0 +1,46 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn f0(src:readbuf,dst:mutbuf,tmp:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,tmp:mutbuf)
+  n:usize = buffer.len(src)
+  lower:usize = const() {"value":470480}
+  upper:usize = const() {"value":470960}
+  more:bool = compare.ge(n,lower)
+  less:bool = compare.le(n,upper)
+  fits:bool = bool.and(more,less)
+  branch fits locate(src,dst,n) refuse()
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+block locate(doc:readbuf,buf:mutbuf,total:usize)
+  base:usize = const() {"value":16}
+  extent:usize = const() {"value":470350}
+  gap:usize = const() {"value":32}
+  previous:usize = int.add.wrap(extent,gap)
+  size:usize = int.sub.wrap(total,previous)
+  left:usize = int.add.wrap(size,gap)
+  probe:u64 = buffer.load.u64.le(doc,base)
+  magic:u64 = const() {"value":3345456959416527208}
+  oldfirst:bool = compare.eq(probe,magic)
+  offset:usize = select(oldfirst,base,left)
+  insert:usize = select(oldfirst,previous,base)
+  check:u64 = buffer.load.u64.le(doc,offset)
+  found:bool = compare.eq(check,magic)
+  prefix:u8 = buffer.load(doc,insert)
+  space:u8 = const() {"value":32}
+  formatted:bool = compare.eq(prefix,space)
+  valid:bool = bool.and(found,formatted)
+  branch valid write(doc,buf,offset,insert,size) refuse()
+block write(data:readbuf,out:mutbuf,p:usize,q:usize,len:usize)
+  head:usize = const() {"value":132828}
+  tail:usize = const() {"value":132844}
+  suffix:usize = const() {"value":337506}
+  zero:usize = const() {"value":0}
+  _ = buffer.copy_range(out,data,zero,p,head)
+  _ = buffer.copy_range(out,data,head,q,len)
+  endpos:usize = int.add.wrap(head,len)
+  rest:usize = int.add.wrap(p,tail)
+  _ = buffer.copy_range(out,data,endpos,rest,suffix)
+  sizeout:usize = int.add.wrap(endpos,suffix)
+  nbytes:u32 = int.cast(sizeout) {"mode":"wrap"}
+  ret(nbytes)
+end

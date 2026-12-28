@@ -1,0 +1,11 @@
+  p0:u64 = const() {"value":1}
+  p1:u64 = const() {"value":255}
+  p2:u64 = const() {"value":65536}
+  p3:bool = compare.eq(v88,p0)
+  p4:bool = compare.gt(literal,p1)
+  p5:bool = compare.lt(literal,p2)
+  p6:bool = bool.and(p4,p5)
+  p7:bool = compare.ne(literal,p1)
+  p8:bool = bool.or(p6,p3)
+  p9:bool = bool.and(p7,p8)
+  p10:bool = bool.and(p8,p9)
