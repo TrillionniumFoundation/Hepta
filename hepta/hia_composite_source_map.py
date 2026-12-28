@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .hia_composite_origin import (SCHEMA, OBJECT_SCHEMA, TARGET, _nodes,
                                     _require, _wire, verify_composite_with_origin)
-from .hia_source_map import _machine_elf_text
+from .hia_source_map import _machine_elf_text, _checked_shared_emissions, MachineSourceMapRejected
 from .hia_module_source_map import _checked_location
 
 
@@ -101,6 +101,10 @@ def _join(checked, origin, assembly, image, observed, implementation):
              "composite object map source/Core/object binding differs")
     section = _machine_elf_text(image.object_bytes, image.text_bytes)
     _require(observed.get("text_section") == section, "composite object map ELF section differs")
+    try:
+        shared = _checked_shared_emissions(observed)
+    except MachineSourceMapRejected as error:
+        _require(False, str(error))
     nodes, seen, intervals = [], set(), []
     for row in observed["nodes"]:
         path = row.get("path") if type(row) is dict else None
@@ -116,7 +120,8 @@ def _join(checked, origin, assembly, image, observed, implementation):
             intervals.append(_checked_location(location, section, image))
         nodes.append({**deepcopy(operations[path]), "status": row["status"],
                       "generated_assembly_span": deepcopy(row["source"]),
-                      "locations": deepcopy(row["locations"])})
+                      "locations": deepcopy(row["locations"]),
+                      **({'shared_emission': deepcopy(row['shared_emission'])} if 'shared_emission' in row else {})})
     _require(seen == operations.keys() and type(observed.get("node_count")) is int
              and observed["node_count"] == len(nodes), "composite object operation inventory is incomplete")
     intervals.sort()
@@ -164,6 +169,7 @@ def _join(checked, origin, assembly, image, observed, implementation):
             "text_section": deepcopy(section), "rel32_fixups": deepcopy(observed["rel32_fixups"]),
             "nodes": nodes, "node_count": len(nodes), "source_operations": deepcopy(source_operations),
             "emission_order": list(order), "structural_inventory": deepcopy(origin["inventory"]),
+            **({'shared_emission_groups': shared} if shared else {}),
             "operation_inventory_complete": True, "source_byte_spans": False,
             "unmapped": deepcopy(observed["unmapped"]), "all_machine_bytes_mapped": False,
             "relocations_resolved": False, "mapping_grants_admission": False,
@@ -202,10 +208,12 @@ def locate_composite_object_instruction(program, object_bytes, source_path, *,
              "composite source operation has no emitted primitive instructions")
     by_path = {row["primitive_path"]: row for row in mapping["nodes"]}
     nodes = [by_path[path] for path in source[0]["primitive_paths"]]
-    _require(any(row["status"] == "mapped" for row in nodes),
+    _require(any(row["status"] == "mapped" or 'shared_emission' in row for row in nodes),
              "composite source operation has no observed instruction bytes")
+    owners = sorted({row['shared_emission']['range_owner'] for row in nodes if 'shared_emission' in row})
     return {"schema": "hepta.hia.composite-object-source-location.v1",
             "input_sha256": mapping["input_sha256"], "core_sha256": image.core_sha256,
             "object_sha256": image.sha256, "machine_plan_sha256": image.machine_plan_sha256,
             "source_path": source_path, "nodes": deepcopy(nodes),
-            "source_byte_spans": False, "mapping_grants_admission": False}
+            "source_byte_spans": False, "mapping_grants_admission": False,
+            **({'shared_range_owners': [deepcopy(by_path[path]) for path in owners]} if owners else {})}

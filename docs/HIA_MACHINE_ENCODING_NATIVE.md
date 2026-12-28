@@ -66,7 +66,14 @@ exact exception. Every admitted instruction byte is produced by HIA.
 ## Private ABI and unchanged limits
 
 HIAX6402 is eight little-endian u64 words: magic, command, two register indices,
-value, auxiliary, mode and offset/width observation. There are 37 commands.
+value, auxiliary, mode and offset/width observation. The original scalar
+surface has 37 commands, with its original numbering and operand domains.
+Commands 38 (`simd_rr`) and 39 (`simd_shift`) append the ordinary SSE2 byte
+surface described in [HIA_ORDINARY_U64_SLP.md](HIA_ORDINARY_U64_SLP.md).
+`COMMANDS` remains the original scalar witness inventory; `SIMD_COMMANDS`
+names the additive inventory. The selected byte-encoder caller gate requires
+all 39 commands, while the separate selected scalar instruction/state gates
+retain their original 37-command scope.
 Input is exactly 64 bytes, output at least 80 bytes and workspace at least
 8 bytes. Success returns zero and writes a count followed by at most 63 bytes;
 the remaining output is unchanged. ABI refusal is 0xfffffffd before any output

@@ -11,6 +11,7 @@ from collections import Counter
 import ctypes
 from functools import lru_cache
 import struct
+from weakref import WeakSet
 
 from hepta import hia_machine_x64 as reference
 from hepta.hia_json_preflight_native import (
@@ -27,9 +28,14 @@ COMMANDS = (
     'set_byte', 'cmov', 'push', 'pop', 'ret', 'leave', 'ud2',
     'jmp_prefix', 'jcc_prefix', 'call_prefix', 'zero_rel32', 'rel32',
 )
-COMMAND_IDS = {name: index for index, name in enumerate(COMMANDS, 1)}
+# The original 37-command scalar owner and its existing witnesses retain their
+# exact IDs and operand domains. These additional byte operations have separate
+# complete witnesses; selected instruction/state owners still own their old ABI.
+SIMD_COMMANDS = ('simd_rr', 'simd_shift')
+COMMAND_IDS = {name: index for index, name in enumerate(COMMANDS + SIMD_COMMANDS, 1)}
 MAGIC = int.from_bytes(b'HIAX6402', 'little')
 MASK = (1 << 64) - 1
+_SIMD_CODE_CLASSES = WeakSet()
 
 
 class NativeMachineEncoding(NativeHiaJsonImage):
@@ -247,7 +253,13 @@ def selected_code_class(encoding, state=None, instructions=None):
                      move_immediate='movabs', alu_immediate='imm32'):
             super().__init__(encoding, scratch_registers=scratch_registers,
                              move_immediate=move_immediate, alu_immediate=alu_immediate)
+    _SIMD_CODE_CLASSES.add(SelectedCode)
     return SelectedCode
+
+
+def selected_simd_encoding(code):
+    """Only the exact byte-only class is admitted, including after cache eviction."""
+    return code.encoding if type(code) in _SIMD_CODE_CLASSES else None
 
 
 def installed_machine_encoding(manifest_path):

@@ -404,6 +404,42 @@ def _machine_elf_text(object_bytes, text_bytes):
             "bytes": text[5], "alignment": text[8], "relocations": relocations}
 
 
+def _checked_shared_emissions(observed):
+    """Check additive fused-origin metadata without permitting overlapping spans."""
+    if (type(observed) is not dict or type(observed.get('nodes')) is not list
+            or any(type(row) is not dict or type(row.get('path')) is not str for row in observed['nodes'])):
+        raise MachineSourceMapRejected('machine source shared emission node framing differs')
+    groups = observed.get('shared_emission_groups', [])
+    rows = {row['path']: row for row in observed['nodes']}
+    if len(rows) != len(observed['nodes']):
+        raise MachineSourceMapRejected('machine source shared emission nodes are duplicate')
+    seen = set()
+    if type(groups) is not list:
+        raise MachineSourceMapRejected('machine source shared emission group framing differs')
+    for group in groups:
+        if (type(group) is not dict or set(group) != {'kind', 'range_owner', 'members'}
+                or group['kind'] != 'ordinary-u64x2-slp' or type(group['members']) is not list
+                or not 2 <= len(group['members']) <= 128
+                or any(type(path) is not str or path not in rows for path in group['members'])
+                or len(set(group['members'])) != len(group['members'])
+                or group['range_owner'] != group['members'][0]
+                or seen.intersection(group['members'])):
+            raise MachineSourceMapRejected('machine source shared emission membership differs')
+        owner = rows[group['range_owner']]
+        if owner.get('status') != 'mapped' or type(owner.get('locations')) is not list or len(owner['locations']) != 1:
+            raise MachineSourceMapRejected('machine source shared emission lacks its actual range owner')
+        for path in group['members']:
+            row = rows[path]
+            if (path.rsplit('/ops/', 1)[0] != group['range_owner'].rsplit('/ops/', 1)[0]
+                    or row.get('shared_emission') != group
+                    or path != group['range_owner'] and (row.get('status') != 'no_code' or row.get('locations') != [])):
+                raise MachineSourceMapRejected('machine source shared emission path or range differs')
+        seen.update(group['members'])
+    if any(('shared_emission' in row) != (path in seen) for path, row in rows.items()):
+        raise MachineSourceMapRejected('machine source shared emission inventory is incomplete')
+    return deepcopy(groups)
+
+
 class _MachineSourceCapture:
     """One emitter's structural identities and real operation-call byte spans.
 
@@ -433,6 +469,7 @@ class _MachineSourceCapture:
         self.expected = {}
         self.paths = []
         self.records = []
+        self.fusions = []
         self.seen = set()
         self.classes = {}
         self.pending = self.failed = self.active = self.closed = False
@@ -576,6 +613,23 @@ class _MachineSourceCapture:
                       "fixups": observed_fixups,
                       "label_table_sha256": sha256(_machine_json_bytes(labels)).hexdigest()}
 
+    def u64_slp_group(self, function, instructions, emit):
+        """Observe one shared emission, with exact identities for every member.
+
+        A fused group has one byte-range owner, so the original disjoint-range
+        contract stays intact. Other members explicitly name that owner; their
+        empty range means there is no *separate* scalar emission for that path.
+        No source-map path is reconstructed from names or instruction text.
+        """
+        if type(instructions) is not tuple or len(instructions) < 2:
+            self.failed = True
+            raise MachineSourceMapRejected("machine source SIMD group is not an instruction tuple")
+        paths = []
+        for index, instruction in enumerate(instructions):
+            self.operation(function, instruction, (lambda _ins: emit()) if index == 0 else (lambda _ins: None))
+            paths.append(self.records[-1]['path'])
+        self.fusions.append({'kind': 'ordinary-u64x2-slp', 'range_owner': paths[0], 'members': paths})
+
     def detach(self, emitter):
         if getattr(emitter, "_source_map_capture", None) is self:
             del emitter._source_map_capture
@@ -591,6 +645,7 @@ class _MachineSourceCapture:
             raise MachineSourceMapRejected("machine source final image identity differs")
         section = final["section"]
         observed = {row["path"]: row for row in self.records}
+        fused = {path: fusion for fusion in self.fusions for path in fusion['members']}
         nodes = []
         for path in self.paths:
             row, pair = observed[path], self.pairs[path]
@@ -605,8 +660,10 @@ class _MachineSourceCapture:
                     "bytes_sha256": sha256(final["text_bytes"][row["begin"]:row["end"]]).hexdigest()})
             nodes.append({"path": path, "kind": "instruction",
                           "source": deepcopy(pair["source"]), "canonical": deepcopy(pair["canonical"]),
-                          "status": "mapped" if locations else "no_code", "locations": locations})
+                          "status": "mapped" if locations else "no_code", "locations": locations,
+                          **({'shared_emission': deepcopy(fused[path])} if path in fused else {})})
         normalization = self.normalization
+        _checked_shared_emissions({'nodes': nodes, 'shared_emission_groups': self.fusions})
         return {"schema": "hepta.hia.assembly-object-source-map.v1",
                 "source_name": normalization["source_name"],
                 "source_sha256": normalization["source_sha256"],
@@ -627,6 +684,7 @@ class _MachineSourceCapture:
                 "rel32_fixups": deepcopy(final["fixups"]),
                 "label_table_sha256": final["label_table_sha256"],
                 "emission_order": [row["path"] for row in self.records],
+                **({'shared_emission_groups': deepcopy(self.fusions)} if self.fusions else {}),
                 "nodes": nodes, "node_count": len(nodes), "operation_inventory_complete": True,
                 "unmapped": ["function prologues", "terminators", "alignment padding",
                              "ABI wrappers", "trap stubs", "non-instruction source tokens"],

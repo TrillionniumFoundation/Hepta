@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from .hia_source_map import MachineSourceMapRejected, _machine_elf_text
+from .hia_source_map import MachineSourceMapRejected, _machine_elf_text, _checked_shared_emissions
 from .hia_module_interface import MODULE_OBJECT_MAP_SCHEMA as SCHEMA, TARGET
 _FUNCTION_SOURCE = re.compile(r"/modules/(?:0|[1-9][0-9]*)/core/functions/(?:0|[1-9][0-9]*)")
 
@@ -142,6 +142,7 @@ def _join_object_map(checked, origin, assembly, image, observed, implementation)
     section = _machine_elf_text(image.object_bytes, image.text_bytes)
     _require(observed.get("text_section") == section,
              "module object map actual ELF section differs")
+    shared = _checked_shared_emissions(observed)
     nodes, seen, intervals = [], set(), []
     for row in observed["nodes"]:
         path = row.get("path") if type(row) is dict else None
@@ -157,7 +158,8 @@ def _join_object_map(checked, origin, assembly, image, observed, implementation)
             intervals.append(_checked_location(location, section, image))
         nodes.append(dict(source_path=origins[path]["source_path"], linked_path=path,
                           kind="operation", generated_assembly_span=deepcopy(row["source"]),
-                          status=row["status"], locations=deepcopy(row["locations"])))
+                          status=row["status"], locations=deepcopy(row["locations"]),
+                          **({'shared_emission': deepcopy(row['shared_emission'])} if 'shared_emission' in row else {})))
     _require(seen == operations.keys()
              and observed.get("node_count") == len(nodes)
              and type(observed.get("node_count")) is int,
@@ -196,7 +198,8 @@ def _join_object_map(checked, origin, assembly, image, observed, implementation)
         unsupported=["composite source origins", "original JSON token spans",
                      "shared-library offsets", "virtual addresses", "loaded addresses"],
         all_machine_bytes_mapped=False, relocations_resolved=False,
-        mapping_grants_admission=False, backend_refinement_proved=False)
+        mapping_grants_admission=False, backend_refinement_proved=False,
+        **({'shared_emission_groups': shared} if shared else {}))
 
 
 def emit_module_workspace_machine_with_map(source, *, native, target, machine_plan=None):
@@ -232,11 +235,15 @@ def locate_module_object_instruction(source, object_bytes, source_path, *,
     _require(object_bytes == image.object_bytes,
              "object bytes differ from this workspace and machine plan")
     rows = [row for row in mapping["nodes"] if row["source_path"] == source_path]
-    _require(len(rows) == 1 and rows[0]["status"] == "mapped",
+    _require(len(rows) == 1 and (rows[0]["status"] == "mapped" or 'shared_emission' in rows[0]),
              "module source path has no observed instruction bytes in this profile")
+    shared = {}
+    if rows[0]['status'] != 'mapped':
+        owner = rows[0]['shared_emission']['range_owner']
+        shared = {'shared_range_owner': deepcopy(next(row for row in mapping['nodes'] if row['linked_path'] == owner))}
     return dict(schema="hepta.hia.module-object-source-location.v1",
                 workspace_input_sha256=mapping["workspace_input_sha256"],
                 linked_core_sha256=image.core_sha256, object_sha256=image.sha256,
                 machine_plan_sha256=image.machine_plan_sha256,
                 node=deepcopy(rows[0]), source_byte_spans=False,
-                mapping_grants_admission=False)
+                mapping_grants_admission=False, **shared)

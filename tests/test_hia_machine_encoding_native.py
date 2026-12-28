@@ -352,6 +352,49 @@ class MachineEncodingNativeTests(unittest.TestCase):
                     self.assertEqual(observe(reference.Code, row), expected)
         self.assertEqual(set(self.native.calls), set(COMMANDS))
 
+    def test_simd_packets_and_ordinary_ssa_forbid_hosted_simd_bytes(self):
+        import random
+        from hepta.hia_machine_encoding_native import SIMD_COMMANDS
+        from hepta.hia_program import verify_program, execute_program
+        from hepta.hia_program_native import emit_program_machine, compile_program_machine
+        from hepta.hia_simd_x64 import SSE2
+        from tests.test_hia_simd_x64 import exercise_simd, check_refused
+        from tests.test_hia_u64_slp import scalar_document
+
+        program = verify_program(scalar_document((7,)))
+        with patch.dict(os.environ, {SELECTOR: ''}):
+            wanted = reference.Code()
+            assembly = exercise_simd(SSE2(wanted))
+            scalar_owner_image = emit_program_machine(program)
+        self.native.calls.clear()
+        path = self.folder / 'ordinary-simd.so'
+        with self.selected(), \
+                patch.object(SSE2, '_hosted_rr', side_effect=AssertionError('hosted SIMD bytes')), \
+                patch.object(SSE2, '_hosted_shift', side_effect=AssertionError('hosted SIMD bytes')):
+            actual = reference.Code()
+            exercise_simd(SSE2(actual))
+            self.assertEqual(actual.data, wanted.data)
+            self.assertEqual(set(self.native.calls), set(SIMD_COMMANDS))
+            check_refused(self, self.native)
+            image = emit_program_machine(program)
+            self.assertEqual(image.text_bytes, scalar_owner_image.text_bytes)
+            compile_program_machine(image, program=program, output=path, linker='ld')
+        entry = ctypes.CDLL(str(path)).arithmetic_7
+        entry.argtypes, entry.restype = [ctypes.c_uint64] * 5, ctypes.c_uint64
+        rng = random.Random(1934)
+        observations = []
+        for arguments in [[rng.getrandbits(64) for _ in range(5)] for _ in range(64)]:
+            expected = execute_program(program, 'arithmetic_7', arguments)['result']
+            returned = entry(*arguments)
+            self.assertEqual(returned, expected)
+            observations.append({'arguments': arguments, 'expected': expected, 'returned': returned})
+        (self.folder / 'ordinary-simd-observations.json').write_text(json.dumps({
+            'instruction_comparisons': len(assembly) - 2, 'core_sha256': program.sha256,
+            'native_command_entries': dict(self.native.calls),
+            'simd_packing_host_fallback_forbidden': True,
+            'image_sha256': sha256(path.read_bytes()).hexdigest(), 'cases': observations,
+        }, sort_keys=True, indent=2) + '\n')
+
     def test_explicit_object_pin_no_fallback_and_clean_next_build(self):
         from hepta.hia_core_api import build_core
         from tests.test_hia_machine_plan import call_document

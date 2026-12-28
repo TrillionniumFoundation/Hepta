@@ -85,7 +85,7 @@ def _implementation_hash():
     for name in (
         "hia_schema.py", "hia_program.py", "hia_capability_flow.py", "hia_opcodes.py",
         "hia_json_preflight.py", "hia_program_composite.py", "hia_program_native.py",
-        "hia_machine_x64.py", "hia_machine_encoding_native.py",
+        "hia_machine_x64.py", "hia_simd_x64.py", "hia_u64_slp.py", "hia_machine_encoding_native.py",
         "hia_machine_state_native.py", "hia_machine_instructions_native.py", "hia_machine_plan_native.py",
         "hia_core_lowering_native.py", "hia_core_lowering_selection.py",
         "hia_core_emitter_native.py", "hia_core_emitter_selection.py",
@@ -209,6 +209,9 @@ class _Function:
             owner = selected_core_lowering(globals())
             if owner is not None:
                 selected_class = owner.function_class(cls)
+            else:
+                from .hia_u64_slp import function_class
+                selected_class = function_class(cls, parent, fn)
             capture = getattr(parent, "_source_map_capture", None)
             if capture is not None:
                 selected_class = capture.function_class(selected_class)
@@ -839,14 +842,18 @@ def locate_assembly_object_instruction(source, object_bytes, core_path, *,
     if object_bytes != image.object_bytes:
         raise MachineSourceMapRejected("object bytes differ from this source and machine plan")
     rows = [row for row in mapping["nodes"] if row["path"] == core_path]
-    if len(rows) != 1 or rows[0]["status"] != "mapped":
+    if len(rows) != 1 or rows[0]["status"] != "mapped" and 'shared_emission' not in rows[0]:
         raise MachineSourceMapRejected("source path has no observed instruction bytes in this profile")
+    shared = {}
+    if rows[0]['status'] != 'mapped':
+        owner = rows[0]['shared_emission']['range_owner']
+        shared = {'shared_range_owner': deepcopy(next(row for row in mapping['nodes'] if row['path'] == owner))}
     return {"schema": "hepta.hia.assembly-object-source-location.v1",
             "source_sha256": mapping["source_sha256"],
             "canonical_source_sha256": mapping["canonical_source_sha256"],
             "core_sha256": image.core_sha256, "object_sha256": image.sha256,
             "machine_plan_sha256": image.machine_plan_sha256,
-            "node": deepcopy(rows[0]), "mapping_grants_admission": False}
+            "node": deepcopy(rows[0]), "mapping_grants_admission": False, **shared}
 
 
 def _emit_program_machine_with_encoding(program, *, target=TARGET, machine_plan=None,

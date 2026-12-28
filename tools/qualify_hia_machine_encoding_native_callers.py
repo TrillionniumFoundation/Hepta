@@ -61,13 +61,16 @@ def main():
     directory = args.evidence.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     from hepta import hia_machine_x64 as reference
-    from hepta.hia_machine_encoding_native import SOURCE, SELECTOR, installed_machine_encoding, NativeMachineEncoding
+    from hepta.hia_machine_encoding_native import (SOURCE, SELECTOR, COMMANDS, SIMD_COMMANDS,
+                                                   installed_machine_encoding, NativeMachineEncoding)
     from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests
     def source_pins():
         result = file_digests(ROOT)
         for name in (CONTRACT_PATH, 'tools/generate_hia_machine_encoding.py',
                      'tools/build_hia_machine_encoding.py', 'tools/qualify_hia_machine_encoding_native_callers.py',
                      'hepta/hia_machine_encoding_native.py', 'examples/hia_bootstrap/machine_encoding.hepta',
+                     'hepta/hia_simd_x64.py', 'hepta/hia_u64_slp.py',
+                     'tests/test_hia_simd_x64.py', 'tests/test_hia_u64_slp.py',
                      'tests/test_hia_machine_encoding_native.py', 'tests/test_hia_agent_checked_release.py'):
             result[name] = sha256((ROOT / name).read_bytes()).hexdigest()
         return result
@@ -190,7 +193,8 @@ def main():
                 row['strict_pass'] = strict_pass(result, loaded, executed) and bool(row['native_entries'])
                 if not row['strict_pass']:
                     raise AssertionError('selected caller group failed: ' + label)
-        if report['retained_encoding_entries'] or not native_entries:
+        if (report['retained_encoding_entries']
+                or set(native_entries) != set(COMMANDS + SIMD_COMMANDS)):
             raise AssertionError('native byte ownership not established')
         report['status'] = 'PASS'
     except BaseException:

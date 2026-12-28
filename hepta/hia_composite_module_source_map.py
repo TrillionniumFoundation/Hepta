@@ -174,7 +174,8 @@ def _join_composites(records, structural, primitive_map, observed, normalization
             nodes.append({**deepcopy(joined), "status": row["status"],
                           "generated_assembly_span": deepcopy(pair["source"]),
                           "canonical_generated_assembly_span": deepcopy(pair["canonical"]),
-                          "locations": deepcopy(row["locations"])})
+                          "locations": deepcopy(row["locations"]),
+                          **({'shared_emission': deepcopy(row['shared_emission'])} if 'shared_emission' in row else {})})
         for expansion in record["expansions"]:
             paths = [prefix + path for path in expansion["primitive_paths"]]
             source_operations.append({**deepcopy(expansion), "module_index": index,
@@ -265,8 +266,10 @@ def locate_composite_module_object_instruction(
              "composite source operation has no emitted primitive instructions")
     by_workspace = {row["workspace_path"]: row for row in mapping["nodes"]}
     nodes = [by_workspace[path] for path in sources[0]["workspace_paths"]]
-    _require(any(row["status"] == "mapped" for row in nodes),
+    _require(any(row["status"] == "mapped" or 'shared_emission' in row for row in nodes),
              "composite source operation has no observed instruction bytes")
+    owners = {row['shared_emission']['range_owner'] for row in nodes if 'shared_emission' in row}
+    shared = [deepcopy(row) for row in mapping['module_object_map']['nodes'] if row['linked_path'] in owners]
     related = [row for row in mapping["nodes"] if row["module_index"] == module_index
                and row["reason"] == "task_helper" and source_path in row["related_source_paths"]]
     return {
@@ -279,4 +282,5 @@ def locate_composite_module_object_instruction(
         "related_nodes_are_shared_synthetic_origins": True,
         "source_byte_spans": False, "mapping_grants_admission": False,
         "mapping_grants_execution": False,
+        **({'shared_range_owners': shared} if owners else {}),
     }
