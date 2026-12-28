@@ -1,0 +1,85 @@
+{
+  "schema": "hepta.hia.budget-connection-history.v1",
+  "baseline": "6f21467e0d01d10db329e00a95acd2602fa11d73",
+  "original_trials_sha256": "91f0157c4dac06800160f2e38c8d15986976d96b744caa1bc1eceb666b1d156f",
+  "original_lock_timeout": {
+    "case": "tests.test_hia_execution_budget_native.ExecutionBudgetNativeTests.test_actual_dedicated_transaction_cannot_capture_ordinary_writer",
+    "python": "3.12.16",
+    "sqlite": "3.54.1",
+    "observed_threads": [
+      "ordinary writer blocked inserting costs",
+      "execution budget held BEGIN IMMEDIATE and blocked reading official.in_transaction",
+      "caller waiting for claim.result(timeout=5)"
+    ],
+    "original_log_sha256": "ac8b082c347cbe48e1cf8f273d9506d2efd3ac9c13cecc08d27567e5a54b8428",
+    "ordinary_build": "TimeoutError",
+    "selected_build": "TimeoutError"
+  },
+  "initial_cold_attempt": {
+    "status": "NO_VERDICT",
+    "error": "OSError [Errno 122] Disk quota exceeded while writing the report",
+    "log_sha256": "6a41cc8b7b6aeacdf6f24ca656c683f4c19d561cf21d55d4d973e769cac18f21",
+    "retained_archive_sha256": "f2526c95b58342cccd0a58f360c3daefe22b1fe061b9f51c81421ffd69073d41"
+  },
+  "observer_trials": [
+    {
+      "status": "FAILED",
+      "probe": "initial isolated legacy transaction probe",
+      "error": "sqlite3.OperationalError database is locked. The first observer assumed the queued writer would always succeed, including the legacy case.",
+      "log_sha256": "44748d0296959a3823f2ea451a21ef43b731ce35c94b9cc51d1e30d204fc720a"
+    },
+    {
+      "status": "FAILED",
+      "probe": "initial repeated ordinary builder observer",
+      "error": "Build records had different output paths and durations. The revised observer validates each path, product and duration, then compares deterministic fields.",
+      "log_sha256": "ebef8a1e98470b9cfa58320d01b02b0bd0e2455341319c2d7de01887aba9e907"
+    }
+  ],
+  "authority_changed": false,
+  "deadlines_changed": false,
+  "parallel_trials": {
+    "312": {
+      "original": {
+        "log_sha256": "2b70dbc056a5d7f363cf590c1250f627a69055f7cb42f4bfa6ce379d588ec85c",
+        "failed_methods": [],
+        "result": "Ran 59 tests in 287.571s"
+      },
+      "parallel_selection": {
+        "log_sha256": "c48f77f85e1cb7abfa841f2ca78bbdfeaa9d924ae8dafae251b082a67297bfb8",
+        "failed_methods": [
+          "test_actual_agent_journal_v2_lifecycle_and_campaign_disable_both_references",
+          "test_expired_evaluation_is_rejected_before_any_reference_or_native_runner"
+        ],
+        "result": "Ran 47 tests in 264.867s"
+      },
+      "isolated_selection": {
+        "log_sha256": "84006c460e1374c3d3cffe33f8d185795c3357f177a1ec7356a3b2b9130ce812",
+        "failed_methods": [],
+        "result": "Ran 47 tests in 152.601s"
+      }
+    },
+    "314": {
+      "original": {
+        "log_sha256": "d17333089d4412e98deaa8ec1204307a1c5d65df6f133d40883c4720cf0843ce",
+        "failed_methods": [],
+        "result": "Ran 59 tests in 282.616s"
+      },
+      "parallel_selection": {
+        "log_sha256": "57ba9083bcfbec326dfefd4be19b47fd13f4af581ba29a444f198ca079e471c9",
+        "failed_methods": [
+          "test_actual_agent_journal_v2_lifecycle_and_campaign_disable_both_references",
+          "test_expired_evaluation_is_rejected_before_any_reference_or_native_runner",
+          "test_original_actual_agent_lifecycle_and_campaign_disable_reference",
+          "test_reference_loop_cannot_restart_or_overrun_frozen_context_deadline"
+        ],
+        "result": "Ran 47 tests in 259.060s"
+      },
+      "isolated_selection": {
+        "log_sha256": "2e1870ad3229575c7cad8ec87c1d2c4d3e16f4430cba41f6e669eb9fc37eea04",
+        "failed_methods": [],
+        "result": "Ran 47 tests in 153.084s"
+      }
+    }
+  },
+  "parallel_trial_failure_scope": "Nested Agent context and evaluation deadlines under simultaneous replay. The lock and connection tests passed. The full selected suites were rerun separately with unchanged limits."
+}

@@ -249,7 +249,11 @@ class NativeExecutionBudgetStore:
         # it or replacing AgentStore.db cannot transfer this authority.
         if self.store.db is not self.official:
             _reject(2, 'official execution budget database connection changed')
-        self.official.in_transaction
+        # An empty cursor checks for a closed connection without acquiring
+        # SQLite's transaction mutex. A pending ordinary writer can hold that
+        # mutex while waiting for our dedicated connection to commit.
+        # _drive checks transaction ownership before taking the write lock.
+        self.official.cursor().close()
         if self._file_identity(self.path) != self.identity:
             _reject(2, 'official execution budget database file changed')
 
