@@ -59,69 +59,84 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
     return sources
 
 
+CANDIDATES = {'assembly-renderer': ('assembly_renderer', 'assembly-renderer'),
+               'assembly-core': ('assembly_core_frontend', 'assembly-core'),
+               'machine-plan': ('machine_plan', 'machine-plan'),
+               'machine-encoding': ('machine_encoding', 'machine-encoding'),
+               'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
+               'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
+               'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
+               'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
+               'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
+               'scalar-helper-module-object': ('scalar_helper_module_object', 'scalar-helper-module-object'),
+               'scalar-helper-module-frontend': ('scalar_helper_module_frontend', 'scalar-helper-module-frontend'),
+               'borrowed-module-object': ('borrowed_module_object', 'borrowed-module-object'),
+               'borrowed-module-frontend': ('borrowed_module_frontend', 'borrowed-module-frontend'),
+               'borrowed-module-linker': ('borrowed_module_linker', 'borrowed-module-linker'),
+               'borrowed-write-module-object': ('borrowed_write_module_object', 'borrowed-write-module-object'),
+               'borrowed-write-module-frontend': ('borrowed_write_module_frontend', 'borrowed-write-module-frontend'),
+               'borrowed-write-module-linker': ('borrowed_write_module_linker', 'borrowed-write-module-linker'),
+               'borrowed-cfg-module-object': ('borrowed_cfg_module_object', 'borrowed-cfg-module-object'),
+               'borrowed-cfg-module-frontend': ('borrowed_cfg_module_frontend', 'borrowed-cfg-module-frontend'),
+               'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
+               'candidate-budget': ('candidate_budget', 'candidate-budget'),
+               'agent-journal': ('agent_journal', 'agent-journal'),
+               'execution-budget': ('execution_budget', 'execution-budget'),
+               'retirement-state': ('retirement_state', 'retirement-state'),
+               'worker-request': ('worker_request', 'worker-request'),
+               'core-admission': ('core_admission', 'core-admission'),
+               'composite-types': ('composite_types', 'composite-types'),
+               'task-helpers': ('task_helpers', 'task-helpers'),
+               'composite-function-admit': ('composite_function_admit', 'composite-function-admit'),
+               'composite-function-records': ('composite_function_records', 'composite-function-records'),
+               'composite-function-advanced': ('composite_function_advanced', 'composite-function-advanced'),
+               'composite-function-terms': ('composite_function_terms', 'composite-function-terms'),
+               'composite-function-render': ('composite_function_render', 'composite-function-render'),
+               'composite-constructor-owner': ('composite_constructor_owner', 'composite-constructor-owner'),
+               'composite-constructor-render': ('composite_constructor_render', 'composite-constructor-render'),
+               'composite-outer-owner': ('composite_outer_owner', 'composite-outer-owner'),
+               'composite-outer-render': ('composite_outer_render', 'composite-outer-render'),
+               'instruction-policy': ('instruction_policy','instruction-policy'),
+               'core-workspace-materialize': ('core_workspace_materialize','core-workspace-materialize'),
+               'core-workspace-facts': ('core_workspace_facts','core-workspace-facts'),
+               'program-shape': ('program_shape', 'program-shape'),
+               'function-shape': ('function_shape', 'function-shape'),
+               'capability-renaming': ('capability_renaming', 'capability-renaming'),
+               'agent-slice': ('agent_slice', 'agent-slice'),
+               'core-workspace-json': ('core_workspace_json', 'core-workspace-json'),
+               'core-module-graph': ('core_module_graph', 'core-module-graph'),
+               'preflight': ('json_preflight', 'json-preflight'),
+               'decode': ('json_decode', 'json-decode'),
+               'canonical': ('json_canonical', 'json-canonical'),
+               'core-frontend': ('core_json_frontend', 'core-json-frontend'),
+               'elf-linker': ('elf_static_linker', 'elf-linker'),
+               'native-filter': ('native_filter_packer', 'native-filter'),
+               'agent-snapshot': ('agent_snapshot', 'agent-snapshot'),
+               'agent-snapshot-json': ('agent_snapshot_json', 'agent-snapshot-json')}
+
+
+def protocol_version(candidate):
+    version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object',
+        'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker') else '1'
+    if candidate in ('borrowed-cfg-module-object', 'borrowed-cfg-module-frontend', 'borrowed-cfg-module-linker'):
+        version = '3'
+    return version
+
+
 def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflight',
-          keyword_qualification: Path | None = None) -> Path:
+          keyword_qualification: Path | None = None,
+          source_builder_manifest=None, source_builder_manifest_sha256=None) -> Path:
     from tools.qualify_hia_selfhost import compile_stage
     from tools.hia_selfhost_contract import PROFILE
-    candidates = {'assembly-renderer': ('assembly_renderer', 'assembly-renderer'),
-                  'assembly-core': ('assembly_core_frontend', 'assembly-core'),
-                  'machine-plan': ('machine_plan', 'machine-plan'),
-                  'machine-encoding': ('machine_encoding', 'machine-encoding'),
-                  'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
-                  'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
-                  'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
-                  'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
-                  'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
-                  'scalar-helper-module-object': ('scalar_helper_module_object', 'scalar-helper-module-object'),
-                  'scalar-helper-module-frontend': ('scalar_helper_module_frontend', 'scalar-helper-module-frontend'),
-                  'borrowed-module-object': ('borrowed_module_object', 'borrowed-module-object'),
-                  'borrowed-module-frontend': ('borrowed_module_frontend', 'borrowed-module-frontend'),
-                  'borrowed-module-linker': ('borrowed_module_linker', 'borrowed-module-linker'),
-                  'borrowed-write-module-object': ('borrowed_write_module_object', 'borrowed-write-module-object'),
-                  'borrowed-write-module-frontend': ('borrowed_write_module_frontend', 'borrowed-write-module-frontend'),
-                  'borrowed-write-module-linker': ('borrowed_write_module_linker', 'borrowed-write-module-linker'),
-                  'borrowed-cfg-module-object': ('borrowed_cfg_module_object', 'borrowed-cfg-module-object'),
-                  'borrowed-cfg-module-frontend': ('borrowed_cfg_module_frontend', 'borrowed-cfg-module-frontend'),
-                  'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
-                  'candidate-budget': ('candidate_budget', 'candidate-budget'),
-                  'agent-journal': ('agent_journal', 'agent-journal'),
-                  'execution-budget': ('execution_budget', 'execution-budget'),
-                  'retirement-state': ('retirement_state', 'retirement-state'),
-                  'worker-request': ('worker_request', 'worker-request'),
-                  'core-admission': ('core_admission', 'core-admission'),
-                  'composite-types': ('composite_types', 'composite-types'),
-                  'task-helpers': ('task_helpers', 'task-helpers'),
-                  'composite-function-admit': ('composite_function_admit', 'composite-function-admit'),
-                  'composite-function-records': ('composite_function_records', 'composite-function-records'),
-                  'composite-function-advanced': ('composite_function_advanced', 'composite-function-advanced'),
-                  'composite-function-terms': ('composite_function_terms', 'composite-function-terms'),
-                  'composite-function-render': ('composite_function_render', 'composite-function-render'),
-                  'composite-constructor-owner': ('composite_constructor_owner', 'composite-constructor-owner'),
-                  'composite-constructor-render': ('composite_constructor_render', 'composite-constructor-render'),
-                  'composite-outer-owner': ('composite_outer_owner', 'composite-outer-owner'),
-                  'composite-outer-render': ('composite_outer_render', 'composite-outer-render'),
-                  'instruction-policy': ('instruction_policy','instruction-policy'),
-                  'core-workspace-materialize': ('core_workspace_materialize','core-workspace-materialize'),
-                  'core-workspace-facts': ('core_workspace_facts','core-workspace-facts'),
-                  'program-shape': ('program_shape', 'program-shape'),
-                  'function-shape': ('function_shape', 'function-shape'),
-                  'capability-renaming': ('capability_renaming', 'capability-renaming'),
-                  'agent-slice': ('agent_slice', 'agent-slice'),
-                  'core-workspace-json': ('core_workspace_json', 'core-workspace-json'),
-                  'core-module-graph': ('core_module_graph', 'core-module-graph'),
-                  'preflight': ('json_preflight', 'json-preflight'),
-                  'decode': ('json_decode', 'json-decode'),
-                  'canonical': ('json_canonical', 'json-canonical'),
-                  'core-frontend': ('core_json_frontend', 'core-json-frontend'),
-                  'elf-linker': ('elf_static_linker', 'elf-linker'),
-                  'native-filter': ('native_filter_packer', 'native-filter'),
-                  'agent-snapshot': ('agent_snapshot', 'agent-snapshot'),
-                  'agent-snapshot-json': ('agent_snapshot_json', 'agent-snapshot-json')}
-    if candidate not in candidates:
+    if candidate not in CANDIDATES:
         raise ValueError('unknown HIA JSON candidate')
     if keyword_qualification is not None and candidate != 'core-frontend':
         raise ValueError('keyword compiler selection is limited to the Core-JSON frontend')
-    source_name, protocol = candidates[candidate]
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
+    if source_builder_manifest is not None and keyword_qualification is not None:
+        raise ValueError('keyword compiler and source-builder selections are mutually exclusive')
+    source_name, protocol = CANDIDATES[candidate]
     raw = cold_report.read_bytes()
     compiler_bytes = compiler.read_bytes()
     compiler_sha = sha256(compiler_bytes).hexdigest()
@@ -140,24 +155,36 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
         raise ValueError('native candidate source changed after contract admission')
     if keyword is not None:
         keyword.check()
+    native = None
+    if source_builder_manifest is not None:
+        from tools.hia_candidate_native_build import CandidateBuild
+        native = CandidateBuild(candidate, source_builder_manifest, source_builder_manifest_sha256,
+                                compiler_bytes, raw, sources)
     output.mkdir(mode=0o700)
-    image, receipt = compile_stage(output, protocol, compiler, source)
-    image_bytes = image.read_bytes()
-    if (source_path.read_bytes() != source or compiler.read_bytes() != compiler_bytes
-            or cold_report.read_bytes() != raw or current_sources() != sources
-            or image.read_bytes() != image_bytes):
-        raise ValueError('native candidate build inputs changed')
-    if keyword is not None:
-        keyword.check()
-    protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object',
-        'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker') else '1'
-    if candidate in ('borrowed-cfg-module-object', 'borrowed-cfg-module-frontend', 'borrowed-cfg-module-linker'):
-        protocol_version = '3'
-    manifest = {'schema': 'hepta.hia.' + protocol + '-native.v' + protocol_version,
+    if native is None:
+        image, receipt = compile_stage(output, protocol, compiler, source)
+        image_bytes = image.read_bytes()
+    else:
+        image = output / (protocol + '.image.bin')
+        image_bytes = native.construct(output, compiler_bytes, source)
+        receipt = native.receipt
+
+    def recheck():
+        if (source_path.read_bytes() != source or compiler.read_bytes() != compiler_bytes
+                or cold_report.read_bytes() != raw or current_sources() != sources
+                or (native is None and image.read_bytes() != image_bytes)):
+            raise ValueError('native candidate build inputs changed')
+        if keyword is not None:
+            keyword.check()
+
+    if native is None:
+        recheck()
+    manifest = {'schema': 'hepta.hia.' + protocol + '-native.v' + protocol_version(candidate),
                 'source_sha256': sha256(source).hexdigest(), 'image_path': image.name,
                 'image_sha256': sha256(image_bytes).hexdigest(), 'compiler_sha256': compiler_sha}
     path = output / 'manifest.json'
-    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+    if native is None:
+        path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     report = {
         'schema': 'hepta.hia.' + protocol + '-build.v1', 'status': 'NATIVE_CANDIDATE_BUILT',
         'profile': PROFILE, 'source_manifest': sources,
@@ -177,7 +204,18 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
         from tools.hia_keyword_compiler_admission import PROFILE as KEYWORD_PROFILE, FAMILY
         report.update(profile=KEYWORD_PROFILE, compiler_family=FAMILY,
                       keyword_bundle=keyword.provenance())
-    (output / 'build.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    if native is None:
+        (output / 'build.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+    else:
+        report.update(source_builder_manifest_sha256=source_builder_manifest_sha256,
+                      source_builder_image_sha256=receipt['source_builder_image_sha256'],
+                      python_compile_or_manifest_fallback=False)
+        try:
+            native.publish(output, image_bytes, report, recheck)
+        except BaseException as error:
+            with (output / 'failure.json').open('x') as stream:
+                json.dump({'phase': 'publication', 'status': 'FAILED', 'error_type': type(error).__name__}, stream)
+            raise
     return path
 
 
@@ -186,8 +224,15 @@ def main():
     parser.add_argument('--compiler', type=Path, required=True)
     parser.add_argument('--cold-report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--candidate', choices=sorted(CANDIDATES), default='preflight')
+    parser.add_argument('--source-builder-manifest', type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    path = build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve())
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('native source-builder manifest and SHA256 must be selected together')
+    path = build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                 candidate=args.candidate, source_builder_manifest=args.source_builder_manifest,
+                 source_builder_manifest_sha256=args.source_builder_manifest_sha256)
     print(json.dumps({'status': 'NATIVE_CANDIDATE_BUILT', 'manifest': str(path)}))
 
 
