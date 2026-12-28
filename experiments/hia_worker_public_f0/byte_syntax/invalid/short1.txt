@@ -1,0 +1,67 @@
+hia-store8.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(request:readbuf,text:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  received:usize = buffer.len(request)
+  expected:usize = const 2
+  exact:bool = compare.eq(received,expected)
+  branch exact fields(request,text) invalid()
+block fields(input:readbuf,destination:mutbuf)
+  first:usize = const 0
+  second:usize = const 1
+  relation:u8 = buffer.load(input,first)
+  direction:u8 = buffer.load(input,second)
+  relations:u8 = const 6
+  directions:u8 = const 2
+  valid_relation:bool = compare.lt(relation,relations)
+  valid_direction:bool = compare.lt(direction,directions)
+  valid:bool = bool.and(valid_relation,valid_direction)
+  branch valid capacity(destination,relation,direction) invalid()
+block invalid()
+  refused:u32 = const 4294967295
+  ret(refused)
+block capacity(buf:mutbuf,condition:u8,order:u8)
+  space:usize = buffer.len(buf)
+  required:usize = const 8
+  fits:bool = compare.ge(space,required)
+  branch fits emit(buf,condition,order) full()
+block full()
+  insufficient:u32 = const 4294967294
+  ret(insufficient)
+block emit(out:mutbuf,op:u8,reverse:u8)
+  eq:u8 = const 0
+  ne:u8 = const 1
+  lt:u8 = const 2
+  le:u8 = const 3
+  gt:u8 = const 4
+  is_eq:bool = compare.eq(op,eq)
+  is_ne:bool = compare.eq(op,ne)
+  is_lt:bool = compare.eq(op,lt)
+  is_le:bool = compare.eq(op,le)
+  is_gt:bool = compare.eq(op,gt)
+  cmove:u8 = const 68
+  cmovne:u8 = const 69
+  cmovb:u8 = const 66
+  cmovbe:u8 = const 70
+  cmova:u8 = const 71
+  cmovae:u8 = const 67
+  above:u8 = select(is_gt,cmova,cmovae)
+  ordered:u8 = select(is_le,cmovbe,above)
+  unsigned_cc:u8 = select(is_lt,cmovb,ordered)
+  unequal:u8 = select(is_ne,cmovne,unsigned_cc)
+  cmovcc:u8 = select(is_eq,cmove,unequal)
+  flipped:bool = compare.eq(reverse,ne)
+  mov_rdi:u8 = const 248
+  mov_rsi:u8 = const 240
+  rdi:u8 = const 199
+  rsi:u8 = const 198
+  if_false:u8 = select(flipped,mov_rdi,mov_rsi)
+  if_true:u8 = select(flipped,rsi,rdi)
+  mov:u8 = const 137
+  cmp:u8 = const 57
+  di_si:u8 = const 247
+  escape:u8 = const 15
+  return_op:u8 = const 195
+  @store8 out[1:usize,8] p0=mov,p1=if_false,p2=cmp,p3=di_si,p4=escape,p5=cmovcc,p6=if_true,p7=return_op
+  written:u32 = const 8
+  ret(written)
+end

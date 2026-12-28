@@ -1,0 +1,139 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn f0(src:readbuf,dst:mutbuf,tmp:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,tmp:mutbuf)
+  expected:usize = const() {"value":369927}
+  size:usize = buffer.len(src)
+  valid:bool = compare.eq(size,expected)
+  branch valid locate(src,dst) refuse()
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+block locate(doc:readbuf,buf:mutbuf)
+  begin:usize = const() {"value":16}
+  after:usize = const() {"value":96}
+  tail:usize = const() {"value":369863}
+  magic:u64 = const() {"value":3345456959416527208}
+  tag:u64 = const() {"value":4919428673121110344}
+  prefix:u64 = buffer.load.u64.le(doc,begin)
+  frontfirst:bool = compare.eq(prefix,magic)
+  start:usize = select(frontfirst,begin,after)
+  record:usize = select(frontfirst,tail,begin)
+  front:u64 = buffer.load.u64.le(doc,start)
+  recognized:bool = compare.eq(front,magic)
+  delta:usize = const() {"value":40}
+  pos:usize = int.add.wrap(record,delta)
+  mark:u64 = buffer.load.u64.le(doc,pos)
+  typed:bool = compare.eq(mark,tag)
+  prefixok:bool = bool.and(recognized,typed)
+  jump checked(doc,buf,start,record,prefixok)
+block checked(raw:readbuf,out:mutbuf,origin:usize,words:usize,headers:bool)
+  offset:usize = const() {"value":32}
+  index:usize = int.add.wrap(words,offset)
+  backend:u64 = buffer.load.u64.le(raw,index)
+  lower:u64 = const() {"value":472400}
+  upper:u64 = const() {"value":472940}
+  big:bool = compare.ge(backend,lower)
+  small:bool = compare.le(backend,upper)
+  fits:bool = bool.and(big,small)
+  both:bool = bool.and(headers,fits)
+  branch both rewrite(raw,out,origin,words,backend) refuse()
+block rewrite(data:readbuf,dest:mutbuf,p:usize,q:usize,len:u64)
+  zero:usize = const() {"value":0}
+  src0K:usize = const() {"value":0}
+  src0:usize = int.add.wrap(p,src0K)
+  n0:usize = const() {"value":4313}
+  _ = buffer.copy_range(dest,data,zero,src0,n0)
+  end0:usize = int.add.wrap(zero,n0)
+  word0K:usize = const() {"value":0}
+  word0:usize = int.add.wrap(q,word0K)
+  w0:u64 = buffer.load.u64.le(data,word0)
+  out0:usize = call(dest,end0,w0) {"function":"f1"}
+  src1K:usize = const() {"value":4332}
+  src1:usize = int.add.wrap(p,src1K)
+  n1:usize = const() {"value":31}
+  _ = buffer.copy_range(dest,data,out0,src1,n1)
+  end1:usize = int.add.wrap(out0,n1)
+  word1K:usize = const() {"value":8}
+  word1:usize = int.add.wrap(q,word1K)
+  w1:u64 = buffer.load.u64.le(data,word1)
+  out1:usize = call(dest,end1,w1) {"function":"f1"}
+  src2K:usize = const() {"value":4382}
+  src2:usize = int.add.wrap(p,src2K)
+  n2:usize = const() {"value":31}
+  _ = buffer.copy_range(dest,data,out1,src2,n2)
+  end2:usize = int.add.wrap(out1,n2)
+  word2K:usize = const() {"value":16}
+  word2:usize = int.add.wrap(q,word2K)
+  w2:u64 = buffer.load.u64.le(data,word2)
+  out2:usize = call(dest,end2,w2) {"function":"f1"}
+  src3K:usize = const() {"value":4433}
+  src3:usize = int.add.wrap(p,src3K)
+  n3:usize = const() {"value":31}
+  _ = buffer.copy_range(dest,data,out2,src3,n3)
+  end3:usize = int.add.wrap(out2,n3)
+  word3K:usize = const() {"value":24}
+  word3:usize = int.add.wrap(q,word3K)
+  w3:u64 = buffer.load.u64.le(data,word3)
+  out3:usize = call(dest,end3,w3) {"function":"f1"}
+  src4K:usize = const() {"value":4484}
+  src4:usize = int.add.wrap(p,src4K)
+  n4:usize = const() {"value":365347}
+  _ = buffer.copy_range(dest,data,out3,src4,n4)
+  end4:usize = int.add.wrap(out3,n4)
+  patch:usize = const() {"value":803}
+  adjusted:usize = call(dest,patch,len) {"function":"f1"}
+  digit:u64 = const() {"value":10000000000}
+  at0:usize = const() {"value":1563}
+  next0:usize = call(dest,at0,digit) {"function":"f1"}
+  at1:usize = const() {"value":1604}
+  next1:usize = call(dest,at1,digit) {"function":"f1"}
+  at2:usize = const() {"value":1645}
+  next2:usize = call(dest,at2,digit) {"function":"f1"}
+  at3:usize = const() {"value":1686}
+  next3:usize = call(dest,at3,digit) {"function":"f1"}
+  at4:usize = const() {"value":1727}
+  next4:usize = call(dest,at4,digit) {"function":"f1"}
+  at5:usize = const() {"value":1768}
+  next5:usize = call(dest,at5,digit) {"function":"f1"}
+  at6:usize = const() {"value":1809}
+  next6:usize = call(dest,at6,digit) {"function":"f1"}
+  at7:usize = const() {"value":1850}
+  next7:usize = call(dest,at7,digit) {"function":"f1"}
+  frontlen:u64 = int.cast(end4) {"mode":"wrap"}
+  own:usize = const() {"value":567}
+  suffix:usize = const() {"value":3990}
+  again:usize = int.sub.wrap(end4,suffix)
+  first:usize = call(dest,own,frontlen) {"function":"f1"}
+  second:usize = call(dest,again,frontlen) {"function":"f1"}
+  total:u32 = int.cast(end4) {"mode":"wrap"}
+  ret(total)
+end
+fn f1(dst:mutbuf,at:usize,x:u64) -> (usize) effects(read,write,trap) entry(start)
+block start(dst:mutbuf,at:usize,x:u64)
+  base:u64 = const() {"value":10000000000000000000}
+  jump scale(dst,at,x,base)
+block scale(buf:mutbuf,pos:usize,n:u64,k:u64)
+  one:u64 = const() {"value":1}
+  hit:bool = compare.ge(n,k)
+  last:bool = compare.eq(k,one)
+  enough:bool = bool.or(hit,last)
+  ten:u64 = const() {"value":10}
+  smaller:u64 = int.div.checked(k,ten)
+  branch enough write(buf,pos,n,k) scale(buf,pos,n,smaller)
+block write(out:mutbuf,p:usize,value:u64,denom:u64)
+  high:u64 = int.div.checked(value,denom)
+  rest:u64 = int.rem.checked(value,denom)
+  zero:u64 = const() {"value":48}
+  ascii:u64 = int.add.wrap(high,zero)
+  ch:u8 = int.cast(ascii) {"mode":"wrap"}
+  _ = buffer.store(out,p,ch)
+  stride:usize = const() {"value":1}
+  after:usize = int.add.wrap(p,stride)
+  radix:u64 = const() {"value":10}
+  reduced:u64 = int.div.checked(denom,radix)
+  stop:u64 = const() {"value":0}
+  more:bool = compare.ne(reduced,stop)
+  branch more write(out,after,rest,reduced) done(after)
+block done(endpos:usize)
+  ret(endpos)
+end

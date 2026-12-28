@@ -1,0 +1,80 @@
+hia-store8.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(request:readbuf,text:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  received:usize = buffer.len(request)
+  expected:usize = const 2
+  exact:bool = compare.eq(received,expected)
+  branch exact fields(request,text) invalid()
+block fields(input:readbuf,destination:mutbuf)
+  first:usize = const 0
+  second:usize = const 1
+  relation:u8 = buffer.load(input,first)
+  direction:u8 = buffer.load(input,second)
+  relations:u8 = const 6
+  directions:u8 = const 2
+  valid_relation:bool = compare.lt(relation,relations)
+  valid_direction:bool = compare.lt(direction,directions)
+  valid:bool = bool.and(valid_relation,valid_direction)
+  branch valid capacity(destination,relation,direction) invalid()
+block invalid()
+  refused:u32 = const 4294967295
+  ret(refused)
+block capacity(buf:mutbuf,condition:u8,order:u8)
+  space:usize = buffer.len(buf)
+  required:usize = const 32
+  fits:bool = compare.ge(space,required)
+  branch fits emit(buf,condition,order) full()
+block full()
+  insufficient:u32 = const 4294967294
+  ret(insufficient)
+block emit(out:mutbuf,op:u8,reverse:u8)
+  eq:u8 = const 0
+  ne:u8 = const 1
+  lt:u8 = const 2
+  le:u8 = const 3
+  gt:u8 = const 4
+  is_eq:bool = compare.eq(op,eq)
+  is_ne:bool = compare.eq(op,ne)
+  is_lt:bool = compare.eq(op,lt)
+  is_le:bool = compare.eq(op,le)
+  is_gt:bool = compare.eq(op,gt)
+  sete:u8 = const 148
+  setne:u8 = const 149
+  setb:u8 = const 146
+  setbe:u8 = const 150
+  seta:u8 = const 151
+  setae:u8 = const 147
+  above:u8 = select(is_gt,seta,setae)
+  ordered:u8 = select(is_le,setbe,above)
+  unsigned_cc:u8 = select(is_lt,setb,ordered)
+  unequal:u8 = select(is_ne,setne,unsigned_cc)
+  setcc:u8 = select(is_eq,sete,unequal)
+  flipped:bool = compare.eq(reverse,ne)
+  mov_rdi:u8 = const 248
+  mov_rsi:u8 = const 240
+  rdi:u8 = const 199
+  rsi:u8 = const 198
+  if_false:u8 = select(flipped,mov_rdi,mov_rsi)
+  if_true:u8 = select(flipped,rsi,rdi)
+  rex_w:u8 = const 72
+  mov_eax:u8 = const 184
+  mask:u8 = const 255
+  and_reg:u8 = const 33
+  xor_reg:u8 = const 49
+  rcx_rcx:u8 = const 201
+  cmp_reg:u8 = const 57
+  rdi_rsi:u8 = const 247
+  rex:u8 = const 64
+  escape:u8 = const 15
+  cl:u8 = const 193
+  test_reg:u8 = const 133
+  mov_reg:u8 = const 137
+  cmovne:u8 = const 69
+  return_op:u8 = const 195
+  @store8 out[0:usize,7] p0=mov_eax,p1=mask,p2=mask,p3=mask,p4=mask,p5=rex_w,p6=and_reg,p7=rdi
+  @store8 out[8:usize,8] p8=rex_w,p9=and_reg,p10=rsi,p11=rex_w,p12=xor_reg,p13=rcx_rcx,p14=rex_w,p15=cmp_reg
+  @store8 out[16:usize,8] p16=rdi_rsi,p17=rex,p18=escape,p19=setcc,p20=cl,p21=rex_w,p22=test_reg,p23=rcx_rcx
+  @store8 out[24:usize,8] p24=rex_w,p25=mov_reg,p26=if_false,p27=rex_w,p28=escape,p29=cmovne,p30=if_true,p31=return_op
+  written:u32 = const 32
+  ret(written)
+end

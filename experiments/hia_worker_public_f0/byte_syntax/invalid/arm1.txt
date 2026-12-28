@@ -1,0 +1,67 @@
+hia-store8.v1 hepta.hia.program.v8 selfhost_exec
+fn f0(request:readbuf,text:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  received:usize = buffer.len(request)
+  expected:usize = const 2
+  exact:bool = compare.eq(received,expected)
+  branch exact fields(request,text) invalid()
+block fields(input:readbuf,destination:mutbuf)
+  first:usize = const 0
+  second:usize = const 1
+  relation:u8 = buffer.load(input,first)
+  direction:u8 = buffer.load(input,second)
+  relations:u8 = const 6
+  directions:u8 = const 2
+  valid_relation:bool = compare.lt(relation,relations)
+  valid_direction:bool = compare.lt(direction,directions)
+  valid:bool = bool.and(valid_relation,valid_direction)
+  branch valid capacity(destination,relation,direction) invalid()
+block invalid()
+  refused:u32 = const 4294967295
+  ret(refused)
+block capacity(buf:mutbuf,condition:u8,order:u8)
+  space:usize = buffer.len(buf)
+  required:usize = const 12
+  fits:bool = compare.ge(space,required)
+  branch fits emit(buf,condition,order) full()
+block full()
+  insufficient:u32 = const 4294967294
+  ret(insufficient)
+block emit(out:mutbuf,op:u8,reverse:u8)
+  zero:u8 = const 0
+  one:u8 = const 1
+  two:u8 = const 2
+  three:u8 = const 3
+  four:u8 = const 4
+  is_eq:bool = compare.eq(op,zero)
+  is_ne:bool = compare.eq(op,one)
+  is_lt:bool = compare.eq(op,two)
+  is_le:bool = compare.eq(op,three)
+  is_gt:bool = compare.eq(op,four)
+  cc_ne:u8 = const 16
+  cc_lo:u8 = const 48
+  cc_ls:u8 = const 144
+  cc_hi:u8 = const 128
+  cc_hs:u8 = const 32
+  above:u8 = select(is_gt,cc_hi,cc_hs)
+  ordered:u8 = select(is_le,cc_ls,above)
+  unsigned_cc:u8 = select(is_lt,cc_lo,ordered)
+  unequal:u8 = select(is_ne,cc_ne,unsigned_cc)
+  cond:u8 = select(is_eq,zero,unequal)
+  flipped:bool = compare.eq(reverse,one)
+  rn_w1:u8 = const 32
+  rn:u8 = select(flipped,rn_w1,zero)
+  rm_w0:u8 = const 128
+  rm_w1:u8 = const 129
+  rm:u8 = select(flipped,rm_w0,rm_w1)
+  wzr:u8 = const 31
+  subs:u8 = const 107
+  csel:u8 = const 26
+  ret_a:u8 = const 192
+  ret_b:u8 = const 95
+  ret_c:u8 = const 214
+  @store8 out[1:usize,8] p0=wzr,p1=zero,p2=one,p3=subs,p4=rn,p5=cond,p6=rm,p7=csel
+  @store8 out[8:usize,4] p8=ret_a,p9=three,p10=ret_b,p11=ret_c
+  written:u32 = const 12
+  ret(written)
+end
