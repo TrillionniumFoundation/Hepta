@@ -13,6 +13,10 @@ RUNS = {
     "word": ("scan_word.hepta", "d83d1caa3221fc392e4b139b116a0078ad63c77c10b1250efe817ca7044eb7f1"),
     "batch": ("scan_batch.hepta", "28dc61f8c6a6bf7f5c3388af6bd35cbac315ea56f57b4f98148d00bc8e819c4d"),
 }
+CURRENT = {
+    "batch": ("scan_batch.hepta", "3094819850a1f672891869db6c2c2d4731cd9fe83ec2d3dad82ab9e8706585b7"),
+    "ascii": ("scan_ascii.hepta", "56dadfff63934d4c1af5d72825195b868fa63c34be534419eed820fe33a4746f"),
+}
 BACKENDS = ("hia", "rust", "cpp")
 KERNELS = ("count_lf", "count_starts")
 
@@ -22,9 +26,9 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def verify(data, hia_file):
-    require(data["commit"] == "e8e4620c38ddad64a57a8fc54aed027fb85b82b7", "commit")
-    require(data["tree"] == "02044ffc44b6f1910531a69c75cd36e0aa62c346", "tree")
+def verify(data, hia_file, commit, tree):
+    require(data["commit"] == commit, "commit")
+    require(data["tree"] == tree, "tree")
     require(data["sources"] == {
         f: sha256((ROOT / (hia_file if f == "scan.hepta" else f)).read_bytes()).hexdigest()
         for f in ("scan.hepta", "scan.rs", "scan.cpp", "run.py")
@@ -49,15 +53,22 @@ def verify(data, hia_file):
     return common
 
 
-def main():
+def verify_group(directory, runs, commit, tree):
     common = None
-    for name, (hia_file, expected) in RUNS.items():
-        raw = (ROOT / (name + ".json")).read_bytes()
+    for name, (hia_file, expected) in runs.items():
+        raw = (directory / (name + ".json")).read_bytes()
         require(sha256(raw).hexdigest() == expected, "receipt digest")
-        observed = verify(json.loads(raw), hia_file)
+        observed = verify(json.loads(raw), hia_file, commit, tree)
         require(common is None or common == observed, "variant input or control mismatch")
         common = observed
-    print("Verified three runs and 3,672 full-scan samples")
+
+
+def main():
+    verify_group(ROOT, RUNS, "e8e4620c38ddad64a57a8fc54aed027fb85b82b7",
+                 "02044ffc44b6f1910531a69c75cd36e0aa62c346")
+    verify_group(ROOT / "9874cb6", CURRENT, "9874cb6a039f133e9d097cf693174d933ec14c7b",
+                 "3382b175d5f5fe905643f84a40b2377caf66b2a4")
+    print("Verified five runs across two source trees and 6,120 full-scan samples")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,39 @@ borrowed-byte ABI. All three libraries expose the same two pointer/length
 calls and return the same packed status and 32-bit count. The C linker
 only links HIA's emitted ELF object.
 
-## Measured run
+## ASCII blocks on 9874cb6
+
+[scan_ascii.hepta](scan_ascii.hepta) tests the high bits of eight little-endian
+words before counting UTF-8 starts. An OR reduction leaves every high bit
+clear exactly when all 64 bytes are ASCII. This lets the loop count 64 starts
+at once. Otherwise the original word code processes that same block. The
+scalar tail and the line feed function are unchanged. The extra probe can
+cost time on dense non-ASCII input. Neither path validates UTF-8.
+
+On Linux x86-64 (Ryzen AI Max+ 395, CPU 28), both builds read the same
+115,056,271 bytes at `9874cb6a039f133e9d097cf693174d933ec14c7b`.
+The two independent three-way runs used the protocol below and the same
+Rust and C++ images. Each library passed 83,010 differential buffers.
+The table gives median milliseconds per complete scan. Controls are from
+the [ASCII run](9874cb6/ascii.json). The [batch run](9874cb6/batch.json)
+retains its own controls. The two HIA builds were measured sequentially
+on a shared machine, so their difference is descriptive.
+
+| Corpus | Operation | HIA batch | HIA ASCII | Rust | C++ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 438 HIA files | LF | 16.433 | 16.498 | 3.941 | 3.954 |
+| 438 HIA files | UTF-8 starts | 14.786 | 8.227 | 3.780 | 3.780 |
+| 4,069 other files | LF | 19.357 | 19.498 | 4.472 | 4.489 |
+| 4,069 other files | UTF-8 starts | 17.696 | 9.820 | 4.449 | 4.446 |
+
+The median UTF-8 count took 44.4% and 44.5% less time than batch, and
+2.18–2.21 times as long as the controls. For replay, use the commands
+below with this commit as the source tree and commit argument, CPU 28,
+and variants `scan_ascii scan_batch`. Keep a writable temporary directory
+on a filesystem with sufficient quota. Use the two HIA libraries and the
+ASCII run's two controls as inputs to `verify.py`.
+
+## Earlier measured run
 
 The benchmark used commit `e8e4620c38ddad64a57a8fc54aed027fb85b82b7`
 with 4,515 tracked files. Its two non-overlapping input sets contain

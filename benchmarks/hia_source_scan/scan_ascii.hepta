@@ -1,0 +1,292 @@
+hia-asm.v1 hepta.hia.program.v9 source_metrics
+fn count_lf(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump batch(input,zero,initial)
+block batch(bytes:readbuf,i:usize,value:u32)
+  extent:usize = buffer.len(bytes)
+  remaining:usize = int.sub.checked(extent,i)
+  stride:usize = const() {"value":64}
+  ready:bool = compare.ge(remaining,stride)
+  branch ready word(bytes,i,value,stride) scan(bytes,i,value)
+block word(source:readbuf,at:usize,acc:u32,width:usize)
+  flags:u64 = const() {"value":9259542123273814144}
+  linefeeds:u64 = const() {"value":723401728380766730}
+  low:u64 = const() {"value":9187201950435737471}
+  seven:u64 = const() {"value":7}
+  lane_0:u64 = const() {"value":0}
+  distance_0:usize = const() {"value":0}
+  offset_0:usize = int.add.checked(at,distance_0)
+  w_0:u64 = buffer.load.u64.le(source,offset_0)
+  mixed_0:u64 = bit.xor(w_0,linefeeds)
+  seven_bits_0:u64 = bit.and(mixed_0,low)
+  high_when_nonzero_0:u64 = int.add.wrap(seven_bits_0,low)
+  nonzero_0:u64 = bit.or(high_when_nonzero_0,mixed_0)
+  zeros_0:u64 = bit.not(nonzero_0)
+  hits_0:u64 = bit.and(zeros_0,flags)
+  bits_0:u64 = int.shr.checked(hits_0,seven)
+  lane_1:u64 = int.add.wrap(lane_0,bits_0)
+  distance_1:usize = const() {"value":8}
+  offset_1:usize = int.add.checked(at,distance_1)
+  w_1:u64 = buffer.load.u64.le(source,offset_1)
+  mixed_1:u64 = bit.xor(w_1,linefeeds)
+  seven_bits_1:u64 = bit.and(mixed_1,low)
+  high_when_nonzero_1:u64 = int.add.wrap(seven_bits_1,low)
+  nonzero_1:u64 = bit.or(high_when_nonzero_1,mixed_1)
+  zeros_1:u64 = bit.not(nonzero_1)
+  hits_1:u64 = bit.and(zeros_1,flags)
+  bits_1:u64 = int.shr.checked(hits_1,seven)
+  lane_2:u64 = int.add.wrap(lane_1,bits_1)
+  distance_2:usize = const() {"value":16}
+  offset_2:usize = int.add.checked(at,distance_2)
+  w_2:u64 = buffer.load.u64.le(source,offset_2)
+  mixed_2:u64 = bit.xor(w_2,linefeeds)
+  seven_bits_2:u64 = bit.and(mixed_2,low)
+  high_when_nonzero_2:u64 = int.add.wrap(seven_bits_2,low)
+  nonzero_2:u64 = bit.or(high_when_nonzero_2,mixed_2)
+  zeros_2:u64 = bit.not(nonzero_2)
+  hits_2:u64 = bit.and(zeros_2,flags)
+  bits_2:u64 = int.shr.checked(hits_2,seven)
+  lane_3:u64 = int.add.wrap(lane_2,bits_2)
+  distance_3:usize = const() {"value":24}
+  offset_3:usize = int.add.checked(at,distance_3)
+  w_3:u64 = buffer.load.u64.le(source,offset_3)
+  mixed_3:u64 = bit.xor(w_3,linefeeds)
+  seven_bits_3:u64 = bit.and(mixed_3,low)
+  high_when_nonzero_3:u64 = int.add.wrap(seven_bits_3,low)
+  nonzero_3:u64 = bit.or(high_when_nonzero_3,mixed_3)
+  zeros_3:u64 = bit.not(nonzero_3)
+  hits_3:u64 = bit.and(zeros_3,flags)
+  bits_3:u64 = int.shr.checked(hits_3,seven)
+  lane_4:u64 = int.add.wrap(lane_3,bits_3)
+  distance_4:usize = const() {"value":32}
+  offset_4:usize = int.add.checked(at,distance_4)
+  w_4:u64 = buffer.load.u64.le(source,offset_4)
+  mixed_4:u64 = bit.xor(w_4,linefeeds)
+  seven_bits_4:u64 = bit.and(mixed_4,low)
+  high_when_nonzero_4:u64 = int.add.wrap(seven_bits_4,low)
+  nonzero_4:u64 = bit.or(high_when_nonzero_4,mixed_4)
+  zeros_4:u64 = bit.not(nonzero_4)
+  hits_4:u64 = bit.and(zeros_4,flags)
+  bits_4:u64 = int.shr.checked(hits_4,seven)
+  lane_5:u64 = int.add.wrap(lane_4,bits_4)
+  distance_5:usize = const() {"value":40}
+  offset_5:usize = int.add.checked(at,distance_5)
+  w_5:u64 = buffer.load.u64.le(source,offset_5)
+  mixed_5:u64 = bit.xor(w_5,linefeeds)
+  seven_bits_5:u64 = bit.and(mixed_5,low)
+  high_when_nonzero_5:u64 = int.add.wrap(seven_bits_5,low)
+  nonzero_5:u64 = bit.or(high_when_nonzero_5,mixed_5)
+  zeros_5:u64 = bit.not(nonzero_5)
+  hits_5:u64 = bit.and(zeros_5,flags)
+  bits_5:u64 = int.shr.checked(hits_5,seven)
+  lane_6:u64 = int.add.wrap(lane_5,bits_5)
+  distance_6:usize = const() {"value":48}
+  offset_6:usize = int.add.checked(at,distance_6)
+  w_6:u64 = buffer.load.u64.le(source,offset_6)
+  mixed_6:u64 = bit.xor(w_6,linefeeds)
+  seven_bits_6:u64 = bit.and(mixed_6,low)
+  high_when_nonzero_6:u64 = int.add.wrap(seven_bits_6,low)
+  nonzero_6:u64 = bit.or(high_when_nonzero_6,mixed_6)
+  zeros_6:u64 = bit.not(nonzero_6)
+  hits_6:u64 = bit.and(zeros_6,flags)
+  bits_6:u64 = int.shr.checked(hits_6,seven)
+  lane_7:u64 = int.add.wrap(lane_6,bits_6)
+  distance_7:usize = const() {"value":56}
+  offset_7:usize = int.add.checked(at,distance_7)
+  w_7:u64 = buffer.load.u64.le(source,offset_7)
+  mixed_7:u64 = bit.xor(w_7,linefeeds)
+  seven_bits_7:u64 = bit.and(mixed_7,low)
+  high_when_nonzero_7:u64 = int.add.wrap(seven_bits_7,low)
+  nonzero_7:u64 = bit.or(high_when_nonzero_7,mixed_7)
+  zeros_7:u64 = bit.not(nonzero_7)
+  hits_7:u64 = bit.and(zeros_7,flags)
+  bits_7:u64 = int.shr.checked(hits_7,seven)
+  bits:u64 = int.add.wrap(lane_7,bits_7)
+  ones:u64 = const() {"value":72340172838076673}
+  sum:u64 = int.mul.wrap(bits,ones)
+  shift:u64 = const() {"value":56}
+  top:u64 = int.shr.checked(sum,shift)
+  delta:u32 = int.cast(top) {"mode":"wrap"}
+  new_total:u32 = int.add.wrap(acc,delta)
+  after:usize = int.add.checked(at,width)
+  jump batch(source,after,new_total)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  lf:u8 = const() {"value":10}
+  match:bool = compare.eq(byte,lf)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end
+fn count_starts(input:readbuf) -> (u32) effects(read,trap) entry(entry)
+block entry(input:readbuf)
+  zero:usize = const() {"value":0}
+  initial:u32 = const() {"value":0}
+  jump batch(input,zero,initial)
+block batch(bytes:readbuf,i:usize,value:u32)
+  extent:usize = buffer.len(bytes)
+  remaining:usize = int.sub.checked(extent,i)
+  stride:usize = const() {"value":64}
+  ready:bool = compare.ge(remaining,stride)
+  branch ready probe(bytes,i,value,stride) scan(bytes,i,value)
+block probe(data_in:readbuf,base:usize,prior:u32,span:usize)
+  x_0:u64 = buffer.load.u64.le(data_in,base)
+  gap_1:usize = const() {"value":8}
+  addr_1:usize = int.add.checked(base,gap_1)
+  part_1:u64 = buffer.load.u64.le(data_in,addr_1)
+  x_1:u64 = bit.or(x_0,part_1)
+  gap_2:usize = const() {"value":16}
+  addr_2:usize = int.add.checked(base,gap_2)
+  part_2:u64 = buffer.load.u64.le(data_in,addr_2)
+  x_2:u64 = bit.or(x_1,part_2)
+  gap_3:usize = const() {"value":24}
+  addr_3:usize = int.add.checked(base,gap_3)
+  part_3:u64 = buffer.load.u64.le(data_in,addr_3)
+  x_3:u64 = bit.or(x_2,part_3)
+  gap_4:usize = const() {"value":32}
+  addr_4:usize = int.add.checked(base,gap_4)
+  part_4:u64 = buffer.load.u64.le(data_in,addr_4)
+  x_4:u64 = bit.or(x_3,part_4)
+  gap_5:usize = const() {"value":40}
+  addr_5:usize = int.add.checked(base,gap_5)
+  part_5:u64 = buffer.load.u64.le(data_in,addr_5)
+  x_5:u64 = bit.or(x_4,part_5)
+  gap_6:usize = const() {"value":48}
+  addr_6:usize = int.add.checked(base,gap_6)
+  part_6:u64 = buffer.load.u64.le(data_in,addr_6)
+  x_6:u64 = bit.or(x_5,part_6)
+  gap_7:usize = const() {"value":56}
+  addr_7:usize = int.add.checked(base,gap_7)
+  part_7:u64 = buffer.load.u64.le(data_in,addr_7)
+  x_7:u64 = bit.or(x_6,part_7)
+  high:u64 = const() {"value":9259542123273814144}
+  non_ascii:u64 = bit.and(x_7,high)
+  none:u64 = const() {"value":0}
+  ascii:bool = compare.eq(non_ascii,none)
+  fallback_width:usize = const() {"value":64}
+  branch ascii advance(data_in,base,prior,span) word(data_in,base,prior,fallback_width)
+block advance(stream:readbuf,cursor:usize,previous:u32,skip:usize)
+  progress:usize = int.add.checked(cursor,skip)
+  amount:u32 = const() {"value":64}
+  combined:u32 = int.add.wrap(previous,amount)
+  jump batch(stream,progress,combined)
+block word(source:readbuf,at:usize,acc:u32,width:usize)
+  flags:u64 = const() {"value":9259542123273814144}
+  seven:u64 = const() {"value":7}
+  lane_0:u64 = const() {"value":0}
+  distance_0:usize = const() {"value":0}
+  offset_0:usize = int.add.checked(at,distance_0)
+  w_0:u64 = buffer.load.u64.le(source,offset_0)
+  twice_0:u64 = int.add.wrap(w_0,w_0)
+  not_second_0:u64 = bit.not(twice_0)
+  continuation_bits_0:u64 = bit.and(w_0,not_second_0)
+  lead_0:u64 = bit.not(continuation_bits_0)
+  hits_0:u64 = bit.and(lead_0,flags)
+  bits_0:u64 = int.shr.checked(hits_0,seven)
+  lane_1:u64 = int.add.wrap(lane_0,bits_0)
+  distance_1:usize = const() {"value":8}
+  offset_1:usize = int.add.checked(at,distance_1)
+  w_1:u64 = buffer.load.u64.le(source,offset_1)
+  twice_1:u64 = int.add.wrap(w_1,w_1)
+  not_second_1:u64 = bit.not(twice_1)
+  continuation_bits_1:u64 = bit.and(w_1,not_second_1)
+  lead_1:u64 = bit.not(continuation_bits_1)
+  hits_1:u64 = bit.and(lead_1,flags)
+  bits_1:u64 = int.shr.checked(hits_1,seven)
+  lane_2:u64 = int.add.wrap(lane_1,bits_1)
+  distance_2:usize = const() {"value":16}
+  offset_2:usize = int.add.checked(at,distance_2)
+  w_2:u64 = buffer.load.u64.le(source,offset_2)
+  twice_2:u64 = int.add.wrap(w_2,w_2)
+  not_second_2:u64 = bit.not(twice_2)
+  continuation_bits_2:u64 = bit.and(w_2,not_second_2)
+  lead_2:u64 = bit.not(continuation_bits_2)
+  hits_2:u64 = bit.and(lead_2,flags)
+  bits_2:u64 = int.shr.checked(hits_2,seven)
+  lane_3:u64 = int.add.wrap(lane_2,bits_2)
+  distance_3:usize = const() {"value":24}
+  offset_3:usize = int.add.checked(at,distance_3)
+  w_3:u64 = buffer.load.u64.le(source,offset_3)
+  twice_3:u64 = int.add.wrap(w_3,w_3)
+  not_second_3:u64 = bit.not(twice_3)
+  continuation_bits_3:u64 = bit.and(w_3,not_second_3)
+  lead_3:u64 = bit.not(continuation_bits_3)
+  hits_3:u64 = bit.and(lead_3,flags)
+  bits_3:u64 = int.shr.checked(hits_3,seven)
+  lane_4:u64 = int.add.wrap(lane_3,bits_3)
+  distance_4:usize = const() {"value":32}
+  offset_4:usize = int.add.checked(at,distance_4)
+  w_4:u64 = buffer.load.u64.le(source,offset_4)
+  twice_4:u64 = int.add.wrap(w_4,w_4)
+  not_second_4:u64 = bit.not(twice_4)
+  continuation_bits_4:u64 = bit.and(w_4,not_second_4)
+  lead_4:u64 = bit.not(continuation_bits_4)
+  hits_4:u64 = bit.and(lead_4,flags)
+  bits_4:u64 = int.shr.checked(hits_4,seven)
+  lane_5:u64 = int.add.wrap(lane_4,bits_4)
+  distance_5:usize = const() {"value":40}
+  offset_5:usize = int.add.checked(at,distance_5)
+  w_5:u64 = buffer.load.u64.le(source,offset_5)
+  twice_5:u64 = int.add.wrap(w_5,w_5)
+  not_second_5:u64 = bit.not(twice_5)
+  continuation_bits_5:u64 = bit.and(w_5,not_second_5)
+  lead_5:u64 = bit.not(continuation_bits_5)
+  hits_5:u64 = bit.and(lead_5,flags)
+  bits_5:u64 = int.shr.checked(hits_5,seven)
+  lane_6:u64 = int.add.wrap(lane_5,bits_5)
+  distance_6:usize = const() {"value":48}
+  offset_6:usize = int.add.checked(at,distance_6)
+  w_6:u64 = buffer.load.u64.le(source,offset_6)
+  twice_6:u64 = int.add.wrap(w_6,w_6)
+  not_second_6:u64 = bit.not(twice_6)
+  continuation_bits_6:u64 = bit.and(w_6,not_second_6)
+  lead_6:u64 = bit.not(continuation_bits_6)
+  hits_6:u64 = bit.and(lead_6,flags)
+  bits_6:u64 = int.shr.checked(hits_6,seven)
+  lane_7:u64 = int.add.wrap(lane_6,bits_6)
+  distance_7:usize = const() {"value":56}
+  offset_7:usize = int.add.checked(at,distance_7)
+  w_7:u64 = buffer.load.u64.le(source,offset_7)
+  twice_7:u64 = int.add.wrap(w_7,w_7)
+  not_second_7:u64 = bit.not(twice_7)
+  continuation_bits_7:u64 = bit.and(w_7,not_second_7)
+  lead_7:u64 = bit.not(continuation_bits_7)
+  hits_7:u64 = bit.and(lead_7,flags)
+  bits_7:u64 = int.shr.checked(hits_7,seven)
+  bits:u64 = int.add.wrap(lane_7,bits_7)
+  ones:u64 = const() {"value":72340172838076673}
+  sum:u64 = int.mul.wrap(bits,ones)
+  shift:u64 = const() {"value":56}
+  top:u64 = int.shr.checked(sum,shift)
+  delta:u32 = int.cast(top) {"mode":"wrap"}
+  new_total:u32 = int.add.wrap(acc,delta)
+  after:usize = int.add.checked(at,width)
+  jump batch(source,after,new_total)
+block scan(data:readbuf,index:usize,count:u32)
+  size:usize = buffer.len(data)
+  more:bool = compare.lt(index,size)
+  branch more body(data,index,count) done(count)
+block body(chunk:readbuf,offset:usize,total:u32)
+  byte:u8 = buffer.load(chunk,offset)
+  mask:u8 = const() {"value":192}
+  tag:u8 = bit.and(byte,mask)
+  continuation:u8 = const() {"value":128}
+  match:bool = compare.ne(tag,continuation)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(offset,step)
+  one:u32 = const() {"value":1}
+  inc:u32 = int.add.wrap(total,one)
+  branch match scan(chunk,next,inc) scan(chunk,next,total)
+block done(answer:u32)
+  ret(answer)
+end
