@@ -1,0 +1,171 @@
+{
+  "claims": [
+    {
+      "case": "unsigned carry on pointer plus extent",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "2e687f30840e9070e01f214f533703b2951db36c7ad91261e223af105a7b1ab3"
+    },
+    {
+      "case": "extent 1",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "589ac09b0de11a54713efec1866a2db425625b29eee9ea42dbf20f96e9239637"
+    },
+    {
+      "case": "extent 8",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "ad2a9cc80c5b7c4ad6b76e7106ed9dd76285e821e5f65370d969c57ee8280226"
+    },
+    {
+      "case": "extent 16",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "55805a874d91336a6861b551a84939bfa8bcb42c085ba7f6443a2d4a380d3b8b"
+    },
+    {
+      "case": "word extent and shifts",
+      "checks": 16,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "2adb61514810fcddceb079173097ea921a3884577e3f6d24bd64e18b83bfda54"
+    },
+    {
+      "case": "carry on clean back edge",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "b4ff05e834097a667386db532837b909e8a677274f4e9adc0476295e4e39571b"
+    },
+    {
+      "case": "stops",
+      "checks": 18,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "3f50d18e488ccd78d94b450f190264da7196fff1ca1e04d5c71a7ced31bd90ba"
+    },
+    {
+      "case": "counts",
+      "checks": 18,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "1125fd5c2689d5608d62a3fe5578a577f321f8ae7f9d3213def79515aa4768de"
+    },
+    {
+      "case": "bounded overlapping load",
+      "checks": 6,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "b20132b690e16505ec2f6e8cc9ebfbd773d17ddfad8a886f7c1086a526f26dbb"
+    },
+    {
+      "case": "suffix stops",
+      "checks": 18,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "9d653bba0f558da16e667f32f022ad945c389726f5fae3a52a05889ba4ba2fdb"
+    },
+    {
+      "case": "suffix counts",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "509296fd4185625dd4e22ad00a2b0719f34593a7d29a973f2f4369424321822c"
+    },
+    {
+      "case": "ADDV accumulator width",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "40316cd7f67af2fe3c8573a485a4aaa15fc8d63ac0773e4b260ce2554856bb51"
+    },
+    {
+      "case": "clean UADDLP and UADALP",
+      "checks": 9,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "147d47d6a210843a7fff1078ef2b63aa588a34a5a2859d4d081aa09856a6d885"
+    },
+    {
+      "case": "cursor and clean branch",
+      "checks": 4,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "3b12a9a88668e7b740d5a9a5302aa1e41d3fbc1220c208084b782fe0e0ae9b2b"
+    },
+    {
+      "case": "prefix nibble cutoff",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "3df7ca30dee011356ade314027948569e6c3087c6f31d140c10ca5a3f2276314"
+    },
+    {
+      "case": "packed-byte CNT",
+      "checks": 1,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "142eeaad15d2bf20c9798606b8ad4a032bf0b5f7c84bfdaa8e2e9fdee693bd51"
+    },
+    {
+      "case": "prefix ADDV and LSR",
+      "checks": 2,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "845c2b4aa9f33ad25398ba35b40a8e112ae73f0757333685244c41535673f1ec"
+    },
+    {
+      "case": "RBIT CLZ and stop handoff",
+      "checks": 2,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "0ac930162d1cc8294c7fe0e85d55b46ec2520f08a4a843d1ec8d0fec541c4b9c"
+    },
+    {
+      "case": "tail reducer matches pair",
+      "checks": 7,
+      "disagreement": "unsat",
+      "premise": "sat",
+      "query_sha256": "1888b617587e8c6b58b1c90961004a8f4f1f898c1237c17a9ffbdd660d6e9484"
+    }
+  ],
+  "decoder_negatives": [
+    [
+      "cmp x8, #15",
+      "cmp x8, #16"
+    ],
+    [
+      "and x4, x4, x8",
+      "and x4, x4, x9"
+    ],
+    [
+      "b.ls paired",
+      "b.ls done"
+    ],
+    [
+      "uadalp v5.4s, v2.8h",
+      "uadalp v6.4s, v2.8h"
+    ]
+  ],
+  "guarded_scalar_sites": {
+    "hia_neon": {
+      "byte": 9,
+      "word": 7
+    },
+    "hia_scalar": {
+      "byte": 9,
+      "word": 11
+    }
+  },
+  "objects": {
+    "hia_neon": "46d256e52e32bdae137bbd667c09ff323e7ec630bb512f2ea5701d1ca649e616",
+    "hia_scalar": "03808896a555c1be9dc3555a0f9a284868e723bfe847ba6539ff4a73aecd64eb"
+  },
+  "program_sha256": "5186de13e14d4b2739cfd76e5e43c46281edfb2062926bd0c8488f865c26a79a",
+  "solver": "4.15.4"
+}
