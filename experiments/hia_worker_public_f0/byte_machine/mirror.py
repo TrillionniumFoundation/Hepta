@@ -11,14 +11,18 @@ SAVED = (x.UC_X86_REG_RBP, x.UC_X86_REG_RBX, x.UC_X86_REG_R12, x.UC_X86_REG_R13,
          x.UC_X86_REG_R14, x.UC_X86_REG_R15)
 
 
-def cross_check(image):
+def cross_check(image, *, stack_bound=4096):
+    # One saved RBP and one return address per frame. Check the exact
+    # structural budget even if the last mapped page has spare bytes.
+    need(type(stack_bound) is int and 0 < stack_bound <= 4*(4096+16), "invalid stack bound")
+    extent = (stack_bound + 4095) & -4096
     need(u.__version__ == "2.1.4", "expected Unicorn 2.1.4")
     cpu = u.Uc(u.UC_ARCH_X86, u.UC_MODE_64)
     cpu.mem_map(BASE, (len(image)+4095) & -4096, u.UC_PROT_READ | u.UC_PROT_EXEC)
     cpu.mem_write(BASE, image)
     cpu.mem_map(INPUT, 4096, u.UC_PROT_READ)
     cpu.mem_map(OUTPUT, 4096, u.UC_PROT_WRITE)
-    cpu.mem_map(TOP - 4096, 4096, u.UC_PROT_READ | u.UC_PROT_WRITE)
+    cpu.mem_map(TOP - extent, extent, u.UC_PROT_READ | u.UC_PROT_WRITE)
     state = {}
 
     def memory(cpu, access, address, size, value, userdata):
@@ -29,7 +33,7 @@ def cross_check(image):
         elif OUTPUT == address and write:
             state["writes"] += 1
         else:
-            need(TOP - 4096 <= address < TOP and address >= cpu.reg_read(x.UC_X86_REG_RSP) - 8,
+            need(TOP - stack_bound <= address < TOP and address >= cpu.reg_read(x.UC_X86_REG_RSP) - 8,
                  "unmodeled memory access")
             state["stack"] = max(state["stack"], TOP - address)
 
@@ -49,7 +53,7 @@ def cross_check(image):
     def replay(byte, answer, metrics):
         state.update(steps=0, stack=0, reads=0, writes=0, level=0, depth=0, calls=0)
         pattern = (byte * 73 + 31) & 255
-        cpu.mem_write(TOP - 4096, bytes([pattern]) * 4088 + pack("<Q", STOP))
+        cpu.mem_write(TOP - extent, bytes([pattern]) * (extent-8) + pack("<Q", STOP))
         cpu.mem_write(INPUT, pack("<Q", byte))
         cpu.mem_write(OUTPUT, pack("<Q", MASK))
         originals = {r: ((pattern + i) * 0x0101010101010101) & MASK for i, r in enumerate(SAVED)}
