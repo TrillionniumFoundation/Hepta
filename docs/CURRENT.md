@@ -18,7 +18,16 @@ and [AArch64 comparisons](../benchmarks/hia_source_scan_arm64/README.md)
 cover fixed programs on physical hardware. They leave general AArch64
 v9 admission, Android application lifecycle and full service deployment open.
 
+The [direct x86 SIMD comparison](../benchmarks/hia_source_scan_x86_simd/README.md)
+adds explicit AVX2 and SSE2 controls on the same two scans. It measures
+a fixed verified Core and does not change default code selection.
+
 ## Native qualification at f94386a
+
+[Controller installation](../experiments/hia_controller_components/README.md)
+reproduced the same private v26 package twice from 19 roles. Each assembly
+passed 36 refusal cases. The three schema filters were checked against the
+[original adapter](../experiments/hia_schema_controller/README.md).
 
 The [local M3 chain and encoder observations](evidence/hia-native-f94386a/README.md)
 cover interrupted installation and recovery, native Core and JSON, and

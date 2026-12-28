@@ -22,3 +22,32 @@ python3 -IB experiments/hia_controller_components/qualify_hia_job_entry.py \
 The entry test checks exact framing, transport, argument bounds and sealing.
 It uses controlled children. Submit, observation, cancellation, launch and
 real controller installation have independent acceptance criteria.
+
+## Reproduce the private v26 installations
+
+Both runs installed the same 19 roles plus the v26 manifest. The package
+SHA-256 is `7b34d31bd1bf5a5d769843ec3902bed94d7ac6a77111e8bbf8dc5c3bddcc247b`.
+The installer recorded 87 exec calls per run. Its trace contained no Python,
+shell or C compiler. The outer test harness uses Python.
+
+Use a clean f94386a checkout as `ROOT`. Place the original
+`qualify_hia_controller_stdio`, `qualify_hia_controller_stateful` and
+`build_hia_controller_install_tools` folders under `COMPONENTS`, each with
+its original `REPORT.json` and products at their recorded paths. Use the
+[three schema executables](../hia_schema_controller/README.md) in `SCHEMAS`.
+Each run needs a fresh directory outside the checkout.
+
+```sh
+python3 -IB experiments/hia_controller_components/assemble.py \
+  --source "$ROOT" --components "$COMPONENTS" --schemas "$SCHEMAS" --output "$DEST"
+python3 -IB docs/evidence/hia-native-f94386a/check_controller.py
+```
+
+The replay checks all 23 inputs against the measured byte inventory before
+invoking either original installer test. It rechecks every installed role.
+Of the 36 negative controls, missing and symlinked roles exited 74,
+and the other 34 exited 65. None wrote output or published a package.
+The public checker compares the [first](../../docs/evidence/hia-native-f94386a/controller.json)
+and [second](../../docs/evidence/hia-native-f94386a/controller-second.json)
+receipts against component, catalog and schema records. Live Worker
+traffic and production selection require separate tests.
