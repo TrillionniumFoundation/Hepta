@@ -457,10 +457,18 @@ class CandidateAndVerificationTests(AgentToolCase):
 
     def test_equivalence_search_uses_remaining_frozen_context_budget(self):
         session = self.session
+        # Capture the authored source before freezing the verification budget,
+        # as freeze() already does for its workload, objective and cost inputs.
+        # Both actual candidate admissions and the search still spend the same
+        # persisted 3,000 ms deadline; no admitted program or proof is reused.
+        sources = (session.artifact(add_program(redundant_additions=128)),
+                   session.artifact(add_program(optimized=True)))
         session.freeze(exhaustive_u8_workload(),
             budget={"max_total_wall_ms": 3000, "max_native_wall_ms": 1000})
-        original = session.import_program(add_program(redundant_additions=128))
-        candidate = session.import_program(add_program(optimized=True))
+        original, candidate = (
+            self.client.result("hia_candidate", session.arguments(change={
+                "kind": "import", "format": "core-json", "source": source}))["candidate"]
+            for source in sources)
         context_row = self.service.store.db.execute("SELECT created_ns FROM contexts WHERE id=?",
             (session.context["id"],)).fetchone()
         context_deadline_ns = int(context_row["created_ns"]) + 3_000_000_000

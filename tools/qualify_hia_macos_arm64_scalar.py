@@ -154,7 +154,7 @@ def source_snapshot(source, manifest, *, expected_tree=None):
             raw = path.read_bytes()
             observed[relative] = sha256(raw).hexdigest()
             source_rows[relative] = {
-                "mode": "100755" if path.stat().st_mode & 0o111 else "100644",
+                "mode": "100755" if path.stat().st_mode & 0o100 else "100644",
                 "size": len(raw), "sha256": observed[relative],
                 "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
         require(observed[relative] == expected, "source hash differs: " + relative)
