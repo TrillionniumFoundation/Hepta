@@ -1,0 +1,22 @@
+  closed0:u64 = const() {"value":3634488892225186695}
+  closed1:u64 = const() {"value":2099840005609594204}
+  closed2:u64 = const() {"value":6558941693962493959}
+  closed3:u64 = const() {"value":15029084001474595908}
+  closed:u64 = call(words,closed0,closed1,closed2,closed3) {"function":"f44"}
+  found1:bool = compare.ne(closed,zero)
+  any1:bool = bool.or(found0,found1)
+  frame0:u64 = const() {"value":4690299104853515274}
+  frame1:u64 = const() {"value":18156814176867789921}
+  frame2:u64 = const() {"value":16604083700992696239}
+  frame3:u64 = const() {"value":14579930826323818967}
+  frame:u64 = call(words,frame0,frame1,frame2,frame3) {"function":"f44"}
+  found2:bool = compare.ne(frame,zero)
+  any2:bool = bool.or(any1,found2)
+  adapter0:u64 = const() {"value":10420402369477687482}
+  adapter1:u64 = const() {"value":5170735719372202855}
+  adapter2:u64 = const() {"value":11770270040273356787}
+  adapter3:u64 = const() {"value":5185732367623350108}
+  adapter:u64 = call(words,adapter0,adapter1,adapter2,adapter3) {"function":"f44"}
+  found3:bool = compare.ne(adapter,zero)
+  any3:bool = bool.or(any2,found3)
+  branch any3 parse(text,words,arena) refuse()
