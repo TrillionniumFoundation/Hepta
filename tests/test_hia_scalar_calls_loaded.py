@@ -28,7 +28,7 @@ from hepta.hia_safe_core_loaded import (
 )
 from hepta.hia_native_differential import _pin_native_artifact
 from tools.qualify_hia_scalar_calls_loaded import (
-    CASES, SOURCE_FILES, checked_checkout_identity, _observe, reference_admission,
+    CASES, SOURCE_FILES, checked_checkout_identity, _observe, reference_admission, qualify,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +45,24 @@ class ScalarCallLoadedSourceTests(unittest.TestCase):
         with patch("hepta.hia_native_helpers._SCOPE_OWNER", object()), \
                 self.assertRaisesRegex(ValueError, "separate qualification"):
             reference_admission()
+
+    @unittest.skipUnless(AVAILABLE, "loaded-byte host prerequisites are required")
+    def test_qualification_never_falls_back_from_partial_or_wrong_encoder_pins(self):
+        with tempfile.TemporaryDirectory() as temp, \
+                patch("tools.qualify_hia_scalar_calls_loaded.checkout_identity", return_value={}), \
+                patch("tools.qualify_hia_scalar_calls_loaded.emit_program_machine",
+                      side_effect=AssertionError("unadmitted encoder reached emission")):
+            path = Path(temp) / "manifest.json"
+            path.write_bytes(b"{}")
+            for number, (manifest, pin, message) in enumerate((
+                    (str(path), None, "supplied together"), (None, "0" * 64, "supplied together"),
+                    (str(path), "0" * 64, "manifest identity mismatch"))):
+                with self.subTest(number=number):
+                    report = qualify(Path(temp) / str(number), "1" * 40,
+                                     encoding_manifest=manifest, encoding_manifest_sha256=pin)
+                    self.assertFalse(report["ok"])
+                    self.assertEqual(report["cases"], [])
+                    self.assertIn(message, report["error"]["message"])
 
     def test_new_execution_sources_must_be_actual_members_of_the_exact_commit(self):
         files = {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in SOURCE_FILES}

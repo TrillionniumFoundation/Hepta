@@ -7,6 +7,7 @@ release authority and does not extend the scalar-call model to resources or loop
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import ctypes
 import _ctypes
 from hashlib import sha256
@@ -139,7 +140,33 @@ def _observe(name, function):
     }
 
 
-def qualify(output, expected_head):
+def _build(checked, directory, encoding):
+    # Only emission and independent re-emission may select the byte producer.
+    # Admission, the SMT decoder and the live observer remain unselected.
+    from hepta.hia_machine_x64 import _checked_encoding_scope
+    if encoding is not None:
+        encoding.check()
+        owner = encoding.owner
+        start = owner.calls.copy()
+    with _checked_encoding_scope(owner) if encoding is not None else nullcontext():
+        image = emit_program_machine(checked)
+        if encoding is not None:
+            emitted = owner.calls.copy()
+            encoding.check()
+        (directory / "candidate.o").write_bytes(image.object_bytes)
+        path = directory / "candidate.so"
+        compile_program_machine(image, program=checked, output=path, linker="ld")
+    if encoding is None:
+        return image, path, {}
+    encoding.check()
+    first, second = emitted - start, owner.calls - emitted
+    require(first["call_prefix"] > 0 and first["ret"] > 0 and first == second,
+            "dedicated encoder did not handle both scalar-call emissions")
+    return image, path, {"encoding_calls": {"emit": dict(first), "reemit": dict(second)},
+                         "implementation_sha256": image.implementation_sha256}
+
+
+def qualify(output, expected_head, *, encoding_manifest=None, encoding_manifest_sha256=None):
     output = Path(output).absolute()
     output.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
@@ -159,7 +186,17 @@ def qualify(output, expected_head):
         linker = shutil.which("ld")
         require(linker is not None, "the ordinary direct-machine linker is required")
         report["admission_before"] = reference_admission()
-        report["source_before"] = checkout_identity(expected_head, required_sources=SOURCE_FILES)
+        encoding = None
+        sources = SOURCE_FILES
+        if encoding_manifest is not None or encoding_manifest_sha256 is not None:
+            require(encoding_manifest is not None and encoding_manifest_sha256 is not None,
+                    "the encoder manifest and its SHA256 must be supplied together")
+            sources += ("examples/hia_bootstrap/machine_encoding.hepta",)
+        report["source_before"] = checkout_identity(expected_head, required_sources=sources)
+        if encoding_manifest is not None:
+            from hepta.hia_machine_encoding_native import CheckedMachineEncoding
+            encoding = CheckedMachineEncoding(encoding_manifest, encoding_manifest_sha256)
+            report["machine_encoding"] = dict(encoding.identity)
         report["host"] = {
             "python": sys.version, "python_executable": sys.executable,
             "python_executable_sha256": sha256(Path(sys.executable).read_bytes()).hexdigest(),
@@ -181,10 +218,8 @@ def qualify(output, expected_head):
                     and core["functions"][0]["returns"] == [typ],
                     "retained normal scalar ABI changed")
             (directory / "canonical.core.hepta").write_bytes(checked.canonical_bytes)
-            image = emit_program_machine(checked)
-            (directory / "candidate.o").write_bytes(image.object_bytes)
-            path = directory / "candidate.so"
-            compile_program_machine(image, program=checked, output=path, linker="ld")
+            image, path, producer = _build(checked, directory, encoding)
+            row.update(producer)
             final = path.read_bytes()
             row.update(source_sha256=sha256(raw).hexdigest(), core_sha256=checked.sha256,
                        object_sha256=sha256(image.object_bytes).hexdigest(),
@@ -246,7 +281,9 @@ def qualify(output, expected_head):
         report["admission_after"] = reference_admission()
         require(report["admission_before"] == report["admission_after"],
                 "source admission selection changed during qualification")
-        report["source_after"] = checkout_identity(expected_head, required_sources=SOURCE_FILES)
+        report["source_after"] = checkout_identity(expected_head, required_sources=sources)
+        if encoding is not None:
+            encoding.check()
         require(report["source_before"] == report["source_after"], "exact qualification source changed")
         report.update(ok=True, status="passed")
     except Exception as error:
@@ -263,8 +300,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
     parser.add_argument("--expected-head", required=True)
+    parser.add_argument("--encoding-manifest")
+    parser.add_argument("--encoding-manifest-sha256")
     args = parser.parse_args()
-    result = qualify(args.output, args.expected_head)
+    result = qualify(args.output, args.expected_head, encoding_manifest=args.encoding_manifest,
+                     encoding_manifest_sha256=args.encoding_manifest_sha256)
     print(json.dumps({"ok": result["ok"], "status": result["status"], "cases": len(result["cases"]),
                       "elapsed_seconds": result["elapsed_seconds"], "error": result.get("error")}))
     raise SystemExit(0 if result["ok"] else 1)
