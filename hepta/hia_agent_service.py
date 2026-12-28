@@ -53,8 +53,10 @@ from .hia_complete_pipeline_producer import (
 )
 
 
-def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False):
+def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False, with_complete_source_map=False):
     """Preserve the two original caller gates; retain bytes through Core decode."""
+    if type(with_complete_source_map) is not bool or (with_complete_source_map and not with_source_map):
+        raise TypeError("complete metadata must accompany the original position mapping")
     from .hia_native_helpers import (
         core_json_arm64_composition_selected, raw_core_artifact_intake_scope,
     )
@@ -81,8 +83,11 @@ def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False):
         intake_scope = raw_core_artifact_intake_scope
     else:
         checked = admit_program(decode_json(raw))
+        if with_complete_source_map:
+            return checked, None, None, None
         return (checked, None, None) if with_source_map else (checked, None)
     mapping_bytes = None
+    complete_mapping = None
     with intake_scope(raw, artifact_ref=ref, caller=caller) as intake:
         # Keep the editing/API 128-depth gate first. Do not retry a failed
         # native parse through the hosted parser to obtain a different message.
@@ -100,8 +105,21 @@ def _admit_raw_core_artifact(raw, ref, caller, *, with_source_map=False):
         from .hia_core_json_intake_native import POSITION_PROFILE
         if with_source_map and intake.binding.profile == POSITION_PROFILE:
             mapping_bytes = intake.mapping_bytes(checked, raw, ref["uri"])
+            if with_complete_source_map:
+                from .hia_complete_source_map import CompleteSourceMapUnavailable
+                try:
+                    complete_mapping = {
+                        "status": "complete",
+                        "payload": intake.complete_mapping_bytes(checked, raw, ref["uri"]),
+                    }
+                except CompleteSourceMapUnavailable as failure:
+                    complete_mapping = {
+                        "status": "unavailable", "complete": False, "reason": str(failure)[:4096],
+                    }
         observation = intake.finish(
             checked.canonical_bytes, primitive_document=checked.structured_bytes is None)
+    if with_complete_source_map:
+        return checked, observation, mapping_bytes, complete_mapping
     return ((checked, observation, mapping_bytes) if with_source_map
             else (checked, observation))
 
@@ -1830,6 +1848,7 @@ class HIAAgentService:
         change, base, native_payloads = args["change"], None, None
         raw_intake = None
         assembly_mapping = None
+        complete_mapping = None
         if change["kind"] == "migrate":
             from .hia_core_api import migrate_core
             data, _ = self.store.get(change["source"])
@@ -1872,8 +1891,9 @@ class HIAAgentService:
                         exc, source_artifact=change["source"])
                     raise
             else:
-                program, raw_intake, positioned_mapping = _admit_raw_core_artifact(
-                    data, change["source"], "agent_candidate_import", with_source_map=True)
+                program, raw_intake, positioned_mapping, complete_mapping = _admit_raw_core_artifact(
+                    data, change["source"], "agent_candidate_import",
+                    with_source_map=True, with_complete_source_map=True)
                 if positioned_mapping is not None:
                     # Immutable map bytes were copied before closing the native
                     # intake. This decodes owned metadata, never submitted Core.
@@ -1893,7 +1913,21 @@ class HIAAgentService:
             from .hia_complete_source_map import (
                 complete_source_map_available, verify_source_with_map, CompleteSourceMapUnavailable,
             )
-            if self.hosted_scalar is None and complete_source_map_available():
+            if complete_mapping is not None:
+                if complete_mapping["status"] == "complete":
+                    complete = json.loads(complete_mapping["payload"])
+                    if (complete["core_sha256"] != program.sha256
+                            or complete["source_sha256"] != sha256(data).hexdigest()):
+                        reject("E_HIA_RECEIPT_BINDING", "complete map lost its original native intake")
+                    from .hia_source_map import publish_source_map
+                    diagnostics["complete_source_map"] = publish_source_map(self.store, complete)
+                    diagnostics["complete_source_mapping"] = {
+                        "status": "complete", "same_native_intake": True,
+                        "mapping_grants_admission": False, "mapping_grants_execution": False,
+                    }
+                else:
+                    diagnostics["complete_source_mapping"] = complete_mapping
+            elif self.hosted_scalar is None and complete_source_map_available():
                 try:
                     mapped, complete = verify_source_with_map(
                         data, source_format=change["format"], source_name=change["source"]["uri"])

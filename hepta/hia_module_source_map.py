@@ -32,8 +32,10 @@ from .hia_source_map import _source_name, locate_diagnostic
 
 
 def module_source_map_profile():
+    from .hia_context_source_map import context_source_map_profile
     return {
         'schema': 'hepta.hia.module-source-map.v1',
+        'complete_map': context_source_map_profile()['module_workspace'],
         'index_schema': 'hepta.hia.module-source-map-index.v1',
         'source_format': MCP_FORMAT,
         'sdk_entry': 'hepta.hia_core_api.link_module_workspace_with_map',
@@ -231,13 +233,15 @@ def _mapping_for_module_link(checked, receipt, positioned, *, source_name, targe
     }
 
 
-def link_module_workspace_with_map(raw, *, native, target, source_name='<memory>'):
+def link_module_workspace_with_map(raw, *, native, target, source_name='<memory>', complete=False):
     """Return checked Core, its unchanged link receipt, and original positions.
 
     Position-owner selection is explicit. The mapped SDK does not add an owner
     to the installed three-owner Typed producer or reopen a closed Core intake.
     """
     _target(target)
+    if type(complete) is not bool:
+        raise TypeError('complete map selection must be a bool')
     source_name = _source_name(source_name)
     if type(raw) is not bytes:
         raise TypeError('original immutable module JSON bytes are required for a source map')
@@ -259,7 +263,12 @@ def link_module_workspace_with_map(raw, *, native, target, source_name='<memory>
     except HIAProgramRejected as error:
         _bind_refusal(error, positioned, legacy, source_name)
         raise
-    mapping = _mapping_for_module_link(checked, receipt, positioned, source_name=source_name, target=target)
+    if complete:
+        from .hia_context_source_map import _complete_mapping_for_module_link
+        mapping = _complete_mapping_for_module_link(
+            checked, receipt, positioned, source_name=source_name, target=target)
+    else:
+        mapping = _mapping_for_module_link(checked, receipt, positioned, source_name=source_name, target=target)
     return checked, receipt, mapping
 
 

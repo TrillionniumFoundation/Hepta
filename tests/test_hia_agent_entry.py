@@ -974,8 +974,27 @@ class MigrationSourceSpanTests(unittest.TestCase):
         self.assertFalse(declaration["source_mapping"]["default"])
         self.assertIn("--source-map", declaration["entrypoints"]["cli"]["optional_arguments"])
         self.assertFalse(declaration["entrypoints"]["native_cli"]["supported"])
-        self.assertEqual([row["source_mapping"]["supported"] for row in declaration["adapters"]],
-                         [True, True, False])
+        expected_mapping = {
+            adapter: {
+                "supported": supported,
+                "source_format": "direct primitive Core JSON in original UTF-8 bytes",
+                "nominal_expansion_origins_supported": False,
+            }
+            for adapter, supported in (
+                ("upgrade_core_to_v6", True),
+                ("upgrade_core_to_v7", True),
+                ("import_legacy_composite_v2", False),
+                ("upgrade_core_v8_to_v9", True),
+            )
+        }
+        self.assertEqual([row["adapter"] for row in declaration["adapters"]],
+                         list(expected_mapping))
+        actual_mapping = {row["adapter"]: row["source_mapping"]
+                          for row in declaration["adapters"]}
+        # JSON bytes retain the boolean distinction and the complete mapping
+        # fields while the separate name check retains order and uniqueness.
+        self.assertEqual(json.dumps(actual_mapping, sort_keys=True),
+                         json.dumps(expected_mapping, sort_keys=True))
         actual, _ = catalog()
         self.assertEqual(len(actual["tools"]), 12)
         schema = next(tool for tool in actual["tools"] if tool["name"] == "hia_candidate")[

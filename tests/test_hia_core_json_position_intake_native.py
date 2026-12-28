@@ -537,6 +537,96 @@ print(json.dumps({'status':report['status'],'actual_counts':dict(counts),'module
             'sdist_sha256': sha256(sdist.read_bytes()).hexdigest(),
             'wheel_sha256': sha256(wheel.read_bytes()).hexdigest(), 'report': report})
 
+    def test_actual_complete_metadata_uses_original_five_entries_for_all_core_versions(self):
+        observations = []
+        for version in range(1, 10):
+            document = simple_program(version)
+            raw = ('\r\n' + json.dumps(document, indent=2).replace('\n', '\r\n') + '\r\n').encode()
+            canonical = verify_program(document).canonical_bytes
+            ref = {'id': str(version), 'uri': 'fixture:complete-original', 'sha256': sha256(raw).hexdigest()}
+            with (helpers.native_helpers_scope(core_arm64_object_owner=self.owner_fields),
+                  self.observe_entries() as (calls, entries), legacy.forbid_hosted_core(),
+                  legacy.forbid_hosted_packet(), forbid_payload_parse(raw, canonical)):
+                checked, receipt, legacy_payload, complete = _admit_raw_core_artifact(
+                    raw, ref, 'agent_program', with_source_map=True, with_complete_source_map=True)
+            self.assertEqual(calls, {'decode': 3, 'canonical': 1, 'core': 1})
+            self.assertEqual(checked.canonical_bytes, canonical)
+            self.assertEqual(complete['status'], 'complete')
+            mapping = json.loads(complete['payload'])
+            self.assertTrue(mapping['complete'])
+            self.assertEqual(mapping['source_sha256'], sha256(raw).hexdigest())
+            self.assertEqual(mapping['core_sha256'], checked.sha256)
+            self.assertEqual(mapping['metadata_owner']['native_intake_positions'], receipt['source_positions'])
+            self.assertEqual(receipt['source_positions']['arena_sha256'], entries[1]['output_sha256'])
+            index = {row['id']: row for row in mapping['nodes']}
+            for domain in ('source', 'core'):
+                for path in ('/functions/0', '/functions/0/blocks/0',
+                             '/functions/0/blocks/0/params/0', '/functions/0/blocks/0/term/values/0'):
+                    self.assertIn(domain + ':' + path, index)
+            self.assertTrue(any(row.get('relation') == 'definition_use' for row in index.values()))
+            self.assertFalse(mapping['mapping_grants_admission'])
+            self.assertFalse(mapping['mapping_grants_execution'])
+            self.assert_positioned_intake(receipt, raw, checked, ref, legacy_payload, entries)
+            observations.append({'version': version, 'receipt': receipt, 'mapping': mapping,
+                                 'actual_entries': entries, 'counts': dict(calls)})
+        self.write_record('complete-position-all-versions.json', {'scope': self.scope, 'rows': observations})
+
+    def test_actual_complete_returned_loan_graph_has_no_hosted_replay(self):
+        from hepta.hia_core_api import complete_map_for_live_core_intake
+        from hepta.hia_complete_source_map import CompleteSourceMapUnavailable
+        observed = []
+        for version in (8, 9):
+            document = choose_loan(version)
+            raw = json.dumps(document, indent=2).encode()
+            canonical = verify_program(document).canonical_bytes
+            ref = {'id': 'complete-loan', 'uri': 'fixture:complete-loan', 'sha256': sha256(raw).hexdigest()}
+            with (helpers.native_helpers_scope(core_arm64_object_owner=self.owner_fields),
+                  self.observe_entries() as (calls, entries), legacy.forbid_hosted_core(),
+                  forbid_payload_parse(raw, canonical)):
+                checked, receipt, _, complete = _admit_raw_core_artifact(
+                    raw, ref, 'agent_candidate_import', with_source_map=True, with_complete_source_map=True)
+                with self.assertRaises(CompleteSourceMapUnavailable):
+                    complete_map_for_live_core_intake(checked, raw)
+            self.assertEqual(calls, {'decode': 3, 'canonical': 1, 'core': 1})
+            mapping = json.loads(complete['payload'])
+            index = {row['id']: row for row in mapping['nodes']}
+            origin = index['source:/functions/1/return_loans/0']
+            self.assertEqual(raw[origin['span']['byte_start']:origin['span']['byte_end']], b'"left"')
+            self.assertTrue(any(row.get('relation') == 'returned_loan_parameter' for row in mapping['nodes'])
+                            or any(row.get('relation') == 'returned_loan_origin' for row in mapping['nodes']))
+            for row in mapping['nodes']:
+                if row['kind'] == 'relation':
+                    self.assertIn(row['from'], index)
+                    self.assertIn(row['to'], index)
+            observed.append({'version': version, 'mapping': mapping, 'receipt': receipt,
+                             'actual_entries': entries})
+        self.write_record('complete-position-returned-loans.json', {'scope': self.scope, 'rows': observed})
+
+    def test_actual_mcp_publishes_complete_map_from_same_native_intake(self):
+        rows = []
+        for index, target in enumerate(legacy.TARGETS):
+            label = 'complete-position-mcp-' + str(index)
+            with (self.observe_entries() as (calls, entries), legacy.forbid_hosted_core(),
+                  legacy.forbid_hosted_packet(), self.selected_mcp(label, target) as (service, session)):
+                program, admitted = self.prepare_mcp(session)
+                imported = [row for row in session.client.records if row.get('tool') == 'hia_candidate'][-1]['response']['result']
+                diagnostic = session.read_json(imported['diagnostics'])
+                receipt = diagnostic['raw_core_intake_observation']
+                index_document = session.read_json(diagnostic['complete_source_map'])
+                self.assertEqual(diagnostic['complete_source_mapping']['status'], 'complete')
+                self.assertTrue(diagnostic['complete_source_mapping']['same_native_intake'])
+                self.assertEqual(index_document['source_sha256'], receipt['raw_input_sha256'])
+                self.assertEqual(index_document['core_sha256'], receipt['canonical_core_sha256'])
+                self.assertEqual(index_document['metadata_owner']['native_intake_positions'], receipt['source_positions'])
+                nodes = [node for page in index_document['pages'] for node in session.read_json(page)['nodes']]
+                self.assertEqual(len(nodes), index_document['node_count'])
+                self.assertTrue(any(row.get('relation') == 'definition_use' for row in nodes))
+                self.assertEqual(admitted['hosted_scalar_object_owner_profile'], PROFILE)
+                rows.append({'target': target, 'diagnostic': diagnostic, 'map_index': index_document,
+                             'map_nodes': nodes, 'actual_entries': entries, 'counts': dict(calls)})
+        self.write_record('complete-position-ordinary-mcp.json', {'scope': self.scope, 'rows': rows,
+            'target_native_calls': 0, 'machine_refinement_claimed': False})
+
 
 if __name__ == '__main__':
     unittest.main()

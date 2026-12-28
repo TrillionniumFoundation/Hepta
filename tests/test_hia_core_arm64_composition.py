@@ -55,6 +55,48 @@ def canonical(value):
                       ensure_ascii=False, allow_nan=False).encode()
 
 
+def _resource_migration_variant():
+    """The one reviewed schema extension, independent of the live declaration."""
+    return {
+        "type": "object",
+        "properties": {
+            "kind": {"const": "migrate"},
+            "adapter": {"const": "upgrade_core_v8_to_v9"},
+            "source": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"},
+                    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "uri": {"type": "string", "pattern": "^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$"},
+                },
+                "required": ["id", "sha256", "uri"],
+                "additionalProperties": False,
+            },
+            "target_core_schema": {"const": "hepta.hia.program.v9"},
+            "legacy_profile": {"type": "null"},
+            "source_map": {"type": "boolean"},
+        },
+        "required": ["kind", "adapter", "source", "target_core_schema"],
+        "additionalProperties": False,
+    }
+
+
+def restore_pre_resource_migration_candidate(case, actual):
+    """Remove one exact resource adapter before applying older catalog inverses."""
+    actual = deepcopy(actual)
+    if actual["name"] != "hia_candidate":
+        return actual
+    branches = actual["inputSchema"]["properties"]["change"]["oneOf"]
+    case.assertEqual(len(branches), 6)
+    case.assertEqual(canonical(branches[-1]), canonical(_resource_migration_variant()))
+    branches.pop()
+    # Full hia_candidate from the independently retained 9738 catalog. This
+    # includes its original description, input grammar and output contract.
+    case.assertEqual(sha256(canonical(actual)).hexdigest(),
+                     "5c55cbb611f03676660b30079f9b13bc45a7def4feec48171ad0f779ad5055f1")
+    return actual
+
+
 def restore_pre_word64_validation(case, actual):
     """Invert only the three declarations added by the word64 proof profile."""
     actual = deepcopy(actual)
@@ -78,9 +120,9 @@ def restore_pre_word64_validation(case, actual):
 
 
 def restore_pre_migration_candidate(case, actual):
-    # Remove only the three exact hosted migration declarations. The
-    # entire previous candidate remains bound after this inverse.
-    actual = deepcopy(actual)
+    # First remove the separately checked resource adapter. Then preserve
+    # the original three-adapter inverse and its complete historical digest.
+    actual = restore_pre_resource_migration_candidate(case, actual)
     if actual["name"] != "hia_candidate":
         return actual
     case.assertEqual(actual["description"], "Create an isolated candidate by importing source, explicitly migrating through a declared hosted adapter, or applying an exact-base structured Core patch from a retained artifact. Existing HIA patch schemas define permitted edits and interface policy. Recheck the whole resulting Core. Success means admission only; it does not prove equivalence, execute native code, or adopt the candidate. Reuse a request key only with identical arguments. Migration binds the exact original source artifact, adapter, legacy profile and target canonical Core version. It retains the original adapter relation separately from admission and proves no behavioral equivalence. Selected native or producer modes reject migration without fallback. An explicitly selected Typed workspace producer accepts core-workspace-json.v1 or explicit module-workspace-json.v1 imports. The declared-module form checks exact interfaces through the same native graph and retains its original wrapper and deterministic legacy projection separately. It retains the original workspace separately from canonical Core, binds the compile-only context entry and actual installed three-owner identity, and invokes no module-object or linker entry during admission. Other producers reject those formats; patches do not carry authority to replace this binding. A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.")
@@ -414,9 +456,12 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
     def test_word64_inverse_preserves_the_complete_pre_word64_catalog(self):
         document, _ = catalog()
         original = canonical(document)
-        restored = deepcopy(document)
+        before_resource = deepcopy(document)
+        before_resource["tools"] = [restore_pre_resource_migration_candidate(self, tool)
+                                    for tool in document["tools"]]
+        restored = deepcopy(before_resource)
         restored["tools"] = [restore_pre_word64_validation(self, tool)
-                             for tool in document["tools"]]
+                             for tool in before_resource["tools"]]
         # Exact catalog from the parent of the declared word64 extension:
         # 85274f6b439d49bb266f4c334a414f9146f9eaf9.
         raw = (json.dumps(restored, ensure_ascii=False, indent=2) + "\n").encode()
@@ -424,9 +469,64 @@ class CoreArm64CompositionSourceTests(unittest.TestCase):
         self.assertEqual(sha256(raw).hexdigest(),
                          "26e19764ac8878faf97c5f901fa6b0265db436266a09243a3d917ba1a403f493")
         self.assertEqual(canonical(document), original)
-        for current, previous in zip(document["tools"], restored["tools"], strict=True):
+        for current, previous in zip(before_resource["tools"], restored["tools"], strict=True):
             if current["name"] != "hia_verify":
                 self.assertEqual(canonical(current), canonical(previous))
+
+    def test_resource_migration_inverse_refuses_inexact_extension_and_prior_contract_drift(self):
+        document, _ = catalog()
+        untouched = canonical(document)
+        previous = deepcopy(document)
+        previous["tools"] = [restore_pre_resource_migration_candidate(self, tool)
+                             for tool in document["tools"]]
+        raw = (json.dumps(previous, ensure_ascii=False, indent=2) + "\n").encode()
+        self.assertEqual(len(raw), 458748)
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "2e235de565e4384e36618590b9c022fd7ee3f8fff697fac04b772e458ba55a80")
+        self.assertEqual(canonical(document), untouched)
+        for current, restored in zip(document["tools"], previous["tools"], strict=True):
+            if current["name"] != "hia_candidate":
+                self.assertEqual(canonical(current), canonical(restored))
+        original = next(tool for tool in document["tools"] if tool["name"] == "hia_candidate")
+        for label in ("missing", "duplicate", "reordered", "wrong_adapter", "wrong_target",
+                      "legacy_profile", "map_type", "required_map", "source_pattern",
+                      "outer_false_as_zero", "source_false_as_zero", "extra_permission",
+                      "description", "existing_input", "existing_result"):
+            candidate = deepcopy(original)
+            branches = candidate["inputSchema"]["properties"]["change"]["oneOf"]
+            extension = branches[-1]
+            if label == "missing":
+                branches.pop()
+            elif label == "duplicate":
+                branches.append(deepcopy(extension))
+            elif label == "reordered":
+                branches[-2], branches[-1] = branches[-1], branches[-2]
+            elif label == "wrong_adapter":
+                extension["properties"]["adapter"] = {"const": "infer"}
+            elif label == "wrong_target":
+                extension["properties"]["target_core_schema"] = {"const": "hepta.hia.program.v8"}
+            elif label == "legacy_profile":
+                extension["properties"]["legacy_profile"] = {"type": "string"}
+            elif label == "map_type":
+                extension["properties"]["source_map"] = {"type": "integer"}
+            elif label == "required_map":
+                extension["required"].append("source_map")
+            elif label == "source_pattern":
+                extension["properties"]["source"]["properties"]["sha256"]["pattern"] = ".*"
+            elif label == "outer_false_as_zero":
+                extension["additionalProperties"] = 0
+            elif label == "source_false_as_zero":
+                extension["properties"]["source"]["additionalProperties"] = 0
+            elif label == "extra_permission":
+                extension["properties"]["execution_authority"] = {"const": True}
+            elif label == "description":
+                candidate["description"] += " A new unreviewed selection."
+            elif label == "existing_input":
+                branches[0]["properties"]["format"]["enum"].append("implicit-upgrade")
+            else:
+                candidate["outputSchema"]["properties"]["result"]["properties"]["unreviewed"] = {"type": "boolean"}
+            with self.subTest(label=label), self.assertRaises(AssertionError):
+                restore_pre_resource_migration_candidate(self, candidate)
 
     def test_word64_inverse_refuses_missing_duplicate_or_misplaced_declarations(self):
         document, _ = catalog()

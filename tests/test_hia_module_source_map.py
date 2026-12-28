@@ -355,6 +355,116 @@ class ModuleSourceMapNativeTests(unittest.TestCase):
                     self.assertEqual({row['value'] for row in diagnostic['related']}, {'owner', 'reader'})
                 self.assertFalse(hasattr(error, 'core_sha256'))
 
+    def test_complete_ids_use_the_same_actual_graph_and_original_tokens(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        typed, _ = adapt_workspace_interfaces(project(), native=self.graph, target=TARGET)
+        raw = wire(typed).replace(b'"module"', b'"\\u006dodule"').replace(b'"work"', b'"\\u0077ork"')
+        ordinary, original = link_module_workspace(raw, native=self.graph, target=TARGET)
+        with (patch.dict(os.environ, {SELECTOR: str(self.manifest)}),
+              patch.object(self.graph, 'run', wraps=self.graph.run) as observed):
+            checked, receipt, mapping = link_module_workspace_with_complete_map(
+                raw, native=self.graph, target=TARGET, source_name='原始模块.json')
+        self.assertEqual(observed.call_count, 1)
+        self.assertEqual(checked.canonical_bytes, ordinary.canonical_bytes)
+        self.assertEqual(receipt, original)
+        self.assertTrue(mapping['complete'])
+        self.assertFalse(mapping['mapping_grants_execution'])
+        index = {row['id']: row for row in mapping['nodes']}
+        for fi, prefix in enumerate(('/modules/0/core/functions/0', '/modules/1/core/functions/0')):
+            for suffix in ('', '/blocks/0'):
+                self.assertIn('source:' + prefix + suffix, index)
+                self.assertIn('core:/functions/' + str(fi) + suffix, index)
+        self.assertEqual(raw[index['source:/modules/1/core/functions/0']['span']['byte_start']:
+                             index['source:/modules/1/core/functions/0']['span']['byte_end']], b'"\\u0077ork"')
+        self.assertTrue(any(row.get('relation') == 'module_interface_binding' for row in mapping['nodes']))
+        self.assertTrue(any(row.get('relation') == 'definition_use' for row in mapping['nodes']))
+        self.assertTrue(any(row.get('relation') == 'module_target' for row in mapping['nodes']))
+
+    def test_complete_returned_loans_keep_contract_and_definition_origins(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        for version in (8, 9):
+            typed, _ = adapt_workspace_interfaces(returned_loan_workspace(version),
+                                                   native=self.graph, target=TARGET)
+            raw = wire(typed)
+            with (self.subTest(version=version), patch.dict(os.environ, {SELECTOR: str(self.manifest)}),
+                  patch.object(self.graph, 'run', wraps=self.graph.run) as observed):
+                checked, receipt, mapping = link_module_workspace_with_complete_map(
+                    raw, native=self.graph, target=TARGET)
+            self.assertEqual(observed.call_count, 1)
+            index = {row['id']: row for row in mapping['nodes']}
+            self.assertTrue(any(row.get('relation') == 'module_returned_loan_origin'
+                                for row in mapping['nodes']))
+            origins = [row for row in mapping['nodes'] if row.get('relation') == 'module_link']
+            resources = [row for row in mapping['nodes'] if row['kind'] == 'resource_transition']
+            self.assertTrue(resources)
+            for row in mapping['nodes']:
+                if row['domain'] == 'core':
+                    self.assertTrue(any(edge['from'] == row['id'] for edge in origins), row['id'])
+            for row in resources:
+                origin = next(edge for edge in origins if edge['from'] == row['id'])
+                instruction_origin = next(edge for edge in origins
+                                          if edge['from'] == row['instruction_id'])
+                self.assertEqual(origin['to'], instruction_origin['to'])
+                self.assertEqual(index[origin['to']]['kind'], 'instruction')
+                self.assertEqual(origin['transformation'], 'resource_transition_at_original_instruction')
+                self.assertIn('token_id', index[origin['to']])
+            for row in mapping['nodes']:
+                if row['kind'] == 'relation':
+                    self.assertIn(row['from'], index)
+                    self.assertIn(row['to'], index)
+                if row['domain'] == 'source' and row['kind'] == 'returned_loan_origin':
+                    token = row['token_id'][len('source-token:'):]
+                    self.assertEqual(json.loads(raw[row['span']['byte_start']:row['span']['byte_end']]),
+                                     pointer(typed, token))
+            self.assertEqual(mapping['core_sha256'], checked.sha256)
+
+    def test_complete_map_rejects_forged_origins_without_reinvoking_graph(self):
+        from hepta.hia_core_api import link_module_workspace_with_complete_map
+        from hepta.hia_context_source_map import _complete_mapping_for_module_link
+        typed, _ = adapt_workspace_interfaces(project(), native=self.graph, target=TARGET)
+        raw = wire(typed)
+        with patch.dict(os.environ, {SELECTOR: str(self.manifest)}):
+            checked, receipt, original = link_module_workspace_with_complete_map(
+                raw, native=self.graph, target=TARGET)
+        positioned = ReferenceJsonPositions(raw)
+        for change in ('function', 'binding', 'interface', 'source'):
+            broken = deepcopy(receipt)
+            if change == 'function':
+                broken['graph']['function_names'][1]['linked_name'] = 'foreign'
+            elif change == 'binding':
+                broken['imports'][0]['native_function_index'] = True
+            elif change == 'interface':
+                broken['interfaces'][0]['targets'] = ['aarch64-apple-darwin']
+            else:
+                broken['workspace_input_sha256'] = '0' * 64
+            with (self.subTest(change=change),
+                  patch.object(self.graph, 'run', side_effect=AssertionError('graph replay'))):
+                with self.assertRaises(ValueError):
+                    _complete_mapping_for_module_link(
+                        checked, broken, positioned, source_name='<memory>', target=TARGET)
+        self.assertEqual(original['core_sha256'], checked.sha256)
+
+    def test_complete_public_validation_relinks_once_and_rejects_changed_node(self):
+        from hepta.hia_core_api import (
+            link_module_workspace_with_complete_map, validate_module_complete_source_map)
+        raw = wire(simple())
+        with patch.dict(os.environ, {SELECTOR: str(self.manifest)}):
+            checked, receipt, mapping = link_module_workspace_with_complete_map(
+                raw, native=self.graph, target=TARGET)
+            with patch.object(self.graph, 'run', wraps=self.graph.run) as observed:
+                validated, replay, detached = validate_module_complete_source_map(
+                    raw, mapping, native=self.graph, target=TARGET)
+            self.assertEqual(observed.call_count, 1)
+            self.assertEqual(validated.canonical_bytes, checked.canonical_bytes)
+            self.assertEqual(replay, receipt)
+            self.assertEqual(detached, mapping)
+            changed = deepcopy(mapping)
+            changed['nodes'][-1]['to'] = 'core:foreign'
+            with patch.object(self.graph, 'run', wraps=self.graph.run) as observed:
+                with self.assertRaises(ValueError):
+                    validate_module_complete_source_map(raw, changed, native=self.graph, target=TARGET)
+            self.assertEqual(observed.call_count, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

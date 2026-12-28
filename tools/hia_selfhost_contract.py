@@ -46,6 +46,7 @@ SOURCE_FILES = (
     'tests/test_hia_language_registry.py',
     'tests/test_hia_source_map.py',
     'tests/test_hia_complete_source_map.py',
+    'tests/test_hia_context_source_map.py',
     'tests/test_hia_current_worker_controller_products.py',
     'tests/test_hia_current_worker_job_control.py',
     'tests/test_hia_current_worker_job_products.py',

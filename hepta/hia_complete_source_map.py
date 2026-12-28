@@ -30,6 +30,7 @@ class CompleteSourceMapUnavailable(ValueError):
 
 def complete_source_map_profile():
     """One declaration for SDK, hosted CLI, registry and ordinary Agent imports."""
+    from .hia_context_source_map import context_source_map_profile
     return {
         "schema": "hepta.hia.complete-source-map-profile.v1",
         "map_schema": SCHEMA,
@@ -40,6 +41,7 @@ def complete_source_map_profile():
         "composite_schemas": sorted(COMPOSITE_SCHEMAS),
         "owner": "explicit hosted reference parser and actual elaborator",
         "native_owner_supported": False,
+        "explicit_context_maps": context_source_map_profile(),
         "fallback_after_selection": False,
         "sdk": {
             "verify": "hepta.hia_core_api.verify_source_with_map",
@@ -87,7 +89,7 @@ def complete_source_map_profile():
     }
 
 
-def require_hosted_source_map():
+def _require_reference_source_map(*, macos_selection=None):
     """Admit only the actual reference route, including an owned empty Worker scope.
 
     An empty request scope fences routing but does not select a native parser.
@@ -107,10 +109,22 @@ def require_hosted_source_map():
     from .hia_macos_scalar_scope import _SELECTED as MACOS_SCALAR_EXECUTION
     # The public Mac selector validates its owner and reads the compiler.
     # An unsupported map route must refuse before either operation.
-    if MACOS_SCALAR_EXECUTION.get() is not None:
+    actual_macos_selection = MACOS_SCALAR_EXECUTION.get()
+    if (actual_macos_selection is not None
+            and actual_macos_selection is not macos_selection):
         raise CompleteSourceMapUnavailable(
             "complete source maps require the unselected hosted reference entry"
         )
+    if macos_selection is not None:
+        from .hia_macos_scalar_scope import MacOSScalarSelection, MODE
+        import os
+        import threading
+        if (type(macos_selection) is not MacOSScalarSelection
+                or macos_selection.mode != MODE
+                or actual_macos_selection is not macos_selection
+                or macos_selection.pid != os.getpid()
+                or macos_selection.thread != threading.get_ident()):
+            raise CompleteSourceMapUnavailable("explicit Mac metadata scope is not current")
     try:
         helpers._check_scope_owner()
         if (helpers._SCOPE_LOCK.locked() != (helpers._SCOPE_OWNER is not None)
@@ -132,6 +146,11 @@ def require_hosted_source_map():
         raise CompleteSourceMapUnavailable(
             "complete source maps require the unselected hosted reference entry"
         ) from error
+
+
+def require_hosted_source_map():
+    """Keep the original unselected API; explicit contexts have separate entries."""
+    return _require_reference_source_map()
 
 
 def complete_source_map_available():
@@ -225,7 +244,7 @@ class _Graph:
                 _need(row["from"] in self.by_id and row["to"] in self.by_id,
                       "source-map relation has a foreign endpoint")
             for field in ("at", "edge", "call", "contract_id", "argument_id", "loan_contract_id",
-                          "use_id", "source_id", "origin_id", "token_id", "function_id", "block_id",
+                          "use_id", "source_id", "origin_id", "token_id", "function_id", "block_id", "interface_id",
                           "instruction_id", "source_token_id"):
                 if field in row:
                     _need(row[field] in self.by_id, "source-map reference has a foreign endpoint")
@@ -342,7 +361,11 @@ class _CompleteCapture(_ElaborationOriginCapture):
 
 
 def _json_tokens(graph, raw, document):
-    positioned = _source_positions(raw)
+    return _positioned_json_tokens(graph, raw, document, _source_positions(raw))
+
+
+def _positioned_json_tokens(graph, raw, document, positioned):
+    """Index an owner-provided arena; this private helper grants no admission."""
     _need(positioned.wire == raw and _wire(positioned.value) == _wire(document),
           "source-position graph differs from the original admitted input")
     items = list(_walk(document))

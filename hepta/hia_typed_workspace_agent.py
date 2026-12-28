@@ -196,6 +196,27 @@ def create_candidate(service, args):
             mapping = _mapping_for_module_link(program, graph, module_positions,
                 source_name=change["source"]["uri"], target=TARGET)
             mapping_observation["source_map"] = publish_source_map(service.store, mapping)
+            from .hia_context_source_map import _complete_mapping_for_module_link
+            from .hia_complete_source_map import CompleteSourceMapUnavailable
+            try:
+                complete = _complete_mapping_for_module_link(
+                    program, graph, module_positions,
+                    source_name=change["source"]["uri"], target=TARGET)
+                mapping_observation["complete_source_map"] = publish_source_map(service.store, complete)
+                mapping_observation["complete_source_mapping"] = {
+                    "status": "complete", "same_native_graph": True,
+                    "mapping_grants_admission": False, "mapping_grants_execution": False,
+                }
+            except CompleteSourceMapUnavailable as failure:
+                mapping_observation["complete_source_mapping"] = {
+                    "status": "unavailable", "complete": False, "reason": str(failure)[:4096],
+                }
+        else:
+            mapping_observation["complete_source_mapping"] = {
+                "status": "unavailable", "complete": False,
+                "reason": mapping_observation.get("source_mapping", {}).get(
+                    "reason", "original module positions unavailable"),
+            }
     graph_ref = service.store.json(graph, "typed-workspace-graph", {
         "context": args["context"], "workspace": change["source"],
         "installation": service.identities})

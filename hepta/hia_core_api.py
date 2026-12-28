@@ -58,6 +58,35 @@ def verify_source_with_map(raw, *, source_format="core-json", source_name="<memo
     return verify(raw, source_format=source_format, source_name=source_name)
 
 
+def verify_macos_core_with_complete_map(raw, *, source_name="<memory>"):
+    """Explicit reference metadata inside the actual current Mac execution scope."""
+    from .hia_context_source_map import verify_macos_core_with_complete_map as verify
+    return verify(raw, source_name=source_name)
+
+
+def complete_map_for_live_core_intake(checked, raw, *, source_name="<memory>"):
+    """Use the same-call v4 decoder arena; a detached Core object is not authority."""
+    from .hia_context_source_map import complete_map_for_live_core_intake as mapping
+    return mapping(checked, raw, source_name=source_name)
+
+
+def link_module_workspace_with_complete_map(raw, *, native, target, source_name="<memory>"):
+    """Join complete metadata to exactly one original native module link."""
+    from .hia_module_source_map import link_module_workspace_with_map as link
+    return link(raw, native=native, target=target, source_name=source_name, complete=True)
+
+
+def validate_module_complete_source_map(raw, mapping, *, native, target, source_name="<memory>"):
+    """Rebuild from the original source and a fresh explicit link, never a sidecar."""
+    from .hia_complete_source_map import _wire
+    from copy import deepcopy
+    checked, receipt, actual = link_module_workspace_with_complete_map(
+        raw, native=native, target=target, source_name=source_name)
+    if type(mapping) is not dict or _wire(mapping) != _wire(actual):
+        raise ValueError("complete module map differs from the actual original link")
+    return checked, receipt, deepcopy(actual)
+
+
 def validate_complete_source_map(raw, mapping, *, source_format="core-json", source_name="<memory>"):
     """Re-admit source and compare a submitted sidecar to actual provenance."""
     from .hia_complete_source_map import validate_complete_source_map as validate
