@@ -50,15 +50,20 @@ qualification. Production ends after build.sh. Observation requires Python.
 ```sh
 D="$ROOT/experiments/hia_direct_store"
 mkdir -m 700 "$FRESH"
-cd "$FRESH"
+mkdir -m 700 "$FRESH/driver"
+cd "$FRESH/driver"
 cp "$D"/{build.sh,store_frame.hepta,store_filter.hepta,inputs.sha256,units.list,modules.list} .
 strace -f -qq -s 192 -e trace=execve,execveat,connect -o processes.log \
   /bin/bash build.sh "$ROOT" "$COLD" "$FRESH/out" >build.log 2>err
 bash "$D/bounds.sh" "$FRESH/out" "$FRESH/controls"
-python3 -IB "$D/observe.py" "$FRESH" "$FRESH/out"
+python3 -IB "$D/observe.py" "$FRESH/driver" "$FRESH/out"
 python3 -IB "$D/runtime.py" "$ROOT" "$FRESH/out" "$REF" "$FRESH/replay"
 python3 -IB "$D/audit.py"
 ```
+
+Keep the output outside the directory containing the build script.
+The [companion build](../hia_store_companions/README.md) also replaces
+the three reference programs in the original suite with HIA-built copies.
 
 The original SQLite default, deployment selection and Worker authority
 are unchanged. A complete self-hosted runtime still needs separate
