@@ -87,6 +87,33 @@ class PublicF0Tests(unittest.TestCase):
         self.assertTrue(alias.is_symlink())
         self.assertEqual(self.output.read_bytes(), b"existing owner")
 
+    def test_reviewed_revisions_are_whole_pairs(self):
+        root = self.folder.resolve()
+        old, new = public.REVIEWED
+        for rev in (old, new, (old[0], new[1]), (new[0], old[1]), ("0"*40, old[1])):
+            with self.subTest(revision=rev), patch.object(public.sys, "platform", "linux"), \
+                    patch.object(public.platform, "machine", return_value="x86_64"), \
+                    patch.object(public.subprocess, "check_output", side_effect=[
+                        ("\n".join(rev)+"\n").encode(), b""]):
+                if rev in (old, new):
+                    self.assertEqual(public.check_checkout(root), rev)
+                else:
+                    with self.assertRaisesRegex(ValueError, "wrong bootstrap revision"):
+                        public.check_checkout(root)
+
+    def test_manifest_checkout_binding(self):
+        root = self.folder.resolve()
+        for rev in public.REVIEWED:
+            with patch.object(public, "check_checkout", return_value=rev):
+                row = dict(head=rev[0], tree=rev[1], root=str(root), status="")
+                wire = json.dumps(row)
+                self.assertEqual(public._bind_checkout(root, json.dumps({"checkout":row})), rev)
+                with self.assertRaisesRegex(ValueError, "duplicate manifest key"):
+                    public._bind_checkout(root, '{"checkout":'+wire+',"checkout":'+wire+'}')
+                for k in row:
+                    with self.subTest(changed=k), self.assertRaisesRegex(ValueError, "checkout differ"):
+                        public._bind_checkout(root, json.dumps({"checkout": dict(row, **{k:"other"})}))
+
     def test_incomplete_or_foreign_elf(self):
         for data in (b"", b"\x7fELF", bytes(628688), bytearray(628688), bytes(629272), bytes(628108)):
             with self.assertRaisesRegex(ValueError, "pinned public"):

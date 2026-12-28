@@ -14,6 +14,8 @@ import tempfile
 
 HEAD = "93bea8ccc50e7114404e6299920811e754cd39bd"
 TREE = "16d7d812d1000c4071715aee2e932605b4d7d296"
+REVIEWED = ((HEAD, TREE),
+            ("db96470bc69b6f1120a0f63c9037e58792eb025b", "82988798d8d606e6798427787742e06657e3530a"))
 SOURCE = "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
 ELF_SOURCE = "20aee8ba64e8e0895204b0c206f05693101de5a61177f90fcd857877a39c7e64"
 CORE = "41ebd61dff2d86c168e1bf4c62ac5ff7ce10afa442d24840219fda36e7d9e767"
@@ -41,8 +43,25 @@ def check_checkout(root):
         return subprocess.check_output(["/usr/bin/git", "-C", str(root), *args],
             env=dict(_ENV, GIT_OPTIONAL_LOCKS="0"), timeout=20, stderr=subprocess.PIPE).decode().strip()
 
-    require(git("rev-parse", "HEAD", "HEAD^{tree}") == HEAD + "\n" + TREE
+    revision = tuple(git("rev-parse", "HEAD", "HEAD^{tree}").splitlines())
+    require(revision in REVIEWED
             and not git("status", "--porcelain"), "wrong bootstrap revision or modified source")
+    return revision
+
+
+def _bind_checkout(root, raw):
+    """Match a whole reviewed pair to both the actual checkout and installed manifest."""
+    revision = check_checkout(root)
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(pairs) == len(obj), "duplicate manifest key")
+        return obj
+
+    data = json.loads(raw, object_pairs_hook=unique)
+    require(type(data) is dict and data.get("checkout") == {
+        "head": revision[0], "tree": revision[1], "root": str(root), "status": ""
+    }, "manifest and reviewed checkout differ")
+    return revision
 
 
 def recheck_public_f0(data: bytes) -> dict:
@@ -96,9 +115,11 @@ def emit_public_f0(*, checkout, manifest, manifest_sha256, output=None) -> tuple
                 and not target.exists() and not target.is_symlink() and not target.is_relative_to(root)
                 and not target.is_relative_to(selection.parent), "fresh, external .o path required")
 
+    revision = _bind_checkout(root, before.raw)
+
     def recheck():
         _exclusive()
-        check_checkout(root)
+        require(check_checkout(root) == revision, "bootstrap revision changed")
         require(before == _read(selection, 1 << 20) and hashes == {p.name: digest(p.read_bytes()) for p in scripts},
                 "bootstrap selection changed")
 
@@ -117,7 +138,7 @@ def emit_public_f0(*, checkout, manifest, manifest_sha256, output=None) -> tuple
                 "wrong native observation")
         data = _read(Path(scratch) / "compiler.bin", 1 << 20).raw
     receipt = {"schema": "hepta.hia.bootstrap.f0.build.v1", "ok": True,
-               "head": HEAD, "tree": TREE, "source_sha256": SOURCE, "elf_source_sha256": ELF_SOURCE,
+               "head": revision[0], "tree": revision[1], "source_sha256": SOURCE, "elf_source_sha256": ELF_SOURCE,
                "driver_sha256": hashes, "producer": observation, "object": recheck_public_f0(data),
                "publication": None, "execution_authority": False, "release_qualified": False}
     recheck()
@@ -150,7 +171,7 @@ def emit_public_f0(*, checkout, manifest, manifest_sha256, output=None) -> tuple
 def add_public_f0_commands(actions):
     parser = actions.add_parser("emit-public-f0", allow_abbrev=False,
                                 help="Emit the pinned M3 bootstrap compiler object only")
-    parser.add_argument("--checkout", type=Path, required=True, help="Clean bootstrap checkout " + HEAD)
+    parser.add_argument("--checkout", type=Path, required=True, help="Clean bootstrap checkout at " + " or ".join(h for h, _ in REVIEWED))
     parser.add_argument("--manifest", type=Path, required=True, help="Installed M3 private JSON/Core manifest")
     parser.add_argument("--manifest-sha256", required=True, help="Explicit operator pin for that manifest")
     parser.add_argument("--output", "-o", type=Path, required=True, help="New local .o file")

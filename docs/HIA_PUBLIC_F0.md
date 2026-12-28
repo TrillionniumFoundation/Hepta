@@ -9,8 +9,13 @@ one installed console command, `hia`.
 
 ## Fixed input
 
-The producer checkout must be a clean copy of
-[93bea8c](https://github.com/TrillionniumFoundation/Hepta/tree/93bea8ccc50e7114404e6299920811e754cd39bd).
+The producer checkout must be a clean copy of either
+[93bea8c](https://github.com/TrillionniumFoundation/Hepta/tree/93bea8ccc50e7114404e6299920811e754cd39bd)
+or [db96470](https://github.com/TrillionniumFoundation/Hepta/tree/db96470bc69b6f1120a0f63c9037e58792eb025b).
+The installation must come from the same original checkout, including its
+absolute path, commit and tree as one tuple. An install from the other
+revision is rejected even if it produces identical code. The build receipt
+identifies the selected revision.
 Install the CLI containing this document separately. Keep the complete
 original M3 installation, its source checkout and all generation evidence at
 their original absolute paths. Select the outer
@@ -75,3 +80,14 @@ with a fresh M3 JSON/Core installation. Rejection tests are available via
 `python -B -m unittest tests.test_hia_public_f0`. This profile has no target
 execution, adoption, automatic release, Rust MCP integration or general
 compiler-correctness claim.
+
+### Two reviewed installations
+
+[The 93bea8c re-emission](../experiments/hia_worker_public_f0/cli/93bea8c.json)
+and [the db96470 re-emission](../experiments/hia_worker_public_f0/cli/db96470.json)
+used separate complete installations and the same reviewed operator code.
+Both results passed the standalone object recheck. The two 628,688-byte
+objects compared equal in full. The [crossed selection](../experiments/hia_worker_public_f0/cli/mismatch.json)
+used the genuine newer manifest and its correct digest with the older
+checkout. It failed before production and left no object. Eight unit
+tests also cover mixed commit/tree pairs and manifest identity changes.
