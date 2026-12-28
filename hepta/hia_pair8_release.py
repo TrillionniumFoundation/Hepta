@@ -7,7 +7,7 @@ or substitute for the load observations required by hia-checked-release-v1.
 """
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from copy import copy
 from hashlib import sha256
 import io
@@ -29,7 +29,7 @@ _REQUIRED = ("worker_state_root", "worker_artifact_root", "worker_review_request
              "worker_verification_key", "expected_core_receipt_sha256")
 
 
-def add_arguments(parser):
+def add_arguments(parser, *, native=False):
     from argparse import Action, ArgumentError
 
     class Once(Action):
@@ -45,6 +45,13 @@ def add_arguments(parser):
     group.add_argument("--worker-verification-key", action=Once, help="Original hia_verify request key")
     group.add_argument("--expected-core-receipt-sha256", action=Once, help="Digest of the issued Core verification receipt")
     group.add_argument("--core-state-root", action=Once, type=Path, help="Only when hia_verify used a separate Worker store")
+    if native:
+        group = parser.add_argument_group("Optional static native build for a Worker-reviewed package")
+        roots = group.add_mutually_exclusive_group()
+        roots.add_argument("--new-native-build-root", type=Path, action=Once, help="New private static build store")
+        roots.add_argument("--recheck-native-build-root", type=Path, action=Once, help="Existing static build store")
+        for name in ("linker", "build-receipt", "refinement-receipt"):
+            group.add_argument("--expected-"+name+"-sha256", action=Once)
 
 
 def selected(args):
@@ -180,8 +187,9 @@ def _match_behavior(check, proof, doc):
     return dict(verification_sha256=proof["verification_sha256"])
 
 
-def _core_snapshot(root, args, doc, installation):
-    from .hia_agent_service import HIAAgentService
+@contextmanager
+def _read_snapshot(root, service):
+    """Read original bytes only. Never bootstrap or repair a retained proof namespace."""
     database = root/"state.sqlite3"
 
     def namespace():
@@ -194,23 +202,29 @@ def _core_snapshot(root, args, doc, installation):
         return original
 
     identity = namespace()
+    with closing(sqlite3.connect(database.as_uri()+"?mode=ro", uri=True, timeout=2)) as db:
+        db.row_factory = sqlite3.Row
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1 << 20)
+        db.execute("PRAGMA query_only=ON")
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("BEGIN")
+        consumer = copy(service)
+        consumer.store = _ProofStore(root, db)
+        yield consumer, identity
+    _require(namespace() == identity, "original proof store changed")
+
+
+def _core_snapshot(root, args, doc, installation):
+    from .hia_agent_service import HIAAgentService
     # Generate the current profile identities in disposable state only. The
     # original proof consumer reads every retained reference from the live DB.
     with tempfile.TemporaryDirectory(prefix="hia-pair8-profiles-") as fresh, closing(
             HIAAgentService(fresh, artifact_roots=[args.worker_artifact_root])) as service:
         _require(service.identities == installation, "Worker implementation changed")
-        with closing(sqlite3.connect(database.as_uri()+"?mode=ro", uri=True, timeout=2)) as db:
-            db.row_factory = sqlite3.Row
-            db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1 << 20)
-            db.execute("PRAGMA query_only=ON")
-            db.execute("PRAGMA trusted_schema=OFF")
-            db.execute("BEGIN")
-            consumer = copy(service)
-            consumer.store = _ProofStore(root, db)
+        with _read_snapshot(root, service) as (consumer, identity):
             proof = _original_core(consumer, args.worker_verification_key, args.expected_core_receipt_sha256, doc)
             scope = _release_scope(consumer)
             observed = consumer.store.observed
-    _require(namespace() == identity, "original Core store changed")
     return dict(proof=proof, identity=identity, observed=observed, scope=scope)
 
 

@@ -215,6 +215,9 @@ def _value_observation(observation):
     return value
 
 class HIAAgentService:
+    def _current_installation(self):
+        return installation_manifest()
+
     def _hosted_scalar_proof(self):
         return self.hosted_scalar is not None and self.hosted_scalar.proof_profile is not None
 
@@ -381,7 +384,7 @@ class HIAAgentService:
         slot_ledger_image = selected_slot_ledger()
         self.catalog, self.catalog_sha256 = catalog()
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
-        self.identities = installation_manifest()
+        self.identities = self._current_installation()
         self.store = AgentStore(state_root)
         self._candidate_budget = None
         self._slot_ledger = None
@@ -1273,7 +1276,7 @@ class HIAAgentService:
             validate(arguments, self.tools[tool]["inputSchema"])
             if tool != "hia_describe" and arguments["catalog_sha256"] != self.catalog_sha256:
                 reject("E_HIA_CATALOG_STALE", "tool catalog digest differs from installed catalog")
-            if installation_manifest() != self.identities:
+            if self._current_installation() != self.identities:
                 reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during this service session")
             if "context" in arguments:
                 context = self._context(arguments["context"])
@@ -2324,7 +2327,7 @@ class HIAAgentService:
             validate(response, self.tools["hia_verify"]["outputSchema"], "replayed verification")
         except AgentRejected as exc:
             reject("E_HIA_PROOF_SCOPE", "cached proof lacks current scope; rerun verification with a fresh request key: " + str(exc), "verification")
-        if installation_manifest() != self.identities:
+        if self._current_installation() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during verification replay")
         result = response["result"]
         retained = self._verification(result["verification_receipt"], arguments["context"], arguments["candidate"])

@@ -10,6 +10,7 @@ from copy import deepcopy
 import platform
 
 from .hia_agent_store import digest, reject
+from .hia_pair8_native_proof import SERVICE as PAIR8_SERVICE, DOMAIN as PAIR8_DOMAIN, PROPERTY as PAIR8_PROPERTY
 from .hia_selfhost_shared_proof import (METHOD as SELFHOST_SHARED_METHOD,
     SERVICE_PROFILE as SELFHOST_SHARED_SERVICE_PROFILE, DOMAIN as SELFHOST_SHARED_DOMAIN,
     CHECKER as SELFHOST_SHARED_CHECKER, PROPERTY as SELFHOST_SHARED_PROPERTY)
@@ -400,6 +401,9 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
         _require(False, "unrecognized behavioral equivalence evidence")
     if claim == "lowering_refinement":
         if subject["kind"] == "native_artifact":
+            if evidence.get("service_profile") == PAIR8_SERVICE:
+                from .hia_pair8_native_proof import consume
+                return consume(status, subject, evidence)
             if evidence.get("method") == SCALAR_CALL_METHOD:
                 from .hia_scalar_call_proof import consume
                 return consume(status, subject, evidence)
@@ -511,7 +515,8 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     if method == "complete_native_rederivation":
         assumptions.append(_item("same_implementation_rederivation", "The retained Core/plan is rechecked and emitted with the same identified lowering, encoder and linkage implementation; matching bytes can preserve a common implementation defect."))
         obligations.append(_item("independent_encoding_semantics", "Reemission equality is not an independent decoder/ISA semantics check or a verified backend."))
-    if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD}:
+    pair8 = method == SAFE_CORE_METHOD and evidence.get("service_profile") == PAIR8_SERVICE
+    if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD} and not pair8:
         from .hia_safe_core import ASSUMPTIONS
         _require(domain == (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else SAFE_CORE_DOMAIN),
                  "independent machine proof domain differs")
@@ -542,6 +547,14 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
             _item("caller_ffi_loader_validity", "The model checks full RAX, saved state and stack accesses. Real caller stack liveness, FFI/loader behavior and actual loaded bytes require separate observations."),
             _item("resources_outside_machine_model", "The caller supplies a live 16 KiB stack. Real exhaustion, process resources, wall time, concurrency and side channels remain outside the model."),
         ])
+    if pair8:
+        from .hia_pair8_native_proof import validation_profile
+        from .hia_selfhost_leaf_proof import assumptions as pair_assumptions
+        _require(domain == PAIR8_DOMAIN and profile == {"id": "hia-pair8-validate-v1",
+                 "sha256": digest(validation_profile(installation))}, "different Pair8 proof profile")
+        assumptions.extend(_item("pair8_assumption_" + str(i), item) for i, item in enumerate(pair_assumptions()))
+        obligations = [item for item in obligations if item["id"] != "core_to_machine_refinement"]
+        obligations.append(_item("pair8_hardware_and_load", "The model does not prove the hardware, loader or actual loaded bytes."))
     if method == SELFHOST_LEAF_METHOD:
         from .hia_selfhost_leaf_proof import assumptions as leaf_assumptions
         _require(domain == SELFHOST_LEAF_DOMAIN, "selfhost scalar leaf proof domain differs")
@@ -578,7 +591,7 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     return {
         "schema": PROOF_SCHEMA, "claim": claim, "status": status, "domain": domain,
         "subject": deepcopy(subject),
-        "property": {"id": claim, "statement": _PROPERTIES[method]},
+        "property": {"id": claim, "statement": PAIR8_PROPERTY if pair8 else _PROPERTIES[method]},
         "profile": deepcopy(profile), "validator": deepcopy(profile),
         "assumptions": assumptions,
         "checker": {

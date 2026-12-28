@@ -74,3 +74,33 @@ The command consumes the retained `hia_verify` response through the ordinary ver
 A successful `worker_release_evidence` binds the ordinary Worker's original `checked_release` description and records `checked_release_available=false`. Core equivalence here covers the supplied pair. The evaluation baseline still needs binding to the actual run. The evidence lists the remaining obligations from the existing profile, including independent native build refinement, before and after load observations, adoption and future calls. Nothing in this selection executes the supplied image, promotes the package to a native build receipt, grants deployment authority or changes a slot. A separate process owner remains responsible for the original terminal and transport identity. These live-store checks do not establish origin against a hostile owner of the installation and stores.
 
 Run `python -B -m unittest tests.test_hia_pair8_release` for the two-store workflow and refusal controls.
+
+## Issue and recheck the native build proof
+
+Run this optional step on the same Linux x86-64 host before the original Worker context expires. Keep the original package and all Worker selections above. Use a private directory outside both Worker stores and the upload root. Supply a trusted GNU ld binary digest for the linker on the operator's PATH. Use a new absolute directory name for each issuance.
+
+```sh
+python -B -E -s -m hepta --bootstrap recheck-pair8-package "$NEW_PACKAGE" \
+  --expected-sha256 "$PACKAGE_SHA" "$@" --expected-linker-sha256 "$LINKER_SHA" \
+  --new-native-build-root "$NEW_BUILD_STATE"
+```
+
+Require a zero exit status. Retain the two SHA-256 fields `build_receipt_sha256` and `refinement_receipt_sha256` from the successful `native_build_refinement` result separately. A failed command can leave provisional private state. Never accept that state, reuse its directory for issuance or infer trusted pins from it.
+
+```sh
+python -B -E -s -m hepta --bootstrap recheck-pair8-package "$NEW_PACKAGE" \
+  --expected-sha256 "$PACKAGE_SHA" "$@" --expected-linker-sha256 "$LINKER_SHA" \
+  --recheck-native-build-root "$NEW_BUILD_STATE" \
+  --expected-build-receipt-sha256 "$BUILD_RECEIPT_SHA" \
+  --expected-refinement-receipt-sha256 "$REFINEMENT_RECEIPT_SHA"
+```
+
+The explicit service `hia.agent.pair8.checked-build.x86_64.v1` has a separate backend identity bound to the original Worker evidence, package, encoder implementation and linker. It accepts a single reviewed pair. The ordinary tool catalog stays unchanged. The operator invokes this private service locally. The original Worker remains a separate proof and package owner.
+
+Issuance freezes the release objective with a required, unused two-argument workload. It imports both original Core programs, obtains both Core claims and calls the existing `hia_emit` with canonical lowering and shared output. The bounded HIA encoder, hosted object writer and pinned GNU ld must reproduce both reviewed files byte for byte. The resulting ordinary `hepta.hia.agent.build.v1` receipt binds the actual object and image. A separate `hia_verify` checks the exact native subject through the independent supplied-ELF checker and retains five machine queries. The same claim consumer used by evaluation and adoption checks all three proofs against the supplied Core baseline.
+
+Before success, the operator reopens the entire private journal read-only, verifies the original receipts and rederives the native proofs. Explicit recheck repeats this step with the two external pins and requires all original Worker evidence. Recheck invokes no encoder or linker. Both contexts must remain live. The private build context has a 600-second wall budget. The linker binary is trusted during issuance. Retained state and its owner are part of the trust boundary.
+
+`worker_release_evidence` keeps its earlier scope. The additional `native_build_refinement` closes only the exact native refinement obligation for this build. An actual evaluation baseline, before and after loaded-byte observations, adoption and subsequent calls remain outstanding. Neither operation loads the image, grants execution authority, selects a checked execution owner or qualifies this package for deployment.
+
+Run `python -B -m unittest tests.test_hia_pair8_native_build` for real issuance, read-only proof replay and refusal controls.

@@ -114,7 +114,7 @@ def _encode(request):
     return bytes(dst.data)
 
 
-def build_pair8(program, *, timeout_seconds=15) -> Pair8Build:
+def build_pair8(program, *, timeout_seconds=15, expected_linker_sha256=None) -> Pair8Build:
     """Produce immutable object and shared bytes for subsequent independent proof."""
     _require(type(timeout_seconds) in (int, float) and 0 < timeout_seconds <= 60,
              "expected a finite build budget in (0,60] seconds")
@@ -133,6 +133,8 @@ def build_pair8(program, *, timeout_seconds=15) -> Pair8Build:
     _require(found is not None, "GNU ld is required")
     tool = Path(found).resolve(strict=True)
     digest = digest_executable(tool)
+    _require(expected_linker_sha256 is None or (type(expected_linker_sha256) is str
+             and expected_linker_sha256 == digest), "selected GNU ld differs before invocation")
 
     def run(*args):
         # Keep bounded capture's cleanup allowance inside our original deadline.

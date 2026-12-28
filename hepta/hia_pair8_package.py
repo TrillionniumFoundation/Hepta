@@ -175,7 +175,7 @@ def add_package_commands(actions):
     review.add_argument("--expected-sha256", required=True, help="Independently trusted package SHA-256")
     from .hia_pair8_release import add_arguments
     for parser in (pack, review):
-        add_arguments(parser)
+        add_arguments(parser, native=parser is review)
         parser.add_argument("--timeout-ms", type=int, default=15000, help="Final ELF proof budget (100..60000)")
 
 
@@ -231,11 +231,16 @@ def package_command(args):
             _require(_read(original.path, len(original.raw)) == original, "original input changed")
 
     if args.hia_action == "recheck-pair8-package":
+        from .hia_pair8_build import select_native_build, verify_build
+        native = select_native_build(args, require_worker)
         payload = capture(args.input, LIMIT)
         result = recheck_pair8_package(payload, expected_sha256=args.expected_sha256, timeout_ms=args.timeout_ms)
         if require_worker:
             result["worker_release_evidence"], check_evidence = guard(args, payload, result, capture)
         unchanged()
+        if native:
+            result["native_build_refinement"] = verify_build(args, payload, result["worker_release_evidence"])
+            unchanged()
         return result
     _require(args.hia_action == "package-pair8", "unknown package action")
     output = args.output.absolute()
