@@ -19,6 +19,8 @@ The cold measurements use the original 180 second wall limit.
 | [7d5a2e5](7d5a2e5.json) | 121.12 | [14 steps](../../docs/evidence/hia-native-7d5a2e5/m3.json) |
 | [630afeb](630afeb.json) | 112.09 | [14 steps](../../docs/evidence/hia-native-630afeb/m3.json) |
 | [0bb03a5](0bb03a5.json) | 75.86 | [14 steps](../../docs/evidence/hia-native-0bb03a5/m3.json) |
+| [eab6106](eab6106.json) | 142.28 | [14 steps](../../docs/evidence/hia-native-eab6106/m3.json) |
+| [9874cb6](9874cb6.json) | 71.44 | [14 steps](../../docs/evidence/hia-native-9874cb6/m3.json) |
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
@@ -31,6 +33,10 @@ The listed rerun used CPUs 0, 1, 2, 4, 5 and 7 with the original limits.
 On 630afeb one m3-modules attempt reached its 20 second limit and was
 reaped. Its receipt hash was 358e3af2f86a7953c48c77240aaabb50ad7619f3fc88dce591877652acec77eb.
 The successful run used the same six CPUs and unchanged time limits.
+On eab6106 two earlier JSON Worker owners reached the deadline. Both were reaped.
+The failed chain hashes were 06ac17a8c17476394633b447dcb07f30cf22536bcd005f107460b4960003f4af
+and e469b8a921c57b8d0d6cfdb655671d275d19df1d2ffa725c864b604f3df7b371.
+The third run used private temporary storage with the same deadlines.
 The 178.13 second cold pass leaves less than two seconds of margin.
 These runs reproduce the artifacts. Timing varied across runs.
 
