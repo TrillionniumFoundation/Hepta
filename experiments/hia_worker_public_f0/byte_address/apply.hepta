@@ -1,0 +1,96 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn f0(src:readbuf,dst:mutbuf,tmp:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,tmp:mutbuf)
+  minimum:usize = const() {"value":473040}
+  maximum:usize = const() {"value":473580}
+  total:usize = buffer.len(src)
+  enough:bool = compare.ge(total,minimum)
+  fits:bool = compare.le(total,maximum)
+  valid:bool = bool.and(enough,fits)
+  branch valid locate(src,dst,total) refuse()
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+block locate(doc:readbuf,buf:mutbuf,n:usize)
+  fixed:usize = const() {"value":472980}
+  value:usize = int.sub.wrap(n,fixed)
+  missing:usize = const() {"value":0}
+  kind0:u64 = const() {"value":0}
+  pos0:usize = call(doc,value,kind0) {"function":"f1"}
+  has0:bool = compare.ne(pos0,missing)
+  kind1:u64 = const() {"value":1}
+  pos1:usize = call(doc,value,kind1) {"function":"f1"}
+  has1:bool = compare.ne(pos1,missing)
+  kind2:u64 = const() {"value":2}
+  pos2:usize = call(doc,value,kind2) {"function":"f1"}
+  has2:bool = compare.ne(pos2,missing)
+  both:bool = bool.and(has0,has1)
+  complete:bool = bool.and(both,has2)
+  branch complete edit(doc,buf,pos0,pos1,pos2,value) refuse()
+block edit(raw:readbuf,out:mutbuf,base:usize,mem:usize,rule:usize,width:usize)
+  zero:usize = const() {"value":0}
+  before:usize = const() {"value":138881}
+  left:usize = const() {"value":1409}
+  gone:usize = const() {"value":1425}
+  right:usize = const() {"value":1157}
+  oldend:usize = const() {"value":139465}
+  after:usize = const() {"value":330885}
+  _ = buffer.copy_range(out,raw,zero,base,before)
+  _ = buffer.copy_range(out,raw,before,mem,left)
+  insert:usize = int.add.wrap(before,left)
+  _ = buffer.copy_range(out,raw,insert,rule,width)
+  resume:usize = int.add.wrap(insert,width)
+  origin:usize = int.add.wrap(mem,gone)
+  _ = buffer.copy_range(out,raw,resume,origin,right)
+  tail:usize = int.add.wrap(resume,right)
+  suffix:usize = int.add.wrap(base,oldend)
+  _ = buffer.copy_range(out,raw,tail,suffix,after)
+  size:usize = int.add.wrap(tail,after)
+  result:u32 = int.cast(size) {"mode":"wrap"}
+  ret(result)
+end
+fn f1(src:readbuf,width:usize,requested:u64) -> (usize) effects(read,write,trap) entry(start)
+block start(src:readbuf,width:usize,requested:u64)
+  first:usize = const() {"value":16}
+  jump loop(src,width,requested,first)
+block loop(data:readbuf,n:usize,key:u64,p:usize)
+  total:usize = buffer.len(data)
+  eight:usize = const() {"value":8}
+  enough:usize = int.add.wrap(p,eight)
+  space:bool = compare.le(enough,total)
+  branch space inspect(data,n,key,p) stop()
+block stop()
+  absent:usize = const() {"value":0}
+  ret(absent)
+block inspect(doc:readbuf,len:usize,kind:u64,at:usize)
+  tag:u64 = buffer.load.u64.le(doc,at)
+  mark0:u64 = const() {"value":3345456959416527208}
+  code0:u64 = const() {"value":0}
+  match0:bool = compare.eq(mark0,tag)
+  size0:usize = const() {"value":470350}
+  mark1:u64 = const() {"value":8009704930298326630}
+  code1:u64 = const() {"value":1}
+  match1:bool = compare.eq(mark1,tag)
+  size1:usize = const() {"value":2582}
+  mark2:u64 = const() {"value":3762323431495835680}
+  code2:u64 = const() {"value":2}
+  match2:bool = compare.eq(mark2,tag)
+  either:bool = bool.or(match0,match1)
+  known:bool = bool.or(either,match2)
+  candidate:u64 = select(match0,code0,code1)
+  role:u64 = select(match2,code2,candidate)
+  fixed:usize = select(match0,size0,size1)
+  amount:usize = select(match2,len,fixed)
+  endpos:usize = int.add.wrap(at,amount)
+  room:usize = buffer.len(doc)
+  valid:bool = compare.le(endpos,room)
+  approved:bool = bool.and(known,valid)
+  branch approved check(doc,len,kind,at,role,endpos) stop()
+block check(raw:readbuf,extent:usize,wanted:u64,index:usize,member:u64,tail:usize)
+  found:bool = compare.eq(wanted,member)
+  gap:usize = const() {"value":16}
+  next:usize = int.add.wrap(tail,gap)
+  branch found done(index) loop(raw,extent,wanted,next)
+block done(result:usize)
+  ret(result)
+end
