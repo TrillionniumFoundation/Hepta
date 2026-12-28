@@ -17,7 +17,7 @@ OBS_SHA = "a699ce483354d7fea56411c695cfb5572104076a51fd5cf6e385adcc0389b02b"
 PINS = {
     "backend_sha256": "8308a2fe5cc0641e8504f6fd0cd18ba4e0d89bef3e6a409cd9fc026cc06b2fcc",
     "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
-    "worker_sha256": "faf3af5a26d60784362c08640606f24e68704ee39e54b81fbcb3a093f5a3f4f3",
+    "worker_sha256": "f02acaf23404ca69116cec3a1570d7162e6b870d6ac356be5733d80aa31d23d8",
 }
 
 

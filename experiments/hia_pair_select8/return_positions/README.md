@@ -104,3 +104,34 @@ python3 -I -B experiments/hia_pair_select8/return_positions/worker.py
 These are separate executions of the Worker protocol. The earlier connected
 MCP observations and their original installation identity remain historical.
 The test grants no deployment authority or machine-refinement proof.
+
+## Coverage correction at 8476a26
+
+The original finite enumeration used the native single-result ABI to select
+its inputs. In v8 and v9 a module can expose both an unchanged single-result
+entry and a second entry that returns two swapped words. Counting only 256
+inputs of the first entry produced and accepted an incorrect whole-program
+proof. This affected the earlier installation. Reverify old finite results
+with the corrected checker before relying on them.
+
+The [fix](https://github.com/TrillionniumFoundation/Hepta/commit/8476a26e6890ff57d5525af0154adc89d94c57b6)
+uses the Core export inventory, supports unit arguments, and requires a
+per-entry count at consumption. The two-u8-input entry exceeds the finite
+limit, so the complete pair goes to structural checking. The returned
+permutation is refuted by an actual public input replayed in both VMs.
+Abstract call results and unreachable loop states that cannot be confirmed
+yield unknown. The proof consumer reconstructs observation order and names
+from both programs and checks the complete report and query digests.
+
+The [previous driver](https://github.com/TrillionniumFoundation/Hepta/blob/41176ad44c34bbbf8e59f9c8d19e46176e97d13e/experiments/hia_pair_select8/return_positions/worker.py)
+goes with worker.json. The current driver pins the corrected Worker
+and produced [worker-coverage.json](worker-coverage.json) twice with the
+same 27 requests and outcomes. The earlier 8-case comparison used only a
+single u32 output and the solver path. Its measured result remains unchanged.
+These runs used the direct Worker protocol on Linux, independently of the
+Rust SSH transport. For tests run the following in a matching checkout.
+
+```sh
+python3 -B -m unittest tests.test_hia_optimization_scalar_agent
+python3 -I -B experiments/hia_pair_select8/return_positions/worker.py
+```

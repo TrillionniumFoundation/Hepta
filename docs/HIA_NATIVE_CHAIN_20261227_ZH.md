@@ -40,7 +40,7 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 | 自身对象 | [静态对照](../experiments/hia_worker_chain_replay/OBJECT_ZH.md)核实对象内连续 628,030 字节与 B3 对应代码一致。 | 对象没有导出公共 f0。不能用相同字节代替对该对象的实际加载、执行与下一代重建。 |
 | HIA 原生小链路 | [五组件](../experiments/hia_pair_select8/NATIVE_FRONT.md)处理 12 个程序的 36 份输入。x86-64 原生前端、选择器、编码和对象写出接通。受限静态程序有 192 个执行案例。 | 固定算子和文件布局之外仍需通用指令选择、调用、资源、诊断、各平台文件与装载支持。宿主仍承担监督、参考验证和部分封装。 |
 
-**一处已确认的证据错误**　历史静态报告在请求 0000 处复用了循环变量，将最后一个无效链接帧的摘要记成前端 JSON 摘要。原报告保留。[修正](https://github.com/TrillionniumFoundation/Hepta/commit/58384b796770f416a4a1396b670d8f02a10c47bb)要求 12 条源、前端输出、Core、机器码的联合清单完全一致。[独立复验](../experiments/hia_pair_select8/vm-frontend-inventory.json)用 Core VM 重建 12 条前端输出及错误帧，在第二台 Linux 主机两次重建并实际运行全部 192 个固定镜像，结果逐项一致。修正后的 B3 控制驱动仍待原始冷证据下重跑。
+**一处已确认的证据错误**　历史静态报告在请求 0000 处复用了循环变量，将最后一个无效链接帧的摘要记成前端 JSON 摘要。原报告保留。[修正](https://github.com/TrillionniumFoundation/Hepta/commit/58384b796770f416a4a1396b670d8f02a10c47bb)要求 12 条源、前端输出、Core、机器码的联合清单完全一致。[独立复验](../experiments/hia_pair_select8/vm-frontend-inventory.json)用 Core VM 重建 12 条前端输出及错误帧，在第二台 Linux 主机两次重建并实际运行全部 192 个固定镜像，结果逐项一致。[新 B3 与 M3 重放](../experiments/hia_pair_select8/generation_replay/README.md)在 41176ad 的新冷构建下通过。12 条前端绑定全部吻合，192 个静态镜像未变化。安装版 M3 编译并消费了九个组件，每轮执行 192 个 Linux x86 程序和 192 个 ARM64 仿真程序。
 
 ## 3. Agent 从哪里进入
 
@@ -65,6 +65,8 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 - [有界程序形状的独立检查](../experiments/hia_pair_select8/order_classes/README.md)先限制为完整匹配的纯 u32 模板，再按小于、等于、大于划分所有输入。14 个程序共有 50 组等价有序对与 146 组可重放反例。覆盖前述直接返回对，但没有扩张在线授权。
 
 仍需逐项处理并发、未建模的外部调用、数据依赖时序、设备副作用、资源上限、加载器与硬件。原生机器码也要复核。只验证源程序无法排除降低、重定位或装载出错。任何未证明的强制属性都应阻止相应级别的发布。
+
+**有限域证明更正**　旧实现从单返回值原生接口选择入口，可能遗漏 Core 允许的多返回值函数。实测 v8/v9 对两个公开函数只枚举其中一个就错误发证，消费端也接受了旧回执。请用[修复版 8476a26](https://github.com/TrillionniumFoundation/Hepta/commit/8476a26e6890ff57d5525af0154adc89d94c57b6)重新验证涉及多个入口或 unit 参数的旧有限域证明。修复版从 Core 读取全部入口，逐项核数。结构验算中的抽象调用结果或不可达循环状态不能单独构成真实反例，v8/v9 纯标量需要 VM 复现才能报告 refuted。新版本已通过[独立冷构建](../experiments/hia_pair_select8/generation_replay/cold-fixed.json)与[隔离 Worker 重放](../experiments/hia_pair_select8/return_positions/worker-coverage.json)。
 
 ## 5. 全局优化与真实性能
 
@@ -92,7 +94,7 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 | 交付路径 | 本轮证据 | 尚待验收 |
 | --- | --- | --- |
 | Linux x86-64 | 在线服务发射、真实 VM 与原生执行、独立静态链、第二台主机重放。 | 通用程序的完整自举和独立精化。 |
-| Linux AArch64 | [HIA 静态写出器](../experiments/hia_pair_select8/arm64/LINUX256.md)在 Core VM 运行，生成 192 个不同的 256 字节 ET_EXEC，Clang 交叉核对指令，QEMU 连续两次重放。每次 96 个预期匹配、96 个预期不匹配。 | 用合格 B3 构建写出器、同版本 ARM 真机执行及通用链接。 |
+| Linux AArch64 | [HIA 静态写出器](../experiments/hia_pair_select8/arm64/LINUX256.md)在 Core VM 运行，生成 192 个不同的 256 字节 ET_EXEC，Clang 交叉核对指令，QEMU 连续两次重放。每次 96 个预期匹配、96 个预期不匹配。 | 同版本 Linux ARM 真机执行及通用链接。 |
 | macOS ARM64 | [Apple 真机](../experiments/hia_pair_select8/arm64/APPLE_HARDWARE.md)用系统链接器重链 12 份已固定对象。两轮各执行 789,504 次调用，原始报告一致。 | 更多处理器、系统版本、调用与资源 ABI、通用编译器和分发验收。 |
 | Android、iOS、macOS ARM64 交叉构建 | [对象与镜像](../experiments/hia_pair_select8/arm64/README.md)共 36 份对象、36 份链接镜像，18,432 次模拟器结果检查。 | 系统 SDK、JNI 或系统接口、签名、应用装载、生命周期、断网重启、撤回与升级。 |
 | Windows 与其他架构 | 原审计有历史分支索引。 | 独立的同版本 ABI、目标格式、装载、执行与回归。 |
@@ -105,7 +107,7 @@ HIA 定义值、类型、基本块、效果、借用和陷阱。指令可以降�
 
 | 顺序 | 要做的工作 | 通过条件 |
 | --- | --- | --- |
-| P0 | 在固定冷证据下重跑修正后的 B3 链，重建 M3 五组件并实际消费输出。 | 新报告独立保留，12 条输入绑定正确，所有程序逐项执行、交叉校验，含中断与恢复。 |
+| P0 | 用修复后的 Worker 复验安装版 M3、原生 Core 与 JSON 组合及编译器对象执行。 | 新报告独立保留，12 条输入绑定正确，所有程序逐项执行、交叉校验，含中断与恢复。 |
 | P0 | 对齐 MCP 暴露目录、文本格式、上下文和槽位查询。将已通过隔离 Worker 的按位置返回值证明接到 Rust Provider 并重验。 | 同一版本的正式 Provider 与 Worker 互验。已知等价、错值、错类型、陷阱和跨上下文回执分别得到预期结论。 |
 | P1 | 将专用编码器扩到受验证的通用调用、资源和控制流，保持 Agent 选择可复核。 | 实际发射字节独立验证，明确未知项，冷重建和重放均通过。 |
 | P1 | 扩充 Rust/C++ 对照。 | 同语义、同安全与 ABI 约束，加入循环、访存、解析、向量、调用及端到端负载，报告延迟、吞吐、能耗、代码大小和搜索成本。 |
