@@ -6,6 +6,41 @@ The seven product files in `products.sha256` produce
 files. Check the paths from the repository root. If integrating with
 another source tree, regenerate the support contract and rerun admission.
 
+## Rebuild all runtime images and manifests from one compiler
+
+On [79a31d3](https://github.com/TrillionniumFoundation/Hepta/commit/79a31d33a707f6cdcec0c2e221a7cfc7eee77aea),
+the [seed replay](from_seed.sh) regenerated the executable compiler and
+its flat image. The successor compiled the HIA digest and candidate
+commands, then the 54 pinned sources. The two HIA commands produced
+all runtime manifests. A second replay took the first regenerated compiler
+as its seed. All 54 pairs of images and manifests matched byte for byte,
+including the revised machine encoder. Their images total 11,143,195 bytes.
+
+The [second trace](seed_result.json) counted 279 HIA launches. No Python,
+external compiler, linker or network connection appeared in that build.
+Bash and system utilities still handled files, deadlines, comparison and
+the independent digest checks. The script requires the reviewed initial
+compiler. This scope excludes cold admission, selection, promotion and
+server deployment. Retain the ordinary gate for those checks.
+
+Use absolute paths to a reviewed seed and two unused output directories
+under a private executable filesystem on Linux x86-64.
+
+```bash
+exp=experiments/hia_native_candidates
+bash "$exp/from_seed.sh" "$PWD" "$SEED" "$FIRST" > "$LOG_A"
+bash "$exp/from_seed.sh" "$PWD" "$FIRST/compiler" "$SECOND" > "$LOG_B"
+cmp "$LOG_A" "$LOG_B"
+python3 -IB "$exp/check_seed.py" "$FIRST" --compare-roles "$SECOND/roles"
+```
+
+The [offline verifier](check_seed.py) cross-checks the complete role set,
+original source files, all manifest fields, inventory digest and the
+independent references. Changing one byte of the second encoder manifest
+failed comparison. Each build also refused 54 overlong manifest requests
+and two malformed requests with no output. For a separate v3 builder
+run, substitute its `selected` directory for `$SECOND/roles`.
+
 ## Current BSWAP build
 
 The original table stays frozen. Only the machine-encoding role changed.
