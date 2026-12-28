@@ -100,7 +100,7 @@ def profile(root, name, identity):
     require(report['status'] == 'PASS' and not report['cleanup_errors'], 'profile did not close')
     actual, receipts, stats, fingerprints = {}, Counter(), Counter(), []
     private = root / (base.name + '.private')
-    for job in sorted(private.glob('*owner*/jobs/*')):
+    for job in sorted(private.glob('*owner-state/jobs/*')):
         entry, parts, key, outcome = check_record(job)
         job_id = entry['job_id']
         require(job_id not in actual, 'duplicate owner')
@@ -114,11 +114,20 @@ def profile(root, name, identity):
             stats[outcome] += 1
             receipts[key] += 1
     require(actual and stats['expected_wrong_pin'] == int(not module), 'expected control missing')
-    extra = {}
+    # Several ARM64 controller names also contain "owner". Their JSON journals
+    # describe the same jobs, separately from the Worker's terminal directories.
+    mirrored = set()
+    for path in private.glob('*controller-state/jobs/*.json'):
+        require(not path.is_symlink(), 'controller receipt')
+        owner = json.loads(path.read_bytes())
+        require(owner['id'] in actual and path.stem == owner['id'], 'unbound controller receipt')
+        mirrored.add(owner['id'])
+    require(mirrored == set(actual), 'missing controller records')
+    extra = dict(controller_records=len(mirrored))
     if module:
         expected = {r['job_id']: r for group in ('original_controller_terminal_jobs', 'final_owned_jobs')
                     for r in report[group]}
-        extra = check_module(report, expected, actual, receipts)
+        extra.update(check_module(report, expected, actual, receipts))
         require(identity['original_jobs'] + identity['fresh_jobs'] == len(actual), 'module count')
     return dict(report_sha256=digest(raw), terminal_jobs=len(actual), outcomes=dict(stats),
                 retained_files_sha256=digest(wire(sorted(fingerprints))), **extra)
