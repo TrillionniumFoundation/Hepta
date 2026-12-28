@@ -113,9 +113,61 @@ def pack_components(directory,label,images):
     return image,receipt,inspection,digest(wire)
 
 
-def build(output,compiler,cold_report,*,output_format="flat"):
+def inspect_delivery(output_format, delivered, bundle):
+    if output_format=="elf-object":
+        from tools.qualify_hia_selfhost import inspect_selfhost_object
+        info=inspect_selfhost_object(delivered)
+        text=delivered[info["text_offset"]:info["text_offset"]+info["text_bytes"]]
+        if text!=bundle:
+            raise ValueError("keyword object text differs from admitted bundle")
+    elif output_format=="elf-executable":
+        from tools.qualify_hia_selfhost_cli import inspect_executable
+        from tools.hia_selfhost_keyword_delivery import executable_template
+        info=inspect_executable(delivered)
+        prefix,holes=executable_template()
+        expected=bytearray(prefix)
+        total=len(prefix)+len(bundle)
+        struct.pack_into("<Q",expected,96,total)
+        struct.pack_into("<Q",expected,104,total)
+        struct.pack_into("<i",expected,holes["bundle"],len(prefix)-holes["bundle"]-4)
+        if delivered!=bytes(expected)+bundle:
+            raise ValueError("keyword executable differs from exact pinned composition")
+    else:
+        raise ValueError("unknown explicit keyword delivery profile")
+    return info
+
+
+def build(output,compiler,cold_report,*,output_format="flat",
+          source_builder_manifest=None,source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     sources,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)
     component_sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+
+    def record(images,receipts,bundle,bundle_receipt,inspection,frame_sha,delivery):
+        return {
+            "schema":SCHEMA,"status":"NATIVE_KEYWORD_BUNDLE_BUILT","profile":"selfhost-keyword-modules-v1-linux-x86_64","predecessor_profile":PROFILE,
+            "source_manifest":sources,"cold_report_sha256":digest(cold_bytes),
+            "bootstrap_compiler_sha256":digest(compiler_bytes),
+            "components":{key:{"source_path":SOURCE_PATHS[key],"source_sha256":digest(component_sources[key]),
+                               "image_path":images[key][0],"image_sha256":digest(images[key][1]),
+                               "image_bytes":len(images[key][1]),
+                               "native_compile_receipt":receipts[key]} for key in images},
+            "bundle_path":bundle[0],"bundle_sha256":digest(bundle[1]),
+            "bundle_bytes":len(bundle[1]),"bundle_inspection":inspection,"delivery":delivery,
+            "native_packer_receipt":bundle_receipt,"frame_sha256":frame_sha,
+            "table":{"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
+                     "expected_sha256":digest(table_bytes())},
+            "initialization_precondition":{"table_content_authority":"exact source/image-pinned initializer on private workspace","semantic_entry_validates":"header, bounds, length and token ranges; not complete record contents","caller_supplied_tables_admitted":False,"bare_semantic_is_complete_compiler":False,"no_external_or_interstage_table_writes":True},
+            "whole_product_selfhost":False,"production_activated":False,
+            "successor_qualification_complete":False,
+        }
+
+    if source_builder_manifest is not None:
+        from tools.hia_keyword_native_build import KeywordBuild
+        native = KeywordBuild(output_format, source_builder_manifest, source_builder_manifest_sha256,
+                              compiler_bytes, cold_bytes, sources)
+        return native.build(output, compiler, cold_report, component_sources, record)
     output.mkdir(mode=0o700)
     images,receipts=compile_components(output,"B1",compiler,component_sources)
     bundle,bundle_receipt,inspection,frame_sha=pack_components(output,"B1",images)
@@ -128,24 +180,8 @@ def build(output,compiler,cold_report,*,output_format="flat"):
         suffix=".o" if output_format=="elf-object" else ".elf"
         delivered,delivered_receipt=compile_stage(output,"hia-keyword-compile",images["packer"],wire,
                                                 output_extension=suffix)
-        if output_format=="elf-object":
-            from tools.qualify_hia_selfhost import inspect_selfhost_object
-            info=inspect_selfhost_object(delivered.read_bytes())
-            text=delivered.read_bytes()[info["text_offset"]:info["text_offset"]+info["text_bytes"]]
-            if text!=bundle.read_bytes():
-                raise ValueError("keyword object text differs from admitted bundle")
-        else:
-            from tools.qualify_hia_selfhost_cli import inspect_executable
-            from tools.hia_selfhost_keyword_delivery import executable_template
-            info=inspect_executable(delivered.read_bytes())
-            prefix,holes=executable_template()
-            expected=bytearray(prefix)
-            total=len(prefix)+bundle.stat().st_size
-            struct.pack_into("<Q",expected,96,total)
-            struct.pack_into("<Q",expected,104,total)
-            struct.pack_into("<i",expected,holes["bundle"],len(prefix)-holes["bundle"]-4)
-            if delivered.read_bytes()!=bytes(expected)+bundle.read_bytes():
-                raise ValueError("keyword executable differs from exact pinned composition")
+        info=inspect_delivery(output_format,delivered.read_bytes(),bundle.read_bytes())
+        if output_format=="elf-executable":
             delivered.chmod(0o700)
         delivery={"output_format":output_format,"path":delivered.name,
                   "sha256":digest(delivered.read_bytes()),"inspection":info,
@@ -154,25 +190,10 @@ def build(output,compiler,cold_report,*,output_format="flat"):
             or cold_report.read_bytes()!=cold_bytes
             or any((ROOT/SOURCE_PATHS[k]).read_bytes()!=v for k,v in component_sources.items())):
         raise ValueError("keyword bundle source custody changed")
-    record={
-        "schema":SCHEMA,"status":"NATIVE_KEYWORD_BUNDLE_BUILT","profile":"selfhost-keyword-modules-v1-linux-x86_64","predecessor_profile":PROFILE,
-        "source_manifest":sources,"cold_report_sha256":digest(cold_bytes),
-        "bootstrap_compiler_sha256":digest(compiler_bytes),
-        "components":{key:{"source_path":SOURCE_PATHS[key],"source_sha256":digest(component_sources[key]),
-                           "image_path":images[key].name,"image_sha256":digest(images[key].read_bytes()),
-                           "image_bytes":images[key].stat().st_size,
-                           "native_compile_receipt":receipts[key]} for key in images},
-        "bundle_path":bundle.name,"bundle_sha256":digest(bundle.read_bytes()),
-        "bundle_bytes":bundle.stat().st_size,"bundle_inspection":inspection,"delivery":delivery,
-        "native_packer_receipt":bundle_receipt,"frame_sha256":frame_sha,
-        "table":{"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
-                 "expected_sha256":digest(table_bytes())},
-        "initialization_precondition":{"table_content_authority":"exact source/image-pinned initializer on private workspace","semantic_entry_validates":"header, bounds, length and token ranges; not complete record contents","caller_supplied_tables_admitted":False,"bare_semantic_is_complete_compiler":False,"no_external_or_interstage_table_writes":True},
-        "whole_product_selfhost":False,"production_activated":False,
-        "successor_qualification_complete":False,
-    }
+    raw = {key:(path.name,path.read_bytes()) for key,path in images.items()}
+    report = record(raw,receipts,(bundle.name,bundle.read_bytes()),bundle_receipt,inspection,frame_sha,delivery)
     manifest=output/"build.json"
-    manifest.write_text(json.dumps(record,sort_keys=True,indent=2)+"\n")
+    manifest.write_text(json.dumps(report,sort_keys=True,indent=2)+"\n")
     return manifest
 
 
@@ -181,8 +202,14 @@ def main():
     for name in ("output","compiler","cold-report"):
         p.add_argument("--"+name,type=Path,required=True)
     p.add_argument("--output-format",choices=("flat","elf-object","elf-executable"),default="flat")
+    p.add_argument('--source-builder-manifest',type=Path)
+    p.add_argument('--source-builder-manifest-sha256')
     a=p.parse_args()
-    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve(),output_format=a.output_format))
+    if (a.source_builder_manifest is None) != (a.source_builder_manifest_sha256 is None):
+        p.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve(),output_format=a.output_format,
+                source_builder_manifest=a.source_builder_manifest,
+                source_builder_manifest_sha256=a.source_builder_manifest_sha256))
 
 
 if __name__=="__main__":
