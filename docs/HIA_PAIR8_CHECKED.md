@@ -57,6 +57,52 @@ grant execution rights. In particular, only the Worker owns its own candidates
 and issuer records. The Agent chooses this local build separately after
 reading the two Core artifacts. Existing MCP capabilities stay unchanged.
 
+## Package and recheck supplied artifacts
+
+The hosted operator entry accepts two explicit commands. The same commands
+are available through `python -B -m tools.hia_core_reference` without the
+`--bootstrap` prefix. Use the verification extra with Z3 4.15.4 on Linux
+x86-64. With the files from the build example above, run the following.
+
+```sh
+hia --bootstrap package-pair8 "$work/before.hepta" --candidate "$after" \
+  --route agent-assembly --object-from "$work/build.json" \
+  --image "$work/minimum.so" -o "$work/minimum.package.json"
+```
+
+The returned `package_sha256` covers the complete new file. Deliver that digest
+through a trusted channel. A reviewer with the same checker sources and solver
+can verify the file independently. Set `PIN` to the trusted lowercase digest.
+
+```sh
+hia --bootstrap recheck-pair8-package "$work/minimum.package.json" \
+  --expected-sha256 "$PIN"
+```
+
+For two Worker-issued Core snapshots select `--route standalone-hia`. For a
+raw ET_REL select `--object` in place of `--object-from`. The latter reads
+only the object hex from JSON. Neither command uses an old verification verdict,
+invokes the encoder or linker, or loads either ELF. Both support the existing
+`--timeout-ms` machine-proof budget. A native CLI manifest keeps priority.
+The ordinary Agent actions and Worker contract are unchanged.
+
+The separate `u32-pair-select8.supplied-package.v1` profile accepts all six
+comparison conditions, both selection directions and valid user export names
+under the existing Pair8 rules. It uses the default unconditional Core policy.
+The package stores canonical primitive Core, the exact object and image bytes,
+checker and solver identities, proof queries, assumptions and unresolved
+obligations. Review checks the external digest, re-admits the four subjects,
+regenerates and solves every obligation, and compares the entire reconstructed
+package byte for byte. Supplied query text is never submitted to the solver.
+
+Use bounded, singly linked ordinary input files owned by the caller or root,
+without group or other write access. Avoid symbolic links and parent traversal.
+The Core inputs and package are bounded to 1 MiB each, the object and image to
+64 KiB each, and the optional build report to 8 MiB. The output must be new in
+an existing directory. Subsequent edits require fresh review. Successful review
+grants no execution authority or deployment approval and makes no assertion
+about who issued the snapshots.
+
 ## Eligibility and proof
 
 The candidate must be a single primitive v9 function with two u32 arguments,
@@ -87,7 +133,7 @@ no right to load, execute or adopt code.
 ## Reproduction
 
 ```sh
-python -B tools/run_hia_unittest_gate.py tests.test_hia_pair8_encoder tests.test_hia_pair8_x64 tests.test_hia_pair8_checked
+python -B tools/run_hia_unittest_gate.py tests.test_hia_pair8_encoder tests.test_hia_pair8_x64 tests.test_hia_pair8_checked tests.test_hia_pair8_package
 python -I -B tools/qualify_hia_pair8_matrix.py --output /tmp/new-pair8-matrix.json
 ```
 

@@ -264,7 +264,7 @@ def hia_main(argv=None):
     # ordinary Agent actions retain their original dispatch and schemas.
     supplied = sys.argv[1:] if argv is None else argv
     if isinstance(supplied, (list, tuple)) and supplied and supplied[0] == "--bootstrap":
-        from .hia_public_f0 import main as bootstrap
+        from .hia_bootstrap import main as bootstrap
         return bootstrap(supplied[1:])
     return _reference_hia_main(argv)
 
