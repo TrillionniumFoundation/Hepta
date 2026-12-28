@@ -20,7 +20,11 @@ v9 admission, Android application lifecycle and full service deployment open.
 
 The [direct x86 SIMD comparison](../benchmarks/hia_source_scan_x86_simd/README.md)
 adds explicit AVX2 and SSE2 controls on the same two scans. It measures
-a fixed verified Core and does not change default code selection.
+a fixed verified Core. The [optional scan backend](../experiments/hia_scan_release/README.md)
+accepts one to sixteen verified read-only v9 scan functions. An explicit
+ISA selection enables direct emission, byte inspection, private installation
+and independent relinking. The ordinary compiler still uses its original
+selection rules. The MCP scalar proof domain remains unchanged.
 
 ## Native qualification at f94386a
 
