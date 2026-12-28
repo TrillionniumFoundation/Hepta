@@ -50,3 +50,24 @@ python3 -I -B experiments/hia_agent_rebuild/compare_mcp_roles.py \
 For f94386a this exits 1 with status PARTIAL. The four original refusals
 are compared with modular builds of the same sources. A receipt from this
 comparison cannot substitute for a complete build, wrap or package receipt.
+
+## Re-admission and optional local service replay
+
+Run the new drivers outside the clean f94386a checkout. Retain the
+original build directory and compiler inputs. The second driver checks
+the observed admission digest and the exact private controller. This
+fixture uses those original identities throughout. It copies the service
+into an unused private output directory. It exercises only stdio discovery
+and the three local read-only methods, without a Worker. Linux x86-64
+with strace is required. The archive excludes configuration, trace files,
+executable bytes and private storage paths.
+
+```sh
+python3 -IB experiments/hia_mcp_native_rebuild/readmit.py \
+  --root "$COMPILER" --build "$DEST" --output "$READMISSION" \
+  --build-sha256 246eae2aa72243324dbae7c055f5c849edfea37f9cc876230484dc7362f002ae
+python3 -IB experiments/hia_mcp_native_rebuild/discovery.py \
+  --root "$COMPILER" --build "$DEST" --admission "$READMISSION/reconciled.json" \
+  --admission-sha256 bc4ce2574a3ffd38cf70c7e7082f54b9a0e10ee50cd68443c7e3ebf2546f2d45 \
+  --controller "$CONTROLLER" --output "$FRESH"
+```

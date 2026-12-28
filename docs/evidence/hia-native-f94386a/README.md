@@ -105,3 +105,36 @@ are bound to the first chain. They use a separate private loopback daemon.
 The five module profiles account for 585 MCP calls and 512 terminal jobs.
 The complete object matches all six local runs. The separate scalar profile
 covers actual execution. The module profiles refuse invocation by design.
+
+## Complete native service assembly and private startup
+
+The later [full build](package.json) used the same digest for each of
+the 62 sources throughout. It rebuilt 64 roles through the modular and
+classic paths, including the four inputs refused by the original flat
+comparison. The source owners completed 620 native calls. The bridges
+completed 1,550. The packers completed 4 bridge, 27 audit and 4 service
+calls. A separate readmission repeated the original checks against the
+retained files. The counts refer to one build. The readmission preserved
+the initial assembly-only flags.
+
+A [subsequent startup observation](discovery.json) ran the resulting
+10,656,506-byte service from a fresh private directory against a verified
+19-file controller. Missing arguments and incorrect configuration and
+controller digests all exited 65 without a child or response. Each normal
+process launched its embedded request audit over a file descriptor. An
+initial trial expected one process and stopped at this second process.
+The final trace requires exactly the service and its native audit launch
+for each success, with zero connection attempts. This boundary excludes
+SSH and Worker jobs.
+
+The service negotiated MCP 2025-06-18 and returned all twelve HIA tool
+declarations, including every field in the controller catalog, as well
+as three local tools. Discovery returned 158,854 identical bytes on two
+launches. Two further launches read the empty history, archive and usage
+counters. Both returned the same 160,292 bytes. This verifies empty-store
+startup and local reads. It leaves nonempty recovery and job delivery
+separate. No active installation was changed.
+
+Run `python3 -IB docs/evidence/hia-native-f94386a/check_package.py`
+to check the archived data. The [replay procedure](../../../experiments/hia_mcp_native_rebuild/README.md)
+describes the required private inputs.

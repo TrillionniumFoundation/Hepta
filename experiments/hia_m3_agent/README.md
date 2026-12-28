@@ -1,10 +1,10 @@
 # From a private M3 installation to a rebuilt Agent
 
-Two clean Linux x86-64 runs used the retained installations at
-[0833b58](0833b58.json) and [c462f37](c462f37.json). Both rebuilt the
-same compiler, Agent, release installer, selector and packages. Their
-chain and manifest digests differ. Neither run took a prebuilt Agent
-as input.
+Three clean Linux x86-64 runs used the retained installations at
+[0833b58](0833b58.json), [c462f37](c462f37.json) and
+[c415ccc](c415ccc.json). All rebuilt the same compiler, Agent,
+release installer, selector and packages. Their chain and manifest
+digests differ. All started without a prebuilt Agent.
 
 The observer reopens the original installation with
 `ModuleV9GenerationSelection` and verifies all 14 receipt digests.

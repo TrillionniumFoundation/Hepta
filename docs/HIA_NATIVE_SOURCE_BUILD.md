@@ -142,3 +142,38 @@ published kit back to identical ELF bytes. This is a positive product-integrity
 control. It does not claim an observed sourcekit substitution counterexample.
 The private publisher retains its original three positional arguments; the
 sourcekit is an optional keyword for existing executable-only test callers.
+
+## Optional bootstrap with a standalone HIA compiler
+
+Supply both `--native-compiler /absolute/path/to/compiler` and
+`--native-compiler-sha256 763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60`
+to `tools/build_hia_source_build.py` alongside the mandatory cold report and
+flat compiler. This selection admits only the reviewed Linux x86-64
+executable compiler. The ordinary cold gate and its eleven checks run
+first. The executable compiler must reproduce itself and the matching flat
+compiler, which are distinct artifacts. This route requires no existing
+source builder, Python compiler or packer subprocess, assembler or linker.
+
+The executable compiler builds the checked-in `source_build_bootstrap.hepta`.
+This HIA program prepares the two executable-profile sources, the three
+length-prefixed roles, the complete assembly bundle and the packer frame.
+The selected compiler emits the original policy, compiler and packer bodies.
+An executable profile of the HIA packer emits the first source builder.
+All executable inputs are pinned before use. Each bootstrap command has
+an empty PATH, a sealed descriptor, the 1 MiB CLI bounds and a 20 second
+timeout. The original builder then performs its existing six-member rebuild
+and identity-checking repack under the original limits. Source, executable,
+kit and cold identity checks precede descriptor-bound publication.
+
+The optional `native_bootstrap` receipt records each actual command. Its
+bootstrap command records describe native stdin/stdout execution and do
+not assert flat-image ABI observations. Python retains cold admission,
+transport, readback, receipt handling and publication. The source authoring
+generator is outside the construction path. The operation leaves all
+activation and delivery decisions to the original owners.
+
+Run the existing source builder suite with the cold-report variable and
+both `HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER` and
+`HEPTA_HIA_SOURCE_BUILD_NATIVE_COMPILER_SHA256` to use this selection.
+The standalone generator and independent VM controls are in
+`tests.test_hia_source_build_bootstrap`.

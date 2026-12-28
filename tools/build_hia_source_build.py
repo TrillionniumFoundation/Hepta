@@ -212,21 +212,7 @@ def _publish_captured(directory, executable, report, *, sourcekit=None):
         os.close(dfd)
 
 
-def build(output: Path, compiler: Path, cold_report: Path):
-    compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
-    source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
-    admitted = admit_cold_build(compiler_bytes, cold_bytes)
-    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
-        raise ValueError('source builder source missing from matching cold contract')
-    if not 0 < len(compiler_bytes) <= 1 << 20:
-        raise ValueError('compiler image exceeds the retained image limit')
-    output.mkdir(mode=0o700)
-    # The actual compiler path passed to every child contains captured bytes.
-    # Per-call receipts bind the bytes actually loaded, catching even a
-    # temporary swap restored before the final pathname readback.
-    pinned_compiler = output / 'captured-compiler.image.bin'
-    pinned_compiler.write_bytes(compiler_bytes)
-    pinned_compiler.chmod(0o400)
+def _host_bootstrap(output, pinned_compiler, compiler_bytes, source_bytes):
     images, receipts = {}, {}
     for label, name in (('policy', SOURCES[0]), ('packer', SOURCES[2])):
         path, receipt = compile_stage(output, label, pinned_compiler, source_bytes[name])
@@ -244,8 +230,39 @@ def build(output: Path, compiler: Path, cold_report: Path):
     if receipt.get('output_sha256') != sha256(packed).hexdigest():
         raise ValueError('packer output bytes do not match the actual receipt')
     executable_bytes = packed[:size]
-    inspection = inspect_executable(executable_bytes)
     wire = _source_bundle([source_bytes[name] for name in SOURCES[:3]])
+    return images, receipts, receipt, executable_bytes, wire
+
+
+def build(output: Path, compiler: Path, cold_report: Path, *,
+          native_compiler=None, native_compiler_sha256=None):
+    if (native_compiler is None) != (native_compiler_sha256 is None):
+        raise ValueError('native compiler path and SHA256 must be selected together')
+    compiler_bytes, cold_bytes = compiler.read_bytes(), cold_report.read_bytes()
+    source_bytes = {name: (ROOT / name).read_bytes() for name in SOURCES}
+    admitted = admit_cold_build(compiler_bytes, cold_bytes)
+    if any(admitted.get(name) != sha256(raw).hexdigest() for name, raw in source_bytes.items()):
+        raise ValueError('source builder source missing from matching cold contract')
+    if not 0 < len(compiler_bytes) <= 1 << 20:
+        raise ValueError('compiler image exceeds the retained image limit')
+    native = None
+    if native_compiler is not None:
+        from tools.hia_source_build_bootstrap import NativeBootstrap
+        native = NativeBootstrap(native_compiler, native_compiler_sha256, admitted)
+    output.mkdir(mode=0o700)
+    # The actual compiler path passed to every child contains captured bytes.
+    # Per-call receipts bind the bytes actually loaded, catching even a
+    # temporary swap restored before the final pathname readback.
+    pinned_compiler = output / 'captured-compiler.image.bin'
+    pinned_compiler.write_bytes(compiler_bytes)
+    pinned_compiler.chmod(0o400)
+    if native is None:
+        images, receipts, receipt, executable_bytes, wire = _host_bootstrap(
+            output, pinned_compiler, compiler_bytes, source_bytes)
+    else:
+        images, receipts, receipt, executable_bytes, wire = native.construct(
+            output, compiler_bytes, tuple(source_bytes[name] for name in SOURCES[:3]))
+    inspection = inspect_executable(executable_bytes)
     built = _run_captured(executable_bytes, 'build', wire, output)
     if built.returncode or built.stderr:
         raise ValueError('native source-kit compilation refused the captured source bundle')
@@ -280,6 +297,8 @@ def build(output: Path, compiler: Path, cold_report: Path):
         'host_bootstrap_and_cold_custody_driver': True,
         'all_input_equivalence_proved': False, 'whole_native_delivery_qualified': False,
     }
+    if native is not None:
+        report['native_bootstrap'] = native.evidence(built.stdout)
     _publish_captured(output, executable_bytes, report, sourcekit=built.stdout)
     return executable
 
@@ -288,8 +307,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('compiler', 'cold-report', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--native-compiler', type=Path)
+    parser.add_argument('--native-compiler-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    if (args.native_compiler is None) != (args.native_compiler_sha256 is None):
+        parser.error('native compiler path and SHA256 must be selected together')
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                native_compiler=args.native_compiler, native_compiler_sha256=args.native_compiler_sha256))
 
 
 if __name__ == '__main__':

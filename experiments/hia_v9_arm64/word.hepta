@@ -1,0 +1,18 @@
+hia-asm.v1 hepta.hia.program.v9 unaligned
+fn transfer(src:readbuf,dst:mutbuf,mark:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,mark:mutbuf)
+  zero:usize = const() {"value":0}
+  first:u8 = const() {"value":165}
+  _ = buffer.store(mark,zero,first)
+  eight:usize = const() {"value":8}
+  i:u64 = buffer.load.u64.le(src,zero)
+  j:u64 = buffer.load.u64.be(src,eight)
+  offset:usize = int.cast(i) {"mode":"wrap"}
+  destination:usize = int.cast(j) {"mode":"wrap"}
+  value:u64 = buffer.load.u64.be(src,offset)
+  _ = buffer.store.u64.le(dst,destination,value)
+  one:usize = const() {"value":1}
+  _ = buffer.store.u64.be(mark,one,value)
+  low:u32 = int.cast(value) {"mode":"wrap"}
+  ret(low)
+end
