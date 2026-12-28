@@ -1,4 +1,4 @@
-"""Cross-check the 79 existing callers on the dedicated and shared encoder products."""
+"""Cross-check the 80 existing callers on the dedicated and shared encoder products."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -30,7 +30,7 @@ def main(work):
         return {g['label']: sorted(g['executed_ids']) for g in data['groups']}
     names = tests(shared)
     ids = [test for group in names.values() for test in group]
-    if (len(ids) != 79 or len(set(ids)) != 79 or names != tests(dedicated)
+    if (len(ids) != 80 or len(set(ids)) != 80 or names != tests(dedicated)
             or shared['native_entries'] != dedicated['native_entries']):
         raise ValueError('selected caller or operation differences')
     print(json.dumps({'schema': 'hepta.hia.candidate-encoder-consumers.v1', 'status': 'PASS',

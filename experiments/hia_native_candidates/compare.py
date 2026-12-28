@@ -27,6 +27,7 @@ def main(left, right):
                 or pin(files['cold1']) != matrix['cold_report_sha256']
                 or pin(work / 'builder/build.json') != matrix['source_builder_manifest_sha256']
                 or pin(Path(__file__).with_name('original.json')) != matrix['reference_sha256']
+                or pin(Path(__file__).with_name('bswap_reference.json')) != matrix['encoder_reference_sha256']
                 or tests['sha256'] != {k: pin(files[k]) for k in ('matrix', 'controls', 'consumers')}
                 or not all(body['status'] == 'PASS' for body in bodies.values())
                 or len(roles) != 54 or set(roles) != set(bodies['consumers']['admissions_or_build_consumers'])

@@ -87,7 +87,12 @@ class Observe:
 
 def main(work):
     compiler, cold, options = inputs(work)
-    expected = json.loads(Path(__file__).with_name('original.json').read_bytes())
+    original = Path(__file__).with_name('original.json')
+    need(pin(original) == 'cbe0ed848f87d2104d11d93a9acb8edac2849e13f7fd2e48210d7879cd5fc9ea',
+         'changed historical reference')
+    expected = read(original)
+    delta = Path(__file__).with_name('bswap_reference.json')
+    expected['machine-encoding'] = read(delta)
     keys = sorted(builder.CANDIDATES)
     need(len(keys) == 54 and set(keys) == set(expected) == set(IMAGES), 'candidate coverage')
     observation = Observe()
@@ -164,7 +169,7 @@ def main(work):
         print(i, key, file=sys.stderr, flush=True)
     gate = read(cold)
     print(json.dumps({'schema': 'hepta.hia.native-candidate-comparison.v1', 'status': 'PASS',
-                      'reference_sha256': pin(Path(__file__).with_name('original.json')),
+                      'reference_sha256': pin(original), 'encoder_reference_sha256': pin(delta),
                       'cold_elapsed_ns': gate['wall_elapsed_ns'], 'cold_report_sha256': pin(cold),
                       'source_builder_manifest_sha256': options['source_builder_manifest_sha256'],
                       'cold_checks': 11, 'roles': rows, 'verified_native_commands': 9 * len(rows),

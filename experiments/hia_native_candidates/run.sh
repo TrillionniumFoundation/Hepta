@@ -52,6 +52,7 @@ record="$work/builder/build.json"
 sha=$(sha256sum "$record" | cut -c1-64)
 HEPTA_HIA_TEST_PACKAGING_PYTHON="$CHECK_PYTHON" "$CHECK_PYTHON" -B \
     tools/qualify_hia_machine_encoding_native_callers.py --cold-report "$work/cold1.json" \
+    --checked-release-head "$(git rev-parse HEAD)" \
     --evidence "$work/qualified-z3" --source-builder-manifest "$record" --source-builder-manifest-sha256 "$sha"
 ) > "$work/encoder.log" 2>&1 &
 encoder=$!
@@ -63,4 +64,10 @@ wait "$tests"
 wait "$encoder"
 wait "$controls"
 python3 -I -B "$exp/test_report.py" "$work" > "$work/tests.json"
-cat "$work/tests.json"
+python3 -I -B "$exp/bounds.py" "$work" > "$work/bounds.json"
+manifest="$work/selected/machine-encoding/manifest.json"
+HEPTA_HIA_TEST_PACKAGING_PYTHON="$CHECK_PYTHON" "$CHECK_PYTHON" -B \
+    tools/qualify_hia_machine_encoding_native_callers.py --development-manifest "$manifest" \
+    --evidence "$work/shared-encoder" > "$work/shared-encoder.log" 2>&1
+python3 -I -B "$exp/encoder.py" "$work" > "$work/encoder.json"
+cat "$work/tests.json" "$work/encoder.json"

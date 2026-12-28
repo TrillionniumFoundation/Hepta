@@ -25,7 +25,15 @@ def main(work):
             or not result['source_stable'] or not result['manifest_image_stable']
             or result['source_builder_manifest_sha256'] != sha256((work / 'builder/build.json').read_bytes()).hexdigest()):
         raise ValueError('encoder regression failure')
-    expected = {'component': 15, 'original-callers': 56, 'checked-release': 8}
+    encoder = json.loads(Path(__file__).with_name('bswap_reference.json').read_bytes())
+    release = result['checked_release']
+    if (release['machine_encoding']['manifest_sha256'] != encoder['manifest_sha256']
+            or release['machine_encoding']['image_sha256'] != encoder['image_sha256']
+            or result['manifest_sha256'] != encoder['manifest_sha256']
+            or release['worker_cases'] != ['repeated', 'depth4']
+            or len(release['loaded_cases']) != 2 or release['runtime_mcp_qualified'] is not False):
+        raise ValueError('dedicated checked-release identity')
+    expected = {'component': 16, 'original-callers': 56, 'checked-release': 8}
     for group in result['groups']:
         if not group['strict_pass']:
             raise ValueError(group['label'])
@@ -38,6 +46,7 @@ def main(work):
     print(json.dumps({'schema': 'hepta.hia.native-candidate-results.v1', 'status': 'PASS',
                       'groups': groups, 'unique_tests': len(seen),
                       'native_encoding_calls': sum(result['native_entries'].values()),
+                      'checked_release': release,
                       'retained_encoder_entries': result['retained_encoding_entries'],
                       'sha256': {key: sha256(raw).hexdigest() for key, raw in receipts.items()}},
                      indent=2, sort_keys=True))

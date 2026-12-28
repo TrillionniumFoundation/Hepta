@@ -6,6 +6,19 @@ The seven product files in `products.sha256` produce
 files. Check the paths from the repository root. If integrating with
 another source tree, regenerate the support contract and rerun admission.
 
+## Current BSWAP build
+
+The original table stays frozen. Only the machine-encoding role changed.
+[Its separate reference](bswap_reference.json) uses the 39,080-byte
+image from the [independent dedicated build](../../docs/evidence/hia-encoder-e3566b1/bswap.json).
+The matrix keeps the original 53 other rows and records both reference
+hashes. It compares every selected build against a fresh ordinary build.
+The component gate now requires 16 distinct tests, including the new
+byte-swap case. The cold builder also runs the loaded and fresh Worker
+release checks on the exact checkout. The shared image comparison uses
+the same 80 caller tests. The original measurements below describe the
+earlier compiler and its original references.
+
 ## Integrated checkout
 
 A subsequent clean checkout of 630afeb50d97f85d5008cf8fcce3ba6626a6519b
@@ -111,17 +124,9 @@ uses the hashes of fresh local fixtures. Deployed selections require
 independently trusted pins.
 
 Run `bash experiments/hia_native_candidates/run.sh` from a clean source
-root. Use the printed output directory as `work` in the commands below.
-
-```bash
-exp=experiments/hia_native_candidates
-python3 -I -B "$exp/bounds.py" "$work" > "$work/bounds.json"
-HEPTA_HIA_TEST_PACKAGING_PYTHON="$CHECK_PYTHON" "$CHECK_PYTHON" -B \
-    tools/qualify_hia_machine_encoding_native_callers.py \
-    --development-manifest "$work/selected/machine-encoding/manifest.json" \
-    --evidence "$work/shared-encoder"
-python3 -I -B "$exp/encoder.py" "$work" > "$work/encoder.json"
-```
+root. The current script also runs the boundary cases and shared encoder
+comparison. Inspect `bounds.json`, `tests.json`, and `encoder.json` under
+the printed output directory. Each invocation needs an unused directory.
 
 For two independent successful runs use
 `python3 -I -B experiments/hia_native_candidates/compare.py "$first" "$second"`.
