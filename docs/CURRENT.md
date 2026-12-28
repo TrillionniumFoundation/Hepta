@@ -9,6 +9,19 @@ signatures. The installed module producer retains its prior source and
 image pins. The word-memory fixture forwards all borrowed buffers through
 its command dispatch.
 
+The [second MCP run](evidence/hia-mcp-15953e5/README.md) pairs Hepta
+15953e5 with hepta-runtime ea03612. It passed all nine profiles and 287
+checks over real loopback SSH. The [encoder release trial](../experiments/hia_encoder_release/README.md)
+exercised the native installer and selector, selected the dedicated encoder
+and rolled back through 240 Worker invocations. The
+[0833b58 wheel tests](evidence/hia-native-0833b58/README.md) independently
+verified installed encoder and machine-plan behavior.
+
+The [ARM64 scan release](../experiments/hia_scan_mobile/README.md)
+compares 18 functions on Android 16 and macOS. Its Android measurements
+include explicit Rust and C++ NEON controls. These object-file checks
+leave app lifecycle and a general ARM64 compiler open.
+
 The [MCP qualification](evidence/hia-mcp-20261228/README.md) pairs Hepta
 f94386a with hepta-runtime da8f1cf. It includes a private OpenSSH loopback,
 five separate module profiles, keyed retries across restarts, typed
