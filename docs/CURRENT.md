@@ -11,13 +11,22 @@ lists the concrete Python, Rust, C-runtime and state owners that still prevent
 whole-toolchain native delivery. Local composition acceptance is closed for
 this source; complete installed-service migration remains open.
 
+The later [formal native Store product gate](evidence/hia-native-store-5adee01/README.md)
+passed on clean `5adee01b4d338cbe79b116b78bb8c8b8799c087f`: 13 product
+controls and three unchanged actual native consumers. The ordinary Agent API
+and Worker CLI now have an explicit, pinned native Store selector and a separate
+bound namespace. Default SQLite, Python framing and the bounded hosted managed
+projection remain. Rust MCP selection and cross-host acceptance of this new
+Store profile require their own observations.
+
 ## Verified paths and remaining host dependencies
 
 | Path | Reproduced result | Remaining boundary |
 | --- | --- | --- |
+| [Explicit product native Store](evidence/hia-native-store-5adee01/README.md) | Clean 5adee01 passed 13 current-product controls plus three unchanged native consumers, with SQLite connections forbidden while selected. Actual Worker replay, initialization/commit deaths, six-process acquisition and a native unknown invocation were checked. | HIA durable journal; Python framing and a 256 KiB managed projection. Explicit new namespaces only, no SQLite migration. Rust MCP selector integration and this profile's cross-host acceptance are separate. |
 | [HIA lease transition checks](../experiments/hia_owner_transition/README.md) | Both hosts ran all nine changes before journal mutation. The native program refused 564 of 579 test inputs as expected. Five refused transactions preserved both projections. | Host identity checks, serialization and native lease binding remain. Private integration only. |
-| [Managed lease transactions](../experiments/hia_store_owners/README.md) | Two hosts ran the native u8 test, the three crash windows, three six-process races and unfinished calls. Each passed 15 extra controls. | One private 256 KiB projection. Host ownership logic and test-only constructor selection remain. |
-| [Current Agent with an HIA journal](../experiments/hia_store_current/README.md) | Three ordinary Agent cases, eleven controls and sixteen fresh local Worker processes checked the v4 bundle, journal restart and interrupted calls. | Private Store constructor fixture. The Worker uses host transport framing. The v4 selector does not authorize a different database. Managed leases remain unsupported here. |
+| [Historical managed lease transactions](../experiments/hia_store_owners/README.md) | Two hosts ran the native u8 test, the three crash windows, three six-process races and unfinished calls. Each passed 15 extra controls. | That experiment used a private 256 KiB projection and constructor fixture. The later formal product selection above has its own source and controls. |
+| [Historical current-Agent journal fixture](../experiments/hia_store_current/README.md) | Three ordinary Agent cases, eleven controls and sixteen fresh local Worker processes checked the v4 bundle, journal restart and interrupted calls. | That private constructor fixture did not authorize a product database selection or managed leases. Its evidence is distinct from the later 5adee01 product gate. |
 | [Artifact publication, capture and Worker request admission](../experiments/hia_direct_artifacts/README.md) | Two hosts installed and repacked the same ten files. Both passed the nine original Store and Worker tests plus 265 refusals. | The compatibility host uses historical Python. The current Agent still defaults to SQLite. |
 | [Single-seed Store installation](../experiments/hia_direct_companions/README.md) | Two hosts built, installed and activated an eight-file Store release. Each passed 33 installed calls and reconstructed the package before and after testing. | Private native CLI. The typed Agent and public Worker remain separate. |
 | [HIA Store engine and modules](../experiments/hia_direct_store/README.md) | Both builds reproduced 25 units, all four modules and the 1,025,895-byte Store executable. The original suite passed 33 calls on one host. | The tests used three reference companions. The original SQLite default is unchanged. |
@@ -634,7 +643,10 @@ ownership remain open.
 Ordinary `native` emission is a Python-hosted direct encoder. Explicit
 `selfhost` and selected native helpers execute HIA implementations in their
 published domains. Python generators, source admission/custody, process control,
-SQLite-backed state and Runtime transport still own material product behavior.
+default SQLite state and Runtime transport still own material product behavior.
+The explicit native Store composition on 5adee01 removes SQLite from its admitted
+journal path, while Python still frames native calls and validates its managed
+projection; it does not remove all hosted state owners.
 The [7877bdf ownership inventory](HIA_TOOLCHAIN_OWNERSHIP_7877BDF.md) names
 their concrete entry points, available HIA replacements, current selection
 boundaries and the original consumer gates needed to retire each owner. It
