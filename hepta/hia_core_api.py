@@ -8,6 +8,7 @@ PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
 BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+    "android-arm64-direct-object-hosted",
     COMPLETE_PIPELINE_BACKEND,
 )
 BUILD_TARGETS = (
@@ -23,6 +24,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "aarch64-direct": BUILD_TARGETS[1],
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
+    "android-arm64-direct-object-hosted": BUILD_TARGETS[3],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
 }
 
@@ -41,6 +43,7 @@ def build_profiles():
     from . import hia_machine_plan_aarch64 as aarch64_plan
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
+    from .hia_android_arm64_direct import android_arm64_direct_object_profile
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
     from .hia_schema import COMPOSITE_SCHEMAS
 
@@ -128,6 +131,7 @@ def build_profiles():
             "external_linker_kinds": [],
             "permitted_imports": [],
         })
+    profiles["android-arm64-direct-object-hosted"] = android_arm64_direct_object_profile()
     from . import hia_complete_pipeline_source as complete
     profiles[COMPLETE_PIPELINE_BACKEND] = {
         "profile": complete.PROFILE, "target": complete.TARGET,
@@ -266,7 +270,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     """
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
-                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
+                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted, "
+                         "android-arm64-direct-object-hosted "
                          "or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
@@ -327,6 +332,15 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
         _reject_native_helper_selections()
+    elif backend == "android-arm64-direct-object-hosted":
+        if kind != "object" or linker is not None:
+            raise ValueError("Android direct profile accepts object emission without a linker")
+        unsupported = set(options) - {"target", "foreign_buffer_exports"}
+        if unsupported:
+            raise ValueError("Android direct profile does not accept build options: "
+                             + ", ".join(sorted(unsupported)))
+        from .hia_android_arm64_direct import _shared, _reject_native_helper_selections
+        _shared(_reject_native_helper_selections)
     elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
@@ -406,6 +420,9 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     if backend == "android-arm64-scalar-object-hosted":
         from .hia_android_arm64_scalar import build_android_arm64_scalar_object
         return build_android_arm64_scalar_object(program, output, **options)
+    if backend == "android-arm64-direct-object-hosted":
+        from .hia_android_arm64_direct import build_android_arm64_direct_object
+        return build_android_arm64_direct_object(program, output, **options)
     from .hia_program_native import build_program_machine
     return build_program_machine(verify_core(program), output, kind=kind,
                                  linker="ld" if linker is None else linker,
