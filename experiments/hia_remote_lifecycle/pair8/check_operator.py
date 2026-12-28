@@ -6,6 +6,7 @@ Read only retained originals. Never dispatch a command from the evidence.
 Re-solve six independently pinned queries. No execution or release authority.
 """
 import argparse
+import json
 from pathlib import Path
 import re
 import sys
@@ -126,15 +127,87 @@ WORKER_SCOPE = dict(SCOPE, worker_opaque_artifact_only=False, worker_package_ver
                     ordinary_hia_verify_used_for_package=False, publication_or_execution_authority=False)
 
 
-def worker_uploads(phase, cfg, cases):
+PUBLICATION_SOURCES = dict(
+    hepta=dict(commit="13b28c2ba8c200857fb09fb52980a4f213642c78", tree="99ac994b10b445dbfe892fb09f8e5c0bbf07ef32"),
+    runtime=dict(commit="9eb94df6cf42af01215ca3b9334aa13728bf2f96", tree="ec16f586681471a085e287081caec8ac4dc9e627"))
+PUBLICATION_PINS = dict(PINS, worker_sha256="df92cd3af494cd68053e29da6513d0a1830ed7aef407e9e0fc0ef31f9c17f560")
+PUBLICATION_IMPORTS = [
+    dict(files=1685, source_sha256="9978f01401ab0b2690a84d6e9d672f56fe2678af55a160b6d863cfa6f70946bb"),
+    dict(files=540, source_sha256="f381de172213032ce1caca071c7ca13ec44ea82875378826b618135b2875eae4")]
+PUBLICATION_INPUTS = "9852b617c94a6686172f4aae5c8c68bf9a8328a284ebd45ac414f304fd931d22"
+PUBLICATION_CHECKS = WORKER_CHECKS + [
+    "original_core_and_worker_review_required_for_static_publication",
+    "wrong_core_pin_and_rehashed_worker_report_refused"]
+PUBLICATION_RELEASE = "f61575a478b1510748ed0e3b57bb533fc4fcf5054f8fdaf72a4380b0a6454d43"
+PUBLICATION_SELECTION = dict(pins=PUBLICATION_PINS,
+    context_sha="e37aa9f8fcbef2926bf90af8f80a947bbd31a337cd41ecad8126991c712eaf61",
+    verify_sha="bdc0b7e50287d7f6125f23a1ac45927529ddd363287dbe33e044cf96135f6e5a")
+
+
+def static_publication(e, d, phase, original_case):
+    """Compare retained CLI streams and the new output to the original, independently checked subjects."""
+    _, draft, expected = original_case
+    calls = d["calls"]
+    resource = decode(calls[1]["response"]["result"]["content"].encode())["resources"]["checked_release"]
+    need(resource["sha256"] == PUBLICATION_RELEASE)
+    original = phase["reviewers"][0]
+    review = original["outcome"]
+    proof = e.json("local/behavior.json")
+    core = calls[10]["response"]["result"]
+    core_evidence = dict(request_sha256=fingerprint(dict(tool="hia_verify", arguments=calls[10]["arguments"])),
+        receipt_sha256=c.digest(core["verification_receipt"]["sha256"]),
+        context_sha256=c.digest(calls[10]["arguments"]["context"]["sha256"]),
+        claims=["core_admission", "behavior_equivalence"], verification_sha256=c.digest(proof["verification_sha256"]))
+    remaining = ["adoption", "baseline_equivalence", "future_calls", "loaded_bytes", "native_refinement"]
+    gate = dict(schema="hepta.hia.pair8-worker-evidence.v1", installation=PUBLICATION_PINS,
+        checked_release_profile="hia-checked-release-v1", checked_release_available=False,
+        checked_release_sha256=PUBLICATION_RELEASE, outstanding=remaining,
+        required_claims=["core_admission", "behavior_equivalence", "lowering_refinement"],
+        core_verification=core_evidence, review_sha256=original["report_sha256"],
+        review_request_sha256=review["request_sha256"], upload_request_sha256=review["upload_request_sha256"],
+        package_sha256=PACKAGE, subject_sha256=c.HASHES, supplied_image_reverified=True,
+        native_build_receipt_checked=False, loaded_bytes_bound=False, evaluation_baseline_bound=False,
+        slot_adopted=False, execution_authority=False, deployment_authority=False, release_qualified=False)
+    result = dict(expected, worker_release_evidence=gate)
+    publish = dict(result, publication=dict(bytes=len(draft), sha256=PACKAGE))
+    prefix = "static-publication/"
+    need(e.read(prefix+"checked.json", 65536) == draft)
+    need(e.read(prefix+"altered.stdout", 8192) == wire(dict(review, release_qualified=True))+b"\n")
+
+    def answer(name, *, result=None, error=None):
+        raw = e.read(prefix+name+".json", 16384)
+        if error is not None:
+            obj = dict(ok=False, code="E_HIA_PAIR8_PACKAGE", message="E_HIA_PAIR8_PACKAGE: "+error)
+            expected = json.dumps(obj)
+        else:
+            obj, expected = result, json.dumps(result, sort_keys=True, indent=2)
+        same(decode(raw), obj)
+        need(raw == expected.encode()+b"\n")
+        return sha(raw)
+
+    streams = dict(wrong_core=answer("wrong-core", error="different Core receipt"),
+                   changed_review=answer("changed-review", error="review report is not the fresh Worker result"),
+                   published=answer("published", result=publish), rechecked=answer("rechecked", result=result))
+    same(d["static_publication"], dict(schema="hepta.runtime.pair8-worker-publication.v1",
+         worker_release_evidence=gate, cli_report_sha256=streams, published_bytes=len(draft),
+         release_qualified=False, local_only=True, image_executed=False, deployment_authority=False))
+    return dict(checked_release_profile=gate["checked_release_profile"], checked_release_available=False,
+                checked_release_sha256=PUBLICATION_RELEASE, outstanding=remaining, package_sha256=PACKAGE,
+                publication_and_recheck_matched=True, core_receipt_sha256=core_evidence["receipt_sha256"],
+                worker_review_sha256=gate["review_sha256"], refused_wrong_core_pin=True,
+                refused_rehashed_report=True, image_executed=False, release_qualified=False,
+                deployment_authority=False, local_only=True)
+
+
+def worker_uploads(phase, cfg, cases, *, pins=WORKER_PINS):
     calls = phase["calls"]
     need(len(calls) == 6 and len(cases) == 2)
     for seq, (_, raw, _) in enumerate(cases, 1):
         selected = calls[:2]+calls[2*seq:2*seq+2]
-        opaque(selected, cfg, raw, pins=WORKER_PINS, key=f"pair8-worker-package/{seq}/call")
+        opaque(selected, cfg, raw, pins=pins, key=f"pair8-worker-package/{seq}/call")
 
 
-def worker_protocol(profile, case, upload):
+def worker_protocol(profile, case, upload, *, pins=WORKER_PINS):
     """Independently bind reviewer argv, stdin and exact report to a validated hia_artifact operation."""
     name, raw, expected = case
     pin = sha(raw)
@@ -143,17 +216,17 @@ def worker_protocol(profile, case, upload):
          and re.fullmatch("a-[a-f0-9]{32}", artifact["id"]) and re.fullmatch("hia://artifacts/[a-f0-9]{32}", artifact["uri"]))
     argv = ["-B", "-E", "-s", "-m", "hepta.hia_agent_worker", "--pair8-package-review-profile", PROFILE,
             "--state-root", profile["state_root"], "--artifact-root", profile["artifact_roots"][0]]
-    for key, value in WORKER_PINS.items():
+    for key, value in pins.items():
         argv.extend(["--expected-"+key.replace("_", "-"), value])
     argv.extend(["--expected-package-sha256", pin, "--request-json-stdin"])
     args = upload["arguments"]
     key = "pair8-worker-review/"+name+"/"+pin
-    body = dict(schema="hepta.hia.worker.pair8-review-request.v1", profile=PROFILE, installation=WORKER_PINS,
+    body = dict(schema="hepta.hia.worker.pair8-review-request.v1", profile=PROFILE, installation=pins,
                 artifact_profile=args["artifact_profile"], artifact=artifact, upload_request_key=args["request_key"])
     body["request_sha256"] = fingerprint(body)
     stdin = wire(body)+b"\n"
     need(len(stdin) <= 4096)
-    result = dict(schema="hepta.hia.worker.pair8-review-report.v1", profile=PROFILE, installation=WORKER_PINS,
+    result = dict(schema="hepta.hia.worker.pair8-review-report.v1", profile=PROFILE, installation=pins,
                   artifact=artifact, artifact_profile=args["artifact_profile"], request_sha256=body["request_sha256"],
                   upload_request_sha256=fingerprint(dict(tool="hia_artifact", arguments=args)), package_sha256=pin,
                   package_bytes=len(raw), artifact_executed=False, execution_authority=False,
@@ -166,7 +239,7 @@ def worker_protocol(profile, case, upload):
     return argv, key, stdin, result
 
 
-def reviewer(e, cfg, case, row, replay, *, upload=None):
+def reviewer(e, cfg, case, row, replay, *, upload=None, pins=WORKER_PINS):
     """Reconstruct the entire fixed verifier process, including the supplied package pin."""
     name, data, expected = case
     owner, status = row["owner"], row["status"]
@@ -187,7 +260,7 @@ def reviewer(e, cfg, case, row, replay, *, upload=None):
         key = "pair8-review/"+name+"/"+pin
         need("stdin_path" not in proc)
     else:
-        args, key, stdin, expected = worker_protocol(profile, case, upload)
+        args, key, stdin, expected = worker_protocol(profile, case, upload, pins=pins)
         need(proc["stdin_path"] == remote+"/stdin.bin" and e.read(path+"stdin.bin",4096) == stdin)
     process = dict(args=args, executable=profile["python_executable"], cwd=profile["working_directory"],
                    env={}, timeout_seconds=120, cpu_quota_percent=100, memory_max_bytes=1073741824, nice=0)
@@ -222,13 +295,13 @@ def reviewer(e, cfg, case, row, replay, *, upload=None):
     return dict(process, idempotency_key=key), out
 
 
-def reviews(e, cfg, phase, cases, *, worker_review=False):
+def reviews(e, cfg, phase, cases, *, worker_review=False, pins=WORKER_PINS):
     same(phase["reviewers"], phase["replayed_reviewers"])
     data = []
     for i, (case, row) in enumerate(zip(cases, phase["reviewers"], strict=True)):
         upload = phase["calls"][2+2*i] if worker_review else None
-        first = reviewer(e, cfg, case, row, False, upload=upload)
-        need(reviewer(e, cfg, case, row, True, upload=upload) == first)
+        first = reviewer(e, cfg, case, row, False, upload=upload, pins=pins)
+        need(reviewer(e, cfg, case, row, True, upload=upload, pins=pins) == first)
         data.append((row, *first))
 
     def reconcile(session, call, inventory, jobs, replay):
@@ -264,8 +337,14 @@ def workers(e, cfg, d, *, pins=PINS):
                                                           d["replayed_terminals"], strict=True))]
 
 
-def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False) -> dict:
-    if worker_review:
+def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False, publication=False) -> dict:
+    need(not (publication and worker_review))
+    if publication:
+        worker_review = True
+        sources, checks, pins = PUBLICATION_SOURCES, PUBLICATION_CHECKS, PUBLICATION_PINS
+        inputs, imports, selection = PUBLICATION_INPUTS, PUBLICATION_IMPORTS, PUBLICATION_SELECTION
+        scope, mode = WORKER_SCOPE, "worker"
+    elif worker_review:
         sources, checks, pins = WORKER_SOURCES, WORKER_CHECKS, WORKER_PINS
         inputs, imports, selection, scope = WORKER_INPUTS, WORKER_IMPORTS, WORKER_SELECTION, WORKER_SCOPE
         mode = "worker"
@@ -300,7 +379,7 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
             same(identity[key], identity2[key])
         need(identity["original_sha256"] != identity2["original_sha256"])
         if worker_review:
-            worker_uploads(phase, cfg2, cases)
+            worker_uploads(phase, cfg2, cases, pins=pins)
         else:
             opaque(phase["calls"], cfg2, cases[0][1])
         owners = d["original_owners"] + phase["original_owners"]
@@ -308,8 +387,15 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
         nonces = [row["nonce"] for row in owners] + [r["status"]["launch_nonce"] for r in phase["reviewers"]]
         need(len(set(jobs)) == len(set(nonces)) == (22 if worker_review else 20))
         second = c.transcript(extra, phase, workers(extra, cfg2, phase, pins=pins),
-                              reviews=reviews(extra, cfg2, phase, cases, worker_review=worker_review))
+                              reviews=reviews(extra, cfg2, phase, cases, worker_review=worker_review, pins=pins))
+        need(("static_publication" in d) == publication)
+        if publication:
+            mode = "publication"
+            extra_result = dict(static_publication=static_publication(e, d, phase, cases[0]))
+        else:
+            extra_result = {}
         return dict(schema=f"hepta.hia.pair8-{mode}-offline-receipt.v1", status="PASS", sources=sources,
+            **extra_result,
             runtime_binary_sha256=runtime_sha256, installation=pins, qualification_inputs_sha256=inputs,
             driver_checks=checks, recorded_elapsed_ns=c.nanos(d["elapsed_ns"]), scope=c.SCOPE,
             ssh=dict(profile=c.PROFILE, recorded_cleanups=2, credential_removals=6, command_captures=[count, count2]),
@@ -327,13 +413,15 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--worker-package-review", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--worker-package-review", action="store_true")
+    mode.add_argument("--worker-checked-publication", action="store_true")
     parser.add_argument("--report-sha256", default=REPORT)
     parser.add_argument("--runtime-sha256", default=c.BINARY_SHA)
     args = parser.parse_args(argv)
     try:
         result = summarize(args.directory, args.report_sha256, args.runtime_sha256,
-                           worker_review=args.worker_package_review)
+                           worker_review=args.worker_package_review, publication=args.worker_checked_publication)
     except Exception as exc:
         tb = exc.__traceback__
         lines = []

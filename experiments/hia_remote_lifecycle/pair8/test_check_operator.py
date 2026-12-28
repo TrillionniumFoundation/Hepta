@@ -16,7 +16,7 @@ from check_operator import c
 
 RETAINED = None
 REPORT = op.REPORT
-WORKER = False
+WORKER = PUBLICATION = False
 
 
 class Controls(unittest.TestCase):
@@ -36,6 +36,9 @@ class Controls(unittest.TestCase):
         self.assertIs(op.WORKER_SCOPE["worker_package_verification"], True)
         self.assertIs(op.WORKER_SCOPE["ordinary_hia_verify_used_for_package"], False)
         self.assertIs(op.SCOPE["worker_package_verification"], False)
+        self.assertNotEqual(op.WORKER_PINS, op.PUBLICATION_PINS)
+        self.assertNotEqual(op.WORKER_INPUTS, op.PUBLICATION_INPUTS)
+        self.assertEqual(len(set(op.PUBLICATION_CHECKS)), 14)
 
     def test_failure_does_not_expose_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -70,7 +73,7 @@ class Retained(unittest.TestCase):
     def test_full_private_original_and_mutations(self):
         if RETAINED is None:
             self.skipTest("supply --retained for the full private receipt")
-        result = op.summarize(RETAINED, REPORT, worker_review=WORKER)
+        result = op.summarize(RETAINED, REPORT, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION)
         self.assertEqual(result["status"], "PASS")
         self.assertEqual(result["transport"]["original_jobs"], 14)
         self.assertEqual(result["operator"]["transport"]["original_jobs"], 8 if WORKER else 6)
@@ -98,7 +101,7 @@ class Retained(unittest.TestCase):
 
                 with patch.object(c.Evidence, "read", change):
                     with self.assertRaises((ValueError, KeyError, IndexError, StopIteration)):
-                        op.summarize(RETAINED, pin, worker_review=WORKER)
+                        op.summarize(RETAINED, pin, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION)
 
             # All mutations live in memory. Repin modified reports to reach deep checks.
             for path, value in (
@@ -156,6 +159,27 @@ class Retained(unittest.TestCase):
                     target[path[-1]] = value
                     changed = c.wire(report)
                     refuse("report.json", changed, c.sha(changed))
+            if PUBLICATION:
+                for name in ("checked.json", "altered.stdout", "wrong-core.json", "changed-review.json",
+                             "published.json", "rechecked.json"):
+                    path = "static-publication/" + name
+                    refuse(path, evidence.read(path) + b"\n")
+                for path, changed in (
+                    (("release_qualified",), True), (("local_only",), 1),
+                    (("worker_release_evidence", "outstanding"), []),
+                    (("worker_release_evidence", "execution_authority"), True),
+                    (("worker_release_evidence", "checked_release_available"), True),
+                    (("worker_release_evidence", "core_verification", "receipt_sha256"), "0"*64),
+                    (("worker_release_evidence", "review_sha256"), "0"*64),
+                    (("cli_report_sha256", "published"), "0"*64),
+                ):
+                    report = c.decode(raw)
+                    target = report["static_publication"]
+                    for key in path[:-1]:
+                        target = target[key]
+                    target[path[-1]] = changed
+                    data = c.wire(report)
+                    refuse("report.json", data, c.sha(data))
             journal = evidence.read("operator/calls.jsonl", 12 << 20)
             refuse("operator/calls.jsonl", journal.split(b"\n",1)[1])
             refuse("operator/calls.jsonl", journal + b"{}\n")
@@ -165,7 +189,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--retained", type=Path)
     parser.add_argument("--report-sha256", default=REPORT)
-    parser.add_argument("--worker-package-review", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--worker-package-review", action="store_true")
+    mode.add_argument("--worker-checked-publication", action="store_true")
     args = parser.parse_args()
-    RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review
+    PUBLICATION = args.worker_checked_publication
+    RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review or PUBLICATION
     unittest.main(argv=[sys.argv[0]], verbosity=2)
