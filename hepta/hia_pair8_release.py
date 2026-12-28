@@ -52,6 +52,10 @@ def add_arguments(parser, *, native=False):
         roots.add_argument("--recheck-native-build-root", type=Path, action=Once, help="Existing static build store")
         for name in ("linker", "build-receipt", "refinement-receipt"):
             group.add_argument("--expected-"+name+"-sha256", action=Once)
+        group = parser.add_argument_group("Optional ordinary frozen baseline on retained native replay")
+        group.add_argument("--baseline-request-prefix", action=Once, help="Worker keys for the frozen evaluation inputs")
+        for name in ("equivalence", "build", "refinement"):
+            group.add_argument("--expected-baseline-"+name+"-sha256", action=Once)
 
 
 def selected(args):

@@ -10,6 +10,7 @@ import time
 from .hia_agent_store import canonical_digest, decode_data, digest, wire
 from .hia_assurance_profile import release_objective
 from .hia_pair8_native_proof import METHOD, SERVICE
+from . import hia_pair8_baseline as baseline
 from .hia_pair8_package import _require
 from .hia_pair8_release import _read_snapshot
 from .hia_pair8_worker import _identity
@@ -20,6 +21,7 @@ def select_native_build(args, require_worker):
     old = getattr(args, "recheck_native_build_root", None)
     linker, build, refinement = (getattr(args, "expected_"+name+"_sha256", None)
                                  for name in ("linker", "build_receipt", "refinement_receipt"))
+    baseline.selected(args)
     if all(item is None for item in (new, old, linker, build, refinement)):
         return False
     _require(require_worker and (new is None) != (old is None) and canonical_digest(linker)
@@ -37,7 +39,7 @@ def select_native_build(args, require_worker):
     return True
 
 
-def _protocol(service, *, pins=None):
+def _protocol(service, *, pins=None, frozen_baseline=None):
     """Reconstruct each request. Replay never calls a producer or writes to the selected store."""
     from .hia_agent_contract import validate
     db, doc, profiles = service.store.db, service.document, service.profiles
@@ -125,7 +127,11 @@ def _protocol(service, *, pins=None):
     checked = native["verification_receipt"]
     if pins is not None:
         _require((receipt["sha256"], checked["sha256"]) == pins, "incorrect build or native proof pin")
-    expected = service._required_claims(ctx, image, [core, checked], ctx["baseline_core_sha256"])
+    baseline_sha = ctx["baseline_core_sha256"]
+    if frozen_baseline is not None:
+        _require(pins is not None, "frozen baseline requires the retained specialist build")
+        baseline_sha = baseline.bind(frozen_baseline, service, ctx, image, receipt, checked)
+    expected = service._required_claims(ctx, image, [core, checked], baseline_sha)
     check, = native["checks"]
     evidence, _ = service.store.get_json(check["evidence_artifact"], kind="verification-evidence")
     _require(expected == release_objective() and check["status"] == "proved" and evidence["method"] == METHOD
@@ -139,7 +145,7 @@ def _protocol(service, *, pins=None):
             row, = db.execute("SELECT id, uri, sha256 FROM artifacts WHERE id=?", (artifact_id,))
             service.store.get(dict(row))
     approval = service.approval
-    return dict(schema="hepta.hia.pair8-native-refinement.v1", profile=SERVICE, method=METHOD,
+    result = dict(schema="hepta.hia.pair8-native-refinement.v1", profile=SERVICE, method=METHOD,
                 installation=service.identities, selection=service.seal, subject_sha256=doc["subject_sha256"],
                 build_receipt_sha256=receipt["sha256"], refinement_receipt_sha256=checked["sha256"],
                 core_receipt_sha256=core["sha256"], required_claims_checked=expected["required_claims"],
@@ -150,11 +156,17 @@ def _protocol(service, *, pins=None):
                 native_build_receipt_checked=True, evaluation_baseline_bound=False, loaded_bytes_bound=False,
                 native_execution_observed=False, slot_adopted=False, execution_authority=False,
                 deployment_authority=False, release_qualified=False)
+    if frozen_baseline is not None:
+        result.update(schema="hepta.hia.pair8-native-refinement.v2", evaluation_baseline_bound=True,
+                      frozen_baseline=frozen_baseline["binding"], evaluation_performed=False,
+                      outstanding=[name for name in result["outstanding"] if name != "baseline_equivalence"])
+    return result
 
 
 def verify_build(args, payload, approval):
     from .hia_pair8_build_service import Pair8BuildService
     configuration = decode_data(payload), approval, args.expected_linker_sha256, args.timeout_ms
+    bind_baseline = baseline.selected(args)
     root = args.new_native_build_root or args.recheck_native_build_root
     issued = None
     try:
@@ -171,7 +183,12 @@ def verify_build(args, payload, approval):
                 Pair8BuildService(tmp, *configuration)) as service:
             with _read_snapshot(root, service) as (consumer, namespace):
                 _require(identity == namespace[0], "changed build namespace")
-                result = _protocol(consumer, pins=pins)
+                first = baseline.snapshot(args, service) if bind_baseline else None
+                result = _protocol(consumer, pins=pins, frozen_baseline=first)
+                if first is not None:
+                    again = baseline.snapshot(args, service)
+                    _require(again["originals"] == first["originals"], "ordinary baseline changed during replay")
+                    consumer._budget(first["candidate_context"])
         _require(issued is None or wire(issued) == wire(result), "static replay differs from creation")
         return result
     except (KeyError, IndexError, TypeError, AttributeError, OverflowError,

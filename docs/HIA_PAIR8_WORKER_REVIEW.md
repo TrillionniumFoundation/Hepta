@@ -104,3 +104,31 @@ Before success, the operator reopens the entire private journal read-only, verif
 `worker_release_evidence` keeps its earlier scope. The additional `native_build_refinement` closes only the exact native refinement obligation for this build. An actual evaluation baseline, before and after loaded-byte observations, adoption and subsequent calls remain outstanding. Neither operation loads the image, grants execution authority, selects a checked execution owner or qualifies this package for deployment.
 
 Run `python -B -m unittest tests.test_hia_pair8_native_build` for real issuance, read-only proof replay and refusal controls.
+
+## Bind the evaluation baseline before execution
+
+This optional preflight connects an actual ordinary Worker baseline build to the exact specialist candidate. It runs only during retained native recheck. Keep the same three stores, linker pin, package, original Worker evidence and specialist receipt pins from the previous command. Leave the original Core proof in place.
+
+In the original Core Worker's store, upload the two canonical Core byte strings as UTF-8 input artifacts. Select a fresh context with the baseline input as `baseline_program`, the ordinary compiler and target profiles, and the exact `release_objective()`. Match the specialist workload with one invocation of the reviewed entry on `[0, 0]`, no warmup and one repetition. Use two candidates, zero model tokens, a 600000 ms wall limit, a 1000 ms native limit and 536870912 bytes of memory. Keep all three external costs unknown, external cost completeness false and expected invocations `"0"`.
+
+Use the ordinary Agent tools in the following order. Each key consists of the chosen prefix followed by the listed suffix. The fixture in `tests/test_hia_pair8_baseline.py` demonstrates the requests.
+
+| Suffix | Tool | Required inputs |
+| --- | --- | --- |
+| `/context` | `hia_context` | Frozen selection above |
+| `/admit-base`, `/admit-candidate` | `hia_candidate` | Original baseline and candidate input references as `core-json` imports |
+| `/equivalence` | `hia_verify` | Candidate Core admission and all-input behavior equivalence to the baseline |
+| `/admission` | `hia_verify` | Baseline Core admission |
+| `/build` | `hia_emit` | Canonical shared output for that baseline and its admission receipt |
+| `/refinement` | `hia_verify` | Only `lowering_refinement` under `validation_scalar_v9` on that original ordinary build |
+
+Pin the verification receipt from `/equivalence`, build receipt from `/build` and verification receipt from `/refinement` independently. Add these four options to the previous retained recheck command.
+
+```sh
+--baseline-request-prefix "$BASELINE_PREFIX" \
+--expected-baseline-equivalence-sha256 "$EQUIVALENCE_SHA" \
+--expected-baseline-build-sha256 "$BASELINE_BUILD_SHA" \
+--expected-baseline-refinement-sha256 "$BASELINE_PROOF_SHA"
+```
+
+The preflight reopens the live ordinary originals on both sides of specialist replay, rechecks the supplied ordinary object and ELF, and compares both frozen contexts. It applies the shared-image, ABI and baseline checks used by `hia_evaluate` and passes the actual ordinary baseline Core digest to the specialist claim consumer. The v2 result binds both builds and both machine proofs. Its baseline flag covers static eligibility only. The two artifact namespaces remain disjoint. No `hia_evaluate` operation or evaluation receipt exists for the pair. Loaded-byte observations, adoption and future calls remain open. The original Worker report and the unselected v1 recheck retain their earlier scope.

@@ -387,6 +387,8 @@ class HIAAgentService:
         self.tools = {t["name"]: t for t in self.catalog["tools"]}
         self.identities = self._current_installation()
         self.store = AgentStore(state_root)
+        # Read-only consumers borrow a retained store, but their solver scratch stays private.
+        self._proof_workdir = self.store.root
         self._candidate_budget = None
         self._slot_ledger = None
         try:
@@ -3026,7 +3028,7 @@ class HIAAgentService:
         remaining = min(60000, self._remaining_ms(current))
         if remaining < 100:
             reject("E_HIA_BUDGET", "insufficient budget to repeat scalar v9 validation", "verification")
-        with tempfile.TemporaryDirectory(prefix="scalar-v9-recheck-", dir=self.store.root) as directory:
+        with tempfile.TemporaryDirectory(prefix="scalar-v9-recheck-", dir=self._proof_workdir) as directory:
             queries = Path(directory) / "queries"
             try:
                 fresh = validate_safe_core_artifact(program, obj, image, profile_version=3,
@@ -3240,6 +3242,16 @@ class HIAAgentService:
             "net_optimization_benefit_proved": False,
             "scope": "observed request prefix; unscoped calls cannot be uniquely attributed and adoption/future/model cost may be unknown"}
 
+    @staticmethod
+    def _check_evaluation_subjects(context, baseline_meta, candidate_meta, baseline_program):
+        """The shared-image, ABI and frozen-baseline checks used before any evaluation."""
+        if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
+            reject("E_HIA_EXECUTION_PROFILE", "evaluation requires retained direct shared images", "execution")
+        if baseline_meta["signatures"] != candidate_meta["signatures"]:
+            reject("E_HIA_ABI", "baseline and candidate frozen public ABI differ", "execution")
+        if context["baseline_core_sha256"] is not None and context["baseline_core_sha256"] != baseline_program.sha256:
+            reject("E_HIA_BASELINE", "evaluation baseline differs from the frozen Core snapshot", "execution")
+
     def _hia_evaluate(self, args):
         self._reject_hosted_execution()
         if self._scalar_delivery() and not self._selfhost_execution():
@@ -3256,12 +3268,7 @@ class HIAAgentService:
         execution_fields = ({self._execution_field(): self._execution_profile(),
             "execution_subjects": {label: value["subject_ref"] for label, value in execution_inputs.items()}}
             if execution_inputs else {})
-        if baseline_meta["output_kind"] != "shared" or candidate_meta["output_kind"] != "shared":
-            reject("E_HIA_EXECUTION_PROFILE", "evaluation requires retained direct shared images", "execution")
-        if baseline_meta["signatures"] != candidate_meta["signatures"]:
-            reject("E_HIA_ABI", "baseline and candidate frozen public ABI differ", "execution")
-        if context["baseline_core_sha256"] is not None and context["baseline_core_sha256"] != baseline_program.sha256:
-            reject("E_HIA_BASELINE", "evaluation baseline differs from the frozen Core snapshot", "execution")
+        self._check_evaluation_subjects(context, baseline_meta, candidate_meta, baseline_program)
         objective = self._required_claims(context, args["candidate_artifact"],
                                          args["verification_receipts"], baseline_program.sha256)
         workload, _ = self.store.get_json(context["workload"])
