@@ -27,15 +27,15 @@ def identity(value):
         obligations=[without(row,"elapsed_seconds","solver_timeout_ms") for row in value["obligations"]])
 
 
-def verify(e,d):
+def verify(e,d, *, pins=PINS, profile=PROFILE):
     calls = d["calls"]
     need(len(calls) == 32)
     raw = {}
     result = lambda i: calls[i]["response"]["result"]
     manifest = decode(result(1)["content"])
-    same(manifest["profiles"]["validation_scalar_v9"], PROFILE)
+    same(manifest["profiles"]["validation_scalar_v9"], profile)
     issued = manifest["profile_manifests"]["validation_scalar_v9"]
-    need(issued["sha256"] == PROFILE["sha256"])
+    need(issued["sha256"] == profile["sha256"])
 
     def step(i, tool, **args):
         args["catalog_sha256"] = c.CATALOG
@@ -52,12 +52,12 @@ def verify(e,d):
         raw[name] = sha(data)
         return decode(data) if name.endswith(".json") else data
 
-    fields(read(22,issued,"profile.json"), implementation=PINS, execution_authority_granted=False,
+    fields(read(22,issued,"profile.json"), implementation=pins, execution_authority_granted=False,
            evaluation_or_adoption_accepted=False, default_validation_profile_changed=False,
            artifact_profile=n.V3,service_profile=SERVICE)
     old = result(15)
     common = dict(context=result(5)["context"],candidate=result(9)["candidate"],base_program=None,
-                  subject=old["subject"],validation_profile=PROFILE)
+                  subject=old["subject"],validation_profile=profile)
     verified = step(23, "hia_verify", **common, request_key="pair8-ordinary/v9",claims=["lowering_refinement"])
     ref = verified["verification_receipt"]
     need(ref != old["verification_receipt"])
@@ -65,12 +65,12 @@ def verify(e,d):
     same(verified, dict(candidate=common["candidate"], checks=[check], subject=common["subject"],
                         verification_receipt=ref, adopted=False))
     same(read(24,ref,"verification.json"),dict(**common,schema="hepta.hia.agent.verification.v1",
-         checks=[check],candidate_core_sha256=n.CANDIDATE,base_core_sha256=None,installation=PINS))
+         checks=[check],candidate_core_sha256=n.CANDIDATE,base_core_sha256=None,installation=pins))
     ev = read(25,check["evidence_artifact"],"evidence.json")
     assumptions = read(26,check["assumptions_artifact"],"assumptions.json")
     other = e.json("ordinary-native/independent-v3.json")
     prior = e.json("ordinary-native/lowering_refinement.json")
-    fields(check,claim="lowering_refinement",status="proved",profile=PROFILE,validator=PROFILE,
+    fields(check,claim="lowering_refinement",status="proved",profile=profile,validator=profile,
            execution_authority_granted=False,global_safety_proved=False,subject=old["checks"][1]["subject"],
            checker=dict(old["checks"][1]["checker"],solver=other["solver"]))
     same(assumptions,dict(schema="hepta.hia.agent.proof-assumptions.v1",assumptions_proved_here=False,

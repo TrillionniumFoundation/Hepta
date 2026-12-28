@@ -51,3 +51,32 @@ Both private same-user loopback trials passed 20 driver checks with zero cleanup
 | [2](ssh-scalar-2.json) | 277.260 | 2021 | `19b1419314756dadfcc2e94f359c57dbbe26d7324099dfc4be7d9ba44ad09bcd` |
 
 The Rust binary SHA-256 was `d3d4671813eb6bc9da45d1077089f1d80b931b1243984551d36781fc32eab325` in both runs. The ordinary 267-byte machine text still gets `unsupported` under the default v1 profile. Only the explicit single-function scalar v9 service profile gives `proved` for the exact ordinary lowering. In each run all five solver queries agreed with the independent client. The separate eight-byte Pair8 artifact keeps its own build, proof and assumptions. Neither result binds a production loader or permits execution or adoption of the specialized build.
+
+## Frozen ordinary baseline
+
+For Hepta `ad61c55263e033cf19234b91b07d6ec60f0ba11a` with Runtime `7daf7537daf43a665a7b8adf385149bbddc22c8c`, supply the new private output and the independently recorded report and binary digests.
+
+```sh
+python -IB check_operator.py "$OUT" --worker-frozen-baseline \
+  --report-sha256 "$REPORT_SHA" --runtime-sha256 "$BINARY_SHA"
+
+python -IB test_check_operator.py --retained "$OUT" --worker-frozen-baseline \
+  --report-sha256 "$REPORT_SHA" --runtime-sha256 "$BINARY_SHA"
+```
+
+The first fixture requires all 52 original owners and their replays. The second requires six upload and read owners and two package reviews. The reader verifies the previous v1 proof, then reconstructs the seven extra ordinary request bindings and their journal digest, both Core snapshots, the ordinary baseline build and all three new verification receipt hashes. It compares and re-solves the exact five baseline queries, binds the original specialist state and checks two identical v2 results and three independent wrong-pin refusals. The public summary retains one manifest digest for the local Pair8 machine queries. Its file inventory digest covers all files read.
+
+This is a static eligibility check. The ordinary originals here are the recorded process inputs, replies, artifacts and checked CLI results. The private ordinary Worker store is consumed by the live qualifier. Only the separate retained specialist database is reopened offline. The previous v1 result retains its original outstanding obligations. The v2 decision closes baseline equivalence for this exact pair only. It records no evaluation and grants no execution or deployment authority.
+
+## Two independent frozen-baseline trials
+
+| Trial | Seconds | Checks reached | Cleanup errors | Result |
+| --- | ---: | ---: | ---: | --- |
+| [First](hold/HOLD.md) | 519.974 | 6 | 0 | HOLD |
+| [Fresh directory](ssh-frozen-2.json) | 577.334 | 23 | 0 | PASS |
+
+[The first private inventory check](hold/original-check.json) confirms a successful terminal and the same original response after an uncertain launch. One of 52 original owners lacked its launch acknowledgement. The successful terminal cannot reconstruct the acknowledgement. This trial remains in the denominator.
+
+The second report SHA-256 is `97016bc087793c843c0a1f356d023af67c25cdb9f5d4c1248294d374c15ef6ad`. Its Rust executable SHA-256 is `d3d4671813eb6bc9da45d1077089f1d80b931b1243984551d36781fc32eab325`. The separate reader verified 2,902 files and all five tests including the retained originals passed. This is a same-user private SSH loopback exercise. It covers the ordinary frozen baseline and the specialist's static release preflight.
+
+[Mapping controls](native/FROZEN.md) then ran twice against these originals. Both runs yielded the same [mapping result](native/frozen-map.json), with 133,322 calls per run and two full executable pages checked before and after. [Fresh Worker reviews](native/FROZEN_OWNER.md) enclosed the local observation twice in separate processes. See [first result](native/frozen-owner-1.json) and [second result](native/frozen-owner-2.json). Both observed a successful child exit and reaping. The Worker reviewed uploads while a separate test process made the calls. The production obligations for loaded bytes, adoption and future calls remain open.

@@ -338,16 +338,20 @@ def workers(e, cfg, d, *, pins=PINS):
 
 
 def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False,
-              publication=False, native=False, scalar_v9=False) -> dict:
-    need(sum(map(int, (publication, worker_review, native, scalar_v9))) <= 1)
+              publication=False, native=False, scalar_v9=False, frozen=False) -> dict:
+    need(sum(map(int, (publication, worker_review, native, scalar_v9, frozen))) <= 1)
+    scalar_v9 = scalar_v9 or frozen
     count_expected = 14
     static_pins, local_pins = {}, {}
     if native or scalar_v9:
         import check_native as n
         selected, count_expected = n, 22
         if scalar_v9:
-            import check_scalar_v9 as selected
-            count_expected = 32
+            import check_scalar_v9 as scalar
+            selected, count_expected = scalar, 32
+        if frozen:
+            import check_baseline as selected
+            count_expected = 52
         sources, checks, pins = selected.SOURCES, PUBLICATION_CHECKS + selected.CHECKS, selected.PINS
         inputs, imports, selection = selected.INPUTS, selected.IMPORTS, selected.SELECTION
         static_pins, local_pins = dict(pins=pins, release=selected.RELEASE), n.BUILD
@@ -367,7 +371,7 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
         inputs, imports, selection, scope = INPUTS, IMPORTS, SELECTION, SCOPE
         mode = "operator"
     with c.Evidence(directory) as e:
-        raw = e.read("report.json", 24 << 20)
+        raw = e.read("report.json", (32 if frozen else 24) << 20)
         need(sha(raw) == c.digest(report_sha256))
         d = decode(raw)
         del raw
@@ -405,6 +409,7 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
                               reviews=reviews(extra, cfg2, phase, cases, worker_review=worker_review, pins=pins))
         need(("static_publication" in d) == publication)
         need(("scalar_v9" in d) == scalar_v9)
+        need(("frozen_baseline" in d) == frozen)
         if publication:
             mode = "publication"
             extra_result = dict(static_publication=static_publication(e, d, phase, cases[0], **static_pins))
@@ -414,7 +419,14 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
                 extra_result["native_refinement"] = n.verify(e, previous, pins=pins)
             if scalar_v9:
                 mode = "scalar-v9"
-                extra_result["scalar_v9"] = selected.verify(e, d)
+                previous = dict(d, calls=d["calls"][:32]) if frozen else d
+                extra_result["scalar_v9"] = scalar.verify(e, previous, pins=pins, profile=selected.PROFILE)
+            if frozen:
+                mode = "frozen-baseline"
+                extra_result["frozen_baseline"] = selected.verify(e, d)
+                # Keep the public summary bounded. The original five queries were verified above.
+                build = dict(c.without(build,"machine_queries"),
+                             machine_query_manifest_sha256=fingerprint(build["machine_queries"]))
         else:
             extra_result = {}
         return dict(schema=f"hepta.hia.pair8-{mode}-offline-receipt.v1", status="PASS", sources=sources,
@@ -441,13 +453,16 @@ def main(argv=None):
     mode.add_argument("--worker-checked-publication", action="store_true")
     mode.add_argument("--worker-native-refinement", action="store_true")
     mode.add_argument("--worker-scalar-v9", action="store_true")
+    mode.add_argument("--worker-frozen-baseline", action="store_true",
+                      help="Check all 52+8 original owners and the separate static baseline preflight")
     parser.add_argument("--report-sha256", default=REPORT)
     parser.add_argument("--runtime-sha256", default=c.BINARY_SHA)
     args = parser.parse_args(argv)
     try:
         result = summarize(args.directory, args.report_sha256, args.runtime_sha256,
                            worker_review=args.worker_package_review, publication=args.worker_checked_publication,
-                           native=args.worker_native_refinement, scalar_v9=args.worker_scalar_v9)
+                           native=args.worker_native_refinement, scalar_v9=args.worker_scalar_v9,
+                           frozen=args.worker_frozen_baseline)
     except Exception as exc:
         tb = exc.__traceback__
         lines = []
@@ -459,6 +474,8 @@ def main(argv=None):
                 lines.append(("native", tb.tb_lineno))
             elif filename.endswith("/check_scalar_v9.py"):
                 lines.append(("scalar_v9", tb.tb_lineno))
+            elif filename.endswith("/check_baseline.py"):
+                lines.append(("baseline", tb.tb_lineno))
             tb = tb.tb_next
         print(wire(dict(status="HOLD", checker_lines=lines)).decode())
         return 1

@@ -16,7 +16,7 @@ from check_operator import c
 
 RETAINED = None
 REPORT = op.REPORT
-WORKER = PUBLICATION = NATIVE = V9 = False
+WORKER = PUBLICATION = NATIVE = V9 = FROZEN = False
 BINARY = c.BINARY_SHA
 
 
@@ -40,6 +40,23 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(op.WORKER_PINS, op.PUBLICATION_PINS)
         self.assertNotEqual(op.WORKER_INPUTS, op.PUBLICATION_INPUTS)
         self.assertEqual(len(set(op.PUBLICATION_CHECKS)), 14)
+
+    def test_baseline_has_separate_sources_checks_and_no_implicit_fallback(self):
+        import check_baseline as b
+        import check_scalar_v9 as s
+        self.assertEqual(len(set(op.PUBLICATION_CHECKS+b.CHECKS)),23)
+        self.assertNotEqual(b.INPUTS,s.INPUTS)
+        self.assertNotEqual(b.PINS,s.PINS)
+        self.assertNotEqual(b.PROFILE,s.PROFILE)
+        self.assertEqual(b.PINS["catalog_sha256"], c.CATALOG)
+        self.assertEqual(b.QUERIES[:2],b.n.V3_QUERIES[:2])
+        self.assertTrue(set(b.QUERIES[2:]).isdisjoint(b.n.V3_QUERIES))
+        for other in ("worker_review","publication","native","scalar_v9"):
+            with self.assertRaises(c.Invalid):
+                op.summarize(Path("/inert"),frozen=True,**{other:True})
+        for length in (14,22,32,51,53):
+            with self.assertRaises(c.Invalid):
+                b.verify(None,dict(calls=[{}]*length))
 
     def test_failure_does_not_expose_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -184,13 +201,58 @@ def scalar_mutations(raw, evidence, refuse):
         refuse(path, evidence.read(path)+b"\n")
 
 
+def baseline_mutations(raw,evidence,refuse):
+    """Repin changed reports. All mutations are in memory. No new Worker operations."""
+    for path,value in (
+        (("calls",32,"arguments","source","text"),"{}"),
+        (("calls",34,"response","result","execution_authority_granted"),True),
+        (("calls",37,"arguments","budget","max_candidates"),3),
+        (("calls",37,"arguments","baseline_program"),None),
+        (("calls",37,"response","result","context_is_execution_authority"),0),
+        (("calls",38,"arguments","change","format"),"hia-asm.v2"),
+        (("calls",39,"response","result","candidate","sha256"),c.HASHES["base"]),
+        (("calls",40,"arguments","claims"),["core_admission"]),
+        (("calls",40,"response","result","checks",1,"status"),"unknown"),
+        (("calls",41,"response","result","verification_receipt","sha256"),"0"*64),
+        (("calls",42,"response","result","native_execution_observed"),True),
+        (("calls",43,"arguments","validation_profile","id"),"hia-validation-v1"),
+        (("calls",43,"arguments","subject","native_artifact","sha256"),c.HASHES["image"]),
+        (("calls",44,"response","result","next_cursor"),"more"),
+        (("calls",46,"response","result","encoding"),"utf8"),
+        (("calls",51,"arguments","artifact","sha256"),"0"*64),
+        (("frozen_baseline","evaluation_performed"),0),
+        (("frozen_baseline","proof","evaluation_baseline_bound"),1),
+        (("frozen_baseline","proof","release_qualified"),True),
+        (("frozen_baseline","proof","outstanding"),[]),
+        (("frozen_baseline","proof","frozen_baseline","ordinary_journal_sha256"),"0"*64),
+        (("frozen_baseline","proof","frozen_baseline","specialist_build_receipt_sha256"),"0"*64),
+        (("frozen_baseline","proof","frozen_baseline","specialist_candidate_core_sha256"),c.HASHES["base"]),
+        (("frozen_baseline","proof","frozen_baseline","matched_public_abi"),1),
+        (("frozen_baseline","proof","frozen_baseline","matched_frozen_inputs"),False),
+        (("frozen_baseline","cli_report_sha256","bound"),"0"*64),
+    ):
+        report = c.decode(raw)
+        target = report
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        data = c.wire(report)
+        refuse("report.json",data,c.sha(data))
+    baseline = c.decode(raw)["frozen_baseline"]
+    files = list(baseline["sha256"]) + [k+".json" for k in baseline["cli_report_sha256"]]
+    files.extend("queries/"+k for k in baseline["sha256"] if k.endswith(".smt2"))
+    for name in files:
+        path = "frozen-baseline/"+name
+        refuse(path,evidence.read(path)+b"\n")
+
+
 class Retained(unittest.TestCase):
     def test_full_private_original_and_mutations(self):
         if RETAINED is None:
             self.skipTest("supply --retained for the full private receipt")
-        result = op.summarize(RETAINED, REPORT, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9)
+        result = op.summarize(RETAINED, REPORT, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9 and not FROZEN, frozen=FROZEN)
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["transport"]["original_jobs"], 32 if V9 else 22 if NATIVE else 14)
+        self.assertEqual(result["transport"]["original_jobs"], 52 if FROZEN else 32 if V9 else 22 if NATIVE else 14)
         self.assertEqual(result["operator"]["transport"]["original_jobs"], 8 if WORKER else 6)
         self.assertEqual(result["operator"]["transport"]["complete_inventories"], 18 if WORKER else 16)
         self.assertIs(result["operator"]["scope"]["worker_package_verification"], WORKER)
@@ -198,7 +260,7 @@ class Retained(unittest.TestCase):
         encoded = c.wire(result)
         self.assertLess(len(encoded), 9000)
         with c.Evidence(RETAINED) as evidence:
-            raw = evidence.read("report.json", 24 << 20)
+            raw = evidence.read("report.json", (32 if FROZEN else 24) << 20)
             phase = c.decode(raw)[section]
             worker = phase["original_owners"][2]
             first, second = phase["reviewers"]
@@ -216,7 +278,7 @@ class Retained(unittest.TestCase):
 
                 with patch.object(c.Evidence, "read", change):
                     with self.assertRaises((ValueError, KeyError, IndexError, StopIteration)):
-                        op.summarize(RETAINED, pin, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9)
+                        op.summarize(RETAINED, pin, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE and not V9, scalar_v9=V9 and not FROZEN, frozen=FROZEN)
 
             # All mutations live in memory. Repin modified reports to reach deep checks.
             for path, value in (
@@ -299,6 +361,8 @@ class Retained(unittest.TestCase):
                 native_mutations(raw,evidence,refuse)
             if V9:
                 scalar_mutations(raw,evidence,refuse)
+            if FROZEN:
+                baseline_mutations(raw,evidence,refuse)
             journal = evidence.read("operator/calls.jsonl", 12 << 20)
             refuse("operator/calls.jsonl", journal.split(b"\n",1)[1])
             refuse("operator/calls.jsonl", journal + b"{}\n")
@@ -313,9 +377,11 @@ if __name__ == "__main__":
     mode.add_argument("--worker-checked-publication", action="store_true")
     mode.add_argument("--worker-native-refinement", action="store_true")
     mode.add_argument("--worker-scalar-v9", action="store_true")
+    mode.add_argument("--worker-frozen-baseline", action="store_true")
     parser.add_argument("--runtime-sha256", default=BINARY)
     args = parser.parse_args()
-    V9 = args.worker_scalar_v9
+    FROZEN = args.worker_frozen_baseline
+    V9 = args.worker_scalar_v9 or FROZEN
     NATIVE, BINARY = args.worker_native_refinement or V9, args.runtime_sha256
     PUBLICATION = args.worker_checked_publication or NATIVE
     RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review or PUBLICATION
