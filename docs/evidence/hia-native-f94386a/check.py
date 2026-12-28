@@ -71,8 +71,8 @@ def verify():
                           "release_verified": True}, "selection readback drift")
 
 
-def check_chain():
-    record = json.loads((HERE / "m3.json").read_bytes())
+def check_chain(name):
+    record = json.loads((HERE / name).read_bytes())
     check(record["head"] == COMMIT and record["status"] == "LOCAL_M3_DEVELOPMENT_CHAIN_PASS"
           and not record["ssh_exercised"] and not record["rust_mcp_exercised"]
           and not record["active_service_changed"], "local chain scope")
@@ -178,9 +178,61 @@ def check_install():
               and case["behavior_equivalence_scope"] == "reflexive", "installed case")
 
 
+def check_system():
+    local = json.loads((HERE / "m3.json").read_bytes())
+    second = json.loads((HERE / "m3-second.json").read_bytes())
+    parts = json.loads((HERE / "components.json").read_bytes())
+    remote = json.loads((HERE.parent / "hia-mcp-20261228/matrix.json").read_bytes())
+    check(remote["sources"]["hepta"] == {"commit": COMMIT, "tree": TREE}
+          and remote["sources"]["runtime"]["commit"] == "da8f1cf2ec674b5a88358a9191de2671d075231c"
+          and remote["environment_profile"] == "private-local-ssh-v1"
+          and remote["chain_sha256"] == local["private_chain_sha256"] != second["private_chain_sha256"]
+          and remote["cold_report_sha256"] == local["steps"][0]["sha256"] != second["steps"][0]["sha256"],
+          "source pair or SSH provenance")
+    artifact = remote["objects"]["complete"]
+    for record in (local, second):
+        for row in record["steps"][-3:]:
+            check(row["compiler"]["object_bytes"] == artifact["bytes"]
+                  and row["compiler"]["object_sha256"] == artifact["sha256"], "replay object mismatch")
+    modules = remote["modules"]
+    check(set(modules) == {"m0", "m0core", "m3", "core", "json"}, "module domain")
+    check(sum(row["calls"] for row in modules.values()) == 585
+          and sum(row["original_jobs"] + row["fresh_jobs"] for row in modules.values()) == 512
+          and sum(row["checks"] for row in modules.values()) == 119
+          and [remote[k]["checks"] for k in ("default", "execution", "typed", "arm64")] == [16, 44, 18, 90],
+          "MCP coverage")
+    for key, index in (("m3", 4), ("core", 6), ("json", 8)):
+        check(modules[key]["manifest_sha256"] == local["steps"][index]["manifest_sha256"]
+              and modules[key]["installation_report_sha256"] == local["steps"][index]["sha256"],
+              "MCP installation differs")
+    store = parts["store"]
+    check(parts["commit"] == COMMIT and parts["tree"] == TREE
+          and store["cold_report_sha256"] == second["steps"][0]["sha256"]
+          and store["compiler_sha256"] == second["steps"][0]["generation_sha256"][2]
+          and store["status"] == "NATIVE_STORE_DIRECT_PASS" and store["tests_run"] == 3
+          and store["artifacts"]["engine"] == "133d2faea38dca23389eaaa3e1616c8b3231cc93f3269738a9b35bd566e2041e"
+          and not any(store[k] for k in ("release_promoted", "default_sqlite_replaced", "public_agent_backend_qualified",
+                                          "historical_compiler_binary_used", "errors", "failures", "skipped")),
+          "Store profile")
+    for key, count in (("controller-stdio", 7), ("stateful", 9), ("controller-tools", 3)):
+        data = parts[key]
+        check(data["complete"] and len(data["products"]) == count
+              and not data["whole_controller_qualified"] and not data["production_activated"], "component scope")
+    entry = parts["entry"]
+    check(entry["driver_sha256"] == digest(EXP.parent / "hia_controller_components/qualify_hia_job_entry.py")
+          and entry["entry_sha256"] == parts["stateful"]["products"]["job-entry"]["sha256"]
+          and entry["status"] == "passed" and entry["passed"] == 66
+          and entry["positive_cases"] == 16 and entry["refusal_cases"] == 50
+          and parts["controller-stdio"]["tests"] == 26 and parts["controller-stdio"]["native_calls"] == 681
+          and parts["stateful"]["tests"] == 58 and parts["release_tests"]["tests"] == 55
+          and parts["subprocess_tests"]["tests"] == 17, "component controls")
+
+
 if __name__ == "__main__":
     verify()
-    check_chain()
+    check_chain("m3.json")
+    check_chain("m3-second.json")
+    check_system()
     check_modules()
     check_install()
-    print("Agent, encoder, private release, M3, G3, role and wheel records agree")
+    print("Agent, encoder, M3, G3, wheel, controller, Store and SSH projections agree")

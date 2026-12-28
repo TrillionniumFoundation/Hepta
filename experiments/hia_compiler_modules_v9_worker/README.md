@@ -111,8 +111,9 @@ selection. The three environment selections have separate prerequisites and
 cannot be combined; a private-local result retains its own environment identity
 and does not inherit the original GitHub qualification. The original 180-second MCP,
 120-second worker and 45-second installation-discovery bounds remain intact.
-At this source publication the real MCP gate is pending execution; its own
-completed report on the exact new sources is required.
+The [2026-12-28 private-loopback results](../../docs/evidence/hia-mcp-20261228/README.md)
+identify the exact source pair used for the module-only and composition runs.
+Every new pair still requires its own reports.
 
 This remains an explicit repository development installation. The module-only
 profile retains host Python whole-Core admission, partitioning, framing checks, source custody,
@@ -320,9 +321,9 @@ differ from the original object observation. Controller and fresh-worker
 replays retain the original response and build receipt bytes and do not claim
 a new native admission or compilation.
 
-Actual Rust MCP/SSH qualification for this combined profile remains pending
-until this explicit selection completes on its exact new public sources.
-Module-only and historical PASS records do not qualify the composition. The
+The [paired profile matrix](../../docs/evidence/hia-mcp-20261228/matrix.json)
+records the separate module plus Core run under `m0core`. Module-only and
+historical PASS records do not qualify a new composition. The
 180-second MCP, 120-second worker and 45-second installation-discovery bounds
 are unchanged. The entire composition remains an explicit object-only
 development selection; evaluation, adoption, rollback, slots, shared output

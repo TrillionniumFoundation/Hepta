@@ -1,5 +1,23 @@
 # HIA: current implementation and acceptance
 
+## Native compiler and transport verification
+
+[The explicit Word64 compiler](../experiments/hia_word64_consumers/README.md)
+supports unsigned comparisons of equal-width u8, u32 and usize operands.
+Its v9 frontend and object stages agree on two additional borrowed helper
+signatures. The installed module producer retains its prior source and
+image pins. The word-memory fixture forwards all borrowed buffers through
+its command dispatch.
+
+The [MCP qualification](evidence/hia-mcp-20261228/README.md) pairs Hepta
+f94386a with hepta-runtime da8f1cf. It includes a private OpenSSH loopback,
+five separate module profiles, keyed retries across restarts, typed
+workspace checks and scalar execution with lease rollback and release.
+The [Android JNI checks](../benchmarks/hia_source_scan_android/README.md)
+and [AArch64 comparisons](../benchmarks/hia_source_scan_arm64/README.md)
+cover fixed programs on physical hardware. They leave general AArch64
+v9 admission, Android application lifecycle and full service deployment open.
+
 ## Native qualification at f94386a
 
 The [local M3 chain and encoder observations](evidence/hia-native-f94386a/README.md)

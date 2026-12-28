@@ -80,3 +80,28 @@ admission. The original object compiler requires a broader effect
 declaration than the fixture supplies. Testing the same operations with
 broader declarations exposed additional comparison and control-flow
 restrictions. No behavior pass is attributed to this revision.
+
+## Replication, storage and transport
+
+A [second Linux host](m3-second.json) independently completed the same
+14 steps. Its cold replay took 69.98 seconds. Its three Worker observations
+match the first host's complete object SHA-256 and size. The two chains have
+different receipt identities. Earlier e8e4620 timeouts on a third system
+remain separate observations.
+
+The [component summary](components.json) includes the source-built v95
+Store engine and the second host's cold-report hash. It passed all three
+original direct Store tests with the retained root hash. The default SQLite
+backend remains unchanged. Seven controller filters passed 26 tests with
+681 native calls. The stateful build produced eight controller components
+and the installer. Their component suite passed 58 tests. A separate job
+entry test passed 16 positive and 50 refusal cases. The three installation
+tools passed 55 release checks and 17 subprocess checks. The scopes overlap
+and do not establish an installed, fully working controller.
+See the [job entry replay](../../../experiments/hia_controller_components/README.md).
+
+The [Rust MCP and OpenSSH observations](../hia-mcp-20261228/README.md)
+are bound to the first chain. They use a separate private loopback daemon.
+The five module profiles account for 585 MCP calls and 512 terminal jobs.
+The complete object matches all six local runs. The separate scalar profile
+covers actual execution. The module profiles refuse invocation by design.
