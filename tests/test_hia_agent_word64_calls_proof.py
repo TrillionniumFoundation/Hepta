@@ -29,6 +29,47 @@ METHOD = "independent_borrowed_word64_supplied_elf_validation"
 BASELINE_NATIVE_SCHEMA_SHA256 = "794c614d33cdf6ee4b3ef12f9d2fff815ca7e8686080bc1b23a228ac23efa573"
 
 
+def _resource_migration_variant():
+    """The one reviewed schema extension, independent of the live declaration."""
+    return {
+        "type": "object",
+        "properties": {
+            "kind": {"const": "migrate"},
+            "adapter": {"const": "upgrade_core_v8_to_v9"},
+            "source": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"},
+                    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "uri": {"type": "string", "pattern": "^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$"},
+                },
+                "required": ["id", "sha256", "uri"],
+                "additionalProperties": False,
+            },
+            "target_core_schema": {"const": "hepta.hia.program.v9"},
+            "legacy_profile": {"type": "null"},
+            "source_map": {"type": "boolean"},
+        },
+        "required": ["kind", "adapter", "source", "target_core_schema"],
+        "additionalProperties": False,
+    }
+
+
+def _schemas_before_resource_migration(schemas):
+    """Keep the historical twelve-tool contract after one exact extension."""
+    projected = deepcopy(schemas)
+    candidates = [row for row in projected if row["name"] == "hia_candidate"]
+    if len(candidates) != 1:
+        raise AssertionError("one original hia_candidate schema is required")
+    variants = candidates[0]["inputSchema"]["properties"]["change"]["oneOf"]
+    if len(variants) != 6 or wire(variants[-1]) != wire(_resource_migration_variant()):
+        raise AssertionError("the exact appended v8-to-v9 migration schema is required")
+    variants.pop()
+    if sha256(wire(projected)).hexdigest() != BASELINE_NATIVE_SCHEMA_SHA256:
+        raise AssertionError("an unrelated native wire schema changed")
+    return projected
+
+
 @unittest.skipUnless(AVAILABLE, "Linux x86-64, GNU ld and pinned Z3 are required")
 class AgentWord64CallProofTests(AgentToolCase):
     def setUp(self):
@@ -138,7 +179,41 @@ class AgentWord64CallProofTests(AgentToolCase):
         schemas = [{"name": name, "inputSchema": tool["inputSchema"], "outputSchema": tool["outputSchema"]}
                    for name, tool in sorted(self.client.tools.items())]
         self.assertEqual(len(schemas), 12)
-        self.assertEqual(sha256(wire(schemas)).hexdigest(), BASELINE_NATIVE_SCHEMA_SHA256)
+        historical = _schemas_before_resource_migration(schemas)
+        self.assertEqual(sha256(wire(historical)).hexdigest(), BASELINE_NATIVE_SCHEMA_SHA256)
+
+    def test_native_schema_history_refuses_unreviewed_extensions(self):
+        schemas = [{"name": name, "inputSchema": tool["inputSchema"], "outputSchema": tool["outputSchema"]}
+                   for name, tool in sorted(self.client.tools.items())]
+        original = wire(schemas)
+        self.assertEqual(sha256(wire(_schemas_before_resource_migration(schemas))).hexdigest(),
+                         BASELINE_NATIVE_SCHEMA_SHA256)
+        self.assertEqual(wire(schemas), original)
+        for mutation in ("missing", "duplicate", "reordered", "target", "legacy", "source_map",
+                         "outer_false_is_zero", "source_false_is_zero", "other_tool"):
+            changed = deepcopy(schemas)
+            choices = next(row for row in changed if row["name"] == "hia_candidate")[
+                "inputSchema"]["properties"]["change"]["oneOf"]
+            if mutation == "missing":
+                choices.pop()
+            elif mutation == "duplicate":
+                choices.append(deepcopy(choices[-1]))
+            elif mutation == "reordered":
+                choices[-1], choices[-2] = choices[-2], choices[-1]
+            elif mutation == "other_tool":
+                changed[0]["outputSchema"]["unreviewed"] = True
+            elif mutation == "outer_false_is_zero":
+                choices[-1]["additionalProperties"] = 0
+            elif mutation == "source_false_is_zero":
+                choices[-1]["properties"]["source"]["additionalProperties"] = 0
+            else:
+                field, value = {"target": ("target_core_schema", {"const": "hepta.hia.program.v8"}),
+                                "legacy": ("legacy_profile", {"type": "string"}),
+                                "source_map": ("source_map", {"type": "string"})}[mutation]
+                choices[-1]["properties"][field] = value
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                _schemas_before_resource_migration(changed)
+        self.assertEqual(wire(schemas), original)
 
     def test_actual_borrowed_call_build_reaches_the_explicit_checker(self):
         candidate, _admitted, built = self.prepare()

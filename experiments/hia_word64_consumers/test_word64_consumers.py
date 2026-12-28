@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+from hashlib import sha256
+import json
 import importlib.util
 import os
 from pathlib import Path
@@ -36,6 +38,52 @@ from experiments.hia_compiler_modules_v5_workspace import compile_workspace as o
 from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_program import HIAProgramRejected, verify_program
 from hepta.hia_program_runtime import _Machine, _Owner, _View
+
+
+BASELINE_NATIVE_CATALOG_SHA256 = "2e235de565e4384e36618590b9c022fd7ee3f8fff697fac04b772e458ba55a80"
+
+
+def _resource_migration_variant():
+    """The one reviewed schema extension, independent of the live declaration."""
+    return {
+        "type": "object",
+        "properties": {
+            "kind": {"const": "migrate"},
+            "adapter": {"const": "upgrade_core_v8_to_v9"},
+            "source": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"},
+                    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                    "uri": {"type": "string", "pattern": "^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$"},
+                },
+                "required": ["id", "sha256", "uri"],
+                "additionalProperties": False,
+            },
+            "target_core_schema": {"const": "hepta.hia.program.v9"},
+            "legacy_profile": {"type": "null"},
+            "source_map": {"type": "boolean"},
+        },
+        "required": ["kind", "adapter", "source", "target_core_schema"],
+        "additionalProperties": False,
+    }
+
+
+def _catalog_before_resource_migration(raw):
+    """Reconstruct only the pinned parent catalog; never discard an arbitrary rule."""
+    projected = json.loads(raw)
+    candidates = [tool for tool in projected["tools"] if tool["name"] == "hia_candidate"]
+    if len(candidates) != 1:
+        raise AssertionError("one original hia_candidate schema is required")
+    variants = candidates[0]["inputSchema"]["properties"]["change"]["oneOf"]
+    canonical = lambda value: json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if len(variants) != 6 or canonical(variants[-1]) != canonical(_resource_migration_variant()):
+        raise AssertionError("the exact appended v8-to-v9 migration schema is required")
+    variants.pop()
+    historical = (json.dumps(projected, indent=2) + "\n").encode("utf-8")
+    if sha256(historical).hexdigest() != BASELINE_NATIVE_CATALOG_SHA256:
+        raise AssertionError("an unrelated catalog field or ordered rule changed")
+    return historical
 
 
 def request():
@@ -162,11 +210,12 @@ class Word64Sources(unittest.TestCase):
                 words.update(op["op"] for fn in complete["functions"] for block in fn["blocks"]
                              for op in block["ops"] if ".u64." in op["op"])
         self.assertEqual(schemas["hepta.hia.program.v9"], 57)
-        # The declared migration variants and their source_map selectors add
-        # 117 + 11 nonzero diagnostic-table words. The other 61 roles retain
-        # 252 stores; the diagnostic has 1332 table stores + 13 policy stores.
-        # The table-to-VM control below independently binds every table byte.
-        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1597})
+        # The exact v8-to-v9 schema extension adds 33 nonzero table cells.
+        # The other 61 roles retain 252 stores; this diagnostic has 1365
+        # table stores plus the same 13 policy stores. The VM table control
+        # binds every current byte; the historical catalog control below
+        # independently preserves the complete parent table and other policy.
+        self.assertEqual(words, {"buffer.load.u64.le": 48, "buffer.store.u64.le": 1630})
         self.assertGreater(total_functions, 1000)
 
     def test_v8_profile_still_refuses_real_v9_complete_source(self):
@@ -175,11 +224,10 @@ class Word64Sources(unittest.TestCase):
         with self.assertRaises(ValueError):
             original(raw, "diagnostic", 4)
         workspace, facts = w.sibling("word64_partition_binding").partition(raw, "diagnostic", 4)
-        # The six banks contain 929/968/889/904/869/178 operations: 4737,
-        # previously 4266. One extra initialize call gives 8347 + 471 + 1.
-        # All complete function bodies and the four-module partition remain
-        # checked; the bank instruction counts follow the layout test below.
-        self.assertEqual(a.document(facts)["counts"]["ops"], 8819)
+        # The six current banks contain 4846 operations and all non-bank
+        # functions still contain 4082. The VM and historical-catalog controls
+        # below bind both sets to their actual complete source.
+        self.assertEqual(a.document(facts)["counts"]["ops"], 8928)
         self.assertEqual(len(a.document(workspace)["modules"]), 4)
 
     def test_diagnostic_tables_rebuild_exact_catalog_layout_in_reference_vm(self):
@@ -193,7 +241,7 @@ class Word64Sources(unittest.TestCase):
         # looking at generated instructions or the partition's counts.
         cells = [(at, int.from_bytes(data[at:at + 8], "little"))
                  for at in range(0, len(data), 8) if any(data[at:at + 8])]
-        self.assertEqual((len(layout.rules), len(data), len(cells)), (101, 21528, 1332))
+        self.assertEqual((len(layout.rules), len(data), len(cells)), (104, 22112, 1365))
         source = diagnostic.source_program(catalog_raw)
         nodes = ast.parse(source).body
         names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
@@ -233,10 +281,62 @@ class Word64Sources(unittest.TestCase):
             self.assertEqual(machine.invoke(machine.functions[names[bank]],
                                             [_View(memory, True), base]), [0])
             counts.append((len(rows), len(ops)))
-        self.assertEqual(counts, [(256, 929), (256, 968), (256, 889),
-                                  (256, 904), (256, 869), (52, 178)])
+        self.assertEqual(counts, [(256, 927), (256, 970), (256, 887),
+                                  (256, 905), (256, 867), (85, 290)])
         self.assertEqual(bytes(memory.data), b"\xa5" * base + data
                          + bytes(65536 - len(data)) + b"\x5a" * base)
+
+    def test_resource_migration_extension_preserves_the_exact_historical_catalog_and_policy(self):
+        from tools import generate_hia_mcp_input_diagnostic as diagnostic
+        from hepta.hia_agent_assembly import render_assembly
+
+        raw = diagnostic.CATALOG.read_bytes()
+        historical = _catalog_before_resource_migration(raw)
+        self.assertEqual(sha256(historical).hexdigest(), BASELINE_NATIVE_CATALOG_SHA256)
+        layout = diagnostic.Tables(historical)
+        cells = [(at, int.from_bytes(layout.data[at:at + 8], "little"))
+                 for at in range(0, len(layout.data), 8) if any(layout.data[at:at + 8])]
+        self.assertEqual((len(layout.rules), len(layout.data), len(cells)), (101, 21528, 1332))
+        old_source = diagnostic.source_program(historical)
+        old = diagnostic.document(old_source, "mcp_input_diagnostic")
+        verify_program(old)
+        old_raw = render_assembly(old).encode("utf-8")
+        self.assertEqual((len(old_raw), sha256(old_raw).hexdigest()),
+                         (450019, "606e91a08439fbbb1117c4930b671d7320283339bad586fd174a67fffb6ba3db"))
+        current = assemble_program((ROOT / "examples/hia_bootstrap/mcp_input_diagnostic.hepta").read_bytes()).as_dict()
+        names = [node.name for node in ast.parse(old_source).body]
+        self.assertEqual(names, [node.name for node in ast.parse(diagnostic.source_program(raw)).body])
+        old_by_id = {fn["name"]: fn for fn in old["functions"]}
+        current_by_id = {fn["name"]: fn for fn in current["functions"]}
+        old_functions = {name: old_by_id["f" + str(index)] for index, name in enumerate(names)}
+        current_functions = {name: current_by_id["f" + str(index)] for index, name in enumerate(names)}
+        self.assertEqual({name for name in names if old_functions[name] != current_functions[name]},
+                         {"pinned_catalog"} | {"table_" + str(index) for index in range(6)})
+        for functions in (old_functions, current_functions):
+            self.assertEqual(sum(len(block["ops"]) for name, fn in functions.items()
+                                 if not name.startswith("table_") for block in fn["blocks"]), 4082)
+        for mutation in ("missing", "duplicate", "target", "extra_permission",
+                         "outer_false_is_zero", "source_false_is_zero", "unrelated"):
+            changed = json.loads(raw)
+            choices = next(tool for tool in changed["tools"] if tool["name"] == "hia_candidate")[
+                "inputSchema"]["properties"]["change"]["oneOf"]
+            if mutation == "missing":
+                choices.pop()
+            elif mutation == "duplicate":
+                choices.append(copy.deepcopy(choices[-1]))
+            elif mutation == "target":
+                choices[-1]["properties"]["target_core_schema"] = {"const": "hepta.hia.program.v8"}
+            elif mutation == "extra_permission":
+                choices[-1]["additionalProperties"] = True
+            elif mutation == "outer_false_is_zero":
+                choices[-1]["additionalProperties"] = 0
+            elif mutation == "source_false_is_zero":
+                choices[-1]["properties"]["source"]["additionalProperties"] = 0
+            else:
+                changed["tools"][0]["inputSchema"]["unreviewed"] = True
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                _catalog_before_resource_migration(json.dumps(changed).encode("utf-8"))
+        self.assertEqual(diagnostic.CATALOG.read_bytes(), raw)
 
     def test_mixed_schema_partition_is_rejected(self):
         raw = (ROOT / "examples/hia_bootstrap/mcp_input_diagnostic.hepta").read_bytes()
