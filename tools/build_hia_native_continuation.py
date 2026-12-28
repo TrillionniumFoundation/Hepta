@@ -46,6 +46,10 @@ def _checked_pack_result(receipt, output, *, image, source, capacity, transport)
             or type(receipt.get('forbidden_compiler_modules_loaded')) is not list
             or receipt['forbidden_compiler_modules_loaded'] != []):
         raise ValueError('native continuation native pack receipt differs')
+    # Recheck the guard fill independently, even for a matching output digest.
+    # bytes.count scans the original extent without another 64 MiB buffer.
+    if output.count(b'\xa5', receipt['core_u32']) != capacity - receipt['core_u32']:
+        raise ValueError('native continuation packer output tail changed')
     executable = output[:receipt['core_u32']]
     if transport == 'inprocess':
         header = bytearray(176)
@@ -67,7 +71,23 @@ def pack_input(policy,pool,units,abi):
     return struct.pack('<9Q',*words)+struct.pack('<'+'Q'*len(units),*(len(x) for x in units))+b''.join(struct.pack('<QQ',x['number'],x['arity']) for x in modes)+policy+pool+b''.join(units)
 
 
-def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='execution-observation')->Path:
+def _pack(output,generated,source,raw,transport,packer):
+    packed=output/(transport+'.pack.output')
+    request=dict(image=str(generated[packer][0]),image_sha256=sha256(generated[packer][1]).hexdigest(),source=str(source),source_sha256=sha256(raw).hexdigest(),capacity=64<<20,output=str(packed))
+    request_path=output/(transport+'.pack.request.json');request_path.write_text(json.dumps(request,sort_keys=True)+'\n')
+    stdout_path=output/(transport+'.pack.stdout.log')
+    with stdout_path.open('xb') as stdout,(output/(transport+'.pack.stderr.log')).open('xb') as stderr:
+        result=subprocess.run([sys.executable,'-B','-E','-s',str(ROOT/'tools/hia_continuation_pack_child.py'),str(request_path)],env={'PATH':''},stdout=stdout,stderr=stderr,timeout=20)
+    if result.returncode:raise ValueError('bounded HIA continuation packer refused; raw evidence retained')
+    receipt=json.loads(stdout_path.read_bytes());all_output=packed.read_bytes()
+    executable=_checked_pack_result(receipt,all_output,image=generated[packer][1],source=raw,capacity=request['capacity'],transport=transport)
+    return executable,receipt
+
+
+def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='execution-observation',
+          source_builder_manifest=None,source_builder_manifest_sha256=None)->Path:
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('native source-builder manifest and SHA256 must be selected together')
     from hepta.hia_agent_contract import CONTINUATION_BUILD_FILES
     from importlib import import_module
     families={'execution-observation':'execution_observation','core-lowering':'core_lowering',
@@ -90,6 +110,11 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
     inputs={name:(ROOT/name).read_bytes() for name in needed}
     for name,raw in inputs.items():
         if sources.get(name)!=sha256(raw).hexdigest():raise ValueError('continuation source differs from admitted cold: '+name)
+    if source_builder_manifest is not None:
+        from tools.hia_continuation_native_build import ContinuationBuild
+        native = ContinuationBuild(kind, source_builder_manifest, source_builder_manifest_sha256,
+                                   compiler_raw, cold_raw, sources)
+        return native.build(output, compiler, cold_report, in_process, build_policy, names, abi, inputs)
     output.mkdir(mode=0o700)
     policy_manifest=build_policy(output/'policy',compiler,cold_report)
     base_raw=policy_manifest.read_bytes();base=json.loads(base_raw);images=[];pins=[(policy_manifest,base_raw)]
@@ -110,15 +135,7 @@ def build(output:Path,compiler:Path,cold_report:Path,*,in_process=False,kind='ex
             ('subprocess','continuation_packer','continuation.native',SCHEMA),
             ('inprocess','continuation_inprocess_packer','continuation.image.bin',INPROCESS_SCHEMA)):
         if kind!='execution-observation' and transport!='inprocess':continue
-        packed=output/(transport+'.pack.output')
-        request=dict(image=str(generated[packer][0]),image_sha256=sha256(generated[packer][1]).hexdigest(),source=str(source),source_sha256=sha256(raw).hexdigest(),capacity=64<<20,output=str(packed))
-        request_path=output/(transport+'.pack.request.json');request_path.write_text(json.dumps(request,sort_keys=True)+'\n')
-        stdout_path=output/(transport+'.pack.stdout.log')
-        with stdout_path.open('xb') as stdout,(output/(transport+'.pack.stderr.log')).open('xb') as stderr:
-            result=subprocess.run([sys.executable,'-B','-E','-s',str(ROOT/'tools/hia_continuation_pack_child.py'),str(request_path)],env={'PATH':''},stdout=stdout,stderr=stderr,timeout=20)
-        if result.returncode:raise ValueError('bounded HIA continuation packer refused; raw evidence retained')
-        receipt=json.loads(stdout_path.read_bytes());all_output=packed.read_bytes()
-        executable=_checked_pack_result(receipt,all_output,image=generated[packer][1],source=raw,capacity=request['capacity'],transport=transport)
+        executable,receipt=_pack(output,generated,source,raw,transport,packer)
         if (compiler.read_bytes()!=compiler_raw or cold_report.read_bytes()!=cold_raw or current_sources()!=sources
                 or any((ROOT/name).read_bytes()!=value for name,value in inputs.items())
                 or any(path.read_bytes()!=value for path,value in (*pins,*generated.values()))
@@ -144,4 +161,11 @@ if __name__=='__main__':
     for name in ('output','compiler','cold-report'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--in-process',action='store_true')
     parser.add_argument('--kind',default='execution-observation',choices=('execution-observation','core-lowering','core-emitter','byte-wrapper','machine-object'))
-    args=parser.parse_args();print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve(),in_process=args.in_process,kind=args.kind))
+    parser.add_argument('--source-builder-manifest',type=Path)
+    parser.add_argument('--source-builder-manifest-sha256')
+    args=parser.parse_args()
+    if (args.source_builder_manifest is None) != (args.source_builder_manifest_sha256 is None):
+        parser.error('native source-builder manifest and SHA256 must be selected together')
+    print(build(args.output.resolve(),args.compiler.resolve(),args.cold_report.resolve(),
+                in_process=args.in_process,kind=args.kind,source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
