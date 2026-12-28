@@ -27,6 +27,22 @@ The cold measurements use the original 180 second wall limit.
 | [c3c4409](c3c4409.json) | 142.42 | [14 steps](../../docs/evidence/hia-native-c3c4409/m3.json) |
 | [e1c140d](e1c140d.json) | 97.07 | [14 steps](../../docs/evidence/hia-native-e1c140d/m3.json) |
 | [bb85818](bb85818.json) | 93.41 | [14 steps](../../docs/evidence/hia-native-bb85818/m3.json) |
+| [4a93725](4a93725.json) | 140.43 | [14 steps](../../docs/evidence/hia-native-4a93725/m3.json) |
+| [b348e7a](b348e7a.json) | 103.55 | [14 steps](../../docs/evidence/hia-native-b348e7a/m3.json) |
+| [38c94fa](38c94fa.json) | 121.56 | [14 steps](../../docs/evidence/hia-native-38c94fa/m3.json) |
+| [79a31d3](79a31d3.json) | 86.98 | [14 steps](../../docs/evidence/hia-native-79a31d3/m3.json) |
+| [9f8f164](9f8f164.json) | 74.64 | [14 steps](../../docs/evidence/hia-native-9f8f164/m3.json) |
+| [7601d11](7601d11.json) | 107.47 | [14 steps](../../docs/evidence/hia-native-7601d11/m3.json) |
+| [699955c](699955c.json) | 71.41 | [14 steps](../../docs/evidence/hia-native-699955c/m3.json) |
+| [e61e613](e61e613.json) | 94.88 | [14 steps](../../docs/evidence/hia-native-e61e613/m3.json) |
+| [e99f317](e99f317.json) | 91.45 | [14 steps](../../docs/evidence/hia-native-e99f317/m3.json) |
+
+The e99f317 run used the stricter driver that checks cold time before
+M0. The 14 steps took 1,023.024 seconds in total. The installed compiler
+then passed the separate 389-launch Agent replay. This source predates
+the [registry and author refresh](https://github.com/TrillionniumFoundation/Hepta/commit/c2e3ac8b1ed335c5fb2eaf2eb4afa3226bac8685).
+The installation results do not certify the separate source gate on that
+older revision.
 
 Two earlier attempts on 57627c2 and 135c62a exhausted a temporary
 filesystem quota. A subsequent 135c62a generation stage exceeded its
