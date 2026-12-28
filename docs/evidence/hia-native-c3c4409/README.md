@@ -22,3 +22,10 @@ The complete run had SHA-256 `714297d7ef204910e33453a98979a7bcc8e2cf9317dccccde7
 
 Run `python3 -IB docs/evidence/hia-native-c3c4409/check.py` and
 `python3 -B tools/run_hia_unittest_gate.py tests.test_hia_m3_chain`.
+
+A new [installation](m3.json) of the same commit used a separate private
+checkout with the original wall limits. The cold run took 142.42 seconds.
+All 14 steps passed, including the three installed Worker variants. The
+[separate replay](../../../experiments/hia_m3_agent/c3c4409.json) checked
+the generation bodies, private compiler and edited successors. The original
+over-budget report remains rejected.

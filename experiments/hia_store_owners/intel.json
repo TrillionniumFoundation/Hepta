@@ -1,0 +1,243 @@
+{
+  "actual_native": "test_compile_adopt_invoke_replay_release_and_restart",
+  "concurrent_acquisition": [
+    {
+      "lease_ids": [
+        "lease-8db8e41f13f94132b0b44008bf0a88f0",
+        "lease-8db8e41f13f94132b0b44008bf0a88f0",
+        "lease-8db8e41f13f94132b0b44008bf0a88f0",
+        "lease-8db8e41f13f94132b0b44008bf0a88f0",
+        "lease-8db8e41f13f94132b0b44008bf0a88f0",
+        "lease-8db8e41f13f94132b0b44008bf0a88f0"
+      ],
+      "processes": 6,
+      "repeat": 0,
+      "rows": {
+        "active": 1,
+        "native_fixture_calls": 0,
+        "official": 1,
+        "owned": 1,
+        "pending": 0
+      }
+    },
+    {
+      "lease_ids": [
+        "lease-4af98430f6cd4f89bca65ce3b31696f0",
+        "lease-4af98430f6cd4f89bca65ce3b31696f0",
+        "lease-4af98430f6cd4f89bca65ce3b31696f0",
+        "lease-4af98430f6cd4f89bca65ce3b31696f0",
+        "lease-4af98430f6cd4f89bca65ce3b31696f0",
+        "lease-4af98430f6cd4f89bca65ce3b31696f0"
+      ],
+      "processes": 6,
+      "repeat": 1,
+      "rows": {
+        "active": 1,
+        "native_fixture_calls": 0,
+        "official": 1,
+        "owned": 1,
+        "pending": 0
+      }
+    },
+    {
+      "lease_ids": [
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a",
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a",
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a",
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a",
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a",
+        "lease-dda5f3ae726e49e18cae0bc120b8d07a"
+      ],
+      "processes": 6,
+      "repeat": 2,
+      "rows": {
+        "active": 1,
+        "native_fixture_calls": 0,
+        "official": 1,
+        "owned": 1,
+        "pending": 0
+      }
+    }
+  ],
+  "controls": [
+    "observe_without_creating",
+    "precommit_rollback",
+    "same_key_distinct_owners",
+    "observer_is_read_only",
+    "observe_changed_binding",
+    "reject_partial_close_plan",
+    "close_only_bound_owner",
+    "read_only_refusal",
+    "capacity",
+    "partial_schema",
+    "missing_parent",
+    "lease_id_collision",
+    "dangling_call",
+    "foreign_lease",
+    "durable_independent_close"
+  ],
+  "crash_windows": [
+    {
+      "event": {
+        "phase": "official_insert_before_owner_insert",
+        "pid": 34838
+      },
+      "exit_code": -9,
+      "rows_after_kill": {
+        "active": 0,
+        "native_fixture_calls": 0,
+        "official": 0,
+        "owned": 0,
+        "pending": 0
+      },
+      "stderr": "",
+      "window": "before_owner_insert"
+    },
+    {
+      "event": {
+        "phase": "both_inserts_before_commit",
+        "pid": 35227
+      },
+      "exit_code": -9,
+      "rows_after_kill": {
+        "active": 0,
+        "native_fixture_calls": 0,
+        "official": 0,
+        "owned": 0,
+        "pending": 0
+      },
+      "stderr": "",
+      "window": "before_commit"
+    },
+    {
+      "event": {
+        "phase": "committed_before_caller_return",
+        "pid": 35694
+      },
+      "exit_code": -9,
+      "rows_after_kill": {
+        "active": 1,
+        "native_fixture_calls": 0,
+        "official": 1,
+        "owned": 1,
+        "pending": 0
+      },
+      "stderr": "",
+      "window": "after_commit"
+    }
+  ],
+  "fixture": {
+    "fixture.py": "24629611dab792ad892890cc680a741981fda4a370e3eb796e99f578d8c01d1d",
+    "owner.py": "e8ccfeb71eaca736f7f60175f2b21562d62ccc454787e07734cd5c3470c8b821",
+    "plans.py": "37942809adcd512b3ae273da03b810521b3de006b656943ee5ec02ad6df290ab",
+    "test.py": "f0c377d6e126119e66ca00ec8d81cb359f84acf3a9b9fe012b369c546db9e776"
+  },
+  "inputs": {
+    "hepta/hia_owned_leases.py": "fd698d6609ec02df5fc2bcd3e6378d04d2bffb00c3e768bf287cbcfe4e7217bc",
+    "tests/test_hia_owned_leases.py": "b3b401d5babe8dc75ae486c9e0e31a23ea39e472ac3da2f09add42282c6b0bb2"
+  },
+  "parent": {
+    "initialized": 12,
+    "max_payload": 3832,
+    "native_transport": 23,
+    "observations": 71,
+    "opens": 23,
+    "plan_acquire": 9,
+    "plan_active": 28,
+    "plan_add_owner": 13,
+    "plan_binding": 23,
+    "plan_call": 22,
+    "plan_calls": 4,
+    "plan_closed": 13,
+    "plan_closing": 14,
+    "plan_complete": 4,
+    "plan_create_calls": 23,
+    "plan_create_index": 23,
+    "plan_create_leases": 23,
+    "plan_create_owners": 23,
+    "plan_inflight": 15,
+    "plan_invoke": 6,
+    "plan_lease": 50,
+    "plan_leases": 4,
+    "plan_managed": 4,
+    "plan_owned_count": 14,
+    "plan_owner": 87,
+    "plan_pending": 23,
+    "plan_pending_count": 14,
+    "plan_plan": 2,
+    "plan_release": 9,
+    "plan_seed_slot": 19,
+    "plan_seed_version": 19,
+    "plan_table": 4,
+    "plan_tables": 5,
+    "plan_total": 14,
+    "reads": 208,
+    "sent": 3042,
+    "statements": 1375,
+    "writes": 59
+  },
+  "terminal_replay_and_refusals": {
+    "before_legacy_compatibility_check": {
+      "active": 0,
+      "native_fixture_calls": 1,
+      "official": 1,
+      "owned": 1,
+      "pending": 0
+    },
+    "closed_session_replay_read_only": true,
+    "generation_mismatch_rolled_back": true,
+    "threaded_replays": 6
+  },
+  "unknown_invocation": {
+    "close": {
+      "active": [
+        "a"
+      ],
+      "blocked": [
+        {
+          "code": "E_HIA_OWNED_INVOCATION_UNKNOWN",
+          "request_id": "a"
+        }
+      ],
+      "closed": false,
+      "owner": "runtime-session",
+      "released": [
+        "safe-b"
+      ],
+      "state": "closing"
+    },
+    "kill_event": {
+      "phase": "invocation_pending_native_enter",
+      "pid": 35927
+    },
+    "rows": {
+      "active": 1,
+      "native_fixture_calls": 1,
+      "official": 2,
+      "owned": 2,
+      "pending": 1
+    }
+  },
+  "unknown_return_and_exception": [
+    {
+      "mode": "raise",
+      "rows": {
+        "active": 1,
+        "native_fixture_calls": 1,
+        "official": 1,
+        "owned": 1,
+        "pending": 1
+      }
+    },
+    {
+      "mode": "unconfirmed",
+      "rows": {
+        "active": 1,
+        "native_fixture_calls": 1,
+        "official": 1,
+        "owned": 1,
+        "pending": 1
+      }
+    }
+  ]
+}

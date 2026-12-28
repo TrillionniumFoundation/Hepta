@@ -168,6 +168,52 @@ class ObservedBuild(BoundedTransport):
         self.calls.append(name)
         return receipt, output
 
+    def _publish_observed(self, output, proof, captures, executables):
+        from hepta.artifact_publication import publish_verified, verify_published, withdraw_own_link
+        self.phase = 'publication'
+        if not executables or not executables <= self.files.keys():
+            raise ValueError('incomplete observed executable inventory')
+        receipt = self.directory / 'receipt.json'
+        with receipt.open('xb') as stream:
+            stream.write(encode(proof))
+
+        def check():
+            self.check()
+            if (any(self.capture(p) != value for p, value in {**captures, **self.inputs}.items())
+                    or current_sources() != self.sources or receipt.read_bytes() != encode(proof)
+                    or any(digest(p.read_bytes()) != value for p, value in self.evidence.items())):
+                raise ValueError('observed build custody changed')
+            for row in self.commands:
+                name = row['label']
+                if (digest((self.directory / (name + '.stdin.bin')).read_bytes()) != row['input_sha256']
+                        or digest((self.directory / name / 'stdout.bin').read_bytes()) != row['output_sha256']
+                        or (self.directory / name / 'stderr.bin').read_bytes()):
+                    raise ValueError('observed command evidence changed')
+
+        with tempfile.TemporaryDirectory(prefix='.observed-', dir=output) as temp:
+            pairs = []
+            try:
+                check()
+                for name, raw in self.files.items():
+                    stage, dest = Path(temp) / name, output / name
+                    stage.parent.mkdir(mode=0o700, exist_ok=True)
+                    stage.write_bytes(raw)
+                    if name in executables:
+                        stage.chmod(0o500)
+                    # A publication error can occur after its link became visible.
+                    # Rollback always checks inode identity before withdrawing a link.
+                    pairs.append((stage, dest, raw))
+                    publish_verified(stage, dest, raw)
+                check()
+                for stage, path, raw in pairs:
+                    verify_published(stage, path, raw)
+                    if str(path.relative_to(output)) in executables and stat.S_IMODE(path.stat().st_mode) != 0o500:
+                        raise ValueError('observed tool mode changed')
+            except BaseException:
+                for stage, dest, _ in reversed(pairs):
+                    withdraw_own_link(stage, dest)
+                raise
+
 
 class ControllerBuild(ObservedBuild):
     build_kind = 'controller-install-tools'
@@ -198,7 +244,6 @@ class ControllerBuild(ObservedBuild):
         return receipt, raw
 
     def publish_tools(self, output, result, captures):
-        from hepta.artifact_publication import publish_verified, verify_published, withdraw_own_link
         self.phase = 'publication'
         if self.calls != ['B1', 'B2', *IMAGES, *('pack-' + role for role in PRODUCTS)]:
             raise ValueError('incomplete controller observations')
@@ -210,42 +255,5 @@ class ControllerBuild(ObservedBuild):
                  'python_compiler_children_started': 0, 'python_observer_children_started': 0,
                  'hosted_custody_and_publication': True, 'production_activated': False}
         result['native_build'] = proof
-        receipt = self.directory / 'receipt.json'
-        with receipt.open('xb') as stream:
-            stream.write(encode(proof))
         self.files['REPORT.json'] = encode(result)
-
-        def check():
-            self.check()
-            if (any(self.capture(p) != value for p, value in {**captures, **self.inputs}.items())
-                    or current_sources() != self.sources or receipt.read_bytes() != encode(proof)
-                    or any(digest(p.read_bytes()) != value for p, value in self.evidence.items())):
-                raise ValueError('controller build custody changed')
-            for row in self.commands:
-                name = row['label']
-                if (digest((self.directory / (name + '.stdin.bin')).read_bytes()) != row['input_sha256']
-                        or digest((self.directory / name / 'stdout.bin').read_bytes()) != row['output_sha256']
-                        or (self.directory / name / 'stderr.bin').read_bytes()):
-                    raise ValueError('controller command evidence changed')
-
-        with tempfile.TemporaryDirectory(prefix='.controller-', dir=output) as temp:
-            pairs = []
-            try:
-                check()
-                for name, raw in self.files.items():
-                    stage, dest = Path(temp) / name, output / name
-                    stage.parent.mkdir(mode=0o700, exist_ok=True)
-                    stage.write_bytes(raw)
-                    if name.startswith('packed/'):
-                        stage.chmod(0o500)
-                    publish_verified(stage, dest, raw)
-                    pairs.append((stage, dest, raw))
-                check()
-                for stage, path, raw in pairs:
-                    verify_published(stage, path, raw)
-                    if path.parent == output / 'packed' and stat.S_IMODE(path.stat().st_mode) != 0o500:
-                        raise ValueError('controller tool mode changed')
-            except BaseException:
-                for stage, dest, _ in reversed(pairs):
-                    withdraw_own_link(stage, dest)
-                raise
+        self._publish_observed(output, proof, captures, {'packed/' + role for role in PRODUCTS})
