@@ -45,6 +45,13 @@ to ordinary HIA on these two workloads. It still used 2.28 to 2.90 times
 as much time as Rust or C++. This profile accepts bounded unsigned leaf
 functions with borrowed buffers and leaves the default compiler unchanged.
 
+An [installed CLI trial](../experiments/hia_encoder_cli_pin/README.md)
+built 12 identical objects with the two option parsers. A [manifest and
+SHA-256](HIA_MACHINE_ENCODING_NATIVE.md#pinning-an-ordinary-native-object-build)
+select the HIA byte encoder for ordinary native object builds. The CLI
+refused all 24 negative requests. An independent caller linked the objects
+and checked 168 exported results.
+
 The [ARM64 scan release](../experiments/hia_scan_mobile/README.md)
 compares 18 functions on Android 16 and macOS. Its Android measurements
 include explicit Rust and C++ NEON controls. A [signed Android application](../experiments/hia_android_lifecycle/README.md)

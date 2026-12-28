@@ -292,7 +292,7 @@ class CliSession:
 
     def _namespace(self):
         values = {}
-        for index in range(19):
+        for index in range(21):
             kind, begin, size, key = struct.unpack_from("<4Q", self.workspace, 256 + index * 32)
             if kind == 0:
                 continue
@@ -326,7 +326,7 @@ class CliSession:
         raise RuntimeError("unknown native CLI foreign or literal handle")
 
     def field(self, namespace, index):
-        if index >= 19:
+        if index >= 21:
             raise RuntimeError("native CLI field index outside namespace")
         name = self._literal(_q(self.workspace, 256 + index * 32 + 24))
         return getattr(self.value(namespace), name)
@@ -392,7 +392,8 @@ class CliSession:
             from .hia_core_api import build_core
             arguments = value(b)
             result = build_core(value(a), arguments.output, backend="native",
-                kind=arguments.kind, linker="cc", target=arguments.target)
+                kind=arguments.kind, linker="cc", target=arguments.target,
+                encoding_manifest=arguments.encoding_manifest, encoding_manifest_sha256=arguments.encoding_manifest_sha256)
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
             arguments = value(b)
@@ -494,7 +495,9 @@ class CliSession:
                     kind=arguments.kind, target=arguments.target,
                     linker="cc" if arguments.backend == "native" else None,
                     manifest=arguments.selfhost_manifest,
-                    manifest_sha256=arguments.selfhost_manifest_sha256)
+                    manifest_sha256=arguments.selfhost_manifest_sha256,
+                    encoding_manifest=arguments.encoding_manifest,
+                    encoding_manifest_sha256=arguments.encoding_manifest_sha256)
             from .hia_program_tools import (
                 read_bounded, decode_json, inspect_program, apply_program_patch, publish_program,
             )

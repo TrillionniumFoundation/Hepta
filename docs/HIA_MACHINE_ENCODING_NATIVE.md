@@ -18,6 +18,31 @@ captures one selection, including no selection, for the entire emit operation.
 Its implementation identity includes the adapter, HIA source and actual image;
 environment changes during a foreign hook cannot switch that captured owner.
 
+## Pinning an ordinary native object build
+
+An operator with a trusted encoder bundle can pass an absolute manifest path
+and its independently trusted, lowercase SHA256 to either ordinary CLI parser.
+
+```sh
+hia build input.core.json -o result.o --backend native \
+    --encoding-manifest "$absolute_manifest" --encoding-manifest-sha256 "$trusted_sha256"
+```
+
+The corresponding `build_core` keywords are `encoding_manifest` (absolute
+string) and `encoding_manifest_sha256`. This selection accepts an ordinary
+x86-64 GNU/Linux object only. The HIA CLI parser selector may be present.
+Keep other HIA manifest selectors unset. The pinned route rejects additional
+producer scopes, shared linkage, foreign exports, machine plans and SIMD
+options. Omitting both flags preserves existing selection behavior.
+
+The build maps the admitted image once. The same owner performs the original
+emission and independent re-emission. The product rechecks the manifest,
+packaged source and image around no-replace publication. The direct build
+receipt adds `machine_encoding` with five identity fields and `encoding_calls`
+with per-command counts for both emissions. The pin binds trusted input
+bytes. Execution, optimization and checked Worker releases retain their
+separate authorization and verification requirements.
+
 ## Ownership
 
 | Responsibility | Owner |

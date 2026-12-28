@@ -123,6 +123,33 @@ def observe_foreign_alu(factory, values, immediate, rebind):
             'labels': code.labels, 'fixups': code.fixups, 'relocations': code.relocations}
 
 class MachineEncodingSourceTests(unittest.TestCase):
+    def test_explicit_build_rejects_invalid_selections_before_core_or_manifest_reads(self):
+        from hepta.hia_core_api import build_core
+        pin = dict(encoding_manifest='/encoder.json', encoding_manifest_sha256='a' * 64)
+        for changes in (
+                {'encoding_manifest': None}, {'encoding_manifest_sha256': None},
+                {'encoding_manifest': 'relative.json'}, {'encoding_manifest_sha256': 'A' * 64},
+                {'encoding_manifest': '/a/../encoder.json'}, {'encoding_manifest_sha256': 0},
+                {'kind': 'shared'}, {'target': 'aarch64-unknown-linux-gnu'}, {'linker': 'ld'},
+                {'machine_plan': {}}, {'foreign_buffer_exports': ['x']}, {'scan_simd': 'avx2'},
+                {'manifest': '/selfhost.json', 'manifest_sha256': 'a' * 64},
+                {'backend': 'aarch64-direct'}, {'backend': 'complete-pipeline-source-object'},
+                {'backend': 'selfhost', 'manifest': '/selfhost.json', 'manifest_sha256': 'b' * 64}):
+            with self.subTest(changes=changes), patch.dict(os.environ, {}, clear=True), \
+                    patch('hepta.hia_core_api.verify_core', side_effect=AssertionError('Core read')), \
+                    patch('hepta.hia_native_helpers._read', side_effect=AssertionError('manifest read')), \
+                    self.assertRaises(ValueError):
+                build_core(None, None, **{**pin, **changes})
+        for key in (SELECTOR, 'HEPTA_HIA_MACHINE_INSTRUCTIONS_MANIFEST',
+                    'HEPTA_HIA_MACHINE_STATE_MANIFEST', 'HEPTA_HIA_MACHINE_PLAN_MANIFEST'):
+            with self.subTest(key=key), patch.dict(os.environ, {key: '/ambient'}, clear=True), \
+                    self.assertRaisesRegex(ValueError, 'otherwise unselected'):
+                build_core(None, None, **pin)
+        from hepta.hia_scalar_call_execution_scope import scalar_call_execution_scope, PROFILE
+        with patch.dict(os.environ, {}, clear=True), scalar_call_execution_scope(PROFILE), \
+                self.assertRaisesRegex(ValueError, 'otherwise unselected'):
+            build_core(None, None, **pin)
+
     def test_retained_reference_methods_are_unchanged(self):
         frozen = (Path(__file__).with_name('fixtures') / 'hia_machine_x64_e09.py.txt').read_bytes()
         self.assertEqual(sha256(frozen).hexdigest(), RETAINED_SOURCE_SHA256)
@@ -242,6 +269,79 @@ class MachineEncodingNativeTests(unittest.TestCase):
                 with self.subTest(case=row['id']):
                     self.assertEqual(observe(reference.Code, row), expected)
         self.assertEqual(set(self.native.calls), set(COMMANDS))
+
+    def test_explicit_object_pin_no_fallback_and_clean_next_build(self):
+        from hepta.hia_core_api import build_core
+        from tests.test_hia_machine_plan import call_document
+        document = call_document()
+        digest = sha256(self.manifest.read_bytes()).hexdigest()
+        options = dict(encoding_manifest=str(self.manifest), encoding_manifest_sha256=digest)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {}, clear=True):
+            folder = Path(tmp)
+            old = build_core(document, folder / 'old.o')
+            dest = folder / 'selected.o'
+            with ExitStack() as stack:
+                for name, member in reference.Code.__dict__.items():
+                    if inspect.isfunction(member) and name not in {'__new__', '__init__', '_reg', 'emit', 'label'}:
+                        stack.enter_context(patch.object(reference.Code, name,
+                            side_effect=AssertionError('retained encoder entered: ' + name)))
+                actual = build_core(document, dest, **options)
+            self.assertEqual(actual['output'], str(dest))
+            self.assertEqual(actual['artifact_sha256'], sha256(dest.read_bytes()).hexdigest())
+            self.assertEqual(actual['machine_encoding'], {
+                'manifest_sha256': digest, **{k: v for k, v in json.loads(
+                    self.manifest.read_bytes()).items() if k != 'image_path'}})
+            self.assertGreater(sum(actual['encoding_calls'].values()), 0)
+            self.assertFalse(actual['claims']['fallback_used'])
+            self.assertFalse(actual['claims']['native_execution_qualified'])
+            self.assertFalse(actual['claims']['external_linker_used'])
+            self.assertNotEqual(old['implementation_sha256'], actual['implementation_sha256'])
+            self.assertEqual((folder / 'old.o').read_bytes(), dest.read_bytes())
+            with self.assertRaisesRegex(ValueError, 'new output path'):
+                build_core(document, dest, **options)
+            with self.assertRaisesRegex(ValueError, 'manifest identity mismatch'):
+                build_core(document, folder / 'bad.o', **{**options, 'encoding_manifest_sha256': '0' * 64})
+            with reference.native_encoding_scope(), self.assertRaisesRegex(ValueError, 'active emission'):
+                build_core(document, folder / 'bad.o', **options)
+            self.assertFalse((folder / 'bad.o').exists())
+            self.assertEqual((folder / 'old.o').read_bytes(), dest.read_bytes())
+            ordinary = build_core(document, folder / 'again.o')
+            self.assertEqual(old['implementation_sha256'], ordinary['implementation_sha256'])
+            self.assertNotIn('machine_encoding', ordinary)
+            self.assertIsNone(reference._selected_owner())
+
+    def test_explicit_object_pin_rechecks_after_link_and_preserves_another_writer(self):
+        from hepta.artifact_publication import publish_verified
+        from hepta.hia_core_api import build_core
+        from tests.test_hia_machine_plan import call_document
+        for replaced in (False, True):
+            with self.subTest(replaced=replaced), tempfile.TemporaryDirectory() as tmp, \
+                    patch.dict(os.environ, {}, clear=True):
+                folder = Path(tmp)
+                dest, manifest = folder / 'program.o', folder / 'encoder.json'
+                value = json.loads(self.manifest.read_bytes())
+                value['image_path'] = str(self.manifest.parent / value['image_path'])
+                manifest.write_text(json.dumps(value))
+                digest = sha256(manifest.read_bytes()).hexdigest()
+
+                def publish_then_change(stage, output, data):
+                    result = publish_verified(stage, output, data)
+                    self.assertEqual(output, dest)
+                    manifest.write_bytes(manifest.read_bytes().replace(b'{', b'[', 1))
+                    if replaced:
+                        dest.unlink()
+                        dest.write_bytes(b'other')
+                    return result
+
+                with patch('hepta.artifact_publication.publish_verified', publish_then_change), \
+                        self.assertRaisesRegex(ValueError, 'encoding input changed'):
+                    build_core(call_document(), dest, encoding_manifest=str(manifest),
+                               encoding_manifest_sha256=digest)
+                if replaced:
+                    self.assertEqual(dest.read_bytes(), b'other')
+                else:
+                    self.assertFalse(dest.exists())
+                self.assertIsNone(reference._selected_owner())
 
     def test_backend_identity_binds_actual_pinned_selection(self):
         from hepta import hia_program_native as backend

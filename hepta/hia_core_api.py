@@ -183,8 +183,81 @@ def execute_core(program, function, arguments, **limits):
     return execute_program(verify_core(program), function, arguments, **limits)
 
 
+def _require_encoding_isolation():
+    """The ordinary CLI parser may be native. Other producer selections may not mix."""
+    import os
+    from . import hia_native_helpers as helpers
+    from .hia_byte_wrapper_selection import active_byte_wrapper
+    from .hia_compiler_producer import selected_compiler_producer
+    from .hia_complete_pipeline_producer import selected_complete_pipeline_producer
+    from .hia_core_emitter_selection import active_core_emitter
+    from .hia_core_lowering_selection import active_core_lowering
+    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+    from .hia_machine_object_selection import active_machine_object
+    from .hia_machine_plan import _selected_owner as selected_plan
+    from .hia_scalar_call_execution_scope import selected_scalar_call_execution
+    from .hia_typed_workspace_producer import selected_typed_workspace_producer
+
+    if (helpers._SCOPE_OWNER is not None or any(
+            key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST")
+            and key != "HEPTA_HIA_CLI_MANIFEST" for key in os.environ)
+            or any(selected() is not None for selected in (
+                selected_compiler_producer, selected_hosted_scalar_producer,
+                selected_typed_workspace_producer, selected_complete_pipeline_producer,
+                selected_scalar_call_execution, selected_plan, active_core_lowering,
+                active_core_emitter, active_byte_wrapper, active_machine_object))):
+        raise ValueError("pinned encoding requires an otherwise unselected direct build")
+
+
+def _build_pinned_object(program, output, target, manifest, pin):
+    """Recheck the encoder inputs on both sides of the public hard link."""
+    from hashlib import sha256
+    import os
+    from pathlib import Path
+    import tempfile
+    from .artifact_publication import publish_verified, verify_published, withdraw_own_link
+    from .hia_machine_encoding_native import CheckedMachineEncoding
+    from .hia_machine_x64 import _checked_encoding_scope, _selected_owner
+    from .hia_program_native import _implementation_hash, _read_artifact, build_program_machine
+
+    selection = CheckedMachineEncoding(manifest, pin)
+    destination = Path(os.path.abspath(output))
+    if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
+        raise ValueError("a new output path in an existing directory is required")
+    with _checked_encoding_scope(selection.owner), tempfile.TemporaryDirectory(
+            prefix=".hia-encoding-", dir=destination.parent) as directory:
+        # Keep the ordinary backend's independent re-emission, inspection and
+        # publication checks intact. Its private output is our staging file.
+        stage = Path(directory) / "program.o"
+        result = build_program_machine(verify_core(program), stage, kind="object", target=target)
+        data = _read_artifact(stage)
+        if (sha256(data).hexdigest() != result["object_sha256"]
+                or result["artifact_sha256"] != result["object_sha256"]
+                or not selection.owner.calls):
+            raise ValueError("pinned encoder object identity or invocation missing")
+
+        def recheck():
+            _require_encoding_isolation()
+            if (_selected_owner() is not selection.owner
+                    or _implementation_hash() != result["implementation_sha256"]):
+                raise ValueError("pinned encoder implementation changed")
+            selection.check()
+
+        recheck()
+        publish_verified(stage, destination, data)
+        try:
+            recheck()
+            verify_published(stage, destination, data)
+        except BaseException:
+            withdraw_own_link(stage, destination)
+            raise
+    return {**result, "output": str(destination), "machine_encoding": dict(selection.identity),
+            "encoding_calls": dict(selection.owner.calls)}
+
+
 def _validate_build_selection(*, backend="native", kind="object", linker=None,
-                              manifest=None, manifest_sha256=None, **options):
+                              manifest=None, manifest_sha256=None,
+                              encoding_manifest=None, encoding_manifest_sha256=None, **options):
     """Reject unsupported selection before Core admission or input/output effects.
 
     An omitted API target keeps that explicit backend's default. A supplied
@@ -196,6 +269,15 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                          "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
                          "or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
+    if encoding_manifest is not None or encoding_manifest_sha256 is not None:
+        from .hia_native_helpers import _digest, _path
+        if (backend != "native" or kind != "object" or linker not in (None, "cc")
+                or set(options) - {"target"}):
+            raise ValueError("pinned encoding supports only ordinary native x86-64 objects")
+        if not _digest(encoding_manifest_sha256):
+            raise ValueError("an exact machine encoding manifest SHA256 is required")
+        _path(encoding_manifest)
+        _require_encoding_isolation()
     if backend == COMPLETE_PIPELINE_BACKEND:
         if manifest is None or manifest_sha256 is None:
             raise ValueError("complete-pipeline-source-object requires manifest and manifest_sha256")
@@ -262,10 +344,13 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
 
 
 def build_core(program, output, *, backend="native", kind="object", linker=None,
-               manifest=None, manifest_sha256=None, **options):
+               manifest=None, manifest_sha256=None,
+               encoding_manifest=None, encoding_manifest_sha256=None, **options):
     """Build using the explicitly selected backend, without target-based fallback.
 
     Native x86-64 retains its direct backend and defaults shared linkage to ld.
+    An absolute encoding_manifest string and matching encoding_manifest_sha256
+    opt ordinary native objects into one pinned HIA instruction byte encoder.
     Selfhost requires a pinned compiler and keeps its bounded x86-64 ELF object
     profile. The wider Linux AArch64 producer and both finite scalar platform
     producers remain separate, explicitly selected hosted object backends. The
@@ -279,7 +364,8 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
         started = time.monotonic()
         target = _validate_build_selection(
             backend=backend, kind=kind, linker=linker, manifest=manifest,
-            manifest_sha256=manifest_sha256, **options)
+            manifest_sha256=manifest_sha256, encoding_manifest=encoding_manifest,
+            encoding_manifest_sha256=encoding_manifest_sha256, **options)
         from pathlib import Path
         from .hia_complete_pipeline_source import PROFILE, _build_core_pipeline_object
         object_path = _build_core_pipeline_object(
@@ -300,9 +386,12 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
             "Agent_MCP_integrated": False, "installed_worker_qualified": False,
             "backend_refinement_proved": False, "whole_native_delivery_qualified": False,
         }
-    _validate_build_selection(backend=backend, kind=kind, linker=linker,
-                              manifest=manifest, manifest_sha256=manifest_sha256,
-                              **options)
+    target = _validate_build_selection(
+        backend=backend, kind=kind, linker=linker, manifest=manifest,
+        manifest_sha256=manifest_sha256, encoding_manifest=encoding_manifest,
+        encoding_manifest_sha256=encoding_manifest_sha256, **options)
+    if encoding_manifest is not None:
+        return _build_pinned_object(program, output, target, encoding_manifest, encoding_manifest_sha256)
     if backend == "selfhost":
         from .hia_program_selfhost import build_program_selfhost
         return build_program_selfhost(program, output, manifest=manifest,
