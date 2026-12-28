@@ -151,10 +151,32 @@ build binding nor its optional narrow machine check broadens the Agent's
 independent-native-refinement domain below, or proves a general resource,
 recursive-call or whole-language backend relation.
 
+## Explicit static review of a scalar Core v9 build
+
+Look up `profiles.validation_scalar_v9` in the manifest. Only the ordinary
+direct backend with no native helpers or execution selection advertises this
+profile. Its full description appears in the backend discovery resources.
+Require a single explicitly exported acyclic unsigned scalar v9 function,
+a canonical shared x86-64 ELF and an empty foreign export manifest.
+
+Use the original context and candidate for `hia_emit`. Supply its exact
+`native_artifact`, `build_receipt` and `backend_profile` together with
+`kind="native_artifact"` as the subject of a fresh `hia_verify` request.
+Select the issued `validation_scalar_v9` reference as `validation_profile`,
+`claims=["lowering_refinement"]` and `base_program=null`. Keep the ordinary
+`validation` profile for Core admission, equivalence and encoding checks.
+
+The independent v3 checker reads the original Core, object and final ELF.
+Replaying an affirmative request rechecks all five obligations against those
+bytes and compares every query to its retained original within the frozen
+context deadline. This is static review only. The service rejects this
+receipt as input to emission, evaluation and adoption. The proof leaves
+loader behavior, actual mappings, execution and future calls open.
+
 ## Requesting independent native refinement
 
 Read `validation.independent_native_refinement` in the discovered validation
-profile and the `machine_validation_guide` resource. The Agent projection is
+profile and the `machine_validation_guide` resource. The default Agent projection is
 `hia.agent.safe-core.scalar-supplied-elf.x86_64.v1`: final shared ELF, one
 unsigned scalar acyclic function, and an empty foreign export manifest. The raw
 validator's borrowed-buffer support is not exposed through the Agent scalar ABI.
@@ -177,7 +199,7 @@ refinement must each be `unsat`. A concrete violation `sat` produces `refuted`;
 an exhausted budget, missing solver or incomplete check remains `unknown`.
 Even a last successful query cannot publish `proved` after the deadline.
 
-The scoped native proof can satisfy a required `lowering_refinement` objective
+The default scoped native proof can satisfy a required `lowering_refinement` objective
 only for that exact native artifact and build receipt. It does not establish
 base-to-candidate equivalence or grant adoption/execution authority. Decoder,
 Core model and solver soundness, the real loader and caller contract, complete

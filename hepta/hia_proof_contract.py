@@ -47,6 +47,33 @@ SAFE_CORE_DOMAIN = (
     "modeled memory bounds, SysV saved state and termination under explicit caller/loader assumptions."
 )
 
+SCALAR_V9_PROFILE = "validation_scalar_v9"
+SCALAR_V9_SERVICE = "hia.agent.safe-core.scalar-v9-supplied-elf.x86_64.v3"
+SCALAR_V9_DOMAIN = (
+    SCALAR_V9_SERVICE + " applies to one explicitly exported acyclic unsigned scalar Core v9 function "
+    "and its exact retained canonical shared ELF, with no borrowed or foreign entries. "
+    "Checks cover all-input return or abort refinement, modeled memory bounds, SysV saved state "
+    "and model termination under explicit caller and loader assumptions."
+)
+
+
+def scalar_v9_profile(installation):
+    """Static review only, with a distinct issued digest. Keep the default profile unchanged."""
+    from .hia_safe_core import ARTIFACT_PROFILE_V3, LIMITS
+    return {"implementation": installation, "catalog_sha256": installation["catalog_sha256"],
+        "schema": "hepta.hia.agent.scalar-v9-validation-profile.v1",
+        "method": SAFE_CORE_METHOD, "service_profile": SCALAR_V9_SERVICE,
+        "artifact_profile": ARTIFACT_PROFILE_V3, "core_schema": "hepta.hia.program.v9",
+        "claims": ["lowering_refinement"], "subject_kind": "native_artifact",
+        "output_kind": "shared", "codegen": "canonical", "base_program": None,
+        "limits": {**LIMITS, "borrowed_ranges": 0, "foreign_extent": 0}, "proof_scope": SCALAR_V9_DOMAIN,
+        "true_explicit_export_required": True, "producer_reemission_used": False,
+        "proof_result_schema": PROOF_SCHEMA, "proved_meaning": PROVED_MEANING,
+        "execution_authority_granted": False, "default_validation_profile_changed": False,
+        "receipt_consumption": "static hia_verify replay only, with fresh validation of the retained bytes",
+        "evaluation_or_adoption_accepted": False}
+
+
 _CHECKERS = {
     "core_admission": "hepta.hia_program.verify_program",
     "canonical_core_identity": "hepta.hia_agent_service.HIAAgentService._behavior_equivalence",
@@ -94,10 +121,13 @@ def _safe_core_method(status, subject, evidence):
     """Consume the independent checker's exact identity and ordered obligations."""
     from .hia_safe_core import (ARTIFACT_PROFILE, ARTIFACT_PROPERTY, ARTIFACT_OBLIGATIONS,
         SCHEMA, CLAIMS, ASSUMPTIONS, LIMITS, UNPROVED_OBLIGATIONS, _checker_source_identity,
-        _solver_identity)
+        _solver_identity, ARTIFACT_PROFILE_V3, WORD_MEMORY_CLAIMS)
+    selected_v9 = evidence.get("service_profile") == SCALAR_V9_SERVICE
+    artifact_profile = ARTIFACT_PROFILE_V3 if selected_v9 else ARTIFACT_PROFILE
+    complete_claims = {**CLAIMS, **WORD_MEMORY_CLAIMS} if selected_v9 else CLAIMS
     _require(evidence.get("method") == SAFE_CORE_METHOD and evidence.get("outcome") == status
-             and evidence.get("profile") == ARTIFACT_PROFILE
-             and evidence.get("service_profile") == SAFE_CORE_SERVICE_PROFILE,
+             and evidence.get("profile") == artifact_profile
+             and (selected_v9 or evidence.get("service_profile") == SAFE_CORE_SERVICE_PROFILE),
              "independent machine checker conclusion or profile differs")
     binding = evidence.get("artifact_binding")
     _require(type(binding) is dict and binding.get("candidate_core_sha256") == subject["candidate_core_sha256"]
@@ -134,8 +164,9 @@ def _safe_core_method(status, subject, evidence):
              "independent machine solver binding or native library differs")
     checker = {"name": _CHECKERS[SAFE_CORE_METHOD], "source_identity": identity,
                "solver": solver, "producer_reemission_used": False}
-    _require(validation.get("schema") == SCHEMA and validation.get("profile") == ARTIFACT_PROFILE
-             and validation.get("artifact_input_profile") == ARTIFACT_PROFILE
+    _require(validation.get("schema") == SCHEMA and validation.get("profile") == artifact_profile
+             and validation.get("artifact_input_profile") == artifact_profile
+             and (not selected_v9 or validation.get("core_schema") == "hepta.hia.program.v9")
              and validation.get("validation_mode") == "independent_supplied_bytes"
              and validation.get("subject") == raw_subject
              and validation.get("property") == ARTIFACT_PROPERTY
@@ -163,7 +194,7 @@ def _safe_core_method(status, subject, evidence):
     if status == "proved":
         _require(evidence.get("deadline_met") is True and "counterexample" not in evidence
                  and validation.get("ok") is True and validation.get("complete") is True
-                 and validation.get("status") == "smt_validated" and validation.get("claims") == CLAIMS
+                 and validation.get("status") == "smt_validated" and validation.get("claims") == complete_claims
                  and len(rows) == len(ARTIFACT_OBLIGATIONS)
                  and all(row.get("result") == row["expected"] for row in rows),
                  "incomplete, late or failing machine obligations cannot establish refinement")
@@ -445,6 +476,14 @@ def _method(claim, status, subject, evidence, *, arm64_budget=None):
 def proof_result(*, claim, status, domain, subject, profile, installation, evidence, arm64_budget=None):
     """Produce a self-contained description, never upgrade checker conclusions."""
     method = _method(claim, status, subject, evidence, arm64_budget=arm64_budget)
+    selected_v9 = evidence.get("service_profile") == SCALAR_V9_SERVICE
+    if selected_v9 or (type(profile) is dict and profile.get("id") == "hia-" + SCALAR_V9_PROFILE + "-v1"):
+        _require(selected_v9 and method == SAFE_CORE_METHOD and claim == "lowering_refinement"
+                 and subject.get("kind") == "native_artifact" and subject.get("base_program") is None
+                 and subject.get("base_core_sha256") is None
+                 and profile == {"id": "hia-" + SCALAR_V9_PROFILE + "-v1",
+                                 "sha256": digest(scalar_v9_profile(installation))},
+                 "v9 static evidence requires the separately issued scalar v9 profile")
     assumptions = [
         _item("identified_checker_execution", "The identified Python runtime, checker source and hashing implementation execute their specified checks faithfully."),
     ]
@@ -518,12 +557,16 @@ def proof_result(*, claim, status, domain, subject, profile, installation, evide
     pair8 = method == SAFE_CORE_METHOD and evidence.get("service_profile") == PAIR8_SERVICE
     if method in {SAFE_CORE_METHOD, SCALAR_CALL_METHOD} and not pair8:
         from .hia_safe_core import ASSUMPTIONS
-        _require(domain == (SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else SAFE_CORE_DOMAIN),
+        expected_domain = SCALAR_CALL_DOMAIN if method == SCALAR_CALL_METHOD else (
+            SCALAR_V9_DOMAIN if selected_v9 else SAFE_CORE_DOMAIN)
+        _require(domain == expected_domain,
                  "independent machine proof domain differs")
         assumptions.extend(_item("safe_core_assumption_" + str(index), statement)
                            for index, statement in enumerate(ASSUMPTIONS))
         if method == SCALAR_CALL_METHOD:
             assumptions.append(_item("agent_scalar_call_projection", "This explicitly selected profile proves only the complete exported invocation of two to four reachable straight-line unsigned scalar functions, an acyclic call graph and an empty foreign manifest. It establishes no independent external callee ABI contract, resource or loop theorem. Other claims and the default single-function profile remain separate."))
+        elif selected_v9:
+            assumptions.append(_item("agent_scalar_v9_projection", "Only a canonical shared ELF for one explicitly exported scalar v9 function is admitted. Borrowed ranges and word-memory effects are outside this Agent profile. A receipt cannot qualify evaluation, adoption or execution."))
         else:
             assumptions.append(_item("agent_scalar_projection", "The Agent path admits only the final shared ELF of one unsigned scalar acyclic function and an empty foreign export manifest; the broader raw checker's borrowed-range support is not exposed here."))
         obligations = [item for item in obligations

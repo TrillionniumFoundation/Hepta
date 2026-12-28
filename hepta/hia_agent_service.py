@@ -30,6 +30,7 @@ from .hia_program import HIAProgramRejected, verify_program
 from .hia_program_tools import decode_json
 from .hia_proof_contract import (PROOF_SCHEMA, PROVED_MEANING, proof_subject, proof_result,
     compositional_outcome, rebind_scalar_obligations,
+    SCALAR_V9_PROFILE, SCALAR_V9_SERVICE, SCALAR_V9_DOMAIN, scalar_v9_profile,
     assumptions_document, proof_contract_description, SAFE_CORE_METHOD, SAFE_CORE_DOMAIN,
     SAFE_CORE_SERVICE_PROFILE, SELFHOST_SHARED_METHOD, SELFHOST_SHARED_SERVICE_PROFILE,
     SELFHOST_SHARED_DOMAIN)
@@ -691,6 +692,8 @@ class HIAAgentService:
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False}
         if (self.producer is None and self.hosted_scalar is None
                 and self.typed_workspace is None and self.complete_pipeline_source is None):
+            if not self._checked_execution() and "native_helpers_sha256" not in self.identities:
+                bodies[SCALAR_V9_PROFILE] = scalar_v9_profile(self.identities)
             from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LIMITS
             bodies["validation_scalar_calls"] = {
                 **common, "schema": "hepta.hia.agent.scalar-call-validation-profile.v1",
@@ -1322,7 +1325,10 @@ class HIAAgentService:
         if "validation_scalar_calls" in self.profiles and ref == self.profiles["validation_scalar_calls"]:
             self._profile(ref, "validation_scalar_calls")
             return True
-        self._profile(ref, "validation")
+        if SCALAR_V9_PROFILE in self.profiles and ref == self.profiles[SCALAR_V9_PROFILE]:
+            self._profile(ref, SCALAR_V9_PROFILE)
+        else:
+            self._profile(ref, "validation")
         return False
 
     def _program(self, ref, *, with_intake=False, context=None):
@@ -1515,6 +1521,8 @@ class HIAAgentService:
                 resources.append(self.resources["checked_release_objective"])
         if section == "backend" and "validation_scalar_calls" in self.profile_artifacts:
             resources.append(self.profile_artifacts["validation_scalar_calls"])
+        if section == "backend" and SCALAR_V9_PROFILE in self.profile_artifacts:
+            resources.append(self.profile_artifacts[SCALAR_V9_PROFILE])
         if self._hosted_scalar_proof() and section in {"backend", "examples"}:
             resources.append(self.resources["hosted_arm64_object_proof_guide"])
         result = {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
@@ -2009,6 +2017,10 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "scalar Core equivalence requires the exact Core comparison subject", "verification")
         arm64_budget = self._arm64_verification_budget(context)
         scalar_calls = self._validation_profile(args["validation_profile"])
+        if (args["validation_profile"] == self.profiles.get(SCALAR_V9_PROFILE)
+                and (args["subject"]["kind"] != "native_artifact"
+                     or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None)):
+            reject("E_HIA_PROOF_SCOPE", "scalar v9 review requires one native lowering_refinement claim and no base", "verification")
         if scalar_calls and (args["subject"]["kind"] != "native_artifact"
                 or args["claims"] != ["lowering_refinement"] or args["base_program"] is not None):
             reject("E_HIA_PROOF_SCOPE", "scalar-call validation requires its native subject, one lowering_refinement claim and no base program", "verification")
@@ -2172,7 +2184,7 @@ class HIAAgentService:
                 "verification_receipt": receipt, "checks": checks, "adopted": False,
                 **self._selected_proof_fields()}
 
-    def _verification(self, ref, context, candidate=None, *, program_reader=None):
+    def _verification(self, ref, context, candidate=None, *, program_reader=None, static_replay=False):
         record, _ = self.store.get_json(ref, kind="verification-receipt")
         if (record["context"] != context or record["installation"] != self.identities
                 or candidate is not None and record["candidate"] != candidate):
@@ -2184,6 +2196,9 @@ class HIAAgentService:
                     or name in expected_fields and record[name] != expected_fields[name]):
                 reject("E_HIA_RECEIPT_BINDING", "verification proof selection or target differs", "verification")
         scalar_calls = self._validation_profile(record["validation_profile"])
+        scalar_v9 = record["validation_profile"] == self.profiles.get(SCALAR_V9_PROFILE)
+        if scalar_v9 and not static_replay:
+            reject("E_HIA_PROOF_SCOPE", "a static scalar v9 proof cannot qualify a build, evaluation or adoption", "verification")
         context_record = self._context(context)
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
@@ -2226,12 +2241,18 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "missing or invalid proof scope; rerun verification with a fresh request key: " + str(exc), "verification")
         if len({check["claim"] for check in record["checks"]}) != len(record["checks"]):
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
+        if scalar_v9 and (record["subject"]["kind"] != "native_artifact"
+                or record["base_program"] is not None
+                or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
+            reject("E_HIA_PROOF_SCOPE", "retained scalar v9 review exceeds its exact native claim", "verification")
         if scalar_calls and (record["subject"]["kind"] != "native_artifact"
                 or record["base_program"] is not None
                 or [check["claim"] for check in record["checks"]] != ["lowering_refinement"]):
             reject("E_HIA_PROOF_SCOPE", "retained scalar-call selection exceeds its exact native claim", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+            if scalar_v9 != (evidence.get("service_profile") == SCALAR_V9_SERVICE):
+                reject("E_HIA_PROOF_SCOPE", "retained scalar v9 profile and evidence differ", "verification")
             if pipeline_info is not None:
                 from .hia_complete_pipeline_agent import check_core_admission_evidence
                 check_core_admission_evidence(evidence, pipeline_info)
@@ -2330,7 +2351,8 @@ class HIAAgentService:
         if self._current_installation() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed implementation changed during verification replay")
         result = response["result"]
-        retained = self._verification(result["verification_receipt"], arguments["context"], arguments["candidate"])
+        retained = self._verification(result["verification_receipt"], arguments["context"], arguments["candidate"],
+                                      static_replay=True)
         if (result["candidate"] != retained["candidate"] or result["subject"] != retained["subject"]
                 or result["checks"] != retained["checks"] or retained["subject"] != arguments["subject"]
                 or retained["base_program"] != arguments["base_program"]
@@ -2343,6 +2365,9 @@ class HIAAgentService:
             if ((name in result) != (name in expected_fields)
                     or name in expected_fields and result[name] != expected_fields[name]):
                 reject("E_HIA_PROOF_SCOPE", "cached ARM proof selection or target differs", "verification")
+        if (arguments["validation_profile"] == self.profiles.get(SCALAR_V9_PROFILE)
+                and self._remaining_ms(self._context(arguments["context"])) <= 0):
+            reject("E_HIA_BUDGET", "frozen context expired before scalar v9 replay", "verification")
         if self.complete_pipeline_source is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before pipeline proof replay publication", "verification")
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
@@ -2890,10 +2915,15 @@ class HIAAgentService:
             _profile, _checker_source_identity, validate_safe_core_artifact)
         selected_shared = self._selfhost_shared()
         selected_calls = args["validation_profile"] == self.profiles.get("validation_scalar_calls")
+        selected_v9 = args["validation_profile"] == self.profiles.get(SCALAR_V9_PROFILE)
         method, service_profile, artifact_profile, domain = (
             SAFE_CORE_METHOD, SAFE_CORE_SERVICE_PROFILE, ARTIFACT_PROFILE, SAFE_CORE_DOMAIN)
         validation_options = {}
-        if selected_calls:
+        if selected_v9:
+            from .hia_safe_core import ARTIFACT_PROFILE_V3
+            service_profile, artifact_profile, domain = SCALAR_V9_SERVICE, ARTIFACT_PROFILE_V3, SCALAR_V9_DOMAIN
+            validation_options["profile_version"] = 3
+        elif selected_calls:
             from .hia_safe_core import SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT
             method, service_profile, artifact_profile, domain = (
                 SCALAR_CALL_METHOD, SCALAR_CALL_SERVICE_PROFILE,
@@ -2927,6 +2957,8 @@ class HIAAgentService:
                 evidence["reason"] = reason
             return status, domain, evidence
 
+        if selected_v9:
+            self._scalar_v9_build(built, program)
         if built["output_kind"] != "shared" or built["native_build"].get("foreign_buffer_exports") != []:
             return finish("unsupported", "Agent machine validation admits final shared ELF with scalar entries only")
         try:
@@ -2937,7 +2969,7 @@ class HIAAgentService:
                 from .hia_selfhost_scalar_shared import _admit
                 _admit(program)
             else:
-                _profile(program, foreign_buffer_exports=())
+                _profile(program, foreign_buffer_exports=(), profile_version=3 if selected_v9 else 1)
         except SafeCoreRejected as exc:
             return finish("unsupported", str(exc))
         except ValueError as exc:
@@ -2976,6 +3008,44 @@ class HIAAgentService:
         if not evidence["deadline_met"]:
             status, reason = "unknown", "the frozen context deadline expired before proof publication"
         return finish(status, reason)
+
+    def _scalar_v9_build(self, built, program):
+        document = program.as_dict()
+        if (SCALAR_V9_PROFILE not in self.profiles or self._checked_execution()
+                or document.get("schema") != "hepta.hia.program.v9" or len(document["functions"]) != 1
+                or document.get("exports") != [document["functions"][0]["name"]]
+                or built["output_kind"] != "shared" or built["machine_plan"] is not None
+                or built["codegen"] != {"kind": "canonical", "lowering_profile": self.profiles["lowering"]}
+                or built.get("foreign_buffer_exports") != [] or built["native_build"].get("foreign_buffer_exports") != []):
+            reject("E_HIA_PROOF_SCOPE", "scalar v9 review requires a single exported v9 function, canonical shared ELF and no foreign ABI", "verification")
+
+    def _recheck_scalar_v9(self, evidence, context, program, obj, image):
+        """An affirmative replay requires the same supplied bytes, newly solved queries and remaining budget."""
+        from .hia_safe_core import validate_safe_core_artifact
+        current = self._context(context)
+        remaining = min(60000, self._remaining_ms(current))
+        if remaining < 100:
+            reject("E_HIA_BUDGET", "insufficient budget to repeat scalar v9 validation", "verification")
+        with tempfile.TemporaryDirectory(prefix="scalar-v9-recheck-", dir=self.store.root) as directory:
+            queries = Path(directory) / "queries"
+            try:
+                fresh = validate_safe_core_artifact(program, obj, image, profile_version=3,
+                    timeout_ms=remaining, query_directory=queries)
+            except ValueError:
+                reject("E_HIA_PROOF_SCOPE", "scalar v9 retained bytes failed independent revalidation", "verification")
+
+            def identity(report):
+                rows = [{k: v for k, v in row.items() if k not in ("elapsed_seconds", "solver_timeout_ms")}
+                        for row in report["obligations"]]
+                return wire({**{k: v for k, v in report.items() if k != "elapsed_seconds"}, "obligations": rows})
+
+            if identity(fresh) != identity(evidence["validation"]):
+                reject("E_HIA_PROOF_SCOPE", "scalar v9 machine proof differs from fresh validation", "verification")
+            for row, ref in zip(fresh["obligations"], evidence["queries"], strict=True):
+                data, _ = self.store.get(ref["artifact"], kind="machine-validation-query")
+                if data != (queries / row["query_file"]).read_bytes():
+                    reject("E_HIA_PROOF_SCOPE", "fresh scalar v9 machine query differs", "verification")
+        self._budget(current)
 
     def _check_native_refinement_evidence(self, evidence, subject, context, program, *, arm64_budget=None,
                                           scalar_calls=False):
@@ -3022,6 +3092,12 @@ class HIAAgentService:
             if validation.get("image_binding") != binding["binding"]:
                 reject("E_HIA_PROOF_SCOPE", "machine proof's ELF binding differs from the actual retained bytes", "verification")
         self._check_machine_queries(evidence.get("queries"), validation)
+        if evidence.get("service_profile") == SCALAR_V9_SERVICE:
+            self._scalar_v9_build(built, retained)
+            if evidence.get("outcome") == "proved":
+                if type(validation) is not dict:
+                    reject("E_HIA_PROOF_SCOPE", "missing scalar v9 proof", "verification")
+                self._recheck_scalar_v9(evidence, context, retained, object_bytes, final_bytes)
 
     def _arm64_object_proof_inputs(self, subject, context, program):
         built, native_bytes, object_bytes, retained = self._build_inputs(
