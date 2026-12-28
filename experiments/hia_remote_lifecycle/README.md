@@ -59,3 +59,9 @@ run_profile arm64-objects --hosted-arm64-objects --hosted-arm64-object-proofs \
 ```
 
 复跑会产生新的进程、文件身份、计时和摘要。每轮必须重新检查完整原始输入。仅仅重读这三份 JSON 汇总不算复跑。
+
+## 后续独立消费
+
+- [真实交付的 ARM64 对象](target_identity/README.md)按平台各有一个不同对象。独立消费者校验原件、链接、复核并在 Android ARM64 和 Apple Silicon 分别完成两轮调用。原始生产记录的零次目标调用保持不变。
+- [源码生产和静态链接](complete_pipeline/README.md)用 93bea8c 重新执行两个独立场景。六个作业的输出、原始调用和重启身份逐一核对。循环与函数调用的三个结果均与 Core VM 相同。
+- [Pair8 客户端构建](pair8/README.md)用 93bea8c 与 Runtime 307a80f 核验真实的 Core 交付。私有 SSH 结束后才在客户端构建和复核对象及共享库。普通 Worker 没有自动获得专用发射权限。

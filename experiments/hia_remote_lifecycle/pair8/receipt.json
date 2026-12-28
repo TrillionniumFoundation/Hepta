@@ -1,0 +1,144 @@
+{
+  "driver_checks": [
+    "exact_source_pair_and_ordinary_installation",
+    "registered_family_private_ssh",
+    "admission_equivalence_and_exact_core_reads",
+    "all_worker_stdin_reports_and_original_terminals",
+    "restart_exact_responses_original_owners_no_new_jobs",
+    "private_ssh_closed_before_client_build",
+    "pair8_build_fresh_recheck_queries_and_refusals"
+  ],
+  "evidence": {
+    "calls.jsonl": {
+      "bytes": 317324,
+      "sha256": "9d583d901a287de69abf0411690d160386384a7f9a1d05b8f955b17a5e985786"
+    },
+    "local/behavior.json": {
+      "bytes": 8968,
+      "sha256": "c57ce658bef49c34ef8c1e4141ce005e7e58dd9d0450f4973afb9d02b095b65d"
+    },
+    "local/build.json": {
+      "bytes": 24669,
+      "sha256": "a9766aec0214a8ec137abc3b2830d7b2d6e59c9ea23fa17dcfd1192b662bb6d2"
+    },
+    "local/recheck.json": {
+      "bytes": 22257,
+      "sha256": "adbf03714feb70ffa8b2d31de82b448177e78742658eff912138ac0ba4863455"
+    },
+    "private-local-ssh-cleanup.json": {
+      "bytes": 301,
+      "sha256": "8678e95a73fe6eedc10047cba275d023552d99ad4247fad5aaeb1ab5da81acec"
+    },
+    "report.json": {
+      "bytes": 6016630,
+      "sha256": "b687ad73869a5d6787658aa533c76ddaaccfec6e389c7a005574381d9ad688d4"
+    }
+  },
+  "installation": {
+    "backend_sha256": "8308a2fe5cc0641e8504f6fd0cd18ba4e0d89bef3e6a409cd9fc026cc06b2fcc",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "worker_sha256": "12d8dc47e61c82d24eae379ea04164047e9c5cf33a5166be3aa693bb9b0c2d08"
+  },
+  "local": {
+    "artifacts": {
+      "base": {
+        "bytes": 533,
+        "sha256": "6ce05c83380a9ab5325e51edceb888c5fe716c6538683631da687d52e4f7f540"
+      },
+      "candidate": {
+        "bytes": 533,
+        "sha256": "59dc80bab9c1d52ec25ce5dc984270b7cafcb195a70442bcc39c186c6861375a"
+      },
+      "image": {
+        "bytes": 13168,
+        "sha256": "43c6406e7a7f292dab5b4c7b48bac765209d2403251fe177a4bf4c0b4bb70578"
+      },
+      "object": {
+        "bytes": 664,
+        "sha256": "add57e89b7e637319a63fa105316acf5622a18f90b35ca900e8889f6c6a1a243"
+      }
+    },
+    "core_query": {
+      "result": "unsat",
+      "sha256": "73da74ba1000cc3aa9c24319d3ba17465f081be7482572de8c3ccc8b4fb4aec4"
+    },
+    "fresh_solver_checks": 6,
+    "linker_sha256": "0dcc0b9181fe2263dc83173d516728c3894eab796e32c498539dcb778ecfe6ad",
+    "machine_queries": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "query_sha256": "ef30704bb9070868e3a75da5b96e3426bf1c69e4306beca9c3aa2d7333d3a9f3",
+        "result": "unsat"
+      }
+    ],
+    "recorded_refusals": 6,
+    "refusals_rerun": false,
+    "solver": "Z3 4.15.4",
+    "text_hex": "89f039f70f42c7c3"
+  },
+  "qualification_inputs_sha256": "d14c0ac6a78d274937b9bb951db44f2331581a251b677e5ec968a5a2a1755848",
+  "recorded_elapsed_ns": 50377643429,
+  "runtime_binary_sha256": "d3d4671813eb6bc9da45d1077089f1d80b931b1243984551d36781fc32eab325",
+  "schema": "hepta.hia.pair8-offline-receipt.v1",
+  "scope": {
+    "deployment_authority": false,
+    "image_executed": false,
+    "local_cli": true,
+    "performance_qualified": false,
+    "production_deployed": false,
+    "transport": "Rust_stdio_MCP_private_loopback_SSH",
+    "whole_language_soundness_proved": false,
+    "whole_worker_native": false,
+    "worker_pair8_emission": false
+  },
+  "sources": {
+    "hepta": {
+      "commit": "93bea8ccc50e7114404e6299920811e754cd39bd",
+      "tree": "16d7d812d1000c4071715aee2e932605b4d7d296"
+    },
+    "runtime": {
+      "commit": "307a80fbe5daf7090cdd1d656255973f863c90c6",
+      "tree": "b7a28feffcbbbd0d3c17964291bb5e499d11dd92"
+    }
+  },
+  "ssh": {
+    "command_captures": 188,
+    "credential_removals": 3,
+    "profile": "private-local-ssh-v1",
+    "recorded_cleanup": true
+  },
+  "status": "PASS",
+  "transport": {
+    "complete_inventories": 16,
+    "journal_records": 146,
+    "matching_replayed_responses": 14,
+    "matching_terminals": 14,
+    "mcp_requests": [
+      87,
+      31
+    ],
+    "original_jobs": 14
+  },
+  "verified_files": 671,
+  "verified_inventory_sha256": "17ca4f85ebe033e5eb17c97e3016aeabb55ccc5b66d8a2859c8c4bcdf7dd1648"
+}
