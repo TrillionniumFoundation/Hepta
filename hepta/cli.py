@@ -378,23 +378,49 @@ def _optimization_main(argv):
 
 
 def _source_map_main(argv):
-    """The declared hosted source-map route never replaces a selected native CLI."""
+    """Explicit metadata routes preserve the selected native CLI's precedence."""
     from .hia_complete_source_map import complete_source_map_profile, require_hosted_source_map
     declaration = complete_source_map_profile()
+    macos = declaration["explicit_context_maps"]["macos_execution_context"]
     parser = argparse.ArgumentParser(
         prog="hia " + declaration["cli"]["action"], description=declaration["cli"]["description"])
     parser.set_defaults(hia_action=declaration["cli"]["action"])
     parser.add_argument("input", help="Original immutable UTF-8 source; format is explicit")
     parser.add_argument("--format", required=True, choices=declaration["source_formats"])
+    parser.add_argument("--context", choices=declaration["cli"]["contexts"],
+                        default=declaration["cli"]["default_context"],
+                        help="Explicit metadata owner; never grants compilation or execution")
+    parser.add_argument("--macos-clang", help="Actual compiler path for the explicit Mac metadata scope")
+    parser.add_argument("--macos-sdk", help="Actual SDK directory for the explicit Mac metadata scope")
     parser.add_argument("--output", "-o", help="Publish the complete non-executable map to a new path")
     args = parser.parse_args(argv)
     try:
+        is_mac = args.context == macos["cli_context"]
+        if is_mac:
+            if args.format != macos["input_format"]:
+                raise ValueError("explicit Mac source-map metadata supports core-json only")
+            if not args.macos_clang or not args.macos_sdk:
+                raise ValueError("explicit Mac source-map metadata requires --macos-clang and --macos-sdk")
+        elif args.macos_clang is not None or args.macos_sdk is not None:
+            raise ValueError("Mac source-map options require --context " + macos["cli_context"])
+        # Both routes begin unselected. An existing scope is never suspended,
+        # inherited or replaced to obtain a reference parser.
         require_hosted_source_map()
         from .hia_program_tools import read_bounded
-        from .hia_core_api import verify_source_with_map
-        raw = read_bounded(args.input)
-        require_hosted_source_map()
-        _, mapping = verify_source_with_map(raw, source_format=args.format, source_name=str(args.input))
+        if is_mac:
+            from .hia_macos_scalar_scope import MODE, macos_scalar_execution_scope
+            from .hia_core_api import verify_macos_core_with_complete_map
+            with macos_scalar_execution_scope(
+                    MODE, clang=args.macos_clang, sdk=args.macos_sdk) as selection:
+                raw = read_bounded(args.input)
+                _, mapping = verify_macos_core_with_complete_map(raw, source_name=str(args.input))
+                selection.check_selection()
+        else:
+            from .hia_core_api import verify_source_with_map
+            raw = read_bounded(args.input)
+            require_hosted_source_map()
+            _, mapping = verify_source_with_map(raw, source_format=args.format, source_name=str(args.input))
+        # Publish only after an explicit scope has closed successfully.
         require_hosted_source_map()
         output_json(publish_json_view(mapping, args.output) if args.output else mapping)
         return 0

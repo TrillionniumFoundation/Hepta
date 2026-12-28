@@ -31,6 +31,7 @@ class CompleteSourceMapUnavailable(ValueError):
 def complete_source_map_profile():
     """One declaration for SDK, hosted CLI, registry and ordinary Agent imports."""
     from .hia_context_source_map import context_source_map_profile
+    contexts = context_source_map_profile()
     return {
         "schema": "hepta.hia.complete-source-map-profile.v1",
         "map_schema": SCHEMA,
@@ -41,7 +42,7 @@ def complete_source_map_profile():
         "composite_schemas": sorted(COMPOSITE_SCHEMAS),
         "owner": "explicit hosted reference parser and actual elaborator",
         "native_owner_supported": False,
-        "explicit_context_maps": context_source_map_profile(),
+        "explicit_context_maps": contexts,
         "fallback_after_selection": False,
         "sdk": {
             "verify": "hepta.hia_core_api.verify_source_with_map",
@@ -52,10 +53,13 @@ def complete_source_map_profile():
             "description": (
                 "Map original UTF-8 tokens, functions, blocks, value definitions and uses, "
                 "borrow origins and actual surface expansion beside admitted Core. "
-                "Selected native or producer owners are unsupported; no fallback."
+                "The explicit Mac context produces primitive JSON metadata only. "
+                "No target is compiled or executed; selected native CLI or other producer owners never fall back."
             ),
             "required_options": ["--format"],
-            "optional_options": ["--output"],
+            "optional_options": ["--output", "--context", "--macos-clang", "--macos-sdk"],
+            "default_context": "hosted",
+            "contexts": ["hosted", contexts["macos_execution_context"]["cli_context"]],
         },
         "mcp": {
             "tool": "hia_candidate", "change_kind": "import",

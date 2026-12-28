@@ -108,7 +108,8 @@ def _invocation(checked, function, arguments):
 
 def _bounds(checked, invocation):
     from .hia_heap_bound import (qualify_finite_entry_live_heap_budget,
-        qualify_finite_entry_live_heap_budget_v8_with_borrowed_extents, qualify_live_heap_budget)
+        qualify_finite_entry_live_heap_budget_v8_with_borrowed_extents,
+        qualify_finite_entry_live_heap_budget_v9, qualify_live_heap_budget)
 
     # Every function's acyclic event profile is checked. The payload policy is
     # for this one exact public invocation; owned returns must not silently
@@ -123,6 +124,11 @@ def _bounds(checked, invocation):
     elif schema == "hepta.hia.program.v8":
         heap = qualify_finite_entry_live_heap_budget_v8_with_borrowed_extents(
             checked, function, arguments, max_live_heap_bytes=1024 * 1024 * 1024)
+        peak = heap["peak_bound_bytes"]
+    elif schema == "hepta.hia.program.v9":
+        heap = qualify_finite_entry_live_heap_budget_v9(
+            checked, function, arguments, max_live_heap_bytes=1024 * 1024 * 1024,
+            propagate_borrowed_extents=True)
         peak = heap["peak_bound_bytes"]
     else:
         # Legacy schemas retain their original stricter all-function meaning.

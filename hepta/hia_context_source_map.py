@@ -40,7 +40,12 @@ def context_source_map_profile():
         },
         "macos_execution_context": {
             "sdk_entry": "hepta.hia_core_api.verify_macos_core_with_complete_map",
-            "cli_entry": None, "mcp_entry": None,
+            "cli_entry": "hia source-map --context macos-execution",
+            "cli_context": "macos-execution",
+            "cli_required_options": ["--macos-clang", "--macos-sdk"],
+            "cli_creates_explicit_scope_from_unselected_entry": True,
+            "cli_scope": "primitive JSON metadata only; no target compilation or execution",
+            "mcp_entry": None,
             "default_verify_source_with_map_accepts_selection": False,
             "input_format": "core-json",
             "primitive_schemas": sorted(PRIMITIVE_SCHEMAS),

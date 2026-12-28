@@ -507,11 +507,13 @@ class ContextCompleteSourceMapTests(unittest.TestCase):
                     self.assertEqual(origin["transformation"], "resource_transition_at_original_instruction")
                     self.assertIn("token_id", original)
 
-    def test_explicit_mac_profile_does_not_claim_cli_or_mcp_entry(self):
+    def test_explicit_mac_profile_declares_metadata_cli_but_no_mcp_entry(self):
         profile = context_maps.context_source_map_profile()["macos_execution_context"]
         self.assertEqual(profile["sdk_entry"],
                          "hepta.hia_core_api.verify_macos_core_with_complete_map")
-        self.assertIsNone(profile["cli_entry"])
+        self.assertEqual(profile["cli_entry"], "hia source-map --context macos-execution")
+        self.assertEqual(profile["cli_required_options"], ["--macos-clang", "--macos-sdk"])
+        self.assertIs(profile["compilation_or_execution_performed"], False)
         self.assertIsNone(profile["mcp_entry"])
         self.assertIs(profile["default_verify_source_with_map_accepts_selection"], False)
 
