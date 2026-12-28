@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.hepta.partition.run_ID">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+    <application android:label="HIA partition test" android:allowBackup="false" android:debuggable="false"
+        android:testOnly="true" android:extractNativeLibs="true" android:hasCode="true">
+        <activity android:name="org.hepta.partition.Check$Screen" android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true"/>
+        <service android:name="org.hepta.partition.Check$Worker" android:exported="false"/>
+    </application>
+    <instrumentation android:name="org.hepta.partition.Check" android:targetPackage="org.hepta.partition.run_ID"/>
+</manifest>

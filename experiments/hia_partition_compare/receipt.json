@@ -1,0 +1,716 @@
+{
+  "binaries": {
+    "cpp": {
+      "bytes": 821736,
+      "sha256": "b3e0696688eab30c0b3495f3889811e26bed4ec50b580f843746b57776af588f",
+      "static_exec": true
+    },
+    "hia": {
+      "bytes": 64014,
+      "sha256": "9724ebb67c30cbc21bd5b34f647cfd654fdc2d4377fcc04edaea6d462328070f",
+      "static_exec": true
+    },
+    "rust": {
+      "bytes": 1168576,
+      "sha256": "19146b27241391495ce8b5d1e70f450d63cfff7b24ccd10324ddb990d167f2e7",
+      "static_exec": true
+    }
+  },
+  "blocks": [
+    {
+      "end_utc": "2026-12-28T08:24:48.247010+00:00",
+      "load_after": [
+        20.3974609375,
+        16.22509765625,
+        12.74267578125
+      ],
+      "load_before": [
+        20.78076171875,
+        16.22900390625,
+        12.724609375
+      ],
+      "logical_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "start_utc": "2026-12-28T08:24:45.820097+00:00"
+    },
+    {
+      "end_utc": "2026-12-28T08:24:51.059969+00:00",
+      "load_after": [
+        20.3974609375,
+        16.22509765625,
+        12.74267578125
+      ],
+      "load_before": [
+        20.3974609375,
+        16.22509765625,
+        12.74267578125
+      ],
+      "logical_cpus": [
+        3,
+        6
+      ],
+      "start_utc": "2026-12-28T08:24:48.494222+00:00"
+    }
+  ],
+  "controls_per_binary": {
+    "cyclic": 110,
+    "insufficient": 43,
+    "refusal": 11,
+    "singletons": 79
+  },
+  "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+  "flags": {
+    "cpp": [
+      "-std=c++20",
+      "-O3",
+      "-march=native",
+      "-mtune=native",
+      "-flto",
+      "-ffunction-sections",
+      "-fdata-sections",
+      "-Wl,--gc-sections",
+      "-static",
+      "-no-pie",
+      "-s",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "rust": [
+      "--edition=2021",
+      "-D",
+      "warnings",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "target-cpu=native",
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "lto=fat",
+      "-C",
+      "panic=abort",
+      "-C",
+      "target-feature=+crt-static",
+      "-C",
+      "relocation-model=static",
+      "-C",
+      "link-arg=-no-pie",
+      "-C",
+      "strip=symbols"
+    ]
+  },
+  "input_order": [
+    "agent_response_schema",
+    "job_terminal_receipt",
+    "mcp_canonical",
+    "mcp_catalog_wire",
+    "mcp_input_diagnostic",
+    "mcp_job_bridge_audit",
+    "mcp_job_bridge_bootstrap",
+    "mcp_job_bridge_compat",
+    "mcp_job_bridge_fence",
+    "mcp_job_bridge_files",
+    "mcp_job_bridge_json",
+    "mcp_job_bridge_packer",
+    "mcp_job_bridge_pages",
+    "mcp_job_bridge_process",
+    "mcp_job_bridge_provider",
+    "mcp_job_bridge_registry",
+    "mcp_job_bridge_replay",
+    "mcp_job_bridge_result",
+    "mcp_job_bridge_status",
+    "mcp_job_bridge_transactions",
+    "mcp_job_bridge_transport",
+    "mcp_request_audit_archive",
+    "mcp_request_audit_archive_query",
+    "mcp_request_audit_batch",
+    "mcp_request_audit_files",
+    "mcp_request_audit_history",
+    "mcp_request_audit_index",
+    "mcp_request_audit_index_tree",
+    "mcp_request_audit_intent",
+    "mcp_request_audit_json",
+    "mcp_request_audit_layout",
+    "mcp_request_audit_leases",
+    "mcp_request_audit_metadata",
+    "mcp_request_audit_open",
+    "mcp_request_audit_packer",
+    "mcp_request_audit_records",
+    "mcp_request_audit_recovery",
+    "mcp_request_audit_response",
+    "mcp_request_audit_retention",
+    "mcp_request_audit_root",
+    "mcp_request_audit_scan",
+    "mcp_request_audit_session",
+    "mcp_request_audit_write",
+    "mcp_sdk_request",
+    "mcp_service_admission",
+    "mcp_service_audit_transport",
+    "mcp_service_bootstrap",
+    "mcp_service_config",
+    "mcp_service_dispatch",
+    "mcp_service_files",
+    "mcp_service_json",
+    "mcp_service_packer",
+    "mcp_service_reply",
+    "mcp_service_response",
+    "mcp_service_scheduler",
+    "mcp_service_session",
+    "mcp_service_setup",
+    "mcp_service_state",
+    "mcp_service_stream",
+    "mcp_service_transport",
+    "sha256_stream",
+    "worker_config_json"
+  ],
+  "inventory": {
+    "agent_response_schema": {
+      "calls": 1255,
+      "components": 186,
+      "edges": 657,
+      "functions": 186,
+      "operations": 9457,
+      "output_bytes": 42060
+    },
+    "job_terminal_receipt": {
+      "calls": 202,
+      "components": 25,
+      "edges": 49,
+      "functions": 25,
+      "operations": 1873,
+      "output_bytes": 1649
+    },
+    "mcp_canonical": {
+      "calls": 410,
+      "components": 55,
+      "edges": 129,
+      "functions": 55,
+      "operations": 3772,
+      "output_bytes": 5249
+    },
+    "mcp_catalog_wire": {
+      "calls": 248,
+      "components": 29,
+      "edges": 55,
+      "functions": 29,
+      "operations": 2328,
+      "output_bytes": 2025
+    },
+    "mcp_input_diagnostic": {
+      "calls": 464,
+      "components": 69,
+      "edges": 160,
+      "functions": 71,
+      "operations": 8347,
+      "output_bytes": 7905
+    },
+    "mcp_job_bridge_audit": {
+      "calls": 210,
+      "components": 20,
+      "edges": 36,
+      "functions": 20,
+      "operations": 1441,
+      "output_bytes": 1224
+    },
+    "mcp_job_bridge_bootstrap": {
+      "calls": 157,
+      "components": 19,
+      "edges": 40,
+      "functions": 19,
+      "operations": 877,
+      "output_bytes": 1145
+    },
+    "mcp_job_bridge_compat": {
+      "calls": 81,
+      "components": 13,
+      "edges": 19,
+      "functions": 13,
+      "operations": 915,
+      "output_bytes": 713
+    },
+    "mcp_job_bridge_fence": {
+      "calls": 256,
+      "components": 32,
+      "edges": 73,
+      "functions": 32,
+      "operations": 1357,
+      "output_bytes": 2328
+    },
+    "mcp_job_bridge_files": {
+      "calls": 137,
+      "components": 16,
+      "edges": 36,
+      "functions": 16,
+      "operations": 581,
+      "output_bytes": 920
+    },
+    "mcp_job_bridge_json": {
+      "calls": 157,
+      "components": 17,
+      "edges": 32,
+      "functions": 17,
+      "operations": 1575,
+      "output_bytes": 993
+    },
+    "mcp_job_bridge_packer": {
+      "calls": 202,
+      "components": 9,
+      "edges": 10,
+      "functions": 9,
+      "operations": 699,
+      "output_bytes": 465
+    },
+    "mcp_job_bridge_pages": {
+      "calls": 312,
+      "components": 22,
+      "edges": 64,
+      "functions": 22,
+      "operations": 1215,
+      "output_bytes": 1388
+    },
+    "mcp_job_bridge_process": {
+      "calls": 555,
+      "components": 37,
+      "edges": 96,
+      "functions": 37,
+      "operations": 3023,
+      "output_bytes": 2873
+    },
+    "mcp_job_bridge_provider": {
+      "calls": 583,
+      "components": 43,
+      "edges": 127,
+      "functions": 43,
+      "operations": 3754,
+      "output_bytes": 3593
+    },
+    "mcp_job_bridge_registry": {
+      "calls": 916,
+      "components": 73,
+      "edges": 231,
+      "functions": 73,
+      "operations": 5498,
+      "output_bytes": 8273
+    },
+    "mcp_job_bridge_replay": {
+      "calls": 242,
+      "components": 25,
+      "edges": 72,
+      "functions": 25,
+      "operations": 1110,
+      "output_bytes": 1649
+    },
+    "mcp_job_bridge_result": {
+      "calls": 660,
+      "components": 51,
+      "edges": 138,
+      "functions": 51,
+      "operations": 4028,
+      "output_bytes": 4665
+    },
+    "mcp_job_bridge_status": {
+      "calls": 513,
+      "components": 39,
+      "edges": 112,
+      "functions": 39,
+      "operations": 2665,
+      "output_bytes": 3105
+    },
+    "mcp_job_bridge_transactions": {
+      "calls": 100,
+      "components": 15,
+      "edges": 26,
+      "functions": 15,
+      "operations": 626,
+      "output_bytes": 849
+    },
+    "mcp_job_bridge_transport": {
+      "calls": 257,
+      "components": 19,
+      "edges": 46,
+      "functions": 19,
+      "operations": 1295,
+      "output_bytes": 1145
+    },
+    "mcp_request_audit_archive": {
+      "calls": 559,
+      "components": 45,
+      "edges": 131,
+      "functions": 45,
+      "operations": 3533,
+      "output_bytes": 3849
+    },
+    "mcp_request_audit_archive_query": {
+      "calls": 855,
+      "components": 59,
+      "edges": 173,
+      "functions": 59,
+      "operations": 5568,
+      "output_bytes": 5865
+    },
+    "mcp_request_audit_batch": {
+      "calls": 467,
+      "components": 25,
+      "edges": 72,
+      "functions": 25,
+      "operations": 2046,
+      "output_bytes": 1649
+    },
+    "mcp_request_audit_files": {
+      "calls": 218,
+      "components": 22,
+      "edges": 53,
+      "functions": 22,
+      "operations": 714,
+      "output_bytes": 1388
+    },
+    "mcp_request_audit_history": {
+      "calls": 143,
+      "components": 15,
+      "edges": 29,
+      "functions": 15,
+      "operations": 1556,
+      "output_bytes": 849
+    },
+    "mcp_request_audit_index": {
+      "calls": 393,
+      "components": 38,
+      "edges": 126,
+      "functions": 38,
+      "operations": 2455,
+      "output_bytes": 2988
+    },
+    "mcp_request_audit_index_tree": {
+      "calls": 314,
+      "components": 37,
+      "edges": 113,
+      "functions": 37,
+      "operations": 1511,
+      "output_bytes": 2873
+    },
+    "mcp_request_audit_intent": {
+      "calls": 429,
+      "components": 40,
+      "edges": 99,
+      "functions": 40,
+      "operations": 3139,
+      "output_bytes": 3224
+    },
+    "mcp_request_audit_json": {
+      "calls": 157,
+      "components": 17,
+      "edges": 32,
+      "functions": 17,
+      "operations": 1575,
+      "output_bytes": 993
+    },
+    "mcp_request_audit_layout": {
+      "calls": 316,
+      "components": 34,
+      "edges": 90,
+      "functions": 34,
+      "operations": 1872,
+      "output_bytes": 2540
+    },
+    "mcp_request_audit_leases": {
+      "calls": 79,
+      "components": 15,
+      "edges": 31,
+      "functions": 15,
+      "operations": 260,
+      "output_bytes": 849
+    },
+    "mcp_request_audit_metadata": {
+      "calls": 148,
+      "components": 22,
+      "edges": 59,
+      "functions": 22,
+      "operations": 493,
+      "output_bytes": 1388
+    },
+    "mcp_request_audit_open": {
+      "calls": 109,
+      "components": 14,
+      "edges": 31,
+      "functions": 14,
+      "operations": 672,
+      "output_bytes": 780
+    },
+    "mcp_request_audit_packer": {
+      "calls": 191,
+      "components": 9,
+      "edges": 10,
+      "functions": 9,
+      "operations": 669,
+      "output_bytes": 465
+    },
+    "mcp_request_audit_records": {
+      "calls": 477,
+      "components": 44,
+      "edges": 103,
+      "functions": 44,
+      "operations": 3579,
+      "output_bytes": 3720
+    },
+    "mcp_request_audit_recovery": {
+      "calls": 303,
+      "components": 29,
+      "edges": 104,
+      "functions": 29,
+      "operations": 1559,
+      "output_bytes": 2025
+    },
+    "mcp_request_audit_response": {
+      "calls": 352,
+      "components": 15,
+      "edges": 30,
+      "functions": 15,
+      "operations": 2508,
+      "output_bytes": 849
+    },
+    "mcp_request_audit_retention": {
+      "calls": 327,
+      "components": 30,
+      "edges": 89,
+      "functions": 30,
+      "operations": 1745,
+      "output_bytes": 2124
+    },
+    "mcp_request_audit_root": {
+      "calls": 127,
+      "components": 21,
+      "edges": 45,
+      "functions": 21,
+      "operations": 922,
+      "output_bytes": 1305
+    },
+    "mcp_request_audit_scan": {
+      "calls": 207,
+      "components": 20,
+      "edges": 44,
+      "functions": 20,
+      "operations": 1352,
+      "output_bytes": 1224
+    },
+    "mcp_request_audit_session": {
+      "calls": 610,
+      "components": 33,
+      "edges": 108,
+      "functions": 33,
+      "operations": 2511,
+      "output_bytes": 2433
+    },
+    "mcp_request_audit_write": {
+      "calls": 135,
+      "components": 18,
+      "edges": 42,
+      "functions": 18,
+      "operations": 413,
+      "output_bytes": 1068
+    },
+    "mcp_sdk_request": {
+      "calls": 493,
+      "components": 59,
+      "edges": 141,
+      "functions": 61,
+      "operations": 5412,
+      "output_bytes": 6185
+    },
+    "mcp_service_admission": {
+      "calls": 469,
+      "components": 42,
+      "edges": 100,
+      "functions": 42,
+      "operations": 3512,
+      "output_bytes": 3468
+    },
+    "mcp_service_audit_transport": {
+      "calls": 565,
+      "components": 47,
+      "edges": 166,
+      "functions": 47,
+      "operations": 2274,
+      "output_bytes": 4113
+    },
+    "mcp_service_bootstrap": {
+      "calls": 301,
+      "components": 28,
+      "edges": 56,
+      "functions": 28,
+      "operations": 1971,
+      "output_bytes": 1928
+    },
+    "mcp_service_config": {
+      "calls": 724,
+      "components": 56,
+      "edges": 142,
+      "functions": 56,
+      "operations": 4482,
+      "output_bytes": 5400
+    },
+    "mcp_service_dispatch": {
+      "calls": 1735,
+      "components": 66,
+      "edges": 180,
+      "functions": 66,
+      "operations": 5859,
+      "output_bytes": 7020
+    },
+    "mcp_service_files": {
+      "calls": 173,
+      "components": 19,
+      "edges": 47,
+      "functions": 19,
+      "operations": 933,
+      "output_bytes": 1145
+    },
+    "mcp_service_json": {
+      "calls": 157,
+      "components": 17,
+      "edges": 32,
+      "functions": 17,
+      "operations": 1575,
+      "output_bytes": 993
+    },
+    "mcp_service_packer": {
+      "calls": 264,
+      "components": 10,
+      "edges": 12,
+      "functions": 10,
+      "operations": 880,
+      "output_bytes": 524
+    },
+    "mcp_service_reply": {
+      "calls": 785,
+      "components": 48,
+      "edges": 105,
+      "functions": 48,
+      "operations": 2930,
+      "output_bytes": 4248
+    },
+    "mcp_service_response": {
+      "calls": 282,
+      "components": 25,
+      "edges": 43,
+      "functions": 25,
+      "operations": 2055,
+      "output_bytes": 1649
+    },
+    "mcp_service_scheduler": {
+      "calls": 363,
+      "components": 28,
+      "edges": 91,
+      "functions": 28,
+      "operations": 1602,
+      "output_bytes": 1928
+    },
+    "mcp_service_session": {
+      "calls": 504,
+      "components": 82,
+      "edges": 145,
+      "functions": 82,
+      "operations": 5130,
+      "output_bytes": 10028
+    },
+    "mcp_service_setup": {
+      "calls": 755,
+      "components": 60,
+      "edges": 172,
+      "functions": 64,
+      "operations": 6377,
+      "output_bytes": 6680
+    },
+    "mcp_service_state": {
+      "calls": 188,
+      "components": 25,
+      "edges": 70,
+      "functions": 25,
+      "operations": 1292,
+      "output_bytes": 1649
+    },
+    "mcp_service_stream": {
+      "calls": 106,
+      "components": 12,
+      "edges": 26,
+      "functions": 12,
+      "operations": 412,
+      "output_bytes": 648
+    },
+    "mcp_service_transport": {
+      "calls": 217,
+      "components": 19,
+      "edges": 44,
+      "functions": 19,
+      "operations": 1007,
+      "output_bytes": 1145
+    },
+    "sha256_stream": {
+      "calls": 129,
+      "components": 5,
+      "edges": 6,
+      "functions": 5,
+      "operations": 719,
+      "output_bytes": 249
+    },
+    "worker_config_json": {
+      "calls": 292,
+      "components": 40,
+      "edges": 104,
+      "functions": 40,
+      "operations": 2609,
+      "output_bytes": 3224
+    }
+  },
+  "linux": "7.0.0-38-generic",
+  "python": "3.12.16",
+  "root_commit": "57627c2c9bf1f14af4938989fe1023ef56a3022c",
+  "root_tree": "08f4ddd2a518b5726b37cb604ce70838de88cf67",
+  "rounds_per_block": 12,
+  "samples_sha256": "575f87609893aa16f77da80a0e5220c5fbd355a14064e035bdcc671d14541d22",
+  "schema": "hia.partition.process-comparison.v1",
+  "seed_sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60",
+  "source_sha256": "6043d84a68df495c0bbdcc1fbead863460708230054c4161e2fe0ac247d060a8",
+  "sources": {
+    "measure.py": "2f4a82af3f2703172df6751327d59a0a6603432adffe89d9ae0b0247d516ab63",
+    "partition.cpp": "d6d58aa1fdbbdb7b4a9265ee188d1ac00584c9dc7cb3fec39c93458964ed8bb2",
+    "partition.rs": "8876e55e4a54fc2f27d2ab6e1271a5149e5017e1d4134af2e46514249cdb7d0c",
+    "reference.py": "e185415ed5a4dfacecb6835e868d0a29412a486120fca6eebc52bd2d34084f31"
+  },
+  "versions": {
+    "cpp": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  }
+}
