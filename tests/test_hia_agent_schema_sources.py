@@ -218,8 +218,13 @@ class ToolContract:
             self.assertEqual(canonical["runtime_catalog_check"], {"status": "not_run"})
             from hepta.hia_core_upgrade import migration_declaration
 
+            adapters = migration_declaration()["adapters"]
+            self.assertEqual([row["adapter"] for row in adapters], [
+                "upgrade_core_to_v6", "upgrade_core_to_v7",
+                "import_legacy_composite_v2", "upgrade_core_v8_to_v9",
+            ])
             migration_checks = []
-            for adapter in migration_declaration()["adapters"]:
+            for adapter in adapters:
                 name = "candidate.migrate." + adapter["adapter"]
                 migration_checks.append(
                     {"case": name, "expected": "accept", "passed": True})
@@ -228,7 +233,7 @@ class ToolContract:
                      "expected": "reject", "passed": True}
                     for field in ("adapter", "target_core_schema", "legacy_profile",
                                   "behavior_equivalence_proved"))
-            self.assertEqual(len(migration_checks), 15)
+            self.assertEqual(len(migration_checks), 20)
             self.assertEqual(
                 [row for row in canonical["checks"]
                  if row["case"].startswith("candidate.migrate.")],

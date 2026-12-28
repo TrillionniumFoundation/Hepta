@@ -232,6 +232,314 @@ def migration_behavior_declaration() -> dict:
     }
 
 
+_MODERN_MIGRATION_PROFILE = "hia.migration.resource-cfg.v8-to-v9.v1"
+
+
+def modern_migration_behavior_declaration() -> dict:
+    """One cross-version model; its availability is not a proof receipt."""
+    from .hia_optimization import PURE, TARGETS
+    from .hia_optimization_models import BARRIER_RULES, WORD_OPS, expected_new_native_profile
+    from .hia_schema import SCHEMA_V8, SCHEMA_V9
+    return {
+        "schema": "hepta.hia.migration-behavior-profile.v1",
+        "profile": _MODERN_MIGRATION_PROFILE,
+        "source_core_schemas": [SCHEMA_V8], "target_core_schemas": [SCHEMA_V9],
+        "input": "independently reverified direct primitive v8 and v9 Core",
+        "selection": "explicit upgrade_core_v8_to_v9 adapter; no optimizer schema relabel",
+        "function_shape": "identical interfaces, CFG, terminators and ordered resource/call barriers",
+        "scalar_operations": sorted(PURE),
+        "barrier_rules": {key: value for key, value in BARRIER_RULES.items() if key not in WORD_OPS},
+        "observables": [
+            "scalar values at each unchanged barrier and CFG edge",
+            "first arithmetic trap class and operation ordinal within its block",
+            "corresponding owners, byte contents, chains and allocation outcomes",
+            "corresponding live loans, permissions, parents and formal return origins",
+            "identical resource/call transitions and return/trap observations"],
+        "proof_method": "shared closed v8/v9 transition relation and UNSAT scalar-segment counterexample queries",
+        "integer_model": "original finite-width scalar encoder; usize/isize are 64-bit",
+        "preconditions": [],
+        "limits": {"timeout_ms": 5000, "max_functions": 64,
+                   "max_scalar_operations": 4096, "max_total_operations_both_documents": 4096,
+                   "max_obligations": 1024, "max_query_bytes": 2097152},
+        "operation_budget_scope": "all operations in both complete documents, including barriers",
+        "allocation_coupling": "the same admissible allocation outcome sequence and related resource states",
+        "call_composition": "every actual callee body checked; original scalar DAG or closed resource profile",
+        "unsupported": ["other version pairs", "nominal expansion",
+                        "resource-operation rewrites", "changed effects or returned-loan contracts",
+                        "new v9 word-memory instructions absent from the v8 source",
+                        "termination, evaluator cost or general backend equivalence"],
+        "trusted_components": ["canonical Core admission", "shared opcode contracts",
+                               "existing closed resource/loan model", "existing scalar encoder",
+                               "Z3 4.15.4"],
+        "backend_support": {
+            "scope": "actual declared native profile names; separate emitter and artifact admission required",
+            "profiles": [
+                {"target": target,
+                 "source": expected_new_native_profile(SCHEMA_V8, target),
+                 "target_profile": expected_new_native_profile(SCHEMA_V9, target)}
+                for target in sorted(TARGETS)],
+            "same_schema_optimization_after_migration": True,
+            "migration_receipt_selects_machine_validation": False,
+            "structural_relation_implies_machine_support": False,
+            "backend_refinement_proved": False,
+            "emission_or_loaded_bytes_qualified": False},
+        "behavior_equivalence_proved": False,
+        "whole_language_soundness_proved": False,
+        "backend_refinement_proved": False,
+        "execution_authority_granted": False,
+    }
+
+
+def upgrade_core_v8_to_v9(document: object, *, legacy_profile=None
+                          ) -> tuple[VerifiedProgram, dict]:
+    """Reverify one explicit v8 payload unchanged in the v9 grammar.
+
+    This adapter issues no behavior proof. The public migration dispatcher
+    separately checks the actual source and target with the finite relation.
+    No v9 instruction, effect or returned-loan origin is added by conversion.
+    """
+    from .hia_schema import SCHEMA_V8, SCHEMA_V9
+    source = verify_program(document)
+    old = source.as_dict()
+    if legacy_profile is not None:
+        raise HIAProgramRejected("v8 to v9 does not accept a legacy profile",
+                                 "E_HIA_VERSION_COLLISION")
+    if (old["schema"] != SCHEMA_V8 or source.structured_bytes is not None
+            or source.normalization_report["input_schema"] != SCHEMA_V8):
+        raise HIAProgramRejected("this explicit adapter requires direct primitive v8 Core",
+                                 "E_HIA_UPGRADE")
+    expected = dict(old)
+    expected["schema"] = SCHEMA_V9
+    target = verify_program(expected)
+    if target.as_dict() != expected:
+        raise HIAProgramRejected("v8 to v9 changed operational payload", "E_HIA_UPGRADE")
+    return target, {
+        "schema": "hepta.hia.core-upgrade.v3", "ok": True,
+        "source_schema": SCHEMA_V8, "target_schema": SCHEMA_V9,
+        "source_profile": profile_for_schema(SCHEMA_V8),
+        "target_profile": profile_for_schema(SCHEMA_V9),
+        "source_input_schema": source.normalization_report["input_schema"],
+        "source_input_sha256": source.input_sha256,
+        "source_program_sha256": source.sha256, "target_program_sha256": target.sha256,
+        "selected_legacy_profile": None,
+        "claims": {"source_hia_program_reverified": True,
+                   "target_hia_program_reverified": True,
+                   "operational_payload_unchanged_excluding_schema": True,
+                   "behavior_equivalence_proved": False,
+                   "source_to_core_refinement_proved": False,
+                   "llvm_backend_refinement_proved": False,
+                   "whole_language_soundness_proved": False},
+    }
+
+
+def _verify_v8_to_v9_relation(original, revised, left, right, report, deadline,
+                               finish, encoder):
+    """Check actual admitted versions under one closed step relation.
+
+    No VerifiedProgram is forged or relabeled for the same-schema optimizer.
+    Exact resource/call barriers compose through related states; the original
+    scalar encoder supplies universal obligations between those barriers.
+    """
+    from dataclasses import asdict
+    import time
+    from .hia_opcodes import OpcodeRejected, opcode_spec
+    from .hia_optimization_models import resource_model
+    from .hia_schema import PRIMITIVE_FEATURES, SCHEMA_V8, SCHEMA_V9
+
+    report["profile"] = _MODERN_MIGRATION_PROFILE
+    report["model"] = modern_migration_behavior_declaration()
+    if (original.structured_bytes is not None or revised.structured_bytes is not None
+            or original.normalization_report["input_schema"] != SCHEMA_V8
+            or revised.normalization_report["input_schema"] != SCHEMA_V9):
+        return finish("unknown", "v8 to v9 relation requires direct primitive inputs")
+    if time.monotonic_ns() >= deadline:
+        return finish("timeout", "verification deadline exhausted before modern model admission")
+    if not 1 <= len(left["functions"]) == len(right["functions"]) <= 64:
+        return finish("unknown", "finite function budget exceeded")
+    count = sum(len(block["ops"]) for document in (left, right)
+                for function in document["functions"] for block in function["blocks"])
+    if count > 4096:
+        return finish("unknown", "total operation budget over both documents exceeded")
+    report["total_operations_both_documents"] = count
+
+    def operational_skeleton(document):
+        return {key: value for key, value in encoder._skeleton(document).items()
+                if key != "schema"}
+
+    if operational_skeleton(left) != operational_skeleton(right):
+        return finish("rejected", "migration changed the CFG, terminators or ordered resource/call protocol")
+    try:
+        profiles = [encoder._optimization_core_profile(program)
+                    for program in (original, revised)]
+        if (profiles[0]["profile"] != profiles[1]["profile"]
+                or profiles[0]["profile"] not in
+                {encoder.SCALAR_CFG_PROFILE, encoder.RESOURCE_V89_PROFILE}):
+            return finish("unknown", "actual structural profiles do not share a qualified relation")
+        if not (PRIMITIVE_FEATURES[SCHEMA_V9] - PRIMITIVE_FEATURES[SCHEMA_V8]
+                == {"fixed_width_byte_memory"}
+                and PRIMITIVE_FEATURES[SCHEMA_V8] <= PRIMITIVE_FEATURES[SCHEMA_V9]
+                and {"recursive_chain", "parameter_loan_returns"} <= PRIMITIVE_FEATURES[SCHEMA_V8]):
+            return finish("unknown", "the reviewed v8 to v9 feature extension changed")
+        used = sorted({operation["op"] for document in (left, right)
+                       for function in document["functions"] for block in function["blocks"]
+                       for operation in block["ops"]})
+        contracts = {}
+        for name in used:
+            source_spec = opcode_spec(name, SCHEMA_V8)
+            target_spec = opcode_spec(name, SCHEMA_V9)
+            if asdict(source_spec) != asdict(target_spec):
+                return finish("unknown", "shared opcode contract differs between actual versions: " + name)
+            contracts[name] = asdict(source_spec)
+        models = [resource_model(document, encoder.PURE) for document in (left, right)]
+        if any(model["word_operations"] for model in models):
+            return finish("unknown", "v9 word-memory operations cannot be acquired from a v8 source")
+        common_models = [{key: value for key, value in model.items() if key != "core_schema"}
+                         for model in models]
+        if common_models[0] != common_models[1]:
+            return finish("rejected", "resource or returned-loan transition contracts differ")
+    except (OpcodeRejected, encoder.OptimizationRejected, ValueError, KeyError) as error:
+        return finish("unknown", "the shared version transition model is unavailable: " + str(error))
+    report["actual_structural_profiles"] = profiles
+    report["shared_opcode_contracts"] = contracts
+    report["resource_models"] = {"source": models[0], "target": models[1]}
+    report["version_relation"] = {
+        "source_schema": SCHEMA_V8, "target_schema": SCHEMA_V9,
+        "common_runtime_features": sorted(PRIMITIVE_FEATURES[SCHEMA_V8]),
+        "new_target_feature_unused": "fixed_width_byte_memory",
+        "source_schema_relabelled_for_optimizer": False,
+        "resource_state_coupling": common_models[0]["relation"],
+        "cfg_and_resource_protocol_preserved": True,
+        "returned_formal_origins_preserved": True,
+        "resource_rewrites_proved": False, "termination_proved": False,
+        "evaluator_tick_count_proved": False}
+    if time.monotonic_ns() >= deadline:
+        return finish("timeout", "verification deadline exhausted during modern model admission")
+    try:
+        import z3
+    except ImportError:
+        return finish("unknown", "optional pinned z3-solver is unavailable")
+    if z3.get_version_string() != encoder.PINNED_Z3_VERSION:
+        return finish("unknown", "SMT solver version differs from the qualified profile")
+    try:
+        report["checker_sha256"] = _migration_behavior_identity(encoder)
+        report["solver"] = _migration_solver_identity(z3)
+    except (OSError, encoder.OptimizationRejected) as error:
+        return finish("unknown", "model or solver identity is unavailable: " + str(error))
+    context = z3.Context()
+
+    def indexed_segments(block):
+        values = []
+        for ordinal, operation in enumerate(block["ops"]):
+            if operation["op"] in encoder.PURE:
+                values.append((ordinal, operation))
+            else:
+                yield values, (ordinal, operation)
+                values = []
+        yield values, None
+
+    for function_index, (lf, rf) in enumerate(zip(left["functions"], right["functions"])):
+        for block_index, (lb, rb) in enumerate(zip(lf["blocks"], rf["blocks"])):
+            inputs = {parameter["name"]: encoder._fresh(
+                z3, f"migration.f{function_index}.b{block_index}.input:{parameter['name']}",
+                parameter["type"], context)
+                for parameter in lb["params"] if parameter["type"] in encoder.SCALARS}
+            le, re = encoder._Encoder(z3, inputs, context), encoder._Encoder(z3, inputs, context)
+            left_segments, right_segments = list(indexed_segments(lb)), list(indexed_segments(rb))
+            if len(left_segments) != len(right_segments):
+                return finish("rejected", "resource segment inventory differs")
+            for segment_index, ((ls, source_barrier), (rs, target_barrier)) in enumerate(
+                    zip(left_segments, right_segments)):
+                if len(report["obligations"]) >= 1024:
+                    return finish("unknown", "finite proof-obligation budget exceeded")
+                if time.monotonic_ns() >= deadline:
+                    return finish("timeout", "verification deadline exhausted before segment encoding")
+                if ((source_barrier is None) != (target_barrier is None)
+                        or source_barrier is not None and source_barrier != target_barrier):
+                    return finish("rejected", "resource barrier or its trap ordinal changed")
+                barrier = None if source_barrier is None else source_barrier[1]
+                sites = []
+                try:
+                    for symbolic, operations in ((le, ls), (re, rs)):
+                        site = z3.IntVal(-1, ctx=context)
+                        for ordinal, operation in operations:
+                            before = symbolic.trap
+                            symbolic.operation(operation)
+                            site = z3.If(z3.And(before == 0, symbolic.trap != 0), ordinal, site)
+                            if time.monotonic_ns() >= deadline:
+                                return finish("timeout", "verification deadline exhausted during segment encoding")
+                        sites.append(site)
+                    observed = barrier["args"] if barrier is not None else encoder._term_names(lb["term"])
+                    differences = []
+                    for name in observed:
+                        if name not in le.env and name not in re.env:
+                            continue
+                        if (name not in le.env or name not in re.env
+                                or le.env[name][1] != re.env[name][1]):
+                            return finish("unknown", "scalar effect operand correspondence is unavailable")
+                        differences.append(le.env[name][0] != re.env[name][0])
+                    differing_values = z3.Or(*differences) if differences else z3.BoolVal(False, ctx=context)
+                    mismatch = z3.Or(
+                        le.trap != re.trap,
+                        z3.And(le.trap != 0, re.trap != 0, sites[0] != sites[1]),
+                        z3.And(le.trap == 0, re.trap == 0, differing_values))
+                    solver = z3.Solver(ctx=context)
+                    solver.add(mismatch)
+                    query = solver.to_smt2()
+                    if len(query.encode()) > 2097152:
+                        return finish("unknown", "finite symbolic query budget exceeded")
+                    remaining = (deadline - time.monotonic_ns()) // 1_000_000
+                    if remaining <= 0:
+                        return finish("timeout", "verification deadline exhausted before solving")
+                    solver.set(timeout=int(remaining))
+                    outcome = solver.check()
+                    row = {"function": lf["name"], "block": lb["id"], "segment": segment_index,
+                           "observed": list(observed), "result": str(outcome),
+                           "smt2": query, "smt2_sha256": sha256(query.encode()).hexdigest(),
+                           "all_related_block_inputs": True,
+                           "source_barrier_ordinal": None if source_barrier is None else source_barrier[0],
+                           "target_barrier_ordinal": None if target_barrier is None else target_barrier[0]}
+                    report["obligations"].append(row)
+                    if time.monotonic_ns() >= deadline:
+                        return finish("timeout", "verification deadline exhausted while solving")
+                    if outcome == z3.sat:
+                        model = solver.model()
+                        row["counterexample"] = {str(key): str(model[key]) for key in model.decls()}
+                        row["trap_outcomes"] = {
+                            "source": str(model.eval(le.trap, model_completion=True)),
+                            "target": str(model.eval(re.trap, model_completion=True)),
+                            "source_operation": str(model.eval(sites[0], model_completion=True)),
+                            "target_operation": str(model.eval(sites[1], model_completion=True))}
+                        return finish("rejected", "a scalar/effect/first-trap counterexample exists in the shared model")
+                    if outcome != z3.unsat:
+                        row["reason_unknown"] = solver.reason_unknown()
+                        return finish("timeout" if "timeout" in row["reason_unknown"] else "unknown",
+                                      "solver did not establish the shared version relation")
+                except (KeyError, ValueError, encoder.OptimizationRejected, z3.Z3Exception) as error:
+                    return finish("unknown", "modern scalar encoding is unavailable: " + str(error))
+                # The admitted barrier is identical, receives equal scalars
+                # and related resources, and applies the same closed rule.
+                # A successful scalar output is shared symbolically; resource
+                # roots, contents and loan provenance remain coupled by that
+                # rule. A resource trap stops both sides at this same site.
+                le.trap = re.trap = z3.IntVal(0, ctx=context)
+                if barrier is not None:
+                    for output in barrier["out"]:
+                        if output["type"] in encoder.SCALARS:
+                            shared = encoder._fresh(
+                                z3, f"migration.f{function_index}.b{block_index}.effect:{segment_index}:{output['name']}",
+                                output["type"], context)
+                            le.env[output["name"]] = re.env[output["name"]] = shared
+    try:
+        if (_migration_behavior_identity(encoder) != report["checker_sha256"]
+                or _migration_solver_identity(z3) != report["solver"]):
+            return finish("unknown", "model source or solver changed during verification")
+    except (OSError, encoder.OptimizationRejected) as error:
+        return finish("unknown", "model identity changed: " + str(error))
+    if time.monotonic_ns() >= deadline:
+        return finish("timeout", "verification deadline exhausted during final identity closure")
+    return finish("verified", "shared v8/v9 resource transition relation and all scalar/first-trap queries established")
+
+
 def _migration_solver_library(path):
     """Read the loaded solver library without importing an emission backend."""
     import os
@@ -299,7 +607,9 @@ def verify_migration_behavior(source_document: object, target_document: object, 
     Both actual versions are admitted before applying a shared scalar model.
     No schema is relabeled to bypass the existing same-schema optimizer. The
     caller still needs an original explicit migration adapter and its receipt.
-    Resources, calls and control-flow outside this one-block model stay unknown.
+    Historical inputs use the original one-block scalar model. Direct v8 to
+    v9 inputs may use the separate closed CFG/resource relation; unlisted
+    version pairs and transition models remain unknown.
     """
     import json
     import time
@@ -370,6 +680,9 @@ def verify_migration_behavior(source_document: object, target_document: object, 
 
     if contract(left) != contract(right):
         return finish("rejected", "function, ownership, effects, or returned-loan contract differs")
+    if (left["schema"], right["schema"]) == ("hepta.hia.program.v8", "hepta.hia.program.v9"):
+        return _verify_v8_to_v9_relation(
+            original, revised, left, right, report, deadline, finish, encoder)
     if (left["schema"] not in _MIGRATION_BEHAVIOR_SCHEMAS or
             right["schema"] not in {"hepta.hia.program.v6", "hepta.hia.program.v7"} or
             int(left["schema"].rsplit("v", 1)[1]) >
@@ -503,41 +816,49 @@ def verify_migration_behavior(source_document: object, target_document: object, 
 
 def _migration_implementations():
     """The closed adapter/target table used by discovery and every new entry."""
-    from .hia_schema import SCHEMA_V7
+    from .hia_schema import SCHEMA_V7, SCHEMA_V8, SCHEMA_V9
     common = sorted(_SAFE_UPGRADE_SOURCES | {SCHEMA_V2})
     return (
         (upgrade_core_to_v6, SCHEMA_V6, common, [None, PROFILE_V2]),
         (upgrade_core_to_v7, SCHEMA_V7, sorted(set(common) | {SCHEMA_V7}), [None, PROFILE_V2]),
         (import_legacy_composite_v2, SCHEMA_V6, [SCHEMA], [None]),
+        (upgrade_core_v8_to_v9, SCHEMA_V9, [SCHEMA_V8], [None]),
     )
 
 
 def migration_declaration() -> dict:
     """Detached availability, grammar and relation metadata; never a receipt."""
     behavior = migration_behavior_declaration()
+    modern = modern_migration_behavior_declaration()
     description = (
         "Explicit hosted migration through a reverified adapter. Finite behavior profile "
         + behavior["profile"] + ": " + behavior["function_shape"] + ". Verification requires "
         + behavior["proof_method"] + " and compares " + "; ".join(behavior["observables"])
         + ". Unsupported or inconclusive checks remain unknown: "
         + "; ".join(behavior["unsupported"])
+        + ". The separate explicit v8-to-v9 profile " + modern["profile"]
+        + " checks " + modern["function_shape"] + " using " + modern["proof_method"]
+        + ". Its unsupported domains remain unknown: " + "; ".join(modern["unsupported"])
         + ". A declaration is not a proof receipt and grants no backend or execution authority."
     )
     rows = []
     for function, target, sources, profiles in _migration_implementations():
         nominal = function is import_legacy_composite_v2
+        modern_adapter = function is upgrade_core_v8_to_v9
         rows.append({
             "adapter": function.__name__,
             "target_core_schema": target,
             "target_core_profile": profile_for_schema(target),
             "source_core_schemas": list(sources),
             "source_input": (
+                "direct primitive v8 Core; both exact versions and the unchanged operational payload are reverified"
+                if modern_adapter else
                 "explicit historical nominal-v2; its original primitive-v1 expansion is reverified"
                 if nominal else
                 "verified primitive input or unambiguous current composite input whose canonical Core is in source_core_schemas"
             ),
             "legacy_profiles": list(profiles),
-            "ambiguous_primitive_v2_requires": None if nominal else PROFILE_V2,
+            "ambiguous_primitive_v2_requires": None if nominal or modern_adapter else PROFILE_V2,
             "adapter_source_profile": LEGACY_COMPOSITE_PROFILE if nominal else None,
             "adapter_relation": (
                 "primitive_payload_unchanged_excluding_schema" if nominal
@@ -549,7 +870,8 @@ def migration_declaration() -> dict:
                 "nominal_expansion_origins_supported": False,
             },
             "behavior_equivalence_proved": False,
-            "finite_behavior_profile": None if nominal else _MIGRATION_BEHAVIOR_PROFILE,
+            "finite_behavior_profile": (None if nominal else _MODERN_MIGRATION_PROFILE
+                                        if modern_adapter else _MIGRATION_BEHAVIOR_PROFILE),
         })
     return {
         "schema": "hepta.hia.explicit-migration-declaration.v1",
@@ -587,10 +909,11 @@ def migration_declaration() -> dict:
                            "original_action_grammar_unchanged": True},
         },
         "behavior_relation": behavior,
+        "behavior_relations": [behavior, modern],
         "guarantees": {
             "source_and_target_reverified": True,
             "relation": "the selected original adapter's retained receipt, checked independently of target admission",
-            "behavior_relation": "bounded finite scalar model; unsupported inputs remain unknown",
+            "behavior_relation": "bounded scalar and explicit v8-to-v9 resource models; unsupported inputs remain unknown",
             "schema_header_relabel_is_migration": False,
             "context_supplies_overflow_effects_ownership_or_release": False,
             "original_nominal_input_rewritten": False,
@@ -598,7 +921,7 @@ def migration_declaration() -> dict:
         },
         "unsupported": [
             "automatic adapter inference for the historical v2 collision",
-            "upgrades to Core v8/v9 or arbitrary target versions",
+            "upgrades to Core v8, v9 sources/downgrades, and unlisted target pairs",
             "native CLI migration and selected native/producer Worker migration",
             "machine-code, backend or whole-language equivalence from target admission",
             "exact migration origins for nominal expansion or object-only inputs without original wire",
@@ -658,7 +981,10 @@ def require_hosted_migration() -> None:
         require_reference_selection, selected_scalar_call_execution,
     )
     from .hia_macos_scalar_scope import selected_macos_scalar_execution
+    from . import hia_macos_scalar_scope as macos_scope
     try:
+        if macos_scope._SELECTED.get() is not None:
+            raise ValueError("a macOS execution owner is already selected")
         require_reference_selection()
         if selected_scalar_call_execution() is not None or selected_macos_scalar_execution() is not None:
             raise ValueError("an execution owner is already selected")

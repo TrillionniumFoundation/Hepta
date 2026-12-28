@@ -1110,7 +1110,9 @@ for migration in migration_declaration()["adapters"]:
         "legacy_profile": None}
     validate_case("hia_candidate", "inputSchema", migrated, True,
                   "candidate.migrate." + migration["adapter"])
-    for field, value in (("adapter", "infer"), ("target_core_schema", "hepta.hia.program.v9"),
+    wrong_target = ("hepta.hia.program.v8" if migration["target_core_schema"] == "hepta.hia.program.v9"
+                    else "hepta.hia.program.v9")
+    for field, value in (("adapter", "infer"), ("target_core_schema", wrong_target),
                          ("legacy_profile", "trusted"), ("behavior_equivalence_proved", True)):
         rejected = copy.deepcopy(migrated)
         rejected["change"][field] = value

@@ -380,7 +380,7 @@ class ExplicitMigrationEntryTests(unittest.TestCase):
             invalid = deepcopy(changed)
             invalid["behavior_equivalence_proved"] = True
             self.assertFalse(Draft202012Validator(schema).is_valid(invalid))
-        self.assertEqual(accepted, [row[0] for row in self.cases()])
+        self.assertEqual(accepted, [row[0] for row in self.cases()] + ["upgrade_core_v8_to_v9"])
         value["adapters"][0]["target_core_schema"] = "forged"
         self.assertNotEqual(value, declaration())
 
