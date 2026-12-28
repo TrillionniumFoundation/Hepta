@@ -79,6 +79,59 @@ children and 77 direct or traced starts. The workspace CLI had 34 direct or
 traced starts. No cross-host MCP transport, installed workspace compiler,
 production activation or complete elimination of the host is claimed here.
 
+## Offline rebuild from a single compiler
+
+[The offline path](from_seed.sh) starts with one independently checked
+628,650-byte executable and private copies of twelve pinned HIA sources.
+The first two programs reconstruct the compiler and compare it byte for
+byte with the seed. That successor compiles the four workspace components,
+the bridge and two filter packers, the static ELF linker and a new
+[one-object linker request writer](link_start.hepta). The compiler and
+linker have the same hashes as the existing independent product paths.
+
+The new program takes one nonempty object and builds the HIALNK01 request
+for a zero-argument scalar entry named `start`. Its 45-byte header contains
+four 64-bit fields, the five bytes of the entry name and the unaligned
+little-endian object length. The final length write replaces the three
+padding bytes after the name. The program checks both the 1 MiB total
+limit and available output capacity before writing. Object validation
+and relocation remain inside the existing HIA linker.
+
+A traced rebuild on Linux x86-64 used the sources from
+`e3566b1c1eac3240dea3b3452502bf4fb174b91f` plus these new files.
+The build made 37 HIA invocations including refusal controls. The other
+executables in the trace were Bash, cat, chmod, cmp, cp, mkdir, mv,
+sha256sum and timeout. A second rebuild starting from the first
+reproduction of the compiler matched the compiler, linker, frame writer
+and intermediate hashes. Modified source and a flat image substituted
+for the seed were rejected before compiler construction.
+
+[The independent Python check](check_seed.py) compares 14 framing
+boundaries, including the largest fitting input, and tests eight invalid
+project and linker cases. It compiles two two-module projects, links
+them through the new frame writer, checks the linked file hashes before
+execution and observes exit codes 42 and 48. The two checks produced
+[identical results](seed_result.json).
+
+```sh
+root=$(pwd -P)
+stage=$(mktemp -d)
+p=experiments/hia_native_workspace_build
+bash "$p/from_seed.sh" "$root" "$SEED" "$stage/first"
+bash "$p/from_seed.sh" "$root" "$stage/first/compiler" "$stage/second"
+for build in first second
+do
+    python3 -IB "$p/check_seed.py" "$stage/$build" > "$stage/$build.json"
+    cmp "$p/seed_result.json" "$stage/$build.json"
+done
+```
+
+Use an absolute seed path and a new private executable directory. The
+original cold replay and admission are separate requirements. Bash still
+coordinates files and processes. This run creates no release manifest,
+does not activate a service and does not extend the selected compiler's
+admitted program domain.
+
 ## Reproduce
 
 Run `bash experiments/hia_native_workspace_build/run.sh` in a Linux x86-64
