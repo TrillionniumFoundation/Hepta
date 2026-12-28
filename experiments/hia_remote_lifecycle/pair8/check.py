@@ -151,7 +151,7 @@ class Evidence:
         return decode(self.read(name))
 
 
-def header(d, binary, *, sources=SOURCES, checks=CHECKS, pins=PINS, inputs_sha=INPUTS_SHA, imports=None):
+def header(d, binary, *, sources=SOURCES, checks=CHECKS, pins=PINS, inputs_sha=INPUTS_SHA, imports=None, count=14):
     fields(d, schema="hepta.runtime.pair8-mcp.v1", status="PASS", checks=dict.fromkeys(checks, True),
            sources=sources, sources_after=sources, environment_profile=PROFILE, cleanup_errors=[], scope=SCOPE,
            runtime_binary_sha256=digest(binary),
@@ -165,10 +165,10 @@ def header(d, binary, *, sources=SOURCES, checks=CHECKS, pins=PINS, inputs_sha=I
          default_worker_installation=pins, default_worker_observed=True, hepta_source_sha=sources["hepta"]["commit"],
          deployment_contract_sha256="8cad7615b46fd308b465f2b767d0c487ea29e86768a780202c9f30f07ed95c43",
          native_or_mcp_qualified=False, production_activated=False, source_bytes_checked=True, source_revision_checked=True))
-    need(len(d["calls"]) == len(d["original_owners"]) == len(d["replayed_terminals"]) == 14)
+    need(len(d["calls"]) == len(d["original_owners"]) == len(d["replayed_terminals"]) == count)
     need(sum(nanos(c["elapsed_ns"]) for c in d["calls"]) <= nanos(d["elapsed_ns"]))
     for key in ("owner", "nonce", "worker_request_sha256"):
-        need(len({o[key] for o in d["original_owners"]}) == 14)
+        need(len({o[key] for o in d["original_owners"]}) == count)
 
 
 def private(e, d, *, pins=PINS, private_root=None):
@@ -501,7 +501,9 @@ def proof_identity(proof):
     return without(v, "elapsed_ns")
 
 
-def local(e, info, reads):
+def local(e, info, reads, *,
+          binding_pin="2e747f2176e92dec756162c2d58a4b03756999622bd6e305df8ec2c71489b2ae",
+          native_pin="640e47e395a0007c31d643aa74f0f5702f8341f96c1ff0189c4e73560b6c95d0"):
     raw = {k: e.read("local/"+name) for k, name in FILES.items()}
     hashes = {k: sha(v) for k, v in raw.items()}
     same(hashes, HASHES)
@@ -521,7 +523,7 @@ def local(e, info, reads):
     linker = digest(info["linker_sha256"])
     results = [dict(name=name, result=answer, query_sha256=pin) for name, answer, pin in QUERIES]
     same(info["results"], results)
-    for mode, pin in (("build", "2e747f2176e92dec756162c2d58a4b03756999622bd6e305df8ec2c71489b2ae"),
+    for mode, pin in (("build", binding_pin),
                       ("recheck", "e41086d15b5b05f835fb656f2d13a61bc8e4740df2615a6c5845502afec8bb77")):
         report = e.json("local/"+mode+".json")
         v, binding, machine = report["verification"], report["binding"], report["machine_validation"]
@@ -554,7 +556,7 @@ def local(e, info, reads):
             need(native["toolchain"]["sha256"] == binding["linker_sha256"] == linker)
             fields(native, object_bytes_hex=raw["object"].hex(), artifact_sha256=hashes["image"])
             need(fingerprint(without(native, "toolchain", "output", "artifact_sha256")) ==
-                 "640e47e395a0007c31d643aa74f0f5702f8341f96c1ff0189c4e73560b6c95d0")
+                 native_pin)
         else:
             fields(report, schema="hepta.hia.pair8-recheck.v1", status="verified", claims=info["recheck_claims"])
             need(fingerprint(report["claims"]) == "f4048f50a7b65aa54a5fbc9f4c06f319da9fbf4bba99642b92ef89b707f48532")

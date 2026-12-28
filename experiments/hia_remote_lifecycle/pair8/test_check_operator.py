@@ -16,7 +16,8 @@ from check_operator import c
 
 RETAINED = None
 REPORT = op.REPORT
-WORKER = PUBLICATION = False
+WORKER = PUBLICATION = NATIVE = False
+BINARY = c.BINARY_SHA
 
 
 class Controls(unittest.TestCase):
@@ -69,13 +70,95 @@ class Controls(unittest.TestCase):
                 c.terminal(dict(record, **{key:value}), "job", "b"*32, 11, exit_code=2)
 
 
+def native_mutations(raw, evidence, refuse):
+    """Exercise the new MCP calls and private native records using in-memory changes only."""
+    data = c.decode(raw)
+    for path, changed in (
+        (("calls",14,"arguments","candidate","sha256"), "0"*64),
+        (("calls",14,"response","result","native_execution_observed"), True),
+        (("calls",15,"response","result","checks",1,"status"), "proved"),
+        (("calls",17,"response","result","next_cursor"), "stale"),
+        (("calls",18,"response","result","content"), "AA=="),
+        (("calls",19,"response","result","encoding"), "utf8"),
+        (("ordinary_native","ordinary_lowering_refinement"), "proved"),
+        (("ordinary_native","independent_client_results",0,"result"), "unknown"),
+        (("native_refinement","operator_local_only"), False),
+        (("native_refinement","proof","checked_release_available"), True),
+        (("native_refinement","proof","refinement_receipt_sha256"), "0"*64),
+        (("native_refinement","proof","build_receipt_sha256"), "0"*64),
+        (("native_refinement","proof","machine_query_sha256"), []),
+        (("native_refinement","proof","execution_authority"), 0),
+        (("native_refinement","proof","outstanding"), []),
+        (("native_refinement","proof","selection","worker_evidence_sha256"), "0"*64),
+        (("native_refinement","cli_report_sha256","issued"), "0"*64),
+    ):
+        report = c.decode(raw)
+        target = report
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = changed
+        changed_bytes = c.wire(report)
+        refuse("report.json", changed_bytes, c.sha(changed_bytes))
+    for file in data["ordinary_native"]["sha256"]:
+        path = "ordinary-native/"+file
+        refuse(path, evidence.read(path)+b"\n")
+    for i,row in enumerate(data["ordinary_native"]["independent_client_results"]):
+        path = "ordinary-native/queries/%02d-%s.smt2" % (i,row["name"])
+        refuse(path, evidence.read(path)+b"\n")
+    for label in ("issued","rechecked","wrong-build","wrong-refinement"):
+        path = "native-refinement/"+label+".json"
+        refuse(path, evidence.read(path)+b"\n")
+    proof = data["native_refinement"]["proof"]
+    for pin in (proof["core_receipt_sha256"],proof["build_receipt_sha256"],
+                proof["refinement_receipt_sha256"],*proof["machine_query_sha256"],
+                *proof["subject_sha256"].values()):
+        path = "native-refinement/build-state/artifacts/"+pin
+        refuse(path, evidence.read(path)+b"\n")
+    # Change a private request digest within a disposable copy. The original store remains untouched.
+    path = "native-refinement/build-state/state.sqlite3"
+    db = evidence.read(path)
+    import sqlite3
+    from contextlib import closing
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp)/"private.sqlite3"
+        copy.write_bytes(db)
+        with closing(sqlite3.connect(copy.as_uri()+"?mode=ro&immutable=1",uri=True)) as connection:
+            value, = connection.execute("SELECT digest FROM requests WHERE tool='hia_emit'").fetchone()
+    needle = value.encode()
+    if db.count(needle) < 1:
+        raise AssertionError("missing private request digest")
+    refuse(path, db.replace(needle, b"0"*64))
+    # Change one journal property at a time in a private copy, never the retained database.
+    for statement in (
+        "UPDATE costs SET wall_ns='-1' WHERE sequence=1",
+        "UPDATE costs SET request_id='changed' WHERE sequence=10",
+        "UPDATE costs SET context_id=NULL WHERE sequence=11",
+        "DELETE FROM costs WHERE sequence=11",
+        "UPDATE execution_budgets SET owner='owner'",
+        "UPDATE execution_budgets SET used_native_ns='1'",
+        "INSERT INTO slots VALUES('slot','context','0','0','changed')",
+        "INSERT INTO leases VALUES('lease','slot','0','changed',1)",
+        "INSERT INTO versions VALUES('slot','0','changed')",
+        "INSERT INTO cursors VALUES('cursor','artifact','changed',0)",
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp)/"private.sqlite3"
+            copy.write_bytes(db)
+            with closing(sqlite3.connect(copy)) as connection:
+                connection.execute("PRAGMA trusted_schema=OFF")
+                connection.execute("PRAGMA journal_mode=DELETE")
+                connection.execute(statement)
+                connection.commit()
+            refuse(path, copy.read_bytes())
+
+
 class Retained(unittest.TestCase):
     def test_full_private_original_and_mutations(self):
         if RETAINED is None:
             self.skipTest("supply --retained for the full private receipt")
-        result = op.summarize(RETAINED, REPORT, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION)
+        result = op.summarize(RETAINED, REPORT, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE)
         self.assertEqual(result["status"], "PASS")
-        self.assertEqual(result["transport"]["original_jobs"], 14)
+        self.assertEqual(result["transport"]["original_jobs"], 22 if NATIVE else 14)
         self.assertEqual(result["operator"]["transport"]["original_jobs"], 8 if WORKER else 6)
         self.assertEqual(result["operator"]["transport"]["complete_inventories"], 18 if WORKER else 16)
         self.assertIs(result["operator"]["scope"]["worker_package_verification"], WORKER)
@@ -101,7 +184,7 @@ class Retained(unittest.TestCase):
 
                 with patch.object(c.Evidence, "read", change):
                     with self.assertRaises((ValueError, KeyError, IndexError, StopIteration)):
-                        op.summarize(RETAINED, pin, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION)
+                        op.summarize(RETAINED, pin, BINARY, worker_review=WORKER and not PUBLICATION, publication=PUBLICATION and not NATIVE, native=NATIVE)
 
             # All mutations live in memory. Repin modified reports to reach deep checks.
             for path, value in (
@@ -180,6 +263,8 @@ class Retained(unittest.TestCase):
                     target[path[-1]] = changed
                     data = c.wire(report)
                     refuse("report.json", data, c.sha(data))
+            if NATIVE:
+                native_mutations(raw,evidence,refuse)
             journal = evidence.read("operator/calls.jsonl", 12 << 20)
             refuse("operator/calls.jsonl", journal.split(b"\n",1)[1])
             refuse("operator/calls.jsonl", journal + b"{}\n")
@@ -192,7 +277,10 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--worker-package-review", action="store_true")
     mode.add_argument("--worker-checked-publication", action="store_true")
+    mode.add_argument("--worker-native-refinement", action="store_true")
+    parser.add_argument("--runtime-sha256", default=BINARY)
     args = parser.parse_args()
-    PUBLICATION = args.worker_checked_publication
+    NATIVE, BINARY = args.worker_native_refinement, args.runtime_sha256
+    PUBLICATION = args.worker_checked_publication or NATIVE
     RETAINED, REPORT, WORKER = args.retained, args.report_sha256, args.worker_package_review or PUBLICATION
     unittest.main(argv=[sys.argv[0]], verbosity=2)

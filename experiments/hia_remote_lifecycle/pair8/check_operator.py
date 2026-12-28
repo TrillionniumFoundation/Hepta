@@ -144,12 +144,12 @@ PUBLICATION_SELECTION = dict(pins=PUBLICATION_PINS,
     verify_sha="bdc0b7e50287d7f6125f23a1ac45927529ddd363287dbe33e044cf96135f6e5a")
 
 
-def static_publication(e, d, phase, original_case):
+def static_publication(e, d, phase, original_case, *, pins=PUBLICATION_PINS, release=PUBLICATION_RELEASE):
     """Compare retained CLI streams and the new output to the original, independently checked subjects."""
     _, draft, expected = original_case
     calls = d["calls"]
     resource = decode(calls[1]["response"]["result"]["content"].encode())["resources"]["checked_release"]
-    need(resource["sha256"] == PUBLICATION_RELEASE)
+    need(resource["sha256"] == release)
     original = phase["reviewers"][0]
     review = original["outcome"]
     proof = e.json("local/behavior.json")
@@ -159,9 +159,9 @@ def static_publication(e, d, phase, original_case):
         context_sha256=c.digest(calls[10]["arguments"]["context"]["sha256"]),
         claims=["core_admission", "behavior_equivalence"], verification_sha256=c.digest(proof["verification_sha256"]))
     remaining = ["adoption", "baseline_equivalence", "future_calls", "loaded_bytes", "native_refinement"]
-    gate = dict(schema="hepta.hia.pair8-worker-evidence.v1", installation=PUBLICATION_PINS,
+    gate = dict(schema="hepta.hia.pair8-worker-evidence.v1", installation=pins,
         checked_release_profile="hia-checked-release-v1", checked_release_available=False,
-        checked_release_sha256=PUBLICATION_RELEASE, outstanding=remaining,
+        checked_release_sha256=release, outstanding=remaining,
         required_claims=["core_admission", "behavior_equivalence", "lowering_refinement"],
         core_verification=core_evidence, review_sha256=original["report_sha256"],
         review_request_sha256=review["request_sha256"], upload_request_sha256=review["upload_request_sha256"],
@@ -192,7 +192,7 @@ def static_publication(e, d, phase, original_case):
          worker_release_evidence=gate, cli_report_sha256=streams, published_bytes=len(draft),
          release_qualified=False, local_only=True, image_executed=False, deployment_authority=False))
     return dict(checked_release_profile=gate["checked_release_profile"], checked_release_available=False,
-                checked_release_sha256=PUBLICATION_RELEASE, outstanding=remaining, package_sha256=PACKAGE,
+                checked_release_sha256=release, outstanding=remaining, package_sha256=PACKAGE,
                 publication_and_recheck_matched=True, core_receipt_sha256=core_evidence["receipt_sha256"],
                 worker_review_sha256=gate["review_sha256"], refused_wrong_core_pin=True,
                 refused_rehashed_report=True, image_executed=False, release_qualified=False,
@@ -337,9 +337,20 @@ def workers(e, cfg, d, *, pins=PINS):
                                                           d["replayed_terminals"], strict=True))]
 
 
-def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False, publication=False) -> dict:
-    need(not (publication and worker_review))
-    if publication:
+def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA, *, worker_review=False,
+              publication=False, native=False) -> dict:
+    need(sum(map(int, (publication, worker_review, native))) <= 1)
+    count_expected = 14
+    static_pins, local_pins = {}, {}
+    if native:
+        import check_native as n
+        sources, checks, pins = n.SOURCES, PUBLICATION_CHECKS + n.CHECKS, n.PINS
+        inputs, imports, selection = n.INPUTS, n.IMPORTS, n.SELECTION
+        count_expected = 22
+        static_pins, local_pins = dict(pins=pins, release=n.RELEASE), n.BUILD
+        publication = worker_review = True
+        scope, mode = WORKER_SCOPE, "worker"
+    elif publication:
         worker_review = True
         sources, checks, pins = PUBLICATION_SOURCES, PUBLICATION_CHECKS, PUBLICATION_PINS
         inputs, imports, selection = PUBLICATION_INPUTS, PUBLICATION_IMPORTS, PUBLICATION_SELECTION
@@ -357,11 +368,12 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
         need(sha(raw) == c.digest(report_sha256))
         d = decode(raw)
         del raw
-        c.header(d, runtime_sha256, sources=sources, checks=checks, pins=pins, inputs_sha=inputs, imports=imports)
+        c.header(d, runtime_sha256, sources=sources, checks=checks, pins=pins, inputs_sha=inputs, imports=imports,
+                 count=count_expected)
         cfg, count = c.private(e, d, pins=pins)
-        reads = c.snapshots(d["calls"], cfg["hia_worker"]["artifact_roots"], **selection)
+        reads = c.snapshots(d["calls"][:14], cfg["hia_worker"]["artifact_roots"], **selection)
         first = c.transcript(e, d, workers(e, cfg, d, pins=pins))
-        build = c.local(e, d["local"], reads)
+        build = c.local(e, d["local"], reads, **local_pins)
         need(set(d) & {"worker_package", "operator_package"} == {mode+"_package"})
         phase = d[mode+"_package"]
         fields(phase, schema=f"hepta.runtime.pair8-{mode}-mcp.v1", profile=PROFILE, **scope)
@@ -385,13 +397,16 @@ def summarize(directory: Path, report_sha256=REPORT, runtime_sha256=c.BINARY_SHA
         owners = d["original_owners"] + phase["original_owners"]
         jobs = [row["owner"] for row in owners] + [r["owner"]["id"] for r in phase["reviewers"]]
         nonces = [row["nonce"] for row in owners] + [r["status"]["launch_nonce"] for r in phase["reviewers"]]
-        need(len(set(jobs)) == len(set(nonces)) == (22 if worker_review else 20))
+        need(len(set(jobs)) == len(set(nonces)) == count_expected + (8 if worker_review else 6))
         second = c.transcript(extra, phase, workers(extra, cfg2, phase, pins=pins),
                               reviews=reviews(extra, cfg2, phase, cases, worker_review=worker_review, pins=pins))
         need(("static_publication" in d) == publication)
         if publication:
             mode = "publication"
-            extra_result = dict(static_publication=static_publication(e, d, phase, cases[0]))
+            extra_result = dict(static_publication=static_publication(e, d, phase, cases[0], **static_pins))
+            if native:
+                mode = "native-refinement"
+                extra_result["native_refinement"] = n.verify(e, d)
         else:
             extra_result = {}
         return dict(schema=f"hepta.hia.pair8-{mode}-offline-receipt.v1", status="PASS", sources=sources,
@@ -416,12 +431,14 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--worker-package-review", action="store_true")
     mode.add_argument("--worker-checked-publication", action="store_true")
+    mode.add_argument("--worker-native-refinement", action="store_true")
     parser.add_argument("--report-sha256", default=REPORT)
     parser.add_argument("--runtime-sha256", default=c.BINARY_SHA)
     args = parser.parse_args(argv)
     try:
         result = summarize(args.directory, args.report_sha256, args.runtime_sha256,
-                           worker_review=args.worker_package_review, publication=args.worker_checked_publication)
+                           worker_review=args.worker_package_review, publication=args.worker_checked_publication,
+                           native=args.worker_native_refinement)
     except Exception as exc:
         tb = exc.__traceback__
         lines = []
@@ -429,6 +446,8 @@ def main(argv=None):
             filename = tb.tb_frame.f_code.co_filename
             if filename in (__file__, c.__file__):
                 lines.append(("base" if filename == c.__file__ else "operator", tb.tb_lineno))
+            elif filename.endswith("/check_native.py"):
+                lines.append(("native", tb.tb_lineno))
             tb = tb.tb_next
         print(wire(dict(status="HOLD", checker_lines=lines)).decode())
         return 1
