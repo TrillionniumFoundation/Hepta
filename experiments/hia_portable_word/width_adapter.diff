@@ -1,0 +1,33 @@
+--- a/experiments/hia_portable_word/word_adapter.hepta
++++ b/experiments/hia_portable_word/word_adapter.hepta
+@@ -1439,29 +1439,14 @@ fn f16
+ block b7(v72:mutbuf,v73:mutbuf,v74:u64,v75:u64,v76:u64,v77:u64,v78:u64)
+   v79:u64 = const 8
+   v80:bool = compare.eq(v74,v79)
+-  branch v80 b8(v72,v73,v75,v76) b9(v72,v73,v74,v75,v76,v77,v78)
++  branch v80 b8(v72,v73,v75,v76) b11(v72,v73,v74,v75,v76,v77,v78)
+ block b8(v81:mutbuf,v82:mutbuf,v83:u64,v84:u64)
+   v85:u64 = call f5(v83)
+   v86:u64 = call f13(v81,v82,v83,v85)
+   v87:u64 = const 7
+   v88:u64 = const 0
+   v89:u64 = call f15(v81,v82,v83,v87,v84,v86,v88)
+   ret(v89)
+-block b9(v90:mutbuf,v91:mutbuf,v92:u64,v93:u64,v94:u64,v95:u64,v96:u64)
+-  v97:u64 = const 11
+-  v98:bool = compare.eq(v92,v97)
+-  v99:u64 = const 64
+-  v100:bool = compare.ne(v93,v99)
+-  v101:bool = bool.and(v98,v100)
+-  branch v101 b10(v90,v91,v93,v94,v95) b11(v90,v91,v92,v93,v94,v95,v96)
+-block b10(v102:mutbuf,v103:mutbuf,v104:u64,v105:u64,v106:u64)
+-  v107:u64 = const 64
+-  v108:u64 = call f14(v102,v103,v107,v105)
+-  v109:u64 = call f14(v102,v103,v107,v106)
+-  v110:u64 = const 11
+-  v111:u64 = const 0
+-  v112:u64 = call f15(v102,v103,v107,v110,v108,v109,v111)
+-  jump b12(v102,v103,v104,v112)
+ block b11(v113:mutbuf,v114:mutbuf,v115:u64,v116:u64,v117:u64,v118:u64,v119:u64)
+   v120:u64 = call f15(v113,v114,v116,v115,v117,v118,v119)
+   ret(v120)
