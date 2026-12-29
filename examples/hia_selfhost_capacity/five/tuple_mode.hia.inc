@@ -1,0 +1,12 @@
+  old_profile:bool = bool.and(admitted,restricted)
+  current:u64 = const() {"value":9}
+  none:u64 = const() {"value":0}
+  local_schema:bool = compare.eq(version,current)
+  exec_format:u64 = const() {"value":2}
+  executable:bool = compare.eq(format,exec_format)
+  local_target:bool = bool.and(local_schema,executable)
+  tag_at:u64 = const() {"value":1032}
+  tag:u64 = call(w,tag_at) {"function":"f37"}
+  untagged:bool = compare.eq(tag,none)
+  local:bool = bool.and(local_target,untagged)
+  expanded:bool = bool.or(old_profile,local)

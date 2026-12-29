@@ -1,0 +1,47 @@
+--- three.hepta
++++ four.hepta
+@@ -71,9 +71,7 @@
+   next:usize = int.add.wrap(vi,stride)
+   branch target inspect(vs,vo,vw,vi,vn,vk,vr,vt,raw,next) scan(vs,vo,vw,next,vn,vk,vr,vt)
+ block inspect(rs:readbuf,ro:mutbuf,rw:mutbuf,ri:usize,rn:usize,rk:usize,rr:usize,rt:usize,word:u64,after:usize)
+-  firstInRun:usize,left:usize,right:usize = call bounds(rs,rw,ri,rn,rk,rr,rt,word)
+-  blocked:usize = const 0
+-  allowed:bool = compare.ne(right,blocked)
++  allowed:bool,firstInRun:usize,left:usize,right:usize = call bounds(rs,rw,ri,rn,rk,rr,rt,word)
+   prior:bool = compare.le(left,rk)
+   branch prior emit(rs,ro,rw,ri,rn,rk,after,word,allowed,firstInRun,left,right) fail()
+ block emit(es:readbuf,eo:mutbuf,ew:mutbuf,ei:usize,en:usize,ek:usize,advance:usize,token:u64,good:bool,origin:usize,cut:usize,last:usize)
+@@ -121,7 +119,7 @@
+   ret(cell)
+ end
+ 
+-fn bounds(src:readbuf,w:mutbuf,i:usize,n:usize,k:usize,base:usize,tail:usize,token:u64) -> (usize,usize,usize) effects(read,trap) entry(begin)
++fn bounds(src:readbuf,w:mutbuf,i:usize,n:usize,k:usize,base:usize,tail:usize,token:u64) -> (bool,usize,usize,usize) effects(read,trap) entry(begin)
+ block begin(*)
+   start:usize = call left(token)
+   isop:bool = const true
+@@ -131,8 +129,8 @@
+   zero:u64 = const 0
+   primary:bool = compare.eq(slot,zero)
+   permitted:bool = bool.and(allowed,primary)
+-  branch permitted run(src,w,i,n,k,base,tail,start,hi) barrier(k)
+-block run(s:readbuf,m:mutbuf,p:usize,end:usize,cursor:usize,first:usize,prior:usize,pos:usize,opEnd:usize)
++  branch permitted run(src,w,i,n,k,base,tail,start,hi,permitted) barrier(k)
++block run(s:readbuf,m:mutbuf,p:usize,end:usize,cursor:usize,first:usize,prior:usize,pos:usize,opEnd:usize,ok:bool)
+   row:usize = call beginning(s,pos)
+   head:usize = call leading(s,row)
+   lf:u8 = const 10
+@@ -141,10 +139,11 @@
+   adjacent:bool = compare.eq(prior,head)
+   origin:usize = select(adjacent,first,cursor)
+   cut:usize = call earliest(m,p,end,origin)
+-  ret(origin,cut,last)
++  ret(ok,origin,cut,last)
+ block barrier(where:usize)
++  no:bool = const false
+   blank:usize = const 0
+-  ret(where,where,blank)
++  ret(no,where,where,blank)
+ end
+ 
+ # One scan of the argument positions on this line. For earlier
