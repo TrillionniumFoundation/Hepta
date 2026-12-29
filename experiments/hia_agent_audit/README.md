@@ -7,7 +7,7 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 | Git 源码 | 本次检查 | 结果与边界 |
 |---|---|---|
 | [main 11ce24d](inventory-main.json) | 6,277 个文件，212,698,816 字节 | 对每个 Git blob 核对内容和模式。220 个作者输入中两项摘要和字节数过期。2,191 个自举支持文件直接核对均匹配，单独查这一层会漏掉内层过期。 |
-| [d458514](inventory-d458514.json) | 6,283 个文件，212,754,627 字节 | 两层文件清单全部匹配。覆盖优化接入、编码器选择与回滚、iOS 标量对象。下述平台观测和 Lean 复验固定在这个版本。 |
+| [d458514](inventory-d458514.json) | 6,283 个文件，212,754,627 字节 | 两层文件清单全部匹配。覆盖优化接入、编码器选择与回滚、iOS 标量对象。五目标对象和 Lean 复验固定在这个版本。 |
 | [1d4bfca](inventory-1d4bfca.json) | 6,283 个文件，212,784,917 字节 | 在上一版本基础上增加显式寄存器和立即数的最终 ELF 检查。再次通过两层清单和冷启动。 |
 | [e79cf69](../../examples/hia_optimized_leaf/README.md) | 补充可运行的上下文提案示例和测试 | 由 1d4bfca 的受检生产器执行这个额外示例。未把新增示例计入前面的样本。 |
 
@@ -47,6 +47,14 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [后续独立 Agent 检查](hia-m3-agent-d458514.json) 通过具有独立入口的编译器重建私有 Agent，记录进程跟踪、4 个正例和 19 个反例，覆盖私有安装、选择及回退。本次没有修改活动服务。原始 11ce24d 在另一台机器的首次 14 步运行达到最后一关，JSON Worker [第 38 个进程](main-worker-timeout.json)在 45 秒到期后被终止并完成清理。该轮按失败保存，不能与另一主机的通过记录合并。
 
+[本机时限观测](local-timeouts.json) 还包括相同主线安装单独重跑 JSON Worker 和候选 d458514 本机运行。二者在同一索引触及原 45 秒上限。后续 [b0f391d](https://github.com/TrillionniumFoundation/Hepta/commit/b0f391d7bcf84feb87807a420fa9f29ee2a2442f) 把重复的安装描述组装收进完整的前后身份检查，该中间版本在本机并发负载下冷启动超过 180 秒，已记录清理结果。[c53a47f](https://github.com/TrillionniumFoundation/Hepta/commit/c53a47f1727609d48b5a8464fc41dfc03d2b9bc7) 进一步按核实的文件长度加一字节读取，保留全部原始长度上限、前后文件身份和增长检测。95 项相关源级回归通过，真实性能以独立整链结果为准。
+
+### 62 份 MCP 作者源码是否都能生成机器码
+
+[本次核对](wide-1d4bfca.json) 用上述回编出的 `selfhost.exec` 作为种子，复跑仓内[扩展版编译器实验](../hia_wide_direct/README.md)。当前 64 个角色精确对应 62 份不同源文件、2,112 个函数。两个扩展编译器各自连续三代输出相同，并能重现原始 B3。62 份平坦镜像共 9,339,872 字节，62 份 ELF 对象共 9,375,768 字节。每份目标文件的代码段均与对应平坦镜像相等。用原链接选项重建后，62 个共享库的摘要全部匹配历史参考。
+
+这个结果用到了单独的扩展编译器和三份源码的 HBR1 栈预算约定。常规配置上限是 128 函数、1,536 块和 8,192 项操作。编译器自身占用 126、1,520 和 8,057，余量很小。扩展版未替换默认编译器，也未对 62 个共享库逐项执行行为等价证明。
+
 ### Agent 如何使用
 
 1. 从 `hia_describe` 取当前端点支持的语法、目标、预算、证明范围和可用计划。通过 `hia_context`、`hia_read`、`hia_artifact`、`hia_inspect` 绑定输入和上下文。先选择工作负载和验收标准。
@@ -55,7 +63,9 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 4. `hia_evaluate` 在独立输入上同时测正确性、耗时、空间和构建成本。若每次调用节约时间为 Δt，预计剩余调用量为 N，只有在 Δt 为正且 N·Δt 覆盖搜索、证明、发布及回退预留成本时，才有时间收益依据。证据不足就保留旧代。
 5. 实际切换需要预期代次、授权和回退点。用 `hia_adopt`、`hia_slot_status` 和 `hia_rollback` 分别处理变更、观察和回退。远程响应丢失时保留操作身份，先恢复观察，避免重复副作用。
 
-[本地两轮测试](local-pair-d458514.json) 每轮覆盖 12 个工具、42 次调用和 256 个样例，采用后拒绝过期代次，再回退到原产物，代次与纪元经过 (0,0)、(1,1)、(0,2)。目标是文件大小，17,816 → 13,720 字节。两轮都使用进程内服务。真实跨机结果需要独立的运行时记录。固定配对见 [hepta-runtime bc65723](https://github.com/TrillionniumFoundation/hepta-runtime/commit/bc6572374c15a03b74db9739d8ca540a99f3cb05)。
+[本地两轮测试](local-pair-d458514.json) 每轮覆盖 12 个工具、42 次调用和 256 个样例，采用后拒绝过期代次，再回退到原产物，代次与纪元经过 (0,0)、(1,1)、(0,2)。目标是文件大小，17,816 → 13,720 字节。两轮都使用进程内服务。固定配对见 [hepta-runtime bc65723](https://github.com/TrillionniumFoundation/hepta-runtime/commit/bc6572374c15a03b74db9739d8ca540a99f3cb05)。
+
+[真实跨机记录](https://github.com/TrillionniumFoundation/hepta-runtime/blob/48532f57f92e9ea1b30174df2f2efdd168a1ee92/docs/HIA_CROSS_HOST_D458514.md) 单独覆盖 macOS arm64 上的 Rust stdio MCP 到 Linux x86-64 Worker。默认场景 12 项工具、42 次调用，M3 原生 Core 和 JSON 组合 7 项工具、16 次调用。两者重启控制器后各自重放原请求，均未新增 Worker。后者发射和重新生成的 7,496 字节目标文件相同，未执行。测试保留了原始断连及恢复证据。控制器可执行文件按实测摘要记录，尚缺运行时提交到已安装二进制的构建证明。本次客户端适配只显示 11 个 HIA 工具，缺少 `hia_slot_status`，直接控制器提供了 12 个。
 
 [优化 API](../../docs/HIA_OPTIMIZED_SELFHOST.md) 在本地把原始与候选 Core 等价性、生产器、计划、实际目标文件和最终 ELF 关联起来。显式叶函数 v2 计划用专用 API。普通 MCP 的显式叶函数服务合同仍列 v1，设备上可用的计划须以实际工具发现为准。[提案重放](leaf-proposal-1d4bfca-summary.json) 固定调用者给出的寄存器顺序和立即数形式，对同一候选重建并执行两次 v2，两个版本共 1,536 次调用。禁止把提案直接作为发布授权。
 
@@ -79,10 +89,11 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 | 目标 | 本轮覆盖 | 限制 |
 |---|---|---|
 | Linux x86-64 和 macOS arm64 | 两台主机各实际执行 868 个标量样例 | 编译器自举的主要覆盖仍是 Linux x86-64 |
-| Linux AArch64 和 Android arm64 | 每组 868 个标量样例，另有两轮各 933 项 AArch64 检查 | QEMU 用户态执行。缺少本轮 Android 实机、系统加载和应用生命周期证据 |
+| Linux AArch64 和 Android arm64 仿真 | 每组 868 个标量样例，另有两轮各 933 项 AArch64 检查 | QEMU 用户态执行 |
+| [Android arm64 真机](hia-android-physical-c075072.json) | c075072 的 11 个程序、868 项全部通过，Android API 36，USB 设备 | 独立可执行体经 ADB 运行，未验证 Bionic、JNI、应用签名和生命周期 |
 | iOS arm64 | iPhoneOS SDK 27.3 链接，11 个函数的指令字节相符，Mac 上 4 项测试通过 | 未签名、未安装、未在模拟器或 iPhone 执行 |
 
-[五目标对象](hia-platform-observation.json) 共用 11 个 Core，得到 55 个目标对象。[AArch64 补验证](hia-linux-aarch64-observation.json) 和 [Xcode 复验](hia-ios-xcode-observation.json) 单独记录。移动设备应以目标能力、操作系统和权限选择预先签名的实现。局域网可达性只能支持请求转发，不能推出本机可加载任意机器码。桌面、手机、GPU、驱动与系统 API 仍需分开验证。
+[五目标对象](hia-platform-observation.json) 共用 11 个 Core，得到 55 个目标对象。[AArch64 补验证](hia-linux-aarch64-observation.json) 和 [Xcode 复验](hia-ios-xcode-observation.json) 单独记录。[Android 资格工具修正](https://github.com/TrillionniumFoundation/Hepta/commit/c075072bad3ac3f5d8034fe82f4987a2dbe0c660) 保留了 Git 脚本执行位，也继续验证完整目标树。原检查把所有文件都视为不可执行，导致已跟踪的可执行脚本使校验中止。修正后，手机实测程序和 d458514 的汇编、Core、样例、对象与代码段五组摘要逐一相符。调用前后已加载的代码保持一致，观察了整数 ABI 及映射权限，设备临时文件已清理。没有安装应用。移动设备应以目标能力、操作系统和权限选择预先签名的实现。局域网可达性只能支持请求转发，不能推出本机可加载任意机器码。桌面、手机、GPU、驱动与系统 API 仍需分开验证。
 
 ## 下一步的验收顺序
 
@@ -93,10 +104,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 ## 复核方法
 
-在本目录使用独立、干净且可信的源码目录。把输出写在源码树外。每次正式资格检查使用新的输出路径。
+在本目录使用独立、干净且可信的源码目录。把输出写在源码树外。每次正式资格检查使用新的输出路径。扩展后端试验用 1d4bfca 作为 `SOURCE`，使用原生重建驱动生成的 `REBUILD` 和尚不存在的外部目录 `WIDE`。
 
 ```sh
 python3 -IB check.py
+bash "$SOURCE/experiments/hia_wide_direct/native.sh" "$SOURCE" "$REBUILD/replay/selfhost.exec" "$WIDE"
+python3 -IB verify_wide.py "$SOURCE" "$WIDE"
 python3 -IB inventory.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE" --show "$SOURCE/examples/hia_bootstrap/selfhost.hepta"

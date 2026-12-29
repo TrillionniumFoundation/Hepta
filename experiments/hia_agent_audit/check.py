@@ -81,6 +81,18 @@ def main():
     proposal = read('leaf-proposal-1d4bfca-summary.json')
     require(proposal['compiler_revision']==second and all(digest(root/path)==pin for path,pin in
             proposal['inputs'].items()), 'proposal source')
+    wide = read('wide-1d4bfca.json')
+    trial = root/'experiments/hia_wide_direct'
+    require(wide['head']==second and wide['native_driver']==digest(trial/'native.sh') and
+            wide['reference']==digest(trial/'direct.json') and wide['native_inventory']==digest(trial/'native.list')
+            and wide['seed']==p['direct_reference']['selfhost.exec']['sha256'] and
+            wide['roles']==64 and wide['unique_sources']==wide['sums']['text_equal']==wide['linked_reference_matches']==62
+            and len(wide['metered'])==3, 'wide developer compiler')
+    failures = read('local-timeouts.json')
+    require(len(failures)==4 and failures[0]['manifest_sha256']==failures[1]['manifest_sha256']
+            and [x['timeout_seconds'] for x in failures]==[45,45,45,180] and
+            all(x['cleanup_complete'] and x['status']=='QUALIFICATION_TIMEOUT' for x in failures),
+            'local timing scope')
     devices = read('hia-platform-observation.json')
     other = read('hia-linux-aarch64-observation.json')
     apple = read('hia-ios-xcode-observation.json')
@@ -95,6 +107,25 @@ def main():
             'scalar coverage')
     require(len(other['emulated_suites'])==2 and all(x['passed'] and x['case_count']==933
             and not x['physical_device_execution'] for x in other['emulated_suites']), 'emulation')
+    phone = read('hia-android-physical-c075072.json')
+    obs = phone['observation']
+    require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and
+            phone['source_tree']=='61d7f53ca49fe5ec27176ee6eb66f211fb6f5bfe' and
+            phone['status']=='PASS' and phone['cleanup_status']=='CONFIRMED' and
+            phone['device_cleanup_confirmed'] and phone['post_cleanup_device_path_absent'] and
+            not phone['device']['emulator_detected'] and phone['device']['usb'] and
+            phone['device']['api']==36 and phone['device']['abi']=='arm64-v8a', 'physical Android')
+    require(obs['cases']==868 and obs['all_expected_results'] and obs['android_integer_abi_observed']
+            and obs['actual_loaded_bytes_equal_before_after'] and obs['loaded_mapping_permissions_observed']
+            and not phone['bionic_jni_or_app_delivery_qualified'], 'Android scope')
+    backend = 'android-arm64-scalar-object-hosted'
+    require(set(phone['programs'])=={x['name'] for x in devices['common_programs']}, 'Android inventory')
+    for r in devices['common_programs']:
+        item = phone['programs'][r['name']]
+        require(item['core_sha256']==r['core_sha256'] and item['assembly_sha256']==r['source_sha256'] and
+                item['cases_sha256']==r['cases_sha256'] and item['calls']==r['logical_calls'] and
+                item['object_sha256']==r['objects'][backend] and
+                item['text_sha256']==r['text_sha256_by_backend'][backend], 'Android program '+r['name'])
     pair = read('local-pair-d458514.json')['local_result']
     require(len(pair['tool_calls'])==12 and sum(pair['tool_calls'].values())==42
             and pair['bytes']==[17816,13720] and not pair['formal_endpoint_qualified'], 'local pair')
