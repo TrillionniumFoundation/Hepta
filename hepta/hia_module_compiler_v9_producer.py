@@ -434,6 +434,24 @@ def check_layout(files, proof, legacy):
         and legacy["cold_report_sha256"] is None, "module-built delivery provenance differs")
 
 
+def _check_observations(requirements):
+    """Read a joint selection's complete requirements once per exact path.
+
+    Each caller retains its own expected bytes, physical identity and limit.
+    This local plan holds no observed bytes before validation and is discarded
+    at return. A later check always opens and reads every member again.
+    """
+    grouped = {}
+    for item, limit, code, message in requirements:
+        require(type(limit) is int and limit > 0, "exact observation byte bound required")
+        grouped.setdefault(item.path, []).append((item, limit, code, message))
+    for path, rows in grouped.items():
+        observed = _read(path, min(row[1] for row in rows))
+        for expected, _limit, code, message in rows:
+            if observed != expected:
+                raise SelfhostBuildRejected(code, message)
+
+
 class ModuleV9Selection:
     def __init__(self, path, expected_sha256):
         path = Path(path).absolute()
@@ -468,14 +486,17 @@ class ModuleV9Selection:
         self._metadata_preimage = canonical({"manifest": value, "proof": proof})
         self.check()
 
-    def check(self):
+    def _check_requirements(self):
         check_repository_imports()
         require(source_paths() == self.source_names, "current-module source member set changed")
         require(canonical({"manifest": self.value, "proof": self.proof}) == self._metadata_preimage,
                 "current-module selection metadata changed")
         self.base.check()
-        for item, limit in self.snapshots:
-            require(_read(item.path, limit) == item, "current-module selection changed during use")
+        return [(item, limit, "E_HIA_MODULE_V9_INSTALLATION",
+                 "current-module selection changed during use") for item, limit in self.snapshots]
+
+    def check(self):
+        _check_observations(self._check_requirements())
 
     def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,

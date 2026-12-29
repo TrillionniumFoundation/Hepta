@@ -24,6 +24,23 @@ SCALAR = ROOT/"examples/hia_safe_core/scalar_add.core.hepta"
 FROZEN = ROOT/"tests/fixtures/hia_aarch64_main_encoding.json"
 BASELINE = ROOT/"tests/fixtures/hia_aarch64_plan_baseline.json"
 
+# Frozen af99 public descriptor: the complete five-family declaration, source-count
+# contracts, selection requirements and non-authority claims. Do not derive this
+# oracle by calling the implementation being checked.
+_CURRENT_MODULE_PROFILE_SHA256 = "2dc5f83fe2eba18a856baf88108b96acdbf2980c0d3939f70dda2a2bfde1e0a3"
+
+
+def _historical_build_profiles(profiles):
+    if type(profiles) is not dict or "current-module" not in profiles:
+        raise ValueError("the exact current-module profile is required")
+    wire = json.dumps(profiles["current-module"], sort_keys=True,
+                      separators=(",", ":"), allow_nan=False).encode("utf-8")
+    if sha256(wire).hexdigest() != _CURRENT_MODULE_PROFILE_SHA256:
+        raise ValueError("current-module profile differs from its complete frozen declaration")
+    historical = deepcopy(profiles)
+    del historical["current-module"]
+    return historical
+
 class AArch64MainProfileTests(unittest.TestCase):
     def test_matches_independent_assembler_instructions_and_relocations(self):
         fixture = json.loads(FROZEN.read_text())
@@ -632,7 +649,7 @@ class AArch64MachinePlanTests(unittest.TestCase):
                 self.assertEqual(list(root.iterdir()), [])
 
     def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
-        profiles = build_profiles()
+        profiles = _historical_build_profiles(build_profiles())
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
         self.assertEqual(profiles, self.baseline["build_profiles"])
         self.assertEqual(descriptor["schemas"], [SCHEMA])
@@ -649,6 +666,44 @@ class AArch64MachinePlanTests(unittest.TestCase):
 
 
 
+
+
+    def test_discovery_inverse_rejects_profile_drift_without_hiding_old_baseline_changes(self):
+        actual = build_profiles()
+        snapshot = deepcopy(actual)
+        historical = _historical_build_profiles(actual)
+        self.assertEqual(actual, snapshot)
+        self.assertEqual(set(historical), set(self.baseline["build_profiles"]))
+        historical["native"]["core_schemas"].clear()
+        self.assertEqual(actual, snapshot)
+        mutations = (
+            ("missing", lambda p: p.pop("current-module")),
+            ("renamed", lambda p: p.update(other=p.pop("current-module"))),
+            ("unknown_backend", lambda p: p.update(other=deepcopy(p["current-module"]))),
+            ("target", lambda p: p["current-module"].update(target=TARGET)),
+            ("native_cli", lambda p: p["current-module"].update(native_cli_supported=True)),
+            ("outer_false_is_zero", lambda p: p["current-module"].update(native_cli_supported=0)),
+            ("nested_false_is_zero", lambda p: p["current-module"]["profiles"][0].update(default_selected=0)),
+            ("manifest_missing", lambda p: p["current-module"]["required_api_options"].remove("manifest")),
+            ("source_bound", lambda p: p["current-module"]["profiles"][1]["native_core_source_count_contracts"][2].update(complete_capture_maximum_files=4097)),
+            ("family_missing", lambda p: p["current-module"]["profiles"].pop()),
+            ("family_duplicate", lambda p: p["current-module"]["profiles"].append(deepcopy(p["current-module"]["profiles"][0]))),
+            ("family_order", lambda p: p["current-module"]["profiles"].reverse()),
+            ("native_json", lambda p: p["current-module"]["profiles"][-1].update(native_json_intake=False)),
+            ("unknown_field", lambda p: p["current-module"].update(unreviewed=True)),
+            ("execution_authority", lambda p: p["current-module"].update(execution_authority=True)),
+            ("timeout", lambda p: p["current-module"].update(max_timeout_seconds=3601)),
+            ("schema", lambda p: p["current-module"]["core_schemas"].append("hepta.hia.program.v7")),
+            ("assembly", lambda p: p["current-module"]["assembly_core_schemas"].append("hepta.hia.program.v9")),
+            ("old_target", lambda p: p["native"].update(target=TARGET)),
+            ("old_contract", lambda p: p["selfhost"].update(support_contract="another.json")),
+        )
+        for name, mutate in mutations:
+            changed = deepcopy(actual)
+            mutate(changed)
+            with self.subTest(change=name), patch(__name__ + ".build_profiles", return_value=changed):
+                with self.assertRaises((AssertionError, ValueError)):
+                    self.test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data()
 
 
 class AArch64HostedMachinePlanCliTests(unittest.TestCase):

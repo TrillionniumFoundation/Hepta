@@ -462,15 +462,18 @@ class ModuleV9CoreSelection:
         self._preimage = canonical({"manifest": value, "core": self.core_manifest})
         self.check()
 
-    def check(self):
-        self.module_selection.check()
+    def _check_requirements(self):
+        requirements = self.module_selection._check_requirements()
         require(module.source_paths() == self.module_source_names, "composition source members changed")
         require(canonical({"manifest": self.value, "core": self.core_manifest}) == self._preimage,
                 "composition metadata changed")
         for item, empty in self.snapshots:
             require(read_artifact(item.path, allow_empty=empty) == item, "Core composition artifact changed")
-        for item in self.sources:
-            require(module._read(item.path, SOURCE_FILE_LIMIT) == item, "Core composition source changed")
+        return requirements + [(item, SOURCE_FILE_LIMIT, "E_HIA_MODULE_V9_CORE_INSTALLATION",
+                                "Core composition source changed") for item in self.sources]
+
+    def check(self):
+        module._check_observations(self._check_requirements())
 
     def _identity_fields_v1(self, module_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
@@ -576,12 +579,14 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
         # A configuration or previous success is never an admission observation.
         self.core_image.admit(program.canonical_bytes)
         self.check_selection()
+        binding = self.composition._identity_fields(self.module_selection._identity_fields())
         observation = {"schema": OBSERVATION_SCHEMA, "observation_scope": self.observation_scope,
             "invocation": self.sequence, "canonical_core_sha256": program.sha256,
             "canonical_bytes": len(program.canonical_bytes), "native_entry_completed": True,
-            "return_status": 0, "owner_binding": self.composition.identity(),
+            "return_status": 0, "owner_binding": binding,
             "hosted_declaration_or_body_policy_used": False, "receipt_authorizes_execution": False}
-        validate_observation(observation, program, self.composition.identity())
+        validate_observation(observation, program, binding)
+        self.check_selection()
         return observation
 
     def check_core_admission_evidence(self, evidence, program):
@@ -613,9 +618,11 @@ class ModuleV9CoreProducer(module.ModuleV9Producer):
     def check_receipt(self, receipt, program, data):
         super().check_receipt(receipt, program, data)
         self.check_selection()
-        require(same_json(receipt.get("native_core_installation"), self.composition.identity()),
+        binding = self.composition._identity_fields(self.module_selection._identity_fields())
+        require(same_json(receipt.get("native_core_installation"), binding),
                 "compiler receipt belongs to another Core composition")
-        validate_observation(receipt.get("native_core_admission"), program, self.composition.identity())
+        validate_observation(receipt.get("native_core_admission"), program, binding)
+        self.check_selection()
 
 
 @contextmanager

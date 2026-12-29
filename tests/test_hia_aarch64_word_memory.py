@@ -125,5 +125,46 @@ print(image.sha256)
             self.assertRegex(result.stdout.strip(), r'^[0-9a-f]{64}$')
 
 
+    def test_borrowed_caller_keeps_the_complete_frozen_240_case_oracle(self):
+        from hashlib import sha256
+        from tools.hia_aarch64_word_memory_fixtures import borrowed_case, borrowed_rows
+        rows = borrowed_rows()
+        self.assertEqual(len(rows), 240)
+        wire = (json.dumps(rows, sort_keys=True, indent=2) + "\n").encode("ascii")
+        self.assertEqual(sha256(wire).hexdigest(),
+                         "b9aaa8c6573e6f00d40079f1348e0c38db52b9d09e3913bc4d474389901540da")
+        case = borrowed_case(rows)
+        self.assertEqual(case["document"], foreign_program())
+        self.assertEqual(case["foreign"], (("f0", 64),))
+        self.assertEqual(case["expected_lines"],
+                         ["HIA_DIRECT_AARCH64 case " + str(i) + " 8" for i in range(240)]
+                         + ["HIA_AARCH64 resources 0 0 0 0"])
+
+    def test_borrowed_caller_table_preserves_all_bytes_with_one_checked_row_body(self):
+        from tools.hia_aarch64_word_memory_fixtures import borrowed_case, borrowed_rows
+        rows = borrowed_rows()
+        caller = borrowed_case(rows)["caller"]
+        declaration = "static const struct borrowed_row borrowed_cases[] = {\n"
+        self.assertEqual(caller.count(declaration), 1)
+        body = caller.split(declaration, 1)[1].split("\n};", 1)[0]
+        actual = [json.loads(line.strip().removesuffix(",").replace("{", "[").replace("}", "]"))
+                  for line in body.splitlines()]
+        self.assertEqual(actual, [[row["size"], row["command"], row["initial"],
+                                   row["target_after"], row["result_after"]] for row in rows])
+        self.assertEqual(caller.count("if (f0("), 1)
+        self.assertIn("static __attribute__((noinline)) int check_borrowed_row(", caller)
+        for check in (
+            "for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != row->command[i]) return 51;",
+            "for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != row->target_after[i]) return 52;",
+            "for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != row->result_after[i]) return 53;",
+            "source[0] != 0x5a", "source[18] != 0x5a",
+            "target[0] != 0xa5", "target[65] != 0xa5",
+            "result[0] != 0xc3", "result[9] != 0xc3",
+            "trace_case(index, 8);",
+            "successful_allocations || releases || outstanding || denied_allocations ? 55 : 0;"):
+            self.assertIn(check, caller)
+
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -149,7 +149,8 @@ def require_checkout(value, *, root=ROOT):
             "exact original root and frozen checkout identity required")
     def git(*args):
         return subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root), *args],
-            env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"}, text=True).strip()
+            env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+                 "GIT_OPTIONAL_LOCKS": "0"}, text=True).strip()
     require(git("rev-parse", "HEAD") == value["head"] and git("rev-parse", "HEAD^{tree}") == value["tree"] and
             git("status", "--porcelain=v1") == "", "current HEAD/tree/source differs despite any equal machine bytes")
 
@@ -621,13 +622,18 @@ class ModuleV9GenerationSelection:
                                        "generation": self.generation, "checkout": self.checkout})
         self.check()
 
-    def check(self):
+    def _check_requirements(self):
         require_checkout(self.checkout)
-        self.baseline.check()
+        requirements = self.baseline._check_requirements()
         self.base.check()
         require(wire({"manifest": self.value, "proof": self.proof, "generation": self.generation,
                       "checkout": self.checkout}) == self._metadata_preimage, "generation metadata changed")
-        check_snapshots(self.snapshots)
+        return requirements + [(item, limit, "E_HIA_MODULE_GENERATION_INSTALLATION",
+                                "generation selection source or artifact changed during use")
+                               for item, limit in self.snapshots]
+
+    def check(self):
+        module._check_observations(self._check_requirements())
 
     def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,

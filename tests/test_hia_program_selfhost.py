@@ -200,6 +200,97 @@ else:
             os.close(fd)
 
 
+    def test_bounded_read_does_not_reserve_the_limit_for_a_small_real_file(self):
+        script = r"""
+import json, resource, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from hepta import hia_program_selfhost as native
+resource.setrlimit(resource.RLIMIT_AS, (256 << 20, 256 << 20))
+expected = b"small\x00owned\xffsource\n"
+value = native._read(Path(sys.argv[2]), 1 << 40)
+assert value.raw == expected
+assert value.identity == native._identity(Path(sys.argv[2]).stat())
+assert resource.getrlimit(resource.RLIMIT_AS) == (256 << 20, 256 << 20)
+print(json.dumps({"bytes": len(value.raw), "limit": 1 << 40, "address_space": 256 << 20}))
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.bin"
+            expected = b"small\x00owned\xffsource\n"
+            path.write_bytes(expected)
+            path.chmod(0o600)
+            before = path.stat()
+            result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script,
+                                     str(ROOT), str(path)], capture_output=True, text=True, timeout=20)
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            self.assertEqual(json.loads(result.stdout),
+                {"bytes": len(expected), "limit": 1 << 40, "address_space": 256 << 20})
+            self.assertEqual(native._identity(path.stat()), native._identity(before))
+            self.assertEqual(path.read_bytes(), expected)
+
+    def test_bounded_read_preserves_actual_size_limits_and_complete_binary_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.bin"
+            raw = bytes(range(256)) * 1024
+            path.write_bytes(raw)
+            path.chmod(0o600)
+            self.assertEqual(native._read(path, len(raw)).raw, raw)
+            for limit in (0, 1, len(raw) - 1):
+                with self.subTest(limit=limit):
+                    with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                        native._read(path, limit)
+                    self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_FILE")
+            path.write_bytes(b"")
+            with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                native._read(path, 1 << 40)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_FILE")
+
+    def test_bounded_read_refuses_actual_post_read_bytes_size_or_inode_changes(self):
+        actual_fdopen = os.fdopen
+        class ObservedStream:
+            def __init__(self, stream, mutate):
+                self.stream, self.mutate = stream, mutate
+            def __enter__(self):
+                self.stream.__enter__()
+                return self
+            def __exit__(self, *args):
+                return self.stream.__exit__(*args)
+            def fileno(self):
+                return self.stream.fileno()
+            def read(self, length):
+                raw = self.stream.read(length)
+                self.mutate()
+                return raw
+        for mutation in ("append", "truncate", "same-size", "same-bytes-replacement"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "source.bin"
+                original = b"original owned bytes\n"
+                path.write_bytes(original)
+                path.chmod(0o600)
+                before = path.stat()
+                def mutate():
+                    if mutation == "append":
+                        with path.open("ab") as output:
+                            output.write(b"extra")
+                    elif mutation == "truncate":
+                        path.write_bytes(original[:-1])
+                    elif mutation == "same-size":
+                        path.write_bytes(b"X" + original[1:])
+                        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                    else:
+                        replacement = path.with_name("replacement.bin")
+                        replacement.write_bytes(original)
+                        replacement.chmod(0o600)
+                        self.assertNotEqual(replacement.stat().st_ino, before.st_ino)
+                        os.replace(replacement, path)
+                def opened(*args, **kwargs):
+                    return ObservedStream(actual_fdopen(*args, **kwargs), mutate)
+                with patch.object(native.os, "fdopen", side_effect=opened):
+                    with self.assertRaises(native.SelfhostBuildRejected) as caught:
+                        native._read(path, len(original) + 128)
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_STALE")
+
+
 class SelfhostBuildNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

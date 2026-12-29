@@ -18,7 +18,8 @@ def _require(condition, message):
 def _git(*arguments, root=ROOT):
     # A local refs/replace entry must not reinterpret the commit/blob whose
     # immutable identity is being qualified. This also covers source_state.
-    return subprocess.check_output(["git", "--no-replace-objects", *map(str, arguments)], cwd=root)
+    return subprocess.check_output(["git", "--no-replace-objects", *map(str, arguments)], cwd=root,
+                                   env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"})
 
 
 def _digest_file(path, *, expected_blob=None, expected_mode=None):

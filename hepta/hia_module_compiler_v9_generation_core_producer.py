@@ -290,11 +290,16 @@ class ModuleV9GenerationCoreSelection:
         self._preimage = wire({"manifest": value, "core": self.core_manifest})
         self.check()
 
-    def check(self):
-        self.module_selection.check()
+    def _check_requirements(self):
+        requirements = self.module_selection._check_requirements()
         require(wire({"manifest": self.value, "core": self.core_manifest}) == self._preimage,
                 "M3 Core composition metadata changed")
-        generation.check_snapshots(self.snapshots)
+        return requirements + [(item, limit, "E_HIA_MODULE_GENERATION_INSTALLATION",
+                                "generation selection source or artifact changed during use")
+                               for item, limit in self.snapshots]
+
+    def check(self):
+        module._check_observations(self._check_requirements())
         for item in self.originals:
             item.recheck()
 

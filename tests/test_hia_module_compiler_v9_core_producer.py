@@ -1295,5 +1295,212 @@ class CoreCompositionSourceGraphV3Tests(unittest.TestCase):
             self.assertFalse(declaration['source_declaration_is_qualification'])
 
 
+
+class CompleteSelectionObservationTests(unittest.TestCase):
+    """Actual temporary files, without fabricating an installed native image."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="module-check-observations-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        self.path = self.root / "shared.py"
+        self.path.write_bytes(b"complete source bytes\n")
+        self.path.chmod(0o644)
+        self.snapshot = policy.module._read(self.path, policy.SOURCE_FILE_LIMIT)
+
+    def rows(self, *snapshots, limit=None, code="E_TEST_SELECTION"):
+        if limit is None:
+            limit = policy.SOURCE_FILE_LIMIT
+        return [(item, limit, code, "complete selected file differs") for item in snapshots]
+
+    def test_one_full_read_satisfies_both_complete_expected_snapshots(self):
+        independent = policy.module._read(self.path, policy.SOURCE_FILE_LIMIT)
+        original = policy.module._read
+        with patch.object(policy.module, "_read", wraps=original) as observed:
+            policy.module._check_observations(self.rows(self.snapshot, independent))
+        self.assertEqual(observed.call_count, 1)
+        self.assertEqual(observed.call_args.args, (self.path, policy.SOURCE_FILE_LIMIT))
+        self.assertEqual(self.snapshot.raw, b"complete source bytes\n")
+        self.assertEqual(self.snapshot, independent)
+
+    def test_a_later_check_reads_again_and_rejects_changed_bytes(self):
+        original = policy.module._read
+        with patch.object(policy.module, "_read", wraps=original) as observed:
+            policy.module._check_observations(self.rows(self.snapshot, self.snapshot))
+            self.path.write_bytes(b"different source now\n")
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selected file differs"):
+                policy.module._check_observations(self.rows(self.snapshot, self.snapshot))
+        self.assertEqual(observed.call_count, 2)
+
+    def test_equal_bytes_replaced_inode_is_not_a_shared_observation(self):
+        replacement = self.root / "replacement.py"
+        replacement.write_bytes(self.snapshot.raw)
+        replacement.chmod(0o644)
+        self.assertNotEqual(replacement.stat().st_ino, self.path.stat().st_ino)
+        replacement.replace(self.path)
+        with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selected file differs"):
+            policy.module._check_observations(self.rows(self.snapshot, self.snapshot))
+
+    def test_each_manifest_keeps_its_own_expected_bytes_and_rejection(self):
+        from dataclasses import replace
+        other = replace(self.snapshot, raw=b"another manifest expectation\n")
+        rows = self.rows(self.snapshot) + self.rows(other, code="E_SECOND_MANIFEST")
+        with self.assertRaises(policy.SelfhostBuildRejected) as caught:
+            policy.module._check_observations(rows)
+        self.assertEqual(caught.exception.code, "E_SECOND_MANIFEST")
+
+    def test_each_manifest_keeps_its_own_physical_identity(self):
+        from dataclasses import replace
+        changed = list(self.snapshot.identity)
+        changed[1] += 1
+        other = replace(self.snapshot, identity=tuple(changed))
+        with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selected file differs"):
+            policy.module._check_observations(self.rows(self.snapshot, other))
+
+    def test_both_byte_limits_apply_to_the_one_real_read(self):
+        original = policy.module._read
+        with patch.object(policy.module, "_read", wraps=original) as observed:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "owned bounded regular file"):
+                policy.module._check_observations(
+                    self.rows(self.snapshot) + self.rows(self.snapshot, limit=2))
+        self.assertEqual(observed.call_args.args, (self.path, 2))
+
+    def test_non_integer_or_nonpositive_bound_cannot_start_a_read(self):
+        for limit in (True, False, 0, -1, 2.0, None):
+            with self.subTest(limit=limit), patch.object(policy.module, "_read") as observed:
+                rows = [(self.snapshot, limit, "E_TEST", "changed")]
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, "exact observation byte bound"):
+                    policy.module._check_observations(rows)
+                observed.assert_not_called()
+
+    def test_added_hardlink_and_parent_symlink_still_fail_actual_open(self):
+        import os
+        alias = self.root / "alias.py"
+        os.link(self.path, alias)
+        try:
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "owned bounded regular file"):
+                policy.module._check_observations(self.rows(self.snapshot))
+        finally:
+            alias.unlink()
+        nested = self.root / "nested"
+        nested.mkdir()
+        path = nested / "source.py"
+        path.write_bytes(b"nested source\n")
+        item = policy.module._read(path, policy.SOURCE_FILE_LIMIT)
+        moved = self.root / "moved"
+        nested.rename(moved)
+        nested.symlink_to(moved, target_is_directory=True)
+        with self.assertRaises(OSError):
+            policy.module._check_observations(self.rows(item))
+
+    def test_empty_or_foreign_duplicate_does_not_hide_an_original_member(self):
+        other = self.root / "independent.py"
+        other.write_bytes(b"independent source\n")
+        item = policy.module._read(other, policy.SOURCE_FILE_LIMIT)
+        other.write_bytes(b"")
+        with self.assertRaisesRegex(policy.SelfhostBuildRejected, "owned bounded regular file"):
+            policy.module._check_observations(self.rows(self.snapshot, self.snapshot, item))
+
+    @contextmanager
+    def composition_fixture(self):
+        with CoreDescriptionIdentityTests().metadata_fixture() as (producer, child, base, description):
+            child.snapshots = [(self.snapshot, policy.SOURCE_FILE_LIMIT)]
+            independent = policy.module._read(self.path, policy.SOURCE_FILE_LIMIT)
+            producer.composition.sources = [independent]
+            yield producer, child, base, description
+
+    def test_real_composition_merges_requirements_without_skipping_either_identity(self):
+        with self.composition_fixture() as (producer, child, _base, _description):
+            original = policy.module._read
+            with patch.object(policy.module, "_read", wraps=original) as observed:
+                producer.composition.check()
+            self.assertEqual(observed.call_count, 1)
+            child.value["source_map_sha256"] = "f" * 64
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selection metadata changed"):
+                producer.composition.check()
+
+    def test_mutation_between_child_and_parent_planning_is_read_and_rejected(self):
+        with self.composition_fixture() as (producer, _child, _base, _description):
+            calls = []
+            def source_names():
+                calls.append(True)
+                if len(calls) == 2:
+                    self.path.write_bytes(b"changed between plans\n")
+                return ()
+            with patch.object(policy.module, "source_paths", side_effect=source_names):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selection changed during use"):
+                    producer.composition.check()
+            self.assertEqual(len(calls), 2)
+
+    def test_description_closes_real_source_after_pure_identity_assembly(self):
+        with self.composition_fixture() as (producer, _child, base, description):
+            def changed(_producer):
+                self.path.write_bytes(b"changed during description\n")
+                return deepcopy(base)
+            description.side_effect = changed
+            with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selection changed during use"):
+                producer.description()
+
+    def test_core_evidence_keeps_complete_final_source_check(self):
+        with self.composition_fixture() as (producer, _child, _base, _description):
+            producer.observation_scope, producer.sequence = "a" * 32, 0
+            admitted = []
+            producer.core_image = SimpleNamespace(admit=admitted.append)
+            original = producer.composition._identity_fields
+            def changed(module_identity):
+                value = original(module_identity)
+                self.path.write_bytes(b"changed during evidence identity\n")
+                return value
+            with patch.object(producer.composition, "_identity_fields", side_effect=changed):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selection changed during use"):
+                    producer.core_admission_evidence(verify_program(document()))
+            self.assertEqual(admitted, [verify_program(document()).canonical_bytes])
+
+    def test_retained_receipt_keeps_complete_final_source_check(self):
+        with self.composition_fixture() as (producer, child, _base, _description):
+            program = verify_program(document())
+            binding = producer.composition._identity_fields(child._identity_fields())
+            observation = {"schema": policy.OBSERVATION_SCHEMA, "observation_scope": "b" * 32,
+                "invocation": 1, "canonical_core_sha256": program.sha256,
+                "canonical_bytes": len(program.canonical_bytes), "native_entry_completed": True,
+                "return_status": 0, "owner_binding": binding,
+                "hosted_declaration_or_body_policy_used": False, "receipt_authorizes_execution": False}
+            receipt = {"native_core_installation": binding, "native_core_admission": observation}
+            original = producer.composition._identity_fields
+            def changed(module_identity):
+                value = original(module_identity)
+                self.path.write_bytes(b"changed during receipt identity\n")
+                return value
+            with (patch.object(policy.module.ModuleV9Producer, "check_receipt"),
+                  patch.object(producer.composition, "_identity_fields", side_effect=changed)):
+                with self.assertRaisesRegex(policy.SelfhostBuildRejected, "selection changed during use"):
+                    producer.check_receipt(receipt, program, b"test-only, no native product")
+
+
+    def test_generation_core_original_custody_closes_after_merged_source_reads(self):
+        from hepta import hia_module_compiler_v9_generation_core_producer as generation_core
+        selected = object.__new__(generation_core.ModuleV9GenerationCoreSelection)
+        selected.module_selection = SimpleNamespace(_check_requirements=lambda: [])
+        selected.value, selected.core_manifest = {"fixture": "metadata boundary"}, {}
+        selected._preimage = generation_core.wire(
+            {"manifest": selected.value, "core": selected.core_manifest})
+        selected.snapshots = [(self.snapshot, policy.SOURCE_FILE_LIMIT)]
+        original_capture = generation_core.capture_original(self.path)
+        self.assertEqual(len(original_capture.identity), 9)
+        selected.originals = (original_capture,)
+        selected.check()
+        real_read = policy.module._read
+        def change_after_read(path, limit):
+            observed = real_read(path, limit)
+            self.path.write_bytes(b"x" * len(self.snapshot.raw))
+            return observed
+        with patch.object(policy.module, "_read", side_effect=change_after_read) as observed:
+            with self.assertRaisesRegex(ValueError, "retained file changed"):
+                selected.check()
+        self.assertEqual(observed.call_count, 1)
+        self.assertEqual(original_capture.raw, self.snapshot.raw)
+
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -406,6 +406,127 @@ print(json.dumps({"identity": observed, "raw_porcelain": raw, "limits": limits,
 
 
 
+
+    @staticmethod
+    def git_state(root):
+        """Complete private fixture Git bytes and native metadata, without atime."""
+        fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                  "st_size", "st_mtime_ns", "st_ctime_ns")
+        git = root / ".git"
+        paths = [git] + sorted(git.rglob("*"))
+        result = {}
+        for path in paths:
+            info = path.lstat()
+            result[path.relative_to(git).as_posix()] = {
+                "physical": tuple(getattr(info, field) for field in fields),
+                "bytes": path.read_bytes() if path.is_file() else None}
+        return result
+
+    def test_selector_read_only_git_preserves_complete_fixture_metadata(self):
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        source = root / "source.py"
+        info = source.stat()
+        os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns - 2_000_000_000))
+        before = self.git_state(root)
+        policy.require_checkout(identity, root=root)
+        self.assertEqual(self.git_state(root), before)
+        self.assertEqual(source.read_bytes(), b"value = 1\n")
+
+    def test_selector_forces_no_optional_locks_without_inheriting_git_overrides(self):
+        from unittest.mock import patch
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        before = self.git_state(root)
+        real = subprocess.check_output
+        calls = []
+        foreign = self.folder / "foreign-index"
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1", "GIT_INDEX_FILE": str(foreign)}),
+              patch.object(policy.subprocess, "check_output", side_effect=observed)):
+            policy.require_checkout(identity, root=root)
+        self.assertEqual([argv[5:] for argv, _env in calls],
+                         [["rev-parse", "HEAD"], ["rev-parse", "HEAD^{tree}"],
+                          ["status", "--porcelain=v1"]])
+        self.assertTrue(all(env == {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+                                    "GIT_OPTIONAL_LOCKS": "0"} for _argv, env in calls))
+        self.assertFalse(foreign.exists())
+        self.assertEqual(self.git_state(root), before)
+
+    def test_selector_still_rejects_dirty_source_without_refreshing_git(self):
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        (root / "source.py").write_text("value = 2\n")
+        before = self.git_state(root)
+        with self.assertRaisesRegex(SelfhostBuildRejected, "HEAD/tree/source"):
+            policy.require_checkout(identity, root=root)
+        self.assertEqual(self.git_state(root), before)
+
+
+
+    def test_generation_driver_read_only_identity_preserves_stale_private_git(self):
+        from unittest.mock import patch
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        source = root / "source.py"
+        info = source.stat()
+        os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns - 2_000_000_000))
+        before = self.git_state(root)
+        original_env = dict(generation.CLEAN_ENV)
+        self.assertNotIn("GIT_OPTIONAL_LOCKS", original_env)
+        real = subprocess.check_output
+        calls = []
+        foreign = self.folder / "foreign-index"
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1", "GIT_INDEX_FILE": str(foreign)}),
+              patch.object(generation.subprocess, "check_output", side_effect=observed)):
+            self.assertEqual(generation.git_identity(root, clean=True,
+                             expected_head=identity["head"]), identity)
+        self.assertEqual([argv for argv, _env in calls],
+            [["git", "-c", "core.preloadIndex=false", "-C", str(root), *args]
+             for args in (("rev-parse", "HEAD"), ("rev-parse", "HEAD^{tree}"),
+                          ("status", "--porcelain=v1"))])
+        self.assertTrue(all(env == {**original_env, "GIT_OPTIONAL_LOCKS": "0"}
+                            for _argv, env in calls))
+        self.assertEqual(generation.CLEAN_ENV, original_env)
+        self.assertFalse(foreign.exists())
+        self.assertEqual(self.git_state(root), before)
+        self.assertEqual(source.read_bytes(), b"value = 1\n")
+
+    def test_generation_driver_ordinary_git_is_local_and_keeps_promisor_refusal(self):
+        from unittest.mock import patch
+        root, _identity, git = self.checkout()
+        original_env = dict(generation.CLEAN_ENV)
+        self.assertNotIn("GIT_OPTIONAL_LOCKS", original_env)
+        real = subprocess.run
+        calls = []
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        before = self.git_state(root)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1",
+                                      "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "remote.fake.promisor",
+                                      "GIT_CONFIG_VALUE_0": "true"}),
+              patch.object(generation.subprocess, "run", side_effect=observed)):
+            generation.ordinary_git(root)
+        self.assertEqual(self.git_state(root), before)
+        git("config", "remote.origin.promisor", "true")
+        refused = self.git_state(root)
+        with patch.object(generation.subprocess, "run", side_effect=observed):
+            with self.assertRaisesRegex(ValueError, "normal non-promisor baseline"):
+                generation.ordinary_git(root)
+        self.assertEqual(self.git_state(root), refused)
+        self.assertEqual([argv for argv, _env in calls],
+            [["git", "-C", str(root), "config", "--get-regexp", "remote.*.promisor"]] * 2)
+        self.assertTrue(all(env == {**original_env, "GIT_OPTIONAL_LOCKS": "0"}
+                            for _argv, env in calls))
+        self.assertEqual(generation.CLEAN_ENV, original_env)
+
+
 class CurrentModuleBundleBoundaryTests(unittest.TestCase):
     """Finite orchestration controls; fixtures never map or execute an image."""
 
