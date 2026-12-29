@@ -1,0 +1,325 @@
+{
+  "annotation_functions": [
+    "pair",
+    "run"
+  ],
+  "branch_conditions": [],
+  "definitions": [
+    {
+      "block": null,
+      "contexts": [
+        "root"
+      ],
+      "end": 48,
+      "function": "run",
+      "line": 2,
+      "name": "a",
+      "path": "/functions/0/params/0",
+      "start": 47,
+      "type": "u8"
+    },
+    {
+      "block": null,
+      "contexts": [
+        "root"
+      ],
+      "end": 63,
+      "function": "run",
+      "line": 2,
+      "name": "d",
+      "path": "/functions/0/params/3",
+      "start": 62,
+      "type": "u8"
+    },
+    {
+      "block": "run",
+      "contexts": [
+        "root"
+      ],
+      "end": 117,
+      "function": "run",
+      "line": 4,
+      "name": "first",
+      "path": "/functions/0/blocks/0/ops/0/out/0",
+      "start": 112,
+      "type": "u8"
+    },
+    {
+      "block": "run",
+      "contexts": [
+        "root"
+      ],
+      "end": 169,
+      "function": "run",
+      "line": 5,
+      "name": "last",
+      "path": "/functions/0/blocks/0/ops/1/out/1",
+      "start": 165,
+      "type": "u8"
+    },
+    {
+      "block": "run",
+      "contexts": [
+        "root"
+      ],
+      "end": 198,
+      "function": "run",
+      "line": 6,
+      "name": "result",
+      "path": "/functions/0/blocks/0/ops/2/out/0",
+      "start": 192,
+      "type": "u8"
+    },
+    {
+      "block": null,
+      "contexts": [
+        0
+      ],
+      "end": 259,
+      "function": "pair",
+      "line": 9,
+      "name": "left",
+      "path": "/functions/1/params/0",
+      "start": 255,
+      "type": "u8"
+    },
+    {
+      "block": null,
+      "contexts": [
+        1
+      ],
+      "end": 268,
+      "function": "pair",
+      "line": 9,
+      "name": "right",
+      "path": "/functions/1/params/1",
+      "start": 263,
+      "type": "u8"
+    }
+  ],
+  "effect_or_resource_barriers": [
+    {
+      "block": "run",
+      "effects": [],
+      "end": 149,
+      "function": "run",
+      "line": 4,
+      "on_data_path": true,
+      "opcode": "call",
+      "path": "/functions/0/blocks/0/ops/0",
+      "resource": "call",
+      "start": 112
+    },
+    {
+      "block": "run",
+      "effects": [],
+      "end": 189,
+      "function": "run",
+      "line": 5,
+      "on_data_path": true,
+      "opcode": "call",
+      "path": "/functions/0/blocks/0/ops/1",
+      "resource": "call",
+      "start": 152
+    }
+  ],
+  "function": "run",
+  "image": "fc04d9509303bbdfa6162c3675b0d7c8719afbde7068797503c6bb6ccdcfd793",
+  "memory_dependences_modeled": false,
+  "name": "result",
+  "native_sha256": "1dfcfdf6671e51e87b9c9b7dcdecea7f1bdbd33ab8c17a224a0a89885b49bd9f",
+  "operations": [
+    {
+      "block": "run",
+      "end": 149,
+      "function": "run",
+      "line": 4,
+      "opcode": "call",
+      "other_operands": [
+        "/functions/0/blocks/0/ops/0/args/1"
+      ],
+      "other_results": [
+        "/functions/0/blocks/0/ops/0/out/1"
+      ],
+      "path": "/functions/0/blocks/0/ops/0",
+      "start": 112
+    },
+    {
+      "block": "run",
+      "end": 189,
+      "function": "run",
+      "line": 5,
+      "opcode": "call",
+      "other_operands": [
+        "/functions/0/blocks/0/ops/1/args/0"
+      ],
+      "other_results": [
+        "/functions/0/blocks/0/ops/1/out/0"
+      ],
+      "path": "/functions/0/blocks/0/ops/1",
+      "start": 152
+    },
+    {
+      "block": "run",
+      "end": 228,
+      "function": "run",
+      "line": 6,
+      "opcode": "int.add.wrap",
+      "other_operands": [],
+      "other_results": [],
+      "path": "/functions/0/blocks/0/ops/2",
+      "start": 192
+    }
+  ],
+  "other_observations": [
+    {
+      "block": "run",
+      "category": "return",
+      "contexts": [
+        "root"
+      ],
+      "end": 241,
+      "function": "run",
+      "line": 7,
+      "path": "/functions/0/blocks/0/term/values/0",
+      "source": "/functions/0/blocks/0/ops/2/out/0",
+      "start": 235
+    }
+  ],
+  "programs_executed": false,
+  "rewrite_authorized": false,
+  "root_inputs": [
+    "a",
+    "d"
+  ],
+  "schema": "hepta.experimental.hia.backward-slice.v1",
+  "scope": "Least structural data closure with call-return summaries. All CFG edges are possible.",
+  "shape": {
+    "core_sha256": "5a175fe5b6dfa27b417dd4ded9b428a7f3e5b7cf54240b9cbf536699192651eb",
+    "edges": [
+      [
+        "/functions/0/blocks/0/ops/0/out/0",
+        -1,
+        "/functions/0/blocks/0/ops/0/args/0",
+        "/functions/0/params/0",
+        -1,
+        "call_argument",
+        "/functions/1/params/0"
+      ],
+      [
+        "/functions/0/blocks/0/ops/0/out/0",
+        -1,
+        "/functions/1/blocks/0/term/values/0",
+        "/functions/1/params/0",
+        0,
+        "call_return",
+        null
+      ],
+      [
+        "/functions/0/blocks/0/ops/1/out/1",
+        -1,
+        "/functions/0/blocks/0/ops/1/args/1",
+        "/functions/0/params/3",
+        -1,
+        "call_argument",
+        "/functions/1/params/1"
+      ],
+      [
+        "/functions/0/blocks/0/ops/1/out/1",
+        -1,
+        "/functions/1/blocks/0/term/values/1",
+        "/functions/1/params/1",
+        1,
+        "call_return",
+        null
+      ],
+      [
+        "/functions/0/blocks/0/ops/2/out/0",
+        -1,
+        "/functions/0/blocks/0/ops/2/args/0",
+        "/functions/0/blocks/0/ops/0/out/0",
+        -1,
+        "operand",
+        null
+      ],
+      [
+        "/functions/0/blocks/0/ops/2/out/0",
+        -1,
+        "/functions/0/blocks/0/ops/2/args/1",
+        "/functions/0/blocks/0/ops/1/out/1",
+        -1,
+        "operand",
+        null
+      ]
+    ],
+    "masks": [
+      [
+        "/functions/0/blocks/0/ops/0/args/0",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/0/attrs/function",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/0/out/0",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/1/args/1",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/1/attrs/function",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/1/out/1",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/2/args/0",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/2/args/1",
+        1
+      ],
+      [
+        "/functions/0/blocks/0/ops/2/out/0",
+        1
+      ],
+      [
+        "/functions/0/params/0",
+        1
+      ],
+      [
+        "/functions/0/params/3",
+        1
+      ],
+      [
+        "/functions/1",
+        6
+      ],
+      [
+        "/functions/1/blocks/0/term/values/0",
+        2
+      ],
+      [
+        "/functions/1/blocks/0/term/values/1",
+        4
+      ],
+      [
+        "/functions/1/params/0",
+        2
+      ],
+      [
+        "/functions/1/params/1",
+        4
+      ]
+    ],
+    "root": "/functions/0/blocks/0/ops/2/out/0"
+  },
+  "shape_sha256": "b26294ba587857a21d77f7f96d0c7b576e0d228792de4c95bf4c3759d5c00251",
+  "source_sha256": "57c021a8c3d1b011dfb061fedf4faf32b0e86d2f29c4166336fdf8fbcb52bb4e"
+}
