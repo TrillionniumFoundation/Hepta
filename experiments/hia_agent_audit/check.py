@@ -453,6 +453,64 @@ def main():
             actual['matching_cold_source_admitted'] and actual['journal_synthetic_subject_only']
             and not actual['worker_business_executed'] and not actual['production_activated'],
             'source-built ledger coverage')
+    release=read('runtime-d458514-hiaset-components.json')
+    coll=release['components']
+    payload=release['current_payload']
+    fresh,slow=coll['private_tmpfs'],coll['home_filesystem']
+    require(fresh['compiler_source']==first and fresh['component_source']==hist['commit'] and
+            not coll['unadapted_flat']['passed'] and not slow['passed'] and
+            fresh['compiler']==slow['compiler']==release['compiler']['output'] and
+            fresh['B3']==release['compiler']['B3']==p['B3'] and
+            fresh['products']==slow['products'] and fresh['passed'] and fresh['observations']==753 and
+            fresh['tests']==dict(errors=0,failures=0,skipped=0,run=17) and fresh['compilations']==13 and
+            len(fresh['products'])==4 and all(v['complete_elf_comparison'] for v in fresh['products'].values())
+            and not fresh['whole_release_qualified'],'current B3 and historical collection components')
+    catalog=payload['materials']['HIA_AGENT_NATIVE_TOOL_CATALOG.json']
+    admission=release['direct_source_tests']
+    require(catalog['sha256']==actual['catalog']['sha256'] and payload['catalog_tools']==12 and
+            all(v['source']==payload['materials'][k+'.hepta'] and v['code']==(2 if 'schema' in k else 0)
+                for k,v in admission.items()) and len(admission)==5 and
+            len(payload['materials'])==10 and payload['attestation']['source_attested'] and
+            all(payload[k]['files']==10 and payload[k]['bytes']==3518426 and
+                payload[k]['sha256']==payload['installation']['sha256']
+                for k in ('installation','verification','attestation')) and
+            payload['altered_inventory_rejected']==11 and payload['installed_bytes_unchanged']
+            and payload['repacked_equal'] and not payload['production_activated'] and
+            not payload['full_worker'],'private component payload')
+    modular=read('runtime-d458514-current-g3.json')
+    require(modular['hepta']==first and modular['compiler']==p['B3'] and modular['cold']==fresh['cold'] and
+            modular['stages']==[13,16] and modular['baseline_calls']==124 and modular['generation_calls']==160 and
+            not modular['target_execution'] and len(modular['prerequisites'])==2 and
+            all(v['completed_native_calls']==10 for v in modular['prerequisites'].values()) and
+            set(modular['consumers'])=={k for k,v in admission.items() if v['code']==2} and
+            all(v['code']==0 and v['completed_native_calls']==10 and v['source']==admission[k]['source']
+                and v['source_sha256']==v['source']['sha256'] and not v['target_image_executed']
+                and not v['target_image_loaded'] for k,v in modular['consumers'].items()),
+            'G3 recompile of the three directly refused schemas')
+    candidates=root/'examples/hia_selfhost_emit_candidates'
+    proof=read(candidates/'evidence.json')
+    times=read(candidates/'timing.json')
+    require(proof['compiler_sha256']==p['B3']['sha256']==proof['variants']['control']['flat_sha256'] and
+            not proof['candidate_cold_qualified'] and not proof['production_default_changed'] and
+            all(digest(candidates/k)==v for k,v in proof['scripts'].items()) and
+            times['pins_sha256']==digest(candidates/'output.sha256') and
+            times['script_sha256']==digest(candidates/'time_builds.py') and
+            len(times['samples_ns_child_cpu_wall'])==len(times['orders'])==18,'B3 alternatives')
+    for label,changed,n,won in [('control',[],628108,0),('emit',[26,45],628179,9),
+                                ('state',[26,38,39,45],628585,11)]:
+        candidate=proof['variants'][label]
+        require(candidate['changed_ordinals']==changed and candidate['flat_bytes']==n and
+                candidate['functions']==126 and candidate['chain_result']==127 and
+                candidate['candidate_fixed_point'] and candidate['rebuilds_B3'] and
+                len(candidate['refusals'])==9 and candidate['vm']['checks']['bounds']==1335 and
+                candidate['vm']['checks']['returned']==4005,'B3 alternative '+label)
+        def total(sample,arm):
+            return sum(row[1] for row in sample[arm].values())
+        samples=times['samples_ns_child_cpu_wall']
+        gains=[1-total(row,label)/total(row,'control') for row in samples]
+        mix=times['summary']['wall']['full_mix'][label]
+        require(sum(g>0 for g in gains)==mix['faster_rounds']==won and
+                abs(median(gains)-mix['median_paired_saving_fraction'])<1e-12,'B3 timings '+label)
     ctrl=read('runtime-48532f5-cross-host.json')
     extra=read('runtime-48532f5-controls.json')
     image=read('runtime-48532f5-build.json')
@@ -573,6 +631,16 @@ def main():
             and linux['identical_artifacts']==7 and cross['linux_assembler_sha256']==products['hia-as-native']
             and all(digest(mobile/k)==v for k,v in cross['new_experiment_files_sha256'].items()),
             'Android-hosted cross assembly')
+    corpus=read(mobile/'cross-corpus.json')
+    require(corpus['driver_sha256']==digest(mobile/'corpus.py') and
+            corpus['arm_assembler_sha256']==linux['assembler_sha256'] and
+            corpus['x86_assembler_sha256']==products['hia-as-native'] and
+            corpus['tracked_hepta']==510 and corpus['json_separate']==56 and corpus['matched']==454 and
+            corpus['status_counts']=={'0':425,'2':29} and not corpus['android_device_execution'] and
+            not corpus['outputs_executed'] and corpus['arm_host']=='qemu-aarch64' and
+            corpus['refused']==sorted([r['path'] for r in single['differences']]+
+                                      [r['path'] for r in extension['added'] if r['output']['code']]),
+            'ARM64 emulator vs Linux assembly corpus')
     bridge=read(mobile/'bridge.json')
     require(bridge['driver_sha256']==digest(mobile/'rebuild_x86.py') and
             bridge['arm_assembler_sha256']==linux['assembler_sha256'] and

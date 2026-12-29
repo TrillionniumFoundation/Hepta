@@ -89,3 +89,23 @@ python3 -IB experiments/hia_assembler_android/rebuild_x86.py \
 
 Use a reviewed QEMU executable and an external output directory. The script
 checks source, tools and outputs, including every intermediate it executes.
+
+## Compare the full assembly inventory
+
+Run from a clean checkout of 7c887825 with the reviewed Linux assembler,
+the ARM64 executable returned by the device and a reviewed QEMU build.
+
+```sh
+python3 -IB experiments/hia_assembler_android/corpus.py "$SOURCE" \
+  "$LINUX_ASSEMBLER" "$PHONE_ASSEMBLER" "$QEMU_AARCH64"
+```
+
+The [retained result](cross-corpus.json) has 454 equal outcomes,
+including 29 equal refusals. It records the experiment's staging tree.
+For a different checkout compare `records_sha256`, assembler identities,
+counts and refusal paths. The separate inventory cross-check hashes
+the sorted path-to-blob dictionary for all 510 tracked .hepta inputs as
+compact JSON. The report adds that hash, the equivalent local commit for
+7c887825, the schema and the prior refusal check to the raw run.
+The 56 Core JSON inputs require a different frontend. No assembler output
+was run and there was no new device session during this comparison.
