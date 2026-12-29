@@ -64,14 +64,35 @@ profile and its existing qualification program:
 | `document_native_eight_owner` | [Numeric author-layout API](docs/HIA_NATIVE_AUTHOR_LAYOUT_API.md); [eight-owner qualification](tools/qualify_hia_author_eight_owner_api.py). Adds the selected numeric layout owner to the seven-role composition. |
 | `document_native_totality_memo_expression_canonical_ast_liveness_forwarding_fold` | [Canonical AST receipt API](docs/HIA_NATIVE_AUTHOR_CANONICAL_AST_API.md); [canonical AST qualification](tools/qualify_hia_author_canonical_ast_api.py). This distinct six-owner profile keeps both legacy and canonical receipt families. |
 | `document_native_original_author_source` | [Original-source native ingress qualification](tools/qualify_hia_original_author_source_native.py). This closed developer route consumes the fixed original compiler-author source—not an arbitrary user-authored `.hepta` program—and observes the original-source native parse/serializer stages with six downstream selected owners. |
+| `document_native_eight_owner_branch_edges` | [Inline branch numeric edge API](docs/HIA_NATIVE_AUTHOR_INLINE_BRANCH_API.md); [branch-vector qualification](tools/qualify_hia_author_inline_branch_api.py). Explicit eight-owner layout with additional branch argument-vector relay. |
+| `document_native_original_author_source_layout` | [Original-source layout qualification](tools/qualify_hia_original_author_source_layout_native.py). Distinct closed original-source and eight-owner author composition. |
+| `document_native_original_author_source_layout_branch_edges` | [Original-source branch qualification](tools/qualify_hia_original_author_source_layout_branch_api.py). Distinct fourteen-owner composition with inline numeric branch vectors. |
+| `document_native_original_author_source_layout_branch_residual` | [Residual-expression API](docs/HIA_NATIVE_AUTHOR_RESIDUAL_EXPRESSION_API.md); [residual qualification](tools/qualify_hia_author_residual_expression_live.py). Explicit original-source branch/residual action profile, distinct from combined statement/residual. |
+| `document_native_original_author_source_statement_action` | [Statement-action qualification](tools/qualify_hia_original_author_source_statement_action_native.py). Distinct fifteen-owner original-source native statement-action composition. |
+| `document_native_original_author_source_statement_residual` | [Combined statement/residual qualification](tools/qualify_hia_original_author_source_statement_residual_native.py). The current explicit Wave29 sixteen-owner original-source developer composition. |
+
+The later original-source layout, branch, residual and statement qualification
+sources in these rows require the exact CPython 3.12.16 legacy profile; do not
+infer 3.14.4 receipt compatibility from the separate canonical AST or earlier
+original-source ingress observations.
 
 Keep a complete exact source checkout for source-support validation. The
 [bounded developer source-archive membership procedure](docs/HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md#verify-the-bounded-developer-source-archive)
-documents which developer files are carried by the explicit sdist. An sdist
-is not the full checkout, the ordinary production wheel excludes external
-developer tools, and neither archive supplies the required exact historical
-helper manifests, images or receipt inputs. Do not invent missing selections
-or transfer a receipt between profiles.
+and [direct/sdist-derived wheel payload parity check](docs/HIA_NATIVE_AUTHOR_SEVEN_OWNER_API.md#compare-direct-and-source-archive-derived-wheel-payloads)
+are read-only developer diagnostics. They check exact declared membership and
+actual wheel payload/RECORD bytes, respectively; neither is a runtime
+qualification. An ordinary pip sdist is not the full checkout, and the
+production wheel excludes external developer tools. These packaging artifacts
+do not supply the exact historical selected-helper manifests, images or
+receipt inputs. Do not invent missing selections or transfer a receipt between
+profiles.
+
+The distinct [complete source-support export](https://github.com/TrillionniumFoundation/Hepta/pull/2214)
+is not that bounded pip sdist: its 5,521-file export passed the original full
+source validator on the actual extraction. It separately observed the explicit
+sixteen-owner original-source qualification once with the source package and
+once with the actual Wave29 sdist-derived wheel. This does not change the pip
+sdist's full-source refusal or make the full-support archive a runtime release.
 
 For the actual bounded evidence, [Wave20](https://github.com/TrillionniumFoundation/Hepta/pull/2167)
 observed the seven-owner developer route under CPython 3.12.16 and the
@@ -84,9 +105,27 @@ eight-owner observations under CPython 3.12.16. It is not qualification of every
 combination: the eight-owner evidence is not a CPython 3.14.4 observation.
 The later [Wave21 integration](https://github.com/TrillionniumFoundation/Hepta/pull/2177)
 has separate source derivation and archive/wheel identity checks; it does not
-inherit those 22 process receipts as a new execution qualification. None of
-these profiles establishes default/production activation, current cold
-qualification or whole-product native-only closure.
+inherit those 22 process receipts as a new execution qualification.
+
+For the current developer API family, the separately qualified
+[Wave29 source parent](https://github.com/TrillionniumFoundation/Hepta/pull/2211)
+recorded 34 scoped source/installed groups (ten old four-family/control and
+24 developer), including the combined sixteen-owner route; that is not 34
+sixteen-owner runs and does not establish every runtime/profile combination.
+The separate full-support export above has its own two sixteen-owner results.
+The later [Wave29 offline archive/wheel integration](https://github.com/TrillionniumFoundation/Hepta/pull/2227)
+records 38 packaging fixtures, an actual source archive with 2,416 exact
+declared members and 3,478 regular files, and two 655-member wheels with exact
+payload and RECORD parity. It does not rerun or inherit the 34 prior selected
+source/installed groups or the separate complete full-support qualification.
+
+Keep [live17 memo-operation materialization](https://github.com/TrillionniumFoundation/Hepta/pull/2219),
+[ordered envelope fragments](https://github.com/TrillionniumFoundation/Hepta/pull/2221)
+and [ordered operation JSON fragments](https://github.com/TrillionniumFoundation/Hepta/pull/2222)
+as distinct detached donor evidence. They are not selected author modes in the
+composed Wave29 API or a live combined serializer, and do not establish a
+current cold, installed, default, ordinary Agent or production route. None of
+these profiles establishes whole-product native-only closure.
 
 ### Selected implementation profiles
 
