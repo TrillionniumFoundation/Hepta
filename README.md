@@ -5,8 +5,10 @@ control flow, types, capabilities, ownership and borrowed resources before
 machine-code generation. There is no high-level source language or migration
 frontend in this tree.
 
-All retained HIA source files use the lowercase `.hepta` suffix. Assembly keeps
-the `hia-asm.v1` header; structured Core keeps its explicit primitive or composite
+All retained HIA source files use the lowercase `.hepta` suffix. An assembly
+file declares `hia-asm.v1` or `hia-asm.v2`. The v2 syntax supports compact
+constants, calls, comments and entry block parameters. Both spellings lower
+to the same typed Core. Structured Core declares its primitive or composite
 schema. Paired JSON projections use `.core.hepta` to avoid filename collisions.
 The `hia` command and `hepta.hia.*` protocol schemas retain their names.
 See [source naming and migration](docs/HIA_SOURCE_SUFFIX.md).
@@ -19,6 +21,17 @@ The current worker-policy candidate composes native request/report/wire images
 under an explicit administrator bundle pin; its hosted custody and durable
 service/runtime dependencies are not yet retired. See
 [worker policy and custody](docs/HIA_WORKER_REPORT_NATIVE.md).
+
+## Direct assembly and checked edits
+
+The [standalone development assembler](examples/hia_assembler/README.md)
+reads HIA assembly from stdin and emits a flat image, an ELF object or a
+bounded Linux x86-64 executable. Its native v2 frontend and HIA compiler
+run in one process. Build it with a reviewed seed and the documented steps.
+The separate local JSON tool checks a proposed edit against its base and
+independently validates both final shared images for the pure u8 leaf profile.
+The [evidence index](experiments/hia_agent_audit/README.md) separates
+self-compilation, exact-image proofs, measured performance and device coverage.
 
 ## Agent entry
 

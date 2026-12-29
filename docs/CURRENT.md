@@ -4,6 +4,9 @@
 
 | Path | Reproduced result | Remaining boundary |
 | --- | --- | --- |
+| [Single-file assembler](../examples/hia_assembler/README.md) | Two seed paths reproduced the 764,759-byte Linux x86-64 image across three generations each. A second host rebuilt it and traced three direct assemblies. | Developer build. Assembly runs without a host interpreter. Rebuilding still needs a trusted seed and shell. |
+| [Agent edit checks](../examples/hia_assembler/tool-check.json) | Explicit v2 sources, verified arithmetic edit, two final ELF proofs and 13 refusal controls. | Local JSON tool for a pure u8 subset. No activation or remote registration. |
+| [Target selector](../experiments/hia_device_selector/README.md) | 77 objects across seven targets matched the recorded evidence for eleven common functions. | Offline lookup. Native execution evidence covers only three of the seven profiles. |
 | [HIA lease transition checks](../experiments/hia_owner_transition/README.md) | Both hosts ran all nine changes before journal mutation. The native program refused 564 of 579 test inputs as expected. Five refused transactions preserved both projections. | Host identity checks, serialization and native lease binding remain. Private integration only. |
 | [Managed lease transactions](../experiments/hia_store_owners/README.md) | Two hosts ran the native u8 test, the three crash windows, three six-process races and unfinished calls. Each passed 15 extra controls. | One private 256 KiB projection. Host ownership logic and test-only constructor selection remain. |
 | [Current Agent with an HIA journal](../experiments/hia_store_current/README.md) | Three ordinary Agent cases, eleven controls and sixteen fresh local Worker processes checked the v4 bundle, journal restart and interrupted calls. | Private Store constructor fixture. The Worker uses host transport framing. The v4 selector does not authorize a different database. Managed leases remain unsupported here. |

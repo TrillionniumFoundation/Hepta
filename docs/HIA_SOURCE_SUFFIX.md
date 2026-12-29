@@ -11,7 +11,9 @@ with the uppercase `.HIA` suffix in that base.
 | `name.hia` | `name.hepta` | Explicit primitive or composite JSON schema |
 | `name.hia.json` | `name.core.hepta` | Explicit JSON schema; distinct from paired assembly |
 
-The extension identifies source files; it does not infer a new language version.
+The table records the migration base. Current assembly sources declare
+`hia-asm.v1` or [`hia-asm.v2`](HIA_ASSEMBLY_V2_NATIVE.md) in their first line.
+The extension identifies a source file. The header determines the grammar.
 The existing assembler checks the complete assembly grammar and lowered program.
 The existing verifier checks JSON Core schemas, types, ownership and control
 flow. Retired high-level HIA syntax is not restored. Existing `hepta.hia.*`
