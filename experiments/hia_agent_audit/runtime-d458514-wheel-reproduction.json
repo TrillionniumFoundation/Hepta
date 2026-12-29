@@ -1,0 +1,36 @@
+{
+  "bytes_equal": true,
+  "durable_timeout_after_packaging_seconds": 60,
+  "first_durable": {
+    "bytes": 6388050,
+    "sha256": "895db452c3c4e9fbe2d9310f7feeaa5a7dcb8be74ed0024d858aad59d90f68b9"
+  },
+  "hepta": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "identical_timestamps": 535,
+  "installed_original_entry_passed": true,
+  "method": "test_installed_wheel_ordinary_entry_and_both_source_resources",
+  "observer": {
+    "bytes": 57756,
+    "sha256": "5e94eaa31fba1c1f635b83a163810d2f3a981da7b050c4cfa38063b87d7f4b15"
+  },
+  "operator": {
+    "bytes": 530,
+    "sha256": "2a4cc2ffedc110012ce9ebcb952183ab5f06c7ce15b2e657f85b80d3d5a555cd"
+  },
+  "original": {
+    "bytes": 6388050,
+    "sha256": "895db452c3c4e9fbe2d9310f7feeaa5a7dcb8be74ed0024d858aad59d90f68b9"
+  },
+  "production_activated": false,
+  "python": "3.14.4",
+  "reproduced": {
+    "bytes": 6388050,
+    "sha256": "895db452c3c4e9fbe2d9310f7feeaa5a7dcb8be74ed0024d858aad59d90f68b9"
+  },
+  "schema": "hepta.audit.wheel-reproduction.v1",
+  "setuptools": "78.1.1",
+  "source_date_epoch": 1767225600,
+  "source_drift_refused": true,
+  "tree": "89467288f63c76737a90e4159d03f72b65ef97f3",
+  "scope": "Linux x86-64. The unmodified d458514 installed-wheel test rebuilt the wheel with the original operator bundle, Python 3.14.4, setuptools 78.1.1 and SOURCE_DATE_EPOCH=1767225600. The first new persistent-directory attempt produced the identical wheel, then timed out at the original 60-second installed-entry limit. The second new attempt used private temporary storage and the same method and limits. The wheel matched all 6388050 original bytes. The installed entry completed and source drift was refused. These runs establish byte reproduction across these local directories. They do not establish durable-storage deadlines on all hosts."
+}

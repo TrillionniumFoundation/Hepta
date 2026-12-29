@@ -1,0 +1,49 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn build(src:readbuf,dst:mutbuf,stage:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,stage:mutbuf)
+  expect:usize = const() {"value":579953}
+  size:usize = buffer.len(src)
+  ok:bool = compare.eq(size,expect)
+  branch ok author(src,dst) deny()
+block deny()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+block author(input:readbuf,result:mutbuf)
+  end0:usize = const() {"value":0}
+  dst0:usize = const() {"value":0}
+  start1:usize = const() {"value":8320}
+  end1:usize = const() {"value":8368}
+  chunk1:usize = const() {"value":579597}
+  size1:usize = const() {"value":57}
+  dst1:usize = call(input,result,end0,dst0,start1,chunk1,size1) {"function":"splice"}
+  start2:usize = const() {"value":10986}
+  end2:usize = const() {"value":11035}
+  chunk2:usize = const() {"value":579654}
+  size2:usize = const() {"value":55}
+  dst2:usize = call(input,result,end1,dst1,start2,chunk2,size2) {"function":"splice"}
+  start3:usize = const() {"value":481208}
+  end3:usize = const() {"value":481235}
+  chunk3:usize = const() {"value":579709}
+  size3:usize = const() {"value":89}
+  dst3:usize = call(input,result,end2,dst2,start3,chunk3,size3) {"function":"splice"}
+  start4:usize = const() {"value":485900}
+  end4:usize = const() {"value":485933}
+  chunk4:usize = const() {"value":579798}
+  size4:usize = const() {"value":155}
+  dst4:usize = call(input,result,end3,dst3,start4,chunk4,size4) {"function":"splice"}
+  source:usize = const() {"value":579597}
+  remaining:usize = int.sub.wrap(source,end4)
+  _ = buffer.copy_range(result,input,dst4,end4,remaining)
+  done:usize = int.add.wrap(dst4,remaining)
+  count:u32 = int.cast(done) {"mode":"wrap"}
+  ret(count)
+end
+fn splice(src:readbuf,dst:mutbuf,prev:usize,at:usize,start:usize,chunk:usize,size:usize) -> (usize) effects(read,write,trap) entry(b0)
+block b0(src:readbuf,dst:mutbuf,prev:usize,at:usize,start:usize,chunk:usize,size:usize)
+  n:usize = int.sub.wrap(start,prev)
+  _ = buffer.copy_range(dst,src,at,prev,n)
+  next:usize = int.add.wrap(at,n)
+  _ = buffer.copy_range(dst,src,next,chunk,size)
+  after:usize = int.add.wrap(next,size)
+  ret(after)
+end

@@ -6,6 +6,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [ARM64 原文输入](../hia_a64_named/README.md)将原有 33 份需预处理的汇编改为直接输入，固定语料中 426/456 份产生参考字节，其中 85/85 份带显式执行标志。语料统计来自模拟器，未运行语料输出。[Android 36 实机](../hia_a64_named/USB.md)另做 24 次调用，含直接读取符号名、连续三代自编译、回编两个旧版本、字节切换与重叠复制。实机与 QEMU 的摘要及退出码完全相同。
 
+[全树校验](inventory-9e50e96.json)另覆盖 9e50e96 的 6,783 个路径、217,535,426 字节和 526 份 .hepta。2,197 项 Core 文件与 220 项 MCP 作者快照均匹配。下列固定回归集取自更早版本，另有两项增量，合计 512 份。新提交并不自动取得同等覆盖。
+
+[显式导出](../../examples/hia_selfhost_capacity/exports/README.md)允许在独立请求行选择原有标量函数。[旧版准入](../../examples/hia_selfhost_capacity/legacy/README.md)直接增加 4 份 v6 汇编。到这个版本，456 份原始汇编有 438 份直接接收，另有 5 份通过请求选择。56 份 JSON 仍需宿主校验，其中 27 份渲染后直接接收，13 份需显式选择。选择请求不改变通用语法。额外覆盖 48 个版本组合和 5 条局部符号差异检查。
+
+[开发用 wheel 重建](runtime-d458514-wheel-reproduction.json)在两次新构建中复现同一份 6,388,050 字节文件。持久盘测试于打包后的 60 秒入口限额处失败，单独的临时目录测试通过。[独立安装](runtime-d458514-collection-install.json)用[固定程序](https://github.com/TrillionniumFoundation/hepta-runtime/blob/b5cef6bdba1d88cb4b3a331e93cfcf558f7ca8d8/tests/HIA_COLLECTION_INSTALL.md)在新目录验证 29 项和解包后的 535 项。[原 62 文件完整流程](runtime-d458514-mcp-complete-holds.json)三并发完成 30 项，两并发完成 12 项，两轮都没有启动目标服务。
+
 [第 17、18 个块参数](../../examples/hia_selfhost_capacity/blocks/README.md)只允许在受限 v9 非入口块增补 u64 和 bool。三份原有 ARM 生成器源码从原文直接产生机器码，先前 431 份汇编不变。456 份汇编中仍有 22 份拒绝。这里只运行产生 ARM 产物的 x86-64 生成器，未执行其 ARM 输出。
 
 [ARM64 批量操作候选](../hia_a64_bulk_assembler/README.md)在同一语料中从原文直接匹配 393 份，另 33 份需要宿主可逆编号，30 份仍在配置之外。85 份显式执行入口有 74 份直接匹配、11 份只在编号后匹配。548 次 QEMU 执行包含 523 次逐字节核对和 25 次按预期退出。重叠移动另有 20 组指令级条件和一个错误方向对照。

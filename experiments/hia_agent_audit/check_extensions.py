@@ -268,7 +268,68 @@ def named():
           not usb['app_installed'], 'physical named Android trial')
 
 
+def exports():
+    base=ROOT/'examples/hia_selfhost_capacity'
+    blocks=read(base/'blocks/coverage.json')
+    v=base/'exports'
+    w=base/'legacy'
+    x,y=[read(v/k) for k in ('execution.json','coverage.json')]
+    a,b,c=[read(w/k) for k in ('execution.json','coverage.json','versions.json')]
+    for folder,run,corpus in ((v,x,y),(w,a,b)):
+        check(run['head']==corpus['head']==blocks['head'] and
+              digest(folder/'corpus.py')==corpus['driver_sha256'] and
+              digest(folder/'check.py')==run['driver_sha256'] and
+              run['compiler_sha256']==corpus['compiler_sha256'] and
+              run['previous_sha256']==corpus['previous_sha256'] and
+              not corpus['default_changed'] and not run['default_changed'] and
+              not corpus['outputs_executed'],'capacity compiler identities')
+        count=corpus['counts']
+        check(count['json_identical']==27 and count['json_refused']==15 and
+              count['outside_assembly_profile']==14 and count['assembly_identical']==434 and
+              count['preserved_refusals']==74 and count['MCP_ordinary']==118 and
+              count['MCP_HBR1']==6 and count['previous_plans_identical']==53,'capacity common inputs')
+    check(x['counts']==dict(assembly_explicit=5,json_explicit=5,calls=952,additional_calls=1664,traps=30)
+          and x['compiler']['functions']==161 and len(x['refusals'])==16 and
+          y['counts']['assembly_refused']==22 and y['previous_sha256']==blocks['compiler_sha256'] and
+          y['compiler_sha256']==b['previous_sha256'] and
+          y['records_sha256']==b['previous_records_sha256'],'explicit exports')
+    check(b['counts']['assembly_refused']==18 and b['counts']['assembly_v6_direct']==len(b['changed'])==4
+          and a['counts']==dict(assembly_direct=4,calls=32977,chain_downversion_refusal=1,
+                                json_selected=8,previous_explicit=10,traps=1)
+          and a['matrix']['counts']['accepted']==29 and a['matrix']['counts']['refused']==19 and
+          c['driver_sha256']==digest(w/'verify_versions.py') and c['functions']==164 and
+          Counter(row['status'] for row in c['queries'])=={'sat':2,'unsat':5},'old version admission')
+
+
+def collection():
+    def load(key):
+        return read(HERE/('runtime-d458514-'+key+'.json'))
+    wheel,installed,old,holds=map(load,('wheel-reproduction','collection-install',
+                                        'worker-collection-repeat','mcp-complete-holds'))
+    check(wheel['hepta']==installed['hepta']==old['hepta']==holds['hepta'] and
+          wheel['original']==wheel['reproduced']==wheel['first_durable'] and
+          wheel['original']['sha256']==old['wheel'] and wheel['identical_timestamps']==535 and
+          wheel['source_drift_refused'] and wheel['installed_original_entry_passed'] and
+          wheel['durable_timeout_after_packaging_seconds']==60 and not wheel['production_activated'],
+          'old wheel reconstruction')
+    check(installed['identity']==old['identity'] and installed['receipts']==old['receipts'] and
+          installed['entries']==535 and installed['business_requests']==0 and
+          installed['repacked_equal'] and installed['occupied_target_refused'] and
+          installed['altered_inventory_refused'] and installed['changed_packer_refused'] and
+          not installed['production_activated'] and
+          installed['observers']['hia_collection_install.py']['sha256']==
+          '844be76ccd3f49154bb8b8e3137f767bf4b949034394a0b34d5e64a813151942','private installer')
+    check(holds['shared_memory']['status']=='EDQUOT','retained storage hold')
+    for kind,ok,fail,late in [('original',30,32,28),('second',12,50,48)]:
+        item=holds[kind]
+        check(item['successes']==ok and item['failures']==sum(item['states'].values())==fail and
+              item['states']['QUALIFICATION_TIMEOUT']==late and item['services_executed']==0,
+              'complete MCP hold')
+
+
 if __name__=='__main__':
+    exports()
+    collection()
     named()
     bulk()
     blocks()

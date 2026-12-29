@@ -1,0 +1,82 @@
+{
+  "original": {
+    "build": {
+      "bytes": 54244,
+      "sha256": "14eb4556de0811ca61e6bec52951c339322563cc66e22eb432d46f9b1beb6b18"
+    },
+    "details": {
+      "bridge_QUALIFICATION_TIMEOUT": 3,
+      "compile_CLEANUP_HOLD": 4,
+      "compile_QUALIFICATION_TIMEOUT": 25
+    },
+    "driver": "93f6f52a462e635e7deb0fbc21cb5c2ad0c89fa7170a9451b33b0d2c38d2bcae",
+    "failures": 32,
+    "jobs": 3,
+    "phases": {
+      "bridge": 3,
+      "compile": 29
+    },
+    "services_executed": 0,
+    "states": {
+      "CLEANUP_HOLD": 4,
+      "QUALIFICATION_TIMEOUT": 28
+    },
+    "status": "HOLD",
+    "successes": 30
+  },
+  "second": {
+    "build": {
+      "bytes": 64744,
+      "sha256": "0954751cfc6e10101b7a3eb7984d81ea4cef4f566e0cebfb989a049f874936b8"
+    },
+    "details": {
+      "bridge_CLEANUP_HOLD": 1,
+      "bridge_QUALIFICATION_TIMEOUT": 20,
+      "compile_OWNER_UNCONFIRMED_HOLD": 1,
+      "compile_QUALIFICATION_TIMEOUT": 28
+    },
+    "driver": "93f6f52a462e635e7deb0fbc21cb5c2ad0c89fa7170a9451b33b0d2c38d2bcae",
+    "failures": 50,
+    "jobs": 2,
+    "phases": {
+      "bridge": 21,
+      "compile": 29
+    },
+    "services_executed": 0,
+    "states": {
+      "CLEANUP_HOLD": 1,
+      "OWNER_UNCONFIRMED_HOLD": 1,
+      "QUALIFICATION_TIMEOUT": 48
+    },
+    "status": "HOLD",
+    "successes": 12
+  },
+  "schema": "hepta.audit.d458514-complete-mcp-holds.v1",
+  "hepta": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "shared_memory": {
+    "archive": {
+      "bytes": 16020330,
+      "sha256": "c1ce7e614862c38ce22633cee7c820b958dfcd372fafa7d21b43523dd55c14fc"
+    },
+    "build": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "failure": {
+      "bytes": 1296,
+      "sha256": "740d69ed2690a745c0db6e14e7ac0574ff68345055f18d5651c89780ff1f2510"
+    },
+    "failures": 32,
+    "held": {
+      "exit_120": 32
+    },
+    "post_cleanup_128KiB_write": true,
+    "status": "EDQUOT",
+    "stream": {
+      "bytes": 42230,
+      "sha256": "7fbbd5072b7a20f365863182243a7f55bed9a66bfa206f1eacc92209e57126a2"
+    },
+    "successes": 30
+  },
+  "scope": "Both whole persistent-directory attempts used the original build.py from the recorded revision. The failure counts come from each final build.json and the original per-owner physical reports. A separate whole in-memory build ran out of quota and left an empty build.json. Its 30 successes and 32 failures were counted from the individual receipt files and terminal log before archiving the retained diagnostic evidence. These attempts did not produce an admitted complete package. Any split or subsequent result stands independently."
+}
