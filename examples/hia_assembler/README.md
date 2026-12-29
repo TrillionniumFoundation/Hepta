@@ -60,3 +60,18 @@ python3 -IB "$S/change.py" "$A/hia-as-native"
 python3 -IB "$S/corpus.py" "$ROOT" "$TEST"
 python3 -IB "$S/compare.py" "$ROOT" "$TEST/second/compiler" "$A/hia-as-native"
 ```
+
+## Agent 如何验证一项上下文改写
+
+[本地 JSON 工具](tool.py) 的 describe 操作返回请求结构和可运行示例。Agent 提交两份完整源码、原始源码摘要和目标。进程启动者指定汇编器路径，JSON 不能选择可执行文件、输出路径或宿主命令。请求上限 65,536 字节，每份源码至多 16,384 字节。请在监督进程中为每个请求设置总时限。示例使用 Bash 管道，要求 Python 3.12、Z3 和 GNU ld。
+
+```bash
+set -eo pipefail
+S=examples/hia_assembler
+python3 -IB "$S/tool.py" describe |
+    python3 -I -c 'import sys,json; print(json.dumps(json.load(sys.stdin)["example"]))' |
+    python3 -IB "$S/tool.py" verify "$A/hia-as-native"
+python3 -IB "$S/check_tool.py" "$A/hia-as-native"
+```
+
+语法和 SSA 错误附带原文位置。原始摘要由调用方提供，只能检查请求的一致性，宿主仍须把它与自己的工作区版本比较。改写证明通过后，工具调用指定的单文件汇编器并分别验证两个 ELF。结果只包含证明摘要和大小变化，临时生成物随即清理。[检查记录](tool-check.json) 包含一个完整正例和 13 个拒绝项。该命令与运行时已有的 MCP 服务分开，未注册新远程工具，不能授权部署。

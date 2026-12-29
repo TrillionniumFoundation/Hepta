@@ -249,6 +249,41 @@ def main():
             and matrix['valid']==147 and matrix['refused']==12 and matrix['cases']==159
             and len(matrix['calls_by_name'])==37 and sum(matrix['calls_by_name'].values())==matrix['calls_per_route']==194
             and not encoder['default_release_changed'],'ordinary encoding author')
+    tc=read(command/'tool-check.json')
+    success=tc['positive']
+    require(all(digest(command/k)==v for k,v in tc['sources'].items()) and
+            success['status']=='verified' and success['core_queries']==[edit['proof']] and
+            success['proofs']==dict(original=edit['before'],candidate=after) and
+            success['object_byte_delta']==-24 and success['shared_byte_delta']==0
+            and len(tc['controls'])==13 and all(r['status']=='rejected' for r in tc['controls'].values())
+            and tc['controls']['syntax']['line']==7 and tc['controls']['ssa']['line']==9 and
+            all(all(r[k] is False for k in ('adoption_authorized','mcp_registered','net_benefit_proved',
+                'generated_program_executed')) for r in [success,*tc['controls'].values()]),'Agent edit tool')
+    faster=root/'examples/hia_machine_word_candidate'
+    word=read(faster/'evidence.json')
+    require(word['head']==package['head'] and word['cold_report_sha256']==package['cold_report_sha256'] and
+            all(digest(faster/k)==v['sha256'] for k,v in word['inputs'].items())
+            and not word['production_activated'] and not word['cross_language_claim']
+            and word['v8_unchanged_in_v9_control'] and word['raw_abi']['accepted']==9655
+            and word['raw_abi']['refused']==134 and word['repetitions_in_HIA']==2048 and
+            word['variants']['control']['flat']==encoder['products']['machine_encoding.flat'] and
+            word['variants']['inline']['flat']['bytes']==34407 and word['proof']['distinct_buffers'],
+            'word encoder scope')
+    for variant in ('inline','word'):
+        helpers=word['proof']['helpers'][variant]
+        require(set(helpers)=={'f8','f10','f11','f12','f13'} and
+                all(r['obligations']==dict(domain='sat',bounds_or_shift_violation='unsat',
+                    return_or_buffer_difference='unsat') for r in helpers.values()),'word semantics')
+    for label,n in [('per_command',37),('public_calls',194)]:
+        m=word['measurements'][label]
+        require(m['packet_count']==n and m['encodings_per_sample']==n*2048 and len(m['samples'])==18,
+                'word timing design')
+        for clock in ('wall_ns','cpu_ns'):
+            center={k:median(r[clock] for r in m['samples'] if r['variant']==k)
+                    for k in ('control','inline','word')}
+            for key,elapsed in center.items():
+                require(m['median'][clock][key]==dict(per_encoding=round(elapsed/(2048*n),3),
+                        control_over_variant=round(center['control']/elapsed,3)), 'timing '+label)
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -349,6 +384,17 @@ def main():
             and old['phase_count']==old['phase_pairs']==60 and old['nodes']==479890 and old['post_tools']==9
             and gen['B1']==gen['B2']==gen['B3'] and gen['M1']!=gen['M2']==gen['M3']!=gen['B3'],
             'historical cold selfhost')
+    shipment=read('runtime-33c3a026-release.json')
+    receipt,profile=shipment['receipt'],shipment['profile']
+    delta=shipment['archived_member_comparison']
+    require(shipment['hepta']==old['hepta'] and not shipment['production_activated'] and
+            shipment['release']['code']==0 and receipt['source_attested'] and receipt['published'] and
+            receipt['volumes']==2 and receipt['files']==shipment['members_verified']==373 and
+            set(shipment['actions'])=={'install','verify'} and delta['changed']==8 and
+            not delta['old_only'] and not delta['new_only'] and
+            receipt['bytes']-shipment['archived_fixture']['collection']['bytes']==372 and
+            all(profile[k]==old[k] for k in ('catalog','source','cold','post')) and
+            profile['compiler']['sha256']==gen['B3']['sha256'],'historical installed collection')
     ctrl=read('runtime-48532f5-cross-host.json')
     extra=read('runtime-48532f5-controls.json')
     image=read('runtime-48532f5-build.json')
