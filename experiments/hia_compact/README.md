@@ -79,3 +79,16 @@ cmp "$D/additions.json" "$O/additions.json"
 ```
 
 打包后，[Android API 36 的 USB 复验](../hia_a64_linear_usb/README.md)补充了 ARM64 手机实测。短语法包的 19 次调用和线性资源包的 7 次调用均与模拟记录的摘要及长度一致。原始包及其中的说明日期顺序保持不变。
+
+## 九份新增源和跨平台工具
+
+[7d96c9e 的增量检查](platforms.json)检查该提交的全部 7,318 个受控文件中的 563 份 HIA 输入。通过先前的两份清单核对 554 个来源摘要，对 9 份新增汇编分别比较原文、规范 v1、紧凑 v2。x86-64 使用 bounded.bin。ARM64 使用[已修正等宽转换的工具](../hia_a64_word/README.md)。累计 507 份文本汇编，2,044 项比较，136 份显式程序。这是多次实测的合计，原 498 份未在此增量步骤重跑。另 56 份为 JSON。
+
+[增量测试](platforms.py)还对两个目标各运行 788 次，逐次核对输出。包含四个自举工具、ELF 生成、Apple 与 Windows 归档、Android JNI、计划路径和费用复核。对应平台工具在 Linux 下执行，实际系统装载和 ABI 测试另计。Q 固定为 QEMU 10.2.1，DIRECT 是 composite 构建目录。仓库须保留 7d96c9e 提交。先按等宽修正说明生成 XA 和 word.hepta。
+
+```sh
+"$XA" < "$OUT/word.hepta" > "$OUT/word"
+chmod 500 "$OUT/word"
+"$P" -IB "$D/platforms.py" "$T/bounded.bin" "$OUT/word" "$Q" "$DIRECT" > "$OUT/platforms.json"
+cmp "$D/platforms.json" "$OUT/platforms.json"
+```
