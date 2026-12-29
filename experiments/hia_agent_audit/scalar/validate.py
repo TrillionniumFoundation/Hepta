@@ -66,3 +66,18 @@ check(v1['machine_plan']['value_registers']==v2['machine_plan']['value_registers
       'controlled register mapping')
 check(common==check_trial('explicit-measurement.json',v1,v2), 'immediate controls')
 print('4 comparisons, 768 timing samples. Exact controls, Core, image and summary checks passed.')
+
+from fractions import Fraction
+from runpy import run_path
+economics = run_path(str(here/'payback.py'))
+threshold = economics['threshold']
+check(threshold(0,Fraction(1,2))==1 and threshold(7,Fraction(1,2))==15 and
+      threshold(1,Fraction(3,4))==2 and threshold(0,0) is None and threshold(5,-1) is None,
+      'strict threshold')
+for surcharge,name in ((Fraction(0),'payback.json'),(Fraction(1,2),'payback-plus-half.json')):
+    d=economics['project'](10**9,surcharge)
+    check(d==read(name),'timing budget '+name)
+    for trial in d['trials'].values():
+        check(all(trial['comparisons'][route]['all_observed_pairs_calls'] is None
+                  for route in ('rust','cpp')),'cross-language scope')
+print('Paid-time sensitivity and positive-surplus boundary checks passed.')

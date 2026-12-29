@@ -52,3 +52,43 @@ done
 ```
 
 Use Bash for the function above. Run the timing stage only with trusted, locally built libraries. Rebuilding on another platform or with another linker may change the output hashes. Retain new timings separately.
+
+## How many calls pay for a search?
+
+[payback.py](payback.py) pairs the original measurement with the proposed
+one within each round and input distribution. For a one-time wall cost
+C and recurring overhead h, use the measured time difference per call
+minus h as the margin m. For a positive m the smallest integer number of
+calls with strictly positive time savings is floor(C/m) + 1. A nonpositive
+margin gives no finite threshold for that comparison.
+
+For illustration, let the extra work cost **one second** in total. The
+following uses the smallest margin in all 48 observed pairs. This is a
+sensitivity analysis of the recorded sample, without a probabilistic
+guarantee for new calls. It applies to batches using the measured direct
+ABI. Sending a separate MCP request for every byte has a different cost.
+
+| Change | Faster pairs | Calls to recover 1 s | With 0.5 ns additional cost per call |
+|---|---:|---:|---:|
+| Fold two additions in ordinary code | 48 / 48 | 8,641,777,515 | No finite threshold |
+| Fold two additions in leaf code | 35 / 48 | No finite threshold | No finite threshold |
+| Same folded Core, ordinary to leaf | 48 / 48 | 1,272,534,424 | 3,498,541,963 |
+| Register to immediate | 28 / 48 | No finite threshold | No finite threshold |
+
+In the third comparison the median paired gains are 1.080 ns per permuted
+call and 1.066 ns per mostly-zero call. Neither Rust nor C++ has a strictly
+positive margin in favor of the HIA candidate across every pair, for any
+of the four comparisons. These measurements do not establish template
+selection, context search, verification or deployment costs. Real adoption
+must account for them separately, including unsuccessful proposals,
+retained proof checks and recovery costs. A conditional threshold cannot
+satisfy the service's strict net-benefit condition.
+
+```sh
+python3 -IB payback.py --wall-ns 1000000000
+python3 -IB payback.py --wall-ns 1000000000 --extra-ns-per-call 1/2
+```
+
+The retained [base](payback.json) and [additional cost](payback-plus-half.json)
+observations include both distribution-specific medians and all-pair
+thresholds. The input cost is illustrative and can be replaced at the CLI.

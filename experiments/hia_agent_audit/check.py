@@ -166,6 +166,26 @@ def main():
             and table['initializer_image']['bytes']==68165 and not table['default_changed']
             and not table['native_author_part_of_cold_contract'] and
             all(v['sha256']==digest(lex/k) for k,v in table['inputs'].items()),'native keyword table')
+    kit=root/'examples/hia_author_kit'
+    package=read(kit/'evidence.json')
+    ctrl=package['controls']
+    require(package['head']==retry['head'] and package['cold_report_sha256']==retry['private_report_sha256']
+            and package['copied_inputs_full_regeneration'] and package['copied_kit_repack_and_build']
+            and not package['default_release_changed'] and not package['native_authors_part_of_cold_contract']
+            and package['observer']['sha256']==digest(kit/'observe.py') and package['kit_files_except_sums']==33
+            and len(package['direct_B3_comparisons'])==17 and len(package['bootstrap_donors'])==8
+            and len(ctrl['framer_exit_2'])==8 and ctrl['image_mismatch_exit']==19
+            and ctrl['other_roles_exit']==16 and ctrl['all_empty_stdout'], 'author kit regeneration')
+    pins=(kit/'input.sha256').read_text().splitlines()
+    require(len(pins)==25,'kit pins')
+    for row in pins:
+        pin,path=row.split('  ')
+        f=root/'examples'/path
+        if path.startswith('source/'):
+            f=(kit if path=='source/framer.hepta' else root/'examples/hia_bootstrap')/f.name
+        elif path.startswith('kit/'):
+            f=kit/f.name
+        require(pin==digest(f),'kit input '+path)
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -245,6 +265,26 @@ def main():
             ledger['fixture_only'] and not ledger['production_activated'] and
             choice['historical_test_catalog_sha256']!=choice['current_catalog_sha256'] and
             not choice['current_ab_qualification'], 'runtime selection scope')
+    hist=read('runtime-33c3a026-hiaset.json')
+    src,controls=hist['public_make_source'],hist['source_controls']
+    require(hist['catalog']==dict(sha256=choice['historical_test_catalog_sha256'],tools=11)
+            and hist['commit']=='33c3a026adbe7e2c163dce1897e73e898da5aade'
+            and not hist['activated'] and not src['qualified_full_cold']
+            and src['status']=='HIATBOK1' and src['source_files']==1888 and src['products']==51
+            and src['stage_count']==len(src['stages'])==7 and src['nodes']==sum(
+                r['nodes'] for r in src['stages'])==5394 and
+            {k for k,v in controls.items() if v['success']}=={
+                'test_hia_native_collection_readback','test_hia_worker_release_subject'},
+            'historical release source only')
+    old=read('runtime-33c3a026-cold.json')
+    gen=old['generation']
+    require(old['hepta']==hist['commit'] and old['tree']==hist['tree'] and old['catalog']==hist['catalog']
+            and old['source']==src['receipt'] and old['public_manifest']==src['source_manifest']
+            and old['status']=='NATIVE_COLD_SELFHOST_REPLAY_PASS' and not old['trace_qualified']
+            and len(old['checks'])==14 and all(old['checks'].values()) and old['families']==19
+            and old['phase_count']==old['phase_pairs']==60 and old['nodes']==479890 and old['post_tools']==9
+            and gen['B1']==gen['B2']==gen['B3'] and gen['M1']!=gen['M2']==gen['M3']!=gen['B3'],
+            'historical cold selfhost')
     ctrl=read('runtime-48532f5-cross-host.json')
     extra=read('runtime-48532f5-controls.json')
     image=read('runtime-48532f5-build.json')
@@ -267,6 +307,29 @@ def main():
             all(r['terminal']==('succeeded' if k=='inflight' else k) and r['status']=='PASSED'
                 and len(r['checks'])==6 and all(r['checks'].values()) for k,r in extra['summaries'].items()),
             'cross-host controls')
+    suite=read('runtime-7c1ec65-verified.json')
+    data=read('runtime-48532f5-scalar-leaf.json')
+    leaf=data['summaries']['scalar-leaf']
+    require(suite['runtime']=='7c1ec65e09a8a77b6af1792561be7046f13dbbc1' and
+            suite['clean_before_after'] and len(suite['tests'])==22 and
+            suite['passed']==sum(suite['tests'].values())==548 and
+            suite['hepta']==data['hepta']==first and data['runtime']==rt['runtime'] and
+            data['build_sha256']==ctrl['build_sha256'] and data['image_sha256']==image['image_sha256']
+            and suite['source_pair']['catalog_sha256']==leaf['pins']['catalog_sha256']
+            and leaf['cross_host_identity_verified'] and leaf['status']=='PASSED'
+            and leaf['workers']==leaf['replays']==sum(leaf['counts'].values())==49
+            and len(leaf['counts'])==12 and leaf['controller_sessions']==2 and
+            leaf['responses']==dict(completed=48,rejected=1) and leaf['stale']==start['stale']
+            and leaf['slot']==start['slot'] and leaf['outcome']=='unchanged' and
+            not leaf['costs']['net_optimization_benefit_proved'] and
+            [leaf['baseline_sha256'],leaf['candidate_sha256']]==refusal['rows'][0]['artifacts'],
+            'paired controller leaf scene')
+    require(set(leaf['trials'])=={'baseline','candidate'} and all(
+            t['abi_probe_calls']==1024 and t['completed_cases']==256 and
+            t['recorded_execution_queries']==5 and t['validation']=='smt_validated'
+            and t['exact_live_executable_bytes_observed'] and t['full_rax_observed']
+            and leaf['measurements'][name+'_value']=='13168' for name,t in leaf['trials'].items()),
+            'cross-host leaf measurements')
     registry=read('runtime-48532f5-coverage.json')
     require(registry['current_declaration_count']==138 and registry['current_registered_route_count']==39
             and registry['current_unregistered_route_count']==99 and not registry['source_registration_complete']
