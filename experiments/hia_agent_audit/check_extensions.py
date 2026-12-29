@@ -768,7 +768,70 @@ def linear_and_batch():
           'local MCP batch trial')
 
 
+def current_pairs():
+    a=HERE.parent/'hia_a64_status'
+    d=HERE.parent/'hia_a64_driver'
+    p=HERE.parent/'hia_a64_pairs'
+    inv=read(HERE/'inventory-63cf769.json')
+    r=read(a/'refresh.json')
+    fresh=read(a/'added.json')
+    check(inv['head']==r['head']==fresh['head']=='63cf769729d14262cad73e6708f259de3ca898fc'
+          and inv['tracked_paths']==r['paths']==7034 and inv['tracked_bytes']==223025480 and
+          inv['author_pins']==220 and inv['support_pins']==2197 and
+          not inv['support_mismatches'] and not inv['author_mismatches'] and
+          r['hia']==inv['hia_paths']==545 and r['text']==489 and r['raw_both']==471 and
+          r['arm_types']==dict(executable=466,object=23) and r['x86_types']==dict(executable=118,flat=347,object=32)
+          and r['driver']==digest(a/'refresh.py') and r['unchanged_after_header_normalization']==480
+          and r['prior_fingerprint']==read(d/'corpus.json')['records'] and not r['output_execution'],
+          'pinned source refresh')
+    check(fresh['input_manifest']==digest(a/'refresh.json') and fresh['checker']==digest(a/'added.py')
+          and fresh['programs']==len(fresh['results'])==9 and fresh['pairs']==14
+          and not (fresh['physical'] or fresh['full_semantic_equivalence']) and
+          set(fresh['results'])=={x['path'] for x in r['changes']} and
+          sum(i['label']=='rebuild AArch64 tool' for rows in fresh['results'].values() for i in rows)==5,
+          'new programs')
+    prior=read(d/'execution.json')
+    x=read(d/'positive.json')
+    y=read(p/'observation.json')
+    check(x['images']==y['images_sha256']==digest(d/'explicit.json') and x['checker']==digest(d/'positive.py')
+          and x['programs']==len(x['cases'])==37 and x['pairs']==sum(map(len,x['cases'].values()))==52
+          and all(t['output_bytes']>0 for rows in x['cases'].values() for t in rows)
+          and sum(t['reference'] for rows in x['cases'].values() for t in rows)==29
+          and not (x['all_outputs_independently_validated'] or x['products_executed'])
+          and set(x['remaining'])==set(prior['remaining'])-set(x['cases']) and len(x['remaining'])==24,
+          'extra applications')
+    check(y['status']=='PASS' and y['checker']==digest(p/'replay.py') and
+          y['paired_cases']==len(y['trials'])==421 and y['statuses']=={'0':365,'2':54,'3':2} and
+          len(y['successful_programs'])==22 and not y['corrected_differences'] and not y['device_execution'] and
+          set(y['successful_programs'])=={t['path'] for t in y['trials'] if t['x86']==0 and t['output'][0]}-set(y['support'])
+          and all(t['x86']==t['status_arm'] for t in y['trials']) and
+          set(x['remaining'])-set(y['successful_programs'])==
+          {'experiments/hia_wide_direct/'+s+'.hepta' for s in ('bounded','wide')},'paired applications')
+
+
+def workspace_and_continuation():
+    w=HERE.parent/'hia_a64_owner_proof'
+    z=read(w/'observation.json')
+    check(z['checker_sha256']==digest(w/'prove.py') and z['status']=='PASS' and z['conditional'] and
+          z['proof_count']==105 and z['covered_words']==319 and len(z['images'])==6 and
+          sum(len(i['windows']) for i in z['images'])==16 and len(z['mutations'])==3 and
+          all(x['result']=='sat' and not x['executed'] for x in z['mutations']) and
+          not (z['complete_compiler_proof'] or z['execution']),'workspace window proofs')
+    d=ROOT/'examples/hia_selfhost_capacity/continuation'
+    v=read(d/'evidence.json')
+    pf=read(d/'proof.json')
+    src=v['source']
+    check(v['driver_sha256']==digest(d/'replay.py') and v['first_exchange_only'] and not v['default_changed']
+          and v['image_bytes']==856683 and src['lines']==15813 and src['functions']==179 and src['ops']==10724
+          and len(v['rows'])==10 and len(v['controls']['refused'])==9 and src['disagreement_refused']==2 and
+          pf['source_sha256']==src['source_sha256'] and pf['core_sha256']==src['core_sha256'] and
+          pf['driver_sha256']==digest(d/'verify_frames.py') and
+          Counter(q['status'] for q in pf['queries'])=={'unsat':6,'sat':6},'composite first continuation')
+
+
 if __name__=='__main__':
+    current_pairs()
+    workspace_and_continuation()
     linear_and_batch()
     cross_bootstrap()
     paired_emission()

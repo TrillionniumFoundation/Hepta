@@ -1,0 +1,102 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn share(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  length:usize = const() {"value":687023}
+  known:bool = compare.eq(n,length)
+  branch known copy(s,o,n) reject()
+block copy(data:readbuf,out:mutbuf,count:usize)
+  _ = buffer.copy(out,data,count)
+  first:usize = const() {"value":170285}
+  after:usize = const() {"value":687020}
+  jump visit(data,out,first,after)
+block visit(s1:readbuf,o1:mutbuf,i1:usize,n1:usize)
+  end:bool = compare.eq(i1,n1)
+  branch end compare(o1) read(s1,o1,i1,n1)
+block read(s2:readbuf,o2:mutbuf,i2:usize,n2:usize)
+  byte:u8 = buffer.load(s2,i2)
+  t:u8 = const() {"value":116}
+  type:bool = compare.eq(byte,t)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(i2,step)
+  branch type check(s2,o2,i2,n2,next) visit(s2,o2,next,n2)
+block check(s3:readbuf,o3:mutbuf,i3:usize,n3:usize,next3:usize)
+  width:usize = const() {"value":8}
+  pos:usize = int.sub.checked(i3,width)
+  marker:u64 = buffer.load.u64.le(s3,pos)
+  shift:u64 = const() {"value":32}
+  tag:u64 = int.shr.checked(marker,shift)
+  defword:u64 = const() {"value":544105994}
+  callword:u64 = const() {"value":2466321603649696867}
+  defined:bool = compare.eq(tag,defword)
+  called:bool = compare.eq(marker,callword)
+  rename:bool = bool.or(defined,called)
+  branch rename label(s3,o3,i3,n3,next3,defined) visit(s3,o3,next3,n3)
+block label(s4:readbuf,o4:mutbuf,i4:usize,n4:usize,next4:usize,decl:bool)
+  step4:usize = const() {"value":1}
+  third:usize = int.add.checked(next4,step4)
+  fourth:usize = int.add.checked(third,step4)
+  a:u8 = buffer.load(s4,next4)
+  b:u8 = buffer.load(s4,third)
+  c:u8 = buffer.load(s4,fourth)
+  open:u8 = const() {"value":40}
+  quote:u8 = const() {"value":34}
+  expect:u8 = select(decl,open,quote)
+  term:bool = compare.eq(c,expect)
+  zero:u8 = const() {"value":48}
+  four:u8 = const() {"value":52}
+  two:u8 = const() {"value":50}
+  eight:u8 = const() {"value":56}
+  nine:u8 = const() {"value":57}
+  lo:bool = compare.ge(b,zero)
+  hi:bool = compare.le(b,nine)
+  digit:bool = bool.and(lo,hi)
+  is8:bool = compare.eq(a,eight)
+  is9:bool = compare.eq(a,nine)
+  high:bool = compare.ge(b,four)
+  low:bool = compare.le(b,two)
+  group1:bool = bool.and(is8,high)
+  group2:bool = bool.and(is9,low)
+  range:bool = bool.or(group1,group2)
+  exact:bool = bool.and(term,digit)
+  patch:bool = bool.and(range,exact)
+  branch patch change(s4,o4,i4,n4,next4,third,a,b) visit(s4,o4,next4,n4)
+block change(s5:readbuf,o5:mutbuf,i5:usize,n5:usize,next5:usize,last5:usize,x:u8,y:u8)
+  f:u8 = const() {"value":102}
+  ascii0:u8 = const() {"value":48}
+  zero5:bool = compare.eq(y,ascii0)
+  seven:u8 = const() {"value":7}
+  eight5:u8 = const() {"value":8}
+  offset:u8 = select(zero5,eight5,seven)
+  left:u8 = int.sub.checked(x,offset)
+  one:u8 = const() {"value":1}
+  decrement:u8 = int.sub.checked(y,one)
+  ascii9:u8 = const() {"value":57}
+  right:u8 = select(zero5,ascii9,decrement)
+  _ = buffer.store(o5,i5,f)
+  _ = buffer.store(o5,next5,left)
+  _ = buffer.store(o5,last5,right)
+  jump visit(s5,o5,next5,n5)
+block compare(text:mutbuf)
+  original:usize = const() {"value":134078}
+  duplicate:usize = const() {"value":650816}
+  stop:usize = const() {"value":687023}
+  jump verify(text,original,duplicate,stop)
+block verify(data6:mutbuf,left6:usize,right6:usize,stop6:usize)
+  complete:bool = compare.eq(right6,stop6)
+  branch complete done() pair(data6,left6,right6,stop6)
+block pair(data7:mutbuf,left7:usize,right7:usize,stop7:usize)
+  u:u8 = buffer.load(data7,left7)
+  v:u8 = buffer.load(data7,right7)
+  same:bool = compare.eq(u,v)
+  step7:usize = const() {"value":1}
+  left8:usize = int.add.checked(left7,step7)
+  right8:usize = int.add.checked(right7,step7)
+  branch same verify(data7,left8,right8,stop7) reject()
+block done()
+  bytes:u32 = const() {"value":650816}
+  ret(bytes)
+block reject()
+  bad:u32 = const() {"value":4294967295}
+  ret(bad)
+end

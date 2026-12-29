@@ -1,0 +1,79 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn author(s:readbuf,d:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,d:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  packet:usize = const() {"value":144877}
+  constructor:usize = const() {"value":114662}
+  renderer:usize = const() {"value":20920}
+  types:usize = const() {"value":381325}
+  one:bool = compare.eq(n,packet)
+  two:bool = compare.eq(n,constructor)
+  three:bool = compare.eq(n,renderer)
+  four:bool = compare.eq(n,types)
+  a:bool = bool.or(one,two)
+  b:bool = bool.or(three,four)
+  ok:bool = bool.or(a,b)
+  branch ok plan(s,d,n,one,two,three) reject()
+block plan(src:readbuf,out:mutbuf,length:usize,plain:bool,owner:bool,render:bool)
+  l1:usize = const() {"value":46}
+  l2:usize = const() {"value":60}
+  l3:usize = const() {"value":61}
+  l4:usize = const() {"value":48}
+  b1:usize = select(render,l3,l4)
+  b2:usize = select(owner,l2,b1)
+  first:usize = select(plain,l1,b2)
+  m1:u64 = const() {"value":748553530844869747}
+  m2:u64 = const() {"value":752775612848889714}
+  m3:u64 = const() {"value":752775569747571295}
+  m4:u64 = const() {"value":753057096449417061}
+  b3:u64 = select(render,m3,m4)
+  b4:u64 = select(owner,m2,b3)
+  magic:u64 = select(plain,m1,b4)
+  c:u8 = const() {"value":99}
+  r:u8 = const() {"value":114}
+  t:u8 = const() {"value":116}
+  b5:u8 = select(render,r,t)
+  letter:u8 = select(owner,c,b5)
+  eight:usize = const() {"value":8}
+  before:usize = int.sub.checked(first,eight)
+  token:u64 = buffer.load.u64.le(src,before)
+  same:bool = compare.eq(token,magic)
+  branch same body(src,out,length,plain,first,letter) reject()
+block body(text:readbuf,target:mutbuf,extent:usize,original:bool,offset:usize,name:u8)
+  z:usize = const() {"value":0}
+  count:usize = int.sub.checked(extent,offset)
+  _ = buffer.copy_range(target,text,z,offset,count)
+  branch original done(count) visit(text,target,extent,offset,offset,name,count)
+block visit(s1:readbuf,d1:mutbuf,n1:usize,i1:usize,first1:usize,c1:u8,size1:usize)
+  finished:bool = compare.eq(i1,n1)
+  branch finished done(size1) scan(s1,d1,n1,i1,first1,c1,size1)
+block scan(s2:readbuf,d2:mutbuf,n2:usize,i2:usize,first2:usize,c2:u8,size2:usize)
+  old:u8 = buffer.load(s2,i2)
+  f:u8 = const() {"value":102}
+  prefix:bool = compare.eq(old,f)
+  step:usize = const() {"value":1}
+  next:usize = int.add.checked(i2,step)
+  branch prefix check(s2,d2,n2,i2,first2,c2,size2,next) visit(s2,d2,n2,next,first2,c2,size2)
+block check(s3:readbuf,d3:mutbuf,n3:usize,i3:usize,first3:usize,c3:u8,size3:usize,next3:usize)
+  width:usize = const() {"value":8}
+  pos:usize = int.sub.checked(i3,width)
+  marker:u64 = buffer.load.u64.le(s3,pos)
+  shift:u64 = const() {"value":32}
+  tag:u64 = int.shr.checked(marker,shift)
+  defword:u64 = const() {"value":544105994}
+  callword:u64 = const() {"value":2466321603649696867}
+  defined:bool = compare.eq(tag,defword)
+  called:bool = compare.eq(marker,callword)
+  rename:bool = bool.or(defined,called)
+  index:usize = int.sub.checked(i3,first3)
+  branch rename patch(s3,d3,n3,next3,first3,c3,size3,index) visit(s3,d3,n3,next3,first3,c3,size3)
+block patch(s4:readbuf,d4:mutbuf,n4:usize,i4:usize,first4:usize,c4:u8,size4:usize,at4:usize)
+  _ = buffer.store(d4,at4,c4)
+  jump visit(s4,d4,n4,i4,first4,c4,size4)
+block done(bytes:usize)
+  result:u32 = int.cast(bytes) {"mode":"checked"}
+  ret(result)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

@@ -41,3 +41,14 @@ cmp "$D/explicit.json" "$O/images.json"
 "$P" -IB "$D/execute.py" "$Q" "$O/images" "$O/eight" > "$O/paired.json"
 cmp "$D/execution.json" "$O/paired.json"
 ```
+
+## 补充正向输入
+
+[52 对成功调用](positive.json)覆盖上述 61 份中的 37 份。测试包括函数与 ABI 处理、清单、格式转换、对象、启动映像和所有者状态。29 对在调用时还传入预期字节直接比较。另有若干输出在后续步骤核对摘要或一致性。生成的材料只作为数据处理，清单中的控制用标识不代表实际发布许可。部分样本只验证双方有相同的非空成功结果。另有[不重复的 22 份](../hia_a64_pairs/README.md)已配对成功。
+
+沿用上面的变量与映像目录。
+
+```sh
+"$P" -IB "$D/positive.py" "$Q" "$O/images" "$X" > "$O/positive.json"
+cmp "$D/positive.json" "$O/positive.json"
+```

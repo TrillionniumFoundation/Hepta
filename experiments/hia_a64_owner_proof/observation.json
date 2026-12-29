@@ -1,0 +1,383 @@
+{
+  "assumptions": [
+    "valid 32 KiB stack frame disjoint from ELF mappings",
+    "operands in specified SP slots at each cut",
+    "stage and exact buffers at recorded addresses, lengths bounded by one MiB",
+    "sequential ordinary memory and no concurrent writes",
+    "Linux AArch64 exit_group terminates with status 86",
+    "modeled instruction subset and Z3 are trusted"
+  ],
+  "checker_sha256": "46918fc5f399d7c2e443d03364d5f4d2dc209a19ce2a8ba84a1d232506b4709b",
+  "complete_compiler_proof": false,
+  "conditional": true,
+  "copy_slots": {
+    "count": 1312,
+    "dest_len": 1368,
+    "destination": 1360,
+    "source": 1344,
+    "source_len": 1352
+  },
+  "covered_words": 319,
+  "execution": false,
+  "images": [
+    {
+      "name": "large",
+      "rx_file_end": 591308,
+      "sha256": "63cbf98cc051f2dae8645151a0d95edff9b307001cb0cdecba2d3e35efede3a1",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        }
+      ]
+    },
+    {
+      "name": "fused",
+      "rx_file_end": 713032,
+      "sha256": "fa83b9167b124f50e9e6254e751327a58ee64e01e48fe44bcd50d4f3a7a7c474",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 9184,
+          "file_start": 9108,
+          "kind": "allocation1",
+          "sha256": "02b13b8718fd41dba0118884f2ebcd8305ed55a5c823a0b57ef2efcaa1287b1e",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 9532,
+          "file_start": 9444,
+          "kind": "copy",
+          "sha256": "5cdfeab3505bfbe8e077d7581071b73229cc287b691d4325e57ee8f079e35e53",
+          "unsat": [
+            "both_exact_bounds",
+            "destination_trap",
+            "source_trap",
+            "empty_skips_loop",
+            "loop_initial_state",
+            "initial_memory",
+            "valid_read_write_extent",
+            "inductive_frame_and_value",
+            "pointer_step_and_decreasing_variant",
+            "exit_has_exact_length"
+          ],
+          "words": 22
+        }
+      ]
+    },
+    {
+      "name": "wide",
+      "rx_file_end": 724636,
+      "sha256": "688f484ef1e3de1102d7bcbe363e0b3b6f7148491b74a5f6a5c0d57925609807",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10136,
+          "file_start": 10060,
+          "kind": "allocation1",
+          "sha256": "02b13b8718fd41dba0118884f2ebcd8305ed55a5c823a0b57ef2efcaa1287b1e",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10484,
+          "file_start": 10396,
+          "kind": "copy",
+          "sha256": "5cdfeab3505bfbe8e077d7581071b73229cc287b691d4325e57ee8f079e35e53",
+          "unsat": [
+            "both_exact_bounds",
+            "destination_trap",
+            "source_trap",
+            "empty_skips_loop",
+            "loop_initial_state",
+            "initial_memory",
+            "valid_read_write_extent",
+            "inductive_frame_and_value",
+            "pointer_step_and_decreasing_variant",
+            "exit_has_exact_length"
+          ],
+          "words": 22
+        }
+      ]
+    },
+    {
+      "name": "legacy",
+      "rx_file_end": 737984,
+      "sha256": "b322639cdc4d6436bc1508e9057acf75dd5f21ce604c8e13f406030f68e9a82d",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10136,
+          "file_start": 10060,
+          "kind": "allocation1",
+          "sha256": "02b13b8718fd41dba0118884f2ebcd8305ed55a5c823a0b57ef2efcaa1287b1e",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10484,
+          "file_start": 10396,
+          "kind": "copy",
+          "sha256": "5cdfeab3505bfbe8e077d7581071b73229cc287b691d4325e57ee8f079e35e53",
+          "unsat": [
+            "both_exact_bounds",
+            "destination_trap",
+            "source_trap",
+            "empty_skips_loop",
+            "loop_initial_state",
+            "initial_memory",
+            "valid_read_write_extent",
+            "inductive_frame_and_value",
+            "pointer_step_and_decreasing_variant",
+            "exit_has_exact_length"
+          ],
+          "words": 22
+        }
+      ]
+    },
+    {
+      "name": "tuples",
+      "rx_file_end": 739788,
+      "sha256": "70c2c39eebff38e8b6d818bc4de11664fff95b67a5ec6b42c26943406fd60775",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10136,
+          "file_start": 10060,
+          "kind": "allocation1",
+          "sha256": "02b13b8718fd41dba0118884f2ebcd8305ed55a5c823a0b57ef2efcaa1287b1e",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10484,
+          "file_start": 10396,
+          "kind": "copy",
+          "sha256": "5cdfeab3505bfbe8e077d7581071b73229cc287b691d4325e57ee8f079e35e53",
+          "unsat": [
+            "both_exact_bounds",
+            "destination_trap",
+            "source_trap",
+            "empty_skips_loop",
+            "loop_initial_state",
+            "initial_memory",
+            "valid_read_write_extent",
+            "inductive_frame_and_value",
+            "pointer_step_and_decreasing_variant",
+            "exit_has_exact_length"
+          ],
+          "words": 22
+        }
+      ]
+    },
+    {
+      "name": "borrowed",
+      "rx_file_end": 750364,
+      "sha256": "1a4320c6ef930e8f4077ec47e94a904fc8cfb21eb2350f207aed1e22f16788ba",
+      "windows": [
+        {
+          "file_end": 8324,
+          "file_start": 8248,
+          "kind": "allocation0",
+          "sha256": "cc9d52510f505471daca731a76732b190abee2d37c24adb3ac844468629666dd",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10136,
+          "file_start": 10060,
+          "kind": "allocation1",
+          "sha256": "02b13b8718fd41dba0118884f2ebcd8305ed55a5c823a0b57ef2efcaa1287b1e",
+          "unsat": [
+            "nonzero_marker_traps_before_writes",
+            "zero_marker_enters",
+            "success_and_mark",
+            "failure_and_no_mark",
+            "zero_size_success_without_bytes"
+          ],
+          "words": 19
+        },
+        {
+          "file_end": 10484,
+          "file_start": 10396,
+          "kind": "copy",
+          "sha256": "5cdfeab3505bfbe8e077d7581071b73229cc287b691d4325e57ee8f079e35e53",
+          "unsat": [
+            "both_exact_bounds",
+            "destination_trap",
+            "source_trap",
+            "empty_skips_loop",
+            "loop_initial_state",
+            "initial_memory",
+            "valid_read_write_extent",
+            "inductive_frame_and_value",
+            "pointer_step_and_decreasing_variant",
+            "exit_has_exact_length"
+          ],
+          "words": 22
+        }
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "executed": false,
+      "name": "allocation equality refused",
+      "result": "sat",
+      "witness": {
+        "marker": 0,
+        "size": 3145728
+      }
+    },
+    {
+      "executed": false,
+      "name": "allocation equality refused",
+      "result": "sat",
+      "witness": {
+        "marker": 0,
+        "size": 1048576
+      }
+    },
+    {
+      "executed": false,
+      "name": "destination equality refused",
+      "result": "sat",
+      "witness": {
+        "count": 1,
+        "dst_len": 1,
+        "src_len": 1
+      }
+    }
+  ],
+  "proof_count": 105,
+  "rw_extent": [
+    5242880,
+    15728640
+  ],
+  "schema": "hia.experimental.a64-owner-proof.v1",
+  "sites": [
+    {
+      "buffer": [
+        11534336,
+        14680064
+      ],
+      "length_sp": 1072,
+      "marker": 10813440,
+      "result_sp": [
+        1088,
+        1120
+      ]
+    },
+    {
+      "buffer": [
+        14680064,
+        15728640
+      ],
+      "length_sp": 1200,
+      "marker": 10878976,
+      "result_sp": [
+        1216,
+        1248
+      ]
+    }
+  ],
+  "stage": [
+    8519680,
+    9568256
+  ],
+  "status": "PASS",
+  "z3": "4.15.4"
+}

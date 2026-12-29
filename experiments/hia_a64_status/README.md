@@ -41,3 +41,19 @@ cmp "$D/proof.json" "$O/proof.json"
 "$P" -IB "$D/confirm.py" "$Q" "$A" "$O/images" "$O/eight" > "$O/confirm.json"
 cmp "$D/confirm.json" "$O/confirm.json"
 ```
+
+## 按新快照检查发射与自编译
+
+[固定提交 63cf769](../hia_agent_audit/inventory-63cf769.json)包含 545 份 HIA。56 份 JSON 独立统计。[另外 489 份](refresh.json)全部检查了两端的输出。471 份两端都直接接收。ARM64 需 14 次显式私有模式，x86-64 需 10 次借用入口、5 次导出选择与 3 次 HBR1 入口选择。同一份源码可有多个输出。x86-64 合计 118 个可执行文件、347 个裸映像及 32 个对象。ARM64 有 466 个可执行文件和 23 个对象。仅将 ARM64 的已知启动段还原到上一版，原 480 份的两端产物记录完整摘要与上轮一致。
+
+[新增程序运行结果](added.json)覆盖 9 份源码的 14 对请求。五个后端各自编译 toggle 和自己，两个宿主产生的完整结果都和参考一致。四份历史版本按当时的启动段比较，status 原样自编译。另四份分别检查两个移除头行的变换、版本分支构造和十个预算请求的批量选择。测试环境是 Linux x86-64 和 QEMU AArch64。账本锁定的固定输入之外，裸工具依赖外部语义检查。
+
+在上述命令之后执行。X、S 分别为[借用版和宽版选择器](../hia_a64_driver/README.md)，R 是构建时的 borrowed.render.hepta。要求本地 Git 对象库中存在上述固定提交及 eb126aa。仅在可信源码和已比对的工具上执行。
+
+```sh
+D=experiments/hia_a64_status
+"$P" -IB "$D/refresh.py" "$Q" "$O/status/stage3" "$O/driver/stage3" "$X" "$S" "$O/new" > "$O/refresh.json"
+cmp "$D/refresh.json" "$O/refresh.json"
+"$P" -IB "$D/added.py" "$Q" "$O/new" "$O/driver/stage3" "$R" > "$O/added.json"
+cmp "$D/added.json" "$O/added.json"
+```
