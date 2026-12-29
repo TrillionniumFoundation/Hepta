@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v8 offsets
+fn adjust(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  mask:u8 = const 255
+  flipped:u8 = bit.xor(x,mask)
+  one:u8 = const 1
+  tmp:u8 = int.add.wrap(flipped,one)
+  two:u8 = const 2
+  y:u8 = int.add.wrap(tmp,two)
+  ret(y)
+end
