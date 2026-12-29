@@ -1,0 +1,24 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn body(s:readbuf,dst:mutbuf,stage:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,dst:mutbuf,stage:mutbuf)
+  n:usize = buffer.len(s)
+  expected:usize = const() {"value":141487}
+  exact:bool = compare.eq(n,expected)
+  branch exact check(s,dst,n) reject()
+block check(text:readbuf,target:mutbuf,length:usize)
+  before:usize = const() {"value":37}
+  tail:u64 = buffer.load.u64.le(text,before)
+  suffix:u64 = const() {"value":751660729314012257}
+  match:bool = compare.eq(tail,suffix)
+  branch match strip(text,target,length) reject()
+block strip(raw:readbuf,output:mutbuf,total:usize)
+  header:usize = const() {"value":45}
+  zero:usize = const() {"value":0}
+  bytes:usize = int.sub.checked(total,header)
+  _ = buffer.copy_range(output,raw,zero,header,bytes)
+  size:u32 = int.cast(bytes) {"mode":"checked"}
+  ret(size)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

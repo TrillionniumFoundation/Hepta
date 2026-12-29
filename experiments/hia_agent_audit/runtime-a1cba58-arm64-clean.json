@@ -1,0 +1,336 @@
+{
+  "backend_comparison": "Both targets have different backend pins at new locations. For all six owner records, only manifest and image paths differed. Independently reviewed the full discovered backend manifests. After accounting for the private directory names and the bound backend hashes, all remaining fields agreed. Only exact per-installation identities were accepted in each run.",
+  "backend_pins_distinct": true,
+  "binding": {
+    "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+    "nested_report_sha256": "ea1df33de998085c80753143a393da3771af78a60d2cdbaa978d872bbb291826",
+    "profile": "selfhost-core-linux-x86_64-v95-core-json-v9-word-memory64-owned-buffer-exec",
+    "source_manifest_sha256": "bf4655820fb92762bd8c63d06fa0e4b15d47442e45cf9e37e89d8d8f0eb30e74",
+    "support_contract_sha256": "a835aa4d580441055fb5804079a331aa8eba1f45765388c48278b1bba6681129"
+  },
+  "cold_sha256": "e0c7a0eef6ed647eb3040755ca346e9510c3f40b848586f6fd97315023f8496f",
+  "comparison": {
+    "all_11_android_objects_match": true,
+    "all_22_objects_match": true,
+    "all_22_text_hashes_match_android": true,
+    "android_receipt": "dce9f0a6c45e933220c616b4785737637cec10dd4e0f49b45e9c4beb15450df4",
+    "android_source": "c075072bad3ac3f5d8034fe82f4987a2dbe0c660",
+    "canonical_core_and_workload_match": true,
+    "device_reexecuted": false,
+    "earlier_Android_hardware": {
+      "abi": "arm64-v8a",
+      "api": 36,
+      "emulator_detected": false,
+      "usb": true
+    },
+    "earlier_cases": 868,
+    "earlier_mac_and_android_receipt": "c08b1e747dc1cb68c38813d41435db152895ac8ab6ad87791c8ccd708c6b0eec",
+    "earlier_mac_and_android_source": "d458514b6da89bdd1bdbee4576d32af46f5fbaae"
+  },
+  "core_object_and_text_repeated": true,
+  "direct_worker": true,
+  "driver_sha256": "e74381fce3f5f554f42b0769c6699691742e27aace9e16cae81b95807bbc1819",
+  "earlier_segmented_evidence": "a0a6a575ed433aa4391fefa39972de6a4efa94205bb81ca25979bf0e31d27839",
+  "elapsed_seconds": 260.5991752489972,
+  "hepta": {
+    "bytes": 217675643,
+    "commit": "a1cba585fe93d51a3e2c8131bbfc5f362cd1b52b",
+    "files": 6822,
+    "tree": "94f0364731daa5b2f8c44abc585a78e6b085df3f"
+  },
+  "mcp_export": false,
+  "preparation_sha256": "99c31621e722315e47afdec841511cf1b499b5fbcd3c6012ff1b5f78975a1d92",
+  "proofs": {
+    "all_expected_results": true,
+    "checked_objects": 22,
+    "checker": "91e7b1dd2504f3c8de5025e92d33436153b7958818c219eed5b9edbb68fc7fdb",
+    "expected": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "obligations": [
+      "caller_precondition_is_satisfiable",
+      "stack_accesses_within_owned_initialized_frame",
+      "integer_callee_state_and_sp_preserved",
+      "complete_straight_line_returns_to_restored_lr",
+      "full_x0_equals_zero_extended_core_result"
+    ],
+    "queries": 110,
+    "solver": "Z3 4.15.4",
+    "validator": "a3d936e0110b39f7446802089719a700f77ab9930edc89d9e40cab62c5c22c54"
+  },
+  "runtime_source": "48532f57f92e9ea1b30174df2f2efdd168a1ee92",
+  "runtime_ssh": false,
+  "schema": "hepta.audit.local-arm64-worker-objects.v1",
+  "scope": "One fresh uninterrupted local run of the published driver from exact Runtime 48532f5 helpers and Hepta a1cba58. Time includes source checks, preparation of all six owners from the original cold compiler, two concurrent direct Worker target streams, independent receipt and SMT validation and final rechecks. The prior segmented direct test and this run use distinct state. All 22 exact canonical inputs, objects and instruction hashes agree. Each target has 171 Worker requests plus pre/post installation observations. The 868 cases per target are fixture contents. Target code and device calls were not executed in this test. The earlier separately observed USB experiment is the sole phone comparison. This control does not qualify SSH export or a target release.",
+  "selected_release": false,
+  "sources": {
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "source_snapshot_sha256": "a2715f9ceef9b5ab661dc1422d5c890ed73cf51e0922200ef8a476b9a6592595",
+    "worker_sha256": "624e7ee00dfc81f2a6862948dfe051c42ab7b81c1f9d58dacae6439288938ac8"
+  },
+  "summary_sha256": "697bbb00a8761424bb12e6c0f95688a590a15403ed2072607d171a9b6d00a7f1",
+  "support": {
+    "tests/hia_arm64_subject_export.py": "f936e0bc44923791198e1dbb8dc8466dcd4378046986a412c9b96f4064e96029",
+    "tests/hia_complete_pipeline_mcp_integration.py": "ac74351f0db5ebf12e536d3fc9023231c145188acf8a26ddf66a1b60c4866a6c",
+    "tests/hia_native_helper_mcp_integration.py": "b147a9876430608bd6e847c9b456396819dbb2dbf2f844c13468b90432e15216"
+  },
+  "target_executed": false,
+  "targets": [
+    {
+      "calls": 171,
+      "counts": {
+        "hia_artifact": 44,
+        "hia_candidate": 11,
+        "hia_context": 11,
+        "hia_describe": 1,
+        "hia_emit": 11,
+        "hia_read": 82,
+        "hia_verify": 11
+      },
+      "objects": [
+        {
+          "canonical_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+          "cases": 256,
+          "context_to_emission_ms": 6390.963208,
+          "name": "hia_portable_u8_added",
+          "object_sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5",
+          "proof_sha256": "f83eb1e3712deadf015468f54470ef498a313e0718159a7177dce671211f08dc",
+          "text_sha256": "b4c4f7c087d7bbd0531ff4cf6c34dee55eb0e801176b4971eba9ab1fca388c2c"
+        },
+        {
+          "canonical_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+          "cases": 256,
+          "context_to_emission_ms": 6563.550844,
+          "name": "hia_portable_u8_multiplied",
+          "object_sha256": "f73b090a5fe8b164464910c87b166826605c571ae739f12906bc211916b52a35",
+          "proof_sha256": "da720f8b6575b7d60b3be9474c11fe27d604c6b72ead411c8a704ae014bed8d5",
+          "text_sha256": "84b32e1b71814abbd289b5339c3e3e3f7b3f790cb3da03d760ae2e5c74ce2926"
+        },
+        {
+          "canonical_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+          "cases": 256,
+          "context_to_emission_ms": 6130.40127,
+          "name": "hia_portable_u8_subtracted",
+          "object_sha256": "19c07dac71b7838ce53bc46015377e7563d8c72628f93e0c541b91a91ab478e8",
+          "proof_sha256": "6b37ed8b5a5ad18de66cd4afab4836f7d63f1c53cf18e928423206bd7f95ff6f",
+          "text_sha256": "a62a06856ebafa48bb38e3e50a62692333b134ac2762da19f4c937f4d99c3636"
+        },
+        {
+          "canonical_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+          "cases": 15,
+          "context_to_emission_ms": 5569.376203,
+          "name": "hia_portable_u32_added",
+          "object_sha256": "1195afc1b41597b898a59b5b234b4089e461b4e3136d91178477f3a9e6f17af9",
+          "proof_sha256": "b4fc91ca76de40c976bcffe94ca229291c69f633b9885699371e63f99c28d480",
+          "text_sha256": "8a5ae1e7cd1aafe623b450cdc3a9dae382fc1a5135f7b7cd1b60e7c877f2db57"
+        },
+        {
+          "canonical_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+          "cases": 15,
+          "context_to_emission_ms": 6417.170268,
+          "name": "hia_portable_u32_multiplied",
+          "object_sha256": "9af63cd641541c343f337402c4496f1af336d9c0d8bacb204dd1a294e6b7c552",
+          "proof_sha256": "67442738a000bbe833ad13f42d34640c69aacff5e90cee26a9ec92b9907cf04c",
+          "text_sha256": "37fe6d95c2e3bc3de3bf61372654397a1d69f3585af2cb05ea6fa85de7884a49"
+        },
+        {
+          "canonical_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+          "cases": 15,
+          "context_to_emission_ms": 7083.738178,
+          "name": "hia_portable_u32_subtracted",
+          "object_sha256": "fc88500c164dd81c081636a916830c101a8fff3126ffc8f053044c510716210a",
+          "proof_sha256": "00dbf02eaa3cc4b79ea227b07596314458f4b0575d7f114f80e25131b1cf9839",
+          "text_sha256": "cc0cfe9bffa1599e7b7aa882c17cb97950ab87137fae8918af293e3ae434e280"
+        },
+        {
+          "canonical_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+          "cases": 15,
+          "context_to_emission_ms": 6624.034532,
+          "name": "hia_portable_u64_added",
+          "object_sha256": "8974eac2ab5ca869ef397d369894d1c0cec983fa49965082be27f7e3ced6cbef",
+          "proof_sha256": "176ae55533a590ef26e1aeb6bb6931289baed5f57e117732d007b897e7b19d17",
+          "text_sha256": "1bfba3049a6cfab8d5a5c5c0fbb6f2a868b949aab1f98408e2d50e0f66302b6f"
+        },
+        {
+          "canonical_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+          "cases": 15,
+          "context_to_emission_ms": 7887.571033,
+          "name": "hia_portable_u64_multiplied",
+          "object_sha256": "84127bd975df2105d8f418962de83212310e684ec05c0069f74c9f3489df8ef0",
+          "proof_sha256": "bb5444e11dcdc871efe911777a613338b398280901d7a0d5f7f940fc7509b750",
+          "text_sha256": "291f0b98783fd8e9b6f734e8027a4957c6553fd103b260a16cbb11da39c0f835"
+        },
+        {
+          "canonical_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+          "cases": 15,
+          "context_to_emission_ms": 7967.440361,
+          "name": "hia_portable_u64_subtracted",
+          "object_sha256": "4f797dac51f262decb23d80242d8bed9514d5da57b55e27cbdcd56e652bae202",
+          "proof_sha256": "dc3fae887c9036b6e643f0d0bc82f7b1979273cf5f3534746c079903ef17d72c",
+          "text_sha256": "aaa7aecd8ea0d2648400848b7d4932e6f80e839b00f2df63d7008b139c877c95"
+        },
+        {
+          "canonical_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+          "cases": 9,
+          "context_to_emission_ms": 8136.919968,
+          "name": "hia_portable_six_u64",
+          "object_sha256": "0b46eaf01d1bf01ce01760565c27e26231caf48c488dfe788f5ddb994bd570a7",
+          "proof_sha256": "e1d1a5549e633b7b28a9e785fa60f38d50ddac16df12d9763ef52ab2ab27f99d",
+          "text_sha256": "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"
+        },
+        {
+          "canonical_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+          "cases": 1,
+          "context_to_emission_ms": 8399.487359,
+          "name": "hia_portable_constant_u64",
+          "object_sha256": "5fb168c757beed5beaae9517e81be78a61dfa7ea2ba92c7a445bb8565badbb01",
+          "proof_sha256": "a20c8249111f4e1004c6c87f49dd8dc3775d6caaa0abf2700811236791199ce3",
+          "text_sha256": "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"
+        }
+      ],
+      "pins": {
+        "backend_sha256": "79fde012a960efb47504b93f81d44b0dec8c50cfabaee28fb4e48f4f3540ab4e",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "624e7ee00dfc81f2a6862948dfe051c42ab7b81c1f9d58dacae6439288938ac8"
+      },
+      "request_pairs_sha256": "6c74584490a540f7a898fbd21a39f65a1c74750e1b2a876aa60e4e093b33c7e5",
+      "selection": {
+        "format": "MACHO64",
+        "label": "macos",
+        "machine": 16777228,
+        "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+        "target": "arm64-apple-macos13"
+      }
+    },
+    {
+      "calls": 171,
+      "counts": {
+        "hia_artifact": 44,
+        "hia_candidate": 11,
+        "hia_context": 11,
+        "hia_describe": 1,
+        "hia_emit": 11,
+        "hia_read": 82,
+        "hia_verify": 11
+      },
+      "objects": [
+        {
+          "canonical_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+          "cases": 256,
+          "context_to_emission_ms": 6514.063703,
+          "name": "hia_portable_u8_added",
+          "object_sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea",
+          "proof_sha256": "bc620166b5e963613b9a27c1df93a68bb1c24552755a1d98d4fe9bd012304226",
+          "text_sha256": "b4c4f7c087d7bbd0531ff4cf6c34dee55eb0e801176b4971eba9ab1fca388c2c"
+        },
+        {
+          "canonical_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+          "cases": 256,
+          "context_to_emission_ms": 6423.587481,
+          "name": "hia_portable_u8_multiplied",
+          "object_sha256": "8617598b1dbad09f212cedb8c7160be2e53d9a2a891e09e48bb6406887335685",
+          "proof_sha256": "773042b9887f1680feefb328f18d041e1a7f2c41f6ce299d50e80e68b2bb9a8e",
+          "text_sha256": "84b32e1b71814abbd289b5339c3e3e3f7b3f790cb3da03d760ae2e5c74ce2926"
+        },
+        {
+          "canonical_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+          "cases": 256,
+          "context_to_emission_ms": 5912.168967,
+          "name": "hia_portable_u8_subtracted",
+          "object_sha256": "b77e7d77adb480d31504d29c9ba4f23fd09bc2ee24ba6beab36e4f32653e8b04",
+          "proof_sha256": "6fbdfe7e55026f3fefe542352eba7f0ec7ce39d2f93a808847a5b29200a7b307",
+          "text_sha256": "a62a06856ebafa48bb38e3e50a62692333b134ac2762da19f4c937f4d99c3636"
+        },
+        {
+          "canonical_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+          "cases": 15,
+          "context_to_emission_ms": 5108.704873,
+          "name": "hia_portable_u32_added",
+          "object_sha256": "2952ab79a95cc4c72afe5267fc3ed45ecddd1b2dfd89d3dfaf1978c31526ca56",
+          "proof_sha256": "94e4900e1b17c419620c942e2ee9f622674f0b0d4c41591e471b2f18e61874cd",
+          "text_sha256": "8a5ae1e7cd1aafe623b450cdc3a9dae382fc1a5135f7b7cd1b60e7c877f2db57"
+        },
+        {
+          "canonical_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+          "cases": 15,
+          "context_to_emission_ms": 6475.550522,
+          "name": "hia_portable_u32_multiplied",
+          "object_sha256": "88379b793bd84eca7067acab17b90ec8ebacac5a4b876ee4fbbc7a4d0745d598",
+          "proof_sha256": "50ec531da8f2d0ce8884edd068c0f831cfbbc3eb332b207e2d5616d262734234",
+          "text_sha256": "37fe6d95c2e3bc3de3bf61372654397a1d69f3585af2cb05ea6fa85de7884a49"
+        },
+        {
+          "canonical_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+          "cases": 15,
+          "context_to_emission_ms": 6967.149689,
+          "name": "hia_portable_u32_subtracted",
+          "object_sha256": "2452a28f626ccae54936612f8199c3018ef70f043156e54d2312a0794c3b07d3",
+          "proof_sha256": "c85a0c2ffd249f7e953dac838e96b5548c27eab3f0d4c31b151c97a7852b9b76",
+          "text_sha256": "cc0cfe9bffa1599e7b7aa882c17cb97950ab87137fae8918af293e3ae434e280"
+        },
+        {
+          "canonical_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+          "cases": 15,
+          "context_to_emission_ms": 6211.162068,
+          "name": "hia_portable_u64_added",
+          "object_sha256": "cd1652e27281f6fb32ab80870042b5cbb80be09f7fb0e487060580783fd46ca9",
+          "proof_sha256": "ac21e085d502dc584a2738842afb35082ef43b9295bf3420b249c79250daedba",
+          "text_sha256": "1bfba3049a6cfab8d5a5c5c0fbb6f2a868b949aab1f98408e2d50e0f66302b6f"
+        },
+        {
+          "canonical_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+          "cases": 15,
+          "context_to_emission_ms": 7741.784564,
+          "name": "hia_portable_u64_multiplied",
+          "object_sha256": "c70e8c9d409d1c36ca59dc470cb36a150cbe2e629740fee8d9b85fdcb77c4374",
+          "proof_sha256": "dd4b34fc0edcda52435a710dfc901e3e2914a583ab416e0b7d3998d4deabf62b",
+          "text_sha256": "291f0b98783fd8e9b6f734e8027a4957c6553fd103b260a16cbb11da39c0f835"
+        },
+        {
+          "canonical_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+          "cases": 15,
+          "context_to_emission_ms": 7238.065742,
+          "name": "hia_portable_u64_subtracted",
+          "object_sha256": "2f014b8e801b66c81b775d13ffb4954f038c7de82351b9dfb85ca81513c4ea66",
+          "proof_sha256": "ba6b7b0e4d01cf5da8dd8406bafb21041bc850efdfa96131d41aec474f7e9d5e",
+          "text_sha256": "aaa7aecd8ea0d2648400848b7d4932e6f80e839b00f2df63d7008b139c877c95"
+        },
+        {
+          "canonical_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+          "cases": 9,
+          "context_to_emission_ms": 7811.37556,
+          "name": "hia_portable_six_u64",
+          "object_sha256": "95d7429e09e0456d4d574c440eeeb1e4ebe1e94bea7672e02fe69728b2621406",
+          "proof_sha256": "7c3dd030dd874059ed7ce33591d17090a5a0eef043183f383ec165014db8e5fc",
+          "text_sha256": "1318dd7368c174881bf23df82d178693599ad8db77ec5b111b8ae6c3ce3caffc"
+        },
+        {
+          "canonical_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+          "cases": 1,
+          "context_to_emission_ms": 10390.626987,
+          "name": "hia_portable_constant_u64",
+          "object_sha256": "796a3946a0731ffd667a26d5373cf8fcc9d0684c3e36189a1d171de6e7f8581c",
+          "proof_sha256": "17d0a9312728c14d86a4a335cc3e9df6fe43e998da71f34fd9529b45e117fef2",
+          "text_sha256": "cb9a06008dfbd32a4040c4538544219c3ae9291ebd720c322a5cea4afbbaed1c"
+        }
+      ],
+      "pins": {
+        "backend_sha256": "84aa9d0c128a70fcae8f2bd3d885b3502f27a9bd56df3ed04c362cf8f9282239",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "624e7ee00dfc81f2a6862948dfe051c42ab7b81c1f9d58dacae6439288938ac8"
+      },
+      "request_pairs_sha256": "40cb1a2e247f2d1a9733c4b4426cfa4ae354b23ed903f3bafd9a2d4d80cc1f83",
+      "selection": {
+        "format": "ELF64",
+        "label": "android",
+        "machine": 183,
+        "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+        "target": "aarch64-linux-android"
+      }
+    }
+  ]
+}

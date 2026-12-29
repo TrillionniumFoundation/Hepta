@@ -644,7 +644,80 @@ def unit():
           'unified executable, private and public ARM encodings')
 
 
+def paired_emission():
+    d=HERE.parent/'hia_a64_driver'
+    r,b,t,e=[read(d/(k+'.json')) for k in ('corpus','observation','explicit','execution')]
+    check(r['head']==t['head']==e['head'] and r['tracked']==6931 and r['hia']==536 and r['json_separate']==56 and
+          r['assembly']==r['both']==480 and not r['missing'] and r['both_raw']==462 and
+          r['arm']==dict(local=14,raw=466) and r['x86']==dict(HBR1=3,borrowed=10,export=5,raw=462) and
+          r['arm_formats']==dict(executable=457,object=23) and
+          r['x86_formats']==dict(executable=109,flat=347,object=32) and
+          r['explicit_both']==r['explicit']==t['sources']==e['programs']==109 and
+          r['tools']['arm']==b['native']==t['arm'] and r['tools']['x86']==b['compiler']==t['x86'] and
+          r['driver']==digest(d/'replay.py') and b['checker']==digest(d/'qualify.py') and
+          t['builder']==digest(d/'prepare_exec.py') and e['checker']==digest(d/'execute.py') and
+          e['images']==digest(d/'explicit.json') and b['source']==digest(d/'driver.hepta') and
+          b['calls']==87 and b['negative']==12 and b['generations']==4 and
+          b['original_trial']==digest(d.parent/'hia_a64_unit/observation.json') and
+          len(t['rows'])==109 and all(digest(ROOT/o['path'])==o['sha256'] for o in t['rows']) and
+          len((d/'generators.sha256').read_text().splitlines())==40 and
+          e['status_pairs']=={'-4-86':10,'0-0':72,'2-2':373,'3-2':8} and e['pairs']==463 and
+          len(e['remaining'])==61 and e['programs_with_equal_nonempty_success']==48 and
+          e['equal_nonempty_success_pairs']==68 and not r['all_abis_verified'] and not e['physical_device'],
+          'cross host assembly and actual executions')
+    s=d.parent/'hia_a64_status'
+    a,p=[read(s/(k+'.json')) for k in ('confirm','proof')]
+    check(a['checker']==digest(s/'confirm.py') and p['driver']==digest(s/'prove.py') and
+          a['compiler']==p['current'] and a['header']==p['header'] and
+          a['source']==digest(s/'status.hepta') and a['prior_trace']==e['trace'] and
+          a['unchanged_bodies']==109 and a['changes']==8 and a['pairs']==463 and
+          a['status_pairs']=={'-4-86':10,'0-0':72,'2-2':373,'3-3':8} and
+          p['full_u32'] and p['return_zero_extension_assumed'] and not p['syscalls_proved'] and
+          Counter(o['status'] for o in p['queries'])=={'sat':5,'unsat':6},'u32 transfer')
+
+
+def cold_review():
+    d=HERE.parent/'hia_agent_costs'
+    obs,res=[read(d/(k+'.json')) for k in ('cold-review','review-summary')]
+    check(obs['timer']==digest(d/'cold_review.py') and res['cold']==digest(d/'cold-review.json') and
+          res['checker']==digest(d/'price_review.py') and obs['portfolio']==digest(d/'portfolio.json') and
+          res['launches']==18 and res['requests']==66 and not res['adopted'] and
+          not res['marginal_cost_identified'] and not obs['generated_code_executed'] and
+          [res['rows'][k]['repeats_at_medians'] for k in ('focused','all','mixed')]==[23,53,186] and
+          all(v['best_observed_pairing_ns']<0 for v in res['rows'].values() if v['mask']),
+          'split cost projection')
+
+
+def arm_worker_current():
+    first=HERE/'runtime-a1cba58-arm64-local.json'
+    r=read(HERE/'runtime-a1cba58-arm64-clean.json')
+    b=read(HERE/'runtime-a1cba58-ordinary-boundary.json')
+    check(r['earlier_segmented_evidence']==digest(first) and
+          r['hepta']['commit']==b['hepta']==read(HERE/'cold-a1cba58.json')['head'] and
+          r['direct_worker'] and r['backend_pins_distinct'] and r['comparison']['all_22_objects_match'] and
+          r['comparison']['all_11_android_objects_match'] and
+          all(o['calls']==171 and len(o['objects'])==11 for o in r['targets']) and
+          len(r['targets'])==2 and r['proofs']['queries']==110 and r['proofs']['all_expected_results'] and
+          not any(r[k] for k in ('mcp_export','runtime_ssh','selected_release','target_executed')) and
+          len(b['required_absent'])==5 and not b['release_subject_selected'],'direct worker ARM64')
+
+
+def composite():
+    d=ROOT/'examples/hia_selfhost_capacity/composite'
+    r=read(d/'evidence.json')
+    check(r['compiler_sha256']==read(d.parent/'primitive/evidence.json')['compiler_sha256'] and
+          r['driver_sha256']==digest(d/'audit.py') and r['images_list_sha256']==digest(d/'images.list') and
+          len(r['native_calls'])==12 and sum(r['native_calls'].values())==2817 and
+          r['counts']==dict(calls=29,entrypoints=6,files=5,public_replays=5,raw_render_refused=5,
+                             semantics_refused=5,traps=0) and r['python_transport'] and r['python_verifier']
+          and not r['default_changed'],'composite activation boundary')
+
+
 if __name__=='__main__':
+    paired_emission()
+    cold_review()
+    arm_worker_current()
+    composite()
     historical()
     unit()
     primitive()
