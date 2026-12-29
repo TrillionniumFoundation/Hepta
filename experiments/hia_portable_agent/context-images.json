@@ -1,0 +1,37 @@
+{
+  "schema": "hepta.hia.context-request.v1",
+  "target": {
+    "target": "x86_64-unknown-linux-gnu",
+    "abi": "sysv-gnu",
+    "usable_features": [
+      "sse2",
+      "avx2",
+      "avx512f",
+      "avx512bw"
+    ]
+  },
+  "contract": {
+    "layout": "two_byte_spans",
+    "reduction": "sum_u64",
+    "count": 2073600,
+    "bytes_readable": [
+      2073600,
+      2073600
+    ],
+    "immutable": true,
+    "final_only": true
+  },
+  "terms": [
+    {
+      "source": "hia-asm.v2 hepta.hia.program.v8 pixel\nexports(combine)\nfn combine(a:u8,b:u8) -> (u64) effects() entry(start)\nblock start(*)\n  less:bool = compare.lt(a,b)\n  ab:u8 = int.sub.wrap(a,b)\n  ba:u8 = int.sub.wrap(b,a)\n  delta:u8 = select(less,ba,ab)\n  value:u64 = int.cast(delta) {\"mode\":\"wrap\"}\n  ret(value)\nend\n"
+    }
+  ],
+  "workload": {
+    "cpu": "example-x86_64",
+    "calls": 60,
+    "mod64": [
+      3,
+      19
+    ]
+  }
+}

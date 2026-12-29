@@ -1,0 +1,47 @@
+{
+  "schema": "hepta.hia.context-request.v1",
+  "target": {
+    "target": "x86_64-unknown-linux-gnu",
+    "abi": "sysv-gnu",
+    "usable_features": [
+      "sse2",
+      "avx2",
+      "avx512f",
+      "avx512bw"
+    ]
+  },
+  "contract": {
+    "layout": "six_u64le_slots",
+    "reduction": "stream_sum",
+    "count": 32768,
+    "bytes_readable": [
+      1572864
+    ],
+    "immutable": true,
+    "final_only": true
+  },
+  "terms": [
+    {
+      "offset": 0,
+      "sign": "+",
+      "source": "hia-asm.v2 hepta.hia.program.v8 receipts\nexports(combine)\nfn combine(receipts:u64,shipments:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(receipts,shipments)\n  ret(amount)\nend\n"
+    },
+    {
+      "offset": 2,
+      "sign": "+",
+      "source": "hia-asm.v2 hepta.hia.program.v8 restocks\nexports(combine)\nfn combine(restocks:u64,writeoffs:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(restocks,writeoffs)\n  ret(amount)\nend\n"
+    },
+    {
+      "offset": 4,
+      "sign": "+",
+      "source": "hia-asm.v2 hepta.hia.program.v8 inbound\nexports(combine)\nfn combine(inbound:u64,outbound:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(inbound,outbound)\n  ret(amount)\nend\n"
+    }
+  ],
+  "workload": {
+    "cpu": "example-x86_64",
+    "calls": 32768,
+    "mod64": [
+      0
+    ]
+  }
+}
