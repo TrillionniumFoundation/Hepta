@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v8 channel_mix
+exports(combine)
+fn combine(red:u8,green:u8,blue:u8,alpha:u8,shade:u8,bias:u8) -> (u8) effects() entry(start)
+block start(*)
+  sum:u8 = int.add.wrap(red,green)
+  contrast:u8 = int.sub.wrap(sum,blue)
+  blend:u8 = int.add.wrap(contrast,alpha)
+  adjusted:u8 = int.sub.wrap(blend,shade)
+  result:u8 = int.add.wrap(adjusted,bias)
+  ret(result)
+end
