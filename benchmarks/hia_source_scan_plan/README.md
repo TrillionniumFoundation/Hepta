@@ -70,8 +70,11 @@ starts and lengths up to 1 MiB.
 The raw samples, quantiles, command flags and hashes are in `results.json`.
 The two plan files bind the exact Core programs. The 128-byte program is
 retained as `scan128.hepta`. The driver regenerates it from the pinned source.
-Run `python3 -IB audit.py` in this directory to check sample coverage,
-quantiles, digests and order balance. To repeat the experiment with a clean
+The historical `audit.py` binds the retained result to the exact historical
+driver bytes. Run `python3 -IB audit.py` from a clean checkout of
+`59f7aaf19325b1abb0c481e0cf22e9cc4bdcc185` to check those retained samples,
+quantiles, digests and order balance. Its result and driver pins have not been
+changed to accept this later command-line extension. To repeat the experiment with a clean
 input checkout and a CPU allowed by your host, run the following commands.
 
 ```sh
@@ -86,3 +89,44 @@ python3 -IB vectors.py "$work/results" > "$work/vectors.json"
 The experiment uses Python 3.14, Clang++ 20, Rust and the system C linker.
 Disassembly uses GNU objdump. Timing and binary identities can depend on the
 host and toolchain. No release acceptance threshold is changed.
+
+## Explicit current-source qualification
+
+`run_plan.py --commit` accepts one full lowercase commit ID. Omitting it keeps
+the historical `f94386a753e5812a18f73afab68d749010ac271d` profile above; it never
+substitutes HEAD for the frozen default. A different explicit commit must use
+the driver from that checkout's own `benchmarks/hia_source_scan_plan` directory.
+The checkout must be its actual Git root and remain clean, including ignored
+and untracked files, with no assume-unchanged or skip-worktree index flags.
+Ambient Git source overrides and selected HIA helper paths are refused.
+
+The driver checks admission before selecting the CPU or creating output. It
+still verifies every tracked source byte and executable mode against Git before
+building and after measurement. The result records the exact commit, tree,
+checkout identity, driver hashes, actual library hashes and compiler versions.
+The new clean-checkout observation is repeated before writing the final result.
+The full original build, schedule and extra-control function source is unchanged:
+all eight arms, the CPU-native Rust/C++ flags, 112 Williams-balanced rounds,
+128 ABI/value controls, and 98,945 extra buffers per arm remain required.
+
+On an already qualified, frozen current source checkout, with the same required
+tools and an explicitly coordinated CPU window, use a new external output:
+
+```sh
+set -eu
+root=/absolute/path/to/current-clean-Hepta
+head=$(git -C "$root" rev-parse HEAD)
+work=$(mktemp -d)
+export TMPDIR="$work"
+python3 -IB "$root/benchmarks/hia_source_scan_plan/run_plan.py" \
+  --source "$root" --commit "$head" --cpu 30 --out "$work/results"
+python3 -IB "$root/benchmarks/hia_source_scan_plan/vectors.py" \
+  "$work/results" > "$work/vectors.json"
+```
+
+Use `python3 -B -m unittest -v tests.test_hia_source_scan_plan_current` for
+nonexecuting source/protocol controls. They verify real temporary Git
+checkouts, source refusals, the original arm/order coverage, and the preserved
+function-source hashes. They do not qualify native timing. A current result
+does not inherit the historical audit, source IDs or reported speed ratios;
+all fresh measurements and failures must be retained under their own identity.

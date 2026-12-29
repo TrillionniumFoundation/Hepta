@@ -8,7 +8,7 @@ from tools.hia_runtime_manifest import RuntimeManifest, verify
 from tools.qualify_hia_selfhost_cli import inspect_executable
 
 PROGRAM = 'examples/hia_bootstrap/worker_build.hepta'
-COMMAND = 'd42943d83edc6a8f7b1d680b3472c1356ec0beeaf1e1c351f7f6bc518dfdd92a'
+COMMAND = 'dc52a42c8df486d038fad11fdc04d601ba132ab91affb336ab77d56513966ce8'
 # Original matching-source outputs, independently measured before selecting HIA.
 IMAGES = {
     'worker_report': '5bb1aec5392376873df962ce1dcbfa68108e6a530392e04cef7935e787b59143',
@@ -21,8 +21,15 @@ IMAGES = {
     'agent_identity': '1bd36398eb798e05a10e5314750959cfcc7391bc8229b6fe8137b10db6d27860',
     'agent_binary64': '6b0c8dfa8818c8abc709580144c343cf8cb89cdf364c1167d04b9c9650390651',
     'agent_binary64_format': '3525b9b66f060e59b8758a6b8584ff76ed72d64a8ecf6402a8218bae0873b36c',
+    'owned_lease_transition': 'c12688ad8f2401640d91d9847b4478722cf7db60e4be77e2e600379c50778671',
 }
-TAGS = {name: bytes([i]) for i, name in enumerate((*IMAGES, 'bundle'), 129)}
+# Preserve the original ten role tags and report-bundle tag when adding owners.
+TAGS = {
+    'worker_report': b'\x81', 'json_wire': b'\x82', 'execution_budget': b'\x83',
+    'slot_ledger': b'\x84', 'slot_result': b'\x85', 'retirement_state': b'\x86',
+    'agent_data_json': b'\x87', 'agent_identity': b'\x88', 'agent_binary64': b'\x89',
+    'agent_binary64_format': b'\x8a', 'bundle': b'\x8b', 'owned_lease_transition': b'\x8c',
+}
 SOURCES = {name: 'examples/hia_bootstrap/' + name + '.hepta' for name in IMAGES}
 SOURCES['slot_result'] = 'examples/hia_bootstrap/slot_status_result.hepta'
 

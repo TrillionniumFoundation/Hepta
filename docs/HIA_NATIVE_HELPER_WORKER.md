@@ -43,7 +43,7 @@ The exact allowlist and its current count come from `HELPERS` in
 `hepta/hia_native_helpers.py`. Its registered single-image contracts include
 the assembly parser and renderer, **agent-journal-native.v2**, **execution-budget-native.v1**,
 **candidate-budget-native.v1**, **retirement-state-native.v1** and
-**slot-ledger-native.v1** owners.
+**slot-ledger-native.v1** and **owned-lease-transition-native.v1** owners.
 A source test imports each
 actual factory and checks its `.hepta` source against the packaged resources.
 Unknown selectors, duplicate entries, extra fields and old journal schemas
@@ -147,6 +147,11 @@ candidate budget, retirement and worker helper controls. The
 [slot-ledger contract](HIA_SLOT_LEDGER_NATIVE.md) preserves the original SQLite
 connection and the adoption/rollback request transaction. Its lease decisions
 do not replace the separate in-process multiversion runtime or the process owner.
+The [managed lease transition contract](HIA_OWNED_LEASE_TRANSITION_NATIVE.md)
+adds an explicitly selected native policy to the existing managed lease owner.
+It checks the before/after state inside the original SQLite transaction and
+rechecks the selected executable identity before commit. The original durable
+store and process owner continue to perform their established effects.
 The helper CI step requires a complete nonempty run and no failures, errors,
 skips, expected failures or unexpected successes. Explicit development images
 and local B0/B1/B2 builds remain development observations; they cannot override

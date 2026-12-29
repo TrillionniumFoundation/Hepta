@@ -33,6 +33,8 @@ ARTIFACT = {'id': 'qualification-fixture', 'sha256': '0' * 64, 'uri': 'fixture:/
 BINDING = {'fixture': 'owned-slot-lease-regression', 'protocol_revision': 1}
 _selected_manifest = os.environ.get('HEPTA_OWNED_LEASE_TEST_NATIVE_MANIFEST')
 NATIVE_LEDGER_MANIFEST = Path(_selected_manifest).resolve(strict=True) if _selected_manifest else None
+_selected_transition = os.environ.get('HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST')
+NATIVE_TRANSITION_MANIFEST = Path(_selected_transition).resolve(strict=True) if _selected_transition else None
 _CHILDREN = []
 
 def persist(path, value):
@@ -159,6 +161,8 @@ def spawn(mode, state, **kwargs):
     command = [sys.executable, '-B', str(Path(__file__).resolve()), '--child', mode, '--state', str(state)]
     if NATIVE_LEDGER_MANIFEST is not None:
         command.extend(['--native-ledger-manifest', str(NATIVE_LEDGER_MANIFEST)])
+    if NATIVE_TRANSITION_MANIFEST is not None:
+        command.extend(['--native-transition-manifest', str(NATIVE_TRANSITION_MANIFEST)])
     process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}, **kwargs)
     _CHILDREN.append(process)
     return process
@@ -338,6 +342,8 @@ class OwnedSlotLeaseTestBase(unittest.TestCase):
                 del os.environ[name]
         if NATIVE_LEDGER_MANIFEST is not None:
             os.environ['HEPTA_HIA_SLOT_LEDGER_MANIFEST'] = str(NATIVE_LEDGER_MANIFEST)
+        if NATIVE_TRANSITION_MANIFEST is not None:
+            os.environ['HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST'] = str(NATIVE_TRANSITION_MANIFEST)
         self.temporary = tempfile.TemporaryDirectory(prefix='hepta-owned-leases-')
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
@@ -433,6 +439,7 @@ if __name__ == '__main__':
         parser.add_argument('--child', required=True)
         parser.add_argument('--state', required=True)
         parser.add_argument('--native-ledger-manifest')
+        parser.add_argument('--native-transition-manifest')
         args = parser.parse_args()
         for name in tuple(os.environ):
             if name.startswith('HEPTA_'):
@@ -440,6 +447,9 @@ if __name__ == '__main__':
         if args.native_ledger_manifest:
             NATIVE_LEDGER_MANIFEST = Path(args.native_ledger_manifest).resolve(strict=True)
             os.environ['HEPTA_HIA_SLOT_LEDGER_MANIFEST'] = str(NATIVE_LEDGER_MANIFEST)
+        if args.native_transition_manifest:
+            NATIVE_TRANSITION_MANIFEST = Path(args.native_transition_manifest).resolve(strict=True)
+            os.environ['HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST'] = str(NATIVE_TRANSITION_MANIFEST)
         child_lifecycle(args.child, args.state)
     else:
         unittest.main()

@@ -104,8 +104,14 @@ def build_executables(output, compiler, cold_report, units, adapters, drivers):
     }, admitted
 
 
-def build(output, compiler, cold_report):
+def build(output, compiler, cold_report, *, source_builder_manifest=None, source_builder_manifest_sha256=None):
+    if (source_builder_manifest is None) != (source_builder_manifest_sha256 is None):
+        raise ValueError('cost construction needs the v3 manifest and its SHA256 together')
     validate_original_sources()
+    if source_builder_manifest is not None:
+        from tools.hia_store_cost_native_build import CostBuild
+        native = CostBuild(compiler, cold_report, source_builder_manifest, source_builder_manifest_sha256)
+        return native.build(output)
     report, _ = build_executables(output, compiler, cold_report, UNITS, (START, INPUT), ())
     report.update(schema="hepta.hia.agent-store-cost-sequence-build.v1",
                   status="NATIVE_AGENT_STORE_COST_SEQUENCE_BUILT")
@@ -117,8 +123,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("compiler", "cold-report", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument('--source-builder-manifest', type=Path, help='explicit v3 HIA compiler and packet transport')
+    parser.add_argument('--source-builder-manifest-sha256')
     args = parser.parse_args()
-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(),
+                source_builder_manifest=args.source_builder_manifest,
+                source_builder_manifest_sha256=args.source_builder_manifest_sha256))
 
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ The cold measurements use the original 180 second wall limit.
 | [c3c4409](c3c4409.json) | 142.42 | [14 steps](../../docs/evidence/hia-native-c3c4409/m3.json) |
 | [e1c140d](e1c140d.json) | 97.07 | [14 steps](../../docs/evidence/hia-native-e1c140d/m3.json) |
 | [bb85818](bb85818.json) | 93.41 | [14 steps](../../docs/evidence/hia-native-bb85818/m3.json) |
+| [550254a](550254a.json) | 69.63 | [14 steps](../../docs/evidence/hia-native-550254a/m3.json) |
 | [4a93725](4a93725.json) | 140.43 | [14 steps](../../docs/evidence/hia-native-4a93725/m3.json) |
 | [b348e7a](b348e7a.json) | 103.55 | [14 steps](../../docs/evidence/hia-native-b348e7a/m3.json) |
 | [38c94fa](38c94fa.json) | 121.56 | [14 steps](../../docs/evidence/hia-native-38c94fa/m3.json) |

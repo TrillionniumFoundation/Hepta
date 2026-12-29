@@ -30,7 +30,7 @@ class WorkerBuildTests(unittest.TestCase):
         self.assertEqual(generate(), OUTPUT.read_bytes())
         self.assertEqual(tuple(IMAGES), OWNERS)
         self.assertEqual(set(SOURCES), set(OWNERS))
-        self.assertEqual(len(set(TAGS.values())), 11)
+        self.assertEqual(len(set(TAGS.values())), 12)
         self.assertEqual(SOURCES['slot_result'], 'examples/hia_bootstrap/slot_status_result.hepta')
         data = bytes(range(96))
         for name, tag in TAGS.items():
@@ -50,6 +50,14 @@ class WorkerBuildTests(unittest.TestCase):
             self.invoke(request, capacity=len(raw)-1, code=0xfffffffe)
             for bad in (b'', request[:-1], request+b'x', b'\x00'+request[1:], b'\xff'+request[1:]):
                 self.invoke(bad)
+
+    def test_additive_owner_keeps_every_historical_wire_tag(self):
+        self.assertEqual({name: tag[0] for name, tag in TAGS.items()}, {
+            'worker_report': 129, 'json_wire': 130, 'execution_budget': 131,
+            'slot_ledger': 132, 'slot_result': 133, 'retirement_state': 134,
+            'agent_data_json': 135, 'agent_identity': 136, 'agent_binary64': 137,
+            'agent_binary64_format': 138, 'bundle': 139, 'owned_lease_transition': 140,
+        })
 
     def test_selection_is_explicit_and_development_is_separate(self):
         for name in OWNERS:

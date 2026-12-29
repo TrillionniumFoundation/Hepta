@@ -187,6 +187,35 @@ Each disposable child independently proves the supplied object and shared
 image and observes loaded bytes. The scope is unchanged from
 [checked release](HIA_CHECKED_RELEASE.md) for scalar calls.
 
+### Current-source release integration gate
+
+The Core CI also composes the current-cold encoder, native installer and native
+selector in one release gate. It publishes two immutable packages in a fresh
+private directory, activates the reference profile, activates the encoder and
+rolls back. Each selection runs both original scalar-call cases through new
+Worker processes, including replay, independent native proof, evaluation,
+adoption, lease reopening and rejection after release. The emitted image must
+match in all three stages; the selected backend identity must change and then
+return to its original value. Invalid package bytes and stale selections must
+leave the release state unchanged. All six case reports and native command
+streams are retained, including failures.
+
+```sh
+python -B tools/qualify_hia_machine_encoding_release.py \
+  --compiler /absolute/current-cold/B3.image.bin \
+  --cold-report /absolute/current-cold.json \
+  --expected-head "$reviewed_full_commit" \
+  --output /absolute/new-encoder-release-evidence
+```
+
+Use a clean matching checkout for `--expected-head`. The optional pinned
+source-builder pair is accepted by this command and passed to all three
+builders. Output must be outside the checkout and must not already exist.
+This gate qualifies the source-bound encoder package and the current checkout's
+Worker; the separate component caller gate covers isolated wheel installation.
+The host retains the qualification supervisor, profile routing and Worker
+transport. Existing system services, defaults and release roots are untouched.
+
 To run the same encoder through separate Worker processes, use
 `tools/qualify_hia_agent_scalar_call_execution.py --transport worker` with
 the two encoding flags above, a fresh `--output` directory and either

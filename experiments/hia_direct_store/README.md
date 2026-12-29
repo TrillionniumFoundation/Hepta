@@ -58,12 +58,19 @@ strace -f -qq -s 192 -e trace=execve,execveat,connect -o processes.log \
 bash "$D/bounds.sh" "$FRESH/out" "$FRESH/controls"
 python3 -IB "$D/observe.py" "$FRESH/driver" "$FRESH/out"
 python3 -IB "$D/runtime.py" "$ROOT" "$FRESH/out" "$REF" "$FRESH/replay"
-python3 -IB "$D/audit.py"
+bash "$D/historical.sh"
 ```
 
 Keep the output outside the directory containing the build script.
 The [companion build](../hia_store_companions/README.md) also replaces
 the three reference programs in the original suite with HIA-built copies.
+
+The [historical verifier](historical.sh) requires the tree of commit
+`550254a42baed3b9da2c8b09e1392a9324a01387` in the local Git object store.
+It checks the original qualifier bytes alongside the current test source,
+assembly inputs and recorded results. A later change added selection of
+the HIA transaction and cost builders. Those results have [separate
+evidence](../hia_native_store_cost_build/README.md).
 
 The original SQLite default, deployment selection and Worker authority
 are unchanged. A complete self-hosted runtime still needs separate

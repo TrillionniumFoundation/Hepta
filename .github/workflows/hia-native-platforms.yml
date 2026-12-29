@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: '3.14'
       - name: Check native selection, source binding and failure evidence
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory
       - name: Freeze the existing portable scalar inputs once
         run: python -B tools/qualify_hia_macos_arm64_scalar.py --prepare-fixtures "$RUNNER_TEMP/hia-scalar-fixtures"
       - name: Execute the original Linux scalar reference
@@ -145,11 +145,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes clang lld
-      - name: Run every existing AArch64 scenario directly on the native target CPU
+      - name: Run every original AArch64 scenario and Core v9 word-memory probes on the native CPU
         run: |
           python -B tools/hia_platform_evidence.py \
             --mode linux-aarch64-native \
             --expected-commit "$HIA_PLATFORM_SOURCE_SHA" \
+            --word-memory \
             --clang clang --linker ld.lld \
             --output "$RUNNER_TEMP/hia-platform-evidence"
       - name: Retain native Linux AArch64 original evidence including failures
