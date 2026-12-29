@@ -64,6 +64,20 @@ def main():
             retry['inner_checks']==5157 and retry['limit_seconds']==180 and
             0<retry['wall_elapsed_ns']<180000000000 and
             all(earlier[k]==retry[k] for k in ('base','modified')), 'local cold retry')
+    check_chain('c53a47f',retry['head'])
+    timings=read('hia-m3-worker-timings-c53a47f.json')
+    require(len(timings['tools'])==73 and len(timings['runs'])==3,'timing scope')
+    for row,rev in zip(timings['runs'],['d458514','1d4bfca','c53a47f']):
+        cname='hia-m3-chain-'+rev+'.json'
+        aname='hia-m3-agent-'+rev+'.json'
+        chain=read(cname)
+        elapsed=row['started_to_exit_observed_ns']
+        require(row['chain_projection_sha256']==digest(here/cname) and
+                row['agent_report_sha256']==digest(here/aname) and row['head']==chain['head'] and
+                row['worker_report_sha256']==chain['steps'][-1]['sha256'] and
+                len(elapsed)==73 and all(0<v<45_000_000_000 for v in elapsed) and
+                max(elapsed)==elapsed[37] and row['cold_wall_elapsed_ns']==chain['steps'][0]['wall_elapsed_ns'],
+                'paired timings '+rev)
     authors = read('authoring-d458514.json')
     require(authors['head']==first and authors['results']==dict(assembly_accepted=439,
             assembly_round_trip=439,json_accepted=56) and authors['exceptions']=={}, 'syntax')
@@ -120,6 +134,15 @@ def main():
             not renderer['native_author_part_of_cold_contract'] and
             all(v['sha256']==digest(author/k) for k,v in renderer['author_inputs'].items()),
             'native renderer')
+    component=root/'examples/hia_function_author'
+    native=read(component/'evidence.json')
+    leaf=native['leaf']
+    require(native['head']==retry['head'] and native['cold_report_sha256']==retry['private_report_sha256']
+            and not native['default_changed'] and not native['native_author_part_of_cold_contract']
+            and all(v['sha256']==digest(component/k) for k,v in native['inputs'].items()) and
+            len(native['paired_products'])==17 and native['replay_compiler']=='first/keyword.elf' and
+            len(native['refused_exit_2_empty_stdout'])==8 and leaf['v1_header_refused'] and
+            leaf['obligations']==['sat']+['unsat']*4 and leaf['native_u8_matches']==256,'function author')
     formal = read('lean-d458514.json')
     require(formal['source']['head']==first and len(formal['formal_inventory']['models'])==9
             and formal['formal_inventory']['theorem_count']==126, 'Lean models')
@@ -258,6 +281,27 @@ def main():
             not jni['app_lifecycle_tested'] and jni['observations']['cleanup_confirmed'] and
             jni['objects']=={k:v['object_sha256'] for k,v in phone['programs'].items()} and
             digest(mobile/'observed.stdout')==jni['oracle_sha256'], 'Android runtime evidence')
+    arm=read('android/observed.json')
+    cross=read('android/cross.json')
+    require(arm['status']==cross['status']=='PASS' and arm['head']==cross['head']==retry['head']
+            and arm['tree']==cross['tree']==retry['tree'] and arm['smoke_sha256']==digest(here/'android/smoke.py')
+            and cross['driver_sha256']==digest(here/'android/cross.py')
+            and cross['smoke_sha256']==digest(here/'android/observed.json') and
+            cross['cold_sha256']==read('hia-m3-chain-c53a47f.json')['steps'][0]['sha256'],'Android identity')
+    for obs,n in [(arm,16),(cross,51)]:
+        dev=obs['device']
+        require(dev['api']==36 and dev['abi']=='arm64-v8a' and dev['cleanup_confirmed'] and
+                dev['pin_rechecked'] and sum(len(r['rows']) for r in dev['runs'])==n and
+                all(r['status']==0 and r['loaded_before']==r['loaded_after'] for r in dev['runs']),
+                'Android runs')
+    require(len(arm['successors'])==3 and all(r['executable_sha256']==arm['initial_elf_sha256']
+            and r['file_bytes']==327680 for r in arm['successors']) and not arm['compiler_build_executed']
+            and arm['compiler_build']['executable_sha256']==cross['arm64_elf_sha256'] and
+            cross['valid']==12 and cross['refused']==39 and cross['comparison_bytes']==628108
+            and cross['x86_b3_sha256']==retry['base'][-1]['sha256']
+            and cross['edited_sha256']==retry['modified'][0]['sha256']
+            and all(cross[k] for k in ('b3_equal','edited_equal','object_text_equal','bytesum_equal',
+                'restarted_equal')) and not cross['x86_outputs_executed'],'Android fixed point')
     pair = read('local-pair-d458514.json')['local_result']
     require(len(pair['tool_calls'])==12 and sum(pair['tool_calls'].values())==42
             and pair['bytes']==[17816,13720] and not pair['formal_endpoint_qualified'], 'local pair')
