@@ -11,10 +11,19 @@ root = Path(sys.argv[1]).resolve(strict=True)
 def git(*args):
     return subprocess.check_output(['git','-C',root,*args])
 
+TARGETS={
+    '--index-7f2349d': ('7f2349d5231c8ee3e1aea0dea461ccb1aba461c9','f09d415ee69186681dc68998a26f8f9b3dc722c8'),
+    '--index-e26c470': ('e26c470be7857d846cbe9c12ecc453e1ac1d868f','8eac5fad1b666b1076e0fffc6f68eafde8945ca4'),
+}
+if len(sys.argv)>3 or (len(sys.argv)==3 and sys.argv[2] not in TARGETS):
+    raise ValueError("unknown snapshot")
+target=TARGETS[sys.argv[2]] if len(sys.argv)==3 else None
+
+
 def revision():
-    if sys.argv[2:]==['--index-7f2349d']:
+    if target:
         tree=git('write-tree').decode().strip()
-        if (tree!='f09d415ee69186681dc68998a26f8f9b3dc722c8' or git('diff','--name-only') or
+        if (tree!=target[1] or git('diff','--name-only') or
                 git('ls-files','--others')):
             raise ValueError('exact staged tree required')
         return tree
@@ -67,6 +76,13 @@ subprocess.run(['git','-C',root,'diff','--no-ext-diff','--exit-code',head,'--'],
 subprocess.run(['git','-C',root,'fsck','--full','--no-dangling'],check=True,stdout=subprocess.PIPE)
 registry=json.loads((root/'docs/HIA_LANGUAGE_REGISTRY.json').read_bytes())
 support=json.loads((root/'docs/HIA_SELFHOST_CORE_SUPPORT.json').read_bytes())
+# Comparing declared digests alone misses newly added package modules.
+# Check the tracked seed package independently of support_contract().
+package = {entry.split(b'\t',1)[1].decode() for entry in listing.split(b'\0') if entry
+           and entry.split(b'\t',1)[1].startswith(b'hepta/') and entry.endswith(b'.py')}
+missing = sorted(package-set(support['source_identity']['files']))
+if missing:
+    raise ValueError("support identity missing Python modules: " + ", ".join(missing))
 mismatches = {}
 for relative, digest in support['source_identity']['files'].items():
     if sha256((root/relative).read_bytes()).hexdigest()!=digest:
@@ -88,7 +104,7 @@ result={'head':head,'tree':git('rev-parse',head+'^{tree}').decode().strip(),
         'tracked_paths':counts,'tracked_bytes':size,'ordered_path_file_digests_sha256':ordered.hexdigest(),
         'top_level':top,'extensions':ext,'hia_paths':len(sources),'hia_dialects':dialect,'hia_schema':versions,
         'author_pins':len(author['files']),'author_mismatches':author_mismatches,
-        'support_mismatches':mismatches,
+        'support_mismatches':mismatches,'python_package_members':len(package),
         'support_pins':len(support['source_identity']['files']),'selfhost_profile':support['profile'],
         'selfhost_limits':{k:support['limits'][k] for k in ('source_bytes','functions','blocks_total','instructions')},
         'direct_or_hosted_profiles':sorted(registry['build_profiles']),
@@ -97,8 +113,8 @@ result={'head':head,'tree':git('rev-parse',head+'^{tree}').decode().strip(),
         'catalog':registry['mcp']['tool_names'],'grammar_headers':registry['grammar']['accepted_headers'],
         'instruction_catalog_entries':len(registry['versions']['instruction_catalog']['instructions']),
         'semantic_acceptance_inferred_from_inventory':False}
-if sys.argv[2:]==['--index-7f2349d']:
+if target:
     result.pop('head')
-    result['source_commit']='7f2349d5231c8ee3e1aea0dea461ccb1aba461c9'
+    result['source_commit']=target[0]
     result['mode']='Exact index tree checked independently of the working HEAD'
 print(json.dumps(result,indent=2,sort_keys=True))

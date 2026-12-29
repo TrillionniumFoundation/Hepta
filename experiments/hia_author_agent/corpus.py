@@ -51,6 +51,7 @@ NEW_REV = "7f2349d5231c8ee3e1aea0dea461ccb1aba461c9"
 NEW_TREE = "f09d415ee69186681dc68998a26f8f9b3dc722c8"
 NEW_LIST = "a6ea83650ec7157ccc3d1d37384f7a3e6968a5fcc65586302db746198c7bea11"
 NEW_COUNTS = {V1: 478, V2: 57, "json": 56}
+NEW_BYTES = 66935561
 
 
 def inventory(root, expanded=False):
@@ -79,7 +80,7 @@ def inventory(root, expanded=False):
         index.update(path+b"\0"+oid+b"\0"+str(size).encode()+b"\n")
         tasks.append((path.decode("utf-8"), oid.decode("ascii"), size))
     need(index.hexdigest() == (NEW_LIST if expanded else LIST) and
-         sum(t[2] for t in tasks) == (66935561 if expanded else 66470999), "file inventory pin")
+         sum(t[2] for t in tasks) == (NEW_BYTES if expanded else 66470999), "file inventory pin")
     return tasks
 
 
@@ -311,14 +312,24 @@ def collate(results, progress):
 
 
 def main():
+    global NEW_REV, NEW_TREE, NEW_LIST, NEW_COUNTS, NEW_BYTES
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("g3", type=Path)
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     parser.add_argument("--probe", action="store_true", help="only the smallest specimen of each kind")
     parser.add_argument("--progress", action="store_true", help="counts on stderr")
-    parser.add_argument("--index-7f2349d", dest="expanded", action="store_true")
+    snapshots = parser.add_mutually_exclusive_group()
+    snapshots.add_argument("--index-7f2349d", dest="expanded", action="store_true")
+    snapshots.add_argument("--index-e26c470", dest="current", action="store_true")
     args = parser.parse_args()
+    if args.current:
+        args.expanded = True
+        NEW_REV = "e26c470be7857d846cbe9c12ecc453e1ac1d868f"
+        NEW_TREE = "8eac5fad1b666b1076e0fffc6f68eafde8945ca4"
+        NEW_LIST = "fe8e29abcdcd97355572f89569738777a4c8982e7a1b37597d81cc1b2f23d916"
+        NEW_COUNTS = {V1: 478, V2: 65, "json": 56}
+        NEW_BYTES = 67056356
     counts = NEW_COUNTS if args.expanded else COUNTS
     need(sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize, "run Python -IB")
     root, g3 = args.root.resolve(), args.g3.resolve()

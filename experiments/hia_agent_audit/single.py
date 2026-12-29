@@ -23,19 +23,24 @@ EXTRA_TREE = "f09d415ee69186681dc68998a26f8f9b3dc722c8"
 EXTRA_REVISION = "7f2349d5231c8ee3e1aea0dea461ccb1aba461c9"
 
 
-def exact_inventory():
+FINAL_TREE = "8eac5fad1b666b1076e0fffc6f68eafde8945ca4"
+FINAL_REVISION = "e26c470be7857d846cbe9c12ecc453e1ac1d868f"
+
+
+def exact_inventory(current=False):
+    tree, count = (FINAL_TREE, 599) if current else (EXTRA_TREE, 591)
     def git(*args):
         return subprocess.check_output(["git",*args]).decode()
-    if (git("write-tree").strip()!=EXTRA_TREE or git("diff","--name-only") or
+    if (git("write-tree").strip()!=tree or git("diff","--name-only") or
             git("ls-files","--others")):
         raise ValueError("expected pinned source tree and no other files")
     names = git("ls-files","-z","--","*.hepta").split("\0")[:-1]
-    if len(names)!=591 or len(set(names))!=591:
+    if len(names)!=count or len(set(names))!=count:
         raise ValueError("source inventory")
     return names
 
 
-def main(exe,expanded=False):
+def main(exe,expanded=False,current=False):
     a = runpy.run_path(str(HERE/"matrix.py"))
     need,digest,invoke = a["need"],a["digest"],a["invoke"]
     actual_program = digest(exe.read_bytes())
@@ -46,7 +51,7 @@ def main(exe,expanded=False):
     need(a["record"](rows)==INDEX,"original product index")
     head = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     if expanded:
-        head=EXTRA_REVISION
+        head=FINAL_REVISION if current else EXTRA_REVISION
     if expanded or head=="a3b05d17d91020620cb13b0b07c62a414d56752e":
         extra = a["pinned"](HERE/"additional-a3b05d1.json",
                             "9171c134cd202d20d0108154157c2717a628c89aa5cb2da197b56fda0d6ac55e")
@@ -59,10 +64,16 @@ def main(exe,expanded=False):
             rows = sorted(rows+json.loads(extra))
             index = "60230653fd0bcf73cff1db1fb244905ebb6b9b4868587eea80c1e7091ea17d81"
             size,total = 591,599
+            if current:
+                extra = a["pinned"](HERE/"additional-e26c470.json",
+                                    "dfbd2d730353179247a6b9e7aa535da8c273bc973fb804ac1e7c998e5b8f3924")
+                rows = sorted(rows+json.loads(extra))
+                index = "8cfb59a5c847144fbcf1d17b981bc5bd10f297f4f65ecd44e317564289a2d442"
+                size,total = 599,607
     else:
         need(head==a["HEAD"],"unsupported source tree")
         index,size,total = INDEX,576,584
-    names = exact_inventory() if expanded else a["inventory"](head,size)
+    names = exact_inventory(current) if expanded else a["inventory"](head,size)
     need(a["record"](rows)==index and [r[0] for r in rows]==names,"frozen index")
 
     def check(row):
@@ -83,7 +94,7 @@ def main(exe,expanded=False):
     negatives = ctl["controls"](legacy,CAP,history,exe)
     with ThreadPoolExecutor(max_workers=2) as workers:
         count = sum(workers.map(check,rows))
-    need((exact_inventory() if expanded else a["inventory"](head,size))==names and digest(exe.read_bytes())==actual_program,"changed during replay")
+    need((exact_inventory(current) if expanded else a["inventory"](head,size))==names and digest(exe.read_bytes())==actual_program,"changed during replay")
     need(count==total and negatives==74,"coverage")
     return dict(schema="hepta.audit.single-native-cli.v1",revision=head,records=index,
                 program=actual_program,program_bytes=exe.stat().st_size,programs_supplied=1,
@@ -94,6 +105,6 @@ def main(exe,expanded=False):
 
 
 if __name__=="__main__":
-    if sys.argv[2:] not in ([],["--index-7f2349d"]) or len(sys.argv)<2 or not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.optimize:
-        raise SystemExit("use python3 -IB single.py PROGRAM [--index-7f2349d]")
-    print(json.dumps(main(Path(sys.argv[1]).resolve(strict=True),len(sys.argv)==3),sort_keys=True,indent=2))
+    if sys.argv[2:] not in ([],["--index-7f2349d"],["--index-e26c470"]) or len(sys.argv)<2 or not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.optimize:
+        raise SystemExit("use python3 -IB single.py PROGRAM [--index-7f2349d | --index-e26c470]")
+    print(json.dumps(main(Path(sys.argv[1]).resolve(strict=True),len(sys.argv)==3,sys.argv[2:]==["--index-e26c470"]),sort_keys=True,indent=2))
