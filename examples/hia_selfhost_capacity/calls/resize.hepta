@@ -1,0 +1,30 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn resize(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  size:usize = const() {"value":3241}
+  exact:bool = compare.eq(n,size)
+  branch exact check(s,o,n) reject()
+block check(src:readbuf,dst:mutbuf,count:usize)
+  total:usize = const() {"value":249}
+  body:usize = const() {"value":289}
+  first:u64 = buffer.load.u64.le(src,total)
+  second:u64 = buffer.load.u64.le(src,body)
+  old1:u64 = const() {"value":755815508035516725}
+  old2:u64 = const() {"value":755813309029562421}
+  match1:bool = compare.eq(first,old1)
+  match2:bool = compare.eq(second,old2)
+  valid:bool = bool.and(match1,match2)
+  branch valid patch(src,dst,count,total,body) reject()
+block patch(raw:readbuf,out:mutbuf,len:usize,a:usize,b:usize)
+  new1:u64 = const() {"value":755817711270048054}
+  new2:u64 = const() {"value":755815508052488246}
+  _ = buffer.copy(out,raw,len)
+  _ = buffer.store.u64.le(out,a,new1)
+  _ = buffer.store.u64.le(out,b,new2)
+  result:u32 = int.cast(len) {"mode":"checked"}
+  ret(result)
+block reject()
+  bad:u32 = const() {"value":4294967295}
+  ret(bad)
+end

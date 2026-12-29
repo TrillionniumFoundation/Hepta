@@ -1,0 +1,59 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn body(s:readbuf,o:mutbuf,t:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,t:mutbuf)
+  n:usize = buffer.len(s)
+  fn:usize = const() {"value":218805}
+  outer:usize = const() {"value":163622}
+  a:bool = compare.eq(n,fn)
+  b:bool = compare.eq(n,outer)
+  flat:bool = bool.or(a,b)
+  branch flat bare(s,o,n) hosted(s,o,n)
+block bare(raw:readbuf,dst:mutbuf,size:usize)
+  zero:usize = const() {"value":0}
+  jump abi(raw,dst,size,zero)
+block hosted(src:readbuf,dest:mutbuf,count:usize)
+  constructor:usize = const() {"value":880627}
+  registration:usize = const() {"value":407196}
+  first:bool = compare.eq(count,constructor)
+  second:bool = compare.eq(count,registration)
+  cli:bool = bool.or(first,second)
+  branch cli header(src,dest,count) reject()
+block header(image:readbuf,target:mutbuf,length:usize)
+  at:usize = const() {"value":0}
+  filesz:usize = const() {"value":96}
+  memsz:usize = const() {"value":104}
+  magic:u64 = buffer.load.u64.le(image,at)
+  file:u64 = buffer.load.u64.le(image,filesz)
+  memory:u64 = buffer.load.u64.le(image,memsz)
+  elf:u64 = const() {"value":282584257676671}
+  actual:u64 = int.cast(length) {"mode":"checked"}
+  tag:bool = compare.eq(magic,elf)
+  full:bool = compare.eq(file,actual)
+  same:bool = compare.eq(memory,actual)
+  exact:bool = bool.and(full,same)
+  valid:bool = bool.and(tag,exact)
+  begin:usize = const() {"value":542}
+  branch valid abi(image,target,length,begin) reject()
+block abi(data:readbuf,out:mutbuf,limit:usize,base:usize)
+  width:usize = const() {"value":78}
+  offset:usize = int.add.checked(base,width)
+  tail:usize = const() {"value":70}
+  end_at:usize = int.add.checked(base,tail)
+  leading:u64 = buffer.load.u64.le(data,base)
+  trailing:u64 = buffer.load.u64.le(data,end_at)
+  expected1:u64 = const() {"value":4678258462042966101}
+  expected2:u64 = const() {"value":14108088782691009931}
+  start_ok:bool = compare.eq(leading,expected1)
+  end_ok:bool = compare.eq(trailing,expected2)
+  match:bool = bool.and(start_ok,end_ok)
+  branch match copy(data,out,limit,offset) reject()
+block copy(module:readbuf,output:mutbuf,extent:usize,skip:usize)
+  bytes:usize = int.sub.checked(extent,skip)
+  pos:usize = const() {"value":0}
+  _ = buffer.copy_range(output,module,pos,skip,bytes)
+  result:u32 = int.cast(bytes) {"mode":"checked"}
+  ret(result)
+block reject()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+end

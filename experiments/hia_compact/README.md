@@ -68,3 +68,14 @@ cmp "$D/share.json" "$O/share.json"
 "$P" -IB "$B/trial_authoring.py" "$F" >"$O/authoring.json"
 cmp "$D/authoring.json" "$O/authoring.json"
 ```
+
+## 新快照及真机补测
+
+[03e9818 的追加检查](additions.json)逐份核实原 547 个输入的 Git 对象与文件字节，新增 7 份 HIA 源有 28 项机器码比较和 138 组配对运行。生成的函数注册器、参数和函数编辑器、链接器、对象工具、工作区生成器和格式器均有有效结果。包含此前的固定输入共 498 份汇编、2,008 项比较、127 份显式程序。以上面的 T 和 Q 为输入复现。
+
+```sh
+"$P" -IB "$D/additions.py" "$T/bounded.bin" "$T/arm.bin" "$Q" >"$O/additions.json"
+cmp "$D/additions.json" "$O/additions.json"
+```
+
+打包后，[Android API 36 的 USB 复验](../hia_a64_linear_usb/README.md)补充了 ARM64 手机实测。短语法包的 19 次调用和线性资源包的 7 次调用均与模拟记录的摘要及长度一致。原始包及其中的说明日期顺序保持不变。

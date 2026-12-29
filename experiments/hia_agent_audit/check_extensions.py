@@ -956,7 +956,42 @@ def registration_and_replay():
           n['preserved_failure_diagnostics']==230,'local worker and refusal controls')
 
 
+def android_and_superset():
+    d=HERE.parent/'hia_a64_linear_usb'
+    u=read(d/'usb.json')
+    check(u['status']=='PASS' and u['calls']==26 and u['device_execution'] and
+          digest(d/'usb.json')=='63036a1ad27959824dc38751b21094e8f3cd969101a1b9d2a6149cd6ab0a7990'
+          and u['driver']==digest(d/'replay.py') and u['qemu_observation']==digest(d/'qemu.json')
+          and u['readiness']==digest(d/'readiness.json') and
+          u['manifests']=={k:digest(d.parent/path/'kit/SHA256SUMS') for k,path in
+                            [('linear','hia_a64_linear'),('compact','hia_compact')]} and
+          not any(u[k] for k in ('android_app_installed','production_qualified','service_changed','x86_executed_on_device')),
+          'USB Android compiler replay')
+    d=HERE.parent/'hia_compact'
+    i=read(HERE/'inventory-03e9818.json')
+    v=read(d/'additions.json')
+    e=read(d/'emit.json')
+    check(i['head']==v['head']=='03e98186f73dcb61712ba0cb001b44bf012439a7' and i['tracked_paths']==v['paths']==7131
+          and i['tracked_bytes']==224825471 and i['hia_paths']==v['hia']==554
+          and i['hia_dialects']=={'Core JSON':56,'hia-asm.v1':464,'hia-asm.v2':34} and not i['author_mismatches']
+          and not i['support_mismatches'] and v['source']==digest(d/'additions.py')
+          and v['prior']==e['head'] and v['prior_manifest']==e['reference'] and v['arm']==e['direct'] and v['x86']==e['compiler']
+          and v['cumulative_assembly']==498 and v['cumulative_explicit']==127 and v['comparisons']==28
+          and len(v['results'])==7 and all(digest(ROOT/r['path'])==r['source'] for r in v['results'].values())
+          and len(v['calls'])==138 and set(v['results'])=={c['name'] for c in v['calls']},'expanded compaction corpus')
+    d=ROOT/'examples/hia_selfhost_capacity/calls'
+    c=read(d/'evidence.json')
+    z=read(d/'proof.json')
+    check(c['driver_sha256']==digest(d/'audit_calls.py') and c['image_bytes']==1288740
+          and c['initialization_only'] and c['monolithic_match'] and not c['default_changed']
+          and len(c['components'])==4 and len(c['rows'])==10 and z['driver_sha256']==digest(d/'verify_calls.py')
+          and z['core_sha256']==c['compiler']['core_sha256'] and
+          [len(c['controls'][k]) for k in ('declarations','shape','inputs')]==[14,5,11]
+          and Counter(q['status'] for q in z['queries'])=={'unsat':9,'sat':4},'bound HIA module pairs')
+
+
 if __name__=='__main__':
+    android_and_superset()
     compact_and_direct()
     registration_and_replay()
     paired_and_constructed()
