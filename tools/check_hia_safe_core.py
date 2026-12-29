@@ -21,9 +21,11 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_program import verify_program
+from hepta.hia_safe_core_leaf_elf import LEAF_LAYOUT
 from hepta.hia_safe_core_selfhost_elf import SELFHOST_MULTI_U8_LAYOUT, SELFHOST_SCALAR_LAYOUT
 from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
                                  UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT,
+                                 LEAF_IMMEDIATE_POLICY, LEAF_ACCUMULATOR_POLICY,
                                  HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                  HIA_SOURCE_U32_SCALAR_CALL_LAYOUT)
 
@@ -61,7 +63,7 @@ def _snapshot(path):
 
 
 def check(source, object_path, image_path, output, *, foreign_extent=None, timeout_ms=15000,
-          expected_sha256=None, profile_version=1, artifact_layout=None):
+          expected_sha256=None, profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
     destination = Path(output).absolute()
     destination.mkdir(parents=False, exist_ok=False)
     started = time.monotonic()
@@ -74,6 +76,8 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         "native_execution_observed": False, "adopted": False,
         "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
     }
+    if scalar_instruction_profile is not None:
+        report["scalar_instruction_profile"] = scalar_instruction_profile
     path = destination / "attempt.json"
 
     def save():
@@ -106,7 +110,7 @@ def check(source, object_path, image_path, output, *, foreign_extent=None, timeo
         validation = validate_safe_core_artifact(
             checked, snapshots["object"], snapshots["image"], foreign_buffer_exports=manifest,
             timeout_ms=timeout_ms, query_directory=destination / "queries", profile_version=profile_version,
-            artifact_layout=artifact_layout)
+            artifact_layout=artifact_layout, scalar_instruction_profile=scalar_instruction_profile)
         report.update(ok=True, status="smt_validated_not_executed", validation=validation)
     except Exception as exc:
         report.update(status="rejected", error={"type": type(exc).__name__, "message": str(exc),
@@ -136,12 +140,15 @@ def main(argv=None):
     parser.add_argument("--profile-version", type=int, choices=(1, 2, 3), default=1,
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
-    parser.add_argument("--artifact-layout", choices=(SELFHOST_SCALAR_LAYOUT, SELFHOST_MULTI_U8_LAYOUT,
+    parser.add_argument("--artifact-layout", choices=(LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SELFHOST_MULTI_U8_LAYOUT,
                                                      SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                                      HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT),
-                        help="selfhost-scalar and selfhost-multi use profile 1 with one or two to six u8 inputs. "
+                        help="Leaf and selfhost layouts use profile 1 with explicit u8 inputs. "
                              "Scalar-call layouts use profile 2 with bounded primitive calls. "
-                             "the static exit8 layout remains u8-only")
+                             "The static exit8 layout remains u8-only.")
+    parser.add_argument("--scalar-instruction-profile", choices=(LEAF_IMMEDIATE_POLICY, LEAF_ACCUMULATOR_POLICY),
+                        help="Explicit leaf layout only. Choose unary immediate operations or a two-to-six "
+                             "argument add/sub accumulator.")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")
     args = parser.parse_args(argv)
@@ -149,7 +156,8 @@ def main(argv=None):
             if getattr(args, kind + "_sha256") is not None}
     report = check(args.source, args.object_path, args.image_path, args.output,
                    foreign_extent=args.foreign_extent, timeout_ms=args.timeout_ms, expected_sha256=pins,
-                   profile_version=args.profile_version, artifact_layout=args.artifact_layout)
+                   profile_version=args.profile_version, artifact_layout=args.artifact_layout,
+                   scalar_instruction_profile=args.scalar_instruction_profile)
     print(json.dumps({"ok": report["ok"], "status": report["status"],
                       "output": str(Path(args.output).absolute()), "inputs": report["inputs"],
                       "error": report.get("error"), "elapsed_seconds": report["elapsed_seconds"]}, sort_keys=True))

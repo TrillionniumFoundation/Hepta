@@ -1,0 +1,96 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn encode(plan:readbuf,out:mutbuf,tmp:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  len:usize = buffer.len(plan)
+  cap:usize = buffer.len(out)
+  three:usize = const 3
+  eleven:usize = const 11
+  max_bytes:usize = const 26
+  one:usize = const 1
+  parity:usize = bit.and(len,one)
+  odd:bool = compare.eq(parity,one)
+  min_ok:bool = compare.ge(len,three)
+  max_ok:bool = compare.le(len,eleven)
+  room:bool = compare.ge(cap,max_bytes)
+  in_range:bool = bool.and(min_ok,max_ok)
+  extent:bool = bool.and(in_range,room)
+  acceptable:bool = bool.and(extent,odd)
+  branch acceptable first(plan,out,len) reject()
+block first(src:readbuf,dst:mutbuf,total:usize)
+  z:usize = const 0
+  a:u8 = const 97
+  arg:u8 = buffer.load(src,z)
+  starts_a:bool = compare.eq(arg,a)
+  branch starts_a initial(src,dst,total) reject()
+block initial(s:readbuf,o:mutbuf,size:usize)
+  zero:usize = const 0
+  next:usize = const 1
+  two:usize = const 2
+  pos:usize = const 3
+  rex:u8 = const 72
+  mov:u8 = const 137
+  from_rdi:u8 = const 248
+  _ = buffer.store(o,zero,rex)
+  _ = buffer.store(o,next,mov)
+  _ = buffer.store(o,two,from_rdi)
+  branch_pos:u8 = const 98
+  jump loop(s,o,size,next,pos,branch_pos)
+block loop(source:readbuf,output:mutbuf,n:usize,i:usize,j:usize,letter:u8)
+  remaining:bool = compare.lt(i,n)
+  branch remaining term(source,output,n,i,j,letter) finish(output,j)
+block term(x:readbuf,y:mutbuf,limit:usize,at:usize,to:usize,expected:u8)
+  step:usize = const 1
+  second:usize = int.add.wrap(at,step)
+  op:u8 = buffer.load(x,at)
+  rhs:u8 = buffer.load(x,second)
+  plus:u8 = const 43
+  minus:u8 = const 45
+  add:bool = compare.eq(op,plus)
+  sub:bool = compare.eq(op,minus)
+  binary:bool = bool.or(add,sub)
+  correct:bool = compare.eq(rhs,expected)
+  valid:bool = bool.and(binary,correct)
+  branch valid emit(x,y,limit,second,to,rhs,add) reject()
+block emit(input:readbuf,result:mutbuf,endpos:usize,last:usize,startpos:usize,r:u8,isadd:bool)
+  b:u8 = const 98
+  c:u8 = const 99
+  d:u8 = const 100
+  e:u8 = const 101
+  is_b:bool = compare.eq(r,b)
+  is_c:bool = compare.eq(r,c)
+  is_e:bool = compare.eq(r,e)
+  upper:bool = compare.gt(r,d)
+  basic:u8 = const 72
+  extended:u8 = const 76
+  prefix:u8 = select(upper,extended,basic)
+  add_rr:u8 = const 1
+  sub_rr:u8 = const 41
+  action:u8 = select(isadd,add_rr,sub_rr)
+  from_rsi:u8 = const 240
+  from_rdx:u8 = const 208
+  from_rcx_or_r9:u8 = const 200
+  from_r8:u8 = const 192
+  last_pair:u8 = select(is_e,from_r8,from_rcx_or_r9)
+  other:u8 = select(is_c,from_rdx,last_pair)
+  modrm:u8 = select(is_b,from_rsi,other)
+  unit:usize = const 1
+  byte1:usize = int.add.wrap(startpos,unit)
+  byte2:usize = int.add.wrap(byte1,unit)
+  _ = buffer.store(result,startpos,prefix)
+  _ = buffer.store(result,byte1,action)
+  _ = buffer.store(result,byte2,modrm)
+  cursor:usize = int.add.wrap(byte2,unit)
+  offset:usize = int.add.wrap(last,unit)
+  next_letter:u8 = int.add.wrap(r,add_rr)
+  jump loop(input,result,endpos,offset,cursor,next_letter)
+block finish(target:mutbuf,offset0:usize)
+  trailer:u64 = const 14051230841688850760
+  _ = buffer.store.u64.le(target,offset0,trailer)
+  eight:usize = const 8
+  bytes:usize = int.add.wrap(offset0,eight)
+  status:u32 = int.cast(bytes) {"mode":"wrap"}
+  ret(status)
+block reject()
+  failure:u32 = const 4294967295
+  ret(failure)
+end

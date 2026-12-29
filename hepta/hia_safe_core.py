@@ -46,6 +46,8 @@ ARTIFACT_PROFILE_V2 = "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf
 PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.x86_64.v3"
 ARTIFACT_PROFILE_V3 = "hia.safe-core.unsigned-acyclic-single-borrow-word64.supplied-elf.x86_64.v3"
 LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1"
+LEAF_ACCUMULATOR_POLICY = "hia.safe-core.pure-u8-multi-leaf.accumulator.v1"
+LEAF_ACCUMULATOR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-multi-leaf.accumulator.supplied-elf.x86_64.v1"
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
@@ -437,6 +439,18 @@ def _hia_source_u32_call_core_profile(checked, fn, blocks):
             "expanded HIA source call semantics differ from the pure u32 profile")
 
 
+def _accumulator_machine_profile(machine, arity):
+    """Use each SysV argument once, with no scratch registers, memory, calls or branches."""
+    rows = list(machine.code.values())
+    require(len(rows) == arity + 2 and rows[-1].op == "ret" and
+            rows[-2].op == "immediate_alu" and rows[-2].args == ("and", 0, 255),
+            "accumulator must normalize full RAX and return immediately")
+    for index, register in enumerate((7, 6, 2, 1, 8, 9)[:arity]):
+        allowed = {"mov"} if index == 0 else {"add", "sub"}
+        require(rows[index].op in allowed and rows[index].args == (0, register),
+                "expected a single register fold in SysV argument order")
+
+
 def _leaf_machine_profile(machine, binding, *, scalar_instruction_profile=None):
     """Check every instruction, including unused work; no calls/stack/memory."""
     rows = list(machine.code.items())
@@ -668,7 +682,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
     require(scalar_instruction_profile is None or type(scalar_instruction_profile) is str and
-            scalar_instruction_profile == LEAF_IMMEDIATE_POLICY,
+            scalar_instruction_profile in {LEAF_IMMEDIATE_POLICY, LEAF_ACCUMULATOR_POLICY},
             "unknown scalar instruction policy")
     require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
             "a scalar instruction policy requires the explicit leaf layout")
@@ -696,8 +710,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                              profile_version=profile_version)
     leaf = artifact_layout == LEAF_LAYOUT
-    multi_u8 = artifact_layout == SELFHOST_MULTI_U8_LAYOUT
-    selfhost_scalar = multi_u8 or artifact_layout == SELFHOST_SCALAR_LAYOUT
+    accumulator = scalar_instruction_profile == LEAF_ACCUMULATOR_POLICY
+    multi_u8 = accumulator or artifact_layout == SELFHOST_MULTI_U8_LAYOUT
+    selfhost_scalar = artifact_layout in {SELFHOST_MULTI_U8_LAYOUT, SELFHOST_SCALAR_LAYOUT}
     if leaf or selfhost_scalar:
         require(profile_version == 1 and foreign_buffer_exports == (),
                 "zero-import scalar layouts have their own v1 scalar-only proof profiles")
@@ -705,7 +720,11 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             _multi_u8_core_profile(checked, fn, blocks)
         else:
             _leaf_core_profile(fn, blocks)
-        if selfhost_scalar:
+        if accumulator:
+            require(checked.as_dict()["schema"] == "hepta.hia.program.v8",
+                    "accumulator proof requires explicit primitive Core v8")
+            artifact_profile = LEAF_ACCUMULATOR_ARTIFACT_PROFILE
+        elif selfhost_scalar:
             require(checked.as_dict()["schema"] == "hepta.hia.program.v8",
                     "selfhost scalar proof requires explicit primitive Core v8")
             artifact_profile = SELFHOST_MULTI_U8_ARTIFACT_PROFILE if multi_u8 else SELFHOST_SCALAR_ARTIFACT_PROFILE
@@ -714,7 +733,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
-    binder = (bind_selfhost_multi_u8_artifact if multi_u8 else
+    binder = (bind_selfhost_multi_u8_artifact if artifact_layout == SELFHOST_MULTI_U8_LAYOUT else
               bind_selfhost_scalar_artifact if selfhost_scalar else
               bind_scalar_leaf_artifact if leaf else bind_final_artifact)
     call_binder = (bind_hia_source_static_calls_artifact if static_calls else
@@ -741,7 +760,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=scalar_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
                        selfhost_u32_arithmetic_forms=hia_source_u32_calls)
-    if leaf:
+    if accumulator:
+        _accumulator_machine_profile(machine, len(fn["params"]))
+    elif leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
     # The abstract stack is keyed by exact offsets.  Foreign data is a separate

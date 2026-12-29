@@ -720,6 +720,12 @@ def main():
                 r['subject']['artifact_layout']==multi['layout'] and
                 [x['result'] for x in r['queries']]==['sat']+['unsat']*4 for r in multi_rows),
             'two to six input sealed validation')
+    folds=here.parent/'hia_multi_leaf'
+    summary=read(folds/'summary.json')
+    require(summary==runpy.run_path(str(folds/'validate.py'))['summarize']() and summary['samples']==1920
+            and summary['pairs']==480 and summary['measured_calls']==2013265920 and
+            [sum(r['fold_vs'][mode]['paired_wins'] for group in summary['rows'].values() for r in group)
+             for mode in ('ordinary','rust','cpp')]==[480,246,255],'direct register folds')
     agent_dir=command/'agent_bridge'
     rpc=read(agent_dir/'observation.json')
     session=rpc['session']
