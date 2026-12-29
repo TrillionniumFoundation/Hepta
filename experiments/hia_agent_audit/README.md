@@ -4,6 +4,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[最新复核的 main 快照 632c7a9](inventory-632c7a9.json)含 6,283 条路径和 497 份 HIA，220 项作者及 2,197 项支持摘要均匹配。新增的两个显式 SSE2 浮点配置位于该主线。下列开发分支的语料与工具数量单独统计。
+
+[跨阶段的 HIA 计划器](../hia_agent_costs/HORIZON.md)和本地 MCP 已重放 80 组序列、穷举 135,523 条短路径并核对 40 次请求。两台机器的调用对照与实际装卸分别记录。EPYC 真实切换时，置入高回退费用假设的一组仅胜逐期策略 1/16。该假设不适合这台机器。
+
+[原生安装器](runtime-a1cba58-native-install-boundary.json)从历史输入重建并验证测试副本的 60 项机械检查。对当前 31 项组件包，历史安装器退出 65 且未签发安装回执。详见[运行时复现](https://github.com/TrillionniumFoundation/hepta-runtime/commit/043dc42e7975674ceda880edda0f3d013bc6bcef)。
+
 [Android 应用库](../hia_a64_jni/README.md)现有 124 份共享库和 AAR 的独立对照，包含 HIA 编写的 JNI 链接器。SDK 34 在临时未签名 APK 中封装了两参数示例。已模拟调用，尚无真机应用加载结果。
 
 [复合程序第一遍检查](../../examples/hia_selfhost_capacity/advance/README.md)对 5 份原始程序的第一个函数完成 101 轮类型服务和 651 个载荷的逐字节比较。8 组件的原始模型超过节点上限，独立模型只共享了 90 个相同函数，随后通过原上限。下一步从 records 开始。

@@ -1045,7 +1045,52 @@ def worker_holds():
           'component store qualification')
 
 
+def finite_schedule():
+    d=HERE.parent/'hia_agent_costs'
+    a=read(d/'horizon-check.json')
+    m=read(d/'schedule-session.json')
+    api=ROOT/'examples/hia_assembler/agent_bridge'
+    check(a['source']==m['source']==digest(d/'horizon.hepta') and a['host']==digest(d/'horizon.py')
+          and a['checker']==digest(d/'check_horizon.py') and a['campaign']==m['campaign']==digest(d/'paths.json')
+          and a['frames']==4796 and a['sequences']==80 and a['edge_visits_per_target']==4911104
+          and a['exhaustive_paths']==135523 and a['malformed_per_target']==56
+          and len(a['arithmetic_unsat'])==7 and not a['full_translation_proved']
+          and m['server']==digest(api/'scheduling.py') and m['client']==digest(api/'trial_scheduling.py')
+          and m['requests']==40 and m['restarts']==1 and m['receipt']['rejected']==8
+          and not any(m[k] for k in ('generated_code_executed','service_changed','adoption_authorized',
+                                      'performance_improvement_proved')),'finite schedule')
+    t=read(d/'ordered-summary.json')
+    u=read(d/'switch-summary.json')
+    r=t['same_host']['measured_call_comparisons']
+    check(t['checker']==digest(d/'compare_ordered.py') and u['checker']==digest(d/'compare_switch.py')
+          and t['same_host']['raw']==[digest(d/f'ordered{i}.json') for i in (1,2)]
+          and t['transfer']['raw']==[digest(d/f'local{i}.json') for i in (1,2)]
+          and u['inputs']==[digest(d/f'local-load{i}.json') for i in (1,2)]
+          and r['all_vs_rust']['wins']==73 and r['all_vs_cpp']['wins']==69 and r['path_vs_ordinary']['wins']==144
+          and r['path_vs_cpp']['wins']==13 and r['path_vs_rust']['wins']==14
+          and t['same_host']['rows']['retirement']['actual_vs_greedy']['wins']==0
+          and u['rows']['retirement']['total_vs_greedy']['wins']==1 and u['outside_calibration']
+          and not t['switching_cost_measured'] and not u['observed_real_deployment'],'profile reversal')
+
+
+def main_sse_and_installation():
+    d=read(HERE/'inventory-632c7a9.json')
+    check(d['head']=='632c7a928a762b2de842fed56f4d658ad07ff675' and d['tracked_paths']==6283
+          and d['tracked_bytes']==212759631 and d['author_pins']==220 and d['support_pins']==2197
+          and not d['author_mismatches'] and not d['support_mismatches']
+          and d['hia_dialects']=={'Core JSON':56,'hia-asm.v1':440,'hia-asm.v2':1},'main binary64 tree')
+    i=read(HERE/'runtime-a1cba58-native-install-boundary.json')
+    q=i['qualification']['controls']
+    check(i['status']=='EXPECTED_REFUSAL' and i['returncode']==65 and i['current_source_files_rechecked']==2198
+          and i['store_evidence']==digest(HERE/'runtime-a1cba58-hosted-store-components.json')
+          and q['observed_options']=='HIAWOP03' and len(q['cases'])==60 and len(i['missing_legacy_install_sources'])==24
+          and not any(i[k] for k in ('production_activated','native_worker_receipt_issued',
+                                      'current_installation_created')),'native installation refusal')
+
+
 if __name__=='__main__':
+    finite_schedule()
+    main_sse_and_installation()
     first_pass_and_android()
     worker_holds()
     android_and_superset()
