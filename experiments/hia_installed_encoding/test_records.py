@@ -6,7 +6,7 @@ import unittest
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from verify import audit, HERE
+from verify import audit, check_pair, HERE
 
 
 class ReleaseRecheck(unittest.TestCase):
@@ -38,6 +38,34 @@ class ReleaseRecheck(unittest.TestCase):
             target[fields[-1]] = bad
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 audit(name, report)
+
+
+    def test_reject_changes_in_paired_products_and_evidence(self):
+        short = "6097a49"
+        records = [json.loads((HERE / (short + "-" + suffix + ".json")).read_bytes())
+                   for suffix in ("ordinary", "builder", "pair")]
+        check_pair(short, *records)
+        for fields, value in [
+            ((2, "products", "installer/hia-release"), "0" * 64),
+            ((2, "products", "package-1.hiapack"), "0" * 64),
+            ((2, "reports", 0), records[1]["private_sha256"]),
+            ((2, "native_build_readback", "tools", "selector", "commands"), 8),
+            ((1, "report", "build_records", "installer", "source_builder_receipt_sha256"), "0" * 64),
+            ((1, "report", "build_records", "selector", "source_builder_manifest_sha256"), "1" * 64),
+            ((1, "report", "native_build_readback", "tools", "installer", "commands"), 6),
+            ((1, "report", "stages", 1, "borrowed", 1, "ordered_query_digest_list_sha256"), "2" * 64),
+            ((0, "report", "cold_report_sha256"), "3" * 64),
+            ((0, "report", "compiler_sha256"), "4" * 64),
+            ((0, "report", "source_checkout", "tree"), "5" * 40),
+            ((0, "private_sha256"), records[1]["private_sha256"]),
+        ]:
+            changed = deepcopy(records)
+            row = changed
+            for field in fields[:-1]:
+                row = row[field]
+            row[fields[-1]] = value
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                check_pair(short, *changed)
 
 
 if __name__ == "__main__":

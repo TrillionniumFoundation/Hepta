@@ -2,19 +2,36 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.hia_encoder_release_pair import check_reports
+
 
 
 HERE = Path(__file__).resolve().parent
 PINS = {
-    "9c71ac0-ordinary.json": "b3f37624cc3b14cef43c2b3b91597b1c73ae477a4f78936da42e4eaceb101411",
+    "5765a0b-builder.json": "3c3d53937edd3d0c63ba85979875eb181af54337ba6a30b54321c06f140731da",
+    "5765a0b-ordinary.json": "c1b5bb3eb3706e32cd288dd938f9a88dbaafa43f9aeeb471c6033259dba375ba",
+    "5765a0b-pair.json": "611a6a3983ef677d4351fb8b1300d205fee825209b77951630924ac33c7878e8",
+    "6097a49-builder.json": "78d0cc400cfae907b8022350557685888c2b387b6e42cea0b7ba78b0dc5e1d5c",
+    "6097a49-ordinary.json": "6a5d0de38980f8580d0e7ff58c4ca4ed0af021fd01bb2f2c1f64e2988347b4a4",
+    "6097a49-pair.json": "29376cd979454f2be38c6afbace13f2b10571b152c3df773b601db23d2eca92f",
+    "67e4f77-builder.json": "d3f890c6a6bec1db0177a72a0206c65ba0d7307f232be5b68f5aff1fc56ae71d",
+    "67e4f77-ordinary.json": "bab0cbb6fc0049a0530ef7165b2da4d36eb7e411dc3ba81a2376d5b3eaa44ebd",
     "9c71ac0-builder.json": "40eeb14f8171961ca8f167e6bde5590efddb1e102733ca29a6bc91b3857992e0",
-    "d133a71-ordinary.json": "cf89ca2b3f37279cfe8e6c4977b72a58f73bb0847e9b9f6ad00ea3f2c20a54f6",
-    "d133a71-builder.json": "c60eab351776a9af65572fecccfbf00b11d5ca0da24026967623087b80545e9e"
+    "9c71ac0-ordinary.json": "b3f37624cc3b14cef43c2b3b91597b1c73ae477a4f78936da42e4eaceb101411",
+    "d133a71-builder.json": "c60eab351776a9af65572fecccfbf00b11d5ca0da24026967623087b80545e9e",
+    "d133a71-ordinary.json": "cf89ca2b3f37279cfe8e6c4977b72a58f73bb0847e9b9f6ad00ea3f2c20a54f6"
 }
 HEADS = {
+    "5765a0b": ("5765a0be83ace860ec18b18a46dfd33c679620a5", "7329677cfb5c82289b76f027807b6ff392c8aceb"),
+    "6097a49": ("6097a49dbc379f6e90c5d2ae87936f5fa9af6dec", "1f02e3e1fc4d269c16598d7c5058a1ac500cb6ce"),
+    "67e4f77": ("67e4f7714b5761a7d63ad91ecd181858b5827835", "724b9105f7df9de892b6039b742fe1f320fc2dca"),
     "9c71ac0": ("9c71ac0fb65b2c4dc3c2965a9e5e7d5714f9f8a8", "94d879ef14bbb79f67b71f592781ec5fc60f72cc"),
     "d133a71": ("d133a7197eb91e3e6b102bb5ce78d8c4f870fd4f", "ff4a547219112aa7f0fdf652840c238c0e022300"),
 }
+PAIRED = ('5765a0b', '6097a49')
 EMPTY = sha256(b"").hexdigest()
 
 
@@ -90,7 +107,12 @@ def audit(name, report):
     pair = verify_calls(report)
     extra = report["stages"][1].get("borrowed", [])
     check("borrowed" not in report["stages"][0] and "borrowed" not in report["stages"][2], "wrong stage")
-    extended = short == "d133a71"
+    extended = short in ("d133a71", "67e4f77", "5765a0b", "6097a49")
+    schema = "hepta.hia.machine-encoding-release-qualification.v" + ("2" if extended else "1")
+    check(report["schema"] == schema and report["compiler_sha256"] ==
+          "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96", "gate or compiler")
+    check(("native_build_readback" in report) ==
+          (short in PAIRED and name.endswith("-builder.json")), "readback selection")
     check(len(extra) == (2 if extended else 0) and report["worker_calls"] == 126 + 27 * len(extra)
           and report["actual_owned_children"] == 18 + 3 * len(extra), "invocation totals")
     if extended:
@@ -114,12 +136,52 @@ def audit(name, report):
             [[c["native_image_sha256"] for c in s["cases"]] for s in report["stages"]])
 
 
-if __name__ == "__main__":
-    verified = {}
+def check_pair(short, one, two, pair):
+    a, b = one["report"], two["report"]
+    members = b["build_records"]
+    builder = members["encoder"]["source_builder_manifest_sha256"]
+    head = HEADS[short][0]
+    check_reports(a, b, head, builder)
+    proof = b["native_build_readback"]
+    check(proof["batches"] == {k: members[k]["source_builder_receipt_sha256"]
+                               for k in ("encoder", "installer")}
+          and all(m["source_builder_image_sha256"] == proof["source_builder_image_sha256"]
+                  and m["source_builder_manifest_sha256"] == builder for m in members.values()),
+          "batch receipts or builder selection")
+    products = {"encoder/manifest.json": b["encoding_manifest_sha256"],
+                "encoder/machine-encoding.image.bin": proof["encoder_image_sha256"],
+                "installer/hia-release": proof["tools"]["installer"]["executable_sha256"],
+                "selector/hia-select": proof["tools"]["selector"]["executable_sha256"],
+                **{f"package-{i}.hiapack": b["stages"][i]["release_sha256"] for i in (0, 1)}}
+    receipts = [tool["receipt_sha256"] for tool in proof["tools"].values()]
+    check(len(set(receipts + list(proof["batches"].values()))) == 4, "reused receipt")
+    check(one["private_sha256"] != two["private_sha256"] and
+          pair == dict(schema="hepta.hia.paired-encoder-release.v1", status="PASS", head=head,
+                       actual_owned_children=48, borrowed_solver_replays=200, worker_calls=360,
+                       system_default_changed=False, whole_toolchain_native=False, products=products,
+                       reports=[one["private_sha256"], two["private_sha256"]], native_build_readback=proof),
+          "unbound comparison")
+
+
+def verify():
+    records = {}
     for filename, expected in PINS.items():
         raw = (HERE / filename).read_bytes()
         check(sha256(raw).hexdigest() == expected, "projection changed")
-        verified[filename] = audit(filename, json.loads(raw)["report"])
+        records[filename] = json.loads(raw)
+    expected = {s + "-" + k + ".json" for s in HEADS for k in ("ordinary", "builder")}
+    check(set(records) == expected | {s + "-pair.json" for s in PAIRED}, "inventory")
+    check(len({records[k]["private_sha256"] for k in expected}) == len(expected), "reused report")
+    verified = {k: audit(k, records[k]["report"]) for k in sorted(expected)}
     for short in HEADS:
-        check(verified[short + "-ordinary.json"] == verified[short + "-builder.json"], "builder drift")
-    print("4 installations, 612 Worker calls, 84 original native children, 200 recorded borrowed solver replays")
+        a, b = short + "-ordinary.json", short + "-builder.json"
+        check(verified[a] == verified[b], "builder drift")
+        if short in PAIRED:
+            check_pair(short, records[a], records[b], records[short + "-pair.json"])
+    print(len(expected), "installations", {key: sum(records[k]["report"].get(key, 0) for k in expected)
+                                         for key in ("worker_calls", "actual_owned_children",
+                                                     "borrowed_solver_replays")})
+
+
+if __name__ == "__main__":
+    verify()

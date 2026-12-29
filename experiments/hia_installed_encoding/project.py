@@ -5,7 +5,9 @@ from pathlib import Path
 import sys
 
 
-def project(directory):
+def project(directory, builder=None):
+    if builder is None:
+        builder = directory.parent / 'builder/build.json'
     raw = (directory / "report.json").read_bytes()
     report = json.loads(raw)
     for row in report["native_release_calls"]:
@@ -24,7 +26,7 @@ def project(directory):
             "bootstrap_compile_transport", "python_compiler_children_started",
             "source_builder_image_sha256", "source_builder_manifest_sha256",
             "source_builder_receipt_sha256") if key in build}
-        if extra and sha256((directory.parent / "builder/build.json").read_bytes()).hexdigest() != extra[
+        if extra and sha256(builder.read_bytes()).hexdigest() != extra[
                 "source_builder_manifest_sha256"]:
             raise ValueError("wrong builder pin")
         report["build_records"][name] = dict(build_sha256=pin, **extra)
@@ -32,4 +34,6 @@ def project(directory):
 
 
 if __name__ == "__main__":
-    print(json.dumps(project(Path(sys.argv[1]).resolve(strict=True)), sort_keys=True, indent=2))
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("usage: project.py RELEASE_ROOT [BUILDER_MANIFEST]")
+    print(json.dumps(project(*(Path(a).resolve(strict=True) for a in sys.argv[1:])), sort_keys=True, indent=2))
