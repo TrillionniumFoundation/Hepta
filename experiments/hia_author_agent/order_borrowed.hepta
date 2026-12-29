@@ -1,0 +1,89 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Extract .text from the operator-pinned borrowed ABI object. Its single
+# public stub comes first, unlike the scalar object with trailing wrappers.
+fn borrowed_text(source:readbuf,output:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  n:usize = buffer.len(source)
+  minimum:usize = const 448
+  room:bool = compare.gt(n,minimum)
+  branch room header(source,output,n) fail()
+block header(s:readbuf,o:mutbuf,size:usize)
+  p0:usize = const 0
+  p16:usize = const 16
+  p40:usize = const 40
+  p56:usize = const 56
+  ident:u64 = buffer.load.u64.le(s,p0)
+  kind:u64 = buffer.load.u64.le(s,p16)
+  start:u64 = buffer.load.u64.le(s,p40)
+  shape:u64 = buffer.load.u64.le(s,p56)
+  elf:u64 = const 282584257676671
+  rel:u64 = const 4299030529
+  rows:u64 = const 1125925680840704
+  all:usize = const 384
+  end:usize = int.sub.wrap(size,all)
+  table:usize = int.cast(start) {"mode":"wrap"}
+  a:bool = compare.eq(ident,elf)
+  b:bool = compare.eq(kind,rel)
+  c:bool = compare.eq(shape,rows)
+  d:bool = compare.eq(table,end)
+  left:bool = bool.and(a,b)
+  right:bool = bool.and(c,d)
+  valid:bool = bool.and(left,right)
+  branch valid code(s,o,table) fail()
+block code(cs:readbuf,co:mutbuf,ct:usize)
+  off:usize = const 88
+  width:usize = const 96
+  symbolOff:usize = const 152
+  symbolBytes:usize = const 160
+  t:usize = call field(cs,ct,off)
+  len:usize = call field(cs,ct,width)
+  syms:usize = call field(cs,ct,symbolOff)
+  bytes:usize = call field(cs,ct,symbolBytes)
+  body:usize = const 64
+  zero:usize = const 0
+  slots:usize = const 72
+  match:bool = compare.eq(t,body)
+  present:bool = compare.gt(len,zero)
+  fixed:bool = compare.eq(bytes,slots)
+  lo:bool = compare.ge(syms,body)
+  max:usize = int.sub.wrap(ct,slots)
+  hi:bool = compare.le(syms,max)
+  available:usize = int.sub.wrap(syms,body)
+  enough:bool = compare.le(len,available)
+  ab:bool = bool.and(match,present)
+  cd:bool = bool.and(fixed,lo)
+  ef:bool = bool.and(hi,enough)
+  near:bool = bool.and(ab,cd)
+  ok:bool = bool.and(near,ef)
+  branch ok symbol(cs,co,syms,t,len) fail()
+block symbol(xs:readbuf,xo:mutbuf,xi:usize,xt:usize,xn:usize)
+  value:usize = const 56
+  length:usize = const 64
+  where:usize = call field(xs,xi,value)
+  span:usize = call field(xs,xi,length)
+  empty:usize = const 0
+  first:bool = compare.eq(where,empty)
+  used:bool = compare.gt(span,empty)
+  fits:bool = compare.le(span,xn)
+  prefix:bool = bool.and(first,used)
+  good:bool = bool.and(prefix,fits)
+  branch good copy(xs,xo,xt,xn) fail()
+block copy(rs:readbuf,ro:mutbuf,rt:usize,rn:usize)
+  dest:usize = const 0
+  _ = buffer.copy_range(ro,rs,dest,rt,rn)
+  result:u32 = int.cast(rn) {"mode":"wrap"}
+  ret(result)
+block fail()
+  error:u32 = const 4294967295
+  ret(error)
+end
+
+fn field(src:readbuf,start:usize,delta:usize) -> (usize) effects(read,trap) entry(get)
+block get(*)
+  pos:usize = int.add.wrap(start,delta)
+  word:u64 = buffer.load.u64.le(src,pos)
+  result:usize = int.cast(word) {"mode":"wrap"}
+  ret(result)
+end
