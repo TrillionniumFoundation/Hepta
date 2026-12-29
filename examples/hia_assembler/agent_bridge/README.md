@@ -77,3 +77,7 @@ print(json.dumps(json.load(sys.stdin)["forecasts"]["mixed"]["request"]))' < "$C/
 ```
 
 四个独立服务进程完成[96 个工具请求](../../../experiments/hia_agent_costs/portfolio.json)。每次启动重新发现工具，审核 13 个请求，返回三组共 10 个候选对象，输出身份和选择重启后相同。每个对象只对其独立函数有效，示例中的符号都叫 combine，不能直接合并进同一符号空间。
+
+### 批量上下文与复用
+
+可单独运行[批量决策服务](../../../experiments/hia_agent_costs/BATCH.md)。首次调用 hia_plan_guide，再使用 hia_plan_batch 查询最多 64 个上下文。每个服务进程在接收请求前构建并核对五组方案，退出即丢弃。该服务只提出可审阅的对象，远端目录和当前汇编服务保持原状。

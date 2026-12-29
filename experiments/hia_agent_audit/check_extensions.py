@@ -734,7 +734,42 @@ def cross_bootstrap():
           'paired fixed points and 62 HIA MCP sources')
 
 
+def linear_and_batch():
+    d=HERE.parent/'hia_a64_linear'
+    v=read(d/'observation.json')
+    kit=d/'kit'
+    pins={name:h for h,name in (line.split() for line in (kit/'SHA256SUMS').read_text().splitlines())}
+    previous=read(d.parent/'hia_a64_owner/observation.json')['tools']
+    check(v['status']=='PASS' and len(v['calls'])==123 and v['source']['sha256']==pins['arm64.hia.hepta']
+          ==digest(d/'linear.hepta') and all(digest(kit/k)==pins[k] for k in ('README.md','rebuild.sh')) and
+          pins['hia-x86_64']==previous['borrowed.x86'] and
+          all(v['tools']['stage'+str(i)]==pins['hia-arm64'] for i in range(4)) and
+          all(v['tools'][k]==h for k,h in previous.items() if k.endswith('.arm')) and
+          len(v['probes'])==8 and v['standard']['failures']==0 and v['standard']['tests']==23 and
+          len(v['refusals'])==32 and all(x['native_status']==2 and x['output_bytes']==0 for x in v['refusals']) and
+          all(digest(d/k)==h for k,h in v['scripts'].items()) and
+          not any(v[k] for k in ('complete_verifier','device_execution','general_heap','public_cli_changed')),
+          'linear workspace lifetime')
+    d=HERE.parent/'hia_agent_costs'
+    api=ROOT/'examples/hia_assembler/agent_bridge'
+    r,t,m=[read(d/(k+'.json')) for k in ('batch-evidence','timing-batch','planning-session')]
+    check(r['source']==t['source']==digest(d/'plan.hepta') and r['host']==digest(d/'batch_plan.py') and
+          r['checker']==digest(d/'check_batch.py') and t['checker']==digest(d/'time_batch.py') and
+          t['tool']==r['x86'] and t['selection_only'] and not t['candidate_used'] and
+          r['rows']==2674 and r['subsets_checked']==85888 and r['invalid_per_target']==55 and
+          r['all_masks_reached'] and not r['translation_proved'] and
+          r['results']['priced']==10 and r['results']['requests']==12 and
+          [s['n'] for s in t['series']]==[1,10,100,1000,2674] and
+          all(len(s['rows'])==10 and min(s['rows'])>0 for s in t['series']),'HIA context selection')
+    check(m['server']==digest(api/'planning.py') and m['client']==digest(api/'trial_planning.py') and
+          m['earlier']==digest(d/'portfolio.json') and len(m['timings'])==2 and m['requests']==36 and
+          m['receipt']['after_error_matches'] and m['receipt']['objects']==10 and m['receipt']['refused']==8 and
+          not m['adoption_authorized'] and not m['service_changed'] and not m['generated_code_executed'],
+          'local MCP batch trial')
+
+
 if __name__=='__main__':
+    linear_and_batch()
     cross_bootstrap()
     paired_emission()
     cold_review()

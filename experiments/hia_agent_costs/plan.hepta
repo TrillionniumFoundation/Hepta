@@ -1,0 +1,222 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# A nonempty sequence of HIAPLAN1 frames. No persistent state or code activation.
+fn plan(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  zero:usize = const 0
+  jump next(s,o,zero,zero)
+block next(src:readbuf,dst:mutbuf,p:usize,q:usize)
+  size:usize = buffer.len(src)
+  cap:usize = buffer.len(dst)
+  stride:usize = const 392
+  width:usize = const 32
+  read_end:usize = int.add.wrap(p,stride)
+  write_end:usize = int.add.wrap(q,width)
+  input_ok:bool = compare.le(read_end,size)
+  room:bool = compare.le(write_end,cap)
+  valid:bool = bool.and(input_ok,room)
+  branch valid frame(src,dst,p,q,read_end,write_end,size) invalid()
+block frame(data:readbuf,out:mutbuf,at:usize,pos:usize,after:usize,stop:usize,total:usize)
+  max_count:u64 = const 5
+  max_budget:u64 = const 8796093022208
+  max_cost:u64 = const 1099511627776
+  sig:u64 = const 3552848952061675848
+  step:usize = const 8
+  i1:usize = int.add.wrap(at,step)
+  i2:usize = int.add.wrap(i1,step)
+  i3:usize = int.add.wrap(i2,step)
+  i4:usize = int.add.wrap(i3,step)
+  magic:u64 = buffer.load.u64.le(data,at)
+  limit:u64 = buffer.load.u64.le(data,i1)
+  budget:u64 = buffer.load.u64.le(data,i2)
+  common:u64 = buffer.load.u64.le(data,i3)
+  h0:bool = compare.eq(magic,sig)
+  h1:bool = compare.le(limit,max_count)
+  h2:bool = compare.le(budget,max_budget)
+  h3:bool = compare.le(common,max_cost)
+  h4:bool = bool.and(h0,h1)
+  h5:bool = bool.and(h2,h3)
+  header:bool = bool.and(h4,h5)
+  items:bool = call valid_rows(data,i4,after)
+  ready:bool = bool.and(header,items)
+  branch ready evaluate(data,out,i4,pos,after,stop,total,limit,budget,common) invalid()
+block evaluate(input:readbuf,result:mutbuf,first:usize,index:usize,end:usize,finish:usize,length:usize,changes:u64,credit:u64,fixed:u64)
+  key:u64 = call best(input,first,changes,credit,fixed)
+  active:u64 = call population(key)
+  spent:u64 = call cost(input,first,key,fixed)
+  floor:u64 = call minimum(input,first,key)
+  d:usize = const 8
+  k1:usize = int.add.wrap(index,d)
+  k2:usize = int.add.wrap(k1,d)
+  k3:usize = int.add.wrap(k2,d)
+  _ = buffer.store.u64.le(result,index,key)
+  _ = buffer.store.u64.le(result,k1,active)
+  _ = buffer.store.u64.le(result,k2,spent)
+  _ = buffer.store.u64.le(result,k3,floor)
+  more:bool = compare.lt(end,length)
+  branch more next(input,result,end,finish) done(finish)
+block done(n:usize)
+  response:u32 = int.cast(n) {"mode":"wrap"}
+  ret(response)
+block invalid()
+  err:u32 = const 4294967295
+  ret(err)
+end
+fn valid_rows(s:readbuf,p:usize,end:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(*)
+  jump row(s,p,end)
+block row(src:readbuf,at:usize,stop:usize)
+  max_n:u64 = const 65536
+  max_fee:u64 = const 1099511627776
+  max_time:u64 = const 4294967295
+  step:usize = const 8
+  offset:usize = int.add.wrap(at,step)
+  fee_at:usize = int.add.wrap(offset,step)
+  times:usize = int.add.wrap(fee_at,step)
+  nc:u64 = buffer.load.u64.le(src,at)
+  nf:u64 = buffer.load.u64.le(src,offset)
+  fee:u64 = buffer.load.u64.le(src,fee_at)
+  okc:bool = compare.le(nc,max_n)
+  okf:bool = compare.le(nf,max_n)
+  okp:bool = compare.le(fee,max_fee)
+  counts:bool = bool.and(okc,okf)
+  good:bool = bool.and(counts,okp)
+  size:usize = const 72
+  limit:usize = int.add.wrap(at,size)
+  branch good rate(src,times,limit,stop,max_time) bad()
+block rate(buf:readbuf,i:usize,last:usize,tail:usize,bound:u64)
+  value:u64 = buffer.load.u64.le(buf,i)
+  small:bool = compare.le(value,bound)
+  increase:usize = const 8
+  j:usize = int.add.wrap(i,increase)
+  branch small advance(buf,j,last,tail,bound) bad()
+block advance(raw:readbuf,q:usize,fence:usize,final:usize,m:u64)
+  another:bool = compare.lt(q,fence)
+  branch another rate(raw,q,fence,final,m) complete(raw,fence,final)
+block complete(w:readbuf,next_row:usize,goal:usize)
+  again:bool = compare.lt(next_row,goal)
+  branch again row(w,next_row,goal) ok()
+block ok()
+  t:bool = const true
+  ret(t)
+block bad()
+  f:bool = const false
+  ret(f)
+end
+fn population(mask:u64) -> (u64) effects(trap) entry(start)
+block start(*)
+  z:u64 = const 0
+  jump loop(mask,z)
+block loop(bits:u64,n:u64)
+  one:u64 = const 1
+  none:u64 = const 0
+  add:u64 = bit.and(bits,one)
+  rest:u64 = int.shr.checked(bits,one)
+  count:u64 = int.add.wrap(n,add)
+  more:bool = compare.ne(rest,none)
+  branch more loop(rest,count) done(count)
+block done(answer:u64)
+  ret(answer)
+end
+fn cost(s:readbuf,p:usize,mask:u64,fixed:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  z:u64 = const 0
+  empty:bool = compare.eq(mask,z)
+  offset:usize = const 16
+  at:usize = int.add.wrap(p,offset)
+  branch empty done(z) loop(s,at,mask,fixed)
+block loop(src:readbuf,i:usize,bits:u64,balance:u64)
+  one:u64 = const 1
+  none:u64 = const 0
+  fee:u64 = buffer.load.u64.le(src,i)
+  flag:u64 = bit.and(bits,one)
+  add:u64 = int.mul.wrap(fee,flag)
+  total:u64 = int.add.wrap(balance,add)
+  stride:usize = const 72
+  j:usize = int.add.wrap(i,stride)
+  rest:u64 = int.shr.checked(bits,one)
+  more:bool = compare.ne(rest,none)
+  branch more loop(src,j,rest,total) done(total)
+block done(answer:u64)
+  ret(answer)
+end
+fn gain(s:readbuf,p:usize,mask:u64,delta:usize) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  z:u64 = const 0
+  jump loop(s,p,mask,delta,z)
+block loop(src:readbuf,i:usize,bits:u64,d:usize,total:u64)
+  one:u64 = const 1
+  none:u64 = const 0
+  step:usize = const 8
+  j:usize = int.add.wrap(i,step)
+  k:usize = int.add.wrap(i,d)
+  m:usize = int.add.wrap(k,step)
+  nc:u64 = buffer.load.u64.le(src,i)
+  nf:u64 = buffer.load.u64.le(src,j)
+  dc:u64 = buffer.load.u64.le(src,k)
+  df:u64 = buffer.load.u64.le(src,m)
+  c:u64 = int.mul.wrap(nc,dc)
+  f:u64 = int.mul.wrap(nf,df)
+  add:u64 = int.add.wrap(c,f)
+  flag:u64 = bit.and(bits,one)
+  part:u64 = int.mul.wrap(add,flag)
+  sum:u64 = int.add.wrap(total,part)
+  stride:usize = const 72
+  next:usize = int.add.wrap(i,stride)
+  rest:u64 = int.shr.checked(bits,one)
+  more:bool = compare.ne(rest,none)
+  branch more loop(src,next,rest,d,sum) done(sum)
+block done(answer:u64)
+  ret(answer)
+end
+fn minimum(s:readbuf,p:usize,mask:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  a:usize = const 24
+  b:usize = const 40
+  c:usize = const 56
+  x:u64 = call gain(s,p,mask,a)
+  y:u64 = call gain(s,p,mask,b)
+  z:u64 = call gain(s,p,mask,c)
+  earlier:bool = compare.lt(x,y)
+  xy:u64 = select(earlier,x,y)
+  last:bool = compare.lt(z,xy)
+  result:u64 = select(last,z,xy)
+  ret(result)
+end
+fn best(s:readbuf,p:usize,allowed:u64,budget:u64,common:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  z:u64 = const 0
+  first:u64 = const 1
+  jump loop(s,p,allowed,budget,common,first,z,z,z,z)
+block loop(src:readbuf,i:usize,limit:u64,funds:u64,base:u64,mask:u64,incumbent:u64,net:u64,number:u64,paid:u64)
+  used:u64 = call population(mask)
+  price:u64 = call cost(src,i,mask,base)
+  benefit:u64 = call minimum(src,i,mask)
+  gain_ok:bool = compare.lt(price,benefit)
+  money:bool = compare.le(price,funds)
+  count:bool = compare.le(used,limit)
+  fits:bool = bool.and(money,count)
+  valid:bool = bool.and(gain_ok,fits)
+  safe:u64 = select(gain_ok,benefit,price)
+  delta:u64 = int.sub.wrap(safe,price)
+  higher:bool = compare.lt(net,delta)
+  equal:bool = compare.eq(net,delta)
+  fewer:bool = compare.lt(used,number)
+  same:bool = compare.eq(used,number)
+  cheaper:bool = compare.lt(price,paid)
+  low:bool = bool.and(same,cheaper)
+  preferred:bool = bool.or(fewer,low)
+  tie:bool = bool.and(equal,preferred)
+  better:bool = bool.or(higher,tie)
+  win:bool = bool.and(valid,better)
+  next_mask:u64 = select(win,mask,incumbent)
+  next_net:u64 = select(win,delta,net)
+  next_number:u64 = select(win,used,number)
+  next_cost:u64 = select(win,price,paid)
+  step:u64 = const 1
+  n:u64 = int.add.wrap(mask,step)
+  cap:u64 = const 32
+  more:bool = compare.lt(n,cap)
+  branch more loop(src,i,limit,funds,base,n,next_mask,next_net,next_number,next_cost) done(next_mask)
+block done(result:u64)
+  ret(result)
+end
