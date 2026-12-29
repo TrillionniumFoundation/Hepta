@@ -1,0 +1,41 @@
+{
+  "schema": "hepta.hia.inventory.request.v1",
+  "mode": "stream",
+  "rows": 32768,
+  "row_bytes": 48,
+  "width": 64,
+  "read_only": true,
+  "final_only": true,
+  "alignment_mod64": [
+    0,
+    8
+  ],
+  "mix": [
+    1,
+    1
+  ],
+  "horizons": [
+    16,
+    32768
+  ],
+  "groups": [
+    {
+      "offset": 0,
+      "sign": "+",
+      "plan": "a-b",
+      "source": "hia-asm.v2 hepta.hia.program.v8 receipts\nexports(combine)\nfn combine(receipts:u64,shipments:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(receipts,shipments)\n  ret(amount)\nend\n"
+    },
+    {
+      "offset": 2,
+      "sign": "+",
+      "plan": "a-b",
+      "source": "hia-asm.v2 hepta.hia.program.v8 restocks\nexports(combine)\nfn combine(restocks:u64,writeoffs:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(restocks,writeoffs)\n  ret(amount)\nend\n"
+    },
+    {
+      "offset": 4,
+      "sign": "+",
+      "plan": "a-b",
+      "source": "hia-asm.v2 hepta.hia.program.v8 inbound\nexports(combine)\nfn combine(inbound:u64,outbound:u64) -> (u64) effects() entry(start)\nblock start(*)\n  amount:u64 = int.sub.wrap(inbound,outbound)\n  ret(amount)\nend\n"
+    }
+  ]
+}
