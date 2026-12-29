@@ -325,6 +325,13 @@ def main():
             and final_cold['wall_elapsed_ns']<=final_cold['limit_seconds']*10**9
             and final_cold['limit_seconds']==180 and final_cold['base']==retry['base']
             and final_cold['modified']==retry['modified'],'new source index cold qualification')
+    latest=read('cold-12e3f4f.json')
+    require(latest['head']=='12e3f4f69129d92593fc5a3c87b5bb4a3cd3e992' and
+            latest['tree']=='8c170f382396d5a1554ec7036ef238e06c2c7716' and
+            latest['wall_elapsed_ns']<=latest['limit_seconds']*10**9 and
+            all(latest[k]==final_cold[k] for k in ('status','outer_checks','inner_checks','base','modified',
+                                                    'seed_sha256','limit_seconds','source_inputs')),
+            'multi-input checker cold replay')
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -453,6 +460,23 @@ def main():
             actual['matching_cold_source_admitted'] and actual['journal_synthetic_subject_only']
             and not actual['worker_business_executed'] and not actual['production_activated'],
             'source-built ledger coverage')
+    installed=read('runtime-33c3a026-worker-subject.json')
+    boundary=read('runtime-d458514-subject-boundary.json')
+    off=boundary['controls']['fresh-offline']
+    require(installed['hepta']==boundary['subject_hepta']==hist['commit'] and installed['twice_exact']
+            and installed['collection']['sha256']==boundary['collection_sha256']
+            and installed['subject']==boundary['subject'] and installed['files']==672
+            and installed['directories']==130 and installed['installer_terminal']
+            and installed['identity']['catalog_sha256']==boundary['subject_catalog']==hist['catalog']['sha256']
+            and boundary['helper_catalog']==actual['catalog']['sha256'] and boundary['helper_hepta']==first
+            and boundary['original_cli_refusal']['refused_before_output'] and not installed['runtime_config_published']
+            and not installed['production_activated'] and not boundary['production_activated']
+            and not boundary['full_worker_lifecycle_qualified'] and
+            all(boundary['controls'][k]['no_journal'] and boundary['controls'][k]['no_selection_directory']
+                and boundary['controls'][k]['code']==1 for k in ('current-catalog','overlap'))
+            and off['status']=='INITIALIZED_NOT_WORKER_QUALIFIED' and off['code']==0 and off['modules']==7
+            and off['sequence']==1 and off['retained_lease'] is None and not off['process_launch_authorized']
+            and not off['worker_dispatched'],'fresh private Worker identity and cross-version refusal')
     release=read('runtime-d458514-hiaset-components.json')
     coll=release['components']
     payload=release['current_payload']
@@ -675,6 +699,45 @@ def main():
                 r['subject']['artifact_layout']==multi['layout'] and
                 [x['result'] for x in r['queries']]==['sat']+['unsat']*4 for r in multi_rows),
             'two to six input sealed validation')
+    agent_dir=command/'agent_bridge'
+    rpc=read(agent_dir/'observation.json')
+    session=rpc['session']
+    edit=session['comparison']
+    require(rpc['independent_processes']==2 and rpc['same_results'] and len(session['calls'])==18 and
+            not rpc['runtime_catalog_modified'] and not rpc['generated_code_invoked'] and
+            all(digest(agent_dir/name)==pin for name,pin in rpc['scripts'].items()) and
+            session['tools']==['hia_asm_guide','hia_asm_build','hia_asm_compare'] and
+            [r['result'] for r in session['calls']]==['available']+['verified']*5+[
+                'unproved_change','E_HIA_OPCODE','E_HIA_ASSEMBLY','unproved_change',
+                'stale_source','stale_source']+['protocol']*4+['changed_profile','explicit_v8_export'] and
+            edit['candidate']['subject']==multi_rows[0]['subject'] and edit['candidate']['text_bytes']==173
+            and edit['original']['text_bytes']==199 and edit['max_text_bytes']==192 and
+            edit['decision']=='candidate' and edit['text_byte_delta']==-26 and
+            not edit['adoption_authorized'] and not edit['performance_improvement_proved'],
+            'local stdio assembly bridge')
+    a64=here.parent/'hia_a64_assembler'
+    native_arm=read(a64/'observation.json')
+    delta=native_arm['sensitivity']
+    require(native_arm['status']=='PASS' and native_arm['tools']['android-assembler']==linux['assembler_sha256']
+            and native_arm['tools']['linux-assembler']==products['hia-as-native'] and native_arm['b3']==p['B3']
+            and native_arm['source_v2']['sha256']==digest(a64/'assembler.hepta') and
+            all(digest(a64/name)==pin for name,pin in native_arm['sources'].items()) and
+            native_arm['functions']==62 and len(native_arm['trials'])==52 and native_arm['arm_refusals']==10
+            and native_arm['app_calls_per_isa']==10 and native_arm['generations']==[native_arm['initial']]*3
+            and delta['restored']==native_arm['initial'] and
+            len({d['sha256'] for d in (delta['first'],delta['second_and_third'],delta['restored'])})==3
+            and not any(native_arm[k] for k in ('android_device_run','deployable','general_core_verification_on_arm',
+                                                 'default_abi_changed')), 'private ARM64 fixed point')
+    inventory_arm=read(a64/'corpus.json')
+    require(inventory_arm['assembler_sha256']==native_arm['initial']['sha256']
+            and inventory_arm['driver_sha256']==digest(a64/'corpus.py') and inventory_arm['tracked']==512
+            and inventory_arm['assembly']==456 and inventory_arm['json_separate']==56 and
+            inventory_arm['status_counts']==dict(arm_refused=2,identical=368,outside_profile=86)
+            and inventory_arm['explicit_selfhost_exec']==dict(identical=57,outside_profile=28)
+            and len(inventory_arm['rows'])==88 and inventory_arm['equal_elf_bytes']==70909952 and
+            all(digest(root/r['path'])==r['source']['sha256'] for r in inventory_arm['rows']) and
+            not inventory_arm['device_execution'] and not inventory_arm['outputs_executed'],
+            'ARM64 private encoding corpus')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

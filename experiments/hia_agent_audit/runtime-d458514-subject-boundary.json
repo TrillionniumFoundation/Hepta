@@ -1,0 +1,89 @@
+{
+  "collection_sha256": "f6f1e344773dcaa0a445abbc19d88119b14a37a93908017283c1f6fd944fbb4a",
+  "controls": {
+    "current-catalog": {
+      "code": 1,
+      "no_journal": true,
+      "no_selection_directory": true,
+      "refusal": "installed subject changes the configured roots/catalog or its own identity",
+      "stderr": {
+        "bytes": 1616,
+        "sha256": "a5e0ce01994c75d431291b0a6627a810cd9ada773a06a46f6523623fd9e3a31b"
+      }
+    },
+    "fresh-offline": {
+      "code": 0,
+      "modules": 7,
+      "native_policy": true,
+      "no_worker_state": true,
+      "process_launch_authorized": false,
+      "receipt": {
+        "bytes": 2062,
+        "sha256": "a2b4c1e64911288b6bd65762efc9bdd2dac5a95e347816c6c3d75ef36086f6ab"
+      },
+      "release_deletion_authorized": false,
+      "retained_lease": null,
+      "sequence": 1,
+      "status": "INITIALIZED_NOT_WORKER_QUALIFIED",
+      "worker_dispatched": false
+    },
+    "overlap": {
+      "code": 1,
+      "no_journal": true,
+      "no_selection_directory": true,
+      "refusal": "journal must be disjoint from installation and Worker state, within private write authority",
+      "stderr": {
+        "bytes": 1488,
+        "sha256": "0a402fbb597631e810cc9dca7ea938dbdfa8211168a15561bea1f603090fa5f6"
+      }
+    }
+  },
+  "full_worker_lifecycle_qualified": false,
+  "helper_catalog": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "helper_hepta": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "helper_policy": {
+    "bytes": 99429,
+    "sha256": "b8c912b75456ed0858f71c770cca7b4f1355d7f5236c7175080552602290d1c3"
+  },
+  "original_cli_refusal": {
+    "archived_subject": {
+      "bytes": 138267,
+      "sha256": "b317fd820bfe2deacc8f73797c737cf6d9630c16704157ad4bce294210d99be6"
+    },
+    "expected": "exact already-observed subject and explicitly pinned native image required",
+    "process": {
+      "code": 1,
+      "elapsed_seconds": 0.2645195730146952,
+      "stderr": {
+        "bytes": 536,
+        "sha256": "e023349ae85663ba14dff561607334447fe68b973de5c974d06348f625356ec9"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "refused_before_output": true
+  },
+  "production_activated": false,
+  "runtime": "7c1ec65e09a8a77b6af1792561be7046f13dbbc1",
+  "runtime_tests": {
+    "hia_cross_host_lifecycle.py": {
+      "bytes": 54960,
+      "sha256": "847c0c75a22ba77a145201aa410cce37a023b22e29379aef271558f1fc3960a4"
+    },
+    "hia_selected_release_prepare.py": {
+      "bytes": 12993,
+      "sha256": "977852284818c2b5473864fcb0ceaa9482ab383dd86d5783252413416721b2c0"
+    }
+  },
+  "schema": "hepta.audit.hia-subject-version-boundary.v1",
+  "subject": {
+    "bytes": 138210,
+    "sha256": "76bc5a744e7e11715ea24ff8d4b969ca54a3717c52b104619b916a2c19258780"
+  },
+  "subject_catalog": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+  "subject_hepta": "33c3a026adbe7e2c163dce1897e73e898da5aade",
+  "synthetic_offline_authority": true,
+  "scope": "The d458514 archived CLI was run once on the genuinely fresh 33c3 installation subject with the matching observed digest. The offline prepare checks used the untouched Runtime 7c1ec65 test helpers, seven captured d458514 modules, the fresh d458514 native policy, inert synthetic authority and three private output roots. Only the matching 33c3 catalog plus disjoint directories initialized the journal. No connection, process launch grant, lease, active selection or Worker operation followed."
+}

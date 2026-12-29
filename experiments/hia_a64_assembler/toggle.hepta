@@ -1,0 +1,27 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Toggle each byte's 0x20 bit, so a second run restores the original input.
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:usize = buffer.len(v0)
+  v4:usize = buffer.len(v1)
+  v5:usize = const 0
+  v6:bool = compare.le(v3,v4)
+  branch v6 b1(v0,v1,v5,v3) b4()
+block b1(v7:readbuf,v8:mutbuf,v9:usize,v10:usize)
+  v11:bool = compare.lt(v9,v10)
+  branch v11 b2(v7,v8,v9,v10) b3(v9)
+block b2(v12:readbuf,v13:mutbuf,v14:usize,v15:usize)
+  v16:u8 = buffer.load(v12,v14)
+  v17:u8 = const 32
+  v18:u8 = bit.xor(v16,v17)
+  _ = buffer.store(v13,v14,v18)
+  v19:usize = const 1
+  v20:usize = int.add.wrap(v14,v19)
+  jump b1(v12,v13,v20,v15)
+block b3(v21:usize)
+  v22:u32 = int.cast(v21) {"mode":"wrap"}
+  ret(v22)
+block b4()
+  v23:u32 = const 4294967295
+  ret(v23)
+end
