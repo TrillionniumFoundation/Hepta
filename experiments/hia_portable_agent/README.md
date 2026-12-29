@@ -2,6 +2,8 @@
 
 本地 stdio MCP 接受一个公开的纯函数 combine，返回包含所选目标文件的 ZIP。输入为 Core v8 的规范 v1 或紧凑 v2 汇编，2 至 6 个 u8 形参和一个 u8 返回值，单块从左到右回绕加减。每个形参按位置用一次。更换形参名、模块名或块名不改变运算顺序。[sum](../hia_assembler_android/sum.hepta) 和 [mix](mix.hepta) 是可运行的输入。
 
+另有 [u32 和 u64 的 MCP 服务](TYPED_MCP.md)、[机器码证明](TYPED_PROOF.md)、[交叉链接](TYPED_LINKAGE.md)和[性能对照](TYPED_TIMING.md)。本页命令继续使用原来的 u8 接口。
+
 ## 接入
 
 使用可信 Linux x86-64 开发环境，Python 3.12、仓库依赖、MCP Python SDK 1.29.0 和 Z3 4.15.4。X 是[可携工具包](../hia_compact/kit/README.md)中的 seed-x 或[借用编译器](../../examples/hia_selfhost_capacity/borrowed/README.md)，SHA-256 为 `a4d8a66057e9660690d5251ab71c8753740bb35700898c1cac3d127a7376d3cb`。MCP 主机使用如下命令启动服务。
