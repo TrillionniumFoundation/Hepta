@@ -1,0 +1,28 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn rebind(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  length:usize = buffer.len(s)
+  expected:usize = const() {"value":19167}
+  fits:bool = compare.eq(length,expected)
+  branch fits check(s,o,length) refuse()
+block check(s1:readbuf,o1:mutbuf,n1:usize)
+  first:usize = const() {"value":1085}
+  second:usize = const() {"value":1489}
+  before:u8 = const() {"value":114}
+  a:u8 = buffer.load(s1,first)
+  b:u8 = buffer.load(s1,second)
+  x:bool = compare.eq(a,before)
+  y:bool = compare.eq(b,before)
+  good:bool = bool.and(x,y)
+  branch good update(s1,o1,n1,first,second) refuse()
+block update(s2:readbuf,o2:mutbuf,n2:usize,start2:usize,end2:usize)
+  _ = buffer.copy(o2,s2,n2)
+  after:u8 = const() {"value":104}
+  _ = buffer.store(o2,start2,after)
+  _ = buffer.store(o2,end2,after)
+  count:u32 = int.cast(n2) {"mode":"wrap"}
+  ret(count)
+block refuse()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+end
