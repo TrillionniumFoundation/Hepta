@@ -1,0 +1,736 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn inspect_pair(source:readbuf,dest:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  frame:usize = buffer.len(source)
+  capacity:usize = buffer.len(dest)
+  required:usize = const 131106
+  answer:usize = const 18
+  full:bool = compare.eq(frame,required)
+  adequate:bool = compare.ge(capacity,answer)
+  ready:bool = bool.and(full,adequate)
+  branch ready request(source,dest) reject()
+block request(src:readbuf,out:mutbuf)
+  zero:usize = const 0
+  one:usize = const 1
+  two:usize = const 2
+  three:usize = const 3
+  four:usize = const 4
+  five:usize = const 5
+  six:usize = const 6
+  seven:usize = const 7
+  eight:usize = const 8
+  nine:usize = const 9
+  last:usize = const 17
+  width:u64 = call octet(src,zero)
+  mode:u64 = call octet(src,one)
+  unset:u64 = call octet(src,two)
+  arity:u64 = call octet(src,three)
+  w32:u64 = const 32
+  w64:u64 = const 64
+  narrow:bool = compare.eq(width,w32)
+  wide:bool = compare.eq(width,w64)
+  known:bool = bool.or(narrow,wide)
+  limit:u64 = const 2
+  valid_mode:bool = compare.lt(mode,limit)
+  placeholder:u64 = const 255
+  available:bool = compare.eq(unset,placeholder)
+  first:u64 = const 1
+  second:u64 = const 2
+  third:u64 = const 3
+  fourth:u64 = const 4
+  fifth:u64 = const 5
+  upper:u64 = const 7
+  enough:bool = compare.lt(first,arity)
+  bounded:bool = compare.lt(arity,upper)
+  a:u64 = call octet(src,four)
+  b:u64 = call octet(src,five)
+  c:u64 = call octet(src,six)
+  d:u64 = call octet(src,seven)
+  e:u64 = call octet(src,eight)
+  ok_a:bool = call sign(a,first,arity)
+  ok_b:bool = call sign(b,second,arity)
+  ok_c:bool = call sign(c,third,arity)
+  ok_d:bool = call sign(d,fourth,arity)
+  ok_e:bool = call sign(e,fifth,arity)
+  symbol:u64 = buffer.load.u64.le(src,nine)
+  prefix:u64 = const 8029755817587404646
+  match_prefix:bool = compare.eq(symbol,prefix)
+  suffix:u64 = call octet(src,last)
+  letter_p:u64 = const 112
+  match_suffix:bool = compare.eq(suffix,letter_p)
+  proper:bool = bool.and(known,valid_mode)
+  open:bool = bool.and(proper,available)
+  valid_n:bool = bool.and(enough,bounded)
+  fields:bool = bool.and(open,valid_n)
+  both_ab:bool = bool.and(ok_a,ok_b)
+  cd:bool = bool.and(ok_c,ok_d)
+  abcd:bool = bool.and(both_ab,cd)
+  signs:bool = bool.and(abcd,ok_e)
+  label:bool = bool.and(match_prefix,match_suffix)
+  body:bool = bool.and(signs,label)
+  canonical:bool = bool.and(fields,body)
+  chained:bool = compare.eq(mode,first)
+  branch canonical bodies(src,out,wide,chained,arity) reject()
+block bodies(raw:readbuf,to:mutbuf,is_wide:bool,is_chain:bool,count:u64)
+  x86:bool = const false
+  a64:bool = const true
+  xb:u64 = const 18
+  ab:u64 = const 65562
+  xe:u64 = call leaf(raw,xb,x86,is_wide,is_chain,count)
+  ae:u64 = call leaf(raw,ab,a64,is_wide,is_chain,count)
+  none:u64 = const 0
+  xok:bool = compare.lt(none,xe)
+  aok:bool = compare.lt(none,ae)
+  pair:bool = bool.and(xok,aok)
+  branch pair wrappers(raw,to,is_chain,count,xb,ab,xe,ae) reject()
+block wrappers(data:readbuf,target:mutbuf,chain:bool,n:u64,xbase:u64,abase:u64,xend:u64,aend:u64)
+  no:bool = const false
+  yes:bool = const true
+  xlen:u64 = int.sub.wrap(xend,xbase)
+  alen:u64 = int.sub.wrap(aend,abase)
+  head_x:bool = call header(data,xbase,no,xlen)
+  head_a:bool = call header(data,abase,yes,alen)
+  shape:bool = bool.and(head_x,head_a)
+  branch shape padding(data,target,chain,n,xend,aend) reject()
+block padding(blob:readbuf,reply:mutbuf,dependent:bool,total:u64,first_tail:u64,other_tail:u64)
+  first_end:u64 = const 65562
+  other_end:u64 = const 131106
+  clear_x:bool = call blank(blob,first_tail,first_end)
+  clear_a:bool = call blank(blob,other_tail,other_end)
+  clean:bool = bool.and(clear_x,clear_a)
+  branch clean finish(blob,reply,dependent,total) reject()
+block finish(request_bytes:readbuf,response:mutbuf,ordered:bool,columns:u64)
+  two_columns:u64 = const 2
+  binary:bool = compare.eq(columns,two_columns)
+  serial:bool = bool.and(ordered,binary)
+  single:u8 = const 0
+  split:u8 = const 1
+  policy:u8 = select(serial,single,split)
+  start:usize = const 0
+  length:usize = const 18
+  slot:usize = const 2
+  _ = buffer.copy_range(response,request_bytes,start,start,length)
+  _ = buffer.store(response,slot,policy)
+  written:u32 = const 18
+  ret(written)
+block reject()
+  failed:u32 = const 4294967295
+  ret(failed)
+end
+fn octet(data:readbuf,pos:usize) -> (u64) effects(read,trap) entry(get)
+block get(*)
+  value:u8 = buffer.load(data,pos)
+  result:u64 = int.cast(value) {"mode":"wrap"}
+  ret(result)
+end
+fn sign(oct:u64,position:u64,n:u64) -> (bool) effects() entry(check)
+block check(*)
+  plus:u64 = const 43
+  minus:u64 = const 45
+  nul:u64 = const 0
+  add:bool = compare.eq(oct,plus)
+  sub:bool = compare.eq(oct,minus)
+  op:bool = bool.or(add,sub)
+  active:bool = compare.lt(position,n)
+  padded:bool = bool.not(active)
+  empty:bool = compare.eq(oct,nul)
+  live_ok:bool = bool.and(active,op)
+  pad_ok:bool = bool.and(padded,empty)
+  valid:bool = bool.or(live_ok,pad_ok)
+  ret(valid)
+end
+fn blank(source:readbuf,first:u64,end:u64) -> (bool) effects(read,trap) entry(begin)
+block begin(*)
+  step:u64 = const 8
+  last:u64 = int.sub.wrap(end,step)
+  jump scan(source,first,last)
+block scan(raw:readbuf,offset:u64,limit:u64)
+  before:bool = compare.lt(offset,limit)
+  at:u64 = select(before,offset,limit)
+  pos:usize = int.cast(at) {"mode":"wrap"}
+  bits:u64 = buffer.load.u64.le(raw,pos)
+  zero:u64 = const 0
+  clean:bool = compare.eq(bits,zero)
+  more:bool = bool.and(before,clean)
+  stride:u64 = const 8
+  next:u64 = int.add.wrap(at,stride)
+  branch more scan(raw,next,limit) done(clean)
+block done(ok:bool)
+  ret(ok)
+end
+fn word(source:readbuf,base:u64,off:u64,wanted:u64) -> (bool) effects(read,trap) entry(check)
+block check(*)
+  addr:u64 = int.add.wrap(base,off)
+  pos:usize = int.cast(addr) {"mode":"wrap"}
+  got:u64 = buffer.load.u64.le(source,pos)
+  equal:bool = compare.eq(got,wanted)
+  ret(equal)
+end
+fn take(source:readbuf,cursor:u64,expected:u64,width:u64) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  pos:usize = int.cast(cursor) {"mode":"wrap"}
+  got:u64 = buffer.load.u64.le(source,pos)
+  eight:u64 = const 8
+  ignored:u64 = int.sub.wrap(eight,width)
+  shift:u64 = int.mul.wrap(ignored,eight)
+  all_bits:u64 = const 18446744073709551615
+  mask:u64 = int.shr.checked(all_bits,shift)
+  observed:u64 = bit.and(got,mask)
+  equal:bool = compare.eq(observed,expected)
+  zero:u64 = const 0
+  alive:bool = compare.lt(zero,cursor)
+  valid:bool = bool.and(alive,equal)
+  following:u64 = int.add.wrap(cursor,width)
+  result:u64 = select(valid,following,zero)
+  ret(result)
+end
+fn leaf(source:readbuf,base:u64,arm:bool,wide:bool,chain:bool,n:u64) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  entry_offset:u64 = const 512
+  first:u64 = int.add.wrap(base,entry_offset)
+  start:u64 = call prologue(source,first,arm,chain)
+  two:u64 = const 2
+  many:bool = compare.lt(two,n)
+  delta:bool = bool.and(many,chain)
+  zero:u64 = const 0
+  after_rows:u64 = call columns(source,start,arm,wide,chain,delta,n,zero)
+  one:u64 = const 1
+  with_merge:u64 = call reduction(source,after_rows,arm,wide,one)
+  merged:u64 = select(delta,with_merge,after_rows)
+  after_loop:u64 = call backedge(source,start,merged,arm)
+  branch chain finish(source,after_loop,arm) tail(source,after_loop,arm,wide,n,one)
+block tail(raw:readbuf,at:u64,is_arm:bool,is_wide:bool,count:u64,index:u64)
+  next:u64 = call reduction(raw,at,is_arm,is_wide,index)
+  step:u64 = const 1
+  i:u64 = int.add.wrap(index,step)
+  more:bool = compare.lt(i,count)
+  branch more tail(raw,next,is_arm,is_wide,count,i) finish(raw,next,is_arm)
+block finish(code:readbuf,addr:u64,a64:bool)
+  short:u64 = const 1
+  word_len:u64 = const 4
+  bytes:u64 = select(a64,word_len,short)
+  ret_arm:u64 = const 3596551104
+  ret_x:u64 = const 195
+  ret_op:u64 = select(a64,ret_arm,ret_x)
+  end_at:u64 = call take(code,addr,ret_op,bytes)
+  ret(end_at)
+end
+fn columns(source:readbuf,pos:u64,arm:bool,wide:bool,chain:bool,delta:bool,n:u64,col:u64) -> (u64) effects(read,trap) entry(test)
+block test(*)
+  jump step(source,pos,arm,wide,chain,delta,n,col)
+block step(raw:readbuf,cursor:u64,a64:bool,w64:bool,linked:bool,partial:bool,total:u64,i:u64)
+  after:u64 = call column(raw,cursor,a64,w64,linked,partial,i)
+  one:u64 = const 1
+  following:u64 = int.add.wrap(i,one)
+  more:bool = compare.lt(following,total)
+  branch more step(raw,after,a64,w64,linked,partial,total,following) done(after)
+block done(end_at:u64)
+  ret(end_at)
+end
+fn column(source:readbuf,at:u64,arm:bool,wide:bool,chain:bool,delta:bool,col:u64) -> (u64) effects(read,trap) entry(test)
+block test(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  first:bool = compare.eq(col,zero)
+  second:bool = compare.eq(col,one)
+  exclusive:bool = bool.and(chain,first)
+  assign:bool = bool.and(delta,second)
+  index:u64 = select(first,one,col)
+  minus:bool = call negative(source,index)
+  initial:bool = call negative(source,one)
+  norm_a:u64 = select(minus,one,zero)
+  norm_b:u64 = select(initial,one,zero)
+  same:bool = compare.eq(norm_a,norm_b)
+  reverse:bool = bool.not(same)
+  subtract:bool = select(delta,reverse,minus)
+  combine:bool = bool.and(chain,subtract)
+  add_or_sub:bool = bool.not(first)
+  sub:bool = bool.and(add_or_sub,combine)
+  delta_reg:u64 = select(first,zero,one)
+  chained_reg:u64 = select(delta,delta_reg,zero)
+  slot:u64 = select(chain,chained_reg,col)
+  branch arm arm_column(source,at,wide,col,slot,exclusive,assign,sub) x86_column(source,at,wide,col,slot,exclusive,assign,sub)
+block arm_column(input_a:readbuf,pa:u64,w_a:bool,i_a:u64,reg_a:u64,xor_a:bool,mov_a:bool,sub_a:bool)
+  after_a:u64 = call arm_memory(input_a,pa,w_a,i_a,reg_a,xor_a,mov_a,sub_a)
+  ret(after_a)
+block x86_column(input_x:readbuf,px:u64,w_x:bool,i_x:u64,reg_x:u64,xor_x:bool,mov_x:bool,sub_x:bool)
+  add:u64 = const 3
+  subtract_op:u64 = const 43
+  arithmetic:u64 = select(sub_x,subtract_op,add)
+  xor_op:u64 = const 51
+  mov_op:u64 = const 139
+  normal:u64 = select(xor_x,xor_op,arithmetic)
+  op:u64 = select(mov_x,mov_op,normal)
+  register:bool = const false
+  after_x:u64 = call x_operand(input_x,px,w_x,reg_x,op,i_x,register)
+  ret(after_x)
+end
+fn negative(source:readbuf,index:u64) -> (bool) effects(read,trap) entry(check)
+block check(*)
+  three:u64 = const 3
+  field:u64 = int.add.wrap(three,index)
+  pos:usize = int.cast(field) {"mode":"wrap"}
+  sign_byte:u8 = buffer.load(source,pos)
+  minus:u8 = const 45
+  negative_op:bool = compare.eq(sign_byte,minus)
+  ret(negative_op)
+end
+fn reduction(source:readbuf,at:u64,arm:bool,wide:bool,col:u64) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  subtract:bool = call negative(source,col)
+  branch arm a64(source,at,wide,col,subtract) x86(source,at,wide,col,subtract)
+block a64(raw:readbuf,addr:u64,w:bool,i:u64,minus:bool)
+  width_bit:u64 = const 2147483648
+  zero:u64 = const 0
+  sf:u64 = select(w,width_bit,zero)
+  plus:u64 = const 184549376
+  sub:u64 = const 1258291200
+  kind:u64 = select(minus,sub,plus)
+  op:u64 = bit.or(sf,kind)
+  base:u64 = const 2
+  reg:u64 = int.add.wrap(i,base)
+  factor:u64 = const 65536
+  argument:u64 = int.mul.wrap(reg,factor)
+  word_op:u64 = bit.or(op,argument)
+  length:u64 = const 4
+  following:u64 = call take(raw,addr,word_op,length)
+  ret(following)
+block x86(data:readbuf,pos:u64,wide_x:bool,index:u64,sub_x:bool)
+  add_x:u64 = const 1
+  minus_x:u64 = const 41
+  opcode:u64 = select(sub_x,minus_x,add_x)
+  register:bool = const true
+  unused:u64 = const 0
+  next:u64 = call x_operand(data,pos,wide_x,index,opcode,unused,register)
+  ret(next)
+end
+fn backedge(source:readbuf,start:u64,pos:u64,arm:bool) -> (u64) effects(read,trap) entry(test)
+block test(*)
+  increment_x:u64 = const 8487877133254165320
+  increment_a:u64 = const 17365884847087730721
+  control:u64 = select(arm,increment_a,increment_x)
+  size:u64 = const 8
+  head:u64 = call take(source,pos,control,size)
+  diff:u64 = int.sub.wrap(head,start)
+  minus_one:u64 = const 255
+  jump_x:u64 = int.sub.wrap(minus_one,diff)
+  high:u64 = const 1426063361
+  scale:u64 = int.mul.wrap(diff,size)
+  jump_a:u64 = int.sub.wrap(high,scale)
+  code:u64 = select(arm,jump_a,jump_x)
+  one:u64 = const 1
+  four:u64 = const 4
+  n:u64 = select(arm,four,one)
+  next:u64 = call take(source,head,code,n)
+  ret(next)
+end
+fn arm_memory(source:readbuf,pos:u64,wide:bool,col:u64,slot:u64,exclusive:bool,assign:bool,minus:bool) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  ldr_x:u64 = const 4181721129
+  ldr_w:u64 = const 3107979305
+  load:u64 = select(wide,ldr_x,ldr_w)
+  x_stride:u64 = const 1024
+  w_stride:u64 = const 2048
+  scale:u64 = select(wide,x_stride,w_stride)
+  delta:u64 = int.mul.wrap(col,scale)
+  ldr:u64 = int.add.wrap(load,delta)
+  zero:u64 = const 0
+  two:u64 = const 2
+  first:bool = compare.eq(slot,zero)
+  raised:u64 = int.add.wrap(slot,two)
+  reg:u64 = select(first,zero,raised)
+  both:u64 = const 33
+  targets:u64 = int.mul.wrap(reg,both)
+  add_op:u64 = const 185139200
+  sub_op:u64 = const 1258881024
+  arithmetic:u64 = select(minus,sub_op,add_op)
+  ordinary:u64 = int.add.wrap(arithmetic,targets)
+  eor_op:u64 = const 1242103808
+  orr_op:u64 = const 705233891
+  combined:u64 = select(exclusive,eor_op,ordinary)
+  op:u64 = select(assign,orr_op,combined)
+  width_bit:u64 = const 2147483648
+  sf:u64 = select(wide,width_bit,zero)
+  upper:u64 = bit.or(op,sf)
+  shift:u64 = const 32
+  second:u64 = int.shl.checked(upper,shift)
+  pair:u64 = bit.or(ldr,second)
+  eight:u64 = const 8
+  next:u64 = call take(source,pos,pair,eight)
+  ret(next)
+end
+fn x_operand(source:readbuf,at:u64,wide:bool,slot:u64,op:u64,col:u64,register:bool) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  four:u64 = const 4
+  eight:u64 = const 8
+  ext:bool = compare.ge(slot,two)
+  rex:bool = bool.or(wide,ext)
+  wide_rex:u64 = const 72
+  narrow_rex:u64 = const 64
+  mode:u64 = select(wide,wide_rex,narrow_rex)
+  rx:u64 = select(ext,four,zero)
+  prefix:u64 = bit.or(mode,rx)
+  lowered:u64 = int.sub.wrap(slot,two)
+  reg:u64 = select(ext,lowered,slot)
+  bits:u64 = int.mul.wrap(reg,eight)
+  reg_form:u64 = const 192
+  indirect:u64 = const 6
+  disp8:u64 = const 70
+  offset:bool = compare.lt(zero,col)
+  memory:u64 = select(offset,disp8,indirect)
+  mask:u64 = select(register,reg_form,memory)
+  modrm:u64 = bit.or(mask,bits)
+  high:u64 = int.shl.checked(modrm,eight)
+  word:u64 = bit.or(op,high)
+  stride:u64 = int.mul.wrap(col,eight)
+  shift:u64 = const 16
+  disp:u64 = int.shl.checked(stride,shift)
+  body:u64 = bit.or(word,disp)
+  following:u64 = int.shl.checked(body,eight)
+  with_rex:u64 = bit.or(following,prefix)
+  instruction:u64 = select(rex,with_rex,body)
+  size:u64 = select(offset,three,two)
+  extra:u64 = select(rex,one,zero)
+  length:u64 = int.add.wrap(size,extra)
+  result:u64 = call take(source,at,instruction,length)
+  ret(result)
+end
+fn prologue(source:readbuf,first:u64,arm:bool,chain:bool) -> (u64) effects(read,trap) entry(check)
+block check(*)
+  branch arm a64(source,first,chain) x86(source,first,chain)
+block a64(raw:readbuf,addr:u64,link:bool)
+  branch link ac(raw,addr) as(raw,addr)
+block x86(data:readbuf,pos:u64,dependent:bool)
+  branch dependent xc(data,pos) xs(data,pos)
+block ac(ac_s:readbuf,ac0:u64)
+  ac_c0:u64 = const 6052838315550318687
+  ac_n0:u64 = const 8
+  ac1:u64 = call take(ac_s,ac0,ac_c0,ac_n0)
+  ac_c1:u64 = const 15447069371456815104
+  ac_n1:u64 = const 8
+  ac2:u64 = call take(ac_s,ac1,ac_c1,ac_n1)
+  ac_c2:u64 = const 8260242183505497856
+  ac_n2:u64 = const 8
+  ac3:u64 = call take(ac_s,ac2,ac_c2,ac_n2)
+  ret(ac3)
+block as(as_s:readbuf,as0:u64)
+  as_c0:u64 = const 6052838315550318687
+  as_n0:u64 = const 8
+  as1:u64 = call take(as_s,as0,as_c0,as_n0)
+  as_c1:u64 = const 15447069371456815104
+  as_n1:u64 = const 8
+  as2:u64 = call take(as_s,as1,as_c1,as_n1)
+  as_c2:u64 = const 5944751522398076928
+  as_n2:u64 = const 8
+  as3:u64 = call take(as_s,as2,as_c2,as_n2)
+  as_c3:u64 = const 5944751530988011524
+  as_n3:u64 = const 8
+  as4:u64 = call take(as_s,as3,as_c3,as_n3)
+  as_c4:u64 = const 5944751539577946118
+  as_n4:u64 = const 8
+  as5:u64 = call take(as_s,as4,as_c4,as_n4)
+  ret(as5)
+block xc(xc_s:readbuf,xc0:u64)
+  xc_c0:u64 = const 8358681458171871560
+  xc_n0:u64 = const 8
+  xc1:u64 = call take(xc_s,xc0,xc_c0,xc_n0)
+  xc_c1:u64 = const 3771334472922837251
+  xc_n1:u64 = const 8
+  xc2:u64 = call take(xc_s,xc1,xc_c1,xc_n1)
+  xc_c2:u64 = const 18
+  xc_n2:u64 = const 1
+  xc3:u64 = call take(xc_s,xc2,xc_c2,xc_n2)
+  ret(xc3)
+block xs(xs_s:readbuf,xs0:u64)
+  xs_c0:u64 = const 8358681458171871560
+  xs_n0:u64 = const 8
+  xs1:u64 = call take(xs_s,xs0,xs_c0,xs_n0)
+  xs_c1:u64 = const 14497579995452420355
+  xs_n1:u64 = const 8
+  xs2:u64 = call take(xs_s,xs1,xs_c1,xs_n1)
+  xs_c2:u64 = const 3550465094712308037
+  xs_n2:u64 = const 8
+  xs3:u64 = call take(xs_s,xs2,xs_c2,xs_n2)
+  xs_c3:u64 = const 3677439442
+  xs_n3:u64 = const 4
+  xs4:u64 = call take(xs_s,xs3,xs_c3,xs_n3)
+  ret(xs4)
+end
+fn header(source:readbuf,base:u64,arm:bool,extent:u64) -> (bool) effects(read,trap) entry(check)
+block check(*)
+  zero:u64 = const 0
+  want0:u64 = const 282584257676671
+  at0:u64 = const 0
+  ok0:bool = call word(source,base,at0,want0)
+  at8:u64 = const 8
+  ok8:bool = call word(source,base,at8,zero)
+  range8:bool = bool.and(ok0,ok8)
+  x16:u64 = const 4299030530
+  a16:u64 = const 4306960386
+  want16:u64 = select(arm,a16,x16)
+  at16:u64 = const 16
+  ok16:bool = call word(source,base,at16,want16)
+  range16:bool = bool.and(range8,ok16)
+  want24:u64 = const 4194560
+  at24:u64 = const 24
+  ok24:bool = call word(source,base,at24,want24)
+  range24:bool = bool.and(range16,ok24)
+  want32:u64 = const 64
+  at32:u64 = const 32
+  ok32:bool = call word(source,base,at32,want32)
+  range32:bool = bool.and(range24,ok32)
+  at40:u64 = const 40
+  ok40:bool = call word(source,base,at40,zero)
+  range40:bool = bool.and(range32,ok40)
+  want48:u64 = const 15762873573703680
+  at48:u64 = const 48
+  ok48:bool = call word(source,base,at48,want48)
+  range48:bool = bool.and(range40,ok48)
+  want56:u64 = const 3
+  at56:u64 = const 56
+  ok56:bool = call word(source,base,at56,want56)
+  range56:bool = bool.and(range48,ok56)
+  want64:u64 = const 21474836481
+  at64:u64 = const 64
+  ok64:bool = call word(source,base,at64,want64)
+  range64:bool = bool.and(range56,ok64)
+  at72:u64 = const 72
+  ok72:bool = call word(source,base,at72,zero)
+  range72:bool = bool.and(range64,ok72)
+  want80:u64 = const 4194304
+  at80:u64 = const 80
+  ok80:bool = call word(source,base,at80,want80)
+  range80:bool = bool.and(range72,ok80)
+  want88:u64 = const 4194304
+  at88:u64 = const 88
+  ok88:bool = call word(source,base,at88,want88)
+  range88:bool = bool.and(range80,ok88)
+  at96:u64 = const 96
+  ok96:bool = call word(source,base,at96,extent)
+  range96:bool = bool.and(range88,ok96)
+  at104:u64 = const 104
+  ok104:bool = call word(source,base,at104,extent)
+  range104:bool = bool.and(range96,ok104)
+  want112:u64 = const 65536
+  at112:u64 = const 112
+  ok112:bool = call word(source,base,at112,want112)
+  range112:bool = bool.and(range104,ok112)
+  want120:u64 = const 25769803777
+  at120:u64 = const 120
+  ok120:bool = call word(source,base,at120,want120)
+  range120:bool = bool.and(range112,ok120)
+  want128:u64 = const 65536
+  at128:u64 = const 128
+  ok128:bool = call word(source,base,at128,want128)
+  range128:bool = bool.and(range120,ok128)
+  want136:u64 = const 5242880
+  at136:u64 = const 136
+  ok136:bool = call word(source,base,at136,want136)
+  range136:bool = bool.and(range128,ok136)
+  want144:u64 = const 5242880
+  at144:u64 = const 144
+  ok144:bool = call word(source,base,at144,want144)
+  range144:bool = bool.and(range136,ok144)
+  want152:u64 = const 8
+  at152:u64 = const 152
+  ok152:bool = call word(source,base,at152,want152)
+  range152:bool = bool.and(range144,ok152)
+  want160:u64 = const 1572872
+  at160:u64 = const 160
+  ok160:bool = call word(source,base,at160,want160)
+  range160:bool = bool.and(range152,ok160)
+  want168:u64 = const 65536
+  at168:u64 = const 168
+  ok168:bool = call word(source,base,at168,want168)
+  range168:bool = bool.and(range160,ok168)
+  want176:u64 = const 27455186257
+  at176:u64 = const 176
+  ok176:bool = call word(source,base,at176,want176)
+  range176:bool = bool.and(range168,ok176)
+  at184:u64 = const 184
+  ok184:bool = call word(source,base,at184,zero)
+  range184:bool = bool.and(range176,ok184)
+  at192:u64 = const 192
+  ok192:bool = call word(source,base,at192,zero)
+  range192:bool = bool.and(range184,ok192)
+  at200:u64 = const 200
+  ok200:bool = call word(source,base,at200,zero)
+  range200:bool = bool.and(range192,ok200)
+  at208:u64 = const 208
+  ok208:bool = call word(source,base,at208,zero)
+  range208:bool = bool.and(range200,ok208)
+  at216:u64 = const 216
+  ok216:bool = call word(source,base,at216,zero)
+  range216:bool = bool.and(range208,ok216)
+  want224:u64 = const 16
+  at224:u64 = const 224
+  ok224:bool = call word(source,base,at224,want224)
+  range224:bool = bool.and(range216,ok224)
+  at232:u64 = const 232
+  ok232:bool = call word(source,base,at232,zero)
+  range232:bool = bool.and(range224,ok232)
+  at240:u64 = const 240
+  ok240:bool = call word(source,base,at240,zero)
+  range240:bool = bool.and(range232,ok240)
+  at248:u64 = const 248
+  ok248:bool = call word(source,base,at248,zero)
+  range248:bool = bool.and(range240,ok248)
+  x256:u64 = const 13637181490252004417
+  a256:u64 = const 15177134132206504467
+  want256:u64 = select(arm,a256,x256)
+  at256:u64 = const 256
+  ok256:bool = call word(source,base,at256,want256)
+  range256:bool = bool.and(range248,ok256)
+  x264:u64 = const 18388690070217949184
+  a264:u64 = const 12255143279439380480
+  want264:u64 = select(arm,a264,x264)
+  at264:u64 = const 264
+  ok264:bool = call word(source,base,at264,want264)
+  range264:bool = bool.and(range256,ok264)
+  x272:u64 = const 364767970261895500
+  a272:u64 = const 15168132240851076066
+  want272:u64 = select(arm,a272,x272)
+  at272:u64 = const 272
+  ok272:bool = call word(source,base,at272,want272)
+  range272:bool = bool.and(range264,ok272)
+  x280:u64 = const 14123650516483343688
+  a280:u64 = const 17365880299841388545
+  want280:u64 = select(arm,a280,x280)
+  at280:u64 = const 280
+  ok280:bool = call word(source,base,at280,want280)
+  range280:bool = bool.and(range272,ok280)
+  x288:u64 = const 3584920173569976649
+  a288:u64 = const 10016008265625764621
+  want288:u64 = select(arm,a288,x288)
+  at288:u64 = const 288
+  ok288:bool = call word(source,base,at288,want288)
+  range288:bool = bool.and(range280,ok288)
+  x296:u64 = const 1902243302655
+  a296:u64 = const 6124894264510907028
+  want296:u64 = select(arm,a296,x296)
+  at296:u64 = const 296
+  ok296:bool = call word(source,base,at296,want296)
+  range296:bool = bool.and(range288,ok296)
+  x304:u64 = const 3852196734956801792
+  a304:u64 = const 12255143279439380480
+  want304:u64 = select(arm,a304,x304)
+  at304:u64 = const 304
+  ok304:bool = call word(source,base,at304,want304)
+  range304:bool = bool.and(range296,ok304)
+  x312:u64 = const 13402800451997335345
+  a312:u64 = const 15168132241529241634
+  want312:u64 = select(arm,a312,x312)
+  at312:u64 = const 312
+  ok312:bool = call word(source,base,at312,want312)
+  range312:bool = bool.and(range304,ok312)
+  x320:u64 = const 202207060328448
+  a320:u64 = const 13042426586006028289
+  want320:u64 = select(arm,a320,x320)
+  at320:u64 = const 320
+  ok320:bool = call word(source,base,at320,want320)
+  range320:bool = bool.and(range312,ok320)
+  x328:u64 = const 491636392544512
+  a328:u64 = const 15177141747181420544
+  want328:u64 = select(arm,a328,x328)
+  at328:u64 = const 328
+  ok328:bool = call word(source,base,at328,want328)
+  range328:bool = bool.and(range320,ok328)
+  x336:u64 = const 13402826840276336640
+  a336:u64 = const 10664524105829580802
+  want336:u64 = select(arm,a336,x336)
+  at336:u64 = const 336
+  ok336:bool = call word(source,base,at336,want336)
+  range336:bool = bool.and(range328,ok336)
+  x344:u64 = const 1889785610248
+  a344:u64 = const 15168123686600311392
+  want344:u64 = select(arm,a344,x344)
+  at344:u64 = const 344
+  ok344:bool = call word(source,base,at344,want344)
+  range344:bool = bool.and(range336,ok344)
+  x352:u64 = const 8433263544983949056
+  a352:u64 = const 15168124655938765793
+  want352:u64 = select(arm,a352,x352)
+  at352:u64 = const 352
+  ok352:bool = call word(source,base,at352,want352)
+  range352:bool = bool.and(range344,ok352)
+  x360:u64 = const 773012173304075
+  a360:u64 = const 15276209943867295752
+  want360:u64 = select(arm,a360,x360)
+  at360:u64 = const 360
+  ok360:bool = call word(source,base,at360,want360)
+  range360:bool = bool.and(range352,ok360)
+  x368:u64 = const 4118972923904
+  a368:u64 = const 6052838594718998559
+  want368:u64 = select(arm,a368,x368)
+  at368:u64 = const 368
+  ok368:bool = call word(source,base,at368,want368)
+  range368:bool = bool.and(range360,ok368)
+  x376:u64 = const 364510094844278784
+  a376:u64 = const 1441151901470031872
+  want376:u64 = select(arm,a376,x376)
+  at376:u64 = const 376
+  ok376:bool = call word(source,base,at376,want376)
+  range376:bool = bool.and(range368,ok376)
+  x384:u64 = const 2831
+  a384:u64 = const 1441151892880097344
+  want384:u64 = select(arm,a384,x384)
+  at384:u64 = const 384
+  ok384:bool = call word(source,base,at384,want384)
+  range384:bool = bool.and(range376,ok384)
+  x392:u64 = const 0
+  a392:u64 = const 15168136364697845856
+  want392:u64 = select(arm,a392,x392)
+  at392:u64 = const 392
+  ok392:bool = call word(source,base,at392,want392)
+  range392:bool = bool.and(range384,ok392)
+  x400:u64 = const 0
+  a400:u64 = const 15285217138852233217
+  want400:u64 = select(arm,a400,x400)
+  at400:u64 = const 400
+  ok400:bool = call word(source,base,at400,want400)
+  range400:bool = bool.and(range392,ok400)
+  at408:u64 = const 408
+  ok408:bool = call word(source,base,at408,zero)
+  range408:bool = bool.and(range400,ok408)
+  at416:u64 = const 416
+  ok416:bool = call word(source,base,at416,zero)
+  range416:bool = bool.and(range408,ok416)
+  at424:u64 = const 424
+  ok424:bool = call word(source,base,at424,zero)
+  range424:bool = bool.and(range416,ok424)
+  at432:u64 = const 432
+  ok432:bool = call word(source,base,at432,zero)
+  range432:bool = bool.and(range424,ok432)
+  at440:u64 = const 440
+  ok440:bool = call word(source,base,at440,zero)
+  range440:bool = bool.and(range432,ok440)
+  at448:u64 = const 448
+  ok448:bool = call word(source,base,at448,zero)
+  range448:bool = bool.and(range440,ok448)
+  at456:u64 = const 456
+  ok456:bool = call word(source,base,at456,zero)
+  range456:bool = bool.and(range448,ok456)
+  at464:u64 = const 464
+  ok464:bool = call word(source,base,at464,zero)
+  range464:bool = bool.and(range456,ok464)
+  at472:u64 = const 472
+  ok472:bool = call word(source,base,at472,zero)
+  range472:bool = bool.and(range464,ok472)
+  at480:u64 = const 480
+  ok480:bool = call word(source,base,at480,zero)
+  range480:bool = bool.and(range472,ok480)
+  at488:u64 = const 488
+  ok488:bool = call word(source,base,at488,zero)
+  range488:bool = bool.and(range480,ok488)
+  at496:u64 = const 496
+  ok496:bool = call word(source,base,at496,zero)
+  range496:bool = bool.and(range488,ok496)
+  at504:u64 = const 504
+  ok504:bool = call word(source,base,at504,zero)
+  range504:bool = bool.and(range496,ok504)
+  ret(range504)
+end
