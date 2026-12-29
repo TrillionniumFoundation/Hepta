@@ -63,3 +63,17 @@ python -IB "$D/trial_link.py" "$ASSEMBLER" "$FUSED"
 python -IB "$D/server.py" --assembler "$FUSED" --compiler fused --linker hia --folds --costs
 python -IB "$D/trial_cost.py" "$ASSEMBLER" "$FUSED"
 ```
+
+## 用受检工具返回一组候选
+
+[portfolio.py](portfolio.py) 是调用方示例。它启动本地 stdio 服务，核对工具身份与成本模型，检查三轮历史计时并对照两轮完整混合试验。任一必需步骤失败时不返回部分产物。只接受与本次记录完全相同的负载和预算。成本不全、没有可取改动、缺乏实测或任一配对净值非正时，程序保留原版。满足条件时按计划调用汇编工具取得候选对象，检查 Core、连结映像和返回的对象文件身份。所有候选仅供复核。这里使用同一批数据设定和验证筛选条件，暂无独立泛化结果。
+
+```sh
+C=experiments/hia_agent_costs
+python -IB "$D/portfolio.py" --test "$ASSEMBLER" "$FUSED"
+python -IB -c 'import json,sys
+print(json.dumps(json.load(sys.stdin)["forecasts"]["mixed"]["request"]))' < "$C/forecast.json" | \
+  python -IB "$D/portfolio.py" --assembler "$FUSED"
+```
+
+四个独立服务进程完成[96 个工具请求](../../../experiments/hia_agent_costs/portfolio.json)。每次启动重新发现工具，审核 13 个请求，返回三组共 10 个候选对象，输出身份和选择重启后相同。每个对象只对其独立函数有效，示例中的符号都叫 combine，不能直接合并进同一符号空间。

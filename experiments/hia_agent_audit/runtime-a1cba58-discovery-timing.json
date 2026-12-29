@@ -1,0 +1,105 @@
+{
+  "helper_inputs": 12,
+  "hepta": "a1cba585fe93d51a3e2c8131bbfc5f362cd1b52b",
+  "mcp_author": {
+    "bytes": 46041,
+    "sha256": "e628e7fdff261cf7c1bd6bb6e700df616fc5d61c10e676715cfc8ee36ae4aa5c"
+  },
+  "observer": {
+    "bytes": 57756,
+    "sha256": "5e94eaa31fba1c1f635b83a163810d2f3a981da7b050c4cfa38063b87d7f4b15"
+  },
+  "persistent": {
+    "calls": {
+      "fcntl": {
+        "count": 165,
+        "max_seconds": 4.7e-05,
+        "seconds": 0.000707
+      },
+      "fdatasync": {
+        "count": 13,
+        "max_seconds": 4.687701,
+        "seconds": 16.568276
+      },
+      "fsync": {
+        "count": 44,
+        "max_seconds": 4.640004,
+        "seconds": 106.852541
+      }
+    },
+    "test": {
+      "elapsed": 56.99852696299786,
+      "status": "passed"
+    },
+    "trace": {
+      "bytes": 22031,
+      "sha256": "a18cbd708647faf95ad5619d1ef27573511008bd49cd5577f45414427fbcfe74"
+    },
+    "wheel": {
+      "bytes": 6395687,
+      "sha256": "69c127beb4155d07b388e2a46d8d5731bd82555b2d62c86edcd3c04229888ad5"
+    },
+    "whole_wall_seconds": 58.4389
+  },
+  "service": {
+    "bytes": 259461,
+    "sha256": "b8ad6c409e5177e437b6faed5516aabacaebfc99ffae3c871e09561ff072c002"
+  },
+  "store": {
+    "bytes": 25669,
+    "sha256": "792042fd46321d1f7444d7406e488ceb66997cfe2464d248086d5a14c4a10c34"
+  },
+  "support": {
+    "bytes": 375294,
+    "sha256": "a835aa4d580441055fb5804079a331aa8eba1f45765388c48278b1bba6681129"
+  },
+  "temporary": {
+    "calls": {
+      "fcntl": {
+        "count": 165,
+        "max_seconds": 5.2e-05,
+        "seconds": 0.000443
+      },
+      "fdatasync": {
+        "count": 13,
+        "max_seconds": 2e-06,
+        "seconds": 2.3e-05
+      },
+      "fsync": {
+        "count": 44,
+        "max_seconds": 3.4e-05,
+        "seconds": 0.000197
+      }
+    },
+    "test": {
+      "elapsed": 4.660050613048952,
+      "status": "passed"
+    },
+    "trace": {
+      "bytes": 19734,
+      "sha256": "f5e48e04b2495b30f94a7bffdb91c3e4909df0162768ef5b9cfa83ea179c4ad2"
+    },
+    "wheel": {
+      "bytes": 6395687,
+      "sha256": "69c127beb4155d07b388e2a46d8d5731bd82555b2d62c86edcd3c04229888ad5"
+    },
+    "whole_wall_seconds": 4.7831
+  },
+  "tree": "94f0364731daa5b2f8c44abc585a78e6b085df3f",
+  "schema": "hepta.audit.discovery-publication-current.v1",
+  "local_regression": {
+    "base": "eb6c9c63d8df06e286373bee78b8ce5be1c1a99c",
+    "patch_sha256": "5bfa75ce50355e425d4a42b001c6ce5f8706adcc8cede241deaa1b13e0dbfefc",
+    "identical_commit_files": 5,
+    "passed": 102,
+    "suites": [
+      "tests.test_hia_agent_store_wal_startup",
+      "tests.test_hia_agent_first_use_recovery",
+      "tests.test_hia_agent_slot_status.SlotStatusSourceTests",
+      "tests.test_hia_agent_native_tools",
+      "tests.test_hia_agent_entry",
+      "tests.test_hia_discovery_publication"
+    ]
+  },
+  "scope": "A clean external Linux x86-64 checkout was verified against the remote a1cba58 commit and tree. Its initial private umask gave a source-custody refusal. Inside the private directory the 220 pinned public author inputs and manifest were restored to their recorded modes, then both author and 2197-member support checks passed. The Python 3.14.4 wheel used setuptools 78.1.1 and SOURCE_DATE_EPOCH=1767225600. The original installed wheel test observed the changed entry, rejected source drift and passed the original 120-second packaging and 60-second installed-entry budgets in both directories. The twelve native helper sources and original operator bindings were independently matched to d458514, then that previously measured operator fixture was used. This was not a fresh twelve-helper build. strace followed all test children, including resumed synchronization calls. File operations can overlap, so per-call totals are not elapsed time. A separate local regression ran against the indicated base plus the five-file patch. All five entries matched a1cba58. Neither the wheel nor this test constitutes a new cross-host qualification."
+}

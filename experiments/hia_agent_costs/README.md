@@ -40,3 +40,26 @@ python3.12 -IB -c 'import base64,json,pathlib,sys
 print(json.dumps([base64.b64encode(pathlib.Path(p).read_bytes()).decode() for p in sys.argv[1:]]))' \
   "$VERIFIED_IMAGES" "$C/context.json" | python3.12 -IB "$C/mix.py"
 ```
+
+## 两轮混合实测
+
+[第一轮](mix1.json)和[第二轮](mix2.json)在上述[冻结协议](https://github.com/TrillionniumFoundation/Hepta/commit/eb6c9c63d8df06e286373bee78b8ce5be1c1a99c)之后执行。六种任务、每轮十二次、六条路径共 864 个时间段，包含 36,238,786,560 次受计时调用。每组输出与各函数独立参考值组合出的结果相同。用 `python3.12 -IB experiments/hia_agent_costs/compare_mix.py` 重算[统计](mix-summary.json)。
+
+下表每行有 24 组配对数据。节省单位为毫秒，取普通版和候选的时间差再扣预设增量费用的中位数。选择原版时决策净值为零。第一列数字表示按入参数量排列的位掩码，十进制的 17 代表二参和六参函数。
+
+| 任务 | first → guard | first 净节省 | guard 净节省 | guard 的最差净节省 |
+|---|---|---:|---:|---:|
+| all | 31 → 31 | 63.79 | 63.61 | 53.55 |
+| focused | 17 → 17 | 113.85 | 114.68 | 70.42 |
+| independent | 5 → 20 | 19.54 | 27.57 | −0.23 |
+| mixed | 11 → 28 | 7.70 | 13.18 | 9.23 |
+| switch | 1 → 0 | −0.67 | 0 | 0 |
+| tight | 2 → 0 | −0.94 | 0 | 0 |
+
+同一掩码在两条路径各运行一次，因此同组也会有噪声。independent 有 1/24 组扣费后为负。表中的保留选择仍记录二次运行普通版的实测波动。若采用「每次观测都需净收益为正」的条件，则应当让 independent 暂缓。这是看到这组数据后设置的筛选条件，须用独立任务再确认。
+
+在无预算约束的 raw 调用中，全改写版相对普通 HIA 的中位时间比为 0.53743，胜 144/144。相对 Rust 为 1.00065，胜 66/144。相对 C++ 为 1.00004，胜 71/144。接近 1 的结果受噪声影响。这里的跨语言数字只适用于这五个独立动态库函数和此 CPU，不能外推全程序的优化水平。
+
+[二进制边界测试](check_score.py)在两个编译器产生相同工具后，检查 131 组请求、4,192 行结果和 32 组原生拒绝。覆盖所有 28 个整数的超限值、零、上界、长度、版本以及确定种子生成的混合取值。详见[记录](boundaries.json)。复验命令为 `python3.12 -IB experiments/hia_agent_costs/check_score.py "$CLASSIC" "$FUSED"`。
+
+[Agent 调用方](../../examples/hia_assembler/agent_bridge/portfolio.py)把保留规则和机制校验串起来。推荐用 [MCP 入口说明](../../examples/hia_assembler/agent_bridge/README.md)中的命令重放。该筛选规则根据上述两轮实测得出，需要全新数据评估其泛化。

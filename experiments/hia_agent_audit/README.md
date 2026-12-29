@@ -4,6 +4,15 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[292fb2b 的整树](inventory-292fb2b.json)包含 6,841 个路径，474 份汇编及 56 份 JSON。[增量核对](extend-292fb2b.json)先比较 512 份旧输入的 Git 身份，再运行 18 份增量。x86-64 legacy 版本合计 456/474 直接处理，ARM64 binding 版本 447/474。为避免不同候选相加后误认一个版本，本表只在同一编译器身份下统计。重放使用 `python3.12 -IB experiments/hia_agent_audit/extend.py "$CLEAN_292FB2B" "$LEGACY" "$FUSED" "$BINDING" "$QEMU"`。
+
+[HIA 上下文选择](../hia_agent_costs/README.md)覆盖可复核的 32 种组合。混合实测 864 段，含 36,238,786,560 次函数调用。[独立 Agent 示例](../../examples/hia_assembler/agent_bridge/README.md)在各次启动分别核对版本、上下文与每份证明及输出。只返回备选对象。此试验中的计费参数是假设。[ARM64 直接工具](../hia_a64_bool/README.md)另在模拟器里重建并运行对象写入器、链接器和评分器。[ARM64 原生对象](../hia_a64_export/README.md)支持五份有显式导出的原始汇编，保留 19 个拒绝。
+
+[x86-64 多返回值候选](../../examples/hia_selfhost_capacity/normalize/README.md)用于规范化后重新验证的 14 份 JSON。21 个入口实际执行 227 次，含 1 次预期陷阱。归为宿主协助的迁移。
+
+[a1cba58 安装](runtime-a1cba58-discovery-timing.json)在持久目录和临时目录分别用时 57.00 秒和 4.66 秒，均通过原测试。此前原型的对照单独保留。[作者输入](runtime-a1cba58-mcp-authors.json)有一项变化，62 份原始汇编相同。[私有包身份](runtime-a1cba58-private-package.json)核对两地 530 份数据，另重建 12 个辅助程序。不同 setuptools 的归档文件不同。此条只核对静态身份。
+
+
 [全树复核](inventory-a1cba58.json)覆盖 a1cba58 的 6,822 个路径和 528 份 HIA 输入。此次将[工具发现写入](../../hepta/hia_agent_store.py)的初始注册合并到一个事务。构建期各不可变文件在链接前完成同步，目录同步完成后再提交 WAL。普通业务写入继续单项同步。[先期对照](runtime-d458514-discovery-timing.json)来自清单刷新前的开发测试，临时目录的完整同步次数从 145 降到 57。[清单刷新后的冷启动](cold-a1cba58.json)用时 150.188 秒，2,198 项输入，种子、原版和修改版的字节固定点均保持不变。
 
 [分段构建](../hia_mcp_split_build/README.md)使用[旧流程](runtime-d458514-mcp-complete-holds.json)三并发的 30 项合格原件，另造 32 项并按原准入程序重验全部 62 项。[重组结果](runtime-d458514-modular-mcp.json)覆盖 64 个角色，三个 ELF 产物与历史版本相同。[私有 HIAREL01 回放](runtime-d458514-hiarel01.json)在两套配置各做 A→B→A，重启 21 次，其中 9 次为配置拒绝。未连接业务 Worker，也未改变默认选择。该实验保持 d458514 版本，不能替代对新版本的重建。

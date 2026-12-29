@@ -1,0 +1,69 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn author(src:readbuf,dst:mutbuf,stage:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,stage:mutbuf)
+  n:usize = buffer.len(src)
+  size:usize = const() {"value":588448}
+  body:usize = const() {"value":586366}
+  zero:usize = const() {"value":0}
+  ok:bool = compare.eq(n,size)
+  branch ok step(src,dst,body,n,body,zero,zero) deny()
+block step(input:readbuf,output:mutbuf,bound:usize,limit:usize,cursor:usize,source:usize,target:usize)
+  more:bool = compare.lt(cursor,limit)
+  branch more edit(input,output,bound,limit,cursor,source,target) finish(input,output,bound,source,target)
+block edit(data:readbuf,buffered:mutbuf,end_at:usize,count:usize,at:usize,previous:usize,offset:usize)
+  space:u8 = const() {"value":32}
+  lf:u8 = const() {"value":10}
+  begin:usize,a:usize = call(data,at,space) {"function":"field"}
+  stop:usize,b:usize = call(data,a,space) {"function":"field"}
+  length:usize,chunk:usize = call(data,b,lf) {"function":"field"}
+  next:usize = int.add.checked(chunk,length)
+  left:bool = compare.ge(begin,previous)
+  ordered:bool = compare.le(begin,stop)
+  right:bool = compare.le(stop,end_at)
+  bounded:bool = compare.le(next,count)
+  order_ok:bool = bool.and(left,ordered)
+  ends_ok:bool = bool.and(right,bounded)
+  valid:bool = bool.and(order_ok,ends_ok)
+  branch valid splice(data,buffered,end_at,count,next,previous,offset,begin,stop,chunk,length) deny()
+block splice(text:readbuf,result:mutbuf,extent:usize,total:usize,pos:usize,old:usize,out:usize,first:usize,last:usize,add:usize,width:usize)
+  span:usize = int.sub.checked(first,old)
+  _ = buffer.copy_range(result,text,out,old,span)
+  after:usize = int.add.checked(out,span)
+  _ = buffer.copy_range(result,text,after,add,width)
+  done:usize = int.add.checked(after,width)
+  jump step(text,result,extent,total,pos,last,done)
+block finish(original:readbuf,patched:mutbuf,endpos:usize,from:usize,to:usize)
+  remaining:usize = int.sub.checked(endpos,from)
+  _ = buffer.copy_range(patched,original,to,from,remaining)
+  bytes:usize = int.add.checked(to,remaining)
+  status:u32 = int.cast(bytes) {"mode":"checked"}
+  ret(status)
+block deny()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end
+fn field(s:readbuf,start:usize,delim:u8) -> (usize,usize) effects(read,trap) entry(begin)
+block begin(s:readbuf,start:usize,delim:u8)
+  zero:usize = const() {"value":0}
+  jump parse(s,start,delim,zero)
+block parse(data:readbuf,index:usize,sep:u8,value:usize)
+  ch:u8 = buffer.load(data,index)
+  one:usize = const() {"value":1}
+  next:usize = int.add.checked(index,one)
+  done:bool = compare.eq(ch,sep)
+  branch done finish(value,next) digit(data,next,sep,value,ch)
+block digit(src:readbuf,at:usize,marker:u8,old:usize,byte:u8)
+  first:u8 = const() {"value":48}
+  d:u8 = int.sub.checked(byte,first)
+  last:u8 = const() {"value":9}
+  valid:bool = compare.le(d,last)
+  ten:usize = const() {"value":10}
+  shifted:usize = int.mul.checked(old,ten)
+  digitval:usize = int.cast(d) {"mode":"wrap"}
+  updated:usize = int.add.checked(shifted,digitval)
+  branch valid parse(src,at,marker,updated) invalid()
+block finish(number:usize,pos:usize)
+  ret(number,pos)
+block invalid()
+  trap user
+end

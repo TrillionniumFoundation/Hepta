@@ -386,7 +386,126 @@ def current_replay():
               trial['slice_roundtrips']==[30]*3,'private transitions')
 
 
+def workload():
+    d=ROOT/'experiments/hia_agent_costs'
+    api=ROOT/'examples/hia_assembler/agent_bridge'
+    forecast=read(d/'forecast.json')
+    raw=read(d/'boundaries.json')
+    replay=read(d/'portfolio.json')
+    report=read(d/'mix-summary.json')
+    check(digest(d/'forecast.json')==report_forecast(d) and
+          forecast['processes']==4 and forecast['requests']==88 and len(forecast['forecasts'])==12 and
+          all(digest(api/name)==v for name,v in forecast['scripts'].items()) and
+          raw['source']==digest(d/'score.hepta') and raw['tool']==forecast['calibration']['scores_image'] and
+          raw['driver']==digest(d/'check_score.py') and raw['accepted']==131 and raw['rows']==4192 and
+          raw['refused']==32,'cost table identities')
+    check(report['driver']==digest(d/'mix.py') and report['checker']==digest(d/'compare_mix.py') and
+          report['raw']==[digest(d/('mix'+k+'.json')) for k in '12'] and
+          report['context']==digest(d/'context.json') and report['times']==864 and
+          report['timed_calls']==36238786560 and not report['adopted'] and
+          [report['all_vs_'+k]['wins'] for k in ('ordinary','rust','cpp')]==[144,66,71] and
+          report['workloads']['independent']['guard']['paired_observations']['faster']==23,
+          'whole mix evidence')
+    check(replay['client']==digest(api/'portfolio.py') and replay['processes']==4 and replay['requests']==96 and
+          len(replay['records'])==2 and replay['records'][0]['results']==replay['records'][1]['results'],
+          'proposal review')
+    for r in replay['records']:
+        check(r['observations']==digest(d/'mix-summary.json') and r['requests']==24 and
+              not any(r[k] for k in ('service_changed','adoption_authorized','generated_code_executed',
+                                     'performance_improvement_proved')) and
+              {a['key']:a['assessment']['mask'] for a in r['results'] if a['objects']}==
+              {'all':31,'focused':17,'mixed':28},'portfolio decisions')
+
+
+def report_forecast(d):
+    trial=read(d/'held-1-reprice.json')
+    check(trial['driver']==digest(d/'reprice.py') and trial['hardware_run']==digest(d/'held-1.json')
+          and trial['negative_after_repricing']==2 and trial['choice_unchanged']==6 and trial['scored']==10,
+          'prospective timing')
+    return trial['forecast']
+
+
+def current_package():
+    author,timing,pack=[read(HERE/('runtime-a1cba58-'+k+'.json')) for k in
+                        ('mcp-authors','discovery-timing','private-package')]
+    check(author['hepta']==pack['hepta']==timing['hepta']==read(HERE/'cold-a1cba58.json')['head'] and
+          author['report']==pack['author_replay'] and author['all_62_assembly_sources_identical'] and
+          author['public_tool_count']==12 and author['canonical_role_count']==64 and
+          author['source_members']==220 and not author['public_route_qualified'] and
+          author['changed_author_inputs']==['hepta/hia_agent_store.py'],'author recheck')
+    check(pack['common_wheel_files']==530 and pack['relative_non_wheel_matches']==28 and
+          pack['collection']['bytes']==9080550 and pack['no_service'] and pack['no_worker'] and
+          pack['rejected_mutated_inventory'] and timing['local_regression']['passed']==102 and
+          timing['persistent']['wheel']==timing['temporary']['wheel'] and
+          all(timing[k]['test']['status']=='passed' for k in ('temporary','persistent')) and
+          timing['persistent']['calls']['fdatasync']['count']==13 and
+          timing['persistent']['calls']['fsync']['count']==44,'current install only')
+
+
+def normalize():
+    d=ROOT/'examples/hia_selfhost_capacity/normalize'
+    a,b,c,l=[read(d/(k+'.json')) for k in ('execution','coverage','boundaries','layout')]
+    check(a['compiler_sha256']==b['compiler_sha256']==c['compiler_sha256'] and
+          a['previous_sha256']==read(d.parent/'legacy/execution.json')['compiler_sha256'] and
+          a['plans_sha256']==digest(d/'plans.json') and a['host_reverification'] and not a['default_changed'] and
+          all(t['driver_sha256']==digest(d/k) for t,k in ((a,'check.py'),(b,'corpus.py'),
+              (c,'boundaries.py'),(l,'verify_layout.py'))),'normalized legacy programs')
+    check(a['counts']['calls']==227 and a['counts']['traps']==1 and a['counts']['entrypoints']==21 and
+          a['counts']['upgrade-v6']==9 and a['counts']['elaborated-core']==5 and
+          b['counts']['assembly_identical']==438 and b['counts']['previous_explicit']==18 and
+          c['counts']['accepted']==16 and c['counts']['refused']==21 and
+          Counter(v['status'] for v in l['queries'])=={'sat':2,'unsat':10} and
+          not l['translation_proved'],'normalization scope')
+
+
+def arm_objects():
+    p=ROOT/'experiments/hia_a64_export'
+    obs,inv=[read(p/(k+'.json')) for k in ('observation','inventory')]
+    check(all(obs['tools']['stage'+str(i)]==inv['assembler_sha256'] for i in range(4))
+          and obs['source']['sha256']==digest(p/'export.hepta') and
+          all(digest(p/k)==v for k,v in obs['sources'].items()) and
+          obs['negative_controls']==23 and len(obs['calls'])==55 and obs['enumerated_inputs']==66560 and
+          not obs['device_execution'] and not obs['external_assembler_for_hia_objects'] and
+          not obs['full_compiler_proved'] and inv['raw_statuses']=={'0':437,'2':19} and
+          inv['host_rewritten_inputs']==0 and len(inv['new_objects'])==5,'AArch64 object path')
+    e=read(HERE/'extend-292fb2b.json')
+    s=read(HERE/'inventory-292fb2b.json')
+    check(s['head']==e['head'] and s['tree']==e['tree'] and s['hia_paths']==e['tracked']==530 and
+          s['tracked_paths']==6841 and e['driver']==digest(HERE/'extend.py') and
+          not s['support_mismatches'] and not s['author_mismatches'] and
+          e['historical_arm64']==digest(p.parent/'hia_a64_binding/inventory.json') and
+          e['historical_x86_rows']==read(ROOT/'examples/hia_selfhost_capacity/legacy/coverage.json')['records_sha256']
+          and e['reused']==512 and e['assembly']==474 and e['x86_direct']==456 and e['arm64_direct']==447 and
+          not e['executed_products'] and len(e['added'])==18 and
+          all(digest(ROOT/r['path'])==r['source']['sha256'] for r in e['added']),'tracked delta')
+
+
+def boolean():
+    folder=ROOT/'experiments/hia_a64_bool'
+    receipt=read(folder/'observation.json')
+    previous=read(folder.parent/'hia_a64_export/inventory.json')
+    cost=folder.parent/'hia_agent_costs'
+    forecasts=read(cost/'forecast.json')['forecasts']
+    check(receipt['previous']==previous['assembler_sha256'] and len(receipt['stages'])==4 and
+          len(set(receipt['stages']))==1 and receipt['calls']==418 and receipt['threshold_calls']==256 and
+          receipt['driver']==digest(folder/'qualify_bool.py') and receipt['author']==digest(folder/'author_bool.py')
+          and receipt['source']['sha256']==digest(folder/'bool.hepta') and
+          not receipt['real_phone'] and not receipt['selected'] and not receipt['x86_64_code_executed'],
+          'ARM64 boolean self build')
+    check(receipt['scores']=={k:v['score'] for k,v in forecasts.items() if v['score']} and
+          receipt['forecast']==digest(cost/'forecast.json') and receipt['x86_64_objects']==receipt['x86_64_images']==62
+          and receipt['links']==digest(folder.parent/'hia_multi_leaf/native/links.json') and
+          all(item['source']==digest(cost/'score.hepta' if k=='score' else
+              folder.parent/'hia_multi_leaf/native'/(k+'.hepta')) for k,item in receipt['tools'].items()),
+          'ARM64 hosted x86 emitters')
+
+
 if __name__=='__main__':
+    boolean()
+    workload()
+    current_package()
+    normalize()
+    arm_objects()
     current_replay()
     arm_binding()
     split()
