@@ -327,7 +327,69 @@ def collection():
               'complete MCP hold')
 
 
+def arm_binding():
+    d=ROOT/'experiments/hia_a64_binding'
+    q=read(d/'observation.json')
+    r=read(d/'inventory.json')
+    check(q['source']['sha256']==digest(d/'binding.hepta') and
+          all(digest(d/k)==v for k,v in q['sources'].items()) and
+          all(q['tools']['stage'+str(i)]==r['assembler_sha256'] for i in range(4)) and
+          len(q['calls'])==44 and q['negative_controls']==12 and q['edited_offsets']==[8464] and
+          sum(len(a['values']) for a in q['records'])==65 and not q['device_execution'] and
+          not q['default_abi_changed'] and not q['full_core_verified_on_device'],'internal binding trial')
+    check(not r['corpus_products_executed'] and not r['device_execution'] and
+          r['counts']==dict(direct=432,unsupported=24) and r['explicit_selfhost_exec']==85 and
+          r['named_sha256']==digest(d.parent/'hia_a64_named/inventory.json') and
+          r['driver_sha256']==digest(d/'binding_inventory.py') and
+          r['host_rewritten_inputs']==0 and len(r['newly_direct'])==6,'six raw inputs')
+
+
+def split():
+    h=read(HERE/'runtime-d458514-mcp-complete-holds.json')
+    t=read(HERE/'runtime-d458514-modular-mcp.json')
+    r=t['scheduler_reproduction']
+    check(t['hepta']==h['hepta'] and t['joined_from']==h['original']['build'] and
+          t['original_builder']['sha256']==h['original']['driver'] and t['materials']==62 and t['roles']==64 and
+          t['services_executed']==0 and t['status']=='CURRENT_MCP_THREE_NATIVE_ELFS_ASSEMBLED_UNEXECUTED'
+          and t['program']['sha256']==r['observers']['split-builder.py'] and r['exact_builder'] and
+          r['generator']==digest(ROOT/'experiments/hia_mcp_split_build/prepare.py') and
+          {k:v['native_calls'] for k,v in t['products'].items()}==dict(audit=27,bridge=4,service=4),
+          'separate split build')
+
+
+def current_replay():
+    cold=read(HERE/'cold-a1cba58.json')
+    base=read(HERE/'cold-362d335.json')
+    snap=read(HERE/'inventory-a1cba58.json')
+    check(snap['head']==cold['head']=='a1cba585fe93d51a3e2c8131bbfc5f362cd1b52b' and
+          cold['tree']==snap['tree'] and not snap['author_mismatches'] and not snap['support_mismatches'] and
+          snap['tracked_paths']==6822 and snap['hia_paths']==528 and snap['tracked_bytes']==217675643 and
+          0<cold['wall_elapsed_ns']<cold['limit_seconds']*10**9 and
+          {k for k in base if base[k]!=cold[k]}=={'head','tree','nested_report_sha256',
+                                                   'private_report_sha256','wall_elapsed_ns'},'replay after store change')
+    usage=read(HERE/'runtime-d458514-discovery-timing.json')
+    check(usage['temporary_complete_sync_count_before']==145 and usage['temporary_complete_sync_count_after']==57
+          and usage['candidate']['persistent']['test']['status']=='passed' and not usage['production_activated'] and
+          all(digest(ROOT/'hepta'/k)==v['sha256'] for k,v in usage['candidate']['changed'].items()),
+          'discovery prototype only')
+    replay=read(HERE/'runtime-d458514-hiarel01.json')
+    build=read(HERE/'runtime-d458514-modular-mcp.json')
+    check(replay['build']==build['build'] and replay['package']==build['package'] and
+          replay['service']['sha256']==build['products']['service']['sha256'] and
+          not replay['default_changed'] and not replay['worker_exercised'] and
+          replay['original']['packages']==replay['current']['packages'] and
+          replay['current']['configuration_source']==build['hepta'],'package binding')
+    for trial in [replay['original'],replay['current']]:
+        check(trial['transition']=='A_B_A' and trial['successful']==12 and trial['service_starts']==21 and
+              trial['configuration_refusals']==9 and trial['connections']==0 and trial['role_count']==8 and
+              trial['frame_controls']['positive']==97 and trial['frame_controls']['refused']==51 and
+              trial['slice_roundtrips']==[30]*3,'private transitions')
+
+
 if __name__=='__main__':
+    current_replay()
+    arm_binding()
+    split()
     exports()
     collection()
     named()

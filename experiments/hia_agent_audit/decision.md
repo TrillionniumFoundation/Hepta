@@ -6,12 +6,12 @@ HIA 可以定位为**面向 Agent 的独立类型化汇编语言**。同一语�
 
 | 问题 | 已做到 | 仍需解决 |
 |---|---|---|
-| 能否直接产机器码 | [单文件开发版](../../examples/hia_assembler/README.md) 读取 v1/v2，产生 x86-64 原始机器码、ELF 对象或受限可执行文件。三份输入的[进程记录](../../examples/hia_assembler/trace.json)只使用启动、内存映射、标准输入输出与退出。 | 其他目标和完整任务运行时有不同限制。一般共享库仍使用链接器。 |
+| 能否直接产机器码 | [单文件开发版](../../examples/hia_assembler/README.md) 读取 v1/v2，产生 x86-64 原始机器码、ELF 对象或受限可执行文件。三份输入的[进程记录](../../examples/hia_assembler/trace.json)只使用启动、内存映射、标准输入输出与退出。 | [HIA 自写链接器](../hia_multi_leaf/native/README.md)只支持受限的单导出、无导入与无重定位映像。通用共享库仍有外部链接依赖。 |
 | 能否自己写后端 | [编译器与 v2 前端](../../examples/hia_selfhost_capacity/README.md)已合入单份 HIA 源码。两种种子各重建三代，单文件产物一致。已重建[编码器](../../examples/hia_machine_author/README.md)、部分源码生成器和[可复制的套件](../../examples/hia_author_kit/README.md)。 | 区分“已有源码可以重编译”和“所有源码都由 HIA 维护”。初始种子、部分生成器、发布监督、证明工具和 Rust 控制器仍在闭环之外。 |
 | 能否让 Agent 直接优化 | [显式机器计划](../../examples/hia_optimized_leaf/README.md) 和[本地 MCP 改写工具](../../examples/hia_assembler/agent_bridge/README.md)可以指定 Core、寄存器、立即数形式、成本目标并重查实际字节。 | 当前远端工具、客户端适配和本地 API 可用范围不同。使用前必须查询实际配置。没有开放任意机器字节注入。 |
 | 能否保证绝对安全 | 可以对明确子集证明比单纯类型检查更具体的性质，如某个程序从输入到最终机器码的返回值及调用者可观察字节保持一致。 | 证明有模型、前提和可信基础。时序、并发、外部调用、系统环境和硬件缺陷需要各自的模型。没有与 Rust 全语言比较的安全定理。 |
-| 能否全面快过 Rust 和 C++ | [小函数](scalar/README.md)可接近两者，部分真实内核可更快。 | [62 文件流程](../hia_records_matched/README.md)仍慢。不同机器、输入、编译选项和跨函数行为均影响结果。 |
-| 一套源码能否覆盖所有手机和局域网主机 | [ARM64 真机](../hia_a64_assembler/MOBILE.md)已完成受限自编、进程级切换与回退。[选择器](../hia_device_selector/README.md)能区分已有真机证据和交叉构建。 | 同网段只解决连通问题。设备仍要求匹配架构、OS、ABI、功能、签名、资源预算和权限。一份二进制无法通用。 |
+| 能否全面快过 Rust 和 C++ | [混合调用](../hia_agent_costs/README.md)相对普通 HIA 胜 144/144，对 Rust 胜 66/144，对 C++ 胜 71/144。 | [62 文件流程](../hia_records_matched/README.md)仍慢。不同机器、输入、编译选项和跨函数行为均影响结果。 |
+| 一套源码能否覆盖所有手机和局域网主机 | [ARM64 真机](../hia_a64_named/USB.md)可自编，能读取普通名字。此前另测了[进程级切换与回退](../hia_a64_assembler/MOBILE.md)。[选择器](../hia_device_selector/README.md)能区分已有真机证据和交叉构建。 | 同网段只解决连通问题。设备仍要求匹配架构、OS、ABI、功能、签名、资源预算和权限。一份二进制无法通用。 |
 
 ## Agent 到后端的接口
 

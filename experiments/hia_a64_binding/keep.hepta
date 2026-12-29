@@ -1,0 +1,16 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn echo(src:readbuf,dst:mutbuf,arena:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  zero:usize = const 0
+  count:usize = buffer.len(src)
+  _ = buffer.copy_range(dst,src,zero,zero,count)
+  out:u32 = int.cast(count) {"mode":"wrap"}
+  ret(out)
+end
+fn words() -> () effects() entry(start)
+block start()
+  first:u64 = const 0
+  second:u64 = const 81985529216486895
+  last:u64 = const 18446744073709551615
+  ret()
+end

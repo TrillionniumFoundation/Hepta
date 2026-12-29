@@ -1,0 +1,154 @@
+{
+  "schema": "hepta.audit.discovery-publication-profile.v1",
+  "base": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "original": {
+    "persistent": {
+      "test": {
+        "elapsed": 72.15519940503873,
+        "status": "timeout-60"
+      },
+      "wheel": {
+        "bytes": 6388050,
+        "sha256": "895db452c3c4e9fbe2d9310f7feeaa5a7dcb8be74ed0024d858aad59d90f68b9"
+      },
+      "whole_wall_seconds": 72.5511,
+      "synchronization": {
+        "completed": {
+          "fdatasync": {
+            "aggregate_seconds": 19.095642,
+            "max_seconds": 4.19801,
+            "n": 27
+          },
+          "fsync": {
+            "aggregate_seconds": 20.926698,
+            "max_seconds": 4.42769,
+            "n": 26
+          }
+        },
+        "entries": {
+          "fdatasync": 28,
+          "fsync": 26
+        },
+        "trace": {
+          "bytes": 36475,
+          "sha256": "86ab82105c6f6448987fddd50e5059b28d71de49184a7fcf5433e73e25699be4"
+        }
+      }
+    },
+    "temporary": {
+      "test": {
+        "elapsed": 6.076565914961975,
+        "status": "passed"
+      },
+      "wheel": {
+        "bytes": 6388050,
+        "sha256": "895db452c3c4e9fbe2d9310f7feeaa5a7dcb8be74ed0024d858aad59d90f68b9"
+      },
+      "whole_wall_seconds": 6.4768,
+      "synchronization": {
+        "completed": {
+          "fdatasync": {
+            "aggregate_seconds": 0.000147,
+            "max_seconds": 1.3e-05,
+            "n": 61
+          },
+          "fsync": {
+            "aggregate_seconds": 0.000183,
+            "max_seconds": 5e-06,
+            "n": 84
+          }
+        },
+        "entries": {
+          "fdatasync": 61,
+          "fsync": 84
+        },
+        "trace": {
+          "bytes": 77910,
+          "sha256": "92421ff4ae12baa0abfa4ce5a9f3015ef1a8a359a7fbdbfe9bdf7fe807982d26"
+        }
+      }
+    }
+  },
+  "candidate": {
+    "changed": {
+      "hia_agent_service.py": {
+        "bytes": 259461,
+        "sha256": "b8ad6c409e5177e437b6faed5516aabacaebfc99ffae3c871e09561ff072c002"
+      },
+      "hia_agent_store.py": {
+        "bytes": 25669,
+        "sha256": "792042fd46321d1f7444d7406e488ceb66997cfe2464d248086d5a14c4a10c34"
+      }
+    },
+    "persistent": {
+      "test": {
+        "elapsed": 49.621841398009565,
+        "status": "passed"
+      },
+      "wheel": {
+        "bytes": 6388505,
+        "sha256": "b78883df6b51ee101af993af1ea682bc280babb30e625a91ec27747400f71b2e"
+      },
+      "whole_wall_seconds": 51.4567,
+      "synchronization": {
+        "completed": {
+          "fdatasync": {
+            "aggregate_seconds": 11.908536,
+            "max_seconds": 5.185458,
+            "n": 13
+          },
+          "fsync": {
+            "aggregate_seconds": 85.969671,
+            "max_seconds": 3.398331,
+            "n": 44
+          }
+        },
+        "entries": {
+          "fdatasync": 13,
+          "fsync": 44
+        },
+        "trace": {
+          "bytes": 22031,
+          "sha256": "f395b259b3adb0be31b0e1aec247f468ae9b095f8f31a26662a814cdcc9f0cfa"
+        }
+      }
+    },
+    "temporary": {
+      "test": {
+        "elapsed": 3.9903040360077284,
+        "status": "passed"
+      },
+      "wheel": {
+        "bytes": 6388505,
+        "sha256": "b78883df6b51ee101af993af1ea682bc280babb30e625a91ec27747400f71b2e"
+      },
+      "whole_wall_seconds": 4.1726,
+      "synchronization": {
+        "completed": {
+          "fdatasync": {
+            "aggregate_seconds": 2.4e-05,
+            "max_seconds": 3e-06,
+            "n": 13
+          },
+          "fsync": {
+            "aggregate_seconds": 0.000163,
+            "max_seconds": 1.9e-05,
+            "n": 44
+          }
+        },
+        "entries": {
+          "fdatasync": 13,
+          "fsync": 44
+        },
+        "trace": {
+          "bytes": 19734,
+          "sha256": "aa70d697a2dd2faadef164a493168ae14b54ede42eab1c4ece6a66eb4b31f778"
+        }
+      }
+    }
+  },
+  "temporary_complete_sync_count_before": 145,
+  "temporary_complete_sync_count_after": 57,
+  "production_activated": false,
+  "scope": "Linux x86-64 private dev comparison with strace -f -ttt -T around the original installed-wheel test. Both paths retained the 120-second packaging and 60-second installed-entry deadlines, full file synchronization and SQLite WAL synchronous=FULL. The original persistent-directory test timed out during the installed invocation. The changed version published constructor discovery under one transaction, had up to eight concurrent file writers, waited for all fsync-before-link operations, then issued the directory barrier before commit. Both temporary and persistent candidate trials passed. Completed syscall time totals include overlapping work and cannot be summed as wall time. The original persistent trace includes one unfinished fdatasync. Each pair used the same observer and pinned operator fixtures. The candidate here changed two Python files before the two source contracts were refreshed. Its wheel digest is private prototype evidence, distinct from the later committed source. No benchmark of machine code performance or crash durability is inferred."
+}
