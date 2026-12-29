@@ -2696,7 +2696,7 @@ def _constant_data_writes(start, raw):
     ]
 
 
-def policy_source(*, stage=False):
+def _policy_source(*, stage=False):
     words, constants = {}, []
     cursor = 600000
 
@@ -2813,12 +2813,37 @@ def packer_source():
     return code + LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
 
 
+def policy_source(*, stage=False, source_plan=None, current_core_inventory=False):
+    from tools.hia_release_source_plan import configured_owner
+    with configured_owner(sys.modules[__name__], ROOT, source_plan,
+                          current_core_inventory=current_core_inventory):
+        return _policy_source(stage=stage)
+
+
 def main():
-    for name, source in (('release_owner', policy_source()), ('release_dag', policy_source(stage=True)),
-                         ('release_owner_packer', packer_source())):
-        path = ROOT / 'examples/hia_bootstrap' / (name + '.hepta')
-        path.write_text(render_assembly(document(source, name)))
-        print(path.name, path.stat().st_size)
+    import argparse
+    from tools.hia_release_source_plan import configured_owner, output_directory, write_author_output
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--source-plan')
+    parser.add_argument('--current-core-inventory', action='store_true')
+    parser.add_argument('--output-directory')
+    parser.add_argument('--output-stem', choices=('current_release',))
+    args = parser.parse_args()
+    if args.output_stem is not None and args.output_directory is None:
+        parser.error('--output-stem requires an explicit external output directory')
+    destination = output_directory(ROOT, args.source_plan, args.output_directory, checking=args.check)
+    with configured_owner(sys.modules[__name__], ROOT, args.source_plan,
+                          current_core_inventory=args.current_core_inventory):
+        for name, source in (('release_owner', policy_source()), ('release_dag', policy_source(stage=True)),
+                             ('release_owner_packer', packer_source())):
+            raw = render_assembly(document(source, name)).encode()
+            stem = args.output_stem or ('current_release' if args.output_directory else 'release')
+            filename = stem + name[len('release'):] + '.hepta'
+            path = destination / filename
+            write_author_output(path, raw, checking=args.check, exclusive=bool(args.output_directory))
+            print(path.name, len(raw))
+
 
 
 if __name__ == '__main__':

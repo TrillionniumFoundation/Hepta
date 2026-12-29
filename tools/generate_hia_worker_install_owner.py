@@ -356,7 +356,7 @@ def compact_artifact_header(source):
     return replace_once(source,original,replacement)
 
 
-def policy_source(*,stage=False,protocol="03",compact_header=True):
+def _policy_source(*,stage=False,protocol="03",compact_header=True):
     policy,dag=raw_policies(protocol);words,constants=constant_source(protocol);old=(base.POLICY,base.DAG_POLICY,base.MAGICS['OWNER'])
     base.POLICY=policy+constants;base.DAG_POLICY=dag;base.MAGICS['OWNER']=b'HIAWIN01'
     try:source=base.policy_source(stage=stage)
@@ -384,14 +384,30 @@ def packer_source():
     try:return base.packer_source().replace(str(int.from_bytes(b'HIAOWPK1','little')),str(int.from_bytes(b'HIAWIPK1','little')))
     finally:base.template=old
 
+def policy_source(*, stage=False, protocol="03", compact_header=True,
+                  source_plan=None, current_core_inventory=False):
+    from tools.hia_release_source_plan import configured_owner
+    with configured_owner(base, ROOT, source_plan, current_core_inventory=current_core_inventory):
+        return _policy_source(stage=stage, protocol=protocol, compact_header=compact_header)
+
+
 def main():
     from tools.hia_worker_installation_declarations import protocol, PROTOCOLS, canonical_module
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');p.add_argument('--protocol',choices=PROTOCOLS,default='03');a=p.parse_args()
+    from tools.hia_release_source_plan import configured_owner, output_directory, write_author_output
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--check',action='store_true');p.add_argument('--protocol',choices=PROTOCOLS,default='03')
+    p.add_argument('--source-plan');p.add_argument('--current-core-inventory',action='store_true')
+    p.add_argument('--output-directory');p.add_argument('--output-stem');a=p.parse_args()
     selected=protocol(a.protocol)
-    for name,source in ((selected.install_stem+'_owner',policy_source(protocol=a.protocol)),(selected.install_stem+'_dag',policy_source(stage=True,protocol=a.protocol)),(selected.install_stem+'_owner_packer',packer_source())):
-        doc=document(source,canonical_module(a.protocol,name));raw=render_assembly(doc).encode();path=ROOT/'examples/hia_bootstrap'/(name+'.hepta')
-        if a.check:
-            if path.read_bytes()!=raw:raise SystemExit(name+' differs')
-        else:path.write_bytes(raw)
-        print(json.dumps({'name':name,'bytes':len(raw),'sha256':sha256(raw).hexdigest(),'functions':len(doc['functions']),'maximum_block_parameters':max(len(b['params']) for f in doc['functions'] for b in f['blocks'])}))
+    if a.output_stem is not None and (a.output_directory is None or a.output_stem!='current_'+selected.install_stem):
+        p.error('--output-stem requires the exact current protocol stem and an external output directory')
+    destination=output_directory(ROOT,a.source_plan,a.output_directory,checking=a.check)
+    with configured_owner(base,ROOT,a.source_plan,current_core_inventory=a.current_core_inventory):
+        for name,source in ((selected.install_stem+'_owner',policy_source(protocol=a.protocol)),(selected.install_stem+'_dag',policy_source(stage=True,protocol=a.protocol)),(selected.install_stem+'_owner_packer',packer_source())):
+            doc=document(source,canonical_module(a.protocol,name));raw=render_assembly(doc).encode()
+            stem=a.output_stem or (('current_' if a.output_directory else '')+selected.install_stem)
+            path=destination/(stem+name[len(selected.install_stem):]+'.hepta')
+            write_author_output(path,raw,checking=a.check,exclusive=bool(a.output_directory))
+            print(json.dumps({'name':name,'bytes':len(raw),'sha256':sha256(raw).hexdigest(),'functions':len(doc['functions']),'maximum_block_parameters':max(len(b['params']) for f in doc['functions'] for b in f['blocks'])}))
+
 if __name__=='__main__':main()

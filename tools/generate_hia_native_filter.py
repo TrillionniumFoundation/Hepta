@@ -17,10 +17,31 @@ OUTPUT_BYTES=8<<20
 WORKSPACE_OFFSET=OUTPUT_OFFSET+OUTPUT_BYTES
 WORKSPACE_BYTES=16<<20
 MAPPING_BYTES=WORKSPACE_OFFSET+WORKSPACE_BYTES
+RETAINED_FILTER_BOUNDS={
+    'service-buffer-v1': (8192,8192,0),
+    'service-invoke-v1': (16781312,8192,67108864),
+    'service-install-bind-v1': (67108864,33554432,2097152),
+    'service-capsule-check-v1': (8388672,128,2097152),
+}
 
 
-def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
-    workspace_offset=OUTPUT_OFFSET+output_bytes
+def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, wire_bytes=WIRE_BYTES):
+    if type(wire_bytes) is not int or not WIRE_BYTES <= wire_bytes <= 64 << 20:
+        raise ValueError("explicit native filter wire bound differs")
+    return _template(output_bytes=output_bytes,workspace_bytes=workspace_bytes,wire_bytes=wire_bytes)
+
+
+def retained_template(profile):
+    """Select one original Service wrapper with its exact declared resources."""
+    if type(profile) is not str or profile not in RETAINED_FILTER_BOUNDS:
+        raise ValueError('explicit retained Service filter profile required')
+    wire,output,workspace=RETAINED_FILTER_BOUNDS[profile]
+    return _template(output_bytes=output,workspace_bytes=workspace,wire_bytes=wire)
+
+
+def _template(*, output_bytes, workspace_bytes, wire_bytes):
+    output_offset=wire_bytes+4096
+    workspace_offset=output_offset+output_bytes
     mapping_bytes=workspace_offset+workspace_bytes
     code=bytearray();labels={};branches=[]
     def emit(value):code.extend(bytes.fromhex(value))
@@ -31,19 +52,19 @@ def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
     emit('31 ff be');word(mapping_bytes)
     emit('ba 03 00 00 00 41 ba 22 00 00 00 49 c7 c0 ff ff ff ff 45 31 c9 b8 09 00 00 00 0f 05 48 3d 01 f0 ff ff');branch('0f 83','io')
     emit('49 89 c4 45 31 ed');label('read')
-    emit('31 c0 31 ff 4b 8d 34 2c ba');word(WIRE_BYTES+1)
+    emit('31 c0 31 ff 4b 8d 34 2c ba');word(wire_bytes+1)
     emit('4c 29 ea 0f 05 48 83 f8 fc');branch('0f 84','read')
     emit('48 85 c0');branch('0f 88','io');branch('0f 84','invoke')
-    emit('49 01 c5 49 81 fd');word(WIRE_BYTES);branch('0f 87','space');branch('e9','read')
+    emit('49 01 c5 49 81 fd');word(wire_bytes);branch('0f 87','space');branch('e9','read')
     label('invoke')
-    emit('4c 89 e7 4c 89 ee 49 8d 94 24');word(OUTPUT_OFFSET)
+    emit('4c 89 e7 4c 89 ee 49 8d 94 24');word(output_offset)
     emit('b9');word(output_bytes)
     emit('4d 8d 84 24');word(workspace_offset)
     emit('41 b9');word(workspace_bytes)
     emit('e8');hole=len(code);word(0)
     emit('83 f8 fe');branch('0f 84','space')
     emit('3d');word(output_bytes);branch('0f 87','invalid')
-    emit('41 89 c6 4d 8d bc 24');word(OUTPUT_OFFSET)
+    emit('41 89 c6 4d 8d bc 24');word(output_offset)
     label('write');emit('4d 85 f6');branch('0f 84','success')
     emit('b8 01 00 00 00 bf 01 00 00 00 4c 89 fe 4c 89 f2 0f 05 48 83 f8 fc');branch('0f 84','write')
     emit('48 85 c0');branch('0f 8e','io')
@@ -59,8 +80,8 @@ def template(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES):
     return head+code,176+hole
 
 
-def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC):
-    prefix,hole=template(output_bytes=output_bytes,workspace_bytes=workspace_bytes)
+def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC, wire_bytes=WIRE_BYTES):
+    prefix,hole=template(output_bytes=output_bytes,workspace_bytes=workspace_bytes,wire_bytes=wire_bytes)
     text=f'''def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 17 or length(s) > 1048576:
         return 4294967295
@@ -86,8 +107,8 @@ def source_program(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES
     return text
 
 
-def document(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC, module='native_filter_packer'):
-    nodes=ast.parse(source_program(output_bytes=output_bytes,workspace_bytes=workspace_bytes,magic=magic)).body
+def document(*, output_bytes=OUTPUT_BYTES, workspace_bytes=WORKSPACE_BYTES, magic=MAGIC, module='native_filter_packer', wire_bytes=WIRE_BYTES):
+    nodes=ast.parse(source_program(output_bytes=output_bytes,workspace_bytes=workspace_bytes,magic=magic,wire_bytes=wire_bytes)).body
     names={n.name:'f'+str(i) for i,n in enumerate(nodes)}
     sigs={n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
     fns=[]
