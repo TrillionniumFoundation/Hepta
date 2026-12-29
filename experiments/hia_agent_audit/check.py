@@ -78,6 +78,21 @@ def main():
                 len(elapsed)==73 and all(0<v<45_000_000_000 for v in elapsed) and
                 max(elapsed)==elapsed[37] and row['cold_wall_elapsed_ns']==chain['steps'][0]['wall_elapsed_ns'],
                 'paired timings '+rev)
+    local='hia-m3-chain-local-c53a47f.json'
+    runpy.run_path(str(root/'docs/evidence/hia-native-f94386a/check.py'))['check_chain'](
+        here/local,retry['head'])
+    local_chain=read(local)
+    owners=read('hia-m3-owners-local-c53a47f.json')
+    require(local_chain['steps'][0]['sha256']==retry['private_report_sha256'] and
+            owners['chain_sha256']==local_chain['private_chain_sha256'] and
+            owners['head']==retry['head'],'local chain')
+    for stage,i in zip(local_chain['steps'][-3:],(34,35,37)):
+        calls=owners['stages'][stage['step']]
+        require(len(calls)==stage['worker_calls'] and all(0<r['elapsed_ns']<45_000_000_000
+                for r in calls) and max(calls,key=lambda r:r['elapsed_ns'])==calls[i] and
+                calls[i]['name']=='hia_verify' and
+                stage['compiler']['object_sha256']==chain['steps'][-1]['compiler']['object_sha256'],
+                'local worker '+stage['step'])
     authors = read('authoring-d458514.json')
     require(authors['head']==first and authors['results']==dict(assembly_accepted=439,
             assembly_round_trip=439,json_accepted=56) and authors['exceptions']=={}, 'syntax')
@@ -143,6 +158,26 @@ def main():
             len(native['paired_products'])==17 and native['replay_compiler']=='first/keyword.elf' and
             len(native['refused_exit_2_empty_stdout'])==8 and leaf['v1_header_refused'] and
             leaf['obligations']==['sat']+['unsat']*4 and leaf['native_u8_matches']==256,'function author')
+    lex=root/'examples/hia_keyword_author'
+    table=read(lex/'evidence.json')
+    require(table['head']==retry['head'] and table['cold_report_sha256']==retry['private_report_sha256']
+            and len(table['refused_exit_2_empty_stdout'])==10 and len(table['layouts'])==4
+            and table['keyword_compiler']==native['paired_products']['keyword.elf']
+            and table['initializer_image']['bytes']==68165 and not table['default_changed']
+            and not table['native_author_part_of_cold_contract'] and
+            all(v['sha256']==digest(lex/k) for k,v in table['inputs'].items()),'native keyword table')
+    strict=root/'examples/hia_leaf_cost'
+    refusal=read(strict/'evidence.json')
+    require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
+            refusal['driver']==digest(strict/'observe.py') and
+            refusal['planner']==digest(root/'examples/hia_optimized_leaf/propose.py') and
+            len(refusal['rows'])==2 and len({a for r in refusal['rows'] for a in r['artifacts']})==4,
+            'register preferences')
+    for r in refusal['rows']:
+        require(r['decision']=='E_HIA_COST_INCOMPLETE' and r['replay_equal'] and r['planned_cases']==256
+            and r['probes_per_side']==1024 and all(v is None for v in r['external_costs'].values())
+            and r['bytes']==['13168','13168'] and r['outcome']=='unchanged' and
+            r['status_before']==r['status_after']==dict(generation='0',epoch='0'),'strict cost')
     formal = read('lean-d458514.json')
     require(formal['source']['head']==first and len(formal['formal_inventory']['models'])==9
             and formal['formal_inventory']['theorem_count']==126, 'Lean models')

@@ -89,6 +89,10 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [HIA 函数组装器](../../examples/hia_function_author/README.md) 另从 6 份已固定的自举源和所需的 HIA 局部定义生成关键字编译器、v2 立即数编码器和封装器。第一轮由原生编译器生成 693,556 字节的关键字编译器。第二轮只用新编译器编译，两轮 17 项产物逐一相等，包括原始编译器。8 个异常输入均被拒绝。新编码器产生的 ELF 对象链接后通过有限证明和全部 256 个 u8 输入。这条重建路径未调用原 Python 作者，初始局部定义来自已知 HIA 源的提取。整个项目仍未脱离初始种子、外部工具和监督进程。
 
+[词表生成器](../../examples/hia_keyword_author/README.md) 又用 103 行关键词和 HIA 模板生成完整的 74,163 字节初始化程序，把前一步的 6 份自举输入降到 5 份。新编译器重建生成器、初始化源码及 68,165 字节的机器镜像，字节均相同。保留 4 组工作区比对和 10 个拒绝控制。
+
+[本机同一版本的完整复跑](hia-m3-chain-local-c53a47f.json) 也在未改时限的情况下通过全部 14 步。为期 1,885.85 秒的子命令中，三个 Worker 阶段有 49、51、73 个受监管进程。[逐进程复核](hia-m3-owners-local-c53a47f.json) 比对原请求、进程回执、标准输入输出和错误流，全部在原 45 秒内退出并清理。各阶段最慢项均为 `hia_verify`，分别为 19.58、31.29、40.21 秒。本轮没有证明在高并发或长时间运行中始终满足时限。私有 Agent 进程跟踪结论只来自具有跟踪权限的第二台主机。
+
 ### 62 份 MCP 作者源码是否都能生成机器码
 
 [本次核对](wide-1d4bfca.json) 用上述回编出的 `selfhost.exec` 作为种子，复跑仓内[扩展版编译器实验](../hia_wide_direct/README.md)。当前 64 个角色精确对应 62 份不同源文件、2,112 个函数。两个扩展编译器各自连续三代输出相同，并能重现原始 B3。62 份平坦镜像共 9,339,872 字节，62 份 ELF 对象共 9,375,768 字节。每份目标文件的代码段均与对应平坦镜像相等。用原链接选项重建后，62 个共享库的摘要全部匹配历史参考。
@@ -114,6 +118,8 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 [版本与选择账本](runtime-48532f5-binding.json) 分开记录控制器构建来源和 Worker 选择。已有测试样本覆盖 18 项账本和 9 项辅助检查。历史 HIASET01 样本的工具目录摘要与当前默认目录不同。它不能作为当前版本的发布、切换和租约证据。
 
 [优化 API](../../docs/HIA_OPTIMIZED_SELFHOST.md) 在本地把原始与候选 Core 等价性、生产器、计划、实际目标文件和最终 ELF 关联起来。显式叶函数 v2 计划用专用 API。普通 MCP 的显式叶函数服务合同仍列 v1，设备上可用的计划须以实际工具发现为准。[提案重放](leaf-proposal-1d4bfca-summary.json) 固定调用者给出的寄存器顺序和立即数形式，对同一候选重建并执行两次 v2，两个版本共 1,536 次调用。禁止把提案直接作为发布授权。
+
+[严格成本条件](../../examples/hia_leaf_cost/README.md) 下，两种寄存器偏好分别生成候选。四个原生文件的摘要各异，文件大小都为 13,168 字节。语义与机器检查和两侧全部 256 个输入均通过，外部成本仍未知。两个私有服务都明确返回 `E_HIA_COST_INCOMPLETE`，重放结果相同，槽位仍为空。当前服务的 `require_net_benefit=true` 分支会直接拒绝，相应的成本结算和正向采用证明仍要开发。开发槽位的切换成功不能当成有净收益的证据。
 
 ## 能证明的安全范围
 
@@ -171,6 +177,7 @@ python3 -IB authoring.py "$SOURCE" --show "$SOURCE/examples/hia_bootstrap/selfho
 python3 -IB scalar/validate.py
 python3 -IB project_cold.py "$SOURCE" "$CHAIN/cold.json"
 python3 -IB project_chain.py "$SOURCE" "$CHAIN" "$SUMMARY"
+python3 -IB project_owners.py "$CHAIN"
 python3 -IB project_pair.py "$FIRST_LOCAL_REPORT" "$REPLAY_LOCAL_REPORT"
 python3 -IB replay_encoder_queries.py "$ENCODER_RELEASE_OUTPUT"
 ```
