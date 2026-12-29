@@ -1,0 +1,129 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# A checked caller supplies a typed summary, canonical Core and ordered
+# ranges covering only the argument prefixes. Verify the rebuilt Core
+# independently before emission. All numbers are unsigned little endian.
+fn emit(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(s)
+  min:usize = const 64
+  max:usize = const 1048576
+  low:bool = compare.ge(n,min)
+  high:bool = compare.le(n,max)
+  bounded:bool = bool.and(low,high)
+  branch bounded header(s,o,n) reject()
+block header(h:readbuf,d:mutbuf,m:usize)
+  off0:usize = const 0
+  off1:usize = const 8
+  off2:usize = const 16
+  off3:usize = const 24
+  off4:usize = const 32
+  off5:usize = const 40
+  off6:usize = const 48
+  off7:usize = const 56
+  arity:u64 = buffer.load.u64.le(h,off0)
+  from:u64 = buffer.load.u64.le(h,off1)
+  loan:u64 = buffer.load.u64.le(h,off2)
+  flags:u64 = buffer.load.u64.le(h,off3)
+  sites:u64 = buffer.load.u64.le(h,off4)
+  rows:u64 = buffer.load.u64.le(h,off5)
+  length:u64 = buffer.load.u64.le(h,off6)
+  kind:u64 = buffer.load.u64.le(h,off7)
+  zero:u64 = const 0
+  one:u64 = const 1
+  two:u64 = const 2
+  three:u64 = const 3
+  countMax:u64 = const 512
+  callMax:u64 = const 64
+  rangeMax:u64 = const 1048576
+  nscalar:bool = compare.gt(arity,one)
+  budget:bool = compare.le(arity,countMax)
+  expected:u64 = int.sub.wrap(arity,one)
+  last:bool = compare.eq(from,expected)
+  origin:bool = compare.eq(loan,from)
+  pure:bool = compare.eq(flags,zero)
+  invoked:bool = compare.gt(sites,zero)
+  fixed:bool = compare.le(sites,callMax)
+  total:u64 = int.add.wrap(sites,two)
+  enough:bool = compare.eq(total,rows)
+  nonzero:bool = compare.gt(length,zero)
+  fits:bool = compare.le(length,rangeMax)
+  read:bool = compare.eq(kind,two)
+  mut:bool = compare.eq(kind,three)
+  permit:bool = bool.or(read,mut)
+  b0:bool = bool.and(nscalar,budget)
+  b1:bool = bool.and(last,origin)
+  b2:bool = bool.and(pure,invoked)
+  b3:bool = bool.and(fixed,enough)
+  b4:bool = bool.and(nonzero,fits)
+  b5:bool = bool.and(b0,b1)
+  b6:bool = bool.and(b2,b3)
+  b7:bool = bool.and(b4,permit)
+  b8:bool = bool.and(b5,b6)
+  valid:bool = bool.and(b7,b8)
+  branch valid layout(h,d,m,arity,rows,length,kind) reject()
+block layout(ls:readbuf,lo:mutbuf,ln:usize,la:u64,lr:u64,ll:u64,lk:u64)
+  base:u64 = const 64
+  rec:u64 = const 16
+  tagsEnd:u64 = int.add.wrap(base,la)
+  space:u64 = int.mul.wrap(rec,lr)
+  wire:u64 = int.add.wrap(tagsEnd,space)
+  expect:u64 = int.add.wrap(wire,ll)
+  got:u64 = int.cast(ln) {"mode":"wrap"}
+  same:bool = compare.eq(expect,got)
+  capacity:usize = buffer.len(lo)
+  limit:u64 = int.cast(capacity) {"mode":"wrap"}
+  room:bool = compare.le(ll,limit)
+  agree:bool = bool.and(same,room)
+  branch agree tags(ls,lo,base,tagsEnd,wire,ll,lk) reject()
+block tags(ts:readbuf,to:mutbuf,t:u64,end:u64,at:u64,size:u64,tk:u64)
+  unit:u64 = const 1
+  id:usize = int.cast(t) {"mode":"wrap"}
+  flag:u8 = buffer.load(ts,id)
+  tag:u64 = int.cast(flag) {"mode":"wrap"}
+  next:u64 = int.add.wrap(t,unit)
+  final:bool = compare.eq(next,end)
+  required:u64 = select(final,tk,unit)
+  matched:bool = compare.eq(tag,required)
+  branch matched advance(ts,to,next,end,at,size,tk,final) reject()
+block advance(us:readbuf,uo:mutbuf,u:u64,ue:u64,ua:u64,ul:u64,uk:u64,lastTag:bool)
+  nil:u64 = const 0
+  branch lastTag range(us,uo,ue,ua,ul,nil,nil) tags(us,uo,u,ue,ua,ul,uk)
+block range(rs:readbuf,ro:mutbuf,p:u64,startOfText:u64,rl:u64,rpos:u64,rout:u64)
+  all:bool = compare.eq(p,startOfText)
+  branch all copy(rs,ro,p,startOfText,rl,rpos,rout,rl,rl,all) pair(rs,ro,p,startOfText,rl,rpos,rout,all)
+block pair(ps:readbuf,po:mutbuf,k:u64,src:u64,pl:u64,pos:u64,used:u64,done:bool)
+  half:u64 = const 8
+  right:u64 = int.add.wrap(k,half)
+  after:u64 = int.add.wrap(right,half)
+  a:usize = int.cast(k) {"mode":"wrap"}
+  b:usize = int.cast(right) {"mode":"wrap"}
+  leftPos:u64 = buffer.load.u64.le(ps,a)
+  rightPos:u64 = buffer.load.u64.le(ps,b)
+  ordered:bool = compare.gt(leftPos,pos)
+  skips:bool = compare.gt(rightPos,leftPos)
+  remains:bool = compare.lt(rightPos,pl)
+  progress:bool = bool.and(ordered,skips)
+  inRange:bool = bool.and(progress,remains)
+  branch inRange copy(ps,po,after,src,pl,pos,used,leftPos,rightPos,done) reject()
+block copy(cs:readbuf,co:mutbuf,cnext:u64,cbase:u64,cl:u64,cpos:u64,cout:u64,stop:u64,resume:u64,finish:bool)
+  copying:bool = compare.lt(cpos,stop)
+  branch copying byte(cs,co,cnext,cbase,cl,cpos,cout,stop,resume,finish) forward(cs,co,cnext,cbase,cl,resume,cout,finish)
+block byte(bs:readbuf,bo:mutbuf,bnext:u64,bbase:u64,bl:u64,bpos:u64,bout:u64,until:u64,skip:u64,tail:bool)
+  abs:u64 = int.add.wrap(bbase,bpos)
+  i:usize = int.cast(abs) {"mode":"wrap"}
+  j:usize = int.cast(bout) {"mode":"wrap"}
+  char:u8 = buffer.load(bs,i)
+  _ = buffer.store(bo,j,char)
+  step:u64 = const 1
+  nextByte:u64 = int.add.wrap(bpos,step)
+  nextSlot:u64 = int.add.wrap(bout,step)
+  jump copy(bs,bo,bnext,bbase,bl,nextByte,nextSlot,until,skip,tail)
+block forward(fs:readbuf,fo:mutbuf,fnxt:u64,fbase:u64,fl:u64,fpos:u64,fout:u64,finished:bool)
+  branch finished accept(fout) range(fs,fo,fnxt,fbase,fl,fpos,fout)
+block accept(output:u64)
+  result:u32 = int.cast(output) {"mode":"wrap"}
+  ret(result)
+block reject()
+  none:u32 = const 4294967295
+  ret(none)
+end
