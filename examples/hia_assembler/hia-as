@@ -1,0 +1,43 @@
+#!/bin/bash
+# Explicit Linux x86-64 target. Fail closed on either half of the pipe.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin LC_ALL=C
+if [[ $# != 3 || ! $1 =~ ^(flat|elf|exec)$ ]]; then
+    echo "Usage: hia-as {flat|elf|exec} INPUT.hepta NEW_OUTPUT" >&2
+    exit 64
+fi
+profile=$1
+src=$2
+dest=$3
+here=$(cd -P -- "$(dirname -- "$0")" && pwd)
+if [[ ! -f "$src" || -e "$dest" || -L "$dest" ]]; then
+    echo "Use a regular input and a new output path" >&2
+    exit 64
+fi
+work=$(mktemp -d -- "$(dirname -- "$dest")/.hia-as.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+capture() {
+    cp -- "$here/$1" "$work/$1"
+    local sum
+    sum=$(sha256sum < "$work/$1")
+    if [[ ${sum%% *} != "$2" ]]; then
+        echo "Unexpected image for $1" >&2
+        exit 1
+    fi
+    chmod 500 "$work/$1"
+}
+capture parse ccffbb8013a829b0bfe30b1e4f93c63460248fcc89f6ab228a05b5504b49ae9c
+case $profile in
+    flat) capture flat 67043bc1e8da9f67e42ac0ce869f49bcdaccef3e59c1342773b93c6c17cfc674 ;;
+    elf)  capture elf  66425974d6e689a5d47ea09760df03566120691117dc2e3f73b9c691bd352245 ;;
+    exec) capture exec 27dc09dc8d3a1e4fe10141efc8dba1d7d52974647efcf967c3f832732dcdc8b3 ;;
+esac
+timeout -k 2 30 env -i PATH= "$work/parse" < "$src" |
+    timeout -k 2 30 env -i PATH= "$work/$profile" > "$work/output"
+test -s "$work/output"
+if [[ $profile == exec ]]; then chmod 500 "$work/output"; fi
+ln -T -- "$work/output" "$dest"

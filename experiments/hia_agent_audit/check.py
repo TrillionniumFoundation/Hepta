@@ -199,6 +199,56 @@ def main():
                 and r['wrong_schema_refused'] and r['wrong_packet_refused'] and r['wrong_object_refused']
                 for r in spec['borrowed'].values()) and not spec['borrowed_elf_executed']
             and not spec['default_release_changed'],'native profile author')
+    command=root/'examples/hia_assembler'
+    trace=read(command/'trace.json')
+    build=trace['rebuild']
+    products={name:key for key,name in (line.split('  ') for line in
+              (command/'standalone-products.sha256').read_text().splitlines())}
+    require(len(products)==11 and products['hia-as-native']==trace['executable']['sha256'] and
+            build['identical_to_traced_image'] and build['stages_equal']==3
+            and build['builder']['sha256']==digest(command/'standalone.sh')
+            and build['inputs']['sha256']==digest(command/'standalone.sha256')
+            and build['products_sha256']==digest(command/'standalone-products.sha256')
+            and build['seed']==package['kit']['compiler'] and set(trace['cases'])=={'core','frame','adjust.o'},
+            'single program rebuild')
+    for name,event in trace['cases'].items():
+        require(event['one_pid'] and event['exit_code']==event['stderr_bytes']==event['unparsed_lines']==0
+            and event['stdin_stdout_only'] and event['syscalls']==dict(execve=1,exit=1,mmap=1,read=2,write=1)
+            and event['input']['sha256']==digest(root/trace['inputs'][name])
+            and event['output']['sha256']==products[name],'direct Linux trace '+name)
+    comparison=read(command/'pipeline-corpus.json')
+    require(comparison['head']=='ea8a43a32dd2efe44be18a7e7822403a7045f0a4'
+            and comparison['driver']==digest(command/'corpus.py') and comparison['command']==digest(command/'hia-as')
+            and comparison['skipped_json']==56 and comparison['programs']==445
+            and len(comparison['differences'])==28 and not comparison['executed_outputs']
+            and sum(v['identical'] for v in comparison['counts'].values())==417 and
+            all(r['outcome']=='both_refuse' for r in comparison['differences']),'paired command corpus')
+    edit=read(command/'change.json')
+    after=read(command/'proof.json')
+    require(edit['after']==after and edit['driver']==digest(command/'change.py')
+            and edit['control']=='rejected' and edit['control_result']=='sat'
+            and after['source']==digest(command/'adjust.hepta') and after['object_sha256']==products['adjust.o']
+            and {r['source'] for r in comparison['differences'] if 'hia_optimized_leaf' in r['path']}==set(edit['inputs'])
+            and not edit['unmodified_sources_admitted'] and edit['unchanged_public_abi'],
+            'checked export edit')
+    for evidence in [after,edit['before']]:
+        require(evidence['captured']=='sealed-memfd-exec' and evidence['driver']==digest(command/'prove.py')
+                and evidence['assembler']==products['hia-as-native'] and not evidence['adoption_authorized']
+                and not evidence['generated_program_executed'] and
+                [r['result'] for r in evidence['obligations']]==['sat']+4*['unsat'] and
+                all(r['expected']==r['result'] for r in evidence['obligations']),'fresh ELF proof scope')
+    x64=root/'examples/hia_machine_author'
+    encoder=read(x64/'evidence.json')
+    matrix=encoder['matrix']
+    require(encoder['standalone_assembler']==trace['executable'] and encoder['B3']==trace['cases']['core']['output']
+            and encoder['head']==package['head'] and encoder['cold_report_sha256']==package['cold_report_sha256']
+            and all(digest(x64/k)==v['sha256'] for k,v in encoder['inputs'].items())
+            and digest(root/'examples/hia_bootstrap/machine_encoding.hepta')==
+                encoder['products']['machine_encoding.hepta']['sha256']
+            and matrix['all_reference_observations_matched'] and matrix['reference_encoding_methods_disabled']
+            and matrix['valid']==147 and matrix['refused']==12 and matrix['cases']==159
+            and len(matrix['calls_by_name'])==37 and sum(matrix['calls_by_name'].values())==matrix['calls_per_route']==194
+            and not encoder['default_release_changed'],'ordinary encoding author')
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -394,6 +444,17 @@ def main():
     for name,pin in win['selected_source_sha256'].items():
         folder=root if '/' in name else here.parent/'hia_scalar_windows'
         require(digest(folder/name)==pin,'Windows source '+name)
+    selector=read('hia-device-selector-observation.json')
+    require(selector['base_commit']=='eb32a42e35062f8bc9613a6fd85ef0c083b00c2d'
+            and not any(selector['policy'].values()) and selector['replayed_objects']==77
+            and selector['fixture_count']==11 and selector['cases_per_fixture_set']==868
+            and len(selector['profiles'])==7 and selector['malformed_unknown_or_stale_cli_queries_refused']==12
+            and selector['target_program_executions_this_check']==0
+            and {r['name'] for r in selector['profiles'] if r['native_only_request']=='matched'}==
+                 {'linux-x64','macos-arm64','android-arm64'}
+            and all(digest(root/name)==pin for name,pin in selector['source_sha256'].items())
+            and all(digest(here/name)==pin for name,pin in selector['observation_sha256'].items()),
+            'device selector')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

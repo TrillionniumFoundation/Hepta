@@ -1,0 +1,67 @@
+{
+  "adoption_authorized": false,
+  "artifact_layout": "hia.safe-core.pure-u8-selfhost-scalar.elf.x86_64.v1",
+  "assembler": "6fad199ad6e0f7b7c0e1bc3cc893d4c6b04146bf83995b8cea0f0fa2feec9cd4",
+  "captured": "sealed-memfd-exec",
+  "core": "a3834dd5804fb492392df56d0d759819f1319aa0b4bb57cd03f31918a275b48c",
+  "driver": "6fbdd6dc60481abfaf2d6f025cd8a3679f49452984b721d2b91d683f40ce3d73",
+  "entry": "adjust",
+  "generated_program_executed": false,
+  "linker": {
+    "flags": [
+      "-m",
+      "elf_x86_64",
+      "-shared",
+      "-z",
+      "defs",
+      "-z",
+      "noexecstack",
+      "-z",
+      "relro",
+      "-z",
+      "now",
+      "--build-id=none",
+      "--hash-style=both"
+    ],
+    "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "version": "GNU ld (GNU Binutils for Debian) 2.44"
+  },
+  "object_bytes": 832,
+  "object_sha256": "fdc125adbfd5f81de768a7399487f2ed8839e5f5d89e58058181b57d1f5d8db6",
+  "obligations": [
+    {
+      "expected": "sat",
+      "name": "caller_contract_nonvacuous",
+      "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+      "result": "sat"
+    },
+    {
+      "expected": "unsat",
+      "name": "machine_memory_access_bounds",
+      "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+      "result": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "sysv_stack_alignment_and_preservation",
+      "query_sha256": "53cc93304e7fde798a0a0385a5d73ab84c4a766451fa6d583df9f1561bf252f1",
+      "result": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "all_inputs_reach_a_terminal_model_outcome",
+      "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+      "result": "unsat"
+    },
+    {
+      "expected": "unsat",
+      "name": "core_to_final_image_return_abort_and_caller_bytes",
+      "query_sha256": "077bbea779212a35df40e402b7330e909ff805ba2788f5eed5bf179e37ac2e12",
+      "result": "unsat"
+    }
+  ],
+  "sealed": 15,
+  "shared_bytes": 13160,
+  "shared_sha256": "57d3ec4e1a22422628cb17c448ad5c8cab76466ee4a4b156d5c9072623a9a4f3",
+  "source": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0"
+}

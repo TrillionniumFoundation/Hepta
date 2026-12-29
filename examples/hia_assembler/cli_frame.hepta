@@ -1,0 +1,47 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn cli_frame(src:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(src:readbuf,out:mutbuf,work:mutbuf)
+  size:usize = buffer.len(src)
+  prefix:usize = const() {"value":9}
+  payload:bool = compare.gt(size,prefix)
+  branch payload read(src,out,size,prefix) reject()
+block read(s:readbuf,o:mutbuf,n:usize,skip:usize)
+  zero:usize = const() {"value":0}
+  one:usize = const() {"value":1}
+  m:u8 = buffer.load(s,zero)
+  last:u8 = const() {"value":2}
+  known:bool = compare.le(m,last)
+  f:u64 = buffer.load.u64.le(s,one)
+  empty:u64 = const() {"value":0}
+  front:bool = compare.gt(f,empty)
+  length:usize = int.sub.wrap(n,skip)
+  bytes:u64 = int.cast(length) {"mode":"wrap"}
+  back:bool = compare.lt(f,bytes)
+  valid:bool = bool.and(front,back)
+  ok:bool = bool.and(valid,known)
+  branch ok fit(s,o,m,f,bytes,length,skip) reject()
+block fit(input:readbuf,output:mutbuf,mode:u8,first:u64,both:u64,len:usize,offset:usize)
+  capacity:usize = buffer.len(output)
+  head:usize = const() {"value":32}
+  total:usize = int.add.wrap(len,head)
+  fits:bool = compare.le(total,capacity)
+  branch fits emit(input,output,mode,first,both,len,offset,head,total) reject()
+block emit(data:readbuf,dest:mutbuf,kind:u8,front_bytes:u64,all_bytes:u64,count:usize,from:usize,to:usize,result:usize)
+  compiler_bytes:u64 = int.sub.wrap(all_bytes,front_bytes)
+  code:u64 = int.cast(kind) {"mode":"wrap"}
+  magic:u64 = const() {"value":3551453633050659144}
+  a:usize = const() {"value":0}
+  b:usize = const() {"value":8}
+  c:usize = const() {"value":16}
+  d:usize = const() {"value":24}
+  _ = buffer.store.u64.le(dest,a,magic)
+  _ = buffer.store.u64.le(dest,b,front_bytes)
+  _ = buffer.store.u64.le(dest,c,compiler_bytes)
+  _ = buffer.store.u64.le(dest,d,code)
+  _ = buffer.copy_range(dest,data,to,from,count)
+  done:u32 = int.cast(result) {"mode":"wrap"}
+  ret(done)
+block reject()
+  fail:u32 = const() {"value":4294967295}
+  ret(fail)
+end

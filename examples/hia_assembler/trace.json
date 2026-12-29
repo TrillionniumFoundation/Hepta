@@ -1,0 +1,142 @@
+{
+  "cases": {
+    "adjust.o": {
+      "exit_code": 0,
+      "first_exec_argv": "./hia-as-native",
+      "input": {
+        "bytes": 242,
+        "sha256": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0"
+      },
+      "one_pid": true,
+      "output": {
+        "bytes": 832,
+        "sha256": "fdc125adbfd5f81de768a7399487f2ed8839e5f5d89e58058181b57d1f5d8db6"
+      },
+      "stderr_bytes": 0,
+      "stdin_stdout_only": true,
+      "syscalls": {
+        "execve": 1,
+        "exit": 1,
+        "mmap": 1,
+        "read": 2,
+        "write": 1
+      },
+      "trace": {
+        "bytes": 474,
+        "sha256": "c1d02f8c4ef70ef510e81824794180c133f4d62d2bd6abbb0049297aee6c4282"
+      },
+      "unparsed_lines": 0
+    },
+    "core": {
+      "exit_code": 0,
+      "first_exec_argv": "./hia-as-native",
+      "input": {
+        "bytes": 468872,
+        "sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35"
+      },
+      "one_pid": true,
+      "output": {
+        "bytes": 628108,
+        "sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+      },
+      "stderr_bytes": 0,
+      "stdin_stdout_only": true,
+      "syscalls": {
+        "execve": 1,
+        "exit": 1,
+        "mmap": 1,
+        "read": 2,
+        "write": 1
+      },
+      "trace": {
+        "bytes": 525,
+        "sha256": "3ed1cf3f8b2aba84fd589dbe5c5db896ffec67ef42ea280196890f7299fd38d8"
+      },
+      "unparsed_lines": 0
+    },
+    "frame": {
+      "exit_code": 0,
+      "first_exec_argv": "./hia-as-native",
+      "input": {
+        "bytes": 1993,
+        "sha256": "ac966319b3117454d3ee6690ec27a8630f13cc97e3f34e9f323eb3b626073849"
+      },
+      "one_pid": true,
+      "output": {
+        "bytes": 2323,
+        "sha256": "a94129d7860678e7837b794b952085ac5d7e8d3ff30db94cfb315372378e89df"
+      },
+      "stderr_bytes": 0,
+      "stdin_stdout_only": true,
+      "syscalls": {
+        "execve": 1,
+        "exit": 1,
+        "mmap": 1,
+        "read": 2,
+        "write": 1
+      },
+      "trace": {
+        "bytes": 478,
+        "sha256": "aeb7d0cfe2b6954abff75b7214c3aba6164d632c02b30959be8ed807ef6c252a"
+      },
+      "unparsed_lines": 0
+    }
+  },
+  "executable": {
+    "bytes": 764759,
+    "sha256": "6fad199ad6e0f7b7c0e1bc3cc893d4c6b04146bf83995b8cea0f0fa2feec9cd4"
+  },
+  "machine": "x86_64",
+  "schema": "hepta.audit.native-assembler-trace.v1",
+  "strace": "strace -- version 6.19",
+  "system": "Linux",
+  "rebuild": {
+    "builder": {
+      "bytes": 2722,
+      "sha256": "27e5b37e333a1b9c2eaafa840b5f18d14911f57939e31d78e4e60192a0c75f1d"
+    },
+    "identical_to_traced_image": true,
+    "inputs": {
+      "bytes": 684,
+      "sha256": "6ebf259b69e3dee671e4a2c11e1c3679098417550adacf998f494a091334ddf2"
+    },
+    "normalized_syscalls": {
+      "adjust.o": [
+        "execve(\"./hia-as-native\", [\"./hia-as-native\"], [PATH=]) = 0",
+        "mmap(NULL, 92282880, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = <mapping>",
+        "read(0) = 242",
+        "read(0) = 0",
+        "write(1) = 832",
+        "exit(0)"
+      ],
+      "core": [
+        "execve(\"./hia-as-native\", [\"./hia-as-native\"], [PATH=]) = 0",
+        "mmap(NULL, 92282880, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = <mapping>",
+        "read(0) = 468872",
+        "read(0) = 0",
+        "write(1) = 628108",
+        "exit(0)"
+      ],
+      "frame": [
+        "execve(\"./hia-as-native\", [\"./hia-as-native\"], [PATH=]) = 0",
+        "mmap(NULL, 92282880, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = <mapping>",
+        "read(0) = 1993",
+        "read(0) = 0",
+        "write(1) = 2323",
+        "exit(0)"
+      ]
+    },
+    "products_sha256": "03a070d0fc56cf0d74ea0afbf191f5627893710c4b77de21d109b60405373d23",
+    "seed": {
+      "bytes": 628650,
+      "sha256": "763df38d867534620301c4581108d5c4cda7cda15d07e4475f306c50c6ea8d60"
+    },
+    "stages_equal": 3
+  },
+  "scope": "Three independent Linux x86-64 observations of the exact assembler image. Each child was launched by strace -f -o TRACE -- ./hia-as-native with PATH empty. The parent supplied stdin, stdout and stderr. Only the initial execve, one anonymous private read/write mapping, stdin reads, a stdout write and a clean exit were observed. The shell build was separate from tracing. The results describe these input bytes only.",
+  "inputs": {
+    "adjust.o": "examples/hia_assembler/adjust.hepta",
+    "core": "examples/hia_bootstrap/selfhost.hepta",
+    "frame": "examples/hia_assembler/cli_frame.hepta"
+  }
+}

@@ -1,0 +1,584 @@
+{
+  "attempt_note": "Both runs used the same source inventory and deadline. The first timed out and was reaped. No cause is attributed to the interpreter change alone.",
+  "base_commit": "8eea34900e8b9aa8c91377ac8b6811f796596a3c",
+  "cold_attempts": [
+    {
+      "checks": {
+        "export_manifest_matches_qualification": false,
+        "isolated_python_without_site": false,
+        "nested_full_qualification_pass": false,
+        "nested_process_exit_zero": false,
+        "no_ancestor_git_identity": false,
+        "no_bytecode_cache_created": true,
+        "no_inherited_home_or_python_cache": true,
+        "no_inherited_seed_or_successor_images": true,
+        "origin_hashes_preserved": true,
+        "owned_process_tree_cleanup_confirmed": true,
+        "source_export_hashes_preserved": true
+      },
+      "cleanup_complete": true,
+      "cleanup_limit_seconds": 3,
+      "generation_sha256": [],
+      "leader_reaped": true,
+      "modified_generation_sha256": [],
+      "nested_report_sha256": null,
+      "observed_echild": true,
+      "owner_status": "QUALIFICATION_TIMEOUT",
+      "python": "3.12.14",
+      "qualification_limit_seconds": 180,
+      "report_sha256": "c2e870665fb92d71b57941875af5d02cda7d3c738d4ecf8b57ca7e6ed2465edc",
+      "returncode": -9,
+      "status": "FAIL",
+      "wall_elapsed_ns": 180353513715
+    },
+    {
+      "checks": {
+        "export_manifest_matches_qualification": true,
+        "isolated_python_without_site": true,
+        "nested_full_qualification_pass": true,
+        "nested_process_exit_zero": true,
+        "no_ancestor_git_identity": true,
+        "no_bytecode_cache_created": true,
+        "no_inherited_home_or_python_cache": true,
+        "no_inherited_seed_or_successor_images": true,
+        "origin_hashes_preserved": true,
+        "owned_process_tree_cleanup_confirmed": true,
+        "source_export_hashes_preserved": true
+      },
+      "cleanup_complete": true,
+      "cleanup_limit_seconds": 3,
+      "generation_sha256": [
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96"
+      ],
+      "leader_reaped": true,
+      "modified_generation_sha256": [
+        "9dd1c61dd12aac2d36680839a70b4d9847de9db8eea87b68f0dc833acebe660a",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83",
+        "3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83"
+      ],
+      "nested_report_sha256": "92e6e6eb92edd581bd65d4b845a4d01353f5f13b46d57a05d85092901b72aec0",
+      "observed_echild": true,
+      "owner_status": "OWNED_PROCESS_COMPLETED",
+      "python": "3.12.16",
+      "qualification_limit_seconds": 180,
+      "report_sha256": "bcd879424cf59a55c33b7e6beb6b5e927153c97a53d3d798ba6596c646dc08b0",
+      "returncode": 0,
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "wall_elapsed_ns": 170773582927
+    }
+  ],
+  "darwin": {
+    "command": "python3 -B -m unittest -v tests.test_hia_ios_arm64_scalar",
+    "device_execution": false,
+    "exit_code": 0,
+    "host": "Darwin arm64",
+    "sha256": "95a628210f7fe605881adf5ff57f6275606ef32ef8424c47b4f8d5410ba90374",
+    "simulator_execution": false,
+    "sources": 332,
+    "stderr": "test_ios_device_metadata_and_same_text_across_three_arm_profiles (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_ios_device_metadata_and_same_text_across_three_arm_profiles) ... ok\ntest_partial_profile_and_wrong_apple_selection_refuse (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_partial_profile_and_wrong_apple_selection_refuse) ... ok\ntest_profile_selection_and_publication (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_profile_selection_and_publication) ... ok\ntest_simulator_metadata_and_same_instructions_as_device (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_simulator_metadata_and_same_instructions_as_device) ... ok\ntest_simulator_profile_publication_and_limits (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_simulator_profile_publication_and_limits) ... ok\ntest_simulator_refuses_foreign_targets_and_unqualified_requests (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_simulator_refuses_foreign_targets_and_unqualified_requests) ... ok\ntest_xcode_device_link_and_final_function_bytes (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_xcode_device_link_and_final_function_bytes) ... ok\ntest_xcode_simulator_link_and_cross_platform_rejection (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_xcode_simulator_link_and_cross_platform_rejection) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 3.083s\n\nOK\n",
+    "stdout": "Python 3.14.3\nsources 332\n"
+  },
+  "deployment_authorized": false,
+  "integrated_source_replay": {
+    "base_commit": "eb32a42e35062f8bc9613a6fd85ef0c083b00c2d",
+    "matching_cold_cli_source_and_native": {
+      "cold_report_sha256": "bcd879424cf59a55c33b7e6beb6b5e927153c97a53d3d798ba6596c646dc08b0",
+      "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "help_widths": 160,
+      "matching_backend_target_parse_pairs": 48,
+      "objects": [
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            11,
+            22,
+            31
+          ],
+          "artifact_sha256": "0dbe7b25ff1fa0705780f110af8406920abc96dd66d2823a2349822bd8d6fcc5",
+          "backend": "native",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 62,
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            11,
+            22,
+            31
+          ],
+          "artifact_sha256": "0dbe7b25ff1fa0705780f110af8406920abc96dd66d2823a2349822bd8d6fcc5",
+          "backend": "native",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 62,
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            43,
+            22,
+            31
+          ],
+          "artifact_sha256": "e9bcad0d5635cfc352ca46113afdb5d6878819ac5ebe7f28c240878056d6eb27",
+          "backend": "aarch64-direct",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 183,
+          "target": "aarch64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            43,
+            22,
+            31
+          ],
+          "artifact_sha256": "e9bcad0d5635cfc352ca46113afdb5d6878819ac5ebe7f28c240878056d6eb27",
+          "backend": "aarch64-direct",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 183,
+          "target": "aarch64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5",
+          "backend": "macos-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5",
+          "backend": "macos-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea",
+          "backend": "android-arm64-scalar-object-hosted",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 183,
+          "target": "aarch64-linux-android"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea",
+          "backend": "android-arm64-scalar-object-hosted",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 183,
+          "target": "aarch64-linux-android"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "010e91ccbe2feeac34d4ee575f823661c2183df8e827cc6b2f34aeb7b66916b8",
+          "backend": "ios-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "010e91ccbe2feeac34d4ee575f823661c2183df8e827cc6b2f34aeb7b66916b8",
+          "backend": "ios-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "4a9ab91853a239c45d57a4879f9f852da48758905a633cee1c1e462414fd65aa",
+          "backend": "ios-simulator-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0-simulator"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "4a9ab91853a239c45d57a4879f9f852da48758905a633cee1c1e462414fd65aa",
+          "backend": "ios-simulator-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0-simulator"
+        }
+      ],
+      "scope": "MATCHING_SOURCE_COLD_BUILD",
+      "tests": {
+        "log_sha256": "62ca12eea3c1bbb75cabb084021a80b5d0c398c770298e1aee221baec3eae596",
+        "passed": 29,
+        "skipped": 0,
+        "tests": 29
+      },
+      "whole_cli_native": false,
+      "whole_native_delivery_qualified": false
+    },
+    "public_hosted_cli_vs_selector": {
+      "cli_assembly_objects": 66,
+      "cli_core_objects": 66,
+      "manifest_sha256": "69bbd0966eb104d97c121fe45df6b00a5d3d312728262806b3391abc3a7465d2",
+      "matched_expected_objects": 132,
+      "new_execution": false,
+      "observations_sha256": "5032267c0700474ca476273b6b99ddb8ba0ec0799f314947c090506629e70bf5",
+      "windows_cli_available": false
+    },
+    "same_2198_source_hashes": true,
+    "same_22_patch_files": true,
+    "same_332_apple_unit_inputs": true,
+    "with_offline_selector_tree": "e9f1decfc2b19828b21b78d6f4dfb2fe65863129"
+  },
+  "ios_execution": false,
+  "linux": {
+    "matching_cold_cli_native": {
+      "cold_report_sha256": "bcd879424cf59a55c33b7e6beb6b5e927153c97a53d3d798ba6596c646dc08b0",
+      "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+      "help_widths": 160,
+      "matching_backend_target_parse_pairs": 48,
+      "objects": [
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            11,
+            22,
+            31
+          ],
+          "artifact_sha256": "0dbe7b25ff1fa0705780f110af8406920abc96dd66d2823a2349822bd8d6fcc5",
+          "backend": "native",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 62,
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            11,
+            22,
+            31
+          ],
+          "artifact_sha256": "0dbe7b25ff1fa0705780f110af8406920abc96dd66d2823a2349822bd8d6fcc5",
+          "backend": "native",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 62,
+          "target": "x86_64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            43,
+            22,
+            31
+          ],
+          "artifact_sha256": "e9bcad0d5635cfc352ca46113afdb5d6878819ac5ebe7f28c240878056d6eb27",
+          "backend": "aarch64-direct",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 183,
+          "target": "aarch64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            43,
+            22,
+            31
+          ],
+          "artifact_sha256": "e9bcad0d5635cfc352ca46113afdb5d6878819ac5ebe7f28c240878056d6eb27",
+          "backend": "aarch64-direct",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 183,
+          "target": "aarch64-unknown-linux-gnu"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5",
+          "backend": "macos-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5",
+          "backend": "macos-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea",
+          "backend": "android-arm64-scalar-object-hosted",
+          "format": "ELF64",
+          "input_syntax": "core-json",
+          "machine": 183,
+          "target": "aarch64-linux-android"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea",
+          "backend": "android-arm64-scalar-object-hosted",
+          "format": "ELF64",
+          "input_syntax": "assembly",
+          "machine": 183,
+          "target": "aarch64-linux-android"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "010e91ccbe2feeac34d4ee575f823661c2183df8e827cc6b2f34aeb7b66916b8",
+          "backend": "ios-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "010e91ccbe2feeac34d4ee575f823661c2183df8e827cc6b2f34aeb7b66916b8",
+          "backend": "ios-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "4a9ab91853a239c45d57a4879f9f852da48758905a633cee1c1e462414fd65aa",
+          "backend": "ios-simulator-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "core-json",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0-simulator"
+        },
+        {
+          "actual_native_effects": [
+            35,
+            3,
+            4,
+            44,
+            22,
+            31
+          ],
+          "artifact_sha256": "4a9ab91853a239c45d57a4879f9f852da48758905a633cee1c1e462414fd65aa",
+          "backend": "ios-simulator-arm64-scalar-object-hosted",
+          "format": "MACHO64",
+          "input_syntax": "assembly",
+          "machine": 16777228,
+          "target": "arm64-apple-ios16.0-simulator"
+        }
+      ],
+      "scope": "MATCHING_SOURCE_COLD_BUILD",
+      "tests": {
+        "log_sha256": "76a991a7559bf6836f7acef4c0bb514bd68ee0b2d69c872c0f417848789d35a7",
+        "passed": 23,
+        "skipped": 0,
+        "tests": 23
+      },
+      "whole_cli_native": false,
+      "whole_native_delivery_qualified": false
+    },
+    "matching_cold_public_core_pipeline": {
+      "log_sha256": "071c64d2a207359c480b6a5f3f8520baaf973de1fd5dbb1e5853bc67dd9e16a3",
+      "passed": 1,
+      "skipped": 0,
+      "tests": 1
+    },
+    "matching_cold_scalar_record_pipeline": {
+      "log_sha256": "b4f61107333f7991d11f9e473ad0c85259c1c621b284daed6b28ff613ef672a4",
+      "passed": 1,
+      "skipped": 0,
+      "tests": 1
+    },
+    "native_cli_python": "3.12.14",
+    "packaging_python": "3.12.16",
+    "pinned_cli_source_with_baseline_check": {
+      "log_sha256": "1ac7eb022fb953bee102227874963725653073de1e07608697b1f77bbdb03019",
+      "passed": 7,
+      "skipped": 0,
+      "tests": 7
+    },
+    "platform": "Linux x86-64",
+    "source_skip_reason": "Two Xcode-only tests ran separately on Darwin.",
+    "targeted_source_suites": {
+      "log_sha256": "99504bcae440f80b63093567f4dc4285c27c0df67384447044733fd51f838753",
+      "passed": 149,
+      "skipped": 2,
+      "tests": 151
+    }
+  },
+  "patch_sha256": "8f7e248433548e6c3e3035e303d015cc2ac1f67177882fb189d4e46522c7300f",
+  "schema": "hia.arm64-apple-platform-regression.v1",
+  "scope": "These source and CLI tests overlap. The Darwin tests link unsigned executables. Neither iOS target was launched.",
+  "simulator_execution": false,
+  "source_inventory": {
+    "canonical_source_manifest_sha256": "5f4980c0eb64b308c6aa187fdd505ad3b536faf0ad4d566a8890bcf3e1435970",
+    "including_support_document": 2198,
+    "selected_source_sha256": {
+      "docs/HIA_DIRECT_IOS_ARM64_SCALAR.md": "253f65369bb5d21a02ddff73762fd882be1838d52955a56ac9093a4dd77e0bb6",
+      "docs/HIA_LANGUAGE_REGISTRY.json": "5c20f0397aa1f357e6289b9936b9ea646968f62358fbdb1b8d799f0098ce0d80",
+      "docs/HIA_LANGUAGE_REGISTRY.md": "c2670571f42ebd207bcf5f502c2e08d1a657634c076f46ca30c20f988e8cf078",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json": "2ddd374385e926a4b4e35d3d547d93755bf3321a339290d96a6546032d67b3ee",
+      "examples/hia_bootstrap/cli_control.hepta": "e50769d0a567939a3695a6cd13e82a0e927b9956b914fcf60d6692082ce8abfd",
+      "examples/hia_bootstrap/cli_format.hepta": "1ee73199fc8ac30b19a64ec6db7d5afa29602128438c919316f4d75be7091637",
+      "hepta/hia_arm64_scalar.py": "5df2a9028b9657e118225c056be8ba28abf064391d4dfc15efe77da4814df8c4",
+      "hepta/hia_core_api.py": "f607aa142b76ea2ade97893ec30c83a3d2b1cba16f61b4a2d27e39648d158a10",
+      "hepta/hia_ios_arm64_scalar.py": "2fac727290636131c08e9abbce1ae51b6cb106c0a8c5c0dce7fb5682530fd93e",
+      "hepta/hia_machine_aarch64_macho.py": "4cc0c9dc33cae247ef9925bf945647ceaf4888c13d1b2c115864df9f5e631e64",
+      "hepta/hia_routes.py": "cb5caf2c7b0d26abd75234954d313daad828c3d17a672ddb0369ba6a03a51d87",
+      "tests/test_hia_aarch64_main.py": "d511d1bdf0cf8802aabfc3967b516a47f53a97d9c5f5808d2efb49da253093eb",
+      "tests/test_hia_arm64_scalar.py": "4865c75f2a295b71430b0aef0d3546a5f3d00aa3592e4904ff5151f2abb30d70",
+      "tests/test_hia_build_machine_plan.py": "aab9445a5ec409214357943fd3b38d80258719f51543d6a34542c4ed9b204dd0",
+      "tests/test_hia_build_profiles.py": "a03ac4a6724e26da8017da50d66aaa1064acffb0eccf4c4b282880814e3112a2",
+      "tests/test_hia_cli_native.py": "668a3453bb551683121a5eb4897bc456b7574d1cdbd342f6bb422a18a687d1f1",
+      "tests/test_hia_complete_pipeline_agent.py": "9acac7883fa2b33ba237c26b0994eaaf4d31fa9178bb7d8809101a76995b184d",
+      "tests/test_hia_complete_pipeline_source.py": "7c71c115a7897840e6a2642ec36dbc93cc3c926d36f55b800c26ddb62956dd47",
+      "tests/test_hia_ios_arm64_scalar.py": "4853077e2b4a81a02594d633bdc752f3d47f97a13d0bdc8bc4a7f30ca8fc5fac",
+      "tests/test_hia_scalar_record_pipeline_source.py": "0af82034bc5ac476a870ecec25f2748c2caaa152c9240ea8fdcf43cd5689fa00",
+      "tools/generate_hia_cli_control.py": "a8f018052e282b9809e876a3ef0a7df2a677a62905e3ceef39026166893da6c6",
+      "tools/hia_cli_control_phases.py": "c7dc49d943529197bdaf1d300a4044b305980b23b3659136c2e67cec0ce2ceac"
+    },
+    "support_document_sha256": "2ddd374385e926a4b4e35d3d547d93755bf3321a339290d96a6546032d67b3ee",
+    "support_file_count": 2197
+  },
+  "tested_tree": "688a94c7b0b9ceb2aa74189c94ae1bbc0cf6baa3"
+}
