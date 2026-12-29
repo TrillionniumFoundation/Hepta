@@ -1,0 +1,138 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn assess(request:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(check)
+block check(*)
+  need:usize = const 232
+  have:usize = buffer.len(request)
+  response:usize = const 1024
+  space:usize = buffer.len(out)
+  size_ok:bool = compare.eq(have,need)
+  room:bool = compare.ge(space,response)
+  ok:bool = bool.and(size_ok,room)
+  branch ok header(request,out) reject()
+block header(s:readbuf,o:mutbuf)
+  zero:usize = const 0
+  eight:usize = const 8
+  sixteen:usize = const 16
+  twentyfour:usize = const 24
+  signature:u64 = const 3554557605798037832
+  largest_cost:u64 = const 1099511627776
+  largest_budget:u64 = const 8796093022208
+  count:u64 = const 5
+  version:u64 = buffer.load.u64.le(s,zero)
+  cap:u64 = buffer.load.u64.le(s,eight)
+  budget:u64 = buffer.load.u64.le(s,sixteen)
+  shared:u64 = buffer.load.u64.le(s,twentyfour)
+  a:bool = compare.eq(version,signature)
+  b:bool = compare.le(cap,count)
+  c:bool = compare.le(budget,largest_budget)
+  d:bool = compare.le(shared,largest_cost)
+  left:bool = bool.and(a,b)
+  right:bool = bool.and(c,d)
+  valid:bool = bool.and(left,right)
+  begin_at:usize = const 32
+  branch valid validate(s,o,cap,budget,shared,begin_at) reject()
+block validate(src:readbuf,dst:mutbuf,limit:u64,funds:u64,startup:u64,offset:usize)
+  correct:bool = call valid_item(src,offset)
+  stride:usize = const 40
+  next_offset:usize = int.add.wrap(offset,stride)
+  branch correct more(src,dst,limit,funds,startup,next_offset) reject()
+block more(input:readbuf,output:mutbuf,changes:u64,total:u64,common:u64,at:usize)
+  endpos:usize = const 232
+  more_items:bool = compare.lt(at,endpos)
+  none:u64 = const 0
+  branch more_items validate(input,output,changes,total,common,at) subsets(input,output,changes,total,common,none)
+block subsets(raw:readbuf,reply:mutbuf,max_changed:u64,max_ns:u64,once:u64,mask:u64)
+  none0:u64 = const 0
+  no_edit:bool = compare.eq(mask,none0)
+  fixed:u64 = select(no_edit,none0,once)
+  line:usize = const 32
+  jump item(raw,reply,max_changed,max_ns,once,mask,mask,line,none0,fixed,none0)
+block item(data:readbuf,buffer_out:mutbuf,allowed:u64,available:u64,upfront:u64,subset:u64,bits:u64,idx:usize,num:u64,paid:u64,saved:u64)
+  u:u64 = const 1
+  z:u64 = const 0
+  flag:u64 = bit.and(bits,u)
+  rest:u64 = int.shr.checked(bits,u)
+  included:bool = compare.eq(flag,u)
+  less:u64 = call saving(data,idx)
+  fee_idx:usize = const 32
+  fee_at:usize = int.add.wrap(idx,fee_idx)
+  charge:u64 = buffer.load.u64.le(data,fee_at)
+  time:u64 = select(included,less,z)
+  cost:u64 = select(included,charge,z)
+  new_count:u64 = int.add.wrap(num,flag)
+  new_cost:u64 = int.add.wrap(paid,cost)
+  new_saving:u64 = int.add.wrap(saved,time)
+  row_bytes:usize = const 40
+  cursor:usize = int.add.wrap(idx,row_bytes)
+  stop:usize = const 232
+  again:bool = compare.lt(cursor,stop)
+  branch again item(data,buffer_out,allowed,available,upfront,subset,rest,cursor,new_count,new_cost,new_saving) record(data,buffer_out,allowed,available,upfront,subset,new_count,new_cost,new_saving)
+block record(wire:readbuf,result:mutbuf,ceiling:u64,allowance:u64,base:u64,key:u64,used:u64,costs:u64,gain:u64)
+  value:u64 = const 1
+  empty:u64 = const 0
+  enough:bool = compare.le(costs,allowance)
+  allowed_count:bool = compare.le(used,ceiling)
+  feasible:bool = bool.and(enough,allowed_count)
+  eligible:u64 = select(feasible,value,empty)
+  width:u64 = const 32
+  pos:u64 = int.mul.wrap(key,width)
+  p:usize = int.cast(pos) {"mode":"wrap"}
+  size:usize = const 8
+  q:usize = int.add.wrap(p,size)
+  r:usize = int.add.wrap(q,size)
+  t:usize = int.add.wrap(r,size)
+  _ = buffer.store.u64.le(result,p,used)
+  _ = buffer.store.u64.le(result,q,costs)
+  _ = buffer.store.u64.le(result,r,gain)
+  _ = buffer.store.u64.le(result,t,eligible)
+  next_key:u64 = int.add.wrap(key,value)
+  remaining:bool = compare.lt(next_key,width)
+  branch remaining subsets(wire,result,ceiling,allowance,base,next_key) done()
+block done()
+  length:u32 = const 1024
+  ret(length)
+block reject()
+  error:u32 = const 4294967295
+  ret(error)
+end
+fn valid_item(w:readbuf,p:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(*)
+  d:usize = const 8
+  q:usize = int.add.wrap(p,d)
+  r:usize = int.add.wrap(q,d)
+  s:usize = int.add.wrap(r,d)
+  t:usize = int.add.wrap(s,d)
+  nc:u64 = buffer.load.u64.le(w,p)
+  nf:u64 = buffer.load.u64.le(w,q)
+  dc:u64 = buffer.load.u64.le(w,r)
+  df:u64 = buffer.load.u64.le(w,s)
+  paid:u64 = buffer.load.u64.le(w,t)
+  max_n:u64 = const 65536
+  max_time:u64 = const 4294967295
+  max_cost:u64 = const 1099511627776
+  a:bool = compare.le(nc,max_n)
+  b:bool = compare.le(nf,max_n)
+  c:bool = compare.le(dc,max_time)
+  e:bool = compare.le(df,max_time)
+  f:bool = compare.le(paid,max_cost)
+  counts:bool = bool.and(a,b)
+  deltas:bool = bool.and(c,e)
+  first:bool = bool.and(counts,deltas)
+  ok:bool = bool.and(first,f)
+  ret(ok)
+end
+fn saving(w:readbuf,p:usize) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  d:usize = const 8
+  q:usize = int.add.wrap(p,d)
+  r:usize = int.add.wrap(q,d)
+  s:usize = int.add.wrap(r,d)
+  nc:u64 = buffer.load.u64.le(w,p)
+  nf:u64 = buffer.load.u64.le(w,q)
+  dc:u64 = buffer.load.u64.le(w,r)
+  df:u64 = buffer.load.u64.le(w,s)
+  a:u64 = int.mul.wrap(nc,dc)
+  b:u64 = int.mul.wrap(nf,df)
+  total:u64 = int.add.wrap(a,b)
+  ret(total)
+end

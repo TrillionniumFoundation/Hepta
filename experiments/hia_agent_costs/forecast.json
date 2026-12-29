@@ -1,0 +1,605 @@
+{
+  "adoption_authorized": false,
+  "calibration": {
+    "calls_per_batch": 1048576,
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "images_sha256": "2a3041aed4440beca6ba8e26febfd737043f50bbb9d150840de2ee63e42913d5",
+    "programs": [
+      {
+        "core_sha256": "a0745248435eb5c003ae20d5fd9b27ada7f891eea070efeb941ada244c8db7ca",
+        "fold_sha256": "a3c7f291a8da96765d44521d6c197781e91a18577faf9e7eeb42a2cbcc5badff",
+        "mask_bit": 1,
+        "observed_min_saving_ns": {
+          "chain": 1955610,
+          "free": 1925301
+        },
+        "ordinary_sha256": "faa4faa0f24cb593fa28f0216c6c3bb86d3221e7b8710bfe1f325ce69b71af7d",
+        "plan": "a+b"
+      },
+      {
+        "core_sha256": "8d6549cc8b965974745d5ce9cbbce3c5ba82d0f6c709fe1fa9bef868c341cffb",
+        "fold_sha256": "af829be078c8bd2812a9dad5dd656a4a3acbf7e49e0506b671fe95a8e1203a4a",
+        "mask_bit": 2,
+        "observed_min_saving_ns": {
+          "chain": 2566778,
+          "free": 2626707
+        },
+        "ordinary_sha256": "59097077374009033a7240110cc1b9550e633716fed86cf9dd45a4b530e96d7b",
+        "plan": "a+b-c"
+      },
+      {
+        "core_sha256": "f5539007d3bc2c8f79964fc6c0330fd6d0f916dcbe8518931c633571c6166c25",
+        "fold_sha256": "eafc21d43674346a918b7d3abdad2fd380e6a159cf59541b236b38253120029d",
+        "mask_bit": 4,
+        "observed_min_saving_ns": {
+          "chain": 1271133,
+          "free": 1262775
+        },
+        "ordinary_sha256": "c3d1d3a50f47bf5f92c06fd2d95acdc09b000258feeba30a6c4845d84d66e855",
+        "plan": "a+b-c+d"
+      },
+      {
+        "core_sha256": "92b91fc1f1480a28cd7f7e7b098c13dc0841b539434ca6dcc295d31fc3f9391e",
+        "fold_sha256": "36ca837961f15e9665d3ec024f0e873e477e23da2920f9edef82dcba1f944b78",
+        "mask_bit": 8,
+        "observed_min_saving_ns": {
+          "chain": 1176745,
+          "free": 1237864
+        },
+        "ordinary_sha256": "1aa42aadeb4555e2e32d472edd4e50f50362ff979f03b23e99dc38f72ebc0a23",
+        "plan": "a+b-c+d-e"
+      },
+      {
+        "core_sha256": "a282e1af782023cc46989918d3d52195f9aa7dcfc97c348601c90cb00a9e7064",
+        "fold_sha256": "bb28b59447802f10ac5a15922dec7788e8d749fa3a9b90bb02beb0fb3661e5bc",
+        "mask_bit": 16,
+        "observed_min_saving_ns": {
+          "chain": 1676076,
+          "free": 1661987
+        },
+        "ordinary_sha256": "a38e504157c35ef832d03ec688d87cd011c727fd58d899d79a9e2acbcfc94bb3",
+        "plan": "a+b-c+d-e+f"
+      }
+    ],
+    "schema": "hia.experimental.five-fold-context.v1",
+    "scores_image": "34486cbb02fc687c64f768febefa0095abd1bc8d8fe1439d791f3d0fa8910dba",
+    "scores_source": "1ac677ebf7eb6905fbaef814df6ed19a2b58d10dd10984705b71b1c889b0fbb7",
+    "target": "x86_64-unknown-linux-gnu",
+    "timing_sha256": "0d4d5fe431e44714d5efd69c29653de5613a2456d3266fa7899c19734d922a9d"
+  },
+  "forecasts": {
+    "all": {
+      "best": {
+        "changes": 5,
+        "feasible": true,
+        "mask": 31,
+        "net_ns": 89178054,
+        "paid_ns": 6000000,
+        "projected_saving_ns": 95178054
+      },
+      "decision": "matches",
+      "request": {
+        "budget_ns": 6000000,
+        "chain_batches": [
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 31,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "cc2ed9316d5697c52d9de38ccf93a905775df646cfeb6dca5eb1febdb1a8010b",
+      "score": "396bd8fdd38c8da0385d915ec876067e6e86700bbb85bbbc0db0389dce13aecc"
+    },
+    "empty": {
+      "best": {
+        "changes": 0,
+        "feasible": true,
+        "mask": 0,
+        "net_ns": 0,
+        "paid_ns": 0,
+        "projected_saving_ns": 0
+      },
+      "decision": "retain",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 31,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "0a927467b56ec9534539f5572905d222b4cdddb690952cfba97e4f0ef3e7a3f8",
+      "score": "279a0a53609143908479cb2ec0140949105d78ce8b56ed9d96b06879c077aeff"
+    },
+    "focused": {
+      "best": {
+        "changes": 2,
+        "feasible": true,
+        "mask": 17,
+        "net_ns": 223530368,
+        "paid_ns": 2200000,
+        "projected_saving_ns": 225730368
+      },
+      "decision": "matches",
+      "request": {
+        "budget_ns": 2500000,
+        "chain_batches": [
+          100,
+          1,
+          5,
+          2,
+          18
+        ],
+        "fixed_ns": 200000,
+        "free_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 17,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "f02be9cf0819a42cde9ea9bdaefa4043b79cc2ffe8ffe6c1ff188f69ffacbfdf",
+      "score": "3aa40787bf3d4cff266d5f2a7ad2dbc20f7835bf2c70308728488e76614ba368"
+    },
+    "independent": {
+      "best": {
+        "changes": 2,
+        "feasible": true,
+        "mask": 5,
+        "net_ns": 27555708,
+        "paid_ns": 3000000,
+        "projected_saving_ns": 30555708
+      },
+      "decision": "revise",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          8,
+          4,
+          12,
+          3,
+          9
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 2,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "4c3aaaa3d99e1227aed59cb1bdc922b684a1d66ab79e17c9e43594181d4f7543",
+      "score": "d7af245dacec949d9fddd2093ad9ab6d51f8b2e353cfd2bf5cc2a948f396283d"
+    },
+    "limit": {
+      "best": {
+        "changes": 0,
+        "feasible": true,
+        "mask": 0,
+        "net_ns": 0,
+        "paid_ns": 0,
+        "projected_saving_ns": 0
+      },
+      "decision": "retain",
+      "request": {
+        "budget_ns": 8796093022208,
+        "chain_batches": [
+          65536,
+          65536,
+          65536,
+          65536,
+          65536
+        ],
+        "fixed_ns": 1099511627776,
+        "free_batches": [
+          65536,
+          65536,
+          65536,
+          65536,
+          65536
+        ],
+        "incremental_ns": [
+          1099511627776,
+          1099511627776,
+          1099511627776,
+          1099511627776,
+          1099511627776
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "0b55829e8aa173bf9d122c73ac5e811e0a9d56f5306337a4f054614e25d4d7b0",
+      "score": "5c30875ca4588419fe910c63a01b25eb6893bff473c7502137240b26fa940a98"
+    },
+    "mixed": {
+      "best": {
+        "changes": 3,
+        "feasible": true,
+        "mask": 11,
+        "net_ns": 12974850,
+        "paid_ns": 4000000,
+        "projected_saving_ns": 16974850
+      },
+      "decision": "revise",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          2,
+          1,
+          3,
+          4,
+          2
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "ffbb936c52a95bdc3e9d8a1d611528964c8400659d1319845e0afdc95acf1dd3",
+      "score": "3dfac64989876eb3625a0b4789fa59b89df5bf42368767932ca7ddc166e3381d"
+    },
+    "no_credit": {
+      "best": {
+        "changes": 0,
+        "feasible": true,
+        "mask": 0,
+        "net_ns": 0,
+        "paid_ns": 0,
+        "projected_saving_ns": 0
+      },
+      "decision": "retain",
+      "request": {
+        "budget_ns": 999999,
+        "chain_batches": [
+          2,
+          1,
+          3,
+          4,
+          2
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "0ab687f479d67e6be680d5c48fff53c6de2eede785b6157aee57d9a5fc46abcd",
+      "score": "02aaf599697fce3d95b4a087047e975914807d35e3d8a445229f785a1430b2a4"
+    },
+    "one_missing": {
+      "best": null,
+      "decision": "retain",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          2,
+          1,
+          3,
+          4,
+          2
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "incremental_ns": [
+          0,
+          0,
+          0,
+          null,
+          0
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "06107e571a02858b883345d4a7a588301d68d481dc78a12d496b76733536e315",
+      "score": null
+    },
+    "retire": {
+      "best": {
+        "changes": 0,
+        "feasible": true,
+        "mask": 0,
+        "net_ns": 0,
+        "paid_ns": 0,
+        "projected_saving_ns": 0
+      },
+      "decision": "retain",
+      "request": {
+        "budget_ns": 200000000,
+        "chain_batches": [
+          2,
+          1,
+          3,
+          4,
+          2
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "incremental_ns": [
+          30000000,
+          30000000,
+          30000000,
+          30000000,
+          30000000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "88c0ccc375f2639a5d0629767711a25132ce6c80c46ec57d5c6223d0431ed839",
+      "score": "98aee852545b30054cba5318a4c276630492f2e0c58f77d9734bb8d072e35811"
+    },
+    "switch": {
+      "best": {
+        "changes": 1,
+        "feasible": true,
+        "mask": 1,
+        "net_ns": 455610,
+        "paid_ns": 1500000,
+        "projected_saving_ns": 1955610
+      },
+      "decision": "matches",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fixed_ns": 0,
+        "free_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incremental_ns": [
+          1500000,
+          1500000,
+          1500000,
+          1500000,
+          1500000
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 1,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "ce458b118c93ec1babfb806b0a3a916d84458a8e06d70663462399a094f4e62f",
+      "score": "8789a20849d34aa23c1d1d6026753a8f57cd68a6962b306ec9082cbb28d2b96e"
+    },
+    "tight": {
+      "best": {
+        "changes": 1,
+        "feasible": true,
+        "mask": 2,
+        "net_ns": 566778,
+        "paid_ns": 2000000,
+        "projected_saving_ns": 2566778
+      },
+      "decision": "revise",
+      "request": {
+        "budget_ns": 4000000,
+        "chain_batches": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "fixed_ns": 1000000,
+        "free_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incremental_ns": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ],
+        "max_changes": 1,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 7,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "30cff5f903c18e0caa10b033346cfd95c8e75650bc0f8496bb1fa92244971618",
+      "score": "cf80012853b529ef2edb2f8a2c4b8437408a0b944881f66ee521924acbfe9bf2"
+    },
+    "unknown": {
+      "best": null,
+      "decision": "retain",
+      "request": {
+        "budget_ns": 0,
+        "chain_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "fixed_ns": null,
+        "free_batches": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "incremental_ns": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "max_changes": 5,
+        "profile_sha256": "0188bd59bc2837819708e18f2ada9019dcab8eb1e343c481faed1eb2108d589a",
+        "proposal_mask": 0,
+        "target": "x86_64-unknown-linux-gnu"
+      },
+      "response": "0bf7dc852abfec11ae3b295ad44f04daa328945644d5d4f67db302fc9198afaf",
+      "score": null
+    }
+  },
+  "generated_user_code_executed": false,
+  "held_out_timing_used": false,
+  "path": "",
+  "processes": 4,
+  "profiles": [
+    {
+      "assembler": "6fad199ad6e0f7b7c0e1bc3cc893d4c6b04146bf83995b8cea0f0fa2feec9cd4",
+      "compiler": "classic",
+      "names": [
+        "hia_asm_guide",
+        "hia_asm_build",
+        "hia_asm_compare",
+        "hia_asm_fold",
+        "hia_asm_costs"
+      ],
+      "protocol": "2025-11-25",
+      "rejections": 9,
+      "requests": 22
+    },
+    {
+      "assembler": "9a30762e5d68da1394f36a8168df5eccfe21c99413d971ea38b131bc6d918e59",
+      "compiler": "fused",
+      "names": [
+        "hia_asm_guide",
+        "hia_asm_build",
+        "hia_asm_compare",
+        "hia_asm_fold",
+        "hia_asm_costs"
+      ],
+      "protocol": "2025-11-25",
+      "rejections": 9,
+      "requests": 22
+    }
+  ],
+  "requests": 88,
+  "schema": "hia.experimental.cost-trial.v1",
+  "scripts": {
+    "backend.py": "cd55b227da56c4423f86fc31a709f7e846239d38d7d9714413eeeae8031cd758",
+    "cost.py": "41c09860073933765f65346c89a9ff8bf8483ee400fa0a8d3ccf99b29a0f7f55",
+    "server.py": "eabb1bf035ac6bc0b0bc76b173ac2ff69d6b636b8c2087f54473d1c2ecb32cbf",
+    "trial.py": "2e36321142c37daa72ddf74a0cd38c42a5c9eadc8207065aa9eff67955bf7a95",
+    "trial_cost.py": "e8c88116deaadb90c60baf6287976b962994cadc826e348ddc85e704c92997e9"
+  }
+}

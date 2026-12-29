@@ -36,7 +36,7 @@ TOOLS = [
 ]
 
 
-async def serve(assembler, compiler, folds, linker):
+async def serve(assembler, compiler, folds, linker, costs):
     backend = Backend(assembler, compiler, folds=folds, linker=linker)
     catalog = list(TOOLS)
     if folds:
@@ -45,6 +45,10 @@ async def serve(assembler, compiler, folds, linker):
                             {'target':TRIPLE, 'source':TEXT, 'source_sha256':HASH,
                              'plan':{'type':'string','pattern':'^a([+-][b-f]){1,5}$','maxLength':11},
                              'max_text_bytes':{'type':'integer','minimum':1,'maximum':65536}}))
+    if costs:
+        import cost
+        catalog.append(tool('hia_asm_costs', 'Compare a proposed set of five measured folds against all 32 '
+                            'subsets for a supplied call mix, budget and projected costs. No adoption.', cost.FIELDS))
     app = Server('hia-local-assembler', version='1.0.0',
                  instructions='Start with hia_asm_guide. Only supply reviewed source in local development.')
     lock = asyncio.Lock()
@@ -57,7 +61,12 @@ async def serve(assembler, compiler, folds, linker):
     async def call(name, arguments):
         async with lock:
             try:
-                answer = backend.dispatch(name, arguments)
+                if costs and name=='hia_asm_costs':
+                    answer = cost.assess(backend, arguments)
+                else:
+                    answer = backend.dispatch(name, arguments)
+                    if costs and name=='hia_asm_guide':
+                        answer['costs']=cost.guide()
             except Rejected as exc:
                 answer = exc.fields
             except Exception as exc:
@@ -76,5 +85,6 @@ if __name__ == '__main__':
     parser.add_argument('--compiler', choices=tuple(COMPILERS), default='classic')
     parser.add_argument('--folds', action='store_true')
     parser.add_argument('--linker', choices=('gnu','hia'), default='gnu')
+    parser.add_argument('--costs', action='store_true')
     args = parser.parse_args()
-    asyncio.run(serve(args.assembler, args.compiler, args.folds, args.linker))
+    asyncio.run(serve(args.assembler, args.compiler, args.folds, args.linker, args.costs))

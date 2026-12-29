@@ -54,3 +54,12 @@ python -IB "$D/trial_link.py" "$ASSEMBLER" "$FUSED"
 ```
 
 [对照记录](link-observation.json)包含 6 个真实进程、116 次请求。每个服务的 PATH 为空，普通三工具试验和两个汇编器的四工具试验分别重启后重复。输出对象、最终映像和证明查询与之前计时的五份相同。未在服务中调用生成的用户函数。另见[直接链接、实机执行与验证](../../../experiments/hia_multi_leaf/native/README.md)。
+
+## 根据上下文评估组合作用
+
+`--costs` 增加 `hia_asm_costs`。调用 `hia_asm_guide` 获取 costs.example。Agent 提交五个确切函数的预期调用批次、切换费用、预算和提议掩码。服务用[HIA 评分器](../../../experiments/hia_agent_costs/README.md)枚举 32 种选择并独立复核，未知成本时保留原版。统计只适用于指定测量配置。提案、评估与采用权限保持分离。
+
+```sh
+python -IB "$D/server.py" --assembler "$FUSED" --compiler fused --linker hia --folds --costs
+python -IB "$D/trial_cost.py" "$ASSEMBLER" "$FUSED"
+```
