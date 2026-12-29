@@ -278,5 +278,357 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
             self.assertNotIn("packet_manifest", output)
 
 
+# These additional controls use real ordinary files and original check methods.
+# Synthetic bindings test custody only; they do not map or enter HIA images.
+from contextlib import ExitStack
+from dataclasses import replace
+import os
+import threading
+from hepta.hia_core_admission_native import CoreAdmissionSelection
+from hepta.hia_arm64_scalar_lowering_native import Arm64ScalarLoweringSelection
+from hepta.hia_arm64_object_container_native import Arm64ObjectContainerSelection
+from hepta.hia_core_json_intake_native import CoreJsonDecoderSelection, CoreJsonCanonicalSelection
+from hepta.hia_arm64_scalar_packet_native import Arm64ScalarPacketSelection
+
+
+class CoreArm64CustodyObservationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="hia-owner-observation-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.serial = 0
+
+    def snapshot(self, name, raw=b"original bounded input"):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+        path.chmod(0o600)
+        return helpers._read(path, 16384)
+
+    def requirement(self, snapshot, limit=16384, message="expected snapshot changed"):
+        return snapshot, limit, message
+
+    def binding(self):
+        self.serial += 1
+        classes = (
+            ("core_admission_identity", CoreAdmissionSelection),
+            ("lowering_identity", Arm64ScalarLoweringSelection),
+            ("container_identity", Arm64ObjectContainerSelection),
+            ("json_decode_identity", CoreJsonDecoderSelection),
+            ("json_canonical_identity", CoreJsonCanonicalSelection),
+            ("packet_identity", Arm64ScalarPacketSelection),
+        )
+        binding = object.__new__(helpers._CoreArm64ObjectOwnerBinding)
+        binding.owner = (os.getpid(), threading.get_ident())
+        binding.profile = helpers._CoreArm64ObjectOwnerBinding.JSON_PROFILE
+        binding.selection = ("synthetic custody test; not a native selection",)
+        binding.compiler_sha256 = "a" * 64
+        binding.selections = []
+        binding._manifest_snapshots = []
+        for role, cls in classes:
+            snapshots = tuple((self.snapshot(
+                f"{self.serial}/{role}/{part}", part.encode()), 16384)
+                for part in ("manifest", "source", "image"))
+            selected = object.__new__(cls)
+            selected._snapshots = snapshots
+            selected.identity = (("compiler_sha256", binding.compiler_sha256),)
+            binding.selections.append((role, selected))
+            binding._manifest_snapshots.append(snapshots[0][0])
+        return binding
+
+    def selected_scope(self, binding):
+        stack = ExitStack()
+        stack.enter_context(patch.object(helpers, "_SCOPE_OWNER", binding.owner))
+        stack.enter_context(patch.object(helpers, "_CORE_ARM64_BINDING", binding))
+        stack.enter_context(patch.object(helpers, "_ACTIVE", None))
+        stack.enter_context(patch.object(helpers, "_ARM64_OBJECT_BINDING", None))
+        return stack
+
+    def test_exact_path_reads_once_and_compares_each_expected_snapshot(self):
+        before = self.snapshot("ordinary")
+        with patch.object(helpers, "_read", wraps=helpers._read) as observed:
+            helpers._check_owner_observations((
+                self.requirement(before), self.requirement(replace(before)),
+            ))
+        self.assertEqual(observed.call_args_list, [unittest.mock.call(before.path, 16384)])
+
+    def test_same_metadata_with_different_expected_bytes_is_rejected(self):
+        before = self.snapshot("ordinary")
+        altered = replace(before, raw=b"wrong expected bytes")
+        with self.assertRaisesRegex(ValueError, "independent second expectation"):
+            helpers._check_owner_observations((
+                self.requirement(before),
+                self.requirement(altered, message="independent second expectation"),
+            ))
+
+    def test_each_original_identity_field_is_compared_for_every_expectation(self):
+        before = self.snapshot("ordinary")
+        self.assertEqual(len(before.identity), 8)
+        for index in range(8):
+            fields = list(before.identity)
+            fields[index] += 1
+            with self.subTest(field=index), self.assertRaisesRegex(ValueError, "second identity"):
+                helpers._check_owner_observations((
+                    self.requirement(before),
+                    self.requirement(replace(before, identity=tuple(fields)),
+                                     message="second identity"),
+                ))
+
+    def test_strictest_limit_applies_in_both_requirement_orders(self):
+        before = self.snapshot("ordinary", b"eightbit")
+        for limits in ((32, 7), (7, 32)):
+            with self.subTest(limits=limits), self.assertRaisesRegex(ValueError, "bounded ordinary"):
+                helpers._check_owner_observations(
+                    tuple(self.requirement(before, limit) for limit in limits))
+
+    def test_later_call_reopens_and_reads_even_when_inputs_are_unchanged(self):
+        before = self.snapshot("ordinary")
+        with patch.object(helpers, "_read", wraps=helpers._read) as observed:
+            for _ in range(2):
+                helpers._check_owner_observations((self.requirement(before),) * 2)
+        self.assertEqual(observed.call_count, 2)
+
+    def test_same_size_content_change_between_calls_is_rejected(self):
+        before = self.snapshot("ordinary", b"AAAA")
+        helpers._check_owner_observations((self.requirement(before),))
+        before.path.write_bytes(b"BBBB")
+        with self.assertRaisesRegex(ValueError, "expected snapshot changed"):
+            helpers._check_owner_observations((self.requirement(before),))
+
+    def test_same_bytes_replacement_between_calls_is_rejected(self):
+        before = self.snapshot("ordinary")
+        helpers._check_owner_observations((self.requirement(before),))
+        replacement = self.snapshot("replacement", before.raw)
+        self.assertNotEqual(replacement.identity[1], before.identity[1])
+        os.replace(replacement.path, before.path)
+        with self.assertRaisesRegex(ValueError, "expected snapshot changed"):
+            helpers._check_owner_observations((self.requirement(before),))
+
+    def test_distinct_paths_with_equal_bytes_are_independently_read(self):
+        first = self.snapshot("first")
+        second = self.snapshot("second", first.raw)
+        with patch.object(helpers, "_read", wraps=helpers._read) as observed:
+            helpers._check_owner_observations((
+                self.requirement(first), self.requirement(second),
+            ))
+        self.assertEqual([call.args[0] for call in observed.call_args_list],
+                         [first.path, second.path])
+
+    def test_symlink_fifo_and_hardlink_keep_original_read_refusals(self):
+        for kind in ("symlink", "fifo", "hardlink"):
+            with self.subTest(kind=kind):
+                before = self.snapshot(kind + "-input")
+                if kind == "hardlink":
+                    os.link(before.path, self.root / (kind + "-alias"))
+                else:
+                    before.path.unlink()
+                    if kind == "symlink":
+                        before.path.symlink_to(self.snapshot("target").path)
+                    else:
+                        os.mkfifo(before.path, 0o600)
+                with self.assertRaises((OSError, ValueError)):
+                    helpers._check_owner_observations((self.requirement(before),))
+
+    def test_missing_and_writable_inputs_keep_original_refusals(self):
+        for kind in ("missing", "writable"):
+            before = self.snapshot(kind)
+            if kind == "missing":
+                before.path.unlink()
+            else:
+                before.path.chmod(0o620)
+            with self.subTest(kind=kind), self.assertRaises((OSError, ValueError)):
+                helpers._check_owner_observations((self.requirement(before),))
+
+    def test_mutation_during_actual_fd_read_is_rejected_and_fd_closed(self):
+        before = self.snapshot("ordinary", b"AAAA")
+        original_fdopen = os.fdopen
+        descriptors = []
+
+        class MutatingRead:
+            def __init__(self, stream):
+                self.stream = stream
+
+            def __enter__(self):
+                self.stream.__enter__()
+                return self
+
+            def __exit__(self, *args):
+                return self.stream.__exit__(*args)
+
+            def fileno(self):
+                return self.stream.fileno()
+
+            def read(self, limit):
+                raw = self.stream.read(limit)
+                before.path.write_bytes(b"changed length during actual read")
+                return raw
+
+        def opening(fd, *args, **kwargs):
+            descriptors.append(fd)
+            return MutatingRead(original_fdopen(fd, *args, **kwargs))
+
+        with patch.object(helpers.os, "fdopen", side_effect=opening):
+            with self.assertRaisesRegex(ValueError, "changed while being read"):
+                helpers._check_owner_observations((self.requirement(before),))
+        self.assertEqual(len(descriptors), 1)
+        with self.assertRaises(OSError):
+            os.fstat(descriptors[0])
+
+    def test_success_and_comparison_failure_close_every_opened_fd(self):
+        before = self.snapshot("ordinary")
+        original_open = os.open
+        descriptors = []
+
+        def opening(*args, **kwargs):
+            fd = original_open(*args, **kwargs)
+            descriptors.append(fd)
+            return fd
+
+        with patch.object(helpers.os, "open", side_effect=opening):
+            helpers._check_owner_observations((self.requirement(before),))
+            with self.assertRaises(ValueError):
+                helpers._check_owner_observations((
+                    self.requirement(replace(before, raw=b"mismatched expected bytes")),
+                ))
+        self.assertEqual(len(descriptors), 2)
+        for fd in descriptors:
+            with self.assertRaises(OSError):
+                os.fstat(fd)
+
+    def test_standalone_selection_checks_use_all_original_requirements(self):
+        binding = self.binding()
+        for role, selected in binding.selections:
+            with self.subTest(role=role):
+                requirements = selected._check_requirements()
+                self.assertEqual([(before, limit) for before, limit, _ in requirements],
+                                 list(selected._snapshots))
+                selected.check()
+                selected._snapshots[-1][0].path.write_bytes(b"changed image")
+                with self.assertRaisesRegex(ValueError, requirements[-1][2]):
+                    selected.check()
+
+    def test_binding_reads_all_eighteen_inputs_once_per_check(self):
+        binding = self.binding()
+        with self.selected_scope(binding), patch.object(
+                helpers, "_read", wraps=helpers._read) as observed:
+            binding.check()
+        self.assertEqual(observed.call_count, 18)
+        self.assertEqual(len({call.args[0] for call in observed.call_args_list}), 18)
+        self.assertEqual(len(binding._manifest_snapshots), 6)
+        self.assertEqual(sum(len(s._check_requirements()) for _, s in binding.selections), 18)
+
+    def test_binding_keeps_its_independent_manifest_expectation(self):
+        binding = self.binding()
+        binding._manifest_snapshots[0] = replace(
+            binding._manifest_snapshots[0], raw=b"wrong independently captured manifest")
+        with self.selected_scope(binding), self.assertRaisesRegex(ValueError, "composition manifest"):
+            binding.check()
+
+    def test_each_selected_owner_and_member_change_is_rejected(self):
+        for owner_index in range(6):
+            for member_index in range(3):
+                binding = self.binding()
+                role, selected = binding.selections[owner_index]
+                changed = selected._snapshots[member_index][0]
+                changed.path.write_bytes(b"changed selected input")
+                with self.subTest(role=role, member=member_index), self.selected_scope(binding):
+                    with self.assertRaises(ValueError):
+                        binding.check()
+
+    def test_compiler_pairing_is_still_checked_after_full_observation(self):
+        binding = self.binding()
+        binding.selections[-1][1].identity = (("compiler_sha256", "b" * 64),)
+        with self.selected_scope(binding), patch.object(
+                helpers, "_read", wraps=helpers._read) as observed:
+            with self.assertRaisesRegex(ValueError, "compiler pairing changed"):
+                binding.check()
+        self.assertEqual(observed.call_count, 18)
+
+    def test_foreign_process_and_thread_are_refused_before_reading(self):
+        binding = self.binding()
+        for owner in ((os.getpid() + 1, threading.get_ident()),
+                      (os.getpid(), threading.get_ident() + 1)):
+            with self.subTest(owner=owner), self.selected_scope(binding):
+                binding.owner = owner
+                with patch.object(helpers, "_read", side_effect=AssertionError("opened foreign input")):
+                    with self.assertRaisesRegex(ValueError, "original process and thread"):
+                        binding.check()
+
+    def test_mixed_and_ambient_selections_are_refused_before_reading(self):
+        binding = self.binding()
+        for attribute in ("_ACTIVE", "_ARM64_OBJECT_BINDING"):
+            with self.subTest(attribute=attribute), self.selected_scope(binding):
+                with patch.object(helpers, attribute, object()), patch.object(
+                        helpers, "_read", side_effect=AssertionError("opened mixed input")):
+                    with self.assertRaisesRegex(ValueError, "cannot mix"):
+                        binding.check()
+        with self.selected_scope(binding), patch.dict(os.environ, {"HEPTA_HIA_TEST_MANIFEST": ""}):
+            with patch.object(helpers, "_read", side_effect=AssertionError("opened ambient input")):
+                with self.assertRaisesRegex(ValueError, "cannot mix"):
+                    binding.check()
+
+    def test_require_returns_fresh_detached_identity_after_one_complete_check(self):
+        binding = self.binding()
+        with self.selected_scope(binding), patch.object(
+                helpers, "_read", wraps=helpers._read) as observed:
+            first = helpers.require_core_arm64_composition(binding.selection)
+            self.assertEqual(observed.call_count, 18)
+            first["core_admission_identity"]["compiler_sha256"] = "changed returned copy"
+            second = helpers.require_core_arm64_composition(binding.selection)
+            self.assertEqual(observed.call_count, 36)
+            self.assertEqual(second["core_admission_identity"]["compiler_sha256"], "a" * 64)
+            binding.selections[0][1]._snapshots[-1][0].path.write_bytes(b"changed after identity")
+            with self.assertRaises(ValueError):
+                helpers.require_core_arm64_composition(binding.selection)
+
+    def test_wrong_producer_selection_retains_fresh_check_and_refusal(self):
+        binding = self.binding()
+        with self.selected_scope(binding), patch.object(
+                helpers, "_read", wraps=helpers._read) as observed:
+            with self.assertRaisesRegex(ValueError, "differs from its worker composition"):
+                helpers.require_core_arm64_composition(("wrong producer selection",))
+        self.assertEqual(observed.call_count, 18)
+
+    def test_original_scope_final_check_rejects_post_effect_file_change(self):
+        binding = self.binding()
+        with patch.object(helpers, "_CoreArm64ObjectOwnerBinding", return_value=binding):
+            with self.assertRaises(ValueError):
+                with helpers.native_helpers_scope(core_arm64_object_owner=binding.selection):
+                    helpers.require_core_arm64_composition(binding.selection)
+                    binding.selections[-1][1]._snapshots[-1][0].path.write_bytes(b"after effect")
+        self.assertIsNone(helpers._CORE_ARM64_BINDING)
+        self.assertIsNone(helpers._SCOPE_OWNER)
+        self.assertFalse(helpers._SCOPE_LOCK.locked())
+
+    def test_another_request_cannot_reuse_the_previous_successful_observation(self):
+        binding = self.binding()
+        with patch.object(helpers, "_CoreArm64ObjectOwnerBinding", return_value=binding):
+            with helpers.native_helpers_scope(core_arm64_object_owner=binding.selection):
+                helpers.require_core_arm64_composition(binding.selection)
+            binding.selections[0][1]._snapshots[-1][0].path.write_bytes(b"between requests")
+            with self.assertRaises(ValueError):
+                with helpers.native_helpers_scope(core_arm64_object_owner=binding.selection):
+                    helpers.require_core_arm64_composition(binding.selection)
+        self.assertIsNone(helpers._CORE_ARM64_BINDING)
+        self.assertFalse(helpers._SCOPE_LOCK.locked())
+
+    def test_original_admission_post_entry_check_rejects_changed_input(self):
+        binding = self.binding()
+        binding._last_admission = b"previous success"
+        binding._admission_sequence = 0
+        changed = binding.selections[-1][1]._snapshots[-1][0].path
+        entered = []
+
+        def synthetic_entry(raw):
+            entered.append(raw)
+            changed.write_bytes(b"changed during synthetic effect")
+
+        binding.selections[0][1].admission = SimpleNamespace(admit=synthetic_entry)
+        with self.selected_scope(binding), self.assertRaises(ValueError):
+            binding.admit_core(b"{}")
+        self.assertEqual(entered, [b"{}"])
+        self.assertIsNone(binding._last_admission)
+
+
 if __name__ == "__main__":
     unittest.main()

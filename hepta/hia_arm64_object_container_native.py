@@ -124,8 +124,12 @@ class Arm64ObjectContainerSelection:
             raise ValueError("native A64 container loaded identity mismatch")
         self.check()
 
+    def _check_requirements(self):
+        return tuple((before, limit, "native A64 container selected file changed")
+                     for before, limit in self._snapshots)
+
     def check(self):
-        for before, limit in self._snapshots:
+        for before, limit, message in self._check_requirements():
             after = _read(before.path, limit)
             if before.raw != after.raw or before.identity != after.identity:
-                raise ValueError("native A64 container selected file changed")
+                raise ValueError(message)
