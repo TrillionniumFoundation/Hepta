@@ -223,6 +223,26 @@ def main():
             and len(comparison['differences'])==28 and not comparison['executed_outputs']
             and sum(v['identical'] for v in comparison['counts'].values())==417 and
             all(r['outcome']=='both_refuse' for r in comparison['differences']),'paired command corpus')
+    single=read(command/'standalone-corpus.json')
+    current=read('inventory-a4fa30d.json')
+    extension=read(command/'extension.json')
+    require(single['driver']==digest(command/'compare.py') and single['command']==products['hia-as-native']
+            and single['head']==comparison['head']==extension['parent_trial']
+            and single['programs']==extension['unchanged_assembly']==445 and
+            single['counts']==dict(identical=417,all_refused=28,json_separate=56) and
+            {r['path']:r['source'] for r in single['differences']}==
+            {r['path']:r['source'] for r in comparison['differences']} and not single['outputs_executed'],
+            'single native assembler against paired filter')
+    require(current['head']==extension['head']=='a4fa30da68a84adeef24993d37732f6de91d10c2'
+            and current['tracked_paths']==6525 and current['tracked_bytes']==214419631 and
+            current['hia_paths']==current['hia_dialects']['Core JSON']+extension['identical']+extension['all_refused']
+            and current['author_pins']==220 and current['support_pins']==2197
+            and not current['author_mismatches'] and not current['support_mismatches']
+            and extension['driver']==digest(command/'extend.py') and len(extension['added'])==6
+            and all(digest(root/r['path'])==r['source'] for r in extension['added']) and
+            [r['path'] for r in extension['added'] if r['output']['code']]==['examples/hia_profile_author/slot.hepta']
+            and extension['identical']==422 and extension['all_refused']==29 and
+            not extension['generated_outputs_executed'],'six additional inputs')
     edit=read(command/'change.json')
     after=read(command/'proof.json')
     require(edit['after']==after and edit['driver']==digest(command/'change.py')

@@ -61,6 +61,14 @@ python3 -IB "$S/corpus.py" "$ROOT" "$TEST"
 python3 -IB "$S/compare.py" "$ROOT" "$TEST/second/compiler" "$A/hia-as-native"
 ```
 
+[单文件复跑](standalone-corpus.json) 在同一版本核对规范 v1、原始输入及紧凑 v2，三条路径共同接受的 417 份均为相同字节。与双进程入口共用的 28 份拒绝输入逐项相同。另以 [a4fa30d 的完整清单](../../experiments/hia_agent_audit/inventory-a4fa30d.json) 确认原源码、宿主解析器和 v2 渲染器未变，[增量检查](extension.json) 重跑新增 6 个文件，5 个一致。新增拒绝项 slot.hepta 依赖借用缓冲区接口，在[专用路径](../hia_profile_author/README.md)中单独检查。合计 422 份发射相同，29 份共同拒绝。
+
+```bash
+python3 -IB "$S/extend.py" "$ROOT_AT_A4FA30D" "$A/hia-as-native" "$TEST/second/compiler"
+```
+
+增量检查要求同一 Git 对象库里能读取 ea8a43a 和 a4fa30d。
+
 ## Agent 如何验证一项上下文改写
 
 [本地 JSON 工具](tool.py) 的 describe 操作返回请求结构和可运行示例。Agent 提交两份完整源码、原始源码摘要和目标。进程启动者指定汇编器路径，JSON 不能选择可执行文件、输出路径或宿主命令。请求上限 65,536 字节，每份源码至多 16,384 字节。请在监督进程中为每个请求设置总时限。示例使用 Bash 管道，要求 Python 3.12、Z3 和 GNU ld。
