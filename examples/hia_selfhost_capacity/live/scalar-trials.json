@@ -1,0 +1,157 @@
+{
+  "cases": {
+    "prune": 220,
+    "schedule": 185,
+    "schedule_prune": 185
+  },
+  "checks": "6bb1728f22004a4999518eedfc12c095bdebbf41c7642a37cb9059b70a9e9697",
+  "example": {
+    "after": 5,
+    "arguments": 2,
+    "before": 7,
+    "bytes": 724,
+    "checked_observation": "returned_word_with_sufficient_resources",
+    "counterexample": "unsat",
+    "distinct_terms": 7,
+    "input_bits": 16,
+    "mode": "schedule_prune",
+    "order": "a072ffd12379e53059e412c54a5c34bf886c36e5242ee5347f77883269e3102d",
+    "retained": "df4ab682569e44436f540d3d6342845e6e605eb680dcd63f9867b7e87147e394",
+    "schema": "hepta.hia.scalar-equivalence.v1",
+    "smt2": "36b64e0ed0359cbfe4d15be78f3b5013179fb2faafa45d2fad25dae89999cf81",
+    "source": "2ee802233bdcb241e717905a3ad9c16e7a130291cadaa89300056d825eb2c84a",
+    "target": "39ea98de90f2f654f9e23cab3329c6f5fe5513f9a94354c3d6d8a3e7c173760e",
+    "word": "u8"
+  },
+  "expected_unsat": 590,
+  "generated_by": {
+    "pressure_limit.py": "542287f0c8ad819f9526afae9e56c950213a1675244554de541af5e3c22b9dc1",
+    "prune.py": "616984fcb3f1b6ee6b64e5bb62764bc15312be0e28ffba92e7952eb17adc99f7",
+    "prune_runs.py": "924a2bf1fcb6b3d91585b9c0f7a35eadf064d56103627d509749881660448f8d",
+    "schedule.py": "0ac780fe6c86a5e9b66b6727773cf1d169736ce0be23fdf3c07e0eabbaf9f1da",
+    "schedule_runs.py": "8142b40492143b35e0e43519c7df1b9bb4c8589a38703833a901a91642520425"
+  },
+  "generated_code_executed": false,
+  "input_bits": [
+    8,
+    16,
+    24,
+    32,
+    40,
+    48,
+    64,
+    96,
+    128,
+    160,
+    192,
+    256,
+    320,
+    384
+  ],
+  "largest": {
+    "after": 8192,
+    "arguments": 2,
+    "before": 8192,
+    "bytes": 929572,
+    "checked_observation": "returned_word_with_sufficient_resources",
+    "counterexample": "unsat",
+    "distinct_terms": 4098,
+    "input_bits": 128,
+    "mode": "schedule",
+    "order": "17b7fed0a96a43def4040b7f1cd1e206bfd85695cad6d989aa6bce6a5bed6c2c",
+    "retained": "17b7fed0a96a43def4040b7f1cd1e206bfd85695cad6d989aa6bce6a5bed6c2c",
+    "schema": "hepta.hia.scalar-equivalence.v1",
+    "smt2": "8d8f048ef8a9497098b0097ba28ac7a53f714de5aa39908c2924980c199d32a8",
+    "source": "4044d1e3a7e3b5e29520ad73b3a4fcc20f563a5c246a5c6da830633af2791599",
+    "target": "a594294ab7b937e858c8590194a5a1f2b486f4b7046a587bb8cf38c283817b79",
+    "word": "u64"
+  },
+  "observation": "same returned word with sufficient resources",
+  "projections": {
+    "prune": 84,
+    "schedule": 0,
+    "schedule_prune": 0
+  },
+  "refusals": {
+    "boolean": {
+      "declined": "permutation"
+    },
+    "dependency_erased": {
+      "declined": "dependency"
+    },
+    "different_width": {
+      "declined": "interface or empty input"
+    },
+    "duplicate": {
+      "declined": "permutation"
+    },
+    "duplicate_json_key": {
+      "declined": "repeated key"
+    },
+    "float": {
+      "declined": "permutation"
+    },
+    "forward_operand": {
+      "declined": "operand before definition"
+    },
+    "incomplete_operation": {
+      "declined": "total scalar operation"
+    },
+    "misordered": {
+      "counterexample": "unsat",
+      "declined": "undeclared edit",
+      "smt2": "36b64e0ed0359cbfe4d15be78f3b5013179fb2faafa45d2fad25dae89999cf81"
+    },
+    "missing": {
+      "declined": "permutation"
+    },
+    "opcode": {
+      "counterexample": "sat",
+      "declined": "undeclared edit",
+      "smt2": "a3ee6ec3c2dc722236a1bd0c1773fa595fd8ce28c9ee42aa33fe738796d929dc"
+    },
+    "out_of_range": {
+      "declined": "permutation"
+    },
+    "output": {
+      "counterexample": "sat",
+      "declined": "interface or empty input",
+      "smt2": "525fb35ba9c437ac7ea2a850689d2bfb41f6f6c0797b3d0eff79166112e480bb"
+    },
+    "renamed": {
+      "counterexample": "unsat",
+      "declined": "undeclared edit",
+      "smt2": "36b64e0ed0359cbfe4d15be78f3b5013179fb2faafa45d2fad25dae89999cf81"
+    },
+    "subtraction_reversed": {
+      "counterexample": "sat",
+      "declined": "undeclared edit",
+      "smt2": "c812cae56ce2b9bafc6a9e12031ccbd961d4045d161adb3aa60982932535f2fe"
+    },
+    "trapping_dead_value": {
+      "declined": "effects"
+    },
+    "unpruned": {
+      "counterexample": "unsat",
+      "declined": "undeclared edit",
+      "smt2": "c9e5d92f9e3827a02a8d5df5a88ef6387a4d80fdf73e25dfa30deee15a759b15"
+    },
+    "wrong_type": {
+      "declined": "SSA definition"
+    }
+  },
+  "schema": "hepta.hia.scalar-equivalence.trials.v1",
+  "source": {
+    "scalar-example.hia.inc": "0a011a799614c22d734e362cca971c2e2ae12b2949615261b7ff46ca0f9efa47",
+    "scalar_equivalence.py": "43a14f2ff42c962e973694d15f1e9f6e71232f957a5c33e7653fbd37b7efbcbc",
+    "scalar_smt.py": "538d412c530f43e113a31a817da998b86602e2b40b8b098a96322aec4d2c6a83",
+    "scalar_trials.py": "e3f7a18fc435be290763b39716f3e6c421c22c60084c36bb948ef64c57fb4518"
+  },
+  "words": {
+    "u32": 147,
+    "u64": 149,
+    "u8": 147,
+    "usize": 147
+  },
+  "z3": "4.13.3.0"
+}
