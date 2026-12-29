@@ -1,0 +1,57 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn author(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  image_size:usize = const() {"value":100000}
+  packer_size:usize = const() {"value":14265}
+  enough:bool = compare.ge(n,image_size)
+  maximum:usize = const() {"value":1048560}
+  fits:bool = compare.le(n,maximum)
+  frame:bool = bool.and(enough,fits)
+  command:bool = compare.eq(n,packer_size)
+  branch frame pack(s,o,n) decide(s,o,n,command)
+block decide(data:readbuf,out:mutbuf,size:usize,valid:bool)
+  branch valid rewrite(data,out,size) refuse()
+block rewrite(input:readbuf,output:mutbuf,total:usize)
+  z:usize = const() {"value":0}
+  end:usize = const() {"value":24}
+  first_word:u64 = buffer.load.u64.le(input,z)
+  last_word:u64 = buffer.load.u64.le(input,end)
+  header:u64 = const() {"value":3345456959416527208}
+  schema:u64 = const() {"value":2321735549685166695}
+  ok1:bool = compare.eq(first_word,header)
+  ok2:bool = compare.eq(last_word,schema)
+  ok:bool = bool.and(ok1,ok2)
+  branch ok emit(input,output,total) refuse()
+block emit(raw:readbuf,dst:mutbuf,n1:usize)
+  prefix:usize = const() {"value":32}
+  suffix:usize = const() {"value":40}
+  before:usize = const() {"value":53}
+  after:usize = const() {"value":46}
+  left:u64 = const() {"value":8391173024907027827}
+  right:u64 = const() {"value":11422020429151}
+  count:usize = int.sub.checked(n1,before)
+  _ = buffer.copy(dst,raw,prefix)
+  _ = buffer.store.u64.le(dst,prefix,left)
+  _ = buffer.store.u64.le(dst,suffix,right)
+  _ = buffer.copy_range(dst,raw,after,before,count)
+  bytes:usize = int.add.checked(after,count)
+  jump finish(bytes)
+block pack(kernel:readbuf,target:mutbuf,n2:usize)
+  magic:u64 = const() {"value":3544425593313511752}
+  base:usize = const() {"value":0}
+  field:usize = const() {"value":8}
+  start2:usize = const() {"value":16}
+  length:u64 = int.cast(n2) {"mode":"wrap"}
+  _ = buffer.store.u64.le(target,base,magic)
+  _ = buffer.store.u64.le(target,field,length)
+  _ = buffer.copy_range(target,kernel,start2,base,n2)
+  bytes2:usize = int.add.checked(start2,n2)
+  jump finish(bytes2)
+block finish(extent:usize)
+  result:u32 = int.cast(extent) {"mode":"checked"}
+  ret(result)
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end
