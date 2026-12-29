@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v8 cross_input
+exports(combine)
+fn combine(a:u8,b:u8) -> (u8) effects() entry(begin)
+block begin(*)
+  answer:u8 = int.add.wrap(a,b)
+  ret(answer)
+end

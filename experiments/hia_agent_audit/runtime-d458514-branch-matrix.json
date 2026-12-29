@@ -1,0 +1,664 @@
+{
+  "all_heads_path_counts": {
+    "agent_slot": 0,
+    "bootstrap": 325,
+    "catalog": 1563,
+    "catalog_runtime": 0,
+    "cold_entry": 325,
+    "core_support": 1563,
+    "ledger": 1167,
+    "ledger_helper": 1167,
+    "native_source": 327,
+    "release": 314,
+    "release_install": 314,
+    "release_make": 314,
+    "slot_test": 0,
+    "subject_fixture": 1148,
+    "subject_test": 19,
+    "worker_author": 327,
+    "worker_entry": 327,
+    "worker_install": 49,
+    "worker_subject": 19
+  },
+  "checked_paths": {
+    "agent_slot": "examples/hia_bootstrap/agent_slot_status.hepta",
+    "bootstrap": "native/bootstrap/linux-x86_64/manifest.json",
+    "catalog": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+    "catalog_runtime": "hepta/hia_agent_native.py",
+    "cold_entry": "native/bootstrap/linux-x86_64/bin/hia-cold-build",
+    "core_support": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "ledger": "examples/hia_bootstrap/installed_release_ledger.hepta",
+    "ledger_helper": "tools/hia_installed_release_ledger_helper.py",
+    "native_source": "docs/HIA_COLD_NATIVE_SOURCE_FILES.json",
+    "release": "examples/hia_bootstrap/release_collection_admit.hepta",
+    "release_install": "examples/hia_bootstrap/release_collection_install_policy.hepta",
+    "release_make": "examples/hia_bootstrap/release_collection_make.hepta",
+    "slot_test": "tests/test_hia_slot_status.py",
+    "subject_fixture": "tests/fixtures/hia_installed_release/prepared_worker_release_subject.json",
+    "subject_test": "tests/test_hia_worker_release_subject.py",
+    "worker_author": "examples/hia_bootstrap/source_worker_install_identity.hepta",
+    "worker_entry": "examples/hia_bootstrap/worker_install_entry.hepta",
+    "worker_install": "tools/hia_typed_current_native_install.py",
+    "worker_subject": "tools/hia_worker_release_subject.py"
+  },
+  "comparison_basis": "For each historical tip, compare docs/HIA_COLD_NATIVE_SOURCE_FILES.json files plus docs/HIA_SELFHOST_CORE_SUPPORT.json to the current tree at identical paths using Git object and mode. Explicitly named implementation paths are a selected subset of stage files, bootstrap, utilities and tests from the 1923-input tip. Counts are source differences and do not imply every missing historical file needs to be restored.",
+  "current_action": [
+    "Retain the checked d458514 input, response and verification schema authors and HIA programs. Retain the matching cold-ledger builder, seven capture modules and journal helpers. Preserve the archived qualification fixture.",
+    "Port and regenerate the collection owner, source admission and native installer from a reviewed source base. Reconcile same-name files individually, including release_install_policy.hepta. Rebind the current catalog, all schema and role dispatch programs, request handlers, capsule, native entry and receipt, and regenerate the bootstrap from a fresh complete source contract.",
+    "Build and verify new HIASET01 packages and at least two distinct same-catalog installed subjects. Exercise current Runtime selected admission, frozen owner observation and restart in disjoint private installations, business state and journals. Keep the default route untouched."
+  ],
+  "current_catalog_additional_paths": {
+    "examples/hia_bootstrap/slot_status_result.hepta": 80,
+    "experiments/hia_native_worker_build/README.md": 20,
+    "experiments/hia_native_worker_entry_recovery_v1/README.md": 0,
+    "experiments/hia_native_worker_install_recovery_v1/README.md": 0,
+    "experiments/hia_native_worker_read_82624_v1/README.md": 0,
+    "experiments/hia_native_worker_read_c245_v1/README.md": 0,
+    "experiments/hia_native_worker_read_recovery_v1/README.md": 0,
+    "experiments/hia_native_worker_release_recovery_v1/README.md": 0,
+    "tests/test_hia_agent_slot_status.py": 80,
+    "tools/check_hia_agent_schema_sources.py": 80,
+    "tools/generate_hia_agent_schema.py": 80
+  },
+  "current_catalog_git_blob": "4a1d8df02cb007f3ecd8ddeb261a2ce5ccbc5957",
+  "current_catalog_or_subject_groups": {
+    "4a1d8df02cb007f3ecd8ddeb261a2ce5ccbc5957": {
+      "absent": [],
+      "bytes": 451950,
+      "full_markers_count": 0,
+      "full_markers_tip_ids": [],
+      "heads": 80,
+      "presence": {
+        "agent_slot": 0,
+        "bootstrap": 0,
+        "catalog": 80,
+        "catalog_runtime": 0,
+        "cold_entry": 0,
+        "core_support": 80,
+        "ledger": 80,
+        "ledger_helper": 80,
+        "native_source": 0,
+        "release": 0,
+        "release_install": 0,
+        "release_make": 0,
+        "slot_test": 0,
+        "subject_fixture": 80,
+        "subject_test": 0,
+        "worker_author": 0,
+        "worker_entry": 0,
+        "worker_install": 0,
+        "worker_subject": 0
+      },
+      "sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "tool_deltas": {},
+      "tool_names_in_current_order": true,
+      "tools": 12,
+      "unexpected": []
+    },
+    "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc": {
+      "absent": [
+        "hia_slot_status"
+      ],
+      "bytes": 237692,
+      "full_markers_count": 10,
+      "full_markers_tip_ids": [
+        "161ff1b9b633033c658b12ba2e64516d8cc06ac0",
+        "33c3a026adbe7e2c163dce1897e73e898da5aade",
+        "3a5230d33cb4dc780295ab7aaa96a70bb38f2cbf",
+        "60199bf6b192be0a2b1e09cbd2a2f146e2b641b6",
+        "701ebd784e0f9331b53a95866fffdc2a22ce5fd4",
+        "7e3a840890544d655cd32ea27326cfd1776745f9",
+        "8e1affa40040b25470945038209df4130ebce143",
+        "944de1acdf0448646316fb6c87d2e9af29ac9f40",
+        "d035a6622cca5a3747721b37d93e9ebfe5a66256",
+        "f7405b71940422e1d9381b6f9d5e880d7fc6ed42"
+      ],
+      "heads": 20,
+      "presence": {
+        "agent_slot": 0,
+        "bootstrap": 20,
+        "catalog": 20,
+        "catalog_runtime": 0,
+        "cold_entry": 20,
+        "core_support": 20,
+        "ledger": 10,
+        "ledger_helper": 10,
+        "native_source": 20,
+        "release": 20,
+        "release_install": 20,
+        "release_make": 20,
+        "slot_test": 0,
+        "subject_fixture": 0,
+        "subject_test": 10,
+        "worker_author": 20,
+        "worker_entry": 20,
+        "worker_install": 20,
+        "worker_subject": 10
+      },
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "tool_deltas": {
+        "hia_adopt": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_candidate": [
+          "description",
+          "inputSchema"
+        ],
+        "hia_describe": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_emit": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_evaluate": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_verify": [
+          "description",
+          "outputSchema"
+        ]
+      },
+      "tool_names_in_current_order": false,
+      "tools": 11,
+      "unexpected": []
+    },
+    "96c26c4aa8c900ca3ace43034549425d8f55790e": {
+      "absent": [],
+      "bytes": 256931,
+      "full_markers_count": 2,
+      "full_markers_tip_ids": [
+        "3a484b35ead82cbacf41f81df79eef1f97479ac8",
+        "626321d1fe2d6711bb540f94f9f7c4623b0a1954"
+      ],
+      "heads": 2,
+      "presence": {
+        "agent_slot": 0,
+        "bootstrap": 2,
+        "catalog": 2,
+        "catalog_runtime": 0,
+        "cold_entry": 2,
+        "core_support": 2,
+        "ledger": 2,
+        "ledger_helper": 2,
+        "native_source": 2,
+        "release": 2,
+        "release_install": 2,
+        "release_make": 2,
+        "slot_test": 0,
+        "subject_fixture": 0,
+        "subject_test": 2,
+        "worker_author": 2,
+        "worker_entry": 2,
+        "worker_install": 2,
+        "worker_subject": 2
+      },
+      "sha256": "ed63a83ce3e177018e7fba1a442a1cd31c2edb9b7f0b47ebe5ea18c4ccfa6974",
+      "tool_deltas": {
+        "hia_adopt": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_candidate": [
+          "description",
+          "inputSchema"
+        ],
+        "hia_describe": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_emit": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_evaluate": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_slot_status": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_verify": [
+          "description",
+          "outputSchema"
+        ]
+      },
+      "tool_names_in_current_order": true,
+      "tools": 12,
+      "unexpected": []
+    },
+    "ddb1d01b2836d2818964615fa4c33ee6f3605939": {
+      "absent": [],
+      "bytes": 256442,
+      "full_markers_count": 7,
+      "full_markers_tip_ids": [
+        "24fecafeee44f6ab6af1826b016d9765e94792fc",
+        "5717ef995139a736e8857d5bcc4db72cdecb2584",
+        "750959ecce907fc172e8f85d5118aa787495fe09",
+        "87218f9b3833de3ace1f6dbd36f798fb3fcdfa8d",
+        "8d4a1b3814e15e00530bc95b3114b8410996e718",
+        "c3ff7ede5ec55af8203b6e2bdc9cd8ca016be79e",
+        "e9739591100ec5b109ce67e5d818b5ac152b289e"
+      ],
+      "heads": 7,
+      "presence": {
+        "agent_slot": 0,
+        "bootstrap": 7,
+        "catalog": 7,
+        "catalog_runtime": 0,
+        "cold_entry": 7,
+        "core_support": 7,
+        "ledger": 7,
+        "ledger_helper": 7,
+        "native_source": 7,
+        "release": 7,
+        "release_install": 7,
+        "release_make": 7,
+        "slot_test": 0,
+        "subject_fixture": 0,
+        "subject_test": 7,
+        "worker_author": 7,
+        "worker_entry": 7,
+        "worker_install": 7,
+        "worker_subject": 7
+      },
+      "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+      "tool_deltas": {
+        "hia_adopt": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_candidate": [
+          "description",
+          "inputSchema"
+        ],
+        "hia_describe": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_emit": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_evaluate": [
+          "description",
+          "outputSchema"
+        ],
+        "hia_slot_status": [
+          "description",
+          "inputSchema",
+          "outputSchema"
+        ],
+        "hia_verify": [
+          "description",
+          "outputSchema"
+        ]
+      },
+      "tool_names_in_current_order": true,
+      "tools": 12,
+      "unexpected": []
+    }
+  },
+  "current_commit": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "current_implementation": {
+    "examples/hia_bootstrap/agent_response_schema.hepta": "3b69dc69be4a69907becc7303a4ee52dad73771c",
+    "examples/hia_bootstrap/agent_schema.hepta": "e3282caca9df6a7e1a8d7156f41781870c5151d0",
+    "examples/hia_bootstrap/agent_verify_response_schema.hepta": "a19971ba7ae12467646834b1db965a86d65c1d78",
+    "examples/hia_bootstrap/installed_release_ledger.hepta": "4c982920635bcb443d34ffde4c0bda0b8cace1ab",
+    "examples/hia_bootstrap/release_install_policy.hepta": "04ed5c4077e7f3387094f817b9022d8e13db5826",
+    "examples/hia_bootstrap/slot_status_result.hepta": "a821d14595ea3653f7c80f245988e257e1a87f2d",
+    "hepta/hia_installed_release_helper_ops.py": "0d02d146f161a60a6d6ec9d25be8f6ff32ef855e",
+    "hepta/hia_installed_release_journal.py": "711b99253e30e4cc41212204a43ffd632529637d",
+    "hepta/hia_installed_release_ledger_native.py": "6fb77cb5d59a16390bc5165a3064c878f817b0f3",
+    "hepta/hia_installed_release_ledger_protocol.py": "831273bce0e598ca52b6c6df616a34598ecfb506",
+    "tools/build_hia_installed_release_ledger.py": "17bd1e2c531bec8158cf37362ef1651b8b6fc1ff",
+    "tools/build_hia_release_install.py": "e99d71187d69224a1c3b0b25af7c3dbc0b8ccf06",
+    "tools/check_hia_agent_schema_sources.py": "ab501c8f9aa0acb91dfc1e42476f3d8aee85620c",
+    "tools/generate_hia_agent_schema.py": "bb862d43233b57a16937eaf0a80b64cc8873eb8c",
+    "tools/generate_hia_release_install.py": "053f340fa16f3d2644c6fb9294edf053606c5b16",
+    "tools/hia_installed_release_ledger_helper.py": "c440ff32a2e40cd71feedbc1fea17b3f221c2152",
+    "tools/qualify_hia_installed_release_ledger.py": "c4ff9e71c485a0c0e80fa6a039ac9c1ba0d1f324",
+    "tools/qualify_hia_installed_release_ledger_helper.py": "2cd4266be5642dd01d8df606da1a4e1dc849bb15"
+  },
+  "current_schema_replay": {
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "files": {
+      "examples/hia_bootstrap/agent_response_schema.hepta": {
+        "bytes": 569966,
+        "profile": "response",
+        "sha256": "70e70308df2dd9951549c5528ba97a800f0961288f37f97048b318961d7d0795"
+      },
+      "examples/hia_bootstrap/agent_schema.hepta": {
+        "bytes": 384963,
+        "profile": "input",
+        "sha256": "a7565d8122d54cfe1ff7bdc10b339c3ba589ddfc9a3b6a9a4e2c99aff2892a19"
+      },
+      "examples/hia_bootstrap/agent_verify_response_schema.hepta": {
+        "bytes": 448580,
+        "profile": "verify",
+        "sha256": "7eb1678b32475a635fcff3d4f459f824144dd299d33d6e72b57723cb4116b0ad"
+      }
+    },
+    "native_execution": false,
+    "schema": "hepta.hia.agent-schema-source-check.v1",
+    "status": "PASS"
+  },
+  "current_tools": [
+    "hia_describe",
+    "hia_artifact",
+    "hia_read",
+    "hia_context",
+    "hia_inspect",
+    "hia_candidate",
+    "hia_verify",
+    "hia_emit",
+    "hia_evaluate",
+    "hia_adopt",
+    "hia_rollback",
+    "hia_slot_status"
+  ],
+  "details": [
+    {
+      "bootstrap_manifest_blob": "09106dd3f3236bffd68ceca5651e2f1b4a981255",
+      "catalog_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc",
+      "commit": "33c3a026adbe7e2c163dce1897e73e898da5aade",
+      "expected_source_manifest_bytes": 188942,
+      "matches_published_extent": true,
+      "named_producer_path_counts": {
+        "missing": 98
+      },
+      "native_source_list": {
+        "bytes": 113440,
+        "sha256": "974d37f1823df2dcffba9b1528e89a4956bd10f1923945b051071f607f250851"
+      },
+      "published_bootstrap_source_manifest": {
+        "bytes": 188942,
+        "sha256": "61e2d1db56a3c7439293b66e428834c7ae9fdc8e6ba8edef9cee49e52a76a837"
+      },
+      "registered_with_support": 1888,
+      "registration_comparison": {
+        "different": 149,
+        "equal": 208,
+        "missing": 1531
+      },
+      "worker_subject_blob": "f61d660dcfd4fd6599660bbdfbc7dbb04c361188"
+    },
+    {
+      "bootstrap_manifest_blob": "9ccc81d3bf2601c87da7235eeaf997f79796f84b",
+      "catalog_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939",
+      "commit": "8d4a1b3814e15e00530bc95b3114b8410996e718",
+      "expected_source_manifest_bytes": 191472,
+      "matches_published_extent": false,
+      "named_producer_path_counts": {
+        "missing": 98
+      },
+      "native_source_list": {
+        "bytes": 114970,
+        "sha256": "c025ff4b0e2032ab2d73ef9a906e7e950d2d17e465950f0b09d4306f06b76fc4"
+      },
+      "published_bootstrap_source_manifest": {
+        "bytes": 189043,
+        "sha256": "195881d39a21309fd0fa7034b98a46c4dbc4c943e2e12311e1caa9008c3165ac"
+      },
+      "registered_with_support": 1913,
+      "registration_comparison": {
+        "different": 150,
+        "equal": 227,
+        "missing": 1536
+      },
+      "worker_subject_blob": "f61d660dcfd4fd6599660bbdfbc7dbb04c361188"
+    },
+    {
+      "bootstrap_manifest_blob": "9ccc81d3bf2601c87da7235eeaf997f79796f84b",
+      "catalog_blob": "96c26c4aa8c900ca3ace43034549425d8f55790e",
+      "commit": "3a484b35ead82cbacf41f81df79eef1f97479ac8",
+      "expected_source_manifest_bytes": 192579,
+      "matches_published_extent": false,
+      "named_producer_path_counts": {
+        "missing": 98
+      },
+      "native_source_list": {
+        "bytes": 115677,
+        "sha256": "358c2531fae8607d06e4f192088e59bd164f8892e1d018c361d4b54bbe90d13d"
+      },
+      "published_bootstrap_source_manifest": {
+        "bytes": 189043,
+        "sha256": "195881d39a21309fd0fa7034b98a46c4dbc4c943e2e12311e1caa9008c3165ac"
+      },
+      "registered_with_support": 1923,
+      "registration_comparison": {
+        "different": 148,
+        "equal": 229,
+        "missing": 1546
+      },
+      "worker_subject_blob": "f61d660dcfd4fd6599660bbdfbc7dbb04c361188"
+    },
+    {
+      "bootstrap_manifest_blob": "9ccc81d3bf2601c87da7235eeaf997f79796f84b",
+      "catalog_blob": "96c26c4aa8c900ca3ace43034549425d8f55790e",
+      "commit": "626321d1fe2d6711bb540f94f9f7c4623b0a1954",
+      "expected_source_manifest_bytes": 192579,
+      "matches_published_extent": false,
+      "named_producer_path_counts": {
+        "missing": 98
+      },
+      "native_source_list": {
+        "bytes": 115677,
+        "sha256": "358c2531fae8607d06e4f192088e59bd164f8892e1d018c361d4b54bbe90d13d"
+      },
+      "published_bootstrap_source_manifest": {
+        "bytes": 189043,
+        "sha256": "195881d39a21309fd0fa7034b98a46c4dbc4c943e2e12311e1caa9008c3165ac"
+      },
+      "registered_with_support": 1923,
+      "registration_comparison": {
+        "different": 148,
+        "equal": 229,
+        "missing": 1546
+      },
+      "worker_subject_blob": "f61d660dcfd4fd6599660bbdfbc7dbb04c361188"
+    }
+  ],
+  "extent_basis": "HIASXM01 has a 32-byte header, then 48 bytes of metadata plus UTF-8 path bytes for each registered source, including the support document. The published bootstrap source_manifest is read from native/bootstrap/linux-x86_64/manifest.json. Unequal extents disprove identity with that source list. Equal extents by themselves do not prove identity.",
+  "full_markers": [
+    "worker_subject",
+    "worker_install",
+    "release",
+    "release_install",
+    "release_make",
+    "worker_entry",
+    "worker_author"
+  ],
+  "head_object_ids_with_multiplicity_sha256": "213d3d960f3e5902e1a8dd35d78cb700d2a85bf8147fe95fed786644c144f2e9",
+  "heads": 1641,
+  "named_producer_commit": "3a484b35ead82cbacf41f81df79eef1f97479ac8",
+  "named_producer_paths": {
+    "different": [],
+    "equal": [],
+    "missing": [
+      "examples/hia_bootstrap/installed_worker_entry.hepta",
+      "examples/hia_bootstrap/installed_worker_entry_packer.hepta",
+      "examples/hia_bootstrap/release_collection_admit.hepta",
+      "examples/hia_bootstrap/release_collection_directory_packer.hepta",
+      "examples/hia_bootstrap/release_collection_directory_policy.hepta",
+      "examples/hia_bootstrap/release_collection_finalize.hepta",
+      "examples/hia_bootstrap/release_collection_install_packer.hepta",
+      "examples/hia_bootstrap/release_collection_install_policy.hepta",
+      "examples/hia_bootstrap/release_collection_make.hepta",
+      "examples/hia_bootstrap/release_collection_plan.hepta",
+      "examples/hia_bootstrap/source_release_cold_admit.hepta",
+      "examples/hia_bootstrap/source_release_kit.hepta",
+      "examples/hia_bootstrap/source_release_member_plan.hepta",
+      "examples/hia_bootstrap/source_release_stage_plan.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_evaluate_full.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_evaluate_intake.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_evaluate_replay.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_native.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_read.hepta",
+      "examples/hia_bootstrap/source_worker_capsule_check_readonly.hepta",
+      "examples/hia_bootstrap/source_worker_continuation_pack.hepta",
+      "examples/hia_bootstrap/source_worker_continuation_pack_v2.hepta",
+      "examples/hia_bootstrap/source_worker_install_bind.hepta",
+      "examples/hia_bootstrap/source_worker_install_identity.hepta",
+      "examples/hia_bootstrap/source_worker_manifest.hepta",
+      "examples/hia_bootstrap/source_worker_manifest_default.hepta",
+      "examples/hia_bootstrap/worker_install_byte_wrapper.hiastd",
+      "examples/hia_bootstrap/worker_install_core_emitter.hiastd",
+      "examples/hia_bootstrap/worker_install_core_lowering.hiastd",
+      "examples/hia_bootstrap/worker_install_dag.hepta",
+      "examples/hia_bootstrap/worker_install_entry.hepta",
+      "examples/hia_bootstrap/worker_install_entry.hiastd",
+      "examples/hia_bootstrap/worker_install_entry_bind.hepta",
+      "examples/hia_bootstrap/worker_install_entry_packer.hepta",
+      "examples/hia_bootstrap/worker_install_evaluate_full.hiastd",
+      "examples/hia_bootstrap/worker_install_evaluate_intake.hiastd",
+      "examples/hia_bootstrap/worker_install_evaluate_replay.hiastd",
+      "examples/hia_bootstrap/worker_install_execution_observation.hiastd",
+      "examples/hia_bootstrap/worker_install_helpers.hiastd",
+      "examples/hia_bootstrap/worker_install_identity.hiastd",
+      "examples/hia_bootstrap/worker_install_identity_paths.hiastd",
+      "examples/hia_bootstrap/worker_install_machine_object.hiastd",
+      "examples/hia_bootstrap/worker_install_native.hiastd",
+      "examples/hia_bootstrap/worker_install_owner.hepta",
+      "examples/hia_bootstrap/worker_install_owner_packer.hepta",
+      "examples/hia_bootstrap/worker_install_profile.hiastd",
+      "examples/hia_bootstrap/worker_install_read.hiastd",
+      "examples/hia_bootstrap/worker_install_readonly.hiastd",
+      "examples/hia_bootstrap/worker_install_report.hiastd",
+      "examples/hia_bootstrap/worker_install_service_slot_lease.hiastd",
+      "native/bootstrap/linux-x86_64/bin/hia-cold-build",
+      "native/bootstrap/linux-x86_64/bin/hia-cold-process-owner",
+      "native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver",
+      "native/bootstrap/linux-x86_64/bin/hia-independent-subprocess",
+      "native/bootstrap/linux-x86_64/bin/hia-seed-assembly",
+      "native/bootstrap/linux-x86_64/bin/hia-seed-backend",
+      "native/bootstrap/linux-x86_64/bin/hia-seed-filter-pack",
+      "native/bootstrap/linux-x86_64/bin/hia-seed-projector",
+      "native/bootstrap/linux-x86_64/evidence/construction-report.json",
+      "native/bootstrap/linux-x86_64/evidence/custody.json",
+      "native/bootstrap/linux-x86_64/evidence/entry-packet.hiaqbe",
+      "native/bootstrap/linux-x86_64/evidence/initial-tools-report.json",
+      "native/bootstrap/linux-x86_64/evidence/published-build-campaign.json",
+      "native/bootstrap/linux-x86_64/evidence/source-manifest.json",
+      "native/bootstrap/linux-x86_64/manifest.json",
+      "tests/test_hia_release_collection.py",
+      "tests/test_hia_release_collection_transport.py",
+      "tests/test_hia_typed_current_native_install.py",
+      "tests/test_hia_worker_release_subject.py",
+      "tools/generate_hia_release_collection.py",
+      "tools/generate_hia_release_collection_directory.py",
+      "tools/generate_hia_release_collection_finalize.py",
+      "tools/generate_hia_release_collection_release.py",
+      "tools/generate_hia_release_collection_subprocess.py",
+      "tools/generate_hia_release_collection_transport.py",
+      "tools/generate_hia_worker_install_bind.py",
+      "tools/generate_hia_worker_install_entry.py",
+      "tools/generate_hia_worker_install_identity.py",
+      "tools/generate_hia_worker_install_mcp_profile.py",
+      "tools/generate_hia_worker_install_owner.py",
+      "tools/generate_hia_worker_install_recipes.py",
+      "tools/generate_hia_worker_install_service_slot_lease.py",
+      "tools/generate_hia_worker_install_workspace.py",
+      "tools/hia_installed_worker_entry.S",
+      "tools/hia_native_cold_chain.py",
+      "tools/hia_release_collection_directory_syscalls.S",
+      "tools/hia_release_collection_install_syscalls.S",
+      "tools/hia_typed_current_native_install.py",
+      "tools/hia_worker_install_entry_syscalls.S",
+      "tools/hia_worker_install_owner_syscalls.S",
+      "tools/hia_worker_release_subject.py",
+      "tools/qualify_hia_release_collection.py",
+      "tools/qualify_hia_release_collection_finalize.py",
+      "tools/qualify_hia_release_collection_owner.py",
+      "tools/qualify_hia_release_collection_profiles.py",
+      "tools/qualify_hia_worker_install_entry.py",
+      "tools/qualify_hia_worker_install_launch.py",
+      "tools/qualify_hia_worker_install_sources.py"
+    ]
+  },
+  "repository": "TrillionniumFoundation/Hepta",
+  "schema": "hepta.audit.hia-subject-branch-matrix.v1",
+  "schema_authorship_33c3a026": {
+    "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68": {
+      "input": {
+        "output": {
+          "bytes": 364952,
+          "sha256": "1dcbff852b5776d499eec35d1681fe6060043ab6e28d8d54ce0b311037df9690"
+        },
+        "status": "matched",
+        "tracked": {
+          "bytes": 364952,
+          "sha256": "1dcbff852b5776d499eec35d1681fe6060043ab6e28d8d54ce0b311037df9690"
+        }
+      },
+      "response": {
+        "output": {
+          "bytes": 341273,
+          "sha256": "10bcd7baf37c04574be3387cb503bbba5c531579fdae0b114eb7e46f70ced1bb"
+        },
+        "status": "matched",
+        "tracked": {
+          "bytes": 341273,
+          "sha256": "10bcd7baf37c04574be3387cb503bbba5c531579fdae0b114eb7e46f70ced1bb"
+        }
+      },
+      "verify": {
+        "output": {
+          "bytes": 315791,
+          "sha256": "fb2bf947dac0bfc7f0f5ecb7037e8e9f17a5cb493cc7fbfe1a4b47708b6e3c6a"
+        },
+        "status": "matched",
+        "tracked": {
+          "bytes": 315791,
+          "sha256": "fb2bf947dac0bfc7f0f5ecb7037e8e9f17a5cb493cc7fbfe1a4b47708b6e3c6a"
+        }
+      }
+    },
+    "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9": {
+      "input": {
+        "output": {
+          "bytes": 375304,
+          "sha256": "4c9865fddbb29eeba781bae85fbcf73323b98d39ecbe5e4d55514ec7c2fc3ea5"
+        },
+        "status": "different",
+        "tracked": {
+          "bytes": 384963,
+          "sha256": "a7565d8122d54cfe1ff7bdc10b339c3ba589ddfc9a3b6a9a4e2c99aff2892a19"
+        }
+      },
+      "response": {
+        "reason": "ValueError: unsupported catalog literal: None",
+        "status": "refused"
+      },
+      "verify": {
+        "reason": "ValueError: unsupported catalog literal: None",
+        "status": "refused"
+      }
+    }
+  },
+  "schema_scope": "33c3a026 tools.generate_hia_agent_schema.document and hepta.hia_agent_assembly.render_assembly were applied to each exact catalog in isolation. All three matched 33c3a026 itself. Input diverged from d458514 and response and verify refused its null literal. The current checked-in author reproduced its three exact current sources.",
+  "scope": "Observed public refs/heads/* tip trees, using depth-one blob-filtered git fetch and git ls-tree. A path count means a tracked blob at the exact named path. Four groups include every tip with the current catalog or original Worker subject path. Presence does not establish a valid build. Absence at these paths does not exclude other names, unreferenced commits, release assets or private branches. Snapshot hash uses the sorted lowercase tip object IDs with one LF per head, preserving repeats. Catalog comparisons use all tool objects by name. Full markers mean the seven Worker and collection files checked in the named group, excluding bootstrap and execution. No stale image, installation identity, route or catalog was reused.",
+  "source_tests": {
+    "count": 27,
+    "modules": [
+      "tests.test_hia_agent_schema_sources",
+      "tests.test_hia_agent_schema_literals",
+      "tests.test_hia_installed_release_source",
+      "tests.test_hia_installed_release_build",
+      "tests.test_hia_installed_release_gate"
+    ],
+    "passed": 27
+  },
+  "unique_commits": 1638
+}

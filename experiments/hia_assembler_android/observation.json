@@ -1,0 +1,683 @@
+{
+  "additional_qemu_packer_source_test": {
+    "bytes": 43724,
+    "equal_to_linux_x86_output": true,
+    "sha256": "d4d6804feaf7846526b37a9e04e1eb17411939bc1bb2c294be9fd18a9b17035c"
+  },
+  "android": {
+    "adb_sha256": "05a1a4435e436230931acd8737fd68f31542d652731d3ca8c464cab7a42be226",
+    "app_installed": false,
+    "boot": {
+      "caller_bytes": 2696,
+      "caller_sha256": "03cc418ed025855ea944f6d660257dd24f626efe7f0018c3858ca839b82166d6",
+      "elapsed_ns": 567794716,
+      "input_sha256": "7927f9cba551488749e81d76d857695ae5d7539a7dbd6b5c15f9d286baa6d742",
+      "model": {
+        "blocks": 552,
+        "core_sha256": "001f3b3f0acd916a3b16f3f7e26fde7fb6e5239a6e641c7fc7f8fa44c3eedc4e",
+        "functions": 59,
+        "operations": 4054,
+        "packet_bytes": 303952,
+        "packet_sha256": "e7909750bad8669be9a18034a2ca556b4018fd956930cf56fd722d915cae1cec",
+        "rows": 5217,
+        "source_bytes": 224876,
+        "source_sha256": "ed5306323d1cca630b65e0eee8aef76eb0eb1e14d2dd85c5ca822da76c279dd6",
+        "vocabulary": [
+          "bit.and",
+          "bit.or",
+          "bit.xor",
+          "bool.and",
+          "bool.or",
+          "buffer.fill_range",
+          "buffer.len",
+          "buffer.load",
+          "buffer.load.u64.le",
+          "buffer.store",
+          "buffer.store.u64.le",
+          "call",
+          "compare.eq",
+          "compare.ge",
+          "compare.gt",
+          "compare.le",
+          "compare.lt",
+          "compare.ne",
+          "const",
+          "int.add.wrap",
+          "int.cast",
+          "int.mul.wrap",
+          "int.shl.checked",
+          "int.shr.checked",
+          "int.sub.wrap",
+          "select"
+        ]
+      },
+      "steps": 22651017
+    },
+    "cases": [
+      {
+        "input_bytes": 242,
+        "input_sha256": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+        "name": "adjust",
+        "output_bytes": 832,
+        "output_sha256": "fdc125adbfd5f81de768a7399487f2ed8839e5f5d89e58058181b57d1f5d8db6",
+        "status": 0
+      },
+      {
+        "input_bytes": 964,
+        "input_sha256": "daa4cf0c07f46494b261710d72495e65a8a4d3abfdc531ebea8a9e1b8d3b4d8e",
+        "name": "toggle",
+        "output_bytes": 1584,
+        "output_sha256": "c7dc325905cd16c907a5a6ce34eac955b7aa7e603f0d6031d47f01b8f219ac6b",
+        "status": 0
+      },
+      {
+        "input_bytes": 179,
+        "input_sha256": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+        "name": "sum",
+        "output_bytes": 832,
+        "output_sha256": "e8257ed268cdb067a4ba2b2ef21d8773efc581164320361478fc7303c60aecce",
+        "status": 0
+      },
+      {
+        "input_bytes": 1993,
+        "input_sha256": "ac966319b3117454d3ee6690ec27a8630f13cc97e3f34e9f323eb3b626073849",
+        "name": "frame",
+        "output_bytes": 2323,
+        "output_sha256": "a94129d7860678e7837b794b952085ac5d7e8d3ff30db94cfb315372378e89df",
+        "status": 0
+      },
+      {
+        "input_bytes": 468872,
+        "input_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+        "name": "compiler",
+        "output_bytes": 628108,
+        "output_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "status": 0
+      },
+      {
+        "input_bytes": 90012,
+        "input_sha256": "ef9a3980d0025299bddd42739472308ac8fea8a5c4cc0a233432a376d0bb09ad",
+        "name": "frontend",
+        "output_bytes": 136038,
+        "output_sha256": "0c6b3d173378745a9f568e69a4020f76e048b5e7c0efeea30fec32eadaaf1ffe",
+        "status": 0
+      },
+      {
+        "input_bytes": 242,
+        "input_sha256": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+        "name": "extra",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 64
+      },
+      {
+        "input_bytes": 0,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "empty",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 11,
+        "input_sha256": "481f066af66bd1170cda6ad38d956250d3f3070e2aa780bfd3a9f81028a2fc0c",
+        "name": "truncated",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 247,
+        "input_sha256": "fc36b33515eaa93b1c4c67938d543303e289e20c959a994920e220a91b21a281",
+        "name": "reference",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 242,
+        "input_sha256": "9609d66c44f9ad0ec15246d64f832d9560654dc3d01c88d542f8308f058ab951",
+        "name": "range",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 243,
+        "input_sha256": "16cb7742af2487c3dde007832078ff5df654a2b1c31505268b53eba576fcb3d1",
+        "name": "export",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 243,
+        "input_sha256": "49359c8ce01aa2d45d7308e9fdf8b08fc91df854e785cf6b88192897922a4848",
+        "name": "leading-zero",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 1048577,
+        "input_sha256": "2cb74edba754a81d121c9db6833704a8e7d417e5b13d1a19f4a52f007d644264",
+        "name": "oversized",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 3
+      }
+    ],
+    "cold_compiler_sha256": "4cc3ed67ead7396869c26fe863e37a59b45d28d955d5ad6df04bf646bc507d0f",
+    "compiler_session": {
+      "abi": "arm64-v8a",
+      "api": 36,
+      "cleanup_confirmed": true,
+      "pin_rechecked": true,
+      "runs": [
+        {
+          "key": "cold",
+          "loaded_after": "168a4239f086073ab1831590b0f070f92fe20653d65a1c4afc1025a473c783d5",
+          "loaded_before": "168a4239f086073ab1831590b0f070f92fe20653d65a1c4afc1025a473c783d5",
+          "rows": [
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 16270990,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 38165,
+              "input_sha256": "8daff56df94f56947a9ebd9646bb8a68c1cb568c5c54e46baf429b8f1d821f5f",
+              "name": "packer",
+              "output_bytes": 65536,
+              "output_sha256": "0d351b54bbf7c0e140e1882c84ccd459e12b2d2c7922ced2eb2acf56a5cb2cb1",
+              "output_unchanged": false,
+              "rc": 65536
+            },
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 28014323,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 90052,
+              "input_sha256": "dbfc75d7f596c3cd4a3787ffdd62ad886a712097cd1c84ec10efa032b42706d4",
+              "name": "frontend",
+              "output_bytes": 120864,
+              "output_sha256": "4b522f8f92e27cb70335cdfb617eaa0ab0a233a52f94c0b7e0fdbfb546b08802",
+              "output_unchanged": false,
+              "rc": 120864
+            },
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 141462500,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 468912,
+              "input_sha256": "c88f0fdc7181a5412ab6a2c001f16f81a557a3d519d666176630d03930386386",
+              "name": "compiler",
+              "output_bytes": 582352,
+              "output_sha256": "e3eacd46a78d51582c304bec62cc43c4629e357734114489e1d224ae2acc607b",
+              "output_unchanged": false,
+              "rc": 582352
+            }
+          ],
+          "status": 0,
+          "stdout_bytes": 1313640,
+          "stdout_sha256": "96638f9e9cccd75b405152b67a3c1592058bce69d30b90677fdbe31d33d99d37",
+          "wire_bytes": 597193,
+          "wire_sha256": "f6397c8765caea3221b2c22475bd4c87b95af368424fea15b5ed4d8bc18fd57f"
+        },
+        {
+          "key": "packer",
+          "loaded_after": "f089a12a892b7bb35c75dfdac340b96b7c2991657f960fa76a5a388e4e12ba04",
+          "loaded_before": "f089a12a892b7bb35c75dfdac340b96b7c2991657f960fa76a5a388e4e12ba04",
+          "rows": [
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 3885156,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 703232,
+              "input_sha256": "e0a2a6bfe7fe84061bdd861fe5e7bfb73e65fa3b7d756b2f5d09651c1262f93e",
+              "name": "package",
+              "output_bytes": 720896,
+              "output_sha256": "463470676334f6d15ab87ee3d1ff43b8df4cd690b61ba385589c1eba64cc0f90",
+              "output_unchanged": false,
+              "rc": 720896
+            },
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 1980,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 703232,
+              "input_sha256": "abc1d3480876d6111a32a11c81ae2018f531b45972a3be6df7272c29e97460c3",
+              "name": "wrong-boundary",
+              "output_bytes": 0,
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "output_unchanged": true,
+              "rc": 4294967295
+            },
+            {
+              "area": 1048576,
+              "cap": 1048576,
+              "elapsed_ns": 5521,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 703231,
+              "input_sha256": "3543aeeb5e0a3d2121dd4bb8f7e75df062d0dbc19a882790b8ef9e933ce5aef2",
+              "name": "short-package",
+              "output_bytes": 0,
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "output_unchanged": true,
+              "rc": 4294967295
+            },
+            {
+              "area": 1048575,
+              "cap": 1048576,
+              "elapsed_ns": 417,
+              "fill": 0,
+              "full": false,
+              "input_bytes": 703232,
+              "input_sha256": "e0a2a6bfe7fe84061bdd861fe5e7bfb73e65fa3b7d756b2f5d09651c1262f93e",
+              "name": "short-workspace",
+              "output_bytes": 0,
+              "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "output_unchanged": true,
+              "rc": 4294967294
+            }
+          ],
+          "status": 0,
+          "stdout_bytes": 805104,
+          "stdout_sha256": "1bc46bd0806c17c86c05fdcf4b6011206c030c57f3aa8c1147dc748e16d5a516",
+          "wire_bytes": 2813011,
+          "wire_sha256": "97843c4109c8d102c7c1712d28fe48aecafc1e5b9f8c36927dd85fdc5e618396"
+        }
+      ]
+    },
+    "default_abi_changed": false,
+    "execution": "physical USB Android arm64-v8a API 36 development shell",
+    "host_isa": "AArch64",
+    "inputs_sha256": {
+      "examples/hia_assembler/adjust.hepta": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+      "examples/hia_assembler/cli_frame.hepta": "ac966319b3117454d3ee6690ec27a8630f13cc97e3f34e9f323eb3b626073849",
+      "examples/hia_bootstrap/assembly_v2_frontend.hepta": "ef9a3980d0025299bddd42739472308ac8fea8a5c4cc0a233432a376d0bb09ad",
+      "examples/hia_bootstrap/selfhost.hepta": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+      "experiments/hia_a64_cold/cold.hepta": "ed5306323d1cca630b65e0eee8aef76eb0eb1e14d2dd85c5ca822da76c279dd6",
+      "experiments/hia_assembler_android/packer.hepta": "ee40a5ea929d6473f3085185eeec40904cca88af62109c1a4394624040b6c64e",
+      "experiments/hia_assembler_android/sum.hepta": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+      "experiments/hia_assembler_android/toggle.hepta": "daa4cf0c07f46494b261710d72495e65a8a4d3abfdc531ebea8a9e1b8d3b4d8e"
+    },
+    "packer_refusals": 3,
+    "qualified_for_deployment": false,
+    "schema": "hia.experimental.arm64-hosted-x86-assembler.v1",
+    "self_hosted_arm_target": false,
+    "stages": {
+      "compiler": {
+        "bytes": 582352,
+        "sha256": "e3eacd46a78d51582c304bec62cc43c4629e357734114489e1d224ae2acc607b"
+      },
+      "frontend": {
+        "bytes": 120864,
+        "sha256": "4b522f8f92e27cb70335cdfb617eaa0ab0a233a52f94c0b7e0fdbfb546b08802"
+      },
+      "hia-as-android": {
+        "bytes": 720896,
+        "sha256": "463470676334f6d15ab87ee3d1ff43b8df4cd690b61ba385589c1eba64cc0f90"
+      },
+      "packer": {
+        "bytes": 65536,
+        "sha256": "0d351b54bbf7c0e140e1882c84ccd459e12b2d2c7922ced2eb2acf56a5cb2cb1"
+      }
+    },
+    "standalone_session": {
+      "abi": "arm64-v8a",
+      "api": 36,
+      "cleanup_confirmed": true,
+      "pin_rechecked": true,
+      "sha256_checks": 28,
+      "usb": true
+    },
+    "status": "PASS",
+    "target_isa": "x86-64",
+    "x86_output_executed_by_this_driver": false
+  },
+  "device_build_source_scope": "Selected sources over a private c53a47f export. All 1226 selected hashes matched the 9e21dfb inputs and new experiment files before and after the run.",
+  "device_report_sha256": "2a08a30ba395da0ac1bb07bbc9158cc2a4abab64ba26fd071da0936d63249317",
+  "device_result_archive_sha256": "6194487c5fe76063ec4d5bf063240af29b32a91774ff1049912eaee3cac21606",
+  "linux": {
+    "adjust_cases": 512,
+    "assembler_sha256": "463470676334f6d15ab87ee3d1ff43b8df4cd690b61ba385589c1eba64cc0f90",
+    "identical_artifacts": 7,
+    "sum_pairs": 65536,
+    "target_execution": "Linux x86-64",
+    "toggle_calls": 6,
+    "toggle_round_trips": 3
+  },
+  "linux_assembler_sha256": "6fad199ad6e0f7b7c0e1bc3cc893d4c6b04146bf83995b8cea0f0fa2feec9cd4",
+  "new_experiment_files_sha256": {
+    "build.py": "5d658c28e13c993f98e6abfd3130bfb89f66e7890a556b8387d29b509eb572d2",
+    "caller.py": "11a4fe75f51a29ee25a2ac535b1e9dd6a37c174fc7e19c41e9eed60be300fcc8",
+    "compare.py": "be3265dee691dd31aecc9658c8d78568c7fa37282e66f0862c3929c256b3a72a",
+    "packer.hepta": "ee40a5ea929d6473f3085185eeec40904cca88af62109c1a4394624040b6c64e",
+    "sum.hepta": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+    "test_assembler.py": "cfb298fc154f86c37beec1ea54eb3507f89dc8b60895d66e9310a3bcdce0c15c",
+    "toggle.hepta": "daa4cf0c07f46494b261710d72495e65a8a4d3abfdc531ebea8a9e1b8d3b4d8e",
+    "trial.c": "b6fe2d9a8a9ba0c866c521059a075a96482b1d7824ab68ce5fb27c1bcc8d6eb6",
+    "usb.py": "8a8243f99e198bcad3032170ecbc308425c9bf0a944b9646e085d822453ca25f"
+  },
+  "qemu": {
+    "app_installed": false,
+    "batches": [
+      [
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 91947824,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 38165,
+          "input_sha256": "8daff56df94f56947a9ebd9646bb8a68c1cb568c5c54e46baf429b8f1d821f5f",
+          "name": "packer",
+          "output_bytes": 65536,
+          "output_sha256": "0d351b54bbf7c0e140e1882c84ccd459e12b2d2c7922ced2eb2acf56a5cb2cb1",
+          "output_unchanged": false,
+          "rc": 65536
+        },
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 75640965,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 90052,
+          "input_sha256": "dbfc75d7f596c3cd4a3787ffdd62ad886a712097cd1c84ec10efa032b42706d4",
+          "name": "frontend",
+          "output_bytes": 120864,
+          "output_sha256": "4b522f8f92e27cb70335cdfb617eaa0ab0a233a52f94c0b7e0fdbfb546b08802",
+          "output_unchanged": false,
+          "rc": 120864
+        },
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 425660471,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 468912,
+          "input_sha256": "c88f0fdc7181a5412ab6a2c001f16f81a557a3d519d666176630d03930386386",
+          "name": "compiler",
+          "output_bytes": 582352,
+          "output_sha256": "e3eacd46a78d51582c304bec62cc43c4629e357734114489e1d224ae2acc607b",
+          "output_unchanged": false,
+          "rc": 582352
+        }
+      ],
+      [
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 28995566,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 703232,
+          "input_sha256": "e0a2a6bfe7fe84061bdd861fe5e7bfb73e65fa3b7d756b2f5d09651c1262f93e",
+          "name": "package",
+          "output_bytes": 720896,
+          "output_sha256": "463470676334f6d15ab87ee3d1ff43b8df4cd690b61ba385589c1eba64cc0f90",
+          "output_unchanged": false,
+          "rc": 720896
+        },
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 224978,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 703232,
+          "input_sha256": "abc1d3480876d6111a32a11c81ae2018f531b45972a3be6df7272c29e97460c3",
+          "name": "wrong-boundary",
+          "output_bytes": 0,
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_unchanged": true,
+          "rc": 4294967295
+        },
+        {
+          "area": 1048576,
+          "cap": 1048576,
+          "elapsed_ns": 133770,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 703231,
+          "input_sha256": "3543aeeb5e0a3d2121dd4bb8f7e75df062d0dbc19a882790b8ef9e933ce5aef2",
+          "name": "short-package",
+          "output_bytes": 0,
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_unchanged": true,
+          "rc": 4294967295
+        },
+        {
+          "area": 1048575,
+          "cap": 1048576,
+          "elapsed_ns": 131597,
+          "fill": 0,
+          "full": false,
+          "input_bytes": 703232,
+          "input_sha256": "e0a2a6bfe7fe84061bdd861fe5e7bfb73e65fa3b7d756b2f5d09651c1262f93e",
+          "name": "short-workspace",
+          "output_bytes": 0,
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "output_unchanged": true,
+          "rc": 4294967294
+        }
+      ]
+    ],
+    "boot": {
+      "caller_bytes": 2696,
+      "caller_sha256": "03cc418ed025855ea944f6d660257dd24f626efe7f0018c3858ca839b82166d6",
+      "elapsed_ns": 1666810510,
+      "input_sha256": "7927f9cba551488749e81d76d857695ae5d7539a7dbd6b5c15f9d286baa6d742",
+      "model": {
+        "blocks": 552,
+        "core_sha256": "001f3b3f0acd916a3b16f3f7e26fde7fb6e5239a6e641c7fc7f8fa44c3eedc4e",
+        "functions": 59,
+        "operations": 4054,
+        "packet_bytes": 303952,
+        "packet_sha256": "e7909750bad8669be9a18034a2ca556b4018fd956930cf56fd722d915cae1cec",
+        "rows": 5217,
+        "source_bytes": 224876,
+        "source_sha256": "ed5306323d1cca630b65e0eee8aef76eb0eb1e14d2dd85c5ca822da76c279dd6",
+        "vocabulary": [
+          "bit.and",
+          "bit.or",
+          "bit.xor",
+          "bool.and",
+          "bool.or",
+          "buffer.fill_range",
+          "buffer.len",
+          "buffer.load",
+          "buffer.load.u64.le",
+          "buffer.store",
+          "buffer.store.u64.le",
+          "call",
+          "compare.eq",
+          "compare.ge",
+          "compare.gt",
+          "compare.le",
+          "compare.lt",
+          "compare.ne",
+          "const",
+          "int.add.wrap",
+          "int.cast",
+          "int.mul.wrap",
+          "int.shl.checked",
+          "int.shr.checked",
+          "int.sub.wrap",
+          "select"
+        ]
+      },
+      "steps": 22651017
+    },
+    "cases": [
+      {
+        "input_bytes": 242,
+        "input_sha256": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+        "name": "adjust",
+        "output_bytes": 832,
+        "output_sha256": "fdc125adbfd5f81de768a7399487f2ed8839e5f5d89e58058181b57d1f5d8db6",
+        "status": 0
+      },
+      {
+        "input_bytes": 964,
+        "input_sha256": "daa4cf0c07f46494b261710d72495e65a8a4d3abfdc531ebea8a9e1b8d3b4d8e",
+        "name": "toggle",
+        "output_bytes": 1584,
+        "output_sha256": "c7dc325905cd16c907a5a6ce34eac955b7aa7e603f0d6031d47f01b8f219ac6b",
+        "status": 0
+      },
+      {
+        "input_bytes": 179,
+        "input_sha256": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+        "name": "sum",
+        "output_bytes": 832,
+        "output_sha256": "e8257ed268cdb067a4ba2b2ef21d8773efc581164320361478fc7303c60aecce",
+        "status": 0
+      },
+      {
+        "input_bytes": 1993,
+        "input_sha256": "ac966319b3117454d3ee6690ec27a8630f13cc97e3f34e9f323eb3b626073849",
+        "name": "frame",
+        "output_bytes": 2323,
+        "output_sha256": "a94129d7860678e7837b794b952085ac5d7e8d3ff30db94cfb315372378e89df",
+        "status": 0
+      },
+      {
+        "input_bytes": 468872,
+        "input_sha256": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+        "name": "compiler",
+        "output_bytes": 628108,
+        "output_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "status": 0
+      },
+      {
+        "input_bytes": 90012,
+        "input_sha256": "ef9a3980d0025299bddd42739472308ac8fea8a5c4cc0a233432a376d0bb09ad",
+        "name": "frontend",
+        "output_bytes": 136038,
+        "output_sha256": "0c6b3d173378745a9f568e69a4020f76e048b5e7c0efeea30fec32eadaaf1ffe",
+        "status": 0
+      },
+      {
+        "input_bytes": 242,
+        "input_sha256": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+        "name": "extra",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 64
+      },
+      {
+        "input_bytes": 0,
+        "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "empty",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 11,
+        "input_sha256": "481f066af66bd1170cda6ad38d956250d3f3070e2aa780bfd3a9f81028a2fc0c",
+        "name": "truncated",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 247,
+        "input_sha256": "fc36b33515eaa93b1c4c67938d543303e289e20c959a994920e220a91b21a281",
+        "name": "reference",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 242,
+        "input_sha256": "9609d66c44f9ad0ec15246d64f832d9560654dc3d01c88d542f8308f058ab951",
+        "name": "range",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 243,
+        "input_sha256": "16cb7742af2487c3dde007832078ff5df654a2b1c31505268b53eba576fcb3d1",
+        "name": "export",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 243,
+        "input_sha256": "49359c8ce01aa2d45d7308e9fdf8b08fc91df854e785cf6b88192897922a4848",
+        "name": "leading-zero",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 2
+      },
+      {
+        "input_bytes": 1048577,
+        "input_sha256": "2cb74edba754a81d121c9db6833704a8e7d417e5b13d1a19f4a52f007d644264",
+        "name": "oversized",
+        "output_bytes": 0,
+        "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": 3
+      }
+    ],
+    "cold_compiler_sha256": "4cc3ed67ead7396869c26fe863e37a59b45d28d955d5ad6df04bf646bc507d0f",
+    "default_abi_changed": false,
+    "execution": "qemu-aarch64 Linux user emulation",
+    "host_isa": "AArch64",
+    "inputs_sha256": {
+      "examples/hia_assembler/adjust.hepta": "34c0ab7d920148fc157ba93b0ef0dbd5ee1628250fd66e2260444f1f603193a0",
+      "examples/hia_assembler/cli_frame.hepta": "ac966319b3117454d3ee6690ec27a8630f13cc97e3f34e9f323eb3b626073849",
+      "examples/hia_bootstrap/assembly_v2_frontend.hepta": "ef9a3980d0025299bddd42739472308ac8fea8a5c4cc0a233432a376d0bb09ad",
+      "examples/hia_bootstrap/selfhost.hepta": "30381e13a4a993d78d118169f4d5b91e6a6ac1dee4dc3adacc1d59b43a69da35",
+      "experiments/hia_a64_cold/cold.hepta": "ed5306323d1cca630b65e0eee8aef76eb0eb1e14d2dd85c5ca822da76c279dd6",
+      "experiments/hia_assembler_android/packer.hepta": "ee40a5ea929d6473f3085185eeec40904cca88af62109c1a4394624040b6c64e",
+      "experiments/hia_assembler_android/sum.hepta": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+      "experiments/hia_assembler_android/toggle.hepta": "daa4cf0c07f46494b261710d72495e65a8a4d3abfdc531ebea8a9e1b8d3b4d8e"
+    },
+    "packer_refusals": 3,
+    "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "qualified_for_deployment": false,
+    "schema": "hia.experimental.arm64-hosted-x86-assembler.v1",
+    "self_hosted_arm_target": false,
+    "stages": {
+      "compiler": {
+        "bytes": 582352,
+        "sha256": "e3eacd46a78d51582c304bec62cc43c4629e357734114489e1d224ae2acc607b"
+      },
+      "frontend": {
+        "bytes": 120864,
+        "sha256": "4b522f8f92e27cb70335cdfb617eaa0ab0a233a52f94c0b7e0fdbfb546b08802"
+      },
+      "hia-as-android": {
+        "bytes": 720896,
+        "sha256": "463470676334f6d15ab87ee3d1ff43b8df4cd690b61ba385589c1eba64cc0f90"
+      },
+      "packer": {
+        "bytes": 65536,
+        "sha256": "0d351b54bbf7c0e140e1882c84ccd459e12b2d2c7922ced2eb2acf56a5cb2cb1"
+      }
+    },
+    "status": "PASS",
+    "target_isa": "x86-64",
+    "x86_output_executed_by_this_driver": false
+  },
+  "qemu_report_sha256": "06432663a18dfac77d3f8752cd91a6f4ae3137409db1314f43e4476771968331",
+  "schema": "hia.arm64-hosted-x86-observation.v1",
+  "selected_files_sha256": "f40eccdb401930e98aa434c4e7050a19f18d439d974fc973caec3ec084c30472",
+  "source_base_commit": "9e21dfbbe9664843047b4194aa13c910fa64392a"
+}

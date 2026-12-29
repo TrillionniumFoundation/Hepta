@@ -1,0 +1,27 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Change the ASCII case bit of each input byte. Apply twice to recover the input.
+fn toggle(src:readbuf,dst:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(src)
+  cap:usize = buffer.len(dst)
+  zero:usize = const 0
+  fits:bool = compare.le(n,cap)
+  branch fits loop(src,dst,zero,n) fail()
+block loop(s:readbuf,d:mutbuf,i:usize,endpos:usize)
+  more:bool = compare.lt(i,endpos)
+  branch more step(s,d,i,endpos) done(i)
+block step(input:readbuf,output:mutbuf,index:usize,limit:usize)
+  value:u8 = buffer.load(input,index)
+  mask:u8 = const 32
+  flipped:u8 = bit.xor(value,mask)
+  _ = buffer.store(output,index,flipped)
+  one:usize = const 1
+  next:usize = int.add.wrap(index,one)
+  jump loop(input,output,next,limit)
+block done(count:usize)
+  bytes:u32 = int.cast(count) {"mode":"wrap"}
+  ret(bytes)
+block fail()
+  invalid:u32 = const 4294967295
+  ret(invalid)
+end

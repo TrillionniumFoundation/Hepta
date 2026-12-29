@@ -304,6 +304,27 @@ def main():
             for key,elapsed in center.items():
                 require(m['median'][clock][key]==dict(per_encoding=round(elapsed/(2048*n),3),
                         control_over_variant=round(center['control']/elapsed,3)), 'timing '+label)
+    mixed=root/'examples/hia_machine_mixed'
+    raw=read(mixed/'mixed.json')
+    original=read(mixed/'review.json')
+    measures=raw['summary']
+    require(original['head']==package['head'] and original['status']=='PASS'
+            and original['cold_report_sha256']==raw['cold_report_sha256']==package['cold_report_sha256']
+            and original['worker_calls']==264 and original['owned_execution_children']==27
+            and original['script_sha256']==digest(mixed/'review.py') and raw['script_sha256']==digest(mixed/'observe.py')
+            and not original['system_default_changed'] and not original['v9_release_qualified']
+            and not raw['measured_end_to_end_v9_build'] and raw['development_render_only']
+            and len(raw['cases'])==7 and measures['default_packets']==0 and measures['distinct_commands']==28
+            and sum(measures['checked_counts'].values())==measures['checked_packets']==423310
+            and len(raw['v9_checked_refusals'])==3 and all(not r['object_published']
+                for r in raw['v9_checked_refusals'].values()),'mixed build timing scope')
+    final_cold=read('cold-30bb6d5.json')
+    require(final_cold['head']=='30bb6d51984163766fe60c6ddc5995e78367e529' and
+            final_cold['status']=='COLD_SELFHOST_REPLAY_PASS' and final_cold['source_inputs']==2198
+            and final_cold['outer_checks']==11 and final_cold['inner_checks']==5157
+            and final_cold['wall_elapsed_ns']<=final_cold['limit_seconds']*10**9
+            and final_cold['limit_seconds']==180 and final_cold['base']==retry['base']
+            and final_cold['modified']==retry['modified'],'new source index cold qualification')
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -415,6 +436,23 @@ def main():
             receipt['bytes']-shipment['archived_fixture']['collection']['bytes']==372 and
             all(profile[k]==old[k] for k in ('catalog','source','cold','post')) and
             profile['compiler']['sha256']==gen['B3']['sha256'],'historical installed collection')
+    census=read('runtime-d458514-branch-matrix.json')
+    actual=read('runtime-d458514-native-ledger.json')
+    groups=census['current_catalog_or_subject_groups']
+    match=groups[census['current_catalog_git_blob']]
+    require(census['current_commit']==actual['hepta']==first and census['heads']==1641
+            and census['unique_commits']==1638 and match['heads']==match['presence']['ledger']==80
+            and match['tools']==len(census['current_tools'])==12
+            and match['sha256']==actual['catalog']['sha256']==choice['current_catalog_sha256']
+            and match['full_markers_count']==0 and all(match['presence'][k]==0 for k in
+                ('release','release_install','worker_install','worker_subject'))
+            and sum(g['full_markers_count'] for g in groups.values())==19,'source branch census')
+    require(actual['archived_catalog']==hist['catalog']['sha256'] and
+            actual['journal_expected']==actual['journal_tests']==18 and
+            actual['archived_helper_expected']==actual['archived_helper_tests']==9 and
+            actual['matching_cold_source_admitted'] and actual['journal_synthetic_subject_only']
+            and not actual['worker_business_executed'] and not actual['production_activated'],
+            'source-built ledger coverage')
     ctrl=read('runtime-48532f5-cross-host.json')
     extra=read('runtime-48532f5-controls.json')
     image=read('runtime-48532f5-build.json')
@@ -521,6 +559,20 @@ def main():
             and all(digest(root/name)==pin for name,pin in selector['source_sha256'].items())
             and all(digest(here/name)==pin for name,pin in selector['observation_sha256'].items()),
             'device selector')
+    mobile=here.parent/'hia_assembler_android'
+    cross=read(mobile/'observation.json')
+    arm,linux=cross['android'],cross['linux']
+    require(arm['status']=='PASS' and arm['host_isa']=='AArch64' and arm['target_isa']=='x86-64'
+            and not arm['app_installed'] and not arm['qualified_for_deployment']
+            and all(arm[k]['api']==36 and arm[k]['cleanup_confirmed'] and arm[k]['pin_rechecked']
+                    for k in ('compiler_session','standalone_session'))
+            and arm['cases']==cross['qemu']['cases'] and len(arm['cases'])==14
+            and [r['status'] for r in arm['cases']]==[0]*6+[64]+[2]*6+[3]
+            and arm['stages']['hia-as-android']==dict(bytes=720896,sha256=linux['assembler_sha256'])
+            and linux['sum_pairs']==65536 and linux['adjust_cases']==512 and linux['toggle_calls']==6
+            and linux['identical_artifacts']==7 and cross['linux_assembler_sha256']==products['hia-as-native']
+            and all(digest(mobile/k)==v for k,v in cross['new_experiment_files_sha256'].items()),
+            'Android-hosted cross assembly')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and
