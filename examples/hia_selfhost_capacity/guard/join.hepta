@@ -1,0 +1,149 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn join(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  lower:usize = const() {"value":96}
+  upper:usize = const() {"value":970000}
+  lo:bool = compare.ge(n,lower)
+  hi:bool = compare.le(n,upper)
+  fits:bool = bool.and(lo,hi)
+  branch fits tag(s,o,n) refuse()
+block tag(s1:readbuf,o1:mutbuf,n1:usize)
+  i1:usize = const() {"value":0}
+  i2:usize = const() {"value":1}
+  mark:u8 = buffer.load(s1,i1)
+  code:u8 = buffer.load(s1,i2)
+  zero:u8 = const() {"value":48}
+  control:u8 = const() {"value":67}
+  fixed:bool = compare.eq(code,zero)
+  trim:bool = compare.eq(mark,control)
+  branch fixed route(s1,o1,n1,trim,mark) refuse()
+block route(s2:readbuf,o2:mutbuf,n2:usize,trim2:bool,tag2:u8)
+  branch trim2 split(s2,o2,n2) json(s2,o2,n2,tag2)
+block split(s3:readbuf,o3:mutbuf,n3:usize)
+  bound:usize = const() {"value":198694}
+  exact:bool = compare.eq(n3,bound)
+  branch exact source(s3,o3) refuse()
+block source(s4:readbuf,o4:mutbuf)
+  from4:usize = const() {"value":2}
+  to4:usize = const() {"value":0}
+  size4:usize = const() {"value":197747}
+  _ = buffer.copy_range(o4,s4,to4,from4,size4)
+  jump finish(size4)
+block json(s5:readbuf,o5:mutbuf,n5:usize,tag5:u8)
+  start5:usize = const() {"value":2}
+  one5:usize = const() {"value":1}
+  last5:usize = int.sub.checked(n5,one5)
+  stop5:usize = int.sub.checked(n5,start5)
+  header:u64 = buffer.load.u64.le(s5,start5)
+  expect:u64 = const() {"value":7020378893159965307}
+  right:u8 = buffer.load(s5,stop5)
+  close:u8 = buffer.load(s5,last5)
+  bracket:u8 = const() {"value":93}
+  brace:u8 = const() {"value":125}
+  h5:bool = compare.eq(header,expect)
+  r5:bool = compare.eq(right,bracket)
+  c5:bool = compare.eq(close,brace)
+  suffix:bool = bool.and(r5,c5)
+  framed:bool = bool.and(h5,suffix)
+  branch framed role(s5,o5,n5,stop5,tag5) refuse()
+block role(s6:readbuf,o6:mutbuf,n6:usize,stop6:usize,tag6:u8)
+  leader:u8 = const() {"value":65}
+  root:bool = compare.eq(tag6,leader)
+  branch root first(s6,o6,stop6) next(s6,o6,n6,stop6,tag6)
+block first(s7:readbuf,o7:mutbuf,stop7:usize)
+  from7:usize = const() {"value":2}
+  to7:usize = const() {"value":0}
+  size7:usize = int.sub.checked(stop7,from7)
+  _ = buffer.copy_range(o7,s7,to7,from7,size7)
+  jump finish(size7)
+block next(s8:readbuf,o8:mutbuf,n8:usize,stop8:usize,tag8:u8)
+  tail:u8 = const() {"value":122}
+  done:bool = compare.eq(tag8,tail)
+  end8:usize = select(done,n8,stop8)
+  at8:usize = const() {"value":44}
+  jump seek(s8,o8,end8,at8)
+block seek(s9:readbuf,o9:mutbuf,end9:usize,at9:usize)
+  limit9:usize = const() {"value":128}
+  room9:usize = const() {"value":8}
+  after9:usize = int.add.checked(at9,room9)
+  valid9:bool = compare.le(after9,end9)
+  short9:bool = compare.lt(at9,limit9)
+  bounded9:bool = bool.and(valid9,short9)
+  branch bounded9 token(s9,o9,end9,at9,after9) refuse()
+block token(s10:readbuf,o10:mutbuf,end10:usize,at10:usize,after10:usize)
+  pattern:u64 = const() {"value":6573604485270038900}
+  found:u64 = buffer.load.u64.le(s10,at10)
+  hit:bool = compare.eq(pattern,found)
+  one10:usize = const() {"value":1}
+  inc10:usize = int.add.checked(at10,one10)
+  branch hit prefix(s10,o10,end10,after10) seek(s10,o10,end10,inc10)
+block prefix(s11:readbuf,o11:mutbuf,end11:usize,at11:usize)
+  zero11:usize = const() {"value":0}
+  comma:u8 = const() {"value":44}
+  pos11:usize = const() {"value":1}
+  _ = buffer.store(o11,zero11,comma)
+  jump scan(s11,o11,end11,at11,at11,pos11)
+block scan(s12:readbuf,o12:mutbuf,end12:usize,at12:usize,base12:usize,pos12:usize)
+  two12:usize = const() {"value":2}
+  next12:usize = int.add.checked(at12,two12)
+  more12:bool = compare.lt(next12,end12)
+  branch more12 byte(s12,o12,end12,at12,base12,pos12) rest(s12,o12,end12,base12,pos12)
+block byte(s13:readbuf,o13:mutbuf,end13:usize,at13:usize,base13:usize,pos13:usize)
+  unit13:usize = const() {"value":1}
+  inc13:usize = int.add.checked(at13,unit13)
+  letter:u8 = const() {"value":102}
+  ch:u8 = buffer.load(s13,at13)
+  match:bool = compare.eq(ch,letter)
+  branch match key(s13,o13,end13,at13,base13,pos13,inc13) scan(s13,o13,end13,inc13,base13,pos13)
+block key(s14:readbuf,o14:mutbuf,end14:usize,at14:usize,base14:usize,pos14:usize,inc14:usize)
+  span14:usize = const() {"value":8}
+  off14:usize = int.sub.checked(at14,span14)
+  key14:u64 = buffer.load.u64.le(s14,off14)
+  name14:u64 = const() {"value":2466321564960910882}
+  call14:u64 = const() {"value":2466321603649696867}
+  a14:bool = compare.eq(key14,name14)
+  b14:bool = compare.eq(key14,call14)
+  symbol:bool = bool.or(a14,b14)
+  branch symbol flush(s14,o14,end14,at14,base14,pos14,inc14) scan(s14,o14,end14,inc14,base14,pos14)
+block flush(s15:readbuf,o15:mutbuf,end15:usize,at15:usize,base15:usize,pos15:usize,inc15:usize)
+  len15:usize = int.sub.checked(at15,base15)
+  _ = buffer.copy_range(o15,s15,pos15,base15,len15)
+  dest15:usize = int.add.checked(pos15,len15)
+  digit15:u8 = buffer.load(s15,inc15)
+  first15:u8 = const() {"value":48}
+  entry15:bool = compare.eq(digit15,first15)
+  branch entry15 public(s15,o15,end15,at15,dest15) private(s15,o15,end15,at15,dest15,inc15)
+block public(s16:readbuf,o16:mutbuf,end16:usize,at16:usize,dest16:usize)
+  zero16:usize = const() {"value":0}
+  two16:usize = const() {"value":2}
+  after16:usize = int.add.checked(at16,two16)
+  pos16:usize = int.add.checked(dest16,two16)
+  _ = buffer.copy_range(o16,s16,dest16,zero16,two16)
+  jump scan(s16,o16,end16,after16,after16,pos16)
+block private(s17:readbuf,o17:mutbuf,end17:usize,at17:usize,dest17:usize,inc17:usize)
+  mod17:u64 = const() {"value":3472386829203042157}
+  zero17:usize = const() {"value":0}
+  two17:usize = const() {"value":2}
+  six17:usize = const() {"value":6}
+  one17:usize = const() {"value":1}
+  join17:u8 = const() {"value":95}
+  alias17:usize = int.add.checked(dest17,six17)
+  gap17:usize = int.add.checked(alias17,two17)
+  pos17:usize = int.add.checked(gap17,one17)
+  _ = buffer.store.u64.le(o17,dest17,mod17)
+  _ = buffer.copy_range(o17,s17,alias17,zero17,two17)
+  _ = buffer.store(o17,gap17,join17)
+  jump scan(s17,o17,end17,inc17,at17,pos17)
+block rest(s18:readbuf,o18:mutbuf,end18:usize,base18:usize,pos18:usize)
+  count18:usize = int.sub.checked(end18,base18)
+  _ = buffer.copy_range(o18,s18,pos18,base18,count18)
+  size18:usize = int.add.checked(pos18,count18)
+  jump finish(size18)
+block finish(bytes:usize)
+  result:u32 = int.cast(bytes) {"mode":"checked"}
+  ret(result)
+block refuse()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end
