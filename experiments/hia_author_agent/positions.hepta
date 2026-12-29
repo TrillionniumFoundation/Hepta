@@ -1,0 +1,94 @@
+hia-asm.v2 hepta.hia.program.v9 author_positions
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# The host supplies valid UTF-8, its length then the bytes, followed by
+# sorted triples of byte offset, LF line, Unicode column. All words are
+# u64 little-endian. Success returns the exact count of checked triples.
+fn f0(packet:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  count:usize = buffer.len(packet)
+  minimum:usize = const 32
+  maximum:usize = const 33554432
+  fits:bool = compare.ge(count,minimum)
+  inBudget:bool = compare.le(count,maximum)
+  ready:bool = bool.and(fits,inBudget)
+  branch ready header(packet,count) refuse()
+block header(data:readbuf,size:usize)
+  base:usize = const 0
+  bytes:u64 = buffer.load.u64.le(data,base)
+  available:u64 = int.cast(size) {"mode":"wrap"}
+  cap:u64 = const 1048576
+  width:u64 = const 8
+  first:u64 = int.add.wrap(bytes,width)
+  space:bool = compare.lt(first,available)
+  limit:bool = compare.le(bytes,cap)
+  valid:bool = bool.and(space,limit)
+  one:u64 = const 1
+  zero:u64 = const 0
+  branch valid consume(data,available,bytes,first,zero,one,one,zero) refuse()
+block consume(input:readbuf,total:u64,length:u64,record:u64,offset:u64,line:u64,column:u64,seen:u64)
+  done:bool = compare.eq(record,total)
+  branch done finish(seen,offset,length) enough(input,total,length,record,offset,line,column,seen)
+block enough(src:readbuf,n:u64,s:u64,p:u64,cursor:u64,row:u64,col:u64,k:u64)
+  triple:u64 = const 24
+  after:u64 = int.add.wrap(p,triple)
+  present:bool = compare.le(after,n)
+  branch present readRecord(src,n,s,p,cursor,row,col,k,after) refuse()
+block readRecord(rs:readbuf,rn:u64,rl:u64,rp:u64,rc:u64,rr:u64,rx:u64,rk:u64,re:u64)
+  at:usize = int.cast(rp) {"mode":"wrap"}
+  next:u64 = buffer.load.u64.le(rs,at)
+  forward:bool = compare.le(rc,next)
+  within:bool = compare.le(next,rl)
+  ordered:bool = bool.and(forward,within)
+  branch ordered scan(rs,rn,rl,rp,rc,rr,rx,rk,re,next) refuse()
+block scan(bs:readbuf,bn:u64,bl:u64,bp:u64,bc:u64,br:u64,bx:u64,bk:u64,be:u64,target:u64)
+  indexBase:u64 = const 8
+  where:u64 = int.add.wrap(bc,indexBase)
+  pos:usize = int.cast(where) {"mode":"wrap"}
+  # A triple follows the source, so pos is readable even at EOF.
+  byte:u8 = buffer.load(bs,pos)
+  low:u8 = const 128
+  high:u8 = const 192
+  ascii:bool = compare.lt(byte,low)
+  startByte:bool = compare.ge(byte,high)
+  scalar:bool = bool.or(ascii,startByte)
+  found:bool = compare.eq(bc,target)
+  branch found match(bs,bn,bl,bp,bc,br,bx,bk,be,scalar) advance(bs,bn,bl,bp,bc,br,bx,bk,be,target,byte,scalar)
+block advance(ds:readbuf,dn:u64,dl:u64,dp:u64,dc:u64,dr:u64,dx:u64,dk:u64,de:u64,dt:u64,ch:u8,lead:bool)
+  lf:u8 = const 10
+  newline:bool = compare.eq(ch,lf)
+  step:u64 = const 1
+  rv:u64 = int.add.wrap(dr,step)
+  cv:u64 = int.add.wrap(dx,step)
+  r1:u64 = select(newline,rv,dr)
+  c0:u64 = select(lead,cv,dx)
+  c1:u64 = select(newline,step,c0)
+  i1:u64 = int.add.wrap(dc,step)
+  jump scan(ds,dn,dl,dp,i1,r1,c1,dk,de,dt)
+block match(ms:readbuf,mn:u64,ml:u64,mp:u64,mc:u64,mr:u64,mx:u64,mk:u64,me:u64,boundary:bool)
+  atEnd:bool = compare.eq(mc,ml)
+  permitted:bool = bool.or(atEnd,boundary)
+  eight:u64 = const 8
+  lineAt:u64 = int.add.wrap(mp,eight)
+  colAt:u64 = int.add.wrap(lineAt,eight)
+  a:usize = int.cast(lineAt) {"mode":"wrap"}
+  b:usize = int.cast(colAt) {"mode":"wrap"}
+  expectedLine:u64 = buffer.load.u64.le(ms,a)
+  expectedCol:u64 = buffer.load.u64.le(ms,b)
+  lineOK:bool = compare.eq(expectedLine,mr)
+  colOK:bool = compare.eq(expectedCol,mx)
+  agrees:bool = bool.and(lineOK,colOK)
+  admissible:bool = bool.and(permitted,agrees)
+  unit:u64 = const 1
+  accepted:u64 = int.add.wrap(mk,unit)
+  branch admissible consume(ms,mn,ml,me,mc,mr,mx,accepted) refuse()
+block finish(tally:u64,last:u64,endPos:u64)
+  complete:bool = compare.eq(last,endPos)
+  none:u64 = const 0
+  checked:u64 = select(complete,tally,none)
+  result:u32 = int.cast(checked) {"mode":"wrap"}
+  ret(result)
+block refuse()
+  failed:u32 = const 0
+  ret(failed)
+end
