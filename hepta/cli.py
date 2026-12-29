@@ -9,7 +9,7 @@ import sys
 import tempfile
 from . import __version__
 from .hia_diagnostics import driver_error_document, name_cli_diagnostic
-from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, PINNED_BUILD_BACKENDS, build_profiles
+from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, PINNED_BUILD_BACKENDS, NATIVE_CLI_BUILD_BACKENDS, build_profiles
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
@@ -113,7 +113,12 @@ def publish_json_view(value, destination):
     return {"schema": "hepta.hia.json-view-output.v1", "ok": True,
             "output": str(target), "view_schema": value["schema"], "publication": receipt}
 
-def _reference_hia_main(argv=None):
+def _reference_hia_main(argv=None, *, _native_build_grammar=False):
+    # This narrower hosted oracle is used by the original native grammar
+    # comparisons. A selected native owner never calls this retained parser.
+    if type(_native_build_grammar) is not bool:
+        raise TypeError("native build grammar selection must be an explicit bool")
+    build_backends = NATIVE_CLI_BUILD_BACKENDS if _native_build_grammar else HIA_BUILD_BACKENDS
     parser = argparse.ArgumentParser(prog="hia", description="HIA Core Agent interface")
     parser.add_argument("--version", action="version", version="hia " + __version__)
     actions = parser.add_subparsers(dest="hia_action", required=True)
@@ -128,12 +133,17 @@ def _reference_hia_main(argv=None):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=HIA_BUILD_BACKENDS, default="native")
+            command.add_argument("--backend", choices=build_backends, default="native")
             command.add_argument("--kind", choices=["object"], default="object")
             command.add_argument("--target", choices=HIA_BUILD_TARGETS, default=BUILD_TARGETS[0],
                                  help=BUILD_TARGET_HELP)
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
+            if not _native_build_grammar:
+                from .hia_current_module_sources import current_module_profiles
+                command.add_argument("--module-profile", default=argparse.SUPPRESS, choices=tuple(
+                    row["profile"] for row in current_module_profiles()),
+                    help="Explicit current-module composition; hosted CLI only")
             command.add_argument("--machine-plan",
                                  help="Explicit layout-only JSON plan for hosted aarch64-direct")
             command.add_argument("--encoding-manifest", help="HIA x86-64 instruction encoder manifest")
@@ -160,7 +170,9 @@ def _reference_hia_main(argv=None):
         if args.backend in PINNED_BUILD_BACKENDS and not all(selected):
             parser.error("--backend " + args.backend + " requires --selfhost-manifest and --selfhost-manifest-sha256")
         if args.backend not in PINNED_BUILD_BACKENDS and any(value is not None for value in selected):
-            parser.error("native compiler options require --backend selfhost or complete-pipeline-source-object")
+            parser.error("native compiler options require --backend selfhost or complete-pipeline-source-object"
+                         if _native_build_grammar else
+                         "native compiler options require an explicit pinned build backend")
         if args.machine_plan is not None and args.backend != "aarch64-direct":
             parser.error("--machine-plan requires the explicit hosted --backend aarch64-direct")
         encoding = (args.encoding_manifest, args.encoding_manifest_sha256)
@@ -175,7 +187,8 @@ def _reference_hia_main(argv=None):
             _validate_build_selection(backend=args.backend, kind=args.kind,
                 target=args.target, linker="cc" if args.backend == "native" else None,
                 manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256,
-                encoding_manifest=args.encoding_manifest, encoding_manifest_sha256=args.encoding_manifest_sha256)
+                encoding_manifest=args.encoding_manifest, encoding_manifest_sha256=args.encoding_manifest_sha256,
+                module_profile=getattr(args, "module_profile", None))
         if args.hia_action=="capabilities":
             output_json(agent_capabilities())
             return 0
@@ -217,6 +230,17 @@ def _reference_hia_main(argv=None):
             else:
                 print(text, end='')
             return 0
+        from .hia_current_module_sources import CURRENT_MODULE_BUILD_BACKEND
+        if args.hia_action == "build" and args.backend == CURRENT_MODULE_BUILD_BACKEND:
+            # Keep original JSON bytes through the selected same-call intake.
+            # The selected native CLI still rejects this new hosted-only route.
+            from .hia_core_api import build_core
+            result = build_core(read_bounded(args.input), args.output,
+                backend=args.backend, module_profile=getattr(args, "module_profile", None),
+                kind=args.kind, target=args.target,
+                manifest=args.selfhost_manifest, manifest_sha256=args.selfhost_manifest_sha256)
+            output_json(result)
+            return 0 if result.get("ok") is True else 1
         program = _admit_program_input(read_bounded(args.input))
         if args.hia_action == 'edit-batch-query':
             from .hia_edit_batch import prepare_batch

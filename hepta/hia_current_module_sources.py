@@ -44,11 +44,14 @@ EXTRA = (
     "tests/test_hia_module_compiler_v9_generation_json.py",
     "tests/test_hia_agent_runner_storage.py",
     "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md",
+    "tests/test_hia_current_module_build.py",
+    "docs/HIA_CURRENT_MODULE_BUILD.md",
 )
 
 
 # One source declaration drives worker choices, dispatch and producer identity.
 # These immutable rows do not import producers, read installations or run probes.
+CURRENT_MODULE_BUILD_BACKEND = "current-module"
 LEGACY_MODULE_WORKER_PROFILE = "module-built-classic-object-development-v1"
 MODULE_CORE_SCHEMAS = ("hepta.hia.program.v8", "hepta.hia.program.v9")
 MODULE_TARGET = "x86_64-unknown-linux-gnu"
@@ -171,7 +174,12 @@ def module_build_profile_registry():
     return {"schema": "hepta.hia.module-build-profiles.v1",
         "declaration_source": "hepta.hia_current_module_sources",
         "worker_selector": "--selfhost-module-profile",
-        "ordinary_build_core_profiles": False,
+        "ordinary_build_core_profiles": True,
+        "ordinary_build_backend": CURRENT_MODULE_BUILD_BACKEND,
+        "ordinary_build_profile_option": "module_profile",
+        "ordinary_cli_profile_option": "--module-profile",
+        "ordinary_cli_owner": "hosted-python",
+        "native_cli_supported": False,
         "profiles": current_module_profiles(),
         "legacy_worker_profiles": [LEGACY_MODULE_WORKER_PROFILE],
         "registry_grants_admission": False, "registry_grants_execution": False,

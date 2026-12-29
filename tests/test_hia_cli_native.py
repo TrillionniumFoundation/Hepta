@@ -6,6 +6,7 @@ import ast
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import ctypes
 from hashlib import sha256
+from functools import partial
 import io
 import json
 import os
@@ -29,6 +30,11 @@ from hepta.hia_cli_native import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+# The selected native CLI retains its original closed grammar. The new public
+# current-module backend is deliberately hosted-only and is tested as a refusal.
+NATIVE_BUILD_BACKENDS = ("native", "selfhost", "aarch64-direct",
+    "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+    "complete-pipeline-source-object")
 COLD = "HEPTA_HIA_CLI_COLD_REPORT"
 DEVELOPMENT = "HEPTA_HIA_CLI_DEVELOPMENT_MANIFEST"
 FIXTURE_EVIDENCE = "HEPTA_HIA_CLI_FIXTURE_EVIDENCE"
@@ -72,7 +78,7 @@ def parser_outcome(owner, argv, *, selected):
                         answer = ("exit", session.exit_code)
             else:
                 with patch.object(argparse.ArgumentParser, "parse_args", stop):
-                    cli._reference_hia_main(argv)
+                    cli._reference_hia_main(argv, _native_build_grammar=True)
                 raise AssertionError("reference parser did not produce a namespace")
         except Parsed as result:
             answer = ("namespace", vars(result.namespace))
@@ -88,6 +94,11 @@ def entry_outcome(argv, manifest=None, *, owner=None):
     with ExitStack() as stack:
         stack.enter_context(redirect_stdout(output))
         stack.enter_context(redirect_stderr(errors))
+        if manifest is None and owner is None:
+            # Keep the original reference grammar while hia_main still owns
+            # environment selection and all installed native dispatch checks.
+            stack.enter_context(patch.object(cli, "_reference_hia_main",
+                partial(cli._reference_hia_main, _native_build_grammar=True)))
         if manifest is not None:
             stack.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
         if manifest is not None or owner is not None:
@@ -127,6 +138,48 @@ class CliSourceTests(unittest.TestCase):
                     self.assertLessEqual(len(fn["blocks"]), 256)
                     self.assertLessEqual(len(definitions), 2048)
                 self.assertLessEqual(len(assembly.encode()), 1 << 20)
+
+
+    def test_fresh_generated_core_vm_refuses_hosted_module_extension(self):
+        script = r'''
+import ctypes,io,json,resource
+from contextlib import redirect_stdout,redirect_stderr
+from unittest.mock import patch
+resource.setrlimit(resource.RLIMIT_AS,(384<<20,384<<20))
+from hepta import cli
+from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_program_runtime import _Machine,_Owner,_View
+from hepta.hia_cli_native import NativeCli,SOURCES
+class VM:
+ def __init__(self,path):self.program=assemble_program(path.read_bytes());self.calls=0
+ def _entry(self,s,ns,o,no,w,nw):
+  owners=[_Owner(-1,bytearray(ctypes.string_at(s,ns))),_Owner(-2,bytearray(ctypes.string_at(o,no))),_Owner(-3,bytearray(ctypes.string_at(w,nw)))]
+  machine=_Machine(self.program,25000000,64<<20,None,128)
+  result=machine.invoke(self.program.as_dict()['functions'][0],[_View(owners[0],False),_View(owners[1],True),_View(owners[2],True)])[0]
+  ctypes.memmove(o,bytes(owners[1].data),no);ctypes.memmove(w,bytes(owners[2].data),nw)
+  self.calls+=1
+  return result
+control,formatter=VM(SOURCES['control']),VM(SOURCES['format'])
+owner=NativeCli(control,formatter)
+prefix=['build','unread.json','-o','unpublished.o']
+cases=[(['--backend','current-module'],'invalid choice'),
+ (['--module-profile','module-built-classic-v9-object-development-v1'],'unrecognized arguments')]
+with patch('argparse.ArgumentParser',side_effect=AssertionError('retained parser entered')):
+ for tail,message in cases:
+  session=owner.prepare(prefix+tail,cli)
+  assert session.kind==3 and session.exit_code==2,(tail,session.kind,session.exit_code)
+  first,second=owner.format_result(session)
+  assert message in first+second,(tail,first,second)
+print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False,'input_or_backend_entered':False}))
+'''
+        process = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                 capture_output=True, timeout=60)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        report = json.loads(process.stdout)
+        self.assertEqual(report["control_calls"], 2)
+        self.assertEqual(report["formatter_calls"], 4)
+        self.assertIs(report["native_image_loaded"], False)
+        self.assertIs(report["input_or_backend_entered"], False)
 
     def test_matching_cold_build_rejects_before_output_creation(self):
         from tools.build_hia_cli_native import build
@@ -640,8 +693,27 @@ class CliNativeTests(unittest.TestCase):
                                   'native_build_semantics_qualified_by_this_control': False})
 
 
+    def test_current_module_backend_and_selector_remain_native_cli_refusals(self):
+        from hepta import hia_core_api, hia_program_tools
+        prefix = ["build", str(self.folder / "unread-current-module"),
+                  "-o", str(self.folder / "unpublished-current-module")]
+        for tail in (
+                ["--backend", "current-module"],
+                ["--backend", "current-module", "--selfhost-manifest", "complete.json",
+                 "--selfhost-manifest-sha256", "c" * 64],
+                ["--backend", "native", "--module-profile",
+                 "module-built-classic-v9-object-development-v1"]):
+            with self.subTest(tail=tail), patch.dict(os.environ, environment(), clear=True), \
+                    patch.object(hia_core_api, "build_core", side_effect=AssertionError("backend fallback")), \
+                    patch.object(hia_program_tools, "read_bounded", side_effect=AssertionError("input read")):
+                actual = entry_outcome(prefix + tail, self.manifest)
+            self.assertEqual(actual[0], ("exit", 2))
+            self.assertEqual(actual[1], "")
+        self.assertFalse(Path(prefix[3]).exists())
+
     def test_all_platform_backend_and_target_choices_match_reference(self):
-        for backend in cli.HIA_BUILD_BACKENDS:
+        self.assertEqual(cli.HIA_BUILD_BACKENDS, (*NATIVE_BUILD_BACKENDS, "current-module"))
+        for backend in NATIVE_BUILD_BACKENDS:
             for target in cli.HIA_BUILD_TARGETS:
                 argv = ["build", "source.core.hepta", "-o", "output.o",
                         "--backend", backend, "--target", target]
@@ -1586,7 +1658,7 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
     def test_machine_plan_wrong_backend_keeps_reference_error_precedence(self):
         prefix = ["build", str(self.folder / "machine-plan-unread-source"),
                   "-o", str(self.folder / "machine-plan-unpublished")]
-        for backend in cli.HIA_BUILD_BACKENDS:
+        for backend in NATIVE_BUILD_BACKENDS:
             if backend == "aarch64-direct":
                 continue
             for plan in ("plan.json", ""):

@@ -130,8 +130,12 @@ class CoreJsonPositionDecoderSelection(_CoreJsonSelection):
 class RawCoreArtifactIntake:
     """One bounded raw-artifact call; no prior-success lookup or public authority."""
 
+    @staticmethod
+    def _caller_allowed(caller):
+        return caller in CALLERS
+
     def __init__(self, binding, raw, artifact_ref, caller, invocation):
-        if caller not in CALLERS:
+        if not self._caller_allowed(caller):
             raise ValueError("unknown raw Core artifact caller")
         self.binding = binding
         self.raw = raw

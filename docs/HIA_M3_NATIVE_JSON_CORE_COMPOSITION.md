@@ -154,3 +154,74 @@ and exact outer/backend hashes. Its new object-selection fields are
 `private_json_owner_descriptor_sha256` and `owner_binding`, matching
 `producer.description().native_json_installation`. The four existing branches
 retain their exact meanings.
+
+
+## Build all current-module installations from one source
+
+The official orchestration entry builds one explicit profile, an explicit
+subset, or all five current profiles. It invokes the existing M0, generation,
+M3 installation, native Core and private JSON builders. Dependencies are shared:
+an all-profile build creates one M0 and one original M0-to-M3 generation chain.
+
+Run it from the final clean source checkout after its official derived authors
+and matching-source cold qualification have completed:
+
+```sh
+python -I -S -B tools/build_hia_current_module_bundle.py \
+  --all-profiles --expected-head EXACT_SOURCE_HEAD \
+  --cold-report /absolute/original/hia-cold.json \
+  --cold-report-sha256 EXACT_COLD_REPORT_SHA \
+  --output /absolute/fresh/current-module-bundle
+```
+
+Use repeated `--profile EXACT_CURRENT_PROFILE` instead of
+`--all-profiles` for an explicit subset. The five values come from
+`hia_current_module_sources.current_module_profiles()`; the retained
+legacy Worker profile is not an alias for a current profile. No profile is
+selected by default.
+
+The command checks the exact clean HEAD, original source root, current source
+inventory, complete cold report and its original B3 before building. The
+classic native Core route explicitly selects the declared
+`module-and-cold-source-domains-v3` complete-capture contract. It does
+not fall back to the retained v1 source-count boundary.
+
+Each child remains its original entry point. In particular, the generation
+entry owns its original 180-second controller with 3-second cleanup, and each
+native owner retains 20 seconds, CPU 10 seconds, 256 MiB address space, 8 MiB
+stack and 3-second cleanup. A separate 300-second parent observation surrounds
+each complete CLI, including its setup and publication. It neither changes
+those inner budgets nor treats a late or incompletely reaped child as success.
+
+| Current profile key | Selected outer manifest |
+| --- | --- |
+| `classic-v9` | `module-manifest.json` |
+| `classic-v9-native-core` | `module-core-manifest.json` |
+| `classic-v9-generational` | `module-generation-manifest.json` |
+| `classic-v9-generational-native-core` | `module-generation-core-manifest.json` |
+| `classic-v9-generational-native-json-core` | `module-generation-json-core-manifest.json` |
+
+`bundle-result.json` indexes the requested profiles' exact outer
+manifest paths and SHA256 values. Each entry has passed its existing complete
+selector and retains its original nested source, owner and installation
+relationships. Use that entry's manifest and hash with the explicit
+`current-module` API or hosted CLI selection. The API arguments are `manifest`
+and `manifest_sha256`; the hosted CLI retains `--selfhost-manifest` and
+`--selfhost-manifest-sha256`, together with `--backend current-module` and
+`--module-profile`. The index itself is
+not a producer manifest. The command never substitutes an inner
+`compiler-manifest.json` for the selected outer manifest.
+
+Keep the entire output directory and original checkout at their recorded
+paths. This is an administrator installation in that checkout, not a portable
+archive: copying matching bytes cannot recreate the original inode identities
+or process receipts. A failed stage stops further construction and leaves a
+`bundle-failure.json` record without a successful bundle index.
+Retained completed stages remain their own evidence, with their original
+scope.
+
+A successful build establishes these development installations. Actual public
+API/CLI object equivalence, ordinary Worker observations, MCP integration,
+release qualification and target execution remain separate same-source checks.
+The orchestration tests use finite unexecuted fixtures to test routing and
+refusals; they do not establish a native bundle.

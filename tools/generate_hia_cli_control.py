@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
+from hepta.hia_core_api import NATIVE_CLI_BUILD_BACKENDS as BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
 from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
 from hepta.cli import HIA_AGENT_ACTIONS
 from hepta.hia_optimization import native_optimization_cli_profile

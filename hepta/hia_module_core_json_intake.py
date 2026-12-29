@@ -27,6 +27,8 @@ ADMISSION_SCHEMA = "hepta.hia.module-core-json-admission-observation.v1"
 COUNTS = {"json_decode_identity": 3, "json_canonical_identity": 1,
           "core_admission_identity": 1}
 JSON_SELECTORS = ("HEPTA_HIA_JSON_DECODE_MANIFEST", "HEPTA_HIA_JSON_CANONICAL_MANIFEST")
+# Public builds share the original five stages, but never claim an Agent caller.
+MODULE_CALLERS = (*CALLERS, "public_build_core")
 
 
 def _require(condition, message):
@@ -203,6 +205,10 @@ class ModuleCoreJsonOwner:
 class ModuleRawCoreArtifactIntake(RawCoreArtifactIntake):
     """Reuse original five-stage parsing calls, with a distinct three-role seal."""
 
+    @staticmethod
+    def _caller_allowed(caller):
+        return caller in MODULE_CALLERS
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.counts = {role: 0 for role in COUNTS}
@@ -260,7 +266,7 @@ def validate_intake(value, raw, canonical, artifact_ref, owners):
         and type(canonical) is bytes and 0 < len(canonical) <= MAX_BYTES
         and type(value["observation_scope"]) is str and re.fullmatch("[0-9a-f]{32}", value["observation_scope"])
         and type(value["invocation"]) is int and 1 <= value["invocation"] <= 0xffffffffffffffff
-        and value["caller_kind"] in CALLERS
+        and value["caller_kind"] in MODULE_CALLERS
         and type(artifact_ref) is dict and set(artifact_ref) == {"id", "sha256", "uri"}
         and all(type(v) is str and v for v in artifact_ref.values())
         and artifact_ref["sha256"] == sha256(raw).hexdigest()

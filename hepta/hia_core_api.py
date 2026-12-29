@@ -93,14 +93,18 @@ def validate_complete_source_map(raw, mapping, *, source_format="core-json", sou
     return validate(raw, mapping, source_format=source_format, source_name=source_name)
 
 
-COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
-PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
+from .hia_current_module_sources import CURRENT_MODULE_BUILD_BACKEND
 
-BUILD_BACKENDS = (
+COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
+PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND, CURRENT_MODULE_BUILD_BACKEND)
+
+# The original native argv owner has a separate, unchanged closed grammar.
+NATIVE_CLI_BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
     COMPLETE_PIPELINE_BACKEND,
 )
+BUILD_BACKENDS = (*NATIVE_CLI_BUILD_BACKENDS, CURRENT_MODULE_BUILD_BACKEND)
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
     "arm64-apple-macos13", "aarch64-linux-android",
@@ -115,6 +119,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
+    CURRENT_MODULE_BUILD_BACKEND: BUILD_TARGETS[0],
 }
 
 
@@ -247,6 +252,8 @@ def build_profiles():
         "mcp_producer_available": False, "installed_worker_qualified": False,
         "generated_object_executed": False,
     }
+    from .hia_current_module_build import public_build_profile
+    profiles[CURRENT_MODULE_BUILD_BACKEND] = public_build_profile()
     for backend in BUILD_BACKENDS:
         row = profiles[backend]
         # A stale metadata mapping must never silently advertise another target.
@@ -255,7 +262,8 @@ def build_profiles():
         row.update({
             "backend": backend, "api_entry": "hepta.hia_core_api.build_core",
             "assembly_header": WIRE_HEADER,
-            "assembly_core_schemas": sorted(set(row["core_schemas"]) & ASSEMBLY_SCHEMAS),
+            "assembly_core_schemas": ([] if backend == CURRENT_MODULE_BUILD_BACKEND else
+                                      sorted(set(row["core_schemas"]) & ASSEMBLY_SCHEMAS)),
             "cli_arguments": ["--backend", backend, "--target", row["target"],
                               "--kind", "object"],
             "cli_kinds": ["object"], "default_kind": "object",
@@ -350,7 +358,8 @@ def _build_pinned_object(program, output, target, manifest, pin):
 
 def _validate_build_selection(*, backend="native", kind="object", linker=None,
                               manifest=None, manifest_sha256=None,
-                              encoding_manifest=None, encoding_manifest_sha256=None, **options):
+                              encoding_manifest=None, encoding_manifest_sha256=None,
+                              module_profile=None, **options):
     """Reject unsupported selection before Core admission or input/output effects.
 
     An omitted API target keeps that explicit backend's default. A supplied
@@ -359,9 +368,18 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     """
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
-                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "or complete-pipeline-source-object backend required")
+                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted, "
+                         "complete-pipeline-source-object or current-module backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
+    if backend == CURRENT_MODULE_BUILD_BACKEND:
+        from .hia_current_module_build import validate_public_selection
+        validate_public_selection(module_profile, manifest, manifest_sha256,
+            target=target, kind=kind, linker=linker, encoding_manifest=encoding_manifest,
+            encoding_manifest_sha256=encoding_manifest_sha256,
+            **{key: value for key, value in options.items() if key != "target"})
+        return target
+    if module_profile is not None:
+        raise ValueError("module_profile requires the explicit current-module backend")
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
         from .hia_native_helpers import _digest, _path
         if (backend != "native" or kind != "object" or linker not in (None, "cc")
@@ -438,7 +456,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
 
 def build_core(program, output, *, backend="native", kind="object", linker=None,
                manifest=None, manifest_sha256=None,
-               encoding_manifest=None, encoding_manifest_sha256=None, **options):
+               encoding_manifest=None, encoding_manifest_sha256=None,
+               module_profile=None, **options):
     """Build using the explicitly selected backend, without target-based fallback.
 
     Native x86-64 retains its direct backend and defaults shared linkage to ld.
@@ -450,6 +469,19 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     complete pipeline source backend requires a new output directory and keeps
     its original full workspace receipt, source identity and twenty-second cap.
     """
+    if backend == CURRENT_MODULE_BUILD_BACKEND:
+        import time
+        started = time.monotonic()
+        _validate_build_selection(backend=backend, kind=kind, linker=linker,
+            manifest=manifest, manifest_sha256=manifest_sha256,
+            encoding_manifest=encoding_manifest, encoding_manifest_sha256=encoding_manifest_sha256,
+            module_profile=module_profile, **options)
+        from .hia_current_module_build import build_current_module
+        return build_current_module(program, output, module_profile=module_profile,
+            manifest=manifest, manifest_sha256=manifest_sha256,
+            deadline=started + options.get("timeout_seconds", 30))
+    if module_profile is not None:
+        raise ValueError("module_profile requires the explicit current-module backend")
     if backend == COMPLETE_PIPELINE_BACKEND:
         # The ordinary build entry owns one deadline, including lazy imports and
         # selection. The source producer retains its own custody and receipt.
