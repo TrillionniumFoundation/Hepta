@@ -1,0 +1,15 @@
+--- a/hepta/hia_agent_assembly.py
++++ b/hepta/hia_agent_assembly.py
+@@ -104,6 +104,12 @@
+     if type(raw) is not bytes:
+         return result
+     leading_comments = False
++    # With an unindented first row that isn't a comment, no later
++    # row can change header dispatch. Preserve the multiline fallback.
++    if len(raw) >= 256 and raw[0] not in b" \t\r\n#":
++        stop = raw.find(b"\n")
++        if stop >= 0:
++            raw = raw[:stop]
+     for row in raw.split(b"\n"):
+         row = row.strip(b" \t\r")
+         if not row:

@@ -1,0 +1,20 @@
+--- a/hepta/hia_agent_assembly.py
++++ b/hepta/hia_agent_assembly.py
+@@ -104,8 +104,15 @@
+     if type(raw) is not bytes:
+         return result
+     leading_comments = False
+-    for row in raw.split(b"\n"):
+-        row = row.strip(b" \t\r")
++    # Only the first non-comment row can affect dispatch. Keep the
++    # original LF and strip semantics without splitting the payload.
++    start = 0
++    while start < len(raw):
++        end = raw.find(b"\n", start)
++        if end == -1:
++            end = len(raw)
++        row = raw[start:end].strip(b" \t\r")
++        start = end + 1
+         if not row:
+             continue
+         if row.startswith(b"#"):
