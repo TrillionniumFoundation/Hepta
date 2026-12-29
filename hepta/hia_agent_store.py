@@ -333,6 +333,7 @@ class AgentStore:
             _enable_wal(self.db)
             self.db.execute("PRAGMA synchronous=FULL")
             self.lock = threading.RLock()
+            self._discovery_writes = None
             self._ensure_schema()
             self.database_sidecars = None
             if budget_admission is not None:
@@ -427,6 +428,51 @@ class AgentStore:
         self.execution_budgets.close()
         self.db.close()
 
+    def _publish_artifact(self, content_hash, data):
+        destination = self.artifacts / content_hash
+        temporary = self.artifacts / (".write-" + uuid.uuid4().hex)
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW, 0o400)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            try:
+                os.link(temporary, destination, follow_symlinks=False)
+            except FileExistsError:
+                if stable_read(destination, MAX_ARTIFACT_BYTES) != data:
+                    reject("E_HIA_ARTIFACT_CORRUPT", "stored content does not match its immutable identity")
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def _sync_artifact_directory(self):
+        directory_fd = os.open(self.artifacts, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+
+    @contextmanager
+    def publish_discovery(self):
+        """Publish the initial immutable discovery records in one durable transaction."""
+        from concurrent.futures import ThreadPoolExecutor
+        # The service has not escaped its constructor. Only file I/O runs on
+        # threads. Every SQLite statement stays on the constructing thread.
+        with self.transaction():
+            with ThreadPoolExecutor(max_workers=8, thread_name_prefix="hia-discovery") as pool:
+                pending = {}
+                self._discovery_writes = pool, pending
+                try:
+                    yield
+                    for future in pending.values():
+                        future.result()
+                    if pending:
+                        # Each file was fsynced before linking. Persist all
+                        # directory entries before the journal can commit.
+                        self._sync_artifact_directory()
+                finally:
+                    self._discovery_writes = None
+
     def put(self, data, kind, metadata=None):
         if type(data) is not bytes or len(data) > MAX_ARTIFACT_BYTES:
             reject("E_HIA_ARTIFACT_LIMIT", "artifact exceeds the 64 MiB store limit")
@@ -446,26 +492,14 @@ class AgentStore:
             if stored != native_hash:
                 reject('E_HIA_ARTIFACT_CORRUPT','native artifact hash and durable file receipt differ')
         else:
-            destination = self.artifacts / content_hash
-            temporary = self.artifacts / (".write-" + uuid.uuid4().hex)
-            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW, 0o400)
-            try:
-                with os.fdopen(descriptor, "wb") as stream:
-                    stream.write(data)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                try:
-                    os.link(temporary, destination, follow_symlinks=False)
-                except FileExistsError:
-                    if stable_read(destination, MAX_ARTIFACT_BYTES) != data:
-                        reject("E_HIA_ARTIFACT_CORRUPT", "stored content does not match its immutable identity")
-                directory_fd = os.open(self.artifacts, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
-                try:
-                    os.fsync(directory_fd)
-                finally:
-                    os.close(directory_fd)
-            finally:
-                temporary.unlink(missing_ok=True)
+            batch = self._discovery_writes
+            if batch is None:
+                self._publish_artifact(content_hash, data)
+                self._sync_artifact_directory()
+            else:
+                pool, pending = batch
+                if content_hash not in pending:
+                    pending[content_hash] = pool.submit(self._publish_artifact, content_hash, data)
         ref = {"id": "a-" + uuid.uuid4().hex, "sha256": content_hash,
                "uri": "hia://artifacts/" + uuid.uuid4().hex}
         self.db.execute("INSERT OR IGNORE INTO artifacts VALUES (?,?,?,?,?,?)",
@@ -487,6 +521,10 @@ class AgentStore:
             reject("E_HIA_ARTIFACT_IDENTITY", "artifact reference was not issued in this runtime namespace")
         if kind is not None and row["kind"] != kind:
             reject("E_HIA_ARTIFACT_AUTHORITY", "input bytes cannot impersonate a retained " + kind)
+        if self._discovery_writes is not None:
+            pending = self._discovery_writes[1].get(row["sha256"])
+            if pending is not None:
+                pending.result()
         data = _native_artifact_file('store-get',self.artifacts,content_hash=row['sha256'])
         if data is None:
             data = stable_read(self.artifacts / row["sha256"], MAX_ARTIFACT_BYTES)

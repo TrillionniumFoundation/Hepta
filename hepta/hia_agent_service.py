@@ -321,7 +321,8 @@ class HIAAgentService:
             self.artifact_roots = tuple(Path(root).absolute().resolve(strict=True) for root in artifact_roots)
             if any(not root.is_dir() for root in self.artifact_roots):
                 reject("E_HIA_PROFILE", "configured artifact roots must be directories")
-            self._profiles()
+            with self.store.publish_discovery():
+                self._profiles()
         except BaseException as error:
             cleanups = ([self._candidate_budget.close] if self._candidate_budget is not None else [])
             for cleanup in [*cleanups, self.store.close]:
