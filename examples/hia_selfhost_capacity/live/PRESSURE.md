@@ -72,6 +72,18 @@ at 0, 23, 24 and 65,536 bytes. The last two produce identical bytes.
 Aggregate candidate text is 996,292 bytes versus 1,354,693 bytes.
 No timing or universal speedup follows from these size comparisons.
 
+### Boundary of the operation profile
+
+[The limit test](pressure_limit.py) reaches the full 8,192 operations
+on two u64 programs. One holds a running sum and requires two registers.
+The other retains a 4,096-term level before a reduction and requires
+4,097 values at peak. It pushes 4,090 words, with a 32,720-byte frame.
+[The receipts](pressure_limit.json) matched on Xeon and Ryzen. On each
+host all 16 calls agree with both a closed formula and the interpreter.
+In both cases an extra operation still fits the input byte limit and
+is rejected specifically by the operation budget. The exact stack
+budget passes and one byte less is rejected for the wide case.
+
 ## Replay
 
 Use the [same environment and paths](REGISTERS.md) and a fresh working
@@ -79,7 +91,7 @@ directory D. The two register-only replays must be unchanged.
 
 ```sh
 set -eu
-for suite in spill_rules pressure_runs register_runs register_checks
+for suite in spill_rules pressure_runs pressure_limit register_runs register_checks
 do
   "$P" -IB "$L/$suite.py" "$C" > "$D/$suite.json"
   cmp "$D/$suite.json" "$L/$suite.json"
