@@ -84,6 +84,14 @@ validation = validate_safe_core_artifact(core, image.object_bytes, data,
     artifact_layout=LEAF_LAYOUT, scalar_instruction_profile=INSTRUCTION_PROFILE,
     query_directory=directory / 'queries')
 assert validation['ok']
+from hepta.hia_scalar_leaf_native_shared import build_verified_native_scalar_leaf_immediates
+published = directory / 'installed-shared.so'
+with patch('hepta.hia_scalar_leaf.emit_scalar_leaf', side_effect=AssertionError('hosted emitter')), \
+     patch('hepta.hia_program_native.emit_program_machine', side_effect=AssertionError('hosted backend')):
+    receipt = build_verified_native_scalar_leaf_immediates(core, published, machine_plan=plan,
+        manifest=manifest, manifest_sha256=pin, query_directory=directory / 'published-queries')
+assert receipt['validation']['subject'] == validation['subject']
+assert published.read_bytes() == data
 raw, _, fd = _pin_native_artifact(final)
 assert raw == data
 library = None
@@ -382,6 +390,87 @@ class NativeImmediateTests(unittest.TestCase):
             validate_safe_core_artifact(wrong, image.object_bytes, data,
                 artifact_layout=LEAF_LAYOUT, scalar_instruction_profile=wire.INSTRUCTION_PROFILE)
         self.assertEqual(caught.exception.validation["status"], "refuted")
+
+    def test_shared_v2_emits_once_and_proves_actual_image_across_both_widths(self):
+        from hepta import hia_scalar_leaf_native_shared as shared
+        from hepta import hia_scalar_leaf_immediates_native as native
+        for form, value in (("rhs_simm8", 127), ("rhs_simm32", 255)):
+            core, _, plan = selected("int.add.wrap", value, form)
+            final = self.root / ("shared-" + form + ".so")
+            queries = self.root / ("shared-" + form + "-queries")
+            original = deepcopy(plan)
+            images = []
+            def emit(*args, **kwargs):
+                images.append(emit_native_scalar_leaf_immediates(*args, **kwargs))
+                return images[-1]
+            with patch.object(native, "emit_native_scalar_leaf_immediates", emit), \
+                    patch.object(shared.SelfhostLeafProducer, "emit", side_effect=AssertionError("v1")), \
+                    patch("hepta.hia_scalar_leaf.emit_scalar_leaf", side_effect=AssertionError("hosted leaf")), \
+                    patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("hosted")):
+                result = shared.build_verified_native_scalar_leaf_immediates(core, final, machine_plan=plan,
+                    manifest=self.manifest, manifest_sha256=self.pin, query_directory=queries)
+            image, = images
+            self.assertEqual(plan, original)
+            self.assertEqual(result["producer_receipt"], image.producer_receipt)
+            self.assertEqual(result["machine_plan_sha256"], sha256(image.plan_bytes).hexdigest())
+            self.assertEqual(result["producer"]["producer_manifest_sha256"], self.pin)
+            self.assertFalse(result["claims"]["mcp_profile_enabled"])
+            self.assertFalse(result["claims"]["fallback_used"])
+            self.assertEqual(result["profile"], shared.PROFILE_V2)
+            self.assertEqual(result["validation"]["profile"], LEAF_IMMEDIATE_ARTIFACT_PROFILE)
+            self.assertEqual(result["scalar_instruction_profile"], wire.INSTRUCTION_PROFILE)
+            data = final.read_bytes()
+            self.assertEqual(result["validation"]["subject"]["final_image_sha256"], sha256(data).hexdigest())
+            self.assertEqual(len(list(queries.glob("*.smt2"))), 5)
+            with self.loaded(final, image, data, result["validation"]) as function:
+                for high in (0, 0xffffffffffffff00):
+                    for x in range(256):
+                        self.assertEqual(function(high | x), (x + value) & 255)
+
+    def test_shared_profiles_never_infer_a_version_or_change_a_selected_plan(self):
+        from hepta import hia_scalar_leaf_native_shared as shared
+        core, mapping, plan = selected()
+        first = previous.plan_for(core, mapping)
+        output = self.root / "mixed.so"
+        a, b = shared.build_verified_native_scalar_leaf, shared.build_verified_native_scalar_leaf_immediates
+        for build, choice, manifest, pin in (
+                (a, plan, self.manifest_v1, self.pin_v1),
+                (a, first, self.manifest, self.pin),
+                (b, first, self.manifest, self.pin),
+                (b, plan, self.manifest_v1, self.pin_v1),
+                (b, plan, self.manifest, self.pin_v1)):
+            with self.subTest(build=build.__name__, plan=choice["schema"], manifest=manifest), \
+                    self.assertRaises(ValueError):
+                build(core, output, machine_plan=choice, manifest=manifest, manifest_sha256=pin)
+            self.assertFalse(output.exists())
+        with patch.dict(os.environ, {"HEPTA_HIA_CLI_MANIFEST": str(self.manifest_v1)}), \
+                self.assertRaisesRegex(ValueError, "ambient manifests"):
+            b(core, output, machine_plan=plan, manifest=self.manifest, manifest_sha256=self.pin)
+        self.assertFalse(output.exists())
+        legacy = a(core, output, machine_plan=first, manifest=self.manifest_v1, manifest_sha256=self.pin_v1)
+        self.assertEqual(legacy["profile"], shared.PROFILE)
+        self.assertNotIn("scalar_instruction_profile", legacy)
+
+    def test_shared_v2_incomplete_proof_and_changed_retained_query_prevent_publication(self):
+        from hepta import hia_scalar_leaf_native_shared as shared
+        core, _, plan = selected()
+        for mismatch in ("incomplete", "query", "subject"):
+            output = self.root / ("refuse-" + mismatch + ".so")
+            queries = self.root / ("refuse-" + mismatch + "-queries")
+            def altered(*args, **kwargs):
+                proof = validate_safe_core_artifact(*args, **kwargs)
+                if mismatch == "incomplete":
+                    proof["obligations"].pop()
+                elif mismatch == "query":
+                    (queries / proof["obligations"][0]["query_file"]).write_text("(check-sat)\n")
+                else:
+                    proof["subject"]["scalar_instruction_profile"] = None
+                return proof
+            with self.subTest(mismatch=mismatch), patch.object(shared, "validate_safe_core_artifact", altered), \
+                    self.assertRaises(shared.NativeLeafSharedRejected):
+                shared.build_verified_native_scalar_leaf_immediates(core, output, machine_plan=plan,
+                    manifest=self.manifest, manifest_sha256=self.pin, query_directory=queries)
+            self.assertFalse(output.exists())
 
     def test_sdist_wheel_and_installed_v2_emit_prove_and_execute_without_checkout(self):
         from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests

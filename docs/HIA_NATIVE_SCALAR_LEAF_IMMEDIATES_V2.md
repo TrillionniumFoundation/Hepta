@@ -98,6 +98,32 @@ Upgrading to changed adapter sources invalidates older source-bound manifests.
 Both v1 and v2 producers must be rebuilt and pinned against successful cold
 evidence for the final installed source, rather than reusing a predecessor pin.
 
+## Build a verified Linux x86-64 shared object
+
+For one public primitive Core v8 leaf, supply the v2 plan and producer pin
+explicitly. Use a new output path in an existing directory. The standalone
+builder rejects ambient HIA producer manifests and active compiler selections.
+
+```python
+from hepta.hia_scalar_leaf_native_shared import build_verified_native_scalar_leaf_immediates
+
+receipt = build_verified_native_scalar_leaf_immediates(
+    core, "/new/leaf.so",
+    machine_plan=explicit_v2_plan,
+    manifest="/new/leaf-v2-producer/producer-manifest.json",
+    manifest_sha256=operator_selected_manifest_sha256,
+    query_directory="/new/leaf-queries",
+)
+```
+
+GNU ld links the native HIA object once. The independent checker reads the
+actual object and final ELF with the immediate instruction profile. The
+builder checks the Core, plan, producer capture, image and five proof results
+before and after publication. When a query directory is supplied it also
+rechecks each retained SMT query against its digest. The v2 build receipt
+records the selected instruction profile and the producer and image digests.
+The builder does not load or call the leaf. The v1 API remains separate.
+
 ## Wire and object boundary
 
 The 64-byte header contains eight little-endian u64 words. Its magic is

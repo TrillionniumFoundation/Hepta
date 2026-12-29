@@ -492,6 +492,17 @@ def build_optimized_core_selfhost(base, candidate, output, *, manifest, manifest
                  kind=kind, policy=policy, timeout_seconds=timeout_seconds, linker=linker)
 
 
+def build_optimized_core_leaf(base, candidate, output, *, manifest, manifest_sha256,
+                              machine_plan, policy=None, timeout_seconds=60, linker=None):
+    """Prove a Core rewrite and the actual HIA scalar leaf under an explicit plan."""
+    if machine_plan is None:
+        raise ValueError("an explicit scalar leaf plan is required")
+    from .hia_optimized_selfhost import build
+    return build(base, candidate, output, manifest=manifest, manifest_sha256=manifest_sha256,
+                 kind="shared", policy=policy, timeout_seconds=timeout_seconds, linker=linker,
+                 leaf_plan=machine_plan)
+
+
 def describe_module_interface(program, *, exports, targets):
     """Describe module-visible signatures of a closed admitted primitive Core."""
     from .hia_module_interface import describe_module_interface as describe

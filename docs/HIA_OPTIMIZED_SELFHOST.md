@@ -47,3 +47,44 @@ disabled by a test assertion.
 HEPTA_HIA_SOURCE_BUILD_COLD_REPORT=/absolute/cold.json \
   python3 -B tools/run_hia_unittest_gate.py tests.test_hia_optimized_selfhost
 ```
+
+## Agent-selected registers and immediates
+
+For a pure single-block Core v8 function from u8 to u8, use
+`build_optimized_core_leaf` with a complete plan and the matching HIA leaf
+producer. It always checks the linked image. The executable selector belongs
+to the caller outside the Agent request. Use a new directory for each producer.
+
+| Plan | HIA producer builder | Explicit choices |
+| --- | --- | --- |
+| v1 | `tools/build_hia_scalar_leaf_native.py` | Register for every SSA value |
+| v2 | `tools/build_hia_scalar_leaf_immediates_native.py` | Registers plus a form for every constant and operation |
+
+This example implements the candidate `(x + 3) mod 256`. Its original uses
+two consecutive wrapping additions by 1 and 2. Both inputs use the same
+signature, block labels and return interface. The v2 instruction uses a
+signed 8-bit immediate. The SSA value `c` still has a lifetime and a register.
+
+```python
+from hepta.hia_core_api import build_optimized_core_leaf
+
+plan = {
+    "schema": "hepta.hia.scalar-leaf-plan.v2",
+    "profile": "hepta.hia.pure-u8-sysv-leaf.x86_64.v2",
+    "core_sha256": candidate.sha256,
+    "value_registers": {"x": "r8", "c": "r9", "y": "rdx"},
+    "constant_forms": {"c": "embedded_only"},
+    "operation_forms": {"y": "rhs_simm8"},
+}
+result = build_optimized_core_leaf(
+    original, candidate, output, machine_plan=plan,
+    manifest=leaf_v2_manifest, manifest_sha256=reviewed_leaf_pin,
+)
+```
+
+The version of the plan selects exactly one serialization. The producer,
+compiler input frame, measured object, shared image, solver queries and
+equivalence proof all belong to this call. Missing forms, conflicting
+register assignments, stale Core identities and mismatched producer versions
+stop the build. There is no automatic plan search or fallback. This standalone
+API does not change the deployed Worker, activate a slot or certify speed.

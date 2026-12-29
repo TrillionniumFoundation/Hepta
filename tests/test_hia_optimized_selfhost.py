@@ -125,6 +125,20 @@ class OptimizedSelfhostTests(unittest.TestCase):
             self.run_build()
         self.assertEqual(output.read_bytes(), b"prior")
 
+    def test_v9_compiler_must_consume_exact_core_wire(self):
+        original = route.native.build_program_selfhost
+
+        def wrong_wire(*args, **kwargs):
+            result = original(*args, **kwargs)
+            result["compiler_wire_sha256"] = "a" * 64
+            result["capture"]["stdin_sha256"] = result["compiler_wire_sha256"]
+            return result
+
+        with patch.object(route.native, "build_program_selfhost", wrong_wire):
+            with self.assertRaisesRegex(OptimizationRejected, "expected bytes"):
+                self.run_build(version=9)
+        self.assertFalse((self.root / "out").exists())
+
     def test_post_publish_source_change_withdraws_only_this_link(self):
         publish = route.publish_verified
 
@@ -137,3 +151,83 @@ class OptimizedSelfhostTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed"):
                 self.run_build()
         self.assertFalse((self.root / "out").exists())
+
+
+class PlannedSelfhostTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import json
+        import os
+        import tempfile
+        from tools.build_hia_scalar_leaf_native import build as v1
+        from tools.build_hia_scalar_leaf_immediates_native import build as v2
+
+        folder = tempfile.TemporaryDirectory(prefix="hia-verified-plans-")
+        cls.addClassCleanup(folder.cleanup)
+        cls.root = Path(folder.name)
+        cold = Path(os.environ["HEPTA_HIA_SOURCE_BUILD_COLD_REPORT"])
+        report = json.loads(cold.read_bytes())
+        inner = json.loads(Path(report["nested_report"]).read_bytes())
+        compiler = Path(inner["generations"][-1]["produced_image"])
+        cls.manifests = {i: builder(cls.root / f"plan-{i}", compiler, cold)
+                         for i, builder in enumerate((v1, v2), start=1)}
+
+    def setUp(self):
+        import tempfile
+        self.area = Path(self.enterContext(tempfile.TemporaryDirectory(dir=self.root)))
+
+    @staticmethod
+    def plan(version):
+        result = {"schema": f"hepta.hia.scalar-leaf-plan.v{version}",
+                  "profile": f"hepta.hia.pure-u8-sysv-leaf.x86_64.v{version}",
+                  "core_sha256": shift().sha256, "value_registers": {"x":"r8", "c":"r9", "y":"rdx"}}
+        if version == 2:
+            result.update(constant_forms={"c":"embedded_only"}, operation_forms={"y":"rhs_simm8"})
+        return result
+
+    def build(self, version, plan, *, delta=3):
+        from hepta.hia_core_api import build_optimized_core_leaf
+        manifest = self.manifests[version]
+        return build_optimized_core_leaf(shift(split=True), shift(delta), self.area / f"{version}.so",
+            machine_plan=plan, manifest=manifest, manifest_sha256=sha256(manifest.read_bytes()).hexdigest())
+
+    def test_both_producers_bind_equivalence_plan_and_independent_elf_proof(self):
+        receipts = []
+        for version in (1, 2):
+            with self.subTest(version=version), patch("hepta.hia_scalar_leaf.emit_scalar_leaf",
+                    side_effect=AssertionError("hosted leaf")), patch("hepta.hia_program_native.emit_program_machine",
+                    side_effect=AssertionError("direct fallback")):
+                plan = self.plan(version)
+                receipt = self.build(version, plan)
+                receipts.append(receipt)
+                binding = receipt["binding"]
+                self.assertEqual(binding["machine_plan_sha256"], route.opt._digest(plan))
+                self.assertEqual(binding["plan_schema"], plan["schema"])
+                self.assertEqual(binding["producer_manifest_sha256"],
+                                 sha256(self.manifests[version].read_bytes()).hexdigest())
+                self.assertEqual(binding["candidate_core_sha256"], shift().sha256)
+                self.assertEqual(receipt["verification"]["status"], "verified")
+                self.assertEqual(receipt["native"]["validation"]["status"], "smt_validated")
+                self.assertEqual(binding["artifact_sha256"],
+                                 sha256((self.area / f"{version}.so").read_bytes()).hexdigest())
+                fn = ctypes.CDLL(receipt["native"]["output"]).adjust
+                fn.argtypes, fn.restype = [ctypes.c_uint64], ctypes.c_uint64
+                self.assertEqual([fn(x) for x in range(256)], [(x+3)&255 for x in range(256)])
+        self.assertLess(receipts[1]["native"]["machine_text_bytes"], receipts[0]["native"]["machine_text_bytes"])
+
+    def test_reject_mixed_versions_missing_plan_and_changed_rewrite(self):
+        for version, plan in ((1, self.plan(2)), (2, self.plan(1)), (1, None)):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                self.build(version, plan)
+        with self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED"):
+            self.build(2, self.plan(2), delta=4)
+        self.assertEqual(list(self.area.iterdir()), [])
+
+    def test_refuse_interference_missing_forms_and_unbound_core(self):
+        for key, bad in (("value_registers", {"x":"r8","c":"r8","y":"rdx"}),
+                         ("operation_forms", {}), ("core_sha256", "0"*64)):
+            plan = self.plan(2)
+            plan[key] = bad
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.build(2, plan)
+        self.assertEqual(list(self.area.iterdir()), [])
