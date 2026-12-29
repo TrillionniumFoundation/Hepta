@@ -4,10 +4,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from backend import ROOT, Rejected, admit, check, digest, read
-from experiments.hia_multi_leaf.build import EMITTER, POLICY, invoke, link, verify
-from hepta.hia_machine_elf import write_elf_object
+from experiments.hia_multi_leaf.build import POLICY, invoke, link, verify
 from hepta.hia_scalar_leaf import _RESERVED_EXPORTS
 from hepta.hia_safe_core import SafeCoreRejected
+
+
+EMITTER = '76bbbeb3ae20010b78065335b7536351d0486ffe30540d500ed5556f6a74f79d'
+SOURCE = 'e660b129e6ae9b558d43a14c460d33cef6b194867c8a3b731b2b3015d370c1ea'
 
 
 def propose(backend, args):
@@ -25,12 +28,13 @@ def propose(backend, args):
     ordinary = backend.build(admitted)
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        raw = read(ROOT/'experiments/hia_multi_leaf/emit.hepta')
+        raw = read(ROOT/'experiments/hia_multi_leaf/native/object.hepta')
+        check(digest(raw) == SOURCE, 'fold_source_identity')
         emitter = invoke(backend.code, raw, work)
         check(digest(emitter) == EMITTER, 'fold_emitter_identity')
-        machine = invoke(emitter, plan.encode('ascii'), work)
-        obj = write_elf_object(machine, [
-            {'name':fn['name'], 'offset':0, 'size':len(machine), 'global':True}], [])
+        packet = (plan + ':' + fn['name']).encode('ascii')
+        obj = invoke(emitter, packet, work)
+        check(0 < len(obj) <= 872, 'fold_container')
         check(digest(backend.ld.read_bytes()) == backend.ld_pin, 'linker_identity')
         elf = link(work, 'proposed', backend.ld, obj)
         try:
@@ -40,7 +44,9 @@ def propose(backend, args):
             raise Rejected('unproved_fold', verdict=verdict) from None
         check(read(work/'proposed.o') == obj and read(work/'proposed.so') == elf and
               digest(backend.ld.read_bytes()) == backend.ld_pin, 'changed_output')
-    size = len(machine)
+        from hepta.hia_safe_core_elf import _ELF
+        size = _ELF(elf, 3).section('.text', 1)['size']
+        check(size == 8 + arity*3, 'fold_extent')
     smaller = size < ordinary['text_bytes']
     decision = ('candidate' if smaller and size <= limit else
                 'retain' if ordinary['text_bytes'] <= limit else 'neither_fits')
@@ -50,4 +56,5 @@ def propose(backend, args):
                 emitter_sha256=EMITTER, emitter_source_sha256=digest(raw), assembler_sha256=backend.pin,
                 plan=plan, plan_sha256=digest(plan.encode()), target=args['target'],
                 metric='linked_text_bytes', max_text_bytes=limit, text_bytes=size,
-                text_byte_delta=size-ordinary['text_bytes'], container='host reference')
+                text_byte_delta=size-ordinary['text_bytes'], container='HIA ET_REL',
+                object_bytes=len(obj), packet_sha256=digest(packet))

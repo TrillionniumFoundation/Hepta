@@ -27,6 +27,7 @@ async def observe(assembler, compiler, proof):
             guide = (await client.call_tool(names[0], {})).structuredContent
             pin = digest(assembler.read_bytes())
             check(guide['assembler_sha256'] == pin, 'wrong compiler identity')
+            native = proof["native"]
             demo = guide['example_fold']
             records = []
 
@@ -41,6 +42,11 @@ async def observe(assembler, compiler, proof):
                     check(result['reason'] == reason and 'candidate' not in result, 'unexpected error')
                 else:
                     check(result['status']=='verified' and result['assembler_sha256']==pin, 'unproved result')
+                    export=result['candidate']['subject']['entry_symbol']
+                    check(result['container']=='HIA ET_REL' and
+                          result['emitter_sha256']==native['encoder'] and result['emitter_source_sha256']==native['source']
+                          and result['packet_sha256']==digest((args['plan']+':'+export).encode('ascii'))
+                          and 0 < result['object_bytes'] <= 872, 'HIA object writer identity')
                 records.append(dict(request_sha256=digest(encoded(args)), response_sha256=digest(encoded(result)),
                                     outcome=reason or result['decision']))
                 return result
@@ -80,6 +86,8 @@ async def trial(original, fused):
     evidence = ROOT/'experiments/hia_multi_leaf/proof.json'
     raw = evidence.read_bytes()
     proof = json.loads(raw)
+    record = (evidence.parent/"native/observation.json").read_bytes()
+    proof["native"] = json.loads(record)
     runs = []
     for compiler, tool in [('classic',original),('fused',fused)]:
         a = await observe(tool, compiler, proof)
@@ -87,7 +95,7 @@ async def trial(original, fused):
         check(a == b, 'changed after restarting the tool')
         runs.append(a)
     check([r['assembler'] for r in runs]==[proof['assembler'],proof['fused']], 'assembler pair')
-    return dict(schema='hia.experimental.multi-leaf-mcp.v1', evidence_sha256=digest(raw),
+    return dict(schema='hia.experimental.multi-leaf-mcp.v2', native_sha256=digest(record), evidence_sha256=digest(raw),
                 independent_processes=4, pairs_observed_twice=runs, outputs_executed=False,
                 scripts={f:digest((HERE/f).read_bytes()) for f in
                          ['trial_fold.py','trial.py','server.py','backend.py','fold.py']})

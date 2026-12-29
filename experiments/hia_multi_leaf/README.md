@@ -7,7 +7,9 @@ time ratios was 0.470 against ordinary HIA, 0.99994 against Rust and
 0.99949 against C++. Small changes in scheduling and clock rate can
 readily reverse such narrow differences.
 
-## How the code was generated
+The [current MCP producer](native/README.md) writes each complete ELF object in HIA. The original measured products and their independently checked final images are byte-identical.
+
+## How the timed version was generated
 
 The Agent supplies one of the explicit plans below. [emit.hepta](emit.hepta)
 checks its length, argument order and operators and emits x86-64 machine
