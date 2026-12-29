@@ -530,7 +530,7 @@ class CurrentModuleBundleBoundaryTests(unittest.TestCase):
     def owner(self):
         return {"status": "OWNED_PROCESS_COMPLETED", "returncode": 0, "supervisor_returncode": 0,
                 "timed_out": False, "exit_observed_before_deadline": True,
-                "qualification_seconds": 300, "cleanup_seconds": 3, "event_overflow": False,
+                "qualification_seconds": 180, "cleanup_seconds": 3, "event_overflow": False,
                 "interrupted_signals": [], "cleanup": {"complete": True, "observed_echild": True,
                     "leader_reaped": True, "remaining_direct_children": [], "errors": []}}
 
@@ -540,27 +540,283 @@ class CurrentModuleBundleBoundaryTests(unittest.TestCase):
         (args.output / "processes").mkdir()
         owner = self.owner()
         def invoke(argv, **kwargs):
-            self.assertEqual(kwargs["qualification_seconds"], 300)
+            self.assertEqual(kwargs["qualification_seconds"], 180)
             self.assertEqual(kwargs["cleanup_seconds"], 3)
             self.assertEqual(kwargs["env"], generation.CLEAN_ENV)
             self.assertNotIn("--controller", argv)
-            kwargs["receipt_path"].write_text(json.dumps(owner))
-            Path(str(kwargs["receipt_path"]) + ".request.json").write_text("{}\n")
+            request = {key: str(kwargs[key].absolute()) for key in
+                       ("cwd", "stdout_path", "stderr_path", "receipt_path")}
+            request.update(command=argv, env=kwargs["env"], qualification_seconds=180, cleanup_seconds=3)
+            request_raw = self.bundle.wire(request)
+            Path(str(kwargs["receipt_path"]) + ".request.json").write_bytes(request_raw)
+            receipt = {key: value for key, value in owner.items() if key != "supervisor_returncode"}
+            receipt["request_sha256"] = sha256(request_raw).hexdigest()
+            receipt_raw = self.bundle.wire(receipt)
+            kwargs["receipt_path"].write_bytes(receipt_raw)
             kwargs["stdout_path"].write_bytes(b"original CLI output\n")
             kwargs["stderr_path"].write_bytes(b"")
-            return owner
+            return {**receipt, "supervisor_returncode": 0, "receipt_sha256": sha256(receipt_raw).hexdigest()}
         with self.mock.patch.object(self.bundle, "run_owned", side_effect=invoke) as run:
-            record, captures = self.bundle.run_stage("generations", args, args.output,
-                                                     self.dependencies(args.output))
+            record, captures = self.bundle.run_stage("m0", args, args.output, {})
         self.assertEqual(run.call_count, 1)
         self.assertEqual((record["observation_seconds"], record["original_generation_seconds"],
-                          record["original_native_seconds"], record["original_cleanup_seconds"]), (300, 180, 20, 3))
+                          record["original_native_seconds"], record["original_cleanup_seconds"]), (180, None, 20, 3))
         self.assertEqual(len(captures), 4)
         self.assertEqual(captures[2].raw, b"original CLI output\n")
         self.assertEqual(captures[3].raw, b"")
         for captured in captures:
             self.assertEqual(len(captured.identity), 9)
             captured.recheck()
+
+    def test_original_owner_rejects_excess_budgets_before_any_dispatch_or_output(self):
+        from tools.hia_selfhost_process_owner import OwnerFailure, run_owned, QUALIFICATION_SECONDS, CLEANUP_SECONDS
+        self.assertEqual((self.bundle.STAGE_OBSERVATION_SECONDS, QUALIFICATION_SECONDS,
+                          self.bundle.CLEANUP_SECONDS, CLEANUP_SECONDS), (180, 180, 3, 3))
+        for seconds, cleanup in ((300, 3), (181, 3), (180, 4), (True, 3)):
+            with self.subTest(seconds=seconds, cleanup=cleanup):
+                folder = self.folder / ("reject-%s-%s" % (seconds, cleanup))
+                folder.mkdir()
+                marker = folder / "dispatched"
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text('ran')",
+                        str(marker)]
+                with self.assertRaisesRegex(OwnerFailure, "fixed process/cleanup budget exceeded"):
+                    run_owned(argv, cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "stdout", stderr_path=folder / "stderr",
+                              receipt_path=folder / "owner.json",
+                              qualification_seconds=seconds, cleanup_seconds=cleanup)
+                self.assertEqual(list(folder.iterdir()), [])
+
+    def test_each_stage_accepts_the_real_original_owner_and_exact_persisted_receipt(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        self.assertIs(self.bundle.run_owned, run_owned)
+        for stage in (name for name in self.bundle._STAGE_ORDER if name != "generations"):
+            with self.subTest(stage=stage):
+                args = self.arguments()
+                args.output = self.folder / stage
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "import sys; print(sys.argv[1])", stage]
+                # Only the lightweight subject replaces the native builder.
+                # The process owner, its arguments and all capture admission are real.
+                with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                    record, captures = self.bundle.run_stage(stage, args, args.output, {})
+                receipt = json.loads(captures[0].raw)
+                request = json.loads(captures[1].raw)
+                self.assertNotIn("supervisor_returncode", receipt)
+                self.assertNotIn("receipt_sha256", receipt)
+                self.assertEqual(self.bundle.wire(record["owner"]),
+                    self.bundle.wire({**receipt, "supervisor_returncode": 0,
+                                      "receipt_sha256": sha256(captures[0].raw).hexdigest()}))
+                self.assertEqual(receipt["request_sha256"], sha256(captures[1].raw).hexdigest())
+                self.assertEqual(request["command"], argv)
+                self.assertEqual((request["qualification_seconds"], request["cleanup_seconds"]), (180, 3))
+                self.assertEqual(captures[2].raw, (stage + "\n").encode())
+                self.assertEqual(captures[3].raw, b"")
+                self.assertEqual(record["owner"]["status"], "OWNED_PROCESS_COMPLETED")
+                self.assertEqual(record["owner"]["returncode"], 0)
+                self.assertIs(record["owner"]["cleanup"]["observed_echild"], True)
+                self.assertEqual(record["owner"]["cleanup"]["remaining_direct_children"], [])
+                for captured in captures:
+                    captured.recheck()
+
+    def test_real_owner_evidence_drift_refuses_after_the_single_original_execution(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        for mutation in ("receipt-hash", "returned-field", "persisted-augmentation",
+                         "request-hash", "command", "budget-boolean"):
+            with self.subTest(mutation=mutation):
+                args = self.arguments()
+                args.output = self.folder / mutation
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                marker = args.output / "dispatched"
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text('once')",
+                        str(marker)]
+                def invoke(command, **kwargs):
+                    value = run_owned(command, **kwargs)
+                    self.assertEqual(value["status"], "OWNED_PROCESS_COMPLETED")
+                    self.assertTrue(value["cleanup"]["observed_echild"])
+                    receipt_path = kwargs["receipt_path"]
+                    request_path = Path(str(receipt_path) + ".request.json")
+                    if mutation == "receipt-hash":
+                        value["receipt_sha256"] = "0" * 64
+                    elif mutation == "returned-field":
+                        value["foreign_return_field"] = True
+                    elif mutation == "request-hash":
+                        request_path.write_bytes(request_path.read_bytes() + b" ")
+                    else:
+                        receipt = json.loads(receipt_path.read_bytes())
+                        if mutation == "persisted-augmentation":
+                            receipt["supervisor_returncode"] = 0
+                        else:
+                            request = json.loads(request_path.read_bytes())
+                            if mutation == "command":
+                                request["command"] = [sys.executable, "-V"]
+                            else:
+                                request["cleanup_seconds"] = True
+                            request_raw = self.bundle.wire(request)
+                            request_path.write_bytes(request_raw)
+                            receipt["request_sha256"] = sha256(request_raw).hexdigest()
+                        receipt_raw = self.bundle.wire(receipt)
+                        receipt_path.write_bytes(receipt_raw)
+                        value = {**receipt, "supervisor_returncode": 0,
+                                 "receipt_sha256": sha256(receipt_raw).hexdigest()}
+                    return value
+                with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                    with self.mock.patch.object(self.bundle, "run_owned", side_effect=invoke) as observed:
+                        with self.assertRaisesRegex(ValueError, "stage (owner receipt|original owner request) differs"):
+                            self.bundle.run_stage("m0", args, args.output, {})
+                self.assertEqual(observed.call_count, 1)
+                self.assertEqual(marker.read_text(), "once")
+
+    def test_generation_main_keeps_default_cli_and_explicit_argv_parsing(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        script = str(Path(generation.__file__).resolve())
+        source = str(self.bundle.ROOT)
+        explicit = ("import sys; sys.path.insert(0, " + repr(source) + "); "
+                    "from experiments.hia_compiler_modules_v9_generations import run; "
+                    "sys.argv=[" + repr(script) + ", '--must-not-be-parsed']; "
+                    "raise SystemExit(run.main(['--help']))")
+        commands = ([sys.executable, "-I", "-S", "-B", script, "--help"],
+                    [sys.executable, "-I", "-S", "-B", "-c", explicit])
+        outputs = []
+        for index, command in enumerate(commands):
+            folder = self.folder / ("help-%d" % index)
+            folder.mkdir()
+            owner = run_owned(command, cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "stdout", stderr_path=folder / "stderr",
+                              receipt_path=folder / "owner.json", qualification_seconds=20, cleanup_seconds=3)
+            generation.validate_owner(owner, seconds=20)
+            outputs.append((folder / "stdout").read_bytes())
+            self.assertEqual((folder / "stderr").read_bytes(), b"")
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertIn(b"--baseline-root", outputs[0])
+        self.assertNotIn(b"--must-not-be-parsed", outputs[1])
+        with self.mock.patch.dict(os.environ, {"HIA_FOREIGN_SELECTOR": "refuse"}):
+            with self.mock.patch.object(generation, "bootstrap") as bootstrap:
+                with self.assertRaisesRegex(ValueError, "ambient compiler or runtime selectors refused"):
+                    generation.main(["--baseline-root", str(self.bundle.ROOT),
+                                     "--output", str(self.folder / "never-created")])
+                bootstrap.assert_not_called()
+        self.assertFalse((self.folder / "never-created").exists())
+
+    def test_generation_reuses_one_real_inner_owner_without_an_earlier_parent_deadline(self):
+        import time
+        from tools.hia_selfhost_process_owner import run_owned
+        args = self.arguments()
+        args.output.mkdir()
+        (args.output / "processes").mkdir()
+        (args.output / "builds").mkdir()
+        source = self.folder / "lightweight-source"
+        script = source / self.bundle._BUILDERS["generations"]
+        script.parent.mkdir(parents=True)
+        script.write_text("print('lightweight controller')\n")
+        folder = args.output / "builds" / "generations"
+        argv = [sys.executable, "-I", "-S", "-B", str(script),
+                "--baseline-root", str(source), "--expected-baseline-head", "a" * 40,
+                "--module-manifest", str(self.folder / "fixture-manifest"),
+                "--module-manifest-sha256", "b" * 64, "--output", str(folder)]
+        prior_path, path_values = sys.path, list(sys.path)
+        names = ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT")
+        prior_environment = {name: os.environ.get(name) for name in names}
+        prior_stdout, prior_stderr = sys.stdout, sys.stderr
+        prepared = []
+        def original_entry(arguments):
+            self.assertEqual(arguments, argv[5:])
+            folder.mkdir()
+            for name in names:
+                os.environ[name] = str(folder)
+            sys.path.insert(0, str(source))
+            print("entry setup complete")
+            prepared.append(time.monotonic_ns())
+            inner = run_owned(argv + ["--controller"], cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "controller.stdout.raw",
+                              stderr_path=folder / "controller.stderr.raw",
+                              receipt_path=folder / "controller-owner.json",
+                              qualification_seconds=180, cleanup_seconds=3)
+            generation.validate_owner(inner, seconds=180)
+            # This fixture contains no native report and cannot pass admit_generation.
+            (folder / "result.json").write_bytes(self.bundle.wire(
+                {"status": "EXPERIMENT_COMPLETED", "owner": inner}))
+            return 0
+        with self.mock.patch.object(self.bundle, "ROOT", source):
+            with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                with self.mock.patch.object(generation, "main", side_effect=original_entry) as entry:
+                    with self.mock.patch.object(self.bundle, "run_owned",
+                                                side_effect=AssertionError("duplicate outer owner")) as outer:
+                        record, captures = self.bundle.run_stage("generations", args, args.output, {})
+                entry.assert_called_once_with(argv[5:])
+                outer.assert_not_called()
+        request = json.loads(captures[1].raw)
+        self.assertGreaterEqual(request["started_ns"], prepared[0])
+        self.assertEqual(request["deadline_ns"] - request["started_ns"], 180 * 1_000_000_000)
+        self.assertEqual((request["qualification_seconds"], request["cleanup_seconds"]), (180, 3))
+        self.assertEqual(request["command"], argv + ["--controller"])
+        self.assertEqual(captures[2].raw, b"lightweight controller\n")
+        self.assertEqual(captures[3].raw, b"")
+        self.assertEqual(captures[5].raw, b"entry setup complete\n")
+        self.assertEqual(captures[6].raw, b"")
+        self.assertEqual(len(captures), 7)
+        self.assertEqual(record["owner_scope"], "original-generation-controller")
+        self.assertIs(record["outer_owner_added"], False)
+        self.assertIs(record["entry_runtime_restored"], True)
+        self.assertIs(sys.path, prior_path)
+        self.assertEqual(sys.path, path_values)
+        self.assertEqual({name: os.environ.get(name) for name in names}, prior_environment)
+        self.assertIs(sys.stdout, prior_stdout)
+        self.assertIs(sys.stderr, prior_stderr)
+        for captured in captures:
+            captured.recheck()
+
+    def test_generation_entry_failure_restores_runtime_and_retains_unqualified_evidence(self):
+        for failure in ("exception", "nonzero", "boolean"):
+            with self.subTest(failure=failure):
+                args = self.arguments()
+                args.output = self.folder / failure
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                argv = self.bundle.stage_argv("generations", args, args.output,
+                                              self.dependencies(args.output))
+                prior_path, path_values = sys.path, list(sys.path)
+                names = ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT")
+                prior_environment = {name: os.environ.get(name) for name in names}
+                prior_stdout, prior_stderr = sys.stdout, sys.stderr
+                def fail(arguments):
+                    self.assertEqual(arguments, argv[5:])
+                    sys.path.insert(0, "discarded-generation-fixture")
+                    for name in names:
+                        os.environ[name] = "discarded-generation-fixture"
+                    print("retained entry output")
+                    print("retained entry diagnostic", file=sys.stderr)
+                    if failure == "exception":
+                        raise RuntimeError("controlled original entry failure")
+                    return 1 if failure == "nonzero" else False
+                with self.mock.patch.object(generation, "main", side_effect=fail):
+                    with self.mock.patch.object(self.bundle, "run_owned") as outer:
+                        with self.assertRaises((ValueError, RuntimeError)):
+                            self.bundle.run_stage("generations", args, args.output,
+                                                  self.dependencies(args.output))
+                        outer.assert_not_called()
+                self.assertIs(sys.path, prior_path)
+                self.assertEqual(sys.path, path_values)
+                self.assertEqual({name: os.environ.get(name) for name in names}, prior_environment)
+                self.assertIs(sys.stdout, prior_stdout)
+                self.assertIs(sys.stderr, prior_stderr)
+                process = args.output / "processes" / "generations"
+                evidence = json.loads((process / "generation-entry-failure.json").read_bytes())
+                self.assertEqual(evidence["status"], "HOLD")
+                self.assertIs(evidence["outer_owner_added"], False)
+                self.assertIs(evidence["entry_runtime_restored"], True)
+                self.assertEqual(evidence["capture_errors"], [])
+                self.assertEqual(set(evidence["retained"]),
+                                 {str(process / "entry.stdout"), str(process / "entry.stderr")})
+                for path, expected in ((process / "entry.stdout", b"retained entry output\n"),
+                                       (process / "entry.stderr", b"retained entry diagnostic\n")):
+                    self.assertEqual(path.read_bytes(), expected)
+                    self.assertEqual(evidence["retained"][str(path)]["sha256"], sha256(expected).hexdigest())
+                self.assertFalse((args.output / "bundle-result.json").exists())
 
     def test_zero_exit_without_original_deadline_or_echild_is_not_admitted(self):
         for field in ("exit_observed_before_deadline", "timed_out", "observed_echild"):

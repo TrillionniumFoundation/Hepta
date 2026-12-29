@@ -663,7 +663,7 @@ def controller(args):
         save(output / "report.json", wire(report))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-root", required=True, type=Path)
     parser.add_argument("--expected-baseline-head")
@@ -673,7 +673,7 @@ def main():
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--controller", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--request-sha256", help=argparse.SUPPRESS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     require(not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
             "ambient compiler or runtime selectors refused")
     require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,

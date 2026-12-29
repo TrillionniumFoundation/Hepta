@@ -186,12 +186,16 @@ classic native Core route explicitly selects the declared
 `module-and-cold-source-domains-v3` complete-capture contract. It does
 not fall back to the retained v1 source-count boundary.
 
-Each child remains its original entry point. In particular, the generation
-entry owns its original 180-second controller with 3-second cleanup, and each
-native owner retains 20 seconds, CPU 10 seconds, 256 MiB address space, 8 MiB
-stack and 3-second cleanup. A separate 300-second parent observation surrounds
-each complete CLI, including its setup and publication. It neither changes
-those inner budgets nor treats a late or incompletely reaped child as success.
+The five installation CLIs retain their original entry points under the source
+owner's 180-second limit and 3-second cleanup. Each native owner retains
+20 seconds, CPU 10 seconds, 256 MiB address space, 8 MiB stack and 3-second cleanup.
+The generation orchestration runs directly in the isolated bundle process and
+owns its original full 180-second controller with 3-second cleanup. It has no
+second parent deadline. Its original controller request, receipt and streams
+remain bound to the result, while entry output is retained separately. The
+bootstrap's two output environment variables, import path and output streams
+are restored on success and failure. No stage is a separate 300-second
+qualification, and late or incompletely reaped children are not accepted.
 
 | Current profile key | Selected outer manifest |
 | --- | --- |

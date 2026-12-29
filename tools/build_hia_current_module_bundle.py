@@ -7,6 +7,7 @@ outer manifests, not a new producer authority or a Worker qualification.
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout, redirect_stderr
 from hashlib import sha256
 import json
 import os
@@ -30,9 +31,10 @@ from experiments.hia_compiler_modules_v9_generations import run as generation
 from tools.hia_selfhost_process_owner import run_owned
 
 SCHEMA = "hepta.hia.current-module-bundle-result.v1"
-# This parent observes each complete CLI, including preparation and publication.
-# Inner native 20/3 and generation-controller 180/3 owners are unchanged.
-STAGE_OBSERVATION_SECONDS = 300
+# Five complete builder CLIs use the original source owner's 180-second cap.
+# Generations reuse their own controller's full 180/3 without a second owner.
+# Every inner native 20/3 budget remains unchanged.
+STAGE_OBSERVATION_SECONDS = 180
 CLEANUP_SECONDS = 3
 _PROFILE_STAGE = {
     "classic-v9": "m0",
@@ -177,21 +179,106 @@ def stage_argv(stage, args, output, admitted):
     return argv + ["--output", str(folder)]
 
 
+def capture_stage_owner(owner, paths, argv, cwd):
+    generation.validate_owner(owner, seconds=STAGE_OBSERVATION_SECONDS)
+    captures = tuple(capture_file(path, 8 << 20) for path in paths)
+    receipt, request = (json.loads(captured.raw) for captured in captures[:2])
+    require(type(receipt) is dict and type(request) is dict and
+            not ({"supervisor_returncode", "receipt_sha256"} & receipt.keys()) and
+            receipt.get("request_sha256") == digest(captures[1].raw) and
+            wire(owner) == wire({**receipt, "supervisor_returncode": 0,
+                                "receipt_sha256": digest(captures[0].raw)}),
+            "stage owner receipt differs")
+    expected_request = {
+        "command": argv, "cwd": str(cwd.absolute()), "env": dict(generation.CLEAN_ENV),
+        "receipt_path": str(paths[0].absolute()), "stdout_path": str(paths[2].absolute()),
+        "stderr_path": str(paths[3].absolute()),
+        "qualification_seconds": STAGE_OBSERVATION_SECONDS, "cleanup_seconds": CLEANUP_SECONDS,
+    }
+    require(wire({key: request.get(key) for key in expected_request}) == wire(expected_request),
+            "stage original owner request differs")
+    return captures
+
+
+def run_generation_stage(argv, output, process):
+    # Reuse the original orchestration in this already isolated CLI. An outer
+    # 180-second process would shorten its existing controller's full 180/3.
+    require(argv[:5] == [sys.executable, "-I", "-S", "-B",
+                        str(ROOT / _BUILDERS["generations"])],
+            "original generation entry required")
+    folder = output / "builds" / "generations"
+    paths = (folder / "controller-owner.json", folder / "controller-owner.json.request.json",
+             folder / "controller.stdout.raw", folder / "controller.stderr.raw")
+    entry_paths = (process / "entry.stdout", process / "entry.stderr")
+    saved_path_object, saved_path = sys.path, list(sys.path)
+    environment_names = ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT")
+    saved_environment = {name: os.environ.get(name) for name in environment_names}
+    runtime_restored = False
+    try:
+        try:
+            with entry_paths[0].open("x", encoding="utf-8") as stdout:
+                with entry_paths[1].open("x", encoding="utf-8") as stderr:
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        returncode = generation.main(argv[5:])
+        finally:
+            # Standalone CLI exit used to discard these bootstrap-local values.
+            # Do not clear ambient selectors before the original main guard.
+            sys.path = saved_path_object
+            sys.path[:] = saved_path
+            for name, value in saved_environment.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
+            runtime_restored = True
+        require(type(returncode) is int and returncode == 0, "original generation entry failed")
+        result = capture_file(folder / "result.json", 1 << 20)
+        value = json.loads(result.raw)
+        require(type(value) is dict and value.get("status") == "EXPERIMENT_COMPLETED"
+                and type(value.get("owner")) is dict, "original generation result required")
+        owner = value["owner"]
+        captures = capture_stage_owner(owner, paths, argv + ["--controller"], folder)
+        captures += (result, *(capture_file(path, 8 << 20) for path in entry_paths))
+        return {"stage": "generations", "argv": argv, "owner": owner,
+                "owner_scope": "original-generation-controller", "outer_owner_added": False,
+                "entry_returncode": returncode, "entry_runtime_restored": runtime_restored,
+                "observation_seconds": STAGE_OBSERVATION_SECONDS,
+                "original_generation_seconds": 180,
+                "original_native_seconds": 20, "original_cleanup_seconds": 3}, captures
+    except BaseException as error:
+        retained, capture_errors = {}, []
+        for path in (*entry_paths, *paths, folder / "result.json"):
+            if os.path.lexists(path):
+                try:
+                    item = capture_file(path, 8 << 20)
+                    retained[str(path)] = generation.file_pin(item)
+                except BaseException as closing:
+                    capture_errors.append({"path": str(path), "error": type(closing).__name__ + ": " + str(closing)})
+        save(process / "generation-entry-failure.json", wire({
+            "schema": SCHEMA, "stage": "generations", "status": "HOLD",
+            "error": type(error).__name__ + ": " + str(error),
+            "outer_owner_added": False, "original_controller_seconds": 180,
+            "original_cleanup_seconds": 3, "entry_runtime_restored": runtime_restored,
+            "retained": retained, "capture_errors": capture_errors}))
+        raise
+
+
 def run_stage(stage, args, output, admitted):
     argv = stage_argv(stage, args, output, admitted)
     process = output / "processes" / stage
     process.mkdir(mode=0o700)
+    if stage == "generations":
+        return run_generation_stage(argv, output, process)
     owner = run_owned(argv, cwd=output, env=dict(generation.CLEAN_ENV),
         stdout_path=process / "stdout", stderr_path=process / "stderr",
         receipt_path=process / "owner.json",
         qualification_seconds=STAGE_OBSERVATION_SECONDS, cleanup_seconds=CLEANUP_SECONDS)
-    generation.validate_owner(owner, seconds=STAGE_OBSERVATION_SECONDS)
-    captures = tuple(capture_file(process / name, 8 << 20)
-                     for name in ("owner.json", "owner.json.request.json", "stdout", "stderr"))
-    require(wire(json.loads(captures[0].raw)) == wire(owner), "stage owner receipt differs")
+    paths = tuple(process / name for name in ("owner.json", "owner.json.request.json", "stdout", "stderr"))
+    captures = capture_stage_owner(owner, paths, argv, output)
     return {"stage": stage, "argv": argv, "owner": owner,
+            "owner_scope": "complete-builder-cli", "outer_owner_added": True,
             "observation_seconds": STAGE_OBSERVATION_SECONDS,
-            "original_generation_seconds": 180 if stage == "generations" else None,
+            "original_generation_seconds": None,
             "original_native_seconds": 20, "original_cleanup_seconds": 3}, captures
 
 
