@@ -1,0 +1,31 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn compose(src:readbuf,dst:mutbuf,stage:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,stage:mutbuf)
+  n:usize = buffer.len(src)
+  size:usize = const() {"value":168733}
+  valid:bool = compare.eq(n,size)
+  branch valid splice(src,dst) reject()
+block splice(text:readbuf,out:mutbuf)
+  zero:usize = const() {"value":0}
+  first:usize = const() {"value":5243}
+  after:usize = const() {"value":7563}
+  end_at:usize = const() {"value":167781}
+  added:usize = const() {"value":952}
+  last:usize = int.sub.checked(end_at,after)
+  next:usize = int.add.checked(first,added)
+  total:usize = int.add.checked(next,last)
+  _ = buffer.copy_range(out,text,zero,zero,first)
+  _ = buffer.copy_range(out,text,first,end_at,added)
+  _ = buffer.copy_range(out,text,next,after,last)
+  input_at:usize = const() {"value":260}
+  input_digits:u64 = const() {"value":755819914605311025}
+  _ = buffer.store.u64.le(out,input_at,input_digits)
+  nodes_at:usize = const() {"value":817}
+  node_digits:u64 = const() {"value":2308795405002028337}
+  _ = buffer.store.u64.le(out,nodes_at,node_digits)
+  bytes:u32 = int.cast(total) {"mode":"checked"}
+  ret(bytes)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

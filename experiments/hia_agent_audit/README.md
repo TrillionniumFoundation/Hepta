@@ -4,6 +4,10 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[旧版 JSON](../../examples/hia_selfhost_capacity/historical/README.md)另有 9 份由 HIA 直接升级并汇编，15 个入口通过 198 次实跑，其中一次预期陷阱。连同现行 42 份，固定语料中已有 51/56 无需 Python 执行 JSON 到机器文件的转换。原始与升级后的语义复核仍用独立宿主。剩余 5 份包含复合类型。
+
+[统一 ARM64 实验](../hia_a64_unit/README.md)覆盖 15 份私有模块、9 份显式导出以及 4 份执行程序。28 份结果与独立编码一致，额外执行了 1,809 次 QEMU 调用。含 1,024 次有符号算术对照以及其中的 104 次预期陷阱。ABI 选择和适用范围见各自记录。
+
 [HIA JSON 前端](../../examples/hia_selfhost_capacity/primitive/README.md)把 42 份原始文件直接变成汇编，再用 HIA 组装。重放时逐份核对原文、汇编和机器文件。仍有旧版本 9 份和复合输入 5 份单独处理。渲染成功本身不能代替 Core 校验。
 
 [macOS 到 Linux 的实际重启回放](runtime-a1cba58-collection-cross-host.json)在两台开发机间用普通 Worker 完成 12 工具、42 个原始请求和 42 个回放，保留原先 42 个所有者。总计 555.895 秒，未计安装和传输。基线已恢复，生产未启用。对应的[复验步骤](https://github.com/TrillionniumFoundation/hepta-runtime/blob/d339f474998b2ac486e4753cf1a3f069c7338a8c/tests/HIA_COLLECTION_A1CBA58.md)和[打包权限对照](runtime-a1cba58-wheel-modes.json)区分安装归档的精确身份和解压内容。

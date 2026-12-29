@@ -618,7 +618,35 @@ def collection_replay():
           not readmit['production_activated'] and not readmit['remote_worker_contacted'],'split readmission')
 
 
+def historical():
+    folder=ROOT/'examples/hia_selfhost_capacity/historical'
+    r,p=[read(folder/(k+'.json')) for k in ('evidence','proof')]
+    check(r['driver_sha256']==digest(folder/'audit.py') and r['plans_sha256']==digest(folder/'plans.list') and
+          r['compiler_sha256']==read(folder.parent/'primitive/evidence.json')['compiler_sha256'] and
+          r['counts']==dict(calls=198,entrypoints=15,files=9,refused_composite=5,refused_primitive=42,traps=1)
+          and not r['default_changed'] and r['controls']['counts']['permitted_by_version']==164 and
+          r['controls']['counts']['refused_by_version']==52 and len(r['rows'])==9 and
+          p['driver_sha256']==digest(folder/'verify_versions.py') and p['catalog_size']==54 and
+          Counter(x['status'] for x in p['queries'])=={'sat':1,'unsat':6},'historical schema and version rules')
+
+
+def unit():
+    d=HERE.parent/'hia_a64_unit'
+    obs=read(d/'observation.json')
+    check(obs['source']['sha256']==digest(d/'unit.hepta') and
+          all(digest(d/k)==v for k,v in obs['sources'].items()) and
+          len(obs['calls'])==79 and obs['negative_controls']==10 and obs['status']=='PASS' and
+          obs['dedicated_trial_cases']==1809 and obs['original_source_rewrites']==0 and
+          len({obs['tools']['stage'+str(i)] for i in range(4)})==1 and
+          Counter(k['kind'] for k in obs['cases'])==dict(local=15,scalar=5,signed=4,exec=4) and
+          all(digest(ROOT/r['path'])==r['input']['sha256'] for r in obs['cases']) and
+          not any(obs[k] for k in ('device_execution','public_cli_changed','full_backend_proved')),
+          'unified executable, private and public ARM encodings')
+
+
 if __name__=='__main__':
+    historical()
+    unit()
     primitive()
     collection_replay()
     private_pair()
