@@ -14,7 +14,8 @@ CAP = Path.cwd()/"examples/hia_selfhost_capacity"
 PROGRAMS = ("2ce8afa4b6c2d7373f527e3efb11d146a4e143c19df57008854a095571849625",
             "67658659e04e696bc7de1c2b28e76eb7e0a06185eccb5945cf5fc551029c8f43",
             "a65737305209059cdac6bf5a6d4cb92f6ef55c89c191fbb3b65d605a195f1d08",
-            "1c92bc0efa3059bbecb4a8ccbb64eab6ae655d2ae38bf1aa5b65f453d5a50367")
+            "1c92bc0efa3059bbecb4a8ccbb64eab6ae655d2ae38bf1aa5b65f453d5a50367",
+            "358139bfd33e803577c05c7913ccf1304984b3a7901862955a35ba9caecc29db")
 INDEX = "02493629cfe93b9ce2d04b7f3ac2de50a468e2534341f870850d4493df99f516"
 
 
