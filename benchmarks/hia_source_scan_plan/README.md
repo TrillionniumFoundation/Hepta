@@ -130,3 +130,44 @@ checkouts, source refusals, the original arm/order coverage, and the preserved
 function-source hashes. They do not qualify native timing. A current result
 does not inherit the historical audit, source IDs or reported speed ratios;
 all fresh measurements and failures must be retained under their own identity.
+
+## Two-host scan at d3d94b3
+
+[Host A](d3d94b3/a.json) and [host B](d3d94b3/b.json) independently ran the
+explicit driver on [d3d94b3](https://github.com/TrillionniumFoundation/Hepta/commit/d3d94b3341bc342575154e42235e939b37a4210c).
+Each used a Ryzen AI Max+ 395 running Linux x86-64 with Clang 20.1.8.
+Host A used CPU 29 and rustc 1.99.1. Host B used CPU 19 and rustc 1.100.0.
+The inputs were 507 HIA files (61,921,575 bytes) and 5,220 Python, Markdown
+and JSON files (73,895,263 bytes). All eight arms passed the ABI and
+buffer controls on each host. All 7,168 timed scans matched the oracle.
+
+The table gives median milliseconds for one full scan, including calls
+through the common 1 MiB interface. The native columns enable CPU-specific
+code generation. Each median covers 112 rounds.
+
+| Host | Stream | Operation | HIA 64 | HIA 128 v5 | Rust | C++ | Rust native | C++ native |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | HIA | LF | 18.548 | 10.941 | 4.245 | 4.239 | 1.621 | 1.631 |
+| A | HIA | UTF-8 starts | 16.771 | 9.778 | 4.251 | 4.224 | 1.568 | 1.558 |
+| A | Other | LF | 21.923 | 12.888 | 5.010 | 5.013 | 1.992 | 2.002 |
+| A | Other | UTF-8 starts | 19.795 | 11.502 | 4.995 | 4.986 | 1.850 | 1.856 |
+| B | HIA | LF | 18.278 | 10.721 | 4.237 | 4.245 | 1.736 | 1.738 |
+| B | HIA | UTF-8 starts | 16.475 | 9.500 | 4.189 | 4.195 | 1.725 | 1.719 |
+| B | Other | LF | 21.889 | 12.794 | 5.045 | 5.052 | 2.103 | 2.089 |
+| B | Other | UTF-8 starts | 19.734 | 11.455 | 5.031 | 5.038 | 2.040 | 2.040 |
+
+The 128-byte plan reduced median time by 41.0–42.3% relative to the
+64-byte HIA default. It still took 2.26–2.58× the generic Rust or C++ time
+and 5.51–6.75× the CPU-specific time. The machine plans emit scalar code.
+Both competitors use vector registers in these scans. The measurements
+cover memory scans on one CPU family. They exclude file loading, compilation
+and network transport.
+
+Run `python3 -ISB benchmarks/hia_source_scan_plan/audit.py` from the repository
+root to check the historical record and both current records. The original
+driver matches the bytes in `11e0cdbf258942262a89cbeaa56a1cd01bb57729`.
+To also check those bytes pass `--historical-driver FILE` with that revision's
+run_plan.py. The two new files retain every sample, library digest and
+the original vector records. Only the local root was removed from the
+timing reports. Use `--private HOST_A HOST_B` with the two original results.json
+files to verify the redaction and original result digests.
