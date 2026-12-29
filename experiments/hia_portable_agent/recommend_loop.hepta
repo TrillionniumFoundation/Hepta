@@ -1,0 +1,119 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn recommend(source:readbuf,dest:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  request_len:usize = buffer.len(source)
+  response_cap:usize = buffer.len(dest)
+  size:usize = const 18
+  exact:bool = compare.eq(request_len,size)
+  room:bool = compare.ge(response_cap,size)
+  fits:bool = bool.and(exact,room)
+  branch fits inspect(source,dest) reject()
+block inspect(src:readbuf,out:mutbuf)
+  zero:usize = const 0
+  one:usize = const 1
+  two:usize = const 2
+  three:usize = const 3
+  four:usize = const 4
+  five:usize = const 5
+  six:usize = const 6
+  seven:usize = const 7
+  eight:usize = const 8
+  nine:usize = const 9
+  last:usize = const 17
+  width:u64 = call octet(src,zero)
+  mode:u64 = call octet(src,one)
+  unset:u64 = call octet(src,two)
+  arity:u64 = call octet(src,three)
+  w32:u64 = const 32
+  w64:u64 = const 64
+  narrow:bool = compare.eq(width,w32)
+  wide:bool = compare.eq(width,w64)
+  known:bool = bool.or(narrow,wide)
+  limit:u64 = const 2
+  valid_mode:bool = compare.lt(mode,limit)
+  placeholder:u64 = const 255
+  available:bool = compare.eq(unset,placeholder)
+  first:u64 = const 1
+  second:u64 = const 2
+  third:u64 = const 3
+  fourth:u64 = const 4
+  fifth:u64 = const 5
+  upper:u64 = const 7
+  enough:bool = compare.lt(first,arity)
+  bounded:bool = compare.lt(arity,upper)
+  a:u64 = call octet(src,four)
+  b:u64 = call octet(src,five)
+  c:u64 = call octet(src,six)
+  d:u64 = call octet(src,seven)
+  e:u64 = call octet(src,eight)
+  ok_a:bool = call sign(a,first,arity)
+  ok_b:bool = call sign(b,second,arity)
+  ok_c:bool = call sign(c,third,arity)
+  ok_d:bool = call sign(d,fourth,arity)
+  ok_e:bool = call sign(e,fifth,arity)
+  symbol:u64 = buffer.load.u64.le(src,nine)
+  prefix:u64 = const 8029755817587404646
+  match_prefix:bool = compare.eq(symbol,prefix)
+  suffix:u64 = call octet(src,last)
+  letter_p:u64 = const 112
+  match_suffix:bool = compare.eq(suffix,letter_p)
+  proper:bool = bool.and(known,valid_mode)
+  open:bool = bool.and(proper,available)
+  valid_n:bool = bool.and(enough,bounded)
+  fields:bool = bool.and(open,valid_n)
+  ab:bool = bool.and(ok_a,ok_b)
+  cd:bool = bool.and(ok_c,ok_d)
+  abcd:bool = bool.and(ab,cd)
+  signs:bool = bool.and(abcd,ok_e)
+  label:bool = bool.and(match_prefix,match_suffix)
+  body:bool = bool.and(signs,label)
+  canonical:bool = bool.and(fields,body)
+  chained:bool = compare.eq(mode,first)
+  branch canonical choose(src,out,wide,chained,arity) reject()
+block choose(input:readbuf,output:mutbuf,is_wide:bool,is_chain:bool,count:u64)
+  stream32:u64 = const 31
+  stream64:u64 = const 31
+  chain32:u64 = const 30
+  chain64:u64 = const 30
+  stream_mask:u64 = select(is_wide,stream64,stream32)
+  chain_mask:u64 = select(is_wide,chain64,chain32)
+  mask:u64 = select(is_chain,chain_mask,stream_mask)
+  minimum:u64 = const 2
+  index:u64 = int.sub.wrap(count,minimum)
+  shifted:u64 = int.shr.checked(mask,index)
+  low:u64 = const 1
+  bit:u64 = bit.and(shifted,low)
+  selection:u8 = int.cast(bit) {"mode":"wrap"}
+  start:usize = const 0
+  length:usize = const 18
+  slot:usize = const 2
+  _ = buffer.copy_range(output,input,start,start,length)
+  _ = buffer.store(output,slot,selection)
+  written:u32 = const 18
+  ret(written)
+block reject()
+  failed:u32 = const 4294967295
+  ret(failed)
+end
+fn octet(data:readbuf,pos:usize) -> (u64) effects(read,trap) entry(get)
+block get(*)
+  value:u8 = buffer.load(data,pos)
+  result:u64 = int.cast(value) {"mode":"wrap"}
+  ret(result)
+end
+fn sign(oct:u64,position:u64,n:u64) -> (bool) effects() entry(check)
+block check(*)
+  plus:u64 = const 43
+  minus:u64 = const 45
+  nul:u64 = const 0
+  add:bool = compare.eq(oct,plus)
+  sub:bool = compare.eq(oct,minus)
+  op:bool = bool.or(add,sub)
+  active:bool = compare.lt(position,n)
+  padded:bool = bool.not(active)
+  empty:bool = compare.eq(oct,nul)
+  live_ok:bool = bool.and(active,op)
+  pad_ok:bool = bool.and(padded,empty)
+  valid:bool = bool.or(live_ok,pad_ok)
+  ret(valid)
+end
