@@ -1,0 +1,20 @@
+"""Independent persisted two-run native recipe/ELF/unchanged proof/ABI artifact custody."""
+from pathlib import Path
+import hashlib,json,sys
+H=Path(__file__).resolve().parent;sha=lambda b:hashlib.sha256(b).hexdigest();h=lambda p:sha(p.read_bytes());wire=lambda x:json.dumps(x,sort_keys=True,separators=(',',':')).encode()
+def req(x,m):
+ if not x:raise ValueError(m)
+call=Path(sys.argv[1]).resolve();tail=Path(sys.argv[2]).resolve();req(h(H/'verify_call.py')==h(call.parent/'verify.py') and h(H/'verify_tail.py')==h(tail.parent/'verify.py') and h(H/'bind.py')==h(call.parent/'bind.py')==h(tail.parent/'bind.py'),'unchanged prior external verifier source bytes');orig=(tail.parent/'tail_encoder.hepta').read_text();pref=(H/'planner.hepta').read_text().split('fn wordlen(',1)[0];req(pref==orig.replace('x64_pure_internal_tail_packet_encoder','x64_native_internal_recipe_planner').replace('exports(encode_tail)','exports(native_plan)'),'exact inherited tag4 encoder bodies unchanged, only module name/export scope')
+checks=4;reports=[]
+for o in (H/'output-final',H/'output-repeat'):
+ q=json.loads((o/'generate.json').read_bytes());p=json.loads((o/'qualification.json').read_bytes());records=json.loads((o/'actual-abi.json').read_bytes());req(h(H/'planner.hepta')==q['planner_source_sha256'] and h(o/'planner.o')==q['planner_object_sha256'] and h(o/'planner.so')==q['planner_linked_sha256'] and h(o/'planner-controls.json')==q['control_sha256'] and h(o/'generate.json')==p['generate_sha256'] and h(o/'actual-abi.json')==p['actual_abi_record_sha256'] and h(o/'observer.so')==p['observer_linked_sha256'],'planner native generation, actual ABI custody');checks+=7
+ for name,z in q['objects'].items():
+  family,label=name.split('-',1);prior=tail if family=='tail' else call;r=p['actual_native_objects'][name];req((o/(name+'.o')).read_bytes()==(prior/(label+'.o')).read_bytes() and (o/(name+'.core.json')).read_bytes()==(prior/(label+'.core.json')).read_bytes() and h(o/(name+'.so'))==r['linked_artifact']['linked_sha256'],'exact previous actual subject and fresh local link');checks+=3
+  for ext,k in [('.hepta','source_sha256'),('.core.json','core_sha256'),('.text','text_sha256'),('.o','object_sha256'),('.descriptor.json','descriptor_sha256')]:req(h(o/(name+ext))==z[k],'native descriptor/layout identity');checks+=1
+  req(r['actual_loaded_before']==r['actual_loaded_after']==z['text_sha256'] and sha(wire(records[name]))==r['actual_abi_rows_sha256'] and len(records[name])==r['actual_abi_calls'],'actual mapped text and full ABI rows');checks+=2
+  for v in r['proof']['queries']:
+   req(h(o/(name+'-'+v['name']+'.smt2'))==v['sha256']==h(prior/(label+'-'+v['name']+'.smt2')),'fresh independent proof query exact prior bytes');checks+=1
+ reports.append({'generate_sha256':h(o/'generate.json'),'qualification_sha256':h(o/'qualification.json'),'actual_native_scalar_queries':q['actual_native_scalar_queries'],'native_invalid_descriptor_selector_calls':q['native_invalid_descriptor_selector_calls'],'fresh_independent_proof_queries':p['fresh_independent_proof_queries'],'actual_full_abi_calls':p['actual_full_abi_calls']})
+req(reports[0]==reports[1],'two complete native planner and independent proof/ABI output receipts byte exact')
+initial=H/'output';req(not (initial/'qualification.json').exists() and not (initial/'actual-abi.json').exists() and h(initial/'generate.json')==reports[0]['generate_sha256'],'initial tuple/list comparison refusal before target execution, exact native bytes retained')
+print(json.dumps({'status':'INDEPENDENT_NATIVE_RECIPE_LAYOUT_REPEAT_READBACK_PASS','identity_checks':checks,'actual_runs':reports,'initial_outer_status':'REFUSED exact proof comparison of Python tuple vs JSON list before target execution; corrected canonical JSON byte comparison only','initial_core_source_status':'REFUSED E_HIA_SSA duplicate function-local value names before machine emission; corrected names only','unchanged_external_verifier_and_tag4_bodies':True,'host_no_per_op_or_offset_inputs':True,'native_B3':False,'production':False},sort_keys=True,indent=2))
