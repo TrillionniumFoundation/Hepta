@@ -4,6 +4,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[HIA JSON 前端](../../examples/hia_selfhost_capacity/primitive/README.md)把 42 份原始文件直接变成汇编，再用 HIA 组装。重放时逐份核对原文、汇编和机器文件。仍有旧版本 9 份和复合输入 5 份单独处理。渲染成功本身不能代替 Core 校验。
+
+[macOS 到 Linux 的实际重启回放](runtime-a1cba58-collection-cross-host.json)在两台开发机间用普通 Worker 完成 12 工具、42 个原始请求和 42 个回放，保留原先 42 个所有者。总计 555.895 秒，未计安装和传输。基线已恢复，生产未启用。对应的[复验步骤](https://github.com/TrillionniumFoundation/hepta-runtime/blob/d339f474998b2ac486e4753cf1a3f069c7338a8c/tests/HIA_COLLECTION_A1CBA58.md)和[打包权限对照](runtime-a1cba58-wheel-modes.json)区分安装归档的精确身份和解压内容。
+
+[独立复核分批构建的 62 份源文件](runtime-d458514-mcp-readmission.json)核验了 620 次编译、1,550 次桥接和 35 次打包，得到与早期记录相同的三个 ELF。七项观察含三拒绝和四成功，均未连接远端 Worker。复核过程约 1,865 秒。[归档记录](runtime-d458514-split-retention.json)覆盖 8,562 个文件。这条路径与前段普通 Worker 的真实网络调用分开统计。原单次构建限时仍未通过。
+
 [跨宿主开发包](cross-kit/README.md)的两个种子各用自身架构重建工具与 32 项成本表。归档 HIA-Cross-Emitter.tar.gz 为 540,950 字节，SHA-256 为 `487934aeea04376b90f821c714f6419ec3904f927c677b6be4e4a83bc3d083dd`。全新解包后在 Linux x86-64 和 QEMU ARM64 分别复验。工具源码、可执行文件和样例身份见[清单](cross-kit/SHA256SUMS)，归档里另含原始输入和种子。未启用签名或安装。
 
 [提交 cfbcea6 的完整双端汇编回放](../hia_a64_pair/README.md)对 477 份文本各调用三个编译器。x86-64 默认命令有 459 份输出，ARM64 双返回值命令有 457 份，交集 454。带明确执行标志的 106 份中，105 份在两边均产生文件。[独立私有模式](../hia_a64_local_object/README.md)另为 14 份模块产生 35 个隐藏函数，854 项执行含预期陷阱 36 次。不能把这些结果相加作为同一命令覆盖率。

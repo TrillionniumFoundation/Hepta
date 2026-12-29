@@ -579,7 +579,48 @@ def borrowed():
           not proof['translation_proved'],'typed borrowed requests and exact disjoint routes')
 
 
+def primitive():
+    folder=ROOT/'examples/hia_selfhost_capacity/primitive'
+    r=read(folder/'evidence.json')
+    check(r['driver_sha256']==digest(folder/'check.py') and r['plans_sha256']==digest(folder/'plans.list') and
+          r['compiler_sha256']==read(folder.parent/'borrowed/coverage.json')['compiler_sha256'] and
+          r['counts']==dict(ordinary=27,explicit_borrowed=2,explicit_scalar=13,
+                **{'refused_elaborated-core':5,'refused_upgrade-v6':9}) and
+          sum(r['schemas'].values())==42 and len(r['controls'])==9 and not r['products_executed'] and
+          not r['default_changed'],'primitive native route')
+
+
+def collection_replay():
+    def load(key):
+        return read(HERE/('runtime-'+key+'.json'))
+    live=load('a1cba58-collection-cross-host')
+    first=load('a1cba58-business')
+    modes=load('a1cba58-wheel-modes')
+    check(live['collection']==first['collection']['sha256'] and
+          live['wheel']==first['wheel']['sha256']==modes['approved_host_archive'] and
+          live['hepta']==first['hepta']==modes['hepta'] and live['host_count']==live['controller_sessions']==2 and
+          len(live['checks'])==5 and all(live['checks'].values()) and live['status']=='PASSED' and
+          live['owners']==live['requests']==live['replays']==42 and live['tools']==12 and
+          live['outcome']==first['outcome']=='improved' and live['stale_template_refused'] and
+          live['baseline_restored'] and live['current']==dict(epoch='2',generation='0') and
+          not live['production_activated'] and not live['release_subject_selected'] and
+          modes['identical_uncompressed_entries']==live['installed_wheel_members']==535 and
+          len({m['wheel'] for m in modes['runs']}|{live['wheel']})==3,'macOS Linux collection')
+    readmit=load('d458514-mcp-readmission')
+    archive=load('d458514-split-retention')
+    visits=readmit['admission_summary']['observations']
+    check(readmit['hepta']==archive['hepta'] and readmit['readmission']==archive['verified_readmission'] and
+          readmit['discovery']==archive['discovery'] and archive['file_count']==8562 and archive['verified_contents'] and
+          readmit['retained_owners']==30 and readmit['newly_compiled']==32 and readmit['all_sources_equal'] and
+          readmit['all_elf_products_equal'] and readmit['readbacks_equal'] and
+          [readmit[k+'_calls'] for k in ('consumer','bridge','package')]==[620,1550,35] and
+          [r['returncode'] for r in visits]==[65,65,65,0,0,0,0] and all(r['connects']==0 for r in visits) and
+          not readmit['production_activated'] and not readmit['remote_worker_contacted'],'split readmission')
+
+
 if __name__=='__main__':
+    primitive()
+    collection_replay()
     private_pair()
     cross_kit()
     borrowed()
