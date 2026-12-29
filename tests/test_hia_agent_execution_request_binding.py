@@ -26,9 +26,10 @@ def _independent_wire(value):
                       separators=(",", ":")).encode("utf-8")
 
 
-def _service(*, backend="a" * 64, delivery=None, execution=None, hosted=False):
+def _service(*, backend="a" * 64, delivery=None, execution=None, hosted=False, borrowed=None):
     service = object.__new__(HIAAgentService)
     service.scalar_call_execution = None
+    service.borrowed_execution = borrowed
     service.producer = (None if delivery is None and execution is None else
                         SimpleNamespace(delivery_profile=delivery, execution_profile=execution))
     service.hosted_scalar = SimpleNamespace(proof_profile=None) if hosted else None
@@ -63,6 +64,24 @@ class ExecutionRequestBindingSourceTests(unittest.TestCase):
         self.assertNotEqual(*values)
         self.assertEqual(sha256(_independent_wire({"tool": "hia_evaluate", "key": "same-owner"})).hexdigest(),
                          sha256(b'{"key":"same-owner","tool":"hia_evaluate"}').hexdigest())
+
+    def test_borrowed_execution_binds_selected_backend_and_keeps_key(self):
+        from hepta.hia_scalar_call_execution_scope import BORROWED_PROFILES
+
+        arguments = {"request_key": "borrowed"}
+        original = deepcopy(arguments)
+        for profile in BORROWED_PROFILES:
+            with self.subTest(profile=profile):
+                digests = []
+                for backend in ("a" * 64, "b" * 64):
+                    service = _service(backend=backend, borrowed=profile)
+                    binding = service._journal_request_binding("hia_emit", arguments)
+                    expected = {"tool": "hia_emit", "arguments": original,
+                                "borrowed_word_execution_backend": backend}
+                    self.assertEqual(wire(binding), _independent_wire(expected))
+                    digests.append(sha256(wire(binding)).hexdigest())
+                    self.assertEqual(arguments, original)
+                self.assertNotEqual(*digests)
 
     def test_existing_hosted_binding_is_preserved(self):
         arguments = {"request_key": "hosted", "nested": []}

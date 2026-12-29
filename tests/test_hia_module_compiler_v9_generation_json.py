@@ -482,7 +482,8 @@ class RequestProgramReaderTests(unittest.TestCase):
                 self.source.write_bytes(b"different captured source\n")
 
     @contextmanager
-    def emission_receipt_fixture(self, *, changed_core=False, changed_proof=False, changed_context=False):
+    def emission_receipt_fixture(self, *, changed_core=False, changed_proof=False, changed_context=False,
+                                 native_profile=False):
         """Consume real stored proof records, stopping before machine production.
 
         The initial intake and mapped Core entry remain wire fixtures. The
@@ -494,11 +495,18 @@ class RequestProgramReaderTests(unittest.TestCase):
         from hepta.hia_proof_contract import proof_subject, proof_result, assumptions_document
 
         context_ref = {"id": "ctx-wire-fixture", "sha256": "8" * 64}
-        profile = {"id": "validation-wire-fixture", "sha256": "7" * 64}
+        # Retain actual fixture profiles so the service dispatches and
+        # rechecks their identities when consuming the two proof records.
+        self.service.profiles = {
+            name: self.store.profile(name + "-wire-fixture", {"fixture": name})[0]
+            for name in ("validation", "validation_scalar_calls", "backend", "lowering")
+        }
+        profile = self.service.profiles["validation_scalar_calls" if native_profile else "validation"]
         context = {"target_profile": {"id": "target-wire-fixture", "sha256": "6" * 64}}
         self.service.identities = {"worker_sha256": "1" * 64, "backend_sha256": "2" * 64,
             "catalog_sha256": "3" * 64, "native_helpers_sha256": "4" * 64}
         self.service.scalar_call_execution = None
+        self.service.borrowed_execution = None
         self.producer.delivery_profile = self.producer.execution_profile = None
         self.service.tools = {tool["name"]: tool for tool in catalog()[0]["tools"]}
         record = {"context": context_ref, "installation": self.service.identities,
@@ -522,10 +530,10 @@ class RequestProgramReaderTests(unittest.TestCase):
         if changed_context:
             record["context"] = {**context_ref, "id": "another-context"}
         receipts = [self.store.json(record, "verification-receipt") for _ in range(2)]
-        arguments = {"backend_profile": {"id": "backend", "sha256": "5" * 64},
+        arguments = {"backend_profile": self.service.profiles["backend"],
             "context": context_ref, "candidate": self.artifact, "output_kind": "object",
             "verification_receipts": receipts,
-            "codegen": {"kind": "canonical", "lowering_profile": profile}}
+            "codegen": {"kind": "canonical", "lowering_profile": self.service.profiles["lowering"]}}
         readers = []
 
         def consume(ref, context, candidate=None, *, program_reader=None):
@@ -536,9 +544,7 @@ class RequestProgramReaderTests(unittest.TestCase):
 
         # Native admission itself has a separate real-image gate. This fixture
         # never creates a native-completion observation or a build artifact.
-        with (patch.object(self.service, "_profile", return_value=None),
-              patch.object(self.service, "_context", return_value=context),
-              patch.object(self.service, "_validation_profile", return_value=False),
+        with (patch.object(self.service, "_context", return_value=context),
               patch.object(self.service, "_budget", return_value=None),
               patch.object(self.service, "_remaining_ms", return_value=600000),
               patch.object(self.producer, "check_core_admission_evidence", return_value=None),
@@ -569,6 +575,7 @@ class RequestProgramReaderTests(unittest.TestCase):
         from hepta.hia_agent_store import AgentRejected
         for changes, code in (({"changed_core": True}, "E_HIA_RECEIPT_BINDING"),
                               ({"changed_proof": True}, "E_HIA_PROOF_SCOPE"),
+                              ({"native_profile": True}, "E_HIA_PROOF_SCOPE"),
                               ({"changed_context": True}, "E_HIA_RECEIPT_BINDING")):
             with self.subTest(changes=changes), self.emission_receipt_fixture(**changes) as (arguments, admission, _readers):
                 with patch.object(self.service, "_compile", side_effect=AssertionError("rejected receipt compiled")):
