@@ -8947,7 +8947,16 @@ block b2(v11:mutbuf,v12:mutbuf,v13:u64)
   branch v23 b3(v11,v12) b4(v11,v12)
 block b3(v24:mutbuf,v25:mutbuf)
   v30:u64 = const() {"value":30}
-  v31:u64 = call(v24,v25,v30) {"function":"f53"}
+  v33:u64 = const() {"value":3896}
+  v34:u64 = call(v25,v33) {"function":"f91"}
+  v35:u64 = const() {"value":272}
+  v36:u64 = call(v25,v35,v30) {"function":"f83"}
+  v37:u64 = const() {"value":176}
+  v38:u64 = const() {"value":0}
+  v39:u64 = call(v24,v37,v38) {"function":"f83"}
+  v40:u64 = const() {"value":24}
+  v41:u64 = const() {"value":8}
+  v31:u64 = call(v24,v25,v40,v41,v38,v38,v38,v38) {"function":"f61"}
   ret(v31)
 block b4(v27:mutbuf,v28:mutbuf)
   v32:u64 = call(v27,v28) {"function":"f117"}

@@ -270,6 +270,70 @@ class PipelineRelationControls(unittest.TestCase):
         self.records['b']['captures']=[('x','not-captured')]
         with self.assertRaises(ValueError):self.check()
 
+class OwnerInputGraphControls(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(prefix='owner-graph-');self.addCleanup(self.tmp.cleanup)
+        self.base=Path(self.tmp.name);self.cap=v.Capture()
+        self.compiler=self.base/'compiler';self.compiler.write_bytes(b'actual compiler input')
+        self.cold=self.base/'cold';self.cold.write_bytes(b'actual cold input')
+        self.inputs=v.owner_imports(v.pin(self.compiler.read_bytes(),self.compiler),
+          v.pin(self.cold.read_bytes(),self.cold),self.cap)
+        self.initial=tuple('p'+str(i) for i in range(201));self.plan={'stage_paths':['actual-stage']}
+        self.record={'imports':['selfhost.image.bin','hia-release-cold-report.json'],
+          'outputs':['new-product'],'captures':[]}
+    def graph(self,inputs=None):
+        return v.stage_graph(self.plan,{'actual-stage':b'actual complete stage'},self.initial,{},
+          lambda raw:self.record,owner_inputs=self.inputs if inputs is None else inputs)
+    def test_original_inputs_bound_separately_from_published_members(self):
+        result=self.graph();self.cap.close()
+        self.assertEqual(result['owner_inputs'],self.inputs)
+        self.assertEqual(len(result['initial_products']),201)
+        self.assertEqual(len(result['all_products']),202)
+        self.assertNotIn('selfhost.image.bin',result['all_products'])
+        self.assertEqual(self.inputs['selfhost.image.bin']['physical'],v.physical(self.compiler.stat()))
+    def test_complete_two_input_domain_required(self):
+        for name in self.inputs:
+            subset=copy.deepcopy(self.inputs);subset.pop(name)
+            with self.subTest(name=name),self.assertRaises(ValueError):self.graph(subset)
+    def test_unknown_or_unproven_seed_input_rejected(self):
+        for name in ('hia-source-build','another-compiler'):
+            extra=copy.deepcopy(self.inputs);extra[name]=copy.deepcopy(next(iter(extra.values())))
+            with self.subTest(name=name),self.assertRaises(ValueError):self.graph(extra)
+        self.record['imports']=['hia-source-build']
+        with self.assertRaises(ValueError):self.graph()
+    def test_reserved_input_cannot_be_published_or_shadowed(self):
+        for name in ('selfhost.image.bin','hia-release-cold-report.json','hia-source-build'):
+            self.record['outputs']=[name]
+            with self.subTest(name=name),self.assertRaises(ValueError):self.graph()
+        self.record['outputs']=['new-product'];self.initial=('selfhost.image.bin',*self.initial[1:])
+        with self.assertRaises(ValueError):self.graph()
+    def test_changed_original_file_bytes_rejected(self):
+        self.compiler.write_bytes(b'different compiler bytes')
+        with self.assertRaises(ValueError):self.cap.close()
+    def test_same_bytes_replaced_original_inode_rejected(self):
+        raw=self.compiler.read_bytes();replacement=self.base/'replacement';replacement.write_bytes(raw)
+        replacement.replace(self.compiler)
+        with self.assertRaises(ValueError):self.cap.close()
+    def test_malformed_pin_or_physical_relation_rejected(self):
+        for field,value in [('bytes',True),('sha256','zz'*32),('authority_domain','prepared-product')]:
+            changed=copy.deepcopy(self.inputs);changed['selfhost.image.bin'][field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.graph(changed)
+        for field,value in [('st_size',999),('st_nlink',2),('st_mode',stat.S_IFREG|0o666)]:
+            changed=copy.deepcopy(self.inputs);changed['selfhost.image.bin']['physical'][field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.graph(changed)
+    def test_original_two_files_cannot_alias(self):
+        ref=v.pin(self.compiler.read_bytes(),self.compiler)
+        with self.assertRaises(ValueError):v.owner_imports(ref,ref,self.cap)
+        changed=copy.deepcopy(self.inputs);changed['hia-release-cold-report.json']=copy.deepcopy(changed['selfhost.image.bin'])
+        with self.assertRaises(ValueError):self.graph(changed)
+    def test_publication_512_bound_counts_products_not_external_inputs(self):
+        self.record['outputs']=['new-'+str(i) for i in range(311)]
+        self.assertEqual(len(self.graph()['all_products']),512)
+        self.record['outputs'].append('new-311')
+        with self.assertRaises(ValueError):self.graph()
+    def test_import_without_original_input_relation_remains_rejected(self):
+        with self.assertRaises(ValueError):self.graph({})
+
 @unittest.skipUnless(sys.platform=='linux','the original process owner is Linux-only')
 class RealMetadataOwnerControls(unittest.TestCase):
     """Real Git fixture and original Linux owner; metadata author only."""

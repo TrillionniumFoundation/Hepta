@@ -526,23 +526,52 @@ def prepared_admissions(references,context,compiler,cold_report,plan,core,captur
     require(kinds==set(GROUPS) and len(used)==16,'complete original three plus current five groups required')
     return selected,pairs
 
-def stage_graph(plan,stages,initial,materials,decoder):
-    available=set(initial);graph=[]
-    require(len(initial)==201 and len(available)==201,'current member product domain differs')
+def owner_imports(compiler,cold_report,capture):
+    """Bind only the two original external owner inputs already cold-admitted."""
+    checked_pin(compiler,empty=False);checked_pin(cold_report,empty=False)
+    require(compiler['path']!=cold_report['path'],'compiler and cold report require distinct original files')
+    result={}
+    for name,reference in (('selfhost.image.bin',compiler),('hia-release-cold-report.json',cold_report)):
+        checked_pin(reference,empty=False);capture.pinned(reference)
+        result[name]={**reference,'physical':capture.records[reference['path']]['physical'],
+          'authority_domain':'native-owner-input'}
+    return result
+
+def stage_graph(plan,stages,initial,materials,decoder,*,owner_inputs=None):
+    products=set(initial);graph=[];owner_inputs={} if owner_inputs is None else owner_inputs
+    reserved={'selfhost.image.bin','hia-release-cold-report.json','hia-source-build'}
+    require(len(initial)==201 and len(products)==201 and not(products&reserved),
+      'current member product domain differs')
+    require(type(owner_inputs) is dict and (not owner_inputs or
+      set(owner_inputs)=={'selfhost.image.bin','hia-release-cold-report.json'}),
+      'only the complete original compiler and cold inputs may enter the owner graph')
+    for row in owner_inputs.values():
+        require(type(row) is dict and set(row)=={'path','bytes','sha256','physical','authority_domain'}
+          and row['authority_domain']=='native-owner-input','original owner input authority differs')
+        checked_pin({k:row[k] for k in ('path','bytes','sha256')},empty=False)
+        require(type(row['physical']) is dict and set(row['physical'])==set(FIELDS)
+          and all(type(row['physical'][k]) is int for k in FIELDS)
+          and row['physical']['st_size']==row['bytes'] and row['physical']['st_nlink']==1
+          and stat.S_ISREG(row['physical']['st_mode'])
+          and not(stat.S_IMODE(row['physical']['st_mode'])&0o7022),
+          'complete bounded private owner input physical identity required')
+    if owner_inputs:
+        require(len({row['path'] for row in owner_inputs.values()})==2,'original owner inputs alias one file')
     for path in plan['stage_paths']:
         require(path in stages,'selected stage bytes absent');decoded=decoder(stages[path])
         require(type(decoded) is dict and all(k in decoded for k in ('imports','outputs','captures')),
           'complete native DAG decoder relation required')
         imports=tuple(decoded['imports']);outputs=tuple(decoded['outputs']);captures=tuple(decoded['captures'])
-        require(set(imports)<=available,'stage imports a missing or future product')
-        require(outputs and len(outputs)==len(set(outputs)) and not(set(outputs)&available),
-          'stage publication duplicates existing product')
+        require(set(imports)<=products|set(owner_inputs),'stage imports a missing or future product')
+        require(outputs and len(outputs)==len(set(outputs)) and not(set(outputs)&(products|reserved)),
+          'stage publication duplicates an existing or reserved owner product')
         for alias,name in captures:
             relative(alias);relative(name);require(name in materials,'native capture lacks three-domain source pin')
-        available.update(outputs);require(len(available)<=512,'original release publication budget exceeded')
+        products.update(outputs);require(len(products)<=512,'original release publication budget exceeded')
         graph.append({'stage':path,'imports':list(imports),'outputs':list(outputs),
           'captures':[{'alias':a,'source':n} for a,n in captures],'sha256':digest(stages[path])})
-    return {'initial_products':list(initial),'stages':graph,'all_products':sorted(available)}
+    return {'initial_products':list(initial),'owner_inputs':owner_inputs,
+      'stages':graph,'all_products':sorted(products)}
 
 def add_material(materials,name,reference,domain,core,capture,*,expected_physical=None):
     relative(name);checked_pin(reference)
@@ -643,7 +672,8 @@ def collect_inputs(spec):
           and same(ref,{k:materials[name][k] for k in ('path','bytes','sha256')}),'native authority source differs')
     prelude=actual_module(core,cap,'tools.hia_release_prelude_recipe')
     stages={name:cap.pinned({k:materials[name][k] for k in ('path','bytes','sha256')}) for name in plan['stage_paths']}
-    graph=stage_graph(plan,stages,tuple(row[0] for row in expected_rows),materials,prelude.decode_prelude)
+    graph=stage_graph(plan,stages,tuple(row[0] for row in expected_rows),materials,prelude.decode_prelude,
+      owner_inputs=owner_imports(spec['compiler'],spec['cold_report'],cap))
     inventory(materials)
     relation={'owner_member_chain':chain,'prepared_stage_pairs':pair_records,'producer_graph':graph,
       'cold_core_paths':list(paths),'source_plan':plan,'support':pin(cap.read(core.root/CONTRACT,limit=64<<20),core.root/CONTRACT)}
