@@ -145,6 +145,22 @@ def _read(path, limit):
     return _Snapshot(path, raw, identity)
 
 
+def _check_owner_observations(requirements):
+    """Fresh observation for every expected owner, shared only within this call.
+
+    Equal paths can have independently captured expectations. Read their bytes
+    once at the strictest original limit, then compare every complete snapshot.
+    No observation or successful check survives this function's return.
+    """
+    grouped = {}
+    for before, limit, message in requirements:
+        grouped.setdefault(before.path, []).append((before, limit, message))
+    for path, expected in grouped.items():
+        after = _read(path, min(limit for _before, limit, _message in expected))
+        for before, _limit, message in expected:
+            if after != before:
+                raise ValueError(message)
+
 
 def check_native_scheduling_scope(owner=None, *, engine=None, constructing=False,
                                   host_scheduler=False, observing=False):
@@ -650,11 +666,14 @@ class _CoreArm64ObjectOwnerBinding:
         if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
                 or _manifest_environment()):
             raise ValueError("native Core ARM64 composition cannot mix helper or ambient selections")
-        for before in self._manifest_snapshots:
-            if _read(before.path, MAX_MANIFEST_BYTES) != before:
-                raise ValueError("native Core ARM64 composition manifest changed")
+        requirements = [
+            (before, MAX_MANIFEST_BYTES, "native Core ARM64 composition manifest changed")
+            for before in self._manifest_snapshots
+        ]
         for _role, selected in self.selections:
-            selected.check()
+            requirements.extend(selected._check_requirements())
+        _check_owner_observations(requirements)
+        for _role, selected in self.selections:
             if dict(selected.identity)["compiler_sha256"] != self.compiler_sha256:
                 raise ValueError("native Core ARM64 compiler pairing changed")
 
@@ -808,10 +827,10 @@ def require_core_arm64_composition(selection=None):
     _check_scope_owner()
     if _CORE_ARM64_BINDING is None:
         raise ValueError("the explicit native Core ARM64 composition is not selected")
-    _CORE_ARM64_BINDING.check()
+    identity = _CORE_ARM64_BINDING.identity()
     if selection is not None and selection != _CORE_ARM64_BINDING.selection:
         raise ValueError("native Core ARM64 producer differs from its worker composition")
-    return _CORE_ARM64_BINDING.identity()
+    return identity
 
 
 def begin_core_arm64_admission():

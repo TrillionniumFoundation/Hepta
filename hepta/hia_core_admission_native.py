@@ -112,11 +112,15 @@ class CoreAdmissionSelection:
             raise ValueError("native Core admission loaded identity mismatch")
         self.check()
 
+    def _check_requirements(self):
+        return tuple((before, limit, "native Core admission selected file changed")
+                     for before, limit in self._snapshots)
+
     def check(self):
         from .hia_native_helpers import _read
-        for before, limit in self._snapshots:
+        for before, limit, message in self._check_requirements():
             if _read(before.path, limit) != before:
-                raise ValueError("native Core admission selected file changed")
+                raise ValueError(message)
 
 
 def selected_core_structure(data, raw):

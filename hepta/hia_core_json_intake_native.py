@@ -104,11 +104,15 @@ class _CoreJsonSelection:
         setattr(self, attribute, loaded)
         self.check()
 
+    def _check_requirements(self):
+        return tuple((before, limit, "native Core JSON owner selected file changed")
+                     for before, limit in self._snapshots)
+
     def check(self):
         from .hia_native_helpers import _read
-        for before, maximum in self._snapshots:
+        for before, maximum, message in self._check_requirements():
             if _read(before.path, maximum) != before:
-                raise ValueError("native Core JSON owner selected file changed")
+                raise ValueError(message)
 
 
 class CoreJsonDecoderSelection(_CoreJsonSelection):
