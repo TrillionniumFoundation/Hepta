@@ -1,0 +1,74 @@
+{
+  "bounded_slice": false,
+  "core_sha256": "088e7293fddbc71e76ef6e8222fe1cab984a3da202b021a617a6325b0dd4a31b",
+  "editor": "85ed6b95ca7640afea8ce4dcc4f1752d0f3ae0ef970d0243bb90fde45f82b57b",
+  "edits": [
+    {
+      "after": "one",
+      "before": "value",
+      "byte_end": 374,
+      "byte_start": 369,
+      "column": 27,
+      "end_column": 32,
+      "field": "args/0",
+      "line": 12,
+      "path": "/functions/0/blocks/2/ops/1",
+      "site": 0
+    },
+    {
+      "after": "value",
+      "before": "one",
+      "byte_end": 378,
+      "byte_start": 375,
+      "column": 33,
+      "end_column": 36,
+      "field": "args/1",
+      "line": 12,
+      "path": "/functions/0/blocks/2/ops/1",
+      "site": 0
+    }
+  ],
+  "equivalence_proved": false,
+  "exact_inverse": true,
+  "inputs_executed": false,
+  "inverse": [
+    {
+      "after": "value",
+      "before": "one",
+      "byte_end": 372,
+      "byte_start": 369
+    },
+    {
+      "after": "one",
+      "before": "value",
+      "byte_end": 378,
+      "byte_start": 373
+    }
+  ],
+  "native_reader": "7d5f7aae3956dd5569a16f3cb8960ba6f44e4a7490711e52a70452dec8b97c68",
+  "original_core_sha256": "e7ddf56965d36aa7590109e01cb07258287f823ba79ecc1bb6266d6ef7e09baf",
+  "original_sha256": "fd065472005aea5fc6479ba8cd11d86a85638869ea4327487583d902259c7dc3",
+  "query_sha256": "5de1ca4a6988a4681586f39ee330e67b45a8eb2a33519e1c6142759537749af3",
+  "receipt": {
+    "after_sha256": "088e7293fddbc71e76ef6e8222fe1cab984a3da202b021a617a6325b0dd4a31b",
+    "before_sha256": "e7ddf56965d36aa7590109e01cb07258287f823ba79ecc1bb6266d6ef7e09baf",
+    "claims": {
+      "behavior_equivalence_proved": false,
+      "native_executed": false,
+      "whole_module_rechecked": true
+    },
+    "edit_domain": "independently_verified_normalized_core",
+    "edits": 1,
+    "interface_changes": [],
+    "ok": true,
+    "original_input_sha256": "e7ddf56965d36aa7590109e01cb07258287f823ba79ecc1bb6266d6ef7e09baf",
+    "schema": "hepta.hia.patch-result.v1",
+    "status": "verified_unpublished"
+  },
+  "requires_review": true,
+  "schema": "hepta.experimental.hia.whole-module-edit.v1",
+  "scope": "whole_module",
+  "source": "hia-asm.v2 hepta.hia.program.v9 loop_example\nexports(count)\nfn count(limit:u32) -> (u32) effects() entry(start)\nblock start(*)\n  initial:u32 = const 0\n  jump test(initial,limit)\nblock test(index:u32,bound:u32)\n  keep:bool = compare.lt(index,bound)\n  branch keep body(index,bound) stop(index)\nblock body(value:u32,last:u32)\n  one:u32 = const 1\n  next:u32 = int.add.wrap(one,value)  # loop increment\n  jump test(next,last)\nblock stop(answer:u32)\n  ret(answer)\nend\n",
+  "source_sha256": "5391e3a07c081354868248afda632c978f715600521895477dee39e9a1d8209f",
+  "writes_sources": false
+}

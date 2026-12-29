@@ -1,0 +1,84 @@
+{
+  "bounded_slice": false,
+  "core_sha256": "e7ddf56965d36aa7590109e01cb07258287f823ba79ecc1bb6266d6ef7e09baf",
+  "cycle_basis": "Static CFG edges. A cycle alone does not imply a feasible execution path.",
+  "inputs_executed": false,
+  "native_reader": "7d5f7aae3956dd5569a16f3cb8960ba6f44e4a7490711e52a70452dec8b97c68",
+  "query_sha256": "5de1ca4a6988a4681586f39ee330e67b45a8eb2a33519e1c6142759537749af3",
+  "schema": "hepta.experimental.hia.whole-module-context.v1",
+  "scope": "whole_module",
+  "sites": [
+    {
+      "cfg_cycle": [
+        "body",
+        "test",
+        "body"
+      ],
+      "def_use_sha256": "fbd4879034e5930903e00a31c78ab8730dc83183bfa24e8c4edfd806ad5da567",
+      "definition": {
+        "block": "body",
+        "end": 349,
+        "function": "count",
+        "item": 0,
+        "kind": "def",
+        "line": 12,
+        "line_end": 397,
+        "line_start": 343,
+        "name": "next",
+        "op": 1,
+        "opcode": "int.add.wrap",
+        "site": "result",
+        "start": 345,
+        "type": "u32"
+      },
+      "fields": [
+        "args"
+      ],
+      "operation": {
+        "args": [
+          "value",
+          "one"
+        ],
+        "attrs": {},
+        "op": "int.add.wrap",
+        "out": [
+          {
+            "name": "next",
+            "type": "u32"
+          }
+        ]
+      },
+      "position": [
+        0,
+        2,
+        1
+      ],
+      "selection": {
+        "block": "body",
+        "function": "count",
+        "output": "next"
+      },
+      "site": 0
+    }
+  ],
+  "source": "hia-asm.v2 hepta.hia.program.v9 loop_example\nexports(count)\nfn count(limit:u32) -> (u32) effects() entry(start)\nblock start(*)\n  initial:u32 = const 0\n  jump test(initial,limit)\nblock test(index:u32,bound:u32)\n  keep:bool = compare.lt(index,bound)\n  branch keep body(index,bound) stop(index)\nblock body(value:u32,last:u32)\n  one:u32 = const 1\n  next:u32 = int.add.wrap(value,one)  # loop increment\n  jump test(next,last)\nblock stop(answer:u32)\n  ret(answer)\nend\n",
+  "source_sha256": "fd065472005aea5fc6479ba8cd11d86a85638869ea4327487583d902259c7dc3",
+  "template": {
+    "edits": [
+      {
+        "block": "body",
+        "changes": {
+          "args": [
+            "value",
+            "one"
+          ]
+        },
+        "function": "count",
+        "output": "next"
+      }
+    ],
+    "query_sha256": "5de1ca4a6988a4681586f39ee330e67b45a8eb2a33519e1c6142759537749af3",
+    "source_sha256": "fd065472005aea5fc6479ba8cd11d86a85638869ea4327487583d902259c7dc3"
+  },
+  "writes_sources": false
+}
