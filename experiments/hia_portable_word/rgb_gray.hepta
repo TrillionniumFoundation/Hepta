@@ -1,0 +1,75 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Packed RGB8 to weighted gray. Empty, partial or oversized frames are refused.
+fn gray(pixels:readbuf,output:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  size:usize = buffer.len(pixels)
+  bytes:u64 = int.cast(size) {"mode":"wrap"}
+  capacity:usize = buffer.len(output)
+  room:u64 = int.cast(capacity) {"mode":"wrap"}
+  zero:u64 = const 0
+  three:u64 = const 3
+  limit:u64 = const 4096
+  count:u64 = int.div.checked(bytes,three)
+  whole:u64 = int.mul.wrap(count,three)
+  aligned:bool = compare.eq(whole,bytes)
+  positive:bool = compare.gt(count,zero)
+  small:bool = compare.le(count,limit)
+  fits:bool = compare.le(count,room)
+  shape:bool = bool.and(aligned,positive)
+  space:bool = bool.and(small,fits)
+  valid:bool = bool.and(shape,space)
+  branch valid loop(pixels,output,zero,zero,count) refused()
+block loop(rgb:readbuf,dst:mutbuf,offset:u64,completed:u64,total:u64)
+  gray:u8 = call sample(rgb,offset)
+  at:usize = int.cast(completed) {"mode":"wrap"}
+  _ = buffer.store(dst,at,gray)
+  stride:u64 = const 3
+  one:u64 = const 1
+  following:u64 = int.add.wrap(offset,stride)
+  written:u64 = int.add.wrap(completed,one)
+  more:bool = compare.lt(written,total)
+  branch more loop(rgb,dst,following,written,total) done(written)
+block done(result:u64)
+  length:u32 = int.cast(result) {"mode":"checked"}
+  ret(length)
+block refused()
+  bad:u32 = const 4294967295
+  ret(bad)
+end
+fn sample(rgb:readbuf,base:u64) -> (u8) effects(read,write,trap) entry(start)
+block start(*)
+  one:u64 = const 1
+  two:u64 = const 2
+  middle:u64 = int.add.wrap(base,one)
+  last:u64 = int.add.wrap(base,two)
+  red_at:usize = int.cast(base) {"mode":"wrap"}
+  green_at:usize = int.cast(middle) {"mode":"wrap"}
+  blue_at:usize = int.cast(last) {"mode":"wrap"}
+  red:u8 = buffer.load(rgb,red_at)
+  green:u8 = buffer.load(rgb,green_at)
+  blue:u8 = buffer.load(rgb,blue_at)
+  value:u8 = call gray_from_rgb(red,green,blue)
+  ret(value)
+end
+fn gray_from_rgb(red:u8,green:u8,blue:u8) -> (u8) effects(read,write,trap) entry(start)
+block start(*)
+  r:u32 = int.cast(red) {"mode":"wrap"}
+  g:u32 = int.cast(green) {"mode":"wrap"}
+  b:u32 = int.cast(blue) {"mode":"wrap"}
+  wr:u32 = const 77
+  wg:u32 = const 150
+  wb:u32 = const 29
+  bias:u32 = const 128
+  scale:u32 = const 256
+  part_r:u32 = int.mul.wrap(r,wr)
+  part_g:u32 = int.mul.wrap(g,wg)
+  part_b:u32 = int.mul.wrap(b,wb)
+  rg:u32 = int.add.wrap(part_r,part_g)
+  sum:u32 = int.add.wrap(rg,part_b)
+  rounded:u32 = int.add.wrap(sum,bias)
+  gray:u32 = int.div.checked(rounded,scale)
+  byte:u8 = int.cast(gray) {"mode":"checked"}
+  ret(byte)
+end

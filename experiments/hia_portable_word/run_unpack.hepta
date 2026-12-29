@@ -1,0 +1,72 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Validate every pair before expanding a single byte.
+fn decode(src:readbuf,dst:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  size:usize = buffer.len(src)
+  bytes:u64 = int.cast(size) {"mode":"wrap"}
+  capacity:usize = buffer.len(dst)
+  room:u64 = int.cast(capacity) {"mode":"wrap"}
+  zero:u64 = const 0
+  one:u64 = const 1
+  limit:u64 = const 8192
+  low:u64 = bit.and(bytes,one)
+  even:bool = compare.eq(low,zero)
+  positive:bool = compare.gt(bytes,zero)
+  small:bool = compare.le(bytes,limit)
+  shape:bool = bool.and(positive,even)
+  valid:bool = bool.and(shape,small)
+  branch valid check(src,dst,bytes,room) refused()
+block check(source:readbuf,output:mutbuf,stop:u64,space:u64)
+  total:u64 = call length(source,stop)
+  max_count:u64 = const 4096
+  none:u64 = const 0
+  useful:bool = compare.gt(total,none)
+  bounded:bool = compare.le(total,max_count)
+  fits:bool = compare.le(total,space)
+  permitted:bool = bool.and(useful,bounded)
+  ok:bool = bool.and(permitted,fits)
+  branch ok expand(source,output,stop,none,none) refused()
+block expand(data:readbuf,sink:mutbuf,last:u64,pos:u64,written:u64)
+  step:u64 = const 1
+  second:u64 = int.add.wrap(pos,step)
+  first_at:usize = int.cast(pos) {"mode":"wrap"}
+  second_at:usize = int.cast(second) {"mode":"wrap"}
+  count:u8 = buffer.load(data,first_at)
+  value:u8 = buffer.load(data,second_at)
+  base:usize = int.cast(written) {"mode":"wrap"}
+  span:usize = int.cast(count) {"mode":"wrap"}
+  _ = buffer.fill_range(sink,base,span,value)
+  amount:u64 = int.cast(count) {"mode":"wrap"}
+  updated:u64 = int.add.wrap(written,amount)
+  next:u64 = int.add.wrap(second,step)
+  more:bool = compare.lt(next,last)
+  branch more expand(data,sink,last,next,updated) done(updated)
+block done(result:u64)
+  length:u32 = int.cast(result) {"mode":"checked"}
+  ret(length)
+block refused()
+  bad:u32 = const 4294967295
+  ret(bad)
+end
+fn length(src:readbuf,stop:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  zero:u64 = const 0
+  jump scan(src,stop,zero,zero)
+block scan(input:readbuf,last:u64,pos:u64,written:u64)
+  at:usize = int.cast(pos) {"mode":"wrap"}
+  byte:u8 = buffer.load(input,at)
+  amount:u64 = int.cast(byte) {"mode":"wrap"}
+  none:u64 = const 0
+  positive:bool = compare.gt(amount,none)
+  updated:u64 = int.add.wrap(written,amount)
+  two:u64 = const 2
+  next:u64 = int.add.wrap(pos,two)
+  branch positive test(input,last,next,updated) done(none)
+block test(data:readbuf,bound:u64,cursor:u64,tally:u64)
+  more:bool = compare.lt(cursor,bound)
+  branch more scan(data,bound,cursor,tally) done(tally)
+block done(result:u64)
+  ret(result)
+end

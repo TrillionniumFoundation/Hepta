@@ -1,0 +1,68 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Encode nonempty byte slices as consecutive (positive u8 count, byte) pairs.
+fn encode(src:readbuf,dst:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  size:usize = buffer.len(src)
+  bytes:u64 = int.cast(size) {"mode":"wrap"}
+  capacity:usize = buffer.len(dst)
+  room:u64 = int.cast(capacity) {"mode":"wrap"}
+  zero:u64 = const 0
+  limit:u64 = const 4096
+  upper:u64 = int.add.wrap(bytes,bytes)
+  positive:bool = compare.gt(bytes,zero)
+  small:bool = compare.le(bytes,limit)
+  fits:bool = compare.le(upper,room)
+  shape:bool = bool.and(positive,small)
+  valid:bool = bool.and(shape,fits)
+  branch valid group(src,dst,bytes,zero,zero) refused()
+block group(source:readbuf,output:mutbuf,stop:u64,cursor:u64,written:u64)
+  offset:usize = int.cast(cursor) {"mode":"wrap"}
+  value:u8 = buffer.load(source,offset)
+  tail:u64 = call scan(source,stop,cursor,value)
+  span:u64 = int.sub.wrap(tail,cursor)
+  count:u8 = int.cast(span) {"mode":"checked"}
+  next:u64 = call pair(output,written,count,value)
+  more:bool = compare.lt(tail,stop)
+  branch more group(source,output,stop,tail,next) done(next)
+block done(result:u64)
+  length:u32 = int.cast(result) {"mode":"checked"}
+  ret(length)
+block refused()
+  bad:u32 = const 4294967295
+  ret(bad)
+end
+fn scan(src:readbuf,stop:u64,cursor:u64,value:u8) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  limit:u64 = const 255
+  cap:u64 = int.add.wrap(cursor,limit)
+  shorter:bool = compare.lt(stop,cap)
+  last:u64 = select(shorter,stop,cap)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(cursor,one)
+  jump test(src,last,next,value)
+block test(bytes:readbuf,end_at:u64,pos:u64,pattern:u8)
+  more:bool = compare.lt(pos,end_at)
+  branch more inspect(bytes,end_at,pos,pattern) done(pos)
+block inspect(data:readbuf,bound:u64,index:u64,match:u8)
+  at:usize = int.cast(index) {"mode":"wrap"}
+  actual:u8 = buffer.load(data,at)
+  same:bool = compare.eq(actual,match)
+  step:u64 = const 1
+  after:u64 = int.add.wrap(index,step)
+  branch same test(data,bound,after,match) done(index)
+block done(tail:u64)
+  ret(tail)
+end
+fn pair(output:mutbuf,base:u64,count:u8,value:u8) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  one:u64 = const 1
+  second:u64 = int.add.wrap(base,one)
+  first_at:usize = int.cast(base) {"mode":"wrap"}
+  second_at:usize = int.cast(second) {"mode":"wrap"}
+  _ = buffer.store(output,first_at,count)
+  _ = buffer.store(output,second_at,value)
+  updated:u64 = int.add.wrap(second,one)
+  ret(updated)
+end
