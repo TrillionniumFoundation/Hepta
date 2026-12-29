@@ -1,0 +1,41 @@
+--- a/examples/hia_bootstrap/selfhost.hepta
++++ b/examples/hia_bootstrap/selfhost.hepta
+@@ -1,4 +1,4 @@ module
+-hia-asm.v1 hepta.hia.program.v9 selfhost
++hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+ fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+   v3:u64 = const() {"value":0}
+@@ -311,8 +311,30 @@ fn f0
+ block b65(v553:readbuf,v554:mutbuf,v555:mutbuf)
+   v560:u64 = const() {"value":56}
+   v561:u64 = call(v555,v560) {"function":"f39"}
+-  v562:u32 = int.cast(v561) {"mode":"wrap"}
+-  ret(v562)
++  v562:usize = buffer.len(v553)
++  v563:usize = buffer.len(v554)
++  v564:u64 = int.cast(v562) {"mode":"wrap"}
++  v565:u64 = int.cast(v563) {"mode":"wrap"}
++  v566:u64 = const() {"value":0}
++  v567:bool = compare.gt(v561,v566)
++  v568:bool = compare.le(v561,v565)
++  v569:bool = compare.le(v564,v565)
++  v570:bool = bool.and(v567,v568)
++  v571:bool = bool.and(v570,v569)
++  branch v571 b66(v553,v554,v564,v566) b56(v553,v554,v555)
++block b66(v572:readbuf,v573:mutbuf,v574:u64,v575:u64)
++  v576:bool = compare.lt(v575,v574)
++  branch v576 b67(v572,v573,v574,v575) b68(v574)
++block b67(v577:readbuf,v578:mutbuf,v579:u64,v580:u64)
++  v581:usize = int.cast(v580) {"mode":"wrap"}
++  v582:u8 = buffer.load(v577,v581)
++  _ = buffer.store(v578,v581,v582)
++  v583:u64 = const() {"value":1}
++  v584:u64 = int.add.wrap(v580,v583)
++  jump b66(v577,v578,v579,v584)
++block b68(v585:u64)
++  v586:u32 = int.cast(v585) {"mode":"wrap"}
++  ret(v586)
+ end
+ fn f1(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
