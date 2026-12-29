@@ -244,7 +244,32 @@ def bulk():
           and not proof['counterexample']['executed'], 'overlap semantics and modeled control')
 
 
+def named():
+    path=ROOT/'experiments/hia_a64_named'
+    prior=path.parent/'hia_a64_bulk_assembler'
+    obs,inventory,usb,qemu=[read(path/(k+'.json')) for k in ('observation','inventory','replay-usb','replay-qemu')]
+    version=inventory['assembler_sha256']
+    check(all(obs['tools']['stage'+str(i)]==version for i in range(4)) and
+          obs['prior_assembler']==read(prior/'recheck.json')['assembler_sha256'] and
+          inventory['previous_sha256']==digest(prior/'recheck.json') and
+          obs['source']['sha256']==digest(path/'named.hepta') and
+          all(digest(path/k)==v for k,v in obs['sources'].items()) and
+          not obs['native_core_verifier'] and not obs['default_abi_changed'] and
+          obs['negative_controls']==13 and len(obs['calls'])==42 and
+          inventory['counts']==dict(direct=426,unsupported=30) and
+          inventory['explicit_selfhost_exec']==85 and len(set(inventory['newly_direct']))==33 and
+          inventory['host_rewritten_inputs']==0 and not inventory['corpus_products_executed'] and
+          not inventory['device_execution'], 'ARM64 named originals')
+    check(digest(path/'replay-usb.json')=='f07901b8024961fb057ac2bc04322eef6adf929b142df063d1fef1c56e7ab316' and
+          usb['device_execution'] and not qemu['device_execution'] and
+          usb['generations_sha256']==[version]*3 and usb['calls']==qemu['calls'] and len(usb['calls'])==24 and
+          usb['driver_sha256']==digest(path/'usb_named.py') and len(usb['sessions'])==7 and
+          all(s['cleanup_confirmed'] and s['usb'] and s['api']==36 for s in usb['sessions']) and
+          not usb['app_installed'], 'physical named Android trial')
+
+
 if __name__=='__main__':
+    named()
     bulk()
     blocks()
     link()
