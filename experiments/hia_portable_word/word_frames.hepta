@@ -1,0 +1,189 @@
+hia-asm.v2 hepta.hia.program.v9 word_frame
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Linux AArch64 word protocol framing. See HIA_FRAMES.md.
+# frame - Decode a lowercase hex request or encode a borrowed ABI response.
+fn word_frame(v0:readbuf,v1:mutbuf,v2:u64,v3:u64) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = const 0
+  v5:bool = compare.eq(v2,v4)
+  v6:bool = compare.eq(v3,v4)
+  v7:bool = bool.and(v5,v6)
+  branch v7 b2(v0,v1) b1(v0,v1,v2,v3)
+block b1(v8:readbuf,v9:mutbuf,v10:u64,v11:u64)
+  v12:u64 = const 1
+  v13:bool = compare.eq(v10,v12)
+  branch v13 b6(v8,v9,v11) b12()
+block b2(v14:readbuf,v15:mutbuf)
+  v16:usize = buffer.len(v14)
+  v17:u64 = int.cast(v16) {"mode":"wrap"}
+  v18:u64 = const 1
+  v19:u64 = bit.and(v17,v18)
+  v20:u64 = const 0
+  v21:bool = compare.eq(v19,v20)
+  v22:u64 = const 131072
+  v23:bool = compare.le(v17,v22)
+  v24:u64 = int.shr.checked(v17,v18)
+  v25:usize = buffer.len(v15)
+  v26:u64 = int.cast(v25) {"mode":"wrap"}
+  v27:bool = compare.le(v24,v26)
+  v28:bool = bool.and(v21,v23)
+  v29:bool = bool.and(v28,v27)
+  branch v29 b3(v14,v15,v20,v17) b12()
+block b3(v30:readbuf,v31:mutbuf,v32:u64,v33:u64)
+  v34:bool = compare.eq(v32,v33)
+  v35:u64 = const 1
+  v36:u64 = int.shr.checked(v32,v35)
+  branch v34 b11(v36) b4(v30,v31,v32,v33)
+block b4(v37:readbuf,v38:mutbuf,v39:u64,v40:u64)
+  v41:usize = int.cast(v39) {"mode":"wrap"}
+  v42:u8 = buffer.load(v37,v41)
+  v43:u64 = int.cast(v42) {"mode":"wrap"}
+  v44:u64 = call f1(v43)
+  v45:u64 = const 1
+  v46:u64 = int.add.wrap(v39,v45)
+  v47:usize = int.cast(v46) {"mode":"wrap"}
+  v48:u8 = buffer.load(v37,v47)
+  v49:u64 = int.cast(v48) {"mode":"wrap"}
+  v50:u64 = call f1(v49)
+  v51:u64 = const 16
+  v52:bool = compare.lt(v44,v51)
+  v53:bool = compare.lt(v50,v51)
+  v54:bool = bool.and(v52,v53)
+  v55:u64 = const 4
+  v56:u64 = int.shl.checked(v44,v55)
+  v57:u64 = bit.or(v56,v50)
+  branch v54 b5(v37,v38,v39,v40,v57) b12()
+block b5(v58:readbuf,v59:mutbuf,v60:u64,v61:u64,v62:u64)
+  v63:u64 = const 1
+  v64:u64 = int.shr.checked(v60,v63)
+  v65:usize = int.cast(v64) {"mode":"wrap"}
+  v66:u8 = int.cast(v62) {"mode":"wrap"}
+  _ = buffer.store(v59,v65,v66)
+  v67:u64 = const 2
+  v68:u64 = int.add.wrap(v60,v67)
+  jump b3(v58,v59,v68,v61)
+block b6(v69:readbuf,v70:mutbuf,v71:u64)
+# A valid byte count includes a body. A recognized refusal includes only the status.
+  v72:u64 = const 1
+  v73:bool = compare.ge(v71,v72)
+  v74:u64 = const 8192
+  v75:bool = compare.le(v71,v74)
+  v76:bool = bool.and(v73,v75)
+  v77:usize = buffer.len(v69)
+  v78:u64 = int.cast(v77) {"mode":"wrap"}
+  v79:bool = compare.le(v71,v78)
+  v80:bool = bool.and(v76,v79)
+  v81:u64 = const 4294967295
+  v82:bool = compare.eq(v71,v81)
+  v83:u64 = const 4294967296
+  v84:bool = compare.eq(v71,v83)
+  v85:bool = bool.or(v82,v84)
+  v86:u64 = const 0
+  v87:u64 = select(v80,v71,v86)
+  v88:bool = bool.or(v80,v85)
+  v89:u64 = const 2
+  v90:u64 = int.mul.wrap(v89,v87)
+  v91:u64 = const 17
+  v92:u64 = int.add.wrap(v91,v90)
+  v93:usize = buffer.len(v70)
+  v94:u64 = int.cast(v93) {"mode":"wrap"}
+  v95:bool = compare.le(v92,v94)
+  v96:bool = bool.and(v88,v95)
+  branch v96 b7(v69,v70,v87,v71,v86) b12()
+block b7(v97:readbuf,v98:mutbuf,v99:u64,v100:u64,v101:u64)
+  v102:u64 = const 4
+  v103:u64 = int.mul.wrap(v102,v101)
+  v104:u64 = const 60
+  v105:u64 = int.sub.wrap(v104,v103)
+  v106:u64 = int.shr.checked(v100,v105)
+  v107:u64 = const 15
+  v108:u64 = bit.and(v106,v107)
+  v109:u64 = call f2(v108)
+  v110:usize = int.cast(v101) {"mode":"wrap"}
+  v111:u8 = int.cast(v109) {"mode":"wrap"}
+  _ = buffer.store(v98,v110,v111)
+  v112:bool = compare.lt(v101,v107)
+  v113:u64 = const 1
+  v114:u64 = int.add.wrap(v101,v113)
+  v115:u64 = const 0
+  branch v112 b7(v97,v98,v99,v100,v114) b8(v97,v98,v99,v115)
+block b8(v116:readbuf,v117:mutbuf,v118:u64,v119:u64)
+  v120:bool = compare.lt(v119,v118)
+  v121:u64 = const 2
+  v122:u64 = int.mul.wrap(v121,v118)
+  v123:u64 = const 16
+  v124:u64 = int.add.wrap(v123,v122)
+  branch v120 b9(v116,v117,v118,v119) b10(v117,v124)
+block b9(v125:readbuf,v126:mutbuf,v127:u64,v128:u64)
+  v129:usize = int.cast(v128) {"mode":"wrap"}
+  v130:u8 = buffer.load(v125,v129)
+  v131:u64 = int.cast(v130) {"mode":"wrap"}
+  v132:u64 = const 2
+  v133:u64 = int.mul.wrap(v132,v128)
+  v134:u64 = const 16
+  v135:u64 = int.add.wrap(v134,v133)
+  v136:u64 = const 4
+  v137:u64 = int.shr.checked(v131,v136)
+  v138:u64 = call f2(v137)
+  v139:usize = int.cast(v135) {"mode":"wrap"}
+  v140:u8 = int.cast(v138) {"mode":"wrap"}
+  _ = buffer.store(v126,v139,v140)
+  v141:u64 = const 1
+  v142:u64 = int.add.wrap(v135,v141)
+  v143:u64 = const 15
+  v144:u64 = bit.and(v131,v143)
+  v145:u64 = call f2(v144)
+  v146:usize = int.cast(v142) {"mode":"wrap"}
+  v147:u8 = int.cast(v145) {"mode":"wrap"}
+  _ = buffer.store(v126,v146,v147)
+  v148:u64 = int.add.wrap(v128,v141)
+  jump b8(v125,v126,v127,v148)
+block b10(v149:mutbuf,v150:u64)
+  v151:usize = int.cast(v150) {"mode":"wrap"}
+  v152:u64 = const 10
+  v153:u8 = int.cast(v152) {"mode":"wrap"}
+  _ = buffer.store(v149,v151,v153)
+  v154:u64 = const 1
+  v155:u64 = int.add.wrap(v150,v154)
+  jump b11(v155)
+block b11(v156:u64)
+  v157:u32 = int.cast(v156) {"mode":"wrap"}
+  ret(v157)
+block b12()
+  v158:u64 = const 4294967295
+  v159:u32 = int.cast(v158) {"mode":"wrap"}
+  ret(v159)
+end
+# value - Reject noncanonical digits by returning a value outside 0 through 15.
+fn f1(v0:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v1:u64 = const 48
+  v2:bool = compare.ge(v0,v1)
+  v3:u64 = const 57
+  v4:bool = compare.le(v0,v3)
+  v5:bool = bool.and(v2,v4)
+  v6:u64 = int.sub.wrap(v0,v1)
+  v7:u64 = const 97
+  v8:bool = compare.ge(v0,v7)
+  v9:u64 = const 102
+  v10:bool = compare.le(v0,v9)
+  v11:bool = bool.and(v8,v10)
+  v12:u64 = const 87
+  v13:u64 = int.sub.wrap(v0,v12)
+  v14:u64 = const 16
+  v15:u64 = select(v11,v13,v14)
+  v16:u64 = select(v5,v6,v15)
+  ret(v16)
+end
+# digit - Encode a single low nibble as lowercase ASCII.
+fn f2(v0:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v1:u64 = const 10
+  v2:bool = compare.lt(v0,v1)
+  v3:u64 = const 48
+  v4:u64 = const 87
+  v5:u64 = select(v2,v3,v4)
+  v6:u64 = int.add.wrap(v0,v5)
+  ret(v6)
+end
