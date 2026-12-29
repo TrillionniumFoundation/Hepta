@@ -1,0 +1,132 @@
+{
+  "actual_kernel_verified": false,
+  "external_io_progress_assumed": true,
+  "function_check": "restricted-toggle-function-verified",
+  "function_checker_sha256": "6b0e2ad47c3c8d3233286d57155bc1439b527c773910e9ef072aca1fcfc299ef",
+  "image_sha256": "36fd3085f05287ce724f645ac62d9ddc387a087b29d7600776485620e78375cb",
+  "model_sha256": "cf63e75902126c9e56722d5bf83792c5f45beea4011fa5d83db9d6bfd55af5a5",
+  "paths": 17,
+  "reached_words": 106,
+  "retry_budget_per_phase": 8,
+  "rollback_partial_writes": false,
+  "schema": "hia.experimental.arm64-toggle-io.v1",
+  "stages": {
+    "argc": {
+      "all_preconditions": "sat",
+      "paths": [
+        {
+          "outcome": "read",
+          "query_sha256": "5c7496e181a4fbff941128fa86e251adeee4d6ef870297d9d1acb79aa7bb203e",
+          "words": 7
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "0be1d9f0ece70767a3ddd7e69e1f91da6c37c91e743288d4358b390497777e70",
+          "words": 7
+        }
+      ],
+      "uncovered": "unsat",
+      "violations": "unsat"
+    },
+    "read": {
+      "all_preconditions": "sat",
+      "paths": [
+        {
+          "outcome": "read",
+          "query_sha256": "7141b4aa62e1f2562055ba748b0a9234a8bcb40a532248122de40cf59cc28d3d",
+          "words": 20
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "65b428290fdf8e5d4d0193f00ce23bc7b25f5023a8df917b12e26e1d052a35df",
+          "words": 22
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "08f3e635c7ed450626138640fb91849a6aad00d7aad83100c57d0c5ba7935075",
+          "words": 20
+        },
+        {
+          "outcome": "read",
+          "query_sha256": "0f5a44a4f01d14c74781c07c87e94d455a8763148b3e5832c691d23d7e3c064d",
+          "words": 15
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "d849188fff0fc56ee96187b06fa67e81930348507ca2fcf3d3586c21c2e33b9b",
+          "words": 18
+        },
+        {
+          "outcome": "call",
+          "query_sha256": "3eae07d1135036977abb8905b9e51c1ad1df7c61ea6ef800e90c24b0772a1743",
+          "words": 24
+        }
+      ],
+      "uncovered": "unsat",
+      "violations": "unsat"
+    },
+    "return": {
+      "all_preconditions": "sat",
+      "paths": [
+        {
+          "outcome": "write",
+          "query_sha256": "486cfc25dca5ce89949fe3db093ad84e7ffdd5a5fbc4e739d2d45c096813a710",
+          "words": 10
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "c247f566d0caf1986bb9dacae5ce01d2daeaa399f596043205b1a9db5008939c",
+          "words": 10
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "9cd1eb6fb4378b270fe639447e8a63962b522a794fff14ff8aa0b732f8ff796c",
+          "words": 6
+        }
+      ],
+      "uncovered": "unsat",
+      "violations": "unsat"
+    },
+    "write": {
+      "all_preconditions": "sat",
+      "paths": [
+        {
+          "outcome": "write",
+          "query_sha256": "89edaa80f304514655057fe5282dae83cebd6647749e8ee21af0547e429184b4",
+          "words": 17
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "1d2bedf8f5d5497b32d62f0a9de9f1b94a1afbcd9aba6ce6d0fcb68357dd0681",
+          "words": 19
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "faf9612b4a743c86894a738bc215dd4b9201eed0677aeb94518ac9bbabf07295",
+          "words": 17
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "20e4b5ebdb99916a87cdd60dc024e9f6e84edb83c4bffb8600eb72c86f284921",
+          "words": 17
+        },
+        {
+          "outcome": "write",
+          "query_sha256": "8a24bdf68196aa584eb739da9550cc547741c6f0ddcb61c6f73ac7f4d7001ef0",
+          "words": 15
+        },
+        {
+          "outcome": "exit",
+          "query_sha256": "42a5543402a070d874048025747d71c734d030c7bc97af948b0361d4f0131cc0",
+          "words": 14
+        }
+      ],
+      "uncovered": "unsat",
+      "violations": "unsat"
+    }
+  },
+  "status": "restricted-syscall-control-verified",
+  "syscall_implementation_proved": false,
+  "unreachable_brk_after_exit": 5,
+  "z3": "4.15.4"
+}

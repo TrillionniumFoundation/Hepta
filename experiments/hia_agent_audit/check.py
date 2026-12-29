@@ -332,6 +332,22 @@ def main():
             all(latest[k]==final_cold[k] for k in ('status','outer_checks','inner_checks','base','modified',
                                                     'seed_sha256','limit_seconds','source_inputs')),
             'multi-input checker cold replay')
+    leaf_cold=read('cold-269f06c.json')
+    pair=read('attempts-269f06c.json')
+    a,b=pair['attempt'],pair['retry']
+    require(leaf_cold['head']=='269f06c1a0bd8696c2e185d2f86da27bd615cfd4' and
+            leaf_cold['tree']=='c708a13e1f15c3b861d71cd12cfa8aa77619f232' and
+            pair['inputs']==leaf_cold['source_inputs'] and a['limit']==b['limit']==180 and
+            a['owner']=='QUALIFICATION_TIMEOUT' and a['returncode']==-9 and a['timed_out'] and
+            a['status']=='FAIL' and a['passed_checks']==6 and a['completed']==32 and
+            b['sha256']==leaf_cold['private_report_sha256'] and b['status']==leaf_cold['status'] and
+            b['elapsed_ns']==leaf_cold['wall_elapsed_ns']<=180000000000<a['elapsed_ns'] and
+            b['completed']==len(b['phase_wall_ns'])==38 and b['passed_checks']==11 and
+            a['phase_wall_ns'].keys()==b['phase_wall_ns'].keys() and
+            sum(v is None for v in a['phase_wall_ns'].values())==6 and not b['timed_out'] and
+            all(leaf_cold[k]==latest[k] for k in ('status','outer_checks','inner_checks','base','modified',
+                                                   'seed_sha256','limit_seconds','source_inputs')),
+            'cold attempt and retry within the original contract')
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -780,6 +796,21 @@ def main():
             built['B3.flat']==p['B3']['sha256'] and not larger['mcp_outputs_executed'] and
             not larger['candidate_cold_qualified'] and not larger['release_default_changed'],
             'single wide assembly route')
+    adapted=capacity/'residual'
+    cases=read(adapted/'audit.json')
+    runs=read(adapted/'execution.json')
+    require(cases['head']==latest['head'] and cases['compact_sha256']==fused and
+            cases['compiler_sha256']==built['second'] and len(cases['rows'])==52 and
+            len(cases['preserved_refusals'])==61 and cases['plans_sha256']==digest(adapted/'plans.json')
+            and all(digest(adapted/k)==v for k,v in cases['drivers'].items()) and
+            runs['driver_sha256']==digest(adapted/'exercise.py') and runs['audit_sha256']==digest(adapted/'audit.json')
+            and cases['counts']==dict(assembly_accepted=1,assembly_refused=25,json_refused=26,
+                explicit_HBR1=3,historical_sources=19,new_objects=29,new_sources=29,ordinary_flat=1,
+                replayed_objects=24) and len(runs['trials'])==53 and
+            runs['counts']==dict(historical_calls=34157,new_calls=1754,new_scalar_entries=51,
+                new_traps=87,read_calls=15,scalar_calls=692,shared_calls=894,slot_calls=2,update_calls=151)
+            and not runs['mcp_products_executed'] and not runs['release_default_changed'] and
+            not cases['products_executed'] and not cases['release_default_changed'], 'residual plans')
     interactive=read(agent_dir/'fold-observation.json')
     require(interactive['independent_processes']==4 and not interactive['outputs_executed'] and
             interactive['evidence_sha256']==digest(folds/'proof.json') and
@@ -857,6 +888,48 @@ def main():
             and not apple['signature_created'] and not apple['device_execution'] and
             not apple['simulator_execution'] and not apple['new_installation_confirmed'],
             'archive reproduction and Apple observation scope')
+    for mode,tool,ok in [('stable',usb['seed_sha256'],22),('mixed',real['candidate_sha256'],23)]:
+        viewed=read(a64/('numbered-'+mode+'.json'))
+        rows=viewed['rows']
+        require(viewed['assembler_sha256']==tool and viewed['driver_sha256']==digest(a64/'numbered.py')
+                and viewed['original_corpus_sha256']==digest(a64/'corpus.json')
+                and len(rows)==viewed['original_profile_excluded']==86
+                and {r['path'] for r in rows}=={r['path'] for r in inventory_arm['rows']
+                                               if r['status']=='outside_profile'}
+                and sum(r['status']=='numbered_identical' for r in rows)==ok
+                and sum(r['status']=='unsupported' for r in rows)==63
+                and viewed['counts']['numbered_identical']==ok and not viewed['products_executed']
+                and not viewed['direct_source_acceptance'], 'reversible ARM64 view '+mode)
+    body=read(a64/'toggle-proof.json')
+    io=read(a64/'toggle-io.json')
+    ce=body['counterexample']
+    require(body['image_sha256']==io['image_sha256']==usb['calls'][3]['output_sha256'] and
+            body['source_sha256']==digest(a64/'toggle.hepta') and body['assembler_sha256']==usb['seed_sha256'] and
+            body['device_receipt_sha256']==digest(a64/'usb.json') and
+            body['verifier_sha256']==io['function_checker_sha256']==digest(a64/'toggle_proof.py') and
+            body['replay_sha256']==digest(a64/'replay_toggle.py') and len(body['checks'])==6 and
+            all(r['assumptions']=='sat' and r['violation']=='unsat' for r in body['checks']) and
+            body['length_interval']==[0,1048576] and body['stack_bytes']==32784 and
+            body['decoded_reachable_body_words']==199 and len(body['negative_controls'])==10 and
+            body['different_byte_offsets']==[8696] and ce['input_hex']=='00' and ce['observed']==33 and
+            ce['expected']==32 and body['counterexample_reproduced'] and not body['full_program_proved']
+            and not body['arbitrary_source_proved'], 'ARM64 toggle body and negative witness')
+    require(io['model_sha256']==digest(a64/'toggle_io.py') and io['function_check']==body['status'] and
+            io['reached_words']==106 and io['paths']==17 and io['retry_budget_per_phase']==8 and
+            {k:len(v['paths']) for k,v in io['stages'].items()}==dict(argc=2,read=6,write=6,**{'return':3})
+            and all(v['all_preconditions']=='sat' and v['uncovered']==v['violations']=='unsat'
+                    for v in io['stages'].values()) and io['external_io_progress_assumed']
+            and not io['actual_kernel_verified'] and not io['rollback_partial_writes'],
+            'ARM64 toggle startup and syscall control')
+    kit=here/'kit'
+    entries=(kit/'SHA256SUMS').read_text().splitlines()
+    require(len(entries)==12 and {line[66:]:line[:64] for line in entries}=={
+            'README.md':digest(kit/'README.md'), 'replay.sh':digest(kit/'replay.sh'),
+            'assembler.hepta':digest(a64/'assembler.hepta'), 'toggle.hepta':body['source_sha256'],
+            'mixed.hepta':mixed['candidate_source']['sha256'], 'emit.hepta':digest(folds/'emit.hepta'),
+            'fused.hepta':larger['inputs']['fused.hepta'], 'wide.hepta':built['wide.hepta'],
+            'hia-as-arm64':usb['seed_sha256'], 'hia-mixed-arm64':real['candidate_sha256'],
+            'hia-as-x86_64':fused, 'hia-wide-x86_64':built['third']}, 'selfhost development kit')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

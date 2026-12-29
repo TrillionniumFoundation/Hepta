@@ -4,6 +4,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[双架构自举包](kit/README.md)包含两个 Linux x86-64 汇编器和两个 Linux ABI ARM64 汇编器及自举源码。归档 HIA-Selfhost-x86_64-arm64.tar.gz 共 789,381 字节，SHA-256 为 `dd583c708aac3f239ce20e01bf24a5d72dea304402a5dba828f4df97e346aa5b`。仓库只存[内容摘要](kit/SHA256SUMS)、[复验脚本](kit/replay.sh)与来源，二进制使用独立开发包分发。全新解包后，四个种子各连续三代相同并执行字节变换。手机产物另有[函数与系统调用控制流检查](../hia_a64_assembler/MOBILE.md)。
+
+[52 份原始拒绝的归因与复验](../../examples/hia_selfhost_capacity/residual/README.md)中，宽版直接新增 1 份，3 份使用已有 HBR1，48 份采用显式的入口、版本、块参数或借用方案。独立重跑 53 个对象的 35,911 次执行，完整记录一致。包括 87 次按约定触发的边界陷阱。另有 14 份超出渲染配置的 Core JSON 未纳入这 52 份。
+
+[269f06c 两次冷启动](attempts-269f06c.json)使用同一份含 2,198 项的清单。首次完成 32/38 个阶段时超时，进程回收后总计 180.411 秒。未变更 180 秒预算，[再次运行](cold-269f06c.json)耗时 173.132 秒，11 项外部与 5,157 项内部检查均通过。两次运行无法说明满足稳定时限。单次通过对应原有 Core，不授予合并版、宽版或 ARM64 候选发布资格。
+
 **现在可以直接使用的入口**　[单文件原生汇编器与双进程命令](../../examples/hia_assembler/README.md) 可以把 HIA v1 或 v2 源码直接组装成 Linux x86-64 镜像或 ELF。[离线目标选择](../hia_device_selector/README.md) 帮助 Agent 区分可交叉构建、拥有历史真机证据和仅可模拟的目标。两者均为独立开发入口，默认服务没有切换。
 
 [独立 stdio MCP](../../examples/hia_assembler/agent_bridge/README.md) 可让 Agent 取得写法示例、验证完整修改、取回受检 ELF 对象。两次独立进程各处理 18 个请求，含语法及指令定位、语义反例、结构未决、预算不足和过期输入。它只处理本地开发请求，不改变现有 hepta-runtime 目录和发布状态。

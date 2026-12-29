@@ -1,0 +1,95 @@
+{
+  "arbitrary_8bit_input": true,
+  "arbitrary_source_proved": false,
+  "assembler_sha256": "8356f88cd3de729e090564c24e406d8831cd4f73a46eeb3451258f606a8a1376",
+  "body_sha256": "1c096687973595f4570ffa866b37b7a331b2a58a23b4b57581945338999dd560",
+  "both_masks_all_256_values": true,
+  "checks": [
+    {
+      "assumptions": "sat",
+      "name": "call-site",
+      "query_sha256": "6e5a89ce02623001e9064d22da6db6a0602b5494d6223c1c849d9fdba65f5e92",
+      "violation": "unsat",
+      "words_visited": 0
+    },
+    {
+      "assumptions": "sat",
+      "name": "base",
+      "query_sha256": "6a39b5d524d9387ef5515c3bcbe82805244f9e3d750f59a88cbc43dead89ac29",
+      "violation": "unsat",
+      "words_visited": 61
+    },
+    {
+      "assumptions": "sat",
+      "name": "step-addresses-guards-rank",
+      "query_sha256": "bd89a0595f32f29ba70bc8de8ca479ae6fa8e95031ef12a838f6af556c44ae3e",
+      "violation": "unsat",
+      "words_visited": 111
+    },
+    {
+      "assumptions": "sat",
+      "name": "prefix-and-unchanged-other-data",
+      "query_sha256": "b80365ebdade7898e570f6fde4b665c111c51ce6dae9369f415857f59d13c728",
+      "violation": "unsat",
+      "words_visited": 0
+    },
+    {
+      "assumptions": "sat",
+      "name": "exit",
+      "query_sha256": "6009548a2a6ad20c757893c9a53e3785ea3b5af71abb7366bfec89d5b32aab41",
+      "violation": "unsat",
+      "words_visited": 26
+    },
+    {
+      "assumptions": "sat",
+      "name": "function-only-capacity-plus-one",
+      "query_sha256": "d4b5d44500c9c02c59d4d5b2fc51af951eb0341726c71413fc6ea92cabd94af7",
+      "violation": "unsat",
+      "words_visited": 38
+    }
+  ],
+  "control_source_sha256": "299b4698ea5f031c1835973ce1684e875167bea139a8a47f7c9d7079446e6b25",
+  "counterexample": {
+    "changed_word_offset": 8696,
+    "expected": 32,
+    "image_sha256": "4556d43dd286c46f158f06d23ac4e1a4333c3ae8e20a822be4a36bc06a372c7e",
+    "input_hex": "00",
+    "observed": 33,
+    "status": "counterexample"
+  },
+  "counterexample_reproduced": true,
+  "decoded_reachable_body_words": 199,
+  "device_receipt_sha256": "e54e3362a2fef868ed3be4bb074cba4caed25e419fb2dea40b47d26cdbfdb655",
+  "different_byte_offsets": [
+    8696
+  ],
+  "execution": "qemu-aarch64 on Linux",
+  "full_program_proved": false,
+  "image_sha256": "36fd3085f05287ce724f645ac62d9ddc387a087b29d7600776485620e78375cb",
+  "length_interval": [
+    0,
+    1048576
+  ],
+  "negative_controls": [
+    "wrong-source",
+    "wrong-observation",
+    "short-image",
+    "wrong-ISA",
+    "executable-stack",
+    "different-caller",
+    "different-loop-edge",
+    "different-guard",
+    "changed-padding",
+    "mutant-not-accepted-as-original"
+  ],
+  "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+  "replay_sha256": "72cacd13a8aed25561d89adf23a1aaee46995bd1948a029421f1f3540915a143",
+  "schema": "hia.experimental.a64-toggle-final-elf.v1",
+  "source_sha256": "a66f142b730da5782579d886aa26b3fdce46d5c77beff4bf18c0b117fd080198",
+  "stack_bytes": 32784,
+  "status": "restricted-toggle-function-verified",
+  "syscall_loop_proved": false,
+  "unreachable_guard_words": 6,
+  "verifier_sha256": "6b0e2ad47c3c8d3233286d57155bc1439b527c773910e9ef072aca1fcfc299ef",
+  "z3": "4.15.4"
+}

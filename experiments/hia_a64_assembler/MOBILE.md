@@ -70,3 +70,26 @@ signing identity. During the metadata query an Apple tool automatically
 attempted package setup, which failed for lack of authorization. No
 authorization or retry was attempted. Existing SDK link evidence remains
 the Apple boundary.
+
+## 同一份手机产物的两层检验
+
+[toggle 函数](toggle-proof.json)只处理 USB 记录所绑定的 ARM64 ELF、源码和入口约定。Z3 4.15.4 验证调用点、循环归纳和返回条件等六项，前提均可满足，违例均不可满足。覆盖 0 到 1 MiB 及任意输入字节，函数使用 32,784 字节栈。十个反对照包括真实源码把异或 32 换成 33。重新汇编后文件只有偏移 8696 的一个字节变化，求解器给出单字节 00，QEMU 实测从 20 变为 21，数值均为十六进制。
+
+[启动和 I/O](toggle-io.json)再检查同一 ELF 入口的 106 条可达指令。参数、读、函数返回、写分别有 2、6、3、6 条路径。模型检查了短读写、每阶段最多八次受中断后的重试、超量输入和退出状态。每阶段都检查前提可满足、违例不可满足、没有遗漏的路径。依赖 Linux ARM64 系统调用契约、初始映射、指定的缓冲区及外部调用最终返回。内核实现、外部进度、信号语义和部分写入的回滚没有获得证明，不能据此外推任意 HIA 程序。
+
+在仓库根目录指定可信任的 Python 环境 PY、已核对的手机产物 ELF、原 ARM64 汇编器 AS 和 QEMU 的绝对路径。也可以用经核对的原汇编器重新生成同一份 ELF，校验器要求产物与 USB 记录完全相同。运行目录 OUT 应是工作树外新建的私有目录。
+
+```sh
+set -eu
+A=experiments/hia_a64_assembler
+"$PY" -IB "$A/replay_toggle.py" "$ELF" "$A/toggle.hepta" "$A/usb.json" "$AS" "$QEMU" >"$OUT/proof.json"
+"$PY" -IB "$A/toggle_io.py" "$ELF" "$A/toggle.hepta" "$A/usb.json" >"$OUT/io.json"
+cmp "$OUT/proof.json" "$A/toggle-proof.json"
+cmp "$OUT/io.json" "$A/toggle-io.json"
+```
+
+第一份记录包含模拟器摘要。不同模拟器或求解器版本需要重核差异。
+
+## 显式编号与直接支持的区别
+
+原先排除的 86 份汇编中，按 [numbered.py](numbered.py) 先在宿主上完成 Core 检查、局部标识符可逆编号、逆变换及完整 Core 比较。[初版](numbered-stable.json)在 22 份生成相同 ELF，另 1 份因大写模块名拒绝。[大小写候选](numbered-mixed.json)在 23 份生成相同 ELF。含 3 份显式执行入口。其余 63 份仍超出范围。此处只运行了 QEMU 中的汇编器，没有运行这 23 份产物。原文直接可用的统计保持独立。
