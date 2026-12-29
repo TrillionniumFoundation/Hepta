@@ -1,0 +1,260 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Only canonical, admitted v1 is in scope. The checked host re-admits every result.
+fn shorten(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  n:usize = buffer.len(s)
+  cap:usize = buffer.len(o)
+  min:usize = const 12
+  room:bool = compare.le(n,cap)
+  long:bool = compare.le(min,n)
+  fits:bool = bool.and(room,long)
+  branch fits header(s,o,n) bad()
+block header(input:readbuf,output:mutbuf,bytes:usize)
+  zero:usize = const 0
+  one:usize = const 1
+  eight:usize = const 8
+  nine:usize = const 9
+  ten:usize = const 10
+  final:usize = int.sub.wrap(bytes,one)
+  a:u64 = buffer.load.u64.le(input,zero)
+  b:u8 = buffer.load(input,eight)
+  c:u8 = buffer.load(input,nine)
+  d:u8 = buffer.load(input,ten)
+  e:u8 = buffer.load(input,final)
+  magic:u64 = const 3345456959416527208
+  v:u8 = const 118
+  digit:u8 = const 49
+  space:u8 = const 32
+  lf:u8 = const 10
+  ga:bool = compare.eq(a,magic)
+  gb:bool = compare.eq(b,v)
+  gc:bool = compare.eq(c,digit)
+  gd:bool = compare.eq(d,space)
+  ge:bool = compare.eq(e,lf)
+  gab:bool = bool.and(ga,gb)
+  gcd:bool = bool.and(gc,gd)
+  prefix:bool = bool.and(gab,gcd)
+  ok:bool = bool.and(prefix,ge)
+  branch ok line(input,output,zero,zero,bytes,zero,zero,zero,zero) bad()
+block line(src:readbuf,dst:mutbuf,p:usize,q:usize,end:usize,pa:usize,pb:usize,ea:usize,eb:usize)
+  newline:u8 = const 10
+  stop:usize = call seek(src,p,end,newline)
+  first:u8 = buffer.load(src,p)
+  f:u8 = const 102
+  function:bool = compare.eq(first,f)
+  branch function save(src,dst,p,stop,q,end) choose(src,dst,p,stop,q,end,pa,pb,ea,eb,first)
+block save(data:readbuf,target:mutbuf,start:usize,last:usize,offset:usize,total:usize)
+  open:u8 = const 40
+  close:u8 = const 41
+  step:usize = const 1
+  head:usize = call seek(data,start,last,open)
+  params:usize = int.add.wrap(head,step)
+  finish:usize = call seek(data,params,last,close)
+  result:usize = call seek(data,finish,last,open)
+  past:usize = int.add.wrap(result,step)
+  effects_at:usize = call seek(data,past,last,open)
+  after:usize = int.add.wrap(effects_at,step)
+  mark:usize = call seek(data,after,last,open)
+  entry_at:usize = int.add.wrap(mark,step)
+  limit:usize = call seek(data,entry_at,last,close)
+  present:bool = compare.lt(limit,last)
+  copied:usize = call copy(data,target,start,last,offset)
+  branch present advance(data,target,last,copied,total,params,finish,entry_at,limit) bad()
+block choose(x:readbuf,y:mutbuf,lo:usize,hi:usize,pos:usize,size:usize,ap:usize,bp:usize,ae:usize,be:usize,tag:u8)
+  block_tag:u8 = const 98
+  is_block:bool = compare.eq(tag,block_tag)
+  branch is_block label(x,y,lo,hi,pos,size,ap,bp,ae,be) row(x,y,lo,hi,pos,size,ap,bp,ae,be)
+block label(a0:readbuf,a1:mutbuf,a2:usize,a3:usize,a4:usize,a5:usize,a6:usize,a7:usize,a8:usize,a9:usize)
+  q1:usize = call entry_block(a0,a1,a2,a3,a4,a6,a7,a8,a9)
+  jump advance(a0,a1,a3,q1,a5,a6,a7,a8,a9)
+block row(r0:readbuf,r1:mutbuf,r2:usize,r3:usize,r4:usize,r5:usize,r6:usize,r7:usize,r8:usize,r9:usize)
+  q2:usize = call instruction(r0,r1,r2,r3,r4)
+  jump advance(r0,r1,r3,q2,r5,r6,r7,r8,r9)
+block advance(t:readbuf,u:mutbuf,i:usize,j:usize,length:usize,p0:usize,p1:usize,e0:usize,e1:usize)
+  nl:u8 = const 10
+  delta:usize = const 1
+  _ = buffer.store(u,j,nl)
+  next_in:usize = int.add.wrap(i,delta)
+  next_out:usize = int.add.wrap(j,delta)
+  more:bool = compare.lt(next_in,length)
+  branch more line(t,u,next_in,next_out,length,p0,p1,e0,e1) done(u,next_out)
+block done(out:mutbuf,count:usize)
+  at:usize = const 9
+  two:u8 = const 50
+  _ = buffer.store(out,at,two)
+  answer:u32 = int.cast(count) {"mode":"checked"}
+  ret(answer)
+block bad()
+  err:u32 = const 4294967295
+  ret(err)
+end
+fn seek(s:readbuf,p:usize,end:usize,key:u8) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  more:bool = compare.lt(p,end)
+  branch more loop(s,p,end,key) done(end)
+block loop(src:readbuf,i:usize,n:usize,k:u8)
+  ch:u8 = buffer.load(src,i)
+  equal:bool = compare.eq(ch,k)
+  one:usize = const 1
+  j:usize = int.add.wrap(i,one)
+  branch equal done(i) check(src,j,n,k)
+block check(t:readbuf,next:usize,stop:usize,c:u8)
+  again:bool = compare.lt(next,stop)
+  branch again loop(t,next,stop,c) done(stop)
+block done(pos:usize)
+  ret(pos)
+end
+fn copy(s:readbuf,o:mutbuf,a:usize,b:usize,q:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  span:usize = int.sub.wrap(b,a)
+  _ = buffer.copy_range(o,s,q,a,span)
+  next:usize = int.add.wrap(q,span)
+  ret(next)
+end
+fn same(s:readbuf,a:usize,b:usize,c:usize,d:usize) -> (bool) effects(read,write,trap) entry(start)
+block start(*)
+  x:usize = int.sub.wrap(b,a)
+  y:usize = int.sub.wrap(d,c)
+  nonempty:bool = compare.lt(a,b)
+  equal:bool = compare.eq(x,y)
+  ok:bool = bool.and(nonempty,equal)
+  branch ok loop(s,a,b,c) no()
+block loop(src:readbuf,i:usize,end:usize,j:usize)
+  left:u8 = buffer.load(src,i)
+  right:u8 = buffer.load(src,j)
+  match:bool = compare.eq(left,right)
+  one:usize = const 1
+  ii:usize = int.add.wrap(i,one)
+  jj:usize = int.add.wrap(j,one)
+  branch match next(src,ii,end,jj) no()
+block next(data:readbuf,lo:usize,hi:usize,other:usize)
+  more:bool = compare.lt(lo,hi)
+  branch more loop(data,lo,hi,other) yes()
+block yes()
+  good:bool = const true
+  ret(good)
+block no()
+  bad:bool = const false
+  ret(bad)
+end
+fn entry_block(s:readbuf,o:mutbuf,p:usize,end:usize,q:usize,pa:usize,pb:usize,ea:usize,eb:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  one:usize = const 1
+  six:usize = const 6
+  open:u8 = const 40
+  name:usize = int.add.wrap(p,six)
+  pos:usize = call seek(s,name,end,open)
+  first:usize = int.add.wrap(pos,one)
+  last:usize = int.sub.wrap(end,one)
+  selected:bool = call same(s,name,pos,ea,eb)
+  matches:bool = call same(s,first,last,pa,pb)
+  shorten:bool = bool.and(selected,matches)
+  branch shorten write(s,o,p,first,q) keep(s,o,p,end,q)
+block write(src:readbuf,dst:mutbuf,lo:usize,hi:usize,offset:usize)
+  star:u8 = const 42
+  close:u8 = const 41
+  plus:usize = const 1
+  at:usize = call copy(src,dst,lo,hi,offset)
+  stop:usize = int.add.wrap(at,plus)
+  _ = buffer.store(dst,at,star)
+  _ = buffer.store(dst,stop,close)
+  next:usize = int.add.wrap(stop,plus)
+  ret(next)
+block keep(raw:readbuf,target:mutbuf,a:usize,b:usize,c:usize)
+  out:usize = call copy(raw,target,a,b,c)
+  ret(out)
+end
+fn instruction(s:readbuf,o:mutbuf,p:usize,end:usize,q:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  eq:u8 = const 61
+  two:usize = const 2
+  least:usize = const 19
+  equal:usize = call seek(s,p,end,eq)
+  op:usize = int.add.wrap(equal,two)
+  stop:usize = int.add.wrap(op,least)
+  enough:bool = compare.le(stop,end)
+  branch enough classify(s,o,p,end,q,op) keep(s,o,p,end,q)
+block classify(src:readbuf,out:mutbuf,a:usize,b:usize,c:usize,k:usize)
+  tag:u64 = buffer.load.u64.le(src,k)
+  const_tag:u64 = const 2317427963876765539
+  constant:bool = compare.eq(tag,const_tag)
+  branch constant literal(src,out,a,b,c,k) dispatch(src,out,a,b,c,k,tag)
+block literal(t:readbuf,u:mutbuf,l:usize,r:usize,pos:usize,at:usize)
+  one:usize = const 1
+  five:usize = const 5
+  eight:usize = const 8
+  sixteen:usize = const 16
+  key:usize = int.add.wrap(at,eight)
+  sep:usize = int.add.wrap(at,sixteen)
+  last:usize = int.sub.wrap(r,one)
+  label:u64 = buffer.load.u64.le(t,key)
+  split:u8 = buffer.load(t,sep)
+  close:u8 = buffer.load(t,last)
+  expected:u64 = const 2478516278289375867
+  colon:u8 = const 58
+  brace:u8 = const 125
+  exact:bool = compare.eq(label,expected)
+  separated:bool = compare.eq(split,colon)
+  closed:bool = compare.eq(close,brace)
+  syntax:bool = bool.and(exact,separated)
+  complete:bool = bool.and(syntax,closed)
+  before:usize = int.add.wrap(at,five)
+  from:usize = int.add.wrap(sep,one)
+  branch complete number(t,u,l,before,pos,from,last) keep(t,u,l,r,pos)
+block number(raw:readbuf,target:mutbuf,lo:usize,hi:usize,index:usize,begin:usize,finish:usize)
+  blank:u8 = const 32
+  step:usize = const 1
+  write_at:usize = call copy(raw,target,lo,hi,index)
+  _ = buffer.store(target,write_at,blank)
+  cursor:usize = int.add.wrap(write_at,step)
+  done:usize = call copy(raw,target,begin,finish,cursor)
+  ret(done)
+block dispatch(d:readbuf,f:mutbuf,d0:usize,d1:usize,d2:usize,d3:usize,bits:u64)
+  mask:u64 = const 1099511627775
+  call_tag:u64 = const 173617733987
+  opcode:u64 = bit.and(bits,mask)
+  invocation:bool = compare.eq(opcode,call_tag)
+  branch invocation callee(d,f,d0,d1,d2,d3) keep(d,f,d0,d1,d2)
+block callee(data:readbuf,dst:mutbuf,start_in:usize,stop_in:usize,offset:usize,base:usize)
+  four:usize = const 4
+  delta:usize = const 1
+  min_length:usize = const 18
+  right:u8 = const 41
+  left:usize = int.add.wrap(base,four)
+  delim:usize = call seek(data,left,stop_in,right)
+  after:usize = int.add.wrap(delim,delta)
+  lower:usize = int.add.wrap(delim,min_length)
+  valid:bool = compare.le(lower,stop_in)
+  branch valid attributes(data,dst,start_in,stop_in,offset,left,delim,after) keep(data,dst,start_in,stop_in,offset)
+block attributes(x:readbuf,y:mutbuf,i:usize,j:usize,m:usize,arg:usize,z:usize,past:usize)
+  seven:usize = const 7
+  prefix:usize = const 15
+  suffix:usize = const 2
+  part:usize = int.add.wrap(z,seven)
+  name:usize = int.add.wrap(z,prefix)
+  name_end:usize = int.sub.wrap(j,suffix)
+  tag_a:u64 = buffer.load.u64.le(x,z)
+  tag_b:u64 = buffer.load.u64.le(x,part)
+  first_word:u64 = const 7164793138718646313
+  second_word:u64 = const 2466321603649696867
+  prefix_a:bool = compare.eq(tag_a,first_word)
+  prefix_b:bool = compare.eq(tag_b,second_word)
+  full:bool = bool.and(prefix_a,prefix_b)
+  quote:u8 = const 34
+  last_quote:usize = call seek(x,name,j,quote)
+  normal:bool = compare.eq(last_quote,name_end)
+  matches:bool = bool.and(normal,full)
+  branch matches shorten_call(x,y,i,m,arg,past,name,name_end) keep(x,y,i,j,m)
+block shorten_call(g:readbuf,h:mutbuf,g1:usize,g2:usize,g3:usize,g4:usize,g5:usize,g6:usize)
+  space:u8 = const 32
+  units:usize = const 1
+  space_at:usize = call copy(g,h,g1,g3,g2)
+  _ = buffer.store(h,space_at,space)
+  name_at:usize = int.add.wrap(space_at,units)
+  args_at:usize = call copy(g,h,g5,g6,name_at)
+  past_args:usize = call copy(g,h,g3,g4,args_at)
+  ret(past_args)
+block keep(text:readbuf,output:mutbuf,low:usize,high:usize,position:usize)
+  next:usize = call copy(text,output,low,high,position)
+  ret(next)
+end

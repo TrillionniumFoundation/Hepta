@@ -882,7 +882,83 @@ def controller_observations():
           t['python_compiler_or_packer_children']==0 and not t['worker_selected'],'native worker receipts')
 
 
+def compact_and_direct():
+    d=HERE.parent/'hia_compact'
+    r,f,v,e,s,m=[read(d/(k+'.json')) for k in ('source','format','validate','emit','share','authoring')]
+    check(r['head']==f['snapshot']==e['head']==s['head']=='26738226021740aa4d18b6da398e90468c5ecdbd'
+          and r['files']==7058 and r['kinds']==dict(assembly=491,json=56) and len(r['rows'])==547
+          and r['driver']==digest(d/'canonical.py') and r['reference']==digest(HERE/'authoring.py')
+          and r['totals']==f['totals']==dict(compact=55499044,normal=65642762,original=64954903)
+          and r['transforms']==f['transforms']==dict(call=246392,const=508976,entry=14292)
+          and f['reference']==e['reference']==digest(d/'source.json') and f['driver']==digest(d/'confirm_format.py')
+          and f['source']==digest(d/'compact.hepta') and f['pairs']==491 and f['self_rebuilt']==4
+          and f['invalid_each']==6 and not (f['physical_arm'] or f['complete_compiler_proof']),'native short syntax')
+    check(v['status']=='PASS' and v['checker']==digest(d/'validate.py') and v['derivation']==digest(d/'compat_source.py')
+          and all(digest(d/k)==h for k,h in v['edits'].items()) and len(v['calls'])==67 and
+          v['rejections']==sum(c['status']==2 for c in v['calls'])==42 and not v['product_default_changed'] and
+          v['sources']['arm']['stages']==[e['direct']]*4 and v['sources']['bounded']['stages']==[e['compiler']]
+          and v['sources']['selector']['stages']==[e['picker']] and e['driver']==digest(d/'compare_views.py')
+          and e['files']==e['identical_files']==491 and e['comparisons']==1980 and e['prior_copy_refusal']
+          and len(e['prior_short_refusals'])==7 and not (e['differences'] or e['generated_code_executed'])
+          and e['x86_types']['executable']==120,'native short view machine emitters')
+    check(s['status']=='PASS' and s['x86']==e['compiler'] and s['arm']==e['direct'] and
+          s['checker']==digest(d/'share.py') and s['proof']['model']==digest(d.parent/'hia_a64_owner_proof/prove.py')
+          and len(s['proof']['unsat'])==10 and s['proof']['control']['result']=='sat' and
+          s['final']==read(ROOT/'examples/hia_selfhost_capacity/continuation/evidence.json')['source']['source_sha256']
+          and Counter(z['status'] for z in s['logs'])=={0:5,2:2} and not (s['physical_run'] or s['full_equivalence']),
+          'alias sharing')
+    k=d/'kit'
+    pins={name:h for h,name in (row.split() for row in (k/'SHA256SUMS').read_text().splitlines())}
+    check(all(pins[p]==digest(k/p) for p in ('README.md','rebuild.sh')) and
+          all(pins[p]==digest(d/p) for p in ('header.inc','arm.inc','bounded.inc','selector.inc','compact.hepta'))
+          and pins['seed-x']==e['x86'] and pins['status.hepta']==digest(d.parent/'hia_a64_status/status.hepta')
+          and pins['linear.hepta']==digest(d.parent/'hia_a64_linear/linear.hepta'),'dual-host kit')
+    b=ROOT/'examples/hia_assembler/agent_bridge'
+    check(m['server']==digest(b/'authoring_service.py') and m['client']==digest(b/'trial_authoring.py')
+          and m['formatter']==f['x86'] and m['sessions']==2 and m['same'] and m['requests']==38
+          and m['example']['counts']==dict(refused=7,total=19) and m['example']['delta']==-26
+          and m['example']['diagnostic']==dict(line=8,column=3,reason='E_HIA_SSA')
+          and not (m['generated_code_executed'] or m['adoption_authorized'] or m['service_changed']),
+          'first-use authoring')
+    arm=d.parent/'hia_a64_leaf_agent'
+    v=read(arm/'observation.json')
+    check(v['status']=='PASS' and v['reference']==digest(d.parent/'hia_a64_leaf/observation.json')
+          and v['independent_servers']==v['startup_refusals']==2 and v['requests']==548
+          and len(v['identical_sessions']['calls'])==274
+          and all(digest(arm/k)==h for k,h in v['scripts'].items()) and all(digest(b/k)==h for k,h in v['shared'].items())
+          and not (v['deployment'] or v['generated_code_executed'] or v['network']),'ARM64 proposal service')
+
+
+def registration_and_replay():
+    d=ROOT/'examples/hia_selfhost_capacity/functions'
+    v=read(d/'evidence.json')
+    z=read(d/'proof.json')
+    app=v['programs']['admission']
+    check(v['initialization_only'] and not v['default_changed'] and v['driver_sha256']==digest(d/'audit_packets.py')
+          and app['core_sha256']==z['core_sha256'] and app['bytes']==407196 and z['driver_sha256']==digest(d/'verify_packets.py')
+          and len(v['rows'])==10 and sum(i['registry_rows'] for i in v['rows'] if i['variant']=='original')==12
+          and len(v['controls']['refused'])==11 and Counter(q['status'] for q in z['queries'])=={'unsat':2,'sat':2},
+          'registration admission')
+    c=read(HERE/'runtime-a1cba58-arm64-cross-host.json')
+    check(c['passing_controller_sessions']==8 and c['passing_distinct_workers']==c['passing_restart_replays']==204
+          and c['incomplete_groups']==2 and c['incomplete_details_sha256']==digest(HERE/'runtime-a1cba58-arm64-cross-small-hold.json')
+          and len(c['runs'])==4 and all(len(r['checks'])==5 and all(r['checks'].values()) for r in c['runs'])
+          and sorted(r['total_matching_objects'] for r in c['summary'].values())==[9,10],
+          'larger remote replay scenes')
+    l=read(HERE/'runtime-a1cba58-local-independent.json')
+    n=read(HERE/'runtime-a1cba58-local-negatives.json')
+    w=l['independent_worker_result']
+    check(l['helpers']==11 and l['sealed_commands']==119 and l['bounds_cases']==191 and
+          l['local_transport_tests']==dict(errors=0,failures=1,run=17,skipped=0) and not l['local_transport_status']
+          and w['requests']==42 and w['baseline_restored'] and w['outcome']=='improved' and not w['production_activated']
+          and n['installed_observation']==digest(HERE/'runtime-a1cba58-local-independent.json')
+          and n['status']=='PASS' and n['control_count']==451 and n['total_starts']==1949 and
+          n['preserved_failure_diagnostics']==230,'local worker and refusal controls')
+
+
 if __name__=='__main__':
+    compact_and_direct()
+    registration_and_replay()
     paired_and_constructed()
     controller_observations()
     current_pairs()

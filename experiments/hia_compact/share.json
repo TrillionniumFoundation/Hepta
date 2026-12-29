@@ -1,0 +1,114 @@
+{
+  "arm": "29f8b4f5f01389a04e46b16574b7ea658f2dd979c30404571740a00b7bf41f27",
+  "checker": "94aeef45ccde52803b6c2133ee4f787b97137cff14b1bca8a78fabae7fb3de18",
+  "emulator": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+  "final": "27f4abd62efb15e5eb402862f40635043d00e4fd7727adf53744723e1c5aa8cc",
+  "full_equivalence": false,
+  "head": "26738226021740aa4d18b6da398e90468c5ecdbd",
+  "logs": [
+    {
+      "input": "e09a1ebd0d65d6fc0c75aa1647a204ccf69d90826c67348ca4fbe34502b86856",
+      "name": "author",
+      "output": "60d3a1c0d18be470142641a1fbc650809e5ea9973be3fa8c805a5daa0745a210",
+      "source": "6f63500137aa8ac984aa6c7251689b84bf53b7287189b08abb6fc431a2430efc",
+      "status": 0
+    },
+    {
+      "input": "a58f1eb0a18b7631dc7e711fbc369b9fe7990b9c7fd8a7f8bef35fe1f203ea20",
+      "name": "author",
+      "output": "8b7e0395b3de06b9b22544c92d2ac311b6eb430fd1f2a4f12b60257de97fe0dd",
+      "source": "6f63500137aa8ac984aa6c7251689b84bf53b7287189b08abb6fc431a2430efc",
+      "status": 0
+    },
+    {
+      "input": "24493cfe761d233bd2fe9d39e701ae828f8b3fa4f6f23fb8a9b38eb2c2cc50ab",
+      "name": "author",
+      "output": "c3ebe0b103549bf5b6e1c99ac39e94407cf6fd763bab0141f0a838e784048187",
+      "source": "6f63500137aa8ac984aa6c7251689b84bf53b7287189b08abb6fc431a2430efc",
+      "status": 0
+    },
+    {
+      "input": "612aad09a6418ce1389f582709cd0ce6ffd01c9a9a77d5828acc751c90bbc395",
+      "name": "author",
+      "output": "7065f9ff34e25107b2a4e97e9a6e2921070d3072801dfacfe50cc9f678884216",
+      "source": "6f63500137aa8ac984aa6c7251689b84bf53b7287189b08abb6fc431a2430efc",
+      "status": 0
+    },
+    {
+      "input": "40dcbdc6a970dbe0eb3e38e783096d6172939dffe2b2549cacf2dca6a90a6ad5",
+      "name": "share",
+      "output": "27f4abd62efb15e5eb402862f40635043d00e4fd7727adf53744723e1c5aa8cc",
+      "source": "51a951b0984e4dcd0947dc37911d2d070c5b2a00c47f2ccb63ffd729be4833f3",
+      "status": 0
+    },
+    {
+      "input": "5af6b45ba918ee2dd44e6bfa25db1ef7412ad91ace4850fcf2ad1e480b89feda",
+      "name": "share",
+      "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "51a951b0984e4dcd0947dc37911d2d070c5b2a00c47f2ccb63ffd729be4833f3",
+      "status": 2
+    },
+    {
+      "input": "ffb2d97593ed8923dcc46fc46d9d869ae077070c21f8eddee3264f071498563d",
+      "name": "share",
+      "output": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "51a951b0984e4dcd0947dc37911d2d070c5b2a00c47f2ccb63ffd729be4833f3",
+      "status": 2
+    }
+  ],
+  "merged": "40dcbdc6a970dbe0eb3e38e783096d6172939dffe2b2549cacf2dca6a90a6ad5",
+  "physical_run": false,
+  "proof": {
+    "assumes": "The five slots at the cut hold these disjoint pointers, both lengths at most 1 MiB, and the unsigned count. The loop has exclusive access. Trap syscalls terminate.",
+    "capacity": 1048576,
+    "control": {
+      "executed": false,
+      "name": "destination equality refused",
+      "result": "sat",
+      "witness": {
+        "count": 1,
+        "dst_len": 1,
+        "src_len": 1
+      }
+    },
+    "destination": 7405568,
+    "model": "46918fc5f399d7c2e443d03364d5f4d2dc209a19ce2a8ba84a1d232506b4709b",
+    "offset": 8400,
+    "slots": [
+      1136,
+      1120,
+      1152,
+      1144,
+      1128
+    ],
+    "source": 5242880,
+    "unsat": [
+      "both_exact_bounds",
+      "destination_trap",
+      "source_trap",
+      "empty_skips_loop",
+      "loop_initial_state",
+      "initial_memory",
+      "valid_read_write_extent",
+      "inductive_frame_and_value",
+      "pointer_step_and_decreasing_variant",
+      "exit_has_exact_length"
+    ],
+    "window": "186bb466a7362304d6e196d8275aa5ddcd55faf1e6ebd49e5b3060ad5a1a8c5a",
+    "word_count": 22,
+    "z3": "4.15.4"
+  },
+  "schema": "hia.experimental.alias-sharing.v1",
+  "status": "PASS",
+  "tools": {
+    "author": [
+      "27421d03f71dd593e7a7b4fc66c4a12b59dde56bdab2cd9af0b99ce2902a2e32",
+      "492be1e47f260ab4b18995ef96e8c907dbad1bf9820ecc591d052f397f836f6e"
+    ],
+    "share": [
+      "fc343d8decb37f1f7cd599f25a0e0a1fa871ef55a0ae2ca2e06c2c16bc2609c7",
+      "f7c90b8d3bb0214678f312187e3457a5a28eeb20a93ef8496e4ec8e579f45087"
+    ]
+  },
+  "x86": "f53305e5a323337b8cd9c845fde25efbc2f52c1b7e30e831cd88f32004323a7a"
+}
