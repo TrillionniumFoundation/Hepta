@@ -8,7 +8,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.hia_encoder_release_pair import check_reports
 
 
-
 HERE = Path(__file__).resolve().parent
 PINS = {
     "5765a0b-builder.json": "3c3d53937edd3d0c63ba85979875eb181af54337ba6a30b54321c06f140731da",
@@ -21,6 +20,9 @@ PINS = {
     "67e4f77-ordinary.json": "bab0cbb6fc0049a0530ef7165b2da4d36eb7e411dc3ba81a2376d5b3eaa44ebd",
     "9c71ac0-builder.json": "40eeb14f8171961ca8f167e6bde5590efddb1e102733ca29a6bc91b3857992e0",
     "9c71ac0-ordinary.json": "b3f37624cc3b14cef43c2b3b91597b1c73ae477a4f78936da42e4eaceb101411",
+    "b1e1933-builder.json": "b155031fcb7af5b79ccb98c48036c58abf29634f84c4f8f803857be0369a413a",
+    "b1e1933-ordinary.json": "c834f776b0373b9d59e52a4f27947f99b6a70baa6bc9abc2cdd6d9873b0e5260",
+    "b1e1933-pair.json": "80a7896cba6eacf22100092445847158c4cca51fb7c05448cac77ef81fc18a1d",
     "d133a71-builder.json": "c60eab351776a9af65572fecccfbf00b11d5ca0da24026967623087b80545e9e",
     "d133a71-ordinary.json": "cf89ca2b3f37279cfe8e6c4977b72a58f73bb0847e9b9f6ad00ea3f2c20a54f6"
 }
@@ -29,9 +31,10 @@ HEADS = {
     "6097a49": ("6097a49dbc379f6e90c5d2ae87936f5fa9af6dec", "1f02e3e1fc4d269c16598d7c5058a1ac500cb6ce"),
     "67e4f77": ("67e4f7714b5761a7d63ad91ecd181858b5827835", "724b9105f7df9de892b6039b742fe1f320fc2dca"),
     "9c71ac0": ("9c71ac0fb65b2c4dc3c2965a9e5e7d5714f9f8a8", "94d879ef14bbb79f67b71f592781ec5fc60f72cc"),
+    "b1e1933": ("b1e193302cb4348afa4ed8053460bc6e3f680df2", "00a68b66adc895b1c70a097d5b8ffc4900139007"),
     "d133a71": ("d133a7197eb91e3e6b102bb5ce78d8c4f870fd4f", "ff4a547219112aa7f0fdf652840c238c0e022300"),
 }
-PAIRED = ('5765a0b', '6097a49')
+PAIRED = ('5765a0b', '6097a49', 'b1e1933')
 EMPTY = sha256(b"").hexdigest()
 
 
@@ -107,12 +110,14 @@ def audit(name, report):
     pair = verify_calls(report)
     extra = report["stages"][1].get("borrowed", [])
     check("borrowed" not in report["stages"][0] and "borrowed" not in report["stages"][2], "wrong stage")
-    extended = short in ("d133a71", "67e4f77", "5765a0b", "6097a49")
+    extended = short in ("d133a71", "67e4f77", "5765a0b", "6097a49", "b1e1933")
     schema = "hepta.hia.machine-encoding-release-qualification.v" + ("2" if extended else "1")
     check(report["schema"] == schema and report["compiler_sha256"] ==
           "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96", "gate or compiler")
     check(("native_build_readback" in report) ==
           (short in PAIRED and name.endswith("-builder.json")), "readback selection")
+    check(("native_package_writer" in report) ==
+          (short == "b1e1933" and name.endswith("-builder.json")), "native writer selection")
     check(len(extra) == (2 if extended else 0) and report["worker_calls"] == 126 + 27 * len(extra)
           and report["actual_owned_children"] == 18 + 3 * len(extra), "invocation totals")
     if extended:
@@ -155,12 +160,35 @@ def check_pair(short, one, two, pair):
                 **{f"package-{i}.hiapack": b["stages"][i]["release_sha256"] for i in (0, 1)}}
     receipts = [tool["receipt_sha256"] for tool in proof["tools"].values()]
     check(len(set(receipts + list(proof["batches"].values()))) == 4, "reused receipt")
+    schema = "hepta.hia.paired-encoder-release.v1"
+    extra = {}
+    if short == "b1e1933":
+        schema = "hepta.hia.paired-encoder-release.v2"
+        writer = b["native_package_writer"]
+        check("native_package_writer" not in a and writer["host_pack_fallback"] is False
+              and writer["commands"] == 7 and writer["source_envelope_commands"] == 2
+              and writer["source_builder_manifest_sha256"] == builder
+              and writer["source_sha256"] == "c2a4f502cf08c5255b06bc8b0e068ccb8a9284fec85da80782d953274c797299"
+              and writer["executable_sha256"] == "606a80a2e5847be89afaa40300311d5fefe7af525336d63ce5859d45067c1d94"
+              and writer["packages"] == [products[f"package-{i}.hiapack"] for i in range(2)], "HIA writer")
+        extra["native_package_writer"] = writer
     check(one["private_sha256"] != two["private_sha256"] and
-          pair == dict(schema="hepta.hia.paired-encoder-release.v1", status="PASS", head=head,
+          pair == dict(schema=schema, **extra, status="PASS", head=head,
                        actual_owned_children=48, borrowed_solver_replays=200, worker_calls=360,
                        system_default_changed=False, whole_toolchain_native=False, products=products,
                        reports=[one["private_sha256"], two["private_sha256"]], native_build_readback=proof),
           "unbound comparison")
+
+
+def check_controls(selected):
+    data = (HERE / "writer.json").read_bytes()
+    check(sha256(data).hexdigest() == "cb124a62f881d6d81a20bcfc18ea24239d61a9712b7a23827db2754838086198", "writer controls")
+    evidence = json.loads(data)
+    observed = selected["native_package_writer"]
+    check(HEADS["b1e1933"][0] == evidence["head"] and evidence["total"] == 414
+          and evidence["unique"] == 413 and evidence["passed"] == 54 and evidence["refused"] == 360
+          and evidence["seals"] == 15 and evidence["executable"] == observed["executable_sha256"]
+          and evidence["source"] == observed["source_sha256"], "writer identity")
 
 
 def verify():
@@ -178,6 +206,7 @@ def verify():
         check(verified[a] == verified[b], "builder drift")
         if short in PAIRED:
             check_pair(short, records[a], records[b], records[short + "-pair.json"])
+    check_controls(records["b1e1933-builder.json"]["report"])
     print(len(expected), "installations", {key: sum(records[k]["report"].get(key, 0) for k in expected)
                                          for key in ("worker_calls", "actual_owned_children",
                                                      "borrowed_solver_replays")})

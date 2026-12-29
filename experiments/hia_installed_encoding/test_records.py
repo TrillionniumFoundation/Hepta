@@ -68,5 +68,20 @@ class ReleaseRecheck(unittest.TestCase):
                 check_pair(short, *changed)
 
 
+    def test_paired_writer_rejects_consistent_mutations(self):
+        short = "b1e1933"
+        records = [json.loads((HERE / (short + "-" + suffix + ".json")).read_bytes())
+                   for suffix in ("ordinary", "builder", "pair")]
+        check_pair(short, *records)
+        for field, bad in (("commands", 6), ("source_envelope_commands", 1), ("packages", []),
+                           ("host_pack_fallback", True), ("source_builder_manifest_sha256", "1"*64),
+                           ("executable_sha256", "2"*64), ("source_sha256", "3"*64)):
+            one, two, pair = deepcopy(records)
+            for row in (two["report"], pair):
+                row["native_package_writer"][field] = bad
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_pair(short, one, two, pair)
+
+
 if __name__ == "__main__":
     unittest.main()

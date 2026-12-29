@@ -1,8 +1,8 @@
 # Installed machine encoder and proof replay
 
-Ten isolated Linux x86-64 installations used the original cold gate and
+Twelve isolated Linux x86-64 installations used the original cold gate and
 a clean checkout at the stated revision. The encoder manifest was identical
-on all ten. Python admitted the sources and supervised Worker processes.
+on all twelve. Python admitted the sources and supervised Worker processes.
 No production release was selected.
 
 | Source | Construction | Worker requests | Native children | Independent borrowed queries | Seconds |
@@ -17,6 +17,8 @@ No production release was selected.
 | 5765a0b | [HIA source builder](5765a0b-builder.json) | 180 | 24 | 100 | 147.128 |
 | 6097a49 | [Ordinary](6097a49-ordinary.json) | 180 | 24 | 100 | 162.417 |
 | 6097a49 | [HIA source builder](6097a49-builder.json) | 180 | 24 | 100 | 173.648 |
+| b1e1933 | [Ordinary](b1e1933-ordinary.json) | 180 | 24 | 100 | 155.080 |
+| b1e1933 | [HIA source builder and writer](b1e1933-builder.json) | 180 | 24 | 100 | 165.214 |
 
 The first revision uses a shorter gate. Each trial installed and verified
 the reference and encoder packages. Every stage ran the repeated-call and
@@ -39,8 +41,8 @@ whole-compiler execution authority or change the default Worker.
 
 ## Independent package checks
 
-The ten installations produced 1,692 Worker calls, 228 owned child executions
-and 800 borrowed solver replays. Times include different workloads and
+The twelve installations produced 2,052 Worker calls, 276 owned child executions
+and 1,000 borrowed solver replays. Times include different workloads and
 concurrent activity. They are descriptive observations.
 
 At [5765a0b](5765a0b-pair.json) and [6097a49](6097a49-pair.json), the
@@ -57,10 +59,32 @@ tests each. The selected encoder step used the source builder from the
 owner step and the captured digest of the ordinary report. This was a
 local replay of workflow commands. GitHub runner status is independent.
 
+## HIA package writer
+
+At [b1e1933](b1e1933-pair.json) the same four steps ran with a new
+[writer](../../examples/hia_bootstrap/encoder_package.hepta). The selected
+builder compiled it from the checked source. Two HIA source-envelope
+commands framed the source. One builder call, four payload length
+commands and two writer calls emitted both full HIAREL01 packages.
+Their 239 and 39,831 bytes matched the independently constructed
+ordinary packages. The gate parsed each field before installation and
+checked the original command streams and both files again after rollback.
+The host still serializes the profile JSON, supervises the commands and
+checks identities.
+
+[The writer trial](writer.json) extracted the exact executable from the
+retained build stdout. Of 414 calls, 54 emitted the expected bytes and 360
+returned 2 with empty stdout and stderr. The two profile families share the
+empty truncation input, giving 413 unique requests. Both accepted exactly
+1 MiB of output and refused one additional byte. Use
+`python3 -IB writer_controls.py "$CHECKOUT" "$SELECTED"` on GNU/Linux
+x86-64 with the original clean b1e1933 checkout and the selected output
+directory of the paired workflow.
+
 ## Verification
 
 Run `python3 -ISB verify.py` from this directory in the source checkout and `python3 -ISB test_records.py` here.
-The offline checks cover the published records and reject 27 altered
+The offline checks cover the published records and reject 34 altered
 observations. Only the original gate with its private evidence performs
 the solver replays. To reproduce, use a fresh checkout and the matching
 compiler image and cold report. For the earlier revision omit
