@@ -1,0 +1,169 @@
+{
+  "checker_trace_cases": {
+    "call_return_composition": {
+      "inputs": [
+        "formal/call_borrow_trace_cases/aliased_shared_mixed.hepta",
+        "formal/call_borrow_trace_cases/composed_shared.hepta",
+        "formal/call_borrow_trace_cases/mutable_swapped.hepta"
+      ],
+      "kernel_checked": 3,
+      "original_report_sha256": "c26fb91982821f0b52f9b02bf391aa9e7ec2d2e459d45e0b2071e636f06afa7a",
+      "profile": "reference-core-v8-call-return-composition-v1",
+      "status": "passed"
+    },
+    "capability_call_cfg_trace": {
+      "inputs": [
+        "formal/call_cfg_borrow_trace_cases/loop_shared_returns.hepta",
+        "formal/call_cfg_borrow_trace_cases/loop_mutable_returns.hepta"
+      ],
+      "kernel_checked": 2,
+      "original_report_sha256": "775737ec0ac2a2e60516de0f40d28e86255c6ff0882d2fd80e6a9364fa9d1769",
+      "profile": "reference-core-v8-call-cfg-borrow-invariant-v1",
+      "status": "passed"
+    },
+    "capability_call_trace": {
+      "inputs": [
+        "formal/call_borrow_trace_cases/aliased_shared_mixed.hepta",
+        "formal/call_borrow_trace_cases/composed_shared.hepta",
+        "formal/call_borrow_trace_cases/mutable_swapped.hepta"
+      ],
+      "kernel_checked": 3,
+      "original_report_sha256": "0a3b1b2579bc78a2dda6745534870657de1fdf18945229f7feddcf0e7784f035",
+      "profile": "reference-core-v8-leaf-call-borrow-context-v1",
+      "status": "passed"
+    },
+    "capability_cfg_trace": {
+      "inputs": [
+        "formal/cfg_borrow_trace_cases/diamond_shared.hepta",
+        "formal/cfg_borrow_trace_cases/loop_reborrow.hepta"
+      ],
+      "kernel_checked": 2,
+      "original_report_sha256": "d1035816e4e1e17fe862f799bf4a1b99ec759533988c1e213aeadff1518f75fb",
+      "profile": "reference-core-cfg-borrow-trace-v1",
+      "status": "passed"
+    },
+    "capability_trace": {
+      "inputs": [
+        "formal/borrow_trace_cases/shared_siblings.hepta",
+        "formal/borrow_trace_cases/nested_reborrow.hepta",
+        "formal/borrow_trace_cases/parallel_roots.hepta"
+      ],
+      "kernel_checked": 3,
+      "original_report_sha256": "16ef9f813c707218b7b2419d2a193f4b3c7db6245562d1a6b8dab2b2527353dd",
+      "profile": "reference-core-single-block-borrow-trace-v1",
+      "status": "passed"
+    }
+  },
+  "first_named_translation_attempt": {
+    "original_report_sha256": "267170fc356ff77a284c703708560e00076971fbe36cca2ed423a65620fb480f",
+    "reason": "declared main source bytecode cache is present",
+    "resolution": "Both selected_main profiles and their evidence controls were run from a fresh checkout of the same commit. No cache check was disabled.",
+    "status": "rejected"
+  },
+  "formal_inventory": {
+    "changed_models_rejected": [
+      "capability_kind_changed"
+    ],
+    "claims": {
+      "all_retained_lean_models_replayed": true,
+      "changed_model_rejected_by_kernel": true,
+      "isa_elf_abi_implementation_refinement_proved": false,
+      "python_checker_soundness_proved": false,
+      "reviewed_model_source_profile_matched": true,
+      "serialized_receipt_authorizes_execution": false,
+      "theorem_axiom_dependencies_checked": true,
+      "whole_language_soundness_proved": false
+    },
+    "models": [
+      "HiaSelectedCore",
+      "HiaRegisterSafety",
+      "HiaCapabilityRenaming",
+      "HiaCapabilityLifecycle",
+      "HiaCapabilityBorrow",
+      "HiaCapabilityCalls",
+      "HiaCapabilityCallCfg",
+      "HiaInitializationPrefix",
+      "HiaNduBudgetErasure"
+    ],
+    "observed_positive_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "original_report_sha256": "e1cb3e0f8ba4f0a661bf658ef44d9f08fbbcb0a82ab1b4ee96e99b3a07d7e8ee",
+    "status": "kernel_checked_abstract_models",
+    "theorem_count": 126
+  },
+  "interpretation": [
+    "The top-level inventory and five trace runs used --expected-head. Other profile runners check their selected sources in the same clean checkout.",
+    "Trace counts are per profile. Some profiles share inputs. The theorem inventories overlap and must not be summed.",
+    "The models do not establish the implementation correctness of the Python checker or a complete machine-code, loader, OS or hardware proof.",
+    "The original reports include local paths and process details. SHA-256 values identify the originals before redaction. A fresh run produces different receipt hashes."
+  ],
+  "lean": {
+    "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+    "binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+    "support_manifest_sha256": "71579207c54095efa4d808d9a076274a1831735e746256bedb027b16645028a4",
+    "version": "4.19.0"
+  },
+  "python": "3.12.16",
+  "replay": [
+    "Check out the reported source commit with a clean worktree. Use python -B tools/bootstrap_verification.py --lean-only --directory NEW_TOOLS.",
+    "For formal_inventory and each key of checker_trace_cases, run python -B tools/qualify_hia_PROFILE.py --expected-head COMMIT --lean NEW_TOOLS/lean-4.19.0/bin/lean --output-directory NEW_PROFILE_OUTPUT.",
+    "For each selected_profiles key use the corresponding runner without --expected-head. Use python -I -S -B for selected_main_translation and selected_main_model_bridge.",
+    "The selected data and evidence test names are listed in .github/workflows/hia-selected-certificate-proof.yml."
+  ],
+  "scope": "Local replay on Linux x86-64. This is a condensed observation of the named checkout. It is not a proof artifact or authorization for other revisions.",
+  "selected_profiles": {
+    "initialization_prefix": {
+      "negative_controls": 3,
+      "original_report_sha256": "cb826fd46cdb32fd225195b4200411fbca9c102d72858cab6af35230f6346539",
+      "status": "passed",
+      "theorems": 16
+    },
+    "register_safety": {
+      "negative_controls": 3,
+      "original_report_sha256": "1ca456276287c1c4dbe16c0469bf0e86644ac3f5976292d03fafccd9c55bf57e",
+      "status": "passed",
+      "theorems": 14,
+      "vm_cases": 272
+    },
+    "selected_formal": {
+      "native_cases": 0,
+      "negative_controls": 2,
+      "original_report_sha256": "cc69cd4973b4ad986287893d40fcd0875d09290fa64707e5143a744ab7a731b6",
+      "status": "passed"
+    },
+    "selected_main_model_bridge": {
+      "actual_subjects": 2,
+      "original_report_sha256": "e3bc80fb952955d433082b3f209771b386fba581c48ae72aeaa8b8cf22e9f0d4",
+      "status": "kernel_checked_model_bridge",
+      "theorem_count_per_positive": 96,
+      "u32_pair_domain_for_two_programs": true
+    },
+    "selected_main_translation": {
+      "actual_subjects": 2,
+      "original_report_sha256": "7664c2fde1942a1a0e9861669efc5635d6babfd97e508c3f348cbbb7cb14f791",
+      "status": "kernel_checked_translation",
+      "theorem_count_per_positive": 28,
+      "u32_pair_domain_for_two_programs": true
+    }
+  },
+  "selected_tests": {
+    "named-controls": {
+      "log_sha256": "f94ddd1270dd54581f009b6b49decfc6cd8ccf42022bc933641b91900d5a3bc3",
+      "passed": 29
+    },
+    "named-evidence": {
+      "log_sha256": "b3f557548b007d03b718d60e2e8abeb0c3a1b30b592c0db8c6a13a92017e5790",
+      "passed": 7
+    }
+  },
+  "source": {
+    "file_inventory_sha256": "fad3bd272dfd2c97be6dad54a828c5f1d1f281078349915cf0c4de0ee5883d0b",
+    "head": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+    "status": "",
+    "tracked_files": 6283,
+    "tree": "89467288f63c76737a90e4159d03f72b65ef97f3"
+  }
+}

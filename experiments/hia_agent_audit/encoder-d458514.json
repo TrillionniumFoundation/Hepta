@@ -1,0 +1,175 @@
+{
+  "actual_owned_children": 27,
+  "cold_report_sha256": "0c422df4775d46248582a97c6ba3cdfe3d196d950a3d1d100fb749cceba3a097",
+  "compiler_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+  "encoding_manifest_sha256": "099dc37105e3a98129531eabca739cad7431c4e1f06ae75ea314a8b2b6f2c0ed",
+  "metric": "Sizes in bytes of shared ELF files, without a runtime speed claim.",
+  "native_release_calls": 18,
+  "original_report_sha256": "57a70372f03654a0fd4373db7f0529a132d2d27e8eab399f31e3475dbed964ac",
+  "python": "3.12.16",
+  "query_replay": {
+    "command": "python -B replay_encoder_queries.py RELEASE_OUTPUT",
+    "counts": {
+      "core": 9,
+      "execution": 405,
+      "machine": 45
+    },
+    "original_results_sha256": "132d7d8648d2cfd6db86c2cca625619247c5ba853888837d9a671940699ef5e7",
+    "scope": "Fresh offline Z3 checks of the retained SMT-LIB assertions, once per proof receipt and once per execution phase. Replayed proof receipts were deduplicated per case. The unchanged cases use canonical Core identity.",
+    "script_sha256": "eea6379884d54862873c24c5c0e95e637568f3986dec9192b5972f4213a45c8a"
+  },
+  "replay": "python -B tools/qualify_hia_machine_encoding_release.py --compiler MATCHING_B3 --cold-report COLD_REPORT --expected-head COMMIT --output RELEASE_OUTPUT",
+  "runtime_mcp_qualified": false,
+  "same_native_images_after_selection_and_rollback": true,
+  "scope": "Private Linux x86-64 trial of two original and one changed Core pair in each stage. Local Worker processes used the existing host admission and supervision. This does not qualify SSH transport or a default service migration.",
+  "seconds": 309.85411399499935,
+  "source_checkout": {
+    "file_inventory_sha256": "fad3bd272dfd2c97be6dad54a828c5f1d1f281078349915cf0c4de0ee5883d0b",
+    "files": 6283,
+    "head": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+    "tree": "89467288f63c76737a90e4159d03f72b65ef97f3"
+  },
+  "source_manifest_sha256": "d5fa51ec41280a57bad48b92e7439f39a5293c3529c2c504047d7a9a8f2f06d5",
+  "source_stable": true,
+  "stages": [
+    {
+      "cases": {
+        "depth4": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 3,
+          "native_image_bytes": 13840,
+          "native_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "outcome": "unchanged",
+          "report_sha256": "7d790cc05530487de96e67368e83b93c1617911a68c4392a8c85255c12de6a2e",
+          "worker_calls": 23
+        },
+        "inline": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 256,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+          "outcome": "improved",
+          "report_sha256": "53e18b22dbe94a447a683f9ad0eae90dc1ab191674c9a68d77fcec8660911b4a",
+          "worker_calls": 42
+        },
+        "repeated": {
+          "baseline_image_bytes": 13752,
+          "baseline_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "inputs": 3,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "outcome": "unchanged",
+          "report_sha256": "ece11771218abfa99e3b9d67690110bda71c8b01e767c827ca53917a263f8c9a",
+          "worker_calls": 23
+        }
+      },
+      "encoder": "reference",
+      "installation": {
+        "backend_sha256": "9ab4305537e31ab31bf015a43e14f6ab68da5f5a95810481aeda101228d732d4",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "217ea4560123b71e1605e0bbafcc917b645478821acfcd5a8807d06c52531fc3"
+      },
+      "operation": "activate",
+      "release_sha256": "f50b0986daad5bb3dd8a69d87ecaab80fb8d1950c9028fea95fefd2c01d8b9ee",
+      "sequence": 1
+    },
+    {
+      "cases": {
+        "depth4": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 3,
+          "native_image_bytes": 13840,
+          "native_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "outcome": "unchanged",
+          "report_sha256": "bbe1142d39ee7001b12560dd25c3786879ad9c2f5337cccf7e645f9a7391f93e",
+          "worker_calls": 23
+        },
+        "inline": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 256,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+          "outcome": "improved",
+          "report_sha256": "4bdd5e01ee58615e9c3b60216eb742964ea295e6da72fc591d024a2336a2f39b",
+          "worker_calls": 42
+        },
+        "repeated": {
+          "baseline_image_bytes": 13752,
+          "baseline_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "inputs": 3,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "outcome": "unchanged",
+          "report_sha256": "dde58316207ad548b23b8fc8fdd53c96a64e5574d588e9f9db7f99c9ff150cb4",
+          "worker_calls": 23
+        }
+      },
+      "encoder": "pinned HIA",
+      "installation": {
+        "backend_sha256": "d036c886c0845dfb9578cc78c459cf9cdecb70874c898c1a85f0bee24b99e092",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "217ea4560123b71e1605e0bbafcc917b645478821acfcd5a8807d06c52531fc3"
+      },
+      "operation": "activate",
+      "release_sha256": "64a0d55c2dcb72338bc16297a9a8375dbbf3e09f9e4516bff41c56082dfd179e",
+      "sequence": 2
+    },
+    {
+      "cases": {
+        "depth4": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 3,
+          "native_image_bytes": 13840,
+          "native_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "outcome": "unchanged",
+          "report_sha256": "b91109981777132a03fbd2802606b841a614b3e3cc03b813277be529f34881f5",
+          "worker_calls": 23
+        },
+        "inline": {
+          "baseline_image_bytes": 13840,
+          "baseline_image_sha256": "bb03d2cff83baba3d84293704ae0f0dc3a657646b3b85123a2be77bb07144a63",
+          "inputs": 256,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "46573b25d4a4db91565f618370be29a9f4573754eb873c54fce4d3eb6faf5f94",
+          "outcome": "improved",
+          "report_sha256": "e9489c621112cfde866819a2d497d4ff54e5b0d4d5be95e928768983bf7ea5f2",
+          "worker_calls": 42
+        },
+        "repeated": {
+          "baseline_image_bytes": 13752,
+          "baseline_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "inputs": 3,
+          "native_image_bytes": 13752,
+          "native_image_sha256": "f5097ca82c64cd0a7b2200898d075c0f18b39ab1aa0beacfda9db20ae3556a96",
+          "outcome": "unchanged",
+          "report_sha256": "acdec363ae11c66c37f35d25238dc402e297ddf24906b93641cee4df7293f956",
+          "worker_calls": 23
+        }
+      },
+      "encoder": "reference",
+      "installation": {
+        "backend_sha256": "9ab4305537e31ab31bf015a43e14f6ab68da5f5a95810481aeda101228d732d4",
+        "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+        "worker_sha256": "217ea4560123b71e1605e0bbafcc917b645478821acfcd5a8807d06c52531fc3"
+      },
+      "operation": "rollback",
+      "release_sha256": "f50b0986daad5bb3dd8a69d87ecaab80fb8d1950c9028fea95fefd2c01d8b9ee",
+      "sequence": 3
+    }
+  ],
+  "status": "PASS",
+  "system_default_changed": false,
+  "unit_tests": {
+    "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_encoding_release tests.test_hia_agent_checked_release tests.test_hia_scalar_call_semantic_acceptance tests.test_hia_scalar_call_equivalence tests.test_hia_agent_scalar_call_execution tests.test_hia_agent_scalar_call_proof",
+    "log_sha256": "0589940b81d05614c4577091452c1aedb87897206d957b5c3136323aa738535d",
+    "passed": 65
+  },
+  "whole_toolchain_native": false,
+  "worker_calls": 264,
+  "z3": "4.15.4"
+}

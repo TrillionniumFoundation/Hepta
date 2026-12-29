@@ -1,0 +1,20 @@
+{
+  "source_commit": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "source_tree": "89467288f63c76737a90e4159d03f72b65ef97f3",
+  "method": "After a full checkout timed out, the Mac received the complete hepta Python package and this suite's Python sources from the clean checkout, compressed into one checked archive. The package digest was verified before extraction and all 332 source files were compared after the tests.",
+  "scope": "Device link verification only. No signing, installation, simulator or iOS device execution.",
+  "input_archive_sha256": "136ddc4ee58ce835c278e073de2d5c093963193b4182c6a0ef62144df10fa446",
+  "input_archive_bytes": 854032,
+  "host": "Darwin arm64",
+  "python": "3.14.3",
+  "iphoneos_sdk": "27.3",
+  "command": [
+    "python3",
+    "-B",
+    "tools/run_hia_unittest_gate.py",
+    "tests.test_hia_ios_arm64_scalar"
+  ],
+  "test_count": 4,
+  "test_runner_stderr": "test_ios_device_metadata_and_same_text_across_three_arm_profiles (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_ios_device_metadata_and_same_text_across_three_arm_profiles) ... ok\ntest_partial_profile_and_wrong_apple_selection_refuse (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_partial_profile_and_wrong_apple_selection_refuse) ... ok\ntest_profile_selection_and_publication (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_profile_selection_and_publication) ... ok\ntest_xcode_device_link_and_final_function_bytes (tests.test_hia_ios_arm64_scalar.IOSArm64ScalarTests.test_xcode_device_link_and_final_function_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.650s\n\nOK\n",
+  "test_runner_stdout": "INPUT 332 136ddc4ee58ce835c278e073de2d5c093963193b4182c6a0ef62144df10fa446 Darwin arm64 3.14.3\nSDK 27.3\nXCODE_TESTS_SUCCEEDED\n"
+}

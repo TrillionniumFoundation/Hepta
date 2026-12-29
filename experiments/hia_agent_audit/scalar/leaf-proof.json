@@ -1,0 +1,122 @@
+{
+  "head": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "images": {
+    "candidate": {
+      "binding": {
+        "artifact_bytes": 13160,
+        "artifact_sha256": "2d9564bb81d577476813a7895e78e27063e4ea80e43edf2f39c572ca07532fc0",
+        "core_sha256": "2d00373426eceab142d52bf0c4180272ec75a296a5e8f44707a962c51b3c33f7",
+        "machine_plan_sha256": "71272346a40aeddfe9799fe5187cbb078927ad58f8f882de78371ecfc0725239",
+        "machine_text_bytes": 46,
+        "machine_text_sha256": "d33bbf5a70a033636e4c83b519f5722e669d7eedc04d07931b645a3eb18c8164",
+        "object_sha256": "b901c567d37a9152772cd98a5ca7e66e8b57d50cd4f0d2109afae43f84b8d211"
+      },
+      "machine_plan": {
+        "core_sha256": "2d00373426eceab142d52bf0c4180272ec75a296a5e8f44707a962c51b3c33f7",
+        "profile": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1",
+        "schema": "hepta.hia.scalar-leaf-plan.v1",
+        "value_registers": {
+          "c": "r8",
+          "mask": "r9",
+          "t": "rdx",
+          "x": "r8",
+          "y": "r9"
+        }
+      },
+      "obligations": [
+        {
+          "expected": "sat",
+          "name": "caller_contract_nonvacuous",
+          "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "result": "sat"
+        },
+        {
+          "expected": "unsat",
+          "name": "machine_memory_access_bounds",
+          "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "sysv_stack_alignment_and_preservation",
+          "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "query_sha256": "671c4fe936bed032b038e275fd8940274994af046aabf6709480e3301f7886a6",
+          "result": "unsat"
+        }
+      ],
+      "receipt_sha256": "edb49b84987f87265cc6504c825f6e8d531a3535884db2b494c35971e80ae870",
+      "source": "hia-asm.v2 hepta.hia.program.v8 offsets\nfn adjust(x:u8) -> (u8) effects() entry(start)\nblock start(*)\n  mask:u8 = const 90\n  t:u8 = bit.xor(x,mask)\n  c:u8 = const 46\n  y:u8 = int.add.wrap(t,c)\n  ret(y)\nend\n"
+    },
+    "original": {
+      "binding": {
+        "artifact_bytes": 13160,
+        "artifact_sha256": "cbf1c6ab602b290b86438d3f12773f0a230e06838d4aff3d524dafff9f7529ec",
+        "core_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "machine_plan_sha256": "b403a437a1f37b9c7efececfb0380810e95d642fe17e381dcbc2af6c31612fb7",
+        "machine_text_bytes": 62,
+        "machine_text_sha256": "47ca12741b2636f862136303650c7902cda8eff5238ede93e559d6278d741d4f",
+        "object_sha256": "8461f4905d4c664796597d8f7778abf820adc38c2fbdf001a36f3a9916671aaf"
+      },
+      "machine_plan": {
+        "core_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "profile": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1",
+        "schema": "hepta.hia.scalar-leaf-plan.v1",
+        "value_registers": {
+          "a": "r8",
+          "b": "r9",
+          "c": "rdx",
+          "mask": "r9",
+          "t": "rdx",
+          "x": "r8",
+          "y": "r8"
+        }
+      },
+      "obligations": [
+        {
+          "expected": "sat",
+          "name": "caller_contract_nonvacuous",
+          "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "result": "sat"
+        },
+        {
+          "expected": "unsat",
+          "name": "machine_memory_access_bounds",
+          "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "sysv_stack_alignment_and_preservation",
+          "query_sha256": "9781502c59e612ca7d44ee1045ae870f44437f9795552b2e6ec6d8f6144a4170",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "query_sha256": "671c4fe936bed032b038e275fd8940274994af046aabf6709480e3301f7886a6",
+          "result": "unsat"
+        }
+      ],
+      "receipt_sha256": "1b7b3aee778817806e884a2a8bf540451de03f3f678ec50a731abf4b825e863d",
+      "source": "hia-asm.v2 hepta.hia.program.v8 offsets\nfn adjust(x:u8) -> (u8) effects() entry(start)\nblock start(*)\n  mask:u8 = const 90\n  t:u8 = bit.xor(x,mask)\n  a:u8 = const 17\n  b:u8 = int.add.wrap(t,a)\n  c:u8 = const 29\n  y:u8 = int.add.wrap(b,c)\n  ret(y)\nend\n"
+    }
+  },
+  "producer_manifest_sha256": "be58d3c10097ed32223af7c54a6c2b6f6f2ba3f9cdc7c281e57a76f5f7434ee8"
+}

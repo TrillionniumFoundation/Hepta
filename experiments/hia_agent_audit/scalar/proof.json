@@ -1,0 +1,132 @@
+{
+  "head": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "images": {
+    "candidate": {
+      "binding": {
+        "artifact_sha256": "cb71839bf1e8422ccfc8854af31ea2c418dcafb6480352a09d3715aa25c2b8e3",
+        "base_core_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "base_input_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "candidate_core_sha256": "2d00373426eceab142d52bf0c4180272ec75a296a5e8f44707a962c51b3c33f7",
+        "candidate_input_sha256": "2d00373426eceab142d52bf0c4180272ec75a296a5e8f44707a962c51b3c33f7",
+        "compiler_executable_sha256": "66425974d6e689a5d47ea09760df03566120691117dc2e3f73b9c691bd352245",
+        "compiler_manifest_sha256": "5f0f6c6eec1f35005a6dcfd8e9d6c1896318f2de6ba8c819131b6361d91fb1e3",
+        "compiler_wire_sha256": "aa64334f0d92b1f2a64e980a4f5385f0aa4d5de431e023770e902b55e0d1db69",
+        "kind": "shared",
+        "linker_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "machine_validation_sha256": "7223d28f0ea401c93d96d52cc2e77e8f842827ce6b30f959af875da4dabda1a6",
+        "object_sha256": "cfa137c98eb6f2f0a18cd315b1f65e38a27ee2502e7b42c2fabbfe178057b99f",
+        "target": "x86_64-unknown-linux-gnu",
+        "verification_sha256": "300e9fd0076e7fe8405f318a82d911e49ff5e0bfb2d09d2d1f18e6ec4647f068"
+      },
+      "bytes": 13160,
+      "code_ranges": {
+        "internal_body_range": [
+          0,
+          111
+        ],
+        "public_wrapper_range": [
+          111,
+          172
+        ]
+      },
+      "obligations": [
+        {
+          "expected": "sat",
+          "name": "caller_contract_nonvacuous",
+          "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "result": "sat"
+        },
+        {
+          "expected": "unsat",
+          "name": "machine_memory_access_bounds",
+          "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "sysv_stack_alignment_and_preservation",
+          "query_sha256": "53cc93304e7fde798a0a0385a5d73ab84c4a766451fa6d583df9f1561bf252f1",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "query_sha256": "671c4fe936bed032b038e275fd8940274994af046aabf6709480e3301f7886a6",
+          "result": "unsat"
+        }
+      ],
+      "receipt_sha256": "0e9948f41b19de29e22b0d7cffd0de7df965ed29bb82449dd202956cbe2dc1cb",
+      "source": "hia-asm.v2 hepta.hia.program.v8 offsets\nfn adjust(x:u8) -> (u8) effects() entry(start)\nblock start(*)\n  mask:u8 = const 90\n  t:u8 = bit.xor(x,mask)\n  c:u8 = const 46\n  y:u8 = int.add.wrap(t,c)\n  ret(y)\nend\n"
+    },
+    "original": {
+      "binding": {
+        "artifact_sha256": "1cb57b529568277500c13eb22dd63eed7eda44114bd51c2b4185480e6778a640",
+        "base_core_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "base_input_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "candidate_core_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "candidate_input_sha256": "cad57760e31e9bf948ae4d6a58fbe0c00c5bfa5209732ac77227fced61045e6f",
+        "compiler_executable_sha256": "66425974d6e689a5d47ea09760df03566120691117dc2e3f73b9c691bd352245",
+        "compiler_manifest_sha256": "5f0f6c6eec1f35005a6dcfd8e9d6c1896318f2de6ba8c819131b6361d91fb1e3",
+        "compiler_wire_sha256": "a59c0186609526feeb222499e25914c170d0351c221eac605962003ce9e4ab37",
+        "kind": "shared",
+        "linker_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+        "machine_validation_sha256": "db7b13ede0642f079be534e751f325c7844ec6a2eaa7986175799c703709de10",
+        "object_sha256": "50641a080c660c402d25d5eeee93cd19e837c889b44451f58405aa408d79ef59",
+        "target": "x86_64-unknown-linux-gnu",
+        "verification_sha256": "ad4561fb5137853a80bdb3f65c2530355ef0bbd9d204426d9674fb0a0148e9b6"
+      },
+      "bytes": 13160,
+      "code_ranges": {
+        "internal_body_range": [
+          0,
+          137
+        ],
+        "public_wrapper_range": [
+          137,
+          198
+        ]
+      },
+      "obligations": [
+        {
+          "expected": "sat",
+          "name": "caller_contract_nonvacuous",
+          "query_sha256": "088dbc8f1c236bb887dccc6f0ce750250570e9b8aee9c29ead77080eeb59fb6f",
+          "result": "sat"
+        },
+        {
+          "expected": "unsat",
+          "name": "machine_memory_access_bounds",
+          "query_sha256": "6bd7adeec0b1bcdc7f8ac2641aa29cf8a0eb17f54f6e6b110cf88f2e2a200e83",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "sysv_stack_alignment_and_preservation",
+          "query_sha256": "53cc93304e7fde798a0a0385a5d73ab84c4a766451fa6d583df9f1561bf252f1",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "all_inputs_reach_a_terminal_model_outcome",
+          "query_sha256": "a7b0bd0f7b5de5e0f401fe846254390d6b1b9951cee23541304f0df44dc91757",
+          "result": "unsat"
+        },
+        {
+          "expected": "unsat",
+          "name": "core_to_final_image_return_abort_and_caller_bytes",
+          "query_sha256": "671c4fe936bed032b038e275fd8940274994af046aabf6709480e3301f7886a6",
+          "result": "unsat"
+        }
+      ],
+      "receipt_sha256": "35ec71cf16fba070579c6d46a70fc1b268203d63857110b8b13057a9d22feb87",
+      "source": "hia-asm.v2 hepta.hia.program.v8 offsets\nfn adjust(x:u8) -> (u8) effects() entry(start)\nblock start(*)\n  mask:u8 = const 90\n  t:u8 = bit.xor(x,mask)\n  a:u8 = const 17\n  b:u8 = int.add.wrap(t,a)\n  c:u8 = const 29\n  y:u8 = int.add.wrap(b,c)\n  ret(y)\nend\n"
+    }
+  },
+  "manifest_sha256": "5f0f6c6eec1f35005a6dcfd8e9d6c1896318f2de6ba8c819131b6361d91fb1e3"
+}
