@@ -1,0 +1,28 @@
+hia-asm.v2 hepta.hia.program.v9 grouped
+exports(step)
+fn step(x:u32,y:u32) -> (u32) effects() entry(start)
+block start(*)
+  a0:u32 = int.sub.wrap(x,y)
+  a1:u32 = bit.and(x,a0)
+  a2:u32 = int.add.wrap(y,a1)
+  a3:u32 = bit.or(x,a2)
+  a4:u32 = int.mul.wrap(y,a3)
+  a5:u32 = bit.xor(x,a4)
+  a6:u32 = int.add.wrap(y,a5)
+  a7:u32 = bit.or(x,a6)
+  a8:u32 = int.mul.wrap(y,a7)
+  a9:u32 = bit.and(x,a8)
+  a10:u32 = int.add.wrap(y,a9)
+  a11:u32 = bit.or(x,a10)
+  a12:u32 = int.mul.wrap(y,a11)
+  a13:u32 = bit.xor(x,a12)
+  a14:u32 = int.add.wrap(y,a13)
+  a15:u32 = bit.or(x,a14)
+  a16:u32 = int.mul.wrap(y,a15)   # end of first window
+  # The next exchange depends on an earlier result.
+  a17:u32 = bit.and( x, a16 )
+  a18:u32 = int.add.wrap(y,a17)
+  a19:u32 = bit.or(x,a18)
+  a20:u32 = int.mul.wrap(y,a19)
+  ret(a20)
+end
