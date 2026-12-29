@@ -1,0 +1,200 @@
+{
+  "core_sha256": "8005910e38fcc27480ebf867f5934071e7a4ca5baa0613dbe8395912650ce56b",
+  "equivalence_proved": false,
+  "inputs_executed": false,
+  "instruction": "Replace values in every template changes object. Keep the selected fields and add the original source.",
+  "native_sha256": "7d5f7aae3956dd5569a16f3cb8960ba6f44e4a7490711e52a70452dec8b97c68",
+  "query_sha256": "83ae3b409f86fa7c7e6859c20ccf5ed33f7fcb8a730ba0efa3a5f296bf919c8d",
+  "schema": "hepta.experimental.hia.edit-context.v1",
+  "sites": [
+    {
+      "callees": [
+        "carry"
+      ],
+      "consumers": [],
+      "def_use_sha256": "f1f96fa86a067a591910fd3c50df1f1413fff633d41fa26080678b0291ac3bcd",
+      "definition": {
+        "block": "start",
+        "end": 245,
+        "function": "mix",
+        "item": 0,
+        "kind": "def",
+        "line": 7,
+        "line_end": 280,
+        "line_start": 237,
+        "name": "result",
+        "op": 2,
+        "opcode": "call",
+        "site": "result",
+        "start": 239,
+        "type": "u32"
+      },
+      "dependencies": [
+        0,
+        1
+      ],
+      "downstream": [],
+      "fields": [
+        "args"
+      ],
+      "operation": {
+        "args": [
+          "total",
+          "y"
+        ],
+        "attrs": {
+          "function": "carry"
+        },
+        "op": "call",
+        "out": [
+          {
+            "name": "result",
+            "type": "u32"
+          }
+        ]
+      },
+      "references": 1,
+      "site": 0,
+      "source_line": "  result:u32 = call carry(total,y)  # carry"
+    },
+    {
+      "callees": [
+        "carry"
+      ],
+      "consumers": [
+        1,
+        2
+      ],
+      "def_use_sha256": "c6a37ae0c23c7f4ba7298f2947c24ae73bdc6b6a5153e76033456e2cbd86cba9",
+      "definition": {
+        "block": "start",
+        "end": 156,
+        "function": "mix",
+        "item": 0,
+        "kind": "def",
+        "line": 5,
+        "line_end": 186,
+        "line_start": 151,
+        "name": "one",
+        "op": 0,
+        "opcode": "const",
+        "site": "result",
+        "start": 153,
+        "type": "u32"
+      },
+      "dependencies": [],
+      "downstream": [],
+      "fields": [
+        "attrs"
+      ],
+      "operation": {
+        "args": [],
+        "attrs": {
+          "value": 1
+        },
+        "op": "const",
+        "out": [
+          {
+            "name": "one",
+            "type": "u32"
+          }
+        ]
+      },
+      "references": 1,
+      "site": 1,
+      "source_line": "  one:u32 = const 1     # 初始值"
+    },
+    {
+      "callees": [
+        "carry"
+      ],
+      "consumers": [
+        2
+      ],
+      "def_use_sha256": "ccaf5b93e668cdc7ef4cc5e403f58fccef7fc84cc2c4187a2f73f55dae3e0b70",
+      "definition": {
+        "block": "start",
+        "end": 194,
+        "function": "mix",
+        "item": 0,
+        "kind": "def",
+        "line": 6,
+        "line_end": 236,
+        "line_start": 187,
+        "name": "total",
+        "op": 1,
+        "opcode": "int.add.wrap",
+        "site": "result",
+        "start": 189,
+        "type": "u32"
+      },
+      "dependencies": [
+        0
+      ],
+      "downstream": [],
+      "fields": [
+        "args",
+        "op"
+      ],
+      "operation": {
+        "args": [
+          "x",
+          "one"
+        ],
+        "attrs": {},
+        "op": "int.add.wrap",
+        "out": [
+          {
+            "name": "total",
+            "type": "u32"
+          }
+        ]
+      },
+      "references": 1,
+      "site": 2,
+      "source_line": "  total:u32  =  int.add.wrap( x , one )  # x, one"
+    }
+  ],
+  "source_sha256": "6542123ab2151dbdb4d8211efb00505236eb9270cde43741c919ff27a038c99e",
+  "template": {
+    "edits": [
+      {
+        "block": "start",
+        "changes": {
+          "args": [
+            "total",
+            "y"
+          ]
+        },
+        "function": "mix",
+        "output": "result"
+      },
+      {
+        "block": "start",
+        "changes": {
+          "attrs": {
+            "value": 1
+          }
+        },
+        "function": "mix",
+        "output": "one"
+      },
+      {
+        "block": "start",
+        "changes": {
+          "args": [
+            "x",
+            "one"
+          ],
+          "op": "int.add.wrap"
+        },
+        "function": "mix",
+        "output": "total"
+      }
+    ],
+    "source_sha256": "6542123ab2151dbdb4d8211efb00505236eb9270cde43741c919ff27a038c99e"
+  },
+  "view": "fn mix(x:u32,y:u32)->u32 effects{} return_loans[null]\nblock start(x:u32,y:u32)\n@1{attrs} %one:u32=const() {\"value\":1}\n@2{args,op} %total:u32=int.add.wrap(%x,%one)\n@0{args} %result:u32=call(%total,%y) {\"function\":\"carry\"}\n{\"op\":\"ret\",\"values\":[\"result\"]}\ncallee {\"effects\":[],\"name\":\"carry\",\"params\":[{\"name\":\"x\",\"type\":\"u32\"},{\"name\":\"y\",\"type\":\"u32\"}],\"return_loans\":[null],\"returns\":[\"u32\"]}",
+  "view_is_assembly": false,
+  "writes_sources": false
+}
