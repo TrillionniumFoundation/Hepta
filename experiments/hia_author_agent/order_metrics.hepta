@@ -1,0 +1,151 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Read only the fixed x86-64 ELF64 relocatable layout produced by FRAMES.
+# Return compact metadata and an exact copy of .text. No loading or linking.
+fn metrics(source:readbuf,output:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  n:usize = buffer.len(source)
+  min:usize = const 512
+  room:bool = compare.ge(n,min)
+  branch room header(source,output,n) fail()
+block header(hs:readbuf,ho:mutbuf,hn:usize)
+  p0:usize = const 0
+  p16:usize = const 16
+  p40:usize = const 40
+  p56:usize = const 56
+  ident:u64 = buffer.load.u64.le(hs,p0)
+  target:u64 = buffer.load.u64.le(hs,p16)
+  start:u64 = buffer.load.u64.le(hs,p40)
+  shape:u64 = buffer.load.u64.le(hs,p56)
+  elf64:u64 = const 282584257676671
+  rel64:u64 = const 4299030529
+  sections:u64 = const 1125929975808000
+  headerSize:usize = const 448
+  left:usize = int.sub.wrap(hn,headerSize)
+  table:usize = int.cast(start) {"mode":"wrap"}
+  a:bool = compare.eq(ident,elf64)
+  b:bool = compare.eq(target,rel64)
+  c:bool = compare.eq(shape,sections)
+  d:bool = compare.eq(table,left)
+  one:bool = bool.and(a,b)
+  two:bool = bool.and(c,d)
+  pass:bool = bool.and(one,two)
+  branch pass read(hs,ho,hn,table) fail()
+block read(rs:readbuf,ro:mutbuf,rn:usize,rt:usize)
+  # Section 1 is .text, 2 is .symtab and 6 is .rela.text.
+  t24:usize = const 88
+  t32:usize = const 96
+  s24:usize = const 152
+  s32:usize = const 160
+  s56:usize = const 184
+  r32:usize = const 416
+  code:usize = call field(rs,rt,t24)
+  length:usize = call field(rs,rt,t32)
+  symbols:usize = call field(rs,rt,s24)
+  bytes:usize = call field(rs,rt,s32)
+  size:usize = call field(rs,rt,s56)
+  reloc:usize = call field(rs,rt,r32)
+  slot:usize = const 24
+  rows:usize = int.div.checked(bytes,slot)
+  extra:usize = int.rem.checked(bytes,slot)
+  zero:usize = const 0
+  locals:usize = const 2
+  enough:bool = compare.gt(rows,locals)
+  aligned:bool = compare.eq(extra,zero)
+  exact:bool = compare.eq(size,slot)
+  local:bool = compare.eq(reloc,zero)
+  full:bool = bool.and(enough,aligned)
+  ordinary:bool = bool.and(exact,local)
+  supported:bool = bool.and(full,ordinary)
+  body:bool = call fits(code,length,symbols)
+  symtab:bool = call fits(symbols,bytes,rt)
+  bounds:bool = bool.and(body,symtab)
+  valid:bool = bool.and(bounds,supported)
+  count:usize = int.sub.wrap(rows,locals)
+  branch valid prepare(rs,ro,rn,code,length,symbols,count) fail()
+block prepare(ps:readbuf,po:mutbuf,pn:usize,pc:usize,pl:usize,pt:usize,pk:usize)
+  # Skip null and section symbols. st_value counts from .text.
+  first:usize = const 48
+  cursor:usize = int.add.wrap(pt,first)
+  value:usize = const 8
+  prefix:usize = call field(ps,cursor,value)
+  sixteen:usize = const 16
+  public:usize = int.mul.wrap(pk,sixteen)
+  payload:usize = int.add.wrap(first,public)
+  within:bool = call fits(payload,pl,pn)
+  missing:usize = const 0
+  hasBody:bool = compare.gt(prefix,missing)
+  ok:bool = bool.and(hasBody,within)
+  branch ok head(ps,po,pn,pc,pl,pk,prefix,cursor,payload) fail()
+block head(xs:readbuf,xo:mutbuf,xn:usize,xc:usize,xl:usize,xk:usize,xp:usize,xt:usize,xd:usize)
+  magic:u64 = const 734445507631466824
+  h0:usize = const 0
+  h8:usize = const 8
+  h16:usize = const 16
+  h24:usize = const 24
+  h32:usize = const 32
+  h40:usize = const 40
+  h48:usize = const 48
+  total:u64 = int.cast(xn) {"mode":"wrap"}
+  textStart:u64 = int.cast(xc) {"mode":"wrap"}
+  textSize:u64 = int.cast(xl) {"mode":"wrap"}
+  privateSize:u64 = int.cast(xp) {"mode":"wrap"}
+  globals:u64 = int.cast(xk) {"mode":"wrap"}
+  _ = buffer.store.u64.le(xo,h0,magic)
+  _ = buffer.store.u64.le(xo,h8,total)
+  _ = buffer.store.u64.le(xo,h16,textStart)
+  _ = buffer.store.u64.le(xo,h24,textSize)
+  _ = buffer.store.u64.le(xo,h32,privateSize)
+  _ = buffer.store.u64.le(xo,h40,globals)
+  _ = buffer.copy_range(xo,xs,xd,xc,xl)
+  jump loop(xs,xo,xl,xp,xt,h48,xd)
+block loop(s:readbuf,o:mutbuf,len:usize,next:usize,i:usize,j:usize,end:usize)
+  done:bool = compare.eq(j,end)
+  branch done finish(len,next,end) visit(s,o,len,next,i,j,end)
+block visit(vs:readbuf,vo:mutbuf,vl:usize,vp:usize,vi:usize,vj:usize,ve:usize)
+  offset:usize = const 8
+  width:usize = const 16
+  stride:usize = const 24
+  begin:usize = call field(vs,vi,offset)
+  num:usize = call field(vs,vi,width)
+  ordered:bool = compare.eq(begin,vp)
+  available:bool = call fits(begin,num,vl)
+  good:bool = bool.and(ordered,available)
+  pos:usize = int.add.wrap(vi,offset)
+  _ = buffer.copy_range(vo,vs,vj,pos,width)
+  after:usize = int.add.wrap(begin,num)
+  row:usize = int.add.wrap(vi,stride)
+  out:usize = int.add.wrap(vj,width)
+  branch good loop(vs,vo,vl,after,row,out,ve) fail()
+block finish(fl:usize,fp:usize,fe:usize)
+  complete:bool = compare.eq(fl,fp)
+  sum:usize = int.add.wrap(fe,fl)
+  result:u32 = int.cast(sum) {"mode":"wrap"}
+  branch complete emit(result) fail()
+block emit(lengthOut:u32)
+  ret(lengthOut)
+block fail()
+  error:u32 = const 4294967295
+  ret(error)
+end
+
+fn field(src:readbuf,start:usize,delta:usize) -> (usize) effects(read,trap) entry(get)
+block get(*)
+  pos:usize = int.add.wrap(start,delta)
+  word:u64 = buffer.load.u64.le(src,pos)
+  result:usize = int.cast(word) {"mode":"wrap"}
+  ret(result)
+end
+
+fn fits(offset:usize,length:usize,limit:usize) -> (bool) effects() entry(test)
+block test(*)
+  zero:usize = const 0
+  present:bool = compare.gt(length,zero)
+  left:bool = compare.le(offset,limit)
+  available:usize = int.sub.wrap(limit,offset)
+  right:bool = compare.le(length,available)
+  all:bool = bool.and(left,right)
+  ok:bool = bool.and(present,all)
+  ret(ok)
+end
