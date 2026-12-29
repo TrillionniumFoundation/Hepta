@@ -1,0 +1,557 @@
+hia-asm.v2 hepta.hia.program.v9 author_bridge
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# One-byte operation followed by source length, start and end as LE u64.
+# The host supplies admitted canonical v1 for V and UTF-8 bytes for L and P.
+# L returns both endpoint coordinates and the exact selected source bytes.
+# P splices the trailing replacement into a half-open byte interval.
+# No output from this authoring image grants Core admission.
+fn f0(packet:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  length:usize = buffer.len(packet)
+  header:usize = const 25
+  ready:bool = compare.ge(length,header)
+  branch ready parse(packet,out,work,length) refuse()
+block parse(data:readbuf,result:mutbuf,state:mutbuf,size:usize)
+  base:usize = const 0
+  op:u8 = buffer.load(data,base)
+  p1:usize = const 1
+  p2:usize = const 9
+  p3:usize = const 17
+  n:u64 = buffer.load.u64.le(data,p1)
+  a:u64 = buffer.load.u64.le(data,p2)
+  b:u64 = buffer.load.u64.le(data,p3)
+  origin:u64 = const 25
+  actual:u64 = int.cast(size) {"mode":"wrap"}
+  payload:u64 = int.sub.wrap(actual,origin)
+  maximum:u64 = const 1048576
+  small:bool = compare.le(n,maximum)
+  fits:bool = compare.le(n,payload)
+  sourceOK:bool = bool.and(small,fits)
+  ordered:bool = compare.le(a,b)
+  within:bool = compare.le(b,n)
+  rangeOK:bool = bool.and(ordered,within)
+  valid:bool = bool.and(sourceOK,rangeOK)
+  first:u64 = int.add.wrap(origin,a)
+  last:u64 = int.add.wrap(origin,b)
+  limit:u64 = int.add.wrap(origin,n)
+  room:usize = buffer.len(result)
+  capacity:u64 = int.cast(room) {"mode":"wrap"}
+  branch valid choose(data,result,state,op,first,last,limit,actual,capacity) refuse()
+block choose(src:readbuf,dst:mutbuf,aux:mutbuf,code:u8,lo:u64,hi:u64,stop:u64,total:u64,cap:u64)
+  patch:u8 = const 80
+  editing:bool = compare.eq(code,patch)
+  branch editing splice(src,dst,lo,hi,stop,total,cap) view(src,dst,aux,code,lo,hi,stop,total,cap)
+block splice(s:readbuf,d:mutbuf,x:u64,y:u64,e:u64,t:u64,c:u64)
+  begin:u64 = const 25
+  skipped:u64 = int.sub.wrap(y,x)
+  bytes:u64 = int.sub.wrap(t,begin)
+  count:u64 = int.sub.wrap(bytes,skipped)
+  maxOutput:u64 = const 1048576
+  boundedOutput:bool = compare.le(count,maxOutput)
+  enough:bool = compare.le(count,c)
+  ok:bool = bool.and(boundedOutput,enough)
+  branch ok emit(s,d,begin,x,y,e,t) refuse()
+block emit(si:readbuf,so:mutbuf,head:u64,left:u64,right:u64,tail:u64,endPos:u64)
+  zero:u64 = const 0
+  before:u64 = call(si,so,head,left,zero) {"function":"f3"}
+  patched:u64 = call(si,so,tail,endPos,before) {"function":"f3"}
+  finish:u64 = call(si,so,right,tail,patched) {"function":"f3"}
+  done:u32 = int.cast(finish) {"mode":"wrap"}
+  ret(done)
+block view(v:readbuf,o:mutbuf,w:mutbuf,action:u8,i:u64,j:u64,z:u64,all:u64,roomBytes:u64)
+  exact:bool = compare.eq(z,all)
+  branch exact task(v,o,w,action,i,j,z,roomBytes) refuse()
+block task(vs:readbuf,vo:mutbuf,ws:mutbuf,kind:u8,ia:u64,ib:u64,endSrc:u64,space:u64)
+  locate:u8 = const 76
+  looking:bool = compare.eq(kind,locate)
+  branch looking lookup(vs,vo,ia,ib,space) render(vs,vo,ws,kind,ia,ib,endSrc,space)
+block lookup(ls:readbuf,loBuf:mutbuf,fromPos:u64,toPos:u64,avail:u64)
+  span:u64 = int.sub.wrap(toPos,fromPos)
+  meta:u64 = const 48
+  needed:u64 = int.add.wrap(meta,span)
+  canRead:bool = compare.ge(avail,needed)
+  branch canRead coordinates(ls,loBuf,fromPos,toPos,meta) refuse()
+block coordinates(cs:readbuf,co:mutbuf,ca:u64,cb:u64,offset:u64)
+  firstWord:u64 = const 0
+  next:u64 = call(cs,co,ca,firstWord) {"function":"f4"}
+  after:u64 = call(cs,co,cb,next) {"function":"f4"}
+  extent:u64 = call(cs,co,ca,cb,after) {"function":"f3"}
+  located:u32 = int.cast(extent) {"mode":"wrap"}
+  ret(located)
+block render(rs:readbuf,ro:mutbuf,rw:mutbuf,tag:u8,ra:u64,rb:u64,re:u64,rc:u64)
+  author:u8 = const 86
+  isAuthor:bool = compare.eq(tag,author)
+  initial:u64 = const 25
+  whole:bool = compare.eq(rb,initial)
+  authorized:bool = bool.and(isAuthor,whole)
+  width:u64 = int.sub.wrap(re,initial)
+  sizeOK:bool = compare.ge(rc,width)
+  scratch:usize = buffer.len(rw)
+  required:usize = const 32
+  workOK:bool = compare.ge(scratch,required)
+  available:bool = bool.and(sizeOK,workOK)
+  prepared:bool = bool.and(authorized,available)
+  branch prepared writeV2(rs,ro,rw,initial,re) refuse()
+block writeV2(ss:readbuf,oo:mutbuf,mem:mutbuf,firstByte:u64,endByte:u64)
+  written:u64 = call(ss,oo,mem,firstByte,endByte) {"function":"f1"}
+  published:u32 = int.cast(written) {"mode":"wrap"}
+  ret(published)
+block refuse()
+  failed:u32 = const 0
+  ret(failed)
+end
+# Canonical v1 is ASCII in names. Unknown operations and attributes stay verbatim.
+fn f1(data:readbuf,out:mutbuf,work:mutbuf,first:u64,last:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  width:u64 = const 11
+  prefix:u64 = int.add.wrap(first,width)
+  complete:bool = compare.le(prefix,last)
+  branch complete check(data,out,work,first,last) bad()
+block check(s:readbuf,o:mutbuf,w:mutbuf,a:u64,z:u64)
+  # hia-asm.v1 with its required following space
+  n:u64 = const 11
+  h:u64 = const 3345456959416527208
+  v:u64 = const 2109814
+  zero:u64 = const 0
+  after:u64 = call(s,a,n,h,v,zero,zero) {"function":"f85"}
+  matched:bool = compare.ne(after,zero)
+  from:usize = const 0
+  extent:usize = const 32
+  empty:u8 = const 0
+  _ = buffer.fill_range(w,from,extent,empty)
+  branch matched loop(s,o,w,a,z,zero) bad()
+block loop(src:readbuf,dst:mutbuf,aux:mutbuf,i:u64,endInput:u64,j:u64)
+  more:bool = compare.lt(i,endInput)
+  branch more line(src,dst,aux,i,endInput,j) finish(dst,j)
+block line(ls:readbuf,lo:mutbuf,lw:mutbuf,begin:u64,limit:u64,pos:u64)
+  newline:u8 = const 10
+  stop:u64 = call(ls,begin,limit,newline) {"function":"f5"}
+  hasLf:bool = compare.lt(stop,limit)
+  branch hasLf emitLine(ls,lo,lw,begin,stop,limit,pos,newline) bad()
+block emitLine(bs:readbuf,bo:mutbuf,bw:mutbuf,x:u64,y:u64,endPos:u64,at:u64,lf:u8)
+  tail:u64 = call(bs,bo,bw,x,y,at) {"function":"f8"}
+  cursor:usize = int.cast(tail) {"mode":"wrap"}
+  _ = buffer.store(bo,cursor,lf)
+  one:u64 = const 1
+  ni:u64 = int.add.wrap(y,one)
+  nj:u64 = int.add.wrap(tail,one)
+  jump loop(bs,bo,bw,ni,endPos,nj)
+block finish(bufferOut:mutbuf,size:u64)
+  digit:usize = const 9
+  two:u8 = const 50
+  _ = buffer.store(bufferOut,digit,two)
+  ret(size)
+block bad()
+  none:u64 = const 0
+  ret(none)
+end
+# Compare an entire named slice against a second exact source slice.
+fn f2(data:readbuf,a:u64,b:u64,c:u64,d:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  left:u64 = int.sub.wrap(b,a)
+  right:u64 = int.sub.wrap(d,c)
+  same:bool = compare.eq(left,right)
+  branch same loop(data,a,b,c) no()
+block loop(s:readbuf,i:u64,stop:u64,j:u64)
+  done:bool = compare.eq(i,stop)
+  branch done yes() test(s,i,stop,j)
+block test(t:readbuf,x:u64,z:u64,y:u64)
+  ix:usize = int.cast(x) {"mode":"wrap"}
+  iy:usize = int.cast(y) {"mode":"wrap"}
+  lhs:u8 = buffer.load(t,ix)
+  rhs:u8 = buffer.load(t,iy)
+  equal:bool = compare.eq(lhs,rhs)
+  one:u64 = const 1
+  nx:u64 = int.add.wrap(x,one)
+  ny:u64 = int.add.wrap(y,one)
+  branch equal loop(t,nx,z,ny) no()
+block yes()
+  match:u64 = const 1
+  ret(match)
+block no()
+  different:u64 = const 0
+  ret(different)
+end
+# Copy [from, limit) and return the next write position.
+fn f3(src:readbuf,out:mutbuf,from:u64,limit:u64,to:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  jump loop(src,out,from,limit,to)
+block loop(s:readbuf,o:mutbuf,i:u64,endPos:u64,j:u64)
+  more:bool = compare.lt(i,endPos)
+  branch more byte(s,o,i,endPos,j) done(j)
+block byte(input:readbuf,output:mutbuf,x:u64,stop:u64,y:u64)
+  a:usize = int.cast(x) {"mode":"wrap"}
+  b:usize = int.cast(y) {"mode":"wrap"}
+  value:u8 = buffer.load(input,a)
+  _ = buffer.store(output,b,value)
+  one:u64 = const 1
+  nx:u64 = int.add.wrap(x,one)
+  ny:u64 = int.add.wrap(y,one)
+  jump loop(input,output,nx,stop,ny)
+block done(position:u64)
+  ret(position)
+end
+# Count one-based lines, Unicode codepoints and UTF-8 byte columns separately.
+fn f4(src:readbuf,out:mutbuf,until:u64,slot:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  first:u64 = const 25
+  one:u64 = const 1
+  jump loop(src,out,first,until,slot,one,one,one)
+block loop(s:readbuf,o:mutbuf,i:u64,n:u64,j:u64,line:u64,col:u64,octet:u64)
+  more:bool = compare.lt(i,n)
+  branch more next(s,o,i,n,j,line,col,octet) finish(o,j,line,col,octet)
+block next(data:readbuf,result:mutbuf,at:u64,limit:u64,dest:u64,row:u64,position:u64,width:u64)
+  index:usize = int.cast(at) {"mode":"wrap"}
+  ch:u8 = buffer.load(data,index)
+  lf:u8 = const 10
+  newline:bool = compare.eq(ch,lf)
+  low:u8 = const 128
+  high:u8 = const 192
+  ascii:bool = compare.lt(ch,low)
+  lead:bool = compare.ge(ch,high)
+  count:bool = bool.or(ascii,lead)
+  step:u64 = const 1
+  r:u64 = int.add.wrap(row,step)
+  c:u64 = int.add.wrap(position,step)
+  b:u64 = int.add.wrap(width,step)
+  r1:u64 = select(newline,r,row)
+  c0:u64 = select(count,c,position)
+  c1:u64 = select(newline,step,c0)
+  b1:u64 = select(newline,step,b)
+  after:u64 = int.add.wrap(at,step)
+  jump loop(data,result,after,limit,dest,r1,c1,b1)
+block finish(destBuf:mutbuf,p:u64,l:u64,x:u64,y:u64)
+  eight:u64 = const 8
+  q:u64 = int.add.wrap(p,eight)
+  z:u64 = int.add.wrap(q,eight)
+  k:u64 = int.add.wrap(z,eight)
+  ip:usize = int.cast(p) {"mode":"wrap"}
+  iq:usize = int.cast(q) {"mode":"wrap"}
+  iz:usize = int.cast(z) {"mode":"wrap"}
+  _ = buffer.store.u64.le(destBuf,ip,l)
+  _ = buffer.store.u64.le(destBuf,iq,x)
+  _ = buffer.store.u64.le(destBuf,iz,y)
+  ret(k)
+end
+# Find one byte, returning the exclusive limit on a miss.
+fn f5(src:readbuf,first:u64,limit:u64,needle:u8) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  jump loop(src,first,limit,needle)
+block loop(s:readbuf,i:u64,n:u64,ch:u8)
+  more:bool = compare.lt(i,n)
+  branch more test(s,i,n,ch) finish(n)
+block test(data:readbuf,x:u64,stop:u64,expected:u8)
+  position:usize = int.cast(x) {"mode":"wrap"}
+  seen:u8 = buffer.load(data,position)
+  hit:bool = compare.eq(seen,expected)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(x,one)
+  branch hit finish(x) loop(data,next,stop,expected)
+block finish(found:u64)
+  ret(found)
+end
+# Save parameter and entry name ranges from one canonical function line.
+# The four lists are formals, results, effects and the named entry.
+fn f7(data:readbuf,work:mutbuf,first:u64,last:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  left:u8 = const 40
+  right:u8 = const 41
+  one:u64 = const 1
+  zero:u64 = const 0
+  a:u64 = call(data,first,last,left) {"function":"f5"}
+  p:u64 = int.add.wrap(a,one)
+  q:u64 = call(data,p,last,right) {"function":"f5"}
+  r:u64 = call(data,q,last,left) {"function":"f5"}
+  s:u64 = int.add.wrap(r,one)
+  e:u64 = call(data,s,last,left) {"function":"f5"}
+  t:u64 = int.add.wrap(e,one)
+  b:u64 = call(data,t,last,left) {"function":"f5"}
+  x:u64 = int.add.wrap(b,one)
+  y:u64 = call(data,x,last,right) {"function":"f5"}
+  complete:bool = compare.lt(y,last)
+  u:u64 = select(complete,p,zero)
+  v:u64 = select(complete,q,zero)
+  h:u64 = select(complete,x,zero)
+  k:u64 = select(complete,y,zero)
+  m:usize = const 0
+  n:usize = const 8
+  o:usize = const 16
+  z:usize = const 24
+  _ = buffer.store.u64.le(work,m,u)
+  _ = buffer.store.u64.le(work,n,v)
+  _ = buffer.store.u64.le(work,o,h)
+  _ = buffer.store.u64.le(work,z,k)
+  ret(h)
+end
+fn f8(data:readbuf,out:mutbuf,state:mutbuf,begin:u64,stop:u64,at:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  # fn with a space
+  three:u64 = const 3
+  fnPrefix:u64 = const 2125414
+  zero:u64 = const 0
+  functionStart:u64 = call(data,begin,three,fnPrefix,zero,zero,zero) {"function":"f85"}
+  declaration:bool = compare.ne(functionStart,zero)
+  branch declaration remember(data,out,state,begin,stop,at) classify(data,out,state,begin,stop,at)
+block remember(src:readbuf,dst:mutbuf,aux:mutbuf,i:u64,j:u64,k:u64)
+  saved:u64 = call(src,aux,i,j) {"function":"f7"}
+  unchanged:u64 = call(src,dst,i,j,k) {"function":"f3"}
+  ret(unchanged)
+block classify(s:readbuf,o:mutbuf,w:mutbuf,a:u64,b:u64,c:u64)
+  # block with a space
+  six:u64 = const 6
+  mark:u64 = const 35645601836130
+  pad:u64 = const 0
+  name:u64 = call(s,a,six,mark,pad,pad,pad) {"function":"f85"}
+  label:bool = compare.ne(name,pad)
+  branch label blockLine(s,o,w,a,b,c,name) opcode(s,o,a,b,c)
+block blockLine(bs:readbuf,bo:mutbuf,bw:mutbuf,ba:u64,bb:u64,bc:u64,id:u64)
+  n:u64 = call(bs,bo,bw,ba,bb,bc,id) {"function":"f9"}
+  ret(n)
+block opcode(ts:readbuf,to:mutbuf,ta:u64,tb:u64,tc:u64)
+  length:u64 = call(ts,to,ta,tb,tc) {"function":"f10"}
+  ret(length)
+end
+# Entry copying is legal only when both the id and the parameter bytes match.
+fn f9(data:readbuf,out:mutbuf,work:mutbuf,first:u64,last:u64,dest:u64,name:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  open:u8 = const 40
+  cut:u64 = call(data,name,last,open) {"function":"f5"}
+  one:u64 = const 1
+  arg:u64 = int.add.wrap(cut,one)
+  close:u64 = int.sub.wrap(last,one)
+  nonempty:bool = compare.lt(arg,close)
+  branch nonempty compareEntry(data,out,work,first,last,dest,name,cut,arg,close) original(data,out,first,last,dest)
+block compareEntry(s:readbuf,o:mutbuf,w:mutbuf,from:u64,limit:u64,to:u64,id:u64,paren:u64,left:u64,right:u64)
+  p0:usize = const 0
+  p1:usize = const 8
+  p2:usize = const 16
+  p3:usize = const 24
+  a:u64 = buffer.load.u64.le(w,p0)
+  b:u64 = buffer.load.u64.le(w,p1)
+  c:u64 = buffer.load.u64.le(w,p2)
+  d:u64 = buffer.load.u64.le(w,p3)
+  sameId:u64 = call(s,id,paren,c,d) {"function":"f2"}
+  sameParams:u64 = call(s,left,right,a,b) {"function":"f2"}
+  both:u64 = bit.and(sameId,sameParams)
+  yes:u64 = const 1
+  valid:bool = compare.eq(both,yes)
+  branch valid shorten(s,o,from,limit,to,left,right) original(s,o,from,limit,to)
+block shorten(src:readbuf,dst:mutbuf,begin:u64,stop:u64,offset:u64,x:u64,y:u64)
+  before:u64 = call(src,dst,begin,x,offset) {"function":"f3"}
+  index:usize = int.cast(before) {"mode":"wrap"}
+  star:u8 = const 42
+  _ = buffer.store(dst,index,star)
+  step:u64 = const 1
+  after:u64 = int.add.wrap(before,step)
+  endPos:u64 = call(src,dst,y,stop,after) {"function":"f3"}
+  ret(endPos)
+block original(ss:readbuf,oo:mutbuf,i:u64,j:u64,k:u64)
+  copied:u64 = call(ss,oo,i,j,k) {"function":"f3"}
+  ret(copied)
+end
+# Canonical scalar constant or named call. Preserve unrecognized spellings.
+fn f10(data:readbuf,out:mutbuf,first:u64,last:u64,dest:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  equals:u8 = const 61
+  eqAt:u64 = call(data,first,last,equals) {"function":"f5"}
+  present:bool = compare.lt(eqAt,last)
+  branch present classify(data,out,first,last,dest,eqAt) original(data,out,first,last,dest)
+block classify(s:readbuf,o:mutbuf,a:u64,b:u64,c:u64,p:u64)
+  # = const() {"value":
+  length:u64 = const 19
+  firstWord:u64 = const 2915081776967917629
+  secondWord:u64 = const 8461244959934849065
+  thirdWord:u64 = const 3809893
+  zero:u64 = const 0
+  value:u64 = call(s,p,length,firstWord,secondWord,thirdWord,zero) {"function":"f85"}
+  exists:bool = compare.ne(value,zero)
+  beforeEnd:bool = compare.lt(value,b)
+  literal:bool = bool.and(exists,beforeEnd)
+  branch literal scalar(s,o,a,b,c,p,value) direct(s,o,a,b,c,p)
+block scalar(ss:readbuf,so:mutbuf,sa:u64,sb:u64,sc:u64,sp:u64,sv:u64)
+  one:u64 = const 1
+  endVal:u64 = int.sub.wrap(sb,one)
+  accepted:u64 = call(ss,sv,endVal) {"function":"f11"}
+  isSimple:bool = compare.eq(accepted,one)
+  branch isSimple compact(ss,so,sa,sc,sp,sv,endVal) original(ss,so,sa,sb,sc)
+block compact(ts:readbuf,to:mutbuf,ta:u64,tc:u64,tp:u64,tv:u64,te:u64)
+  seven:u64 = const 7
+  marker:u64 = int.add.wrap(tp,seven)
+  prefix:u64 = call(ts,to,ta,marker,tc) {"function":"f3"}
+  space:u8 = const 32
+  index:usize = int.cast(prefix) {"mode":"wrap"}
+  _ = buffer.store(to,index,space)
+  increment:u64 = const 1
+  begin:u64 = int.add.wrap(prefix,increment)
+  written:u64 = call(ts,to,tv,te,begin) {"function":"f3"}
+  ret(written)
+block direct(ds:readbuf,dout:mutbuf,da:u64,db:u64,dc:u64,dp:u64)
+  # = call(
+  n:u64 = const 7
+  opcode:u64 = const 11378211814580285
+  pad:u64 = const 0
+  args:u64 = call(ds,dp,n,opcode,pad,pad,pad) {"function":"f85"}
+  hasCall:bool = compare.ne(args,pad)
+  branch hasCall callee(ds,dout,da,db,dc,args) original(ds,dout,da,db,dc)
+block callee(cs:readbuf,co:mutbuf,ca:u64,cb:u64,cc:u64,ci:u64)
+  # ) {"function":"
+  endArgs:u8 = const 41
+  at:u64 = call(cs,ci,cb,endArgs) {"function":"f5"}
+  fifteen:u64 = const 15
+  wordA:u64 = const 7164793138718646313
+  wordB:u64 = const 9634068764256628
+  blank:u64 = const 0
+  label:u64 = call(cs,at,fifteen,wordA,wordB,blank,blank) {"function":"f85"}
+  two:u64 = const 2
+  endName:u64 = int.sub.wrap(cb,two)
+  quote:u8 = const 34
+  stop:u64 = call(cs,label,cb,quote) {"function":"f5"}
+  hasName:bool = compare.ne(label,blank)
+  full:bool = compare.eq(stop,endName)
+  named:bool = bool.and(hasName,full)
+  branch named shortCall(cs,co,ca,cc,ci,at,label,stop) original(cs,co,ca,cb,cc)
+block shortCall(input:readbuf,output:mutbuf,src:u64,dst:u64,an:u64,az:u64,fnStart:u64,fnEnd:u64)
+  step:u64 = const 1
+  opening:u64 = int.sub.wrap(an,step)
+  closing:u64 = int.add.wrap(az,step)
+  firstPart:u64 = call(input,output,src,opening,dst) {"function":"f3"}
+  wpos:usize = int.cast(firstPart) {"mode":"wrap"}
+  separator:u8 = const 32
+  _ = buffer.store(output,wpos,separator)
+  labelPos:u64 = int.add.wrap(firstPart,step)
+  argPos:u64 = call(input,output,fnStart,fnEnd,labelPos) {"function":"f3"}
+  final:u64 = call(input,output,opening,closing,argPos) {"function":"f3"}
+  ret(final)
+block original(os:readbuf,oo:mutbuf,oa:u64,ob:u64,oc:u64)
+  unchanged:u64 = call(os,oo,oa,ob,oc) {"function":"f3"}
+  ret(unchanged)
+end
+# The admitted v1 constant has one scalar value. Keep strings, objects
+# and fractional spellings in their explicit v1 form.
+fn f11(data:readbuf,begin:u64,limit:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  nonempty:bool = compare.lt(begin,limit)
+  branch nonempty loop(data,begin,limit) invalid()
+block loop(s:readbuf,i:u64,last:u64)
+  more:bool = compare.lt(i,last)
+  branch more byte(s,i,last) finish()
+block byte(src:readbuf,x:u64,y:u64)
+  pos:usize = int.cast(x) {"mode":"wrap"}
+  item:u8 = buffer.load(src,pos)
+  low:u8 = const 48
+  high:u8 = const 57
+  maybe:bool = compare.ge(item,low)
+  below:bool = compare.le(item,high)
+  digit:bool = bool.and(maybe,below)
+  minus:u8 = const 45
+  minusSign:bool = compare.eq(item,minus)
+  number:bool = bool.or(digit,minusSign)
+  a:u8 = const 97
+  z:u8 = const 122
+  upper:bool = compare.ge(item,a)
+  lower:bool = compare.le(item,z)
+  letter:bool = bool.and(upper,lower)
+  allowed:bool = bool.or(number,letter)
+  one:u64 = const 1
+  next:u64 = int.add.wrap(x,one)
+  branch allowed loop(src,next,y) invalid()
+block finish()
+  yes:u64 = const 1
+  ret(yes)
+block invalid()
+  no:u64 = const 0
+  ret(no)
+end
+# Match up to four literal words in one checked span. Zero cannot start the next segment.
+fn f85(data:readbuf,base:u64,width:u64,a:u64,b:u64,c:u64,d:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  n1:u64 = const 0
+  gt2:bool = compare.gt(base,n1)
+  add3:u64 = int.add.wrap(base,width)
+  extent4:usize = buffer.len(data)
+  as5:u64 = int.cast(extent4) {"mode":"wrap"}
+  le6:bool = compare.le(add3,as5)
+  both7:bool = bool.and(gt2,le6)
+  branch both7 ok1(data,base,width,a,b,c,d) refuse()
+block ok1(data8:readbuf,base9:u64,width10:u64,a11:u64,b12:u64,c13:u64,d14:u64)
+  n15:u64 = const 0
+  gt16:bool = compare.gt(width10,n15)
+  n17:u64 = const 0
+  sub18:u64 = int.sub.wrap(width10,n17)
+  n19:u64 = const 0
+  pick20:u64 = select(gt16,sub18,n19)
+  n21:u64 = const 0
+  add22:u64 = int.add.wrap(base9,n21)
+  call23:u64 = call(data8,add22,pick20) {"function":"f86"}
+  eq24:bool = compare.eq(call23,a11)
+  n25:u64 = const 8
+  gt26:bool = compare.gt(width10,n25)
+  n27:u64 = const 8
+  sub28:u64 = int.sub.wrap(width10,n27)
+  n29:u64 = const 0
+  pick30:u64 = select(gt26,sub28,n29)
+  n31:u64 = const 8
+  add32:u64 = int.add.wrap(base9,n31)
+  call33:u64 = call(data8,add32,pick30) {"function":"f86"}
+  eq34:bool = compare.eq(call33,b12)
+  n35:u64 = const 16
+  gt36:bool = compare.gt(width10,n35)
+  n37:u64 = const 16
+  sub38:u64 = int.sub.wrap(width10,n37)
+  n39:u64 = const 0
+  pick40:u64 = select(gt36,sub38,n39)
+  n41:u64 = const 16
+  add42:u64 = int.add.wrap(base9,n41)
+  call43:u64 = call(data8,add42,pick40) {"function":"f86"}
+  eq44:bool = compare.eq(call43,c13)
+  n45:u64 = const 24
+  gt46:bool = compare.gt(width10,n45)
+  n47:u64 = const 24
+  sub48:u64 = int.sub.wrap(width10,n47)
+  n49:u64 = const 0
+  pick50:u64 = select(gt46,sub48,n49)
+  n51:u64 = const 24
+  add52:u64 = int.add.wrap(base9,n51)
+  call53:u64 = call(data8,add52,pick50) {"function":"f86"}
+  eq54:bool = compare.eq(call53,d14)
+  both55:bool = bool.and(eq24,eq34)
+  both56:bool = bool.and(both55,eq44)
+  both57:bool = bool.and(both56,eq54)
+  add58:u64 = int.add.wrap(base9,width10)
+  n59:u64 = const 0
+  pick60:u64 = select(both57,add58,n59)
+  ret(pick60)
+block refuse()
+  n61:u64 = const 0
+  ret(n61)
+end
+# Load a full little-endian word or a zero-padded tail without reading past its span.
+fn f86(data:readbuf,base:u64,width:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  n1:u64 = const 8
+  ge2:bool = compare.ge(width,n1)
+  n3:u64 = const 0
+  branch ge2 word(data,base) tail(data,base,width,n3)
+block word(data4:readbuf,base5:u64)
+  as6:usize = int.cast(base5) {"mode":"wrap"}
+  word7:u64 = buffer.load.u64.le(data4,as6)
+  ret(word7)
+block tail(data8:readbuf,base9:u64,width10:u64,value11:u64)
+  n12:u64 = const 0
+  eq13:bool = compare.eq(width10,n12)
+  branch eq13 done(value11) next(data8,base9,width10,value11)
+block next(data14:readbuf,base15:u64,width16:u64,value17:u64)
+  n18:u64 = const 1
+  sub19:u64 = int.sub.wrap(width16,n18)
+  add20:u64 = int.add.wrap(base15,sub19)
+  as21:usize = int.cast(add20) {"mode":"wrap"}
+  byte22:u8 = buffer.load(data14,as21)
+  as23:u64 = int.cast(byte22) {"mode":"wrap"}
+  n24:u64 = const 256
+  mul25:u64 = int.mul.wrap(value17,n24)
+  add26:u64 = int.add.wrap(mul25,as23)
+  jump tail(data14,base15,sub19,add26)
+block done(result27:u64)
+  ret(result27)
+end
