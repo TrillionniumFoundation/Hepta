@@ -31,3 +31,23 @@ cmp "$T/products" "$A/matrix-47b4604.json"
 ```
 
 本记录创建后新增的 HIA 文件需另行核验。不要把当前分支文件数直接用作此回归的分母。
+
+## 扩展到 583 份源码
+
+[第二份清单](inventory-a3b05d1.json)绑定 [a3b05d1](https://github.com/TrillionniumFoundation/Hepta/commit/a3b05d17d91020620cb13b0b07c62a414d56752e) 的 7,589 条路径与 231,555,758 字节。原有 576 份 HIA 输入逐件复核。其余 [七份新输入](additional-a3b05d1.json)分别用 X、unified 和 elaborate 实际发射，三者在每项上的结果相同。新清单含 478 份 v1、49 份 v2 和 56 份 JSON。
+
+使用同一份完整清单分别检验[返回借用版](origins-a3b05d1.json)和[部分声明版](declarations-a3b05d1.json)。两个原生命令各自复现 591 份产物和原有拒绝对照。536 份可直接发射。其余 47 份仍须选择约定的显式入口。这个阶段未执行清单中所有输出。
+
+A 为本目录的绝对路径，SOURCE 为上述 a3b05d1 的干净检出。R 和 D 分别指向 origins 和 declarations 的独立构建目录。
+
+```bash
+set -eu
+T=$(mktemp -d)
+cd "$SOURCE"
+python3 -IB "$A/inventory.py" "$SOURCE" > "$T/inventory"
+cmp "$T/inventory" "$A/inventory-a3b05d1.json"
+python3 -IB "$A/single.py" "$R/second/compiler" > "$T/first"
+python3 -IB "$A/single.py" "$D/second/compiler" > "$T/second"
+cmp "$T/first" "$A/origins-a3b05d1.json"
+cmp "$T/second" "$A/declarations-a3b05d1.json"
+```

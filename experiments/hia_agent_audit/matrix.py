@@ -54,12 +54,12 @@ def invoke(tool, raw):
     return result.returncode, digest(result.stdout)
 
 
-def inventory():
+def inventory(head=HEAD, count=576):
     def git(*args):
         return subprocess.check_output(['git', *args], env=dict(os.environ, GIT_OPTIONAL_LOCKS='0')).decode()
-    need(git('rev-parse', 'HEAD').strip() == HEAD and not git('status', '--porcelain'), 'snapshot')
+    need(git('rev-parse', 'HEAD').strip() == head and not git('status', '--porcelain'), 'snapshot')
     names = git('ls-files', '-z', '--', '*.hepta').split('\0')[:-1]
-    need(len(names) == len(set(names)) == 576, 'snapshot inventory')
+    need(len(names) == len(set(names)) == count, 'snapshot inventory')
     return names
 
 

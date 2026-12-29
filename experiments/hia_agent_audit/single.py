@@ -6,12 +6,15 @@ from pathlib import Path
 import json
 import os
 import runpy
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
 CAP = Path.cwd()/"examples/hia_selfhost_capacity"
 PROGRAMS = ("2ce8afa4b6c2d7373f527e3efb11d146a4e143c19df57008854a095571849625",
-            "67658659e04e696bc7de1c2b28e76eb7e0a06185eccb5945cf5fc551029c8f43")
+            "67658659e04e696bc7de1c2b28e76eb7e0a06185eccb5945cf5fc551029c8f43",
+            "a65737305209059cdac6bf5a6d4cb92f6ef55c89c191fbb3b65d605a195f1d08",
+            "1c92bc0efa3059bbecb4a8ccbb64eab6ae655d2ae38bf1aa5b65f453d5a50367")
 INDEX = "02493629cfe93b9ce2d04b7f3ac2de50a468e2534341f870850d4493df99f516"
 
 
@@ -23,8 +26,19 @@ def main(exe):
     a["pinned"](exe,actual_program)
     baseline = json.loads((HERE/"matrix-47b4604.json").read_bytes())
     rows = baseline["records"]
-    names = a["inventory"]()
-    need(a["record"](rows)==INDEX and [r[0] for r in rows]==names,"frozen index")
+    need(a["record"](rows)==INDEX,"original product index")
+    head = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+    if head=="a3b05d17d91020620cb13b0b07c62a414d56752e":
+        extra = a["pinned"](HERE/"additional-a3b05d1.json",
+                            "9171c134cd202d20d0108154157c2717a628c89aa5cb2da197b56fda0d6ac55e")
+        rows = sorted(rows+json.loads(extra))
+        index = "ac8c4e80c4b19b0196a8000caad3a1265fe798c8950c59d0b35ec06ee83fa85d"
+        size,total = 583,591
+    else:
+        need(head==a["HEAD"],"unsupported source tree")
+        index,size,total = INDEX,576,584
+    names = a["inventory"](head,size)
+    need(a["record"](rows)==index and [r[0] for r in rows]==names,"frozen index")
 
     def check(row):
         name,pin,syntax,raw_status,route,products = row
@@ -44,9 +58,9 @@ def main(exe):
     negatives = ctl["controls"](legacy,CAP,history,exe)
     with ThreadPoolExecutor(max_workers=2) as workers:
         count = sum(workers.map(check,rows))
-    need(a["inventory"]()==names and digest(exe.read_bytes())==actual_program,"changed during replay")
-    need(count==584 and negatives==74,"coverage")
-    return dict(schema="hepta.audit.single-native-cli.v1",revision=a["HEAD"],records=INDEX,
+    need(a["inventory"](head,size)==names and digest(exe.read_bytes())==actual_program,"changed during replay")
+    need(count==total and negatives==74,"coverage")
+    return dict(schema="hepta.audit.single-native-cli.v1",revision=head,records=index,
                 program=actual_program,program_bytes=exe.stat().st_size,programs_supplied=1,
                 files=len(names),identical_artifacts=count,legacy_refusals=negatives,
                 preserved_raw_refusals=sum(bool(r[3]) for r in rows),
