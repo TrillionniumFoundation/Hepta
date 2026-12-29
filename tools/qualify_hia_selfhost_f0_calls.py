@@ -460,6 +460,10 @@ def machine_step(code, calls, start, end, frame, memory, events, destinations, w
                 flags = (cf, val == 0)
                 if op in ("add", "sub"):
                     regs[dst] = z.simplify(val)
+            elif scanner is not None and op == "xor" and getattr(scanner, "allow_xor", False):
+                dst, src = a
+                regs[dst] = z.simplify(regs[dst] ^ regs[src])
+                flags = None
             elif scanner is not None and op in ("and", "or", "imul", "shl_rax_cl", "shr_rax_cl"):
                 if op in ("and", "or", "imul"):
                     dst, src = a

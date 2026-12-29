@@ -100,8 +100,9 @@ def select_shape(code, pc, base):
     return seq, at, (a[2], x[2], b[1])
 
 
-def read_body(name, obj, image):
-    base, length, frame, argv, result, count, blocks, selects = BODIES[name]
+def read_body(name, obj, image, *, bodies=BODIES, targets=None):
+    targets = recorded_calls(name) if targets is None else targets
+    base, length, frame, argv, result, count, blocks, selects = bodies[name]
     require(digest(obj) == compiler.OBJECT_SHA256 and digest(image) == compiler.IMAGE_SHA256, "different pinned inputs")
     a, b = compiler._CompilerELF(obj, 1), compiler._CompilerELF(image, 3)
     text, sym = b.section(".text", 1), "__hia_native_fn_" + name[1:]
@@ -125,21 +126,21 @@ def read_body(name, obj, image):
         else:
             require(target.startswith("__hia_native_fn_"), "unexpected scanner target")
             k, address = "f" + target.split("_")[-1], symbols[target]["value"]
-            require(k in recorded_calls(name), "unreviewed scanner call")
+            require(k in targets, "unreviewed scanner call")
         require(pc not in calls and info & 0xffffffff == 4 and addend == -4
                 and code[pc].op == "call" and code[pc].args == (address - base,), "wrong scanner relocation")
         calls[pc] = k
     require(set(calls) == {pc for pc, i in code.items() if i.op == "call"} and calls[trap] == "abort"
-            and set(calls.values()) == recorded_calls(name) | {"abort"}, "unexpected scanner calls")
+            and set(calls.values()) == targets | {"abort"}, "unexpected scanner calls")
     merged = {select_shape(code, pc, base)[0][2] for pc, i in code.items() if i.op == "jcc" and i.args[0] == 5}
     starts = sorted({i.args[0] + base for pc, i in code.items() if i.op == "jmp" and pc not in merged})
     require(len(merged) == selects and len(starts) == blocks, "wrong select or block inventory")
     return code, calls, starts, digest(raw)
 
 
-def frame_slots(fn, first, code):
+def frame_slots(fn, first, code, *, bodies=BODIES, signatures=SIGNATURES, outgoing_bytes=40):
     name = fn["name"]
-    base, _, frame, argv, result = BODIES[name][:5]
+    base, _, frame, argv, result = bodies[name][:5]
     c = caller.Cursor(code, base)
     c.take("push", 5)
     c.take("mov", 5, 4)
@@ -157,11 +158,11 @@ def frame_slots(fn, first, code):
             width = 8 * size(p["type"])
             cursor -= width
             slots[p["name"]] = tuple(range(cursor, cursor + width, 8))
-    require(-frame <= cursor and (not argv or -frame <= result == argv - 8 and argv + 40 <= cursor),
+    require(-frame <= cursor and (not argv or -frame <= result == argv - 8 and argv + outgoing_bytes <= cursor),
             "scanner scratch overlaps locals")
     entry = fn["blocks"][0]
     require(entry["id"] == fn["entry"] == "b0" and entry["params"] == fn["params"]
-            and tuple(p["type"] for p in fn["params"]) == SIGNATURES[name] and fn["returns"] == ["u64"],
+            and tuple(p["type"] for p in fn["params"]) == signatures[name] and fn["returns"] == ["u64"],
             "wrong scanner signature")
     for index, slot in enumerate(k for p in fn["params"] for k in slots[p["name"]]):
         c.take("load", 0, 7, 8 * index)
@@ -188,8 +189,8 @@ def call_contract(name, flat, words):
 
 class Step:
     """Independent checks at every trap, access, nested call and select join."""
-    def __init__(self, name, key):
-        pc, length, frame, argv, result = BODIES[name][:5]
+    def __init__(self, name, key, *, bodies=BODIES):
+        pc, length, frame, argv, result = bodies[name][:5]
         self.layout = pc, pc + length - 7, frame, argv, result
         self.name, self.key = name, key
         self.traps, self.accesses, self.call_paths = deque(), deque(), []
@@ -228,7 +229,7 @@ class Step:
         return merge
 
 
-def source_step(step, block, env, memory, words):
+def source_step(step, block, env, memory, words, *, passes=None):
     events, faults = [], []
     for i, op in enumerate(block["ops"]):
         name, out, attrs = op["op"], op["out"], op["attrs"]
@@ -249,6 +250,8 @@ def source_step(step, block, env, memory, words):
         elif name in ("bool.or", "bool.and", "bit.and", "bit.or"):
             a, b = args
             value = a & b if name.endswith("and") else a | b
+        elif passes is not None and name == "bit.xor":
+            value = args[0] ^ args[1]
         elif name in ("int.add.wrap", "int.sub.wrap", "int.mul.wrap"):
             a, b = args
             value = a + b if name == "int.add.wrap" else a - b if name == "int.sub.wrap" else a * b
@@ -261,7 +264,7 @@ def source_step(step, block, env, memory, words):
             p, n = args[0]
             index = args[1]
             write = name == "buffer.store"
-            k = 4 if write else 0
+            k = (4 if write else 0) if passes is None else passes.descriptor(op["args"][0], write)
             faults.extend([p != words[k], n != words[k + 1]])
             step.guard(z.UGE(index, n), memory)
             step.accesses.append((step.live, "store8" if write else "load8", p, n, index))
@@ -269,6 +272,18 @@ def source_step(step, block, env, memory, words):
                 memory = z.Store(memory, p + index, z.Extract(7, 0, args[2]))
             else:
                 value = z.ZeroExt(56, z.Select(memory, p + index))
+        elif passes is not None and name == "call":
+            target = attrs["function"]
+            flat = flatten(args)
+            faults.append(z.And(step.live, z.Not(passes.contract(target, flat, words))))
+            step.call_paths.append(step.live)
+            # A new caller only continues on a matched normal return. The
+            # pass checker validates each target before admitting the call.
+            label = f"{step.name}_{step.key}_pass_{i}"
+            value = z.BitVec(label + "_value", 64)
+            after = byte_array(label + "_bytes")
+            events.append((target, flat, value, memory, after))
+            memory = after
         elif name == "call":
             target = attrs["function"]
             require(target in recorded_calls(step.name), "unexpected scanner target")
