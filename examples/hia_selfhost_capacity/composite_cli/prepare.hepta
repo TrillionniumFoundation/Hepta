@@ -1,0 +1,134 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn prepare(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  room:usize = buffer.len(o)
+  limit:usize = const() {"value":8388608}
+  wide:bool = compare.ge(room,limit)
+  branch wide select_input(s,o,n) reject()
+block select_input(s1:readbuf,o1:mutbuf,n1:usize)
+  source:usize = const() {"value":1825069}
+  match1:bool = compare.eq(n1,source)
+  branch match1 donor(s1,o1) plan(s1,o1,n1)
+block plan(s2:readbuf,o2:mutbuf,n2:usize)
+  original:usize = const() {"value":7861}
+  match2:bool = compare.eq(n2,original)
+  branch match2 specialize(s2,o2) rename(s2,o2,n2)
+block rename(s3:readbuf,o3:mutbuf,n3:usize)
+  bytes1:usize = const() {"value":1551869}
+  bytes2:usize = const() {"value":36977}
+  is_main:bool = compare.eq(n3,bytes1)
+  is_unpack:bool = compare.eq(n3,bytes2)
+  valid:bool = bool.or(is_main,is_unpack)
+  q:u8 = const() {"value":113}
+  u:u8 = const() {"value":117}
+  marker:u8 = select(is_main,q,u)
+  start:usize = const() {"value":46}
+  zero:usize = const() {"value":0}
+  branch valid scan(s3,o3,n3,marker,start,start,zero) reject()
+block scan(s4:readbuf,o4:mutbuf,n4:usize,p4:u8,i4:usize,a4:usize,b4:usize)
+  active:bool = compare.lt(i4,n4)
+  branch active test(s4,o4,n4,p4,i4,a4,b4) finish(s4,o4,n4,a4,b4)
+block test(s5:readbuf,o5:mutbuf,n5:usize,p5:u8,i5:usize,a5:usize,b5:usize)
+  back:usize = const() {"value":8}
+  pos:usize = int.sub.wrap(i5,back)
+  word:u64 = buffer.load.u64.le(s5,pos)
+  shift:u64 = const() {"value":32}
+  recent:u64 = int.shr.checked(word,shift)
+  def:u64 = const() {"value":544105994}
+  ref:u64 = const() {"value":2466321603649696867}
+  declaration:bool = compare.eq(recent,def)
+  reference:bool = compare.eq(word,ref)
+  named:bool = bool.or(declaration,reference)
+  one:usize = const() {"value":1}
+  next:usize = int.add.wrap(i5,one)
+  branch named splice(s5,o5,n5,p5,next,a5,b5,i5) scan(s5,o5,n5,p5,next,a5,b5)
+block splice(s6:readbuf,o6:mutbuf,n6:usize,p6:u8,i6:usize,a6:usize,b6:usize,x6:usize)
+  count:usize = int.sub.wrap(x6,a6)
+  _ = buffer.copy_range(o6,s6,b6,a6,count)
+  dst:usize = int.add.wrap(b6,count)
+  _ = buffer.store(o6,dst,p6)
+  step:usize = const() {"value":1}
+  after:usize = int.add.wrap(dst,step)
+  jump scan(s6,o6,n6,p6,i6,x6,after)
+block finish(s7:readbuf,o7:mutbuf,n7:usize,a7:usize,b7:usize)
+  tail:usize = int.sub.wrap(n7,a7)
+  _ = buffer.copy_range(o7,s7,b7,a7,tail)
+  result:usize = int.add.wrap(b7,tail)
+  length:u32 = int.cast(result) {"mode":"wrap"}
+  ret(length)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+block donor(ds:readbuf,do1:mutbuf)
+  df0:usize = const() {"value":13712}
+  dt0:usize = const() {"value":0}
+  dn0:usize = const() {"value":567455}
+  _ = buffer.copy_range(do1,ds,dt0,df0,dn0)
+  df1:usize = const() {"value":1294798}
+  dt1:usize = const() {"value":567455}
+  dn1:usize = const() {"value":491661}
+  _ = buffer.copy_range(do1,ds,dt1,df1,dn1)
+  df2:usize = const() {"value":1787219}
+  dt2:usize = const() {"value":1059116}
+  dn2:usize = const() {"value":20220}
+  _ = buffer.copy_range(do1,ds,dt2,df2,dn2)
+  span:u32 = const() {"value":1079336}
+  ret(span)
+block specialize(fs:readbuf,fo:mutbuf)
+  ff0:usize = const() {"value":0}
+  ft0:usize = const() {"value":0}
+  fn0:usize = const() {"value":258}
+  _ = buffer.copy_range(fo,fs,ft0,ff0,fn0)
+  fp0:usize = const() {"value":258}
+  fv0:u64 = const() {"value":13566002905755697}
+  _ = buffer.store.u64.le(fo,fp0,fv0)
+  ff1:usize = const() {"value":265}
+  ft1:usize = const() {"value":265}
+  fn1:usize = const() {"value":38}
+  _ = buffer.copy_range(fo,fs,ft1,ff1,fn1)
+  fp1:usize = const() {"value":303}
+  fv1:u64 = const() {"value":15255943838642225}
+  _ = buffer.store.u64.le(fo,fp1,fv1)
+  ff2:usize = const() {"value":310}
+  ft2:usize = const() {"value":310}
+  fn2:usize = const() {"value":180}
+  _ = buffer.copy_range(fo,fs,ft2,ff2,fn2)
+  fp2:usize = const() {"value":490}
+  fv2:u64 = const() {"value":876097841}
+  _ = buffer.store.u64.le(fo,fp2,fv2)
+  ff3:usize = const() {"value":494}
+  ft3:usize = const() {"value":494}
+  fn3:usize = const() {"value":3731}
+  _ = buffer.copy_range(fo,fs,ft3,ff3,fn3)
+  fp3:usize = const() {"value":4225}
+  fv3:u64 = const() {"value":57411653089592}
+  _ = buffer.store.u64.le(fo,fp3,fv3)
+  ff4:usize = const() {"value":4232}
+  ft4:usize = const() {"value":4231}
+  fn4:usize = const() {"value":43}
+  _ = buffer.copy_range(fo,fs,ft4,ff4,fn4)
+  fp4:usize = const() {"value":4274}
+  fv4:u64 = const() {"value":14131}
+  _ = buffer.store.u64.le(fo,fp4,fv4)
+  ff5:usize = const() {"value":4278}
+  ft5:usize = const() {"value":4276}
+  fn5:usize = const() {"value":44}
+  _ = buffer.copy_range(fo,fs,ft5,ff5,fn5)
+  fp5:usize = const() {"value":4320}
+  fv5:u64 = const() {"value":3553332}
+  _ = buffer.store.u64.le(fo,fp5,fv5)
+  ff6:usize = const() {"value":4326}
+  ft6:usize = const() {"value":4323}
+  fn6:usize = const() {"value":1605}
+  _ = buffer.copy_range(fo,fs,ft6,ff6,fn6)
+  fp6:usize = const() {"value":5928}
+  fv6:u64 = const() {"value":876097841}
+  _ = buffer.store.u64.le(fo,fp6,fv6)
+  ff7:usize = const() {"value":5935}
+  ft7:usize = const() {"value":5932}
+  fn7:usize = const() {"value":1926}
+  _ = buffer.copy_range(fo,fs,ft7,ff7,fn7)
+  updated:u32 = const() {"value":7858}
+  ret(updated)
+end
