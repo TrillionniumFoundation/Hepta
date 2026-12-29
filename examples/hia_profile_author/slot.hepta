@@ -1,0 +1,10 @@
+hia-asm.v1 hepta.hia.program.v8 slot
+fn entry(buf:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
+block b0(buf:mutbuf)
+  index:usize = const() {"value":0}
+  value:u8 = const() {"value":42}
+  _ = buffer.store(buf,index,value)
+  byte:u8 = buffer.load(buf,index)
+  n:u64 = int.cast(byte) {"mode":"wrap"}
+  ret(n)
+end

@@ -186,6 +186,19 @@ def main():
         elif path.startswith('kit/'):
             f=kit/f.name
         require(pin==digest(f),'kit input '+path)
+    profiles=root/'examples/hia_profile_author'
+    spec=read(profiles/'evidence.json')
+    require(spec['head']==package['head'] and spec['cold_report_sha256']==package['cold_report_sha256']
+            and all(digest(profiles/k)==v['sha256'] for k,v in spec['inputs'].items())
+            and len(spec['profiles'])==8 and sum(v['source']['bytes'] for v in spec['profiles'].values())==708260
+            and sum(v['flat']['bytes'] for v in spec['profiles'].values())==950236
+            and all(digest(root/'examples/hia_bootstrap'/(k+'.hepta'))==v['source']['sha256']
+                for k,v in spec['profiles'].items()) and len(spec['refused_exit_2_empty_stdout'])==9
+            and len(spec['filters'])==4 and all(f['echo_matches']==65794 for f in spec['filters'].values())
+            and set(spec['borrowed'])=={'write','cfg'} and all(r['linked']['bytes']==4352
+                and r['wrong_schema_refused'] and r['wrong_packet_refused'] and r['wrong_object_refused']
+                for r in spec['borrowed'].values()) and not spec['borrowed_elf_executed']
+            and not spec['default_release_changed'],'native profile author')
     strict=root/'examples/hia_leaf_cost'
     refusal=read(strict/'evidence.json')
     require(refusal['head']==retry['head'] and refusal['cold']==retry['private_report_sha256'] and
@@ -369,6 +382,18 @@ def main():
                 program['objects'][key]==row['ios_object_sha256']!=row['sim_object_sha256'] and
                 program['text_sha256_by_backend'][key]==row['text_sha256'] and
                 program['text_bytes_by_backend'][key]==row['bytes'], 'same mobile input and text')
+    win=read('hia-windows-scalar.json')
+    require(win['linked_functions_byte_identical']==win['linux_loaded_function_bytes_checked']==11
+            and win['linux_ms_abi_calls_passed']==dict(gcc=868,clang=868) and win['fixture_cases']==868
+            and win['pe32_plus_bytes']==60928 and not win['windows_execution'] and not win['public_backend']
+            and not win['backend_refinement_proved'] and not win['self_hosted']
+            and not win['emitter_used_external_assembler'] and win['mismatched_instruction_claim_rejected']
+            and [(r['name'],r['core_sha256']) for r in win['cases']]==[
+                (r['name'],r['core_sha256']) for r in devices['common_programs']],
+            'Windows linkage and Linux ABI scope')
+    for name,pin in win['selected_source_sha256'].items():
+        folder=root if '/' in name else here.parent/'hia_scalar_windows'
+        require(digest(folder/name)==pin,'Windows source '+name)
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

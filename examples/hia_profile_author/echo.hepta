@@ -1,0 +1,9 @@
+hia-asm.v1 hepta.hia.program.v8 echo
+fn echo(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  zero:usize = const() {"value":0}
+  _ = buffer.copy_range(o,s,zero,zero,n)
+  size:u32 = int.cast(n) {"mode":"wrap"}
+  ret(size)
+end

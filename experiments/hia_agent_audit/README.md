@@ -93,6 +93,8 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [可复制的原生构建套件](../../examples/hia_author_kit/README.md) 将三组作者合并在同一个构建实验。8 份基础 HIA 程序、作者和片段足以复建 5 份目标源码。携带源码、已验证的种子和工具后，复制到新目录可重建源码构建器，编译 17 份程序并得到逐字节相同的 34 成员文件。又从复制的输入重建完整目录，33 份文件和摘要清单相同。8 个格式错误、1 个镜像不符、1 个角色不符均被拒绝。未接入默认发布链。
 
+[HIA 配置生成器](../../examples/hia_profile_author/README.md) 再从三份基础程序生成两代借用缓冲区模块的前端与链接器，以及四款过滤器打包器。8 份源码共 708,260 字节，机器码共 950,236 字节，均与 B3 编译的参考结果一致。借用缓冲区范例通过两套链接，未执行所得 ELF。四个过滤器分别完成 65,794 字节回显。
+
 [本机同一版本的完整复跑](hia-m3-chain-local-c53a47f.json) 也在未改时限的情况下通过全部 14 步。为期 1,885.85 秒的子命令中，三个 Worker 阶段有 49、51、73 个受监管进程。[逐进程复核](hia-m3-owners-local-c53a47f.json) 比对原请求、进程回执、标准输入输出和错误流，全部在原 45 秒内退出并清理。各阶段最慢项均为 `hia_verify`，分别为 19.58、31.29、40.21 秒。本轮没有证明在高并发或长时间运行中始终满足时限。私有 Agent 进程跟踪结论只来自具有跟踪权限的第二台主机。
 
 ### 62 份 MCP 作者源码是否都能生成机器码
@@ -155,6 +157,7 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 | Linux x86-64 和 macOS arm64 | 两台主机各实际执行 868 个标量样例 | 编译器自举的主要覆盖仍是 Linux x86-64 |
 | Linux AArch64 和 Android arm64 仿真 | 每组 868 个标量样例，另有两轮各 933 项 AArch64 检查 | QEMU 用户态执行 |
 | [Android arm64 真机](hia-android-physical-c075072.json) | c075072 的 11 个程序、868 项全部通过，Android API 36，USB 设备 | 独立可执行体经 ADB 运行。另有下方独立的 Bionic 和 JNI 检查 |
+| [Windows x64 实验](../hia_scalar_windows/README.md) | 同一组 11 个 Core 直出 COFF，链接 PE32+ 后 11 个函数指令相同。Linux 上 GCC 和 Clang 分别按微软调用约定各执行 868 个用例 | 尚未在 Windows 运行，未接入正式 API。两个调用者使用相同样本。[记录](hia-windows-scalar.json) |
 | [iOS 设备与模拟器 arm64](hia-ios-simulator-sdk-8eea349.json) | 分别在 iPhoneOS、iPhoneSimulator SDK 27.3 链接，22 个函数代码段全部匹配，错配平台双向拒绝 | 两套二进制均未签名、未安装。没有注册模拟器运行时，未在模拟器或 iPhone 上执行 |
 
 [五目标对象](hia-platform-observation.json) 共用 11 个 Core，得到 55 个目标对象。[AArch64 补验证](hia-linux-aarch64-observation.json) 和 [Xcode 复验](hia-ios-xcode-observation.json) 单独记录。[Android 资格工具修正](https://github.com/TrillionniumFoundation/Hepta/commit/c075072bad3ac3f5d8034fe82f4987a2dbe0c660) 保留了 Git 脚本执行位，也继续验证完整目标树。原检查把所有文件都视为不可执行，导致已跟踪的可执行脚本使校验中止。修正后，手机实测程序和 d458514 的汇编、Core、样例、对象与代码段五组摘要逐一相符。调用前后已加载的代码保持一致，观察了整数 ABI 及映射权限，设备临时文件已清理。没有安装应用。[同一批对象的 Android 运行时试验](../hia_scalar_android_runtime/README.md) 又用系统动态链接器和 Bionic 完成两次装载、调用和卸载。在 `dalvikvm64 -Xcheck:jni` 以及 `app_process64` 中经 JNI 再运行两轮。三个独立进程、四轮合计 3,472 次调用，其中 JNI 1,736 次。仅覆盖 shell 用户的开发场景。没有 APK 安装或应用生命周期证据。
