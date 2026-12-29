@@ -1,0 +1,77 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Only for the pinned FRAMES direct-output profile.
+# The sectionless executable has a fixed 176-byte header.
+# Preserve all bytes of an unframed output. Never execute an input.
+fn payload(source:readbuf,output:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  size:usize = buffer.len(source)
+  minimum:usize = const 8
+  room:bool = compare.ge(size,minimum)
+  branch room identify(source,output,size) fail()
+block identify(s:readbuf,o:mutbuf,n:usize)
+  zero:usize = const 0
+  mark:u64 = const 282584257676671
+  prefix:u64 = buffer.load.u64.le(s,zero)
+  elf:bool = compare.eq(mark,prefix)
+  branch elf header(s,o,n) copy(s,o,n,zero)
+block header(hs:readbuf,ho:mutbuf,hn:usize)
+  fixed:usize = const 176
+  enough:bool = compare.gt(hn,fixed)
+  branch enough check(hs,ho,hn,fixed) fail()
+block check(cs:readbuf,co:mutbuf,cn:usize,cp:usize)
+  p16:usize = const 16
+  p24:usize = const 24
+  p40:usize = const 40
+  p56:usize = const 56
+  p64:usize = const 64
+  p72:usize = const 72
+  p80:usize = const 80
+  p96:usize = const 96
+  p104:usize = const 104
+  fileType:u64 = buffer.load.u64.le(cs,p16)
+  entry:u64 = buffer.load.u64.le(cs,p24)
+  sectionTable:u64 = buffer.load.u64.le(cs,p40)
+  rows:u64 = buffer.load.u64.le(cs,p56)
+  load:u64 = buffer.load.u64.le(cs,p64)
+  fileOffset:u64 = buffer.load.u64.le(cs,p72)
+  base:u64 = buffer.load.u64.le(cs,p80)
+  fileSize:u64 = buffer.load.u64.le(cs,p96)
+  memorySize:u64 = buffer.load.u64.le(cs,p104)
+  exec:u64 = const 4299030530
+  empty:u64 = const 0
+  two:u64 = const 2
+  mapping:u64 = const 21474836481
+  origin:u64 = const 4194304
+  delta:u64 = int.sub.wrap(entry,base)
+  start:u64 = int.cast(cp) {"mode":"wrap"}
+  total:u64 = int.cast(cn) {"mode":"wrap"}
+  a:bool = compare.eq(fileType,exec)
+  b:bool = compare.eq(delta,start)
+  c:bool = compare.eq(sectionTable,empty)
+  d:bool = compare.eq(rows,two)
+  e:bool = compare.eq(load,mapping)
+  f:bool = compare.eq(fileOffset,empty)
+  g:bool = compare.eq(base,origin)
+  h:bool = compare.eq(fileSize,total)
+  i:bool = compare.eq(memorySize,total)
+  ab:bool = bool.and(a,b)
+  cd:bool = bool.and(c,d)
+  ef:bool = bool.and(e,f)
+  gh:bool = bool.and(g,h)
+  left:bool = bool.and(ab,cd)
+  right:bool = bool.and(ef,gh)
+  valid:bool = bool.and(left,right)
+  allowed:bool = bool.and(valid,i)
+  branch allowed copy(cs,co,cn,cp) fail()
+block copy(rs:readbuf,ro:mutbuf,rn:usize,rp:usize)
+  offset:usize = const 0
+  length:usize = int.sub.wrap(rn,rp)
+  _ = buffer.copy_range(ro,rs,offset,rp,length)
+  result:u32 = int.cast(length) {"mode":"wrap"}
+  ret(result)
+block fail()
+  error:u32 = const 4294967295
+  ret(error)
+end
