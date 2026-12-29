@@ -1,0 +1,285 @@
+{
+  "backend_equivalence_proved": false,
+  "checker": "22850fc9957ec9652fc0b7003eae221cc4f2f0a42217d3748b912725d83909d5",
+  "compiler": "358139bfd33e803577c05c7913ccf1304984b3a7901862955a35ba9caecc29db",
+  "core_sha256": "73d4a92db8756d2bec7cb686ddfaf7313392659b074cf280cbb7cb54268fcc94",
+  "cost": {
+    "compiler_calls": 9,
+    "compiler_input_bytes": 3918,
+    "compiler_output_bytes": 7848,
+    "core_swap_checks": 2,
+    "native_swap_calls": 4,
+    "native_swap_input_bytes": 1408,
+    "native_swap_output_bytes": 1216,
+    "reader_calls": 3,
+    "reader_input_bytes": 2616,
+    "swap_sites": 2
+  },
+  "goal": "whole_product_bytes",
+  "inputs_executed": false,
+  "original": {
+    "core_sha256": "af0c8535c8a2ede9740331eb8e6f92cea3518f9b93980f914a0a8d9253f32166",
+    "format": "scalar_elf64_object",
+    "measurement": {
+      "core_sha256": "af0c8535c8a2ede9740331eb8e6f92cea3518f9b93980f914a0a8d9253f32166",
+      "elf_bytes": 872,
+      "elf_sha256": "f399d01506dc43dbac8c75d79bba54e66234a9f79015e2884cb8fff817d9f22b",
+      "measurement_sha256": "909bb9e8b3e1bf2751166e1dddb760da08e11d1b07e8cc5972b599a6335b966f",
+      "private_prefix_bytes": 145,
+      "private_prefix_sha256": "523b0d74456a3dd9e26748dc04069249846255a0120f90fd696e24ab11441ac5",
+      "text_bytes": 210,
+      "text_offset": 64,
+      "text_sha256": "eae8ffd402212cdec8faa10be70bb8785e3e4f029b8b8457ccea2974969bbfb6",
+      "wire_sha256": {
+        "core": "af0c8535c8a2ede9740331eb8e6f92cea3518f9b93980f914a0a8d9253f32166",
+        "hia-asm.v1": "40dfea921a068276dc8b1de5bf8ffec22024a098877899d40fd29f258eac1d14",
+        "hia-asm.v2": "eb6a999e32624bbaea6b07d5de5affb0744db16dc8a546b6491eb2f644cedeeb"
+      },
+      "wrapper_bytes": 65,
+      "wrappers": [
+        {
+          "bytes": 65,
+          "name": "score",
+          "offset": 145,
+          "sha256": "fa3b9527652c4e3a4360c21f6e6e631ad564ab1e9c52074a6ab17f8486f20e28"
+        }
+      ]
+    },
+    "product_bytes": 872,
+    "product_sha256": "f399d01506dc43dbac8c75d79bba54e66234a9f79015e2884cb8fff817d9f22b",
+    "source_sha256": "eb6a999e32624bbaea6b07d5de5affb0744db16dc8a546b6491eb2f644cedeeb"
+  },
+  "products_loaded": false,
+  "products_written": false,
+  "proposal_source": "agent",
+  "reader": "adc848acfd8c67e514b8e44b8dd7e8539bdd8011dbe309d75ba37692e6b9f034",
+  "requires_review": true,
+  "rules": "150d97bf090483ddff13e47ab576d2b12c6439c4a4868dc6ad5805c42f5a094d",
+  "saved_bytes": 8,
+  "schema": "hepta.experimental.hia.size-preview.v1",
+  "scope": "direct_product",
+  "selected": "agent1",
+  "selected_product_bytes": 864,
+  "selected_product_sha256": "b58e8b889a02c2f8f5a393214ac7dbd2bf39e47a309b18eae690562aa0c892f6",
+  "source": "hia-asm.v2 hepta.hia.program.v9 choose_size\nexports(score)\nfn score(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  sum:u32 = int.add.wrap(x,y)\n  twice:u32 = int.add.wrap(sum,y)\n  masked:u32 = bit.and(twice,x)\n  result:u32 = int.mul.wrap(masked,y)  # review this exchange\n  ret(result)\nend\n",
+  "source_sha256": "55151ef026a8bfae23e3accd7f85d5d7424c0c53cd933724be7551ad2eec690a",
+  "speedup_claimed": false,
+  "three_inputs_identical_per_choice": true,
+  "trials": [
+    {
+      "delta": 8,
+      "key": "agent0",
+      "proof": {
+        "all_other_core_fields_unchanged": true,
+        "backend_equivalence_proved": false,
+        "candidate_core_sha256": "b77025300e3a7824aeb46566da44a2dee09a34228eba6029d01978f6fb1223c3",
+        "candidate_sha256": "5fdc413822d07ae1bac67270f1b09b20db84f5f64597429ff4e0ba0a7d2b9693",
+        "core_sha256": "af0c8535c8a2ede9740331eb8e6f92cea3518f9b93980f914a0a8d9253f32166",
+        "exact_source_inverse": true,
+        "inputs_executed": false,
+        "native_checker": "22850fc9957ec9652fc0b7003eae221cc4f2f0a42217d3748b912725d83909d5",
+        "result_identity": "Same typed scalar at each changed operation, for identical input values.",
+        "rules_sha256": "150d97bf090483ddff13e47ab576d2b12c6439c4a4868dc6ad5805c42f5a094d",
+        "schema": "hepta.experimental.hia.commutative-swaps.v1",
+        "semantics": "Primitive Core with fixed-width integers and Booleans",
+        "sites": [
+          {
+            "after": [
+              "x",
+              "twice"
+            ],
+            "arg_type": "u32",
+            "before": [
+              "twice",
+              "x"
+            ],
+            "block": "start",
+            "candidate_ranges": [
+              [
+                215,
+                216
+              ],
+              [
+                217,
+                222
+              ]
+            ],
+            "function": "score",
+            "index": [
+              0,
+              0,
+              2
+            ],
+            "opcode": "bit.and",
+            "original_ranges": [
+              [
+                215,
+                220
+              ],
+              [
+                221,
+                222
+              ]
+            ],
+            "output": "masked",
+            "path": "/functions/0/blocks/0/ops/2",
+            "result_type": "u32",
+            "rule": "bit.and/32",
+            "site": 0
+          }
+        ],
+        "source_sha256": "eb6a999e32624bbaea6b07d5de5affb0744db16dc8a546b6491eb2f644cedeeb",
+        "timing_claimed": false,
+        "uses_saved_solver_receipt": true
+      },
+      "result": {
+        "core_sha256": "b77025300e3a7824aeb46566da44a2dee09a34228eba6029d01978f6fb1223c3",
+        "format": "scalar_elf64_object",
+        "measurement": {
+          "core_sha256": "b77025300e3a7824aeb46566da44a2dee09a34228eba6029d01978f6fb1223c3",
+          "elf_bytes": 880,
+          "elf_sha256": "dd9849ad50ca24f0db11848dd76620a58deae5f120f3606703095dbf483fc6ef",
+          "measurement_sha256": "fe14e9c3bc3eded29756a9e8aaed18a84aaf207e415ebcbfe840ae16b2747aac",
+          "private_prefix_bytes": 152,
+          "private_prefix_sha256": "a8a61786273ce46b3403ecc35f517a0163b6221469007fde869ff66960d11736",
+          "text_bytes": 217,
+          "text_offset": 64,
+          "text_sha256": "2e91c8b1a49ba07f69f1bdf734b8ffb7eb99cd3bcf7ae4e8f2e7d9eb3ed92934",
+          "wire_sha256": {
+            "core": "b77025300e3a7824aeb46566da44a2dee09a34228eba6029d01978f6fb1223c3",
+            "hia-asm.v1": "e429b4948fc3d86af64fb1f120972af8a638c5da66c30d760dd564d181acd3d5",
+            "hia-asm.v2": "5fdc413822d07ae1bac67270f1b09b20db84f5f64597429ff4e0ba0a7d2b9693"
+          },
+          "wrapper_bytes": 65,
+          "wrappers": [
+            {
+              "bytes": 65,
+              "name": "score",
+              "offset": 152,
+              "sha256": "2becd37211087814ad5a7fe45ffc7562785891a44636bf73ff78af13f13c1607"
+            }
+          ]
+        },
+        "product_bytes": 880,
+        "product_sha256": "dd9849ad50ca24f0db11848dd76620a58deae5f120f3606703095dbf483fc6ef",
+        "source_sha256": "5fdc413822d07ae1bac67270f1b09b20db84f5f64597429ff4e0ba0a7d2b9693"
+      },
+      "sites": [
+        {
+          "block": "start",
+          "function": "score",
+          "output": "masked"
+        }
+      ],
+      "verdict": "larger"
+    },
+    {
+      "delta": -8,
+      "key": "agent1",
+      "proof": {
+        "all_other_core_fields_unchanged": true,
+        "backend_equivalence_proved": false,
+        "candidate_core_sha256": "73d4a92db8756d2bec7cb686ddfaf7313392659b074cf280cbb7cb54268fcc94",
+        "candidate_sha256": "55151ef026a8bfae23e3accd7f85d5d7424c0c53cd933724be7551ad2eec690a",
+        "core_sha256": "af0c8535c8a2ede9740331eb8e6f92cea3518f9b93980f914a0a8d9253f32166",
+        "exact_source_inverse": true,
+        "inputs_executed": false,
+        "native_checker": "22850fc9957ec9652fc0b7003eae221cc4f2f0a42217d3748b912725d83909d5",
+        "result_identity": "Same typed scalar at each changed operation, for identical input values.",
+        "rules_sha256": "150d97bf090483ddff13e47ab576d2b12c6439c4a4868dc6ad5805c42f5a094d",
+        "schema": "hepta.experimental.hia.commutative-swaps.v1",
+        "semantics": "Primitive Core with fixed-width integers and Booleans",
+        "sites": [
+          {
+            "after": [
+              "masked",
+              "y"
+            ],
+            "arg_type": "u32",
+            "before": [
+              "y",
+              "masked"
+            ],
+            "block": "start",
+            "candidate_ranges": [
+              [
+                252,
+                258
+              ],
+              [
+                259,
+                260
+              ]
+            ],
+            "function": "score",
+            "index": [
+              0,
+              0,
+              3
+            ],
+            "opcode": "int.mul.wrap",
+            "original_ranges": [
+              [
+                252,
+                253
+              ],
+              [
+                254,
+                260
+              ]
+            ],
+            "output": "result",
+            "path": "/functions/0/blocks/0/ops/3",
+            "result_type": "u32",
+            "rule": "int.mul.wrap/32",
+            "site": 0
+          }
+        ],
+        "source_sha256": "eb6a999e32624bbaea6b07d5de5affb0744db16dc8a546b6491eb2f644cedeeb",
+        "timing_claimed": false,
+        "uses_saved_solver_receipt": true
+      },
+      "result": {
+        "core_sha256": "73d4a92db8756d2bec7cb686ddfaf7313392659b074cf280cbb7cb54268fcc94",
+        "format": "scalar_elf64_object",
+        "measurement": {
+          "core_sha256": "73d4a92db8756d2bec7cb686ddfaf7313392659b074cf280cbb7cb54268fcc94",
+          "elf_bytes": 864,
+          "elf_sha256": "b58e8b889a02c2f8f5a393214ac7dbd2bf39e47a309b18eae690562aa0c892f6",
+          "measurement_sha256": "00d46908f73f868cb82290494e3d7df5305d7b5ec7a32ba8b88577fd9c803fd6",
+          "private_prefix_bytes": 138,
+          "private_prefix_sha256": "5fb19b67de18d28fa31254c8fa419d281babc4c845c75b1fcbb95218cf0004e1",
+          "text_bytes": 203,
+          "text_offset": 64,
+          "text_sha256": "673071b27d096c0edffd80d3c34539c48ec8883b1d549d1859b4b6bf05943f5f",
+          "wire_sha256": {
+            "core": "73d4a92db8756d2bec7cb686ddfaf7313392659b074cf280cbb7cb54268fcc94",
+            "hia-asm.v1": "24b666f5c7b4770a0c2957a0a7d429f82f7fe3b6321789c676c21fe8da7f4ec1",
+            "hia-asm.v2": "55151ef026a8bfae23e3accd7f85d5d7424c0c53cd933724be7551ad2eec690a"
+          },
+          "wrapper_bytes": 65,
+          "wrappers": [
+            {
+              "bytes": 65,
+              "name": "score",
+              "offset": 138,
+              "sha256": "fd27b6cd023fb6befe3e64aeb1beeec5a2215987afb9d35297982e840cae1086"
+            }
+          ]
+        },
+        "product_bytes": 864,
+        "product_sha256": "b58e8b889a02c2f8f5a393214ac7dbd2bf39e47a309b18eae690562aa0c892f6",
+        "source_sha256": "55151ef026a8bfae23e3accd7f85d5d7424c0c53cd933724be7551ad2eec690a"
+      },
+      "sites": [
+        {
+          "block": "start",
+          "function": "score",
+          "output": "result"
+        }
+      ],
+      "verdict": "smaller"
+    }
+  ],
+  "writes_sources": false
+}
