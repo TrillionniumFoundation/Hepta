@@ -72,3 +72,13 @@ stack from 2,000 bytes to zero and text from 4,894 to 2,387 bytes. Reversal rest
 the original bytes. The control set includes duplicate, wrong-length, out-of-range
 and forward-reference schedules, reordered subtraction operands, altered operators
 and returns, checked arithmetic and insufficient stack budgets.
+
+## Full operation count
+
+Run `python3 -IB "$L/schedule_limit.py" "$F" | cmp - "$L/schedule_limit.json"` for the
+8,192-operation u64 reduction. On both hosts the 831,688-byte schedule packet moved 8,188
+definitions. The original demand, stack and text were 4,097, 32,720 bytes and 77,769
+bytes. The new values were 4, zero bytes and 36,862 bytes. The Xeon run used a compiler
+rebuilt from the text seed. Both programs returned the same values for eight input
+pairs under both machine execution and interpretation. Four invalid native order
+packets returned no output. Hosted admission rejected 8,193 operations.
