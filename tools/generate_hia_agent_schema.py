@@ -426,9 +426,43 @@ class Catalog:
         self.uses_property_dispatch = False
 
 
+    def _property_rule(self, expression):
+        """Keep structural schema calls out of the shared leaf dispatcher."""
+        for name, _ in self.rules.values():
+            if expression == f'{name}(s, w, node)':
+                return name
+        return None
+
+    def _property_reaches_dispatch(self, rule):
+        """Share a rule only when its complete call closure cannot reenter us."""
+        bodies = dict(self.rules.values())
+        pending, seen = [rule], set()
+        while pending:
+            name = pending.pop()
+            if name == '_schema_property_dispatch':
+                return True
+            if name in seen:
+                continue
+            seen.add(name)
+            body = bodies.get(name)
+            if body is None:
+                continue
+            # A rule still under construction has no admitted call closure.
+            if not body:
+                return True
+            for call in ast.walk(ast.parse(body)):
+                if isinstance(call, ast.Call) and isinstance(call.func, ast.Name):
+                    target = call.func.id
+                    if target == '_schema_property_dispatch' or target in bodies:
+                        pending.append(target)
+        return False
+
     def _property_predicate(self, expression):
         # Zero is the exact accept-without-a-read predicate. Every other
         # expression was produced by the original call() at its original site.
+        rule = self._property_rule(expression)
+        if rule is not None and self._property_reaches_dispatch(rule):
+            raise ValueError('recursive property-dispatch reachability requires a direct call')
         if expression == '1':
             return 0
         return self.property_predicates.setdefault(expression,
@@ -629,28 +663,65 @@ class Catalog:
                     code = self.symbol(self.keys, key)
                     expression = (call(properties[key], 'node') if key in properties
                                   else '0' if extra is False else '1')
-                    predicate = self._property_predicate(expression)
+                    direct = self._property_rule(expression)
+                    if direct is not None and not self._property_reaches_dispatch(direct):
+                        direct = None
+                    predicate = 0 if direct is not None else self._property_predicate(expression)
                     bit = (1 << position) if key in req else 0
                     must |= bit
-                    cases.append((code, predicate, bit))
-                default = (self._property_predicate('0') if extra is False
-                           else self._property_predicate(call(extra, 'node'))
-                           if type(extra) is dict else 0)
-                # Distinct catalog key ordinals select exactly one original
-                # predicate. The selectors themselves read no resource.
-                add(f'predicate = {default}', scope + 1)
-                if must:
-                    add('mark = 0', scope + 1)
-                for code, predicate, bit in cases:
-                    if predicate != default or bit:
+                    cases.append((code, predicate, bit, direct))
+                extra_expression = ('0' if extra is False else call(extra, 'node')
+                                    if type(extra) is dict else '1')
+                extra_rule = self._property_rule(extra_expression)
+                if extra_rule is not None and not self._property_reaches_dispatch(extra_rule):
+                    extra_rule = None
+                default = (0 if extra_rule is not None
+                           else self._property_predicate(extra_expression))
+                # Structural rules retain direct calls at the original selected
+                # property. Sharing those calls globally creates false mutual
+                # recursion between otherwise finite nested schemas.
+                # One bounded scalar can select both the predicate and the
+                # required-property bit. The two fields are disjoint; schemas
+                # exceeding u64 capacity keep the original separate locals.
+                predicate_bits = max(1, max([default] + [p for _, p, _, _ in cases]).bit_length())
+                packed = bool(must) and predicate_bits + must.bit_length() <= 64
+                if packed:
+                    add(f'selection = {default}', scope + 1)
+                else:
+                    add(f'predicate = {default}', scope + 1)
+                    if must:
+                        add('mark = 0', scope + 1)
+                if extra_rule is not None:
+                    add('member_known = 0', scope + 1)
+                for code, predicate, bit, direct in cases:
+                    if predicate != default or bit or direct is not None or extra_rule is not None:
                         add(f'matched = member == {code}', scope + 1)
-                        if predicate != default:
-                            add(f'predicate = choose(matched, {predicate}, predicate)', scope + 1)
-                        if bit:
-                            add(f'mark = choose(matched, {bit}, mark)', scope + 1)
-                reject('_schema_property_dispatch(s, w, record, predicate) == 0', scope + 1)
+                        if packed:
+                            selected = predicate | (bit << predicate_bits)
+                            if selected != default:
+                                add(f'selection = choose(matched, {selected}, selection)', scope + 1)
+                        else:
+                            if predicate != default:
+                                add(f'predicate = choose(matched, {predicate}, predicate)', scope + 1)
+                            if bit:
+                                add(f'mark = choose(matched, {bit}, mark)', scope + 1)
+                        if extra_rule is not None:
+                            add('member_known = choose(matched, 1, member_known)', scope + 1)
+                        if direct is not None:
+                            add('if matched:', scope + 1)
+                            reject(f'{direct}(s, w, record) == 0', scope + 2)
+                if extra_rule is not None:
+                    add('if member_known == 0:', scope + 1)
+                    reject(f'{extra_rule}(s, w, record) == 0', scope + 2)
+                if default or any(predicate for _, predicate, _, _ in cases):
+                    if packed:
+                        add(f'predicate = selection & {(1 << predicate_bits) - 1}', scope + 1)
+                    reject('_schema_property_dispatch(s, w, record, predicate) == 0', scope + 1)
                 if must:
-                    add('seen = seen | mark', scope + 1)
+                    if packed:
+                        add(f'seen = seen | (selection >> {predicate_bits})', scope + 1)
+                    else:
+                        add('seen = seen | mark', scope + 1)
             else:
                 for position, key in enumerate(members):
                     code = self.symbol(self.keys, key)
@@ -803,6 +874,12 @@ def source_program(raw, *, profile='input'):
                   for rule in referenced_bodies)
     if not numeric:
         helpers = helpers[:helpers.index('\ndef integer_between(')]
+    elif profile == 'response' and not any('integer_between(' in rule for rule in referenced_bodies):
+        # The response catalog can use only the u64 integer checker. Emit its
+        # actual helper closure, without an unreferenced bounded-integer rule.
+        start = helpers.index('\ndef integer_between(')
+        end = helpers.index('\ndef integer_u64_between(', start)
+        helpers = helpers[:start] + helpers[end:]
     extra = {'payload': PAYLOAD_HELPERS, 'plan': PLAN_HELPERS}.get(profile, '')
     scratch = NativeAgentPlanSchema.AUXILIARY_BYTES if profile == 'plan' else 8192
     source = '\n'.join((ENTRY, dispatch,
