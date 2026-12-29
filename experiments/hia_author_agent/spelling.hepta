@@ -1,0 +1,139 @@
+hia-asm.v2 hepta.hia.program.v9 opcode_spelling
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Input is a declared token length (LE u64), that token and one catalog name.
+# The host checks their ASCII grammar. Each token is between 1 and 128 bytes.
+# Return 0 for no match, 1 for identity, 2 for a dotted suffix,
+# 3 for a substitution, 4 for an adjacent transposition,
+# 5 for a missing byte and 6 for one extra byte in the input token.
+fn f0(packet:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  total:usize = buffer.len(packet)
+  minPacket:usize = const 10
+  maxPacket:usize = const 264
+  large:bool = compare.ge(total,minPacket)
+  small:bool = compare.le(total,maxPacket)
+  sized:bool = bool.and(large,small)
+  branch sized lengths(packet,total) refuse()
+block lengths(input:readbuf,count:usize)
+  zero:usize = const 0
+  left:u64 = buffer.load.u64.le(input,zero)
+  bytes:u64 = int.cast(count) {"mode":"wrap"}
+  offset:u64 = const 8
+  split:u64 = int.add.wrap(offset,left)
+  right:u64 = int.sub.wrap(bytes,split)
+  maximum:u64 = const 128
+  minimum:u64 = const 1
+  a:bool = compare.ge(left,minimum)
+  b:bool = compare.le(left,maximum)
+  c:bool = compare.ge(right,minimum)
+  d:bool = compare.le(right,maximum)
+  x:bool = bool.and(a,b)
+  y:bool = bool.and(c,d)
+  valid:bool = bool.and(x,y)
+  branch valid classify(input,offset,split,left,right) refuse()
+block classify(data:readbuf,la:u64,lb:u64,n:u64,m:u64)
+  shorter:bool = compare.lt(n,m)
+  width:u64 = select(shorter,n,m)
+  matched:u64 = call(data,la,lb,width) {"function":"f1"}
+  i:u64 = int.add.wrap(la,matched)
+  j:u64 = int.add.wrap(lb,matched)
+  remain:u64 = int.sub.wrap(width,matched)
+  equalSize:bool = compare.eq(n,m)
+  branch equalSize same(data,i,j,remain) unequal(data,i,j,n,m,remain,shorter)
+block same(s:readbuf,p:u64,q:u64,k:u64)
+  none:u64 = const 0
+  identical:bool = compare.eq(k,none)
+  branch identical exact() compareTail(s,p,q,k)
+block exact()
+  identity:u32 = const 1
+  ret(identity)
+block compareTail(src:readbuf,u:u64,v:u64,l:u64)
+  step:u64 = const 1
+  nextA:u64 = int.add.wrap(u,step)
+  nextB:u64 = int.add.wrap(v,step)
+  rest:u64 = int.sub.wrap(l,step)
+  sameBytes:u64 = call(src,nextA,nextB,rest) {"function":"f1"}
+  all:bool = compare.eq(sameBytes,rest)
+  branch all changed() shifted(src,u,v,nextA,nextB,rest)
+block changed()
+  substitution:u32 = const 3
+  ret(substitution)
+block shifted(ts:readbuf,tx:u64,ty:u64,tu:u64,tv:u64,tk:u64)
+  # Entered only if the suffix still differs, so a second byte must exist.
+  ia:usize = int.cast(tx) {"mode":"wrap"}
+  ib:usize = int.cast(ty) {"mode":"wrap"}
+  ic:usize = int.cast(tu) {"mode":"wrap"}
+  id:usize = int.cast(tv) {"mode":"wrap"}
+  a0:u8 = buffer.load(ts,ia)
+  b0:u8 = buffer.load(ts,ib)
+  a1:u8 = buffer.load(ts,ic)
+  b1:u8 = buffer.load(ts,id)
+  first:bool = compare.eq(a0,b1)
+  second:bool = compare.eq(a1,b0)
+  swapped:bool = bool.and(first,second)
+  one:u64 = const 1
+  lhs:u64 = int.add.wrap(tu,one)
+  rhs:u64 = int.add.wrap(tv,one)
+  tail:u64 = int.sub.wrap(tk,one)
+  transposition:u32 = const 4
+  branch swapped suffix(ts,lhs,rhs,tail,transposition) refuse()
+block unequal(us:readbuf,ua:u64,ub:u64,un:u64,um:u64,uk:u64,isShort:bool)
+  empty:u64 = const 0
+  exhausted:bool = compare.eq(uk,empty)
+  prefix:bool = bool.and(exhausted,isShort)
+  branch prefix checkDot(us,ua,ub,un,um,uk,isShort) single(us,ua,ub,un,um,uk,isShort)
+block checkDot(cs:readbuf,ca:u64,cb:u64,cn:u64,cm:u64,ck:u64,cShort:bool)
+  at:usize = int.cast(cb) {"mode":"wrap"}
+  ch:u8 = buffer.load(cs,at)
+  dot:u8 = const 46
+  dotted:bool = compare.eq(ch,dot)
+  branch dotted complete() single(cs,ca,cb,cn,cm,ck,cShort)
+block complete()
+  completion:u32 = const 2
+  ret(completion)
+block single(ds:readbuf,da:u64,db:u64,dn:u64,dm:u64,dk:u64,missing:bool)
+  unit:u64 = const 1
+  shorterLength:u64 = select(missing,dn,dm)
+  longerLength:u64 = select(missing,dm,dn)
+  length:u64 = int.add.wrap(shorterLength,unit)
+  near:bool = compare.eq(length,longerLength)
+  si:u64 = int.add.wrap(da,unit)
+  sj:u64 = int.add.wrap(db,unit)
+  fromA:u64 = select(missing,da,si)
+  fromB:u64 = select(missing,sj,db)
+  insert:u32 = const 5
+  remove:u32 = const 6
+  change:u32 = select(missing,insert,remove)
+  branch near suffix(ds,fromA,fromB,dk,change) refuse()
+block suffix(ws:readbuf,wa:u64,wb:u64,wk:u64,code:u32)
+  common:u64 = call(ws,wa,wb,wk) {"function":"f1"}
+  equivalent:bool = compare.eq(common,wk)
+  decline:u32 = const 0
+  outcome:u32 = select(equivalent,code,decline)
+  ret(outcome)
+block refuse()
+  no:u32 = const 0
+  ret(no)
+end
+fn f1(data:readbuf,a:u64,b:u64,n:u64) -> (u64) effects(read,write,trap) entry(start)
+block start(*)
+  zero:u64 = const 0
+  jump loop(data,a,b,n,zero)
+block loop(s:readbuf,i:u64,j:u64,count:u64,index:u64)
+  more:bool = compare.lt(index,count)
+  branch more compareBytes(s,i,j,count,index) done(index)
+block compareBytes(src:readbuf,p:u64,q:u64,limit:u64,k:u64)
+  first:usize = int.cast(p) {"mode":"wrap"}
+  second:usize = int.cast(q) {"mode":"wrap"}
+  x:u8 = buffer.load(src,first)
+  y:u8 = buffer.load(src,second)
+  equal:bool = compare.eq(x,y)
+  one:u64 = const 1
+  nextA:u64 = int.add.wrap(p,one)
+  nextB:u64 = int.add.wrap(q,one)
+  next:u64 = int.add.wrap(k,one)
+  branch equal loop(src,nextA,nextB,limit,next) done(k)
+block done(length:u64)
+  ret(length)
+end
