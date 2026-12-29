@@ -291,7 +291,14 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
                                          "encoder": digest(manifest_raw)}),
                    "manifest.json": manifest_raw, "machine-encoding.image.bin": image}
         members = (reference, encoded)
-        packages = tuple(package(files) for files in members)
+        # The envelope is available in v2 and v3. The unselected reference
+        # and legacy v1 path retain their historical transport.
+        native_packages = capture is not None and "source_envelope" in capture
+        if native_packages:
+            from tools import hia_encoder_package
+            packages, package_proof = hia_encoder_package.produce(output, members, capture, sources)
+        else:
+            packages = tuple(package(files) for files in members)
         release = ReleaseTools(output, installer, selector)
         release.select("status")
         for index, data in enumerate(packages):
@@ -341,6 +348,14 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
             after = verify_build(output, report["build_records"], capture, digest(compiler_raw), manifest_raw)
             require(after == before, "selected build differs after rollback")
             report["native_build_readback"] = after
+        for i, expected in enumerate(packages):
+            stored = output / f"package-{i}.hiapack"
+            require(stored.resolve(strict=True) == stored and stored.is_file()
+                    and stored.read_bytes() == expected, "retained release stream changed")
+        if native_packages:
+            proof = hia_encoder_package.readback(output, members, capture, sources, packages)
+            require(proof == package_proof, "selected package writer changed after rollback")
+            report["native_package_writer"] = proof
         require(all(digest((output / name / "build.json").read_bytes()) == pin
                     for name, pin in report["build_records"].items()), "release build record changed")
         require(compiler.read_bytes() == compiler_raw and cold_report.read_bytes() == cold_raw

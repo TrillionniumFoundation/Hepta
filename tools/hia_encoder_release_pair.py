@@ -59,6 +59,20 @@ def check_reports(ordinary, selected, head, builder):
             "proofs, artifacts or lifecycle changed")
 
 
+def check_writer(one, two, builder, files):
+    from tools.hia_encoder_package import WRITER, SCHEMA, SOURCE
+    require("native_package_writer" not in one and "native_package_writer" in two, "writer selection")
+    proof = two["native_package_writer"]
+    require(proof["schema"] == SCHEMA and proof["host_pack_fallback"] is False
+            and proof["executable_sha256"] == WRITER
+            and proof["source_sha256"] == pin(Path(__file__).resolve().parents[1] / SOURCE)
+            and proof["source_builder_manifest_sha256"] == builder
+            and type(proof["commands"]) is int and proof["commands"] == 7
+            and type(proof["source_envelope_commands"]) is int and proof["source_envelope_commands"] == 2
+            and proof["packages"] == [files[f"package-{i}.hiapack"] for i in (0, 1)],
+            "native encoder package identity")
+
+
 def compare(ordinary, selected, head, builder, ordinary_pin):
     ordinary, selected = Path(ordinary).resolve(strict=True), Path(selected).resolve(strict=True)
     require(ordinary != selected and pin(ordinary / "report.json") == ordinary_pin, "reference changed")
@@ -82,8 +96,12 @@ def compare(ordinary, selected, head, builder, ordinary_pin):
             and files["selector/hia-select"] == proof["tools"]["selector"]["executable_sha256"]
             and all(files[f"package-{i}.hiapack"] == two["stages"][i]["release_sha256"] for i in (0, 1)),
             "unbound products")
+    check_writer(one, two, builder, files)
+    receipt = selected / "packages/receipt.json"
+    require(pin(receipt) == two["native_package_writer"]["receipt_sha256"], "package receipt")
     require(pin(ordinary / "report.json") == ordinary_pin, "reference changed during verification")
-    return dict(schema="hepta.hia.paired-encoder-release.v1", head=head, status="PASS",
+    return dict(schema="hepta.hia.paired-encoder-release.v2", head=head, status="PASS",
                 reports=[ordinary_pin, pin(selected / "report.json")], products=files,
-                native_build_readback=proof, worker_calls=360, actual_owned_children=48,
+                native_build_readback=proof, native_package_writer=two["native_package_writer"],
+                worker_calls=360, actual_owned_children=48,
                 borrowed_solver_replays=200, system_default_changed=False, whole_toolchain_native=False)

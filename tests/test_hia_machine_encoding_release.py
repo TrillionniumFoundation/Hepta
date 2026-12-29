@@ -18,6 +18,49 @@ class MachineEncodingReleaseSourceTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 gate.package(bad)
 
+    def test_encoder_package_author_reproduces_and_reader_checks_all_bytes(self):
+        from tools.generate_hia_encoder_package import generate
+        from tools.hia_encoder_package import SOURCE, validate_members, verify_payload
+        self.assertEqual((gate.ROOT / SOURCE).read_bytes(), generate())
+        a = {"profile.json": b"{}"}
+        b = dict(a, **{"manifest.json": b"[]", "machine-encoding.image.bin": bytes(range(11))})
+        validate_members((a, b))
+        for fields in (a, b):
+            raw = gate.package(fields)
+            verify_payload(raw, fields)
+            for i in range(len(raw)):
+                with self.subTest(pos=i), self.assertRaises(ValueError):
+                    verify_payload(raw[:i] + bytes([raw[i] ^ 1]) + raw[i+1:], fields)
+                with self.subTest(length=i), self.assertRaises(ValueError):
+                    verify_payload(raw[:i], fields)
+            with self.assertRaises(ValueError):
+                verify_payload(raw + b"\0", fields)
+        validate_members(({"profile.json": bytes(1048516)}, b))
+        for invalid in [(b, a), (b, b), (a, a), (a, dict(reversed(b.items()))),
+                        ({"profile.json": b""}, b), ({"profile.json": bytes(1048517)}, b)]:
+            with self.assertRaises(ValueError):
+                validate_members(invalid)
+
+    def test_encoder_writer_scope_and_receipts(self):
+        from tools.hia_encoder_package import WRITER, SCHEMA, SOURCE
+        from tools.hia_encoder_release_pair import check_writer
+        files = {"package-0.hiapack": "A", "package-1.hiapack": "B"}
+        proof = dict(schema=SCHEMA, host_pack_fallback=False, executable_sha256=WRITER,
+                     source_sha256=gate.digest((gate.ROOT / SOURCE).read_bytes()),
+                     source_builder_manifest_sha256="builder", commands=7,
+                     source_envelope_commands=2, packages=["A", "B"])
+        chosen = dict(native_package_writer=proof)
+        check_writer({}, chosen, "builder", files)
+        for first, second in ((chosen, chosen), (chosen, {}), ({}, {})):
+            with self.assertRaises(ValueError):
+                check_writer(first, second, "builder", files)
+        for key, value in (("schema", ""), ("commands", 7.0), ("commands", 6),
+                           ("source_envelope_commands", 3), ("executable_sha256", "other"),
+                           ("source_sha256", "other"), ("source_builder_manifest_sha256", "other"),
+                           ("host_pack_fallback", 0), ("packages", ["B", "A"])):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                check_writer({}, dict(native_package_writer={**proof, key: value}), "builder", files)
+
     def test_incomplete_cold_fails_before_creating_release_root(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
