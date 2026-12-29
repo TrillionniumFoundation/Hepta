@@ -1001,8 +1001,9 @@ class NativeLifecycleTests(AgentToolCase):
             wall_reads.append(observed)
             return observed
 
-        def wait_inside_evaluation(*arguments):
-            result = required_claims(*arguments)
+        def wait_inside_evaluation(*arguments, build_receipt):
+            self.assertEqual(build_receipt, build["build_receipt"])
+            result = required_claims(*arguments, build_receipt=build_receipt)
             entered_evaluation.append(True)
             # Admission and the real retained-artifact/claim checks have now
             # completed. Wait inside that admitted evaluation, not in front of
