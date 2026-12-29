@@ -27,11 +27,31 @@ service ordinal 12 and metadata service ordinals 13–15 remain fixed. Full inpu
 and output schemas are retained, including null constants and unsigned 64-bit
 output checks. No functions are removed to fit a compiler budget.
 
-The complete source can exceed a single native module's bounds. In the current
-author set, the output schema has 176 functions, 2,253 blocks and 8,945 operations;
-the input schema has 71 functions, 962 blocks and 8,299 operations before explicit
-word64 lowering. A complete module workspace and its own native qualification
-are required for such consumers. Source replay supplies no native acceptance.
+The checked-in output of each author can exceed a single native module's
+bounds. Counts below use the complete assembly before any further word64
+lowering. Each row counts functions, blocks and operations, excluding block
+terminators.
+
+| Source | Current Hepta | Frozen Hepta copy in Runtime |
+| --- | ---: | ---: |
+| `agent_response_schema.hepta` | 186 / 2,404 / 9,457 | 176 / 2,253 / 8,945 |
+| `mcp_input_diagnostic.hepta` | 71 / 962 / 8,347 | 71 / 962 / 8,299 |
+
+Both current sources exceed the 8,192-operation single-module bound. The
+response schema also exceeds the 128-function and 1,536-block bounds. A
+complete module workspace and its own native qualification are required
+for these consumers. Source replay supplies no native acceptance.
+
+The Runtime column uses `hepta-runtime` commit
+`48532f57f92e9ea1b30174df2f2efdd168a1ee92`. Its
+`hia/native/public_hia_service_current_sources.json` retains Hepta
+`03b2e88c5c4b512d72331cc9870909ef59ea5556` under
+`hia/authoring/public_hia_service_current`. Both contracts map the same
+64 roles to 62 source paths. Of the 217 retained Hepta members, 199 match
+current Hepta byte-for-byte and 18 differ. Current Hepta adds three members.
+The changed HIA sources are the two above and `mcp_service_bootstrap.hepta`.
+The Runtime binding separately includes its retained author contract and
+three sealed adapters, bringing its total to 221 files.
 
 ## Reproduction
 

@@ -56,6 +56,14 @@ def main():
         cores[rev] = cold['head']
     first, second = cores['d458514'], cores['1d4bfca']
     check_chain('d458514',first)
+    check_chain('1d4bfca',second)
+    retry = read('cold-c53a47f.json')
+    earlier = read('cold-1d4bfca.json')
+    require(retry['head']=='c53a47f1727609d48b5a8464fc41dfc03d2b9bc7' and
+            retry['status']=='COLD_SELFHOST_REPLAY_PASS' and retry['outer_checks']==11 and
+            retry['inner_checks']==5157 and retry['limit_seconds']==180 and
+            0<retry['wall_elapsed_ns']<180000000000 and
+            all(earlier[k]==retry[k] for k in ('base','modified')), 'local cold retry')
     authors = read('authoring-d458514.json')
     require(authors['head']==first and authors['results']==dict(assembly_accepted=439,
             assembly_round_trip=439,json_accepted=56) and authors['exceptions']=={}, 'syntax')
@@ -69,6 +77,23 @@ def main():
     require(flat['files']==authors['files'] and
             all(flat[k+'_bytes']==authors['accepted_assembly_bytes'][k] for k in ('v1','v2')),
             'syntax totals')
+    alternate = read('alternate-1d4bfca.json')
+    buffers = read('buffer-1d4bfca.json')
+    require(alternate['head']==buffers['head']==second and
+            coverage['both_refused']==[r['path'] for r in alternate['rows']], 'refusal set')
+    dev = {r['path'] for r in alternate['rows'] if r['development']['exit']==0}
+    host = {r['path'] for r in alternate['rows'] if r['hosted']['status']=='emitted'}
+    residual = {r['path']:r for r in alternate['rows'] if r['hosted']['status']=='refused'}
+    require(len(dev)==7 and len(host)==18 and dev<=host and len(residual)==8 and
+            alternate['counts']==dict(development_emitted=7,development_refused=19,
+                hosted_emitted=18,hosted_refused=8,neither_emitted=8), 'alternative routes')
+    require(set(residual)=={r['path'] for r in buffers['rows']} and
+            [r['original_control_count'] for r in buffers['rows']]==[16,16,16,16,1068,29,8,22],
+            'buffer cases')
+    for row in buffers['rows']:
+        require(row['core_sha256']==residual[row['path']]['core_sha256'] and
+                row['foreign_buffer_exports'] and all(len(row[k])==64 for k in
+                ['object_sha256','shared_sha256']), 'buffer identities')
     formal = read('lean-d458514.json')
     require(formal['source']['head']==first and len(formal['formal_inventory']['models'])==9
             and formal['formal_inventory']['theorem_count']==126, 'Lean models')
@@ -100,12 +125,14 @@ def main():
             wide['roles']==64 and wide['unique_sources']==wide['sums']['text_equal']==wide['linked_reference_matches']==62
             and len(wide['metered'])==3, 'wide developer compiler')
     failures = read('local-timeouts.json')
-    require(len(failures)==5 and failures[0]['manifest_sha256']==failures[1]['manifest_sha256']
-            and [x['timeout_seconds'] for x in failures]==[45,45,45,180,180] and
+    require(len(failures)==7 and failures[0]['manifest_sha256']==failures[1]['manifest_sha256']
+            and [x['timeout_seconds'] for x in failures]==[45,45,45,180,180,45,45] and
             all(x['cleanup_complete'] and x['status']=='QUALIFICATION_TIMEOUT' for x in failures),
             'local timing scope')
     current = read('cold-1d4bfca.json')
-    for failure in failures[3:]:
+    require([(r['head'],r['stage'],r['worker_index']) for r in failures[5:]]==
+            [(second,'core-worker',35),(second,'json-worker',37)], 'local worker timeouts')
+    for failure in failures[3:5]:
         require(failure['partial_original_images']==[r['sha256'] for r in current['base']+current['modified']]
                 and not failure['qualification_passed'], 'partial images')
     probe = root/'examples/hia_worker_cost'
@@ -127,6 +154,13 @@ def main():
             rt['source_pair']['hepta_source_sha']==first and rt['source_pair']['tool_count']==12 and
             rt['clean_before_after'] and not rt['release_build_attestation'] and
             sum(rt['tests'].values())==rt['passed']==545, 'runtime gates')
+    binding = read('runtime-48532f5-binding.json')
+    ledger, choice = binding['ledger'],binding['selection']
+    require(binding['hepta']==first and binding['runtime']==rt['runtime'] and
+            ledger['journal_checks']['passed']==18 and ledger['helper_checks']['passed']==9 and
+            ledger['fixture_only'] and not ledger['production_activated'] and
+            choice['historical_test_catalog_sha256']!=choice['current_catalog_sha256'] and
+            not choice['current_ab_qualification'], 'runtime selection scope')
     devices = read('hia-platform-observation.json')
     other = read('hia-linux-aarch64-observation.json')
     apple = read('hia-ios-xcode-observation.json')

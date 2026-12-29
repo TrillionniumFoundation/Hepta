@@ -40,15 +40,22 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 第一轮固定使用[平坦输出](flat-1d4bfca.json)，发现 77 个直接编译器接受、平坦 JSON 编译器拒绝的样本。随后对 75 个可执行入口和 7 个显式导出输入分别指定匹配的[非平坦输出](nonflat-1d4bfca.json)。这一步解释了全部 77 项差异。[合并结果](joined-1d4bfca.json) 只计每个输入一次。413 份相同产物是发射一致性证据，本轮没有执行这些产物。其余 26 份保留文件级拒绝记录，未改动作者输入，也未自动切换后端。
 
-### 三个版本的冷启动
+[26 份输入的逐项诊断](alternate-1d4bfca.json) 比较了两种额外配置。7 份由扩展 HIA 编译器发射，18 份由宿主直接后端产生 ELF 对象，前 7 份都包含在后 18 份内。这里的宿主后端是 Python 实现的机器码生成器。有的对象只提供一部分入口，不能把发射成功当成整个模块通过执行测试。
+
+最后 [8 份输入](buffer-1d4bfca.json) 使用原工作负载的显式借用缓冲区入口，未扩大默认导出范围。直接对象与独立链接步骤中的对象摘要均相等。四个扫描器各 16 项、状态任务 1,068 项、浮点补丁 29 项、仿射计算 8 项和读偏置 22 项全部通过，共计 1,191 次原生调用。后三组额外核对只读输入、返回值、输出和两端哨兵。仿射输出只比较 232 字节中规定语义的前 200 字节。没有修改训练数据、模型或在线服务。
+
+因此 439 份汇编均有至少一种发射路径。这个并集依赖明确的输出类型、宿主和入口配置。它不能用来宣称默认自举后端支持全部语言，或全部程序都通过端到端验证。
+
+### 冷启动与固定点
 
 | 源码 | 外层检查 | 内层检查 | 耗时 | 固定点 |
 |---|---:|---:|---:|---|
 | [11ce24d](cold-main.json) | 11 | 5,157 | 164.51 秒 | B1 = B2 = B3 |
 | [d458514](cold-d458514.json) | 11 | 5,157 | 168.15 秒 | B1 = B2 = B3 |
 | [1d4bfca](cold-1d4bfca.json) | 11 | 5,157 | 162.59 秒 | B1 = B2 = B3 |
+| [c53a47f 复跑](cold-c53a47f.json) | 11 | 5,157 | 176.69 秒 | B1 = B2 = B3 |
 
-三个版本都沿用 180 秒上限。把包装器预留空间由 64 字节改为 80 字节的对照均得到 M1 ≠ M2 = M3，且 M3 ≠ B3。这里的 M 系列专指冷启动的变更对照。另有一套从安装的 M0 到 M3 的原生生成和 Worker 资格检查，必须单独核算。三代相同说明固定输入下编译器已收敛，无法排除共同缺陷，也无法单独证明初始种子正确。
+四个版本都沿用 180 秒上限。把包装器预留空间由 64 字节改为 80 字节的对照均得到 M1 ≠ M2 = M3，且 M3 ≠ B3。这里的 M 系列专指冷启动的变更对照。另有一套从安装的 M0 到 M3 的原生生成和 Worker 资格检查，必须单独核算。三代相同说明固定输入下编译器已收敛，无法排除共同缺陷，也无法单独证明初始种子正确。
 
 ### 原生编译器能否重建自己
 
@@ -63,6 +70,10 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 [本机时限观测](local-timeouts.json) 还包括相同主线安装单独重跑 JSON Worker 和候选 d458514 本机运行。二者在同一索引触及原 45 秒上限。后续 [b0f391d](https://github.com/TrillionniumFoundation/Hepta/commit/b0f391d7bcf84feb87807a420fa9f29ee2a2442f) 把重复的安装描述组装收进完整的前后身份检查，该中间版本在本机并发负载下冷启动超过 180 秒，已记录清理结果。[c53a47f](https://github.com/TrillionniumFoundation/Hepta/commit/c53a47f1727609d48b5a8464fc41dfc03d2b9bc7) 进一步按核实的文件长度加一字节读取，保留全部原始长度上限、前后文件身份和增长检测。95 项相关源级回归通过，真实性能以独立整链结果为准。
 
 [源检查成本](../../examples/hia_worker_cost/README.md) 按同一旧版安装、交替顺序实测。旧版描述方法与等价的合并检查模型中位数分别为 1,341.523 和 506.155 毫秒，源文件快照读取由 16,760 降到 7,184 次。对同一批 1,194 个文件，两版实际读取方法的中位数为 80.241 和 46.841 毫秒。输出身份保持一致。一次调用的局部节约不能推出整条 Worker 流程已达标。1d4bfca 本机的 Core Worker 第 36 次调用也触及 45 秒上限。c53a47f 本机首次冷启动达到 180 秒上限，按失败保留。
+
+1d4bfca 的本机 JSON Worker 第 38 次调用也触及 45 秒上限。同一提交在另一台 Linux 主机单独完成了 [14 步资格链](hia-m3-chain-1d4bfca.json) 以及 [私有 Agent 验证](hia-m3-agent-1d4bfca.json)。c53a47f 在本机重新执行冷启动通过，另以这次冷启结果检查了 189 个测试，未跳过任何一项。冷启动、各组件测试和完整安装链分别计数。
+
+[作者依赖与历史版本](../../examples/hia_author_dependencies/README.md) 追踪了每个 MCP 角色。62 份汇编以及 HTTP 补充源的原始再生成仍涉及 Python。当前 Hepta 与 Runtime 固定的 217 个 Hepta 成员中有 18 份内容不同，当前 Hepta 另有 3 份新增。两个大型模块和启动源码都发生过变化。不能直接把旧包的验收结论套用到新版本。
 
 ### 62 份 MCP 作者源码是否都能生成机器码
 
@@ -81,6 +92,8 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 [本地两轮测试](local-pair-d458514.json) 每轮覆盖 12 个工具、42 次调用和 256 个样例，采用后拒绝过期代次，再回退到原产物，代次与纪元经过 (0,0)、(1,1)、(0,2)。目标是文件大小，17,816 → 13,720 字节。两轮都使用进程内服务。固定配对见 [hepta-runtime bc65723](https://github.com/TrillionniumFoundation/hepta-runtime/commit/bc6572374c15a03b74db9739d8ca540a99f3cb05)。
 
 [真实跨机记录](https://github.com/TrillionniumFoundation/hepta-runtime/blob/48532f57f92e9ea1b30174df2f2efdd168a1ee92/docs/HIA_CROSS_HOST_D458514.md) 单独覆盖 macOS arm64 上的 Rust stdio MCP 到 Linux x86-64 Worker。默认场景 12 项工具、42 次调用，M3 原生 Core 和 JSON 组合 7 项工具、16 次调用。两者重启控制器后各自重放原请求，均未新增 Worker。后者发射和重新生成的 7,496 字节目标文件相同，未执行。测试保留了原始断连及恢复证据。[独立源码检查](runtime-48532f5-verified.json) 在 48532f5 与 d458514 两个干净仓库上运行 22 个脚本，共 545 项通过。安装清单和实物摘要表明，本次实测的控制器来自 ba4ff92 加兼容补丁，不能把它归为 48532f5 的新构建。本次客户端适配只显示 11 个 HIA 工具，缺少 `hia_slot_status`，直接控制器提供了 12 个。
+
+[版本与选择账本](runtime-48532f5-binding.json) 分开记录控制器构建来源和 Worker 选择。已有测试样本覆盖 18 项账本和 9 项辅助检查。历史 HIASET01 样本的工具目录摘要与当前默认目录不同。它不能作为当前版本的发布、切换和租约证据。
 
 [优化 API](../../docs/HIA_OPTIMIZED_SELFHOST.md) 在本地把原始与候选 Core 等价性、生产器、计划、实际目标文件和最终 ELF 关联起来。显式叶函数 v2 计划用专用 API。普通 MCP 的显式叶函数服务合同仍列 v1，设备上可用的计划须以实际工具发现为准。[提案重放](leaf-proposal-1d4bfca-summary.json) 固定调用者给出的寄存器顺序和立即数形式，对同一候选重建并执行两次 v2，两个版本共 1,536 次调用。禁止把提案直接作为发布授权。
 
@@ -130,6 +143,8 @@ python3 -IB verify_wide.py "$SOURCE" "$WIDE"
 python3 -IB native_corpus.py "$SOURCE" "$REBUILD"
 python3 -IB native_profiles.py "$SOURCE" "$REBUILD"
 python3 -IB compare_profiles.py
+python3 -IB inspect_refusals.py "$SOURCE" "$WIDE"
+python3 -IB buffer_profiles.py "$SOURCE"
 python3 -IB inventory.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE" --show "$SOURCE/examples/hia_bootstrap/selfhost.hepta"
