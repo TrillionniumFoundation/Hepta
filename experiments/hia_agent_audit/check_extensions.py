@@ -1135,7 +1135,48 @@ def scalar_specialization():
           and not a['production_changed'],'SSE2 independent scalar build')
 
 
+def signed_review_and_windows():
+    inv=read(HERE/'inventory-c90b666.json')
+    check(inv['head']=='c90b666b78088802c475e26b1758a774872a71f9' and inv['tracked_paths']==7281
+          and inv['tracked_bytes']==226210920 and inv['hia_paths']==561 and
+          not inv['author_mismatches'] and not inv['support_mismatches'],'scalar checkout')
+    w=HERE.parent/'hia_windows_kit'
+    a,e=read(w/'observation.json'),read(w/'example.json')
+    check(a['status']==e['status']=='PASS' and a['prior_leaf']==digest(w.parent/'hia_a64_leaf/observation.json')
+          and e['full_observation']==digest(w/'observation.json')
+          and all(digest(w/k)==v for k,v in (a['source']|a['scripts']|e['scripts']).items())
+          and a['plans']==len(a['rows'])==62 and a['archive_and_object_links_equal']==124
+          and a['hia_and_lld_archives_equal']==124 and a['function_and_abi_unsat']==372
+          and a['linux_calls']=={'arm64':1373144,'x64':1373144} and len(a['invalid_input'])==28
+          and sum(map(len,a['format_rejections'].values()))==44 and len(e['files'])==11
+          and len(a['semantic_counterexamples'])==2 and all(all(x.values()) for x in a['target_mismatch'].values())
+          and not any(a[k] for k in ('signed','windows_sdk','windows_execution','production_enabled',
+                                     'whole_toolchain_verified')),'Windows offline archive')
+    d=HERE.parent/'hia_agent_costs'
+    x=read(d/'check-signed.json')
+    p,t,c=[read(d/(k+'.json')) for k in ('priced','reprice-test','confirmation')]
+    plan=read(d/'confirmation-plan.json')
+    check(x['profile']==digest(d/'priced.json')==plan['trial_manifest']==t['manifest'] and
+          all(digest(d/k)==v for k,v in x['files'].items()) and x['sequences']==56 and x['periods']==1736
+          and x['invalid_per_target']==35 and x['exhaustive_paths']==169088 and len(x['bounds_unsat'])==4
+          and not x['translation_proved'] and p['source']==digest(d/'adaptive.py') and
+          p['profile']['calibration']==[digest(d/f'calibration{i}.json') for i in (1,2,3)]
+          and p['profile']['per_bit_ns']==697699 and p['profile']['minimum_rates_ns'][1][4]==-613006
+          and p['profile']['lookup_calls']==2232 and t['changed_vs_old']['wins']==24 and
+          t['all_vs_ordinary']['wins']==96 and plan['previous_report']==digest(d/'reprice-test.json')
+          and c['plan']==digest(d/'confirmation-plan.json') and c['source']==digest(d/'paired.hepta')
+          and c['checker']==digest(d/'confirmation.py') and c['controls_per_host']==36
+          and c['refused_per_host']==19 and not c['adopted'] and not c['performance_proved']
+          and c['files']==[digest(d/f'held-price{i}.json') for i in range(1,5)]
+          and c['rows']['retirement']['strict_cost_ceiling_ns']==25597226
+          and c['rows']['retirement']['zero_cost_decision']['wins']==[8,7,7,8]
+          and c['rows']['interleaved']['zero_cost_decision']['wins']==[0]*4
+          and [k for k,v in c['rows'].items() if v['zero_cost_decision']['decision']=='review']==['retirement'],
+          'recalibrated measurements')
+
+
 if __name__=='__main__':
+    signed_review_and_windows()
     lower_and_platform()
     scalar_specialization()
     finite_schedule()

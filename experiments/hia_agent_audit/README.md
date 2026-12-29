@@ -4,6 +4,8 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[实测重定价](../hia_agent_costs/ADAPTIVE.md)保留负收益。把真实装卸和另报费用计入选择后，六组负载仅一组进入人工复核。[Windows 开发包](../hia_windows_kit/README.md)覆盖 62 种受限表达式的 x64 与 ARM64 静态库。尚无 Windows 原机执行证据。[c90b666 整仓清单](inventory-c90b666.json)列出 7,281 条路径和 561 份 HIA 文件。
+
 [固定标量浮点](../hia_binary64_audit/README.md)已用 HIA 编码并直接链接双导出 x86-64 共享库。两个宿主都与主线 GNU ld 的 13,192 字节结果相同。844,264 次标量调用、21,632 次浮点环境检查和 4,696 个矩阵输出匹配整数参考。矩阵优化模板仍依赖主线宿主实现。
 
 [Apple 开发包](../hia_a64_apple_kit/README.md)已从 HIA 生成 arm64 Mach-O 对象和静态归档，覆盖三种平台标记与 372 组链接。对照使用 C 与 Objective-C，六个平台错配均由额外检查器拒绝。没有签名、Swift 验证或 Apple 系统执行结果。

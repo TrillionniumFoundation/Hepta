@@ -1,0 +1,103 @@
+{
+  "core": "a0745248435eb5c003ae20d5fd9b27ada7f891eea070efeb941ada244c8db7ca",
+  "files": {
+    "README.md": "fae3dfaeeab7b1caf75d29bd77dbc1eaab3b8210ff0d1b622cf5316efadec0ca",
+    "examples/client.c": "7924d0e26eb8008b8c37fa49985da287e6936146b0bd5761a02fd2cfe4054491",
+    "examples/client.cpp": "9d7e262f48548456a7cfc9e5cfd3276fd1d8523fb338b676f9e841c635af10b5",
+    "examples/sum.hepta": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d",
+    "include/HIACombine.h": "d94b20804abcd47ee906c5669ce853d5cdad0859db64b0f32427be397b3e0371",
+    "lib/arm64/HIACombine.lib": "842f5f410cf0c73d03ed909e552a0bdfa03b826e8e0e3bb2382047dfb8f7a162",
+    "lib/x64/HIACombine.lib": "5c90a33d449e486270b0e2160126bf2469e8e7ab0f3536fe07371feef6ae883c",
+    "obj/arm64/combine.obj": "f267e49f176273d10ceaf1fedc77fd2e40397c8d68f78b1f9e45be240a291c10",
+    "obj/x64/combine.obj": "0d92c5de918fb676de83f5a7c47d7dea43e9c7f29d273535179e3b620032556e",
+    "verify_example.py": "ee9a7ff1b319bde3655dd6ecaa24ee8a7b1d32ca4c7dacc491af7f3088f147f1",
+    "windows_check.py": "a08ae32bcd74e6903beef3a3db9705789cdc6361ae6da6b1768d29eb377323ad"
+  },
+  "full_observation": "910db7871346cc7e84d420a333ce53f4dae2ccee0380b1cefd7766d1bba7df86",
+  "scripts": {
+    "build_example.py": "dca6a41d85f651a91d717dd890b5cf59ce2dc5719c213a625ca937050c128f29",
+    "qualify_windows.py": "1765a27fca504937a1181dfb560b2eb247ba26bb02d901f840d3f30310b25e7b"
+  },
+  "signed": false,
+  "status": "PASS",
+  "sum": {
+    "bytes": 179,
+    "sha256": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d"
+  },
+  "targets": {
+    "arm64": {
+      "call_rva": 4100,
+      "callee_rva": 4128,
+      "caller_and_leaf": "b98c1c85796f72ec6c1c7c590dd87cc08124a3925defff077fb6d0c2b5edb5ef",
+      "client_objects": {
+        "c": "548e0432ca26fecd50d1567fb16981f9ee1bc84e451ab07c66432a8998841332",
+        "cpp": "49f0259d9e1d2e6249ce19abc65812547851c4964239cba6cc976f53ff8cff1c"
+      },
+      "frame": 16,
+      "leaf": "93ab923eed35f5879ba337b86101b249a7e38be0752346ca242a7f9d627d85bc",
+      "library": "842f5f410cf0c73d03ed909e552a0bdfa03b826e8e0e3bb2382047dfb8f7a162",
+      "linux_execution": {
+        "calls": 131072,
+        "image": "ba2f49907a3afe15308a73d250e844480acc661a3e65198ab11cc20a8f0cdc6d",
+        "output": "2720bc4dafc1c8fe8b3d9cd824ee60843e38d867573d2e54a6ebb2df515a4723"
+      },
+      "object": "f267e49f176273d10ceaf1fedc77fd2e40397c8d68f78b1f9e45be240a291c10",
+      "pe": "268f69e7252b7743c566d9277a81071f2d665bdd819fa7d4cefd6788e4fd0efb",
+      "queries": [
+        {
+          "name": "full_leaf_result_matches_core",
+          "result": "unsat",
+          "smt2_sha256": "cd1a8274c786922a356d406cfd2c2d2e69857f9a874a5617959d3e0512999f13"
+        },
+        {
+          "name": "c_probe_result_matches_core",
+          "result": "unsat",
+          "smt2_sha256": "ad2d27491d8ed89e9c7a7ab0c103c41e9953a3f680f5213c4c1d9f0da89c79a7"
+        },
+        {
+          "name": "aligned_call_and_stack_slots",
+          "result": "unsat",
+          "smt2_sha256": "74d29cfbb719ef0122bd7028a291b559c073e298ba9c3db0f94c113e55ce9276"
+        }
+      ]
+    },
+    "x64": {
+      "call_rva": 4100,
+      "callee_rva": 4128,
+      "caller_and_leaf": "115b099e08d3befe7885ffd220871e2058072f9f06cdd1a54b71f2f2d3f2d797",
+      "client_objects": {
+        "c": "78062357fcef8e25642792ef2f52872fbb51d9eccbe4596c4604628359ebbf31",
+        "cpp": "d26c4fc44c2221681341f74b97c578225abfde57b464e57f0bd60f8ecfdf8aa4"
+      },
+      "frame": 40,
+      "leaf": "62fb1f5ae9fc4ee6b9077e2a2f85b7f5d1911b3d4de22e1a1bd1d7f68dc80f23",
+      "library": "5c90a33d449e486270b0e2160126bf2469e8e7ab0f3536fe07371feef6ae883c",
+      "linux_execution": {
+        "calls": 131072,
+        "image": "d16b2f8b34bc7328fcff0d533ed4ec7c785e5dc30124697f1518074c3c167a46",
+        "output": "2720bc4dafc1c8fe8b3d9cd824ee60843e38d867573d2e54a6ebb2df515a4723"
+      },
+      "object": "0d92c5de918fb676de83f5a7c47d7dea43e9c7f29d273535179e3b620032556e",
+      "pe": "a31a03239b0ab20a860e4fa6d60faa0ea31c1b8a82630785109c98cdedd8d19e",
+      "queries": [
+        {
+          "name": "full_leaf_result_matches_core",
+          "result": "unsat",
+          "smt2_sha256": "5210f4008bcab47ef3b014947e977464f70a8b63f886c742542c817fc142af22"
+        },
+        {
+          "name": "c_probe_result_matches_core",
+          "result": "unsat",
+          "smt2_sha256": "acf184f952cb762aaa8b5b0e9cd7eb0eb96a3f36fc9ff2f09d843f6f6237b7c8"
+        },
+        {
+          "name": "aligned_call_and_stack_slots",
+          "result": "unsat",
+          "smt2_sha256": "234bac25f24c0bae764f4e84c652e9d17bf5e73f5f282c6bf19ebf75636d37c1"
+        }
+      ]
+    }
+  },
+  "windows_execution": false,
+  "windows_sdk": false
+}

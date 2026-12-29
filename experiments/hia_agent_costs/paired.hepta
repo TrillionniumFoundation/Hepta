@@ -1,0 +1,77 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# 4 process launches of 8 pairs. Return counts and one review flag.
+fn paired(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(s)
+  cap:usize = buffer.len(o)
+  size:usize = const 528
+  width:usize = const 40
+  count:bool = compare.eq(n,size)
+  room:bool = compare.le(width,cap)
+  fits:bool = bool.and(count,room)
+  branch fits header(s,o) bad()
+block header(data:readbuf,dst:mutbuf)
+  origin:usize = const 0
+  pos:usize = const 8
+  begin:usize = const 16
+  magic:u64 = const 3544418983644055880
+  bound:u64 = const 8796093022208
+  sig:u64 = buffer.load.u64.le(data,origin)
+  fee:u64 = buffer.load.u64.le(data,pos)
+  version:bool = compare.eq(sig,magic)
+  priced:bool = compare.le(fee,bound)
+  valid:bool = bool.and(version,priced)
+  keep:bool = const true
+  branch valid series(data,dst,begin,origin,fee,keep) bad()
+block series(src:readbuf,out:mutbuf,p:usize,q:usize,cost:u64,prior:bool)
+  stride:usize = const 128
+  stop:usize = int.add.wrap(p,stride)
+  zero:u64 = const 0
+  jump pair(src,out,p,q,cost,prior,stop,zero)
+block pair(d:readbuf,b:mutbuf,at:usize,index:usize,charge:u64,eligible:bool,end:usize,wins:u64)
+  step:usize = const 8
+  second:usize = int.add.wrap(at,step)
+  after:usize = int.add.wrap(second,step)
+  old:u64 = buffer.load.u64.le(d,at)
+  new:u64 = buffer.load.u64.le(d,second)
+  max:u64 = const 8796093022208
+  none:u64 = const 0
+  one:u64 = const 1
+  ok1:bool = compare.le(old,max)
+  ok2:bool = compare.le(new,max)
+  ok3:bool = compare.lt(none,old)
+  ok4:bool = compare.lt(none,new)
+  ok5:bool = bool.and(ok1,ok2)
+  ok6:bool = bool.and(ok3,ok4)
+  ok:bool = bool.and(ok5,ok6)
+  branch ok value(d,b,after,index,charge,eligible,end,wins,old,new) bad()
+block value(a:readbuf,y:mutbuf,i:usize,j:usize,f:u64,e:bool,last:usize,total:u64,base:u64,candidate:u64)
+  adjusted:u64 = int.add.wrap(candidate,f)
+  better:bool = compare.lt(adjusted,base)
+  no:u64 = const 0
+  yes:u64 = const 1
+  hit:u64 = select(better,yes,no)
+  sum:u64 = int.add.wrap(total,hit)
+  more:bool = compare.lt(i,last)
+  branch more pair(a,y,i,j,f,e,last,sum) store(a,y,i,j,f,e,sum)
+block store(x:readbuf,r:mutbuf,next:usize,offset:usize,extra:u64,ready:bool,score:u64)
+  floor:u64 = const 7
+  enough:bool = compare.le(floor,score)
+  pass:bool = bool.and(ready,enough)
+  _ = buffer.store.u64.le(r,offset,score)
+  delta:usize = const 8
+  k:usize = int.add.wrap(offset,delta)
+  final:usize = const 32
+  again:bool = compare.lt(k,final)
+  branch again series(x,r,next,k,extra,pass) done(r,k,pass)
+block done(target:mutbuf,addr:usize,accepted:bool)
+  off:u64 = const 0
+  on:u64 = const 1
+  review:u64 = select(accepted,on,off)
+  _ = buffer.store.u64.le(target,addr,review)
+  answer:u32 = const 40
+  ret(answer)
+block bad()
+  err:u32 = const 4294967295
+  ret(err)
+end
