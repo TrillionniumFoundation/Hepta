@@ -1,0 +1,45 @@
+{
+  "checked_order": true,
+  "core_sha256": "27a0b2b407ce6cf6c01a2807473178874bb92b7ec332e33796d976361dd32e17",
+  "evidence": {
+    "before": "sum",
+    "block": "start",
+    "block_index": 0,
+    "candidate_span": [
+      121,
+      239
+    ],
+    "crossed": 2,
+    "from_op": 2,
+    "function": "mix",
+    "function_index": 0,
+    "insert_at": 121,
+    "interval_sha256": "a3f16e74d8c73d98c5f6b557ccf1f4d8b97106de4c43d2349646086e1a2c1063",
+    "moving": "independent",
+    "moving_opcode": "bit.xor",
+    "operands": [
+      "x",
+      "y"
+    ],
+    "original_lines": [
+      8,
+      10
+    ],
+    "source_span": [
+      225,
+      343
+    ],
+    "to_op": 0
+  },
+  "exact_inverse": true,
+  "executes_input": false,
+  "native_sha256": "aaef9e999a1f324a26b0ddf655eabcac59e4927b28355bcae0363c79281c1c23",
+  "original_core_sha256": "7cf00674b4b32a0e5b4783eefa1934ba9690e673fc674165edc9b3cea0a5ae6f",
+  "original_sha256": "f0b781d3c3ab6ea1f43dca5bc0ad5691672c7bfe4a336b896b3356dd311c7a13",
+  "requires_review": true,
+  "schema": "hepta.experimental.hia.hoist.v1",
+  "source": "hia-asm.v2 hepta.hia.program.v9 schedule\nexports(mix)\nfn mix(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  # Independent of sum and doubled.\n  # Keep this pair of lines together.\n  independent:u32 = bit.xor(x,y)  # x XOR y\n  # First compute the sum.\n  sum:u32 = int.add.wrap(x,y)  # x + y\n  doubled:u32 = int.add.wrap(sum,sum)\n  result:u32 = int.sub.wrap(doubled,independent)\n  ret(result)\nend\n",
+  "source_sha256": "f58b95b3baf3381826f349100ee2474a8ca3bc9da616251ff2e0e0c6257537ce",
+  "source_written": false,
+  "speedup_claimed": false
+}
