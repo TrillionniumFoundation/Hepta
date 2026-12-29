@@ -72,7 +72,7 @@ sed 's/358139bfd33e803577c05c7913ccf1304984b3a7901862955a35ba9caecc29db/bc77b175
 bash "$T/regression/replay.sh" "$INPUTS" "$C" "$T/replay" | cmp - "$L/replay.log"
 ```
 
-The Ryzen [compiler regression](replay.log) retained all 620 product hashes,
+The Intel Xeon and AMD Ryzen [compiler regressions](replay.log) retained all 620 product hashes,
 613 distinct products, 83,880,707 output bytes and 49 raw-input refusals.
 Only the compiler pin in the replay harness changes. The 49 routed sources
 still require their original explicit requests. This test compares producer
