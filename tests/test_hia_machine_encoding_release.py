@@ -197,6 +197,46 @@ class MachineEncodingReleaseSourceTests(unittest.TestCase):
                     check(receipt)
                 (directory / name).write_bytes(data)
 
+    def test_paired_qualification_compares_queries_and_checkout(self):
+        from tools.hia_encoder_release_pair import check_reports
+        stages = [dict(operation=op, sequence=n, release_sha256=release, cases=[
+            dict(case=name, complete=True, native_image_sha256="image", report_sha256="independent")
+            for name in ("repeated", "depth4")])
+            for n, (op, release) in enumerate([("activate", "a"), ("activate", "b"), ("rollback", "a")], 1)]
+        stages[1]["borrowed"] = [dict(execution_profile=name, complete=True, durable_lease_reopened=True,
+            ordered_query_digest_list_sha256="queries", fresh_solver_replays=50, child_wall_ns=21,
+            ordered_worker_stdout_digest_list_sha256="per-run") for name in
+            ("borrowed-word-loaded-execution-v1", "borrowed-ranges-loaded-execution-v1")]
+        first = dict(schema="hepta.hia.machine-encoding-release-qualification.v2", status="PASS",
+                     source_stable=True, same_native_images_after_selection_and_rollback=True,
+                     worker_source="current-cold-source-checkout", runtime_mcp_qualified=False,
+                     whole_toolchain_native=False, system_default_changed=False,
+                     source_checkout={"head": "head"}, worker_calls=180, actual_owned_children=24,
+                     borrowed_solver_replays=100, stages=stages, compiler_sha256="compiler",
+                     cold_report_sha256="cold", source_manifest_sha256="sources", encoding_manifest_sha256="image")
+        second = deepcopy(first)
+        second["native_build_readback"] = dict(schema="hepta.hia.encoder-release-readback.v1",
+            source_builder_manifest_sha256="builder", tools={"installer": {"commands": 7}, "selector": {"commands": 9}})
+        second["stages"][1]["borrowed"][0]["child_wall_ns"] = 22
+        check_reports(first, second, "head", "builder")
+        for keys, value in [
+            (("stages", 1, "borrowed", 0, "ordered_query_digest_list_sha256"), "other"),
+            (("stages", 2, "cases", 0, "native_image_sha256"), "other"),
+            (("native_build_readback", "tools", "installer", "commands"), 6),
+            (("source_checkout", "head"), "other"),
+            (("worker_calls",), 126),
+            (("whole_toolchain_native",), True),
+            (("stages", 2, "release_sha256"), "b"),
+            (("stages", 1, "borrowed", 1, "durable_lease_reopened"), False),
+        ]:
+            candidate = deepcopy(second)
+            dst = candidate
+            for field in keys[:-1]:
+                dst = dst[field]
+            dst[keys[-1]] = value
+            with self.subTest(keys=keys), self.assertRaises(ValueError):
+                check_reports(first, candidate, "head", "builder")
+
 
 if __name__ == "__main__":
     unittest.main()

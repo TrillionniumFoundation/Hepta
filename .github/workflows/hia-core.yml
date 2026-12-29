@@ -1104,12 +1104,14 @@ jobs:
       - name: Actual original callers with HIA machine encoding
         run: python -B tools/qualify_hia_machine_encoding_native_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-encoding-callers"
       - name: Current-cold encoder release installation and Worker rollback
+        id: encoding_reference
         run: |
           python -B tools/qualify_hia_machine_encoding_release.py --include-borrowed \
             --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin" \
             --cold-report "$RUNNER_TEMP/hia-cold.json" \
             --expected-head "$(git rev-parse HEAD)" \
             --output "$RUNNER_TEMP/machine-encoding-release"
+          echo "report_pin=$(sha256sum "$RUNNER_TEMP/machine-encoding-release/report.json" | cut -c1-64)" >> "$GITHUB_OUTPUT"
       - name: Actual original callers with HIA machine state
         run: python -B tools/qualify_hia_machine_state_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-state-callers"
       - name: Actual original callers with HIA machine instructions
@@ -1696,6 +1698,37 @@ jobs:
         env:
           HIA_OWNED_COLD: ${{ runner.temp }}/hia-cold.json
           HIA_OWNED_OUTPUT: ${{ runner.temp }}/hia-owned-lease-transition
+      - name: Rebuild both encoder release tools with the verified HIA source builder
+        env:
+          ENCODING_REFERENCE_PIN: ${{ steps.encoding_reference.outputs.report_pin }}
+        run: |
+          python -B - <<'PYPAIR'
+          from pathlib import Path
+          import json, os, subprocess
+          from tools.hia_encoder_release_pair import compare, pin, require
+          from tools.qualify_hia_machine_encoding_release import qualify, save
+
+          temp = Path(os.environ['RUNNER_TEMP']).resolve(strict=True)
+          root = temp / 'hia-owned-lease-transition'
+          manifest = root / 'source-builder/build.json'
+          summary = json.loads((root / 'tests.json').read_bytes())
+          cold = temp / 'hia-cold.json'
+          builder = summary['comparison']['source_builder_manifest_sha256']
+          require(summary['status'] == 'PASS' and summary['phase'] == 'complete'
+                  and summary['source_unchanged'] is True and pin(manifest) == builder
+                  and summary['cold_report_sha256'] == pin(cold), 'unverified owner build')
+          head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          original = temp / 'machine-encoding-release'
+          selected = temp / 'machine-encoding-release-v3'
+          expected = os.environ['ENCODING_REFERENCE_PIN']
+          require(pin(original / 'report.json') == expected, 'original report changed')
+          qualify(selected, temp / 'hia-cold.cold/qualification.evidence/B3.image.bin', cold,
+                  expected_head=head, include_borrowed=True,
+                  source_builder_manifest=manifest, source_builder_manifest_sha256=builder)
+          result = compare(original, selected, head, builder, expected)
+          save(selected / 'comparison.json', result)
+          print(json.dumps(result, sort_keys=True))
+          PYPAIR
       - name: Native assembly source build and self-repacking
         run: |
           python -B - <<'PYSOURCEBUILD'
@@ -1806,6 +1839,7 @@ jobs:
             ${{ runner.temp }}/json-wire-fixture/
             ${{ runner.temp }}/machine-encoding-callers/
             ${{ runner.temp }}/machine-encoding-release/
+            ${{ runner.temp }}/machine-encoding-release-v3/
             ${{ runner.temp }}/machine-encoding-fixture/
             ${{ runner.temp }}/arm64-encoding-fixture/
             ${{ runner.temp }}/arm64-object-container-fixture/
