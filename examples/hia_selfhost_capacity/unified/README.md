@@ -32,3 +32,27 @@ set -euo pipefail
 bash "$S/rebuild.sh" "$V" "$D" "$P" . "$U"
 python3 -IB "$S/check.py" "$U" "$P" "$S/../fold/check.py" "$S/../composite_cli/check.py" "$COLD" "$SHA"
 ```
+
+## 从一个种子连续重建
+
+[bootstrap.sh](bootstrap.sh) 已在 [52aed26](https://github.com/TrillionniumFoundation/Hepta/commit/52aed260f1fe46642b34b087fba85dd5c2e1969a) 的原始文件上复验。该脚本按固定顺序运行 25 个原始阶段，再重建 requests、inputs、versions、fold、composite_cli 和 unified。对普通与宽版工具分别重做文本和 JSON 输入的下一代。四次都与上一代逐字节相同。[标准输出](bootstrap.log)可直接比较。
+
+从含本脚本的可信检出根目录运行。SEED 为[首个种子](../assembler/README.md)的独立文件。构建需要独立的临时空间。使用 Linux x86-64、GNU 系统工具和已配置项目依赖的 Python 3.12。不要把输出放在工作树里。
+
+```bash
+set -euo pipefail
+umask 077
+U="$PWD/examples/hia_selfhost_capacity/unified"
+AUDIT="$PWD/experiments/hia_agent_audit"
+TMP="$(mktemp -d)"
+bash "$U/bootstrap.sh" "$SEED" "$TMP/out" > "$TMP/log"
+cmp "$U/bootstrap.log" "$TMP/log"
+```
+
+另可取一份干净的 [47b4604](https://github.com/TrillionniumFoundation/Hepta/commit/47b4604ace857f726c42e679b1e7b8ff871d4439) 作 SOURCE47，核对相同的机器码命令在该固定语料上的产物。
+
+```bash
+cd "$SOURCE47"
+python3 -IB "$AUDIT/single.py" "$TMP/out/unified/second/compiler" > "$TMP/report.json"
+cmp "$AUDIT/single-47b4604.json" "$TMP/report.json"
+```
