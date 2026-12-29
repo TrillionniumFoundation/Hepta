@@ -8,7 +8,7 @@ separate directory. Its inputs are `bridge.py`, `author.hepta`,
 
 ```sh
 python3 -IB corpus.py "$ROOT" "$G3" --probe
-python3 -IB corpus.py "$ROOT" "$G3" --jobs 3 --progress > result.json
+python3 -IB corpus.py "$ROOT" "$G3" --jobs 3 --progress > corpus-result.json
 ```
 
 The first command checks the controls and the smallest file of each input
@@ -81,7 +81,7 @@ equivalence of an intentional edit or any deployment decision.
 
 ## Observed on Linux x86-64
 
-[All 583 files](result.json) passed. The 478 v1 and 49 v2 assembly
+[All 583 files](corpus-result.json) passed. The 478 v1 and 49 v2 assembly
 files had 30,740,714 source and target endpoints. The 527 round trips
 restored 65,626,986 bytes, including 11 comments occupying 796 bytes.
 The other 56 inputs are JSON. The sums across the two assembly groups
