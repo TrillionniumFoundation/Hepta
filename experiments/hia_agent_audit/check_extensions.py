@@ -713,7 +713,29 @@ def composite():
           and not r['default_changed'],'composite activation boundary')
 
 
+def cross_bootstrap():
+    d=HERE.parent/'hia_a64_owner'
+    r,m=[read(d/(k+'.json')) for k in ('observation','mcp')]
+    kit=d.parent/'hia_a64_driver/kit'
+    pins={name:h for h,name in (line.split() for line in (kit/'SHA256SUMS').read_text().splitlines())}
+    tools=r['tools']
+    check(all(digest(d/k)==v for k,v in r['scripts'].items()) and
+          r['source']['sha256']==digest(d/'owner.hepta')==pins['arm64.hia.hepta'] and
+          all(tools['stage'+str(i)]==pins['hia-arm64'] for i in range(4)) and
+          tools['borrowed.x86']==pins['hia-x86_64'] and tools['borrowed.arm']==m['checked_images']['borrowed'] and
+          all(pins[k]==digest(kit/k) for k in ('README.md','rebuild.sh')) and
+          pins['toggle.hepta']==digest(d.parent/'hia_a64_assembler/toggle.hepta') and
+          len(r['profiles'])==6 and len(r['calls'])==69 and len(r['controls'])==11 and
+          not any(v['checked_accepted'] for v in r['controls']) and
+          r['raw_lifetime_gaps']==['missing_end','missing_drop'] and r['status']=='PASS_WITH_RAW_GAPS' and
+          not r['general_heap'] and not r['verified_full_backend'] and
+          m['driver_sha256']==digest(d/'qualify_mcp.py') and m['flat']==m['objects']==62 and
+          m['untagged_refusals']==3 and not m['service_started'] and not m['product_execution'],
+          'paired fixed points and 62 HIA MCP sources')
+
+
 if __name__=='__main__':
+    cross_bootstrap()
     paired_emission()
     cold_review()
     arm_worker_current()
