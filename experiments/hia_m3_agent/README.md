@@ -36,6 +36,14 @@ The cold measurements use the original 180 second wall limit.
 | [699955c](699955c.json) | 71.41 | [14 steps](../../docs/evidence/hia-native-699955c/m3.json) |
 | [e61e613](e61e613.json) | 94.88 | [14 steps](../../docs/evidence/hia-native-e61e613/m3.json) |
 | [e99f317](e99f317.json) | 91.45 | [14 steps](../../docs/evidence/hia-native-e99f317/m3.json) |
+| [7ceaa79](7ceaa79.json) | 78.92 | [14 steps](../../docs/evidence/hia-native-7ceaa79/m3.json) |
+
+On 7ceaa79 the 14 timed steps took 1,067.873 seconds in total. The rebuilt
+compiler matched the original seed byte for byte. The private Agent replay
+checked 389 child launches, four positive controls and 19 refusals.
+The public projection used a fresh clean checkout of the identical Git tree
+after archives went missing from the original checkout. The original chain
+digest still binds the Agent report to this installation.
 
 The e99f317 run used the stricter driver that checks cold time before
 M0. The 14 steps took 1,023.024 seconds in total. The installed compiler
