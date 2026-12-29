@@ -58,7 +58,7 @@ is refused. Each host completed 5,406 compiler calls and 3,702 native
 calls. Their receipts match exactly. The [joined receipt](six-link.json)
 accounts for the 13 additional vectors interpreted only by hosted Core.
 
-[The Ryzen compiler replay](replay.log) retained all 620 hashes, 613
+[The Xeon and Ryzen compiler replays](replay.log) retained all 620 hashes, 613
 distinct outputs, 83,880,707 bytes and 49 refusals on unframed inputs.
 Only the fixed fixture executables run in the native suite. Repository
 products are compared as bytes. These observations cover a selected
