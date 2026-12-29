@@ -85,18 +85,56 @@ def admit(text, role):
     return raw, verified, layout
 
 
+LINK_SOURCE = '5479b1ed8cc0669446bdada53603a9123b1cae0bd40542de6e97d57753ee6418'
+LINK_IMAGE = '9f5cd35da1c19efbf50177905a029cc5da446aed94c8f049a20e553ec113fb78'
+
+
 class Backend:
-    def __init__(self, assembler, compiler="classic", *, folds=False):
+    def __init__(self, assembler, compiler="classic", *, folds=False, linker="gnu"):
         _explicit_selection()
         self.code = read(assembler)
         self.pin = COMPILERS[compiler]
         check(digest(self.code) == self.pin, 'assembler_identity')
         self.folds = folds
         _inspect_executable(self.code)
-        self.ld = Path(shutil.which('ld') or '').resolve(strict=True)
-        self.ld_pin = digest(self.ld.read_bytes())
-        self.version = subprocess.check_output([self.ld, '--version'], timeout=5).splitlines()[0].decode()
-        check(self.version.startswith('GNU ld '), 'linker_version')
+        check(linker in ('gnu','hia'), 'linker_selection')
+        self.linker = linker
+        if linker == 'hia':
+            from experiments.hia_multi_leaf.build import invoke
+            raw = read(ROOT/'experiments/hia_multi_leaf/native/link.hepta')
+            check(digest(raw)==LINK_SOURCE, 'hia_link_source')
+            with TemporaryDirectory() as directory:
+                self.program=invoke(self.code, raw, Path(directory))
+            check(digest(self.program)==LINK_IMAGE, 'hia_link_identity')
+            self.ld_pin=LINK_IMAGE
+            self.version='HIA single export ET_DYN v1'
+        else:
+            self.ld = Path(shutil.which('ld') or '').resolve(strict=True)
+            self.ld_pin = digest(self.ld.read_bytes())
+            self.version = subprocess.check_output([self.ld, '--version'], timeout=5).splitlines()[0].decode()
+            check(self.version.startswith('GNU ld '), 'linker_version')
+
+    def check_linker(self):
+        data = self.program if self.linker=='hia' else self.ld.read_bytes()
+        check(digest(data)==self.ld_pin, 'linker_identity')
+
+    def link(self, work, stem, obj):
+        self.check_linker()
+        (work/(stem+'.o')).write_bytes(obj)
+        if self.linker=='hia':
+            from experiments.hia_multi_leaf.build import invoke
+            # Only the operator-pinned HIA linker is invoked. The candidate
+            # ELF is data and is never loaded or called by the Agent bridge.
+            check(656<=len(obj)<=5120, 'hia_link_extent')
+            elf = invoke(self.program, obj, work)
+            check(0<len(elf)<=13536, 'hia_link_image')
+            (work/(stem+'.so')).write_bytes(elf)
+        else:
+            subprocess.run([self.ld, *FLAGS, stem+'.o', '-o', stem+'.so'], cwd=work, check=True,
+                           timeout=30, env={'PATH':'', 'LC_ALL':'C'}, stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.check_linker()
+        return read(work/(stem+'.so'))
 
     def build(self, admitted, include_object=False):
         raw, core, layout = admitted
@@ -110,12 +148,7 @@ class Backend:
             check(0 < len(obj) <= MAX_OBJECT_BYTES and receipt['leader_reaped'] and
                   receipt['stdin_sha256'] == digest(raw) and receipt['stdout_sha256'] == digest(obj),
                   'assembler_capture')
-            check(digest(self.ld.read_bytes()) == self.ld_pin, 'linker_identity')
-            (tmp/'unit.o').write_bytes(obj)
-            subprocess.run([self.ld, *FLAGS, 'unit.o', '-o', 'unit.so'], cwd=tmp, check=True,
-                           timeout=30, env={'PATH':'', 'LC_ALL':'C'}, stdin=subprocess.DEVNULL,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            elf = read(tmp/'unit.so')
+            elf = self.link(tmp, 'unit', obj)
             proof = validate_safe_core_artifact(core, obj, elf, artifact_layout=layout,
                                                 query_directory=tmp/'queries')
             rows = proof['obligations']
@@ -127,10 +160,10 @@ class Backend:
                   tuple((r['name'], r['result']) for r in rows) == ARTIFACT_OBLIGATIONS and
                   all(digest((tmp/'queries'/r['query_file']).read_bytes()) == r['query_sha256'] for r in rows),
                   'incomplete_proof')
-            check(read(tmp/'unit.o') == obj and read(tmp/'unit.so') == elf and
-                  digest(self.ld.read_bytes()) == self.ld_pin, 'changed_output')
+            self.check_linker()
+            check(read(tmp/'unit.o') == obj and read(tmp/'unit.so') == elf, 'changed_output')
         result = dict(source_sha256=digest(raw), subject=subject, assembler_sha256=self.pin,
-                      linker_sha256=self.ld_pin, linker=self.version, linker_flags=FLAGS,
+                      linker_sha256=self.ld_pin, linker=self.version, linker_flags=FLAGS if self.linker=='gnu' else [],
                       text_bytes=binding['public_wrapper_range'][1], object_bytes=len(obj), elf_bytes=len(elf),
                       proof_profile=proof['profile'], semantic_queries=[
                           dict(name=r['name'], result=r['result'], sha256=r['query_sha256']) for r in rows])
@@ -143,6 +176,9 @@ class Backend:
             check(not args, 'unexpected_fields')
             result = guide()
             result['assembler_sha256'] = self.pin
+            if self.linker=='hia':
+                result['linker'] = dict(name=self.version,sha256=self.ld_pin,source_sha256=LINK_SOURCE,
+                    max_text_bytes=4096,imports=False,relocations=False,exports=1)
             if self.folds:
                 result['example_fold'] = dict(result['example_build'], plan='a+b', max_text_bytes=16)
                 result['fold_rule'] = ('Use positional inputs a through f in SysV order, exactly once each. '

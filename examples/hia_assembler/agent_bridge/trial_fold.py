@@ -16,10 +16,11 @@ sys.path.insert(0, str(ROOT))
 from experiments.hia_assembler_android.multi_u8 import source
 
 
-async def observe(assembler, compiler, proof):
+async def observe(assembler, compiler, proof, linker='gnu'):
     with TemporaryDirectory() as tmp:
         parameters = StdioServerParameters(command=sys.executable, cwd=tmp, args=[
-            '-IB', str(HERE/'server.py'), '--assembler', str(assembler), '--compiler', compiler, '--folds'])
+            '-IB', str(HERE/'server.py'), '--assembler', str(assembler), '--compiler', compiler, '--folds', '--linker', linker],
+            env={'PATH':''} if linker=='hia' else None)
         async with stdio_client(parameters) as (reader, writer), ClientSession(reader, writer) as client:
             hello = await client.initialize()
             names = [tool.name for tool in (await client.list_tools()).tools]
@@ -27,6 +28,9 @@ async def observe(assembler, compiler, proof):
             guide = (await client.call_tool(names[0], {})).structuredContent
             pin = digest(assembler.read_bytes())
             check(guide['assembler_sha256'] == pin, 'wrong compiler identity')
+            if linker=='hia':
+                from backend import LINK_IMAGE
+                check(guide['linker']['sha256']==LINK_IMAGE,'HIA linker')
             native = proof["native"]
             demo = guide['example_fold']
             records = []
@@ -42,6 +46,8 @@ async def observe(assembler, compiler, proof):
                     check(result['reason'] == reason and 'candidate' not in result, 'unexpected error')
                 else:
                     check(result['status']=='verified' and result['assembler_sha256']==pin, 'unproved result')
+                    if linker=='hia':
+                        check(result['original']['linker_sha256']==LINK_IMAGE,'different linker')
                     export=result['candidate']['subject']['entry_symbol']
                     check(result['container']=='HIA ET_REL' and
                           result['emitter_sha256']==native['encoder'] and result['emitter_source_sha256']==native['source']

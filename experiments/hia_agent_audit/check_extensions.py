@@ -119,6 +119,10 @@ def copy_range():
 def cold():
     old=read(HERE/'cold-269f06c.json')
     fresh=read(HERE/'cold-362d335.json')
+    second=read(HERE/'cold-362d335-repeat.json')
+    variable={'private_report_sha256','nested_report_sha256','wall_elapsed_ns'}
+    check(fresh.keys()==second.keys() and {k for k in fresh if fresh[k]!=second[k]}==variable and
+          0<second['wall_elapsed_ns']<=second['limit_seconds']*10**9, 'second clean replay')
     check(fresh['head']=='362d33576ff76a841305ba50166fe43e53e8f43a' and
           fresh['tree']=='c132cd677627d9bf7ea407bb1b650e7530e5b026' and
           0<fresh['wall_elapsed_ns']<=fresh['limit_seconds']*10**9 and
@@ -156,7 +160,41 @@ def objects():
                   and old['queries']==r['queries'], 'measured pairs remain identical')
 
 
+def link():
+    path=ROOT/'experiments/hia_multi_leaf/native'
+    bridge=ROOT/'examples/hia_assembler/agent_bridge'
+    trial=read(bridge/'link-observation.json')
+    linked=read(path/'links.json')
+    objects=read(path/'observation.json')
+    check(linked['driver']==digest(path/'check_link.py') and linked['source']==digest(path/'link.hepta')
+          and linked['reference_ld']==objects['linker'] and linked['compiler']==[objects['assembler'],objects['fused']]
+          and linked['plans']==62 and linked['reference_calls']==124 and linked['queries']==620
+          and linked['observed_calls']==2746288 and len(linked['malformed_inputs'])==42 and
+          not linked['production_activated'] and not linked['whole_linker_correctness_proved'],
+          'HIA linker scope and inputs')
+    total=0
+    for row,previous in zip(linked['rows'],objects['rows'],strict=True):
+        n=(len(row['plan'])+1)//2
+        count=2*(65536 if n==2 else 5**n)
+        check(row['plan']==previous['plan'] and row['core']==previous['core'] and
+              row['fold']['image']==previous['elf'] and row['fold']['object']==previous['variants']['7']
+              and row['fold']['queries']==previous['queries'] and
+              all(len(row[key]['queries'])==5 and row[key]['live']['calls']==count and
+                  row[key]['live']['bytes']>0 and len(row[key]['live']['rx'])==64
+                  for key in ('ordinary','fold')), 'final link subject and calls')
+        total+=2*count
+    check(total==linked['observed_calls'] and trial['linker']==linked['linker'] and
+          trial['source']==linked['source'] and trial['proof']==digest(path/'links.json') and
+          all(digest(bridge/k)==v for k,v in trial['scripts'].items()) and
+          trial['path']=='' and trial['processes']==6 and trial['requests']==116 and
+          len(trial['ordinary']['calls'])==18 and len(trial['folds'])==2 and
+          all(r['requests']==20 for r in trial['folds']) and
+          not trial['generated_user_code_called'] and not trial['default_linker_changed'],
+          'HIA-linked MCP process evidence')
+
+
 if __name__=='__main__':
+    link()
     cold()
     objects()
     worker()

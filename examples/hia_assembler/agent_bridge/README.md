@@ -43,3 +43,14 @@ python -IB "$D/server.py" --assembler "$FUSED" --compiler fused --folds
 服务器先核验常规版本，再从[固定 HIA 源码](../../../experiments/hia_multi_leaf/native/README.md)生成受检发射器。它直接编码机器指令并写出完整 ELF 对象，GNU ld 在私有目录中链接。验证器对同一个 Core 独立检查第二份最终 ELF。候选必须严格更小且满足预算才会返回对象。语义冲突返回反例判定，超出预算不返回对象。客户端不能提交机器码、工具路径或执行参数。服务会运行受信任且身份固定的编译工具，不运行生成的用户函数。
 
 [真实 stdio 记录](fold-observation.json) 覆盖两个编译器各两次独立启动，每个进程 20 个请求。2 至 6 参数的五种计划返回的对象、映像及证明查询都与[实际计时版本](../../../experiments/hia_multi_leaf/README.md)相同。另测了改名导出、预算少一字节、错误运算、过期摘要和非法参数位置。此工具只依据代码大小作决策。
+
+## 可选的 HIA 链接器
+
+选择 `--linker hia` 后，汇编器直接编译[固定的 HIA 链接源码](../../../experiments/hia_multi_leaf/native/link.hepta)。服务检查源码和可执行文件摘要，再把普通或优化对象交给它生成共享映像。此时无需系统 ld。支持两种指定的单导出布局，代码段最多 4,096 字节，不支持导入或重定位。任何受检步骤失败都会拒绝本次请求。服务不会自动改用另一个链接器。Python、MCP SDK 和独立求解器仍在信任范围内。
+
+```sh
+python -IB "$D/server.py" --assembler "$FUSED" --compiler fused --linker hia --folds
+python -IB "$D/trial_link.py" "$ASSEMBLER" "$FUSED"
+```
+
+[对照记录](link-observation.json)包含 6 个真实进程、116 次请求。每个服务的 PATH 为空，普通三工具试验和两个汇编器的四工具试验分别重启后重复。输出对象、最终映像和证明查询与之前计时的五份相同。未在服务中调用生成的用户函数。另见[直接链接、实机执行与验证](../../../experiments/hia_multi_leaf/native/README.md)。

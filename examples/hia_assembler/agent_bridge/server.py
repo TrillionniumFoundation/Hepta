@@ -36,8 +36,8 @@ TOOLS = [
 ]
 
 
-async def serve(assembler, compiler, folds):
-    backend = Backend(assembler, compiler, folds=folds)
+async def serve(assembler, compiler, folds, linker):
+    backend = Backend(assembler, compiler, folds=folds, linker=linker)
     catalog = list(TOOLS)
     if folds:
         catalog.append(tool('hia_asm_fold', 'Try a caller-selected 2 to 6 input add/sub register fold. '
@@ -75,5 +75,6 @@ if __name__ == '__main__':
     parser.add_argument('--assembler', type=Path, required=True)
     parser.add_argument('--compiler', choices=tuple(COMPILERS), default='classic')
     parser.add_argument('--folds', action='store_true')
+    parser.add_argument('--linker', choices=('gnu','hia'), default='gnu')
     args = parser.parse_args()
-    asyncio.run(serve(args.assembler, args.compiler, args.folds))
+    asyncio.run(serve(args.assembler, args.compiler, args.folds, args.linker))

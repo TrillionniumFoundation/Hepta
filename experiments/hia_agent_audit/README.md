@@ -4,9 +4,11 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
-[原生对象发射](../hia_multi_leaf/native/README.md)打通了 Agent 的显式加减计划到完整 ELF 对象的 HIA 路径。62 种计划 × 4 个不同长度的符号名均与参考对象相同。每种计划各有一份最终链接映像通过五项求解检查。原来的五个计时产物与查询均不变。[可选 MCP 工具](../../examples/hia_assembler/agent_bridge/README.md)已改用这个入口，GNU ld、宿主验证器与求解器仍在使用。
+[HIA 单导出链接器](../hia_multi_leaf/native/README.md)使普通及优化过的 124 个 x86-64 对象都能由 HIA 直接生成最终共享映像。与 GNU ld 参考逐字节一致。620 个求解查询和 2,746,288 次调用均通过，已复核加载前后的密封文件和实际 RX 映射。[Agent 路径](../../examples/hia_assembler/agent_bridge/link-observation.json)显式指定 `--linker hia` 后，6 个空 PATH 服务进程共 116 次请求通过。仍需独立的宿主核验和执行授权。
 
-[362d335 冷启动](cold-362d335.json)在干净检出上通过，耗时 152.905 秒。改动包括每次重新枚举 Python 成员、避免同一遍中重复遍历 hepta、按需导入子进程中的路径库。原始两个并发位置、180 秒时限、检查次数、种子和两组固定点均未变化。不同负载下的单次观测无法给出改动的净收益或最坏时间保证。
+[原生对象发射](../hia_multi_leaf/native/README.md)打通了 Agent 的显式加减计划到完整 ELF 对象的 HIA 路径。62 种计划 × 4 个不同长度的符号名均与参考对象相同。每种计划各有一份最终链接映像通过五项求解检查。原来的五个计时产物与查询均不变。[可选 MCP 工具](../../examples/hia_assembler/agent_bridge/README.md)已改用这个入口，默认路径使用 GNU ld，可选路径由 HIA 直接链接。宿主验证器与求解器仍在使用。
+
+[362d335 冷启动](cold-362d335.json)在干净检出上通过，耗时 152.905 秒。[第二次复验](cold-362d335-repeat.json)耗时 149.920 秒，两次均通过 7 项编译器观察测试。原有 make check 的 2 项与 52 项测试也通过。改动包括每次重新枚举 Python 成员、避免同一遍中重复遍历 hepta、按需导入子进程中的路径库。原始两个并发位置、180 秒时限、检查次数、种子和两组固定点均未变化。不同负载下的单次观测无法给出改动的净收益或最坏时间保证。
 
 [共享借用候选](../../examples/hia_selfhost_capacity/shared/README.md)直接生成了此前需借用方案的 11 份 Core 对应的对象。894 次执行包含 50 次预期边界陷阱，机器产物的行为与原方案一致。[ARM64 范围复制](../hia_a64_copy/README.md)在同一 456 份汇编快照上直接匹配 379 份，另有 30 份需要可逆编号，47 份仍未支持。新 ARM64 候选仅由 QEMU 复验。
 

@@ -28,9 +28,10 @@ def encoded(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
 
 
-async def session(assembler, directory):
+async def session(assembler, directory, linker='gnu'):
     params = StdioServerParameters(command=sys.executable, args=['-IB', str(HERE/'server.py'),
-                                    '--assembler', str(assembler)], cwd=directory)
+                                    '--assembler', str(assembler), '--linker', linker], cwd=directory,
+                                   env={'PATH':''} if linker=='hia' else None)
     async with stdio_client(params) as (read, write), ClientSession(read, write) as client:
         hello = await client.initialize()
         tools = (await client.list_tools()).tools
@@ -59,8 +60,13 @@ async def session(assembler, directory):
             return obj
 
         guide = await run(names[0], {})
+        if linker=='hia':
+            from backend import LINK_IMAGE
+            check(guide['linker']['sha256']==LINK_IMAGE,'linker identity')
         build, compare = guide['example_build'], guide['example_compare']
         result = (await run(names[1], build))['artifact']
+        if linker=='hia':
+            check(result['linker_sha256']==LINK_IMAGE and result['linker_flags']==[], 'GNU configuration')
         obj = b64decode(result.pop('object_base64'), validate=True)
         check(len(obj) == result['object_bytes'] and digest(obj) == result['subject']['object_sha256'] ==
               'e8257ed268cdb067a4ba2b2ef21d8773efc581164320361478fc7303c60aecce', 'device object')

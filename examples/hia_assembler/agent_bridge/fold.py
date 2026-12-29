@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from backend import ROOT, Rejected, admit, check, digest, read
-from experiments.hia_multi_leaf.build import POLICY, invoke, link, verify
+from experiments.hia_multi_leaf.build import POLICY, invoke, verify
 from hepta.hia_scalar_leaf import _RESERVED_EXPORTS
 from hepta.hia_safe_core import SafeCoreRejected
 
@@ -35,15 +35,14 @@ def propose(backend, args):
         packet = (plan + ':' + fn['name']).encode('ascii')
         obj = invoke(emitter, packet, work)
         check(0 < len(obj) <= 872, 'fold_container')
-        check(digest(backend.ld.read_bytes()) == backend.ld_pin, 'linker_identity')
-        elf = link(work, 'proposed', backend.ld, obj)
+        elf = backend.link(work, 'proposed', obj)
         try:
             proposal = verify(core, work, 'proposed', obj, elf, arity, POLICY)
         except SafeCoreRejected as exc:
             verdict = (exc.validation or {}).get('status', 'unsupported')
             raise Rejected('unproved_fold', verdict=verdict) from None
-        check(read(work/'proposed.o') == obj and read(work/'proposed.so') == elf and
-              digest(backend.ld.read_bytes()) == backend.ld_pin, 'changed_output')
+        backend.check_linker()
+        check(read(work/'proposed.o') == obj and read(work/'proposed.so') == elf, 'changed_output')
         from hepta.hia_safe_core_elf import _ELF
         size = _ELF(elf, 3).section('.text', 1)['size']
         check(size == 8 + arity*3, 'fold_extent')
