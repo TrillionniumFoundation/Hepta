@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.audit.external-runner-diagnostics.v1",
+  "production": false,
+  "records": {
+    "parallel-probe": {
+      "state": "failed",
+      "exit_code": 1,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "probe-trials/depth4.log\nbceceb1c63afc2555d9a712178c9d52076fc4b46aa2f065ab754f3b45eb0a82f 56\nprobe-trials/ranges.log\nbfd00c5bb5ad179f5e64616a42aaf5796f65887b327c6a91b272bf57ba6b8240 56\nprobe-trials/word.log\ned55636a923fb5fc761531d80a557530396b19b1b9e33ab193fc54f7bb34926b 56\n"
+    },
+    "parallel-checked": {
+      "state": "failed",
+      "exit_code": 1,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "checked-trials/depth4.log\nde4a90e59b2bf2bc87d51cd8b5fc7eb5a698df709977f3b00e90797f2f2b5c08  l3-depth4/controller-summary.json\n8a9282fefe61f0c1c43bbffaeeddd5d962cf77cc5d003b78548ef39644563ef3  l3-depth4/worker-summary.json\nchecked-trials/ranges.log\nb74fe3f99ca352b5165e8c73700dde1f34bd62b352586c7f3ad8c22588b853d3  l3-ranges/controller-summary.json\nde1f2aabaa3e401c1d811cf545f4c54e0fbc94c14f1c939dac3638abfbc767a6  l3-ranges/worker-summary.json\nchecked-trials/repeated.log\ne74b03f159b718585af63f47fe4c3f5014b0b6de8cc2897c3b968bb91f7496a4  l3-repeated/controller-summary.json\neea6160bb5560a0311077e93ec4e6ffca9d7a01d6015bc8e1637d43ee4142538  l3-repeated/worker-summary.json\n"
+    },
+    "parallel-negative": {
+      "state": "failed",
+      "exit_code": 1,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "negative-trials/depth4.log\n21224ac06b8b300f81588704ff6bf24cc4172e5d34238c57804062eb12c1fe93\nnegative-trials/ranges.log\n5ca4c6f934e1d422baeb1d9ee706b4c650844146b38c8c63234a6c4958c0d0b3\nnegative-trials/word.log\n9da599e69630c4452115ad159e581168134cc92768837918e2aed13599fcb0b6\n"
+    },
+    "explicit-zero": {
+      "state": "failed",
+      "exit_code": 1,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "before-explicit-zero\n"
+    },
+    "normal-return": {
+      "state": "succeeded",
+      "exit_code": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "normal-return\n"
+    },
+    "parallel-zero": {
+      "state": "failed",
+      "exit_code": 1,
+      "output_complete": true,
+      "output_durable": true,
+      "stdout": "builtin\nok\nok\nok\n0\n"
+    }
+  }
+}
