@@ -12,6 +12,12 @@ def git(*args):
     return subprocess.check_output(['git','-C',root,*args])
 
 def revision():
+    if sys.argv[2:]==['--index-7f2349d']:
+        tree=git('write-tree').decode().strip()
+        if (tree!='f09d415ee69186681dc68998a26f8f9b3dc722c8' or git('diff','--name-only') or
+                git('ls-files','--others')):
+            raise ValueError('exact staged tree required')
+        return tree
     if git('status','--porcelain'):
         raise ValueError('clean checkout required')
     return git('rev-parse','HEAD').decode().strip()
@@ -91,4 +97,8 @@ result={'head':head,'tree':git('rev-parse',head+'^{tree}').decode().strip(),
         'catalog':registry['mcp']['tool_names'],'grammar_headers':registry['grammar']['accepted_headers'],
         'instruction_catalog_entries':len(registry['versions']['instruction_catalog']['instructions']),
         'semantic_acceptance_inferred_from_inventory':False}
+if sys.argv[2:]==['--index-7f2349d']:
+    result.pop('head')
+    result['source_commit']='7f2349d5231c8ee3e1aea0dea461ccb1aba461c9'
+    result['mode']='Exact index tree checked independently of the working HEAD'
 print(json.dumps(result,indent=2,sort_keys=True))

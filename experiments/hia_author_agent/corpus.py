@@ -47,11 +47,22 @@ def git(root, *args):
                                    env=dict(PATH=os.defpath, GIT_NO_LAZY_FETCH="1"), timeout=120)
 
 
-def inventory(root):
-    need(git(root, "rev-parse", "HEAD").strip().decode() == BASE, "checkout commit")
-    need(git(root, "rev-parse", "HEAD^{tree}").strip().decode() == TREE, "checkout tree")
-    need(not git(root, "status", "--porcelain", "--untracked-files=no"), "tracked source changed")
-    rows = git(root, "ls-tree", "-rzl", "--full-tree", "HEAD").split(b"\0")[:-1]
+NEW_REV = "7f2349d5231c8ee3e1aea0dea461ccb1aba461c9"
+NEW_TREE = "f09d415ee69186681dc68998a26f8f9b3dc722c8"
+NEW_LIST = "a6ea83650ec7157ccc3d1d37384f7a3e6968a5fcc65586302db746198c7bea11"
+NEW_COUNTS = {V1: 478, V2: 57, "json": 56}
+
+
+def inventory(root, expanded=False):
+    if expanded:
+        need(git(root, "write-tree").strip().decode()==NEW_TREE and
+             not git(root, "diff", "--name-only") and not git(root, "ls-files", "--others"),
+             "source tree and working files")
+    else:
+        need(git(root, "rev-parse", "HEAD").strip().decode() == BASE, "checkout commit")
+        need(git(root, "rev-parse", "HEAD^{tree}").strip().decode() == TREE, "checkout tree")
+        need(not git(root, "status", "--porcelain", "--untracked-files=no"), "tracked source changed")
+    rows = git(root, "ls-tree", "-rzl", "--full-tree", NEW_TREE if expanded else "HEAD").split(b"\0")[:-1]
     entries = {}
     for row in rows:
         meta, path = row.split(b"\t", 1)
@@ -60,14 +71,15 @@ def inventory(root):
             need((mode, kind) == (b"100644", b"blob"), "unexpected file type")
             entries[path] = (oid, int(size))
     files = git(root, "ls-files", "-z", "--", "*.hepta").split(b"\0")[:-1]
-    need(sorted(entries) == files and len(files) == sum(COUNTS.values()), "tracked path set")
+    need(sorted(entries) == files and len(files) == sum((NEW_COUNTS if expanded else COUNTS).values()), "tracked path set")
     index = sha256()
     tasks = []
     for path in files:
         oid, size = entries[path]
         index.update(path+b"\0"+oid+b"\0"+str(size).encode()+b"\n")
         tasks.append((path.decode("utf-8"), oid.decode("ascii"), size))
-    need(index.hexdigest() == LIST and sum(t[2] for t in tasks) == 66470999, "file inventory pin")
+    need(index.hexdigest() == (NEW_LIST if expanded else LIST) and
+         sum(t[2] for t in tasks) == (66935561 if expanded else 66470999), "file inventory pin")
     return tasks
 
 
@@ -305,11 +317,13 @@ def main():
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1)
     parser.add_argument("--probe", action="store_true", help="only the smallest specimen of each kind")
     parser.add_argument("--progress", action="store_true", help="counts on stderr")
+    parser.add_argument("--index-7f2349d", dest="expanded", action="store_true")
     args = parser.parse_args()
+    counts = NEW_COUNTS if args.expanded else COUNTS
     need(sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize, "run Python -IB")
     root, g3 = args.root.resolve(), args.g3.resolve()
     start = monotonic_ns()
-    complete = inventory(root)
+    complete = inventory(root,args.expanded)
     setup(root, g3)
     tests = controls()
     tasks = complete
@@ -319,7 +333,7 @@ def main():
             data = read(task).lstrip()
             kind = "json" if data.startswith(b"{") else data.split(maxsplit=1)[0].decode("ascii")
             picked.setdefault(kind, task)
-            if len(picked) == len(COUNTS):
+            if len(picked) == len(counts):
                 break
         need(set(picked) == set(COUNTS), "probe groups")
         tasks = sorted(picked.values())
@@ -329,11 +343,12 @@ def main():
             report = collate(pool.map(audit, tasks), progress)
     else:
         report = collate(map(audit, tasks), progress)
-    need(complete == inventory(root), "changed checkout")
-    expected = dict.fromkeys(COUNTS, 1) if args.probe else COUNTS
+    need(complete == inventory(root,args.expanded), "changed checkout")
+    expected = dict.fromkeys(counts, 1) if args.probe else counts
     passed = report["seen"] == report["successful"] == expected and not report["failed"]
-    report.update(schema="hepta.experimental.hia.author-corpus.v1", base=BASE, tree=TREE,
-                  inventory_sha256=LIST, bridge_sha256=BRIDGE, reference_sha256=ORACLE,
+    report.update(schema="hepta.experimental.hia.author-corpus.v1", base=NEW_REV if args.expanded else BASE,
+                  tree=NEW_TREE if args.expanded else TREE,
+                  inventory_sha256=NEW_LIST if args.expanded else LIST, bridge_sha256=BRIDGE, reference_sha256=ORACLE,
                   g3_sha256=bridge["G3"], author_image_sha256=bridge["IMAGE"],
                   position_source_sha256=SOURCE, position_image_sha256=IMAGE,
                   jobs=args.jobs, mode="probe" if args.probe else "tracked",
