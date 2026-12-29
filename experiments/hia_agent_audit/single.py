@@ -10,14 +10,17 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 CAP = Path.cwd()/"examples/hia_selfhost_capacity"
-PROGRAM = "2ce8afa4b6c2d7373f527e3efb11d146a4e143c19df57008854a095571849625"
+PROGRAMS = ("2ce8afa4b6c2d7373f527e3efb11d146a4e143c19df57008854a095571849625",
+            "67658659e04e696bc7de1c2b28e76eb7e0a06185eccb5945cf5fc551029c8f43")
 INDEX = "02493629cfe93b9ce2d04b7f3ac2de50a468e2534341f870850d4493df99f516"
 
 
 def main(exe):
     a = runpy.run_path(str(HERE/"matrix.py"))
     need,digest,invoke = a["need"],a["digest"],a["invoke"]
-    a["pinned"](exe,PROGRAM)
+    actual_program = digest(exe.read_bytes())
+    need(actual_program in PROGRAMS,"unreviewed command")
+    a["pinned"](exe,actual_program)
     baseline = json.loads((HERE/"matrix-47b4604.json").read_bytes())
     rows = baseline["records"]
     names = a["inventory"]()
@@ -41,10 +44,10 @@ def main(exe):
     negatives = ctl["controls"](legacy,CAP,history,exe)
     with ThreadPoolExecutor(max_workers=2) as workers:
         count = sum(workers.map(check,rows))
-    need(a["inventory"]()==names and digest(exe.read_bytes())==PROGRAM,"changed during replay")
+    need(a["inventory"]()==names and digest(exe.read_bytes())==actual_program,"changed during replay")
     need(count==584 and negatives==74,"coverage")
     return dict(schema="hepta.audit.single-native-cli.v1",revision=a["HEAD"],records=INDEX,
-                program=PROGRAM,program_bytes=exe.stat().st_size,programs_supplied=1,
+                program=actual_program,program_bytes=exe.stat().st_size,programs_supplied=1,
                 files=len(names),identical_artifacts=count,legacy_refusals=negatives,
                 preserved_raw_refusals=sum(bool(r[3]) for r in rows),
                 prefixes=Counter(r[4] for r in rows),outputs_executed=False,
