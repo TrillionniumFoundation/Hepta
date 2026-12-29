@@ -1,0 +1,230 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# One ordered, admitted, pure single-block v8 caller. No call nodes.
+# The checker and type/shape restrictions are in share.py.
+fn share(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(*)
+  zero:usize = const 0
+  eight:usize = const 8
+  key:u64 = const 6573604485303575084
+  term:u64 = const 2480764749816671325
+  mark:usize = call find(s,zero,key)
+  first:usize = int.add.wrap(mark,eight)
+  stop:usize = call find(s,first,term)
+  original:usize = call copy(s,o,zero,first,zero)
+  jump visit(s,o,w,first,stop,original,zero)
+block visit(vs:readbuf,vo:mutbuf,vw:mutbuf,p:usize,end:usize,used:usize,count:usize)
+  quote:u8 = const 34
+  brace:u8 = const 125
+  a:usize = const 7
+  b:usize = const 11
+  c:usize = const 3
+  d:usize = const 19
+  e:usize = const 14
+  code:usize = int.add.wrap(p,a)
+  endop:usize = call seek(vs,code,quote)
+  x:usize = int.add.wrap(endop,b)
+  endx:usize = call seek(vs,x,quote)
+  y:usize = int.add.wrap(endx,c)
+  endy:usize = call seek(vs,y,quote)
+  z:usize = int.add.wrap(endy,d)
+  tag:usize = call seek(vs,z,brace)
+  finish:usize = int.add.wrap(tag,e)
+  left:usize = call resolve(vs,vw,count,x)
+  right:usize = call resolve(vs,vw,count,y)
+  chosen:usize = call intern(vs,vw,count,z,code,left,right)
+  keep:bool = compare.eq(chosen,z)
+  branch keep emit(vs,vo,vw,p,end,used,count,x,endx,y,endy,finish,left,right) next(vs,vo,vw,finish,end,used,count)
+block emit(es:readbuf,eo:mutbuf,ew:mutbuf,lo:usize,hi:usize,start_at:usize,ordinal:usize,px:usize,qx:usize,py:usize,qy:usize,until:usize,i:usize,j:usize)
+  dest:usize = call separator(eo,start_at,ordinal)
+  off1:usize = call copy(es,eo,lo,px,dest)
+  off2:usize = call name(es,eo,i,off1)
+  off3:usize = call copy(es,eo,qx,py,off2)
+  off4:usize = call name(es,eo,j,off3)
+  off5:usize = call copy(es,eo,qy,until,off4)
+  jump next(es,eo,ew,until,hi,off5,ordinal)
+block next(ns:readbuf,no:mutbuf,nw:mutbuf,after:usize,last:usize,total:usize,n:usize)
+  one:usize = const 1
+  stride:usize = const 40
+  more:usize = int.add.wrap(after,one)
+  size:usize = int.add.wrap(n,stride)
+  final:bool = compare.eq(after,last)
+  branch final done(ns,no,nw,last,total,size) visit(ns,no,nw,more,last,total,size)
+block done(ds:readbuf,do_:mutbuf,dw:mutbuf,cut:usize,written:usize,num:usize)
+  term_size:usize = const 32
+  token:u8 = const 34
+  old:usize = int.add.wrap(cut,term_size)
+  result:usize = call resolve(ds,dw,num,old)
+  close:usize = call seek(ds,old,token)
+  first_part:usize = call copy(ds,do_,cut,old,written)
+  second_part:usize = call name(ds,do_,result,first_part)
+  length:usize = buffer.len(ds)
+  whole:usize = call copy(ds,do_,close,length,second_part)
+  bytes:u32 = int.cast(whole) {"mode":"wrap"}
+  ret(bytes)
+end
+
+fn separator(o:mutbuf,t:usize,n:usize) -> (usize) effects(write,trap) entry(init)
+block init(*)
+  nil:usize = const 0
+  first:bool = compare.eq(n,nil)
+  branch first finish(t) add(o,t)
+block add(d:mutbuf,i:usize)
+  comma:u8 = const 44
+  _ = buffer.store(d,i,comma)
+  one:usize = const 1
+  j:usize = int.add.wrap(i,one)
+  jump finish(j)
+block finish(value:usize)
+  ret(value)
+end
+
+fn name(s:readbuf,o:mutbuf,p:usize,t:usize) -> (usize) effects(read,write,trap) entry(init)
+block init(*)
+  quote:u8 = const 34
+  endpos:usize = call seek(s,p,quote)
+  size:usize = call copy(s,o,p,endpos,t)
+  ret(size)
+end
+
+# Slots contain the original result, its first representative and the
+# three source offsets identifying the operation and its ordered inputs.
+fn fetch(w:mutbuf,p:usize) -> (usize) effects(read,trap) entry(init)
+block init(*)
+  raw:u64 = buffer.load.u64.le(w,p)
+  value:usize = int.cast(raw) {"mode":"wrap"}
+  ret(value)
+end
+
+fn resolve(s:readbuf,w:mutbuf,n:usize,p:usize) -> (usize) effects(read,trap) entry(init)
+block init(*)
+  jump search(s,w,n,p)
+block search(r:readbuf,m:mutbuf,i:usize,t:usize)
+  zero:usize = const 0
+  stop:bool = compare.eq(i,zero)
+  branch stop done(t) inspect(r,m,i,t)
+block inspect(a:readbuf,b:mutbuf,j:usize,k:usize)
+  stride:usize = const 40
+  off:usize = int.sub.wrap(j,stride)
+  key:usize = call fetch(b,off)
+  same:bool = call equal(a,k,key)
+  branch same found(b,off) search(a,b,off,k)
+block found(c:mutbuf,pos:usize)
+  eight:usize = const 8
+  loc:usize = int.add.wrap(pos,eight)
+  result:usize = call fetch(c,loc)
+  jump done(result)
+block done(value:usize)
+  ret(value)
+end
+
+fn intern(s:readbuf,w:mutbuf,n:usize,z:usize,op:usize,x:usize,y:usize) -> (usize) effects(read,write,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  jump search(s,w,n,z,op,x,y,zero)
+block search(r:readbuf,m:mutbuf,count:usize,raw:usize,code:usize,left:usize,right:usize,i:usize)
+  stop:bool = compare.eq(i,count)
+  branch stop add(m,count,raw,code,left,right,raw) inspect(r,m,count,raw,code,left,right,i)
+block inspect(a:readbuf,b:mutbuf,d:usize,f:usize,g:usize,h:usize,j:usize,k:usize)
+  step:usize = const 8
+  p1:usize = int.add.wrap(k,step)
+  p2:usize = int.add.wrap(p1,step)
+  p3:usize = int.add.wrap(p2,step)
+  p4:usize = int.add.wrap(p3,step)
+  after:usize = int.add.wrap(p4,step)
+  opcode:usize = call fetch(b,p2)
+  arg1:usize = call fetch(b,p3)
+  arg2:usize = call fetch(b,p4)
+  first:bool = call equal(a,h,arg1)
+  second:bool = call equal(a,j,arg2)
+  third:bool = call equal(a,g,opcode)
+  both:bool = bool.and(first,second)
+  all:bool = bool.and(both,third)
+  previous:usize = call fetch(b,p1)
+  branch all add(b,d,f,g,h,j,previous) search(a,b,d,f,g,h,j,after)
+block add(mem:mutbuf,t:usize,dst:usize,operation:usize,lhs:usize,rhs:usize,result:usize)
+  width:usize = const 8
+  off1:usize = int.add.wrap(t,width)
+  off2:usize = int.add.wrap(off1,width)
+  off3:usize = int.add.wrap(off2,width)
+  off4:usize = int.add.wrap(off3,width)
+  v0:u64 = int.cast(dst) {"mode":"wrap"}
+  v1:u64 = int.cast(result) {"mode":"wrap"}
+  v2:u64 = int.cast(operation) {"mode":"wrap"}
+  v3:u64 = int.cast(lhs) {"mode":"wrap"}
+  v4:u64 = int.cast(rhs) {"mode":"wrap"}
+  _ = buffer.store.u64.le(mem,t,v0)
+  _ = buffer.store.u64.le(mem,off1,v1)
+  _ = buffer.store.u64.le(mem,off2,v2)
+  _ = buffer.store.u64.le(mem,off3,v3)
+  _ = buffer.store.u64.le(mem,off4,v4)
+  ret(result)
+end
+
+fn find(in_s:readbuf,in_p:usize,in_k:u64) -> (usize) effects(read,trap) entry(init)
+block init(*)
+  jump check(in_s,in_p,in_k)
+block check(s:readbuf,p:usize,k:u64)
+  n:usize = buffer.len(s)
+  inc:usize = const 8
+  end:usize = int.add.wrap(p,inc)
+  room:bool = compare.le(end,n)
+  branch room load(s,p,k) done(n)
+block load(r:readbuf,q:usize,key:u64)
+  word:u64 = buffer.load.u64.le(r,q)
+  same:bool = compare.eq(word,key)
+  unit:usize = const 1
+  step:usize = int.add.wrap(q,unit)
+  branch same done(q) check(r,step,key)
+block done(value:usize)
+  ret(value)
+end
+
+fn seek(in_s:readbuf,in_p:usize,in_k:u8) -> (usize) effects(read,trap) entry(init)
+block init(*)
+  jump scan(in_s,in_p,in_k)
+block scan(s:readbuf,p:usize,k:u8)
+  ch:u8 = buffer.load(s,p)
+  same:bool = compare.eq(ch,k)
+  one:usize = const 1
+  next:usize = int.add.wrap(p,one)
+  branch same done(p) scan(s,next,k)
+block done(value:usize)
+  ret(value)
+end
+
+fn copy(in_s:readbuf,in_o:mutbuf,in_lo:usize,in_hi:usize,in_t:usize) -> (usize) effects(read,write,trap) entry(init)
+block init(*)
+  jump check(in_s,in_o,in_lo,in_hi,in_t)
+block check(s:readbuf,o:mutbuf,lo:usize,hi:usize,t:usize)
+  more:bool = compare.lt(lo,hi)
+  branch more put(s,o,lo,hi,t) done(t)
+block put(r:readbuf,d:mutbuf,p:usize,endpos:usize,q:usize)
+  ch:u8 = buffer.load(r,p)
+  _ = buffer.store(d,q,ch)
+  one:usize = const 1
+  next:usize = int.add.wrap(p,one)
+  out:usize = int.add.wrap(q,one)
+  jump check(r,d,next,endpos,out)
+block done(value:usize)
+  ret(value)
+end
+
+fn equal(in_s:readbuf,in_a:usize,in_b:usize) -> (bool) effects(read,trap) entry(init)
+block init(*)
+  jump next(in_s,in_a,in_b)
+block next(s:readbuf,a:usize,b:usize)
+  x:u8 = buffer.load(s,a)
+  y:u8 = buffer.load(s,b)
+  same:bool = compare.eq(x,y)
+  quote:u8 = const 34
+  endname:bool = compare.eq(x,quote)
+  different:bool = bool.not(same)
+  stop:bool = bool.or(different,endname)
+  one:usize = const 1
+  p:usize = int.add.wrap(a,one)
+  q:usize = int.add.wrap(b,one)
+  branch stop finish(same) next(s,p,q)
+block finish(result:bool)
+  ret(result)
+end
+
