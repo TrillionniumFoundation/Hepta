@@ -460,6 +460,27 @@ def main():
             actual['matching_cold_source_admitted'] and actual['journal_synthetic_subject_only']
             and not actual['worker_business_executed'] and not actual['production_activated'],
             'source-built ledger coverage')
+    schemas=read('runtime-d458514-controllers.json')
+    bridge26=read('runtime-d458514-controller-v26.json')
+    wheel=read('runtime-d458514-worker-wheel.json')
+    run42=read('runtime-d458514-wheel-42.json')
+    require(schemas['hepta']==bridge26['source']==wheel['source']==run42['source']==first and
+            schemas['tree']==bridge26['tree']==wheel['tree']==run42['tree'] and
+            schemas['catalog']['sha256']==actual['catalog']['sha256'] and
+            schemas['controllers']==3 and schemas['controller_calls']==282 and schemas['adapter_calls']==270
+            and schemas['controls_passed'] and schemas['products_equal'] and not schemas['installed']
+            and schemas['additional_non_schema']['native_calls']==681 and
+            schemas['additional_non_schema']['tests']==26 and bridge26['private_tmpfs'] and
+            bridge26['controller']['controller_roles']==19 and bridge26['controller']['exec_count']==87 and
+            bridge26['controller']['published_on_refusal']==0 and not bridge26['controller']['production_activated']
+            and bridge26['entry_qualification']['passed']==66 and bridge26['prior_refusal']['exit_code']==65,
+            'current schema and job entry')
+    require(wheel['wheel']==run42['wheel'] and wheel['sealed_children']==119 and wheel['bounds']==191
+            and run42['helper_sha256_bound_on_every_request'] and run42['helpers']==12 and
+            run42['tools']==len(run42['counts'])==12 and run42['requests']==sum(run42['counts'].values())==42
+            and run42['current']==dict(epoch='2',generation='0') and run42['baseline_restored'] and
+            run42['outcome']=='improved' and run42['stale_adoption']=='E_HIA_GENERATION_STALE'
+            and not run42['production_activated'],'fresh wheel and twelve-helper lifecycle')
     installed=read('runtime-33c3a026-worker-subject.json')
     boundary=read('runtime-d458514-subject-boundary.json')
     off=boundary['controls']['fresh-offline']
@@ -738,6 +759,30 @@ def main():
             all(digest(root/r['path'])==r['source']['sha256'] for r in inventory_arm['rows']) and
             not inventory_arm['device_execution'] and not inventory_arm['outputs_executed'],
             'ARM64 private encoding corpus')
+    usb=read(a64/'usb.json')
+    require(usb['status']=='PASS' and usb['driver_sha256']==digest(a64/'usb_replay.py') and
+            usb['same_previous_binding'] and usb['session_directories_removed'] and
+            usb['qemu_receipt_sha256']==digest(a64/'observation.json') and
+            usb['source_sha256']==native_arm['source_v2']['sha256'] and
+            usb['toggle_source_sha256']==digest(a64/'toggle.hepta') and
+            usb['seed_sha256']==native_arm['initial']['sha256'] and
+            usb['generations_sha256']==[usb['seed_sha256']]*3 and len(usb['sessions'])==5 and
+            all(r['cleanup_confirmed'] and r['pin_rechecked'] and r['api']==36 and
+                r['abi']=='arm64-v8a' for r in usb['sessions']) and
+            usb['same_toggle_as_qemu_and_x86'] and len(usb['calls'])==14 and
+            all(r['status']==0 for r in usb['calls']) and
+            usb['calls'][3]['output_sha256']==native_arm['arm_app']['sha256'] and
+            not any(usb[k] for k in ('full_core_checked_on_device','production_backend_changed',
+                                     'device_app_installed','deployment_qualified')), 'physical ARM64 self build')
+    mixed=read(a64/'mixed-case.json')
+    require(mixed['driver_sha256']==digest(a64/'mixed_case.py') and mixed['baseline_sha256']==digest(a64/'corpus.json')
+            and mixed['original_assembler']==usb['seed_sha256']!=mixed['candidate_assembler']['sha256'] and
+            mixed['assembly']==456 and mixed['identical']==370 and mixed['outside_profile']==86 and
+            mixed['generations_matched']==3 and mixed['invalid_names_refused']==4 and
+            mixed['identical_bytes']==71237632 and not mixed['device_execution'] and
+            not mixed['corpus_products_executed'] and
+            {r['path'] for r in mixed['restored_original_inputs']}==
+            {r['path'] for r in inventory_arm['rows'] if r['status']=='arm_refused'},'ARM module names')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

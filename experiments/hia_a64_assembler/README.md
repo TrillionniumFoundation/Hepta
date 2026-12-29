@@ -9,8 +9,9 @@ source restore the original executable.
 
 The private profile is for **previously verified, numbered HIA**. Use the
 [checked entry](checked.py) for a new source. The executable alone does not
-implement full Core admission. No application installation, phone execution,
-OS configuration or release route is part of this trial.
+implement full Core admission. The original QEMU trial used no phone. A separate physical replay is
+recorded below. Neither observation qualifies an application installation
+or a production release.
 
 ## How this works
 
@@ -134,3 +135,38 @@ index. Compare rows_sha256 to reproduce the input/output observations.
 Only 57 matches were explicit selfhost_exec programs. Other private
 encodings have no general executable entry contract. This pass did not
 invoke any corpus output or use a phone.
+
+## Physical ARM64 replay
+
+The later [USB observation](usb.json) used the original 8356f88c executable
+and the same previously bound Android API 36 arm64-v8a development device.
+Three independent phone processes read the original 218,552-byte v2 source,
+each producing exactly the input executable. Generation three compiled
+the toggle program. The phone ran it twice on each of five inputs up to
+1 MiB, once to transform and once to restore. All 14 calls matched the
+expected outputs. All five temporary directories were removed. No Android
+package was installed or system configuration changed.
+
+The [driver](usb_replay.py) requires the private device/tool manifest, prior
+observation and original seed. Those machine-specific inputs stay private.
+Use the original qualified Android source for the tool and device helpers
+and the current experiment directory for the fixed HIA inputs. Device
+execution does not validate general Core on Android.
+
+## Module-name correction
+
+The original reader missed two legal names containing upper-case letters.
+The separate [candidate](mixed_case.py) accepts upper-case ASCII letters,
+retains four invalid-name refusals and reproduces its own ARM64 executable
+in three generations. It closes both previously reported reader refusals.
+The [candidate corpus pass](mixed-case.json) runs under QEMU. All 370
+admitted outputs agree byte for byte, and 86 inputs remain outside this
+profile. The 370 include private encodings with no executable contract.
+
+Use a clean 1aa6750f checkout as SOURCE to reproduce that exact inventory.
+
+```sh
+python3 -IB experiments/hia_a64_assembler/mixed_case.py "$SOURCE" \
+  "$FRESH/stage3" "$QEMU_AARCH64" "$NEW_OUTPUT" \
+  "$SOURCE/experiments/hia_a64_assembler/corpus.json"
+```
