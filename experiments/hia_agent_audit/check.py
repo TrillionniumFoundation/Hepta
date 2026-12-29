@@ -241,6 +241,7 @@ def main():
                 and not failure['qualification_passed'], 'partial images')
     probe = root/'examples/hia_worker_cost'
     costs = read(probe/'evidence.json')
+    runpy.run_path(str(here/'context/check.py'))['check']()
     bench = costs['measurements']
     require(bench['description']['description_script_sha256']==digest(probe/'description.py')
             and bench['read-snapshots']['candidate_sha256']==digest(root/'hepta/hia_program_selfhost.py'),
@@ -352,6 +353,22 @@ def main():
             'scalar coverage')
     require(len(other['emulated_suites'])==2 and all(x['passed'] and x['case_count']==933
             and not x['physical_device_execution'] for x in other['emulated_suites']), 'emulation')
+    sim=read('hia-ios-simulator-sdk-8eea349.json')
+    require(sim['patched_tree']=='688a94c7b0b9ceb2aa74189c94ae1bbc0cf6baa3' and
+            sim['cli_assembly_api_and_direct_emitter_byte_identical'] and
+            not sim['device_execution'] and not sim['simulator_execution'] and
+            not sim['application_signed_or_installed'] and sim['executables_launched']==0 and
+            len(sim['fixtures'])==11 and len(sim['links'])==2 and
+            {(r['platform'],r['wrong_platform_object']) for r in sim['links']}=={(2,7),(7,2)}
+            and all(r['linked_functions_byte_identical']==11 and r['cross_platform_link_rejected']
+                    and not r['code_signature'] for r in sim['links']), 'Apple SDK linkage')
+    for program in devices['common_programs']:
+        row=sim['fixtures'][program['name']]
+        key='ios-arm64-scalar-object-hosted'
+        require(program['source_sha256']==row['assembly_sha256'] and
+                program['objects'][key]==row['ios_object_sha256']!=row['sim_object_sha256'] and
+                program['text_sha256_by_backend'][key]==row['text_sha256'] and
+                program['text_bytes_by_backend'][key]==row['bytes'], 'same mobile input and text')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and
