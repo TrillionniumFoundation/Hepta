@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import copy
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -84,6 +85,37 @@ class CrossHostIntegration(fixtures.CandidateIntegration):
         self.write(path, preflight.json_bytes(value))
         self.change_capture_report(lambda report: report["captures"].update(
             {name: preflight.sha256(path.read_bytes())}))
+
+    def test_recording_result_preserves_fixture_errors_without_case_timing(self):
+        class SetupFailure(unittest.TestCase):
+            @classmethod
+            def setUpClass(cls):
+                raise RuntimeError("expected class setup failure")
+
+            def test_unreachable(self):
+                self.fail("class setup failure must prevent execution")
+
+        class TeardownFailure(unittest.TestCase):
+            def test_normal_case(self):
+                pass
+
+            @classmethod
+            def tearDownClass(cls):
+                raise RuntimeError("expected class teardown failure")
+
+        suite = unittest.TestSuite([SetupFailure("test_unreachable"),
+                                    TeardownFailure("test_normal_case")])
+        stream = io.StringIO()
+        result = unittest.TextTestRunner(stream=stream, resultclass=RecordingResult).run(suite)
+        self.assertFalse(result.wasSuccessful())
+        self.assertEqual(result.testsRun, 1)
+        self.assertEqual(len(result.errors), 2)
+        self.assertEqual([row["status"] for row in result.case_records], ["error", "passed", "error"])
+        self.assertIsNone(result.case_records[0]["duration_seconds"])
+        self.assertGreaterEqual(result.case_records[1]["duration_seconds"], 0)
+        self.assertIsNone(result.case_records[2]["duration_seconds"])
+        self.assertIn("expected class setup failure", stream.getvalue())
+        self.assertIn("expected class teardown failure", stream.getvalue())
 
     def test_capture_is_complete_but_cannot_claim_remote_source_qualification(self):
         self.subject()
@@ -334,16 +366,27 @@ class CrossHostIntegration(fixtures.CandidateIntegration):
 
 class RecordingResult(unittest.TextTestResult):
     def startTest(self, test):
+        self.active_test = test
         self.started = time.monotonic()
         super().startTest(test)
 
+    def stopTest(self, test):
+        super().stopTest(test)
+        self.active_test = None
+        self.started = None
+
     def _record(self, test, status):
+        # unittest represents class/module fixture errors as synthetic holders.
+        # They have no startTest event; do not reuse another case's duration.
+        duration = time.monotonic() - self.started if test is self.active_test else None
         self.case_records.append({"case": test.id(), "status": status,
-                                  "duration_seconds": time.monotonic() - self.started})
+                                  "duration_seconds": duration})
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.case_records = []
+        self.active_test = None
+        self.started = None
 
     def addSuccess(self, test):
         self._record(test, "passed")
@@ -380,7 +423,7 @@ def main(argv=None):
               "runtime_commit": args.runtime_revision, "runtime_checkout": str(args.runtime_checkout),
               "tests_run": result.testsRun, "expected_tests": len(names), "skipped": len(result.skipped),
               "cases": result.case_records, "source_sha256_before": before, "source_sha256_after": after,
-              "real_local_mcp_processes": True, "real_git_fixtures": True, "production_qualification": False,
+              "real_local_mcp_processes": success, "real_git_fixtures": success, "production_qualification": False,
               "source_pair_gate_replaced": False, "production_deployed": False}
     with args.report.open("x") as stream:
         json.dump(report, stream, sort_keys=True, indent=2)
