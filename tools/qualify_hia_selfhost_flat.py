@@ -200,7 +200,7 @@ def inventory(functions, code):
     return ranges, owners, dict(counts)
 
 
-def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig):
+def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig, *, observer=None):
     """Symbolically execute an entire flat interval, including both exit arms."""
     start, end = ranges[fn["name"]][key]
     offsets, size = layout(fn)
@@ -269,6 +269,10 @@ def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig):
             elif op in ("movzx_al", "normalize_rax_u32"):
                 regs[0] = z.simplify(regs[0] & (255 if op == "movzx_al" else 0xffffffff))
 
+            elif op == "cmovne" and observer is not None:
+                require(flags is not None and args == (0, 1), "unreviewed CMOV")
+                regs[0] = z.simplify(z.If(flags[1], regs[0], regs[1]))
+                observer.diamonds += 1
             elif op in ("setcc", "jcc"):
                 require(flags is not None, "flags without a definition")
                 cf, zf = flags
@@ -282,7 +286,8 @@ def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig):
                     require(pc < target < end, "branch outside current interval")
                     if code[following].op == "ud2":
                         require(target == following + 2, "guard skips more than UD2")
-                        issues.append(z.And(live, z.Not(cond)))
+                        issues.append(z.And(live, z.Not(cond)) if observer is None else
+                                      observer.trap(live, z.Not(cond), mem))
                         seen.add(following)
                         live, following = z.And(live, cond), target
                     elif len(trace) < len(events) and z.is_false(z.simplify(cond)):
@@ -295,7 +300,10 @@ def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig):
             elif op in ("read_byte", "write_byte", "read_word", "write_word"):
                 address = regs[0]
                 width = 1 if op.endswith("byte") else 8
-                issues.append(z.And(live, z.Or(z.ULT(n, width), z.UGT(address - p, n - width))))
+                if observer is None:
+                    issues.append(z.And(live, z.Or(z.ULT(n, width), z.UGT(address - p, n - width))))
+                else:
+                    issues.append(observer.access(live, address, op))
                 if op == "read_byte":
                     regs[0] = z.ZeroExt(56, z.Select(mem, address))
                 elif op == "write_byte":
@@ -311,18 +319,23 @@ def execute(fn, key, code, ranges, owners, frame, memory, events, loan, sig):
             elif op in ("call", "rep_stosb"):
                 require(not pending and result is None and len(trace) < len(events), "unexpected effect")
                 name, expected, value, before, after = events[len(trace)]
-                issues.extend([z.Not(live), mem != before])
+                if observer is None:
+                    issues.extend([z.Not(live), mem != before])
+                else:
+                    issues.extend([live != observer.call_paths[len(trace)], z.And(live, mem != before)])
                 if op == "rep_stosb":
                     require(name == "memset" and cleared, "fill without CLD")
                     cleared = False
                     actual = [regs[7], regs[0] & 255, regs[1]]
-                    issues.extend([regs[1] == 0, z.UGT(regs[7] - p, n), z.UGT(regs[1], n - (regs[7] - p))])
+                    bounds = [regs[1] == 0, z.UGT(regs[7] - p, n), z.UGT(regs[1], n - (regs[7] - p))]
+                    issues.extend(bounds if observer is None else [z.And(live, z.Or(*bounds))])
                 else:
                     require(owners[args[0]] == name and len(sig[name]) <= 32, "different flat callee")
                     issues.extend([regs[7] != rbp + argv, regs[6] != rbp + result_slot])
                     actual = [stack[argv + 16 * i + 8 * j] for i, typ in enumerate(sig[name]) for j in range(words(typ))]
                     stack[result_slot] = value
-                issues.extend(a != b for a, b in zip(actual, expected, strict=True))
+                for a, b in zip(actual, expected, strict=True):
+                    issues.append(a != b if observer is None else z.And(live, a != b))
                 trace.append({"target": name, "pc": pc, "argument_words": len(actual)})
                 # An arbitrary common observation remains conditional for any
                 # unproved callee. Never assume its volatile registers survive.
