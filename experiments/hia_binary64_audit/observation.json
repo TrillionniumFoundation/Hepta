@@ -1,0 +1,106 @@
+{
+  "bounds_unsat": [
+    "NaN classification",
+    "bounded row",
+    "bounded column",
+    "bounded result",
+    "subnormal shift"
+  ],
+  "checker": "27c1e1cfbfe0f5e779269f12ff820ce0f9cb25017c44db6b19205cc917a54e90",
+  "control_sat": 1,
+  "direct": {
+    "scalar": {
+      "core": "99f6d4995a5461d67dac4794c0790c0f0834b6b0c3572e878714259b23fc0d62",
+      "host_arm": "a17dc1a402558762cb081f0daf386f148d67d77553cd4f03403feca4180a2183",
+      "host_x86": "0ba9371db59f1399847aa1e3ec7003b826a905c0a9efba51162e180dd645a215",
+      "input": "84d11836231c5d07eed4fb1ccd029e48d4c9b8d7981f9503511b8b7626b637ae",
+      "rejected_per_host": 37,
+      "source": "33182fd3f65428dd3e1f499ddfa286021a5871e432fc5e071893588450b8abd1"
+    },
+    "shared": {
+      "core": "629a3f4f6b9a1b1bf89b82e49387967d46a0bfe8d05efe24c7578a626a404312",
+      "host_arm": "cb29df2198921aba18e9a2900c02be5b7f59f9e19502ccaf4929cc60673e713b",
+      "host_x86": "2a70005a614f80bab411a60d7c41a6bd5e4e9dcf07c4ecdc0c99eb7c21c874ea",
+      "input": "bc35433be291ba8120807b6f71c2a7425cd90388898541da57ad2888c8e36cdb",
+      "rejected_per_host": 37,
+      "source": "00b4ea16c98b89cd447b4d18fd90cb6babbc0215baa5304e1d1697c92d439e32"
+    }
+  },
+  "gemm": {
+    "answers": {
+      "1": "950959c0d3a83d1aab0f729428dc201dc91b59a4c828ff79e7a4832b6d8c8cef",
+      "2": "befe9a0afdb27d1262a680b6a28aa8d676fe9d5628142a5aa0ddba120b89f480",
+      "3": "98f6db8b77421a9e83e31534e908ff8aab47f56797e207919547206adfb7f9d9",
+      "17": "361e7d1006fedde74a23a5477775948261e0fed57e309dc84b0e90c936dd7f22",
+      "128": "a9dc853ca7cef015c26782e5c5b1ef5596a2e227a18f06a80d998d462c6207e5",
+      "511": "6e05dd188a127631c6e44b89662b219fdab0c7e12a010871b0f2fa84d76e89f9",
+      "512": "1bfe3a9a416c804746ff592373416e4fa96c428544276f3d699d35c22db3f197"
+    },
+    "outputs": 4696,
+    "per_library_calls": 7,
+    "rejected_without_writes": 154
+  },
+  "gemm_native_selfhost": false,
+  "libraries": {
+    "gemm_base": {
+      "bytes": 34704,
+      "core": "3f07dbc2dc8092ba9b9f01c341ac0470d34106eea92029c4c25a2e3b93fbf975",
+      "image": "7d6d5fad2875202006e3b53d1b1aa63dd14d5f5f9aacc1694bb40e6f047f8cfd",
+      "object": "e595e35db8585390ab4d91d5fe50df556864c37424e3ddd4ce2f5bf40ab8507d",
+      "profile": null,
+      "text_bytes": 23439
+    },
+    "gemm_sse2": {
+      "bytes": 26608,
+      "core": "3f07dbc2dc8092ba9b9f01c341ac0470d34106eea92029c4c25a2e3b93fbf975",
+      "image": "fb9a4d7078c8d34c856ebc77698e45b1e7009bdd62221ce80b66697cc7c1599e",
+      "object": "efc8fad1d4792d192be03ac95748c7f41da1a83e8eddc37b6139b9f5ab118cc4",
+      "profile": "r50-gemm2x128-f32lifted-rne-v1",
+      "text_bytes": 13718
+    },
+    "scalar_base": {
+      "bytes": 26240,
+      "core": "05758fdb48e908e80113baa6d93281db1516060173b128a6c3b201d669912593",
+      "image": "37575b18de32b5045c0532967e8a0b69ce4b91afeacf61d54461dccc33278796",
+      "object": "9cd0e10494ff2a5969a5c90da7ec1b003c75e8fc848b6c3eb5c42eb2a5dba3c5",
+      "profile": null,
+      "text_bytes": 15083
+    },
+    "scalar_sse2": {
+      "bytes": 13192,
+      "core": "05758fdb48e908e80113baa6d93281db1516060173b128a6c3b201d669912593",
+      "image": "ecc17a5a278ea7808fa752102b541143c9163a59000276646e2adb786761a282",
+      "object": "bc35433be291ba8120807b6f71c2a7425cd90388898541da57ad2888c8e36cdb",
+      "profile": "r50-scalar-rne-canonical-v1",
+      "text_bytes": 219
+    }
+  },
+  "production_changed": false,
+  "profile_refusals": [
+    "scalar_unknown",
+    "scalar_incorrect",
+    "scalar_mixed",
+    "gemm_unknown",
+    "gemm_incorrect",
+    "gemm_mixed"
+  ],
+  "reference": "632c7a928a762b2de842fed56f4d658ad07ff675",
+  "scalar": {
+    "calls": 844264,
+    "incoming_modes": 16,
+    "libraries": 4,
+    "mxcsr_calls": 21632,
+    "oracle": "610ddfde8513da609460ff4aac5cdb60539852999de196acee9d934bc46d1ff1",
+    "pairs": 105533,
+    "probe": "61ceb170824edc4cda1a5dd1718fa2bf04cd002147c9b4f645f801e48075d3d6"
+  },
+  "schema": "hia.experimental.sse2-checked.v1",
+  "sources": {
+    "exact.py": "30dc5074fc52898958b1a443abc1a2be859be2a994c004f294d680d7c2c259c6",
+    "rebuild.sh": "f78b7507d2972098bdaf4606300c4492aa148310bdcd75defe20aebaf0745d06",
+    "scalar.hia.inc": "740c255bee2951706b983b10c7c412b80b92579d4d32ecdd275817a4f08012d9",
+    "shared.hia.inc": "722ad2ddc25650c169f8f6208bb722cb8d336477fdd7840a8b5d437bbce0165e"
+  },
+  "whole_translation_proved": false,
+  "z3": "4.15.4"
+}

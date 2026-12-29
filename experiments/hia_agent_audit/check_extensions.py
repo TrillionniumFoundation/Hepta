@@ -1088,7 +1088,56 @@ def main_sse_and_installation():
                                       'current_installation_created')),'native installation refusal')
 
 
+def lower_and_platform():
+    inv=read(HERE/'inventory-d07b6b5.json')
+    check(inv['head']=='d07b6b5e6a831446b31e336060dfb0275b35e8da' and inv['tracked_paths']==7231
+          and inv['tracked_bytes']==225549069 and inv['hia_paths']==560 and
+          not inv['author_mismatches'] and not inv['support_mismatches'],'schedule checkout')
+    d=ROOT/'examples/hia_selfhost_capacity/lower'
+    r=read(d/'evidence.json')
+    c=r['controller']
+    originals=[v for v in r['rows'] if v['variant']=='original']
+    check(len(r['rows'])==10 and len(originals)==5 and
+          [sum(v[k] for v in originals) for k in ('services','calls','payloads')]==[196,1020,1437]
+          and {Path(v['name']).stem for v in originals if v['program_complete']}==
+              {'generic_owned_enum','partial_record','stored_loan_record'}
+          and all(digest(ROOT/v['name'])==v['input_sha256'] for v in originals)
+          and len(c['components'])==11 and sum(len(v['calls']) for v in c['components'])==22
+          and c['image_bytes']==2281766 and not c['aggregate_admitted'] and not r['default_changed']
+          and c['shared_refusal']==c['aggregate_refusal']=='E_HIA_LIMIT'
+          and Counter(v['status'] for v in read(d/'proof.json')['queries'])=={'sat':9,'unsat':4},
+          'first function and complete records')
+    d=HERE.parent/'hia_a64_apple_kit'
+    a,e=read(d/'observation.json'),read(d/'example.json')
+    check(a['status']==e['status']=='PASS' and a['prior_leaf']==digest(d.parent/'hia_a64_leaf/observation.json')
+          and all(digest(d/k)==v for k,v in (a['source']|a['scripts']).items())
+          and a['plans']==len(a['rows'])==62 and a['archive_and_object_links_equal']==372
+          and a['ordinary_hosted_matches']==186 and a['linux_qemu_observed_calls']==2746288
+          and a['leaf_unsat']==496 and a['abi_unsat']==248 and len(a['negative'])==146
+          and len(a['target_mismatch'])==e['rejected_swaps']==6
+          and not any(a[k] for k in ('production_enabled','apple_execution','apple_sdk','signed',
+                                     'swift_compiled','whole_toolchain_verified')),'Apple offline archive')
+
+
+def scalar_specialization():
+    d=HERE.parent/'hia_binary64_audit'
+    a=read(d/'observation.json')
+    v=a['libraries']['scalar_sse2']
+    check(a['reference']==read(HERE/'inventory-632c7a9.json')['head'] and
+          a['checker']==digest(d/'check.py') and all(digest(d/k)==v for k,v in a['sources'].items())
+          and a['scalar']['probe']==digest(d/'environment.c') and v['bytes']==13192 and v['text_bytes']==219
+          and v['object']==a['direct']['shared']['input'] and v['image']==
+          'ecc17a5a278ea7808fa752102b541143c9163a59000276646e2adb786761a282'
+          and a['scalar']['calls']==844264 and a['scalar']['mxcsr_calls']==21632
+          and a['gemm']['outputs']==4696 and a['gemm']['rejected_without_writes']==154
+          and len(a['bounds_unsat'])==5 and len(a['profile_refusals'])==6
+          and not a['gemm_native_selfhost'] and not a['whole_translation_proved']
+          and not a['production_changed'],'SSE2 independent scalar build')
+
+
 if __name__=='__main__':
+    lower_and_platform()
+    scalar_specialization()
     finite_schedule()
     main_sse_and_installation()
     first_pass_and_android()

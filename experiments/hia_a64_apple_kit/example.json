@@ -1,0 +1,121 @@
+{
+  "abi": [
+    {
+      "name": "apple_u8_c_abi",
+      "result": "unsat",
+      "smt2_sha256": "18c82262eff7cc816c89f631674f879eb296897846dc3867031f3ac4b4a0c8ea"
+    },
+    {
+      "name": "callee_frame_below_saved_pair",
+      "result": "unsat",
+      "smt2_sha256": "72d9029c552b3e32081a49c6d614ead5ab5e31bcab57f76846c26fa0e53b50ca"
+    }
+  ],
+  "apple_execution": false,
+  "apple_sdk": false,
+  "clang_modules": true,
+  "clients": {
+    "client.c": "7924d0e26eb8008b8c37fa49985da287e6936146b0bd5761a02fd2cfe4054491",
+    "client.m": "4046b4f2c2b373cae3a4f2598a7bc11833d437296e677bdc2b8311da49b00477",
+    "client.swift": "15f41626e62d23eb1655633c749d9ffdfe079f77db41dc487784ea1340fbd792"
+  },
+  "core": "a0745248435eb5c003ae20d5fd9b27ada7f891eea070efeb941ada244c8db7ca",
+  "example": {
+    "bytes": 5906,
+    "sha256": "ed4ae8a81931978af87054140dd4407690b0bd3ee566d7942257b2c8c7da47aa"
+  },
+  "input": {
+    "bytes": 179,
+    "sha256": "9e0decfd4502c490cc746773baae2c32479d8832abf3b22020959cddfb6ca00d"
+  },
+  "leaf": {
+    "core_sha256": "a0745248435eb5c003ae20d5fd9b27ada7f891eea070efeb941ada244c8db7ca",
+    "instructions": 3,
+    "queries": [
+      {
+        "name": "full_x0_matches_core",
+        "result": "unsat",
+        "smt2_sha256": "93856fe0520d5152ac9dc6b1716a867741c4c13cbb7ff9810fd3734a89de7007"
+      },
+      {
+        "name": "independent_upper_input_bits",
+        "result": "unsat",
+        "smt2_sha256": "4295850641bea090716cbb99ab0b23c7cd0c15ab27ba86b7bdb8ff8bcf135e8d"
+      },
+      {
+        "name": "zero_extended_byte",
+        "result": "unsat",
+        "smt2_sha256": "425738828ae25893319987170d0d3ac319a84266f675d7087a3dd0396369b498"
+      },
+      {
+        "name": "local_frame_within_aligned_stack",
+        "result": "unsat",
+        "smt2_sha256": "9ec7c5a7e7e251bd3709e0bfba55a610a289d47e6b3b587e043f8070fb3898d4"
+      }
+    ],
+    "stack_bytes": 0,
+    "text_sha256": "93ab923eed35f5879ba337b86101b249a7e38be0752346ca242a7f9d627d85bc"
+  },
+  "rejected_swaps": 6,
+  "scripts": {
+    "apple_check.py": "bc48f3968b622a741bc066882c410680db07b0210cfa137ee4536c6f718d6fe1",
+    "build_example.py": "d90ed07b0a565febbd1569d627cbdb442052efe0065446060402e3484be193a2",
+    "qualify_apple.py": "f2ea0b36b4921c3ea6f08dc7546dd1e06c78e75480c5d1ef11d876974d21c68e",
+    "verify_example.py": "89541b4598b36600b296dc970dd576dc95c2a00a6c4b5125509bf0897f8a88be"
+  },
+  "status": "PASS",
+  "swift_compiled": false,
+  "targets": {
+    "1": {
+      "callee": 576,
+      "caller": 544,
+      "caller_and_leaf": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863",
+      "caller_object": "a8dd6b4427c879ba493901986196edd9d525118cd0ad1ef2abc1f4da2ccd8949",
+      "image": "05c9e0f0adcdd4341b4ac218bfa35d863c85ae6737887265f29815a9a278fcc2",
+      "library": "0fd2ae405bd9ef838d6aa85659b4774c56297adcad48a6998c70ef4cbe0266b6",
+      "objc": {
+        "client": "7fc4ea6d3925dbbb47da128187c148a6898608844a0a9246959be3ad78c97bb0",
+        "image": "fdb404c00ab0d8b0d90ba476cfb6cdda4a8aa50abc6e281bc6960c991330460c",
+        "source": "4046b4f2c2b373cae3a4f2598a7bc11833d437296e677bdc2b8311da49b00477",
+        "text": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863"
+      },
+      "object": "decfce84c411808ec48ec3403b67a9ea17f32fb08d85af972322af27dff871e7",
+      "return_to": 564,
+      "site": 560
+    },
+    "2": {
+      "callee": 16416,
+      "caller": 16384,
+      "caller_and_leaf": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863",
+      "caller_object": "cd2a88cae736e2f15d5cc5f98300c19fd6cd4351ba6ce05035b6531178a71797",
+      "image": "3d7dde680b1d257e23a90b27970f7603195b9b7b41485dc5195f481ddf98d40a",
+      "library": "80a34ef3af552f948dc81c6f9dc910780b6fe22ac30bd0b024a16f98dc57366a",
+      "objc": {
+        "client": "a1abe4b5e6c7deec698ebcded1ac73cb820f577e95483cd5b5725dcc018ec27e",
+        "image": "837a2aa908552cca127a895b31799e7622888206c722d628e763272b6559fd5e",
+        "source": "4046b4f2c2b373cae3a4f2598a7bc11833d437296e677bdc2b8311da49b00477",
+        "text": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863"
+      },
+      "object": "03862f76de60a9162008b730f8a97ba8f804d342a05cbe69c28c3e1c8b81d990",
+      "return_to": 16404,
+      "site": 16400
+    },
+    "7": {
+      "callee": 576,
+      "caller": 544,
+      "caller_and_leaf": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863",
+      "caller_object": "2decad8d5637c330e3066b8b7de54784227cc74d0e36ac7920239d0ecb55242c",
+      "image": "4d1b1ac9acabb563b328ab94608bee4554a72f923cc9a26833a6031364fa9bd9",
+      "library": "970cf1d0bd6538b2985fdc304a61e4a17613754b42b96f675ce5a15a3cf0268b",
+      "objc": {
+        "client": "6e8cd779cea96e744d3c7068250ee22203e9f0a61e20690ce9c0ff37eb3453d8",
+        "image": "b95f71ca162596417fd99d93d055e106ece8a861d139592f4c4edcee821f3141",
+        "source": "4046b4f2c2b373cae3a4f2598a7bc11833d437296e677bdc2b8311da49b00477",
+        "text": "20fc850cd65034667a9b820e9a30da6408356205b61fda9dd0c790208b058863"
+      },
+      "object": "8f52a445d8803341e7c8771ef55c89bb631aa7fd6768b7e92d37717192b0a723",
+      "return_to": 564,
+      "site": 560
+    }
+  }
+}
