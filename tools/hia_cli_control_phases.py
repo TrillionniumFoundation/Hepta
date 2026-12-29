@@ -237,7 +237,7 @@ def control_initial(w:mutbuf) -> u64:
                 return control_ask(w, 42, 24, value, get(w, C_NS), 0, 0)
             if backend == 2:
                 return control_ask(w, 43, 24, value, get(w, C_NS), 0, 0)
-            if backend == 3 or backend == 4 or backend == IOS_SCALAR_BACKEND or backend == SOURCE_PIPELINE_BACKEND:
+            if backend == 3 or backend == 4 or backend == IOS_SCALAR_BACKEND or backend == IOS_SIMULATOR_BACKEND or backend == SOURCE_PIPELINE_BACKEND:
                 return control_ask(w, 44, 24, value, get(w, C_NS), 0, 0)
             return 199
         if action == 10:

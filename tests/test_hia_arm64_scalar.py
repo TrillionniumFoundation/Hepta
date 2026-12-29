@@ -361,7 +361,9 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
         from hepta.hia_program_native import emit_program_machine
         from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
         from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
-        from hepta.hia_ios_arm64_scalar import emit_ios_arm64_scalar_object
+        from hepta.hia_ios_arm64_scalar import (
+            emit_ios_arm64_scalar_object, emit_ios_simulator_arm64_scalar_object,
+        )
         return (
             ("native", "x86_64-unknown-linux-gnu", emit_program_machine, "ELF64", 62),
             ("aarch64-direct", "aarch64-unknown-linux-gnu",
@@ -372,6 +374,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
              emit_android_arm64_scalar_object, "ELF64", 183),
             ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0",
              emit_ios_arm64_scalar_object, "MACHO64", 0x0100000c),
+            ("ios-simulator-arm64-scalar-object-hosted", "arm64-apple-ios16.0-simulator",
+             emit_ios_simulator_arm64_scalar_object, "MACHO64", 0x0100000c),
         )
 
     def setUp(self):
@@ -407,7 +411,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                     self.assertIn("macos_scalar", inventory["defined"])
                     if backend in ("macos-arm64-scalar-object-hosted",
                                    "android-arm64-scalar-object-hosted",
-                                   "ios-arm64-scalar-object-hosted"):
+                                   "ios-arm64-scalar-object-hosted",
+                                   "ios-simulator-arm64-scalar-object-hosted"):
                         self.assertEqual(inventory["undefined"], frozenset())
                         self.assertFalse(result["fallback_used"])
                         self.assertFalse(result["self_hosted"])

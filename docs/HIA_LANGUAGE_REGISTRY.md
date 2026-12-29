@@ -66,6 +66,7 @@ The public assembly API above remains hosted. The explicit native stdio build pu
 | android-arm64-scalar-object-hosted | aarch64-linux-android | v8 | object | hosted-python |
 | complete-pipeline-source-object | x86_64-unknown-linux-gnu | v8 | object | hia-native-complete-pipeline |
 | ios-arm64-scalar-object-hosted | arm64-apple-ios16.0 | v8 | object | hosted-python |
+| ios-simulator-arm64-scalar-object-hosted | arm64-apple-ios16.0-simulator | v8 | object | hosted-python |
 | macos-arm64-scalar-object-hosted | arm64-apple-macos13 | v8 | object | hosted-python |
 | native | x86_64-unknown-linux-gnu | v1, v2, v3, v4, v5, v6, v7, v8, v9 | object, shared | hosted-python |
 | selfhost | x86_64-unknown-linux-gnu | v8, v9 | object | hia-native |

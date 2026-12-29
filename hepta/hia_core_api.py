@@ -9,10 +9,12 @@ BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
     "ios-arm64-scalar-object-hosted", COMPLETE_PIPELINE_BACKEND,
+    "ios-simulator-arm64-scalar-object-hosted",
 )
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
     "arm64-apple-macos13", "aarch64-linux-android", "arm64-apple-ios16.0",
+    "arm64-apple-ios16.0-simulator",
 )
 BUILD_TARGET_HELP = (
     "ARM object targets require an explicit ARM backend and the hosted CLI without native helpers"
@@ -25,6 +27,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
     "ios-arm64-scalar-object-hosted": BUILD_TARGETS[4],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
+    "ios-simulator-arm64-scalar-object-hosted": BUILD_TARGETS[5],
 }
 
 
@@ -42,7 +45,9 @@ def build_profiles():
     from . import hia_machine_plan_aarch64 as aarch64_plan
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
-    from .hia_ios_arm64_scalar import ios_arm64_scalar_object_profile
+    from .hia_ios_arm64_scalar import (
+        ios_arm64_scalar_object_profile, ios_simulator_arm64_scalar_object_profile,
+    )
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
     from .hia_schema import COMPOSITE_SCHEMAS
 
@@ -117,7 +122,8 @@ def build_profiles():
     for backend, producer in (
             ("macos-arm64-scalar-object-hosted", macos_arm64_scalar_object_profile),
             ("android-arm64-scalar-object-hosted", android_arm64_scalar_object_profile),
-            ("ios-arm64-scalar-object-hosted", ios_arm64_scalar_object_profile)):
+            ("ios-arm64-scalar-object-hosted", ios_arm64_scalar_object_profile),
+            ("ios-simulator-arm64-scalar-object-hosted", ios_simulator_arm64_scalar_object_profile)):
         declared = producer()
         profiles[backend] = {
             key: declared[key] for key in (
@@ -133,6 +139,9 @@ def build_profiles():
         })
     profiles["ios-arm64-scalar-object-hosted"].update(
         simulator=False, mcp_producer_available=False, app_delivery_qualified=False)
+    profiles["ios-simulator-arm64-scalar-object-hosted"].update(
+        simulator=True, mcp_producer_available=False, app_delivery_qualified=False,
+        simulator_execution_qualified=False)
     from . import hia_complete_pipeline_source as complete
     profiles[COMPLETE_PIPELINE_BACKEND] = {
         "profile": complete.PROFILE, "target": complete.TARGET,
@@ -180,7 +189,7 @@ def build_profiles():
         })
         row.setdefault("required_api_options", [])
         row.setdefault("required_cli_options", [])
-    return profiles
+    return {backend: profiles[backend] for backend in BUILD_BACKENDS}
 
 
 def execute_core(program, function, arguments, **limits):
@@ -271,8 +280,9 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     """
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
-                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "ios-arm64-scalar-object-hosted or complete-pipeline-source-object backend required")
+                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted, "
+                         "ios-arm64-scalar-object-hosted, ios-simulator-arm64-scalar-object-hosted "
+                         "or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
         from .hia_native_helpers import _digest, _path
@@ -333,7 +343,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
         from .hia_program_aarch64_direct import _reject_native_helper_selections
         _reject_native_helper_selections()
     elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-                     "ios-arm64-scalar-object-hosted"}:
+                     "ios-arm64-scalar-object-hosted", "ios-simulator-arm64-scalar-object-hosted"}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
         unsupported = set(options) - {"target"}
@@ -346,6 +356,9 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
         elif backend == "ios-arm64-scalar-object-hosted":
             from .hia_ios_arm64_scalar import require_ios_hosted_selection
             require_ios_hosted_selection()
+        elif backend == "ios-simulator-arm64-scalar-object-hosted":
+            from .hia_ios_arm64_scalar import require_ios_simulator_hosted_selection
+            require_ios_simulator_hosted_selection()
         else:
             from .hia_android_arm64_scalar import _require_hosted_selection, _shared
             _shared(_require_hosted_selection)
@@ -418,6 +431,9 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     if backend == "ios-arm64-scalar-object-hosted":
         from .hia_ios_arm64_scalar import build_ios_arm64_scalar_object
         return build_ios_arm64_scalar_object(program, output, **options)
+    if backend == "ios-simulator-arm64-scalar-object-hosted":
+        from .hia_ios_arm64_scalar import build_ios_simulator_arm64_scalar_object
+        return build_ios_simulator_arm64_scalar_object(program, output, **options)
     from .hia_program_native import build_program_machine
     return build_program_machine(verify_core(program), output, kind=kind,
                                  linker="ld" if linker is None else linker,

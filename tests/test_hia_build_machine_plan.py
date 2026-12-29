@@ -132,7 +132,7 @@ class PublicMachinePlanBuildTests(unittest.TestCase):
     def test_other_backends_and_wrong_target_do_not_accept_x86_plan(self):
         backends = ("selfhost", "complete-pipeline-source-object", "aarch64-direct",
                     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-                    "ios-arm64-scalar-object-hosted")
+                    "ios-arm64-scalar-object-hosted", "ios-simulator-arm64-scalar-object-hosted")
         for backend in backends:
             with self.subTest(backend=backend):
                 output = self.root / (backend + ".o")

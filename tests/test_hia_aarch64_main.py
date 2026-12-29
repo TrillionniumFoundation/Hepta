@@ -158,7 +158,8 @@ print(receipt["artifact_sha256"])
         source = fixtures()[0]["document"]
         cases = (("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", bytes.fromhex("cffaedfe")),
                  ("android-arm64-scalar-object-hosted", "aarch64-linux-android", bytes.fromhex("7f454c46")),
-                 ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0", bytes.fromhex("cffaedfe")))
+                 ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0", bytes.fromhex("cffaedfe")),
+                 ("ios-simulator-arm64-scalar-object-hosted", "arm64-apple-ios16.0-simulator", bytes.fromhex("cffaedfe")))
         from hepta.hia_routes import route_inventory
         routes = {row["backend"]: row for row in route_inventory()["backends"]}
         self.assertIn("aarch64-direct", routes)
@@ -175,7 +176,8 @@ print(receipt["artifact_sha256"])
                     self.assertFalse(receipt["self_hosted"])
                     self.assertFalse(receipt["backend_refinement_proved"])
                     self.assertIs(routes[backend]["mcp_producer_available"],
-                                  backend != "ios-arm64-scalar-object-hosted")
+                                  backend not in ("ios-arm64-scalar-object-hosted",
+                                                  "ios-simulator-arm64-scalar-object-hosted"))
                     cli_output = root / (backend + "-cli.o")
                     cli = subprocess.run([sys.executable,"-B","-m","hepta","build",str(input_path),
                         "--backend",backend,"--target",target,"--output",str(cli_output)],
@@ -628,15 +630,26 @@ class AArch64MachinePlanTests(unittest.TestCase):
                     ("aarch64-direct", {"target": "aarch64-linux-android"}),
                     ("macos-arm64-scalar-object-hosted", {}),
                     ("android-arm64-scalar-object-hosted", {}),
-                    ("ios-arm64-scalar-object-hosted", {})):
+                    ("ios-arm64-scalar-object-hosted", {}),
+                    ("ios-simulator-arm64-scalar-object-hosted", {})):
                 with self.subTest(backend=backend, options=options), self.assertRaises(ValueError):
                     build_core(self.document, root / "refused.o", backend=backend,
                                machine_plan=plan, **options)
                 self.assertEqual(list(root.iterdir()), [])
 
-    def test_discovery_adds_only_the_explicit_aarch64_plan_and_returns_detached_data(self):
+    def test_discovery_preserves_baseline_and_adds_only_explicit_plan_and_simulator(self):
         profiles = build_profiles()
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
+        # Keep the historical producer fixture byte-for-byte intact.
+        simulator = "ios-simulator-arm64-scalar-object-hosted"
+        target = "arm64-apple-ios16.0-simulator"
+        self.assertEqual(profiles.pop(simulator), {
+            **self.baseline["build_profiles"]["ios-arm64-scalar-object-hosted"],
+            "backend": simulator, "target": target,
+            "profile": "hepta.hia.program.ios-simulator-arm64-scalar-object-hosted.v1",
+            "simulator": True, "simulator_execution_qualified": False,
+            "cli_arguments": ["--backend", simulator, "--target", target, "--kind", "object"],
+        })
         self.assertEqual(profiles, self.baseline["build_profiles"])
         self.assertEqual(descriptor["schemas"], [SCHEMA])
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))

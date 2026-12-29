@@ -265,7 +265,7 @@ def _emit_apple_scalar(program, machine_plan, foreign_buffer_exports, *, platfor
         {"name": symbol, "offset": 0, "size": len(text), "global": True}
     ], [], platform=platform)
     # LC_BUILD_VERSION distinguishes a device object from macOS or a simulator.
-    build = {"macos": (1, 13), "ios": (2, 16)}[platform]
+    build = {"macos": (1, 13), "ios": (2, 16), "ios-simulator": (7, 16)}[platform]
     if obj[184:208] != struct.pack("<6I", 0x32, 24, build[0], build[1] << 16, 0, 0):
         _reject("unexpected Apple platform or minimum OS version")
     if len(obj) > MAX_OBJECT_BYTES:
@@ -316,7 +316,7 @@ def _publish_apple_scalar(image, output, *, platform, profile):
             raise
     return {
         "schema": f"hepta.hia.{platform}-arm64-scalar-object-build.v1",
-        "ok": True, "status": f"hosted_direct_{platform}_arm64_scalar_object_published",
+        "ok": True, "status": f"hosted_direct_{platform.replace('-', '_')}_arm64_scalar_object_published",
         **profile,
         "output": str(destination), "artifact_sha256": image.sha256,
         "artifact_bytes": len(image.object_bytes), "text_sha256": sha256(image.text_bytes).hexdigest(),

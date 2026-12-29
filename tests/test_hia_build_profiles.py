@@ -219,6 +219,7 @@ class BuildProfileTests(unittest.TestCase):
             "macos-arm64-scalar-object-hosted": 0x0100000c,
             "android-arm64-scalar-object-hosted": 183,
             "ios-arm64-scalar-object-hosted": 0x0100000c,
+            "ios-simulator-arm64-scalar-object-hosted": 0x0100000c,
         }
         for backend, machine in actual_machines.items():
             with self.subTest(backend=backend):

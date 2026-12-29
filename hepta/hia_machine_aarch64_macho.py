@@ -18,7 +18,7 @@ MAX_OBJECT_BYTES = 64 * 1024 * 1024
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 MAX_SYMBOLS = 65536
 CPU_TYPE_ARM64 = 0x0100000c
-PLATFORMS = {"macos": (1, 13 << 16), "ios": (2, 16 << 16)}
+PLATFORMS = {"macos": (1, 13 << 16), "ios": (2, 16 << 16), "ios-simulator": (7, 16 << 16)}
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,191}\Z")
 
 
