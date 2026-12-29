@@ -990,7 +990,64 @@ def android_and_superset():
           and Counter(q['status'] for q in z['queries'])=={'unsat':9,'sat':4},'bound HIA module pairs')
 
 
+def first_pass_and_android():
+    d=ROOT/'examples/hia_selfhost_capacity/advance'
+    a,b=read(d/'evidence.json'),read(d/'proof.json')
+    r=a['controller']
+    check(r['shared_core_sha256']==b['core_sha256'] and a['link_core_sha256']==b['link_core_sha256']
+          and r['original_refusal']=='E_HIA_LIMIT' and r['full_nodes']==304205 and
+          r['shared_nodes']==258950 and r['full_functions']-r['aliases']==r['shared_functions']==263
+          and len(r['components'])==8 and sum(len(c['calls']) for c in r['components'])==13
+          and r['image_bytes']==1416305 and not a['lowering_complete'] and a['first_function_only']
+          and not a['default_changed'],'first pass normalization')
+    docs=[x for x in a['rows'] if x['variant']=='original']
+    check(len(docs)==5 and len(a['rows'])==10 and
+          all(digest(ROOT/x['name'])==x['input_sha256'] for x in docs)
+          and [sum(x[k] for x in docs) for k in ('rounds','calls','payloads')]==[101,434,651]
+          and [len(a['controls'][k]) for k in ('declarations','first_pass','prior')]==[6,5,11]
+          and Counter(t['status'] for t in b['queries'])=={'sat':5,'unsat':4},'first pass observations')
+    d=HERE.parent/'hia_a64_jni'
+    t,c=read(d/'observation.json'),read(d/'consumer.json')
+    check(t['prior']==digest(d.parent/'hia_a64_leaf/observation.json') and t['ndk']==digest(d/'ndk.json')
+          and all(digest(d/k)==v for k,v in (t['scripts']|t['inputs']).items()) and t['plans']==62
+          and t['libraries']==t['aar']==t['new_jni_unsat']==len(t['rows'])==124 and len(t['negative'])==34
+          and t['observed_calls']==2746288 and t['prior_function_unsat_rechecked']==496
+          and not any(t[k] for k in ('signed','java_vm_called_on_device','deployment_authorized',
+                                     'whole_linker_proved','bionic_loader','apk_installed')),'JNI verification')
+    check(c['status']=='PASS' and c['api']==34 and c['min_api']==26 and c['native_file_offset']==16384 and
+          c['aar']=='0c92d2a5d50f0748893a8b5808d7774f680059bec2b9fd4508876e4881e5d1c8' and
+          c['dex']['consumer_invocations_encoded']==2 and c['dex']['load_library'] and
+          all(c[k] for k in ('unsigned','temporary_apk_removed','aligned_16384','uncompressed'))
+          and not any(c[k] for k in ('device_used','installed','launched')),'offline consumer')
+
+
+def worker_holds():
+    u=read(HERE/'runtime-a1cba58-arm64-u32-independent.json')
+    t=u['combined']
+    check(u['android']['replays']==u['android']['requests']==36 and
+          all(u['android']['checks'].values()) and u['macos']['status']=='INCOMPLETE'
+          and u['macos']['restart_replays']==0 and u['macos']['verified_completed_responses']==21
+          and u['macos']['complete_original_logs']==19 and t['prior_unknowns_still_open']==2
+          and t['object_values_matched']==22 and t['with_full_lifecycle']==14 and t['transcript_only']==8
+          and t['complete_original_workers']==t['complete_restart_replays']==240
+          and sum(len(v['complete_lifecycle_objects']) for v in t['targets'].values())==14,
+          'differentiate U32 lifecycle from object equality')
+    s=read(HERE/'runtime-a1cba58-hosted-store-components.json')
+    z=s['store_test']
+    r=s['hosted_test']['verify']
+    check(s['hepta']==u['source'] and z['hosted_collection']==r['collection'] and
+          r['members']==29 and r['native_helpers']==12 and r['extracted_files']==535
+          and r['changed_frames_refused']==1144 and len(s['hosted_test']['refused'])==17
+          and z['members']==31 and z['bytes']==9957697 and len(z['dual_builds'])==12
+          and z['repacked_equal'] and z['legacy_role_count']==len(z['missing_role_names'])==172
+          and not any(z[k] for k in ('selected_worker','launcher_executed','production_activated',
+                                     'native_worker_install_receipt','original_worker_entry_bound')),
+          'component store qualification')
+
+
 if __name__=='__main__':
+    first_pass_and_android()
+    worker_holds()
     android_and_superset()
     compact_and_direct()
     registration_and_replay()

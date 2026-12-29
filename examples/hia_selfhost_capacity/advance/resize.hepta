@@ -1,0 +1,43 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn resize(s:readbuf,o:mutbuf,t:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,t:mutbuf)
+  n:usize = buffer.len(s)
+  total:usize = const() {"value":3254}
+  exact:bool = compare.eq(n,total)
+  branch exact check(s,o) reject()
+block check(raw:readbuf,dest:mutbuf)
+  off:usize = const() {"value":12}
+  line:u8 = buffer.load(raw,off)
+  lf:u8 = const() {"value":10}
+  valid:bool = compare.eq(line,lf)
+  zero:usize = const() {"value":0}
+  branch valid step(raw,dest,zero,off) reject()
+block step(s1:readbuf,o1:mutbuf,i1:usize,end1:usize)
+  done:bool = compare.eq(i1,end1)
+  branch done rewrite(s1,o1) digit(s1,o1,i1,end1)
+block digit(s2:readbuf,o2:mutbuf,i2:usize,end2:usize)
+  ch:u8 = buffer.load(s2,i2)
+  first:u8 = const() {"value":48}
+  last:u8 = const() {"value":57}
+  lo:bool = compare.ge(ch,first)
+  hi:bool = compare.le(ch,last)
+  ok:bool = bool.and(lo,hi)
+  one:usize = const() {"value":1}
+  next:usize = int.add.checked(i2,one)
+  branch ok step(s2,o2,next,end2) reject()
+block rewrite(src:readbuf,dst:mutbuf)
+  a:usize = const() {"value":0}
+  b:usize = const() {"value":6}
+  skip:usize = const() {"value":13}
+  size:usize = const() {"value":3241}
+  total_at:usize = const() {"value":249}
+  body_at:usize = const() {"value":289}
+  _ = buffer.copy_range(dst,src,a,skip,size)
+  _ = buffer.copy_range(dst,src,total_at,a,b)
+  _ = buffer.copy_range(dst,src,body_at,b,b)
+  status:u32 = int.cast(size) {"mode":"checked"}
+  ret(status)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

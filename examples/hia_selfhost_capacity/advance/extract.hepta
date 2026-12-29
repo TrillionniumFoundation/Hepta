@@ -1,0 +1,27 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn extract(s:readbuf,o:mutbuf,t:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(s:readbuf,o:mutbuf,t:mutbuf)
+  n:usize = buffer.len(s)
+  head:usize = const() {"value":78}
+  present:bool = compare.gt(n,head)
+  branch present check(s,o,n,head) reject()
+block check(raw:readbuf,dst:mutbuf,count:usize,skip:usize)
+  zero:usize = const() {"value":0}
+  tail:usize = const() {"value":70}
+  first:u64 = buffer.load.u64.le(raw,zero)
+  last:u64 = buffer.load.u64.le(raw,tail)
+  a:u64 = const() {"value":4678258462042966101}
+  b:u64 = const() {"value":14108088782691009931}
+  x:bool = compare.eq(first,a)
+  y:bool = compare.eq(last,b)
+  both:bool = bool.and(x,y)
+  branch both copy(raw,dst,count,skip,zero) reject()
+block copy(src:readbuf,out:mutbuf,size:usize,header:usize,at:usize)
+  length:usize = int.sub.checked(size,header)
+  _ = buffer.copy_range(out,src,at,header,length)
+  result:u32 = int.cast(length) {"mode":"checked"}
+  ret(result)
+block reject()
+  bad:u32 = const() {"value":4294967295}
+  ret(bad)
+end

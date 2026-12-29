@@ -4,6 +4,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[Android 应用库](../hia_a64_jni/README.md)现有 124 份共享库和 AAR 的独立对照，包含 HIA 编写的 JNI 链接器。SDK 34 在临时未签名 APK 中封装了两参数示例。已模拟调用，尚无真机应用加载结果。
+
+[复合程序第一遍检查](../../examples/hia_selfhost_capacity/advance/README.md)对 5 份原始程序的第一个函数完成 101 轮类型服务和 651 个载荷的逐字节比较。8 组件的原始模型超过节点上限，独立模型只共享了 90 个相同函数，随后通过原上限。下一步从 records 开始。
+
+[两目标对象](runtime-a1cba58-arm64-u32-independent.json)合计核对 22 份，14 份具备完整生命周期，240 个 Worker 各重放一次。其余 8 份只采纳独立可查的对象证据，原有两个未决状态及新 Mac 记录均未补记成功。[受托主机清单与原生组件](runtime-a1cba58-hosted-store-components.json)完成独立重建和回读，组件包有 31 项，仍无原生 Worker 安装回执。对应[运行时实验](https://github.com/TrillionniumFoundation/hepta-runtime/commit/687b3b537543214e64df3d3c05212f7c3e35d15b)的复现指令补充了临时目录准备，实验采用的脚本及产物保持一致。
+
 [Android 36 真机](../hia_a64_linear_usb/README.md)在 USB 开发 shell 下分别执行短语法包 19 项、线性资源包 7 项，逐项匹配 Linux QEMU 对照。手机重建 ARM64 和 x86-64 目标的汇编器，完成本机固定点、紧凑 v6 对象及递归 v9 对象等检查。未执行 x86-64 映像，没有安装应用或启动服务。此证据补充两个包内较早的模拟记录。
 
 [固定提交 03e9818](inventory-03e9818.json)已核对 7,131 个路径、224,825,471 字节，含 464 份 v1、34 份 v2 与 56 份 JSON。[增量](../hia_compact/additions.json)确认原 547 份内容不变，新增七份在双端完成 28 次拼写比较、138 组运行。文本语料现有 498 份，原文对应的 v1 和 v2 两端比对累计 2,008 项，显式程序 127 份各有正向请求。
