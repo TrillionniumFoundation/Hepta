@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 from hepta.hia_assembly_native_profile import native_assembly_frontend_profile
 from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
@@ -1291,6 +1292,33 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_module_package_diagnostics.py')
 
 
+def _python_members(root, directories):
+    """Walk each declared root anew, including hidden names and file links.
+
+    Keep the recursive *.py selection and POSIX manifest names. As with
+    Path.rglob, do not descend into directory links below a declared root.
+    Missing optional roots in reduced fixtures contribute no members.
+    Unexpected errors or disappearing descendants abort this observation.
+    """
+    for directory in directories:
+        pending = [directory]
+        while pending:
+            parent = pending.pop()
+            try:
+                entries = os.scandir(root / parent)
+            except FileNotFoundError:
+                if parent == directory:
+                    continue
+                raise
+            with entries:
+                for entry in entries:
+                    name = parent + "/" + entry.name
+                    if entry.name.endswith(".py"):
+                        yield name
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append(name)
+
+
 def bootstrap_source_files(root=ROOT):
     """One non-package closure for both support identity and release freezing."""
     root = Path(root)
@@ -1302,8 +1330,7 @@ def bootstrap_source_files(root=ROOT):
     rust_sources = [*shadow.glob("*.rs")]
     for directory in ("src", "tests", "benches", "examples"):
         rust_sources.extend((shadow / directory).rglob("*.rs"))
-    current_module_sources = {path.relative_to(root).as_posix()
-        for name in CURRENT_MODULE_DIRECTORIES for path in (root / name).rglob("*.py")}
+    current_module_sources = set(_python_members(root, CURRENT_MODULE_DIRECTORIES))
     return tuple(sorted(set(SOURCE_FILES) | set(CURRENT_MODULE_FILES) | current_module_sources | {
         p.relative_to(root).as_posix() for p in rust_sources
     } | {
@@ -1315,9 +1342,10 @@ def _source_paths(root):
     root = Path(root)
     # Include the complete Python seed package, not a hand-maintained subset
     # that can omit a transitively imported checker or native ABI dependency.
-    return sorted(set(bootstrap_source_files(root)) | {
-        p.relative_to(root).as_posix() for p in (root / "hepta").rglob("*.py")
-    })
+    sources = bootstrap_source_files(root)
+    if "hepta" in CURRENT_MODULE_DIRECTORIES:
+        return list(sources)
+    return sorted(set(sources) | set(_python_members(root, ("hepta",))))
 
 
 def file_digests(root=ROOT):
@@ -1329,8 +1357,9 @@ def file_digests(root=ROOT):
 def _source_metadata(root):
     """Re-enumerate members; metadata only checks stability during this scan."""
     result = {}
+    prefix = os.fspath(root)
     for name in _source_paths(root):
-        info = (root / name).stat()
+        info = os.stat(os.path.join(prefix, name))
         result[name] = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
                         info.st_mtime_ns, info.st_ctime_ns)
     return result

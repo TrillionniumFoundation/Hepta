@@ -53,6 +53,33 @@ class SourceSnapshotTests(unittest.TestCase):
     def snapshot(self):
         return contract.validated_snapshot(self.root)
 
+    def test_members_equal_recursive_glob_including_hidden_and_link_names(self):
+        for name in ("hepta/sub/.hidden.py", "tools/sub/fixture.PY", "hepta/a/b.py",
+                     "tools/ordinary.pyc", "tools/.extra/.py", "other/unrelated.py"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"# fixture")
+        (self.root / "hepta/link.py").symlink_to("checker.py")
+        (self.root / "tools/link").symlink_to("../other", target_is_directory=True)
+        (self.root / "hepta/loop").symlink_to(".", target_is_directory=True)
+        names = ("hepta", "tools", "absent")
+        expected = {p.relative_to(self.root).as_posix()
+                    for name in names for p in (self.root / name).rglob("*.py")}
+        self.assertEqual(set(contract._python_members(self.root, names)), expected)
+        with patch.object(contract, "CURRENT_MODULE_DIRECTORIES", ("tools",)):
+            self.assertEqual({p for p in contract._source_paths(self.root) if p.endswith(".py")},
+                             expected)
+
+    def test_enumeration_failure_rejects_partial_observation(self):
+        original = contract.os.scandir
+        def fail_on_tools(path):
+            if Path(path) == self.root / "tools":
+                raise PermissionError("fixture")
+            return original(path)
+        with patch.object(contract.os, "scandir", side_effect=fail_on_tools):
+            with self.assertRaises(PermissionError):
+                self.snapshot()
+
     def test_one_content_scan_produces_legacy_equal_manifest_and_detached_values(self):
         expected = self.manifest()
         legacy = contract.validate_contract(self.root)

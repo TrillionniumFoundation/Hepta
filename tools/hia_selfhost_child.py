@@ -13,7 +13,6 @@ from hashlib import sha256
 import json
 import mmap
 import os
-from pathlib import Path
 import resource
 import sys
 import time
@@ -22,7 +21,10 @@ MAX_BYTES = 1 << 20
 
 
 def main():
-    request_text = Path(sys.argv[1]).read_text()
+    # Ordinary fresh children need only file streams. Import the path
+    # manipulation library solely for the optional workspace receipt.
+    with open(sys.argv[1], encoding="utf-8") as stream:
+        request_text = stream.read()
     request = json.loads(request_text)
     if "compiler_function_offsets" in request:
         raise ValueError("caller-selected compiler workspace offsets are not supported")
@@ -40,8 +42,10 @@ def main():
     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
-    image = Path(request["image"]).read_bytes()
-    source = Path(request["source"]).read_bytes()
+    with open(request["image"], "rb") as stream:
+        image = stream.read()
+    with open(request["source"], "rb") as stream:
+        source = stream.read()
     assert sha256(image).hexdigest() == request["image_sha256"]
     assert sha256(source).hexdigest() == request["source_sha256"]
     assert 0 < len(image) <= 4 * MAX_BYTES and len(source) <= MAX_BYTES
@@ -62,6 +66,7 @@ def main():
                 or type(workspace_size) is not int or workspace_size != MAX_BYTES):
             raise ValueError("unsupported compiler workspace observation")
         layout = json.dumps(observation["layout"], sort_keys=True, separators=(",", ":")).encode()
+        from pathlib import Path
         root = Path(__file__).resolve().parents[1]
         if (sha256(layout).hexdigest() != "b0240e21dab5f1a58e297e6cccbabdb643bb255fb5a434c1a8104b867ec7100b"
                 or observation["compiler_symbols"] != {"entry": "f0", "mutation_wrapper": "f13", "call_graph_checker": "f12"}
@@ -127,7 +132,8 @@ def main():
     if request.get("observe_trap_writes", False):
         shared_output.flush()
     else:
-        Path(request["output"]).write_bytes(output_bytes)
+        with open(request["output"], "wb") as stream:
+            stream.write(output_bytes)
     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
               if workspace_size >= i + 8}
