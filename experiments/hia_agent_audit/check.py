@@ -573,6 +573,18 @@ def main():
             and linux['identical_artifacts']==7 and cross['linux_assembler_sha256']==products['hia-as-native']
             and all(digest(mobile/k)==v for k,v in cross['new_experiment_files_sha256'].items()),
             'Android-hosted cross assembly')
+    bridge=read(mobile/'bridge.json')
+    require(bridge['driver_sha256']==digest(mobile/'rebuild_x86.py') and
+            bridge['arm_assembler_sha256']==linux['assembler_sha256'] and
+            bridge['arm_executed_under_qemu'] and not bridge['new_device_execution'] and
+            bridge['source_manifest_sha256']==build['inputs']['sha256'] and
+            bridge['products_manifest_sha256']==build['products_sha256'] and
+            bridge['products']==products and bridge['checked_products_per_stage']==11
+            and bridge['all_stages_byte_identical'] and bridge['stages']==3
+            and bridge['arm_compiler_calls']==6,'Android artifact to x86 assembler')
+    output={r['name']:r['output_sha256'] for r in arm['cases'] if not r['status']}
+    require(output['adjust']==after['object_sha256'] and output['compiler']==products['core']
+            and output['frame']==products['frame'],'same emitted objects across hosts')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

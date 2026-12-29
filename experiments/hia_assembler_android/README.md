@@ -70,3 +70,22 @@ The [observation](observation.json) includes a real USB run, a separate QEMU
 run, eight command-line refusals and three packer refusals. The compiler's
 existing finite input and workspace limits still apply. This is neither an
 Android app delivery test nor a universal safety or performance result.
+
+## Rebuild the x86-64 assembler from the phone artifact
+
+The [bridge result](bridge.json) uses the actual 720,896-byte ARM64 executable
+copied back from the device, running under QEMU on Linux x86-64. Six calls
+to that executable compile the initial x86-64 components. The resulting x86
+programs run locally after checking their digests. All eleven products in
+each of three generations match the separate [Linux product
+manifest](../../examples/hia_assembler/standalone-products.sha256). A second
+run in a new directory produced an equal result. No new device session was
+involved. The ARM64 frontend here still targets x86-64.
+
+```sh
+python3 -IB experiments/hia_assembler_android/rebuild_x86.py \
+  "$PWD" "$PHONE_ASSEMBLER" "$QEMU_AARCH64" "$FRESH_DIRECTORY"
+```
+
+Use a reviewed QEMU executable and an external output directory. The script
+checks source, tools and outputs, including every intermediate it executes.
