@@ -1,0 +1,165 @@
+hia-asm.v1 hepta.hia.program.v8 x64_explicit_mixed_packet_encoder
+exports(encode_mixed)
+fn allow(r:u64) -> (bool) effects() entry(entry)
+block entry(r:u64)
+  z:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  two:u64 = const() {"value":2}
+  six:u64 = const() {"value":6}
+  seven:u64 = const() {"value":7}
+  a:bool = compare.eq(r,z)
+  b:bool = compare.eq(r,one)
+  c:bool = compare.eq(r,two)
+  d:bool = compare.eq(r,six)
+  e:bool = compare.eq(r,seven)
+  ab:bool = bool.or(a,b)
+  cd:bool = bool.or(c,d)
+  abcd:bool = bool.or(ab,cd)
+  all:bool = bool.or(abcd,e)
+  ret(all)
+end
+fn modrm(reg:u64,rm:u64) -> (u64) effects() entry(entry)
+block entry(reg:u64,rm:u64)
+  eight:u64 = const() {"value":8}
+  base:u64 = const() {"value":192}
+  r:u64 = int.mul.wrap(reg,eight)
+  m:u64 = int.add.wrap(base,r)
+  v:u64 = int.add.wrap(m,rm)
+  ret(v)
+end
+fn plain2(op:u64,mod:u64) -> (u64) effects() entry(entry)
+block entry(op:u64,mod:u64)
+  p1:u64 = const() {"value":256}
+  len:u64 = const() {"value":144115188075855872}
+  a:u64 = int.mul.wrap(mod,p1)
+  w:u64 = bit.or(op,a)
+  q:u64 = bit.or(w,len)
+  ret(q)
+end
+fn ext3(op:u64,mod:u64) -> (u64) effects() entry(entry)
+block entry(op:u64,mod:u64)
+  prefix:u64 = const() {"value":15}
+  p1:u64 = const() {"value":256}
+  p2:u64 = const() {"value":65536}
+  len:u64 = const() {"value":216172782113783808}
+  a:u64 = int.mul.wrap(op,p1)
+  b:u64 = int.mul.wrap(mod,p2)
+  c:u64 = bit.or(prefix,a)
+  d:u64 = bit.or(c,b)
+  w:u64 = bit.or(d,len)
+  ret(w)
+end
+fn encode_mixed(tag:u64,op:u64,dst:u64,src:u64,imm:u64) -> (u64) effects() entry(entry)
+block entry(tag:u64,op:u64,dst:u64,src:u64,imm:u64)
+  expected:u64 = const() {"value":2}
+  zero:u64 = const() {"value":0}
+  good:bool = compare.eq(tag,expected)
+  noimm:bool = compare.eq(imm,zero)
+  admissible:bool = bool.and(good,noimm)
+  branch admissible check(op,dst,src) deny()
+block deny()
+  r:u64 = const() {"value":0}
+  ret(r)
+block check(k:u64,d:u64,s:u64)
+  da:bool = call(d) {"function":"allow"}
+  sa:bool = call(s) {"function":"allow"}
+  both:bool = bool.and(da,sa)
+  branch both dispatch(k,d,s) deny()
+block dispatch(k1:u64,d1:u64,s1:u64)
+  opid:u64 = const() {"value":7}
+  yes:bool = compare.eq(k1,opid)
+  branch yes mov32(d1,s1) next1(k1,d1,s1)
+block mov32(md:u64,ms:u64)
+  opcode:u64 = const() {"value":137}
+  mod:u64 = call(ms,md) {"function":"modrm"}
+  w:u64 = call(opcode,mod) {"function":"plain2"}
+  ret(w)
+block next1(k2:u64,d2:u64,s2:u64)
+  id2:u64 = const() {"value":8}
+  yes2:bool = compare.eq(k2,id2)
+  branch yes2 add32(d2,s2) next2(k2,d2,s2)
+block add32(ad:u64,as:u64)
+  aop:u64 = const() {"value":1}
+  am:u64 = call(as,ad) {"function":"modrm"}
+  aw:u64 = call(aop,am) {"function":"plain2"}
+  ret(aw)
+block next2(k3:u64,d3:u64,s3:u64)
+  id3:u64 = const() {"value":9}
+  yes3:bool = compare.eq(k3,id3)
+  branch yes3 cmp32(d3,s3) next3(k3,d3,s3)
+block cmp32(cd:u64,cs:u64)
+  cop:u64 = const() {"value":57}
+  cm:u64 = call(cs,cd) {"function":"modrm"}
+  cw:u64 = call(cop,cm) {"function":"plain2"}
+  ret(cw)
+block next3(k4:u64,d4:u64,s4:u64)
+  id4:u64 = const() {"value":10}
+  yes4:bool = compare.eq(k4,id4)
+  branch yes4 cmovb32(d4,s4) next4(k4,d4,s4)
+block cmovb32(bd:u64,bs:u64)
+  bop:u64 = const() {"value":66}
+  bm:u64 = call(bd,bs) {"function":"modrm"}
+  bw:u64 = call(bop,bm) {"function":"ext3"}
+  ret(bw)
+block next4(k5:u64,d5:u64,s5:u64)
+  id5:u64 = const() {"value":12}
+  yes5:bool = compare.eq(k5,id5)
+  branch yes5 cmovae32(d5,s5) next5(k5,d5,s5)
+block cmovae32(ed:u64,es:u64)
+  eop:u64 = const() {"value":67}
+  em:u64 = call(ed,es) {"function":"modrm"}
+  ew:u64 = call(eop,em) {"function":"ext3"}
+  ret(ew)
+block next5(k6:u64,d6:u64,s6:u64)
+  id6:u64 = const() {"value":11}
+  yes6:bool = compare.eq(k6,id6)
+  branch yes6 movzx(d6,s6) next6(k6,d6,s6)
+block movzx(zd:u64,zs:u64)
+  zop:u64 = const() {"value":182}
+  zm:u64 = call(zd,zs) {"function":"modrm"}
+  zw:u64 = call(zop,zm) {"function":"ext3"}
+  six:u64 = const() {"value":6}
+  rexneeded:bool = compare.ge(zs,six)
+  branch rexneeded movzxrex(zw) movzxplain(zw)
+block movzxplain(w1:u64)
+  ret(w1)
+block movzxrex(w2:u64)
+  mask:u64 = const() {"value":16777215}
+  mult:u64 = const() {"value":256}
+  rex:u64 = const() {"value":64}
+  len:u64 = const() {"value":288230376151711744}
+  low:u64 = bit.and(w2,mask)
+  high:u64 = int.mul.wrap(low,mult)
+  val:u64 = bit.or(high,rex)
+  final:u64 = bit.or(val,len)
+  ret(final)
+block next6(k7:u64,d7:u64,s7:u64)
+  id7:u64 = const() {"value":4}
+  yes7:bool = compare.eq(k7,id7)
+  branch yes7 add64(d7,s7) next7(k7,d7,s7)
+block add64(ld:u64,ls:u64)
+  op64:u64 = const() {"value":1}
+  lm:u64 = call(ls,ld) {"function":"modrm"}
+  lw:u64 = call(op64,lm) {"function":"plain2"}
+  mask64:u64 = const() {"value":65535}
+  mult64:u64 = const() {"value":256}
+  rex64:u64 = const() {"value":72}
+  len64:u64 = const() {"value":216172782113783808}
+  l2:u64 = bit.and(lw,mask64)
+  h2:u64 = int.mul.wrap(l2,mult64)
+  withrex:u64 = bit.or(h2,rex64)
+  full:u64 = bit.or(withrex,len64)
+  ret(full)
+block next7(k8:u64,d8:u64,s8:u64)
+  retid:u64 = const() {"value":6}
+  rz:u64 = const() {"value":0}
+  opok:bool = compare.eq(k8,retid)
+  dz:bool = compare.eq(d8,rz)
+  sz:bool = compare.eq(s8,rz)
+  r1:bool = bool.and(dz,sz)
+  r2:bool = bool.and(opok,r1)
+  branch r2 retemit() deny()
+block retemit()
+  retword:u64 = const() {"value":72057594037928131}
+  ret(retword)
+end
