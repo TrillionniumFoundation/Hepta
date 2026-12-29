@@ -9,6 +9,53 @@ from tools import qualify_hia_machine_encoding_release as gate
 
 
 class MachineEncodingReleaseSourceTests(unittest.TestCase):
+    def test_inline_case_preserves_all_u8_values_with_distinct_core(self):
+        from hepta.hia_program import execute_program, verify_program
+        from tools.qualify_hia_agent_scalar_call_execution import case_inputs
+        _, source, changed, cases = case_inputs("inline")
+        before, after = verify_program(source), verify_program(changed)
+        self.assertNotEqual(before.sha256, after.sha256)
+        self.assertEqual((len(source["functions"]), len(changed["functions"])), (4, 2))
+        self.assertEqual([c["arguments"] for c in cases], [[x] for x in range(256)])
+        for x, row in enumerate(cases):
+            self.assertEqual(row["expected"]["values"], [(x - 3) % 256])
+            self.assertEqual(execute_program(after, row["function"], [x])["values"],
+                             row["expected"]["values"])
+
+    def test_checked_release_requires_the_exact_relation_on_evaluation_and_adoption(self):
+        def row(name, args, result):
+            return {"tool": name, "arguments": args, "response": {"result": result}}
+
+        def emit(value):
+            return row("hia_emit", {}, {"candidate": {"sha256": "core-" + value},
+                "native_artifact": {"sha256": value}, "build_receipt": "build-" + value})
+
+        base, candidate = emit("left"), emit("right")
+        relation = row("hia_verify", {"claims": ["behavior_equivalence"],
+            "base_program": {"sha256": "core-left"}, "candidate": {"sha256": "core-right"}},
+            {"checks": [{"claim": "behavior_equivalence", "status": "proved"}],
+             "verification_receipt": "relation"})
+        evaluate = row("hia_evaluate", {"baseline_artifact": {"sha256": "left"},
+            "candidate_artifact": {"sha256": "right"}, "verification_receipts": ["relation"],
+            "build_receipt": "build-right"}, {"evaluation_receipt": "eval"})
+        adopt = row("hia_adopt", {"evaluation_receipt": "eval", "verification_receipts": ["relation"],
+            "candidate_artifact": {"sha256": "right"}}, {"active_artifact": {"sha256": "right"}})
+        records = [base, candidate, candidate, relation, evaluate, evaluate, adopt, adopt]
+        result = {"case": "inline", "evaluation": evaluate["response"]["result"],
+                  "acceptance_profile": {"id": "hia-checked-release-v1"}}
+        self.assertEqual(gate.release_images(records, result), ("left", "right"))
+        with self.assertRaisesRegex(ValueError, "checked release not selected"):
+            gate.release_images(records, {"case": "inline"})
+        with self.assertRaisesRegex(ValueError, "release proof"):
+            gate.release_images(records[:3] + records[4:], result)
+        for index, field, value in ((3, "base_program", {"sha256": "core-right"}),
+                                    (4, "baseline_artifact", {"sha256": "right"}),
+                                    (6, "verification_receipts", [])):
+            changed = deepcopy(records)
+            changed[index]["arguments"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.release_images(changed, result)
+
     def test_package_has_exact_independently_parsed_members(self):
         from tests.test_hia_release_install import reference_unpack
         files = {"profile.json": b"{}\n", "machine-encoding.image.bin": b"image fixture"}

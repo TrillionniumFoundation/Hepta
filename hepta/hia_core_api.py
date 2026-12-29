@@ -8,11 +8,11 @@ PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
 BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-    COMPLETE_PIPELINE_BACKEND,
+    "ios-arm64-scalar-object-hosted", COMPLETE_PIPELINE_BACKEND,
 )
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
-    "arm64-apple-macos13", "aarch64-linux-android",
+    "arm64-apple-macos13", "aarch64-linux-android", "arm64-apple-ios16.0",
 )
 BUILD_TARGET_HELP = (
     "ARM object targets require an explicit ARM backend and the hosted CLI without native helpers"
@@ -23,6 +23,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "aarch64-direct": BUILD_TARGETS[1],
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
+    "ios-arm64-scalar-object-hosted": BUILD_TARGETS[4],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
 }
 
@@ -41,6 +42,7 @@ def build_profiles():
     from . import hia_machine_plan_aarch64 as aarch64_plan
     from .hia_arm64_scalar import macos_arm64_scalar_object_profile
     from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
+    from .hia_ios_arm64_scalar import ios_arm64_scalar_object_profile
     from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
     from .hia_schema import COMPOSITE_SCHEMAS
 
@@ -114,7 +116,8 @@ def build_profiles():
     }
     for backend, producer in (
             ("macos-arm64-scalar-object-hosted", macos_arm64_scalar_object_profile),
-            ("android-arm64-scalar-object-hosted", android_arm64_scalar_object_profile)):
+            ("android-arm64-scalar-object-hosted", android_arm64_scalar_object_profile),
+            ("ios-arm64-scalar-object-hosted", ios_arm64_scalar_object_profile)):
         declared = producer()
         profiles[backend] = {
             key: declared[key] for key in (
@@ -128,6 +131,8 @@ def build_profiles():
             "external_linker_kinds": [],
             "permitted_imports": [],
         })
+    profiles["ios-arm64-scalar-object-hosted"].update(
+        simulator=False, mcp_producer_available=False, app_delivery_qualified=False)
     from . import hia_complete_pipeline_source as complete
     profiles[COMPLETE_PIPELINE_BACKEND] = {
         "profile": complete.PROFILE, "target": complete.TARGET,
@@ -267,7 +272,7 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
                          "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "or complete-pipeline-source-object backend required")
+                         "ios-arm64-scalar-object-hosted or complete-pipeline-source-object backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
         from .hia_native_helpers import _digest, _path
@@ -327,7 +332,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
                              + ", ".join(sorted(unsupported)))
         from .hia_program_aarch64_direct import _reject_native_helper_selections
         _reject_native_helper_selections()
-    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted"}:
+    elif backend in {"macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+                     "ios-arm64-scalar-object-hosted"}:
         if kind != "object" or linker is not None:
             raise ValueError("hosted arm64 scalar routes accept object emission without a linker")
         unsupported = set(options) - {"target"}
@@ -337,6 +343,9 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
         if backend == "macos-arm64-scalar-object-hosted":
             from .hia_arm64_scalar import _require_hosted_selection
             _require_hosted_selection()
+        elif backend == "ios-arm64-scalar-object-hosted":
+            from .hia_ios_arm64_scalar import require_ios_hosted_selection
+            require_ios_hosted_selection()
         else:
             from .hia_android_arm64_scalar import _require_hosted_selection, _shared
             _shared(_require_hosted_selection)
@@ -352,7 +361,7 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     An absolute encoding_manifest string and matching encoding_manifest_sha256
     opt ordinary native objects into one pinned HIA instruction byte encoder.
     Selfhost requires a pinned compiler and keeps its bounded x86-64 ELF object
-    profile. The wider Linux AArch64 producer and both finite scalar platform
+    profile. The wider Linux AArch64 producer and the finite scalar platform
     producers remain separate, explicitly selected hosted object backends. The
     complete pipeline source backend requires a new output directory and keeps
     its original full workspace receipt, source identity and twenty-second cap.
@@ -406,6 +415,9 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     if backend == "android-arm64-scalar-object-hosted":
         from .hia_android_arm64_scalar import build_android_arm64_scalar_object
         return build_android_arm64_scalar_object(program, output, **options)
+    if backend == "ios-arm64-scalar-object-hosted":
+        from .hia_ios_arm64_scalar import build_ios_arm64_scalar_object
+        return build_ios_arm64_scalar_object(program, output, **options)
     from .hia_program_native import build_program_machine
     return build_program_machine(verify_core(program), output, kind=kind,
                                  linker="ld" if linker is None else linker,
@@ -470,6 +482,14 @@ def build_optimized_core_direct(base, candidate, output, **options):
     """Prove Core equivalence and bind an explicit direct x86-64 object/shared build."""
     from .hia_optimization import build_optimized_direct
     return build_optimized_direct(base, candidate, output, **options)
+
+
+def build_optimized_core_selfhost(base, candidate, output, *, manifest, manifest_sha256,
+                                  kind, policy=None, timeout_seconds=60, linker=None):
+    """Verify a proposed rewrite, then build with the pinned HIA compiler only."""
+    from .hia_optimized_selfhost import build
+    return build(base, candidate, output, manifest=manifest, manifest_sha256=manifest_sha256,
+                 kind=kind, policy=policy, timeout_seconds=timeout_seconds, linker=linker)
 
 
 def describe_module_interface(program, *, exports, targets):

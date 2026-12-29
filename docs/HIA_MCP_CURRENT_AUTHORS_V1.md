@@ -1,6 +1,6 @@
 # Current Core MCP author closure
 
-The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 217 Hepta
+The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 220 Hepta
 source members. Its canonical role map contains all 64 service, bridge and audit
 roles and their 62 complete HIA sources. The full HTTP session is one additional
 source, outside those canonical counts. The public catalog retains all 12 tools

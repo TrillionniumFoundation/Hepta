@@ -6,6 +6,7 @@ has selected or passed this profile. Every process original is retained.
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -90,25 +91,44 @@ class WorkerTransport:
         return report["response"]
 
 
-def run_case(output, case, *, transport="worker", expected_head=None,
-             encoding_manifest=None, encoding_manifest_sha256=None):
+def case_inputs(case):
+    """Keep both original controls and add a distinct equivalent call graph."""
     from hepta.hia_program import execute_program, verify_program
-    names = {"repeated": "scalar_calls_repeated.core.hepta", "depth4": "scalar_calls_depth4.core.hepta"}
+    names = {"repeated": "scalar_calls_repeated.core.hepta", "depth4": "scalar_calls_depth4.core.hepta",
+             "inline": "scalar_calls_depth4.core.hepta"}
     source = ROOT / "examples/hia_safe_core" / names[case]
     document = json.loads(source.read_text())
     if case == "repeated":
         document["functions"].reverse()
     program = verify_program(document)
     entry = document["exports"][0]
+    candidate = document
     arguments = [0, 35, 255] if case == "depth4" else [0, 35, (1 << 32) - 1]
+    if case == "inline":
+        # Remove the two pure forwarding functions in this fixed v9 fixture.
+        # Both programs still have a real direct call and independent image.
+        candidate = deepcopy(document)
+        first, _, _, leaf = candidate["functions"]
+        first["blocks"][0]["ops"][0]["attrs"]["function"] = leaf["name"]
+        candidate["functions"] = [first, leaf]
+        arguments = range(256)
     cases = [{"function": entry, "arguments": [n],
               "expected": {"status": "returned", "values": execute_program(program, entry, [n])["values"]}}
              for n in arguments]
+    return source, document, candidate, cases
+
+
+def run_case(output, case, *, transport="worker", expected_head=None, checked_release=False,
+             encoding_manifest=None, encoding_manifest_sha256=None):
+    source, document, proposed, cases = case_inputs(case)
+    entry = document["exports"][0]
+    lease_expected = next(row["expected"]["values"] for row in cases if row["arguments"] == [35])
     state = output / "state"
     with scalar_call_execution_scope(PROFILE, encoding_manifest=encoding_manifest,
                                      encoding_manifest_sha256=encoding_manifest_sha256):
         from hepta.hia_scalar_call_execution_scope import checked_encoding_identity
         encoding = checked_encoding_identity()
+        checked = checked_release or case == "inline" or encoding is not None
         encoding_args = ()
         sources = SOURCE_FILES
         if encoding is not None:
@@ -129,19 +149,25 @@ def run_case(output, case, *, transport="worker", expected_head=None,
                 "required_claims": ["core_admission", "lowering_refinement"],
                 "allow_unchanged": True, "min_improvement_ratio": 0.0}
             baseline = None
-            if encoding is not None:
+            if checked:
                 from hepta.hia_assurance_profile import release_objective
                 objective = release_objective()
                 baseline = session.artifact(document)
+            if encoding is not None:
                 result["machine_encoding"] = encoding
             frozen = session.freeze({"schema": "hepta.hia.agent.workload.v1", "cases": cases,
                 "warmup_iterations": 0, "repetitions": 1}, baseline=baseline, objective=objective)
-            if encoding is not None:
+            if checked:
                 context = session.read_json(frozen["manifest"])
                 require(context.get("acceptance_profile") == session.profiles["checked_release"],
-                        "pinned encoder did not select checked release")
+                        "worker did not select checked release")
                 result["acceptance_profile"] = context["acceptance_profile"]
-            candidate = session.import_program(document)
+            base = base_build = None
+            if case == "inline":
+                base = session.import_program(document)
+                base_check = session.verify(base)
+                base_build = session.emit(base, receipts=[base_check["verification_receipt"]])
+            candidate = session.import_program(proposed)
             admitted = session.verify(candidate)
             build_args = session.arguments(candidate=candidate, backend_profile=session.backend,
                 output_kind="shared", codegen={"kind": "canonical", "lowering_profile": session.profiles["lowering"]},
@@ -157,18 +183,20 @@ def run_case(output, case, *, transport="worker", expected_head=None,
             require(proof_response["result"]["checks"][0]["status"] == "proved", "actual call proof incomplete")
             require(client.call("hia_verify", proof_args) == proof_response, "proof replay differs")
             receipts = [admitted["verification_receipt"], proof_response["result"]["verification_receipt"]]
-            if encoding is not None:
-                behavior = session.verify(candidate, base=candidate, claims=["behavior_equivalence"])
+            if checked:
+                behavior = session.verify(candidate, base=base or candidate, claims=["behavior_equivalence"])
                 require(behavior["checks"][0]["status"] == "proved", "baseline equivalence incomplete")
                 receipts.append(behavior["verification_receipt"])
-            eval_args = session.arguments(baseline_artifact=built["native_artifact"], candidate_artifact=built["native_artifact"],
+            eval_args = session.arguments(baseline_artifact=(base_build or built)["native_artifact"],
+                                          candidate_artifact=built["native_artifact"],
                                           build_receipt=built["build_receipt"], verification_receipts=receipts)
             evaluated_response = client.call("hia_evaluate", eval_args)
             evaluated = evaluated_response["result"]
             measurements = session.read_json(evaluated["measurements"])
             write(output / "measurements.json", measurements)
             result["evaluation"] = evaluated
-            require(evaluated["planned_workload_complete"] is True and evaluated["outcome"] == "unchanged",
+            expected = "improved" if case == "inline" else "unchanged"
+            require(evaluated["planned_workload_complete"] is True and evaluated["outcome"] == expected,
                     "ordinary scalar-call evaluation did not complete its frozen workload")
             require(client.call("hia_evaluate", eval_args) == evaluated_response, "evaluation replay differs")
             normal = [measurements["native_runs"][label]["normal"] for label in ("baseline", "candidate")]
@@ -187,7 +215,7 @@ def run_case(output, case, *, transport="worker", expected_head=None,
             # inherits a previous child's proof as permission to skip a check.
             actual = service.invoke_lease(lease, entry, [35])
             write(output / "lease.json", actual)
-            require(actual["status"] == "returned" and actual["values"] == cases[1]["expected"]["values"],
+            require(actual["status"] == "returned" and actual["values"] == lease_expected,
                     "recovered lease did not execute the expected scalar call")
             retained, _ = service.store.get_json(actual["execution_receipt"], kind="lease-execution-receipt")
             write(output / "lease-execution.json", retained)
@@ -219,7 +247,9 @@ def run_case(output, case, *, transport="worker", expected_head=None,
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--case", choices=("repeated", "depth4"), default="repeated")
+    parser.add_argument("--case", choices=("repeated", "depth4", "inline"), default="repeated")
+    parser.add_argument("--checked-release", action="store_true",
+                        help="also require checked release on the reference encoder")
     parser.add_argument("--transport", choices=("worker", "direct"), default="worker")
     parser.add_argument("--expected-head")
     parser.add_argument("--scalar-call-encoding-manifest")
@@ -227,6 +257,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=False)
     result = run_case(args.output.resolve(), args.case, transport=args.transport, expected_head=args.expected_head,
+        checked_release=args.checked_release,
         encoding_manifest=args.scalar_call_encoding_manifest,
         encoding_manifest_sha256=args.scalar_call_encoding_manifest_sha256)
     print(json.dumps({key: result[key] for key in ("case", "transport", "complete", "runtime_mcp_qualified")}))

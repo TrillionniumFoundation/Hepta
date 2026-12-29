@@ -361,6 +361,7 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
         from hepta.hia_program_native import emit_program_machine
         from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
         from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        from hepta.hia_ios_arm64_scalar import emit_ios_arm64_scalar_object
         return (
             ("native", "x86_64-unknown-linux-gnu", emit_program_machine, "ELF64", 62),
             ("aarch64-direct", "aarch64-unknown-linux-gnu",
@@ -369,6 +370,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
              emit_macos_arm64_scalar_object, "MACHO64", 0x0100000c),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android",
              emit_android_arm64_scalar_object, "ELF64", 183),
+            ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0",
+             emit_ios_arm64_scalar_object, "MACHO64", 0x0100000c),
         )
 
     def setUp(self):
@@ -382,7 +385,7 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
 
-    def test_four_explicit_routes_publish_the_selected_producers_bytes(self):
+    def test_explicit_routes_publish_the_selected_producers_bytes(self):
         from hepta.hia_core_api import BUILD_TARGETS, build_core
         routes = self.routes()
         self.assertEqual(set(BUILD_TARGETS), {row[1] for row in routes})
@@ -403,7 +406,8 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                         expected.object_bytes, object_format, machine))
                     self.assertIn("macos_scalar", inventory["defined"])
                     if backend in ("macos-arm64-scalar-object-hosted",
-                                   "android-arm64-scalar-object-hosted"):
+                                   "android-arm64-scalar-object-hosted",
+                                   "ios-arm64-scalar-object-hosted"):
                         self.assertEqual(inventory["undefined"], frozenset())
                         self.assertFalse(result["fallback_used"])
                         self.assertFalse(result["self_hosted"])

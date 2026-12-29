@@ -15,6 +15,9 @@ existing direct backend and identity contracts. The new route does not change
 Agent durable state, evaluation, adoption, worker selection, or release
 activation. It does not justify removing those existing owners.
 
+For Agent proposals, [verified candidate builds](HIA_OPTIMIZED_SELFHOST.md) combine
+Core equivalence with this compiler and optionally check the final shared ELF.
+
 ## Build and select a compiler
 
 First complete the repository's source-matched cold qualification. The strict

@@ -186,12 +186,17 @@ image and observes loaded bytes. The scope is unchanged from
 The Core CI also composes the current-cold encoder, native installer and native
 selector in one release gate. It publishes two immutable packages in a fresh
 private directory, activates the reference profile, activates the encoder and
-rolls back. Each selection runs both original scalar-call cases through new
-Worker processes, including replay, independent native proof, evaluation,
-adoption, lease reopening and rejection after release. The emitted image must
-match in all three stages; the selected backend identity must change and then
-return to its original value. Invalid package bytes and stale selections must
-leave the release state unchanged. All six case reports and native command
+rolls back. Each selection requires the same checked-release objective,
+including baseline equivalence, for the two original scalar-call cases and a
+third, distinct candidate. In the latter, two forwarding functions are removed
+from the four-function fixture. The gate requires an independent equivalence
+proof against the original Core, checks all 256 u8 inputs and requires a smaller
+shared file. This size comparison makes no claim about execution speed.
+New Worker processes cover replay, independent native proof, evaluation,
+adoption, lease reopening and rejection after release. Both emitted images must
+match across all three stages. The selected backend identity must change and
+then return to its original value. Invalid package bytes and stale selections must
+leave the release state unchanged. All nine case reports and native command
 streams are retained, including failures.
 
 ```sh
@@ -213,7 +218,8 @@ transport. Existing system services, defaults and release roots are untouched.
 To run the same encoder through separate Worker processes, use
 `tools/qualify_hia_agent_scalar_call_execution.py --transport worker` with
 the two encoding flags above, a fresh `--output` directory and either
-`--case repeated` or `--case depth4`. These cases compare each program with
-itself, require the explicit equivalence proof, replay the original requests
-and invoke a recovered lease with fresh proof queries. The selected-caller
-suite separately tests changed Core and rejection of a false equivalence.
+`--case repeated` or `--case depth4`. These controls compare each program with
+itself. Use `--case inline` for the two distinct call graphs. Pass
+`--checked-release` to apply the same proof requirements to the original
+controls without selecting an encoder. The inline case always requires checked
+release. The selected-caller suite separately tests rejection of a false equivalence.

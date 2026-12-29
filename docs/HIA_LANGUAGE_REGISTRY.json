@@ -294,6 +294,75 @@
       "whole_language_self_hosted": false,
       "whole_native_delivery_qualified": false
     },
+    "ios-arm64-scalar-object-hosted": {
+      "api_entry": "hepta.hia_core_api.build_core",
+      "app_delivery_qualified": false,
+      "assembly_core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "assembly_header": "hia-asm.v1",
+      "backend": "ios-arm64-scalar-object-hosted",
+      "backend_refinement_proved": false,
+      "blocks": 1,
+      "cli_arguments": [
+        "--backend",
+        "ios-arm64-scalar-object-hosted",
+        "--target",
+        "arm64-apple-ios16.0",
+        "--kind",
+        "object"
+      ],
+      "cli_kinds": [
+        "object"
+      ],
+      "composite_schemas": [],
+      "core_schemas": [
+        "hepta.hia.program.v8"
+      ],
+      "default_kind": "object",
+      "default_selected": false,
+      "direct_machine_code": true,
+      "effects": [],
+      "external_assembler_used": false,
+      "external_linker_kinds": [],
+      "fallback_used": false,
+      "format": "MACHO64",
+      "functions": 1,
+      "hosted_admission_and_publication": true,
+      "isa": "AArch64",
+      "kinds": [
+        "object"
+      ],
+      "llvm_codegen_used": false,
+      "max_operations": 64,
+      "max_parameters": 6,
+      "mcp_producer_available": false,
+      "native_execution_qualified": false,
+      "native_helper_selection": "rejected",
+      "opcodes": [
+        "const",
+        "int.add.wrap",
+        "int.mul.wrap",
+        "int.sub.wrap"
+      ],
+      "permitted_imports": [],
+      "producer": "hosted-python",
+      "profile": "hepta.hia.program.ios-arm64-scalar-object-hosted.v1",
+      "required_api_options": [],
+      "required_cli_options": [],
+      "results": 1,
+      "scalar_types": [
+        "u32",
+        "u64",
+        "u8"
+      ],
+      "self_hosted_compiler": false,
+      "simulator": false,
+      "target": "arm64-apple-ios16.0",
+      "target_selects_backend": false,
+      "whole_language_self_hosted": false,
+      "whole_native_delivery_qualified": false
+    },
     "macos-arm64-scalar-object-hosted": {
       "api_entry": "hepta.hia_core_api.build_core",
       "assembly_core_schemas": [
@@ -630,6 +699,19 @@
         "target": "x86_64-unknown-linux-gnu",
         "whole_native_delivery_qualified": false
       },
+      "ios-arm64-scalar-object-hosted": {
+        "backend_refinement_proved": false,
+        "direct_machine_code": true,
+        "external_linker_kinds": [],
+        "format": "MACHO64",
+        "isa": "AArch64",
+        "kinds": [
+          "object"
+        ],
+        "native_execution_qualified": false,
+        "target": "arm64-apple-ios16.0",
+        "whole_native_delivery_qualified": false
+      },
       "macos-arm64-scalar-object-hosted": {
         "backend_refinement_proved": false,
         "direct_machine_code": true,
@@ -734,6 +816,22 @@
         ],
         "scope_reference": "#/build_profiles/complete-pipeline-source-object",
         "self_hosted_compiler": true,
+        "whole_language_self_hosted": false
+      },
+      "ios-arm64-scalar-object-hosted": {
+        "assembly_core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "compiler_host": null,
+        "core_schemas": [
+          "hepta.hia.program.v8"
+        ],
+        "hosted_admission_and_publication": true,
+        "producer": "hosted-python",
+        "profile": "hepta.hia.program.ios-arm64-scalar-object-hosted.v1",
+        "required_api_options": [],
+        "scope_reference": "#/build_profiles/ios-arm64-scalar-object-hosted",
+        "self_hosted_compiler": false,
         "whole_language_self_hosted": false
       },
       "macos-arm64-scalar-object-hosted": {
@@ -1876,7 +1974,7 @@
       "word_memory": "complete unsigned-u64 bounds, endian byte relation and atomic failed stores replayed"
     }
   ],
-  "registry_sha256": "91b5bff5bda6b27f817fa2cb4345ba1cdbfcffca6804399bae1ec0db16e6feb8",
+  "registry_sha256": "dfd9b1d00e0e487956dbfd21a3ddcba2969d591f86336294f719a8b6f84d2ce0",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

@@ -157,7 +157,8 @@ print(receipt["artifact_sha256"])
         from tools.qualify_hia_macos_arm64_scalar import fixtures
         source = fixtures()[0]["document"]
         cases = (("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", bytes.fromhex("cffaedfe")),
-                 ("android-arm64-scalar-object-hosted", "aarch64-linux-android", bytes.fromhex("7f454c46")))
+                 ("android-arm64-scalar-object-hosted", "aarch64-linux-android", bytes.fromhex("7f454c46")),
+                 ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0", bytes.fromhex("cffaedfe")))
         from hepta.hia_routes import route_inventory
         routes = {row["backend"]: row for row in route_inventory()["backends"]}
         self.assertIn("aarch64-direct", routes)
@@ -173,7 +174,8 @@ print(receipt["artifact_sha256"])
                     self.assertEqual(output.read_bytes()[:4], magic)
                     self.assertFalse(receipt["self_hosted"])
                     self.assertFalse(receipt["backend_refinement_proved"])
-                    self.assertTrue(routes[backend]["mcp_producer_available"])
+                    self.assertIs(routes[backend]["mcp_producer_available"],
+                                  backend != "ios-arm64-scalar-object-hosted")
                     cli_output = root / (backend + "-cli.o")
                     cli = subprocess.run([sys.executable,"-B","-m","hepta","build",str(input_path),
                         "--backend",backend,"--target",target,"--output",str(cli_output)],
@@ -625,7 +627,8 @@ class AArch64MachinePlanTests(unittest.TestCase):
                     ("aarch64-direct", {"kind": "shared"}),
                     ("aarch64-direct", {"target": "aarch64-linux-android"}),
                     ("macos-arm64-scalar-object-hosted", {}),
-                    ("android-arm64-scalar-object-hosted", {})):
+                    ("android-arm64-scalar-object-hosted", {}),
+                    ("ios-arm64-scalar-object-hosted", {})):
                 with self.subTest(backend=backend, options=options), self.assertRaises(ValueError):
                     build_core(self.document, root / "refused.o", backend=backend,
                                machine_plan=plan, **options)

@@ -47,6 +47,7 @@ LITERALS = tuple(dict.fromkeys(
     [value for values in CHOICES.values() for value in values]))
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
+    "IOS_SCALAR_BACKEND": BUILD_BACKENDS.index("ios-arm64-scalar-object-hosted"),
     "SOURCE_PIPELINE_BACKEND": BUILD_BACKENDS.index(COMPLETE_PIPELINE_BACKEND),
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
     "RESULT_MAGIC": int.from_bytes(b"HCLIRES4", "little"),

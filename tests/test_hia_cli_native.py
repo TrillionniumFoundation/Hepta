@@ -397,6 +397,8 @@ class CliNativeTests(unittest.TestCase):
             "hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object",
             "hepta.hia_android_arm64_scalar.build_android_arm64_scalar_object",
             "hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object",
+            "hepta.hia_ios_arm64_scalar.build_ios_arm64_scalar_object",
+            "hepta.hia_ios_arm64_scalar.emit_ios_arm64_scalar_object",
         )
         # Resolve every module before installing mocks: lazy imports must not
         # retain a mocked admission or emission alias after this control ends.
@@ -542,6 +544,7 @@ class CliNativeTests(unittest.TestCase):
             ("aarch64-direct", "aarch64-unknown-linux-gnu", 43, "ELF64", 183),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13", 44, "MACHO64", 0x0100000C),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android", 44, "ELF64", 183),
+            ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0", 44, "MACHO64", 0x0100000C),
         )
         real_effect = CliSession._effect
         rows = []
@@ -598,6 +601,7 @@ class CliNativeTests(unittest.TestCase):
             ("aarch64-direct", "aarch64-unknown-linux-gnu"),
             ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13"),
             ("android-arm64-scalar-object-hosted", "aarch64-linux-android"),
+            ("ios-arm64-scalar-object-hosted", "arm64-apple-ios16.0"),
         )
         for backend, admitted_target in cases:
             for target in cli.HIA_BUILD_TARGETS:
@@ -619,6 +623,7 @@ class CliNativeTests(unittest.TestCase):
             "aarch64-direct": "E_HIA_PROGRAM_AARCH64_DIRECT",
             "macos-arm64-scalar-object-hosted": "E_HIA_MACOS_ARM64_SCALAR",
             "android-arm64-scalar-object-hosted": "E_HIA_ANDROID_ARM64_SCALAR",
+            "ios-arm64-scalar-object-hosted": "E_HIA_IOS_ARM64_SCALAR",
         }
         for backend, target in cases[1:]:
             output = folder / (backend + "-selected.o")

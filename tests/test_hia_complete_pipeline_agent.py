@@ -200,7 +200,7 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
         self.assertEqual(set(self.public_profiles), {
             "native", "selfhost", "aarch64-direct",
             "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-            api.COMPLETE_PIPELINE_BACKEND})
+            "ios-arm64-scalar-object-hosted", api.COMPLETE_PIPELINE_BACKEND})
         self.assertEqual(api.build_profiles(), self.public_profiles)
         source_profile = self.public_profiles[api.COMPLETE_PIPELINE_BACKEND]
         self.assertTrue(source_profile["source_export_only"])

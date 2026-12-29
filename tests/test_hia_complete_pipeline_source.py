@@ -186,7 +186,7 @@ class CompletePipelineSourceTests(unittest.TestCase):
         prepare.assert_not_called()
         expected = ("native", "selfhost", "aarch64-direct",
                     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-                    "complete-pipeline-source-object")
+                    "ios-arm64-scalar-object-hosted", "complete-pipeline-source-object")
         self.assertEqual(api.BUILD_BACKENDS, expected)
         profiles = api.build_profiles()
         self.assertEqual(set(profiles), set(expected))

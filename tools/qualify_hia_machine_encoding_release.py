@@ -27,7 +27,7 @@ from tools.build_hia_json_preflight import admit_cold_build, current_sources
 
 SCHEMA = "hepta.hia.machine-encoding-release-qualification.v1"
 PROFILE = "hepta.hia.machine-encoding-release-profile.v1"
-CASES = ("repeated", "depth4")
+CASES = ("repeated", "depth4", "inline")
 
 
 def require(value, message):
@@ -149,6 +149,43 @@ class ReleaseTools:
         return result
 
 
+def release_images(records, result):
+    """Bind both emitted images and the retained relation to evaluation and adoption."""
+    from hepta.hia_assurance_profile import PROFILE as CHECKED
+    require(result.get("acceptance_profile", {}).get("id") == CHECKED, "checked release not selected")
+    emits = [row["response"]["result"] for row in records if row["tool"] == "hia_emit"]
+    relations = [row for row in records if row["tool"] == "hia_verify"
+                 and row["arguments"]["claims"] == ["behavior_equivalence"]]
+    evaluations = [row for row in records if row["tool"] == "hia_evaluate"]
+    adoptions = [row for row in records if row["tool"] == "hia_adopt"]
+    changed = result["case"] == "inline"
+    require(len(emits) == (3 if changed else 2) and emits[-1] == emits[-2]
+            and len(relations) == 1 and len(evaluations) == len(adoptions) == 2,
+            "release proof, emission or replay missing")
+    baseline, candidate = emits[0], emits[-1]
+    left, right = baseline["native_artifact"], candidate["native_artifact"]
+    relation = relations[0]
+    proof = relation["response"]["result"]
+    check, = proof["checks"]
+    require((left["sha256"] != right["sha256"]) == changed
+            and (baseline["candidate"]["sha256"] != candidate["candidate"]["sha256"]) == changed
+            and relation["arguments"]["base_program"] == baseline["candidate"]
+            and relation["arguments"]["candidate"] == candidate["candidate"]
+            and check["claim"] == "behavior_equivalence" and check["status"] == "proved",
+            "behavior proof does not cover the emitted pair")
+    for evaluation, adoption in zip(evaluations, adoptions):
+        a, b = evaluation["arguments"], adoption["arguments"]
+        require(proof["verification_receipt"] in a["verification_receipts"]
+                and a["verification_receipts"] == b["verification_receipts"]
+                and a["baseline_artifact"] == left and a["candidate_artifact"] == right
+                and a["build_receipt"] == candidate["build_receipt"]
+                and evaluation["response"]["result"] == result["evaluation"]
+                and b["evaluation_receipt"] == result["evaluation"]["evaluation_receipt"]
+                and b["candidate_artifact"] == adoption["response"]["result"]["active_artifact"] == right,
+                "evaluation or adoption differs from proved release")
+    return left["sha256"], right["sha256"]
+
+
 def summarize_case(directory, result, encoding):
     from hepta.hia_agent_store import wire as request_wire
     require(result.get("complete") is True and result.get("transport") == "worker"
@@ -165,7 +202,7 @@ def summarize_case(directory, result, encoding):
     records = json.loads((directory / "tool-records.json").read_bytes())
     invocations = sorted(directory.glob("worker-*/process.json"))
     require(records and len(records) == len(invocations), "Worker invocation accounting incomplete")
-    images = set()
+    images = {}
     for record, invocation in zip(records, invocations):
         process = json.loads(invocation.read_bytes())
         require(process.get("returncode") == 0 and process.get("timed_out") is False,
@@ -186,13 +223,18 @@ def summarize_case(directory, result, encoding):
                 "Worker report accounting differs")
         if record["tool"] == "hia_emit":
             image_pin = record["response"]["result"]["native_artifact"]["sha256"]
-            require(re.fullmatch(r"[0-9a-f]{64}", image_pin)
-                    and digest((directory / "state/artifacts" / image_pin).read_bytes()) == image_pin,
-                    "retained emitted image differs")
-            images.add(image_pin)
-    require(len(images) == 1, "original emit and replay did not retain one exact image")
+            require(re.fullmatch(r"[0-9a-f]{64}", image_pin), "invalid emitted image identity")
+            raw = (directory / "state/artifacts" / image_pin).read_bytes()
+            require(digest(raw) == image_pin, "retained emitted image differs")
+            images[image_pin] = len(raw)
+    left, right = release_images(records, result)
+    require(set(images) == {left, right}, "emitted image set differs from release pair")
+    if result["case"] == "inline":
+        require(images[right] < images[left], "inline candidate did not reduce the shared file size")
     return {"case": result["case"], "complete": True, "worker_calls": len(records),
-            "native_image_sha256": images.pop(), "installation": result["installation"],
+            "baseline_image_sha256": left, "native_image_sha256": right,
+            "baseline_image_bytes": images[left], "native_image_bytes": images[right],
+            "outcome": result["evaluation"]["outcome"], "installation": result["installation"],
             "owned_execution_children": result["actual_owned_children"],
             "report_sha256": digest((directory / "report.json").read_bytes())}
 
@@ -276,15 +318,16 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
             for case in CASES:
                 directory = output / ("stage-%d-%s" % (stage_index, case))
                 directory.mkdir(mode=0o700)
-                result = run_case(directory, case, transport="worker", expected_head=expected_head, **options)
+                result = run_case(directory, case, transport="worker", checked_release=True,
+                                  expected_head=expected_head, **options)
                 stage["cases"].append(summarize_case(directory, result, options))
             require(worker_selection(release.root / release.current, members[index], source_pin) == options,
                     "installed selection changed during Worker calls")
             release.select("verify", data)
         for case in CASES:
             rows = [next(row for row in stage["cases"] if row["case"] == case) for stage in report["stages"]]
-            require(len({row["native_image_sha256"] for row in rows}) == 1,
-                    "encoder selection or rollback changed the original emitted image")
+            require(len({(row["baseline_image_sha256"], row["native_image_sha256"]) for row in rows}) == 1,
+                    "encoder selection or rollback changed the emitted image pair")
             identities = [row["installation"] for row in rows]
             require(identities[0] == identities[2] and identities[0]["backend_sha256"] != identities[1]["backend_sha256"],
                     "Worker backend identity did not select and roll back the encoder")
@@ -293,7 +336,8 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
                 and checkout_identity(expected_head, required_sources=tuple(sources)) == checkout,
                 "cold compiler or source changed during release qualification")
         report.update(status="PASS", worker_calls=sum(row["worker_calls"] for stage in report["stages"]
-                      for row in stage["cases"]), actual_owned_children=18,
+                      for row in stage["cases"]), actual_owned_children=sum(
+                      row["owned_execution_children"] for stage in report["stages"] for row in stage["cases"]),
                       same_native_images_after_selection_and_rollback=True, source_stable=True)
     except BaseException as error:
         report["error"] = {"type": type(error).__name__, "message": str(error)}

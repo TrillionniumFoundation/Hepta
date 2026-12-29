@@ -102,7 +102,7 @@ def _package_source_snapshot():
 
 
 @dataclass(frozen=True)
-class MacOSArm64ScalarObject:
+class _AppleArm64ScalarObject:
     object_bytes: bytes
     text_bytes: bytes
     core_sha256: str
@@ -110,12 +110,16 @@ class MacOSArm64ScalarObject:
     source_snapshot_sha256: str
     exports: tuple[str, ...]
     frame_bytes: int
-    profile: str = PROFILE
-    target: str = TARGET
 
     @property
     def sha256(self):
         return sha256(self.object_bytes).hexdigest()
+
+
+@dataclass(frozen=True)
+class MacOSArm64ScalarObject(_AppleArm64ScalarObject):
+    profile: str = PROFILE
+    target: str = TARGET
 
 
 class _ScalarA64:
@@ -246,6 +250,11 @@ def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
     """Reverify current Core and directly return a finite macOS Mach-O object."""
     if type(target) is not str or target != TARGET:
         _reject("only explicit macOS 13 arm64 scalar object target is supported")
+    return _emit_apple_scalar(program, machine_plan, foreign_buffer_exports,
+                              platform="macos", image_type=MacOSArm64ScalarObject)
+
+
+def _emit_apple_scalar(program, machine_plan, foreign_buffer_exports, *, platform, image_type):
     if machine_plan is not None or foreign_buffer_exports != ():
         _reject("machine plans and foreign-buffer public exports are unsupported")
     before = _source_snapshot()
@@ -254,29 +263,39 @@ def emit_macos_arm64_scalar_object(program, *, target=TARGET, machine_plan=None,
     symbol = function["name"]
     obj = write_macho_object(text, [
         {"name": symbol, "offset": 0, "size": len(text), "global": True}
-    ], [], platform="macos")
+    ], [], platform=platform)
+    # LC_BUILD_VERSION distinguishes a device object from macOS or a simulator.
+    build = {"macos": (1, 13), "ios": (2, 16)}[platform]
+    if obj[184:208] != struct.pack("<6I", 0x32, 24, build[0], build[1] << 16, 0, 0):
+        _reject("unexpected Apple platform or minimum OS version")
     if len(obj) > MAX_OBJECT_BYTES:
-        _reject("macOS scalar object exceeds its byte budget")
+        _reject("Apple scalar object exceeds its byte budget")
     inventory = inspect_object_symbols(obj, "MACHO64", CPU_TYPE_ARM64)
     if inventory["defined"] != frozenset({symbol}) or inventory["undefined"]:
         _reject("object export/import inventory differs from the scalar contract")
     if _source_snapshot() != before:
         _reject("hosted source snapshot changed during emission")
-    return MacOSArm64ScalarObject(obj, text, checked.sha256, checked.input_sha256,
-                                 before, (symbol,), frame)
+    return image_type(obj, text, checked.sha256, checked.input_sha256, before, (symbol,), frame)
 
 
 def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
     """Public hosted API: checked Core to a newly published macOS scalar object."""
     _require_hosted_selection()
     image = emit_macos_arm64_scalar_object(verify_program(document), target=target)
+    return _publish_apple_scalar(image, output, platform="macos",
+                                 profile=macos_arm64_scalar_object_profile())
+
+
+def _publish_apple_scalar(image, output, *, platform, profile):
+    if image.target != profile["target"] or image.profile != profile["profile"]:
+        _reject("Apple scalar object profile differs from the selected target")
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink():
         _reject("object output must be a new path")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.parent.resolve() != destination.parent:
         _reject("object output parent must not traverse a symlink")
-    with tempfile.TemporaryDirectory(prefix=".hia-macos-scalar-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix=f".hia-{platform}-scalar-", dir=destination.parent) as temporary:
         stage = Path(temporary) / "program.o"
         with stage.open("xb") as stream:
             stream.write(image.object_bytes)
@@ -296,9 +315,9 @@ def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
                 withdraw_own_link(stage, destination)
             raise
     return {
-        "schema": "hepta.hia.macos-arm64-scalar-object-build.v1",
-        "ok": True, "status": "hosted_direct_macos_arm64_scalar_object_published",
-        **macos_arm64_scalar_object_profile(),
+        "schema": f"hepta.hia.{platform}-arm64-scalar-object-build.v1",
+        "ok": True, "status": f"hosted_direct_{platform}_arm64_scalar_object_published",
+        **profile,
         "output": str(destination), "artifact_sha256": image.sha256,
         "artifact_bytes": len(image.object_bytes), "text_sha256": sha256(image.text_bytes).hexdigest(),
         "text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
