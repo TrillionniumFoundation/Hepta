@@ -1,4 +1,4 @@
-"""Exercise the all Worker tags, digest ordering and standalone CLI byte limits."""
+"""Exercise all Worker tags, digest ordering and standalone CLI byte limits."""
 import json
 import os
 from pathlib import Path
@@ -25,6 +25,8 @@ def main(work):
              (case, result.returncode, len(result.stdout)))
         cases.append({'role': role, 'case': case, 'returncode': status, 'output_bytes': len(output)})
 
+    need(set(TAGS.values()) == {bytes([i]) for i in range(0x81, 0x8d)}
+         and len(TAGS) == 12 and TAGS['owned_lease_transition'] == b'\x8c', 'unexpected Worker tags')
     for role, tag in TAGS.items():
         owner = 'worker_report' if role == 'bundle' else role
         directory = work / ('selected-' + owner)
@@ -44,7 +46,7 @@ def main(work):
         run('maximum', wire.ljust(1<<20, b'x'))
         run('over', wire.ljust((1<<20) + 1, b'x'), 3)
         for i, invalid in enumerate((wire[:-1], wire+b'x', tag, b'\x00'+wire[1:], b'\xff'+wire[1:],
-                                     b'\x80'+wire[1:], b'\x8c'+wire[1:],
+                                     b'\x80'+wire[1:], b'\x8d'+wire[1:],
                                      TAGS['json_wire' if role == 'bundle' else 'bundle'] + wire[1:])):
             run('invalid-' + str(i), invalid)
         for i, field in enumerate(fields):

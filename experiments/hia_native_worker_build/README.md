@@ -1,8 +1,8 @@
 # Native Worker and Agent image construction
 
-The opt-in path covers the Worker report, JSON wire, execution budget, slot ledger, slot result, retirement state, Agent data JSON, identity, binary64 and binary64 formatting builders. Pass both `--source-builder-manifest` and `--source-builder-manifest-sha256` with the existing matching compiler and cold report. The Worker report includes its own wire companion. The paired selection requires a v3 source builder. Neither development CLI accepts it. Omitting both options preserves the previous route.
+The opt-in path covers the Worker report, JSON wire, execution budget, slot ledger, slot result, retirement state, Agent data JSON, identity, binary64, binary64 formatting and managed lease transition builders. Pass both `--source-builder-manifest` and `--source-builder-manifest-sha256` with the existing matching compiler and cold report. The Worker report includes its own wire companion. The paired selection requires a v3 source builder. Neither development CLI accepts it. Omitting both options preserves the previous route.
 
-The new HIA program emits ten image manifests and the Worker bundle manifest. Each selection compiles that program and all selected inputs through sealed HIA children. The historical command paths retain their validation. Python still admits the exact cold tree, checks the approved products and wire encodings, performs filesystem publication and authors build evidence and operator pins. An installed Worker still needs an independent helper bundle, native request helper, and explicit operator SHA256. No live service is started.
+The HIA program emits eleven image manifests and the Worker bundle manifest. Each selection compiles that program and all selected inputs through sealed HIA children. The historical command paths retain their validation. Python still admits the exact cold tree, checks the approved products and wire encodings, performs filesystem publication and authors build evidence and operator pins. An installed Worker still needs an independent helper bundle, native request helper, and explicit operator SHA256. No live service is started.
 
 ## Reproduction
 
@@ -12,11 +12,18 @@ Run from the repository root on GNU/Linux x86-64, with `experiments/hia_native_f
 bash experiments/hia_native_worker_build/run.sh
 ```
 
-The replay retains the original 180-second cold gate, authorized source selection and every consumer assertion. The Agent fixtures independently run their B1/B2 setup before verifying the original executable identity and loading the newly selected product. The installed-wheel case also runs with a composed 11-selector operator bundle. The operator file contains absolute paths, so its digest is specific to each temporary root.
+The replay retains the original 180-second cold gate, authorized source selection and every consumer assertion. The Agent fixtures independently run their B1/B2 setup before verifying the original executable identity and loading the newly selected product. The installed-wheel case also runs with a composed 12-selector operator bundle. The operator file contains absolute paths, so its digest is specific to each temporary root.
 
-## Measured run
+The transition policy uses tag 0x8c. Its 48,226-byte image and 375-byte
+manifest were compared on 9c71ac0 across the ordinary build, the selected
+CLI and the selected API. Each route runs the same 21 owner tests with
+the reference ledger and with the matching native ledger in separate
+interpreters. This exercises a selection change inside the transaction
+after the real acquisition inserts its row. Both rows must roll back.
 
-The product-only Git index was `6f21467e0d01d10db329e00a95acd2602fa11d73`, based on `6f0b15a51a506fb09f0c54d4fb2a222070c1bb79`. Verify product paths using `sha256sum -c experiments/hia_native_worker_build/products.sha256` at this revision. The original product comparisons in `original.json` were captured with matching cold source before this change. All 23 outputs matched across that reference, the historical and selected CLIs, and the instrumented selected API.
+## Historical ten-builder run
+
+The product-only Git index was `6f21467e0d01d10db329e00a95acd2602fa11d73`, based on `6f0b15a51a506fb09f0c54d4fb2a222070c1bb79`. Verify product paths using `sha256sum -c experiments/hia_native_worker_build/products.sha256` at that revision. The original ten product comparisons were captured with matching cold source before this change. All 23 outputs matched across that reference, the historical and selected CLIs, and the instrumented selected API.
 
 The cold gate passed 11/11 in approximately 79 seconds. The audit observed 109 sealed children. It rejected host compiler calls and host rendering of image and bundle manifests. The 411 build refusals include 201 pre-output refusals, every altered child response, stale evidence, timeouts, wrong products and competing publication. The standalone HIA command also passed 175 byte and CLI checks, including 32 distinct changed digest fields rejected by the independent verifier. The operator checks include nine refusals plus installed source drift. `tests.json` binds the reports to 347 distinct original test IDs and 175 repeated native consumer IDs.
 

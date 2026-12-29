@@ -135,19 +135,26 @@ class TransitionSourceTests(OwnedSlotLeaseTestBase):
                         'image_sha256': '3' * 64}
         service, owner = setup(self.root / 'state')
         self.addCleanup(service.close)
-        original_acquire = service._reference_slot_acquire
+        # Inject the identity change *after* the selected implementation
+        # actually inserts the official row, inside the same transaction.
+        ledger = service._slot_ledger
+        target, method = ((ledger, "acquire") if ledger is not None
+                          else (service, "_reference_slot_acquire"))
+        original_acquire = getattr(target, method)
         selected = [None]
 
-        def acquire_then_select(target):
-            lease = original_acquire(target)
+        def acquire_then_select(*args, **kwargs):
+            lease = original_acquire(*args, **kwargs)
+            self.assertEqual(service.store.db.execute("SELECT COUNT(*) FROM leases").fetchone()[0], 1)
             selected[0] = SelectedIdentity()
             return lease
 
         with patch.object(native, 'selected_owned_lease_transition',
                           side_effect=lambda: selected[0]), patch.object(
-                service, '_reference_slot_acquire', side_effect=acquire_then_select):
+                target, method, side_effect=acquire_then_select) as called:
             with self.assertRaisesRegex(AgentRejected, 'selection changed'):
                 acquire(owner)
+            called.assert_called_once()
         rows = count(service)
         self.assertEqual((rows['official'], rows['owned'], rows['active']), (0, 0, 0))
         lease = acquire(owner)

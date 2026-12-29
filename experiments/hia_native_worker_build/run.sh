@@ -54,7 +54,7 @@ sha=$(sha256sum "$record" | cut -c1-64)
 selected=(--source-builder-manifest "$record" --source-builder-manifest-sha256 "$sha")
 
 
-for kind in worker_report json_wire execution_budget slot_ledger slot_result retirement_state agent_data_json agent_identity agent_binary64 agent_binary64_format; do
+for kind in worker_report json_wire execution_budget slot_ledger slot_result retirement_state agent_data_json agent_identity agent_binary64 agent_binary64_format owned_lease_transition; do
     python3 -I -B "tools/build_hia_${kind}.py" "${common[@]}" --output "$work/ordinary-$kind"
     python3 -I -B "tools/build_hia_${kind}.py" "${common[@]}" "${selected[@]}" --output "$work/selected-$kind"
 done
@@ -67,6 +67,18 @@ done
 HEPTA_HIA_TEST_PACKAGING_PYTHON="$py" "$py" -I -B "$exp/operator_check.py" "$work" > "$work/operator.json"
 python3 -B tools/run_hia_unittest_gate.py tests.test_hia_worker_build tests.test_hia_leaf_build tests.test_hia_core_pair_build tests.test_hia_keyword_build tests.test_hia_continuation_build tests.test_hia_machine_build tests.test_hia_composite_build tests.test_hia_workspace_build tests.test_hia_filter_build tests.test_hia_core_json_build tests.test_hia_candidate_build tests.test_hia_native_builder_source_binding tests.test_hia_keyword_compiler_producer tests.test_hia_source_build_entrypoint tests.test_hia_standalone_builder_source_binding tests.test_hia_sha256_builder_source_binding tests.test_hia_core_json_frontend_native tests.test_hia_source_envelope tests.test_hia_runtime_manifest tests.test_hia_release_native_pack > "$work/reg.out" 2> "$work/reg.err" || { tail -c 900 "$work/reg.err"; exit 1; }; tail -c 170 "$work/reg.err"
 echo REG
+# Isolate the transition policy, then check the joint ledger/owner path.
+# The fixture reads both pins during module import.
+for how in ordinary selected;do (
+unset HEPTA_OWNED_LEASE_TEST_NATIVE_MANIFEST
+export HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST="$work/$how-owned_lease_transition/manifest.json"
+"$py" -B tools/run_hia_unittest_gate.py tests.test_hia_owned_lease_transition_native tests.test_hia_owned_leases > "$work/transition-$how.out" 2> "$work/transition-$how.err" || { tail -c 1320 "$work/transition-$how.err";exit 1; };tail -c 150 "$work/transition-$how.err"
+);done
+for how in ordinary selected;do (
+export HEPTA_OWNED_LEASE_TEST_NATIVE_MANIFEST="$work/$how-slot_ledger/manifest.json"
+export HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST="$work/$how-owned_lease_transition/manifest.json"
+"$py" -B tools/run_hia_unittest_gate.py tests.test_hia_owned_lease_transition_native tests.test_hia_owned_leases > "$work/owners-$how.out" 2> "$work/owners-$how.err" || { tail -c 1320 "$work/owners-$how.err";exit 1; };tail -c 150 "$work/owners-$how.err"
+);done
 
 (
 export HEPTA_HIA_TEST_PACKAGING_PYTHON="$py"

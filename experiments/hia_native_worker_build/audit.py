@@ -106,6 +106,7 @@ def inspect(observer, kind, directory, compiler, options):
 
 def main(work):
     compiler, cold, options = inputs(work)
+    need(ORIGINAL.keys() == IMAGES.keys() == BUILDERS.keys(), 'incomplete Worker product inventory')
     observer, result = Observe(), {}
     for kind, builder in BUILDERS.items():
         other, supplied = work / ('ordinary-' + kind), work / ('selected-' + kind)
