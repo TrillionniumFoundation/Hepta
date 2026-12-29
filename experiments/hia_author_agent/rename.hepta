@@ -1,0 +1,108 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Source bytes follow a u64 size. Each following replacement holds
+# three u64 words (start, end, size) and the replacement identifier.
+# The caller supplies the admitted source and sorted parser ranges.
+# This pass reads original bytes once, even for a simultaneous swap.
+fn rename(packet:readbuf,output:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  n:usize = buffer.len(packet)
+  eight:usize = const 8
+  cap:usize = const 1048576
+  enough:bool = compare.ge(n,eight)
+  bounded:bool = compare.le(n,cap)
+  ready:bool = bool.and(enough,bounded)
+  branch ready header(packet,output,n) refuse()
+block header(hs:readbuf,ho:mutbuf,hn:usize)
+  zero:usize = const 0
+  base:usize = const 8
+  count:u64 = buffer.load.u64.le(hs,zero)
+  len:usize = int.cast(count) {"mode":"wrap"}
+  remaining:usize = int.sub.wrap(hn,base)
+  valid:bool = compare.lt(len,remaining)
+  records:usize = int.add.wrap(len,base)
+  branch valid next(hs,ho,records,base,records,zero) refuse()
+block next(s:readbuf,o:mutbuf,end:usize,at:usize,record:usize,cursor:usize)
+  total:usize = buffer.len(s)
+  done:bool = compare.eq(record,total)
+  available:usize = int.sub.wrap(total,record)
+  words:usize = const 24
+  room:bool = compare.ge(available,words)
+  branch done finish(s,o,end,at,cursor) require(s,o,end,at,record,cursor,room)
+block require(rs:readbuf,ro:mutbuf,re:usize,ra:usize,rr:usize,rc:usize,ok:bool)
+  branch ok read(rs,ro,re,ra,rr,rc) refuse()
+block read(inp:readbuf,out:mutbuf,limit:usize,prev:usize,index:usize,off:usize)
+  stride:usize = const 8
+  second:usize = int.add.wrap(index,stride)
+  third:usize = int.add.wrap(second,stride)
+  text:usize = int.add.wrap(third,stride)
+  left:u64 = buffer.load.u64.le(inp,index)
+  right:u64 = buffer.load.u64.le(inp,second)
+  chars:u64 = buffer.load.u64.le(inp,third)
+  lo:usize = int.cast(left) {"mode":"wrap"}
+  hi:usize = int.cast(right) {"mode":"wrap"}
+  size:usize = int.cast(chars) {"mode":"wrap"}
+  length:usize = int.sub.wrap(limit,stride)
+  nonempty:bool = compare.lt(lo,hi)
+  inside:bool = compare.le(hi,length)
+  span:bool = bool.and(nonempty,inside)
+  first:usize = int.add.wrap(lo,stride)
+  resume:usize = int.add.wrap(hi,stride)
+  ordered:bool = compare.le(prev,first)
+  range:bool = bool.and(span,ordered)
+  z:usize = const 0
+  max:usize = const 128
+  positive:bool = compare.gt(size,z)
+  short:bool = compare.le(size,max)
+  identifier:bool = bool.and(positive,short)
+  last:usize = buffer.len(inp)
+  avail:usize = int.sub.wrap(last,text)
+  fits:bool = compare.le(size,avail)
+  replacement:bool = bool.and(identifier,fits)
+  validEdit:bool = bool.and(range,replacement)
+  jump budget(inp,out,limit,prev,off,first,resume,text,size,validEdit)
+block budget(bs:readbuf,bo:mutbuf,be:usize,ba:usize,bc:usize,bl:usize,bh:usize,bt:usize,bw:usize,bv:bool)
+  unchanged:usize = int.sub.wrap(bl,ba)
+  offset:usize = int.add.wrap(bc,unchanged)
+  after:usize = int.add.wrap(offset,bw)
+  capacity:usize = buffer.len(bo)
+  enoughSpace:bool = compare.le(after,capacity)
+  admitted:bool = bool.and(enoughSpace,bv)
+  again:usize = int.add.wrap(bt,bw)
+  branch admitted splice(bs,bo,be,ba,bc,bl,bh,bt,again) refuse()
+block splice(ps:readbuf,po:mutbuf,pe:usize,pa:usize,pc:usize,pl:usize,ph:usize,pt:usize,pr:usize)
+  mark:usize = call copy(ps,po,pa,pl,pc)
+  indexAfter:usize = call copy(ps,po,pt,pr,mark)
+  jump next(ps,po,pe,ph,pr,indexAfter)
+block finish(fs:readbuf,fo:mutbuf,fe:usize,fa:usize,fc:usize)
+  tail:usize = int.sub.wrap(fe,fa)
+  result:usize = int.add.wrap(fc,tail)
+  space:usize = buffer.len(fo)
+  safe:bool = compare.le(result,space)
+  branch safe accept(fs,fo,fe,fa,fc) refuse()
+block accept(xs:readbuf,xo:mutbuf,xe:usize,xa:usize,xc:usize)
+  written:usize = call copy(xs,xo,xa,xe,xc)
+  byteCount:u32 = int.cast(written) {"mode":"wrap"}
+  ret(byteCount)
+block refuse()
+  invalid:u32 = const 4294967295
+  ret(invalid)
+end
+
+fn copy(source:readbuf,destination:mutbuf,low:usize,high:usize,position:usize) -> (usize) effects(read,write,trap) entry(start)
+block start(*)
+  jump check(source,destination,low,high,position)
+block check(r:readbuf,d:mutbuf,i:usize,j:usize,k:usize)
+  more:bool = compare.lt(i,j)
+  branch more put(r,d,i,j,k) stop(k)
+block put(s:readbuf,o:mutbuf,a:usize,b:usize,c:usize)
+  value:u8 = buffer.load(s,a)
+  _ = buffer.store(o,c,value)
+  one:usize = const 1
+  following:usize = int.add.wrap(a,one)
+  written:usize = int.add.wrap(c,one)
+  jump check(s,o,following,b,written)
+block stop(total:usize)
+  ret(total)
+end
