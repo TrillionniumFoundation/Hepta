@@ -1,0 +1,292 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# A count and up to sixteen records of five u64le source offsets
+# precede the assembly. Each record names the opcode and two token spans.
+# This operator copies only from the original, never inserted literals.
+fn swap(packet:readbuf,output:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  length:usize = buffer.len(packet)
+  word:usize = const 8
+  available:bool = compare.ge(length,word)
+  branch available header(packet,output,length,word) reject()
+block header(hs:readbuf,ho:mutbuf,hn:usize,hw:usize)
+  zero:usize = const 0
+  raw:u64 = buffer.load.u64.le(hs,zero)
+  count:usize = int.cast(raw) {"mode":"wrap"}
+  maximum:usize = const 16
+  positive:bool = compare.gt(count,zero)
+  bounded:bool = compare.le(count,maximum)
+  offered:bool = bool.and(positive,bounded)
+  stride:usize = const 40
+  size:usize = int.mul.wrap(count,stride)
+  base:usize = int.add.wrap(hw,size)
+  present:bool = compare.lt(base,hn)
+  ready:bool = bool.and(present,offered)
+  bytes:usize = int.sub.wrap(hn,base)
+  capacity:usize = buffer.len(ho)
+  fits:bool = compare.le(bytes,capacity)
+  ok:bool = bool.and(ready,fits)
+  branch ok copy(hs,ho,hw,base,bytes,zero) reject()
+block copy(cs:readbuf,co:mutbuf,ci:usize,cb:usize,cn:usize,cz:usize)
+  _ = buffer.copy_range(co,cs,cz,cb,cn)
+  jump next(cs,co,ci,cb,cn,cz)
+block next(s:readbuf,o:mutbuf,i:usize,b:usize,n:usize,prior:usize)
+  done:bool = compare.eq(i,b)
+  branch done finish(n) read(s,o,i,b,n,prior)
+block read(rs:readbuf,ro:mutbuf,ri:usize,rb:usize,rn:usize,prev:usize)
+  w:usize = const 8
+  i1:usize = int.add.wrap(ri,w)
+  i2:usize = int.add.wrap(i1,w)
+  i3:usize = int.add.wrap(i2,w)
+  i4:usize = int.add.wrap(i3,w)
+  i5:usize = int.add.wrap(i4,w)
+  op:usize = call offset(rs,ri)
+  left:usize = call offset(rs,i1)
+  mid:usize = call offset(rs,i2)
+  right:usize = call offset(rs,i3)
+  end:usize = call offset(rs,i4)
+  ordered:bool = compare.le(prev,op)
+  split:bool = compare.lt(op,left)
+  nonempty:bool = compare.lt(left,mid)
+  separate:bool = compare.lt(mid,right)
+  more:bool = compare.lt(right,end)
+  within:bool = compare.lt(end,rn)
+  a1:bool = bool.and(ordered,split)
+  a2:bool = bool.and(nonempty,separate)
+  a3:bool = bool.and(more,within)
+  a4:bool = bool.and(a1,a2)
+  valid:bool = bool.and(a4,a3)
+  branch valid inspect(rs,ro,i5,rb,rn,op,left,mid,right,end) reject()
+block inspect(xs:readbuf,xo:mutbuf,xi:usize,xb:usize,xn:usize,xp:usize,xa:usize,xd:usize,xc:usize,xe:usize)
+  opcode:usize = int.add.wrap(xb,xp)
+  first:usize = int.add.wrap(xb,xa)
+  stop:usize = int.add.wrap(xb,xd)
+  second:usize = int.add.wrap(xb,xc)
+  last:usize = int.add.wrap(xb,xe)
+  correct:bool = call binary(xs,opcode,first,stop,second,last)
+  branch correct replace(xs,xo,xi,xb,xn,xa,xe,first,stop,second,last) reject()
+block replace(ps:readbuf,po:mutbuf,pi:usize,pb:usize,pn:usize,pa:usize,pe:usize,pf:usize,pt:usize,pc:usize,pl:usize)
+  lengthB:usize = int.sub.wrap(pl,pc)
+  lengthA:usize = int.sub.wrap(pt,pf)
+  gap:usize = int.sub.wrap(pc,pt)
+  afterB:usize = int.add.wrap(pa,lengthB)
+  shifted:usize = int.add.wrap(afterB,gap)
+  _ = buffer.copy_range(po,ps,pa,pc,lengthB)
+  _ = buffer.copy_range(po,ps,afterB,pt,gap)
+  _ = buffer.copy_range(po,ps,shifted,pf,lengthA)
+  jump next(ps,po,pi,pb,pn,pe)
+block finish(total:usize)
+  result:u32 = int.cast(total) {"mode":"wrap"}
+  ret(result)
+block reject()
+  error:u32 = const 4294967295
+  ret(error)
+end
+fn offset(s:readbuf,i:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  value:u64 = buffer.load.u64.le(s,i)
+  result:usize = int.cast(value) {"mode":"wrap"}
+  ret(result)
+end
+fn binary(s:readbuf,p:usize,a:usize,b:usize,c:usize,d:usize) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  opened:usize = call opening(s,p)
+  zero:usize = const 0
+  known:bool = compare.ne(opened,zero)
+  branch known parse(s,opened,a,b,c,d) reject()
+block parse(xs:readbuf,base:usize,x:usize,y:usize,z:usize,t:usize)
+  left:usize = call skip(xs,base)
+  endLeft:usize = call identifier(xs,x)
+  comma:usize = call skip(xs,y)
+  right:usize = call following(xs,comma)
+  endRight:usize = call identifier(xs,z)
+  close:usize = call skip(xs,t)
+  matched:bool = call same(xs,x,y,z,t)
+  different:bool = bool.not(matched)
+  first:bool = compare.eq(left,x)
+  last:bool = compare.eq(endLeft,y)
+  second:bool = compare.eq(right,z)
+  stop:bool = compare.eq(endRight,t)
+  closing:u8 = const 41
+  closed:bool = call at(xs,close,closing)
+  a1:bool = bool.and(first,last)
+  a2:bool = bool.and(second,stop)
+  a3:bool = bool.and(closed,different)
+  a4:bool = bool.and(a1,a2)
+  ok:bool = bool.and(a4,a3)
+  ret(ok)
+block reject()
+  no:bool = const false
+  ret(no)
+end
+fn opening(s:readbuf,p:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(s)
+  left:usize = int.sub.wrap(n,p)
+  need:usize = const 16
+  enough:bool = compare.ge(left,need)
+  branch enough inspect(s,p) invalid()
+block inspect(input:readbuf,index:usize)
+  word:usize = const 8
+  next:usize = int.add.wrap(index,word)
+  first:u64 = buffer.load.u64.le(input,index)
+  last:u64 = buffer.load.u64.le(input,next)
+  # Include the opening parenthesis in each little-endian match.
+  add:u64 = const 3342907191969738345
+  mul:u64 = const 3345177735020703337
+  wrap:u64 = const 173684126327
+  mask5:u64 = const 1099511627775
+  suffix5:u64 = bit.and(last,mask5)
+  a:bool = compare.eq(first,add)
+  m:bool = compare.eq(first,mul)
+  ar:bool = bool.or(a,m)
+  w:bool = compare.eq(suffix5,wrap)
+  wrapped:bool = bool.and(ar,w)
+  cmp:u64 = const 3343204061216075619
+  eq:u64 = const 2650469
+  ne:u64 = const 2647406
+  mask3:u64 = const 16777215
+  suffix3:u64 = bit.and(last,mask3)
+  e:bool = compare.eq(suffix3,eq)
+  f:bool = compare.eq(suffix3,ne)
+  either:bool = bool.or(e,f)
+  comp:bool = compare.eq(first,cmp)
+  symmetric:bool = bool.and(either,comp)
+  bitAnd:u64 = const 2910572622858447202
+  bitXor:u64 = const 2914514470828271970
+  boolOr:u64 = const 2914514154040553314
+  band:bool = compare.eq(first,bitAnd)
+  bxor:bool = compare.eq(first,bitXor)
+  lor:bool = compare.eq(first,boolOr)
+  bitTwo:bool = bool.or(band,bxor)
+  eight:bool = bool.or(bitTwo,lor)
+  mask7:u64 = const 72057594037927935
+  prefix7:u64 = bit.and(first,mask7)
+  bitOr:u64 = const 11384820914743650
+  seven:bool = compare.eq(prefix7,bitOr)
+  mask1:u64 = const 255
+  suffix1:u64 = bit.and(last,mask1)
+  boolAnd:u64 = const 7236828503246597986
+  paren:u64 = const 40
+  land:bool = compare.eq(first,boolAnd)
+  lp:bool = compare.eq(suffix1,paren)
+  nine:bool = bool.and(land,lp)
+  n0:usize = const 0
+  n7:usize = const 7
+  n8:usize = const 8
+  n9:usize = const 9
+  n11:usize = const 11
+  n13:usize = const 13
+  l7:usize = select(seven,n7,n0)
+  l8:usize = select(eight,n8,l7)
+  l9:usize = select(nine,n9,l8)
+  l11:usize = select(symmetric,n11,l9)
+  size:usize = select(wrapped,n13,l11)
+  valid:bool = compare.ne(size,n0)
+  end:usize = int.add.wrap(index,size)
+  actual:usize = select(valid,end,n0)
+  ret(actual)
+block invalid()
+  zero:usize = const 0
+  ret(zero)
+end
+fn skip(s:readbuf,position:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  len:usize = buffer.len(s)
+  jump check(s,position,len)
+block check(data:readbuf,at:usize,n:usize)
+  fits:bool = compare.lt(at,n)
+  branch fits read(data,at,n) done(at)
+block read(r:readbuf,i:usize,b:usize)
+  byte:u8 = buffer.load(r,i)
+  sp:u8 = const 32
+  tab:u8 = const 9
+  space:bool = compare.eq(byte,sp)
+  ht:bool = compare.eq(byte,tab)
+  blank:bool = bool.or(space,ht)
+  one:usize = const 1
+  next:usize = int.add.wrap(i,one)
+  branch blank check(r,next,b) done(i)
+block done(out:usize)
+  ret(out)
+end
+fn at(s:readbuf,p:usize,expected:u8) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(s)
+  enough:bool = compare.lt(p,n)
+  branch enough read(s,p,expected) done(enough)
+block read(data:readbuf,i:usize,x:u8)
+  b:u8 = buffer.load(data,i)
+  equal:bool = compare.eq(b,x)
+  jump done(equal)
+block done(result:bool)
+  ret(result)
+end
+fn following(s:readbuf,p:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  comma:u8 = const 44
+  ok:bool = call at(s,p,comma)
+  branch ok read(s,p) reject()
+block read(data:readbuf,i:usize)
+  one:usize = const 1
+  next:usize = int.add.wrap(i,one)
+  value:usize = call skip(data,next)
+  ret(value)
+block reject()
+  zero:usize = const 0
+  ret(zero)
+end
+fn identifier(s:readbuf,p:usize) -> (usize) effects(read,trap) entry(start)
+block start(*)
+  n:usize = buffer.len(s)
+  jump check(s,p,n,p)
+block check(data:readbuf,i:usize,len:usize,origin:usize)
+  inRange:bool = compare.lt(i,len)
+  branch inRange test(data,i,len,origin) done(i)
+block test(r:readbuf,a:usize,b:usize,startAt:usize)
+  value:u8 = buffer.load(r,a)
+  upperMask:u8 = const 223
+  capital:u8 = bit.and(value,upperMask)
+  low:u8 = const 65
+  high:u8 = const 90
+  ge:bool = compare.ge(capital,low)
+  le:bool = compare.le(capital,high)
+  letter:bool = bool.and(ge,le)
+  score:u8 = const 95
+  under:bool = compare.eq(value,score)
+  initial:bool = bool.or(letter,under)
+  zero:u8 = const 48
+  nine:u8 = const 57
+  min:bool = compare.ge(value,zero)
+  max:bool = compare.le(value,nine)
+  digit:bool = bool.and(min,max)
+  later:bool = compare.ne(a,startAt)
+  permitted:bool = bool.and(digit,later)
+  valid:bool = bool.or(initial,permitted)
+  one:usize = const 1
+  next:usize = int.add.wrap(a,one)
+  branch valid check(r,next,b,startAt) done(a)
+block done(end:usize)
+  ret(end)
+end
+fn same(s:readbuf,a:usize,b:usize,c:usize,d:usize) -> (bool) effects(read,trap) entry(start)
+block start(*)
+  x:usize = int.sub.wrap(b,a)
+  y:usize = int.sub.wrap(d,c)
+  equal:bool = compare.eq(x,y)
+  branch equal check(s,a,b,c) done(equal)
+block check(bufferA:readbuf,i:usize,j:usize,k:usize)
+  finished:bool = compare.eq(i,j)
+  branch finished done(finished) read(bufferA,i,j,k)
+block read(r:readbuf,p:usize,q:usize,t:usize)
+  v:u8 = buffer.load(r,p)
+  w:u8 = buffer.load(r,t)
+  match:bool = compare.eq(v,w)
+  one:usize = const 1
+  next:usize = int.add.wrap(p,one)
+  right:usize = int.add.wrap(t,one)
+  branch match check(r,next,q,right) done(match)
+block done(result:bool)
+  ret(result)
+end

@@ -1,0 +1,110 @@
+{
+  "proof": {
+    "all_other_core_fields_unchanged": true,
+    "backend_equivalence_proved": false,
+    "candidate_core_sha256": "14d88b0297001e3bdb0be6caabd4e4e3d69a2f5afbbe2dfce15d73f2d1bcbcad",
+    "candidate_sha256": "8d05681725c606365f8541c2444d850bb9bbc9cdd5fb0a9dbc81f958d72e03f0",
+    "core_sha256": "8005910e38fcc27480ebf867f5934071e7a4ca5baa0613dbe8395912650ce56b",
+    "exact_source_inverse": true,
+    "inputs_executed": false,
+    "native_checker": "22850fc9957ec9652fc0b7003eae221cc4f2f0a42217d3748b912725d83909d5",
+    "result_identity": "Same typed scalar at each changed operation, for identical input values.",
+    "rules_sha256": "150d97bf090483ddff13e47ab576d2b12c6439c4a4868dc6ad5805c42f5a094d",
+    "schema": "hepta.experimental.hia.commutative-swaps.v1",
+    "semantics": "Primitive Core with fixed-width integers and Booleans",
+    "sites": [
+      {
+        "after": [
+          "one",
+          "x"
+        ],
+        "arg_type": "u32",
+        "before": [
+          "x",
+          "one"
+        ],
+        "block": "start",
+        "candidate_ranges": [
+          [
+            217,
+            220
+          ],
+          [
+            223,
+            224
+          ]
+        ],
+        "function": "mix",
+        "index": [
+          0,
+          0,
+          1
+        ],
+        "opcode": "int.add.wrap",
+        "original_ranges": [
+          [
+            217,
+            218
+          ],
+          [
+            221,
+            224
+          ]
+        ],
+        "output": "total",
+        "path": "/functions/0/blocks/0/ops/1",
+        "result_type": "u32",
+        "rule": "int.add.wrap/32",
+        "site": 1
+      },
+      {
+        "after": [
+          "y",
+          "x"
+        ],
+        "arg_type": "u32",
+        "before": [
+          "x",
+          "y"
+        ],
+        "block": "start",
+        "candidate_ranges": [
+          [
+            397,
+            398
+          ],
+          [
+            399,
+            400
+          ]
+        ],
+        "function": "carry",
+        "index": [
+          1,
+          0,
+          0
+        ],
+        "opcode": "int.add.wrap",
+        "original_ranges": [
+          [
+            397,
+            398
+          ],
+          [
+            399,
+            400
+          ]
+        ],
+        "output": "result",
+        "path": "/functions/1/blocks/0/ops/0",
+        "result_type": "u32",
+        "rule": "int.add.wrap/32",
+        "site": 0
+      }
+    ],
+    "source_sha256": "6542123ab2151dbdb4d8211efb00505236eb9270cde43741c919ff27a038c99e",
+    "timing_claimed": false,
+    "uses_saved_solver_receipt": true
+  },
+  "source": "hia-asm.v2 hepta.hia.program.v9 adjust\n# Keep this comment and the source spelling.\nfn mix(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  one:u32 = const 1     # 初始值\n  total:u32  =  int.add.wrap( one , x )  # x, one\n  result:u32 = call carry(total,y)  # carry\n  ret(result)\nend\n\nfn carry(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  result:u32 = int.add.wrap(y,x)\n  ret(result)\nend\n"
+}
