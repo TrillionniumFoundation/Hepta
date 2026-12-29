@@ -41,25 +41,42 @@ class MachineEncodingReleaseSourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_members(invalid)
 
+    def test_profile_inputs_and_strict_pins(self):
+        from tools.hia_encoder_package import profiles
+        x, y = bytes(range(32)), bytes(range(255, 223, -1))
+        a, b = profiles(x.hex(), y.hex())
+        self.assertEqual((a[0], b[0]), (b"P" + x, b"Q" + x + y))
+        for row, encoder in ((a, None), (b, y.hex())):
+            self.assertEqual(row[1], gate.wire(dict(schema=gate.PROFILE,
+                                                    source_manifest_sha256=x.hex(), encoder=encoder)))
+        for bad in (None, b"f"*64, y.hex().upper(), "f"*63, "0"*65, " "*64, "g"*64):
+            for pair in ((bad, y.hex()), (x.hex(), bad)):
+                with self.subTest(pin=bad), self.assertRaises(ValueError):
+                    list(profiles(*pair))
+
     def test_encoder_writer_scope_and_receipts(self):
         from tools.hia_encoder_package import WRITER, SCHEMA, SOURCE
         from tools.hia_encoder_release_pair import check_writer
-        files = {"package-0.hiapack": "A", "package-1.hiapack": "B"}
+        files = {"package-0.hiapack": "A", "package-1.hiapack": "B", "encoder/manifest.json": "ed"*32}
+        pins = [gate.digest(gate.wire(dict(schema=gate.PROFILE, source_manifest_sha256="02"*32, encoder=e)))
+                for e in (None, "ed"*32)]
         proof = dict(schema=SCHEMA, host_pack_fallback=False, executable_sha256=WRITER,
                      source_sha256=gate.digest((gate.ROOT / SOURCE).read_bytes()),
-                     source_builder_manifest_sha256="builder", commands=7,
+                     source_builder_manifest_sha256="builder", commands=9,
+                     profiles=pins, host_profile_fallback=False,
                      source_envelope_commands=2, packages=["A", "B"])
-        chosen = dict(native_package_writer=proof)
+        chosen = dict(native_package_writer=proof, source_manifest_sha256="02"*32)
         check_writer({}, chosen, "builder", files)
         for first, second in ((chosen, chosen), (chosen, {}), ({}, {})):
             with self.assertRaises(ValueError):
                 check_writer(first, second, "builder", files)
-        for key, value in (("schema", ""), ("commands", 7.0), ("commands", 6),
+        for key, value in (("schema", ""), ("commands", 9.0), ("commands", 7),
+                           ("host_profile_fallback", 0), ("profiles", pins[::-1]),
                            ("source_envelope_commands", 3), ("executable_sha256", "other"),
                            ("source_sha256", "other"), ("source_builder_manifest_sha256", "other"),
                            ("host_pack_fallback", 0), ("packages", ["B", "A"])):
             with self.subTest(key=key), self.assertRaises(ValueError):
-                check_writer({}, dict(native_package_writer={**proof, key: value}), "builder", files)
+                check_writer({}, dict(chosen, native_package_writer={**proof, key: value}), "builder", files)
 
     def test_incomplete_cold_fails_before_creating_release_root(self):
         with tempfile.TemporaryDirectory() as temporary:

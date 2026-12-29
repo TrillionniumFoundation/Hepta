@@ -285,19 +285,20 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
             report["build_records"][name] = digest(build_raw)
         if capture is not None:
             before = verify_build(output, report["build_records"], capture, digest(compiler_raw), manifest_raw)
-        reference = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
-                                           "encoder": None})}
-        encoded = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
-                                         "encoder": digest(manifest_raw)}),
-                   "manifest.json": manifest_raw, "machine-encoding.image.bin": image}
-        members = (reference, encoded)
         # The envelope is available in v2 and v3. The unselected reference
         # and legacy v1 path retain their historical transport.
         native_packages = capture is not None and "source_envelope" in capture
         if native_packages:
             from tools import hia_encoder_package
-            packages, package_proof = hia_encoder_package.produce(output, members, capture, sources)
+            members, packages, package_proof = hia_encoder_package.produce(
+                output, manifest_raw, image, capture, sources)
         else:
+            reference = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
+                                               "encoder": None})}
+            encoded = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
+                                             "encoder": digest(manifest_raw)}),
+                       "manifest.json": manifest_raw, "machine-encoding.image.bin": image}
+            members = (reference, encoded)
             packages = tuple(package(files) for files in members)
         release = ReleaseTools(output, installer, selector)
         release.select("status")

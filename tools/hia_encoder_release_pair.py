@@ -60,14 +60,17 @@ def check_reports(ordinary, selected, head, builder):
 
 
 def check_writer(one, two, builder, files):
-    from tools.hia_encoder_package import WRITER, SCHEMA, SOURCE
+    from tools.hia_encoder_package import WRITER, SCHEMA, SOURCE, profiles
     require("native_package_writer" not in one and "native_package_writer" in two, "writer selection")
     proof = two["native_package_writer"]
+    pins = [sha256(raw).hexdigest() for _, raw in profiles(two["source_manifest_sha256"],
+                                                          files["encoder/manifest.json"])]
     require(proof["schema"] == SCHEMA and proof["host_pack_fallback"] is False
             and proof["executable_sha256"] == WRITER
             and proof["source_sha256"] == pin(Path(__file__).resolve().parents[1] / SOURCE)
             and proof["source_builder_manifest_sha256"] == builder
-            and type(proof["commands"]) is int and proof["commands"] == 7
+            and type(proof["commands"]) is int and proof["commands"] == 9
+            and proof["host_profile_fallback"] is False and proof["profiles"] == pins
             and type(proof["source_envelope_commands"]) is int and proof["source_envelope_commands"] == 2
             and proof["packages"] == [files[f"package-{i}.hiapack"] for i in (0, 1)],
             "native encoder package identity")
@@ -100,7 +103,7 @@ def compare(ordinary, selected, head, builder, ordinary_pin):
     receipt = selected / "packages/receipt.json"
     require(pin(receipt) == two["native_package_writer"]["receipt_sha256"], "package receipt")
     require(pin(ordinary / "report.json") == ordinary_pin, "reference changed during verification")
-    return dict(schema="hepta.hia.paired-encoder-release.v2", head=head, status="PASS",
+    return dict(schema="hepta.hia.paired-encoder-release.v3", head=head, status="PASS",
                 reports=[ordinary_pin, pin(selected / "report.json")], products=files,
                 native_build_readback=proof, native_package_writer=two["native_package_writer"],
                 worker_calls=360, actual_owned_children=48,

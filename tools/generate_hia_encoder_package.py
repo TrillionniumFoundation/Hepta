@@ -12,6 +12,7 @@ from tools.generate_hia_selfhost import (Builder, total_scalar_functions, compac
 
 ROLES = ("profile.json", "manifest.json", "machine-encoding.image.bin")
 
+# P and Q take raw 32-byte digests and return the canonical release profiles.
 # R carries a profile. E carries a profile, manifest and encoder image.
 # Every field is a nonempty byte string preceded by its little-endian u64 length.
 # There is no caller-controlled pathname, file mode, count or optional tail.
@@ -21,6 +22,18 @@ def pack(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     if n < 10 or n > 1048576 or length(o) < 1048576:
         return 4294967295
     tag = byte(s,0)
+    if tag == 80:
+        if n != 33:
+            return 4294967295
+        start = plain(o,0)
+        end = encode(s,1,o,middle(o,start))
+        return finish(o,end)
+    if tag == 81:
+        if n != 65:
+            return 4294967295
+        last = encode(s,33,o,pinned(o,0))
+        off = middle(o,quote(o,last))
+        return finish(o,encode(s,1,o,off))
     count = 1
     if tag == 69:
         count = 3
@@ -70,19 +83,48 @@ def name(o:mutbuf,at:u64,role:u64) -> u64:
     if role == 1:
         return name1(o,at)
     return name2(o,at)
+
+def encode(s:readbuf,pos:u64,o:mutbuf,at:u64) -> u64:
+    i = 0
+    while i < 32:
+        v = byte(s,pos+i)
+        store(o,at+2*i,hexchar(v >> 4))
+        store(o,at+2*i+1,hexchar(v & 15))
+        i = i+1
+    return at+64
+
+def hexchar(x:u64) -> u64:
+    if x < 10:
+        return x+48
+    return x+87
 """
+
+TEXT = {
+    "plain": '{\n  "encoder": null',
+    "pinned": '{\n  "encoder": "',
+    "quote": '"',
+    "middle": ',\n  "schema": "hepta.hia.machine-encoding-release-profile.v1",\n  "source_manifest_sha256": "',
+    "finish": '"\n}\n',
+}
 
 
 def literal(name, text):
     code = [f"def {name}(o:mutbuf, at:u64) -> u64:"]
-    for i, value in enumerate(text.encode("ascii")):
-        code.append(f"    store(o,at+{i},{value})")
+    data = text.encode("ascii")
+    for i in range(0, len(data), 8):
+        chunk = data[i:i+8]
+        if len(chunk) == 8:
+            code.append(f"    store_word(o,at+{i},{int.from_bytes(chunk, 'little')})")
+        else:
+            for j, value in enumerate(chunk, i):
+                code.append(f"    store(o,at+{j},{value})")
     code.append(f"    return at+{len(text)}")
     return "\n".join(code) + "\n"
 
 
 def generate():
-    nodes = ast.parse(PROGRAM + "".join(literal(f"name{i}", name) for i, name in enumerate(ROLES))).body
+    labels = "".join(literal(f"name{i}", name) for i, name in enumerate(ROLES))
+    nodes = ast.parse(PROGRAM + labels + "".join(literal(k, v) for k, v in TEXT.items())).body
     names = {node.name: "f" + str(i) for i, node in enumerate(nodes)}
     sigs = {n.name: ([a.annotation.id for a in n.args.args], n.returns.id) for n in nodes}
     total = total_scalar_functions(nodes)
