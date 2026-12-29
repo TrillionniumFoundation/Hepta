@@ -1,0 +1,543 @@
+{
+  "drivers": {
+    "libhia_local_f0.so": "a4e8797dda9b8b76a259c0d95429711a5afde53c9603e542f8523f4f3a345f33",
+    "local_f0.py": "e426f264272e39a47d2ef33af33e9fe3134becc83551fe7c468e9a5662605ed8",
+    "ordinary_audit.py": "a5b92d226a3a984d58f6bc06ece8c173c0df047ef6115288028506d7a00d1554",
+    "owned.py": "a15f364e2f7adf9b645d535820e57f8ad1c2d8c7753251cd63c97fcf3f98099f",
+    "owned_controller.py": "132d1732faaeb6de149dc4d441b1e954a9b28ba74b94697356187fa2e55c9444",
+    "owned_coordinator.py": "ddd854b8e8c45a9b4fd937e563886e555a126ad85a5eb477dd1255e70f71e5c4",
+    "owned_loopback.py": "5c899e25e7c0fd44ffd2d58ad64c532a5cf8fb8a7d3bf1927d4eea5f214263a8"
+  },
+  "lanes": {
+    "cross": {
+      "acquisitions": 1,
+      "active": 0,
+      "binding_sha256": "347bf4a756ee0407f0676100cf6fffc32a41c322fcc93283e4a4561d1915e426",
+      "bridge_checks": {
+        "acquire-a": [
+          2,
+          1,
+          257
+        ],
+        "acquire-b": [
+          2,
+          1,
+          257
+        ],
+        "close": [
+          2,
+          5,
+          2,
+          258,
+          261
+        ],
+        "closed-invoke": [],
+        "final-lookup": [
+          2,
+          2,
+          258
+        ],
+        "invoke": [
+          2,
+          3,
+          259,
+          2,
+          258
+        ],
+        "lookup": [
+          2,
+          5,
+          2,
+          258,
+          2,
+          258
+        ],
+        "ordinary-release": [],
+        "pending-lookup": [
+          2,
+          2,
+          258
+        ],
+        "pending-release": [
+          2,
+          4
+        ],
+        "pending-replay": [
+          2,
+          3
+        ],
+        "release-a": [
+          2,
+          4,
+          260
+        ],
+        "release-b": [
+          2,
+          4,
+          260
+        ],
+        "replay": [
+          2,
+          3,
+          259,
+          2,
+          258
+        ]
+      },
+      "bridge_denials": {
+        "lookup": [
+          "default-off",
+          "wrong-library",
+          "wrong-session",
+          "close-with-active-lease"
+        ]
+      },
+      "buffers": [
+        {
+          "argument": 0,
+          "byte_length": 436,
+          "kind": "readbuf",
+          "sha256": "03509aadbe4c3599f3ec2b5206b9b255648735fe3bd82df74da1b1c352a4b7e3"
+        },
+        {
+          "argument": 1,
+          "byte_length": 8192,
+          "kind": "mutbuf",
+          "sha256": "5376113f3992204a44e69c533c2d6ca4d002c193670b82d74ebecf6f3b3a71fc"
+        },
+        {
+          "argument": 2,
+          "byte_length": 1048576,
+          "kind": "mutbuf",
+          "sha256": "a05eabc820c349c441304be80bbf67ec6cb5e7138a749a240ee58dbe7011d0d0"
+        }
+      ],
+      "call": "complete",
+      "cold_managed_processes": 14,
+      "completed_calls": 1,
+      "config_sha256": "8a96c28c20fdd3cc138bf166b50428fbdb37205d4ecd8009f091c36bfc532d5b",
+      "consumer_sha256": "a15f364e2f7adf9b645d535820e57f8ad1c2d8c7753251cd63c97fcf3f98099f",
+      "database_sha256": "e54ca9afde81adf6c72d4f703ce9b92b827f710988ee747019d54f232db4e530",
+      "denials": {
+        "closed-invoke": "E_HIA_OWNED_LEASE_CLOSED",
+        "ordinary-release": "E_HIA_OWNED_LEASE_REQUIRED",
+        "pending-release": "E_HIA_OWNED_INVOCATION_UNKNOWN",
+        "pending-replay": "E_HIA_OWNED_INVOCATION_UNKNOWN"
+      },
+      "events": {
+        "acquire-a": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ]
+        ],
+        "acquire-b": [
+          [
+            "owner",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            0
+          ],
+          [
+            "ledger",
+            3
+          ],
+          [
+            "owner",
+            4
+          ]
+        ],
+        "close": [
+          [
+            "owner",
+            8
+          ],
+          [
+            "owner",
+            9
+          ]
+        ],
+        "invoke": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "owner",
+            5
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "owner",
+            6
+          ]
+        ],
+        "release-a": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            2
+          ],
+          [
+            "owner",
+            7
+          ]
+        ]
+      },
+      "launch_barriers": 2,
+      "lease": "released",
+      "matching_replay": true,
+      "owner": "closed",
+      "pending": 0,
+      "records_sha256": "1a6e07078a96690d6ab86f91c971362d494b391745be17a747006cd270c06e22",
+      "release_results": 1,
+      "result_sha256": "5a35427b50b6acd22632d78bc61befff1b5f2d0a73dbf5dd43dadc24c3762807",
+      "snapshots": [
+        {
+          "epoch": "0",
+          "generation": "0",
+          "journal_state_sha256": "3b1d2e62ef76b7362e43f2e8598b0927018c2e348fd6268b68ed58b42edac57e",
+          "label": "absent",
+          "leases": 0,
+          "ledger_receipt_sha256": "503b89876a9e81ff64ca593ad219f630f38227e04a86c5bc9f751baa64993e1f",
+          "request_sha256": "b24a579d59b63817822224ede432800e55da0d582edef566762e7b76c1a1ddd0",
+          "sequence": 22
+        },
+        {
+          "epoch": "1",
+          "generation": "1",
+          "journal_state_sha256": "8c35c9285ef2a2d6ae508636bb38766d9a88a02c389f5c3f9674ce88dbcc56d5",
+          "label": "held",
+          "leases": 2,
+          "ledger_receipt_sha256": "2ecd79a425c06dae52619117dcd5bd42583b6ec97267f346b6191f40556e4788",
+          "request_sha256": "19c0d2881ae0152c0dcb27d8bfffdb5a63eaa7cf551e9ded9578e905808e5c1b",
+          "sequence": 25
+        },
+        {
+          "epoch": "2",
+          "generation": "0",
+          "journal_state_sha256": "414a63decd49f8e27d4b408561fad0cad21db6c3aaf47bfa977e9949dfa4081a",
+          "label": "restored",
+          "leases": 2,
+          "ledger_receipt_sha256": "295c5920aed632e13fc50811cc04a814172b084a80c6435b78b7f264b1e58ef0",
+          "request_sha256": "973843cb613bdb82414d65883ac15c2374a5c15a8a1d7210e5e3c7062b2a780a",
+          "sequence": 27
+        },
+        {
+          "epoch": "2",
+          "generation": "0",
+          "journal_state_sha256": "c514e0d9fe8dcd8a15ea9222b658ea425daca927f0ca6e1ac1a19003d72047a3",
+          "label": "released",
+          "leases": 0,
+          "ledger_receipt_sha256": "54fc76fb1264dd2cb1d0e6569c2564eaf576eafbc3a40d7338ae19f85d4c2ecd",
+          "request_sha256": "26708ee3e6d22c1f6083261744e9fde4fb4af0d9c24454b9576a95f23445c605",
+          "sequence": 29
+        }
+      ],
+      "worker_report_sha256": "a76fce38fb6120017966279e990ea3971a19550cd490caf5c4be0c0221bc42de"
+    },
+    "local": {
+      "acquisitions": 1,
+      "active": 0,
+      "binding_sha256": "1b92dfa343952d82c6e4cebfaff1600d01acf1c0c581110c9e12a060e0ff9a6a",
+      "bridge_checks": {
+        "acquire-a": [
+          2,
+          1,
+          257
+        ],
+        "acquire-b": [
+          2,
+          1,
+          257
+        ],
+        "close": [
+          2,
+          5,
+          2,
+          258,
+          261
+        ],
+        "closed-invoke": [],
+        "final-lookup": [
+          2,
+          2,
+          258
+        ],
+        "invoke": [
+          2,
+          3,
+          259,
+          2,
+          258
+        ],
+        "lookup": [
+          2,
+          5,
+          2,
+          258,
+          2,
+          258
+        ],
+        "ordinary-release": [],
+        "pending-lookup": [
+          2,
+          2,
+          258
+        ],
+        "pending-release": [
+          2,
+          4
+        ],
+        "pending-replay": [
+          2,
+          3
+        ],
+        "release-a": [
+          2,
+          4,
+          260
+        ],
+        "release-b": [
+          2,
+          4,
+          260
+        ],
+        "replay": [
+          2,
+          3,
+          259,
+          2,
+          258
+        ]
+      },
+      "bridge_denials": {
+        "lookup": [
+          "default-off",
+          "wrong-library",
+          "wrong-session",
+          "close-with-active-lease"
+        ]
+      },
+      "buffers": [
+        {
+          "argument": 0,
+          "byte_length": 436,
+          "kind": "readbuf",
+          "sha256": "03509aadbe4c3599f3ec2b5206b9b255648735fe3bd82df74da1b1c352a4b7e3"
+        },
+        {
+          "argument": 1,
+          "byte_length": 8192,
+          "kind": "mutbuf",
+          "sha256": "5376113f3992204a44e69c533c2d6ca4d002c193670b82d74ebecf6f3b3a71fc"
+        },
+        {
+          "argument": 2,
+          "byte_length": 1048576,
+          "kind": "mutbuf",
+          "sha256": "a05eabc820c349c441304be80bbf67ec6cb5e7138a749a240ee58dbe7011d0d0"
+        }
+      ],
+      "call": "complete",
+      "cold_managed_processes": 14,
+      "completed_calls": 1,
+      "config_sha256": "d873cb12a753b991a7dc70aca9baa71681f9c2916c6233a2a6a6639f4154b4e0",
+      "consumer_sha256": "a15f364e2f7adf9b645d535820e57f8ad1c2d8c7753251cd63c97fcf3f98099f",
+      "database_sha256": "22c9f2947676dfc235f39022c4ea86e4c6add0dd3ac40f47b9299165d156e975",
+      "denials": {
+        "closed-invoke": "E_HIA_OWNED_LEASE_CLOSED",
+        "ordinary-release": "E_HIA_OWNED_LEASE_REQUIRED",
+        "pending-release": "E_HIA_OWNED_INVOCATION_UNKNOWN",
+        "pending-replay": "E_HIA_OWNED_INVOCATION_UNKNOWN"
+      },
+      "events": {
+        "acquire-a": [
+          [
+            "owner",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ]
+        ],
+        "acquire-b": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            0
+          ],
+          [
+            "ledger",
+            3
+          ],
+          [
+            "owner",
+            4
+          ]
+        ],
+        "close": [
+          [
+            "owner",
+            8
+          ],
+          [
+            "owner",
+            9
+          ]
+        ],
+        "invoke": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "owner",
+            5
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            1
+          ],
+          [
+            "owner",
+            6
+          ]
+        ],
+        "release-a": [
+          [
+            "ledger",
+            1
+          ],
+          [
+            "ledger",
+            2
+          ],
+          [
+            "owner",
+            7
+          ]
+        ]
+      },
+      "launch_barriers": 2,
+      "lease": "released",
+      "matching_replay": true,
+      "owner": "closed",
+      "pending": 0,
+      "records_sha256": "5b8554ac463a5e503b24c5f516a772e64ae00cb8556adfcc23ccda7d5cd783cc",
+      "release_results": 1,
+      "result_sha256": "21357bba0c243a16b90ec00c59208d436d8cc82916491c98063fd6f42c493edc",
+      "snapshots": [
+        {
+          "epoch": "0",
+          "generation": "0",
+          "journal_state_sha256": "f7a6892b5a350d767aee3aabb691d53e8263f6fa6845aba85d6087c1f2dc917c",
+          "label": "absent",
+          "leases": 0,
+          "ledger_receipt_sha256": "503b89876a9e81ff64ca593ad219f630f38227e04a86c5bc9f751baa64993e1f",
+          "request_sha256": "88aac8a60e284eca4abaf621ce7069a05df6a9a1a3432cbfad017e6d59616381",
+          "sequence": 22
+        },
+        {
+          "epoch": "1",
+          "generation": "1",
+          "journal_state_sha256": "9aaf529c527c3fb4e9f769470c3541e7feef4ff248bcc842d1d48f85ab2c6ee1",
+          "label": "held",
+          "leases": 2,
+          "ledger_receipt_sha256": "62d8dbd35a409219e290a4eb35657856af93fba02dfb112bfe480b7cfb336132",
+          "request_sha256": "513298a1984245f79a14df2da5d13aae975406be93acde61080db2b1aafeb490",
+          "sequence": 25
+        },
+        {
+          "epoch": "2",
+          "generation": "0",
+          "journal_state_sha256": "07751696f05fa380776d893ab674d2b2d25a7cb9d8627c12f7bd4418ed6ea4a4",
+          "label": "restored",
+          "leases": 2,
+          "ledger_receipt_sha256": "e7989c07734e289ab9e79ada131da650e889d4963de570143912351f5966a63e",
+          "request_sha256": "2d52a3226dbade2237ddb002a969846d16c001df2e8764ffc5496b86f2c92529",
+          "sequence": 27
+        },
+        {
+          "epoch": "2",
+          "generation": "0",
+          "journal_state_sha256": "58ef23090e179611e65343f5f811517723b7f280b564548998459883777f9b85",
+          "label": "released",
+          "leases": 0,
+          "ledger_receipt_sha256": "2f61b59f2c066ea433aadc81962a689a3d878c898362295f76db978e0495d1d6",
+          "request_sha256": "128deeeba0af7cd069d8344d5dbd5715a3cebb161b93542eb2be7d8e7cf37e2e",
+          "sequence": 29
+        }
+      ],
+      "worker_report_sha256": "3ae8cbc8f204778b279b04f911ec876182cc84ccca3d6f0f0bdd6b6a86edd130"
+    }
+  },
+  "production": false,
+  "remote_managed_api": false,
+  "runtime_validator_sha256": "b147a9876430608bd6e847c9b456396819dbb2dbf2f844c13468b90432e15216",
+  "schema": "hepta.audit.trusted-local-f0.v1"
+}
