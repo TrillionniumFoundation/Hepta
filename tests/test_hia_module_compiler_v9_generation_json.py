@@ -291,6 +291,75 @@ class SelectionAndPathTests(unittest.TestCase):
         self.assertTrue(captures)
 
 
+class JsonDescriptionTests(unittest.TestCase):
+    """Retain both full selection checks and separate mutable public views."""
+
+    def setUp(self):
+        from unittest.mock import Mock
+        self.producer = p = object.__new__(policy.ModuleV9GenerationJsonProducer)
+        p.module_selection = child = SimpleNamespace(check=Mock(),
+            _identity_fields=lambda: {"generation": {"number": 3}})
+        child.identity = lambda: (child.check(), child._identity_fields())[1]
+        p.composition = core = object.__new__(policy.core_install.ModuleV9GenerationCoreSelection)
+        core.module_selection = child
+        core.sha256, core.helper_sha256 = "1" * 64, "2" * 64
+        core.snapshots, core.originals = [], []
+        core.value = {"source_map_sha256": "3" * 64,
+                      "files": {"core-admission.manifest.json": {"sha256": "4" * 64}}}
+        core.core_manifest = {"image_sha256": "5" * 64, "compiler_sha256": "6" * 64}
+        core._preimage = policy.wire({"manifest": core.value, "core": core.core_manifest})
+        p.json_composition = selected = object.__new__(policy.ModuleV9GenerationJsonSelection)
+        selected.core_selection, selected.module_selection = core, child
+        selected.value = {"source_map_sha256": "7" * 64,
+                          "files": {"private-json-owners.json": {"sha256": "8" * 64}}}
+        selected.snapshots, selected.originals = [], [Mock()]
+        selected.sha256, selected.compiler_sha256 = "9" * 64, "6" * 64
+        selected.json_manifests = {}
+        selected._preimage = policy.wire({"manifest": selected.value,
+            "json": selected.json_manifests, "compiler_sha256": selected.compiler_sha256})
+        selected.owner_identities = lambda: {"compiler_sha256": selected.compiler_sha256}
+        p.json_owner = Mock()
+        # Native owner construction has a separate installed Worker gate.
+        self.enterContext(patch.object(policy.core_install.ModuleV9GenerationCoreProducer,
+            "check_selection", side_effect=core.check))
+        self.enterContext(patch.object(policy.module.SelfhostProducer, "description",
+                                      side_effect=lambda _producer: {"base": True}))
+
+    def test_exact_detached_description_and_full_boundary_counts(self):
+        p = self.producer
+        expected = {"base": True, "module_installation": p.module_selection.identity(),
+            "native_core_installation": p.composition.identity(),
+            "native_json_installation": p.json_composition.identity()}
+        p.module_selection.check.reset_mock()
+        custody = p.json_composition.originals[0].recheck
+        custody.reset_mock()
+        value = p.description()
+        self.assertEqual(policy.wire(value), policy.wire(expected))
+        for check in (p.module_selection.check, custody, p.json_owner.check_state):
+            self.assertEqual(check.call_count, 2)
+        value["module_installation"]["generation"].clear()
+        value["native_core_installation"]["scope"].clear()
+        self.assertEqual(value["native_json_installation"], expected["native_json_installation"])
+        value["native_json_installation"]["native_core_installation"]["module_installation"].clear()
+        self.assertEqual(p.description(), expected)
+
+    def test_last_check_catches_metadata_changed_during_json_assembly(self):
+        selected = self.producer.json_composition
+        def change():
+            selected.value["source_map_sha256"] = "a" * 64
+            return {}
+        selected.owner_identities = change
+        with self.assertRaisesRegex(ValueError, "metadata changed"):
+            self.producer.description()
+
+    def test_replaced_core_selection_must_not_supply_a_json_identity(self):
+        from copy import copy
+        selected = self.producer.json_composition
+        selected.core_selection = copy(selected.core_selection)
+        with self.assertRaisesRegex(ValueError, "child selection changed"):
+            self.producer.description()
+
+
 class RequestProgramReaderTests(unittest.TestCase):
     """Wire and physical-custody controls; these fixtures execute no native owner.
 
