@@ -1,0 +1,53 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn join(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  just:usize = const() {"value":1888974}
+  large:usize = const() {"value":1889060}
+  ordinary:bool = compare.eq(n,just)
+  wider:bool = compare.eq(n,large)
+  ok:bool = bool.or(ordinary,wider)
+  first:usize = const() {"value":1284986}
+  second:usize = const() {"value":1285072}
+  total:usize = select(ordinary,first,second)
+  branch ok build(s,o,total) refuse()
+block refuse()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+block build(src:readbuf,dest:mutbuf,size:usize)
+  zero:usize = const() {"value":0}
+  head:usize = const() {"value":46}
+  prefix:usize = const() {"value":1128}
+  change:usize = const() {"value":56}
+  cut:usize = const() {"value":1174}
+  after:usize = const() {"value":1184}
+  remaining:usize = int.sub.wrap(size,cut)
+  _ = buffer.copy_range(dest,src,zero,head,prefix)
+  _ = buffer.copy_range(dest,src,prefix,size,change)
+  _ = buffer.copy_range(dest,src,after,cut,remaining)
+  target:usize = const() {"value":6373}
+  g:u8 = const() {"value":103}
+  _ = buffer.store(dest,target,g)
+  at0:usize = const() {"value":2852}
+  place0:usize = const() {"value":10}
+  bytes0:usize = const() {"value":478892}
+  read0:usize = int.add.wrap(size,at0)
+  write0:usize = int.add.wrap(size,place0)
+  _ = buffer.copy_range(dest,src,write0,read0,bytes0)
+  at1:usize = const() {"value":558114}
+  place1:usize = const() {"value":478902}
+  bytes1:usize = const() {"value":2455}
+  read1:usize = int.add.wrap(size,at1)
+  write1:usize = int.add.wrap(size,place1)
+  _ = buffer.copy_range(dest,src,write1,read1,bytes1)
+  at2:usize = const() {"value":572694}
+  place2:usize = const() {"value":481357}
+  bytes2:usize = const() {"value":31294}
+  read2:usize = int.add.wrap(size,at2)
+  write2:usize = int.add.wrap(size,place2)
+  _ = buffer.copy_range(dest,src,write2,read2,bytes2)
+  added:usize = const() {"value":512651}
+  complete:usize = int.add.wrap(size,added)
+  result:u32 = int.cast(complete) {"mode":"wrap"}
+  ret(result)
+end

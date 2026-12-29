@@ -1,0 +1,44 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn join(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  normal:usize = const() {"value":1803187}
+  wide:usize = const() {"value":1803273}
+  a:bool = compare.eq(n,normal)
+  b:bool = compare.eq(n,wide)
+  fits:bool = bool.or(a,b)
+  branch fits inspect(s,o,n) reject()
+block inspect(s1:readbuf,o1:mutbuf,n1:usize)
+  full:usize = const() {"value":745}
+  offset:usize = const() {"value":862}
+  small:usize = const() {"value":1813}
+  orig:u64 = const() {"value":7308324517308494689}
+  header:u64 = const() {"value":8313474953649614701}
+  x:u64 = buffer.load.u64.le(s1,full)
+  y:u64 = buffer.load.u64.le(s1,offset)
+  z:u64 = buffer.load.u64.le(s1,small)
+  x_ok:bool = compare.eq(x,orig)
+  y_ok:bool = compare.eq(y,header)
+  z_ok:bool = compare.eq(z,orig)
+  pair:bool = bool.and(x_ok,y_ok)
+  all:bool = bool.and(pair,z_ok)
+  branch all patch(s1,o1,n1) reject()
+block patch(s2:readbuf,o2:mutbuf,n2:usize)
+  zero:usize = const() {"value":0}
+  skip:usize = const() {"value":46}
+  count:usize = int.sub.wrap(n2,skip)
+  _ = buffer.copy_range(o2,s2,zero,skip,count)
+  begin_at:usize = const() {"value":699}
+  middle_at:usize = const() {"value":816}
+  end_at:usize = const() {"value":1767}
+  route:u64 = const() {"value":7521983764486121828}
+  prefix:u64 = const() {"value":8313489216950592872}
+  _ = buffer.store.u64.le(o2,begin_at,route)
+  _ = buffer.store.u64.le(o2,middle_at,prefix)
+  _ = buffer.store.u64.le(o2,end_at,route)
+  length:u32 = int.cast(count) {"mode":"wrap"}
+  ret(length)
+block reject()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+end
