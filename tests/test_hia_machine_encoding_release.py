@@ -127,6 +127,76 @@ class MachineEncodingReleaseSourceTests(unittest.TestCase):
                 with self.subTest(name=name), self.assertRaisesRegex(ValueError, "qualification incomplete"):
                     gate.summarize_case(root, changed, {})
 
+    def test_release_packer_reloads_streams_and_checks_exact_command_identity(self):
+        from tools.hia_encoder_release_build import check_command, digest
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            stage = base / "frame"
+            stage.mkdir()
+            stdout, stderr = stage / "stdout.bin", stage / "stderr.bin"
+            stdout.write_bytes(b"frame data")
+            stderr.write_bytes(b"")
+            row = dict(label="frame", operation="standalone", kernel_seals=15, wall_limit_seconds=20,
+                       returncode=0, executable_sha256="c" * 64, input_sha256=digest(b"input"),
+                       output_sha256=digest(b"frame data"), output_bytes=10)
+
+            def read(item):
+                return check_command(base, item, "frame", "c" * 64, b"input")
+
+            self.assertEqual(read(row), b"frame data")
+            for key, value in (("label", "../frame"), ("operation", "build"), ("returncode", False),
+                               ("kernel_seals", 7), ("wall_limit_seconds", 21), ("output_bytes", 0),
+                               ("executable_sha256", "a" * 64), ("input_sha256", "b" * 64),
+                               ("output_sha256", digest(b"changed")), ("unexpected", 0)):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    read({**row, key: value})
+            for path, original in ((stdout, b"frame data"), (stderr, b"")):
+                path.write_bytes(b"modified")
+                with self.assertRaises(ValueError):
+                    read(row)
+                path.write_bytes(original)
+            stdout.rename(base / "alias")
+            stdout.symlink_to(base / "alias")
+            with self.assertRaisesRegex(ValueError, "ordinary file"):
+                read(row)
+
+    def test_batch_binds_compiler_to_sealed_builder_and_real_output(self):
+        from tools.hia_encoder_release_build import batch, digest
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            directory = root / "native-source-builder"
+            directory.mkdir()
+            selection = dict(manifest=b"manifest", image=b"image")
+            files = {"manifest.json": b"manifest", "execution.elf": b"image",
+                     "input.hiapack": b"source", "stdout.hiapack": b"result", "stderr.bin": b""}
+            for filename, data in files.items():
+                (directory / filename).write_bytes(data)
+            receipt = dict(kernel_seals=15, returncode=0, wall_limit_seconds=20, environment={"PATH": ""},
+                           argv_operation="build", selected_inputs_unchanged=True, python_child_started=False,
+                           no_python_compile_fallback=True, transport="sealed-native-source-cli",
+                           compiler_sha256="c" * 64, selected_manifest_sha256=digest(b"manifest"),
+                           execution_image_sha256=digest(b"image"), input_bytes=6, input_sha256=digest(b"source"),
+                           stdout=dict(bytes=6, sha256=digest(b"result")), stderr=dict(bytes=0, sha256=digest(b"")))
+
+            def check(item):
+                raw = gate.wire(item)
+                (directory / "receipt.json").write_bytes(raw)
+                record = {"source_builder_receipt_sha256": digest(raw)}
+                return batch(root, record, selection, "c" * 64, b"source")
+
+            self.assertEqual(check(receipt), (receipt, b"result"))
+            for key, value in (("selected_manifest_sha256", "a" * 64), ("compiler_sha256", "b" * 64),
+                               ("execution_image_sha256", "d" * 64), ("kernel_seals", None),
+                               ("python_child_started", 0), ("selected_inputs_unchanged", False),
+                               ("no_python_compile_fallback", False), ("environment", {"PATH": "/bin"})):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    check({**receipt, key: value})
+            for name, data in files.items():
+                (directory / name).write_bytes(data + b"x")
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    check(receipt)
+                (directory / name).write_bytes(data)
+
 
 if __name__ == "__main__":
     unittest.main()

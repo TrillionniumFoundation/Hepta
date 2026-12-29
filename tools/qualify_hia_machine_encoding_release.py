@@ -247,6 +247,12 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
     sources = admit_cold_build(compiler_raw, cold_raw)
     checkout = checkout_identity(expected_head, required_sources=tuple(sources))
     source_pin = digest(wire(sources))
+    capture = None
+    if source_builder_manifest is not None:
+        from tools.build_hia_cli_native import _native_selection
+        from tools.hia_encoder_release_build import verify as verify_build
+        capture = _native_selection(source_builder_manifest, source_builder_manifest_sha256,
+                                    compiler_raw, cold_raw, sources)
     output.mkdir(mode=0o700)
     started = time.monotonic()
     report = {"schema": SCHEMA, "status": "FAIL", "source_manifest_sha256": source_pin,
@@ -261,7 +267,8 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
         selected = {"source_builder_manifest": source_builder_manifest,
                     "source_builder_manifest_sha256": source_builder_manifest_sha256}
         manifest = build_encoder(output / "encoder", compiler, cold_report, **selected)
-        installer = build_installer(output / "installer", compiler, cold_report, **selected)
+        installer = build_installer(output / "installer", compiler, cold_report, native_pack=capture is not None,
+                                    **selected)
         selector = build_selector(output / "selector", compiler, cold_report, **selected)
         manifest_raw = manifest.read_bytes()
         value = json.loads(manifest_raw)
@@ -276,6 +283,8 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
             require(build["source_manifest"] == sources and build["cold_report_sha256"] == digest(cold_raw),
                     "release members do not share the cold source contract")
             report["build_records"][name] = digest(build_raw)
+        if capture is not None:
+            before = verify_build(output, report["build_records"], capture, digest(compiler_raw), manifest_raw)
         reference = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
                                            "encoder": None})}
         encoded = {"profile.json": wire({"schema": PROFILE, "source_manifest_sha256": source_pin,
@@ -328,6 +337,12 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
             identities = [row["installation"] for row in rows]
             require(identities[0] == identities[2] and identities[0]["backend_sha256"] != identities[1]["backend_sha256"],
                     "Worker backend identity did not select and roll back the encoder")
+        if capture is not None:
+            after = verify_build(output, report["build_records"], capture, digest(compiler_raw), manifest_raw)
+            require(after == before, "selected build differs after rollback")
+            report["native_build_readback"] = after
+        require(all(digest((output / name / "build.json").read_bytes()) == pin
+                    for name, pin in report["build_records"].items()), "release build record changed")
         require(compiler.read_bytes() == compiler_raw and cold_report.read_bytes() == cold_raw
                 and current_sources() == sources
                 and checkout_identity(expected_head, required_sources=tuple(sources)) == checkout,

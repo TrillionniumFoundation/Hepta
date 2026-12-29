@@ -128,7 +128,8 @@ def _native_release_images(output, selection, compiler_raw, inputs):
                 raise OSError("short native release installer source image write")
             at += count
         fcntl.fcntl(fd, getattr(fcntl, "F_ADD_SEALS", 1033), 15)
-        if fcntl.fcntl(fd, getattr(fcntl, "F_GET_SEALS", 1034)) & 15 != 15:
+        receipt["kernel_seals"] = fcntl.fcntl(fd, getattr(fcntl, "F_GET_SEALS", 1034))
+        if receipt["kernel_seals"] & 15 != 15:
             raise ValueError("native release installer source executable was not sealed")
         result = subprocess.run(
             ["/proc/self/fd/" + str(fd), "build"], input=wire,

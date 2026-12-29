@@ -204,13 +204,28 @@ streams are retained, including failures.
 python -B tools/qualify_hia_machine_encoding_release.py \
   --compiler /absolute/current-cold/B3.image.bin \
   --cold-report /absolute/current-cold.json \
-  --expected-head "$reviewed_full_commit" \
+  --expected-head "$reviewed_full_commit" --include-borrowed \
   --output /absolute/new-encoder-release-evidence
 ```
 
 Use a clean matching checkout for `--expected-head`. The optional pinned
 source-builder pair is accepted by this command and passed to all three
-builders. Output must be outside the checkout and must not already exist.
+builders. An explicit selection now runs both release packers through HIA.
+The verifier reopens the original encoder and installer batches and checks
+all seven installer commands and nine selector commands before installation
+and again after rollback. It checks sealed execution, original sources,
+emitted images, framing and final executable bytes against the selected
+builder and the independently pinned packer profiles. Only a successful
+pair of readbacks adds `native_build_readback` to the release report.
+The default unselected construction keeps its own path. Both paths check
+the three build record digests again at completion.
+
+With `--include-borrowed`, the selected encoder also runs the single-word
+and two-region profiles. Each uses a separate Worker, proof replay, lease
+reopen after rollback and rejection after release. This adds 54 requests
+and 100 solver checks per qualification. It does not authorize execution
+of a multi-function compiler. Output must be outside the checkout and
+must not already exist.
 This gate qualifies the source-bound encoder package and the current checkout's
 Worker; the separate component caller gate covers isolated wheel installation.
 The host retains the qualification supervisor, profile routing and Worker
