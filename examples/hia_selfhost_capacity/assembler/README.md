@@ -30,3 +30,30 @@ cmp "$O/application" "$W/direct"
 ## 适用范围
 
 仅大容量 v1/v9 路径采用提高后的限制。限制分别测试，包括 8 MiB 源码、65,536 行、16,384 字节行长和 768 个函数。它们不构成所有组合均可处理的承诺。旧版输入、未结束的借用、重复定义、截断、缺失依赖与空输入另有对照。语言覆盖、机器码精化、平台发布和可信种子仍需独立判断。本目录不替换公开产品入口。
+
+## 从单个种子完整重建
+
+在本提交的仓库根目录执行。需要 Linux x86-64、Bash、GNU coreutils 和各阶段脚本使用的常规文本工具。SEED 指向已独立取得的 standalone 种子文件，脚本先核对摘要才运行。W 由以下命令创建，位于工作树之外。构建过程不修改工作树。
+
+```bash
+set -euo pipefail
+umask 077
+D=examples/hia_selfhost_capacity
+W=$(mktemp -d)
+OUT=$W/build
+bash "$D/checked/bootstrap.sh" "$SEED" "$OUT" > "$W/log"
+cmp "$D/checked/bootstrap.log" "$W/log"
+env -i PATH= "$OUT/source/second/wide" < "$OUT/source/wide.hepta" > "$W/next"
+cmp "$W/next" "$OUT/source/second/wide"
+```
+
+[重建脚本](../checked/bootstrap.sh)串联 25 个阶段，逐项核对[输出摘要](../checked/bootstrap.log)。每个阶段的完整输出留在构建目录的 logs 下。汇编器输入通过脚本从仓库中的 HIA 片段组装。最后一次往返直接给可执行文件送入同一份完整文本，无需再拼装片段。
+
+本次采用的种子也由 hepta-runtime 中的 [JavaScript 解释器](https://github.com/TrillionniumFoundation/hepta-runtime/blob/9eab11a/tests/check_hia_source_execution.mjs)在 Node.js 22.23.3 上独立生成，并与此前冷启动产生的文件逐字节比对。在该 runtime 检出根目录，HEPTA 指向 [7d96c9e](https://github.com/TrillionniumFoundation/Hepta/commit/7d96c9e54585fd892b5c29338acd584831f9af23) 的干净检出，TMP 指向工作树外私有目录，seed 子目录须尚不存在。
+
+```bash
+node tests/check_hia_source_execution.mjs "$HEPTA" seed "$TMP/seed"
+SEED=$TMP/seed/compiler
+```
+
+两条产生种子的路径一致，仍需信任输入、系统工具、解释器和机器执行环境。脚本验证相同输入重建出相同字节。机器码与源语义等价需要单独证明。
