@@ -1259,7 +1259,24 @@ class ContinuousDeclarationQueue(unittest.TestCase):
                "time.sleep(.3)\npathlib.Path("+repr(marker)+").write_text('done')\n"
                "print('descendant')\n")
         third="import pathlib;assert pathlib.Path("+repr(marker)+").exists();print('after-eof')"
-        rows,_=self.queued([first,"import time;time.sleep(.7)",third])
+        # Keep the sibling live until the first group's streams close. A fixed
+        # sleep can finish first on a loaded host and legitimately free its slot.
+        release_read,release_write=os.pipe()
+        actual=replay.subprocess.Popen
+        sibling="import os;assert os.read("+str(release_read)+",1)==b'r'"
+        def spawn(*args,**kwargs):
+            self.assertNotIn("pass_fds",kwargs)
+            return actual(*args,pass_fds=(release_read,),**kwargs)
+        def complete(index,row):
+            if index==0:
+                self.assertEqual(row["stdout"],"descendant\n")
+                self.assertEqual(os.write(release_write,b"r"),1)
+        try:
+            with patch.object(replay.subprocess,"Popen",side_effect=spawn):
+                rows,_=self.queued([first,sibling,third],callback=complete)
+        finally:
+            os.close(release_read)
+            os.close(release_write)
         self.assertEqual([row["returncode"]for row in rows],[0,0,0])
         self.assertGreater(rows[0]["streams_eof_observed_monotonic"]-
                            rows[0]["exit_observed_monotonic"],.1)
