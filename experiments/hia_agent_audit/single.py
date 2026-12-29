@@ -27,8 +27,14 @@ FINAL_TREE = "8eac5fad1b666b1076e0fffc6f68eafde8945ca4"
 FINAL_REVISION = "e26c470be7857d846cbe9c12ecc453e1ac1d868f"
 
 
-def exact_inventory(current=False):
+LIVE_TREE = "23b69e6a46105c3ea88e4c7c2d635ca41656e84c"
+LIVE_REVISION = "586d7e1678220e7e73c0de4fb0be21a01cb29757"
+
+
+def exact_inventory(current=False,live=False):
     tree, count = (FINAL_TREE, 599) if current else (EXTRA_TREE, 591)
+    if live:
+        tree,count = LIVE_TREE,611
     def git(*args):
         return subprocess.check_output(["git",*args]).decode()
     if (git("write-tree").strip()!=tree or git("diff","--name-only") or
@@ -40,7 +46,9 @@ def exact_inventory(current=False):
     return names
 
 
-def main(exe,expanded=False,current=False):
+def main(exe,expanded=False,current=False,live=False):
+    current = current or live
+    expanded = expanded or current
     a = runpy.run_path(str(HERE/"matrix.py"))
     need,digest,invoke = a["need"],a["digest"],a["invoke"]
     actual_program = digest(exe.read_bytes())
@@ -51,7 +59,7 @@ def main(exe,expanded=False,current=False):
     need(a["record"](rows)==INDEX,"original product index")
     head = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     if expanded:
-        head=FINAL_REVISION if current else EXTRA_REVISION
+        head=LIVE_REVISION if live else FINAL_REVISION if current else EXTRA_REVISION
     if expanded or head=="a3b05d17d91020620cb13b0b07c62a414d56752e":
         extra = a["pinned"](HERE/"additional-a3b05d1.json",
                             "9171c134cd202d20d0108154157c2717a628c89aa5cb2da197b56fda0d6ac55e")
@@ -70,10 +78,16 @@ def main(exe,expanded=False,current=False):
                 rows = sorted(rows+json.loads(extra))
                 index = "8cfb59a5c847144fbcf1d17b981bc5bd10f297f4f65ecd44e317564289a2d442"
                 size,total = 599,607
+                if live:
+                    extra = a["pinned"](HERE/"additional-586d7e1.json",
+                                        "458fcfbf7a89a34c5459af7788a0e6a6fbfa7038831d945642d9c6507556574c")
+                    rows = sorted(rows+json.loads(extra))
+                    index = "eafb7c04f588e06059d88e740a43e2d03cd78d3c54ea976b040fbd0dec62eb0b"
+                    size,total = 611,620
     else:
         need(head==a["HEAD"],"unsupported source tree")
         index,size,total = INDEX,576,584
-    names = exact_inventory(current) if expanded else a["inventory"](head,size)
+    names = exact_inventory(current,live) if expanded else a["inventory"](head,size)
     need(a["record"](rows)==index and [r[0] for r in rows]==names,"frozen index")
 
     def check(row):
@@ -82,8 +96,13 @@ def main(exe,expanded=False,current=False):
         if raw_status:
             need(invoke(exe,raw)==(raw_status,digest(b"")),name+" raw refusal")
         need(products,name+" empty reference")
-        for prefix,expected in products:
-            request = (b"composite\n" if route=="composite" else b"")+prefix.encode()+raw
+        for product in products:
+            if route=="adapter":
+                prefix,expected,suffix = product
+            else:
+                prefix,expected = product
+                suffix = ""
+            request = (b"composite\n" if route=="composite" else b"")+prefix.encode()+raw+suffix.encode()
             code,actual = invoke(exe,request)
             need(code==0 and actual==expected,name+" "+route+" "+str(code)+" "+actual)
         return len(products)
@@ -94,7 +113,7 @@ def main(exe,expanded=False,current=False):
     negatives = ctl["controls"](legacy,CAP,history,exe)
     with ThreadPoolExecutor(max_workers=2) as workers:
         count = sum(workers.map(check,rows))
-    need((exact_inventory(current) if expanded else a["inventory"](head,size))==names and digest(exe.read_bytes())==actual_program,"changed during replay")
+    need((exact_inventory(current,live) if expanded else a["inventory"](head,size))==names and digest(exe.read_bytes())==actual_program,"changed during replay")
     need(count==total and negatives==74,"coverage")
     return dict(schema="hepta.audit.single-native-cli.v1",revision=head,records=index,
                 program=actual_program,program_bytes=exe.stat().st_size,programs_supplied=1,
@@ -105,6 +124,6 @@ def main(exe,expanded=False,current=False):
 
 
 if __name__=="__main__":
-    if sys.argv[2:] not in ([],["--index-7f2349d"],["--index-e26c470"]) or len(sys.argv)<2 or not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.optimize:
-        raise SystemExit("use python3 -IB single.py PROGRAM [--index-7f2349d | --index-e26c470]")
-    print(json.dumps(main(Path(sys.argv[1]).resolve(strict=True),len(sys.argv)==3,sys.argv[2:]==["--index-e26c470"]),sort_keys=True,indent=2))
+    if sys.argv[2:] not in ([],["--index-7f2349d"],["--index-e26c470"],["--index-586d7e1"]) or len(sys.argv)<2 or not sys.flags.isolated or not sys.dont_write_bytecode or sys.flags.optimize:
+        raise SystemExit("use python3 -IB single.py PROGRAM [--index-7f2349d | --index-e26c470 | --index-586d7e1]")
+    print(json.dumps(main(Path(sys.argv[1]).resolve(strict=True),len(sys.argv)==3,sys.argv[2:]==["--index-e26c470"],sys.argv[2:]==["--index-586d7e1"]),sort_keys=True,indent=2))

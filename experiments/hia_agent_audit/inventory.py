@@ -12,6 +12,7 @@ def git(*args):
     return subprocess.check_output(['git','-C',root,*args])
 
 TARGETS={
+    '--index-586d7e1': ('586d7e1678220e7e73c0de4fb0be21a01cb29757','23b69e6a46105c3ea88e4c7c2d635ca41656e84c'),
     '--index-7f2349d': ('7f2349d5231c8ee3e1aea0dea461ccb1aba461c9','f09d415ee69186681dc68998a26f8f9b3dc722c8'),
     '--index-e26c470': ('e26c470be7857d846cbe9c12ecc453e1ac1d868f','8eac5fad1b666b1076e0fffc6f68eafde8945ca4'),
 }

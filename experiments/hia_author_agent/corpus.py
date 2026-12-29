@@ -322,6 +322,7 @@ def main():
     snapshots = parser.add_mutually_exclusive_group()
     snapshots.add_argument("--index-7f2349d", dest="expanded", action="store_true")
     snapshots.add_argument("--index-e26c470", dest="current", action="store_true")
+    snapshots.add_argument("--index-586d7e1", dest="live", action="store_true")
     args = parser.parse_args()
     if args.current:
         args.expanded = True
@@ -330,6 +331,13 @@ def main():
         NEW_LIST = "fe8e29abcdcd97355572f89569738777a4c8982e7a1b37597d81cc1b2f23d916"
         NEW_COUNTS = {V1: 478, V2: 65, "json": 56}
         NEW_BYTES = 67056356
+    if args.live:
+        args.expanded = True
+        NEW_REV = "586d7e1678220e7e73c0de4fb0be21a01cb29757"
+        NEW_TREE = "23b69e6a46105c3ea88e4c7c2d635ca41656e84c"
+        NEW_LIST = "5653ee8702e89ceb6c1cb6179af582cd704fde7c342719fe44aafa3542257ecc"
+        NEW_COUNTS = {V1: 483, V2: 72, "json": 56}
+        NEW_BYTES = 67322122
     counts = NEW_COUNTS if args.expanded else COUNTS
     need(sys.flags.isolated and sys.dont_write_bytecode and not sys.flags.optimize, "run Python -IB")
     root, g3 = args.root.resolve(), args.g3.resolve()
