@@ -829,7 +829,62 @@ def workspace_and_continuation():
           Counter(q['status'] for q in pf['queries'])=={'unsat':6,'sat':6},'composite first continuation')
 
 
+def paired_and_constructed():
+    d=HERE.parent/'hia_a64_wide'
+    w=read(d/'observation.json')
+    check(w['accepted_images']==digest(HERE.parent/'hia_a64_driver/explicit.json') and
+          set(w['programs'])=={'bounded','wide'} and w['status']=='PASS' and w['process_workspace']==3*1048576 and
+          w['input_output_each']==1048576 and len(w['tested'])==62 and w['paired_corpus']==254 and
+          w['successful_pairs']==242 and w['refusals']==12 and all(digest(d/k)==v for k,v in w['scripts'].items())
+          and not any(w[k] for k in ('device_execution','downstream_products_executed','full_compiler_proved',
+                      'general_workspace_increased','original_inputs_modified','public_cli_changed')),'wide pair')
+    d=HERE.parent/'hia_a64_leaf'
+    a=read(d/'observation.json')
+    check(a['status']=='PASS' and a['plans']==len(a['rows'])==62 and a['images']==a['matched_lld_images']==124 and
+          a['function_unsat']==496 and a['caller_unsat']==1 and a['observed_calls']==2746288 and
+          len(a['rejected'])==78 and len(a['semantic_counterexamples'])==2 and a['sealed_file_before_after'] and
+          not any(a[k] for k in ('arbitrary_programs_proved','device','production_enabled','whole_linker_correctness_proved'))
+          and all(digest(d/k)==v for group in ('scripts','sources') for k,v in a[group].items()),'ARM leaf images')
+    d=ROOT/'examples/hia_selfhost_capacity/parameters'
+    p=read(d/'evidence.json')
+    z=read(d/'proof.json')
+    check(p['constructor_only'] and not p['default_changed'] and p['image_bytes']==879938 and
+          len(p['rows'])==10 and p['original_commands']==dict(init=5,parameters=12,resolve=13,task_protocol=2)
+          and p['original_counts']==dict(calls=138,files=5,rounds=32) and
+          p['controls']['counts']==dict(additional_refusals=22,already_refused=5,valid_outside_profile=3)
+          and p['source']['lines']==16356 and z['source_sha256']==p['source']['sha256'] and
+          z['core_sha256']==p['source']['core_sha256'] and p['driver_sha256']==digest(d/'audit_session.py') and
+          z['driver_sha256']==digest(d/'verify_session.py') and
+          Counter(q['status'] for q in z['queries'])=={'unsat':7,'sat':5},'constructor registry')
+
+
+def controller_observations():
+    def record(tag):
+        return read(HERE/('runtime-a1cba58-'+tag+'.json'))
+    a,b=[record('arm64-cross-'+k)['runs'] for k in ('six','small-hold')]
+    check(len(a)==len(b)==2 and {r['label'] for r in a}=={'android','macos'} and
+          all(r['owners']==r['replays']==r['requests']==21 and all(r['checks'].values())
+              and len(r['checks'])==5 and r['sessions']==2 for r in a),'cross scene')
+    check([(r['owners'],r['responses'],r['checked_journal_responses'],len(r['completed_object_rows'])) for r in b]
+          ==[(58,57,51,3),(77,76,66,4)] and all(r['controller_registry_unchanged'] and
+          r['original']=='INCOMPLETE' and r['unknown'] and not r['business_requests_in_observation'] for r in b),
+          'retain both unknowns')
+    v=record('ordinary-selected-review')
+    d=v['receiver_inventory']
+    t=record('native-ledger-build')
+    check(d['collection_members']==29 and d['installed_files']==567 and d['wheel_entries']==535 and
+          d['rechecked_wheel_contents'] and len(d['required_absent'])==6 and
+          v['current_catalog']!=v['archived_catalog'] and v['current_schema_refused_archived_subject'] and
+          not (v['selection_attempted'] or v['original_release_lease_changed']) and
+          t['prior_inventory']==digest(HERE/'runtime-a1cba58-ordinary-selected-review.json') and
+          sum(t['sealed_commands'].values())==29 and t['native_ledger_image_and_manifest_match_ordinary'] and
+          t['source_builder_native_self_repack_equal'] and t['hosted_admission_and_publication'] and
+          t['python_compiler_or_packer_children']==0 and not t['worker_selected'],'native worker receipts')
+
+
 if __name__=='__main__':
+    paired_and_constructed()
+    controller_observations()
     current_pairs()
     workspace_and_continuation()
     linear_and_batch()

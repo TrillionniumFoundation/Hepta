@@ -4,6 +4,16 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[两份 3 MiB 程序](../hia_a64_wide/README.md)在专用配置下均已成功，254 组配对中 242 组成对成功，12 组按预期拒绝。此前 63cf769 的 118 份显式程序均有至少一组成功对照，其中 116 份使用默认工作区。该结论仅适用于指定快照、入口和样本。
+
+[原生 AArch64 链接和折叠](../hia_a64_leaf/README.md)对 62 个 Core 的两条路径重建 124 份静态测试映像。全部与独立 LLD 的完整字节一致。模拟环境中核对 2,746,288 次调用。496 项函数义务和一项调用义务均无反例。在此之外没有全程序安全结论，指令数变化也不能直接推断运行时间。
+
+[单程序构造器](../../examples/hia_selfhost_capacity/parameters/README.md)已在 5 份复合程序上接完 32 轮请求及返回，包含两次任务注册表检查。还没有在本程序内完成函数体展开。
+
+[两台机器之间的实际请求](runtime-a1cba58-arm64-cross-six.json)分别对 Android 和 macOS 目标完成 21 次调用和 21 次重放。控制器与 Worker 分别运行于不同机器，设备端未执行所生成的对象。[后续小组](runtime-a1cba58-arm64-cross-small-hold.json)分别在第 58 和第 77 个请求遇到未决结果。只读复核能证实 3 和 4 个对象，两个原任务均保留未完成。已在 [hepta-runtime 的独立观察器](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a1b8bda7c788ef48ec15912051ec17f079b4ff81)中同时读取尾帧和等待退出，四组本地管道回归和 19 个原测试通过。迟到的未知结果不授予成功。
+
+[安装树复核](runtime-a1cba58-ordinary-selected-review.json)覆盖 567 个文件，仍缺原生选用所需的 6 项，历史目录也与本版不一致。[源码构建器和安装清单](runtime-a1cba58-native-ledger-build.json)的 29 条受检命令已复现，编译和打包环节没有 Python 子进程。发布监督及选用资格另行核验。
+
 [固定版本 63cf769](inventory-63cf769.json)的 7,034 条路径共 223,025,480 字节。220 项作者输入及 2,197 项支持输入摘要一致。仓库检查通过 2 项和 52 项测试。[489 份汇编](../hia_a64_status/README.md)已在两个后端重新发射，471 份两端直接接受原文。[新增 9 份](../hia_a64_status/added.json)各自成功运行，含五个 ARM64 后端在两个宿主上的自身重建。原先 109 份显式程序的 48 份已有正向结果，[另 37 份](../hia_a64_driver/positive.json)和[另 22 份](../hia_a64_pairs/README.md)在互不重叠的集合上补齐。合计 116/118，余下的 wide 和 bounded 需要专用工作区。这里汇总多个固定版本，未把跨架构输出一致当成程序正确性证明。
 
 [机器码验证](../hia_a64_owner_proof/README.md)增加六个工具的 16 段实际指令，条件式证明涵盖 319 个指令字和 105 项义务。[HIA 复合类型续接](../../examples/hia_selfhost_capacity/continuation/README.md)把 JSON、构造器和第一轮响应放入同一进程。下一轮参数请求尚未在该版执行。
