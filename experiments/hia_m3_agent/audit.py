@@ -77,6 +77,8 @@ PINS = {
                 "7db14a69262c8e8ca319ef4ab1e5a50acc00958d42cbef57883088548e2dcefe"),
     "67e4f77": ("f34bb9582553b45c328141e6028dd16fde1de4b40e24aff0fac344e00f3c7865",
                 "d66fe44f54bfa34c69769d5683baaecaf14144bb49d9f3abcaf679edae5ef3f8"),
+    "5765a0b": ("642f8229b9b701eb2de776d35bbf0ee123d06eac64550e7448098f11872f393e",
+                "cb30f57f5e225bba283f3cd0a1bf6d38e7bf4bd93454e935c3024e347be3cdc5"),
 }
 
 

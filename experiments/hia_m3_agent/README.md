@@ -41,8 +41,9 @@ The cold measurements use the original 180 second wall limit.
 | [9c71ac0](9c71ac0.json) | 73.42 | [14 steps](../../docs/evidence/hia-native-9c71ac0/m3.json) |
 | [d133a71](d133a71.json) | 87.65 | [14 steps](../../docs/evidence/hia-native-d133a71/m3.json) |
 | [67e4f77](67e4f77.json) | 72.03 | [14 steps](../../docs/evidence/hia-native-67e4f77/m3.json) |
+| [5765a0b](5765a0b.json) | 83.91 | [14 steps](../../docs/evidence/hia-native-5765a0b/m3.json) |
 
-The sums of the 14 step timings were 9c71ac0 (938.595 s), d133a71 (935.665 s), 67e4f77 (926.702 s).
+The sums of the 14 step timings were 9c71ac0 (938.595 s), d133a71 (935.665 s), 67e4f77 (926.702 s), 5765a0b (1074.017 s).
 Each independent private installation passed the interrupted-install and
 negative controls, the M3, native Core and JSON Worker paths and the
 389-launch Agent rebuild. The private compiler matched the seed exactly.
