@@ -94,6 +94,32 @@ def main():
         require(row['core_sha256']==residual[row['path']]['core_sha256'] and
                 row['foreign_buffer_exports'] and all(len(row[k])==64 for k in
                 ['object_sha256','shared_sha256']), 'buffer identities')
+    ex=root/'examples/hia_block_arguments'
+    profiles=read(ex/'evidence.json')
+    require(profiles['head']==second and profiles['plan_sha256']==digest(ex/'plans.json') and
+            all(pin==digest(ex/key) for key,pin in profiles['drivers'].items()), 'explicit plan input')
+    original={x['path']:x['core_sha256'] for x in alternate['rows'] if x['development']['exit']}
+    require({x['path']:x['original'] for x in profiles['rows']}==original and
+            len(profiles['rows'])==19 and not dev.intersection(original), 'adapted programs')
+    objects=[p for r in profiles['rows'] for p in r['outputs']]
+    counts={'explicit v6 to v8':32896,'explicit scalar exports':341,
+            'borrowed entry':902,'block plan':18}
+    require(len(objects)==24 and all(o['cases']>0 and o['profile'] in counts for o in objects)
+            and all(sum(o['cases'] for o in objects if o['profile']==k)==n for k,n in counts.items()),
+            'execution controls')
+    blocks=[r['block_plan'] for r in profiles['rows'] if 'block_plan' in r]
+    require([x['before'] for x in blocks]==[18,18,17] and all(x['after']==16 and
+            x['rejected']==['offset','body','scope','incoming'] for x in blocks)
+            and [x['unsat'] for x in blocks]==[['flag','state'],['flag','state'],[]], 'block plan')
+    author=root/'examples/hia_renderer_author'
+    renderer=read(author/'evidence.json')
+    require(renderer['head']==retry['head'] and renderer['shared_helper_count']==39 and
+            renderer['cold_report_sha256']==retry['private_report_sha256'] and
+            renderer['rounds']['first']==renderer['rounds']['replay'] and
+            len(renderer['native_round_trips'])==4 and not renderer['default_changed'] and
+            not renderer['native_author_part_of_cold_contract'] and
+            all(v['sha256']==digest(author/k) for k,v in renderer['author_inputs'].items()),
+            'native renderer')
     formal = read('lean-d458514.json')
     require(formal['source']['head']==first and len(formal['formal_inventory']['models'])==9
             and formal['formal_inventory']['theorem_count']==126, 'Lean models')
@@ -161,6 +187,36 @@ def main():
             ledger['fixture_only'] and not ledger['production_activated'] and
             choice['historical_test_catalog_sha256']!=choice['current_catalog_sha256'] and
             not choice['current_ab_qualification'], 'runtime selection scope')
+    ctrl=read('runtime-48532f5-cross-host.json')
+    extra=read('runtime-48532f5-controls.json')
+    image=read('runtime-48532f5-build.json')
+    require(ctrl['build_sha256']==extra['build_sha256']==digest(here/'runtime-48532f5-build.json')
+            and ctrl['receipt']==image and image['image_sha256']==extra['image_sha256']
+            and image['runtime_commit']==extra['runtime']==rt['runtime']
+            and image['source_clean_before_after'] and not image['activation']
+            and ctrl['hepta']==extra['hepta']==first and ctrl['rust_cases_all_features']['passed']==216
+            and ctrl['rust_cases_minimal']['passed']==216,'real controller source')
+    for label,n in [('default',42),('m3-json-core',16)]:
+        result=ctrl['summaries'][label]
+        require(result['status']=='PASSED' and result['cross_host_identity_verified'] and
+                result['workers']==result['replays']==sum(result['counts'].values())==n
+                and result['controller_sessions']==2,label)
+    start=ctrl['summaries']['default']
+    require(start['responses']==dict(completed=41,rejected=1) and start['stale']=='E_HIA_GENERATION_STALE'
+            and start['slot']==dict(generation='0',epoch='2') and result['object_bytes']==7496
+            and not result['object_executed'],'actual paired results')
+    require(set(extra['summaries'])=={'inflight','cancelled','timed_out','failed'} and
+            all(r['terminal']==('succeeded' if k=='inflight' else k) and r['status']=='PASSED'
+                and len(r['checks'])==6 and all(r['checks'].values()) for k,r in extra['summaries'].items()),
+            'cross-host controls')
+    registry=read('runtime-48532f5-coverage.json')
+    require(registry['current_declaration_count']==138 and registry['current_registered_route_count']==39
+            and registry['current_unregistered_route_count']==99 and not registry['source_registration_complete']
+            and 'hia_slot_status' in registry['current_tools_missing_from_registry'],'registry coverage')
+    held=read('hia-m3-hold-c53a47f-attempt1.json')
+    require(held['head']==retry['head'] and held['chain_status']=='HOLD' and held['steps']==1
+            and held['wall_elapsed_ns']>held['limit_seconds']*10**9 and
+            held['cold_status']=='COLD_SELFHOST_REPLAY_PASS','outer cold limit')
     devices = read('hia-platform-observation.json')
     other = read('hia-linux-aarch64-observation.json')
     apple = read('hia-ios-xcode-observation.json')

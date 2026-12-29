@@ -1,0 +1,118 @@
+{
+  "build_sha256": "b9733181386a066072affe13a942707c74c592701343dd3000541fc4e39d4b26",
+  "hepta": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "image_sha256": "d0560df60e4a7e96305173de128b65dbf8a5ac6b8eb71209c2ef21011c0b7491",
+  "runtime": "48532f57f92e9ea1b30174df2f2efdd168a1ee92",
+  "schema": "hepta.audit.source-built-mcp-controls.v1",
+  "summaries": {
+    "cancelled": {
+      "checks": {
+        "UNKNOWN_retains_original_operation": true,
+        "actual_failure_terminal": true,
+        "complete_original_terminal_logs_unchanged": true,
+        "distinct_machines_and_actual_installation": true,
+        "exact_request_and_limits_bound_to_owner": true,
+        "same_key_and_restart_zero_replacement_workers": true
+      },
+      "domain": "unknown",
+      "gate_sha256": "c9d4022ae724cd6be5d662738c79bbf5812481f58e08a6d18034c69a07e8f2f7",
+      "journal_sha256": "9d591657d85165a84c78a995013984c314edb580f8f57397e3d9c46065c5fbbe",
+      "log_bytes": {
+        "stderr": 0,
+        "stdout": 0
+      },
+      "report_sha256": "109d89dbe98c5b11477674361d14a4d63868ce784843f634845bd78db1d9dbd4",
+      "scope": {
+        "default_worker_profile": true,
+        "failure_injection": "cancel_only_this_accepted_worker_during_private_journal_hold",
+        "journal_wait_budget_changed": false,
+        "production_activated": false,
+        "worker_timeout_seconds": 120
+      },
+      "status": "PASSED",
+      "terminal": "cancelled"
+    },
+    "failed": {
+      "checks": {
+        "UNKNOWN_retains_original_operation": true,
+        "actual_failure_terminal": true,
+        "complete_original_terminal_logs_unchanged": true,
+        "distinct_machines_and_actual_installation": true,
+        "exact_request_and_limits_bound_to_owner": true,
+        "same_key_and_restart_zero_replacement_workers": true
+      },
+      "domain": "unknown",
+      "gate_sha256": "c9d4022ae724cd6be5d662738c79bbf5812481f58e08a6d18034c69a07e8f2f7",
+      "journal_sha256": "241aa9ed5fa5f4ab5f0678a6bd6e2d4664d4604922a54f53e0137cbbb20b41f9",
+      "log_bytes": {
+        "stderr": 50,
+        "stdout": 0
+      },
+      "report_sha256": "55db791eb3d93c8ccb4247015d23791360da26999fa6ec83f581e18dce6798e3",
+      "scope": {
+        "default_worker_profile": true,
+        "failure_injection": "deliberate_private_worker_pin_mismatch",
+        "journal_wait_budget_changed": false,
+        "production_activated": false,
+        "worker_timeout_seconds": 120
+      },
+      "status": "PASSED",
+      "terminal": "failed"
+    },
+    "inflight": {
+      "checks": {
+        "accepted_original_worker_observed_running": true,
+        "complete_original_logs_and_terminal_preserved": true,
+        "distinct_machines": true,
+        "own_controller_SIGKILL_confirmed": true,
+        "same_artifact_response_on_replay": true,
+        "same_key_recovery_without_replacement": true
+      },
+      "domain": "completed",
+      "gate_sha256": "f1691fd69259bae2f1b6da3a6b7566be7a9612f6c2ac0c28dbbfc177769c7903",
+      "journal_sha256": "98010b0110212f7c720857b7030e9d19f25ecc9d0652a0ee2d9f09d62674472e",
+      "log_bytes": {
+        "stderr": 0,
+        "stdout": 950
+      },
+      "report_sha256": "31a9d62b40e826f3d4668c5ba3ec08e12bda567578012129224802b87b44dd6b",
+      "scope": {
+        "dedicated_rust_mcp": true,
+        "interruption": "controller_SIGKILL",
+        "production_activated": false,
+        "worker_budget_changed": false,
+        "worker_phase": "private_journal_writer_contention",
+        "worker_signalled": false
+      },
+      "status": "PASSED",
+      "terminal": "succeeded"
+    },
+    "timed_out": {
+      "checks": {
+        "UNKNOWN_retains_original_operation": true,
+        "actual_failure_terminal": true,
+        "complete_original_terminal_logs_unchanged": true,
+        "distinct_machines_and_actual_installation": true,
+        "exact_request_and_limits_bound_to_owner": true,
+        "same_key_and_restart_zero_replacement_workers": true
+      },
+      "domain": "unknown",
+      "gate_sha256": "c9d4022ae724cd6be5d662738c79bbf5812481f58e08a6d18034c69a07e8f2f7",
+      "journal_sha256": "337109021f89ef28c519c6d9a79b534b425e09a4058dd9cd9f9fa93c0c3bc760",
+      "log_bytes": {
+        "stderr": 0,
+        "stdout": 0
+      },
+      "report_sha256": "8842b14ecfad411eb72646eea218da8f7b9e555268efac78f1acca73fcba37c3",
+      "scope": {
+        "default_worker_profile": true,
+        "failure_injection": "private_journal_hold_and_four_second_worker_limit",
+        "journal_wait_budget_changed": false,
+        "production_activated": false,
+        "worker_timeout_seconds": 4
+      },
+      "status": "PASSED",
+      "terminal": "timed_out"
+    }
+  }
+}
