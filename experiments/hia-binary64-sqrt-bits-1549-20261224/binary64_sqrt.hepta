@@ -1,0 +1,150 @@
+hia-asm.v1 hepta.hia.program.v8 binary64_sqrt
+exports(binary64_sqrt_bits)
+fn normalize_sig(mag:u64) -> (u64,u64) effects(trap) entry(start)
+block start(mag:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  bias:u64 = const() {"value":64}
+  fshift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  hidden:u64 = const() {"value":4503599627370496}
+  exp:u64 = int.shr.checked(mag,fshift)
+  frac:u64 = bit.and(mag,frac_mask)
+  subnormal:bool = compare.eq(exp,zero)
+  sig:u64 = select(subnormal,frac,mag)
+  nsig:u64 = bit.and(sig,frac_mask)
+  hs:u64 = select(subnormal,zero,hidden)
+  signif:u64 = bit.or(nsig,hs)
+  effective:u64 = select(subnormal,one,exp)
+  offset:u64 = int.add.wrap(effective,bias)
+  jump loop(signif,offset)
+block loop(v:u64,e:u64)
+  lim:u64 = const() {"value":4503599627370496}
+  needs:bool = compare.lt(v,lim)
+  branch needs step(v,e) done(v,e)
+block step(sv:u64,se:u64)
+  sone:u64 = const() {"value":1}
+  doubled:u64 = int.shl.checked(sv,sone)
+  decremented:u64 = int.sub.wrap(se,sone)
+  jump loop(doubled,decremented)
+block done(dv:u64,de:u64)
+  ret(dv,de)
+end
+fn round_pack(ext:u64,e:u64,sign:u64) -> (u64) effects(trap) entry(start)
+block start(ext:u64,e:u64,sign:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  three:u64 = const() {"value":3}
+  four:u64 = const() {"value":4}
+  seven:u64 = const() {"value":7}
+  hidden:u64 = const() {"value":4503599627370496}
+  carry_limit:u64 = const() {"value":9007199254740992}
+  exp_limit:u64 = const() {"value":2047}
+  exp_shift:u64 = const() {"value":52}
+  frac_mask:u64 = const() {"value":4503599627370495}
+  inf:u64 = const() {"value":9218868437227405312}
+  q:u64 = int.shr.checked(ext,three)
+  rem:u64 = bit.and(ext,seven)
+  above:bool = compare.gt(rem,four)
+  at_half:bool = compare.eq(rem,four)
+  lowbit:u64 = bit.and(q,one)
+  odd:bool = compare.ne(lowbit,zero)
+  odd_tie:bool = bool.and(at_half,odd)
+  inc:bool = bool.or(above,odd_tie)
+  incnum:u64 = select(inc,one,zero)
+  rounded:u64 = int.add.wrap(q,incnum)
+  carry:bool = compare.ge(rounded,carry_limit)
+  shr:u64 = int.shr.checked(rounded,one)
+  sig:u64 = select(carry,shr,rounded)
+  plus:u64 = select(carry,one,zero)
+  exp:u64 = int.add.wrap(e,plus)
+  overflow:bool = compare.ge(exp,exp_limit)
+  normal:bool = compare.ge(sig,hidden)
+  raw_exp:u64 = select(normal,exp,zero)
+  ebits:u64 = int.shl.checked(raw_exp,exp_shift)
+  frac:u64 = bit.and(sig,frac_mask)
+  finite0:u64 = bit.or(ebits,frac)
+  finite:u64 = bit.or(finite0,sign)
+  infinite:u64 = bit.or(inf,sign)
+  result:u64 = select(overflow,infinite,finite)
+  ret(result)
+end
+fn sqrt_ext(m:u64,offset:u64) -> (u64,u64) effects(trap) entry(start)
+block start(m:u64,offset:u64)
+  zero:u64 = const() {"value":0}
+  one:u64 = const() {"value":1}
+  ten:u64 = const() {"value":10}
+  exp_bias:u64 = const() {"value":480}
+  iterations:u64 = const() {"value":56}
+  parity:u64 = bit.and(offset,one)
+  odd:u64 = bit.xor(parity,one)
+  shift:u64 = int.add.wrap(ten,odd)
+  stream:u64 = int.shl.checked(m,shift)
+  offset_sub:u64 = int.sub.wrap(offset,one)
+  half_offset:u64 = int.shr.checked(offset_sub,one)
+  exp:u64 = int.add.wrap(half_offset,exp_bias)
+  jump loop(zero,zero,stream,iterations,exp)
+block loop(q:u64,r:u64,stream_loop:u64,n:u64,e:u64)
+  z_loop:u64 = const() {"value":0}
+  more:bool = compare.ne(n,z_loop)
+  branch more step(q,r,stream_loop,n,e) done(q,r,e)
+block step(sq:u64,sr:u64,ss:u64,sn:u64,se:u64)
+  one_step:u64 = const() {"value":1}
+  two:u64 = const() {"value":2}
+  sixty_two:u64 = const() {"value":62}
+  zero_step:u64 = const() {"value":0}
+  pair:u64 = int.shr.checked(ss,sixty_two)
+  next_stream:u64 = int.shl.checked(ss,two)
+  r4:u64 = int.shl.checked(sr,two)
+  extended:u64 = bit.or(r4,pair)
+  q4:u64 = int.shl.checked(sq,two)
+  trial:u64 = bit.or(q4,one_step)
+  enough:bool = compare.ge(extended,trial)
+  sub:u64 = int.sub.wrap(extended,trial)
+  next_r:u64 = select(enough,sub,extended)
+  bit:u64 = select(enough,one_step,zero_step)
+  q2:u64 = int.shl.checked(sq,one_step)
+  next_q:u64 = bit.or(q2,bit)
+  next_n:u64 = int.sub.wrap(sn,one_step)
+  jump loop(next_q,next_r,next_stream,next_n,se)
+block done(dq:u64,dr:u64,de:u64)
+  zero_done:u64 = const() {"value":0}
+  one_done:u64 = const() {"value":1}
+  lost:bool = compare.ne(dr,zero_done)
+  sticky:u64 = select(lost,one_done,zero_done)
+  jam:u64 = bit.or(dq,sticky)
+  ret(jam,de)
+end
+fn binary64_sqrt_bits(a:u64) -> (u64) effects(trap) entry(start)
+block start(a:u64)
+  zero:u64 = const() {"value":0}
+  inf:u64 = const() {"value":9218868437227405312}
+  sign_mask:u64 = const() {"value":9223372036854775808}
+  mag_mask:u64 = const() {"value":9223372036854775807}
+  mag:u64 = bit.and(a,mag_mask)
+  sign:u64 = bit.and(a,sign_mask)
+  nan:bool = compare.gt(mag,inf)
+  neg:bool = compare.ne(sign,zero)
+  nz:bool = compare.ne(mag,zero)
+  negative_nonzero:bool = bool.and(neg,nz)
+  invalid:bool = bool.or(nan,negative_nonzero)
+  branch invalid canonical_nan() special_check(a,mag)
+block canonical_nan()
+  qnan:u64 = const() {"value":9221120237041090560}
+  ret(qnan)
+block special_check(arg:u64,amag:u64)
+  zz:u64 = const() {"value":0}
+  pii:u64 = const() {"value":9218868437227405312}
+  is_zero:bool = compare.eq(amag,zz)
+  is_inf:bool = compare.eq(amag,pii)
+  special:bool = bool.or(is_zero,is_inf)
+  branch special original(arg) finite(amag)
+block original(oa:u64)
+  ret(oa)
+block finite(fm:u64)
+  zero_sign:u64 = const() {"value":0}
+  sig:u64,exp_offset:u64 = call(fm) {"function":"normalize_sig"}
+  ext:u64,exp:u64 = call(sig,exp_offset) {"function":"sqrt_ext"}
+  result:u64 = call(ext,exp,zero_sign) {"function":"round_pack"}
+  ret(result)
+end

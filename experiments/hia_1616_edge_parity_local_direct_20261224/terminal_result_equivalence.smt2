@@ -1,0 +1,17 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun b () (_ BitVec 64))
+(declare-fun a () (_ BitVec 64))
+(declare-fun n () (_ BitVec 64))
+(declare-fun y () (_ BitVec 64))
+(declare-fun x () (_ BitVec 64))
+(declare-fun l () (_ BitVec 64))
+(declare-fun k () (_ BitVec 64))
+(assert
+ (let ((?x54 (bvadd (bvmul (ite (and (distinct (_ bv0 64) (bvand n (_ bv1 64))) true) b a) (_ bv1000 64)) (ite (and (distinct (_ bv0 64) (bvand n (_ bv1 64))) true) a b))))
+(let ((?x48 (bvadd (bvmul x (_ bv1000 64)) y)))
+(let (($x74 (= (_ bv0 64) l)))
+(let (($x12 (bvule k n)))
+(let (($x23 (and $x12 (= l (bvsub n k)) (= x (ite (and (distinct (_ bv0 64) (bvand k (_ bv1 64))) true) b a)) (= y (ite (and (distinct (_ bv0 64) (bvand k (_ bv1 64))) true) a b)))))
+(and $x23 $x74 (and (distinct ?x48 ?x54) true))))))))
+(check-sat)

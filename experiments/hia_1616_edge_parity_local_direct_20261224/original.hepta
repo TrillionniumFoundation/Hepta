@@ -1,0 +1,19 @@
+hia-asm.v1 hepta.hia.program.v8 edge_original
+exports(edge_swap)
+fn edge_swap(a:u64,b:u64,n:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64,n:u64)
+  jump loop(a,b,n)
+block loop(x:u64,y:u64,left:u64)
+  zero:u64 = const() {"value":0}
+  more:bool = compare.ne(left,zero)
+  branch more body(x,y,left) done(x,y)
+block body(bx:u64,by:u64,count:u64)
+  one:u64 = const() {"value":1}
+  next:u64 = int.sub.wrap(count,one)
+  jump loop(by,bx,next)
+block done(dx:u64,dy:u64)
+  factor:u64 = const() {"value":1000}
+  hi:u64 = int.mul.wrap(dx,factor)
+  answer:u64 = int.add.wrap(hi,dy)
+  ret(answer)
+end

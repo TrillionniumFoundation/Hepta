@@ -1,0 +1,193 @@
+{
+  "actual_QEMU_version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "actual_compiler_tool_pins": {
+    "usr/aarch64-linux-gnu/lib/libc.a": "804402064b0766d3e379796ab1539081267fab63673f3585c21427a67867c812",
+    "usr/bin/aarch64-linux-gnu-gcc-14": "fb743ca27a77466c91da66047eec879a615993feaabd860aaf3750e7b222b131",
+    "usr/bin/aarch64-linux-gnu-ld.bfd": "bdb57a3334f460af5921b65de134f128642325a2087ff716dafd0adbfcc0778a",
+    "usr/bin/qemu-aarch64": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "usr/lib/gcc-cross/aarch64-linux-gnu/14/libgcc.a": "60dbf748e1c310aa50300a33f30bf4ee070061071aee74a52cf115a7b8765e50"
+  },
+  "actual_emulated_A64_rows": 274734,
+  "actual_emulated_A64_scalar_calls": 274734,
+  "actual_existing_verified_toolchain_package_pins": {
+    "binutils-aarch64-linux-gnu": "6e5a9be38121213dda42189a525db01aad4dc52194b577d7d73d659a5843ce6c",
+    "cpp-14-aarch64-linux-gnu": "6610dda7938376fefcbc3b49c81cd23c82e86411a488e4c9a69c082f2acd714e",
+    "gcc-14-aarch64-linux-gnu": "489acd3a7479d7e55c01e7f3af10176b70a99ec8c2230ba63cacdbcf2e6e0692",
+    "gcc-14-aarch64-linux-gnu-base": "4a40a7a5429a03f58bdb1f49df9b7aeecb86770f5585d88dcf6a27b5979a6d5d",
+    "libc6-arm64-cross": "82cd3a0c6754d36cb5a7acbd9fa64c38080a681608c41165736dc88438acfc71",
+    "libc6-dev-arm64-cross": "61e0b87dec4929abc9fb345ef324139498bf23ddbf0b10ca3a743b59c8ddf8bb",
+    "libgcc-14-dev-arm64-cross": "44d31567993f2f138638e3088cc75240d13c7d8a2ebe69032aafd37bc35c7a6f",
+    "libgcc-s1-arm64-cross": "272751f04dc1669c6368005ccea3496b28626c720c64c98980f705350f4c6b6b",
+    "linux-libc-dev-arm64-cross": "fd77c13fedf057038732ef1c4fc06edd753d08092fd5f92c4629551f1f69870f",
+    "qemu-user": "ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336"
+  },
+  "actual_fixture": {
+    "bytes": 4395760,
+    "sha256": "30cbeb476cba82cd7dfc6e61770e386fc033b3b77d3c1d233d4735b68a522703"
+  },
+  "actual_guest_ISA": "Linux AArch64 under QEMU user mode",
+  "actual_guest_exit": 0,
+  "actual_guest_stderr_bytes": 0,
+  "actual_guest_stdout": "READY exact guest caps\nPASS rows=274734 native_calls=274734 full_loaded_text_equal=1\n",
+  "actual_host_ISA": "x86_64",
+  "actual_host_and_guest_caps": {
+    "Max address space": [
+      268435456,
+      268435456
+    ],
+    "Max core file size": [
+      0,
+      0
+    ],
+    "Max cpu time": [
+      30,
+      30
+    ],
+    "Max file size": [
+      16777216,
+      16777216
+    ],
+    "Max open files": [
+      32,
+      32
+    ],
+    "Max stack size": [
+      8388608,
+      8388608
+    ]
+  },
+  "actual_link_binding_negative_controls": [
+    {
+      "actual_refusal": "linked nonrelocation bytes differ",
+      "case": "wrong_nonrelocation_byte",
+      "mutated_guest_executed": false
+    },
+    {
+      "actual_refusal": "linked actual CALL26 target differs abort",
+      "case": "wrong_CALL26_target",
+      "mutated_guest_executed": false
+    }
+  ],
+  "actual_prior_full_report": {
+    "bytes": 12479,
+    "sha256": "33cb1c91c58c7b6015ab36eec3914a62f9b26ba08ea90e708fa9ba6a8d7999e6"
+  },
+  "actual_source": {
+    "bytes": 5662,
+    "sha256": "f1cacaa422a4a422448a0f569dc55eedefc38d9073ea28af600e570566a22584"
+  },
+  "actual_static_link_binding": {
+    "all_exact_function_spans": 5,
+    "all_nonrelocation_text_bytes_equal": true,
+    "anchor_symbol_offset": 4928,
+    "external_abort_CALL26": 4,
+    "internal_CALL26": 4,
+    "linked_executable": {
+      "bytes": 710144,
+      "sha256": "7af04b306214e7a51326e0f40bd5621cec548e533cbca0b4f6ffc5dc7f86dc73"
+    },
+    "linked_text": {
+      "bytes": 5000,
+      "sha256": "2c8f98b6e3c2a0f7517c5ac71e975475d2f76104ac024c1954bae6cdc3a8e35e"
+    },
+    "linked_text_file_offset": 3232,
+    "linked_text_virtual_base": 4197536,
+    "no_rwx": true,
+    "nonexec_stack": true,
+    "object": {
+      "bytes": 6088,
+      "sha256": "6bce69705418c5888202296c79a3818808faf2eda6f1fb4633f6575f5e0a667e"
+    },
+    "original_CALL26_records": [
+      {
+        "actual_imm26": -845,
+        "linked_target": 4195116,
+        "offset": 960,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -1138,
+        "linked_target": 4195116,
+        "offset": 2132,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -1581,
+        "linked_target": 4195116,
+        "offset": 3904,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -1167,
+        "linked_target": 4197536,
+        "offset": 4668,
+        "symbol": "__hia_aarch64_fn_0"
+      },
+      {
+        "actual_imm26": -653,
+        "linked_target": 4199680,
+        "offset": 4756,
+        "symbol": "__hia_aarch64_fn_2"
+      },
+      {
+        "actual_imm26": -972,
+        "linked_target": 4198508,
+        "offset": 4860,
+        "symbol": "__hia_aarch64_fn_1"
+      },
+      {
+        "actual_imm26": -1834,
+        "linked_target": 4195116,
+        "offset": 4916,
+        "symbol": "abort"
+      },
+      {
+        "actual_imm26": -264,
+        "linked_target": 4201452,
+        "offset": 4972,
+        "symbol": "__hia_aarch64_fn_3"
+      }
+    ],
+    "original_text": {
+      "bytes": 5000,
+      "sha256": "97d18fd7877e3d091eee0348368a44baa766eee0ae03978fc9f6d21a6e56b442"
+    },
+    "relocation_count": 8
+  },
+  "actual_verified_core": {
+    "bytes": 13621,
+    "sha256": "edfad9e9b38d054aa5c99a92eed7dbd33d3786fae5b3f8bd4efb349ee217a32b"
+  },
+  "exact_experiment_parent": "ce517c09735437bd1db844a2fd83d29814cd6d8f",
+  "exact_fixture_helper": {
+    "bytes": 22098,
+    "sha256": "16ce5ac3ae56940b20d887df2c779cd87ab4dc2b9638400dea5516920c8c09fc"
+  },
+  "exact_hepta_source": "50fa70272c8f5528172b644b21d3d5630890e451",
+  "exact_hepta_source_tree": "7525e5bbc2edd81efe5c127950244954aa06df04",
+  "exact_prior_A64_object_reemitted_and_archive_equal": true,
+  "exact_prior_Rust_reference_trace": {
+    "actual_Rust_reference_output": {
+      "bytes": 2197872,
+      "sha256": "912ed32b08ba610a0f36cb2bf21d25356454c83b7530516b86363c06f74d2ad7"
+    },
+    "input": {
+      "bytes": 2197872,
+      "sha256": "dc7316fe4016ed761a09b0faad45acf4e2991e1df3d43fa779b7b65efa05e3bf"
+    }
+  },
+  "exact_prior_x64_and_Rust_packed_rows": {
+    "bytes": 4395744,
+    "sha256": "a5a4d7966fe7a8d1c30efecf73a0d03217724ebdebac7edc716b2625a0bf264d"
+  },
+  "installed_runtime_route": false,
+  "observer_source": {
+    "bytes": 2139,
+    "sha256": "79624202323d48e54988d0c1267808f183cfb166011a85928627168aa165d613"
+  },
+  "physical_device_execution": false,
+  "production_or_owner_execution": false,
+  "schema": "hepta.audit.binary64-sqrt-linux-aarch64-emulated-1549.v1",
+  "status": "ACTUAL_EXACT_A64_GUEST_SQRT_RUST_DIFFERENTIAL_PASS",
+  "universal_backend_refinement_proved": false
+}

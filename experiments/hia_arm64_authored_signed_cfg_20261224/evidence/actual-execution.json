@@ -1,0 +1,180 @@
+{
+  "actual_gate": {
+    "actual_exit": 0,
+    "actual_guest_ready": true,
+    "actual_host_limits": {
+      "Max address space": {
+        "exact": true,
+        "hard": "268435456",
+        "soft": "268435456"
+      },
+      "Max core file size": {
+        "exact": true,
+        "hard": "0",
+        "soft": "0"
+      },
+      "Max cpu time": {
+        "exact": true,
+        "hard": "10",
+        "soft": "10"
+      },
+      "Max file size": {
+        "exact": true,
+        "hard": "16777216",
+        "soft": "16777216"
+      },
+      "Max open files": {
+        "exact": true,
+        "hard": "32",
+        "soft": "32"
+      },
+      "Max stack size": {
+        "exact": true,
+        "hard": "8388608",
+        "soft": "8388608"
+      }
+    },
+    "released": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "d8958490cce9d244da01a0908bb31056d05ccbef746623166888ea2485c9e8ef"
+  },
+  "actual_linked_elf_bytes": 57104,
+  "actual_linked_elf_sha256": "4b22e0b51febe4f4bb454d126cb93bf18eb9337f438b831a022b57c1d25be656",
+  "actual_native_generated_objects": [
+    {
+      "actual_object_sha256": "66b2feae0f409e1af7fc4db01e6609393333f2d55c0c6fd75732263b36d813ce",
+      "actual_text_bytes": 1072,
+      "actual_text_sha256": "8df2313c094b7ee949f59c9557a344d3cd8121f481947ff2ec7b9ab466736f0d",
+      "name": "hia_signed_branch"
+    },
+    {
+      "actual_object_sha256": "7cb927b92cd165bd8ff24b678f37687bd14a846e2cc7e432b6bef299b123f815",
+      "actual_text_bytes": 1072,
+      "actual_text_sha256": "0d0a2db79d5fdcd5368ea5ce35a9a4420c9bd38c1a9e28686eb99b5407905407",
+      "name": "hia_signed_loop"
+    },
+    {
+      "actual_object_sha256": "3b955736d50874a82cf25e9af338aedfe16f07da0cdfdda3ee4d5170666e54b5",
+      "actual_text_bytes": 304,
+      "actual_text_sha256": "4c7523b50e883756f4f38dac56033db730a415fa9182db8556e9834ba5702a3e",
+      "name": "hia_signed_cast"
+    }
+  ],
+  "actual_observation": {
+    "actual_loaded_bytes_equal_before_after": true,
+    "all_expected_results": true,
+    "cases": 696,
+    "fp_simd_registers_observed": false,
+    "linux_aarch64_integer_abi_observed": true,
+    "loaded_mapping_permissions_observed": true,
+    "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+    "mapping_records_per_phase": 6,
+    "observed_registers": [
+      "x0",
+      "x18",
+      "x19",
+      "x20",
+      "x21",
+      "x22",
+      "x23",
+      "x24",
+      "x25",
+      "x26",
+      "x27",
+      "x28",
+      "x29",
+      "sp"
+    ],
+    "programs": 6,
+    "whole_abi_formally_proved": false
+  },
+  "actual_original_host_guest_caps": true,
+  "actual_original_object_link_loaded_text_equal": true,
+  "actual_raw_dirty_upper_bit_calls": 348,
+  "actual_raw_wrappers_decoded": [
+    {
+      "actual_machine_bytes": 56,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "i8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 1,
+          "type": "i32"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_signed_branch",
+      "wrapper": "raw_call_0"
+    },
+    {
+      "actual_machine_bytes": 64,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "u8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 1,
+          "type": "i8"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_signed_loop",
+      "wrapper": "raw_call_1"
+    },
+    {
+      "actual_machine_bytes": 72,
+      "actual_masks": [
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc56781234ab00",
+          "arg": 0,
+          "type": "i8"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 1,
+          "type": "u32"
+        },
+        {
+          "actual_low_bits_cleared_from_upper_first": true,
+          "actual_nonzero_upper_mask": "fedc567800000000",
+          "arg": 2,
+          "type": "i32"
+        }
+      ],
+      "actual_tail_branch": true,
+      "actual_target": "hia_signed_cast",
+      "wrapper": "raw_call_2"
+    }
+  ],
+  "actual_target_code_executed": true,
+  "actual_typed_C_calls": 348,
+  "adapted_observer_sha256": "1721c4ee953309747485516561f1d69963a7dd35d5150849cf092c826e31b501",
+  "android_or_macos_execution": false,
+  "explicit_fixture_denominator": "three actual signed CFG programs;348 typed C and348 deliberately dirty raw AAPCS64 calls; original stock source unchanged",
+  "mapping_parser_controls": 24,
+  "physical_arm64": false,
+  "production": false,
+  "raw_call_assembly_sha256": "b893b637753e91c53f1c44ec269c54f870d00fd44a6e5c681a2414b5822bfc92",
+  "source_generation_summary_sha256": "505636855d94c05b292b334367b6491f20992d7b246cfc72d0bfa60658480c1c",
+  "source_observer_sha256": {
+    "android_arm64_scalar_link.ld": "2ffc67e742725b167384334e5670ce534ef948eaff327da57145df9eaf5e0fa8",
+    "android_arm64_scalar_observer.S": "2a449cd7c0f10fa6ae6f232feee20eb9b2731adcadc33fec16c7f3997643eb2f",
+    "android_arm64_scalar_observer.c": "230f72bae0ecec54b6860563a1752a29105cc8e2a5ed4ee723a9486dc14e0b7d",
+    "hia_linux_proc_maps.h": "233825843ad9a2d6975239442671b4c4b30c2931fb2a447da9ca6a0a1bacde4f",
+    "hia_linux_proc_maps_controls.c": "9f90d24cfe5876787139ae3f4631d90e0c4904d32338bef2d377d1fa7e3a968a"
+  },
+  "source_proof_sha256": "38a56f6e4ddcd243ee69b16476de291c59b7b63cda8a5fb68cfc922e54007c66"
+}

@@ -1,0 +1,119 @@
+{
+  "actual_all_input_UNSAT": 39,
+  "actual_entry_high_bit_mutants_sat": 2,
+  "actual_prologue_UNSAT": 6,
+  "actual_proven_objects": [
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "64cd8cb3d661443473e2a5940e926aa491b2aa917441d46c3037594ed1b02574",
+      "all_blocks": [
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u32",
+            "u64"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 5
+        },
+        {
+          "actual_paths": 2,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u32",
+            "u64",
+            "bool"
+          ],
+          "block": "choice",
+          "unsat_counterexample_queries": 8
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u32",
+            "u64"
+          ],
+          "block": "small",
+          "unsat_counterexample_queries": 2
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u8",
+            "u32",
+            "u64"
+          ],
+          "block": "large",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "fd05a744e32932436ba00f1fbc3af22096ae03c0f2f35b83f1f4441a43669d41",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_mixed_branch",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    },
+    {
+      "actual_reachable_decoder_only_caller_clobbered_x0_x9_x10_x11_x12_sp": true,
+      "actual_text_sha256": "01768f6eaa0aeb1af5741b3506d18d8b45d9f828e0c48f3348314ab7412a9d9d",
+      "all_blocks": [
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u32",
+            "u8",
+            "u64"
+          ],
+          "block": "entry",
+          "unsat_counterexample_queries": 4
+        },
+        {
+          "actual_paths": 2,
+          "arbitrary_typed_block_parameters": [
+            "u32",
+            "u8",
+            "u32"
+          ],
+          "block": "test",
+          "unsat_counterexample_queries": 6
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u32",
+            "u8",
+            "u32"
+          ],
+          "block": "body",
+          "unsat_counterexample_queries": 4
+        },
+        {
+          "actual_paths": 1,
+          "arbitrary_typed_block_parameters": [
+            "u32"
+          ],
+          "block": "done",
+          "unsat_counterexample_queries": 2
+        }
+      ],
+      "all_path_refinement_unsat": true,
+      "all_raw_argument_high_bits_prologue_unsat": 3,
+      "conditional_edge_parallel_slots": true,
+      "core_sha256": "c628dd9035b64f6fb9b9dc05834b9a2d6c0ad9cfdfd24aa2e33a0bff99d4014b",
+      "fixed_64_byte_stack_prologue_each_return_restores": true,
+      "formal_scope": "block inductive state simulation, same finite termination/divergence as admitted source under ABI preconditions",
+      "name": "hia_mixed_counter",
+      "no_new_calls_no_lr_write": true,
+      "typed_result_full_x0_normalized": true
+    }
+  ],
+  "actual_wrap_mutants_sat": 2,
+  "mutants_executed": false,
+  "whole_abi_or_absolute_safety": false
+}

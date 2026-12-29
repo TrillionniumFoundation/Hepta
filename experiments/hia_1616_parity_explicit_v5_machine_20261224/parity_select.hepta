@@ -1,0 +1,15 @@
+hia-asm.v1 hepta.hia.program.v8 edge_parity_select
+exports(edge_swap)
+fn edge_swap(a:u64,b:u64,n:u64) -> (u64) effects() entry(entry)
+block entry(a:u64,b:u64,n:u64)
+  one:u64 = const() {"value":1}
+  odd:u64 = bit.and(n,one)
+  zero:u64 = const() {"value":0}
+  swapped:bool = compare.ne(odd,zero)
+  left:u64 = select(swapped,b,a)
+  right:u64 = select(swapped,a,b)
+  factor:u64 = const() {"value":1000}
+  hi:u64 = int.mul.wrap(left,factor)
+  answer:u64 = int.add.wrap(hi,right)
+  ret(answer)
+end
