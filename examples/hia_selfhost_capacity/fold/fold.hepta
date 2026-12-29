@@ -1,0 +1,179 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn fold(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  room:usize = buffer.len(o)
+  want:usize = const() {"value":1848980}
+  capacity:usize = const() {"value":1841044}
+  exact:bool = compare.eq(n,want)
+  fits:bool = compare.ge(room,capacity)
+  valid:bool = bool.and(exact,fits)
+  zero:usize = const() {"value":0}
+  table:usize = const() {"value":7936}
+  branch valid scan(s,o,n,table,table,zero,zero,zero) reject()
+block scan(s1:readbuf,o1:mutbuf,n1:usize,i1:usize,a1:usize,b1:usize,d1:usize,c1:usize)
+  room1:usize = const() {"value":16}
+  after:usize = int.add.wrap(i1,room1)
+  active:bool = compare.le(after,n1)
+  branch active check(s1,o1,n1,i1,a1,b1,d1,c1) finish(s1,o1,n1,a1,b1,d1,c1)
+block check(s2:readbuf,o2:mutbuf,n2:usize,i2:usize,a2:usize,b2:usize,d2:usize,c2:usize)
+  ch:u8 = buffer.load(s2,i2)
+  m:u8 = const() {"value":109}
+  candidate:bool = compare.eq(ch,m)
+  branch candidate test(s2,o2,n2,i2,a2,b2,d2,c2) step(s2,o2,n2,i2,a2,b2,d2,c2)
+block test(s3:readbuf,o3:mutbuf,n3:usize,i3:usize,a3:usize,b3:usize,d3:usize,c3:usize)
+  key:u64 = buffer.load.u64.le(s3,i3)
+  mask:u64 = const() {"value":281474976710655}
+  lower:u64 = bit.and(key,mask)
+  prefix:u64 = const() {"value":111516500389741}
+  named:bool = compare.eq(lower,prefix)
+  branch named resolve(s3,o3,n3,i3,a3,b3,d3,c3) step(s3,o3,n3,i3,a3,b3,d3,c3)
+block step(s4:readbuf,o4:mutbuf,n4:usize,i4:usize,a4:usize,b4:usize,d4:usize,c4:usize)
+  one:usize = const() {"value":1}
+  next:usize = int.add.wrap(i4,one)
+  jump scan(s4,o4,n4,next,a4,b4,d4,c4)
+block resolve(s5:readbuf,o5:mutbuf,n5:usize,i5:usize,a5:usize,b5:usize,d5:usize,c5:usize)
+  length:usize = call(s5,i5) {"function":"idsize"}
+  rename:usize = call(s5,i5,length) {"function":"lookup"}
+  missing:usize = const() {"value":0}
+  found:bool = compare.gt(rename,missing)
+  branch found inspect(s5,o5,n5,i5,a5,b5,d5,c5,length,rename) step(s5,o5,n5,i5,a5,b5,d5,c5)
+block inspect(s6:readbuf,o6:mutbuf,n6:usize,i6:usize,a6:usize,b6:usize,d6:usize,c6:usize,len6:usize,r6:usize)
+  eight:usize = const() {"value":8}
+  before:usize = int.sub.wrap(i6,eight)
+  marker:u64 = buffer.load.u64.le(s6,before)
+  bits:u64 = const() {"value":40}
+  last:u64 = int.shr.checked(marker,bits)
+  keyword:u64 = const() {"value":2125414}
+  declaration:bool = compare.eq(last,keyword)
+  branch declaration remove(s6,o6,n6,i6,a6,b6,d6,c6) check_call(s6,o6,n6,i6,a6,b6,d6,c6,len6,r6,marker)
+block remove(s7:readbuf,o7:mutbuf,n7:usize,i7:usize,a7:usize,b7:usize,d7:usize,c7:usize)
+  skip:usize = call(s7,i7,n7) {"function":"following"}
+  three:usize = const() {"value":3}
+  first:usize = int.sub.wrap(i7,three)
+  forward:bool = compare.gt(skip,i7)
+  ordered:bool = compare.ge(first,a7)
+  ok:bool = bool.and(forward,ordered)
+  branch ok erase(s7,o7,n7,skip,a7,b7,d7,c7,first) reject()
+block erase(s8:readbuf,o8:mutbuf,n8:usize,i8:usize,a8:usize,b8:usize,d8:usize,c8:usize,first8:usize)
+  count:usize = int.sub.wrap(first8,a8)
+  _ = buffer.copy_range(o8,s8,b8,a8,count)
+  pos:usize = int.add.wrap(b8,count)
+  inc:usize = const() {"value":1}
+  removed:usize = int.add.wrap(d8,inc)
+  jump scan(s8,o8,n8,i8,i8,pos,removed,c8)
+block check_call(s9:readbuf,o9:mutbuf,n9:usize,i9:usize,a9:usize,b9:usize,d9:usize,c9:usize,len9:usize,r9:usize,tag9:u64)
+  reference:u64 = const() {"value":2466321603649696867}
+  called:bool = compare.eq(tag9,reference)
+  branch called apply(s9,o9,n9,i9,a9,b9,d9,c9,len9,r9) reject()
+block apply(s10:readbuf,o10:mutbuf,n10:usize,i10:usize,a10:usize,b10:usize,d10:usize,c10:usize,len10:usize,r10:usize)
+  width:usize = call(s10,r10) {"function":"idsize"}
+  copy:usize = int.sub.wrap(i10,a10)
+  _ = buffer.copy_range(o10,s10,b10,a10,copy)
+  dst:usize = int.add.wrap(b10,copy)
+  _ = buffer.copy_range(o10,s10,dst,r10,width)
+  newpos:usize = int.add.wrap(dst,width)
+  resume:usize = int.add.wrap(i10,len10)
+  plus:usize = const() {"value":1}
+  rewrites:usize = int.add.wrap(c10,plus)
+  jump scan(s10,o10,n10,resume,resume,newpos,d10,rewrites)
+block finish(s11:readbuf,o11:mutbuf,n11:usize,a11:usize,b11:usize,d11:usize,c11:usize)
+  target:usize = const() {"value":1354122}
+  expected_defs:usize = const() {"value":248}
+  expected_calls:usize = const() {"value":3044}
+  tail:usize = int.sub.wrap(n11,a11)
+  size:usize = int.add.wrap(b11,tail)
+  shape:bool = compare.eq(size,target)
+  defs:bool = compare.eq(d11,expected_defs)
+  calls:bool = compare.eq(c11,expected_calls)
+  both:bool = bool.and(defs,calls)
+  done:bool = bool.and(shape,both)
+  branch done send(s11,o11,a11,b11,tail,size) reject()
+block send(s12:readbuf,o12:mutbuf,a12:usize,b12:usize,k12:usize,n12:usize)
+  _ = buffer.copy_range(o12,s12,b12,a12,k12)
+  result:u32 = int.cast(n12) {"mode":"wrap"}
+  ret(result)
+block reject()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end
+fn idsize(s:readbuf,i:usize) -> (usize) effects(read,trap) entry(start)
+block start(s:readbuf,i:usize)
+  short:usize = const() {"value":11}
+  medium:usize = const() {"value":12}
+  longid:usize = const() {"value":13}
+  at1:usize = int.add.wrap(i,short)
+  at2:usize = int.add.wrap(i,medium)
+  c1:u8 = buffer.load(s,at1)
+  c2:u8 = buffer.load(s,at2)
+  digit:u8 = const() {"value":48}
+  ends1:bool = compare.lt(c1,digit)
+  ends2:bool = compare.lt(c2,digit)
+  more:usize = select(ends2,medium,longid)
+  result:usize = select(ends1,short,more)
+  ret(result)
+end
+fn lookup(s:readbuf,i:usize,n:usize) -> (usize) effects(read,trap) entry(start)
+block start(s:readbuf,i:usize,n:usize)
+  zero:usize = const() {"value":0}
+  eight:usize = const() {"value":8}
+  back:usize = int.sub.wrap(n,eight)
+  pos:usize = int.add.wrap(i,back)
+  a:u64 = buffer.load.u64.le(s,i)
+  b:u64 = buffer.load.u64.le(s,pos)
+  jump scan(s,zero,n,back,a,b)
+block scan(s1:readbuf,i1:usize,n1:usize,k1:usize,a1:u64,b1:u64)
+  limit:usize = const() {"value":7936}
+  active:bool = compare.lt(i1,limit)
+  branch active test(s1,i1,n1,k1,a1,b1) absent()
+block test(s2:readbuf,i2:usize,n2:usize,k2:usize,a2:u64,b2:u64)
+  first:u64 = buffer.load.u64.le(s2,i2)
+  same:bool = compare.eq(first,a2)
+  branch same check(s2,i2,n2,k2,a2,b2) advance(s2,i2,n2,k2,a2,b2)
+block check(s3:readbuf,i3:usize,n3:usize,k3:usize,a3:u64,b3:u64)
+  off:usize = int.add.wrap(i3,k3)
+  last:u64 = buffer.load.u64.le(s3,off)
+  sep:usize = int.add.wrap(i3,n3)
+  ch:u8 = buffer.load(s3,sep)
+  dot:u8 = const() {"value":46}
+  match:bool = compare.eq(last,b3)
+  exact:bool = compare.eq(ch,dot)
+  found:bool = bool.and(match,exact)
+  branch found done(i3) advance(s3,i3,n3,k3,a3,b3)
+block advance(s4:readbuf,i4:usize,n4:usize,k4:usize,a4:u64,b4:u64)
+  stride:usize = const() {"value":32}
+  next:usize = int.add.wrap(i4,stride)
+  jump scan(s4,next,n4,k4,a4,b4)
+block done(offset:usize)
+  half:usize = const() {"value":16}
+  alias:usize = int.add.wrap(offset,half)
+  ret(alias)
+block absent()
+  missing:usize = const() {"value":0}
+  ret(missing)
+end
+fn following(s:readbuf,i:usize,n:usize) -> (usize) effects(read,trap) entry(start)
+block start(s:readbuf,i:usize,n:usize)
+  text:usize = const() {"value":5}
+  last:usize = int.add.wrap(i,text)
+  jump scan(s,last,n)
+block scan(s1:readbuf,i1:usize,n1:usize)
+  active:bool = compare.le(i1,n1)
+  branch active test(s1,i1,n1) absent()
+block test(s2:readbuf,i2:usize,n2:usize)
+  back:usize = const() {"value":8}
+  from:usize = int.sub.wrap(i2,back)
+  key:u64 = buffer.load.u64.le(s2,from)
+  shift:u64 = const() {"value":24}
+  suffix:u64 = int.shr.checked(key,shift)
+  terminator:u64 = const() {"value":44634629386}
+  match:bool = compare.eq(suffix,terminator)
+  one:usize = const() {"value":1}
+  next:usize = int.add.wrap(i2,one)
+  branch match done(i2) scan(s2,next,n2)
+block done(offset:usize)
+  ret(offset)
+block absent()
+  missing:usize = const() {"value":0}
+  ret(missing)
+end
