@@ -55,7 +55,9 @@ def main(work):
         need(pin(output / name) == expected['sha256'], 'worker bundle child')
     with authority.native_helpers_scope(str(bundle), pin(bundle)) as selected:
         need(set(selected.selections) == set(entries) | {REPORT_SELECTOR, WIRE_SELECTOR}
-             and len(selected.images) == 11 and authority.native_helpers_identity() == {
+             and len(selected.images) == 12
+             and 'HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST' in selected.selections
+             and authority.native_helpers_identity() == {
                  'native_helpers_sha256': pin(bundle)}, 'operator selection')
     need(not authority.native_helpers_identity(), 'unexpected retained bundle')
     refused = ['development-override']

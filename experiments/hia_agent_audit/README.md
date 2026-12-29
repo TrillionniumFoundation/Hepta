@@ -4,6 +4,16 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[原生对象发射](../hia_multi_leaf/native/README.md)打通了 Agent 的显式加减计划到完整 ELF 对象的 HIA 路径。62 种计划 × 4 个不同长度的符号名均与参考对象相同。每种计划各有一份最终链接映像通过五项求解检查。原来的五个计时产物与查询均不变。[可选 MCP 工具](../../examples/hia_assembler/agent_bridge/README.md)已改用这个入口，GNU ld、宿主验证器与求解器仍在使用。
+
+[362d335 冷启动](cold-362d335.json)在干净检出上通过，耗时 152.905 秒。改动包括每次重新枚举 Python 成员、避免同一遍中重复遍历 hepta、按需导入子进程中的路径库。原始两个并发位置、180 秒时限、检查次数、种子和两组固定点均未变化。不同负载下的单次观测无法给出改动的净收益或最坏时间保证。
+
+[共享借用候选](../../examples/hia_selfhost_capacity/shared/README.md)直接生成了此前需借用方案的 11 份 Core 对应的对象。894 次执行包含 50 次预期边界陷阱，机器产物的行为与原方案一致。[ARM64 范围复制](../hia_a64_copy/README.md)在同一 456 份汇编快照上直接匹配 379 份，另有 30 份需要可逆编号，47 份仍未支持。新 ARM64 候选仅由 QEMU 复验。
+
+[Worker 当前复验](../hia_native_worker_build/CURRENT.md)补入第 11 个内部角色并核对 12 个原生助手。[首次私有安装](runtime-d458514-worker-collection.json)与[持久目录重新安装](runtime-d458514-worker-collection-repeat.json)有不同的引导驱动。29 件包、两份业务产物和 42 个请求的工具计数一致。[第二台主机](runtime-d458514-second-machine.json)逐字节核对 535 个 wheel 成员。[跨主机实测](runtime-d458514-collection-cross-host.json)由 Mac 上的 Rust 控制器通过原有 SSH 路径调用 Linux 私有安装，覆盖 12 个工具、42 个独立请求和重启后的 42 次重放。保留 Python、SQLite 和原有运行授权。该结果不覆盖选定原生发布主体。
+
+[回归总表](runtime-d458514-worker-tests.json)保留首次未通过的 4 组记录。补齐固定求解器和独立存储后，原始测试 366 项、选定路径重放 182 项、[拒绝用例](runtime-d458514-worker-refusals.json) 451 项均已核实。不同小组有重叠，不能直接相加。
+
 [双架构自举包](kit/README.md)包含两个 Linux x86-64 汇编器和两个 Linux ABI ARM64 汇编器及自举源码。归档 HIA-Selfhost-x86_64-arm64.tar.gz 共 789,381 字节，SHA-256 为 `dd583c708aac3f239ce20e01bf24a5d72dea304402a5dba828f4df97e346aa5b`。仓库只存[内容摘要](kit/SHA256SUMS)、[复验脚本](kit/replay.sh)与来源，二进制使用独立开发包分发。全新解包后，四个种子各连续三代相同并执行字节变换。手机产物另有[函数与系统调用控制流检查](../hia_a64_assembler/MOBILE.md)。
 
 [52 份原始拒绝的归因与复验](../../examples/hia_selfhost_capacity/residual/README.md)中，宽版直接新增 1 份，3 份使用已有 HBR1，48 份采用显式的入口、版本、块参数或借用方案。独立重跑 53 个对象的 35,911 次执行，完整记录一致。包括 87 次按约定触发的边界陷阱。另有 14 份超出渲染配置的 Core JSON 未纳入这 52 份。

@@ -2,6 +2,7 @@
 from contextlib import ExitStack
 from importlib import import_module
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -13,6 +14,7 @@ from audit import BUILDERS, need, read, inputs, pin
 from tools import build_hia_json_preflight
 
 GROUPS = {
+    'transition': ('owned_lease_transition_native.TransitionNativeTests',),
     'worker': ('worker_report_native.WorkerReportNativeTests', 'json_wire_native.WireNativeTests',
                'json_wire_entry.EntryNativeTests', 'json_wire_cache.WireCacheNativeTests'),
     'effects': ('execution_budget_native.ExecutionBudgetNativeTests',
@@ -77,6 +79,12 @@ def main(work, group):
         for name, builder in BUILDERS.items():
             stack.enter_context(patch.object(builder, 'build', select(builder.build, name)))
         stack.enter_context(patch.object(build_hia_json_preflight, 'build', build_candidate))
+        if group == 'transition':
+            role = 'owned_lease_transition'
+            manifest = BUILDERS[role].build(work / 'transition-replay', compiler, cold)
+            # The fixture reads its manifest once at import, before any test setup.
+            stack.enter_context(patch.dict(os.environ, {
+                'HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST': str(manifest)}))
         if group == 'agent':
             for name in names:
                 module, attr = name.rsplit('.', 1)

@@ -42,11 +42,16 @@ def main(work):
     audit, control, bounds, operator = [read(path) for path in evidence.values()]
     evidence['original'] = Path(__file__).with_name('original.json')
     original = read(evidence['original'])
+    evidence['owned_lease'] = Path(__file__).with_name('owned_lease.json')
+    lease = read(evidence['owned_lease'])
+    need(set(lease) == {'owned_lease_transition'} and not original.keys() & lease.keys(),
+         'transition inventory')
+    original.update(lease)
     profiles = audit['profiles']
     need(all(item['status'] == 'PASS' for item in (audit, control, bounds, operator))
          and audit['cold_report_sha256'] == operator['cold_report_sha256'] == qualification
          and not audit['compile_or_pack_fallback'] and not audit['production_activated']
-         and audit['hosted_validation_and_publication'] and set(profiles) == set(original) and len(original) == 10,
+         and audit['hosted_validation_and_publication'] and set(profiles) == set(original) and len(original) == 11,
          'wrong qualification')
     for name, rows in original.items():
         count = 19 if name == 'worker_report' else 10
@@ -54,18 +59,19 @@ def main(work):
              and profiles[name]['products'] == {key: row['sha256'] for key, row in rows.items()}
              and all(control['refused'][name + '-changed-' + str(i)]['starts'] == i for i in range(1, count+1)),
              'incomplete observation ' + name)
-    need(len(control['refused']) == 411 and control['total_starts'] == 1794
-         and sum(v['starts'] == 0 for v in control['refused'].values()) == 201
+    need(len(control['refused']) == 451 and control['total_starts'] == 1949
+         and sum(v['starts'] == 0 for v in control['refused'].values()) == 221
          and control['competitors_preserved'] and control['own_publications_withdrawn']
          and control['native_child_diagnostics_retained'], 'refusals')
-    need(Counter(row['returncode'] for row in bounds['cases']) == {0: 43, 2: 110, 3: 11, 64: 11}
-         and len({row['role'] for row in bounds['cases']}) == 11, 'native bounds')
+    need(Counter(row['returncode'] for row in bounds['cases']) == {0: 47, 2: 120, 3: 12, 64: 12}
+         and {row['role'] for row in bounds['cases']} == set(original) | {'bundle'}, 'native bounds')
     need(operator['installed_source_drift_refused'] and not operator['production_activated']
-         and len(set(operator['selections'])) == 11 and len(set(operator['refusals'])) == 9, 'installed release')
+         and len(set(operator['selections'])) == 12
+         and 'HEPTA_HIA_OWNED_LEASE_TRANSITION_MANIFEST' in operator['selections'] and len(set(operator['refusals'])) == 9, 'installed release')
     groups, ids, exercised = {}, set(), set()
-    for group, label, total, replayed in (('reg', 'reg', 99, 0), ('worker', 'worker', 77, 68),
-            ('effects', 'effects4', 56, 44), ('ledger', 'ledger', 61, 25), ('agent', 'agent', 41, 25),
-            ('integration', 'integration2', 13, 13)):
+    for group, label, total, replayed in (('reg', 'reg', 100, 0), ('worker', 'worker', 77, 68),
+            ('effects', 'effects4', 59, 47), ('ledger', 'ledger', 61, 25), ('agent', 'agent', 41, 25),
+            ('integration', 'integration2', 13, 13), ('transition', 'transition', 15, 4)):
         original_ids = tests(work / (label + '.err'))
         need(not ids.intersection(original_ids) and len(original_ids) == total, group)
         ids.update(original_ids)
@@ -84,7 +90,7 @@ def main(work):
                 need(len(proof['independent_fixture_matches']) == 5, 'missing independent B2 evidence')
             exercised.update(proof['selected'])
             entry['replayed_ids_sha256'] = fingerprint(selected_ids)
-    need(exercised == set(original) and len(ids) == 347, 'not all profiles exercised')
+    need(exercised == set(original) and len(ids) == 366, 'not all profiles exercised')
     print(json.dumps({'schema': 'hepta.hia.native-worker-evidence.v1', 'status': 'PASS',
         'cold_report_sha256': qualification, 'cold_checks': 11, 'cold_wall_ns': cold['wall_elapsed_ns'],
         'original_tests': len(ids), 'selected_replays': sum(row['selected_replay'] for row in groups.values()),

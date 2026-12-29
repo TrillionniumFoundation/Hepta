@@ -1,0 +1,50 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn assemble(src:readbuf,dest:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dest:mutbuf,work:mutbuf)
+  size:usize = buffer.len(src)
+  expected:usize = const() {"value":477789}
+  valid:bool = compare.eq(size,expected)
+  branch valid merge(src,dest) fail()
+block fail()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+block merge(input:readbuf,output:mutbuf)
+  in0:usize = const() {"value":0}
+  out0:usize = const() {"value":0}
+  size0:usize = const() {"value":50585}
+  _ = buffer.copy_range(output,input,out0,in0,size0)
+  in1:usize = const() {"value":476943}
+  out1:usize = const() {"value":50585}
+  size1:usize = const() {"value":331}
+  _ = buffer.copy_range(output,input,out1,in1,size1)
+  in2:usize = const() {"value":50639}
+  out2:usize = const() {"value":50916}
+  size2:usize = const() {"value":10997}
+  _ = buffer.copy_range(output,input,out2,in2,size2)
+  in3:usize = const() {"value":477274}
+  out3:usize = const() {"value":61913}
+  size3:usize = const() {"value":130}
+  _ = buffer.copy_range(output,input,out3,in3,size3)
+  in4:usize = const() {"value":61684}
+  out4:usize = const() {"value":62043}
+  size4:usize = const() {"value":10599}
+  _ = buffer.copy_range(output,input,out4,in4,size4)
+  in5:usize = const() {"value":477404}
+  out5:usize = const() {"value":72642}
+  size5:usize = const() {"value":66}
+  _ = buffer.copy_range(output,input,out5,in5,size5)
+  in6:usize = const() {"value":72330}
+  out6:usize = const() {"value":72708}
+  size6:usize = const() {"value":187716}
+  _ = buffer.copy_range(output,input,out6,in6,size6)
+  in7:usize = const() {"value":477470}
+  out7:usize = const() {"value":260424}
+  size7:usize = const() {"value":319}
+  _ = buffer.copy_range(output,input,out7,in7,size7)
+  in8:usize = const() {"value":260082}
+  out8:usize = const() {"value":260743}
+  size8:usize = const() {"value":216861}
+  _ = buffer.copy_range(output,input,out8,in8,size8)
+  count:u32 = const() {"value":477604}
+  ret(count)
+end

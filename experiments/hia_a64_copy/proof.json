@@ -1,0 +1,64 @@
+{
+  "after": 8800,
+  "assumptions": [
+    "typed stack slots at the copy cut",
+    "mapped disjoint source and destination",
+    "non-returning Linux AArch64 exit_group",
+    "sequential single-threaded execution"
+  ],
+  "checker_sha256": "dc35fa6ba0f341653092f237b50e5580c3fe39fc3e9ebf88b5402ec4fdc174f3",
+  "counterexample": {
+    "count": 0,
+    "destination": 1048576,
+    "executed": false,
+    "expected": "skip",
+    "instruction_offset": 8748,
+    "modeled_result": "exit_group(86)",
+    "mutant_sha256": "554764d7eaecca09085918ba0b11b6d7a585133db62e9e1a3fe43ed0a9e82ea2",
+    "n": 24,
+    "source": 24
+  },
+  "destination_length": 1048576,
+  "excludes": [
+    "other instructions of the executable",
+    "compiler correctness",
+    "kernel and hardware"
+  ],
+  "first": 8644,
+  "image_sha256": "bbf8861df669f4e0b2594cccb1fec57536809699cb741f62cd0c7644c0703846",
+  "instructions": 39,
+  "offsets_count": "arbitrary unsigned 64-bit",
+  "satisfiable_domains": 13,
+  "schema": "hia.experimental.arm64-copy-cut.v1",
+  "source_length_inclusive": [
+    0,
+    1048576
+  ],
+  "source_sha256": "1b872a0f6754d5256cdbd1b92842a4ef19fe0ea5711e56c2ff2487e3a66e77f0",
+  "stack_offsets": [
+    1024,
+    1032,
+    1040,
+    1048,
+    1168,
+    1184,
+    36848
+  ],
+  "status": "PASS",
+  "unsat_negations": [
+    "loaded_operands",
+    "trap_0",
+    "trap_1",
+    "trap_2",
+    "trap_3",
+    "all_guards_equivalent",
+    "zero_count",
+    "loop_entry",
+    "initial_frame",
+    "single_byte_accesses",
+    "source_preserved",
+    "copied_prefix_and_frame",
+    "progress_and_exit"
+  ],
+  "z3": "4.15.4"
+}

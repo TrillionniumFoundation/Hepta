@@ -38,6 +38,7 @@ def check_chain(rev, target):
     require(a['flat_sha256']==read('cold-'+rev+'.json')['base'][-1]['sha256'], 'cross-host B3')
 
 def main():
+    runpy.run_path(str(here/'check_extensions.py'), run_name='__main__')
     cores = {}
     for rev in ('main','d458514','1d4bfca'):
         inventory = read('inventory-'+rev+'.json')

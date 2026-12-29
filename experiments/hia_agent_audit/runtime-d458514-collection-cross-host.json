@@ -1,0 +1,37 @@
+{
+  "baseline_restored": true,
+  "binary": "d0560df60e4a7e96305173de128b65dbf8a5ac6b8eb71209c2ef21011c0b7491",
+  "checks": {
+    "actual_dedicated_HIA_scene_and_complete_original_Workers": true,
+    "controller_restart_preserves_original_requests_jobs_results_and_logs": true,
+    "distinct_machine_identity_and_actual_existing_SSH": true,
+    "one_Worker_per_distinct_original_request_before_replay": true,
+    "same_remote_machine_source_and_clean_controller_exit": true
+  },
+  "collection": "a955dc817d5cdd09bff7b4091a9e30c380dd38b527f4847f1e40b8e2df761d33",
+  "controller_sessions": 2,
+  "gate": "fa8fc6019df7954805c7f2d2bcf830df4ff08880c72c0767ca897e3d59472016",
+  "gate_source": "7c1ec65e09a8a77b6af1792561be7046f13dbbc1",
+  "hepta": "d458514b6da89bdd1bdbee4576d32af46f5fbaae",
+  "host_count": 2,
+  "installed_wheel_members": 535,
+  "original_gate": "847c0c75a22ba77a145201aa410cce37a023b22e29379aef271558f1fc3960a4",
+  "outcome": "improved",
+  "owners": 42,
+  "production_activated": false,
+  "release_subject_selected": false,
+  "replays": 42,
+  "report": "314529fcc73f8fcfa3402a9c74ca6040ccdf4e4877b22415240155574257258e",
+  "requests": 42,
+  "runtime": "48532f57f92e9ea1b30174df2f2efdd168a1ee92",
+  "schema": "hepta.audit.private-rust-wheel-qualification.v1",
+  "status": "PASSED",
+  "tools": 12,
+  "worker": {
+    "backend_sha256": "d9893c53210a4530a9610828b8793ce8aa29638a6f9d29c4e0ff4fd2c07e8437",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "native_helpers_sha256": "9e1d4800a8696ae2057db93eefac22767249e5a2a8894623f7a7de8af394dacb",
+    "worker_sha256": "217ea4560123b71e1605e0bbafcc917b645478821acfcd5a8807d06c52531fc3"
+  },
+  "scope": "A dedicated macOS Rust controller at the indicated binary digest used its existing authorized SSH route to a distinct Linux x86-64 development host. The remote working directory contained the installed d458514 wheel from the 29-member HIASET01 collection, with Python 3.12.3, SQLite and twelve native helpers. A private variant of the 7c1ec65 observer additionally checked the exact installed wheel entries, collection and catalog before and after the session, retained the clean original d458514 checkout check and required the helper digest in Worker replies. It observed 42 distinct original requests and owners spanning all twelve tools. After controller restart, replay of all 42 matched the existing requests, jobs, results and logs. The scene improved the scoped candidate, refused stale adoption and restored generation 0 at epoch 2. This exercised the ordinary configured Rust Worker path in private storage. It created no native installed-release subject, changed no active selection and made no deployment."
+}

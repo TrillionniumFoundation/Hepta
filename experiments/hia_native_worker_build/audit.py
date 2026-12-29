@@ -14,6 +14,10 @@ from tools.hia_worker_native_build import COMMAND, IMAGES, PROGRAM, SOURCES, TAG
 from tools.hia_release_native_pack import _images
 
 ORIGINAL = read(Path(__file__).with_name('original.json'))
+LEASE = read(Path(__file__).with_name('owned_lease.json'))
+need(set(LEASE) == {'owned_lease_transition'} and not (ORIGINAL.keys() & LEASE.keys())
+     and set(ORIGINAL) | set(LEASE) == set(IMAGES), 'Worker inventory differs')
+ORIGINAL.update(LEASE)
 BUILDERS = {k: import_module('tools.build_hia_' + k) for k in IMAGES}
 
 

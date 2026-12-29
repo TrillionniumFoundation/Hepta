@@ -54,7 +54,7 @@ sha=$(sha256sum "$record" | cut -c1-64)
 selected=(--source-builder-manifest "$record" --source-builder-manifest-sha256 "$sha")
 
 
-for kind in worker_report json_wire execution_budget slot_ledger slot_result retirement_state agent_data_json agent_identity agent_binary64 agent_binary64_format; do
+for kind in worker_report json_wire execution_budget slot_ledger slot_result retirement_state agent_data_json agent_identity agent_binary64 agent_binary64_format owned_lease_transition; do
     python3 -I -B "tools/build_hia_${kind}.py" "${common[@]}" --output "$work/ordinary-$kind"
     python3 -I -B "tools/build_hia_${kind}.py" "${common[@]}" "${selected[@]}" --output "$work/selected-$kind"
 done
@@ -154,5 +154,13 @@ export HEPTA_HIA_RETIREMENT_STATE_COLD_REPORT="$work/cold1.json"
 cat "$work/replay-effects4.json"
 echo READY
 )
+(
+export HEPTA_OWNED_LEASE_TEST_TRANSITION_MANIFEST="$work/ordinary-owned_lease_transition/manifest.json"
+"$py" -B tools/run_hia_unittest_gate.py tests.test_hia_owned_lease_transition_native \
+  > "$work/transition.out" 2> "$work/transition.err" || { tail -c 2300 "$work/transition.err"; exit 1; }
+)
+"$py" -I -B "$exp/selected.py" "$work" transition \
+  > "$work/replay-transition.json" 2> "$work/replay-transition.err" \
+  || { tail -c 2450 "$work/replay-transition.err"; exit 1; }
 python3 -I -B "$exp/test_report.py" "$work" > "$work/tests.json"
 cat "$work/tests.json"

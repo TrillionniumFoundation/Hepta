@@ -1,0 +1,9 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:usize = const 0
+  v4:usize = buffer.len(v0)
+  _ = buffer.copy_range(v1,v0,v3,v3,v4)
+  v5:u32 = int.cast(v4) {"mode":"wrap"}
+  ret(v5)
+end

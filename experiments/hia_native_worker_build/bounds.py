@@ -44,7 +44,7 @@ def main(work):
         run('maximum', wire.ljust(1<<20, b'x'))
         run('over', wire.ljust((1<<20) + 1, b'x'), 3)
         for i, invalid in enumerate((wire[:-1], wire+b'x', tag, b'\x00'+wire[1:], b'\xff'+wire[1:],
-                                     b'\x80'+wire[1:], b'\x8c'+wire[1:],
+                                     b'\x80'+wire[1:], b'\x8d'+wire[1:],
                                      TAGS['json_wire' if role == 'bundle' else 'bundle'] + wire[1:])):
             run('invalid-' + str(i), invalid)
         for i, field in enumerate(fields):
