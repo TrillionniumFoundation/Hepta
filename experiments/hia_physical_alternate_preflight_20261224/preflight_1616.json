@@ -1,0 +1,176 @@
+{
+  "schema": "hepta.audit.physical-alternate-original-resource-preflight.v1",
+  "status": "ORIGINAL_FRESH_PHYSICAL_QUALIFICATION_HOLD_READ_ONLY_NO_COLD_LAUNCH",
+  "source_commit": "0af7a975d998181bc655f9894766007a959dafed",
+  "source_tree": "66bc07ab69ce3603e3169a3a990239963f96ae95",
+  "source_contract_sha256": "78460021a63201321aa96fa08d0fc6848a09243c896e67d86616e99f35876ad0",
+  "source_only_local_pack": {
+    "bytes": 45891850,
+    "sha256": "5bd4aa15ca6e40c4a46c2ae3d5996a35d8466e5d926d5517dc276d90ce7916f7",
+    "source_object_count": 5735,
+    "transferred": false
+  },
+  "original_required": {
+    "min_MemAvailable": 12884901888,
+    "min_free_disk": 32212254720,
+    "max_load": 24,
+    "python": [
+      3,
+      14,
+      4
+    ],
+    "arch": "x86_64",
+    "max_memory_current": 3221225472,
+    "max_memory_limit": 4294967296,
+    "max_cpu_quota_percent": 400,
+    "qualification_wall_seconds": 180,
+    "cleanup_seconds": 3,
+    "required_enforced_no_swap_for_this_alternate_launch": true
+  },
+  "actual_readonly": [
+    {
+      "device": "desktop",
+      "observed": {
+        "cpu_count": 48,
+        "disk_available_bytes": 56815083520,
+        "git_path": "/usr/bin/git",
+        "home_device": 2050,
+        "ld_path": "/usr/bin/ld",
+        "load": [
+          33.81201171875,
+          33.8056640625,
+          34.365234375
+        ],
+        "machine": "x86_64",
+        "memory": {
+          "MemAvailable": 34718195712,
+          "MemTotal": 134923042816,
+          "SwapFree": 184320,
+          "SwapTotal": 8589930496
+        },
+        "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+        "python314_path": null
+      },
+      "stdout_bytes": 405,
+      "terminal_utc": "2026-12-24T16:36:49.829Z",
+      "read_only_probe_exit": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true,
+      "automatic_retry": false
+    },
+    {
+      "device": "pocket4",
+      "observed": {
+        "cpu_count": 24,
+        "disk_available_bytes": 467073458176,
+        "git_path": "/usr/bin/git",
+        "ld_path": "/usr/bin/ld",
+        "load": [
+          1.9755859375,
+          2.3671875,
+          3.10888671875
+        ],
+        "machine": "x86_64",
+        "memory": {
+          "MemAvailable": 14858461184,
+          "MemTotal": 32171085824,
+          "SwapFree": 9557901312,
+          "SwapTotal": 60129529856
+        },
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "python314_path": "/usr/bin/python3.14"
+      },
+      "stdout_bytes": 401,
+      "terminal_utc": "2026-12-24T16:37:06.559Z",
+      "read_only_probe_exit": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true,
+      "automatic_retry": false
+    },
+    {
+      "device": "x230",
+      "observed": {
+        "cpu_count": 4,
+        "disk_available_bytes": 529891328,
+        "git_path": "/usr/bin/git",
+        "ld_path": "/usr/bin/ld",
+        "load": [
+          0.11962890625,
+          0.1328125,
+          0.09619140625
+        ],
+        "machine": "x86_64",
+        "memory": {
+          "MemAvailable": 6076420096,
+          "MemTotal": 8012689408,
+          "SwapFree": 1974202368,
+          "SwapTotal": 2147479552
+        },
+        "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+        "python314_path": null
+      },
+      "stdout_bytes": 378,
+      "terminal_utc": "2026-12-24T16:37:04.903Z",
+      "read_only_probe_exit": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true,
+      "automatic_retry": false
+    },
+    {
+      "device": "pocket4-capped",
+      "observed": {
+        "arch": "x86_64",
+        "cgroup": {
+          "cpu.max": "400000 100000",
+          "memory.current": "17461248",
+          "memory.max": "4294967296",
+          "memory.swap.current": "0",
+          "memory.swap.max": "max"
+        },
+        "disk_available_bytes": 467074048000,
+        "load": 1.61328125,
+        "memory_available_bytes": 14978076672,
+        "python": [
+          3,
+          14,
+          4
+        ]
+      },
+      "stdout_bytes": 290,
+      "terminal_utc": "2026-12-24T16:38:17.651Z",
+      "read_only_probe_exit": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true,
+      "automatic_retry": false
+    }
+  ],
+  "decisions": [
+    {
+      "device": "desktop",
+      "status": "HOLD",
+      "reason": "load 33.812 > unchanged 24; CPython 3.14 absent from observed PATH"
+    },
+    {
+      "device": "x230",
+      "status": "HOLD",
+      "reason": "MemAvailable and storage below unchanged thresholds, observed CPython 3.14 absent from PATH"
+    },
+    {
+      "device": "pocket4",
+      "status": "HOLD",
+      "reason": "numeric original bounds met but heavily occupied host swap; capped normal H connector cgroup has memory.swap.current=0 and memory.swap.max=max, not an enforced no-swap cap. No settings changes or workload interference."
+    }
+  ],
+  "cold_launched": false,
+  "builder_launched": false,
+  "cli_launched": false,
+  "hcl2_launched": false,
+  "old_receipts_reused": false,
+  "rog_retried": false,
+  "ai_max_retried": false,
+  "production": false
+}
