@@ -200,7 +200,7 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
         self.assertEqual(set(self.public_profiles), {
             "native", "selfhost", "aarch64-direct",
             "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-            api.COMPLETE_PIPELINE_BACKEND})
+            api.COMPLETE_PIPELINE_BACKEND, api.CURRENT_MODULE_BUILD_BACKEND})
         self.assertEqual(api.build_profiles(), self.public_profiles)
         source_profile = self.public_profiles[api.COMPLETE_PIPELINE_BACKEND]
         self.assertTrue(source_profile["source_export_only"])
@@ -243,6 +243,27 @@ class CompletePipelineAgentSourceTests(unittest.TestCase):
                     bridge.check_current(service)
             finally:
                 service.close()
+        self.process_guard.assert_not_called()
+
+    def test_current_module_discovery_retains_the_complete_closed_composition_contract(self):
+        row = self.public_profiles[api.CURRENT_MODULE_BUILD_BACKEND]
+        # Independent reviewed descriptor, shared with the existing AArch64
+        # discovery baseline. Every family, source count and authority claim is
+        # included; adding this public name does not enlarge the original route.
+        raw = json.dumps(row, sort_keys=True, separators=(",", ":"),
+                         allow_nan=False).encode("utf-8")
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "2dc5f83fe2eba18a856baf88108b96acdbf2980c0d3939f70dda2a2bfde1e0a3")
+        self.assertEqual(row["required_api_options"],
+                         ["module_profile", "manifest", "manifest_sha256"])
+        self.assertEqual(row["required_cli_options"],
+                         ["--module-profile", "--selfhost-manifest", "--selfhost-manifest-sha256"])
+        self.assertEqual(len(row["profiles"]), 5)
+        for field in ("native_cli_supported", "native_cli_fallback",
+                      "execution_authority", "slot_authority", "installed_worker_qualified",
+                      "native_execution_qualified", "whole_native_delivery_qualified"):
+            with self.subTest(field=field):
+                self.assertIs(row[field], False)
         self.process_guard.assert_not_called()
 
     def test_actual_core_refusals_keep_details_without_entering_the_pipeline_process(self):

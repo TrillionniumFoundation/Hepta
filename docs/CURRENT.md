@@ -508,8 +508,12 @@ evaluation/adoption/slot use nor a final-machine proof.
 
 ### Current explicit compiler entry points
 
-The ordinary `build_core` API and hosted `hia build` command expose six backend
-selections through the [live language registry](HIA_LANGUAGE_REGISTRY.md).
+The ordinary `build_core` API and hosted `hia build` command expose the backend
+selections declared by the [live language registry](HIA_LANGUAGE_REGISTRY.md).
+The explicit `current-module` selection requires one closed `module_profile`
+and the complete outer composition manifest with its exact SHA256. It uses the
+five current-v9 module compositions below without granting execution, slot or
+installed-Worker authority, and it remains outside the native CLI grammar.
 The existing `selfhost` selection accepts classic v1 or explicitly selected
 keyword-module v2 manifests for bounded primitive-v8/v9 ELF objects. The
 [complete-pipeline source object](HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md)
