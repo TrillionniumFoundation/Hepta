@@ -500,7 +500,89 @@ def boolean():
           'ARM64 hosted x86 emitters')
 
 
+def private_pair():
+    d=ROOT/'experiments/hia_a64_pair'
+    task=read(d/'observation.json')
+    slices=read(d/'slices.json')
+    corpus=read(d/'corpus.json')
+    check(task['source_author']==digest(d/'pair_source.py') and task['driver']==digest(d/'qualify_pair.py') and
+          task['source']==digest(d/'pair.hepta') and task['proof']==slices and
+          task['seed']==read(d.parent/'hia_a64_bool/observation.json')['stages'][3] and
+          task['paired_executions']==42 and task['bounds_traps']==1 and task['refusal_cases']==12 and
+          task['calls']==113 and task['stages']==4 and not task['whole_toolchain_on_arm'] and
+          not task['actual_device'] and slices['driver']==digest(d/'prove_slices.py') and
+          Counter(q['status'] for q in slices['queries'])=={'sat':2,'unsat':3} and
+          not slices['executed_mutation'] and not slices['full_translation'],'pair and bool return slices')
+    check(corpus['head']=='cfbcea61d2344a321d2c922e2b616e7eacb065ac' and
+          corpus['driver']==digest(d/'replay_both.py') and corpus['input_count_by_command']==477 and
+          corpus['arm64']==task['compiler'] and corpus['emulator']==task['emulator'] and
+          corpus['x86_output']==459 and corpus['arm64_modes']==dict(executable=452,object=5,refused=20) and
+          corpus['both']==454 and corpus['explicit']==106 and corpus['explicit_both']==105 and
+          set(corpus['previous_refused'])-set(corpus['arm64_refused'])==set(corpus['changed']) and
+          not corpus['corpus_outputs_executed'] and not corpus['all_abis_verified'],'assembly products per target')
+    values={file:pin for pin,file in (line.split() for line in (d/'generators.sha256').read_text().splitlines())}
+    names=['fused','wide','shared','blocks','exports','legacy']
+    check(len(values)==30 and len({values[k+'.gen'] for k in names})==6 and
+          values['fused.x86']==task['rebuilt_on_x86'] and values['fused.hepta']==task['fused_source'] and
+          all(values[k+'.x86']==values[k+'.second'] and values[k+'.B3']==
+              'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96' for k in names) and
+          all(values[k+'.x86'] in (d/'replay_generators.sh').read_text() and
+              values[k+'.hepta'] in (d/'replay_generators.sh').read_text() for k in names),'host split rebuild')
+    local=d.parent/'hia_a64_local_object'
+    x=read(local/'observation.json')
+    records=list(x['records'].values())
+    check(all(digest(local/k)==v for k,v in x['sources'].items()) and x['source']['sha256']==digest(local/'local.hepta')
+          and x['inventory_sha256']==digest(d.parent/'hia_a64_export/inventory.json') and
+          sum(r['cases'] for r in records+[x['arithmetic']])==854 and
+          sum(r['traps'] for r in records+[x['arithmetic']])==36 and sum(len(r['symbols']) for r in records)==35 and
+          len(records)==x['accepted']==14 and len(x['refusals'])==5 and not x['public_abi_qualified'] and
+          x['local_hidden_functions_only'] and not x['device_execution'],'hidden ARM64 object qualification')
+
+
+def cross_kit():
+    d=HERE/'cross-kit'
+    p={file:pin for pin,file in (line.split() for line in (d/'SHA256SUMS').read_text().splitlines())}
+    home=HERE.parent
+    check(p['README.md']==digest(d/'README.md') and p['replay.sh']==digest(d/'replay.sh') and
+          p['named.hepta']==digest(home/'hia_a64_named/named.hepta') and
+          p['bool.hepta']==digest(home/'hia_a64_bool/bool.hepta') and
+          p['hia-arm64']==read(home/'hia_a64_named/replay-usb.json')['generations_sha256'][2] and
+          p['hia-linux-x86_64']==read(ROOT/'examples/hia_selfhost_capacity/normalize/execution.json')['compiler_sha256']
+          and p['score.hepta']==digest(home/'hia_agent_costs/score.hepta') and
+          all(p[k+'.hepta']==digest(home/'hia_multi_leaf/native'/(k+'.hepta')) for k in ['object','link']),
+          'offline cross-kit identities')
+    logs=[read(HERE/('runtime-a1cba58-'+k+'.json')) for k in ('private-package','second-machine','business')]
+    package,other,worker=logs
+    check(other['identity']==package['installed_identity']==worker['identity'] and
+          package['receipts']==other['receipts'] and worker['collection']==package['collection'] and
+          other['altered_inventory_refused'] and other['repacked_equal'] and other['entries']==535 and
+          worker['requests']==sum(worker['counts'].values())==42 and len(worker['counts'])==12 and
+          worker['baseline_restored'] and worker['stale_adoption']=='E_HIA_GENERATION_STALE' and
+          worker['outcome']=='improved' and not worker['production_activated'],'private business trial')
+
+
+def borrowed():
+    folder=ROOT/'examples/hia_selfhost_capacity/borrowed'
+    execution,coverage,controls,proof=[read(folder/(k+'.json')) for k in ('execution','coverage','boundaries','proof')]
+    routes=dict(assembly_HBR1=3,assembly_borrowed=10,assembly_default=438,assembly_exports=5,
+                json_borrowed=2,json_default=27,json_exports=13,**{'json_elaborated-core':5,'json_upgrade-v6':9})
+    check(coverage['primary_routes']==routes and sum(routes.values())==512 and not coverage['outputs_executed'] and
+          not coverage['default_changed'] and coverage['counts']['preserved_refusals']==74 and
+          execution['previous_sha256']==read(folder.parent/'normalize/execution.json')['compiler_sha256'] and
+          execution['compiler_sha256']==coverage['compiler_sha256']==controls['compiler_sha256'] and
+          execution['counts']==dict(adapted_bytes=104912,assembly_modules=10,calls=1070,direct_bytes=99568,
+                                    json_modules=2,objects=17,traps=6) and not execution['timing_measured'] and
+          controls['counts']==dict(accepted=22,calls=1166,expected_traps=120,flag_cases=1024,rejected=59) and
+          all(x['driver_sha256']==digest(folder/k) for x,k in [(execution,'check.py'),(coverage,'corpus.py'),
+               (controls,'boundaries.py'),(proof,'verify_bridge.py')]) and
+          Counter(q['status'] for q in proof['queries'])=={'sat':6,'unsat':8} and
+          not proof['translation_proved'],'typed borrowed requests and exact disjoint routes')
+
+
 if __name__=='__main__':
+    private_pair()
+    cross_kit()
+    borrowed()
     boolean()
     workload()
     current_package()

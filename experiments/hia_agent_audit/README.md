@@ -4,6 +4,15 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[跨宿主开发包](cross-kit/README.md)的两个种子各用自身架构重建工具与 32 项成本表。归档 HIA-Cross-Emitter.tar.gz 为 540,950 字节，SHA-256 为 `487934aeea04376b90f821c714f6419ec3904f927c677b6be4e4a83bc3d083dd`。全新解包后在 Linux x86-64 和 QEMU ARM64 分别复验。工具源码、可执行文件和样例身份见[清单](cross-kit/SHA256SUMS)，归档里另含原始输入和种子。未启用签名或安装。
+
+[提交 cfbcea6 的完整双端汇编回放](../hia_a64_pair/README.md)对 477 份文本各调用三个编译器。x86-64 默认命令有 459 份输出，ARM64 双返回值命令有 457 份，交集 454。带明确执行标志的 106 份中，105 份在两边均产生文件。[独立私有模式](../hia_a64_local_object/README.md)另为 14 份模块产生 35 个隐藏函数，854 项执行含预期陷阱 36 次。不能把这些结果相加作为同一命令覆盖率。
+
+[x86-64 显式借用](../../examples/hia_selfhost_capacity/borrowed/README.md)在早期固定语料按路径为 512 份文件分别提供一种发射方案。456 份汇编中，438 份默认输入，5 份选择导出，10 份选择借用，3 份指定 HBR1。56 份 JSON 均有宿主参与。17 个借用入口的直接对象比既有适配方案少 5,344 字节。这里没有对应的延迟结论。
+
+[新包回放](runtime-a1cba58-business.json)覆盖 42 个请求，12 个工具，包含过期拒绝和回滚。独立[第二台机器](runtime-a1cba58-second-machine.json)检查 535 份安装文件并复原相同包。[归档差异](runtime-a1cba58-wheel-delta.json)用于区分不同构建工具版本和同一源码。
+
+
 [292fb2b 的整树](inventory-292fb2b.json)包含 6,841 个路径，474 份汇编及 56 份 JSON。[增量核对](extend-292fb2b.json)先比较 512 份旧输入的 Git 身份，再运行 18 份增量。x86-64 legacy 版本合计 456/474 直接处理，ARM64 binding 版本 447/474。为避免不同候选相加后误认一个版本，本表只在同一编译器身份下统计。重放使用 `python3.12 -IB experiments/hia_agent_audit/extend.py "$CLEAN_292FB2B" "$LEGACY" "$FUSED" "$BINDING" "$QEMU"`。
 
 [HIA 上下文选择](../hia_agent_costs/README.md)覆盖可复核的 32 种组合。混合实测 864 段，含 36,238,786,560 次函数调用。[独立 Agent 示例](../../examples/hia_assembler/agent_bridge/README.md)在各次启动分别核对版本、上下文与每份证明及输出。只返回备选对象。此试验中的计费参数是假设。[ARM64 直接工具](../hia_a64_bool/README.md)另在模拟器里重建并运行对象写入器、链接器和评分器。[ARM64 原生对象](../hia_a64_export/README.md)支持五份有显式导出的原始汇编，保留 19 个拒绝。
