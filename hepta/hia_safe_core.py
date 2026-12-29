@@ -21,7 +21,10 @@ from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_program import verify_program
 from .hia_safe_core_elf import bind_final_artifact, bind_scalar_calls_artifact
 from .hia_safe_core_leaf_elf import LEAF_LAYOUT, bind_scalar_leaf_artifact
-from .hia_safe_core_selfhost_elf import SELFHOST_SCALAR_LAYOUT, bind_selfhost_scalar_artifact
+from .hia_safe_core_selfhost_elf import (
+    SELFHOST_SCALAR_LAYOUT, SELFHOST_MULTI_U8_LAYOUT,
+    bind_selfhost_scalar_artifact, bind_selfhost_multi_u8_artifact,
+)
 from .hia_safe_core_source_calls_elf import (HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                             HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
                                             bind_hia_source_scalar_calls_artifact,
@@ -46,6 +49,7 @@ LEAF_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v
 LEAF_IMMEDIATE_POLICY = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1"
 LEAF_IMMEDIATE_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1"
 SELFHOST_SCALAR_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-scalar.supplied-elf.x86_64.v1"
+SELFHOST_MULTI_U8_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-selfhost-multi.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
 HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-shared-elf.x86_64.v1"
@@ -352,6 +356,19 @@ def _leaf_core_profile(fn, blocks):
     require(len(fn["params"]) == 1 and fn["params"][0]["type"] == "u8" and
             fn["returns"] == ["u8"] and fn["effects"] == [] and len(blocks) == 1,
             "leaf proof requires one pure u8 parameter/result and one block")
+    _u8_leaf_body(fn, blocks)
+
+
+def _multi_u8_core_profile(checked, fn, blocks):
+    """Separate opt-in profile for the register arguments of a single SysV export."""
+    require(checked.as_dict().get("exports") == [fn["name"]] and
+            2 <= len(fn["params"]) <= 6 and all(p["type"] == "u8" for p in fn["params"]) and
+            fn["returns"] == ["u8"] and fn["effects"] == [] and len(blocks) == 1,
+            "multi-input proof requires one explicit pure export with two to six u8 parameters")
+    _u8_leaf_body(fn, blocks)
+
+
+def _u8_leaf_body(fn, blocks):
     block = blocks[fn["entry"]]
     require(block["params"] == fn["params"] and block["term"]["op"] == "ret" and
             len(block["term"]["values"]) == 1,
@@ -646,7 +663,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             and final_refinement_strategy == TERMINAL_PARTITION_STRATEGY,
             "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
-            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT,
+            artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SELFHOST_MULTI_U8_LAYOUT, SCALAR_CALL_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
@@ -679,21 +696,27 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                              profile_version=profile_version)
     leaf = artifact_layout == LEAF_LAYOUT
-    selfhost_scalar = artifact_layout == SELFHOST_SCALAR_LAYOUT
+    multi_u8 = artifact_layout == SELFHOST_MULTI_U8_LAYOUT
+    selfhost_scalar = multi_u8 or artifact_layout == SELFHOST_SCALAR_LAYOUT
     if leaf or selfhost_scalar:
         require(profile_version == 1 and foreign_buffer_exports == (),
                 "zero-import scalar layouts have their own v1 scalar-only proof profiles")
-        _leaf_core_profile(fn, blocks)
+        if multi_u8:
+            _multi_u8_core_profile(checked, fn, blocks)
+        else:
+            _leaf_core_profile(fn, blocks)
         if selfhost_scalar:
             require(checked.as_dict()["schema"] == "hepta.hia.program.v8",
                     "selfhost scalar proof requires explicit primitive Core v8")
-            artifact_profile = SELFHOST_SCALAR_ARTIFACT_PROFILE
+            artifact_profile = SELFHOST_MULTI_U8_ARTIFACT_PROFILE if multi_u8 else SELFHOST_SCALAR_ARTIFACT_PROFILE
         else:
             artifact_profile = (LEAF_IMMEDIATE_ARTIFACT_PROFILE if scalar_instruction_profile is not None
                                 else LEAF_ARTIFACT_PROFILE)
     identity = _checker_source_identity()
     checker_identity = identity
-    binder = bind_selfhost_scalar_artifact if selfhost_scalar else bind_scalar_leaf_artifact if leaf else bind_final_artifact
+    binder = (bind_selfhost_multi_u8_artifact if multi_u8 else
+              bind_selfhost_scalar_artifact if selfhost_scalar else
+              bind_scalar_leaf_artifact if leaf else bind_final_artifact)
     call_binder = (bind_hia_source_static_calls_artifact if static_calls else
                    bind_hia_source_u32_scalar_calls_artifact if hia_source_u32_calls else
                    bind_hia_source_scalar_calls_artifact if hia_source_calls else
@@ -766,6 +789,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
         if leaf or selfhost_scalar or scalar_calls:
             subject["artifact_layout"] = artifact_layout
+        if multi_u8:
+            subject["u8_argument_count"] = len(fn["params"])
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
         if final_refinement_strategy is not None:

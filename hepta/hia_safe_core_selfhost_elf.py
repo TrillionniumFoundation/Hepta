@@ -13,11 +13,22 @@ from .hia_safe_core_x64 import decode
 
 SELFHOST_SCALAR_LAYOUT = "hia.safe-core.pure-u8-selfhost-scalar.elf.x86_64.v1"
 
+SELFHOST_MULTI_U8_LAYOUT = "hia.safe-core.pure-u8-selfhost-multi.elf.x86_64.v1"
+
 
 def bind_selfhost_scalar_artifact(object_bytes, final_bytes, export):
     """Bind one whole zero-import image and its exact internal call boundary."""
+    return _bind_selfhost_body_wrapper(object_bytes, final_bytes, export, SELFHOST_SCALAR_LAYOUT)
+
+
+def bind_selfhost_multi_u8_artifact(object_bytes, final_bytes, export):
+    """Bind the multi-input layout. Arity and semantics need independent Core validation."""
+    return _bind_selfhost_body_wrapper(object_bytes, final_bytes, export, SELFHOST_MULTI_U8_LAYOUT)
+
+
+def _bind_selfhost_body_wrapper(object_bytes, final_bytes, export, layout):
     bound = _bind_zero_import_scalar_artifact(object_bytes, final_bytes, export,
-        layout=SELFHOST_SCALAR_LAYOUT, internal_prefix=True)
+        layout=layout, internal_prefix=True)
     code = decode(bound["text"], selfhost_scalar_forms=True)
     entry = bound["entry"]
     require(0 in code and entry in code, "body and wrapper must begin at exact instructions")

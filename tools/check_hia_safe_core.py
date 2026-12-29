@@ -21,6 +21,7 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_program import verify_program
+from hepta.hia_safe_core_selfhost_elf import SELFHOST_MULTI_U8_LAYOUT, SELFHOST_SCALAR_LAYOUT
 from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
                                  UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT,
                                  HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
@@ -135,10 +136,11 @@ def main(argv=None):
     parser.add_argument("--profile-version", type=int, choices=(1, 2, 3), default=1,
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
-    parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
+    parser.add_argument("--artifact-layout", choices=(SELFHOST_SCALAR_LAYOUT, SELFHOST_MULTI_U8_LAYOUT,
+                                                     SCALAR_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
                                                      HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT),
-                        help="explicit bounded scalar-call ELF layout; requires --profile-version 2; "
-                             "HIA source layouts admit their explicit pure u8 or u32 primitive-v8 calls; "
+                        help="selfhost-scalar and selfhost-multi use profile 1 with one or two to six u8 inputs. "
+                             "Scalar-call layouts use profile 2 with bounded primitive calls. "
                              "the static exit8 layout remains u8-only")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")

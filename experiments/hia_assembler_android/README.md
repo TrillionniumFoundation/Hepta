@@ -109,3 +109,48 @@ compact JSON. The report adds that hash, the equivalent local commit for
 7c887825, the schema and the prior refusal check to the raw run.
 The 56 Core JSON inputs require a different frontend. No assembler output
 was run and there was no new device session during this comparison.
+
+## Independently check multi-input x86-64 output
+
+Run on Linux x86-64 with the pinned Python/Z3 environment and GNU ld.
+Use the reviewed Linux assembler from the standalone rebuild. The optional
+device file must have the original two-argument object digest and match the
+new Linux output exactly. The other four objects come from the Linux run.
+
+```sh
+python -IB experiments/hia_assembler_android/multi_u8.py "$LINUX_ASSEMBLER" \
+  --device-object "$PHONE_RESULTS/sum.x86"
+python -B -m unittest tests.test_hia_selfhost_multi_u8 tests.test_hia_selfhost_scalar_shared
+```
+
+The [observation](multi-u8.json) records each complete ELF and the five
+SMT queries. Each input word is symbolic, including bits above bit 7. This
+covers the bounded model for all argument words. Independent live probes
+cover the low bytes 0 through 255 for each of two inputs, then the values
+0, 1, 127, 128 and 255 for each input of the larger arities. Each tuple is
+called twice with all upper bits respectively zero and one. A sealed image
+is compared with the exact validated ELF and its executable mapping both
+before and after these calls. The probes check the full 64-bit result.
+
+The new layout requires an explicit primitive Core v8 export and two to six
+u8 arguments in SysV registers. It reuses the unary profile's operation
+allowlist and straight-line return rule. No foreign memory, effects, loops,
+nested calls or external imports are admitted. The internal wrapper makes
+one checked call. Existing unary service and adoption policies are unchanged.
+The checker relies on the Core, loader and machine models, solver, conforming
+caller, live 16 KiB stack and an ordinary sequential execution environment.
+
+For a proof **without** loading or running the image, pass the canonical
+Core JSON, its ELF object and its linked shared image to the existing checker.
+The optional digest arguments bind them to the caller's expected bytes.
+
+```sh
+python -IB tools/check_hia_safe_core.py \
+  --artifact-layout hia.safe-core.pure-u8-selfhost-multi.elf.x86_64.v1 \
+  --source "$CORE" --object "$OBJECT" --image "$ELF" --output "$NEW_RESULTS" \
+  --source-sha256 "$CORE_PIN" --object-sha256 "$OBJECT_PIN" --image-sha256 "$ELF_PIN"
+```
+
+For a single u8 parameter choose
+`hia.safe-core.pure-u8-selfhost-scalar.elf.x86_64.v1` instead.
+An accepted result never grants permission to load, run or activate an image.

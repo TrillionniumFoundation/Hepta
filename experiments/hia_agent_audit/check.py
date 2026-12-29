@@ -489,6 +489,15 @@ def main():
             'G3 recompile of the three directly refused schemas')
     candidates=root/'examples/hia_selfhost_emit_candidates'
     proof=read(candidates/'evidence.json')
+    bounded=read(candidates/'proofs/evidence.json')
+    require(bounded['script_sha256']==digest(candidates/'proofs/prove.py') and
+            bounded['input_domains_satisfiable'] and bounded['all_branches_and_bounds_forced'] and
+            bounded['capacity_partitions_cover_domain'] and bounded['trap_return_or_buffer_disagreement']=='unsat'
+            and not bounded['compiler_or_machine_code_proved'] and
+            set(bounded['variants'])==set(proof['variants'])=={'control','emit','state'} and
+            all(r['partitions']['bounds']==73 and r['partitions']['returned']==48 and
+                all(r[k]==proof['variants'][label][k] for k in ('source_sha256','core_sha256'))
+                for label,r in bounded['variants'].items()),'bounded emitter helper proofs')
     times=read(candidates/'timing.json')
     require(proof['compiler_sha256']==p['B3']['sha256']==proof['variants']['control']['flat_sha256'] and
             not proof['candidate_cold_qualified'] and not proof['production_default_changed'] and
@@ -653,6 +662,19 @@ def main():
     output={r['name']:r['output_sha256'] for r in arm['cases'] if not r['status']}
     require(output['adjust']==after['object_sha256'] and output['compiler']==products['core']
             and output['frame']==products['frame'],'same emitted objects across hosts')
+    multi=read(mobile/'multi-u8.json')
+    multi_rows=multi['rows']
+    require(multi['driver']==digest(mobile/'multi_u8.py') and multi['assembler']==products['hia-as-native']
+            and multi['compared_device_copy'] and not multi['production_adopted']
+            and not multi['checker']['producer_reemission_used'] and multi['calls']==170072
+            and multi_rows[0]['subject']['object_sha256']==output['sum']
+            and multi_rows[0]['source']==digest(mobile/'sum.hepta')
+            and [r['live']['calls'] for r in multi_rows]==[131072,250,1250,6250,31250]
+            and [r['subject']['u8_argument_count'] for r in multi_rows]==[2,3,4,5,6] and
+            all(r['live']['before_after_equal'] and r['unary_refused'] and r['subtraction_refuted'] and
+                r['subject']['artifact_layout']==multi['layout'] and
+                [x['result'] for x in r['queries']]==['sat']+['unsat']*4 for r in multi_rows),
+            'two to six input sealed validation')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and
