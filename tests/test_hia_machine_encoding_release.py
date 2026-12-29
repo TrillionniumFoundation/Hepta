@@ -82,6 +82,34 @@ class MachineEncodingReleaseSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "pin differs"):
                 gate.worker_selection(root, changed, pin)
 
+    def test_borrowed_selection_requires_exact_checkout_before_io(self):
+        absent = Path("absent-cold-input")
+        with self.assertRaisesRegex(ValueError, "pinned checkout"):
+            gate.qualify(absent, absent, absent, include_borrowed=True)
+
+    def test_borrowed_pair_rejects_duplicate_or_mixed_subjects_and_lost_queries(self):
+        profiles = ("word", "ranges")
+        rows = [{"execution_profile": name, "complete": True, "worker_requests": 27,
+                 "fresh_solver_replays": 50, "actual_owned_children": 3,
+                 "native_artifact_sha256": digit * 64, "target_buffer_sha256": digit * 64,
+                 "installation": {"backend_sha256": digit * 64},
+                 "acceptance_profile": {"sha256": digit * 64}}
+                for digit, name in zip("12", profiles)]
+        gate.check_borrowed_pair(rows, profiles, "3" * 64)
+        for pair in (rows[:1], rows[::-1], [rows[0], rows[0]]):
+            with self.assertRaises(ValueError):
+                gate.check_borrowed_pair(pair, profiles, "3" * 64)
+        with self.assertRaises(ValueError):
+            gate.check_borrowed_pair(rows, profiles, "2" * 64)
+        for field, value in (("complete", False), ("fresh_solver_replays", 49),
+                             ("worker_requests", 26), ("actual_owned_children", 2),
+                             *((key, rows[0][key]) for key in ("native_artifact_sha256", "target_buffer_sha256",
+                                                              "installation", "acceptance_profile"))):
+            altered = deepcopy(rows)
+            altered[1][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                gate.check_borrowed_pair(altered, profiles, "3" * 64)
+
     def test_claimed_success_without_process_records_cannot_qualify(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

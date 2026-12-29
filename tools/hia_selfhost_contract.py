@@ -430,6 +430,7 @@ SOURCE_FILES = (
     'tools/generate_hia_machine_instructions.py',
     'tools/qualify_hia_machine_encoding_native_callers.py',
     'tools/qualify_hia_machine_encoding_release.py',
+    'tools/hia_borrowed_release_replay.py',
     'tests/test_hia_machine_encoding_release.py',
     'tools/qualify_hia_machine_state_callers.py',
     'tools/qualify_hia_machine_instructions_callers.py',

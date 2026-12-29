@@ -123,6 +123,8 @@ def read_body(name, obj, image, *, bodies=BODIES, targets=None):
         target = table[info >> 32]["name"]
         if target == "abort":
             k, address = target, 0x1010
+        elif target == "memset" and "memset" in targets:
+            k, address = target, 0x1020
         else:
             require(target.startswith("__hia_native_fn_"), "unexpected scanner target")
             k, address = "f" + target.split("_")[-1], symbols[target]["value"]
@@ -272,6 +274,11 @@ def source_step(step, block, env, memory, words, *, passes=None):
                 memory = z.Store(memory, p + index, z.Extract(7, 0, args[2]))
             else:
                 value = z.ZeroExt(56, z.Select(memory, p + index))
+        elif name == "buffer.fill_range" and hasattr(passes, "fill"):
+            event, checks = passes.fill(i, op, args, memory, words)
+            events.append(event)
+            faults.extend(checks)
+            memory = event[-1]
         elif passes is not None and name == "call":
             target = attrs["function"]
             flat = flatten(args)

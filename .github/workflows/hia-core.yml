@@ -1105,7 +1105,7 @@ jobs:
         run: python -B tools/qualify_hia_machine_encoding_native_callers.py --cold-report "$RUNNER_TEMP/hia-cold.json" --evidence "$RUNNER_TEMP/machine-encoding-callers"
       - name: Current-cold encoder release installation and Worker rollback
         run: |
-          python -B tools/qualify_hia_machine_encoding_release.py \
+          python -B tools/qualify_hia_machine_encoding_release.py --include-borrowed \
             --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin" \
             --cold-report "$RUNNER_TEMP/hia-cold.json" \
             --expected-head "$(git rev-parse HEAD)" \

@@ -2,7 +2,8 @@
 
 This gate creates a fresh private release root. Native release tools install and
 select immutable packages; the existing scalar-call qualifier executes actual
-Worker processes. The host still supervises the gate and Worker transport. No
+Worker processes. The extended CI gate also replays the two borrowed-buffer
+proofs against the selected package before rollback. The host still supervises the gate and Worker transport. No
 system service or pre-existing release root is changed.
 """
 from __future__ import annotations
@@ -197,8 +198,40 @@ def summarize_case(directory, result, encoding):
             "report_sha256": digest((directory / "report.json").read_bytes())}
 
 
+def check_borrowed_pair(rows, expected_profiles, scalar_backend):
+    require([row["execution_profile"] for row in rows] == list(expected_profiles)
+            and len(rows) == 2, "both borrowed profiles are required in order")
+    for row in rows:
+        require(row["complete"] is True and row["worker_requests"] == 27
+                and row["actual_owned_children"] == 3 and row["fresh_solver_replays"] == 50,
+                "incomplete borrowed execution or solver replay")
+    require(len({scalar_backend, *(row["installation"]["backend_sha256"] for row in rows)}) == 3
+            and len({row["acceptance_profile"]["sha256"] for row in rows}) == 2
+            and len({row["native_artifact_sha256"] for row in rows}) == 2
+            and len({row["target_buffer_sha256"] for row in rows}) == 2,
+            "borrowed selection or outputs collapsed")
+
+
+def check_borrowed(output, stage, options, checkout, image_pin):
+    from hepta.hia_scalar_call_execution_scope import BORROWED_PROFILES
+    from tools.hia_borrowed_release_replay import inspect
+    from tools.qualify_hia_agent_borrowed_execution import qualify as run_borrowed
+
+    manifest = Path(options["encoding_manifest"])
+    pin = options["encoding_manifest_sha256"]
+    rows = []
+    stage["borrowed"] = rows
+    for profile in BORROWED_PROFILES:
+        directory = output / ("stage-1-" + profile)
+        directory.mkdir(mode=0o700)
+        run_borrowed(directory, profile, manifest, pin, checkout["head"])
+        rows.append(inspect(directory, profile, checkout=checkout, manifest=manifest,
+                            manifest_pin=pin, image_pin=image_pin))
+    check_borrowed_pair(rows, BORROWED_PROFILES, stage["cases"][0]["installation"]["backend_sha256"])
+
+
 def qualify(output, compiler, cold_report, *, expected_head=None,
-            source_builder_manifest=None, source_builder_manifest_sha256=None):
+            source_builder_manifest=None, source_builder_manifest_sha256=None, include_borrowed=False):
     from tools.build_hia_machine_encoding import build as build_encoder
     from tools.build_hia_release_install import build as build_installer
     from tools.build_hia_release_selection import build as build_selector
@@ -207,6 +240,7 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
 
     require((source_builder_manifest is None) == (source_builder_manifest_sha256 is None),
             "source-builder manifest and SHA256 must be selected together")
+    require(not include_borrowed or expected_head is not None, "borrowed gate requires a pinned checkout")
     output, compiler, cold_report = map(lambda p: Path(p).resolve(), (output, compiler, cold_report))
     require(not output.is_relative_to(ROOT), "release qualification output must be outside the source checkout")
     compiler_raw, cold_raw = compiler.read_bytes(), cold_report.read_bytes()
@@ -220,6 +254,8 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
               "source_checkout": checkout, "stages": [], "native_release_calls": [],
               "whole_toolchain_native": False, "system_default_changed": False,
               "runtime_mcp_qualified": False, "worker_source": "current-cold-source-checkout"}
+    if include_borrowed:
+        report["schema"] = "hepta.hia.machine-encoding-release-qualification.v2"
     release = None
     try:
         selected = {"source_builder_manifest": source_builder_manifest,
@@ -278,6 +314,10 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
                 directory.mkdir(mode=0o700)
                 result = run_case(directory, case, transport="worker", expected_head=expected_head, **options)
                 stage["cases"].append(summarize_case(directory, result, options))
+            if include_borrowed and index == 1:
+                check_borrowed(output, stage, options, checkout, digest(image))
+                require((release.root / ".hia-selection.current").read_bytes() == state_before,
+                        "borrowed run changed selected release")
             require(worker_selection(release.root / release.current, members[index], source_pin) == options,
                     "installed selection changed during Worker calls")
             release.select("verify", data)
@@ -292,8 +332,14 @@ def qualify(output, compiler, cold_report, *, expected_head=None,
                 and current_sources() == sources
                 and checkout_identity(expected_head, required_sources=tuple(sources)) == checkout,
                 "cold compiler or source changed during release qualification")
-        report.update(status="PASS", worker_calls=sum(row["worker_calls"] for stage in report["stages"]
-                      for row in stage["cases"]), actual_owned_children=18,
+        scalar = [row for stage in report["stages"] for row in stage["cases"]]
+        borrowed = report["stages"][1]["borrowed"] if include_borrowed else []
+        if include_borrowed:
+            report["borrowed_solver_replays"] = sum(row["fresh_solver_replays"] for row in borrowed)
+        report.update(status="PASS", worker_calls=sum(row["worker_calls"] for row in scalar)
+                      + sum(row["worker_requests"] for row in borrowed),
+                      actual_owned_children=sum(row["owned_execution_children"] for row in scalar)
+                      + sum(row["actual_owned_children"] for row in borrowed),
                       same_native_images_after_selection_and_rollback=True, source_stable=True)
     except BaseException as error:
         report["error"] = {"type": type(error).__name__, "message": str(error)}
@@ -313,8 +359,11 @@ def main():
     parser.add_argument("--expected-head")
     parser.add_argument("--source-builder-manifest", type=Path)
     parser.add_argument("--source-builder-manifest-sha256")
+    parser.add_argument("--include-borrowed", action="store_true",
+                        help="check both borrowed profiles and replay their proofs before rollback")
     args = parser.parse_args()
     result = qualify(args.output, args.compiler, args.cold_report, expected_head=args.expected_head,
+                     include_borrowed=args.include_borrowed,
                      source_builder_manifest=args.source_builder_manifest,
                      source_builder_manifest_sha256=args.source_builder_manifest_sha256)
     print(json.dumps({key: result[key] for key in ("schema", "status", "worker_calls", "seconds")}))

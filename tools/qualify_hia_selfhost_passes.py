@@ -232,8 +232,8 @@ def interface(name, flat, words, sig):
 class PassStep(scan.Step):
     allow_xor = True
 
-    def __init__(self, name, block, sig):
-        super().__init__(name, block["id"], bodies={**scan.BODIES, **BODIES})
+    def __init__(self, name, block, sig, *, bodies=BODIES):
+        super().__init__(name, block["id"], bodies={**scan.BODIES, **bodies})
         self.sig = sig
         types = [p["type"] for p in block["params"]]
         indices = descriptors(types)
@@ -311,13 +311,21 @@ def read_body(name, obj, image):
     return scan.read_body(name, obj, image, bodies=BODIES, targets=GRAPH[name])
 
 
-def prove_body(fn, inputs, words, sig, queries):
+def prove_body(fn, inputs, words, sig, queries, *, parser=None):
+    # The parser profile has its own body inventory and rank invariants.
+    # Its step checks do not assume the separate pass frame summaries.
+    bodies = BODIES if parser is None else parser.BODIES
+    targets = GRAPH if parser is None else parser.GRAPH
+    StepType = PassStep if parser is None else parser.ParserStep
+    loop_inventory = ranks if parser is None else parser.ranks
+    live_in = invariant if parser is None else parser.invariant
+    edge_checks = progress if parser is None else parser.progress
     name, blocks = fn["name"], fn["blocks"]
     code, calls, starts, span = inputs
-    width = max((8 * sum(map(scan.size, sig[k])) for k in GRAPH[name]), default=0)
-    slots = scan.frame_slots(fn, starts[0], code, bodies=BODIES, signatures=sig, outgoing_bytes=width)
+    width = max((8 * sum(map(scan.size, sig[k])) for k in targets[name] if k != "memset"), default=0)
+    slots = scan.frame_slots(fn, starts[0], code, bodies=bodies, signatures=sig, outgoing_bytes=width)
     graph = control(blocks)
-    loops = ranks(name, graph)
+    loops = loop_inventory(name, graph)
     by_key = {b["id"]: b for b in blocks}
     dest = {pc: (b["id"], [off for p in b["params"] for off in slots[p["name"]]])
             for pc, b in zip(starts, blocks, strict=True)}
@@ -326,10 +334,10 @@ def prove_body(fn, inputs, words, sig, queries):
     for block, start, end in zip(blocks, starts, starts[1:] + [max(calls)], strict=True):
         key = block["id"]
         label = name + "_" + key
-        step = PassStep(name, block, sig)
+        step = StepType(name, block, sig)
         flat = [z.BitVec(f"{label}_arg_{i}", 64) for i in range(len(dest[start][1]))]
         frame = dict(zip(dest[start][1], flat, strict=True))
-        inv = invariant(name, block, flat, words, sig, loops, entry_count)
+        inv = live_in(name, block, flat, words, sig, loops, entry_count)
         if key == "b0":
             entry = domain(words) + [interface(name, flat, words, sig)]
             if name == "f45":
@@ -338,7 +346,8 @@ def prove_body(fn, inputs, words, sig, queries):
         memory = byte_array(label + "_bytes")
         events, expected, after, problems = scan.source_step(
             step, block, scan.unpack(block["params"], flat), memory, words, passes=step)
-        prove_effects(step, block, flat, memory, after, events, expected, words, inv, queries)
+        if parser is None:
+            prove_effects(step, block, flat, memory, after, events, expected, words, inv, queries)
         actual, trace, issues = caller.machine_step(code, calls, start, end, frame, memory, events, dest, words, scanner=step)
         require(set(expected) == set(actual) and set(graph[key]) == set(expected) - {"return"},
                 "pass targets differ")
@@ -356,16 +365,16 @@ def prove_body(fn, inputs, words, sig, queries):
             problems.append(path != guard)
             checks = [final_memory == after, *(a == b for a, b in zip(args, values, strict=True))]
             if target != "return":
-                checks.append(invariant(name, by_key[target], values, words, sig, loops, entry_count))
-                checks.extend(progress(loops, key, target, scalars(name, flat, sig), scalars(name, values, sig)))
+                checks.append(live_in(name, by_key[target], values, words, sig, loops, entry_count))
+                checks.extend(edge_checks(loops, key, target, scalars(name, flat, sig), scalars(name, values, sig)))
             problems.append(z.And(path, z.Not(z.And(*checks))))
         queries.prove(label + "_exists", domain(words), inv, "sat")
         queries.prove(label + "_step", domain(words) + [inv], z.Or(*problems))
         all_calls.extend(event["target"] for event in trace)
         rows[key] = {"interval": [start, end], "events": trace, "targets": list(expected),
                      "trap_guards": step.guards, "selects": step.diamonds}
-    require(len(recursion) == int(name == "f45") and set(all_calls) == GRAPH[name]
-            and sum(r["selects"] for r in rows.values()) == BODIES[name][7], "missing calls or selections")
+    require(len(recursion) == int(name == "f45") and set(all_calls) == targets[name]
+            and sum(r["selects"] for r in rows.values()) == bodies[name][7], "missing calls or selections")
     return {"blocks": rows, "ranks": loops, "recursive_sites": recursion,
             "internal_instructions": len(code), "source_operations": sum(len(b["ops"]) for b in blocks),
             "targets": dict(Counter(all_calls)), "linked_span_sha256": span}
@@ -525,12 +534,18 @@ def scanner_frames(checked, words, sig, queries):
             prove_effects(step, block, flat, memory, after, events, edges, words, inv, queries)
 
 
-def nested_stack(sig, queries):
+def nested_stack(sig, queries, *, parser=None):
     """Compose the frame offsets on every call edge under the f45 bound."""
     bodies = {**scan.BODIES, **BODIES, "f0": (0, 0, caller.FRAME, caller.INPUT, caller.OUTPUT)}
     graph = {**scan.GRAPH, **GRAPH, "f0": set(DIRECT.values()) | {"f27", "f30", "f110"}}
+    leaves, reserved = LEAVES, RESERVED
+    if parser is not None:
+        bodies.update(parser.BODIES)
+        graph.update({name: targets - {"memset"} for name, targets in parser.GRAPH.items()})
+        graph["f0"].update({"f1", *caller.PROVED})
+        leaves, reserved = parser.LEAVES, parser.RESERVED
     require(set(graph) == set(bodies) and {tuple(c) for c in fragments._cycles(
-        {n: sorted(k for k in targets if k not in LEAVES) for n, targets in graph.items()})} == {("f45",)},
+        {n: sorted(k for k in targets if k not in leaves) for n, targets in graph.items()})} == {("f45",)},
         "unexpected recursion")
     # A frame includes the saved RBP and the child's CALL return address.
     # Charge the deepest possible ordinary child even at count zero. This
@@ -540,7 +555,7 @@ def nested_stack(sig, queries):
     def needed(name, remaining):
         key = name, remaining
         if key not in cache:
-            if name in LEAVES:
+            if name in leaves:
                 cache[key] = 16384, [name]
             else:
                 size, path = max((needed(child, remaining - int(child == name))
@@ -568,11 +583,11 @@ def nested_stack(sig, queries):
         align = [z.UGE(sp, frame + 16), z.ULE(sp, MASK - 15), sp & 15 == 8]
         queries.prove(name + "_stack_layout", align, z.Not(z.And(*checks)))
     top = z.BitVec("entry_rsp", 64)
-    valid = [z.UGE(top, RESERVED), z.ULE(top, MASK - 15), top & 15 == 8]
+    valid = [z.UGE(top, reserved), z.ULE(top, MASK - 15), top & 15 == 8]
     queries.prove("pass_stack_exists", valid, z.BoolVal(True), "sat")
     queries.prove("pass_stack_reservation", valid,
-                  z.Or(z.ULT(top, maximum), z.ULT(top - maximum, top - RESERVED), (top - 80) & 15 != 8))
-    return {"reserved_bytes": RESERVED, "recursive_bound": MAX_CHUNK, "maximum_charged_bytes": maximum,
+                  z.Or(z.ULT(top, maximum), z.ULT(top - maximum, top - reserved), (top - 80) & 15 != 8))
+    return {"reserved_bytes": reserved, "recursive_bound": MAX_CHUNK, "maximum_charged_bytes": maximum,
             "deepest_bound_path": path}
 
 
