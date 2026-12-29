@@ -1,0 +1,115 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Prefix the source with its byte length. Sorted records contain the
+# source offset, old size, new size, old bytes, new bytes. Words are u64le.
+fn edit(src:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  size:usize = buffer.len(src)
+  prefix:usize = const 8
+  enough:bool = compare.ge(size,prefix)
+  branch enough header(src,out,size,prefix) reject()
+block header(hs:readbuf,ho:mutbuf,hn:usize,hp:usize)
+  zero:usize = const 0
+  bytes:u64 = buffer.load.u64.le(hs,zero)
+  len:usize = int.cast(bytes) {"mode":"wrap"}
+  room:usize = int.sub.wrap(hn,hp)
+  ok:bool = compare.lt(len,room)
+  first:usize = int.add.wrap(len,hp)
+  branch ok next(hs,ho,len,first,zero,zero) reject()
+block next(s:readbuf,o:mutbuf,n:usize,i:usize,at:usize,used:usize)
+  total:usize = buffer.len(s)
+  done:bool = compare.eq(i,total)
+  left:usize = int.sub.wrap(total,i)
+  tail:usize = int.sub.wrap(n,at)
+  capacity:usize = buffer.len(o)
+  space:usize = int.sub.wrap(capacity,used)
+  branch done finish(s,o,at,used,tail,space) record(s,o,n,i,at,used,left,space)
+block record(rs:readbuf,ro:mutbuf,rn:usize,ri:usize,ra:usize,ru:usize,rl:usize,rr:usize)
+  width:usize = const 24
+  fits:bool = compare.ge(rl,width)
+  payload:usize = int.sub.wrap(rl,width)
+  branch fits read(rs,ro,rn,ri,ra,ru,payload,rr) reject()
+block read(ds:readbuf,dst:mutbuf,dn:usize,di:usize,da:usize,du:usize,dl:usize,dr:usize)
+  word:usize = const 8
+  p1:usize = int.add.wrap(di,word)
+  p2:usize = int.add.wrap(p1,word)
+  p3:usize = int.add.wrap(p2,word)
+  start64:u64 = buffer.load.u64.le(ds,di)
+  old64:u64 = buffer.load.u64.le(ds,p1)
+  new64:u64 = buffer.load.u64.le(ds,p2)
+  start:usize = int.cast(start64) {"mode":"wrap"}
+  old:usize = int.cast(old64) {"mode":"wrap"}
+  new:usize = int.cast(new64) {"mode":"wrap"}
+  ordered:bool = compare.ge(start,da)
+  inrange:bool = compare.lt(start,dn)
+  inside:bool = bool.and(ordered,inrange)
+  rest:usize = int.sub.wrap(dn,start)
+  lo:bool = compare.le(old,rest)
+  hi:bool = compare.le(new,dl)
+  bounded:bool = bool.and(lo,hi)
+  valid:bool = bool.and(inside,bounded)
+  branch valid sizes(ds,dst,dn,p3,da,du,dl,dr,start,old,new) reject()
+block sizes(xs:readbuf,xo:mutbuf,xn:usize,xi:usize,xa:usize,xu:usize,xl:usize,xr:usize,from:usize,len0:usize,len1:usize)
+  z:usize = const 0
+  had:bool = compare.gt(len0,z)
+  has:bool = compare.gt(len1,z)
+  positive:bool = bool.and(had,has)
+  nextrecord:usize = int.add.wrap(xi,len0)
+  sum:usize = int.add.wrap(len0,len1)
+  whole:bool = compare.le(sum,xl)
+  copy:usize = int.sub.wrap(from,xa)
+  need:usize = int.add.wrap(copy,len1)
+  fitsout:bool = compare.le(need,xr)
+  complete:bool = bool.and(whole,fitsout)
+  allowed:bool = bool.and(positive,complete)
+  branch allowed preimage(xs,xo,xn,xi,xa,xu,from,len0,nextrecord,len1,copy) reject()
+block preimage(ps:readbuf,po:mutbuf,pn:usize,pi:usize,pa:usize,pu:usize,pf:usize,pw:usize,pr:usize,pl:usize,pc:usize)
+  skip:usize = const 8
+  origin:usize = int.add.wrap(pf,skip)
+  matches:bool = call equal(ps,origin,pi,pw)
+  branch matches write(ps,po,pn,pa,pu,pf,pw,pr,pl,pc) reject()
+block write(ws:readbuf,wo:mutbuf,wn:usize,wa:usize,wu:usize,wf:usize,ww:usize,wr:usize,wl:usize,wc:usize)
+  head:usize = const 8
+  base:usize = int.add.wrap(wa,head)
+  insert:usize = int.add.wrap(wu,wc)
+  _ = buffer.copy_range(wo,ws,wu,base,wc)
+  _ = buffer.copy_range(wo,ws,insert,wr,wl)
+  advance:usize = int.add.wrap(wr,wl)
+  resume:usize = int.add.wrap(wf,ww)
+  mark:usize = int.add.wrap(insert,wl)
+  jump next(ws,wo,wn,advance,resume,mark)
+block finish(fs:readbuf,fo:mutbuf,fa:usize,fu:usize,ft:usize,fr:usize)
+  ready:bool = compare.le(ft,fr)
+  branch ready accept(fs,fo,fa,fu,ft) reject()
+block accept(ys:readbuf,yo:mutbuf,ya:usize,yu:usize,yt:usize)
+  width8:usize = const 8
+  pos:usize = int.add.wrap(ya,width8)
+  _ = buffer.copy_range(yo,ys,yu,pos,yt)
+  final:usize = int.add.wrap(yu,yt)
+  result:u32 = int.cast(final) {"mode":"wrap"}
+  ret(result)
+block reject()
+  failure:u32 = const 4294967295
+  ret(failure)
+end
+
+fn equal(input:readbuf,source:usize,expected:usize,length:usize) -> (bool) effects(read,trap) entry(begin)
+block begin(*)
+  jump check(input,source,expected,length)
+block check(s:readbuf,x:usize,y:usize,k:usize)
+  zero:usize = const 0
+  done:bool = compare.eq(k,zero)
+  branch done complete(done) read(s,x,y,k)
+block read(data:readbuf,a:usize,b:usize,n:usize)
+  left:u8 = buffer.load(data,a)
+  right:u8 = buffer.load(data,b)
+  same:bool = compare.eq(left,right)
+  one:usize = const 1
+  nexta:usize = int.add.wrap(a,one)
+  nextb:usize = int.add.wrap(b,one)
+  nextn:usize = int.sub.wrap(n,one)
+  branch same check(data,nexta,nextb,nextn) complete(same)
+block complete(answer:bool)
+  ret(answer)
+end

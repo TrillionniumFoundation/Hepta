@@ -1,0 +1,119 @@
+{
+  "batch": {
+    "entire_module_reverified": true,
+    "intermediate_candidates_admitted": false,
+    "query_sha256": "83ae3b409f86fa7c7e6859c20ccf5ed33f7fcb8a730ba0efa3a5f296bf919c8d",
+    "response_bytes": 161,
+    "response_sha256": "d8bebee4740206100835e29c0628b753bd542c4160245fd11708bd51c3ceefc3",
+    "schema": "hepta.hia.edit-batch-query.v3",
+    "sites": 3
+  },
+  "core_sha256": "e4919f4f1746c1101b1b0c769cf63470c473788bd43926e203118b8a8c6cb60b",
+  "editor_sha256": "85ed6b95ca7640afea8ce4dcc4f1752d0f3ae0ef970d0243bb90fde45f82b57b",
+  "edits": [
+    {
+      "after": "19",
+      "before": "1",
+      "byte_end": 170,
+      "byte_start": 169,
+      "column": 19,
+      "end_column": 20,
+      "field": "attrs/value",
+      "line": 5,
+      "path": "/functions/0/blocks/0/ops/0",
+      "site": 1
+    },
+    {
+      "after": "int.sub.wrap",
+      "before": "int.add.wrap",
+      "byte_end": 215,
+      "byte_start": 203,
+      "column": 17,
+      "end_column": 29,
+      "field": "op",
+      "line": 6,
+      "path": "/functions/0/blocks/0/ops/1",
+      "site": 2
+    },
+    {
+      "after": "y",
+      "before": "x",
+      "byte_end": 218,
+      "byte_start": 217,
+      "column": 31,
+      "end_column": 32,
+      "field": "args/0",
+      "line": 6,
+      "path": "/functions/0/blocks/0/ops/1",
+      "site": 2
+    },
+    {
+      "after": "y",
+      "before": "total",
+      "byte_end": 268,
+      "byte_start": 263,
+      "column": 27,
+      "end_column": 32,
+      "field": "args/0",
+      "line": 7,
+      "path": "/functions/0/blocks/0/ops/2",
+      "site": 0
+    },
+    {
+      "after": "total",
+      "before": "y",
+      "byte_end": 270,
+      "byte_start": 269,
+      "column": 33,
+      "end_column": 34,
+      "field": "args/1",
+      "line": 7,
+      "path": "/functions/0/blocks/0/ops/2",
+      "site": 0
+    }
+  ],
+  "equivalence_proved": false,
+  "exact_inverse": true,
+  "formatting_normalized": false,
+  "inputs_executed": false,
+  "inverse": [
+    {
+      "after": "1",
+      "before": "19",
+      "byte_end": 171,
+      "byte_start": 169
+    },
+    {
+      "after": "int.add.wrap",
+      "before": "int.sub.wrap",
+      "byte_end": 216,
+      "byte_start": 204
+    },
+    {
+      "after": "x",
+      "before": "y",
+      "byte_end": 219,
+      "byte_start": 218
+    },
+    {
+      "after": "total",
+      "before": "y",
+      "byte_end": 265,
+      "byte_start": 264
+    },
+    {
+      "after": "y",
+      "before": "total",
+      "byte_end": 271,
+      "byte_start": 266
+    }
+  ],
+  "original_core_sha256": "8005910e38fcc27480ebf867f5934071e7a4ca5baa0613dbe8395912650ce56b",
+  "original_sha256": "6542123ab2151dbdb4d8211efb00505236eb9270cde43741c919ff27a038c99e",
+  "requires_review": true,
+  "schema": "hepta.experimental.hia.local-edit.v1",
+  "source": "hia-asm.v2 hepta.hia.program.v9 adjust\n# Keep this comment and the source spelling.\nfn mix(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  one:u32 = const 19     # 初始值\n  total:u32  =  int.sub.wrap( y , one )  # x, one\n  result:u32 = call carry(y,total)  # carry\n  ret(result)\nend\n\nfn carry(x:u32,y:u32) -> (u32) effects() entry(start)\nblock start(*)\n  result:u32 = int.add.wrap(x,y)\n  ret(result)\nend\n",
+  "source_sha256": "e40815f2e57d67caec31170687a63ab533fbfdab9c2d6246f57b7c35402cd31e",
+  "untouched_bytes_preserved": true,
+  "version": "hia-asm.v2"
+}
