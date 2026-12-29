@@ -1,0 +1,72 @@
+{
+  "after": 9308,
+  "assumptions": [
+    "typed stack slots",
+    "writable arena at 0x820000",
+    "single-threaded execution",
+    "Linux exit_group does not return"
+  ],
+  "checker_sha256": "576b46cf8e717000ca15a3a4287ea6535c576739f8635c125a265c00dd9ac5fe",
+  "counterexample": {
+    "before": [
+      0,
+      1,
+      2
+    ],
+    "count": 2,
+    "dst": 1,
+    "executed": false,
+    "expected": [
+      0,
+      0,
+      1
+    ],
+    "image_sha256": "84c3f35fb6bc7992f07d7cdd081d454014fe0d396063845dcee910456bf8e514",
+    "modeled": [
+      0,
+      0,
+      0
+    ],
+    "site": 9244,
+    "src": 0
+  },
+  "excludes": [
+    "other instructions",
+    "compiler correctness",
+    "input frame construction",
+    "kernel and hardware"
+  ],
+  "extent": 1048576,
+  "first": 9112,
+  "helper_sha256": "dc35fa6ba0f341653092f237b50e5580c3fe39fc3e9ebf88b5402ec4fdc174f3",
+  "image_sha256": "d8ef82d6d7b1953fc5d2b233730fa670b5013e6d476680a7f11e6e20998227cb",
+  "instructions": 49,
+  "offsets_count": "arbitrary unsigned 64-bit",
+  "satisfiable_domains": 20,
+  "schema": "hia.experimental.arm64-move-cut.v1",
+  "source_sha256": "6c50e3b434cbaf16a13d169e34621035596155a58ead3447c8b0682f2d8d5f71",
+  "status": "PASS",
+  "unsat_negations": [
+    "loaded_frame",
+    "trap_0",
+    "trap_1",
+    "trap_2",
+    "trap_3",
+    "exact_bounds",
+    "no_iteration",
+    "choice",
+    "forward_initial",
+    "forward_access",
+    "forward_source_not_overwritten",
+    "forward_step",
+    "forward_progress",
+    "forward_frame",
+    "backward_initial",
+    "backward_access",
+    "backward_source_not_overwritten",
+    "backward_step",
+    "backward_progress",
+    "backward_frame"
+  ],
+  "z3": "4.15.4"
+}

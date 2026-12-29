@@ -1,0 +1,38 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# A big-endian six-word header and a 256-byte body.
+# Move, swap and store inside a filled arena, then borrow the result once.
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:usize = const 0
+  v4:usize = const 8
+  v5:usize = const 16
+  v6:usize = const 24
+  v7:usize = const 32
+  v8:usize = const 40
+  v9:usize = const 48
+  v10:usize = const 256
+  v11:u8 = const 165
+  v12:u64 = buffer.load.u64.be(v0,v3)
+  v13:u64 = buffer.load.u64.be(v0,v4)
+  v14:u64 = buffer.load.u64.be(v0,v5)
+  v15:u64 = buffer.load.u64.be(v0,v6)
+  v16:u64 = buffer.load.u64.be(v0,v7)
+  v17:u64 = buffer.load.u64.be(v0,v8)
+  v18:usize = int.cast(v12) {"mode":"wrap"}
+  v19:usize = int.cast(v13) {"mode":"wrap"}
+  v20:usize = int.cast(v14) {"mode":"wrap"}
+  v21:usize = int.cast(v15) {"mode":"wrap"}
+  v22:usize = int.cast(v16) {"mode":"wrap"}
+  v23:usize = int.cast(v17) {"mode":"wrap"}
+  _ = buffer.fill(v2,v11)
+  _ = buffer.copy_range(v2,v0,v3,v9,v10)
+  _ = buffer.move_within(v2,v18,v19,v20)
+  _ = buffer.swap(v2,v21,v22)
+  _ = buffer.store.u64.be(v2,v23,v15)
+  v24:usize = buffer.len(v2)
+  v2239:readbuf = borrow.read(v2)
+  _ = buffer.copy_range(v1,v2239,v3,v3,v24)
+  _ = loan.end(v2239)
+  v25:u32 = int.cast(v24) {"mode":"wrap"}
+  ret(v25)
+end

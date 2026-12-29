@@ -1,0 +1,64 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn build(src:readbuf,dst:mutbuf,stage:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,stage:mutbuf)
+  expect:usize = const() {"value":577283}
+  size:usize = buffer.len(src)
+  ok:bool = compare.eq(size,expect)
+  branch ok author(src,dst) deny()
+block deny()
+  error:u32 = const() {"value":4294967295}
+  ret(error)
+block author(input:readbuf,result:mutbuf)
+  end0:usize = const() {"value":0}
+  dst0:usize = const() {"value":0}
+  start1:usize = const() {"value":34562}
+  end1:usize = const() {"value":34628}
+  chunk1:usize = const() {"value":576342}
+  size1:usize = const() {"value":70}
+  dst1:usize = call(input,result,end0,dst0,start1,chunk1,size1) {"function":"splice"}
+  start2:usize = const() {"value":37021}
+  end2:usize = const() {"value":37483}
+  chunk2:usize = const() {"value":576412}
+  size2:usize = const() {"value":192}
+  dst2:usize = call(input,result,end1,dst1,start2,chunk2,size2) {"function":"splice"}
+  start3:usize = const() {"value":45798}
+  end3:usize = const() {"value":45856}
+  chunk3:usize = const() {"value":576604}
+  size3:usize = const() {"value":119}
+  dst3:usize = call(input,result,end2,dst2,start3,chunk3,size3) {"function":"splice"}
+  start4:usize = const() {"value":51100}
+  end4:usize = const() {"value":51166}
+  chunk4:usize = const() {"value":576723}
+  size4:usize = const() {"value":65}
+  dst4:usize = call(input,result,end3,dst3,start4,chunk4,size4) {"function":"splice"}
+  start5:usize = const() {"value":56251}
+  end5:usize = const() {"value":56300}
+  chunk5:usize = const() {"value":576788}
+  size5:usize = const() {"value":110}
+  dst5:usize = call(input,result,end4,dst4,start5,chunk5,size5) {"function":"splice"}
+  start6:usize = const() {"value":58794}
+  end6:usize = const() {"value":58973}
+  chunk6:usize = const() {"value":576898}
+  size6:usize = const() {"value":137}
+  dst6:usize = call(input,result,end5,dst5,start6,chunk6,size6) {"function":"splice"}
+  start7:usize = const() {"value":59763}
+  end7:usize = const() {"value":60098}
+  chunk7:usize = const() {"value":577035}
+  size7:usize = const() {"value":248}
+  dst7:usize = call(input,result,end6,dst6,start7,chunk7,size7) {"function":"splice"}
+  source:usize = const() {"value":576342}
+  remaining:usize = int.sub.wrap(source,end7)
+  _ = buffer.copy_range(result,input,dst7,end7,remaining)
+  done:usize = int.add.wrap(dst7,remaining)
+  count:u32 = int.cast(done) {"mode":"wrap"}
+  ret(count)
+end
+fn splice(src:readbuf,dst:mutbuf,prev:usize,at:usize,start:usize,chunk:usize,size:usize) -> (usize) effects(read,write,trap) entry(b0)
+block b0(src:readbuf,dst:mutbuf,prev:usize,at:usize,start:usize,chunk:usize,size:usize)
+  n:usize = int.sub.wrap(start,prev)
+  _ = buffer.copy_range(dst,src,at,prev,n)
+  next:usize = int.add.wrap(at,n)
+  _ = buffer.copy_range(dst,src,next,chunk,size)
+  after:usize = int.add.wrap(next,size)
+  ret(after)
+end

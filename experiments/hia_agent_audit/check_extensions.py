@@ -193,7 +193,60 @@ def link():
           'HIA-linked MCP process evidence')
 
 
+def blocks():
+    path=ROOT/'examples/hia_selfhost_capacity/blocks'
+    trials,proof,cases=[read(path/(name+'.json')) for name in ('coverage','layout','execution')]
+    check(trials['previous_sha256']==cases['previous_sha256']==read(path.parent/'shared/regression.json')['candidate_sha256']
+          and trials['compiler_sha256']==cases['compiler_sha256']==
+          'fe2a1129b0334ed084eec210c46f0af8204d586deb499277add5803c8d576b23'
+          and all(v['driver_sha256']==digest(path/(stem+'.py')) for v,stem in
+                  [(trials,'corpus'),(proof,'verify_layout'),(cases,'check')])
+          and cases['cases_sha256']==digest(path/'cases.py') and
+          trials['counts']==dict(MCP_HBR1=6,MCP_ordinary=118,assembly_identical=431,
+              assembly_refused=22,direct_extra_blocks=3,json_identical=27,
+              json_refused=15,outside_assembly_profile=14,preserved_refusals=74,previous_plans_identical=53)
+          and len(trials['changed'])==3 and not trials['default_changed'] and not trials['outputs_executed'],
+          'extra scalar block arguments')
+    check(len(cases['outputs'])==len(cases['boundaries'])==18 and
+          cases['extra_types']=={'bool':3,'u64':17} and not cases['aarch64_outputs_executed'] and
+          not cases['release_default_changed'] and
+          Counter(q['status'] for q in proof['queries'])=={'sat':1,'unsat':6}
+          and proof['interval']==[65536,163840] and proof['unique_tail_words']==12288 and
+          not proof['translation_proved'], 'scalar block boundary and layout')
+
+
+def bulk():
+    path=ROOT/'experiments/hia_a64_bulk_assembler'
+    prior=path.parent/'hia_a64_copy'
+    obs,all_inputs,explicit,proof=[read(path/(k+'.json')) for k in ('observation','recheck','checked','proof')]
+    check(all(obs['tools']['stage'+str(i)]==all_inputs['assembler_sha256'] for i in range(4)) and
+          obs['tools']['previous']==read(prior/'recheck.json')['assembler_sha256'] and
+          all_inputs['previous_copy_sha256']==digest(prior/'recheck.json') and
+          obs['source']['sha256']==digest(path/'bulk.hepta') and obs['trial_source']['sha256']==digest(path/'trial.hepta')
+          and all(digest(path/k)==pin for k,pin in obs['sources'].items()) and
+          obs['trials']==548 and obs['trial_statuses']=={'0':523,'86':25} and
+          obs['malformed_refused']==16 and not obs['device_execution'] and
+          not obs['full_native_core_verifier'] and not obs['default_abi_changed'],
+          'bulk copy ARM64 evidence')
+    check(all_inputs['driver_sha256']==digest(path/'bulk_inventory.py') and
+          explicit['driver_sha256']==digest(path/'checked_inputs.py') and
+          explicit['gate_sha256']==digest(path/'checked_bulk.py') and
+          explicit['assembler_sha256']==all_inputs['assembler_sha256'] and len(explicit['rows'])==85 and
+          all_inputs['counts']==dict(direct=393,numbered=33,unsupported=30) and
+          all_inputs['explicit_selfhost_exec']==explicit['counts']==dict(direct=74,numbered=11) and
+          not all_inputs['products_executed'] and not explicit['products_executed'] and
+          not all_inputs['device_execution'] and not explicit['device_execution'], 'explicit ARM execution views')
+    check(proof['checker_sha256']==digest(path/'prove_move.py') and
+          proof['helper_sha256']==digest(prior/'prove_copy.py') and proof['source_sha256']==digest(path/'trial.hepta')
+          and proof['image_sha256']==obs['tools']['trial'] and proof['status']=='PASS' and
+          proof['instructions']==49 and proof['satisfiable_domains']==len(set(proof['unsat_negations']))==20
+          and proof['counterexample']['expected']==[0,0,1] and proof['counterexample']['modeled']==[0,0,0]
+          and not proof['counterexample']['executed'], 'overlap semantics and modeled control')
+
+
 if __name__=='__main__':
+    bulk()
+    blocks()
     link()
     cold()
     objects()

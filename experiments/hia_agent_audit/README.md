@@ -4,6 +4,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [结论与开发顺序](decision.md)
 
+[第 17、18 个块参数](../../examples/hia_selfhost_capacity/blocks/README.md)只允许在受限 v9 非入口块增补 u64 和 bool。三份原有 ARM 生成器源码从原文直接产生机器码，先前 431 份汇编不变。456 份汇编中仍有 22 份拒绝。这里只运行产生 ARM 产物的 x86-64 生成器，未执行其 ARM 输出。
+
+[ARM64 批量操作候选](../hia_a64_bulk_assembler/README.md)在同一语料中从原文直接匹配 393 份，另 33 份需要宿主可逆编号，30 份仍在配置之外。85 份显式执行入口有 74 份直接匹配、11 份只在编号后匹配。548 次 QEMU 执行包含 523 次逐字节核对和 25 次按预期退出。重叠移动另有 20 组指令级条件和一个错误方向对照。
+
+[跨主机安装复验入口](https://github.com/TrillionniumFoundation/hepta-runtime/blob/10cb5b7ffce5bf0eaf2b801236e5f4be5721d40b/tests/HIA_COLLECTION.md)固定 29 件包的身份。在实测 Mac 上用相同私有路径能够重复生成相同的观察程序。仓库不包含实际主机名、安装路径和私有配置。
+
 [HIA 单导出链接器](../hia_multi_leaf/native/README.md)使普通及优化过的 124 个 x86-64 对象都能由 HIA 直接生成最终共享映像。与 GNU ld 参考逐字节一致。620 个求解查询和 2,746,288 次调用均通过，已复核加载前后的密封文件和实际 RX 映射。[Agent 路径](../../examples/hia_assembler/agent_bridge/link-observation.json)显式指定 `--linker hia` 后，6 个空 PATH 服务进程共 116 次请求通过。仍需独立的宿主核验和执行授权。
 
 [原生对象发射](../hia_multi_leaf/native/README.md)打通了 Agent 的显式加减计划到完整 ELF 对象的 HIA 路径。62 种计划 × 4 个不同长度的符号名均与参考对象相同。每种计划各有一份最终链接映像通过五项求解检查。原来的五个计时产物与查询均不变。[可选 MCP 工具](../../examples/hia_assembler/agent_bridge/README.md)已改用这个入口，默认路径使用 GNU ld，可选路径由 HIA 直接链接。宿主验证器与求解器仍在使用。
