@@ -1721,6 +1721,34 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tools/hia_worker_peer_ports.S',
 )
 
+# Explicit static inputs for the current release construction.
+SOURCE_FILES = (*SOURCE_FILES,
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
+    'examples/hia_bootstrap/owned_reference.hepta',
+    'examples/hia_bootstrap/owned_reference_cli_packer.hepta',
+    'examples/hia_bootstrap/release_stage_read_adapters/cost.S',
+    'examples/hia_bootstrap/release_stage_read_adapters/read-external.S',
+    'examples/hia_bootstrap/release_stage_read_adapters/read-store.S',
+    'examples/hia_bootstrap/release_stage_read_adapters/read.S',
+    'examples/hia_bootstrap/worker_cost_flow.hepta',
+    'examples/hia_bootstrap/worker_cost_flow_packer.hepta',
+    'examples/hia_bootstrap/worker_read_external_flow.hepta',
+    'examples/hia_bootstrap/worker_read_external_flow_packer.hepta',
+    'examples/hia_bootstrap/worker_read_flow.hepta',
+    'examples/hia_bootstrap/worker_read_flow_packer.hepta',
+    'examples/hia_bootstrap/worker_read_release_packer.hepta',
+    'examples/hia_bootstrap/worker_read_store_flow.hepta',
+    'examples/hia_bootstrap/worker_read_store_flow_packer.hepta',
+    'tests/test_hia_current_native_source_authority.py',
+    'tests/test_hia_current_worker_core_header_binding.py',
+    'tests/test_hia_current_worker_helper_prelude.py',
+    'tests/test_hia_current_worker_installation_recipes.py',
+    'tests/test_hia_current_worker_remaining_inputs.py',
+    'tests/test_hia_worker_install_identity_service.py',
+    'tools/hia_owned_reference_syscalls.S',
+    'tools/hia_worker_read_entry.S',
+)
+
 
 def _source_relative_path(path, root):
     """Spell an enumerated child lexically; never cache or resolve membership."""

@@ -132,9 +132,14 @@ def validate_template(prefix, holes, roles, embedded):
     used = set(range(96, 112))
     for role in roles:
         at = holes[role]
-        require(type(at) is int and 176 < at <= len(prefix) - 4
-                and prefix[at - 1] == 0xe8 and prefix[at:at + 4] == bytes(4),
-                "native call site is not an unresolved CALL rel32")
+        if embedded and role in ("bridge", "audit"):
+            require(type(at) is int and 179 <= at <= len(prefix) - 4
+                    and prefix[at - 3:at] == b"\x48\x8d\x35" and prefix[at:at + 4] == bytes(4),
+                    "native embedded image site is not an unresolved LEA rsi RIP-relative disp32")
+        else:
+            require(type(at) is int and 176 < at <= len(prefix) - 4
+                    and prefix[at - 1] == 0xe8 and prefix[at:at + 4] == bytes(4),
+                    "native call site is not an unresolved CALL rel32")
         area = set(range(at, at + 4))
         require(not used & area, "overlapping native call-site fields")
         used.update(area)

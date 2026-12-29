@@ -71,13 +71,51 @@ def parse_native_source_authority(raw):
     return checked_paths(value['paths'])
 
 
+# These small descriptor helpers retain the original capture protocol without
+# importing the unavailable distribution builder and its unrelated authors.
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def _identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid,
+            info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+def _open_bound_input(path, expected, *, follow_symlinks=False):
+    """Admit the actual regular descriptor before any read; transfer ownership once."""
+    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK
+    if not follow_symlinks:
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(path, flags)
+    try:
+        opened = os.fstat(descriptor)
+        _require(stat.S_ISREG(opened.st_mode) and _identity(opened) == expected,
+                 "native distribution input changed before readback: " + str(path))
+        return os.fdopen(descriptor, "rb", buffering=0)
+    except BaseException:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+        raise
+
+def _bounded_chunks(stream, limit):
+    """Never chase a growing input beyond the original admitted extent."""
+    remaining = limit
+    while remaining:
+        part = stream.read(min(1048576, remaining))
+        if not part:
+            break
+        remaining -= len(part)
+        yield part
+
+
 def _capture_source_bytes(path, *, before=None, follow_symlinks=True):
     """Capture one regular descriptor, retaining the caller's path policy.
 
     A caller that already admitted a source must pass that original stat.
     Standalone JSON readers retain their stable symlink and hardlink support.
     """
-    from tools.build_hia_native_distribution import _bounded_chunks, _identity, _open_bound_input
     path = Path(path)
     if before is None:
         before = path.stat(follow_symlinks=follow_symlinks)

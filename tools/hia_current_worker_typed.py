@@ -23,6 +23,8 @@ PACKER = BOOT + 'typed_native_coordinator_packer.hepta'
 ADAPTER = 'tools/hia_typed_native_coordinator.S'
 MANIFEST_SOURCE = BOOT + 'current_worker_typed_manifest.hepta'
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
+AUTHORITY_AUTHOR = 'tools/generate_hia_current_native_source_authority.py'
+AUTHORITY_READER = 'tools/hia_native_worker_source_authority.py'
 CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 PRODUCT = 'hia-typed-workspace'
 NOMINAL_MANIFEST = PRODUCT + '-nominal.json'
@@ -40,7 +42,8 @@ ROLES = (
 )
 ROLE_SOURCES = {role: BOOT + name + '.hepta' for role, name, _ in ROLES}
 SOURCE_INPUTS = (DRIVER, AUTHOR, *ROLE_SOURCES.values(), PACKER, ADAPTER, MANIFEST_SOURCE,
-                AUTHORITY, CONTRACT, 'tools/hia_native_adapter_binding.py')
+                AUTHORITY, AUTHORITY_AUTHOR, AUTHORITY_READER, CONTRACT,
+                'tools/hia_native_adapter_binding.py')
 NOMINAL_SOURCES = tuple(sorted(set((*construction.SOURCES, *nominal_producer.SOURCE_INPUTS))))
 PRODUCT_SOURCES = tuple(sorted(set((*construction.SOURCES, *SOURCE_INPUTS, *NOMINAL_SOURCES))))
 PROFILE = 'current-worker-typed-workspace-v6-linux-x86_64-v1'
@@ -148,6 +151,24 @@ def expected_manifest(mode, wire, prefix_bytes):
     import json
     return (json.dumps(resolve(template), sort_keys=True, separators=(',', ':'), ensure_ascii=False) + '\n').encode()
 
+def admit_source_authority(session, sources):
+    from tools import generate_hia_current_native_source_authority as author
+    from tools import hia_current_worker_manifest as manifest
+    c.require(type(sources) is dict and type(sources.get(AUTHORITY)) is bytes,
+              'complete captured native authority source required')
+    native = c.document(session.capture.pinned(session.context['native_sources']))
+    c.require(type(native) is dict and set(native) == {'schema', 'source_inputs'}
+      and native['schema'] == manifest.AUTHORITY_SCHEMA and type(native['source_inputs']) is dict,
+      'current native source context differs')
+    paths = author.admit(sources[AUTHORITY], tuple(sorted(session.sources)),
+                         tuple(native['source_inputs']))
+    return {'schema': 'hepta.hia.native-source-authority.v1',
+      'path': AUTHORITY, 'bytes': len(sources[AUTHORITY]),
+      'sha256': c.digest(sources[AUTHORITY]), 'native_source_count': len(paths),
+      'current_native_source_map': session.context['native_sources'],
+      'complete_cold_and_context_domains_equal': True,
+      'qualification_granted': False}
+
 def construct(session, nominal):
     nominal.recheck()
     c.require(c.same(nominal.context, session.context) and c.same(nominal.compiler, session.compiler)
@@ -159,6 +180,7 @@ def construct(session, nominal):
         raw = session.capture.read(session.root / name)
         c.require(session.sources.get(name) == c.digest(raw), 'typed manifest source is outside current cold')
         sources[name] = raw
+    source_authority = admit_source_authority(session, sources)
     binding = read_adapter_binding(sources[PACKER], sources[ADAPTER], calls=8)
     prefix_bytes = 176 + binding[1]
     from tools import generate_hia_current_worker_typed_manifest as author
@@ -181,6 +203,7 @@ def construct(session, nominal):
     nominal.recheck()
     return {'roles': [role for role, _, _ in ROLES], 'complete_elf': inspection,
       'nominal_admission': nominal.report, 'manifest_author': generation,
+      'native_source_authority': source_authority,
       'native_compilations': 8, 'native_packer_calls': 1, 'native_manifest_calls': 2,
       'executable_wire': 'HIATCP06', 'manifest_wire': 'HIACTM01',
       'hosted_backend_registered': False, 'typed_workload_qualified': False}

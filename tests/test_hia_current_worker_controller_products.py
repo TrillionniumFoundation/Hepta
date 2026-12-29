@@ -39,7 +39,10 @@ def suite(m):
             holes = {}
             for number, name in enumerate(roles):
                 at = 200 + number * 8
-                prefix[at - 1] = 0xe8
+                if role == "service" and name in ("bridge", "audit"):
+                    prefix[at - 3:at] = b"\x48\x8d\x35"
+                else:
+                    prefix[at - 1] = 0xe8
                 holes[name] = at
             if role == "service":
                 holes.update(bridge_size=500, bridge_pin=512,
@@ -481,6 +484,119 @@ def suite(m):
             self.assertIs(raised.exception, error)
             build.assert_called_once()
             self.assertEqual(stream.getvalue(), "")
+
+        def test_38_service_embedded_images_are_exact_rsi_relative_addresses(self):
+            spec = self.p["products"]["service"]
+            prefix = bytes.fromhex(spec["prefix_hex"])
+            m.validate_template(prefix, spec["holes"], m.EXPECTED_ROLES["service"], True)
+            for name in spec["roles"]:
+                at = spec["holes"][name]
+                if name in ("bridge", "audit"):
+                    self.assertEqual(prefix[at - 3:at], b"\x48\x8d\x35")
+                else:
+                    self.assertEqual(prefix[at - 1], 0xe8)
+                self.assertEqual(prefix[at:at + 4], bytes(4))
+
+        def test_39_embedded_call_instruction_is_not_a_pointer_hole(self):
+            spec = self.p["products"]["service"]
+            for name in ("bridge", "audit"):
+                prefix = bytearray.fromhex(spec["prefix_hex"])
+                at = spec["holes"][name]
+                prefix[at - 3:at] = b"\x00\x00\xe8"
+                with self.assertRaisesRegex(ValueError, "unresolved LEA rsi"):
+                    m.validate_template(bytes(prefix), spec["holes"],
+                                        m.EXPECTED_ROLES["service"], True)
+
+        def test_40_embedded_opcode_register_and_rex_are_fixed(self):
+            spec = self.p["products"]["service"]
+            for name in ("bridge", "audit"):
+                for instruction in (b"\x49\x8d\x35", b"\x48\x8b\x35",
+                                    b"\x48\x8d\x3d", b"\x48\x8d\x15"):
+                    prefix = bytearray.fromhex(spec["prefix_hex"])
+                    at = spec["holes"][name]
+                    prefix[at - 3:at] = instruction
+                    with self.assertRaisesRegex(ValueError, "unresolved LEA rsi"):
+                        m.validate_template(bytes(prefix), spec["holes"],
+                                            m.EXPECTED_ROLES["service"], True)
+
+        def test_41_embedded_displacement_and_address_bounds_are_strict(self):
+            spec = self.p["products"]["service"]
+            for name in ("bridge", "audit"):
+                for offset in range(4):
+                    prefix = bytearray.fromhex(spec["prefix_hex"])
+                    prefix[spec["holes"][name] + offset] = 1
+                    with self.assertRaisesRegex(ValueError, "unresolved LEA rsi"):
+                        m.validate_template(bytes(prefix), spec["holes"],
+                                            m.EXPECTED_ROLES["service"], True)
+                for at in (True, -1, 0, 178, 1021, 1024):
+                    holes = dict(spec["holes"])
+                    holes[name] = at
+                    with self.assertRaises(ValueError):
+                        m.validate_template(bytes.fromhex(spec["prefix_hex"]), holes,
+                                            m.EXPECTED_ROLES["service"], True)
+
+        def test_42_ordinary_roles_keep_exact_call_instruction(self):
+            for role in m.PRODUCTS:
+                spec = self.p["products"][role]
+                for name in spec["part_sources"]:
+                    prefix = bytearray.fromhex(spec["prefix_hex"])
+                    at = spec["holes"][name]
+                    prefix[at - 3:at] = b"\x48\x8d\x35"
+                    with self.assertRaisesRegex(ValueError, "unresolved CALL rel32"):
+                        m.validate_template(bytes(prefix), spec["holes"],
+                                            m.EXPECTED_ROLES[role], role == "service")
+
+        def test_43_embedded_and_ordinary_hole_domains_cannot_be_relabelled(self):
+            for role in m.PRODUCTS:
+                spec = self.p["products"][role]
+                with self.assertRaisesRegex(ValueError, "missing or extra"):
+                    m.validate_template(bytes.fromhex(spec["prefix_hex"]), spec["holes"],
+                                        m.EXPECTED_ROLES[role], role != "service")
+            spec = self.p["products"]["service"]
+            for name in ("bridge", "audit"):
+                holes = dict(spec["holes"])
+                holes[name] = holes["json"]
+                with self.assertRaises(ValueError):
+                    m.validate_template(bytes.fromhex(spec["prefix_hex"]), holes,
+                                        m.EXPECTED_ROLES["service"], True)
+
+        def test_44_complete_service_elf_binds_both_pointer_targets_and_extents(self):
+            embedded = {"bridge": b"bridge ELF fixture", "audit": b"audit ELF fixture"}
+            _, parts = m.frame(self.p, "service", objects(self.p, "service"), embedded)
+            body = m.expected_product(self.p, "service", parts)
+            locations = m.inspect_product(self.p, "service", parts, body)
+            spec = self.p["products"]["service"]
+            offset = len(bytes.fromhex(spec["prefix_hex"]))
+            for name, raw in zip(spec["roles"], parts, strict=True):
+                at = spec["holes"][name]
+                self.assertEqual(at + 4 + struct.unpack_from("<i", body, at)[0], offset)
+                self.assertEqual(body[offset:offset + len(raw)], raw)
+                self.assertEqual(locations[name], {"offset": offset, **source_pin(raw)})
+                if name in embedded:
+                    self.assertEqual(body[at - 3:at], b"\x48\x8d\x35")
+                    self.assertEqual(struct.unpack_from("<I", body, spec["holes"][name + "_size"])[0],
+                                     len(raw))
+                    pin_at = spec["holes"][name + "_pin"]
+                    self.assertEqual(body[pin_at:pin_at + 32], hashlib.sha256(raw).digest())
+                else:
+                    self.assertEqual(body[at - 1], 0xe8)
+                offset += len(raw)
+            self.assertEqual(offset, len(body))
+            self.assertEqual(struct.unpack_from("<2Q", body, 96), (len(body), len(body)))
+
+        def test_45_service_pointer_or_embedded_byte_corruption_refused(self):
+            embedded = {"bridge": b"bridge ELF fixture", "audit": b"audit ELF fixture"}
+            _, parts = m.frame(self.p, "service", objects(self.p, "service"), embedded)
+            body = m.expected_product(self.p, "service", parts)
+            locations = m.inspect_product(self.p, "service", parts, body)
+            spec = self.p["products"]["service"]
+            for name in ("bridge", "audit"):
+                for offset in (spec["holes"][name], spec["holes"][name + "_size"],
+                               spec["holes"][name + "_pin"], locations[name]["offset"]):
+                    changed = bytearray(body)
+                    changed[offset] ^= 1
+                    with self.assertRaisesRegex(ValueError, "whole-byte construction"):
+                        m.inspect_product(self.p, "service", parts, bytes(changed))
 
     return unittest.defaultTestLoader.loadTestsFromTestCase(ControllerBoundaryTests)
 
