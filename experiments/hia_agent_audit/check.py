@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from statistics import median
 import runpy
 import subprocess
 import sys
@@ -58,6 +59,16 @@ def main():
     authors = read('authoring-d458514.json')
     require(authors['head']==first and authors['results']==dict(assembly_accepted=439,
             assembly_round_trip=439,json_accepted=56) and authors['exceptions']=={}, 'syntax')
+    combine = runpy.run_path(str(here/'compare_profiles.py'))['combine']
+    flat = read('flat-1d4bfca.json')
+    extra = read('nonflat-1d4bfca.json')
+    coverage = read('joined-1d4bfca.json')
+    require(combine(flat,extra)==coverage and coverage['head']==second and
+            coverage['same_machine_bytes']==413 and len(coverage['both_refused'])==26
+            and coverage['unresolved']==[] and coverage['assembly_inputs']==439, 'native corpus')
+    require(flat['files']==authors['files'] and
+            all(flat[k+'_bytes']==authors['accepted_assembly_bytes'][k] for k in ('v1','v2')),
+            'syntax totals')
     formal = read('lean-d458514.json')
     require(formal['source']['head']==first and len(formal['formal_inventory']['models'])==9
             and formal['formal_inventory']['theorem_count']==126, 'Lean models')
@@ -89,10 +100,33 @@ def main():
             wide['roles']==64 and wide['unique_sources']==wide['sums']['text_equal']==wide['linked_reference_matches']==62
             and len(wide['metered'])==3, 'wide developer compiler')
     failures = read('local-timeouts.json')
-    require(len(failures)==4 and failures[0]['manifest_sha256']==failures[1]['manifest_sha256']
-            and [x['timeout_seconds'] for x in failures]==[45,45,45,180] and
+    require(len(failures)==5 and failures[0]['manifest_sha256']==failures[1]['manifest_sha256']
+            and [x['timeout_seconds'] for x in failures]==[45,45,45,180,180] and
             all(x['cleanup_complete'] and x['status']=='QUALIFICATION_TIMEOUT' for x in failures),
             'local timing scope')
+    current = read('cold-1d4bfca.json')
+    for failure in failures[3:]:
+        require(failure['partial_original_images']==[r['sha256'] for r in current['base']+current['modified']]
+                and not failure['qualification_passed'], 'partial images')
+    probe = root/'examples/hia_worker_cost'
+    costs = read(probe/'evidence.json')
+    bench = costs['measurements']
+    require(bench['description']['description_script_sha256']==digest(probe/'description.py')
+            and bench['read-snapshots']['candidate_sha256']==digest(root/'hepta/hia_program_selfhost.py'),
+            'cost probe inputs')
+    for model in bench.values():
+        require(model['head']==second and model['harness_sha256']==digest(probe/'read_snapshots.py')
+                and model['cold_report_sha256']==p['cold_report']['sha256']
+                and model['b3_sha256']==p['B3']['sha256'], 'cost probe compiler')
+        times = model['timings']
+        for route, rows in times['wall_process_ns'].items():
+            for index, key in enumerate(('median_wall_ms','median_process_ms')):
+                require(round(median(r[index] for r in rows)/1e6,3)==times[key][route], 'median')
+    rt = read('runtime-48532f5-verified.json')
+    require(rt['runtime']=='48532f57f92e9ea1b30174df2f2efdd168a1ee92' and rt['hepta']==first and
+            rt['source_pair']['hepta_source_sha']==first and rt['source_pair']['tool_count']==12 and
+            rt['clean_before_after'] and not rt['release_build_attestation'] and
+            sum(rt['tests'].values())==rt['passed']==545, 'runtime gates')
     devices = read('hia-platform-observation.json')
     other = read('hia-linux-aarch64-observation.json')
     apple = read('hia-ios-xcode-observation.json')
@@ -126,6 +160,14 @@ def main():
                 item['cases_sha256']==r['cases_sha256'] and item['calls']==r['logical_calls'] and
                 item['object_sha256']==r['objects'][backend] and
                 item['text_sha256']==r['text_sha256_by_backend'][backend], 'Android program '+r['name'])
+    mobile = root/'experiments/hia_scalar_android_runtime'
+    jni = read(mobile/'result.json')
+    require(jni['source_commit']==phone['head'] and jni['source_tree']==phone['source_tree'] and
+            jni['calls']==3472 and jni['phases']==4 and jni['jni_invocations_of_scalar_cases']==1736 and
+            jni['cases_per_phase']==868 and jni['programs']==11 and not jni['app_installed'] and
+            not jni['app_lifecycle_tested'] and jni['observations']['cleanup_confirmed'] and
+            jni['objects']=={k:v['object_sha256'] for k,v in phone['programs'].items()} and
+            digest(mobile/'observed.stdout')==jni['oracle_sha256'], 'Android runtime evidence')
     pair = read('local-pair-d458514.json')['local_result']
     require(len(pair['tool_calls'])==12 and sum(pair['tool_calls'].values())==42
             and pair['bytes']==[17816,13720] and not pair['formal_endpoint_qualified'], 'local pair')

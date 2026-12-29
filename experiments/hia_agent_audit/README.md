@@ -27,6 +27,19 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 推荐 Agent 优先写 v2，规范化后保留 v1 与 Core 作为可重放输入。保留类型、溢出模式、首次陷阱、借用、释放、返回借用来源、效果及 ABI。用已有源码映射指出错位的定义、使用和边，不让工具隐式选择所有权语义。[authoring.py](authoring.py) 只在重新验证后向标准输出打印一个便于阅读的版本，原注释不会保留，仓库源码不被改写。
 
+### 逐份原生解析与编译比较
+
+对 1d4bfca 的 439 份汇编，原生解析器分别读取规范 v1 和简写 v2。两次产生的 Core JSON 在全部样本中逐字节相同，同时与宿主校验后的表示一致。对这个共同输入只编译一次，另由直接编译器读取规范 v1 作对照。两种语法产生相同 JSON 无法推出其所有功能都在自举后端支持范围内。
+
+| 输出要求 | 行为 | 样本 |
+|---|---|---:|
+| 平坦镜像 | 两条编译路径的机器字节相同 | 336 |
+| ELF 可执行文件 | 两条编译路径的机器字节相同 | 74 |
+| ELF 可重定位对象 | 两条编译路径的机器字节相同 | 3 |
+| 本配置未能发射 | 两条路径都拒绝 | 26 |
+
+第一轮固定使用[平坦输出](flat-1d4bfca.json)，发现 77 个直接编译器接受、平坦 JSON 编译器拒绝的样本。随后对 75 个可执行入口和 7 个显式导出输入分别指定匹配的[非平坦输出](nonflat-1d4bfca.json)。这一步解释了全部 77 项差异。[合并结果](joined-1d4bfca.json) 只计每个输入一次。413 份相同产物是发射一致性证据，本轮没有执行这些产物。其余 26 份保留文件级拒绝记录，未改动作者输入，也未自动切换后端。
+
 ### 三个版本的冷启动
 
 | 源码 | 外层检查 | 内层检查 | 耗时 | 固定点 |
@@ -49,6 +62,8 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [本机时限观测](local-timeouts.json) 还包括相同主线安装单独重跑 JSON Worker 和候选 d458514 本机运行。二者在同一索引触及原 45 秒上限。后续 [b0f391d](https://github.com/TrillionniumFoundation/Hepta/commit/b0f391d7bcf84feb87807a420fa9f29ee2a2442f) 把重复的安装描述组装收进完整的前后身份检查，该中间版本在本机并发负载下冷启动超过 180 秒，已记录清理结果。[c53a47f](https://github.com/TrillionniumFoundation/Hepta/commit/c53a47f1727609d48b5a8464fc41dfc03d2b9bc7) 进一步按核实的文件长度加一字节读取，保留全部原始长度上限、前后文件身份和增长检测。95 项相关源级回归通过，真实性能以独立整链结果为准。
 
+[源检查成本](../../examples/hia_worker_cost/README.md) 按同一旧版安装、交替顺序实测。旧版描述方法与等价的合并检查模型中位数分别为 1,341.523 和 506.155 毫秒，源文件快照读取由 16,760 降到 7,184 次。对同一批 1,194 个文件，两版实际读取方法的中位数为 80.241 和 46.841 毫秒。输出身份保持一致。一次调用的局部节约不能推出整条 Worker 流程已达标。1d4bfca 本机的 Core Worker 第 36 次调用也触及 45 秒上限。c53a47f 本机首次冷启动达到 180 秒上限，按失败保留。
+
 ### 62 份 MCP 作者源码是否都能生成机器码
 
 [本次核对](wide-1d4bfca.json) 用上述回编出的 `selfhost.exec` 作为种子，复跑仓内[扩展版编译器实验](../hia_wide_direct/README.md)。当前 64 个角色精确对应 62 份不同源文件、2,112 个函数。两个扩展编译器各自连续三代输出相同，并能重现原始 B3。62 份平坦镜像共 9,339,872 字节，62 份 ELF 对象共 9,375,768 字节。每份目标文件的代码段均与对应平坦镜像相等。用原链接选项重建后，62 个共享库的摘要全部匹配历史参考。
@@ -65,7 +80,7 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 
 [本地两轮测试](local-pair-d458514.json) 每轮覆盖 12 个工具、42 次调用和 256 个样例，采用后拒绝过期代次，再回退到原产物，代次与纪元经过 (0,0)、(1,1)、(0,2)。目标是文件大小，17,816 → 13,720 字节。两轮都使用进程内服务。固定配对见 [hepta-runtime bc65723](https://github.com/TrillionniumFoundation/hepta-runtime/commit/bc6572374c15a03b74db9739d8ca540a99f3cb05)。
 
-[真实跨机记录](https://github.com/TrillionniumFoundation/hepta-runtime/blob/48532f57f92e9ea1b30174df2f2efdd168a1ee92/docs/HIA_CROSS_HOST_D458514.md) 单独覆盖 macOS arm64 上的 Rust stdio MCP 到 Linux x86-64 Worker。默认场景 12 项工具、42 次调用，M3 原生 Core 和 JSON 组合 7 项工具、16 次调用。两者重启控制器后各自重放原请求，均未新增 Worker。后者发射和重新生成的 7,496 字节目标文件相同，未执行。测试保留了原始断连及恢复证据。控制器可执行文件按实测摘要记录，尚缺运行时提交到已安装二进制的构建证明。本次客户端适配只显示 11 个 HIA 工具，缺少 `hia_slot_status`，直接控制器提供了 12 个。
+[真实跨机记录](https://github.com/TrillionniumFoundation/hepta-runtime/blob/48532f57f92e9ea1b30174df2f2efdd168a1ee92/docs/HIA_CROSS_HOST_D458514.md) 单独覆盖 macOS arm64 上的 Rust stdio MCP 到 Linux x86-64 Worker。默认场景 12 项工具、42 次调用，M3 原生 Core 和 JSON 组合 7 项工具、16 次调用。两者重启控制器后各自重放原请求，均未新增 Worker。后者发射和重新生成的 7,496 字节目标文件相同，未执行。测试保留了原始断连及恢复证据。[独立源码检查](runtime-48532f5-verified.json) 在 48532f5 与 d458514 两个干净仓库上运行 22 个脚本，共 545 项通过。安装清单和实物摘要表明，本次实测的控制器来自 ba4ff92 加兼容补丁，不能把它归为 48532f5 的新构建。本次客户端适配只显示 11 个 HIA 工具，缺少 `hia_slot_status`，直接控制器提供了 12 个。
 
 [优化 API](../../docs/HIA_OPTIMIZED_SELFHOST.md) 在本地把原始与候选 Core 等价性、生产器、计划、实际目标文件和最终 ELF 关联起来。显式叶函数 v2 计划用专用 API。普通 MCP 的显式叶函数服务合同仍列 v1，设备上可用的计划须以实际工具发现为准。[提案重放](leaf-proposal-1d4bfca-summary.json) 固定调用者给出的寄存器顺序和立即数形式，对同一候选重建并执行两次 v2，两个版本共 1,536 次调用。禁止把提案直接作为发布授权。
 
@@ -90,10 +105,12 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 |---|---|---|
 | Linux x86-64 和 macOS arm64 | 两台主机各实际执行 868 个标量样例 | 编译器自举的主要覆盖仍是 Linux x86-64 |
 | Linux AArch64 和 Android arm64 仿真 | 每组 868 个标量样例，另有两轮各 933 项 AArch64 检查 | QEMU 用户态执行 |
-| [Android arm64 真机](hia-android-physical-c075072.json) | c075072 的 11 个程序、868 项全部通过，Android API 36，USB 设备 | 独立可执行体经 ADB 运行，未验证 Bionic、JNI、应用签名和生命周期 |
+| [Android arm64 真机](hia-android-physical-c075072.json) | c075072 的 11 个程序、868 项全部通过，Android API 36，USB 设备 | 独立可执行体经 ADB 运行。另有下方独立的 Bionic 和 JNI 检查 |
 | iOS arm64 | iPhoneOS SDK 27.3 链接，11 个函数的指令字节相符，Mac 上 4 项测试通过 | 未签名、未安装、未在模拟器或 iPhone 执行 |
 
-[五目标对象](hia-platform-observation.json) 共用 11 个 Core，得到 55 个目标对象。[AArch64 补验证](hia-linux-aarch64-observation.json) 和 [Xcode 复验](hia-ios-xcode-observation.json) 单独记录。[Android 资格工具修正](https://github.com/TrillionniumFoundation/Hepta/commit/c075072bad3ac3f5d8034fe82f4987a2dbe0c660) 保留了 Git 脚本执行位，也继续验证完整目标树。原检查把所有文件都视为不可执行，导致已跟踪的可执行脚本使校验中止。修正后，手机实测程序和 d458514 的汇编、Core、样例、对象与代码段五组摘要逐一相符。调用前后已加载的代码保持一致，观察了整数 ABI 及映射权限，设备临时文件已清理。没有安装应用。移动设备应以目标能力、操作系统和权限选择预先签名的实现。局域网可达性只能支持请求转发，不能推出本机可加载任意机器码。桌面、手机、GPU、驱动与系统 API 仍需分开验证。
+[五目标对象](hia-platform-observation.json) 共用 11 个 Core，得到 55 个目标对象。[AArch64 补验证](hia-linux-aarch64-observation.json) 和 [Xcode 复验](hia-ios-xcode-observation.json) 单独记录。[Android 资格工具修正](https://github.com/TrillionniumFoundation/Hepta/commit/c075072bad3ac3f5d8034fe82f4987a2dbe0c660) 保留了 Git 脚本执行位，也继续验证完整目标树。原检查把所有文件都视为不可执行，导致已跟踪的可执行脚本使校验中止。修正后，手机实测程序和 d458514 的汇编、Core、样例、对象与代码段五组摘要逐一相符。调用前后已加载的代码保持一致，观察了整数 ABI 及映射权限，设备临时文件已清理。没有安装应用。[同一批对象的 Android 运行时试验](../hia_scalar_android_runtime/README.md) 又用系统动态链接器和 Bionic 完成两次装载、调用和卸载。在 `dalvikvm64 -Xcheck:jni` 以及 `app_process64` 中经 JNI 再运行两轮。三个独立进程、四轮合计 3,472 次调用，其中 JNI 1,736 次。仅覆盖 shell 用户的开发场景。没有 APK 安装或应用生命周期证据。
+
+移动设备应以目标能力、操作系统和权限选择预先签名的实现。局域网可达性只能支持请求转发，不能推出本机可加载任意机器码。桌面、手机、GPU、驱动与系统 API 仍需分开验证。
 
 ## 下一步的验收顺序
 
@@ -110,6 +127,9 @@ HIA 已有独立的类型化汇编语义，Linux x86-64 的限定 Core 可以自
 python3 -IB check.py
 bash "$SOURCE/experiments/hia_wide_direct/native.sh" "$SOURCE" "$REBUILD/replay/selfhost.exec" "$WIDE"
 python3 -IB verify_wide.py "$SOURCE" "$WIDE"
+python3 -IB native_corpus.py "$SOURCE" "$REBUILD"
+python3 -IB native_profiles.py "$SOURCE" "$REBUILD"
+python3 -IB compare_profiles.py
 python3 -IB inventory.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE"
 python3 -IB authoring.py "$SOURCE" --show "$SOURCE/examples/hia_bootstrap/selfhost.hepta"
@@ -119,5 +139,7 @@ python3 -IB project_chain.py "$SOURCE" "$CHAIN" "$SUMMARY"
 python3 -IB project_pair.py "$FIRST_LOCAL_REPORT" "$REPLAY_LOCAL_REPORT"
 python3 -IB replay_encoder_queries.py "$ENCODER_RELEASE_OUTPUT"
 ```
+
+`compare_profiles.py` 汇总本目录的两份留存结果。用同一份 `SOURCE` 和 `REBUILD` 重跑前两个脚本，分别比较其标准输出与 `flat-1d4bfca.json`、`nonflat-1d4bfca.json`，即可核验是否重现。
 
 在源码目录中用 `python3 -IB tools/qualify_hia_m3_chain.py --root "$PWD" --expected-head "$(git rev-parse HEAD)" --output "$CHAIN"` 生成私有安装链。构建和求解器版本见各项观察文件。外部报告可能含主机路径与进程身份，只公开筛选后的结果和原件摘要。观测摘要用于核对范围和内部一致性，重新证明需要重跑相应工具。
