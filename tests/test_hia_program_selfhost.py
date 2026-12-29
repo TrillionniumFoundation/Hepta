@@ -45,6 +45,45 @@ def _test_executable(code):
 
 
 class SelfhostBuildSourceTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "linux", "Linux descriptor-based input policy")
+    def test_snapshot_reads_actual_length_plus_one_and_preserves_all_checks(self):
+        from contextlib import contextmanager
+        from types import SimpleNamespace
+        open_fd, requests = os.fdopen, []
+
+        @contextmanager
+        def recording(fd, mode):
+            with open_fd(fd, mode) as stream:
+                def read(limit):
+                    requests.append(limit)
+                    if grow:
+                        with source.open("ab") as writer:
+                            writer.write(b"!")
+                    return stream.read(limit)
+                yield SimpleNamespace(fileno=stream.fileno, read=read)
+
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder).resolve() / "module.hepta"
+            data = b"small source"
+            source.write_bytes(data)
+            source.chmod(0o600)
+            before = source.stat()
+            grow = False
+            with patch.object(native.os, "fdopen", recording):
+                for limit in (len(data), 4 << 20):
+                    found = native._read(source, limit)
+                    self.assertEqual(found.raw, data)
+                    self.assertEqual(found.identity, (before.st_dev, before.st_ino, before.st_mode,
+                        before.st_uid, before.st_nlink, before.st_size, before.st_mtime_ns, before.st_ctime_ns))
+                with self.assertRaises(native.SelfhostBuildRejected) as bad_limit:
+                    native._read(source, len(data) - 1)
+                self.assertEqual(bad_limit.exception.code, "E_HIA_SELFHOST_FILE")
+                grow = True
+                with self.assertRaises(native.SelfhostBuildRejected) as changed:
+                    native._read(source, 4 << 20)
+                self.assertEqual(changed.exception.code, "E_HIA_SELFHOST_STALE")
+            self.assertEqual(requests, [len(data) + 1] * 3)
+
     def test_unsupported_hosts_refuse_before_input_output_or_child_effects(self):
         from hepta.hia_core_api import build_core
         hosts = [patch.object(native.sys, "platform", "win32"),

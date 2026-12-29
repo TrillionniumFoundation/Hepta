@@ -103,9 +103,8 @@ def _path(value):
 
 
 def _identity(info):
-    return tuple(getattr(info, name) for name in (
-        "st_dev", "st_ino", "st_mode", "st_uid", "st_nlink", "st_size",
-        "st_mtime_ns", "st_ctime_ns"))
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _open_directory(path):
@@ -172,14 +171,17 @@ def _read(path, limit):
                     or before.st_uid not in (0, os.getuid()) or before.st_mode & 0o022
                     or not 0 < before.st_size <= limit):
                 _reject("E_HIA_SELFHOST_FILE", "compiler input must be an owned bounded regular file")
-            raw = stream.read(limit + 1)
+            # The admitted file size is already bounded. Keep a one-byte
+            # growth probe without requesting the full limit for every source.
+            expected = _identity(before)
+            raw = stream.read(before.st_size + 1)
             after = os.fstat(stream.fileno())
-            if len(raw) != before.st_size or _identity(before) != _identity(after):
+            if len(raw) != before.st_size or expected != _identity(after):
                 _reject("E_HIA_SELFHOST_STALE", "compiler input changed during read")
         observed = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
-        if _identity(observed) != _identity(before):
+        if _identity(observed) != expected:
             _reject("E_HIA_SELFHOST_STALE", "compiler pathname changed during read")
-        return _Snapshot(path, raw, _identity(before))
+        return _Snapshot(path, raw, expected)
     finally:
         os.close(directory)
 
