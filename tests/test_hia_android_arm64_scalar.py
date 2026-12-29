@@ -13,6 +13,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -25,6 +26,7 @@ from hepta.hia_program import HIAProgramRejected, execute_program, verify_progra
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
 from tests.test_hia_arm64_scalar import scalar_document
+from tools import qualify_hia_android_arm64_scalar as android_observer
 from tools.qualify_hia_android_arm64_scalar import elf_function, require_shell_v2_feature, validate_android_observer
 from tools.qualify_hia_macos_arm64_scalar import canonical, fixture_files, fixtures
 
@@ -55,6 +57,47 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="android-scalar-source-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
+
+    @unittest.skipUnless(os.name == "posix", "POSIX executable modes")
+    def test_complete_snapshot_binds_script_mode_and_content_to_git_tree(self):
+        files = {"small.txt": b"fixture\n", "tools/run.sh": b"#!/bin/sh\nexit 0\n"}
+        for name, raw in files.items():
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(raw)
+            path.chmod(0o644)
+        manifest = {name: sha256(raw).hexdigest() for name, raw in files.items()}
+        # Independent git write-tree before and after git update-index --chmod=+x tools/run.sh.
+        plain = "e2edfa30f69f1a6ad062c0638d3ba435a3275873"
+        executable = "32ee0f7dbc7fde72a3897aea7a7994fbce2dd6f5"
+        script = self.root / "tools/run.sh"
+
+        def snapshot(expected):
+            with patch.object(android_observer, "REQUIRED_SOURCE", tuple(files)):
+                return android_observer.complete_source_snapshot(
+                    self.root, manifest, expected, time.monotonic() + 10)
+
+        for mode, expected, stale in ((0o644, plain, executable), (0o755, executable, plain),
+                                      (0o700, executable, plain), (0o600, plain, executable)):
+            with self.subTest(mode=mode):
+                script.chmod(mode)
+                self.assertEqual(snapshot(expected)["git_tree"], expected)
+                with self.assertRaisesRegex(ValueError, "Git tree differs"):
+                    snapshot(stale)
+        script.chmod(0o645)
+        with self.assertRaisesRegex(ValueError, "non-owner execute"):
+            snapshot(plain)
+        script.chmod(0o755)
+        script.write_bytes(b"#!/bin/sh\nexit 1\n")
+        with self.assertRaisesRegex(ValueError, "source hash differs"):
+            snapshot(executable)
+        manifest["tools/run.sh"] = sha256(script.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "Git tree differs"):
+            snapshot(executable)
+        script.unlink()
+        script.symlink_to(self.root / "small.txt")
+        with self.assertRaisesRegex(ValueError, "ordinary source"):
+            snapshot(executable)
 
     def test_public_discovery_builds_actual_android_elf_without_host_tools(self):
         entries = {row["backend"]: row for row in route_inventory()["backends"]}

@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import stat
 import struct
 import sys
 import time
@@ -55,7 +56,7 @@ def require(condition, message):
 
 
 def complete_source_snapshot(root, manifest, expected_tree, deadline):
-    """Bind an exact complete ordinary 100644 tracked tree, without invoking Git."""
+    """Bind an exact complete ordinary 100644/100755 tree without invoking Git."""
     require(type(manifest) is dict and 1 <= len(manifest) <= 10000, "bounded source manifest")
     require(re.fullmatch(r"[0-9a-f]{40}", expected_tree) is not None, "explicit Git tree identity")
     require(all(name in manifest for name in REQUIRED_SOURCE), "complete producer/observer source closure")
@@ -67,6 +68,8 @@ def complete_source_snapshot(root, manifest, expected_tree, deadline):
         require(not path.is_symlink(), "ordinary source members only")
         if path.is_file():
             actual_names.add(relative.as_posix())
+        else:
+            require(path.is_dir(), "ordinary source members only")
     require(actual_names == set(manifest), "exact complete source file inventory")
     observed, nodes = {}, {}
     for relative, expected in sorted(manifest.items()):
@@ -76,22 +79,27 @@ def complete_source_snapshot(root, manifest, expected_tree, deadline):
                 and type(expected) is str and re.fullmatch(r"[0-9a-f]{64}", expected),
                 "ordinary exact source hash entry")
         path = root / relative
+        permissions = path.lstat().st_mode
+        require(stat.S_ISREG(permissions), "ordinary source file")
+        # Git records only the owner's executable bit, including in private
+        # checkouts where umask 077 leaves a tracked script at 0700.
+        mode = b"100755" if permissions & stat.S_IXUSR else b"100644"
+        require(mode == b"100755" or not permissions & 0o111, "unexpected non-owner execute bit")
         raw = path.read_bytes()
         digest = sha256(raw).hexdigest()
         require(digest == expected, "source hash differs: " + relative)
-        require(path.stat().st_mode & 0o111 == 0, "tracked source mode must remain 100644")
         observed[relative] = digest
         blob = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).digest()
         node = nodes
         for part in Path(relative).parts[:-1]:
             node = node.setdefault(part, {})
             require(type(node) is dict, "ordinary source path topology")
-        node[Path(relative).name] = blob
+        node[Path(relative).name] = (mode, blob)
     def tree(node):
         data = bytearray()
         for name, value in sorted(node.items(), key=lambda pair: pair[0].encode()
                                   + (b"/" if type(pair[1]) is dict else b"")):
-            mode, digest = (b"40000", tree(value)) if type(value) is dict else (b"100644", value)
+            mode, digest = (b"40000", tree(value)) if type(value) is dict else value
             data.extend(mode + b" " + name.encode() + b"\0" + digest)
         return sha1(b"tree " + str(len(data)).encode() + b"\0" + data).digest()
     actual_tree = tree(nodes).hex()
