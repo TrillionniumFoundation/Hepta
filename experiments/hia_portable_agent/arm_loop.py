@@ -48,11 +48,9 @@ def records():
     return tuple(tuple(row) for row in json.loads(fixed(HERE/"arm-loop-index.json",INDEX,1<<20)))
 
 
-@lru_cache(maxsize=10)
-def bounds(w,n):
-    # Same guard count, decrement, 48-byte stride and 8*i reads as the
-    # original mathematical obligation. The ARM encodings are checked here.
-    return loop.bounds(w,n)["smt2_sha256"]
+# The two decoders establish the same count, 48-byte stride and 8*i
+# offsets. Share only the immutable UNSAT digest for each width and arity.
+bounds = core_loop._check_reads
 
 
 def decode(text,width,n,mode,strategy):
