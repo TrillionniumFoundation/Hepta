@@ -12,6 +12,8 @@ DIRECTORIES = ("hepta", "tools", "experiments/hia_compiler_modules_v4",
     "experiments/hia_compiler_modules_v9_generations")
 
 EXTRA = (
+    "hepta/hia_binary64_gemm2x128_reference.hepta",
+    "hepta/hia_binary64_r50_reference.hepta",
     "examples/hia_bootstrap/selfhost.hepta",
     "examples/hia_bootstrap/core_admission.hepta",
     "examples/hia_bootstrap/json_decode.hepta",
