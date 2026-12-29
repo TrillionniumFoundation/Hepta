@@ -509,6 +509,234 @@ class SelfhostContractTests(unittest.TestCase):
             self.assertEqual(list(actual.iterdir()), [])
             self.assertFalse((root / "missing").exists())
 
+    @contextmanager
+    def _cold_runtime_fixture(self):
+        """Finite real filesystem controls; no compiler or native subject runs."""
+        from tools import replay_hia_selfhost_cold as replay
+        with _snapshot_source_fixture() as (contract, root, raw):
+            with tempfile.TemporaryDirectory(prefix="hia-cold-runtime-control-") as temporary:
+                destination = Path(temporary).resolve()
+                def validate(selected=None):
+                    return contract.validate_contract(root if selected is None else selected)
+                with (patch.object(replay, "ROOT", root),
+                      patch.object(replay, "validate_contract", side_effect=validate)):
+                    yield replay, contract, root, destination
+
+    def _cold_runtime_owner(self, command, **options):
+        """Write only a finite protocol fixture, never a qualification claim."""
+        self.assertEqual(options["qualification_seconds"], 180)
+        self.assertEqual(options["cleanup_seconds"], 3)
+        self.assertEqual(command[1:4], ["-I", "-S", "-B"])
+        self.assertEqual(command[-2], "--output")
+        export = Path(command[4]).parents[1]
+        from tools.hia_selfhost_contract import validate_contract
+        contract = validate_contract(export)
+        files = {**contract["source_identity"]["files"],
+                 CONTRACT_PATH: sha256((export / CONTRACT_PATH).read_bytes()).hexdigest()}
+        nested = {
+            "status": "SELF_HOSTED_FIXED_CORE_PASS", "source_manifest": files,
+            "seed": {"python": {"isolated": True, "no_site": True}, "artifact_sha256": "0" * 64},
+            "checkout": {"kind": "source_export"},
+            "generations": [{"produced_sha256": "1" * 64}] * 3,
+            "modified_generations": [{"produced_sha256": "2" * 64},
+                                     {"produced_sha256": "3" * 64},
+                                     {"produced_sha256": "3" * 64}],
+        }
+        Path(command[-1]).write_text(json.dumps(nested))
+        return {"status": "OWNED_PROCESS_COMPLETED", "returncode": 0,
+                "exit_observed_before_deadline": True, "timed_out": False,
+                "cleanup": {"complete": True}}
+
+    def test_cold_runtime_default_and_explicit_paths_keep_source_and_owner_contract(self):
+        for separate in (False, True):
+            with self.subTest(separate=separate), self._cold_runtime_fixture() as (replay, _, source, destination):
+                output = destination / "result.json"
+                runtime = destination / "runtime" if separate else output.with_suffix(".cold")
+                keywords = {"runtime_directory": runtime} if separate else {}
+                with patch.object(replay, "run_owned", side_effect=self._cold_runtime_owner) as owner:
+                    result = replay.cold_replay(output, **keywords)
+                owner.assert_called_once()
+                command, = owner.call_args.args
+                options = owner.call_args.kwargs
+                export = output.with_suffix(".cold") / "source"
+                self.assertEqual(Path(command[4]), export / "tools/qualify_hia_selfhost.py")
+                self.assertEqual(Path(command[-1]), runtime / "qualification.json")
+                self.assertEqual(options["cwd"], runtime / "home")
+                self.assertEqual(options["env"]["HOME"], str(runtime / "home"))
+                self.assertEqual(options["env"]["TMPDIR"], str(runtime / "tmp"))
+                self.assertEqual(options["receipt_path"], output.with_suffix(".cold") / "process-owner.json")
+                self.assertEqual(options["stdout_path"], output.with_suffix(".cold") / "stdout.log")
+                self.assertEqual(options["stderr_path"], output.with_suffix(".cold") / "stderr.log")
+                self.assertEqual(set(options["env"]), {"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "TZ"})
+                self.assertEqual(result["status"], "COLD_SELFHOST_REPLAY_PASS")
+                self.assertEqual(len(result["checks"]), 11)
+                self.assertTrue(all(result["checks"].values()))
+                self.assertEqual(result["nested_report"], str(runtime / "qualification.json"))
+                for name, digest in result["source_manifest"].items():
+                    self.assertEqual(sha256((source / name).read_bytes()).hexdigest(), digest)
+                    self.assertEqual(sha256((export / name).read_bytes()).hexdigest(), digest)
+                    self.assertEqual((export / name).stat().st_mode & 0o777, 0o400)
+                request = json.loads((output.with_suffix(".cold") / "request.json").read_text())
+                self.assertEqual(request["source_root"], str(export))
+                self.assertEqual(request["new_home"], str(runtime / "home"))
+                self.assertEqual(request["preexisting_generated_artifacts"], [])
+                if separate:
+                    self.assertEqual(result["runtime_directory"], str(runtime))
+                    self.assertEqual(result["isolation"]["source_export_directory"], str(export))
+                    self.assertTrue(result["isolation"]["separate_runtime_directory"])
+                    self.assertFalse(result["isolation"]["runtime_storage_durability_qualified"])
+                    self.assertEqual(result["isolation"]["runtime_mount_flags"], os.statvfs(runtime).f_flag)
+                    self.assertEqual(request["runtime_directory"], str(runtime))
+                else:
+                    self.assertNotIn("runtime_directory", result)
+                    self.assertNotIn("separate_runtime_directory", result["isolation"])
+                    self.assertNotIn("runtime_directory", request)
+
+    def test_cold_runtime_existing_and_symbolic_paths_refuse_before_export_or_dispatch(self):
+        with self._cold_runtime_fixture() as (replay, _, _, destination):
+            existing = destination / "existing"
+            existing.mkdir()
+            ordinary = destination / "ordinary"
+            ordinary.write_bytes(b"keep")
+            dangling = destination / "dangling"
+            dangling.symlink_to(destination / "absent")
+            linked = destination / "linked"
+            linked.symlink_to(existing, target_is_directory=True)
+            for index, runtime in enumerate((existing, ordinary, dangling, linked / "runtime")):
+                output = destination / ("case-" + str(index) + ".json")
+                with self.subTest(runtime=runtime), patch.object(replay, "run_owned") as owner:
+                    with self.assertRaisesRegex(ValueError, "must be new|symbolic links"):
+                        replay.cold_replay(output, runtime_directory=runtime)
+                    owner.assert_not_called()
+                self.assertFalse(output.exists())
+                self.assertFalse(output.with_suffix(".cold").exists())
+            self.assertEqual(ordinary.read_bytes(), b"keep")
+            self.assertEqual(list(existing.iterdir()), [])
+            self.assertFalse((destination / "absent").exists())
+
+    def test_cold_runtime_relative_overlapping_and_missing_parent_paths_refuse(self):
+        with self._cold_runtime_fixture() as (replay, _, source, destination):
+            for index in range(7):
+                output = destination / ("case-" + str(index) + ".json")
+                export = output.with_suffix(".cold")
+                runtime = (Path("relative-runtime"), source / "runtime", export,
+                           export / "runtime", output, output / "runtime",
+                           destination / "missing" / "runtime")[index]
+                with self.subTest(runtime=runtime), patch.object(replay, "run_owned") as owner:
+                    with self.assertRaisesRegex(ValueError, "absolute|separate|existing parent"):
+                        replay.cold_replay(output, runtime_directory=runtime)
+                    owner.assert_not_called()
+                self.assertFalse(output.exists())
+                self.assertFalse(export.exists())
+            self.assertFalse((source / "runtime").exists())
+            self.assertFalse((destination / "missing").exists())
+
+    def test_cold_runtime_noexec_mount_refuses_before_export_or_dispatch(self):
+        with self._cold_runtime_fixture() as (replay, _, _, destination):
+            output = destination / "result.json"
+            runtime = destination / "runtime"
+            with (patch.object(replay.os, "statvfs", return_value=SimpleNamespace(f_flag=os.ST_NOEXEC)),
+                  patch.object(replay, "run_owned") as owner):
+                with self.assertRaisesRegex(ValueError, "original native executions"):
+                    replay.cold_replay(output, runtime_directory=runtime)
+                owner.assert_not_called()
+            self.assertFalse(output.exists())
+            self.assertFalse(output.with_suffix(".cold").exists())
+            self.assertFalse(runtime.exists())
+
+    def test_cold_runtime_directory_replacement_after_owned_call_refuses_publication(self):
+        with self._cold_runtime_fixture() as (replay, _, _, destination):
+            output = destination / "result.json"
+            runtime = destination / "runtime"
+            displaced = destination / "moved-runtime"
+            def replace_runtime(command, **options):
+                result = self._cold_runtime_owner(command, **options)
+                runtime.rename(displaced)
+                runtime.mkdir(mode=0o700)
+                return result
+            with patch.object(replay, "run_owned", side_effect=replace_runtime) as owner:
+                with self.assertRaisesRegex(ValueError, "identity changed"):
+                    replay.cold_replay(output, runtime_directory=runtime)
+                owner.assert_called_once()
+            self.assertFalse(output.exists())
+            self.assertTrue((displaced / "qualification.json").is_file())
+            self.assertEqual(list(runtime.iterdir()), [])
+
+    def test_cold_runtime_permissions_or_mount_change_refuses_publication(self):
+        for mutation in ("mode", "mount"):
+            with self.subTest(mutation=mutation), self._cold_runtime_fixture() as (replay, _, _, destination):
+                output = destination / "result.json"
+                runtime = destination / "runtime"
+                changed = False
+                original_statvfs = os.statvfs
+                def observe_mount(path):
+                    actual = original_statvfs(path)
+                    if changed and mutation == "mount":
+                        return SimpleNamespace(f_flag=actual.f_flag ^ os.ST_NOSUID)
+                    return actual
+                def mutate_runtime(command, **options):
+                    nonlocal changed
+                    result = self._cold_runtime_owner(command, **options)
+                    if mutation == "mode":
+                        runtime.chmod(0o755)
+                    changed = True
+                    return result
+                with (patch.object(replay.os, "statvfs", side_effect=observe_mount),
+                      patch.object(replay, "run_owned", side_effect=mutate_runtime) as owner):
+                    with self.assertRaisesRegex(ValueError, "owned, private, and on its original mount"):
+                        replay.cold_replay(output, runtime_directory=runtime)
+                    owner.assert_called_once()
+                self.assertFalse(output.exists())
+                self.assertTrue((runtime / "qualification.json").is_file())
+
+    def test_cold_runtime_late_report_never_changes_timeout_or_cleanup_hold(self):
+        for status in ("QUALIFICATION_TIMEOUT", "CLEANUP_HOLD"):
+            with self.subTest(status=status), self._cold_runtime_fixture() as (replay, _, _, destination):
+                output = destination / "result.json"
+                runtime = destination / "runtime"
+                def late_report(command, **options):
+                    result = self._cold_runtime_owner(command, **options)
+                    result.update(status=status, returncode=-9, timed_out=True,
+                                  exit_observed_before_deadline=False,
+                                  cleanup={"complete": status != "CLEANUP_HOLD"})
+                    return result
+                with patch.object(replay, "run_owned", side_effect=late_report) as owner:
+                    result = replay.cold_replay(output, runtime_directory=runtime)
+                owner.assert_called_once()
+                self.assertEqual(result["status"], "FAIL")
+                self.assertEqual(result["process_owner"]["status"], status)
+                self.assertEqual(len(result["checks"]), 11)
+                self.assertFalse(result["checks"]["nested_process_exit_zero"])
+                self.assertFalse(result["checks"]["nested_full_qualification_pass"])
+                self.assertIsNone(result["nested_report_sha256"])
+                self.assertEqual(result["generation_sha256"], [])
+                self.assertEqual(result["modified_generation_sha256"], [])
+                self.assertEqual(result["qualification_wall_limit_seconds"], 180)
+                self.assertEqual(result["cleanup_wall_limit_seconds"], 3)
+                self.assertTrue((runtime / "qualification.json").is_file())
+
+    def test_cold_runtime_cli_default_and_explicit_argument_are_unambiguous(self):
+        import io
+        import sys
+        from tools import replay_hia_selfhost_cold as replay
+        fixture = {"status": "COLD_SELFHOST_REPLAY_PASS", "checks": {"finite_fixture": True},
+                   "generation_sha256": [], "modified_generation_sha256": []}
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit):
+                argv = ["replay_hia_selfhost_cold.py", "--output", "/tmp/result.json"]
+                if explicit:
+                    argv.extend(["--runtime-directory", "/tmp/new-explicit-runtime"])
+                with (patch.object(sys, "argv", argv),
+                      patch.object(sys, "stdout", io.StringIO()) as stdout,
+                      patch.object(replay, "cold_replay", return_value=fixture) as replay_call):
+                    with self.assertRaises(SystemExit) as stopped:
+                        replay.main()
+                    self.assertEqual(stopped.exception.code, 0)
+                replay_call.assert_called_once_with(
+                    Path("/tmp/result.json"),
+                    runtime_directory=Path("/tmp/new-explicit-runtime") if explicit else None)
+                self.assertEqual(json.loads(stdout.getvalue())["status"], "COLD_SELFHOST_REPLAY_PASS")
+
 
 def cold_failure_diagnostic(output, result):
     """Retain actual bounded child diagnosis before temporary cleanup."""
