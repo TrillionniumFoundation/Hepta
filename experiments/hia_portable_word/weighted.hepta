@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v8 six_lanes
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+exports(weighted)
+fn weighted(a:u8,b:u8,c:u8,d:u8,e:u8,f:u8) -> (u8) effects() entry(start)
+block start(*)
+  first:u8 = int.mul.wrap(a,b)
+  second:u8 = int.mul.wrap(c,d)
+  diff:u8 = int.sub.wrap(e,f)
+  subtotal:u8 = int.add.wrap(first,second)
+  total:u8 = int.add.wrap(subtotal,diff)
+  ret(total)
+end

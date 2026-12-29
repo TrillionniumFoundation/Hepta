@@ -1,0 +1,14 @@
+hia-asm.v2 hepta.hia.program.v8 invert_lane
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+exports(invert)
+fn invert(left:u64,right:u64,flags:u64) -> (u32) effects(trap) entry(start)
+block start(*)
+  count:u64 = const 7
+  raised:u64 = int.shl.checked(left,count)
+  combined:u64 = bit.xor(raised,right)
+  marked:u64 = bit.or(combined,flags)
+  flipped:u64 = bit.not(marked)
+  low:u32 = int.cast(flipped) {"mode":"wrap"}
+  ret(low)
+end

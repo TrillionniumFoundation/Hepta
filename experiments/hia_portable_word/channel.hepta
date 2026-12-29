@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v8 extract_lane
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+exports(channel)
+fn channel(pixel:u32) -> (u8) effects(trap) entry(start)
+block start(*)
+  offset:u32 = const 16
+  shifted:u32 = int.shr.checked(pixel,offset)
+  mask:u32 = const 255
+  lane:u32 = bit.and(shifted,mask)
+  value:u8 = int.cast(lane) {"mode":"checked"}
+  ret(value)
+end
