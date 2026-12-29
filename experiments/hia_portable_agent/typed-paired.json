@@ -1,0 +1,1473 @@
+{
+  "compiler_identities": {
+    "builds": {
+      "clangxx": {
+        "checked_dispatch_loops": 0,
+        "image": "1298cf645981dfa1748e6bd4da05d62fc17e2872d9d35f407af821451e105de2",
+        "inline_loops_without_call": 248,
+        "linked_leaf_matches": 124,
+        "object": "4aaa11c508d7b2765bf4a98c2cdd07efee314064175b38f63975e93640176e33",
+        "source": "c7c40ccc8d395d1cecdc3be077fe61a418b4a39631fb4aa599f60b360f17656d"
+      },
+      "gxx": {
+        "checked_dispatch_loops": 20,
+        "image": "e8d12cee79c0e129d7cba5c0f710204da04077331483cb3320c235f720643afc",
+        "inline_loops_without_call": 248,
+        "linked_leaf_matches": 124,
+        "object": "b96fc4f891078728ca6482e13880f19605e47e54c9d4ed392354d3aaa7dfc0ae",
+        "source": "c7c40ccc8d395d1cecdc3be077fe61a418b4a39631fb4aa599f60b360f17656d"
+      },
+      "rustc": {
+        "checked_dispatch_loops": 0,
+        "image": "e4c2437bd0dd31ba23ad74d9e4d39388abbd8395b788ef2e6acfcee6d0d9ff2c",
+        "inline_loops_without_call": 248,
+        "linked_leaf_matches": 124,
+        "object": "266990987084c07d0029ac48e74865b4ad5071c932fe908f652be5fde65e02c5",
+        "source": "4fa75955de0b8182a8f3d4db588e06793eb45077392a9a513148d3765f76c6ae"
+      }
+    },
+    "cpp_flags": [
+      "-x",
+      "c++",
+      "-std=c++17",
+      "-O3",
+      "-march=x86-64",
+      "-mtune=generic",
+      "-fPIC",
+      "-fno-exceptions",
+      "-fno-rtti",
+      "-c",
+      "compare.cc",
+      "-o",
+      "compare.o"
+    ],
+    "link_flags": [
+      "-shared",
+      "-z",
+      "defs",
+      "-z",
+      "noexecstack",
+      "-z",
+      "relro",
+      "-z",
+      "now",
+      "--build-id=none",
+      "compare.o",
+      "-o",
+      "compare.so"
+    ],
+    "rust_flags": [
+      "--edition=2021",
+      "--crate-type=lib",
+      "--emit=obj",
+      "-Copt-level=3",
+      "-Ctarget-cpu=x86-64",
+      "-Cpanic=abort",
+      "-Ccodegen-units=1",
+      "-Crelocation-model=pic",
+      "compare.rs",
+      "-o",
+      "compare.o"
+    ],
+    "tools": {
+      "clangxx": {
+        "sha256": "412bbe8c60571a1eb06f48fde89635033621caeb01a9b4ee76d46711bae8e932",
+        "version": "Ubuntu clang version 21.1.8 (6ubuntu1)"
+      },
+      "gxx": {
+        "sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+        "version": "x86_64-linux-gnu-g++-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+      },
+      "ld": {
+        "sha256": "0dcc0b9181fe2263dc83173d516728c3894eab796e32c498539dcb778ecfe6ad",
+        "version": "GNU ld (GNU Binutils for Ubuntu) 2.46"
+      },
+      "objdump": {
+        "sha256": "3df41b6f5929f1f3ae1d932ef6bffbde1333451808263bdccf2d6c43a14d5bd5",
+        "version": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+      },
+      "rustc": {
+        "sha256": "5073422953727c9427a76b7fce03aa9404da46315e5a1e4965389512a41e8db0",
+        "version": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+      }
+    }
+  },
+  "driver": "e4b6e2eed518c60b1c25cf29316fd1f9a53541c47a48657ceaa326c17a322884",
+  "exact_matches": {
+    "clangxx": {
+      "count": 2,
+      "identical_leaf_drift": {
+        "chain": {
+          "abs_ratio_minus_one_max": 0.008174,
+          "abs_ratio_minus_one_median": 0.001885
+        },
+        "stream": {
+          "abs_ratio_minus_one_max": 0.012059,
+          "abs_ratio_minus_one_median": 0.001048
+        }
+      }
+    },
+    "gxx": {
+      "count": 0,
+      "identical_leaf_drift": {}
+    },
+    "rustc": {
+      "count": 2,
+      "identical_leaf_drift": {
+        "chain": {
+          "abs_ratio_minus_one_max": 0.005312,
+          "abs_ratio_minus_one_median": 0.000612
+        },
+        "stream": {
+          "abs_ratio_minus_one_max": 0.024511,
+          "abs_ratio_minus_one_median": 0.002474
+        }
+      }
+    }
+  },
+  "index": "2f97712215efd0eb04cff412e900541aea829b4f6d9793dc19b7bd10901629bc",
+  "method": [
+    "Ratios below one mean shorter HIA times. A median paired ratio is computed per profile per process.",
+    "Aggregate first over processes, then profiles. No migration, schedule or outlier filtering.",
+    "Every implementation occurs twice in every position, and each directed neighbor pair occurs twice.",
+    "The descriptive two-percent band is not a test of statistical significance.",
+    "Inline results span complete loops. HIA and all non-inline versions include the same indirect call.",
+    "Only these x86-64 folds and this table were measured. Setup, verification and compile time are excluded."
+  ],
+  "paired": {
+    "all": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.430145,
+          "clangxx_inline": 0.918549,
+          "gxx": 1.422722,
+          "gxx_inline": 0.572739,
+          "hia": 1.427681,
+          "rustc": 1.429901,
+          "rustc_inline": 0.918541
+        },
+        "profiles": 124,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 56,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 17,
+            "hia_over_competitor": 1.000602,
+            "per_run": [
+              1.000341,
+              1.000792
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 109,
+            "above_one_all_runs": 123,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.589448,
+            "per_run": [
+              1.493614,
+              1.498296
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 53,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 19,
+            "hia_over_competitor": 1.000476,
+            "per_run": [
+              1.000215,
+              1.000859
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 124,
+            "above_one_all_runs": 124,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.503692,
+            "per_run": [
+              2.541175,
+              2.424389
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 52,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 7,
+            "hia_over_competitor": 1.00048,
+            "per_run": [
+              1.000555,
+              1.000672
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 109,
+            "above_one_all_runs": 123,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.578989,
+            "per_run": [
+              1.494332,
+              1.517353
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.452232,
+          "clangxx_inline": 0.907761,
+          "gxx": 1.455368,
+          "gxx_inline": 0.551651,
+          "hia": 1.455597,
+          "rustc": 1.46209,
+          "rustc_inline": 0.908607
+        },
+        "profiles": 124,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 43,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 19,
+            "hia_over_competitor": 1.000247,
+            "per_run": [
+              1.000224,
+              1.000377
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 115,
+            "above_one_all_runs": 124,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.731189,
+            "per_run": [
+              1.735547,
+              1.727977
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 40,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 20,
+            "hia_over_competitor": 1.000164,
+            "per_run": [
+              1.000315,
+              1.000106
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 124,
+            "above_one_all_runs": 124,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.752747,
+            "per_run": [
+              2.816045,
+              2.70518
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 41,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 25,
+            "hia_over_competitor": 0.999997,
+            "per_run": [
+              1.000214,
+              1.000165
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 115,
+            "above_one_all_runs": 124,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.731213,
+            "per_run": [
+              1.735156,
+              1.726147
+            ]
+          }
+        }
+      }
+    },
+    "arity_2": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.470345,
+          "clangxx_inline": 0.480484,
+          "gxx": 1.474251,
+          "gxx_inline": 0.477196,
+          "hia": 1.470497,
+          "rustc": 1.470421,
+          "rustc_inline": 0.477127
+        },
+        "profiles": 4,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 2,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 1,
+            "hia_over_competitor": 1.000488,
+            "per_run": [
+              0.999257,
+              1.001719
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.106402,
+            "per_run": [
+              3.142853,
+              3.054587
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 2,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 1,
+            "hia_over_competitor": 1.002548,
+            "per_run": [
+              0.999884,
+              1.004597
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.139352,
+            "per_run": [
+              3.152892,
+              3.080889
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 2,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.000845,
+            "per_run": [
+              1.00053,
+              1.000963
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.101823,
+            "per_run": [
+              3.142491,
+              3.051156
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.478058,
+          "clangxx_inline": 0.437447,
+          "gxx": 1.463234,
+          "gxx_inline": 0.466507,
+          "hia": 1.462471,
+          "rustc": 1.477066,
+          "rustc_inline": 0.438354
+        },
+        "profiles": 4,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 1,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 0.999199,
+            "per_run": [
+              1.000421,
+              0.998161
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.468401,
+            "per_run": [
+              3.564947,
+              3.371856
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 0,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 1,
+            "hia_over_competitor": 0.999678,
+            "per_run": [
+              1.00085,
+              0.998505
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.382386,
+            "per_run": [
+              3.432126,
+              3.319619
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 0,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 0.999489,
+            "per_run": [
+              1.001771,
+              0.99804
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 4,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.481979,
+            "per_run": [
+              3.585715,
+              3.378243
+            ]
+          }
+        }
+      }
+    },
+    "arity_3": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.57766,
+          "clangxx_inline": 0.695427,
+          "gxx": 1.573318,
+          "gxx_inline": 0.688461,
+          "hia": 1.584999,
+          "rustc": 1.584312,
+          "rustc_inline": 0.697113
+        },
+        "profiles": 8,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 3,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.000272,
+            "per_run": [
+              1.000155,
+              1.00047
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.278382,
+            "per_run": [
+              2.296516,
+              2.260009
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 3,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 2,
+            "hia_over_competitor": 0.999942,
+            "per_run": [
+              1.000209,
+              0.999847
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.288902,
+            "per_run": [
+              2.297085,
+              2.277553
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 4,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 2,
+            "hia_over_competitor": 1.000426,
+            "per_run": [
+              1.000196,
+              0.999936
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.298137,
+            "per_run": [
+              2.29975,
+              2.268217
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.498482,
+          "clangxx_inline": 0.691078,
+          "gxx": 1.497803,
+          "gxx_inline": 0.428207,
+          "hia": 1.499001,
+          "rustc": 1.499695,
+          "rustc_inline": 0.690918
+        },
+        "profiles": 8,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 3,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 2,
+            "hia_over_competitor": 1.000044,
+            "per_run": [
+              1.000395,
+              0.999243
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.284653,
+            "per_run": [
+              2.301253,
+              2.268054
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 5,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.001017,
+            "per_run": [
+              1.000625,
+              1.000945
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 3.575074,
+            "per_run": [
+              3.774015,
+              3.384025
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 2,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 1,
+            "hia_over_competitor": 0.99992,
+            "per_run": [
+              1.001148,
+              0.999185
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 8,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.286557,
+            "per_run": [
+              2.301153,
+              2.271961
+            ]
+          }
+        }
+      }
+    },
+    "arity_4": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.562836,
+          "clangxx_inline": 0.801292,
+          "gxx": 1.564667,
+          "gxx_inline": 0.508987,
+          "hia": 1.559097,
+          "rustc": 1.556107,
+          "rustc_inline": 0.800064
+        },
+        "profiles": 16,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 5,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 3,
+            "hia_over_competitor": 1.000309,
+            "per_run": [
+              1.000727,
+              0.999555
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.908834,
+            "per_run": [
+              1.963515,
+              1.890414
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 5,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 4,
+            "hia_over_competitor": 1.000124,
+            "per_run": [
+              1.000466,
+              0.99972
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.919609,
+            "per_run": [
+              2.86363,
+              2.879056
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 9,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 1,
+            "hia_over_competitor": 1.000348,
+            "per_run": [
+              1.000757,
+              1.000176
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.903764,
+            "per_run": [
+              1.967106,
+              1.907303
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.390999,
+          "clangxx_inline": 0.710106,
+          "gxx": 1.37693,
+          "gxx_inline": 0.473839,
+          "hia": 1.37809,
+          "rustc": 1.385872,
+          "rustc_inline": 0.711395
+        },
+        "profiles": 16,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 6,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.000375,
+            "per_run": [
+              1.000218,
+              1.00088
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.964286,
+            "per_run": [
+              1.974219,
+              1.953913
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 5,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 3,
+            "hia_over_competitor": 1.00026,
+            "per_run": [
+              1.000153,
+              1.000886
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.881971,
+            "per_run": [
+              2.931573,
+              2.833101
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 6,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 5,
+            "hia_over_competitor": 0.999966,
+            "per_run": [
+              1.000006,
+              1.000055
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 16,
+            "above_one_all_runs": 16,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.963507,
+            "per_run": [
+              1.972539,
+              1.954373
+            ]
+          }
+        }
+      }
+    },
+    "arity_5": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.522926,
+          "clangxx_inline": 0.919685,
+          "gxx": 1.526756,
+          "gxx_inline": 0.552185,
+          "hia": 1.522247,
+          "rustc": 1.530334,
+          "rustc_inline": 0.91671
+        },
+        "profiles": 32,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 13,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 8,
+            "hia_over_competitor": 1.000296,
+            "per_run": [
+              1.00005,
+              1.000418
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.670235,
+            "per_run": [
+              1.662801,
+              1.726889
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 11,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 7,
+            "hia_over_competitor": 1.000265,
+            "per_run": [
+              0.999896,
+              1.000772
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.719723,
+            "per_run": [
+              2.757658,
+              2.802424
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 8,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 2,
+            "hia_over_competitor": 1.000253,
+            "per_run": [
+              1.000168,
+              1.000302
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.671714,
+            "per_run": [
+              1.667915,
+              1.729545
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.501686,
+          "clangxx_inline": 0.907776,
+          "gxx": 1.500237,
+          "gxx_inline": 0.543694,
+          "hia": 1.4991,
+          "rustc": 1.498413,
+          "rustc_inline": 0.908607
+        },
+        "profiles": 32,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 13,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 4,
+            "hia_over_competitor": 1.000279,
+            "per_run": [
+              1.000169,
+              1.000442
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.731189,
+            "per_run": [
+              1.734055,
+              1.725334
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 9,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 4,
+            "hia_over_competitor": 1.000084,
+            "per_run": [
+              1.00028,
+              1.000076
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.878096,
+            "per_run": [
+              2.968372,
+              2.773361
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 14,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 8,
+            "hia_over_competitor": 1.000517,
+            "per_run": [
+              1.000305,
+              1.000299
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 32,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.732161,
+            "per_run": [
+              1.735033,
+              1.727012
+            ]
+          }
+        }
+      }
+    },
+    "arity_6": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.388939,
+          "clangxx_inline": 1.07991,
+          "gxx": 1.383057,
+          "gxx_inline": 0.588562,
+          "hia": 1.386108,
+          "rustc": 1.388016,
+          "rustc_inline": 1.080215
+        },
+        "profiles": 64,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 33,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 5,
+            "hia_over_competitor": 1.000787,
+            "per_run": [
+              1.000433,
+              1.001135
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 49,
+            "above_one_all_runs": 63,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.322687,
+            "per_run": [
+              1.272183,
+              1.442988
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 5,
+            "hia_over_competitor": 1.000578,
+            "per_run": [
+              1.000446,
+              1.000998
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 64,
+            "above_one_all_runs": 64,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.409476,
+            "per_run": [
+              2.418395,
+              2.331208
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 29,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 2,
+            "hia_over_competitor": 1.000699,
+            "per_run": [
+              1.000772,
+              1.001142
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 49,
+            "above_one_all_runs": 63,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.321349,
+            "per_run": [
+              1.263786,
+              1.440836
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.489754,
+          "clangxx_inline": 0.973129,
+          "gxx": 1.496483,
+          "gxx_inline": 0.584656,
+          "hia": 1.490677,
+          "rustc": 1.493347,
+          "rustc_inline": 0.971588
+        },
+        "profiles": 64,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 20,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 13,
+            "hia_over_competitor": 1.000213,
+            "per_run": [
+              1.000213,
+              1.000291
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 55,
+            "above_one_all_runs": 64,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.488209,
+            "per_run": [
+              1.490399,
+              1.484331
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 21,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 12,
+            "hia_over_competitor": 1.000086,
+            "per_run": [
+              1.000298,
+              1.000154
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 64,
+            "above_one_all_runs": 64,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.701676,
+            "per_run": [
+              2.717668,
+              2.680054
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 19,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 11,
+            "hia_over_competitor": 0.999997,
+            "per_run": [
+              1.000077,
+              1.000439
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 55,
+            "above_one_all_runs": 64,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.488999,
+            "per_run": [
+              1.490063,
+              1.487004
+            ]
+          }
+        }
+      }
+    },
+    "u32": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.398499,
+          "clangxx_inline": 0.944229,
+          "gxx": 1.388863,
+          "gxx_inline": 0.571915,
+          "hia": 1.404305,
+          "rustc": 1.402924,
+          "rustc_inline": 0.942238
+        },
+        "profiles": 62,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 29,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 9,
+            "hia_over_competitor": 1.000505,
+            "per_run": [
+              1.000429,
+              1.000681
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 53,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.492473,
+            "per_run": [
+              1.492977,
+              1.489838
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 29,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 10,
+            "hia_over_competitor": 1.000429,
+            "per_run": [
+              1.000358,
+              1.000602
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.486243,
+            "per_run": [
+              2.507051,
+              2.428197
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 20,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 3,
+            "hia_over_competitor": 1.000353,
+            "per_run": [
+              1.000555,
+              1.000557
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 53,
+            "above_one_all_runs": 61,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.493144,
+            "per_run": [
+              1.492815,
+              1.490345
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.388863,
+          "clangxx_inline": 0.917931,
+          "gxx": 1.387024,
+          "gxx_inline": 0.547981,
+          "hia": 1.386261,
+          "rustc": 1.387863,
+          "rustc_inline": 0.919006
+        },
+        "profiles": 62,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 18,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 11,
+            "hia_over_competitor": 1.000243,
+            "per_run": [
+              1.000127,
+              1.000542
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 53,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.490457,
+            "per_run": [
+              1.492214,
+              1.487072
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 15,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 14,
+            "hia_over_competitor": 0.999757,
+            "per_run": [
+              1.000154,
+              0.999899
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.48655,
+            "per_run": [
+              2.562841,
+              2.407895
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 21,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 16,
+            "hia_over_competitor": 0.999964,
+            "per_run": [
+              1.00016,
+              1.000115
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 53,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.490501,
+            "per_run": [
+              1.491533,
+              1.487004
+            ]
+          }
+        }
+      }
+    },
+    "u64": {
+      "chain": {
+        "median_ns_per_record": {
+          "clangxx": 1.522003,
+          "clangxx_inline": 0.913574,
+          "gxx": 1.51162,
+          "gxx_inline": 0.573128,
+          "hia": 1.522247,
+          "rustc": 1.525299,
+          "rustc_inline": 0.910751
+        },
+        "profiles": 62,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 27,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 8,
+            "hia_over_competitor": 1.000636,
+            "per_run": [
+              1.00025,
+              1.000893
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 56,
+            "above_one_all_runs": 61,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.733229,
+            "per_run": [
+              1.739008,
+              1.724494
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 24,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 9,
+            "hia_over_competitor": 1.000483,
+            "per_run": [
+              1.000162,
+              1.000935
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.524126,
+            "per_run": [
+              2.606122,
+              2.39354
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 32,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 4,
+            "hia_over_competitor": 1.000538,
+            "per_run": [
+              1.000524,
+              1.00088
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 56,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.735726,
+            "per_run": [
+              1.7396,
+              1.72807
+            ]
+          }
+        }
+      },
+      "stream": {
+        "median_ns_per_record": {
+          "clangxx": 1.585167,
+          "clangxx_inline": 0.872307,
+          "gxx": 1.581787,
+          "gxx_inline": 0.556389,
+          "hia": 1.585999,
+          "rustc": 1.58493,
+          "rustc_inline": 0.872208
+        },
+        "profiles": 62,
+        "ratios": {
+          "clangxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 25,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 8,
+            "hia_over_competitor": 1.000279,
+            "per_run": [
+              1.000266,
+              1.000292
+            ]
+          },
+          "clangxx_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.73677,
+            "per_run": [
+              1.741389,
+              1.734016
+            ]
+          },
+          "gxx": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 25,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 6,
+            "hia_over_competitor": 1.000417,
+            "per_run": [
+              1.000498,
+              1.000518
+            ]
+          },
+          "gxx_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 2.85088,
+            "per_run": [
+              2.954693,
+              2.741489
+            ]
+          },
+          "rustc": {
+            "above_102_all_runs": 0,
+            "above_one_all_runs": 20,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 9,
+            "hia_over_competitor": 1.000186,
+            "per_run": [
+              1.000259,
+              1.000389
+            ]
+          },
+          "rustc_inline": {
+            "above_102_all_runs": 62,
+            "above_one_all_runs": 62,
+            "below_098_all_runs": 0,
+            "below_one_all_runs": 0,
+            "hia_over_competitor": 1.737901,
+            "per_run": [
+              1.741116,
+              1.732648
+            ]
+          }
+        }
+      }
+    }
+  },
+  "profiles": 124,
+  "runs": [
+    {
+      "cpu_transitions": 8,
+      "uncompressed_json_sha256": "0ec43b9858c5571a6c2c4d6b3223d9c6c33ced30eefd4c2dba9cefa32d99480c"
+    },
+    {
+      "cpu_transitions": 3,
+      "uncompressed_json_sha256": "ef0960f79682d05989bd80a67c7a8000703e068abfe20a76f2e23b95781a1ac8"
+    }
+  ],
+  "samples": 48608,
+  "schema": "hepta.hia.typed-x86-paired-summary.v1",
+  "static": {
+    "clangxx": {
+      "compared": 124,
+      "hia_longer_bytes": 111,
+      "hia_shorter_bytes": 0,
+      "same_bytes": 2,
+      "same_instructions": 10
+    },
+    "gxx": {
+      "compared": 124,
+      "hia_longer_bytes": 0,
+      "hia_shorter_bytes": 124,
+      "same_bytes": 0,
+      "same_instructions": 114
+    },
+    "rustc": {
+      "compared": 124,
+      "hia_longer_bytes": 111,
+      "hia_shorter_bytes": 0,
+      "same_bytes": 2,
+      "same_instructions": 10
+    }
+  },
+  "status": "PASS",
+  "summary_driver": "1885561962901feade54b4beca5ba39a62e8f26442fb67cb73cbdd16aea10b13"
+}
