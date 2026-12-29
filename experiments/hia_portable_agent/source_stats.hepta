@@ -1,0 +1,451 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+fn emit(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:usize = buffer.len(v0)
+  v4:u64 = int.cast(v3) {"mode":"wrap"}
+  v5:u64 = const 10
+  v6:bool = compare.eq(v4,v5)
+  v7:u64 = const 1023
+  v8:usize = buffer.len(v1)
+  v9:u64 = int.cast(v8) {"mode":"wrap"}
+  v10:bool = compare.lt(v7,v9)
+  v11:bool = bool.and(v6,v10)
+  branch v11 b1(v0,v1) b3()
+block b1(v12:readbuf,v13:mutbuf)
+  v14:u64 = call accept(v12)
+  v15:u64 = const 1
+  v16:bool = compare.eq(v14,v15)
+  branch v16 b2(v12,v13) b3()
+block b2(v17:readbuf,v18:mutbuf)
+  v19:u64 = const 0
+  v20:u64 = const 64
+  v21:u64 = call clear(v18,v19,v20)
+  v22:u64 = const 0
+  v23:u64 = call octet(v17,v22)
+  v24:u64 = const 1
+  v26:u64 = call summary(v18,v23)
+  v27:u64 = const 9
+  v28:u64 = call object(v17,v18,v26,v27,v24)
+  v29:u32 = int.cast(v28) {"mode":"wrap"}
+  ret(v29)
+block b3()
+  v30:u32 = const 4294967295
+  ret(v30)
+end
+fn accept(v0:readbuf) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v1:u64 = const 0
+  v2:u64 = call octet(v0,v1)
+  v3:u64 = const 1
+  v4:u64 = const 4
+  v5:bool = compare.eq(v2,v3)
+  v6:bool = compare.eq(v2,v4)
+  v7:bool = bool.or(v5,v6)
+  v8:usize = const 1
+  v9:u64 = buffer.load.u64.le(v0,v8)
+  v10:u64 = const 7022364572790580596
+  v11:bool = compare.eq(v9,v10)
+  v12:u64 = const 9
+  v13:u64 = call octet(v0,v12)
+  v14:u64 = const 116
+  v15:bool = compare.eq(v13,v14)
+  v16:bool = bool.and(v7,v11)
+  v17:bool = bool.and(v16,v15)
+  v18:u64 = select(v17,v3,v1)
+  ret(v18)
+end
+fn octet(v0:readbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v2:usize = int.cast(v1) {"mode":"wrap"}
+  v3:u8 = buffer.load(v0,v2)
+  v4:u64 = int.cast(v3) {"mode":"wrap"}
+  ret(v4)
+end
+fn append(v0:mutbuf,v1:u64,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = call put(v0,v1,v2,v3)
+  v5:u64 = int.add.wrap(v1,v3)
+  ret(v5)
+end
+fn summary(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v2:u64 = const 1
+  v3:bool = compare.eq(v1,v2)
+  v4:u64 = const 64
+  v5:u64 = const 0
+  v6:u64 = const 3
+  v7:u64 = const 2
+  v8:u64 = const 8
+  v9:u64 = select(v3,v6,v8)
+  v10:u64 = select(v3,v5,v8)
+  v11:u64 = select(v3,v5,v7)
+  v12:u64 = const 1093090721841
+  v13:u64 = const 1093090721841
+  v14:u64 = select(v3,v12,v13)
+  v15:u64 = call append(v0,v4,v14,v8)
+  v16:u64 = const 5188146774011219713
+  v17:u64 = const 5188146774397095681
+  v18:u64 = select(v3,v16,v17)
+  v19:u64 = call append(v0,v15,v18,v8)
+  v20:u64 = const 801079555717
+  v21:u64 = const 899863803525
+  v22:u64 = select(v3,v20,v21)
+  v23:u64 = call append(v0,v19,v22,v8)
+  v24:u64 = const 14497445367245034033
+  v25:u64 = const 14497445367245034033
+  v26:u64 = select(v3,v24,v25)
+  v27:u64 = call append(v0,v23,v26,v8)
+  v28:u64 = const 9075423951244495544
+  v29:u64 = const 718469272732743183
+  v30:u64 = select(v3,v28,v29)
+  v31:u64 = call append(v0,v27,v30,v8)
+  v32:u64 = const 140539099720
+  v33:u64 = const 1090144354578992961
+  v34:u64 = select(v3,v32,v33)
+  v35:u64 = call append(v0,v31,v34,v8)
+  v36:u64 = const 700538965676913250
+  v37:u64 = const 3017884678865044
+  v38:u64 = select(v3,v36,v37)
+  v39:u64 = call append(v0,v35,v38,v8)
+  v40:u64 = const 8811431150930100224
+  v41:u64 = const 14445938460518907904
+  v42:u64 = select(v3,v40,v41)
+  v43:u64 = call append(v0,v39,v42,v8)
+  v44:u64 = const 17465522304896514264
+  v45:u64 = const 9075423951244501176
+  v46:u64 = select(v3,v44,v45)
+  v47:u64 = call append(v0,v43,v46,v8)
+  v48:u64 = const 18428948791017752701
+  v49:u64 = const 41755376200
+  v50:u64 = select(v3,v48,v49)
+  v51:u64 = call append(v0,v47,v50,v8)
+  v52:u64 = const 14452891101276667903
+  v53:u64 = const 988778137921647202
+  v54:u64 = select(v3,v52,v53)
+  v55:u64 = call append(v0,v51,v54,v8)
+  v56:u64 = const 16340196838134940488
+  v57:u64 = const 8811431150930100224
+  v58:u64 = select(v3,v56,v57)
+  v59:u64 = call append(v0,v55,v58,v8)
+  v60:u64 = const 14452891101272536520
+  v61:u64 = const 18446744072648870112
+  v62:u64 = select(v3,v60,v61)
+  v63:u64 = call append(v0,v59,v62,v8)
+  v64:u64 = const 17393472887561646434
+  v65:u64 = const 18339582133879431620
+  v66:u64 = select(v3,v64,v65)
+  v67:u64 = call append(v0,v63,v66,v8)
+  v68:u64 = const 5223596549542791293
+  v69:u64 = const 13904240300853457728
+  v70:u64 = select(v3,v68,v69)
+  v71:u64 = call append(v0,v67,v70,v8)
+  v72:u64 = const 17003420098895207028
+  v73:u64 = const 9219258525803078084
+  v74:u64 = select(v3,v72,v73)
+  v75:u64 = call append(v0,v71,v74,v8)
+  v76:u64 = const 14124102337539994466
+  v77:u64 = const 8379085582408052681
+  v78:u64 = select(v3,v76,v77)
+  v79:u64 = call append(v0,v75,v78,v8)
+  v80:u64 = const 4820225736818681057
+  v81:u64 = const 7123133615339299537
+  v82:u64 = select(v3,v80,v81)
+  v83:u64 = call append(v0,v79,v82,v8)
+  v84:u64 = const 7044996046226834649
+  v85:u64 = const 9075143453176266225
+  v86:u64 = select(v3,v84,v85)
+  v87:u64 = call append(v0,v83,v86,v8)
+  v88:u64 = const 15832421317498606587
+  v89:u64 = const 15872344120059786312
+  v90:u64 = select(v3,v88,v89)
+  v91:u64 = call append(v0,v87,v90,v8)
+  v92:u64 = const 1101644170538844493
+  v93:u64 = const 18113975596541075908
+  v94:u64 = select(v3,v92,v93)
+  v95:u64 = call append(v0,v91,v94,v8)
+  v96:u64 = const 4811201789066072996
+  v97:u64 = const 14182842359406189715
+  v98:u64 = select(v3,v96,v97)
+  v99:u64 = call append(v0,v95,v98,v8)
+  v100:u64 = const 15832421317499089568
+  v101:u64 = const 13262905137100487649
+  v102:u64 = select(v3,v100,v101)
+  v103:u64 = call append(v0,v99,v102,v8)
+  v104:u64 = const 5206380535917052237
+  v105:u64 = const 5319746552300916187
+  v106:u64 = select(v3,v104,v105)
+  v107:u64 = call append(v0,v103,v106,v8)
+  v108:u64 = const 8644876721889275523
+  v109:u64 = const 5319465069419144207
+  v110:u64 = select(v3,v108,v109)
+  v111:u64 = call append(v0,v107,v110,v8)
+  v112:u64 = const 5530571302473154889
+  v113:u64 = const 5610280136691927841
+  v114:u64 = select(v3,v112,v113)
+  v115:u64 = call append(v0,v111,v114,v8)
+  v116:u64 = const 12830729
+  v117:u64 = const 9459882242936985601
+  v118:u64 = select(v3,v116,v117)
+  v119:u64 = call append(v0,v115,v118,v9)
+  v120:u64 = const 0
+  v121:u64 = const 5293973414430064878
+  v122:u64 = select(v3,v120,v121)
+  v123:u64 = call append(v0,v119,v122,v10)
+  v124:u64 = const 0
+  v125:u64 = const 670122140491637185
+  v126:u64 = select(v3,v124,v125)
+  v127:u64 = call append(v0,v123,v126,v10)
+  v128:u64 = const 0
+  v129:u64 = const 50120
+  v130:u64 = select(v3,v128,v129)
+  v131:u64 = call append(v0,v127,v130,v11)
+  ret(v131)
+end
+fn clear(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  jump b1(v0,v1,v2)
+block b1(v3:mutbuf,v4:u64,v5:u64)
+  v6:bool = compare.lt(v4,v5)
+  branch v6 b2(v3,v4,v5) b3(v3)
+block b2(v7:mutbuf,v8:u64,v9:u64)
+  v13:u64 = const 0
+  v14:usize = int.cast(v8) {"mode":"wrap"}
+  v15:u8 = int.cast(v13) {"mode":"wrap"}
+  _ = buffer.store(v7,v14,v15)
+  v16:u64 = const 1
+  v17:u64 = int.add.wrap(v8,v16)
+  jump b1(v7,v17,v9)
+block b3(v10:mutbuf)
+  v18:u64 = const 0
+  ret(v18)
+end
+fn put(v0:mutbuf,v1:u64,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = const 0
+  jump b1(v0,v1,v2,v3,v4)
+block b1(v5:mutbuf,v6:u64,v7:u64,v8:u64,v9:u64)
+  v10:bool = compare.lt(v9,v8)
+  branch v10 b2(v5,v6,v7,v8,v9) b3(v5)
+block b2(v11:mutbuf,v12:u64,v13:u64,v14:u64,v15:u64)
+  v21:u64 = int.add.wrap(v12,v15)
+  v22:u64 = const 8
+  v23:u64 = int.mul.wrap(v15,v22)
+  v24:u64 = int.shr.checked(v13,v23)
+  v25:u64 = const 255
+  v26:u64 = bit.and(v24,v25)
+  v27:usize = int.cast(v21) {"mode":"wrap"}
+  v28:u8 = int.cast(v26) {"mode":"wrap"}
+  _ = buffer.store(v11,v27,v28)
+  v29:u64 = const 1
+  v30:u64 = int.add.wrap(v15,v29)
+  jump b1(v11,v12,v13,v14,v30)
+block b3(v16:mutbuf)
+  v31:u64 = const 0
+  ret(v31)
+end
+fn section(v0:mutbuf,v1:u64,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64,v8:u64,v9:u64,v10:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v11:u64 = const 4
+  v12:u64 = call put(v0,v1,v2,v11)
+  v13:u64 = int.add.wrap(v1,v11)
+  v14:u64 = call put(v0,v13,v3,v11)
+  v15:u64 = const 8
+  v16:u64 = int.add.wrap(v1,v15)
+  v17:u64 = call put64(v0,v16,v4)
+  v18:u64 = const 24
+  v19:u64 = int.add.wrap(v1,v18)
+  v20:u64 = call put64(v0,v19,v5)
+  v21:u64 = const 32
+  v22:u64 = int.add.wrap(v1,v21)
+  v23:u64 = call put64(v0,v22,v6)
+  v24:u64 = const 40
+  v25:u64 = int.add.wrap(v1,v24)
+  v26:u64 = call put(v0,v25,v7,v11)
+  v27:u64 = const 44
+  v28:u64 = int.add.wrap(v1,v27)
+  v29:u64 = call put(v0,v28,v8,v11)
+  v30:u64 = const 48
+  v31:u64 = int.add.wrap(v1,v30)
+  v32:u64 = call put64(v0,v31,v9)
+  v33:u64 = const 56
+  v34:u64 = int.add.wrap(v1,v33)
+  v35:u64 = call put64(v0,v34,v10)
+  v36:u64 = const 0
+  ret(v36)
+end
+fn object(v0:readbuf,v1:mutbuf,v4:u64,v14:u64,v64:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 0
+  v5:u64 = const 64
+  v6:u64 = int.sub.wrap(v4,v5)
+  v7:u64 = const 7
+  v8:u64 = int.add.wrap(v4,v7)
+  v9:u64 = const 18446744073709551608
+  v10:u64 = bit.and(v8,v9)
+  v11:u64 = const 72
+  v12:u64 = int.add.wrap(v10,v11)
+  v15:u64 = int.add.wrap(v12,v14)
+  v16:u64 = const 2
+  v17:u64 = int.add.wrap(v15,v16)
+  v18:u64 = const 60
+  v19:u64 = int.add.wrap(v17,v18)
+  v20:u64 = int.add.wrap(v19,v7)
+  v21:u64 = bit.and(v20,v9)
+  v22:u64 = const 448
+  v23:u64 = int.add.wrap(v21,v22)
+  v24:u64 = call clear(v1,v4,v23)
+  v25:u64 = const 282584257676671
+  v26:u64 = call put64(v1,v3,v25)
+  v27:u64 = const 16
+  v28:u64 = const 1
+  v29:u64 = call put(v1,v27,v28,v16)
+  v30:u64 = const 18
+  v31:u64 = const 62
+  v32:u64 = call put(v1,v30,v31,v16)
+  v33:u64 = const 20
+  v34:u64 = const 4
+  v35:u64 = call put(v1,v33,v28,v34)
+  v36:u64 = const 40
+  v37:u64 = call put64(v1,v36,v21)
+  v38:u64 = const 52
+  v39:u64 = call put(v1,v38,v5,v16)
+  v40:u64 = const 58
+  v41:u64 = call put(v1,v40,v5,v16)
+  v42:u64 = call put(v1,v18,v7,v16)
+  v43:u64 = const 5
+  v44:u64 = call put(v1,v31,v43,v16)
+  v45:u64 = const 28
+  v46:u64 = int.add.wrap(v10,v45)
+  v47:u64 = const 3
+  v48:u64 = call put(v1,v46,v47,v28)
+  v49:u64 = const 30
+  v50:u64 = int.add.wrap(v10,v49)
+  v51:u64 = call put(v1,v50,v28,v16)
+  v52:u64 = const 48
+  v53:u64 = int.add.wrap(v10,v52)
+  v54:u64 = call put(v1,v53,v28,v34)
+  v55:u64 = int.add.wrap(v10,v38)
+  v56:u64 = call put(v1,v55,v30,v28)
+  v57:u64 = const 54
+  v58:u64 = int.add.wrap(v10,v57)
+  v59:u64 = call put(v1,v58,v28,v16)
+  v60:u64 = int.add.wrap(v10,v5)
+  v61:u64 = call put64(v1,v60,v6)
+  jump b1(v0,v1,v6,v10,v12,v14,v17,v19,v21,v23,v64,v3)
+block b1(v65:readbuf,v66:mutbuf,v69:u64,v70:u64,v71:u64,v72:u64,v73:u64,v74:u64,v75:u64,v76:u64,v77:u64,v78:u64)
+  v79:bool = compare.lt(v78,v72)
+  branch v79 b2(v65,v66,v69,v70,v71,v72,v73,v74,v75,v76,v77,v78) b3(v65,v66,v69,v70,v71,v72,v73,v74,v75,v76)
+block b2(v80:readbuf,v81:mutbuf,v84:u64,v85:u64,v86:u64,v87:u64,v88:u64,v89:u64,v90:u64,v91:u64,v92:u64,v93:u64)
+  v108:u64 = const 1
+  v109:u64 = int.add.wrap(v86,v108)
+  v110:u64 = int.add.wrap(v109,v93)
+  v111:u64 = int.add.wrap(v92,v93)
+  v112:usize = int.cast(v111) {"mode":"wrap"}
+  v113:u8 = buffer.load(v80,v112)
+  v114:u64 = int.cast(v113) {"mode":"wrap"}
+  v115:usize = int.cast(v110) {"mode":"wrap"}
+  v116:u8 = int.cast(v114) {"mode":"wrap"}
+  _ = buffer.store(v81,v115,v116)
+  v117:u64 = int.add.wrap(v93,v108)
+  jump b1(v80,v81,v84,v85,v86,v87,v88,v89,v90,v91,v92,v117)
+block b3(v94:readbuf,v95:mutbuf,v98:u64,v99:u64,v100:u64,v101:u64,v102:u64,v103:u64,v104:u64,v105:u64)
+  v118:u64 = call section_names(v95,v102)
+  v119:u64 = const 64
+  v120:u64 = int.add.wrap(v104,v119)
+  v121:u64 = const 1
+  v122:u64 = const 6
+  v123:u64 = const 0
+  v124:u64 = const 16
+  v125:u64 = call section(v95,v120,v121,v121,v122,v119,v98,v123,v123,v124,v123)
+  v126:u64 = const 128
+  v127:u64 = int.add.wrap(v104,v126)
+  v128:u64 = const 7
+  v129:u64 = const 4
+  v130:u64 = const 3
+  v131:u64 = const 8
+  v132:u64 = const 24
+  v133:u64 = call section(v95,v127,v128,v129,v123,v99,v123,v130,v121,v131,v132)
+  v134:u64 = const 192
+  v135:u64 = int.add.wrap(v104,v134)
+  v136:u64 = const 18
+  v137:u64 = const 2
+  v138:u64 = const 72
+  v139:u64 = call section(v95,v135,v136,v137,v123,v99,v138,v129,v137,v131,v132)
+  v140:u64 = const 256
+  v141:u64 = int.add.wrap(v104,v140)
+  v142:u64 = const 26
+  v143:u64 = int.add.wrap(v101,v137)
+  v144:u64 = call section(v95,v141,v142,v130,v123,v100,v143,v123,v123,v121,v123)
+  v145:u64 = const 320
+  v146:u64 = int.add.wrap(v104,v145)
+  v147:u64 = const 34
+  v148:u64 = const 60
+  v149:u64 = call section(v95,v146,v147,v130,v123,v102,v148,v123,v123,v121,v123)
+  v150:u64 = const 384
+  v151:u64 = int.add.wrap(v104,v150)
+  v152:u64 = const 44
+  v153:u64 = call section(v95,v151,v152,v121,v123,v103,v123,v123,v123,v121,v123)
+  ret(v105)
+end
+fn section_names(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v2:u64 = const 0
+  v3:u64 = int.add.wrap(v1,v2)
+  v4:u64 = const 3314777386191695360
+  v5:u64 = const 8
+  v6:u64 = call put(v0,v3,v4,v5)
+  v7:u64 = int.add.wrap(v1,v5)
+  v8:u64 = const 8675467999750940018
+  v9:u64 = call put(v0,v7,v8,v5)
+  v10:u64 = const 16
+  v11:u64 = int.add.wrap(v1,v10)
+  v12:u64 = const 7022358087368310900
+  v13:u64 = call put(v0,v11,v12,v5)
+  v14:u64 = const 24
+  v15:u64 = int.add.wrap(v1,v14)
+  v16:u64 = const 7022363563451613282
+  v17:u64 = call put(v0,v15,v16,v5)
+  v18:u64 = const 32
+  v19:u64 = int.add.wrap(v1,v18)
+  v20:u64 = const 8247343710068408418
+  v21:u64 = call put(v0,v19,v20,v5)
+  v22:u64 = const 40
+  v23:u64 = int.add.wrap(v1,v22)
+  v24:u64 = const 8390045774668521844
+  v25:u64 = call put(v0,v23,v24,v5)
+  v26:u64 = const 48
+  v27:u64 = int.add.wrap(v1,v26)
+  v28:u64 = const 8391100375130123877
+  v29:u64 = call put(v0,v27,v28,v5)
+  v30:u64 = const 56
+  v31:u64 = int.add.wrap(v1,v30)
+  v32:u64 = const 7037793
+  v33:u64 = const 4
+  v34:u64 = call put(v0,v31,v32,v33)
+  ret(v2)
+end
+fn put64(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 0
+  jump b1(v0,v1,v2,v3)
+block b1(v4:mutbuf,v5:u64,v6:u64,v7:u64)
+  v8:u64 = const 8
+  v9:bool = compare.lt(v7,v8)
+  branch v9 b2(v4,v5,v6,v7) b3(v4)
+block b2(v10:mutbuf,v11:u64,v12:u64,v13:u64)
+  v18:u64 = int.add.wrap(v11,v13)
+  v19:u64 = const 8
+  v20:u64 = int.mul.wrap(v13,v19)
+  v21:u64 = int.shr.checked(v12,v20)
+  v22:u64 = const 255
+  v23:u64 = bit.and(v21,v22)
+  v24:usize = int.cast(v18) {"mode":"wrap"}
+  v25:u8 = int.cast(v23) {"mode":"wrap"}
+  _ = buffer.store(v10,v24,v25)
+  v26:u64 = const 1
+  v27:u64 = int.add.wrap(v13,v26)
+  jump b1(v10,v11,v12,v27)
+block b3(v14:mutbuf)
+  v28:u64 = const 0
+  ret(v28)
+end
