@@ -35,7 +35,11 @@ READ = tuple(
         "examples/hia_bootstrap/release_stage_read_adapters/" + role + ".S",
     )
 ) + ("examples/hia_bootstrap/worker_read_release_packer.hepta", "tools/hia_worker_read_entry.S")
-ROLE_INPUTS = {"owned-reference": OWNED, "read-carrier": READ}
+ARTIFACT_CAPTURE = ("examples/hia_bootstrap/agent_artifact_capture.hepta",
+    "examples/hia_bootstrap/agent_artifact_capture_packer.hepta",
+    "tools/hia_agent_artifact_capture_start.S", "tools/hia_agent_artifact_capture_read.S")
+ROLE_INPUTS = {"owned-reference": OWNED, "read-carrier": READ,
+               "artifact-capture": ARTIFACT_CAPTURE}
 MAX_SOURCE = 8 << 20
 
 def require(condition, message):
@@ -265,6 +269,24 @@ class NativeBuild:
                          "adapter_source_sha256": digest(adapter), "native_compile": receipt,
                          "native_packer_compile": packer_receipt, "native_link": link}
 
+    def artifact_capture(self):
+        from tools import hia_current_worker_artifact_capture as capture
+        policy, packer_source, start, reader = (self.sources[name] for name in capture.MATERIALS)
+        adapter = capture.adapter_source(start, reader)
+        binding = read_adapter_binding(packer_source, adapter, calls=1)
+        code_path, code, compiled = self.compile("capture-application", policy)
+        packer_path, packer, packed = self.compile("capture-packer", packer_source)
+        result_path, result, linked = self.compile("capture-final", capture.pack_request(code), image=packer_path)
+        executable = capture.verify_product(result, code, binding)
+        require(code_path.read_bytes() == code and packer_path.read_bytes() == packer
+                and result_path.read_bytes() == result,
+                "capture application, packer or complete ELF changed")
+        return result, {"profile": capture.PROFILE, "executable": executable,
+            "transport": capture.source_identity(start, reader),
+            "application_sha256": digest(code), "packer_sha256": digest(packer),
+            "adapter_source_sha256": digest(adapter), "native_compile": compiled,
+            "native_packer_compile": packed, "native_link": linked}
+
     def read_carrier(self):
         pieces, members = {}, {}
         header_size = len(elf_header())
@@ -338,7 +360,12 @@ def build(output, compiler, compiler_sha256, cold_report, cold_sha256,
             require(digest(raw) == expected_hash, "current cold source differs")
             cold_sources[name] = {"bytes": len(raw), "sha256": digest(raw)}
         import sys
-        for module_path in (__file__, sys.modules[verify_current_entry.__module__].__file__):
+        implementation_paths = (__file__, sys.modules[verify_current_entry.__module__].__file__)
+        if "artifact-capture" in selected:
+            from tools import hia_current_worker_artifact_capture as capture
+            require(ARTIFACT_CAPTURE == capture.MATERIALS, "capture source role declaration differs")
+            implementation_paths += (capture.__file__,)
+        for module_path in implementation_paths:
             raw = inputs.read(Path(module_path))
             report.setdefault("builder_sources", {})[str(module_path)] = {"bytes": len(raw), "sha256": digest(raw)}
         sources = {}
@@ -354,9 +381,17 @@ def build(output, compiler, compiler_sha256, cold_report, cold_sha256,
                       materials=inventory)
         native = NativeBuild(output, compiler, seed, sources, report)
         for role in selected:
-            product, details = (native.owned_reference() if role == "owned-reference" else native.read_carrier())
-            filename = ("hia-owned-reference-wire-current-flat-v1" if role == "owned-reference"
-                        else "hia-agent-read-carrier-current-B3-v1")
+            if role == "owned-reference":
+                product, details = native.owned_reference()
+            elif role == "read-carrier":
+                product, details = native.read_carrier()
+            else:
+                require(role == "artifact-capture", "closed prerequisite role required")
+                product, details = native.artifact_capture()
+            filenames = {"owned-reference": "hia-owned-reference-wire-current-flat-v1",
+                         "read-carrier": "hia-agent-read-carrier-current-B3-v1",
+                         "artifact-capture": "hia-agent-artifact-capture-current-B3-v1"}
+            filename = filenames[role]
             report["products"][role] = {"file": write_new(output / filename, product, 0o500, outputs=outputs), "build": details}
         require(compiler_api.source_manifest() == admitted, "complete compiler source set changed")
     except BaseException as error:

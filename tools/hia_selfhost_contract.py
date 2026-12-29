@@ -1749,6 +1749,16 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tools/hia_worker_read_entry.S',
 )
 
+# Explicit static inputs for the current release construction.
+SOURCE_FILES = (*SOURCE_FILES,
+    'examples/hia_bootstrap/agent_artifact_capture.hepta',
+    'examples/hia_bootstrap/agent_artifact_capture_packer.hepta',
+    'tests/test_hia_current_worker_artifact_capture.py',
+    'tests/test_hia_current_worker_products.py',
+    'tools/hia_agent_artifact_capture_read.S',
+    'tools/hia_agent_artifact_capture_start.S',
+)
+
 
 def _source_relative_path(path, root):
     """Spell an enumerated child lexically; never cache or resolve membership."""

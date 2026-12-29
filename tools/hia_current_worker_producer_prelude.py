@@ -27,11 +27,13 @@ SCHEMA = "hepta.hia.current-worker-producer-admission.v2"
 SCOPE = {"worker_installation_qualified": False, "worker_request_qualified": False,
          "worker_recovery_qualified": False, "native_executions_during_admission": 0,
          "original_receipts_rewritten": False, "requires_original_process_owner": True}
-PREREQUISITES = ("owned-reference", "read-carrier")
+PREREQUISITES = ("owned-reference", "read-carrier", "artifact-capture")
 PREREQUISITE_NAMES = {"owned-reference": "hia-owned-reference-wire",
-                      "read-carrier": "hia-agent-read-carrier"}
+                      "read-carrier": "hia-agent-read-carrier",
+                      "artifact-capture": "hia-agent-artifact-capture"}
 PREREQUISITE_FILES = {"owned-reference": "hia-owned-reference-wire-current-flat-v1",
-                      "read-carrier": "hia-agent-read-carrier-current-B3-v1"}
+                      "read-carrier": "hia-agent-read-carrier-current-B3-v1",
+                      "artifact-capture": "hia-agent-artifact-capture-current-B3-v1"}
 MCP_NAMES = ("hia-mcp-job-bridge", "hia-mcp-service", "hia-mcp-service-jobs-v1",
              "hia-mcp-job-control-v1.json", "HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json")
 STAGES = {"prerequisites": "examples/hia_bootstrap/release_stage_current_worker_prerequisites.hiastd",
@@ -301,7 +303,9 @@ def _replay_prerequisite(capture, root, context, compiler, cold_report, sources,
             return path, raw, receipt
 
     native = ReadOriginal(folder, Path(compiler["path"]), seed, actual_sources, trace)
-    product, details = native.owned_reference() if role == "owned-reference" else native.read_carrier()
+    methods = {"owned-reference": native.owned_reference, "read-carrier": native.read_carrier,
+               "artifact-capture": native.artifact_capture}
+    product, details = methods[role]()
     product_path = folder / PREREQUISITE_FILES[role]
     ref = pin(product_path, product)
     require(capture.pinned(ref) == product, "complete prerequisite product differs")
@@ -309,8 +313,10 @@ def _replay_prerequisite(capture, root, context, compiler, cold_report, sources,
     require(stat.S_IMODE(product_record["physical"]["st_mode"]) == 0o500,
             "original prerequisite product mode differs")
     closed = {str(product_path): product_record}
-    impl = _implementation(capture, sources,
-        ("tools/hia_current_worker_products.py", "tools/hia_current_worker_owned_abi.py"))
+    implementation_paths = ("tools/hia_current_worker_products.py", "tools/hia_current_worker_owned_abi.py")
+    if role == "artifact-capture":
+        implementation_paths += ("tools/hia_current_worker_artifact_capture.py",)
+    impl = _implementation(capture, sources, implementation_paths)
     expected = {"schema": products.BUILD_SCHEMA, "status": "PASS_CURRENT_NATIVE_PRODUCTS",
         "selected": [role], "native_invocations": trace["native_invocations"],
         "products": {role: {"file": product_record, "build": details}}, "closure_errors": [],
@@ -371,7 +377,7 @@ class AdmittedProducts:
 
 def admit_prerequisites(context, compiler, cold_report, producers):
     require(type(producers) is dict and set(producers) == set(PREREQUISITES),
-            "both actual prerequisite producer roots required")
+            "all three actual prerequisite producer roots required")
     capture, root, rows, sources, seed, cold = current_context(context, compiler, cold_report)
     try:
         records, evidence = {}, {}

@@ -220,6 +220,10 @@ def suite(products):
     complete.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(ClosedProductsTests))
     return complete
 
+def load_tests(loader, tests, pattern):
+    from tools import hia_current_worker_products
+    return suite(hia_current_worker_products)
+
 if __name__ == "__main__":
     from tools import hia_current_worker_products
     result = unittest.TextTestRunner(verbosity=2).run(suite(hia_current_worker_products))
