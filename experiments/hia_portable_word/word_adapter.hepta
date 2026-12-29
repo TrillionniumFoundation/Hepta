@@ -1,0 +1,1485 @@
+hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+# Specialize validated scalar IR to HIA v2 batches. See ROW_ADAPTER.md.
+# rows - A bare validated HIAWRD01 packet. Emit a specialized HIA v2 program.
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:usize = buffer.len(v0)
+  v4:u64 = int.cast(v3) {"mode":"wrap"}
+  v5:u64 = const 32
+  v6:bool = compare.ge(v4,v5)
+  v7:usize = buffer.len(v1)
+  v8:u64 = int.cast(v7) {"mode":"wrap"}
+  v9:u64 = const 32768
+  v10:bool = compare.ge(v8,v9)
+  v11:usize = buffer.len(v2)
+  v12:u64 = int.cast(v11) {"mode":"wrap"}
+  v13:u64 = const 4096
+  v14:bool = compare.ge(v12,v13)
+  v15:bool = bool.and(v6,v10)
+  v16:bool = bool.and(v15,v14)
+  branch v16 b1(v0,v1,v2) b11()
+block b1(v17:readbuf,v18:mutbuf,v19:mutbuf)
+  v20:u64 = const 8
+  v21:usize = int.cast(v20) {"mode":"wrap"}
+  v22:u64 = buffer.load.u64.le(v17,v21)
+  v23:u64 = const 16
+  v24:usize = int.cast(v23) {"mode":"wrap"}
+  v25:u64 = buffer.load.u64.le(v17,v24)
+  v26:u64 = const 24
+  v27:usize = int.cast(v26) {"mode":"wrap"}
+  v28:u64 = buffer.load.u64.le(v17,v27)
+  v29:u64 = int.add.wrap(v22,v25)
+  v30:u64 = const 48
+  v31:u64 = int.mul.wrap(v29,v30)
+  v32:u64 = const 32
+  v33:u64 = int.add.wrap(v32,v31)
+  v34:u64 = const 0
+  v35:usize = int.cast(v34) {"mode":"wrap"}
+  v36:u64 = buffer.load.u64.le(v17,v35)
+  v37:u64 = const 3544408027182483784
+  v38:bool = compare.eq(v36,v37)
+  v39:u64 = const 1
+  v40:bool = compare.eq(v22,v39)
+  v41:u64 = const 3
+  v42:bool = compare.eq(v22,v41)
+  v43:u64 = const 6
+  v44:bool = compare.eq(v22,v43)
+  v45:bool = bool.or(v40,v42)
+  v46:bool = bool.or(v45,v44)
+  v47:bool = compare.ge(v25,v39)
+  v48:u64 = const 64
+  v49:bool = compare.le(v25,v48)
+  v50:bool = bool.and(v47,v49)
+  v51:bool = compare.lt(v28,v29)
+  v52:usize = buffer.len(v17)
+  v53:u64 = int.cast(v52) {"mode":"wrap"}
+  v54:bool = compare.eq(v53,v33)
+  v55:bool = bool.and(v38,v46)
+  v56:bool = bool.and(v55,v50)
+  v57:bool = bool.and(v56,v51)
+  v58:bool = bool.and(v57,v54)
+  branch v58 b2(v17,v18,v19,v29,v28) b11()
+block b2(v59:readbuf,v60:mutbuf,v61:mutbuf,v62:u64,v63:u64)
+  v64:u64 = const 1
+  v65:u64 = call f1(v59,v63,v64)
+  v66:bool = compare.ne(v65,v64)
+  branch v66 b3(v59,v60,v61,v62,v63) b11()
+block b3(v67:readbuf,v68:mutbuf,v69:mutbuf,v70:u64,v71:u64)
+  v72:u64 = const 0
+  v73:usize = int.cast(v72) {"mode":"wrap"}
+  v74:u64 = const 4096
+  v75:usize = int.cast(v74) {"mode":"wrap"}
+  v76:u8 = int.cast(v72) {"mode":"wrap"}
+  _ = buffer.fill_range(v69,v73,v75,v76)
+  jump b4(v67,v68,v69,v72,v70,v71)
+block b4(v77:readbuf,v78:mutbuf,v79:mutbuf,v80:u64,v81:u64,v82:u64)
+  v83:bool = call f6(v77,v79,v80)
+  v84:u64 = const 8
+  v85:usize = int.cast(v84) {"mode":"wrap"}
+  v86:u64 = buffer.load.u64.le(v77,v85)
+  v87:bool = compare.ge(v80,v86)
+  v88:u64 = const 1
+  v89:u64 = call f1(v77,v80,v88)
+  v90:u64 = const 0
+  v91:u64 = call f1(v77,v90,v88)
+  v92:bool = compare.eq(v89,v91)
+  v93:bool = bool.or(v87,v92)
+  v94:bool = bool.and(v83,v93)
+  v95:u64 = int.add.wrap(v80,v88)
+  branch v94 b5(v77,v78,v79,v95,v81,v82) b11()
+block b5(v96:readbuf,v97:mutbuf,v98:mutbuf,v99:u64,v100:u64,v101:u64)
+  v102:bool = compare.lt(v99,v100)
+  branch v102 b4(v96,v97,v98,v99,v100,v101) b6(v96,v97,v98,v100,v101)
+block b6(v103:readbuf,v104:mutbuf,v105:mutbuf,v106:u64,v107:u64)
+  v108:u64 = const 8
+  v109:usize = int.cast(v108) {"mode":"wrap"}
+  v110:u64 = buffer.load.u64.le(v103,v109)
+  v111:u64 = const 0
+  v112:u64 = const 1
+  v113:u64 = call f1(v103,v111,v112)
+  v114:u64 = call f9(v104,v105,v110,v113)
+  v115:u64 = const 3492022753704308326
+  v116:u64 = call f10(v104,v105,v115,v108)
+  v117:u64 = const 7382915347414086202
+  v118:u64 = call f10(v104,v105,v117,v108)
+  v119:u64 = const 2969057931459393068
+  v120:u64 = call f10(v104,v105,v119,v108)
+  v121:u64 = const 3762323353914715424
+  v122:u64 = call f10(v104,v105,v121,v108)
+  v123:u64 = const 8386658421572968489
+  v124:u64 = call f10(v104,v105,v123,v108)
+  v125:u64 = const 8587348958965278835
+  v126:u64 = call f10(v104,v105,v125,v108)
+  v127:u64 = const 7021802503053535602
+  v128:u64 = call f10(v104,v105,v127,v108)
+  v129:u64 = const 8751185043426126192
+  v130:u64 = call f10(v104,v105,v129,v108)
+  v131:u64 = const 8028900031474983464
+  v132:u64 = call f10(v104,v105,v131,v108)
+  v133:u64 = const 2966227492846725987
+  v134:u64 = call f10(v104,v105,v133,v108)
+  v135:u64 = const 10
+  v136:u64 = call f10(v104,v105,v135,v112)
+  v137:usize = int.cast(v108) {"mode":"wrap"}
+  v138:u64 = const 2
+  _ = buffer.store.u64.le(v105,v137,v138)
+  jump b7(v103,v104,v105,v111,v106,v107)
+block b7(v139:readbuf,v140:mutbuf,v141:mutbuf,v142:u64,v143:u64,v144:u64)
+  v145:u64 = call f16(v139,v140,v141,v142)
+  v146:u64 = const 1
+  v147:u64 = call f3(v141,v142,v146,v145)
+  v148:u64 = int.add.wrap(v142,v146)
+  v149:bool = compare.lt(v148,v143)
+  branch v149 b7(v139,v140,v141,v148,v143,v144) b8(v139,v140,v141,v144)
+block b8(v150:readbuf,v151:mutbuf,v152:mutbuf,v153:u64)
+  v154:u64 = const 1
+  v155:u64 = call f2(v152,v153,v154)
+  v156:u64 = call f1(v150,v153,v154)
+  v157:u64 = const 64
+  v158:bool = compare.eq(v156,v157)
+  branch v158 b10(v151,v152,v155) b9(v151,v152,v155)
+block b9(v159:mutbuf,v160:mutbuf,v161:u64)
+  v162:u64 = const 64
+  v163:u64 = call f14(v159,v160,v162,v161)
+  jump b10(v159,v160,v163)
+block b10(v164:mutbuf,v165:mutbuf,v166:u64)
+  v167:u64 = const 33258527635152928
+  v168:u64 = const 7
+  v169:u64 = call f10(v164,v165,v167,v168)
+  v170:u64 = call f11(v164,v165,v166)
+  v171:u64 = const 11426465122857
+  v172:u64 = const 6
+  v173:u64 = call f10(v164,v165,v171,v172)
+  v174:u64 = const 0
+  v175:usize = int.cast(v174) {"mode":"wrap"}
+  v176:u64 = buffer.load.u64.le(v165,v175)
+  v177:u32 = int.cast(v176) {"mode":"wrap"}
+  ret(v177)
+block b11()
+  v178:u64 = const 4294967295
+  v179:u32 = int.cast(v178) {"mode":"wrap"}
+  ret(v179)
+end
+# field - IR row i words are tag, width, arg0, arg1, arg2 and immediate.
+fn f1(v0:readbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 48
+  v4:u64 = int.mul.wrap(v1,v3)
+  v5:u64 = const 8
+  v6:u64 = int.mul.wrap(v2,v5)
+  v7:u64 = int.add.wrap(v4,v6)
+  v8:u64 = const 32
+  v9:u64 = int.add.wrap(v8,v7)
+  v10:usize = int.cast(v9) {"mode":"wrap"}
+  v11:u64 = buffer.load.u64.le(v0,v10)
+  ret(v11)
+end
+# state - Read value i. Slots are last use plus one, physical register and upper bound.
+fn f2(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 24
+  v4:u64 = int.mul.wrap(v1,v3)
+  v5:u64 = const 8
+  v6:u64 = int.mul.wrap(v2,v5)
+  v7:u64 = int.add.wrap(v4,v6)
+  v8:u64 = const 256
+  v9:u64 = int.add.wrap(v8,v7)
+  v10:usize = int.cast(v9) {"mode":"wrap"}
+  v11:u64 = buffer.load.u64.le(v0,v10)
+  ret(v11)
+end
+# record - Write a value slot in private workspace.
+fn f3(v0:mutbuf,v1:u64,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = const 24
+  v5:u64 = int.mul.wrap(v1,v4)
+  v6:u64 = const 8
+  v7:u64 = int.mul.wrap(v2,v6)
+  v8:u64 = int.add.wrap(v5,v7)
+  v9:u64 = const 256
+  v10:u64 = int.add.wrap(v9,v8)
+  v11:usize = int.cast(v10) {"mode":"wrap"}
+  _ = buffer.store.u64.le(v0,v11,v3)
+  ret(v3)
+end
+# mark - Mark the last use of an active operand. Slot zero is also a valid argument.
+fn f4(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 0
+  v4:u64 = call f2(v0,v1,v3)
+  v5:bool = compare.gt(v4,v2)
+  v6:u64 = select(v5,v4,v2)
+  v7:u64 = call f3(v0,v1,v3,v6)
+  ret(v7)
+end
+# limit - Unsigned maximum. The shift count is 0 through 63 after width validation.
+fn f5(v0:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v1:u64 = const 0
+  v2:u64 = const 1
+  v3:u64 = int.sub.wrap(v1,v2)
+  v4:u64 = const 64
+  v5:u64 = int.sub.wrap(v4,v0)
+  v6:u64 = int.shr.checked(v3,v5)
+  ret(v6)
+end
+# verify - Check row shape and use-before-definition before following any references.
+fn f6(v0:readbuf,v1:mutbuf,v2:u64) -> (bool) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 0
+  v4:u64 = call f1(v0,v2,v3)
+  v5:u64 = const 1
+  v6:u64 = call f1(v0,v2,v5)
+  v7:u64 = const 2
+  v8:u64 = call f1(v0,v2,v7)
+  v9:u64 = const 3
+  v10:u64 = call f1(v0,v2,v9)
+  v11:u64 = const 4
+  v12:u64 = call f1(v0,v2,v11)
+  v13:u64 = const 5
+  v14:u64 = call f1(v0,v2,v13)
+  v15:u64 = const 12
+  v16:bool = compare.ge(v4,v15)
+  v17:u64 = const 17
+  v18:bool = compare.le(v4,v17)
+  v19:bool = bool.and(v16,v18)
+  v20:u64 = const 8
+  v21:usize = int.cast(v20) {"mode":"wrap"}
+  v22:u64 = buffer.load.u64.le(v0,v21)
+  v23:bool = compare.lt(v2,v22)
+  v24:bool = compare.eq(v4,v20)
+  v25:u64 = const 19
+  v26:bool = compare.eq(v4,v25)
+  v27:u64 = const 20
+  v28:bool = compare.eq(v4,v27)
+  v29:bool = bool.or(v24,v26)
+  v30:bool = bool.or(v29,v28)
+  v31:bool = compare.le(v4,v5)
+  v32:u64 = const 18
+  v33:bool = compare.eq(v4,v32)
+  v34:u64 = select(v33,v9,v7)
+  v35:u64 = select(v30,v5,v34)
+  v36:u64 = select(v31,v3,v35)
+  v37:bool = compare.le(v4,v27)
+  v38:u64 = select(v23,v5,v3)
+  v39:bool = compare.eq(v4,v3)
+  v40:u64 = select(v39,v5,v3)
+  v41:bool = compare.eq(v38,v40)
+  v42:u64 = select(v19,v5,v3)
+  v43:bool = compare.eq(v6,v5)
+  v44:u64 = select(v43,v5,v3)
+  v45:bool = compare.eq(v42,v44)
+  v46:bool = compare.eq(v6,v5)
+  v47:bool = compare.eq(v6,v20)
+  v48:u64 = const 32
+  v49:bool = compare.eq(v6,v48)
+  v50:u64 = const 64
+  v51:bool = compare.eq(v6,v50)
+  v52:bool = bool.or(v46,v47)
+  v53:bool = bool.or(v52,v49)
+  v54:bool = bool.or(v53,v51)
+  v55:bool = compare.ge(v36,v5)
+  v56:bool = compare.lt(v8,v2)
+  v57:bool = bool.and(v55,v56)
+  v58:bool = compare.lt(v36,v5)
+  v59:bool = compare.eq(v8,v3)
+  v60:bool = bool.and(v58,v59)
+  v61:bool = bool.or(v57,v60)
+  v62:bool = compare.ge(v36,v7)
+  v63:bool = compare.lt(v10,v2)
+  v64:bool = bool.and(v62,v63)
+  v65:bool = compare.lt(v36,v7)
+  v66:bool = compare.eq(v10,v3)
+  v67:bool = bool.and(v65,v66)
+  v68:bool = bool.or(v64,v67)
+  v69:bool = compare.ge(v36,v9)
+  v70:bool = compare.lt(v12,v2)
+  v71:bool = bool.and(v69,v70)
+  v72:bool = compare.lt(v36,v9)
+  v73:bool = compare.eq(v12,v3)
+  v74:bool = bool.and(v72,v73)
+  v75:bool = bool.or(v71,v74)
+  v76:bool = compare.eq(v4,v5)
+  v77:bool = compare.eq(v14,v3)
+  v78:bool = bool.or(v76,v77)
+  v79:bool = bool.and(v37,v41)
+  v80:bool = bool.and(v79,v45)
+  v81:bool = bool.and(v80,v54)
+  v82:bool = bool.and(v81,v61)
+  v83:bool = bool.and(v82,v68)
+  v84:bool = bool.and(v83,v75)
+  v85:bool = bool.and(v84,v78)
+  branch v85 b1(v0,v1,v2,v4,v6,v8,v10,v12,v36) b4()
+block b1(v86:readbuf,v87:mutbuf,v88:u64,v89:u64,v90:u64,v91:u64,v92:u64,v93:u64,v94:u64)
+# Zeroed inactive operands never extend the lifetime of value zero.
+  v95:u64 = const 1
+  v96:u64 = int.add.wrap(v88,v95)
+  v97:bool = compare.ge(v94,v95)
+  v98:u64 = const 0
+  v99:u64 = select(v97,v96,v98)
+  v100:u64 = call f4(v87,v91,v99)
+  v101:u64 = const 2
+  v102:bool = compare.ge(v94,v101)
+  v103:u64 = select(v102,v96,v98)
+  v104:u64 = call f4(v87,v92,v103)
+  v105:u64 = const 3
+  v106:bool = compare.ge(v94,v105)
+  v107:u64 = select(v106,v96,v98)
+  v108:u64 = call f4(v87,v93,v107)
+  v109:u64 = call f1(v86,v91,v95)
+  v110:u64 = call f1(v86,v92,v95)
+  v111:u64 = call f1(v86,v93,v95)
+  v112:u64 = const 8
+  v113:bool = compare.eq(v109,v112)
+  v114:u64 = const 32
+  v115:bool = compare.eq(v109,v114)
+  v116:u64 = const 64
+  v117:bool = compare.eq(v109,v116)
+  v118:bool = bool.or(v113,v115)
+  v119:bool = bool.or(v118,v117)
+  v120:bool = compare.le(v89,v95)
+  v121:bool = compare.ge(v89,v101)
+  v122:u64 = const 11
+  v123:bool = compare.le(v89,v122)
+  v124:bool = bool.and(v121,v123)
+  v125:bool = compare.eq(v109,v90)
+  v126:bool = compare.eq(v89,v112)
+  v127:bool = compare.eq(v110,v90)
+  v128:bool = bool.or(v126,v127)
+  v129:bool = bool.and(v124,v125)
+  v130:bool = bool.and(v129,v128)
+  v131:u64 = const 12
+  v132:bool = compare.ge(v89,v131)
+  v133:u64 = const 17
+  v134:bool = compare.le(v89,v133)
+  v135:bool = bool.and(v132,v134)
+  v136:bool = compare.eq(v109,v110)
+  v137:bool = bool.and(v135,v119)
+  v138:bool = bool.and(v137,v136)
+  v139:u64 = const 18
+  v140:bool = compare.eq(v89,v139)
+  v141:bool = compare.eq(v109,v95)
+  v142:bool = compare.eq(v110,v90)
+  v143:bool = compare.eq(v111,v90)
+  v144:bool = bool.and(v140,v141)
+  v145:bool = bool.and(v144,v142)
+  v146:bool = bool.and(v145,v143)
+  v147:u64 = const 19
+  v148:bool = compare.ge(v89,v147)
+  v149:bool = bool.and(v148,v119)
+  v150:bool = bool.or(v120,v130)
+  v151:bool = bool.or(v150,v138)
+  v152:bool = bool.or(v151,v146)
+  v153:bool = bool.or(v152,v149)
+  branch v153 b2(v86,v87,v88,v89,v90,v91,v92) b4()
+block b2(v154:readbuf,v155:mutbuf,v156:u64,v157:u64,v158:u64,v159:u64,v160:u64)
+  v161:u64 = call f5(v158)
+  v162:u64 = const 5
+  v163:u64 = call f1(v154,v160,v162)
+  v164:u64 = const 0
+  v165:u64 = call f1(v154,v160,v164)
+  v166:u64 = const 1
+  v167:bool = compare.eq(v165,v166)
+  v168:bool = compare.ne(v157,v166)
+  v169:u64 = call f1(v154,v156,v162)
+  v170:bool = compare.le(v169,v161)
+  v171:bool = bool.or(v168,v170)
+  v172:u64 = const 20
+  v173:bool = compare.ne(v157,v172)
+  v174:u64 = const 2
+  v175:u64 = call f2(v155,v159,v174)
+  v176:bool = compare.le(v175,v161)
+  v177:bool = bool.or(v173,v176)
+  v178:u64 = const 9
+  v179:bool = compare.lt(v157,v178)
+  v180:u64 = const 11
+  v181:bool = compare.gt(v157,v180)
+  v182:bool = compare.eq(v157,v180)
+  v183:bool = compare.gt(v163,v164)
+  v184:bool = bool.and(v182,v183)
+  v185:bool = compare.ne(v157,v180)
+  v186:bool = compare.lt(v163,v158)
+  v187:bool = bool.and(v185,v186)
+  v188:bool = bool.or(v184,v187)
+  v189:bool = bool.and(v167,v188)
+  v190:bool = bool.or(v179,v181)
+  v191:bool = bool.or(v190,v189)
+  v192:bool = bool.and(v171,v177)
+  v193:bool = bool.and(v192,v191)
+  branch v193 b3(v154,v155,v156,v157,v158) b4()
+block b3(v194:readbuf,v195:mutbuf,v196:u64,v197:u64,v198:u64)
+  v199:u64 = call f7(v194,v195,v196,v197,v198)
+  v200:u64 = const 2
+  v201:u64 = call f3(v195,v196,v200,v199)
+  v202:u64 = const 0
+  v203:bool = compare.eq(v202,v202)
+  ret(v203)
+block b4()
+  v204:u64 = const 0
+  v205:bool = compare.ne(v204,v204)
+  ret(v205)
+end
+# bound - Compute conservative unsigned maxima with saturation for possible wraparound.
+fn f7(v0:readbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v5:u64 = call f5(v4)
+  v6:u64 = const 2
+  v7:u64 = call f1(v0,v2,v6)
+  v8:u64 = const 3
+  v9:u64 = call f1(v0,v2,v8)
+  v10:u64 = call f2(v1,v7,v6)
+  v11:u64 = call f2(v1,v9,v6)
+  v12:u64 = const 1
+  v13:bool = compare.gt(v12,v11)
+  v14:u64 = select(v13,v12,v11)
+  v15:u64 = const 63
+  v16:u64 = bit.and(v11,v15)
+  v17:u64 = int.sub.wrap(v5,v11)
+  v18:bool = compare.gt(v10,v17)
+  v19:u64 = int.div.checked(v5,v14)
+  v20:bool = compare.gt(v10,v19)
+  v21:u64 = int.shr.checked(v5,v16)
+  v22:bool = compare.gt(v10,v21)
+  v23:u64 = int.add.wrap(v10,v11)
+  v24:u64 = select(v18,v5,v23)
+  v25:u64 = int.mul.wrap(v10,v11)
+  v26:u64 = select(v20,v5,v25)
+  v27:u64 = int.shl.checked(v10,v16)
+  v28:u64 = select(v22,v5,v27)
+  v29:u64 = const 5
+  v30:u64 = call f1(v0,v2,v29)
+  v31:bool = compare.lt(v10,v11)
+  v32:u64 = select(v31,v10,v11)
+  v33:u64 = int.shr.checked(v10,v16)
+  v34:u64 = int.div.checked(v10,v14)
+  v35:u64 = call f8(v0,v1,v2)
+  v36:bool = compare.lt(v5,v10)
+  v37:u64 = select(v36,v5,v10)
+  v38:bool = compare.lt(v5,v10)
+  v39:u64 = select(v38,v5,v10)
+  v40:bool = compare.eq(v3,v12)
+  v41:u64 = select(v40,v30,v5)
+  v42:bool = compare.eq(v3,v6)
+  v43:u64 = select(v42,v24,v41)
+  v44:u64 = const 4
+  v45:bool = compare.eq(v3,v44)
+  v46:u64 = select(v45,v26,v43)
+  v47:bool = compare.eq(v3,v29)
+  v48:u64 = select(v47,v32,v46)
+  v49:u64 = const 9
+  v50:bool = compare.eq(v3,v49)
+  v51:u64 = select(v50,v28,v48)
+  v52:u64 = const 10
+  v53:bool = compare.eq(v3,v52)
+  v54:u64 = select(v53,v33,v51)
+  v55:u64 = const 11
+  v56:bool = compare.eq(v3,v55)
+  v57:u64 = select(v56,v34,v54)
+  v58:u64 = const 18
+  v59:bool = compare.eq(v3,v58)
+  v60:u64 = select(v59,v35,v57)
+  v61:u64 = const 19
+  v62:bool = compare.eq(v3,v61)
+  v63:u64 = select(v62,v37,v60)
+  v64:u64 = const 20
+  v65:bool = compare.eq(v3,v64)
+  v66:u64 = select(v65,v39,v63)
+  ret(v66)
+end
+# choice - Refine select only when a prior comparison proves it computes the unsigned minimum.
+fn f8(v0:readbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 2
+  v4:u64 = call f1(v0,v2,v3)
+  v5:u64 = const 3
+  v6:u64 = call f1(v0,v2,v5)
+  v7:u64 = const 4
+  v8:u64 = call f1(v0,v2,v7)
+  v9:u64 = const 0
+  v10:u64 = call f1(v0,v4,v9)
+  v11:u64 = call f1(v0,v4,v3)
+  v12:u64 = call f1(v0,v4,v5)
+  v13:u64 = const 14
+  v14:bool = compare.eq(v10,v13)
+  v15:u64 = const 15
+  v16:bool = compare.eq(v10,v15)
+  v17:bool = bool.or(v14,v16)
+  v18:bool = compare.eq(v11,v6)
+  v19:bool = compare.eq(v12,v8)
+  v20:bool = bool.and(v17,v18)
+  v21:bool = bool.and(v20,v19)
+  v22:u64 = const 16
+  v23:bool = compare.eq(v10,v22)
+  v24:u64 = const 17
+  v25:bool = compare.eq(v10,v24)
+  v26:bool = bool.or(v23,v25)
+  v27:bool = compare.eq(v11,v8)
+  v28:bool = compare.eq(v12,v6)
+  v29:bool = bool.and(v26,v27)
+  v30:bool = bool.and(v29,v28)
+  v31:u64 = call f2(v1,v6,v3)
+  v32:u64 = call f2(v1,v8,v3)
+  v33:bool = bool.or(v21,v30)
+  v34:bool = compare.lt(v31,v32)
+  v35:u64 = select(v34,v31,v32)
+  v36:bool = compare.gt(v31,v32)
+  v37:u64 = select(v36,v31,v32)
+  v38:u64 = select(v33,v35,v37)
+  ret(v38)
+end
+# prelude - Emit the fixed ASCII f0 in word_rows.hepta with the two checked constants.
+fn f9(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+# HIA has no string literals in this profile. Each word below holds up to eight text bytes.
+# Text hia-asm.v2 hepta.hia.program.v9 selfhost_exec
+  v4:u64 = const 3345456959416527208
+  v5:u64 = const 8
+  v6:u64 = call f10(v0,v1,v4,v5)
+  v7:u64 = const 7022361299818394230
+  v8:u64 = call f10(v0,v1,v7,v5)
+  v9:u64 = const 8030604430060120110
+  v10:u64 = call f10(v0,v1,v9,v5)
+  v11:u64 = const 2322017024661877351
+  v12:u64 = call f10(v0,v1,v11,v5)
+  v13:u64 = const 8391173024907027827
+  v14:u64 = call f10(v0,v1,v13,v5)
+  v15:u64 = const 11422020429151
+  v16:u64 = const 6
+  v17:u64 = call f10(v0,v1,v15,v16)
+# Text # Copyright 2026 TrillionniumFoundation
+  v18:u64 = const 7598269045137416227
+  v19:u64 = call f10(v0,v1,v18,v5)
+  v20:u64 = const 3905236818734639207
+  v21:u64 = call f10(v0,v1,v20,v5)
+  v22:u64 = const 8028067023645987872
+  v23:u64 = call f10(v0,v1,v22,v5)
+  v24:u64 = const 8462059660787674734
+  v25:u64 = call f10(v0,v1,v24,v5)
+  v26:u64 = const 751660686532240494
+  v27:u64 = call f10(v0,v1,v26,v5)
+# Text # SPDX-License-Identifier: Apache-2.0
+  v28:u64 = const 5489140571263148067
+  v29:u64 = call f10(v0,v1,v28,v5)
+  v30:u64 = const 5272982285168501609
+  v31:u64 = call f10(v0,v1,v30,v5)
+  v32:u64 = const 7307484473496331620
+  v33:u64 = call f10(v0,v1,v32,v5)
+  v34:u64 = const 7521962937395722866
+  v35:u64 = call f10(v0,v1,v34,v5)
+  v36:u64 = const 11202049748325
+  v37:u64 = call f10(v0,v1,v36,v16)
+# Text # Batch one fixed scalar program over little-endian u64 lanes.
+  v38:u64 = const 2335225758290681891
+  v39:u64 = call f10(v0,v1,v38,v5)
+  v40:u64 = const 7311709882387099247
+  v41:u64 = call f10(v0,v1,v40,v5)
+  v42:u64 = const 8241987958600835172
+  v43:u64 = call f10(v0,v1,v42,v5)
+  v44:u64 = const 7881706611452047392
+  v45:u64 = call f10(v0,v1,v44,v5)
+  v46:u64 = const 7596482347167805216
+  v47:u64 = call f10(v0,v1,v46,v5)
+  v48:u64 = const 7236832896880505972
+  v49:u64 = call f10(v0,v1,v48,v5)
+  v50:u64 = const 2320539584685826409
+  v51:u64 = call f10(v0,v1,v50,v5)
+  v52:u64 = const 2865822924956012
+  v53:u64 = const 7
+  v54:u64 = call f10(v0,v1,v52,v53)
+# Text # Validate every input before the first output store.
+  v55:u64 = const 7017850033560494115
+  v56:u64 = call f10(v0,v1,v55,v5)
+  v57:u64 = const 8751168585111463284
+  v58:u64 = call f10(v0,v1,v57,v5)
+  v59:u64 = const 7070779462717958432
+  v60:u64 = call f10(v0,v1,v59,v5)
+  v61:u64 = const 7526676497326630501
+  v62:u64 = call f10(v0,v1,v61,v5)
+  v63:u64 = const 2338621041743896677
+  v64:u64 = call f10(v0,v1,v63,v5)
+  v65:u64 = const 8295758561363129711
+  v66:u64 = call f10(v0,v1,v65,v5)
+  v67:u64 = const 11194386771828
+  v68:u64 = call f10(v0,v1,v67,v16)
+# Text fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+  v69:u64 = const 3492022749409341030
+  v70:u64 = call f10(v0,v1,v69,v5)
+  v71:u64 = const 7382915347414086202
+  v72:u64 = call f10(v0,v1,v71,v5)
+  v73:u64 = const 7094424425003578924
+  v74:u64 = call f10(v0,v1,v73,v5)
+  v75:u64 = const 8461483263304427125
+  v76:u64 = call f10(v0,v1,v75,v5)
+  v77:u64 = const 4480272566488228468
+  v78:u64 = call f10(v0,v1,v77,v5)
+  v79:u64 = const 7286869492673882144
+  v80:u64 = call f10(v0,v1,v79,v5)
+  v81:u64 = const 8225951663113201254
+  v82:u64 = call f10(v0,v1,v81,v5)
+  v83:u64 = const 8388361637125710181
+  v84:u64 = call f10(v0,v1,v83,v5)
+  v85:u64 = const 2317507047093185637
+  v86:u64 = call f10(v0,v1,v85,v5)
+  v87:u64 = const 3486393563614572133
+  v88:u64 = call f10(v0,v1,v87,v5)
+  v89:u64 = const 2601
+  v90:u64 = const 2
+  v91:u64 = call f10(v0,v1,v89,v90)
+# Text block b0(*)
+  v92:u64 = const 3486384707140021346
+  v93:u64 = call f10(v0,v1,v92,v5)
+  v94:u64 = const 170469928
+  v95:u64 = const 4
+  v96:u64 = call f10(v0,v1,v94,v95)
+# Text   v3:usize = buffer.len(v0)
+  v97:u64 = const 7598545889136091168
+  v98:u64 = call f10(v0,v1,v97,v5)
+  v99:u64 = const 7382915054747805050
+  v100:u64 = call f10(v0,v1,v99,v5)
+  v101:u64 = const 2913377524265411942
+  v102:u64 = call f10(v0,v1,v101,v5)
+  v103:u64 = const 170471542
+  v104:u64 = call f10(v0,v1,v103,v95)
+# Text   v4:u64 = int.cast(v3) {"mode":"wrap"}
+  v105:u64 = const 3762323431563337760
+  v106:u64 = call f10(v0,v1,v105,v5)
+  v107:u64 = const 7146777676242500896
+  v108:u64 = call f10(v0,v1,v107,v5)
+  v109:u64 = const 2317440065836708705
+  v110:u64 = call f10(v0,v1,v109,v5)
+  v111:u64 = const 4189022085448540795
+  v112:u64 = call f10(v0,v1,v111,v5)
+  v113:u64 = const 755798178534684450
+  v114:u64 = call f10(v0,v1,v113,v5)
+# Text   v5:u64 = const <decimal>
+  v115:u64 = const 3762323431580114976
+  v116:u64 = call f10(v0,v1,v115,v5)
+  v117:u64 = const 8391171955404848416
+  v118:u64 = call f10(v0,v1,v117,v5)
+  v119:u64 = const 32
+  v120:u64 = const 1
+  v121:u64 = call f10(v0,v1,v119,v120)
+  v122:u64 = int.mul.wrap(v2,v5)
+  v123:u64 = call f11(v0,v1,v122)
+# End line
+  v124:u64 = const 10
+  v125:u64 = call f10(v0,v1,v124,v120)
+# Text   v6:u64 = const <decimal>
+  v126:u64 = const 3762323431596892192
+  v127:u64 = call f10(v0,v1,v126,v5)
+  v128:u64 = call f10(v0,v1,v117,v5)
+  v129:u64 = call f10(v0,v1,v119,v120)
+  v130:u64 = call f5(v3)
+  v131:u64 = call f11(v0,v1,v130)
+# End line
+  v132:u64 = call f10(v0,v1,v124,v120)
+# Text   v7:u64 = int.div.checked(v4,v5)
+  v133:u64 = const 3762323431613669408
+  v134:u64 = call f10(v0,v1,v133,v5)
+  v135:u64 = const 7218835270280428832
+  v136:u64 = call f10(v0,v1,v135,v5)
+  v137:u64 = const 7738140083767637609
+  v138:u64 = call f10(v0,v1,v137,v5)
+  v139:u64 = const 3852315135094318181
+  v140:u64 = call f10(v0,v1,v139,v5)
+  v141:u64 = call f10(v0,v1,v89,v90)
+# Text   v8:u64 = int.mul.wrap(v7,v5)
+  v142:u64 = const 3762323431630446624
+  v143:u64 = call f10(v0,v1,v142,v5)
+  v144:u64 = const 7867353616621780256
+  v145:u64 = call f10(v0,v1,v144,v5)
+  v146:u64 = const 2913936103162408053
+  v147:u64 = call f10(v0,v1,v146,v5)
+  v148:u64 = const 2860059359721334
+  v149:u64 = call f10(v0,v1,v148,v53)
+# Text   v9:bool = compare.eq(v8,v4)
+  v150:u64 = const 8029744662836551712
+  v151:u64 = call f10(v0,v1,v150,v5)
+  v152:u64 = const 8101253776242712684
+  v153:u64 = call f10(v0,v1,v152,v5)
+  v154:u64 = const 8514179774927958625
+  v155:u64 = call f10(v0,v1,v154,v5)
+  v156:u64 = const 11172090096696
+  v157:u64 = call f10(v0,v1,v156,v16)
+# Text   v10:u64 = const 0
+  v158:u64 = const 3924106628985921568
+  v159:u64 = call f10(v0,v1,v158,v5)
+  v160:u64 = const 8317708033333207092
+  v161:u64 = call f10(v0,v1,v160,v5)
+  v162:u64 = const 170926196
+  v163:u64 = call f10(v0,v1,v162,v95)
+# Text   v11:bool = compare.gt(v7,v10)
+  v164:u64 = const 8026041468885278752
+  v165:u64 = call f10(v0,v1,v164,v5)
+  v166:u64 = const 7885630462664666223
+  v167:u64 = call f10(v0,v1,v166,v5)
+  v168:u64 = const 2915068307783704944
+  v169:u64 = call f10(v0,v1,v168,v5)
+  v170:u64 = const 732169403418556278
+  v171:u64 = call f10(v0,v1,v170,v5)
+# Text   v12:u64 = const 1024
+  v172:u64 = const 3924106637575856160
+  v173:u64 = call f10(v0,v1,v172,v5)
+  v174:u64 = call f10(v0,v1,v160,v5)
+  v175:u64 = const 2872139928641652
+  v176:u64 = call f10(v0,v1,v175,v53)
+# Text   v13:bool = compare.le(v7,v12)
+  v177:u64 = const 8026041477475213344
+  v178:u64 = call f10(v0,v1,v177,v5)
+  v179:u64 = call f10(v0,v1,v166,v5)
+  v180:u64 = const 2910851680691183984
+  v181:u64 = call f10(v0,v1,v180,v5)
+  v182:u64 = const 732171602441811830
+  v183:u64 = call f10(v0,v1,v182,v5)
+# Text   v14:u64 = const 8
+  v184:u64 = const 3924106646165790752
+  v185:u64 = call f10(v0,v1,v184,v5)
+  v186:u64 = call f10(v0,v1,v160,v5)
+  v187:u64 = const 171450484
+  v188:u64 = call f10(v0,v1,v187,v95)
+# Text   v15:u64 = int.mul.wrap(v7,v14)
+  v189:u64 = const 3924106650460758048
+  v190:u64 = call f10(v0,v1,v189,v5)
+  v191:u64 = const 3347421820834619444
+  v192:u64 = call f10(v0,v1,v191,v5)
+  v193:u64 = const 8097879461194397037
+  v194:u64 = call f10(v0,v1,v193,v5)
+  v195:u64 = const 2969052437961733672
+  v196:u64 = call f10(v0,v1,v195,v5)
+  v197:u64 = call f10(v0,v1,v124,v120)
+# Text   v16:usize = buffer.len(v1)
+  v198:u64 = const 8319619891069329440
+  v199:u64 = call f10(v0,v1,v198,v5)
+  v200:u64 = const 8458358497063828073
+  v201:u64 = call f10(v0,v1,v200,v5)
+  v202:u64 = const 7954883263563392614
+  v203:u64 = call f10(v0,v1,v202,v5)
+  v204:u64 = const 43640780328
+  v205:u64 = const 5
+  v206:u64 = call f10(v0,v1,v204,v205)
+# Text   v17:u64 = int.cast(v16) {"mode":"wrap"}
+  v207:u64 = const 3924106659050692640
+  v208:u64 = call f10(v0,v1,v207,v5)
+  v209:u64 = call f10(v0,v1,v191,v5)
+  v210:u64 = const 3905032268031418723
+  v211:u64 = call f10(v0,v1,v210,v5)
+  v212:u64 = const 7306087010022400041
+  v213:u64 = call f10(v0,v1,v212,v5)
+  v214:u64 = const 2481590538934041122
+  v215:u64 = call f10(v0,v1,v214,v5)
+  v216:u64 = const 2685
+  v217:u64 = call f10(v0,v1,v216,v90)
+# Text   v18:bool = compare.le(v15,v17)
+  v218:u64 = const 8026041498950049824
+  v219:u64 = call f10(v0,v1,v218,v5)
+  v220:u64 = call f10(v0,v1,v166,v5)
+  v221:u64 = call f10(v0,v1,v180,v5)
+  v222:u64 = const 2969896862891716982
+  v223:u64 = call f10(v0,v1,v222,v5)
+  v224:u64 = call f10(v0,v1,v124,v120)
+# Text   v19:bool = bool.and(v9,v11)
+  v225:u64 = const 8026041503245017120
+  v226:u64 = call f10(v0,v1,v225,v5)
+  v227:u64 = const 8029744551228894319
+  v228:u64 = call f10(v0,v1,v227,v5)
+  v229:u64 = const 4140541319227453036
+  v230:u64 = call f10(v0,v1,v229,v5)
+  v231:u64 = const 11172035261996
+  v232:u64 = call f10(v0,v1,v231,v16)
+# Text   v20:bool = bool.and(v13,v18)
+  v233:u64 = const 8026041464607088672
+  v234:u64 = call f10(v0,v1,v233,v5)
+  v235:u64 = call f10(v0,v1,v227,v5)
+  v236:u64 = const 3564080566924029548
+  v237:u64 = call f10(v0,v1,v236,v5)
+  v238:u64 = const 2860071091842099
+  v239:u64 = call f10(v0,v1,v238,v53)
+# Text   v21:bool = bool.and(v19,v20)
+  v240:u64 = const 8026041468902055968
+  v241:u64 = call f10(v0,v1,v240,v5)
+  v242:u64 = call f10(v0,v1,v227,v5)
+  v243:u64 = call f10(v0,v1,v236,v5)
+  v244:u64 = const 2860036748880953
+  v245:u64 = call f10(v0,v1,v244,v53)
+# Text   branch v21 b1(v0,v1,v5,v6,v4,v10) b6()
+  v246:u64 = const 7521977167448776736
+  v247:u64 = call f10(v0,v1,v246,v5)
+  v248:u64 = const 2896203925779805728
+  v249:u64 = call f10(v0,v1,v248,v5)
+  v250:u64 = const 3852315122209665142
+  v251:u64 = call f10(v0,v1,v250,v5)
+  v252:u64 = const 8515238677603317292
+  v253:u64 = call f10(v0,v1,v252,v5)
+  v254:u64 = const 2965680149697736753
+  v255:u64 = call f10(v0,v1,v254,v5)
+  v256:u64 = call f10(v0,v1,v124,v120)
+# Text block b1(v22:readbuf,v23:mutbuf,v24:u64,v25:u64,v26:u64,v27:u64)
+  v257:u64 = const 3558442301177949282
+  v258:u64 = call f10(v0,v1,v257,v5)
+  v259:u64 = const 7018141188602623528
+  v260:u64 = call f10(v0,v1,v259,v5)
+  v261:u64 = const 3689140977839465060
+  v262:u64 = call f10(v0,v1,v261,v5)
+  v263:u64 = const 3199373651014413626
+  v264:u64 = call f10(v0,v1,v263,v5)
+  v265:u64 = const 3185230713573356150
+  v266:u64 = call f10(v0,v1,v265,v5)
+  v267:u64 = const 3185230713573421686
+  v268:u64 = call f10(v0,v1,v267,v5)
+  v269:u64 = const 3185230713573487222
+  v270:u64 = call f10(v0,v1,v269,v5)
+  v271:u64 = const 2969057931459768950
+  v272:u64 = call f10(v0,v1,v271,v5)
+  v273:u64 = call f10(v0,v1,v124,v120)
+# Text   v28:bool = compare.eq(v27,v26)
+  v274:u64 = const 8026041498966827040
+  v275:u64 = call f10(v0,v1,v274,v5)
+  v276:u64 = call f10(v0,v1,v166,v5)
+  v277:u64 = const 2914221683830317424
+  v278:u64 = call f10(v0,v1,v277,v5)
+  v279:u64 = const 2969616487426765430
+  v280:u64 = call f10(v0,v1,v279,v5)
+  v281:u64 = call f10(v0,v1,v124,v120)
+# Text   v29:u64 = const 0
+  v282:u64 = const 3924106667657404448
+  v283:u64 = call f10(v0,v1,v282,v5)
+  v284:u64 = call f10(v0,v1,v160,v5)
+  v285:u64 = call f10(v0,v1,v162,v95)
+# Text   branch v28 b3(v22,v23,v24,v26,v29,v29) b2(v22,v23,v24,v25,v26,v27)
+  v286:u64 = call f10(v0,v1,v246,v5)
+  v287:u64 = const 2896766875850667552
+  v288:u64 = call f10(v0,v1,v287,v5)
+  v289:u64 = const 3184944844610089590
+  v290:u64 = call f10(v0,v1,v289,v5)
+  v291:u64 = const 3185789269540352630
+  v292:u64 = call f10(v0,v1,v291,v5)
+  v293:u64 = const 2970460912357028470
+  v294:u64 = call f10(v0,v1,v293,v5)
+  v295:u64 = const 3184663369566282272
+  v296:u64 = call f10(v0,v1,v295,v5)
+  v297:u64 = const 3185226319586865782
+  v298:u64 = call f10(v0,v1,v297,v5)
+  v299:u64 = const 3185789269540418166
+  v300:u64 = call f10(v0,v1,v299,v5)
+  v301:u64 = const 43641156214
+  v302:u64 = call f10(v0,v1,v301,v205)
+# Text block b2(v30:readbuf,v31:mutbuf,v32:u64,v33:u64,v34:u64,v35:u64)
+  v303:u64 = const 3630499895215877218
+  v304:u64 = call f10(v0,v1,v303,v5)
+  v305:u64 = const 7018141188569134632
+  v306:u64 = call f10(v0,v1,v305,v5)
+  v307:u64 = const 3545307264740319844
+  v308:u64 = call f10(v0,v1,v307,v5)
+  v309:u64 = call f10(v0,v1,v263,v5)
+  v310:u64 = const 3185230713573225334
+  v311:u64 = call f10(v0,v1,v310,v5)
+  v312:u64 = const 3185230713573290870
+  v313:u64 = call f10(v0,v1,v312,v5)
+  v314:u64 = const 3185230713573356406
+  v315:u64 = call f10(v0,v1,v314,v5)
+  v316:u64 = const 2969057931459638134
+  v317:u64 = call f10(v0,v1,v316,v5)
+  v318:u64 = call f10(v0,v1,v124,v120)
+# Text   v36:usize = int.cast(v35) {"mode":"wrap"}
+  v319:u64 = const 8319619891102883872
+  v320:u64 = call f10(v0,v1,v319,v5)
+  v321:u64 = const 7955925663635307113
+  v322:u64 = call f10(v0,v1,v321,v5)
+  v323:u64 = const 8514183134447873652
+  v324:u64 = call f10(v0,v1,v323,v5)
+  v325:u64 = const 8029111622887355699
+  v326:u64 = call f10(v0,v1,v325,v5)
+  v327:u64 = const 7021805757911950692
+  v328:u64 = call f10(v0,v1,v327,v5)
+  v329:u64 = const 175972976
+  v330:u64 = call f10(v0,v1,v329,v95)
+# Text   v37:u64 = buffer.load.u64.le(v30,v36)
+  v331:u64 = const 3924106659084247072
+  v332:u64 = call f10(v0,v1,v331,v5)
+  v333:u64 = const 7378714103801258036
+  v334:u64 = call f10(v0,v1,v333,v5)
+  v335:u64 = const 3342903954599998053
+  v336:u64 = call f10(v0,v1,v335,v5)
+  v337:u64 = const 8514166610849969781
+  v338:u64 = call f10(v0,v1,v337,v5)
+  v339:u64 = const 732176009078255667
+  v340:u64 = call f10(v0,v1,v339,v5)
+# Text   v38:bool = compare.le(v37,v33)
+  v341:u64 = const 8026041498983604256
+  v342:u64 = call f10(v0,v1,v341,v5)
+  v343:u64 = call f10(v0,v1,v166,v5)
+  v344:u64 = call f10(v0,v1,v180,v5)
+  v345:u64 = const 2968773162008261494
+  v346:u64 = call f10(v0,v1,v345,v5)
+  v347:u64 = call f10(v0,v1,v124,v120)
+# Text   v39:u64 = const 8
+  v348:u64 = const 3924106667674181664
+  v349:u64 = call f10(v0,v1,v348,v5)
+  v350:u64 = call f10(v0,v1,v160,v5)
+  v351:u64 = call f10(v0,v1,v187,v95)
+# Text   v40:u64 = int.add.wrap(v35,v39)
+  v352:u64 = const 3924106629036253216
+  v353:u64 = call f10(v0,v1,v352,v5)
+  v354:u64 = call f10(v0,v1,v191,v5)
+  v355:u64 = const 8097879461193868385
+  v356:u64 = call f10(v0,v1,v355,v5)
+  v357:u64 = const 4121768016217339432
+  v358:u64 = call f10(v0,v1,v357,v5)
+  v359:u64 = call f10(v0,v1,v89,v90)
+# Text   branch v38 b1(v30,v31,v32,v33,v34,v40) b6()
+  v360:u64 = call f10(v0,v1,v246,v5)
+  v361:u64 = const 2896203925897311776
+  v362:u64 = call f10(v0,v1,v361,v5)
+  v363:u64 = const 3184382994168165238
+  v364:u64 = call f10(v0,v1,v363,v5)
+  v365:u64 = const 3184945944121717622
+  v366:u64 = call f10(v0,v1,v365,v5)
+  v367:u64 = const 2967929836589560694
+  v368:u64 = call f10(v0,v1,v367,v5)
+  v369:u64 = const 11171884589600
+  v370:u64 = call f10(v0,v1,v369,v16)
+# Text block b3(v41:readbuf,v42:mutbuf,v43:u64,v44:u64,v45:u64,v46:u64)
+  v371:u64 = const 3702557489253805154
+  v372:u64 = call f10(v0,v1,v371,v5)
+  v373:u64 = const 7018141188585977384
+  v374:u64 = call f10(v0,v1,v373,v5)
+  v375:u64 = const 3617646333754958436
+  v376:u64 = call f10(v0,v1,v375,v5)
+  v377:u64 = call f10(v0,v1,v263,v5)
+  v378:u64 = const 3185230713573291126
+  v379:u64 = call f10(v0,v1,v378,v5)
+  v380:u64 = const 3185230713573356662
+  v381:u64 = call f10(v0,v1,v380,v5)
+  v382:u64 = const 3185230713573422198
+  v383:u64 = call f10(v0,v1,v382,v5)
+  v384:u64 = const 2969057931459703926
+  v385:u64 = call f10(v0,v1,v384,v5)
+  v386:u64 = call f10(v0,v1,v124,v120)
+# Text   v47:bool = compare.eq(v45,v44)
+  v387:u64 = const 8026041494705414176
+  v388:u64 = call f10(v0,v1,v387,v5)
+  v389:u64 = call f10(v0,v1,v166,v5)
+  v390:u64 = call f10(v0,v1,v277,v5)
+  v391:u64 = const 2969055736496469110
+  v392:u64 = call f10(v0,v1,v391,v5)
+  v393:u64 = call f10(v0,v1,v124,v120)
+# Text   branch v47 b5(v46) b4(v41,v42,v43,v44,v45,v46)
+  v394:u64 = call f10(v0,v1,v246,v5)
+  v395:u64 = const 2897329825787442720
+  v396:u64 = call f10(v0,v1,v395,v5)
+  v397:u64 = const 2897048350575965302
+  v398:u64 = call f10(v0,v1,v397,v5)
+  v399:u64 = const 3184665568656569462
+  v400:u64 = call f10(v0,v1,v399,v5)
+  v401:u64 = const 3185228518610121846
+  v402:u64 = call f10(v0,v1,v401,v5)
+  v403:u64 = const 2969618686449890422
+  v404:u64 = call f10(v0,v1,v403,v5)
+  v405:u64 = call f10(v0,v1,v124,v120)
+# Text block b4(v48:readbuf,v49:mutbuf,v50:u64,v51:u64,v52:u64,v53:u64)
+  v406:u64 = const 3774615083291733090
+  v407:u64 = call f10(v0,v1,v406,v5)
+  v408:u64 = const 7018141188703417896
+  v409:u64 = call f10(v0,v1,v408,v5)
+  v410:u64 = const 4122049492020453988
+  v411:u64 = call f10(v0,v1,v410,v5)
+  v412:u64 = call f10(v0,v1,v263,v5)
+  v413:u64 = const 3185230713573094774
+  v414:u64 = call f10(v0,v1,v413,v5)
+  v415:u64 = const 3185230713573160310
+  v416:u64 = call f10(v0,v1,v415,v5)
+  v417:u64 = const 3185230713573225846
+  v418:u64 = call f10(v0,v1,v417,v5)
+  v419:u64 = const 2969057931459507574
+  v420:u64 = call f10(v0,v1,v419,v5)
+  v421:u64 = call f10(v0,v1,v124,v120)
+# Text   v54:u64 = call f1(v48,v52)
+  v422:u64 = const 3924106646232899616
+  v423:u64 = call f10(v0,v1,v422,v5)
+  v424:u64 = const 7812726531951501364
+  v425:u64 = call f10(v0,v1,v424,v5)
+  v426:u64 = const 3186354418449737248
+  v427:u64 = call f10(v0,v1,v426,v5)
+  v428:u64 = const 43640829302
+  v429:u64 = call f10(v0,v1,v428,v205)
+# Text   v55:usize = int.cast(v53) {"mode":"wrap"}
+  v430:u64 = const 8319619886841471008
+  v431:u64 = call f10(v0,v1,v430,v5)
+  v432:u64 = call f10(v0,v1,v321,v5)
+  v433:u64 = call f10(v0,v1,v323,v5)
+  v434:u64 = const 8029111622887355189
+  v435:u64 = call f10(v0,v1,v434,v5)
+  v436:u64 = call f10(v0,v1,v327,v5)
+  v437:u64 = call f10(v0,v1,v329,v95)
+# Text   _ = buffer.store.u64.le(v49,v55,v54)
+  v438:u64 = const 8458358497063411744
+  v439:u64 = call f10(v0,v1,v438,v5)
+  v440:u64 = const 8031170678833374822
+  v441:u64 = call f10(v0,v1,v440,v5)
+  v442:u64 = const 7795225413523760498
+  v443:u64 = call f10(v0,v1,v442,v5)
+  v444:u64 = const 3852315155466954853
+  v445:u64 = call f10(v0,v1,v444,v5)
+  v446:u64 = const 2860053979081781
+  v447:u64 = call f10(v0,v1,v446,v53)
+# Text   v56:u64 = const 8
+  v448:u64 = const 3924106654822834208
+  v449:u64 = call f10(v0,v1,v448,v5)
+  v450:u64 = call f10(v0,v1,v160,v5)
+  v451:u64 = call f10(v0,v1,v187,v95)
+# Text   v57:u64 = int.add.wrap(v52,v50)
+  v452:u64 = const 3924106659117801504
+  v453:u64 = call f10(v0,v1,v452,v5)
+  v454:u64 = call f10(v0,v1,v191,v5)
+  v455:u64 = call f10(v0,v1,v355,v5)
+  v456:u64 = const 3473812619779208744
+  v457:u64 = call f10(v0,v1,v456,v5)
+  v458:u64 = call f10(v0,v1,v89,v90)
+# Text   v58:u64 = int.add.wrap(v53,v56)
+  v459:u64 = const 3924106663412768800
+  v460:u64 = call f10(v0,v1,v459,v5)
+  v461:u64 = call f10(v0,v1,v191,v5)
+  v462:u64 = call f10(v0,v1,v355,v5)
+  v463:u64 = const 3906158184023553576
+  v464:u64 = call f10(v0,v1,v463,v5)
+  v465:u64 = call f10(v0,v1,v89,v90)
+# Text   jump b3(v48,v49,v50,v51,v57,v58)
+  v466:u64 = const 7070775030395314208
+  v467:u64 = call f10(v0,v1,v466,v5)
+  v468:u64 = const 3780257557134059571
+  v469:u64 = call f10(v0,v1,v468,v5)
+  v470:u64 = const 3852315116829027385
+  v471:u64 = call f10(v0,v1,v470,v5)
+  v472:u64 = const 3852315146893798449
+  v473:u64 = call f10(v0,v1,v472,v5)
+  v474:u64 = const 665912
+  v475:u64 = const 3
+  v476:u64 = call f10(v0,v1,v474,v475)
+# Text block b5(v59:u64)
+  v477:u64 = const 3846672677329661026
+  v478:u64 = call f10(v0,v1,v477,v5)
+  v479:u64 = const 3762323431642986024
+  v480:u64 = call f10(v0,v1,v479,v5)
+  v481:u64 = call f10(v0,v1,v89,v90)
+# Text   v60:u32 = int.cast(v59) {"mode":"wrap"}
+  v482:u64 = const 3707933846956023840
+  v483:u64 = call f10(v0,v1,v482,v5)
+  v484:u64 = const 3347421820834619442
+  v485:u64 = call f10(v0,v1,v484,v5)
+  v486:u64 = const 4122330950052045155
+  v487:u64 = call f10(v0,v1,v486,v5)
+  v488:u64 = call f10(v0,v1,v212,v5)
+  v489:u64 = call f10(v0,v1,v214,v5)
+  v490:u64 = call f10(v0,v1,v216,v90)
+# Text   ret(v60)
+  v491:u64 = const 3924368605683261472
+  v492:u64 = call f10(v0,v1,v491,v5)
+  v493:u64 = const 665904
+  v494:u64 = call f10(v0,v1,v493,v475)
+# Text block b6()
+  v495:u64 = const 3918730271367588962
+  v496:u64 = call f10(v0,v1,v495,v5)
+  v497:u64 = const 665896
+  v498:u64 = call f10(v0,v1,v497,v475)
+# Text   v61:u32 = const 4294967295
+  v499:u64 = const 3707933851250991136
+  v500:u64 = call f10(v0,v1,v499,v5)
+  v501:u64 = const 8317708033333207090
+  v502:u64 = call f10(v0,v1,v501,v5)
+  v503:u64 = const 3907211571980673140
+  v504:u64 = call f10(v0,v1,v503,v5)
+  v505:u64 = const 43842613815
+  v506:u64 = call f10(v0,v1,v505,v205)
+# Text   ret(v61)
+  v507:u64 = call f10(v0,v1,v491,v5)
+  v508:u64 = const 665905
+  v509:u64 = call f10(v0,v1,v508,v475)
+# Text end
+  v510:u64 = const 174354021
+  v511:u64 = call f10(v0,v1,v510,v95)
+  v512:u64 = const 0
+  v513:usize = int.cast(v512) {"mode":"wrap"}
+  v514:u64 = buffer.load.u64.le(v1,v513)
+  ret(v514)
+end
+# word - Append zero to eight ASCII bytes. Subsequent writes replace padding.
+fn f10(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = const 0
+  v5:usize = int.cast(v4) {"mode":"wrap"}
+  v6:u64 = buffer.load.u64.le(v1,v5)
+  v7:u64 = int.add.wrap(v6,v3)
+  v8:usize = int.cast(v6) {"mode":"wrap"}
+  _ = buffer.store.u64.le(v0,v8,v2)
+  v9:usize = int.cast(v4) {"mode":"wrap"}
+  _ = buffer.store.u64.le(v1,v9,v7)
+  ret(v7)
+end
+# number - Unsigned decimal, no leading zeroes. Divisors are always positive.
+fn f11(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 1
+  jump b1(v0,v1,v2,v3)
+block b1(v4:mutbuf,v5:mutbuf,v6:u64,v7:u64)
+  v8:u64 = int.div.checked(v6,v7)
+  v9:u64 = const 10
+  v10:bool = compare.lt(v8,v9)
+  v11:u64 = int.mul.wrap(v7,v9)
+  branch v10 b2(v4,v5,v6,v7) b1(v4,v5,v6,v11)
+block b2(v12:mutbuf,v13:mutbuf,v14:u64,v15:u64)
+  v16:u64 = int.div.checked(v14,v15)
+  v17:u64 = int.mul.wrap(v16,v15)
+  v18:u64 = int.sub.wrap(v14,v17)
+  v19:u64 = const 48
+  v20:u64 = int.add.wrap(v19,v16)
+  v21:u64 = const 1
+  v22:u64 = call f10(v12,v13,v20,v21)
+  v23:bool = compare.eq(v15,v21)
+  v24:u64 = const 10
+  v25:u64 = int.div.checked(v15,v24)
+  branch v23 b3(v22) b2(v12,v13,v18,v25)
+block b3(v26:u64)
+  ret(v26)
+end
+# define - Issue the next SSA number and its actual HIA type. Width zero means usize.
+fn f12(v0:mutbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v3:u64 = const 8
+  v4:usize = int.cast(v3) {"mode":"wrap"}
+  v5:u64 = buffer.load.u64.le(v1,v4)
+  v6:u64 = const 1
+  v7:u64 = int.add.wrap(v5,v6)
+  v8:usize = int.cast(v3) {"mode":"wrap"}
+  _ = buffer.store.u64.le(v1,v8,v7)
+  v9:u64 = const 7741472
+  v10:u64 = const 3
+  v11:u64 = call f10(v0,v1,v9,v10)
+  v12:u64 = call f11(v0,v1,v5)
+  v13:u64 = const 58
+  v14:u64 = call f10(v0,v1,v13,v6)
+  v15:u64 = const 3421813
+  v16:bool = compare.eq(v2,v6)
+  v17:u64 = const 1819242338
+  v18:u64 = select(v16,v17,v15)
+  v19:u64 = const 4
+  v20:u64 = select(v16,v19,v10)
+  v21:bool = compare.eq(v2,v3)
+  v22:u64 = const 14453
+  v23:u64 = select(v21,v22,v18)
+  v24:u64 = const 2
+  v25:u64 = select(v21,v24,v20)
+  v26:u64 = const 32
+  v27:bool = compare.eq(v2,v26)
+  v28:u64 = const 3289973
+  v29:u64 = select(v27,v28,v23)
+  v30:u64 = select(v27,v10,v25)
+  v31:u64 = const 0
+  v32:bool = compare.eq(v2,v31)
+  v33:u64 = const 435845428085
+  v34:u64 = select(v32,v33,v29)
+  v35:u64 = const 5
+  v36:u64 = select(v32,v35,v30)
+  v37:u64 = call f10(v0,v1,v34,v36)
+  v38:u64 = const 2112800
+  v39:u64 = call f10(v0,v1,v38,v10)
+  ret(v5)
+end
+# constant - Materialize a typed unsigned literal.
+fn f13(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = call f12(v0,v1,v2)
+  v5:u64 = const 35684524912483
+  v6:u64 = const 6
+  v7:u64 = call f10(v0,v1,v5,v6)
+  v8:u64 = call f11(v0,v1,v3)
+  v9:u64 = const 10
+  v10:u64 = const 1
+  v11:u64 = call f10(v0,v1,v9,v10)
+  ret(v4)
+end
+# cast - Wrap or zero-extend. The verifier must admit every narrowing before emission.
+fn f14(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = call f12(v0,v1,v2)
+  v5:u64 = const 8391157609330404969
+  v6:u64 = const 8
+  v7:u64 = call f10(v0,v1,v5,v6)
+  v8:u64 = const 30248
+  v9:u64 = const 2
+  v10:u64 = call f10(v0,v1,v8,v9)
+  v11:u64 = call f11(v0,v1,v3)
+  v12:u64 = const 7306087010022400041
+  v13:u64 = call f10(v0,v1,v12,v6)
+  v14:u64 = const 2481590538934041122
+  v15:u64 = call f10(v0,v1,v14,v6)
+  v16:u64 = const 2685
+  v17:u64 = call f10(v0,v1,v16,v9)
+  ret(v4)
+end
+# expression - Emit two- and three-argument instruction syntax.
+fn f15(v0:mutbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v7:u64 = call f12(v0,v1,v2)
+  v8:u64 = const 0
+  v9:u64 = const 2
+  v10:bool = compare.eq(v3,v9)
+  v11:u64 = const 3342907191969738345
+  v12:u64 = select(v10,v11,v8)
+  v13:u64 = const 8
+  v14:u64 = select(v10,v13,v8)
+  v15:u64 = const 3
+  v16:bool = compare.eq(v3,v15)
+  v17:u64 = const 3342363011023400553
+  v18:u64 = select(v16,v17,v12)
+  v19:u64 = select(v16,v13,v14)
+  v20:u64 = const 4
+  v21:bool = compare.eq(v3,v20)
+  v22:u64 = const 3345177735020703337
+  v23:u64 = select(v21,v22,v18)
+  v24:u64 = select(v21,v13,v19)
+  v25:u64 = const 5
+  v26:bool = compare.eq(v3,v25)
+  v27:u64 = const 2910572622858447202
+  v28:u64 = select(v26,v27,v23)
+  v29:u64 = select(v26,v13,v24)
+  v30:u64 = const 6
+  v31:bool = compare.eq(v3,v30)
+  v32:u64 = const 8514180917390240098
+  v33:u64 = select(v31,v32,v28)
+  v34:u64 = select(v31,v13,v29)
+  v35:u64 = const 7
+  v36:bool = compare.eq(v3,v35)
+  v37:u64 = const 2914514470828271970
+  v38:u64 = select(v36,v37,v33)
+  v39:u64 = select(v36,v13,v34)
+  v40:u64 = const 9
+  v41:bool = compare.eq(v3,v40)
+  v42:u64 = const 3345163467139346025
+  v43:u64 = select(v41,v42,v38)
+  v44:u64 = select(v41,v13,v39)
+  v45:u64 = const 10
+  v46:bool = compare.eq(v3,v45)
+  v47:u64 = const 3346852316999609961
+  v48:u64 = select(v46,v47,v43)
+  v49:u64 = select(v46,v13,v44)
+  v50:u64 = const 11
+  v51:bool = compare.eq(v3,v50)
+  v52:u64 = const 3347979251993570921
+  v53:u64 = select(v51,v52,v48)
+  v54:u64 = select(v51,v13,v49)
+  v55:u64 = const 12
+  v56:bool = compare.eq(v3,v55)
+  v57:u64 = const 3343204061216075619
+  v58:u64 = select(v56,v57,v53)
+  v59:u64 = select(v56,v13,v54)
+  v60:u64 = const 13
+  v61:bool = compare.eq(v3,v60)
+  v62:u64 = select(v61,v57,v58)
+  v63:u64 = select(v61,v13,v59)
+  v64:u64 = const 14
+  v65:bool = compare.eq(v3,v64)
+  v66:u64 = select(v65,v57,v62)
+  v67:u64 = select(v65,v13,v63)
+  v68:u64 = const 15
+  v69:bool = compare.eq(v3,v68)
+  v70:u64 = select(v69,v57,v66)
+  v71:u64 = select(v69,v13,v67)
+  v72:u64 = const 16
+  v73:bool = compare.eq(v3,v72)
+  v74:u64 = select(v73,v57,v70)
+  v75:u64 = select(v73,v13,v71)
+  v76:u64 = const 17
+  v77:bool = compare.eq(v3,v76)
+  v78:u64 = select(v77,v57,v74)
+  v79:u64 = select(v77,v13,v75)
+  v80:u64 = const 18
+  v81:bool = compare.eq(v3,v80)
+  v82:u64 = const 8514183065796109683
+  v83:u64 = select(v81,v82,v78)
+  v84:u64 = select(v81,v13,v79)
+  v85:u64 = const 21
+  v86:bool = compare.eq(v3,v85)
+  v87:u64 = const 7795293784860161378
+  v88:u64 = select(v86,v87,v83)
+  v89:u64 = select(v86,v13,v84)
+  v90:u64 = call f10(v0,v1,v88,v89)
+  v91:bool = compare.eq(v3,v9)
+  v92:u64 = const 129916056203895
+  v93:u64 = select(v91,v92,v8)
+  v94:u64 = select(v91,v30,v8)
+  v95:bool = compare.eq(v3,v15)
+  v96:u64 = select(v95,v92,v93)
+  v97:u64 = select(v95,v30,v94)
+  v98:bool = compare.eq(v3,v20)
+  v99:u64 = select(v98,v92,v96)
+  v100:u64 = select(v98,v30,v97)
+  v101:bool = compare.eq(v3,v25)
+  v102:u64 = const 118
+  v103:u64 = select(v101,v102,v99)
+  v104:u64 = const 1
+  v105:u64 = select(v101,v104,v100)
+  v106:bool = compare.eq(v3,v35)
+  v107:u64 = select(v106,v102,v103)
+  v108:u64 = select(v106,v104,v105)
+  v109:bool = compare.eq(v3,v40)
+  v110:u64 = const 2910562771091679331
+  v111:u64 = select(v109,v110,v107)
+  v112:u64 = select(v109,v13,v108)
+  v113:bool = compare.eq(v3,v45)
+  v114:u64 = select(v113,v110,v111)
+  v115:u64 = select(v113,v13,v112)
+  v116:bool = compare.eq(v3,v50)
+  v117:u64 = select(v116,v110,v114)
+  v118:u64 = select(v116,v13,v115)
+  v119:bool = compare.eq(v3,v55)
+  v120:u64 = const 1982361957
+  v121:u64 = select(v119,v120,v117)
+  v122:u64 = select(v119,v20,v118)
+  v123:bool = compare.eq(v3,v60)
+  v124:u64 = const 1982358894
+  v125:u64 = select(v123,v124,v121)
+  v126:u64 = select(v123,v20,v122)
+  v127:bool = compare.eq(v3,v64)
+  v128:u64 = const 1982362732
+  v129:u64 = select(v127,v128,v125)
+  v130:u64 = select(v127,v20,v126)
+  v131:bool = compare.eq(v3,v68)
+  v132:u64 = const 1982358892
+  v133:u64 = select(v131,v132,v129)
+  v134:u64 = select(v131,v20,v130)
+  v135:bool = compare.eq(v3,v72)
+  v136:u64 = const 1982362727
+  v137:u64 = select(v135,v136,v133)
+  v138:u64 = select(v135,v20,v134)
+  v139:bool = compare.eq(v3,v76)
+  v140:u64 = const 1982358887
+  v141:u64 = select(v139,v140,v137)
+  v142:u64 = select(v139,v20,v138)
+  v143:bool = compare.eq(v3,v85)
+  v144:u64 = const 3329345901451043183
+  v145:u64 = select(v143,v144,v141)
+  v146:u64 = select(v143,v13,v142)
+  v147:u64 = call f10(v0,v1,v145,v146)
+  v148:bool = compare.eq(v3,v40)
+  v149:u64 = select(v148,v102,v8)
+  v150:u64 = select(v148,v104,v8)
+  v151:bool = compare.eq(v3,v45)
+  v152:u64 = select(v151,v102,v149)
+  v153:u64 = select(v151,v104,v150)
+  v154:bool = compare.eq(v3,v50)
+  v155:u64 = select(v154,v102,v152)
+  v156:u64 = select(v154,v104,v153)
+  v157:bool = compare.eq(v3,v85)
+  v158:u64 = select(v157,v132,v155)
+  v159:u64 = select(v157,v20,v156)
+  v160:u64 = call f10(v0,v1,v158,v159)
+  v161:u64 = call f11(v0,v1,v4)
+  v162:u64 = const 30252
+  v163:u64 = call f10(v0,v1,v162,v9)
+  v164:u64 = call f11(v0,v1,v5)
+  v165:bool = compare.eq(v3,v80)
+  branch v165 b1(v0,v1,v6,v7) b2(v0,v1,v7)
+block b1(v166:mutbuf,v167:mutbuf,v168:u64,v169:u64)
+  v170:u64 = const 30252
+  v171:u64 = const 2
+  v172:u64 = call f10(v166,v167,v170,v171)
+  v173:u64 = call f11(v166,v167,v168)
+  jump b2(v166,v167,v169)
+block b2(v174:mutbuf,v175:mutbuf,v176:u64)
+  v177:u64 = const 2601
+  v178:u64 = const 2
+  v179:u64 = call f10(v174,v175,v177,v178)
+  ret(v176)
+end
+# row - Translate one verified IR row. Preserve order and map SSA operands explicitly.
+fn f16(v0:readbuf,v1:mutbuf,v2:mutbuf,v3:u64) -> (u64) effects(read,write,trap) entry(b0)
+block b0(*)
+  v4:u64 = const 0
+  v5:u64 = call f1(v0,v3,v4)
+  v6:u64 = const 1
+  v7:u64 = call f1(v0,v3,v6)
+  v8:u64 = const 5
+  v9:u64 = call f1(v0,v3,v8)
+  v10:bool = compare.eq(v5,v4)
+  branch v10 b1(v1,v2,v3,v7) b4(v0,v1,v2,v3,v5,v7,v9)
+block b1(v11:mutbuf,v12:mutbuf,v13:u64,v14:u64)
+  v15:u64 = const 0
+  v16:bool = compare.eq(v13,v15)
+  v17:u64 = const 1
+  branch v16 b3(v11,v12,v14,v17) b2(v11,v12,v14,v13)
+block b2(v18:mutbuf,v19:mutbuf,v20:u64,v21:u64)
+  v22:u64 = const 8
+  v23:u64 = int.mul.wrap(v21,v22)
+  v24:u64 = const 64
+  v25:u64 = call f13(v18,v19,v24,v23)
+  v26:u64 = const 2
+  v27:u64 = const 1
+  v28:u64 = const 0
+  v29:u64 = call f15(v18,v19,v24,v26,v27,v25,v28)
+  jump b3(v18,v19,v20,v29)
+block b3(v30:mutbuf,v31:mutbuf,v32:u64,v33:u64)
+  v34:u64 = const 0
+  v35:u64 = call f14(v30,v31,v34,v33)
+  v36:u64 = const 64
+  v37:u64 = const 21
+  v38:u64 = call f15(v30,v31,v36,v37,v34,v35,v34)
+  v39:bool = compare.eq(v32,v36)
+  branch v39 b13(v38) b12(v30,v31,v32,v38)
+block b4(v40:readbuf,v41:mutbuf,v42:mutbuf,v43:u64,v44:u64,v45:u64,v46:u64)
+  v47:u64 = const 1
+  v48:bool = compare.eq(v44,v47)
+  branch v48 b5(v41,v42,v45,v46) b6(v40,v41,v42,v43,v44,v45)
+block b5(v49:mutbuf,v50:mutbuf,v51:u64,v52:u64)
+  v53:u64 = call f13(v49,v50,v51,v52)
+  ret(v53)
+block b6(v54:readbuf,v55:mutbuf,v56:mutbuf,v57:u64,v58:u64,v59:u64)
+  v60:u64 = const 2
+  v61:u64 = call f1(v54,v57,v60)
+  v62:u64 = const 1
+  v63:u64 = call f2(v56,v61,v62)
+  v64:u64 = const 3
+  v65:u64 = call f1(v54,v57,v64)
+  v66:u64 = call f2(v56,v65,v62)
+  v67:u64 = const 4
+  v68:u64 = call f1(v54,v57,v67)
+  v69:u64 = call f2(v56,v68,v62)
+  v70:u64 = const 19
+  v71:bool = compare.ge(v58,v70)
+  branch v71 b12(v55,v56,v59,v63) b7(v55,v56,v58,v59,v63,v66,v69)
+block b7(v72:mutbuf,v73:mutbuf,v74:u64,v75:u64,v76:u64,v77:u64,v78:u64)
+  v79:u64 = const 8
+  v80:bool = compare.eq(v74,v79)
+  branch v80 b8(v72,v73,v75,v76) b9(v72,v73,v74,v75,v76,v77,v78)
+block b8(v81:mutbuf,v82:mutbuf,v83:u64,v84:u64)
+  v85:u64 = call f5(v83)
+  v86:u64 = call f13(v81,v82,v83,v85)
+  v87:u64 = const 7
+  v88:u64 = const 0
+  v89:u64 = call f15(v81,v82,v83,v87,v84,v86,v88)
+  ret(v89)
+block b9(v90:mutbuf,v91:mutbuf,v92:u64,v93:u64,v94:u64,v95:u64,v96:u64)
+  v97:u64 = const 11
+  v98:bool = compare.eq(v92,v97)
+  v99:u64 = const 64
+  v100:bool = compare.ne(v93,v99)
+  v101:bool = bool.and(v98,v100)
+  branch v101 b10(v90,v91,v93,v94,v95) b11(v90,v91,v92,v93,v94,v95,v96)
+block b10(v102:mutbuf,v103:mutbuf,v104:u64,v105:u64,v106:u64)
+  v107:u64 = const 64
+  v108:u64 = call f14(v102,v103,v107,v105)
+  v109:u64 = call f14(v102,v103,v107,v106)
+  v110:u64 = const 11
+  v111:u64 = const 0
+  v112:u64 = call f15(v102,v103,v107,v110,v108,v109,v111)
+  jump b12(v102,v103,v104,v112)
+block b11(v113:mutbuf,v114:mutbuf,v115:u64,v116:u64,v117:u64,v118:u64,v119:u64)
+  v120:u64 = call f15(v113,v114,v116,v115,v117,v118,v119)
+  ret(v120)
+block b12(v121:mutbuf,v122:mutbuf,v123:u64,v124:u64)
+  v125:u64 = call f14(v121,v122,v123,v124)
+  ret(v125)
+block b13(v126:u64)
+  ret(v126)
+end
