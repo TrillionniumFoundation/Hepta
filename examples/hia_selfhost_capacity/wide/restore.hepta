@@ -1,0 +1,22 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn restore(input:readbuf,out:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(input:readbuf,out:mutbuf,work:mutbuf)
+  size:usize = buffer.len(input)
+  pinned:usize = const() {"value":945861}
+  ok:bool = compare.eq(size,pinned)
+  branch ok b1(input,out) b2()
+block b1(source:readbuf,result:mutbuf)
+  zero:usize = const() {"value":0}
+  body:usize = const() {"value":46}
+  count:usize = const() {"value":476943}
+  _ = buffer.copy_range(result,source,zero,body,count)
+  target:usize = const() {"value":390773}
+  donor:usize = const() {"value":859692}
+  length:usize = const() {"value":10018}
+  _ = buffer.copy_range(result,source,target,donor,length)
+  written:u32 = int.cast(count) {"mode":"wrap"}
+  ret(written)
+block b2()
+  failure:u32 = const() {"value":4294967295}
+  ret(failure)
+end

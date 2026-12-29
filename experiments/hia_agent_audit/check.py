@@ -742,6 +742,53 @@ def main():
             edit['decision']=='candidate' and edit['text_byte_delta']==-26 and
             not edit['adoption_authorized'] and not edit['performance_improvement_proved'],
             'local stdio assembly bridge')
+    capacity=root/'examples/hia_selfhost_capacity'
+    combined=read(capacity/'evidence.json')
+    fused=combined['products']['hia-as']
+    info=combined['source']['fused']
+    ordinary=read(capacity/'corpus.json')
+    extra=read(capacity/'delta.json')
+    json_trial=read(capacity/'json.json')
+    require(combined['cold_sha256']==latest['private_report_sha256'] and
+            combined['B3_sha256']==p['B3']['sha256'] and combined['generations_equal'] and
+            combined['driver_sha256']==digest(capacity/'verify.py') and
+            combined['cases_sha256']==digest(capacity/'cases.py') and
+            all(digest((root/'examples/hia_bootstrap' if k in ('selfhost.hepta','assembly_v2_frontend.hepta')
+                        else capacity)/k)==pin for k,pin in combined['inputs'].items()) and
+            not combined['release_default_changed'] and not combined['candidate_cold_qualified'] and
+            combined['stock_fused_error']==2 and len(combined['shared_refusals'])==9 and
+            [info[k] for k in ('functions','blocks','operations')]==[149,1949,9310] and
+            [r['candidate_accepted'] for r in combined['boundary']]==[True,True,True,False]*3 and
+            [r['stock_accepted'] for r in combined['boundary']]==[True,False,False,False]*3,
+            'single-Core frontend and backend')
+    require(fused==ordinary['fused_sha256']==extra['fused_sha256']==read(folds/'proof.json')['fused']
+            and ordinary['stock_sha256']==extra['stock_sha256']==release['compiler']['output']['sha256'] and ordinary['tracked']==510
+            and ordinary['head']==json_trial['head']==extra['parser_head']==latest['head'] and
+            ordinary['counts']==dict(both_refused=26,identical=425,json_separate=56,newly_accepted=3)
+            and json_trial['counts']==dict(core_verified=56,identical=16,outside_assembly_profile=14,refused=26)
+            and len(extra['added'])==2 and all(r['driver_sha256']==digest(capacity/f) and
+                not r['outputs_executed'] for r,f in ((ordinary,'corpus.py'),(extra,'delta.py'),
+                                                        (json_trial,'check_json.py'))),
+            'fused assembly and Core JSON controls')
+    larger=read(capacity/'wide/observation.json')
+    built=larger['outputs']
+    require(larger['driver_sha256']==digest(capacity/'wide/check.py') and
+            larger['replay_sha256']==digest(capacity/'wide/replay.sh') and
+            [larger[k] for k in ('functions','blocks','operations')]==[150,1986,9432] and
+            larger['matched']=={'HBR1.o':3,'HBR1.raw':3,'ordinary.o':59,'ordinary.raw':59} and
+            built['first']==built['second']==built['third'] and built['recovered']==fused and
+            built['B3.flat']==p['B3']['sha256'] and not larger['mcp_outputs_executed'] and
+            not larger['candidate_cold_qualified'] and not larger['release_default_changed'],
+            'single wide assembly route')
+    interactive=read(agent_dir/'fold-observation.json')
+    require(interactive['independent_processes']==4 and not interactive['outputs_executed'] and
+            interactive['evidence_sha256']==digest(folds/'proof.json') and
+            all(digest(agent_dir/k)==v for k,v in interactive['scripts'].items()) and
+            [r['assembler'] for r in interactive['pairs_observed_twice']]==[products['hia-as-native'],fused]
+            and all(r['requests']==20 and r['tools']==session['tools']+['hia_asm_fold'] and
+                    [c['outcome'] for c in r['fold_calls']]==['candidate','neither_fits','unproved_fold']*5+
+                    ['candidate','stale_source','fold_arguments'] for r in interactive['pairs_observed_twice']),
+            'explicit MCP register plans')
     a64=here.parent/'hia_a64_assembler'
     native_arm=read(a64/'observation.json')
     delta=native_arm['sensitivity']
@@ -789,6 +836,27 @@ def main():
             not mixed['corpus_products_executed'] and
             {r['path'] for r in mixed['restored_original_inputs']}==
             {r['path'] for r in inventory_arm['rows'] if r['status']=='arm_refused'},'ARM module names')
+    real=read(a64/'selection-usb.json')
+    simulated=read(a64/'selection-qemu.json')
+    require(real['device_execution'] and real['transport_rechecked'] and real['directory_removed'] and
+            not simulated['device_execution'] and real['events']==simulated['events'] and
+            [r['status'] for r in real['events']]==[0,2,2,67,0,0,0,0,0,0,0,65,66,0,0,2,2] and
+            real['prior_device_receipt_sha256']==digest(a64/'usb.json') and
+            real['candidate_receipt_sha256']==digest(a64/'mixed-case.json') and
+            real['candidate_sha256']==mixed['candidate_assembler']['sha256'] and
+            real['stable_sha256']==usb['seed_sha256'] and
+            all(r['driver_sha256']==digest(a64/'usb_slots.py') and r['script_sha256']==digest(a64/'slots.sh')
+                and r['final_choice']=='A' and r['launches']==16 and not any(r[k] for k in
+                ('network_disconnection_tested','app_installation','crash_durability_tested','device_reboot',
+                 'package_signature','release_authority')) for r in (real,simulated)), 'ARM64 staged selection')
+    archive=read(a64/'archive-observation.json')
+    apple=read(a64/'apple-readiness.json')
+    require(archive['driver_sha256']==digest(a64/'replay_archives.py') and
+            archive['object_sha256']==output['sum'] and archive['identical_products'] and
+            archive['linux_trial']=='65536/65536 byte pairs passed' and not archive['device_execution']
+            and not apple['signature_created'] and not apple['device_execution'] and
+            not apple['simulator_execution'] and not apple['new_installation_confirmed'],
+            'archive reproduction and Apple observation scope')
     phone = read('hia-android-physical-c075072.json')
     obs = phone['observation']
     require(phone['head']=='c075072bad3ac3f5d8034fe82f4987a2dbe0c660' and

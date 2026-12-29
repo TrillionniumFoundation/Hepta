@@ -18,6 +18,10 @@ from hepta.hia_safe_core import (ARTIFACT_OBLIGATIONS, _leaf_core_profile, _mult
                                  _profile, validate_safe_core_artifact)
 from hepta.hia_safe_core_selfhost_elf import SELFHOST_MULTI_U8_LAYOUT, SELFHOST_SCALAR_LAYOUT
 
+COMPILERS = {
+    'classic': PIN,
+    'fused': '9a30762e5d68da1394f36a8168df5eccfe21c99413d971ea38b131bc6d918e59',
+}
 TARGET = 'x86_64-unknown-linux-gnu'
 MAX_SOURCE = 16384
 PROFILE = 'hepta.hia.local-assembler.mcp.v1'
@@ -82,10 +86,12 @@ def admit(text, role):
 
 
 class Backend:
-    def __init__(self, assembler):
+    def __init__(self, assembler, compiler="classic", *, folds=False):
         _explicit_selection()
         self.code = read(assembler)
-        check(digest(self.code) == PIN, 'assembler_identity')
+        self.pin = COMPILERS[compiler]
+        check(digest(self.code) == self.pin, 'assembler_identity')
+        self.folds = folds
         _inspect_executable(self.code)
         self.ld = Path(shutil.which('ld') or '').resolve(strict=True)
         self.ld_pin = digest(self.ld.read_bytes())
@@ -123,7 +129,7 @@ class Backend:
                   'incomplete_proof')
             check(read(tmp/'unit.o') == obj and read(tmp/'unit.so') == elf and
                   digest(self.ld.read_bytes()) == self.ld_pin, 'changed_output')
-        result = dict(source_sha256=digest(raw), subject=subject, assembler_sha256=PIN,
+        result = dict(source_sha256=digest(raw), subject=subject, assembler_sha256=self.pin,
                       linker_sha256=self.ld_pin, linker=self.version, linker_flags=FLAGS,
                       text_bytes=binding['public_wrapper_range'][1], object_bytes=len(obj), elf_bytes=len(elf),
                       proof_profile=proof['profile'], semantic_queries=[
@@ -135,8 +141,17 @@ class Backend:
     def dispatch(self, name, args):
         if name == 'hia_asm_guide':
             check(not args, 'unexpected_fields')
-            return guide()
+            result = guide()
+            result['assembler_sha256'] = self.pin
+            if self.folds:
+                result['example_fold'] = dict(result['example_build'], plan='a+b', max_text_bytes=16)
+                result['fold_rule'] = ('Use positional inputs a through f in SysV order, exactly once each. '
+                                       'Join with + or -. The plan must implement the supplied source for all inputs.')
+            return result
         check(args.get('target') == TARGET, 'target')
+        if name == 'hia_asm_fold' and self.folds:
+            from fold import propose
+            return propose(self, args)
         if name == 'hia_asm_build':
             check(set(args) == {'target', 'source', 'source_sha256'}, 'build_shape')
             check(digest(args['source'].encode()) == args['source_sha256'], 'stale_source')

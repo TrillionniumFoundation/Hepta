@@ -10,7 +10,7 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from backend import AUTHORITY, MAX_SOURCE, PROFILE, TARGET, Backend, Rejected
+from backend import COMPILERS, AUTHORITY, MAX_SOURCE, PROFILE, TARGET, Backend, Rejected
 
 TEXT = {'type':'string', 'minLength':1, 'maxLength':MAX_SOURCE}
 HASH = {'type':'string', 'pattern':'^[0-9a-f]{64}$'}
@@ -36,15 +36,22 @@ TOOLS = [
 ]
 
 
-async def serve(assembler):
-    backend = Backend(assembler)
+async def serve(assembler, compiler, folds):
+    backend = Backend(assembler, compiler, folds=folds)
+    catalog = list(TOOLS)
+    if folds:
+        catalog.append(tool('hia_asm_fold', 'Try a caller-selected 2 to 6 input add/sub register fold. '
+                            'Check ordinary and proposed images against the same Core before returning an object.',
+                            {'target':TRIPLE, 'source':TEXT, 'source_sha256':HASH,
+                             'plan':{'type':'string','pattern':'^a([+-][b-f]){1,5}$','maxLength':11},
+                             'max_text_bytes':{'type':'integer','minimum':1,'maximum':65536}}))
     app = Server('hia-local-assembler', version='1.0.0',
                  instructions='Start with hia_asm_guide. Only supply reviewed source in local development.')
     lock = asyncio.Lock()
 
     @app.list_tools()
     async def tools():
-        return TOOLS
+        return catalog
 
     @app.call_tool()
     async def call(name, arguments):
@@ -66,4 +73,7 @@ async def serve(assembler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--assembler', type=Path, required=True)
-    asyncio.run(serve(parser.parse_args().assembler))
+    parser.add_argument('--compiler', choices=tuple(COMPILERS), default='classic')
+    parser.add_argument('--folds', action='store_true')
+    args = parser.parse_args()
+    asyncio.run(serve(args.assembler, args.compiler, args.folds))

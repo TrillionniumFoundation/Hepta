@@ -170,3 +170,11 @@ python3 -IB experiments/hia_a64_assembler/mixed_case.py "$SOURCE" \
   "$FRESH/stage3" "$QEMU_AARCH64" "$NEW_OUTPUT" \
   "$SOURCE/experiments/hia_a64_assembler/corpus.json"
 ```
+
+The [follow-up physical trial](MOBILE.md) also generated the corrected
+candidate on the phone and reproduced it three times. Sixteen process
+launches and one wrong-update refusal reproduced the exact QEMU
+transcript. The final choice returned to the original executable. These
+observations involve private, temporary files and process-level restarts.
+They do not establish package signing, a device reboot, disconnection
+recovery or durable application updates.

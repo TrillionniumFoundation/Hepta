@@ -1,0 +1,32 @@
+{
+  "schema": "hia.experimental.apple-readiness.v1",
+  "scope": "Read-only intent on the existing Mac. This records tool observations and does not grant deploy, signing or installation rights.",
+  "reported_xcode": "27.3",
+  "reported_xcode_build": "27C47",
+  "reported_iphoneos_sdk": "27.3",
+  "reported_iphonesimulator_sdk": "27.3",
+  "simctl_ios_runtimes": 0,
+  "simctl_available_ios_runtimes": 0,
+  "connected_iphone_confirmed": false,
+  "devicectl_inventory_conclusive": false,
+  "valid_codesigning_identity_count_reported": 0,
+  "metadata_queries": [
+    "xcodebuild -version",
+    "xcrun --sdk iphoneos --show-sdk-version",
+    "xcrun --sdk iphonesimulator --show-sdk-version",
+    "xcrun simctl list runtimes -j",
+    "xcrun devicectl list devices",
+    "security find-identity -v -p codesigning"
+  ],
+  "combined_stderr": [
+    "Install Started",
+    "Install Failed: Authorization is required to install the packages."
+  ],
+  "qualification": "An Apple tool emitted an unsolicited failed package setup request during the combined metadata query. The source command of those stderr lines is unresolved. No retry or authorization was requested. Device availability remains unconfirmed.",
+  "device_execution": false,
+  "simulator_execution": false,
+  "signature_created": false,
+  "new_installation_confirmed": false,
+  "earlier_device_link_receipt_sha256": "215f670f9942330d9d3dab39a47ca20dda681d9fec434af696f2b6c3640127b1",
+  "earlier_sdk_receipt_sha256": "8865fa066a7ef3e3c5c2962e8a75a96cf0d57b07b785478abbee8ea11daab2fc"
+}
