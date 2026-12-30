@@ -1,0 +1,606 @@
+{
+  "deployed": false,
+  "guest_android_os": false,
+  "host": "Linux-x86_64",
+  "image": "6eb54d6c583353ad2ed9b75fc9116da5ea38e621cecdf71d3e68596c922d2516",
+  "mobile_device": false,
+  "negative_controls": 55,
+  "qemu": "qemu-aarch64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+  "result": {
+    "abi_status_tests": 79,
+    "changed_before_trap": 8,
+    "expected_categories": {
+      "bounds": 62,
+      "overflow": 4
+    },
+    "guard_controls": 93,
+    "located_sigill": 66,
+    "observations": [
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 0,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 1,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 2,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 3,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 4,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 5,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 6,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 7,
+        "name": "byte_at",
+        "udf_offset": 84
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 8,
+        "name": "read_part",
+        "udf_offset": 100
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 9,
+        "name": "read_part",
+        "udf_offset": 100
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 10,
+        "name": "read_part",
+        "udf_offset": 116
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 11,
+        "name": "read_part",
+        "udf_offset": 116
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 12,
+        "name": "read_part",
+        "udf_offset": 116
+      },
+      {
+        "changed": false,
+        "check": "shift_ge_64",
+        "expected": "overflow",
+        "index": 13,
+        "name": "read_part",
+        "udf_offset": 144
+      },
+      {
+        "changed": false,
+        "check": "shift_ge_64",
+        "expected": "overflow",
+        "index": 14,
+        "name": "read_part",
+        "udf_offset": 144
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 15,
+        "name": "read_part",
+        "udf_offset": 116
+      },
+      {
+        "changed": false,
+        "check": "addition_carry",
+        "expected": "overflow",
+        "index": 16,
+        "name": "checked_word",
+        "udf_offset": 164
+      },
+      {
+        "changed": false,
+        "check": "subtraction_borrow",
+        "expected": "overflow",
+        "index": 17,
+        "name": "checked_word",
+        "udf_offset": 188
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 18,
+        "name": "alternating",
+        "udf_offset": 104
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 19,
+        "name": "indirect_index",
+        "udf_offset": 136
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 20,
+        "name": "indirect_index",
+        "udf_offset": 136
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 21,
+        "name": "indirect_index",
+        "udf_offset": 136
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 22,
+        "name": "indirect_index",
+        "udf_offset": 136
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 23,
+        "name": "chain",
+        "udf_offset": 88
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 24,
+        "name": "copy_slice",
+        "udf_offset": 204
+      },
+      {
+        "changed": false,
+        "check": "start_gt_input",
+        "expected": "bounds",
+        "index": 25,
+        "name": "copy_slice",
+        "udf_offset": 232
+      },
+      {
+        "changed": false,
+        "check": "count_gt_input_remainder",
+        "expected": "bounds",
+        "index": 26,
+        "name": "copy_slice",
+        "udf_offset": 248
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 27,
+        "name": "copy_slice",
+        "udf_offset": 220
+      },
+      {
+        "changed": false,
+        "check": "start_gt_input",
+        "expected": "bounds",
+        "index": 28,
+        "name": "copy_slice",
+        "udf_offset": 232
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 29,
+        "name": "copy_slice",
+        "udf_offset": 220
+      },
+      {
+        "changed": false,
+        "check": "count_gt_input_remainder",
+        "expected": "bounds",
+        "index": 30,
+        "name": "copy_prefix",
+        "udf_offset": 212
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 31,
+        "name": "copy_prefix",
+        "udf_offset": 184
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 32,
+        "name": "copy_prefix",
+        "udf_offset": 184
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 33,
+        "name": "transfer_word",
+        "udf_offset": 176
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 34,
+        "name": "transfer_word",
+        "udf_offset": 176
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 35,
+        "name": "transfer_word",
+        "udf_offset": 176
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 36,
+        "name": "transfer_word",
+        "udf_offset": 176
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 37,
+        "name": "transfer_word",
+        "udf_offset": 192
+      },
+      {
+        "changed": false,
+        "check": "word_past_output",
+        "expected": "bounds",
+        "index": 38,
+        "name": "transfer_word",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "word_past_input",
+        "expected": "bounds",
+        "index": 39,
+        "name": "transfer_word",
+        "udf_offset": 192
+      },
+      {
+        "changed": false,
+        "check": "word_past_output",
+        "expected": "bounds",
+        "index": 40,
+        "name": "transfer_word",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 41,
+        "name": "stamp_bytes",
+        "udf_offset": 180
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 42,
+        "name": "stamp_bytes",
+        "udf_offset": 232
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 43,
+        "name": "stamp_bytes",
+        "udf_offset": 248
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 44,
+        "name": "stamp_bytes",
+        "udf_offset": 232
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 45,
+        "name": "stamp_bytes",
+        "udf_offset": 248
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 46,
+        "name": "paint_bytes",
+        "udf_offset": 164
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 47,
+        "name": "paint_bytes",
+        "udf_offset": 164
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_output",
+        "expected": "bounds",
+        "index": 48,
+        "name": "commit_word",
+        "udf_offset": 204
+      },
+      {
+        "changed": true,
+        "check": "output_shorter_than_8",
+        "expected": "bounds",
+        "index": 49,
+        "name": "commit_word",
+        "udf_offset": 276
+      },
+      {
+        "changed": true,
+        "check": "output_shorter_than_8",
+        "expected": "bounds",
+        "index": 50,
+        "name": "commit_word",
+        "udf_offset": 276
+      },
+      {
+        "changed": true,
+        "check": "output_shorter_than_8",
+        "expected": "bounds",
+        "index": 51,
+        "name": "commit_word",
+        "udf_offset": 276
+      },
+      {
+        "changed": true,
+        "check": "word_past_output",
+        "expected": "bounds",
+        "index": 52,
+        "name": "commit_word",
+        "udf_offset": 292
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_input",
+        "expected": "bounds",
+        "index": 53,
+        "name": "commit_word",
+        "udf_offset": 172
+      },
+      {
+        "changed": true,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 54,
+        "name": "commit_word",
+        "udf_offset": 224
+      },
+      {
+        "changed": true,
+        "check": "word_past_output",
+        "expected": "bounds",
+        "index": 55,
+        "name": "commit_word",
+        "udf_offset": 292
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 56,
+        "name": "indirect_copy",
+        "udf_offset": 172
+      },
+      {
+        "changed": false,
+        "check": "input_shorter_than_8",
+        "expected": "bounds",
+        "index": 57,
+        "name": "indirect_copy",
+        "udf_offset": 172
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 58,
+        "name": "indirect_copy",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "count_gt_output_remainder",
+        "expected": "bounds",
+        "index": 59,
+        "name": "indirect_copy",
+        "udf_offset": 252
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 60,
+        "name": "indirect_copy",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 61,
+        "name": "indirect_copy",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "start_gt_output",
+        "expected": "bounds",
+        "index": 62,
+        "name": "indirect_copy",
+        "udf_offset": 236
+      },
+      {
+        "changed": false,
+        "check": "byte_index_ge_output",
+        "expected": "bounds",
+        "index": 63,
+        "name": "reverse_bytes",
+        "udf_offset": 388
+      },
+      {
+        "changed": true,
+        "check": "byte_index_ge_output",
+        "expected": "bounds",
+        "index": 64,
+        "name": "reverse_bytes",
+        "udf_offset": 388
+      },
+      {
+        "changed": true,
+        "check": "byte_index_ge_output",
+        "expected": "bounds",
+        "index": 65,
+        "name": "reverse_bytes",
+        "udf_offset": 388
+      }
+    ],
+    "stdout": "passed 3177 calls",
+    "unhandled_sigill": 66,
+    "unique_sites": 31,
+    "vm_returns": 3098
+  },
+  "static_elf": {
+    "abi_note": {
+      "api": 24,
+      "ndk": [
+        "r28b",
+        "13356709"
+      ]
+    },
+    "bl_destinations": 49,
+    "body_set_sha256": "b9ac2980bb7b3f1b78e3275742f7aa499be32f61abfc62c31f44a81b21a9e5e4",
+    "elf_type": "ET_EXEC",
+    "executable_entry": true,
+    "executable_stack": false,
+    "interpreter": null,
+    "kit_direct_hia_destinations": 6,
+    "kit_direct_or_outlined_destinations": 49,
+    "kit_memory_calls": [
+      "memcpy",
+      "memset",
+      "memcmp"
+    ],
+    "machine": "AArch64",
+    "main_direct_calls": {
+      "kit_example": 1,
+      "mmap": 1,
+      "sigaction": 1,
+      "write": 2
+    },
+    "relro": true,
+    "sdk_c_symbols": [
+      "__libc_init",
+      "_start",
+      "kit_example",
+      "main",
+      "memcmp",
+      "memcpy",
+      "memset",
+      "mmap",
+      "sigaction",
+      "write"
+    ],
+    "segment_alignments": [
+      16384,
+      16384,
+      16384,
+      16384
+    ],
+    "startup_bl_libc_init": true,
+    "startup_main_pointer": true,
+    "static": true,
+    "unchanged_bodies": 49,
+    "writable_executable_loads": 0
+  }
+}
