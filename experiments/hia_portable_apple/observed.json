@@ -1,0 +1,236 @@
+{
+  "architecture": "arm64",
+  "deployed": false,
+  "device_run": false,
+  "exercise_sha256": "e22df41aafd63a7ae6368b0c203c35026c3125cb2ce642d93c2d52caf7972c58",
+  "files": {
+    "caller.c": "253bcb534ecbef583fde619a7ea116cdffae4d9de0ad5682037b555ba9cc7f34",
+    "copy_slice.h": "ac137786c51e2b1081e4bf5fe4dbe1bb5781c3739977f2da47edf533639ece2f",
+    "flow_exchange.h": "7d55f7b7d88fb073b83df80cf1e4dfc258be2291334a7291bf42cc42e8e643ce",
+    "fold_bytes.h": "d55309586e418913dc5fde033cc5a9d759058c06d5cb7535e67720b153016232",
+    "iphoneos-copy_slice.o": "375c05430340f6c2ada26c64f78199de8f835b29dff78ef8162208e1b7249b10",
+    "iphoneos-flow_exchange.o": "8270e5b029ed0936d102fd7f10c4e15de52b72e173073d503360c7775a360a16",
+    "iphoneos-fold_bytes.o": "8c30ea2d23ec314cfe52fc24ca6d57c9cd3681d5ddf4ceb90b80e65e2f264dd6",
+    "iphoneos-shift.o": "5245776deb13c168f4478af576407abe0f99d976d820c94dfd384a4bca5e8e21",
+    "macosx-copy_slice.o": "93f54c5d69aeda9ccbf623791befe5393020bf717c8ffa07970a457c20ed7d86",
+    "macosx-flow_exchange.o": "0c1e2e7ea222d82c84b890d7661d38d7dbbb5bb713cce478afd0e09a5e3faa5d",
+    "macosx-fold_bytes.o": "7c0b7a5f872e4a422c34dcd2e46fc55e443b97a2db589bef10981b4b889d8f24",
+    "macosx-shift.o": "e06136ee90d9ba9dc53dc73d71ffb29cff0457f470d349c40594e4a822074e3a",
+    "shift.h": "9387ce9f71e80343bc2015e6f5e48b1415482baf514ccd1283fb4d4363ff8124"
+  },
+  "input_sha256": "edf71d4b6924daf0c56751c01be7a923480fa587b03ae3d3c1264c969b97bef6",
+  "linked": {
+    "iphoneos": {
+      "bytes": 33080,
+      "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+      "cxx_header_check": true,
+      "execution": null,
+      "has_signature_command": false,
+      "min_os_major": 16,
+      "platform": 2,
+      "sdk": [
+        27,
+        3,
+        0
+      ],
+      "sdk_version": "27.3",
+      "sha256": "66e56bb81fde172dcd396d50bcde9d92e194a08c993ce80bb4a965c9b95721ff",
+      "unchanged_bodies": [
+        "copy_slice",
+        "flow_exchange",
+        "fold_bytes",
+        "shift"
+      ]
+    },
+    "macosx": {
+      "bytes": 33880,
+      "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+      "cxx_header_check": true,
+      "execution": {
+        "checked_exchange_rounds": 256,
+        "checked_shift_values": 256,
+        "compared_output_bytes_per_copy": 65535,
+        "copy_lengths": 26,
+        "exchange_rounds_3_and_4": [
+          19,
+          7
+        ],
+        "exit": 0,
+        "fold_lengths": 26,
+        "kit_example": 0,
+        "shift_250": 45,
+        "status_words": [
+          4294967296,
+          8589934592,
+          12884901888,
+          17179869184
+        ]
+      },
+      "has_signature_command": true,
+      "min_os_major": 13,
+      "platform": 1,
+      "sdk": [
+        27,
+        3,
+        0
+      ],
+      "sdk_version": "27.3",
+      "sha256": "806ab2529853024339c1085f3c664e5e41a34da8bdeb131c1e3f568ebd067e7e",
+      "unchanged_bodies": [
+        "copy_slice",
+        "flow_exchange",
+        "fold_bytes",
+        "shift"
+      ]
+    }
+  },
+  "negative_controls": [
+    [
+      "shift",
+      "platform"
+    ],
+    [
+      "shift",
+      "magic"
+    ],
+    [
+      "flow_exchange",
+      "platform"
+    ],
+    [
+      "flow_exchange",
+      "magic"
+    ],
+    [
+      "fold_bytes",
+      "platform"
+    ],
+    [
+      "fold_bytes",
+      "magic"
+    ],
+    [
+      "copy_slice",
+      "platform"
+    ],
+    [
+      "copy_slice",
+      "magic"
+    ]
+  ],
+  "objects": {
+    "iphoneos-copy_slice.o": {
+      "bytes": 645,
+      "has_signature_command": false,
+      "min_os_major": 16,
+      "platform": 2,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "375c05430340f6c2ada26c64f78199de8f835b29dff78ef8162208e1b7249b10",
+      "text_bytes": 292,
+      "text_sha256": "5cff36f3ee8fcd57e02e63c1ff65d495652969f6d8d2dc961014844075d7e208"
+    },
+    "iphoneos-flow_exchange.o": {
+      "bytes": 600,
+      "has_signature_command": false,
+      "min_os_major": 16,
+      "platform": 2,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "8270e5b029ed0936d102fd7f10c4e15de52b72e173073d503360c7775a360a16",
+      "text_bytes": 248,
+      "text_sha256": "24d64e935b178428e23e3dbacc6d8f6c989fc7c42d783522568fa312661cf3bf"
+    },
+    "iphoneos-fold_bytes.o": {
+      "bytes": 789,
+      "has_signature_command": false,
+      "min_os_major": 16,
+      "platform": 2,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "8c30ea2d23ec314cfe52fc24ca6d57c9cd3681d5ddf4ceb90b80e65e2f264dd6",
+      "text_bytes": 440,
+      "text_sha256": "0f5a98a6f743ca68d46162d2dbf693efb2dd1baff594e132eb1a90947dcd79f3"
+    },
+    "iphoneos-shift.o": {
+      "bytes": 464,
+      "has_signature_command": false,
+      "min_os_major": 16,
+      "platform": 2,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "5245776deb13c168f4478af576407abe0f99d976d820c94dfd384a4bca5e8e21",
+      "text_bytes": 116,
+      "text_sha256": "32e673cffdea7b255e28423c236401738ce69dce26afa15471c206af555883ae"
+    },
+    "macosx-copy_slice.o": {
+      "bytes": 645,
+      "has_signature_command": false,
+      "min_os_major": 13,
+      "platform": 1,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "93f54c5d69aeda9ccbf623791befe5393020bf717c8ffa07970a457c20ed7d86",
+      "text_bytes": 292,
+      "text_sha256": "5cff36f3ee8fcd57e02e63c1ff65d495652969f6d8d2dc961014844075d7e208"
+    },
+    "macosx-flow_exchange.o": {
+      "bytes": 600,
+      "has_signature_command": false,
+      "min_os_major": 13,
+      "platform": 1,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "0c1e2e7ea222d82c84b890d7661d38d7dbbb5bb713cce478afd0e09a5e3faa5d",
+      "text_bytes": 248,
+      "text_sha256": "24d64e935b178428e23e3dbacc6d8f6c989fc7c42d783522568fa312661cf3bf"
+    },
+    "macosx-fold_bytes.o": {
+      "bytes": 789,
+      "has_signature_command": false,
+      "min_os_major": 13,
+      "platform": 1,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "7c0b7a5f872e4a422c34dcd2e46fc55e443b97a2db589bef10981b4b889d8f24",
+      "text_bytes": 440,
+      "text_sha256": "0f5a98a6f743ca68d46162d2dbf693efb2dd1baff594e132eb1a90947dcd79f3"
+    },
+    "macosx-shift.o": {
+      "bytes": 464,
+      "has_signature_command": false,
+      "min_os_major": 13,
+      "platform": 1,
+      "sdk": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "e06136ee90d9ba9dc53dc73d71ffb29cff0457f470d349c40594e4a822074e3a",
+      "text_bytes": 116,
+      "text_sha256": "32e673cffdea7b255e28423c236401738ce69dce26afa15471c206af555883ae"
+    }
+  },
+  "os": "26.6.2"
+}
