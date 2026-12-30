@@ -1,0 +1,7 @@
+#!/bin/bash
+# Only the two fixed HIA commands see the source. Refusal produces no ELF prefix.
+set -euo pipefail
+export LC_ALL=C PATH=/usr/bin:/bin
+[[ $# == 0 ]] || exit 64
+here=$(dirname "$(realpath -e -- "$0")")
+env -i PATH='' LC_ALL=C "$here/frontend" | env -i PATH='' LC_ALL=C "$here/backend"
