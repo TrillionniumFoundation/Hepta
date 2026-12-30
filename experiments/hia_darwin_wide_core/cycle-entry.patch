@@ -1,0 +1,68 @@
+--- a/entry
++++ b/entry
+@@ -403,0 +404,2 @@
++    bl Lcanonical
++    cbz x0,Linner_reject
+@@ -473,0 +476,62 @@
++Lcanonical:
++    stp x29,x30,[sp,#-32]!
++    mov x29,sp
++    stp x0,x1,[sp,#16]
++    cbz x1,Lmismatch
++    movz x9,#0x620,lsl #16
++    add x9,x28,x9
++    movz x10,#0x620,lsl #16
++Lwipe:
++    stp xzr,xzr,[x9],#16
++    subs x10,x10,#16
++    b.ne Lwipe
++    movz x2,#0xc20,lsl #16
++    add x2,x28,x2
++    movz x3,#0x20,lsl #16
++    movz x4,#0x820,lsl #16
++    add x4,x28,x4
++    movz x5,#0x10,lsl #16
++    bl _hia_mod06
++    cbz w0,Lmismatch
++    cmp w0,#512,lsl #12
++    b.hi Lmismatch
++    mov w1,w0
++    movz x0,#0xc20,lsl #16
++    add x0,x28,x0
++    movz x2,#0x620,lsl #16
++    add x2,x28,x2
++    movz x3,#0x200,lsl #16
++    movz x4,#0x820,lsl #16
++    add x4,x28,x4
++    movz x5,#0x400,lsl #16
++    mov x9,x4
++    movz x10,#0x10,lsl #16
++Lwipe_front:
++    stp xzr,xzr,[x9],#16
++    subs x10,x10,#16
++    b.ne Lwipe_front
++    movz x9,#0x10,lsl #16
++    mov x10,#128
++    stp x9,x10,[x4,#48]
++    bl _hia_mod09
++    ldp x9,x10,[sp,#16]
++    cmp w0,w10
++    b.ne Lmismatch
++    mov x1,x10
++    movz x0,#0x620,lsl #16
++    add x0,x28,x0
++    mov x11,x0
++Lcanonical_byte:
++    ldrb w12,[x9],#1
++    ldrb w13,[x11],#1
++    cmp w12,w13
++    b.ne Lmismatch
++    subs x10,x10,#1
++    b.ne Lcanonical_byte
++    b Lcanonical_return
++Lmismatch:
++    mov x0,#0
++    mov x1,#0
++Lcanonical_return:
++    ldp x29,x30,[sp],#32
++    ret

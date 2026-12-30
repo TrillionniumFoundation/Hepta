@@ -1,0 +1,47 @@
+--- a/entry
++++ b/entry
+@@ -75,0 +76,2 @@
++    cmp x1,#512,lsl #12
++    b.hi Lcompile
+@@ -77 +79,15 @@
+-    b.hi Lcompile
++    b.ls Lnormal_size
++    ldr x8,[x0]
++    movz x9,#0x6f74
++    movk x9,#0x742d,lsl #16
++    movk x9,#0x7865,lsl #32
++    movk x9,#0xa74,lsl #48
++    cmp x8,x9
++    b.eq Lnormal_size
++    movz x9,#0x6f63
++    movk x9,#0x6572,lsl #16
++    movk x9,#0x762d,lsl #32
++    movk x9,#0x2031,lsl #48
++    cmp x8,x9
++    b.ne Lcompile
++Lnormal_size:
+@@ -141 +157 @@
+-    mov x5,x3
++    movz x5,#0x400,lsl #16
+@@ -153,3 +169,3 @@
+-    movz x2,#0x164,lsl #16
+-    add x2,x28,x2
+-    movz x3,#16,lsl #16
++    movz x2,#0xc20,lsl #16
++    add x2,x28,x2
++    movz x3,#32,lsl #16
+@@ -161 +177 @@
+-    movz x11,#0x164,lsl #16
++    movz x11,#0xc20,lsl #16
+@@ -172,3 +187,0 @@
+-    movz x9,#0x164,lsl #16
+-    add x9,x28,x9
+-    bl Linner_clear_one
+@@ -219,2 +232,2 @@
+-    movz x3,#16,lsl #16
+-    mov x5,x3
++    movz x3,#32,lsl #16
++    movz x5,#16,lsl #16
+@@ -222 +235 @@
+-    cmp w0,#256,lsl #12
++    cmp w0,#512,lsl #12
