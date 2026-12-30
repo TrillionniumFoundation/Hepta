@@ -2,15 +2,17 @@
 
 **HIA 能用自己的源码产生机器码并重建特定汇编器。** 它有自己的文本、类型、块参数、控制流、效果、数据表示和执行约定，属于带类型的抽象汇编语言，另有接近具体机器的显式寄存器计划。Agent 通过工具读取约定、提出新方案、解释反例并决定是否重新提案。执行这些步骤的 Agent 不属于语言语义。
 
-**这批实测改变了两个判断。** 第一，Linux 和 Apple Silicon 都能用 HIA 原文直接写出命令行工具，特定后端的自举链已能跨多代稳定复现。第二，Agent 能提交等长但速度不同的寄存器计划。Apple M5 上 16 个微基准的第二组 96 轮，显式调整后相对上版寄存器计划耗时为 0.863 倍，相对 Rust 和 C++ 分别为 1.002 和 0.998 倍。两项强对照的区间都包含 1。工作负载、硬件和测量方法见第 4 节。
+**两项最重要的实测结果。** 第一，Linux 和 Apple Silicon 都能用 HIA 原文直接写出命令行工具，特定后端的自举链已能跨多代稳定复现。第二，Agent 能提交等长但速度不同的寄存器计划。Apple M5 上 16 个微基准的第二组 96 轮，显式调整后相对上版寄存器计划耗时为 0.863 倍，相对 Rust 和 C++ 分别为 1.002 和 0.998 倍。两项强对照的区间都包含 1。工作负载、硬件和测量方法见第 4 节。
 
 **尚无全栈闭环、绝对安全、通用性能优势或任意手机兼容的证据。** 这四项需要分开验收。语言层能定义精确语义，汇编器能稳定发码，验证器可证明受限性质，Agent 可以用上下文选择计划。这些能力需要在同一份源码、目标和产物上衔接。
 
 **Linux ARM64 已能在一个进程内用十一模块 HIA 原文重建五目标汇编器。** [从源码生成首代](../../experiments/hia_arm64_platform_boot)只需要 Python 标准库和固定源码。其后连续四代直接输出完整、相同的 ELF。Hepta 570 份及 Runtime 794 份完整输入合计生成 6,820 个可重定位对象。两个片段单独输入时应拒绝，组合后恢复两份已计数的原件。另在 Mac 本机复验了同一批对象。Hepta 与 Runtime 的生产工具、证明系统、设备 SDK 和服务仍有非 HIA 依赖。
 
-[最新 Agent 安装与复测说明](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3ebd02e069ac06d25816b5ddb92c682eff596b53/experiments/hia_arm64_profile_mcp)给出从两个源码目录安装八个工具的方法。要直接构建新命令，请使用同一 Hepta 版本下的 [Linux ARM64](../../experiments/hia_arm64_direct_cli) 或 [macOS](../../experiments/hia_darwin_cross_source) 路径。
+两个仓库的工作分支已提供[八工具安装入口](../HIA_ARM64_AGENT.md)。用 `make arm64-agent` 构建，用 `make check-arm64-agent` 复验。另有[带诊断的九工具安装](https://github.com/TrillionniumFoundation/hepta-runtime/tree/da86e747b0e1949f5a41070f8aa4356d7b258b2b/experiments/hia_arm64_diagnostics)。要直接构建新命令，请使用同一 Hepta 版本下的 [Linux ARM64](../../experiments/hia_arm64_direct_cli) 或 [macOS](../../experiments/hia_darwin_cross_source) 路径。
 
-使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 六目标验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live) 可以分别试用，也可通过 [Runtime 十工具版](https://github.com/TrillionniumFoundation/hepta-runtime/tree/32f3d4fc2150720b228a407d10508690cf5b3e4e/experiments/hia_arm64_dual_corpus)从 Agent 调用原文汇编。以下工作分支的实验未替换默认安装和生产服务。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
+使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 六目标验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live) 可以分别试用，也可通过 [Runtime 十工具版](https://github.com/TrillionniumFoundation/hepta-runtime/tree/32f3d4fc2150720b228a407d10508690cf5b3e4e/experiments/hia_arm64_dual_corpus)从 Agent 调用原文汇编。新增构建目标可显式选用，现有默认安装和生产服务继续保留。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
+
+**本次复核范围**　截至 [Hepta a350759](https://github.com/TrillionniumFoundation/Hepta/tree/a350759629d343a2ea252fc3cbb74aae553da4fe) 的新增证据中，通用寄存器证明、四模块工作区和 22 模块路由器单列在后续各节。全树数字固定在第 1 节的较早版本。固定的 788 条 Runtime 原件路径有 442 条通过非空输入或状态对照，346 条仍缺该类证据。1,218 条 ARM64 三缓冲原件路径已有 469 条实际调用，749 条未覆盖。两项使用不同清单。
 
 ## 1　仓库覆盖与版本
 
@@ -72,6 +74,19 @@ python3.12 -ISB "$D/delta_tools.py" "$H" "$R" | cmp - "$D/delta_tools.json"
 - 7 条前缀必须拼接其他模块。对其中最长的 601,417 字节标量工具，原 ARM64 后端把形参编号与参数顺序绑定，遇到第二个参数 v124 即拒绝。[新版](../../experiments/hia_arm64_formals)按第一块读取槽号，7 条都能生成两种架构的独立 ELF。原 457 条、34 个组件、97 个内存探针的输出字节不变。补丁、三代重建、ABI 测试和 7 项主要 Lean 结论可复验。
 - [两缓冲区工具](../../experiments/hia_two_buffer_objects)又使两个原本只到 Core 的 .hia 程序生成实际 ARM64 对象。两种 Linux 宿主运行同一份 HIA，90 份输入的对象相同。68 组固定输入与 88 个算术测试核对了参考值、VM 与 QEMU 下实际返回值或预期异常。此实验使用显式私有链接约定，不能直接替代生产 ABI。[Mac 复验](../../experiments/hia_darwin_two_buffers)还用 HIA 写出两个 Mach-O，将 Linux 异常路径改成 Darwin 硬件陷阱。68 个实机案例中 22 次成功，46 次正常返回非零并保持输出不变。
 
+### 加入根目录构建和诊断后的复核
+
+[复算程序](delta_agent.py)按 Git 对象身份复用前述内容，对变更后的文件重新读取并核对，新版本统计见[回执](delta_agent.json)。以下范围固定在加入通用寄存器证明之前。有绝对版本号的链接指向单独验证的实验节点。
+
+| 本次固定版本 | 路径数 | 字节 | 相对最初工作树重读 | 重建 Python AST | .hepta 路径 / 去重 | .hepta.inc |
+|---|---:|---:|---:|---:|---:|---:|
+| [Hepta 27e00f3](https://github.com/TrillionniumFoundation/Hepta/tree/27e00f34106fe8e9ff2ddb1a0f391ac9092ae11f) | 8,634 | 253,562,503 | 1,364 | 593 | 570 / 567 | 63 |
+| [Runtime da86e74](https://github.com/TrillionniumFoundation/hepta-runtime/tree/da86e747b0e1949f5a41070f8aa4356d7b258b2b) | 12,594 | 485,232,890 | 474 | 142 | 796 / 641 | 0 |
+
+Hepta 相对 91abfa7 新增 1,360 个文件，修改 Makefile、README、支持清单和第一份审计文档。Runtime 相对 6ff3375 新增 474 个文件。此时两仓仍分别包含 66 和 705 个 Rust 文件、3,653 和 2,975 个 Python 文件。不能按后缀统计生产依赖是否可以移除。两仓主分支分别复核为 [809f352](https://github.com/TrillionniumFoundation/Hepta/tree/809f3523b585a33f2229db941de052cce9b35be8)、[41091c3](https://github.com/TrillionniumFoundation/hepta-runtime/tree/41091c355af0eb91dc3d9eff1bc72ef3944e4ac2)。工作分支结果与主分支分开报告。
+
+本次在 [f827b59](https://github.com/TrillionniumFoundation/Hepta/tree/f827b59c110da74414270b731a45fd7ab15f88fc) 的干净目录执行默认检查、冷重放及固定核心自举，核对 2,204 个源条目和 11 件冷启动产物。可选的八工具安装在四个位置产生相同的 31 份文件清单，其中含带空格的路径。新入口没有更改默认工具选择。远端 CI 仍需按相同提交逐项确认。
+
 ## 2　自举与直接发码
 
 | 问题 | 本次结果 | 剩余边界 |
@@ -98,19 +113,33 @@ python3.12 -ISB "$D/delta_tools.py" "$H" "$R" | cmp - "$D/delta_tools.json"
 | [协议组](../../experiments/hia_runtime_protocol_groups)与[打包回放](../../experiments/hia_runtime_bundle_replay) | 8 | 401 | 387 |
 | [词法](../../experiments/hia_runtime_lexical_metadata)、[符号](../../experiments/hia_runtime_symbol_sets)、[十六进制分窗](../../experiments/hia_runtime_hex_frames)、[字段](../../experiments/hia_runtime_bundle_fields)、[父子交接](../../experiments/hia_runtime_body_envelope)、[数组](../../experiments/hia_runtime_binary_arrays) | 17 | 418 | 370 |
 | [计划](../../experiments/hia_runtime_plan_envelope)、[Bellman](../../experiments/hia_runtime_arithmetic)、[变长文本](../../experiments/hia_runtime_pure_text)、[替换和回读](../../experiments/hia_runtime_edit_body) | 5 | 423 | 365 |
+| [逐行投影](../../experiments/hia_runtime_line_projection)、[字节视图](../../experiments/hia_runtime_byte_views)、[批处理](../../experiments/hia_runtime_batch_body)、[协议帧](../../experiments/hia_runtime_protocol_frames)、[标签](../../experiments/hia_runtime_label_sources) | 8 | 431 | 357 |
+| [合成请求](../../experiments/hia_runtime_composed_arrays)、[扩展数组](../../experiments/hia_runtime_further_arrays)、[内存树](../../experiments/hia_runtime_memory_tree)、[文档数组](../../experiments/hia_runtime_document_arrays) | 6 | 437 | 351 |
+| [大数组](../../experiments/hia_runtime_large_arrays)与[大格式](../../experiments/hia_runtime_large_formats) | 5 | 442 | 346 |
 
-[剩余清单](../../experiments/hia_runtime_edit_body/remaining.jsonl)可用[累计复核](../../experiments/hia_runtime_edit_body/cumulative.py)从固定的原始清单重算。非空正例包括使用合成内存应答完成的调用。不能据此判定网络传输、外部事务、撤销、持久化或设备服务已完成。上述统计与 ARM64 三缓冲入口的 440 条覆盖有交集，分母和通过条件也不同，不相加。
+[剩余清单](../../experiments/hia_runtime_large_formats/remaining.jsonl)可用[累计复核](../../experiments/hia_runtime_edit_body/cumulative.py)从固定的原始清单重算。非空正例包括使用合成内存应答完成的调用。不能据此判定网络传输、外部事务、撤销、持久化或设备服务已完成。上述统计与 ARM64 三缓冲入口的 469 条覆盖有交集，分母和通过条件也不同，不相加。
 
 ### 新增的后端和原件调用
 
 - [Linux ARM64 命令](../../experiments/hia_arm64_direct_cli)从旧 HIA 工具重建新版并对照独立冷启动。装入十一模块 HIA 源码之后，HIA 自己生成 Linux 命令行程序和入口绑定器。首代以前仍需种子。独立生成命令、生成五目标对象与自举是三项不同的验收。
 - [Apple Silicon 四代冷启动](../../experiments/hia_darwin_targets_cold)、[命令和显式绑定](../../experiments/hia_darwin_command_bind)以及[六目标工具](../../experiments/hia_darwin_cross_source)从原文重建主程序。四代分别构建自身和跨目标工具，未签名字节稳定。28 个变体与独立结果一致，另测 9 个拒绝。原生管道复验 412 条 MCP 请求与 779 个工具请求和响应摘要。系统本地临时签名、加载器、libSystem 和人工入口仍在依赖内。
 - [双模块一次构建](../../experiments/hia_arm64_module_fusion)用一个 HIA 入口解析、发码并静态链接两份有关联的模块，得到 4096 字节的 Linux x86-64 静态 ELF。[带借用形参的五组](../../experiments/hia_arm64_borrowed_fusion)各产生带描述符的 4352 字节映像。20 个正例及 20 个拒绝比较 1,006,678,023 字节。上述结果只读回字节。派生代码含尾调用改循环与实验内存布局调整，不增加原件计数。默认版对这些较大输入仍会拒绝。
-- Linux ARM64 的 1218 条三缓冲入口已能绑定。[首批](../../experiments/hia_arm64_entry_calls)、[扩大调用](../../experiments/hia_arm64_entry_batch)、[跨模块组](../../experiments/hia_arm64_link_calls)、[状态和发码路径](../../experiments/hia_arm64_machine_calls)、[语言处理](../../experiments/hia_arm64_language_calls)累计 440 条，391 份不同对象，2252 次调用，含预期拒绝与阶段结果。另 778 条仍缺这一级调用证据。不能拿同一个字节对象替代不同的原件调用。
+- Linux ARM64 的 1218 条三缓冲入口已能绑定。[首批](../../experiments/hia_arm64_entry_calls)、[扩大调用](../../experiments/hia_arm64_entry_batch)、[跨模块组](../../experiments/hia_arm64_link_calls)、[状态和发码路径](../../experiments/hia_arm64_machine_calls)、[语言处理](../../experiments/hia_arm64_language_calls)当时累计 440 条，391 份不同对象，2252 次调用，含预期拒绝与阶段结果。另 778 条仍缺这一级调用证据。不能拿同一个字节对象替代不同的原件调用。
 
 [Darwin Core 往返](../../experiments/hia_darwin_core_roundtrip)补充了另一个关键条件。原先六个命令的文本和直接 JSON 经五个目标发码出现 15 个拒绝与 15 个字节差异。现在显式选择新入口，规范 Core 先往返核验再走同一套文本发码。30 对对象均相同，另有 18 个不合约定的例子被拒绝。三个小算例的 15 段、240 个指令字与 Lean 表匹配，证明覆盖给定模型中的任意输入高半字、返回寄存器、栈、帧指针和链接寄存器恢复。该范围不涵盖一般程序，1 MiB Core 预算也不足以覆盖全部自举模块。
 
 相同输入得到相同输出可以证实重建稳定。要减少对编译器的信任，还需独立的源码语义、异源冷启动、最终字节读回和性质验证。
+
+### 同一流程的实际进展
+
+[六目标镜像](../../experiments/hia_darwin_self_cross)从 19 个 HIA 模块继续自举。[21 模块镜像](../../experiments/hia_darwin_agent_image)把跨目标分派、前端、移动寄存器发码、Windows 结构核对四个角色合到同一 Mac 原生程序。四代重建稳定，合并前后签名文件总量从 9,431,360 变为 6,864,048 字节，412 个协议请求涉及 779 次角色调用。种子、签名和宿主协议仍存在。[Core 扩容](../../experiments/hia_darwin_wide_core)验证 28 份先前受限的输入。[反向转换](../../experiments/hia_darwin_lift_core)处理 56 份已登记 JSON。34 份逐字节往返，17 份需区分版本，5 份先降成原语。转换后核对 280 个目标对象。不能把这 56 份全算作无损 JSON 编辑。
+
+- [Win64 对象写入](../../experiments/hia_arm64_coff_calls)由 Linux ARM64 原件将 13 对 v1/v2 拼写转为同一份 Core，并选取实际对象写入器。另有[ARM64 ELF 写入](../../experiments/hia_arm64_elf_calls)、[整段映像合并](../../experiments/hia_arm64_elf_fusion)和[可重定位对象合并](../../experiments/hia_arm64_object_fusion)。最后一组把前端、降级、指令和目标对象生成合并进一份 HIA，实现受限标量子集内的直接调用。构建时存在显式的去冗余和局部计算改写。没有证据表明汇编器能全程序自动找到最优方案。
+- [正则原件](../../experiments/hia_arm64_regex_calls)和[控制器](../../experiments/hia_arm64_regex_controller)参与的后续工作将三缓冲原件扩到 452 条。[复合构造](../../experiments/hia_arm64_composite_calls)另有 10 份原件，188 次实际调用，逐次比较状态和完整帧。至此为 462/1,218 条路径、413 种 Linux 对象，余 756 条尚缺该级调用。没有因工具合并而多计。部分测试用 336 MiB 专用调用者和提高的离线步数上限，生产服务的资源保证仍需单独检验。
+
+[四模块工作区](../../experiments/hia_arm64_workspace_calls)新增 7 条原件入口，去重后为 469/1,218 条路径、420 种 Linux 对象，仍有 749 条待实调。13 个工具在 Linux ARM64 用户态模拟器中对照 51 次，其中 7 次按预期拒绝。两份仅常数不同的程序分别经三种路径在五目标上发码，三个结果在同一程序、同一目标下逐字节一致。独立指令核对使用 LLVM 工具，运行后端由 HIA 完成。历史封装有一次采用 58,312,064 步的离线限额，实际 22,471,365 步，无法按默认 300 万步复现。
+
+[22 模块 Mac 命令](../../experiments/hia_darwin_mcp_router)进一步把请求的首阶段路由移到原生 HIA。412 条请求中，397 条完成查询、Core、发码或成对比较，9 条由路由器拒绝、2 条由第一阶段模块拒绝、4 条由后续核对拒绝。Python 仍负责标准流、状态、成功响应序列化、摘要和部分后续核对。此处有四代镜像重建和逐帧证据，没有执行所提交的候选。
 
 ## 3　Agent 应在哪里接入
 
@@ -147,7 +176,15 @@ python3.12 -ISB "$D/delta_tools.py" "$H" "$R" | cmp - "$D/delta_tools.json"
 
 建议先保留 v1 和兼容 Core，默认教 v2。主源码保持类型、块参数、读写、所有权、陷阱和溢出语义显式。通过独立计划表达特化。优先增加目标感知补全、可机读的约束和源位置诊断，尤其是导出、借用上限、调用约定与标志生命周期。语法变更先在全量旧源码做往返和等价校验，再考虑引入不兼容的 v3。
 
+### 从报错到重新提案
+
+[独立诊断程序](../../experiments/hia_arm64_reg_diagnostics)在 Linux ARM64 模拟器和 Apple M5 上对 645 个输入逐项重放，386 条通过。21 类拒绝带源位置、寄存器和条件信息。[第九个工具](https://github.com/TrillionniumFoundation/hepta-runtime/tree/da86e747b0e1949f5a41070f8aa4356d7b258b2b/experiments/hia_arm64_diagnostics)从同一个 MCP 会话读回不同提案的对象，核对了 160 个目标结果。语法可接受、语义等价、测量通过和最终采用分开记录。提供给 Agent 的优先信息应包括目标 ISA 与 ABI、已定义寄存器、内存权限、成本目标、源位置和反例。只有在这些信息明确后，才有条件用上下文重新安排寄存器或更换算法。
+
 ## 4　证明与性能
+
+[公式证明](../../experiments/hia_arm64_leaf_proofs)把 32 个计划和 2 条一般定理的核查结果绑定到 160 份目标输出。它和[新计划的寄存器证明](../../experiments/hia_arm64_leaf_frame)作用不同。后者从对象提取实际指令，将参数数量和指令字作为 Lean 的输入。对通过判定的直线代码，证明任意两个状态的声明参数相同则返回的 W0 相同，且各自从原 X30 返回，X10 及以上、栈指针和内存保持不变。80 份计划产生 400 份对象，按参数数量和指令字去重后是 66 组定理。这个模型不接受内存访问与跨函数调用，不会证明返回值正是用户想要的函数。
+
+[成对计时判定器](../../experiments/hia_arm64_trial_gate)用 HIA 读取配对记录，独立统计四个组及每种链接顺序。两台宿主的 289 次记录相同。[MCP 重放](https://github.com/TrillionniumFoundation/hepta-runtime/tree/27d59ce1f5a782c557491d6177f4e163c477e4d3/experiments/hia_arm64_native_profile)在五个阈值下对可区分的候选核查 40 次，保留 36 次，选择 4 次，涉及两个函数。七项判定器不可用或数据不一致的测试都保留原始方案。不同阈值使用同一批测量，不能当作独立性能试验。
 
 [40 条 Lean 定理](../../experiments/hia_dual_lean)对两份工具的入口参数、四种流的选择、指定内存区域和 40 个静态调用建立了可复验的性质。37 项对照要求指定定理失败。完整 ELF 和指令地址的独立核对可减少对生成器的信任，但还需信任指令模型、提取器、系统、硬件和内核。部分形式模型把内部模块抽象成遵守容量约定的函数。
 
