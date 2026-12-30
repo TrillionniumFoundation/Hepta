@@ -1,0 +1,44 @@
+name: Artifact publication CLI pin observation
+on:
+  push:
+    branches: ['codex/hia-artifact-cli-pin-observation-a79e-r1']
+permissions:
+  contents: read
+jobs:
+  actual-cli-pin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install original hosted maintenance and cold prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Parse complete retained driver before executing the finite observation
+        run: |
+          python -I -B - <<'PYCHECK'
+          import ast
+          from pathlib import Path
+          ast.parse(Path('.github/scripts/hia_artifact_cli_pin.py').read_text())
+          PYCHECK
+      - name: Actual public maintenance cold and CLI digest observation
+        run: python -I -B .github/scripts/hia_artifact_cli_pin.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-cli-pin-r1"
+      - name: Preserve all original owners streams source relation and cold artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-cli-pin-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-artifact-cli-pin-r1/evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
