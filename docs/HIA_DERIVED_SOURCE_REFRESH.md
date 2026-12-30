@@ -63,13 +63,28 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
 | 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
 | 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 7 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 7 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 8 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
-There are currently 100 author stages: the 94 Core authors and six surrounding
-stages. Catalog-bound sources are emitted after the catalog. The full MCP replay
+The original 100 author stages remain an unchanged ordered subsequence: the 94
+Core authors and six surrounding stages. A separate current-installation writer
+and check add two commands, for 102 maintenance commands. Their CI declaration is
+checked independently from the original Core-author loop before any generation.
+Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
 earlier products. Registry precedes language inventory. The selfhost identity is
 last so it covers the final source bytes.
+
+The current installation entry invokes the complete existing binder author and
+the installed-entry policy and packer authors. Its closed output set is
+`source_worker_install_bind.hepta`, `installed_worker_entry.hepta`, and
+`installed_worker_entry_packer.hepta` under `examples/hia_bootstrap/`. The packer
+still uses the original full assembly adapter, HIAWEP01 format, three call sites,
+and 1 MiB limit. It assembles the adapter with the admitted GNU tools and never
+executes the generated ELF. Its relative adapter path is accepted only from the
+current source root. The context-dependent identity pair, continuation frontend,
+capsule checks, manifest and installation recipes keep their explicit installation
+authoring paths; this maintenance entry does not synthesize an installation context.
 
 The existing MCP closure excludes its own generated manifest and the final
 selfhost support document from its input digest. The language inventory's
@@ -99,6 +114,12 @@ An author that changes implementation source or adds an undeclared output is
 rejected. A copied generated file is not evidence of replay: the entry requires
 the original author to rewrite that file in the private copy, and requires every
 declared derived document/adapter to be rewritten.
+All three declared tracked installation inputs must also be nonempty and
+rewritten in the private copy, even when their resulting bytes equal the
+captured bytes. Keeping a stale tracked binder untouched cannot count as replay.
+The installation check compares the complete output bytes without changing the
+tracked files. The final source contract is generated only after both commands
+succeed; a failed check prevents publication of all staged outputs.
 
 `docs/CURRENT.md` is a required captured input as well as an output of the
 original registry author. Only its one compiler-capacity section is generated.
@@ -125,6 +146,12 @@ loop and `CORE_AUTHORS` in the same order. Add its source and outputs to the
 selfhost source closure as required. New non-HIA derived outputs also need an
 explicit classification in this entry. The author-domain check detects drift
 before generation begins.
+
+Current tracked installation authors use the separate `INSTALLATION_AUTHORS`
+declaration and matching CI writer/check loop. Add their complete tracked output
+set to `INSTALLATION_OUTPUTS`. The original Core-author tuple and its hundred
+commands stay intact; the report records their count and the additional
+installation command/output counts separately.
 
 This entry covers the current source CI and current MCP closure. Historical or
 experimental authors outside those domains keep their separate explicit

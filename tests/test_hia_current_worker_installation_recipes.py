@@ -377,5 +377,214 @@ class InstallationOutputDirectoryControls(unittest.TestCase):
             target.mkdir(mode=0o700)
 
 
+class CurrentIdentityOutputControls(unittest.TestCase):
+    def setUp(self):
+        from contextlib import ExitStack
+        from unittest import mock
+        from tools import generate_hia_worker_install_identity as identity
+        from tools import hia_native_worker_source_authority as authority
+        self.identity_author = identity
+        self.authority_reader = authority
+        self.mock = mock
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.directory = Path(self.stack.enter_context(tempfile.TemporaryDirectory())).resolve()
+        self.authority_path = self.directory / author.NATIVE_SOURCE_AUTHORITY_PATH
+        self.authority_path.parent.mkdir()
+        self.names = sorted([author.NATIVE_SOURCE_AUTHORITY_PATH, "examples/hia_bootstrap/fixture.hepta"])
+        self.write_authority(self.names)
+        self.rows = {author.NATIVE_SOURCE_AUTHORITY_PATH: {"bytes": len(self.authority_path.read_bytes()),
+            "sha256": sha256(self.authority_path.read_bytes()).hexdigest()}}
+        self.supplied = {name: {"bytes": 1, "sha256": "0" * 64} for name in self.names}
+        self.pins = {}
+        def current(capture, root, rows, name, pins):
+            self.assertEqual(root, self.directory)
+            self.assertEqual(name, author.NATIVE_SOURCE_AUTHORITY_PATH)
+            raw = (root / name).read_bytes()
+            pins[name] = {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+            return raw
+        def selected(capture, root, rows, name, pins):
+            return {"tools.generate_hia_worker_install_identity": identity,
+                "tools.hia_native_worker_source_authority": authority}[name]
+        self.current = current
+        self.stack.enter_context(mock.patch.object(manifest, "_current", side_effect=current))
+        self.stack.enter_context(mock.patch.object(manifest, "_current_import", side_effect=selected))
+
+    def write_authority(self, names, schema="hepta.hia.native-source-authority.v1"):
+        self.authority_path.write_text(json.dumps({"schema": schema, "paths": names}, sort_keys=True))
+
+    def run_identity(self):
+        return author.current_identity_products(object(), self.directory, self.rows, self.supplied, self.pins)
+
+    def test_identity_actual_pair_preserves_complete_authority_and_table_bytes(self):
+        before = self.authority_path.read_bytes()
+        expected = self.identity_author.outputs(self.authority_path)
+        products, record = self.run_identity()
+        self.assertEqual(products, expected)
+        self.assertEqual(set(products), {author.IDENTITY_SOURCE_PATH, author.IDENTITY_TABLE_PATH})
+        self.assertEqual(products[author.IDENTITY_TABLE_PATH], self.identity_author.table_bytes(self.authority_path))
+        self.assertEqual(record["paths"], self.names)
+        self.assertEqual(record["authority_sha256"], sha256(before).hexdigest())
+        self.assertEqual(record["authority_bytes"], len(before))
+        self.assertEqual(self.authority_path.read_bytes(), before)
+        self.assertTrue(all(record[key] is False for key in author.FALSE_FLAGS))
+        for name, raw in products.items():
+            self.assertEqual(record["products"][name], {"bytes": len(raw), "sha256": sha256(raw).hexdigest()})
+
+    def test_identity_missing_supplied_source_is_refused(self):
+        self.supplied.pop(self.names[-1])
+        with self.assertRaisesRegex(ValueError, "complete supplied native source authority"):
+            self.run_identity()
+
+    def test_identity_extra_supplied_source_is_refused(self):
+        self.supplied["examples/hia_bootstrap/unlisted.hepta"] = {"bytes": 1, "sha256": "0" * 64}
+        with self.assertRaisesRegex(ValueError, "complete supplied native source authority"):
+            self.run_identity()
+
+    def test_identity_outputs_cannot_shadow_either_core_path(self):
+        for name in (author.IDENTITY_SOURCE_PATH, author.IDENTITY_TABLE_PATH):
+            with self.subTest(name=name):
+                self.rows[name] = {"bytes": 1, "sha256": "0" * 64}
+                with self.assertRaisesRegex(ValueError, "may not shadow"):
+                    self.run_identity()
+                del self.rows[name]
+
+    def test_identity_outputs_cannot_shadow_supplied_dynamic_input(self):
+        for name in (author.IDENTITY_SOURCE_PATH, author.IDENTITY_TABLE_PATH):
+            with self.subTest(name=name):
+                self.write_authority(sorted(self.names + [name]))
+                self.supplied[name] = {"bytes": 1, "sha256": "0" * 64}
+                with self.assertRaisesRegex(ValueError, "may not shadow"):
+                    self.run_identity()
+                del self.supplied[name]
+
+    def test_identity_authority_schema_remains_closed(self):
+        self.write_authority(self.names, schema="hepta.hia.current-native-worker-manifest-sources.v1")
+        with self.assertRaises(ValueError):
+            self.run_identity()
+
+    def test_identity_product_domain_types_and_original_limit_are_closed(self):
+        good = {author.IDENTITY_SOURCE_PATH: b"source", author.IDENTITY_TABLE_PATH: b"table"}
+        variants = [[], {}, {author.IDENTITY_SOURCE_PATH: b"source"},
+            dict(good, extra=b"extra"), {**good, author.IDENTITY_SOURCE_PATH: "source"},
+            {**good, author.IDENTITY_TABLE_PATH: bytearray(b"table")},
+            {**good, author.IDENTITY_SOURCE_PATH: b""},
+            {**good, author.IDENTITY_SOURCE_PATH: b"x" * ((1 << 20) + 1)}]
+        for values in variants:
+            with self.subTest(shape=type(values).__name__), self.mock.patch.object(self.identity_author,
+                    "outputs", return_value=values), self.assertRaisesRegex(ValueError, "complete bounded identity"):
+                self.run_identity()
+
+    def test_identity_path_table_changed_byte_is_refused(self):
+        values = self.identity_author.outputs(self.authority_path)
+        table = bytearray(values[author.IDENTITY_TABLE_PATH]);table[-1] ^= 1
+        values[author.IDENTITY_TABLE_PATH] = bytes(table)
+        with self.mock.patch.object(self.identity_author, "outputs", return_value=values), \
+                self.assertRaisesRegex(ValueError, "table differs"):
+            self.run_identity()
+
+    def test_identity_authority_change_during_generation_is_refused(self):
+        reads = 0
+        def changed(*arguments):
+            nonlocal reads
+            reads += 1
+            raw = self.current(*arguments)
+            return raw if reads == 1 else raw + b" "
+        with self.mock.patch.object(manifest, "_current", side_effect=changed), \
+                self.assertRaisesRegex(ValueError, "changed during authoring"):
+            self.run_identity()
+
+
+class ActualCurrentInstallationSourceControls(unittest.TestCase):
+    """Exercise real declarations and actual captures, not fixture_model.
+
+    Only the transport boundary is supplied locally; this is not Git admission.
+    Every declaration, generated source and seventeen-stage recipe is real.
+    """
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        from unittest.mock import patch
+        from tools.generate_hia_current_worker_capsule_recipes import Capture
+        from tools import generate_hia_worker_install_identity as identity
+        root = Path(manifest.__file__).resolve().parents[1]
+        environment = dict(os.environ, GIT_OPTIONAL_LOCKS="0")
+        def git(value):
+            return subprocess.run(["git", "-C", str(root), "rev-parse", "--verify", value],
+                env=environment, check=True, capture_output=True, text=True, timeout=10).stdout.strip()
+        core = {"root": str(root), "head": git("HEAD^{commit}"), "tree": git("HEAD^{tree}")}
+        context = {"core": core}
+        paths = identity.paths(root / author.NATIVE_SOURCE_AUTHORITY_PATH)
+        names = set(paths)
+        names.update(path.relative_to(root).as_posix() for folder in ("tools", "hepta")
+                     for path in (root / folder).glob("*.py"))
+        from hashlib import sha1
+        capture = Capture()
+        try:
+            raw = {name: capture.read(root / name) for name in sorted(names)}
+            rows = {name: {"mode": "100644", "bytes": len(data), "sha256": sha256(data).hexdigest(),
+                          "blob": sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()}
+                    for name, data in raw.items()}
+            native = {name: {"bytes": rows[name]["bytes"], "sha256": rows[name]["sha256"]} for name in paths}
+            with patch.object(manifest, "core_inputs", side_effect=lambda *_: (root, rows, dict(native))):
+                source, table, spec, stats, generated = manifest.render(capture, context)
+                identity_products, identity_record = author.current_identity_products(capture, root, rows, native, {})
+                capsule_products, capsule_record = author.current_capsule_products(capture, root, rows, native, {})
+            cls.model = spec["sources"]
+            cls.products = {manifest.SOURCE_PATH: source.encode(), manifest.TABLE_PATH: table,
+                            **generated, **identity_products, **capsule_products}
+            cls.report, cls.relation = author.source_capture_relation(cls.model, cls.products)
+            cls.identity_record, cls.capsule_record, cls.manifest_stats = identity_record, capsule_record, stats
+            cls.root, cls.paths = root, paths
+        finally:
+            capture.close()
+
+    def test_actual_current_sources_close_every_decoded_stage_capture(self):
+        self.assertEqual(tuple(row["kind"] for row in self.report["stages"]), author.STAGES)
+        self.assertEqual(len(self.relation["stages"]), 17)
+        self.assertEqual(self.relation["missing"], {})
+        self.assertEqual(len(self.products), 10)
+        self.assertEqual(self.manifest_stats["current_helper_count"], len(self.model["helpers"]))
+        self.assertEqual(self.manifest_stats["current_family_count"], len(self.model["families"]))
+        for kind, recipe in author.recipes(self.model).items():
+            plan = decode_installation_recipe(recipe.binary())
+            actual = {name for _, name in plan["captures"]}
+            relation = next(row for row in self.relation["stages"] if row["kind"] == kind)
+            self.assertEqual(actual, set(relation["source_paths"]))
+            self.assertEqual(actual, set(relation["native_inputs"]) | set(relation["generated_inputs"]))
+            for name in actual:
+                self.assertTrue(name in self.products or (self.root / name).is_file(), name)
+        for kind, record in self.capsule_record["kinds"].items():
+            if kind == "evaluate-full":
+                self.assertTrue(record["retained"])
+                self.assertNotIn(record["path"], self.products)
+            else:
+                self.assertFalse(record["retained"])
+                self.assertFalse((self.root / record["path"]).exists())
+                self.assertEqual(record["source"]["sha256"], sha256(self.products[record["path"]]).hexdigest())
+
+    def test_original_five_missing_checkers_are_reported_together(self):
+        missing = {author.CAPSULE_SOURCE_PATHS[kind] for kind in author.KINDS if kind != "evaluate-full"}
+        values = {name: raw for name, raw in self.products.items() if name not in missing}
+        with self.assertRaisesRegex(ValueError, "source capture domain is incomplete") as caught:
+            author.source_capture_relation(self.model, values)
+        for name in missing:
+            self.assertIn(name, str(caught.exception))
+        for kind in ("read", "readonly", "native", "evaluate_replay", "evaluate_intake"):
+            self.assertIn('"' + kind + '"', str(caught.exception))
+
+    def test_real_identity_and_shared_frontend_bytes_are_required(self):
+        for name in (author.IDENTITY_SOURCE_PATH, author.IDENTITY_TABLE_PATH):
+            values = dict(self.products);del values[name]
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "source capture domain is incomplete"):
+                author.source_capture_relation(self.model, values)
+        overlap = set(self.products).intersection(self.model["native_source_authority"]["source_pins"])
+        self.assertTrue(overlap)
+        for name in overlap:
+            values = dict(self.products);values[name] += b"\0"
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "differs from its declared native input"):
+                author.source_capture_relation(self.model, values)
+
+
 if __name__ == "__main__":
     unittest.main()

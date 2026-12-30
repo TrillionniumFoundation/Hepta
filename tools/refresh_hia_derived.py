@@ -56,6 +56,15 @@ CORE_AUTHORS = (
     'fd_transfer',
 )
 
+# Keep the original hundred commands intact. This independent current domain
+# supplies the three tracked inputs consumed by the installation author.
+INSTALLATION_AUTHORS = ('worker_install_sources',)
+INSTALLATION_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/source_worker_install_bind.hepta',
+    'examples/hia_bootstrap/installed_worker_entry.hepta',
+    'examples/hia_bootstrap/installed_worker_entry_packer.hepta',
+))
+
 DERIVED_DOCUMENTS = frozenset((
     'docs/CURRENT.md',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
@@ -155,7 +164,7 @@ def input_paths(root):
     from tools.hia_selfhost_contract import bootstrap_source_files, CONTRACT_PATH
     paths = (set(bootstrap_source_files(root)) | set(EXTRA_INPUTS)
              | set(DERIVED_DOCUMENTS) | set(DERIVED_CODE)
-             | set(AGENT_SCHEMA_OUTPUTS) | {CONTRACT_PATH})
+             | set(AGENT_SCHEMA_OUTPUTS) | set(INSTALLATION_OUTPUTS) | {CONTRACT_PATH})
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
         if (root / name).exists():
@@ -200,6 +209,15 @@ def check_author_domain(root):
             'original CI author domain differs; review the complete entry before refreshing')
     require(CORE_AUTHORS and len(set(CORE_AUTHORS)) == len(CORE_AUTHORS),
             'core author domain is empty or contains duplicates')
+    installation = re.findall(
+        r'for installation_component in ([a-z0-9_ ]+); do\s+'
+        r'python -B -m "tools\.generate_hia_\$installation_component"\s+'
+        r'python -B -m "tools\.generate_hia_\$installation_component" --check\s+done', workflow)
+    require(len(installation) == 1
+            and tuple(installation[0].split()) == INSTALLATION_AUTHORS
+            and INSTALLATION_AUTHORS
+            and len(set(INSTALLATION_AUTHORS)) == len(INSTALLATION_AUTHORS),
+            'current installation CI author domain differs')
 
 
 def check_ci_dependencies(root):
@@ -302,6 +320,22 @@ def commands():
     yield 'selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)
 
 
+def installation_commands():
+    for component in INSTALLATION_AUTHORS:
+        arguments = ('-m', 'tools.generate_hia_' + component)
+        yield 'installation:' + component, arguments
+        yield 'installation:' + component + ':check', (*arguments, '--check')
+
+
+def maintenance_commands():
+    # The final support identity must see the actual new installation bytes.
+    # Removing this explicit group recovers every original command in order.
+    for label, arguments in commands():
+        if label == 'selfhost:source-contract':
+            yield from installation_commands()
+        yield label, arguments
+
+
 def run_stage(stage, records):
     require(os.pathsep not in str(stage), 'replay stage contains a Python path separator')
     # Normalize the admitted parent before invoking existing authors, including
@@ -310,7 +344,7 @@ def run_stage(stage, records):
     # Resolve their package imports from this captured source, never an
     # unrelated checkout inherited through the operator's PYTHONPATH.
     environment = author_environment(stage)
-    for label, args in commands():
+    for label, args in maintenance_commands():
         print('Replaying ' + label, file=sys.stderr, flush=True)
         started = time.monotonic()
         result = subprocess.run([sys.executable, '-B', *args], cwd=stage,
@@ -339,6 +373,10 @@ def expected_outputs(stage, rows, staged_stamps):
                     'author changed a non-generated input: ' + name)
     require((DERIVED_DOCUMENTS | DERIVED_CODE) <= set(outputs),
             'original author did not replay a declared derived document or adapter')
+    required_installation = INSTALLATION_OUTPUTS.intersection(rows)
+    require(required_installation <= set(outputs)
+            and all(outputs[name] for name in required_installation),
+            'current installation author did not replay a complete declared source')
     return outputs
 
 
@@ -413,6 +451,9 @@ def refresh(root, *, check, records):
         return {'schema': 'hepta.hia.derived-source-refresh.v1',
             'mode': 'check' if check else 'write', 'status': 'STALE' if check and changed else 'CURRENT',
             'core_authors': len(CORE_AUTHORS), 'mcp_roles': 64, 'mcp_unique_sources': 62, 'mcp_supplemental_sources': 1,
+            'original_author_stages': len(tuple(commands())),
+            'installation_author_stages': len(tuple(installation_commands())),
+            'installation_source_outputs': len(INSTALLATION_OUTPUTS),
             'mcp_syscall_adapters': 1, 'source_files': len(rows),
             'generated_outputs_replayed': len(outputs), 'changed': changed,
             'native_execution_qualified': False, 'formal_qualified': False, 'release_qualified': False}

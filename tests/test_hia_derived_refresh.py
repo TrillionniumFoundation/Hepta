@@ -248,6 +248,10 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
         workflow.write_text('\n'.join(commands) + '\nfor component in '
                             + ' '.join(refresh.CORE_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$component"\n'
+                            + 'done\nfor installation_component in '
+                            + ' '.join(refresh.INSTALLATION_AUTHORS) + '; do\n'
+                            + '  python -B -m "tools.generate_hia_$installation_component"\n'
+                            + '  python -B -m "tools.generate_hia_$installation_component" --check\n'
                             + 'done\n')
         workflow.chmod(0o644)
         return workflow
@@ -612,6 +616,246 @@ class CurrentAgentSchemaCaptureDomainTests(unittest.TestCase):
                 extra.chmod(0o644)
                 with self.assertRaisesRegex(ValueError, 'declared file domain'):
                     refresh.expected_outputs(stage, rows, stamps)
+
+class CurrentInstallationSourceRefreshTests(unittest.TestCase):
+    def setUp(self):
+        from tools import generate_hia_worker_install_sources as author
+        self.author = author
+        self.temporary = tempfile.TemporaryDirectory(prefix='hia-install-derived-controls-')
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve() / 'checkout'
+        self.rows = {}
+        self.values = {}
+        for name in author.OUTPUTS:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = ('retained stale source: ' + name + '\n').encode()
+            path.write_bytes(raw)
+            path.chmod(0o644)
+            self.rows[name] = (raw, refresh.stamp(path))
+            self.values[name] = ('new complete source: ' + name + '\n').encode()
+
+    def assert_original(self):
+        for name, (raw, identity) in self.rows.items():
+            self.assertEqual((self.root / name).read_bytes(), raw)
+            self.assertEqual(refresh.stamp(self.root / name), identity)
+
+    def stage(self):
+        stage = Path(self.temporary.name).resolve() / 'stage'
+        shutil.copytree(self.root, stage)
+        return stage, {name: refresh.stamp(stage / name) for name in self.rows}
+
+    def expected_outputs(self, stage, stamps):
+        with (patch.object(refresh, 'DERIVED_DOCUMENTS', frozenset()),
+              patch.object(refresh, 'DERIVED_CODE', frozenset())):
+            return refresh.expected_outputs(stage, self.rows, stamps)
+
+    def test_original_hundred_commands_remain_in_order_before_final_support(self):
+        original = tuple(refresh.commands())
+        complete = tuple(refresh.maintenance_commands())
+        self.assertEqual(len(original), 100)
+        self.assertEqual(tuple(row for row in complete
+                               if not row[0].startswith('installation:')), original)
+        added = tuple(refresh.installation_commands())
+        self.assertEqual(added, (
+            ('installation:worker_install_sources',
+             ('-m', 'tools.generate_hia_worker_install_sources')),
+            ('installation:worker_install_sources:check',
+             ('-m', 'tools.generate_hia_worker_install_sources', '--check')),
+        ))
+        self.assertEqual(complete[-3:], (*added, original[-1]))
+        self.assertEqual(len(complete), 102)
+        self.assertEqual(len({label for label, _ in complete}), 102)
+
+    def test_current_three_source_domain_matches_the_original_authors(self):
+        self.assertEqual(self.author.OUTPUTS, (
+            'examples/hia_bootstrap/source_worker_install_bind.hepta',
+            'examples/hia_bootstrap/installed_worker_entry.hepta',
+            'examples/hia_bootstrap/installed_worker_entry_packer.hepta',
+        ))
+        self.assertEqual(refresh.INSTALLATION_OUTPUTS, frozenset(self.author.OUTPUTS))
+        self.assertEqual(self.author.OUTPUTS[1:],
+                         (self.author.entry.SOURCE, self.author.entry.PACKER))
+        refresh.check_author_domain(ROOT)
+        self.assertNotIn('examples/hia_bootstrap/source_worker_install_identity.hepta',
+                         refresh.INSTALLATION_OUTPUTS)
+
+    def test_complete_installation_domain_is_captured_without_bootstrap_rows(self):
+        with patch('tools.hia_selfhost_contract.bootstrap_source_files', return_value=()):
+            paths = set(refresh.input_paths(self.root))
+        self.assertTrue(refresh.INSTALLATION_OUTPUTS <= paths)
+        for name in self.author.OUTPUTS:
+            self.assertTrue(refresh.generated(name))
+
+    def test_missing_or_duplicated_ci_installation_step_refuses_before_capture(self):
+        raw = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        header = 'for installation_component in worker_install_sources; do'
+        self.assertEqual(raw.count(header), 1)
+        changed = (
+            raw.replace(header, 'for installation_component in unknown_author; do', 1),
+            raw.replace(header, 'for installation_component in worker_install_sources worker_install_sources; do', 1),
+            raw.replace('"tools.generate_hia_$installation_component" --check',
+                        '"tools.generate_hia_$installation_component"', 1),
+        )
+        workflow = self.root / '.github/workflows/hia-core.yml'
+        workflow.parent.mkdir(parents=True)
+        for text in changed:
+            with self.subTest(text=text[text.index('for installation_component'):][:100]):
+                workflow.write_text(text)
+                workflow.chmod(0o644)
+                for check in (True, False):
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'installation CI author domain differs'):
+                            refresh.refresh(self.root, check=check, records=[])
+                        capture.assert_not_called()
+                        replay.assert_not_called()
+                self.assert_original()
+
+    def test_retained_stale_binder_bytes_are_not_evidence_of_replay(self):
+        stage, stamps = self.stage()
+        for name in self.author.OUTPUTS[1:]:
+            (stage / name).write_bytes(self.values[name])
+        binding = self.author.OUTPUTS[0]
+        self.assertEqual((stage / binding).read_bytes(), self.rows[binding][0])
+        self.assertEqual(refresh.stamp(stage / binding), stamps[binding])
+        with self.assertRaisesRegex(ValueError, 'installation author did not replay'):
+            self.expected_outputs(stage, stamps)
+        self.assert_original()
+
+    def test_each_declared_installation_output_must_be_replayed(self):
+        for index, omitted in enumerate(self.author.OUTPUTS):
+            with self.subTest(omitted=omitted):
+                stage = Path(self.temporary.name).resolve() / ('stage-' + str(index))
+                shutil.copytree(self.root, stage)
+                stamps = {name: refresh.stamp(stage / name) for name in self.rows}
+                for name in self.author.OUTPUTS:
+                    if name != omitted:
+                        (stage / name).write_bytes(self.values[name])
+                with self.assertRaisesRegex(ValueError, 'installation author did not replay'):
+                    self.expected_outputs(stage, stamps)
+        self.assert_original()
+
+    def test_unchanged_bytes_require_actual_replay_but_do_not_report_stale(self):
+        stage, stamps = self.stage()
+        for name, (raw, _) in self.rows.items():
+            replacement = (stage / name).with_suffix('.replacement')
+            replacement.write_bytes(raw)
+            replacement.chmod(0o644)
+            replacement.replace(stage / name)
+        outputs = self.expected_outputs(stage, stamps)
+        self.assertEqual(outputs, {name: value[0] for name, value in self.rows.items()})
+        with patch.object(refresh, 'input_paths', return_value=tuple(self.rows)):
+            self.assertEqual(refresh.publish(self.root, self.rows, outputs, check=True), [])
+        self.assert_original()
+
+    def test_empty_or_undeclared_installation_output_is_refused(self):
+        stage, stamps = self.stage()
+        for name, raw in self.values.items():
+            (stage / name).write_bytes(raw)
+        (stage / self.author.OUTPUTS[0]).write_bytes(b'')
+        with self.assertRaisesRegex(ValueError, 'installation author did not replay'):
+            self.expected_outputs(stage, stamps)
+        (stage / self.author.OUTPUTS[0]).write_bytes(self.values[self.author.OUTPUTS[0]])
+        (stage / 'examples/hia_bootstrap/undeclared_install.hepta').write_bytes(b'unknown')
+        with self.assertRaisesRegex(ValueError, 'declared file domain'):
+            self.expected_outputs(stage, stamps)
+        self.assert_original()
+
+    def test_installation_check_refuses_stale_bytes_without_source_writes(self):
+        import contextlib
+        import io
+        with (patch.object(self.author, 'ROOT', self.root),
+              patch.object(self.author, 'outputs', return_value=self.values),
+              contextlib.redirect_stdout(io.StringIO())):
+            with self.assertRaisesRegex(ValueError, 'author output differs'):
+                self.author.main(['--check'])
+        self.assert_original()
+
+    def test_installation_writer_then_check_bind_complete_bytes_and_readonly_identity(self):
+        import contextlib
+        import io
+        stream = io.StringIO()
+        with (patch.object(self.author, 'ROOT', self.root),
+              patch.object(self.author, 'outputs', return_value=self.values),
+              contextlib.redirect_stdout(stream)):
+            self.assertEqual(self.author.main([]), 0)
+            identities = {name: refresh.stamp(self.root / name) for name in self.rows}
+            self.assertEqual(self.author.main(['--check']), 0)
+        reports = [refresh.json.loads(line) for line in stream.getvalue().splitlines()]
+        self.assertEqual([report['mode'] for report in reports], ['write', 'check'])
+        self.assertEqual(reports[0]['outputs'], reports[1]['outputs'])
+        self.assertEqual(set(reports[0]['outputs']), set(self.author.OUTPUTS))
+        for name, raw in self.values.items():
+            self.assertEqual((self.root / name).read_bytes(), raw)
+            self.assertEqual(refresh.stamp(self.root / name), identities[name])
+            self.assertEqual(reports[0]['outputs'][name],
+                             {'bytes': len(raw), 'sha256': self.author.sha256(raw).hexdigest()})
+        for report in reports:
+            for flag in ('native_execution_qualified', 'installation_qualified', 'release_qualified'):
+                self.assertIs(report[flag], False)
+
+    def test_writer_requires_complete_nonempty_bounded_ordered_source_domain(self):
+        missing = dict(self.values)
+        missing.pop(self.author.OUTPUTS[-1])
+        extra = dict(self.values, unknown=b'not an author output')
+        reordered = dict(reversed(tuple(self.values.items())))
+        for values in (missing, extra, reordered, list(self.values)):
+            with self.subTest(values=type(values).__name__):
+                with self.assertRaisesRegex(ValueError, 'complete ordered'):
+                    self.author.checked_outputs(values)
+        for raw in (b'', 'not bytes', b'x' * (self.author.MAX_SOURCE_BYTES + 1)):
+            values = {**self.values, self.author.OUTPUTS[0]: raw}
+            with self.assertRaisesRegex(ValueError, 'complete bounded'):
+                self.author.checked_outputs(values)
+        self.assert_original()
+
+    def test_entry_adapter_cannot_be_selected_from_another_working_root(self):
+        with (patch.object(self.author, 'ROOT', self.root),
+              patch.object(self.author.binder, 'render') as binding,
+              patch.object(self.author.entry, 'source_document') as policy,
+              patch.object(self.author.entry, 'packer_document') as packer):
+            with self.assertRaisesRegex(ValueError, 'exact source root'):
+                self.author.outputs()
+            binding.assert_not_called()
+            policy.assert_not_called()
+            packer.assert_not_called()
+        self.assert_original()
+
+    def test_failed_installation_check_cannot_run_support_or_publish(self):
+        records = []
+        calls = []
+        def child(arguments, **kwargs):
+            calls.append(tuple(arguments))
+            if arguments[-1] == '--check':
+                return refresh.subprocess.CompletedProcess(arguments, 1, b'', b'controlled stale source')
+            self.assertEqual(arguments[-1], 'tools.generate_hia_worker_install_sources')
+            for name, raw in self.values.items():
+                (kwargs['cwd'] / name).write_bytes(raw)
+            return refresh.subprocess.CompletedProcess(arguments, 0, b'generated\n', b'')
+        with (patch.object(refresh, 'check_author_domain'),
+              patch.object(refresh, 'check_ci_dependencies'),
+              patch.object(refresh, 'check_staged_ci_dependencies'),
+              patch.object(refresh, 'input_paths', return_value=tuple(self.rows)),
+              patch.object(refresh, 'commands', return_value=(
+                  ('selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)),)),
+              patch.object(refresh.subprocess, 'run', side_effect=child)):
+            with self.assertRaisesRegex(ValueError, 'original author failed: installation:worker_install_sources:check'):
+                refresh.refresh(self.root, check=False, records=records)
+        self.assertEqual([record['returncode'] for record in records], [0, 1])
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all('tools/generate_hia_selfhost_contract.py' not in row for row in calls))
+        self.assert_original()
+
+    def test_real_current_authors_match_all_three_tracked_sources(self):
+        values = self.author.outputs()
+        self.assertEqual(tuple(values), self.author.OUTPUTS)
+        for name, raw in values.items():
+            with self.subTest(name=name):
+                self.assertEqual(refresh.regular_bytes(ROOT / name), raw)
+                self.assertGreater(len(raw), 0)
+                self.assertLessEqual(len(raw), self.author.MAX_SOURCE_BYTES)
+
 
 if __name__ == '__main__':
     unittest.main()

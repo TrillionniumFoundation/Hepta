@@ -287,11 +287,137 @@ def bind_stage_order(model, initial_products):
     return report
 
 
+NATIVE_SOURCE_AUTHORITY_PATH = "docs/HIA_NATIVE_SOURCE_AUTHORITY.json"
+IDENTITY_SOURCE_PATH = BOOT + "source_worker_install_identity.hepta"
+IDENTITY_TABLE_PATH = BOOT + "worker_install_identity_paths.hiastd"
+
+
+def current_identity_products(capture, root, rows, supplied_pins, pins):
+    """Generate the identity pair from the same complete supplied authority.
+
+    The pair is an output of this source author. It is never inserted into the
+    selected Core tree or substituted for a captured native input.
+    """
+    from tools import hia_current_worker_manifest as manifest
+    identity = manifest._current_import(capture, root, rows,
+        "tools.generate_hia_worker_install_identity", pins)
+    manifest._current_import(capture, root, rows,
+        "tools.hia_native_worker_source_authority", pins)
+    authority_raw = manifest._current(capture, root, rows, NATIVE_SOURCE_AUTHORITY_PATH, pins)
+    authority_path = root / NATIVE_SOURCE_AUTHORITY_PATH
+    names = identity.paths(authority_path)
+    if tuple(sorted(supplied_pins)) != names:
+        raise ValueError("identity paths differ from the complete supplied native source authority")
+    expected = {IDENTITY_SOURCE_PATH, IDENTITY_TABLE_PATH}
+    if expected.intersection(rows) or expected.intersection(supplied_pins):
+        raise ValueError("dynamic identity outputs may not shadow Core or supplied native sources")
+    products = identity.outputs(authority_path)
+    if (type(products) is not dict or set(products) != expected
+            or any(type(raw) is not bytes or not 0 < len(raw) <= 1 << 20 for raw in products.values())):
+        raise ValueError("complete bounded identity source and path table outputs required")
+    if products[IDENTITY_TABLE_PATH] != identity.table_bytes(authority_path):
+        raise ValueError("identity table differs from the complete current authority")
+    if manifest._current(capture, root, rows, NATIVE_SOURCE_AUTHORITY_PATH, pins) != authority_raw:
+        raise ValueError("identity source authority changed during authoring")
+    record = dict(author="tools/generate_hia_worker_install_identity.py",
+        authority_path=NATIVE_SOURCE_AUTHORITY_PATH, authority_bytes=len(authority_raw),
+        authority_sha256=sha256(authority_raw).hexdigest(), paths=list(names),
+        products={name: dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+            for name, raw in sorted(products.items())}, **FALSE_FLAGS)
+    return products, record
+
+
+CAPSULE_SOURCE_PATHS = {kind: BOOT + "source_worker_capsule_check_" + kind.replace("-", "_") + ".hepta"
+                        for kind in KINDS}
+CAPSULE_AUTHOR_MODULES = (
+    "tools.hia_worker_capsule_sha256", "tools.generate_hia_read_capsule",
+    "tools.generate_hia_readonly_worker_capsule", "tools.generate_hia_worker_capsule_check",
+    "tools.hia_native_worker_capsule_roles", "tools.generate_hia_direct_load_plan",
+    "tools.generate_hia_elf_linker", "tools.generate_hia_selfhost",
+    "tools.generate_hia_sha256", "tools.generate_hia_agent_stdio",
+    "tools.generate_hia_artifact_publication", "hepta.hia_agent_assembly",
+)
+
+
+def current_capsule_products(capture, root, rows, supplied_pins, pins):
+    """Generate the missing five sources; recheck the complete retained sixth.
+
+    All kinds use their own ordered current role declaration and the complete
+    current bootstrap inventory. No generated source shadows a Core input.
+    """
+    from tools import hia_current_worker_manifest as manifest
+    modules = {name: manifest._current_import(capture, root, rows, name, pins)
+               for name in CAPSULE_AUTHOR_MODULES}
+    selected = modules["tools.generate_hia_worker_capsule_check"]
+    roles = modules["tools.hia_native_worker_capsule_roles"]
+    if selected.KINDS != KINDS or roles.KINDS != KINDS:
+        raise ValueError("the complete current six capsule kinds are required")
+    products, records = {}, {}
+    for kind in KINDS:
+        path = CAPSULE_SOURCE_PATHS[kind]
+        text, details = selected.render(kind)
+        if type(text) is not str:
+            raise ValueError("capsule author did not return source text")
+        raw = text.encode()
+        pin = dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+        if (not 0 < len(raw) <= 1 << 20 or type(details) is not dict
+                or details.get("kind") != kind or details.get("source_bytes") != len(raw)
+                or details.get("sha256") != pin["sha256"]):
+            raise ValueError("complete bounded capsule author output differs")
+        retained = kind == "evaluate-full"
+        if retained:
+            original = manifest._current(capture, root, rows, path, pins)
+            if original != raw or supplied_pins.get(path) != pin:
+                raise ValueError("complete retained evaluate-full source differs from its current author")
+        else:
+            if path in rows or path in supplied_pins or os.path.lexists(root / path):
+                raise ValueError("dynamic capsule source may not shadow a Core or supplied input")
+            products[path] = raw
+        records[kind] = dict(path=path, source=pin, retained=retained,
+            ordered_roles=list(roles.checked_roles(kind)), author=details)
+    if set(products) != {CAPSULE_SOURCE_PATHS[k] for k in KINDS if k != "evaluate-full"}:
+        raise ValueError("the complete five dynamic capsule sources are required")
+    return products, dict(author="tools/generate_hia_worker_capsule_check.py", kinds=records,
+        bootstrap_files=[list(row) for row in roles.BOOTSTRAP_FILES], **FALSE_FLAGS)
+
+
+def source_capture_relation(model, products):
+    """Use the actual seventeen decoded recipes to check every source capture.
+
+    This is the same relation consumed by render. It reports the entire missing
+    domain together, before any recipe can be emitted as a complete author run.
+    """
+    if type(products) is not dict or any(type(k) is not str or type(v) is not bytes
+            for k, v in products.items()):
+        raise ValueError("complete generated source bytes are required")
+    authority = model["native_source_authority"]["source_pins"]
+    for name in set(authority).intersection(products):
+        raw = products[name]
+        if authority[name] != {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}:
+            raise ValueError("generated source differs from its declared native input: " + name)
+    report = requirements(model)
+    relations, missing = [], {}
+    for stage in report["stages"]:
+        names = set(stage["source_paths"])
+        absent = sorted(names - set(authority) - set(products))
+        if absent:
+            missing[stage["kind"]] = absent
+        relations.append(dict(kind=stage["kind"], recipe_path=stage["path"],
+            source_paths=stage["source_paths"],
+            native_inputs=sorted(names.intersection(authority)),
+            generated_inputs=sorted(names.intersection(products))))
+    if missing:
+        raise ValueError("current installation source capture domain is incomplete: "
+            + json.dumps(missing, sort_keys=True))
+    return report, dict(stages=relations, missing={},
+        native_source_paths=sorted(authority), generated_source_paths=sorted(products), **FALSE_FLAGS)
+
+
 def render(capture, context):
     from tools import hia_current_worker_manifest as manifest
     source, table, spec, stats, generated = manifest.render(capture, context)
     model = spec["sources"]
-    root, rows, _ = manifest.core_inputs(capture, context)
+    root, rows, supplied_pins = manifest.core_inputs(capture, context)
     pins = {}
     dependencies = (
         "tools.generate_hia_worker_install_recipes", "tools.generate_hia_worker_install_owner",
@@ -308,19 +434,27 @@ def render(capture, context):
     if manifest._current(capture, root, rows,
             BOOT + "source_worker_install_bind.hepta", pins) != binder.encode():
         raise ValueError("current binding source differs from the complete current author")
+    identity_products, identity_record = current_identity_products(capture, root, rows, supplied_pins, pins)
     products = {SOURCE_PATH: source.encode(), TABLE_PATH: table, **generated}
-    report = requirements(model)
-    authority = model["native_source_authority"]["source_pins"]
+    if set(products).intersection(identity_products):
+        raise ValueError("identity and manifest source outputs collide")
+    products.update(identity_products)
+    capsule_products, capsule_record = current_capsule_products(capture, root, rows, supplied_pins, pins)
+    if set(products).intersection(capsule_products):
+        raise ValueError("capsule and existing dynamic source outputs collide")
+    products.update(capsule_products)
+    report, capture_relation = source_capture_relation(model, products)
     for kind, recipe in recipes(model).items():
-        plan = decode_installation_recipe(recipe.binary())
-        for _, name in plan["captures"]:
-            if name not in authority and name not in products:
-                raise ValueError("current installation source is absent from its exact authority: " + name)
-        products[recipe_path("03", kind)] = recipe.binary()
+        raw = recipe.binary()
+        expected = next(row for row in report["stages"] if row["kind"] == kind)
+        if expected["bytes"] != len(raw) or expected["sha256"] != sha256(raw).hexdigest():
+            raise ValueError("native recipe changed after its complete source capture check")
+        products[recipe_path("03", kind)] = raw
     capture.close()
     report.update(core=context["core"], native_manifest=spec,
         manifest_stats=stats, binder_stats=binder_stats,
-        authoring_source_pins=pins,
+        identity_generation=identity_record, capsule_generation=capsule_record,
+        source_capture_relation=capture_relation, authoring_source_pins=pins,
         products={name: {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
                   for name, raw in sorted(products.items())})
     return products, report
