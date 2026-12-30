@@ -1,0 +1,27 @@
+--- a64.py
++++ wide_reference.py
+@@ -20,0 +21,3 @@
++    wide = (9 <= len(args) <= 128 and set(args) == {"u32"} and fn["returns"] == ["u32"]
++            and len(fn["blocks"]) == 1 and not fn["effects"] and fn["name"] in doc.get("exports", []))
++    public = public or wide
+@@ -50 +53,4 @@
+-        op(f"{mnemonic} x{reg}, [sp, #{address}]")
++        if address >= 32768:
++            op("add x12, sp, #8, lsl #12", f"{mnemonic} x{reg}, [x12, #{address - 32768}]")
++        else:
++            op(f"{mnemonic} x{reg}, [sp, #{address}]")
+@@ -237 +243 @@
+-        need(pages <= 6, "stack profile")
++        need(pages <= 16, "stack profile")
+@@ -247 +253,10 @@
+-        io([a["name"] for a in args], True, True)
++        if len(args) > 8 and fn["name"] in doc.get("exports", []):
++            op(f"add x12, sp, #{pages}, lsl #12")
++            for i, param in enumerate(args):
++                if i < 8:
++                    truncate(i, "u32")
++                else:
++                    op(f"ldr w8, [x12, #{(i-8)*8}]")
++                stack("str", min(i, 8), bindings[param["name"]][0])
++        else:
++            io([a["name"] for a in args], True, True)
