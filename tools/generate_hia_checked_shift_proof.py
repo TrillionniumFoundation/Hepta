@@ -233,7 +233,7 @@ def object_text_offset(s:readbuf, base:u64, obj:u64, span:u64) -> u64:
     names_index = uint(s, base + 62, 2)
     if count == 0 or count > OBJECT_SECTION_LIMIT or names_index == 0 or names_index >= count:
         return 0
-    if table > obj or count > (obj - table) // 64:
+    if table > obj or count > ((obj - table) >> 6):
         return 0
     strings = base + table + names_index * 64
     if uint(s, strings + 4, 4) != 3:
