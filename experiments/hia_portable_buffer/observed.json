@@ -1,0 +1,571 @@
+{
+  "bounds": {
+    "counterexamples": {
+      "addition_carry": "unsat",
+      "arm_b": "unsat",
+      "arm_cbz": "unsat",
+      "boolean_not": "unsat",
+      "control_naive_1": "sat",
+      "control_naive_8": "sat",
+      "control_sequential_swap": "sat",
+      "control_short_extent": "sat",
+      "control_signed_comparison": "sat",
+      "frame": "unsat",
+      "parallel_1": "unsat",
+      "parallel_10": "unsat",
+      "parallel_11": "unsat",
+      "parallel_12": "unsat",
+      "parallel_2": "unsat",
+      "parallel_3": "unsat",
+      "parallel_4": "unsat",
+      "parallel_5": "unsat",
+      "parallel_6": "unsat",
+      "parallel_7": "unsat",
+      "parallel_8": "unsat",
+      "parallel_9": "unsat",
+      "read_1": "unsat",
+      "read_8": "unsat",
+      "size_1": "unsat",
+      "size_8": "unsat",
+      "sysv_relative": "unsat",
+      "unsigned_flags": "unsat"
+    },
+    "z3": "4.15.4"
+  },
+  "device_run": false,
+  "fold_objects_sha256": {
+    "aarch64-linux-android": "6726e8a3c466cb503d3d23356367d0cd4406c188e38e0e1ee063d130c334d4c9",
+    "aarch64-unknown-linux-gnu": "6726e8a3c466cb503d3d23356367d0cd4406c188e38e0e1ee063d130c334d4c9",
+    "arm64-apple-ios16.0": "8c30ea2d23ec314cfe52fc24ca6d57c9cd3681d5ddf4ceb90b80e65e2f264dd6",
+    "arm64-apple-macos13": "7c0b7a5f872e4a422c34dcd2e46fc55e443b97a2db589bef10981b4b889d8f24",
+    "x86_64-unknown-linux-gnu": "ef3d8a76e8e550ab32bef0389f93f2d71b6e02d3898ba07a68aaadbec18b1580"
+  },
+  "images": {
+    "buffer": "cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe",
+    "frontend": "f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078",
+    "hia-buffer": "6aaaf091be2274308b8dea93ef5d8504ceb5fd6e809f88b8ebf764389be6e503"
+  },
+  "linux": {
+    "aarch64-unknown-linux-gnu": {
+      "calls": 746,
+      "execution": "QEMU user Linux",
+      "isolated_SIGILL": 24,
+      "normal_exit": 0,
+      "sha256": "618248cbd768223021a5a3786d685091667a1f31456860f39a6d7030390a047e"
+    },
+    "x86_64-unknown-linux-gnu": {
+      "calls": 746,
+      "execution": "Linux native",
+      "isolated_SIGILL": 24,
+      "normal_exit": 0,
+      "sha256": "5c6747c66feffe589de8935e0761dee7772280bca4a2cbb2fa7499257b8ef843"
+    }
+  },
+  "operations": [
+    "bit.and",
+    "bit.not",
+    "bit.or",
+    "bit.xor",
+    "bool.and",
+    "bool.not",
+    "bool.or",
+    "buffer.len",
+    "buffer.load",
+    "buffer.load.u64.le",
+    "compare.eq",
+    "compare.ge",
+    "compare.gt",
+    "compare.le",
+    "compare.lt",
+    "compare.ne",
+    "const",
+    "int.add.checked",
+    "int.add.wrap",
+    "int.cast",
+    "int.mul.wrap",
+    "int.shr.checked",
+    "int.sub.checked",
+    "int.sub.wrap",
+    "select"
+  ],
+  "per_runner": {
+    "normal": 674,
+    "rejected_descriptors": 48,
+    "total": 746,
+    "traps": [
+      [
+        "byte_at",
+        0,
+        [
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        0,
+        [
+          4294967295
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        1,
+        [
+          1
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        1,
+        [
+          4294967295
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        8,
+        [
+          8
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        8,
+        [
+          4294967295
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        65535,
+        [
+          65535
+        ],
+        "bounds"
+      ],
+      [
+        "byte_at",
+        65535,
+        [
+          4294967295
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        0,
+        [
+          0,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        7,
+        [
+          0,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        8,
+        [
+          1,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        9,
+        [
+          2,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        16,
+        [
+          4294967295,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "read_part",
+        16,
+        [
+          0,
+          64
+        ],
+        "overflow"
+      ],
+      [
+        "read_part",
+        16,
+        [
+          0,
+          4294967295
+        ],
+        "overflow"
+      ],
+      [
+        "read_part",
+        65535,
+        [
+          65528,
+          0
+        ],
+        "bounds"
+      ],
+      [
+        "checked_word",
+        8,
+        [
+          1,
+          0
+        ],
+        "overflow"
+      ],
+      [
+        "checked_word",
+        8,
+        [
+          0,
+          1
+        ],
+        "overflow"
+      ],
+      [
+        "alternating",
+        0,
+        [
+          305419896,
+          2415919104
+        ],
+        "bounds"
+      ],
+      [
+        "indirect_index",
+        8,
+        [],
+        "bounds"
+      ],
+      [
+        "indirect_index",
+        8,
+        [],
+        "bounds"
+      ],
+      [
+        "indirect_index",
+        8,
+        [],
+        "bounds"
+      ],
+      [
+        "indirect_index",
+        8,
+        [],
+        "bounds"
+      ],
+      [
+        "chain",
+        0,
+        [],
+        "bounds"
+      ]
+    ],
+    "vm_snapshots": 357
+  },
+  "programs": {
+    "alternating": {
+      "arity": 3,
+      "arm_bytes": 424,
+      "blocks": 3,
+      "cases": 17,
+      "ops": 11,
+      "x86_bytes": 606
+    },
+    "both": {
+      "arity": 1,
+      "arm_bytes": 1524,
+      "blocks": 6,
+      "cases": 25,
+      "ops": 59,
+      "x86_bytes": 2098
+    },
+    "byte_at": {
+      "arity": 2,
+      "arm_bytes": 124,
+      "blocks": 1,
+      "cases": 24,
+      "ops": 3,
+      "x86_bytes": 154
+    },
+    "chain": {
+      "arity": 1,
+      "arm_bytes": 2608,
+      "blocks": 1,
+      "cases": 17,
+      "ops": 127,
+      "x86_bytes": 3742
+    },
+    "checked_word": {
+      "arity": 3,
+      "arm_bytes": 220,
+      "blocks": 1,
+      "cases": 17,
+      "ops": 7,
+      "x86_bytes": 272
+    },
+    "choose_byte": {
+      "arity": 5,
+      "arm_bytes": 400,
+      "blocks": 3,
+      "cases": 49,
+      "ops": 11,
+      "x86_bytes": 619
+    },
+    "count_lf": {
+      "arity": 1,
+      "arm_bytes": 480,
+      "blocks": 4,
+      "cases": 25,
+      "ops": 11,
+      "x86_bytes": 689
+    },
+    "count_starts": {
+      "arity": 1,
+      "arm_bytes": 524,
+      "blocks": 4,
+      "cases": 25,
+      "ops": 13,
+      "x86_bytes": 740
+    },
+    "fold_bytes": {
+      "arity": 3,
+      "arm_bytes": 440,
+      "blocks": 4,
+      "cases": 34,
+      "ops": 9,
+      "x86_bytes": 674
+    },
+    "indirect_index": {
+      "arity": 1,
+      "arm_bytes": 176,
+      "blocks": 1,
+      "cases": 17,
+      "ops": 5,
+      "x86_bytes": 204
+    },
+    "range_score": {
+      "arity": 3,
+      "arm_bytes": 672,
+      "blocks": 4,
+      "cases": 34,
+      "ops": 18,
+      "x86_bytes": 1031
+    },
+    "read_part": {
+      "arity": 3,
+      "arm_bytes": 180,
+      "blocks": 1,
+      "cases": 73,
+      "ops": 5,
+      "x86_bytes": 227
+    }
+  },
+  "qemu": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "rejected": {
+    "bad_header": [
+      2
+    ],
+    "checked_cast": [
+      2,
+      2
+    ],
+    "checked_u32": [
+      2,
+      2
+    ],
+    "descriptor_export": [
+      2,
+      2
+    ],
+    "embedded_target": [
+      2,
+      2
+    ],
+    "empty": [
+      2,
+      2
+    ],
+    "extra_effect": [
+      2,
+      2
+    ],
+    "leading_underscore": [
+      2,
+      2
+    ],
+    "long_name": [
+      2,
+      2
+    ],
+    "misplaced_root": [
+      2,
+      2
+    ],
+    "missing_buffer_operand": [
+      2,
+      2
+    ],
+    "missing_effect": [
+      2,
+      2
+    ],
+    "missing_load": [
+      2,
+      2
+    ],
+    "mutable": [
+      2,
+      2
+    ],
+    "no_target": [
+      64
+    ],
+    "out_of_scope": [
+      2,
+      2
+    ],
+    "reserved": [
+      2,
+      2
+    ],
+    "reserved__ITM_deregisterTMCloneTable": [
+      2,
+      2
+    ],
+    "reserved__ITM_registerTMCloneTable": [
+      2,
+      2
+    ],
+    "reserved___cxa_finalize": [
+      2,
+      2
+    ],
+    "reserved___dso_handle": [
+      2,
+      2
+    ],
+    "reserved___gmon_start__": [
+      2,
+      2
+    ],
+    "reserved__fini": [
+      2,
+      2
+    ],
+    "reserved__init": [
+      2,
+      2
+    ],
+    "reserved_abort": [
+      2,
+      2
+    ],
+    "reserved_calloc": [
+      2,
+      2
+    ],
+    "reserved_free": [
+      2,
+      2
+    ],
+    "reserved_malloc": [
+      2,
+      2
+    ],
+    "reserved_memcpy": [
+      2,
+      2
+    ],
+    "reserved_memmove": [
+      2,
+      2
+    ],
+    "reserved_memset": [
+      2,
+      2
+    ],
+    "small_integer": [
+      2,
+      2
+    ],
+    "too_many_args": [
+      2,
+      2
+    ],
+    "too_many_definitions": [
+      2,
+      2
+    ],
+    "trailing_text": [
+      2,
+      2
+    ],
+    "two_roots": [
+      2,
+      2
+    ],
+    "unknown_target": [
+      64
+    ],
+    "wrong_condition": [
+      2,
+      2
+    ],
+    "wrong_load_index": [
+      2,
+      2
+    ],
+    "wrong_target": [
+      2,
+      2
+    ],
+    "wrong_version": [
+      2,
+      2
+    ]
+  },
+  "sdk": false,
+  "sdk_free_cross_links": {
+    "aarch64-linux-android": {
+      "checked_exports": 12,
+      "sha256": "f327618457db1d6ccda820c7a94df895d1f44decbf0c0f4f2913b6dc4284ecc5"
+    },
+    "arm64-apple-ios16.0": {
+      "checked_exports": 12,
+      "sha256": "56fa86cc43570390511cd4832b8a3b6e8d1fe6e64e7eef015cfdff2e859b4055"
+    },
+    "arm64-apple-macos13": {
+      "checked_exports": 12,
+      "sha256": "0f3ae3173f51b794601147b23a85cad93a3e7ec3a7cf31b3d56b13147dee5c7c"
+    }
+  },
+  "source_object_call_sha256": "3a2a20a320b27b473cfee3e0eed22848cb0f816fc21424add89bc569f3f7c711",
+  "v1_and_v2_object_generation_count": 120
+}

@@ -1,0 +1,29 @@
+hia-asm.v2 hepta.hia.program.v9 suffix_count
+fn range_score(bytes:readbuf,lo:u32,hi:u32) -> (u32) effects(read,trap) entry(start_scan)
+block done(total:u32)
+  ret(total)
+block start_scan(*)
+  n:usize = buffer.len(bytes)
+  count:u32 = const 0
+  jump test(n,count,bytes,lo,hi)
+block test(remaining:usize,acc:u32,data:readbuf,lower:u32,upper:u32)
+  zero:usize = const 0
+  more:bool = compare.gt(remaining,zero)
+  branch more body(remaining,acc,data,lower,upper) done(acc)
+block body(index:usize,previous:u32,src:readbuf,x:u32,y:u32)
+  step:usize = const 1
+  before:usize = int.sub.checked(index,step)
+  b:u8 = buffer.load(src,before)
+  value:u32 = int.cast(b) {"mode":"wrap"}
+  min_ok:bool = compare.le(x,value)
+  max_ok:bool = compare.le(value,y)
+  inside:bool = bool.and(min_ok,max_ok)
+  outside:bool = bool.not(inside)
+  invalid:bool = compare.gt(x,y)
+  include:bool = bool.or(outside,invalid)
+  one:u32 = const 1
+  minus_one:u32 = int.sub.wrap(previous,one)
+  plus_one:u32 = int.add.wrap(previous,one)
+  next:u32 = select(include,plus_one,minus_one)
+  jump test(before,next,src,x,y)
+end

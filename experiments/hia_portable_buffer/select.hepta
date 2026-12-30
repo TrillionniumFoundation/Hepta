@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 guarded
+fn choose_byte(input:readbuf,i:u32,mask:u32,expected:u32,fallback:u32) -> (u32) effects(read,trap) entry(entry)
+block entry(*)
+  at:usize = int.cast(i) {"mode":"wrap"}
+  size:usize = buffer.len(input)
+  ok:bool = compare.lt(at,size)
+  branch ok check(mask,input,at,expected,fallback) done(fallback)
+block check(m:u32,data:readbuf,index:usize,wanted:u32,other:u32)
+  b:u8 = buffer.load(data,index)
+  invert:u8 = bit.not(b)
+  active:u8 = int.cast(m) {"mode":"wrap"}
+  bits:u8 = bit.and(invert,active)
+  x:u32 = int.cast(bits) {"mode":"wrap"}
+  match:bool = compare.eq(x,wanted)
+  y:u32 = int.cast(b) {"mode":"wrap"}
+  output:u32 = select(match,y,other)
+  jump done(output)
+block done(result:u32)
+  ret(result)
+end

@@ -1,0 +1,12 @@
+hia-asm.v2 hepta.hia.program.v9 checked_sample
+fn checked_word(bytes:readbuf,increment:u32,decrement:u32) -> (u32) effects(read,trap) entry(entry)
+block entry(*)
+  zero:usize = const 0
+  word:u64 = buffer.load.u64.le(bytes,zero)
+  inc:u64 = int.cast(increment) {"mode":"wrap"}
+  dec:u64 = int.cast(decrement) {"mode":"wrap"}
+  sum:u64 = int.add.checked(word,inc)
+  result:u64 = int.sub.checked(sum,dec)
+  answer:u32 = int.cast(result) {"mode":"wrap"}
+  ret(answer)
+end

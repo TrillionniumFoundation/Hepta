@@ -1,0 +1,28 @@
+#!/bin/bash
+# Run a trusted private installation. Do not execute any generated code.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin LC_ALL=C
+[[ $# == 1 ]] || exit 64
+case "$1" in
+    --describe)
+        printf '%s\n' '{"schema":"hepta.hia.experimental.buffer.v1","host":"x86_64-unknown-linux-gnu","targets":["x86_64-unknown-linux-gnu","aarch64-unknown-linux-gnu","aarch64-linux-android","arm64-apple-macos13","arm64-apple-ios16.0"],"formats":["hia-asm.v1","hia-asm.v2"],"core_versions":[8,9],"entry":"one private readbuf function","max_additional_u32":4,"result":"u32","c_abi_return":"u64, status in bits 32..63","effects":["read","trap"],"max_readbuf_bytes":65535,"max_blocks":16,"max_block_parameters":12,"max_ssa_definitions":128,"max_total_edge_arguments":40,"max_framed_core_bytes":65536,"termination_proof":false,"executes_artifacts":false}'
+        exit 0 ;;
+    x86_64-unknown-linux-gnu) tag=x86_64g ;;
+    aarch64-unknown-linux-gnu) tag=linux64 ;;
+    aarch64-linux-android) tag=android ;;
+    arm64-apple-macos13) tag=macos13 ;;
+    arm64-apple-ios16.0) tag=ios16.0 ;;
+    *) exit 64 ;;
+esac
+cd -- "$(dirname -- "$(realpath -e -- "$0")")"
+sha256sum -c --strict --quiet >&2 <<'PINS'
+f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078  frontend
+cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe  buffer
+PINS
+work=$(mktemp -d)
+trap 'rm -f -- "$work/result"; rmdir -- "$work"' EXIT
+{ printf '%s\n' "$tag"; timeout 30 env -i PATH='' ./frontend; } |
+    timeout 30 env -i PATH='' ./buffer > "$work/result"
+[[ -s "$work/result" ]]
+cat "$work/result"

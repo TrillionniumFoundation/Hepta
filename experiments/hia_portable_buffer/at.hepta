@@ -1,0 +1,8 @@
+hia-asm.v2 hepta.hia.program.v8 direct
+fn byte_at(input:readbuf,i:u32) -> (u32) effects(read,trap) entry(entry)
+block entry(*)
+  at:usize = int.cast(i) {"mode":"wrap"}
+  b:u8 = buffer.load(input,at)
+  output:u32 = int.cast(b) {"mode":"wrap"}
+  ret(output)
+end

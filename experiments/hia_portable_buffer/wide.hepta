@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v9 indirect
+fn indirect_index(root:readbuf) -> (u32) effects(read,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  index64:u64 = buffer.load.u64.le(root,zero)
+  index:usize = int.cast(index64) {"mode":"wrap"}
+  byte:u8 = buffer.load(root,index)
+  result:u32 = int.cast(byte) {"mode":"wrap"}
+  ret(result)
+end

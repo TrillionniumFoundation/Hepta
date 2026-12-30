@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 fold
+fn fold_bytes(input:readbuf,seed:u32,multiplier:u32) -> (u32) effects(read,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  jump scan(input,zero,seed,multiplier)
+block scan(data:readbuf,i:usize,acc:u32,factor:u32)
+  n:usize = buffer.len(data)
+  more:bool = compare.lt(i,n)
+  branch more update(data,i,acc,factor) done(acc)
+block update(chunk:readbuf,j:usize,total:u32,m:u32)
+  b:u8 = buffer.load(chunk,j)
+  x:u32 = int.cast(b) {"mode":"wrap"}
+  scaled:u32 = int.mul.wrap(total,m)
+  fresh:u32 = int.add.wrap(scaled,x)
+  step:usize = const 1
+  next:usize = int.add.checked(j,step)
+  jump scan(chunk,next,fresh,m)
+block done(result:u32)
+  ret(result)
+end

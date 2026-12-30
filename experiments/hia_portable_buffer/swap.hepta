@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 parallel
+fn alternating(data:readbuf,a:u32,b:u32) -> (u32) effects(read,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  first:u8 = buffer.load(data,zero)
+  x:u32 = int.cast(first) {"mode":"wrap"}
+  start:u32 = bit.xor(x,a)
+  one:usize = const 1
+  pos:usize = buffer.len(data)
+  remain:usize = int.sub.checked(pos,one)
+  jump next(data,start,b,remain)
+block next(root:readbuf,left:u32,right:u32,n:usize)
+  zero2:usize = const 0
+  step:usize = const 1
+  more:bool = compare.ne(n,zero2)
+  less:usize = int.sub.wrap(n,step)
+  branch more next(root,right,left,less) done(left)
+block done(result:u32)
+  ret(result)
+end

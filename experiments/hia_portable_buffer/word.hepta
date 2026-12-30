@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v9 words
+fn read_part(data:readbuf,offset:u32,amount:u32) -> (u32) effects(read,trap) entry(begin)
+block begin(*)
+  i:usize = int.cast(offset) {"mode":"wrap"}
+  n:u64 = int.cast(amount) {"mode":"wrap"}
+  word:u64 = buffer.load.u64.le(data,i)
+  result:u64 = int.shr.checked(word,n)
+  low:u32 = int.cast(result) {"mode":"wrap"}
+  ret(low)
+end
