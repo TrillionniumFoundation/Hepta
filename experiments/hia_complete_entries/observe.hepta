@@ -1,0 +1,79 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn observe(input:readbuf,output:mutbuf,work:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(input:readbuf,output:mutbuf,work:mutbuf)
+  len:usize = buffer.len(input)
+  minimum:usize = const() {"value":86}
+  maximum:usize = const() {"value":800008}
+  enough:bool = compare.ge(len,minimum)
+  bounded:bool = compare.le(len,maximum)
+  valid:bool = bool.and(enough,bounded)
+  branch valid choose(input,output,len) bad()
+block choose(data:readbuf,out:mutbuf,n:usize)
+  zero:usize = const() {"value":0}
+  mode:u64 = buffer.load.u64.le(data,zero)
+  flat:u64 = const() {"value":1}
+  plain:bool = compare.eq(mode,flat)
+  branch plain record(data,out,n,zero) more(data,out,n,mode)
+block more(source:readbuf,target:mutbuf,extent:usize,kind:u64)
+  wide:u64 = const() {"value":2}
+  larger:bool = compare.eq(kind,wide)
+  limits_only:u64 = const() {"value":4}
+  compact:bool = compare.eq(kind,limits_only)
+  limit:bool = bool.or(larger,compact)
+  branch limit resize(source,target,extent,compact) check(source,target,extent,kind)
+block resize(s:readbuf,o:mutbuf,total:usize,forward:bool)
+  pos0:usize = const() {"value":0}
+  pos8:usize = const() {"value":8}
+  limits0:u64 = const() {"value":52144339215712441}
+  limits8:u64 = const() {"value":12288}
+  _ = buffer.store.u64.le(o,pos0,limits0)
+  _ = buffer.store.u64.le(o,pos8,limits8)
+  pos11:usize = const() {"value":11}
+  branch forward copy(s,o,total,pos11) record(s,o,total,pos11)
+block check(a:readbuf,b:mutbuf,size:usize,requested:u64)
+  initialize:u64 = const() {"value":3}
+  known:bool = compare.eq(requested,initialize)
+  branch known setup(a,b,size) project(a,b,size,requested)
+block project(msg:readbuf,dest:mutbuf,sz:usize,operation:u64)
+  sdk:u64 = const() {"value":5}
+  selected:bool = compare.eq(operation,sdk)
+  branch selected sdk_sizes(msg,dest,sz) bad()
+block sdk_sizes(packet:readbuf,view:mutbuf,sz1:usize)
+  i0:usize = const() {"value":0}
+  i8:usize = const() {"value":8}
+  i11:usize = const() {"value":11}
+  span0:u64 = const() {"value":52144338947317945}
+  span8:u64 = const() {"value":128}
+  _ = buffer.store.u64.le(view,i0,span0)
+  _ = buffer.store.u64.le(view,i8,span8)
+  jump copy(packet,view,sz1,i11)
+block setup(doc:readbuf,image:mutbuf,full:usize)
+  at0:usize = const() {"value":0}
+  at8:usize = const() {"value":8}
+  nodes:u64 = const() {"value":35185181640521}
+  depth:u64 = const() {"value":275821676361}
+  _ = buffer.store.u64.le(image,at0,nodes)
+  _ = buffer.store.u64.le(image,at8,depth)
+  at16:usize = const() {"value":16}
+  jump copy(doc,image,full,at16)
+block record(src:readbuf,dst:mutbuf,wire:usize,begin:usize)
+  width:usize = const() {"value":8}
+  suffix:usize = int.add.wrap(begin,width)
+  enter:u64 = const() {"value":9897223131100735570}
+  leave:u64 = const() {"value":54887620458887170}
+  _ = buffer.store.u64.le(dst,begin,enter)
+  _ = buffer.store.u64.le(dst,suffix,leave)
+  prefix:usize = const() {"value":15}
+  end:usize = int.add.wrap(begin,prefix)
+  jump copy(src,dst,wire,end)
+block copy(body:readbuf,result:mutbuf,bytes:usize,skip:usize)
+  header:usize = const() {"value":8}
+  count:usize = int.sub.wrap(bytes,header)
+  _ = buffer.copy_range(result,body,skip,header,count)
+  amount:usize = int.add.wrap(skip,count)
+  written:u32 = int.cast(amount) {"mode":"wrap"}
+  ret(written)
+block bad()
+  invalid:u32 = const() {"value":4294967295}
+  ret(invalid)
+end

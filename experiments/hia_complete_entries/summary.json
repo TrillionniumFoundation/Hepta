@@ -1,0 +1,192 @@
+{
+  "compiler": "801f1099dc08ff2b0aa14096f44d7746830742720cd109782bf20c1bd176376e",
+  "counts": {
+    "distinct_ordinary_elf": 417,
+    "entry_paths": 420,
+    "entry_processes": 871,
+    "nonempty_cases": 20,
+    "nonempty_paths": 11,
+    "only_empty_paths": 409,
+    "scalar_probes": 431,
+    "static_paths": 82,
+    "static_processes": 763,
+    "union_paths": 502,
+    "vm_cases": 440
+  },
+  "empty": {
+    "profiles": {
+      "bounded-flat": {
+        "0": 1,
+        "2": 2
+      },
+      "exec-wide": {
+        "-4": 1,
+        "0": 1,
+        "2": 73
+      },
+      "flat": {
+        "-4": 8,
+        "0": 99,
+        "2": 213,
+        "3": 22
+      }
+    },
+    "statuses": {
+      "-4": 9,
+      "0": 101,
+      "2": 288,
+      "3": 22
+    },
+    "vm_bounds_and_sigill": [
+      "examples/hia_bootstrap/mcp_service_dispatch.hepta",
+      "examples/hia_bootstrap/mcp_request_audit_archive_query.hepta",
+      "examples/hia_bootstrap/mcp_job_bridge_provider.hepta",
+      "examples/hia_bootstrap/mcp_job_bridge_status.hepta",
+      "examples/hia_bootstrap/mcp_job_bridge_process.hepta",
+      "examples/hia_bootstrap/mcp_request_audit_batch.hepta",
+      "examples/hia_bootstrap/mcp_service_response.hepta",
+      "experiments/hia_partition_next/swap.hepta",
+      "experiments/hia_v9_arm64/word.hepta"
+    ]
+  },
+  "entries_sha256": "e372a9035401ef55c4ba1f0ea6c2aea4e08fb04327015c00dbebe714762af499",
+  "finite_packets": [
+    {
+      "case": "compile",
+      "comparison": "direct-compiler",
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "return_u32": 223
+    },
+    {
+      "case": "sdk-ping",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "return_u32": 160
+    },
+    {
+      "case": "sdk-list",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "return_u32": 160
+    },
+    {
+      "case": "sdk-notification",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "return_u32": 160
+    },
+    {
+      "case": "sdk-resource",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "return_u32": 160
+    },
+    {
+      "case": "sdk-wrong-id",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "return_u32": 1
+    },
+    {
+      "case": "core-unconfigured",
+      "comparison": "error-code",
+      "path": "examples/hia_bootstrap/core_json_frontend.hepta",
+      "return_u32": 4294967293
+    },
+    {
+      "case": "core-ready",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/core_json_frontend.hepta",
+      "return_u32": 128
+    },
+    {
+      "case": "json-ready",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/json_canonical.hepta",
+      "return_u32": 22
+    },
+    {
+      "case": "duplicate-key",
+      "comparison": "error-code",
+      "path": "examples/hia_bootstrap/json_canonical.hepta",
+      "return_u32": 4294967292
+    },
+    {
+      "case": "assembly",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/assembly_v2_frontend.hepta",
+      "return_u32": 115
+    },
+    {
+      "case": "assembly-short",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/assembly_v2_frontend.hepta",
+      "return_u32": 113
+    },
+    {
+      "case": "json-ready",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/json_decode.hepta",
+      "return_u32": 402
+    },
+    {
+      "case": "duplicate-key",
+      "comparison": "error-code",
+      "path": "examples/hia_bootstrap/json_decode.hepta",
+      "return_u32": 4294967292
+    },
+    {
+      "case": "json-ready",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/json_preflight.hepta",
+      "return_u32": 0
+    },
+    {
+      "case": "duplicate-key",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/json_preflight.hepta",
+      "return_u32": 4
+    },
+    {
+      "case": "abc",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/sha256.hepta",
+      "return_u32": 32
+    },
+    {
+      "case": "single-byte",
+      "comparison": "byte-expectation",
+      "path": "examples/hia_bootstrap/bytesum.hepta",
+      "return_u32": 177604
+    },
+    {
+      "case": "unaligned-swap",
+      "comparison": "byte-expectation",
+      "path": "experiments/hia_partition_next/swap.hepta",
+      "return_u32": 8
+    },
+    {
+      "case": "unaligned-word",
+      "comparison": "byte-expectation",
+      "path": "experiments/hia_v9_arm64/word.hepta",
+      "return_u32": 9
+    }
+  ],
+  "ledger": "271a1cdb2d21929b7ec883e59285c04a31fcaa6445ad9e3e4e2ac4227a848681",
+  "other_checks": {
+    "byte-expectation": 19,
+    "direct-compiler": 1,
+    "error-code": 3
+  },
+  "rejected_receipt_changes": [
+    "omitted-path",
+    "status",
+    "scalar-high-bit",
+    "skipped",
+    "trap-label",
+    "sdk-role",
+    "input",
+    "v2-output"
+  ],
+  "static_report": "7653f7b2ac0c8530290462638ec3baff93054113f9b4bb42dac73554a66b6627"
+}
