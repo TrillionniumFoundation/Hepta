@@ -1,0 +1,16 @@
+hia-asm.v2 hepta.hia.program.v9 exchange
+exports(flow_exchange)
+fn flow_exchange(a:u32,b:u32,n:u32) -> (u32) effects() entry(init)
+block init(*)
+  mask:u32 = const 31
+  rounds:u32 = bit.and(n,mask)
+  jump step(a,b,rounds)
+block step(x:u32,y:u32,k:u32)
+  zero:u32 = const 0
+  one:u32 = const 1
+  go:bool = compare.ne(k,zero)
+  less:u32 = int.sub.wrap(k,one)
+  branch go step(y,x,less) done(x)
+block done(answer:u32)
+  ret(answer)
+end

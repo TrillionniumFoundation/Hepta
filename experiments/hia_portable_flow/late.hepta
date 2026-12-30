@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v8 clamp
+exports(flow_saturate)
+fn flow_saturate(a:u32,b:u32) -> (u32) effects() entry(begin)
+block overflow()
+  largest:u32 = const 4294967295
+  ret(largest)
+block begin(*)
+  sum:u32 = int.add.wrap(a,b)
+  carry:bool = compare.lt(sum,a)
+  branch carry overflow() done(sum)
+block done(r:u32)
+  ret(r)
+end

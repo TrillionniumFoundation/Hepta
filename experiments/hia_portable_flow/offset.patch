@@ -1,0 +1,28 @@
+--- a/core_admission.hepta
++++ b/core_admission.hepta
+@@ -1,4 +1,4 @@
+-hia-asm.v1 hepta.hia.program.v8 core_admission
++hia-asm.v1 hepta.hia.program.v8 selfhost_exec
+ fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+   v3:u32 = call(v0,v1,v2) {"function":"f1"}
+@@ -2599,7 +2599,8 @@
+   ret(v183)
+ block b20(v174:readbuf,v175:mutbuf,v176:mutbuf,v180:u64,v181:u64)
+   v184:u64 = const() {"value":0}
+-  v185:u64 = call(v176,v184,v184) {"function":"f41"}
++  v3000:u64 = const() {"value":8}
++  v185:u64 = call(v176,v184,v3000) {"function":"f41"}
+   v186:u64 = const() {"value":64}
+   v187:u64 = call(v176,v186,v184) {"function":"f41"}
+   v188:u64 = const() {"value":72}
+@@ -3195,7 +3196,8 @@
+   jump b14(v146,v147,v148,v149,v150,v152,v165)
+ block b16(v154:readbuf,v155:mutbuf,v156:mutbuf,v157:u64,v158:u64,v160:u64)
+   v166:u64 = const() {"value":0}
+-  v167:u64 = call(v156,v166,v166) {"function":"f41"}
++  v3000:u64 = const() {"value":8}
++  v167:u64 = call(v156,v166,v3000) {"function":"f41"}
+   v168:bool = const() {"value":true}
+   v169:bool = const() {"value":false}
+   jump b17(v154,v155,v156,v157,v158,v160,v166,v166,v168,v169)

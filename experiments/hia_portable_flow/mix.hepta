@@ -1,0 +1,15 @@
+hia-asm.v2 hepta.hia.program.v9 blend
+exports(flow_mix)
+fn flow_mix(a:u32,b:u32) -> (u32) effects() entry(start)
+block start(*)
+  cond:bool = compare.lt(a,b)
+  branch cond less(a,b) more(b,a)
+block less(x:u32,y:u32)
+  mul:u32 = int.mul.wrap(x,y)
+  jump finish(mul)
+block more(u:u32,v:u32)
+  bits:u32 = bit.xor(u,v)
+  jump finish(bits)
+block finish(r:u32)
+  ret(r)
+end
