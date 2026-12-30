@@ -21,16 +21,6 @@ under an explicit administrator bundle pin; its hosted custody and durable
 service/runtime dependencies are not yet retired. See
 [worker policy and custody](docs/HIA_WORKER_REPORT_NATIVE.md).
 
-## Assembly for five targets
-
-The [private HIA assembler](experiments/hia_portable_assembly/README.md)
-builds Linux x86-64, Linux ARM64, Android ARM64, macOS ARM64 and iOS ARM64
-objects from one explicitly exported scalar text program. The assembler
-runs on Linux x86-64. Its `--describe` option lists the target arguments.
-The [Chinese engineering audit](docs/audit/HIA_20261229_ZH.md) covers
-the self-hosting boundary, machine verification, device evidence and
-measured costs of agent-selected optimizations.
-
 ## Agent entry
 
 ```sh

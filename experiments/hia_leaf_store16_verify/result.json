@@ -1,0 +1,158 @@
+{
+  "code_ranges": [
+    {
+      "bytes": 269,
+      "object_file_offset": 730,
+      "object_text_offset": 666,
+      "sha256": "7aaf3c3647064b9a58e3f45df717d015180280c208cec2cc388801ed352b0abf",
+      "shared_file_offset": 5034
+    },
+    {
+      "bytes": 34,
+      "object_file_offset": 1278,
+      "object_text_offset": 1214,
+      "sha256": "9a7cd2f4d489e5b42184de05433ec8f7a4803f044a6a45ae6c382996f91c1b94",
+      "shared_file_offset": 5582
+    },
+    {
+      "bytes": 22,
+      "object_file_offset": 1356,
+      "object_text_offset": 1292,
+      "sha256": "89406b257d961d2a76ad0a26d6004757f4ee3b1402947e824059a156f17ff75b",
+      "shared_file_offset": 5660
+    }
+  ],
+  "concurrent_or_volatile_memory_covered": false,
+  "finite_domain": {
+    "packed_words": 324,
+    "pair_transitions": 262144,
+    "reachable_pair_classes": 81,
+    "single_transitions": 1024
+  },
+  "loop_byte_projection": {
+    "bias": 7,
+    "lanes": [
+      {
+        "carry_shift": 16,
+        "high": 1,
+        "high_shift": 8,
+        "low": 0,
+        "read": 0,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 3,
+        "high_shift": 8,
+        "low": 2,
+        "read": 2,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 5,
+        "high_shift": 8,
+        "low": 4,
+        "read": 4,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 7,
+        "high_shift": 8,
+        "low": 6,
+        "read": 6,
+        "shift": 5
+      }
+    ],
+    "minimum": 8,
+    "scalar_stride": 1,
+    "states": 4,
+    "stride": 8
+  },
+  "machine_loop_bytes_checked": true,
+  "measurement_sha256": "37b55f1d8ddb3e7654ae3e4ccefb03fb21022b7cfebc18dacd9e2fe3c7133b48",
+  "native_image_executed": false,
+  "object_sha256": "d1bd2de12fef67b576b6558dd627f1939bf96858afc9f367302fc56b07ad600b",
+  "obligations": [
+    {
+      "claim": "exact unsigned bulk guard",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "bulk progress and backedge",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "single and pair table addressing",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "four linked pair steps equal eight scalar steps",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "tail load store progress and carry",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "four word stores equal the byte projection and preserve other addresses",
+      "negation": "unsat",
+      "premise": "sat"
+    }
+  ],
+  "producer_invoked": false,
+  "production_qualified": false,
+  "schema": "hepta.hia.experiment.word-store-loop-check.v1",
+  "shared_sha256": "50eb6d48adb65d852023f7e854f05fc247524fd22da5cc9a29951c923f16b1e8",
+  "source_sha256": "ff4ad7c1456d47ed0bb61ca5bb818fd36ac7b96cd6bb50c8a6b906c200c2be0a",
+  "table_ranges": [
+    {
+      "bytes": 2048,
+      "object_file_offset": 2112,
+      "object_text_offset": 2048,
+      "sha256": "2fbef213061463fa4109b8b5edd2749f2ae9ab1ad2d328015ac28d031f38050a",
+      "shared_file_offset": 6416
+    },
+    {
+      "bytes": 65536,
+      "object_file_offset": 4160,
+      "object_text_offset": 4096,
+      "sha256": "a97230c4bade53533809487c812ec7b756f27b77cdacf4d9c1c7ede6fff6deea",
+      "shared_file_offset": 8464
+    },
+    {
+      "bytes": 2592,
+      "object_file_offset": 69696,
+      "object_text_offset": 69632,
+      "sha256": "0d6d3a81d214d8660ab5dd2a08795dbb1c4ec082d7d1050887460552da51d531",
+      "shared_file_offset": 74000
+    }
+  ],
+  "whole_machine_refinement_proved": false,
+  "word_stores": [
+    {
+      "encoding": "664789443d00",
+      "offset": 758
+    },
+    {
+      "encoding": "664789443d02",
+      "offset": 790
+    },
+    {
+      "encoding": "664789443d04",
+      "offset": 822
+    },
+    {
+      "encoding": "664789443d06",
+      "offset": 854
+    }
+  ],
+  "wrapper_safety_proved": false,
+  "z3_version": "4.15.4"
+}

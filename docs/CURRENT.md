@@ -1,5 +1,15 @@
 # HIA: current implementation and acceptance
 
+## Assembly for five targets
+
+The [private HIA assembler](../experiments/hia_portable_assembly/README.md)
+builds Linux x86-64, Linux ARM64, Android ARM64, macOS ARM64 and iOS ARM64
+objects from one explicitly exported scalar text program. The assembler
+runs on Linux x86-64. Its `--describe` option lists the target arguments.
+The [Chinese engineering audit](audit/HIA_20261229_ZH.md) covers
+the self-hosting boundary, machine verification, device evidence and
+measured costs of agent-selected optimizations.
+
 ## Verified paths and remaining host dependencies
 
 | Path | Reproduced result | Remaining boundary |
