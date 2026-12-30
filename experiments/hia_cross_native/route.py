@@ -10,11 +10,11 @@ TARGETS = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
            "x86_64-pc-windows-msvc"]
 TAGS = [b"x86_64g\n", b"linux64\n", b"android\n", b"macos13\n", b"ios16.0\n", bytes(8)]
 # Each profile has an explicit module index. Zero is reserved for discovery.
-MODES = {"flow": [3, 3, 3, 3, 3, 6], "buffer": [4]*5 + [14], "mutable": [5]*5,
-         "rollback": [13]*5,
+MODES = {"flow": [3, 3, 3, 3, 3, 6], "buffer": [4]*5 + [14], "mutable": [5]*5 + [15],
+         "rollback": [13]*5 + [16],
          "reg": [7, 8, 0, 0, 0, 9], "check": [10, 11]}
 MODULES = ["route", "frontend", "flow", "buffer", "mutable", "win", "xreg", "areg", "wreg",
-           "xcheck", "acheck", "guide", "rollback", "wbuf"]
+           "xcheck", "acheck", "guide", "rollback", "wbuf", "wmut", "wback"]
 
 ROUTER = r'''
 def route(s:readbuf, o:mutbuf, w:mutbuf) -> u32:

@@ -31,6 +31,14 @@ for p in flow buffer mutable rollback; do
     { cat "$inc"; sed '1d; 2s/fn f0(/fn f76(/' "$core"; } |
         sed '1s/ selfhost_exec$/ pipeline_native/' > "src/$p.hepta"
 done
+M="$E/hia_win64_mutable"
+patch --batch --silent --fuzz=0 -o wback.inc "$M/mutable.hepta.inc" < "$M/transaction.patch"
+for p in wmut wback; do
+    inc="$M/mutable.hepta.inc"
+    if [[ $p == wback ]]; then inc=wback.inc; fi
+    { cat "$inc"; sed '1d; 2s/fn f0(/fn f76(/' "$B/core_admission.hepta"; } |
+        sed '1s/ selfhost_exec$/ pipeline_native/' > "src/$p.hepta"
+done
 while read -r role path; do
     sed '1s/ selfhost_exec$/ pipeline_native/' "$E/hia_$path" > "src/$role.hepta"
 done <<'TABLE'

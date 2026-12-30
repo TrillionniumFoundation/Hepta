@@ -35,13 +35,13 @@ mkdir objects
 run "$hia" < "$src/pack.hepta" > pack
 run "$hia" < "$src/filter.hepta" > filter
 run "$hia" < "$src/link.hepta" > link.raw
-check pack d5b494d8312ccf4a4d033a532a142f7930e10c02e094e172a2052e9e0d2795ff
+check pack 41d5f3d9cc98a1850e6d833e28ded7ebe1468f8a0069f1336bb8cd78562328cb
 check filter ac0cc0aa458216801a5f3832f5da18d55352e25c4fb9c74e7ca9a84af07d9518
 chmod 500 pack filter
 { printf HIAFLT01; blob link.raw; } | run ./filter > link
 check link 9de2acc3a30306bc7f359893ef42d880ff569bce70130129b5db1eab640eaff4
 chmod 500 link
-names=(entry route frontend flow buffer mutable win xreg areg wreg xcheck acheck guide rollback wbuf)
+names=(entry route frontend flow buffer mutable win xreg areg wreg xcheck acheck guide rollback wbuf wmut wback)
 for i in "${!names[@]}"; do
     name=${names[i]}
     if ((i)); then
@@ -55,9 +55,9 @@ for i in "${!names[@]}"; do
 done
 {
     printf HIALNK01
-    word 15; word 9; word 0; printf hia_probe
+    word 17; word 9; word 0; printf hia_probe
     for name in "${names[@]}"; do blob "objects/$name.o"; done
 } | run ./link > hia-cross
-check hia-cross eef7cacf109ed28c0cb2f40854965f80f48e3950d2d1dba363c830c89bc8191a
+check hia-cross 0509d9849004970579408c8db52c07ac2cabf01924055b1827ee94ee96213d60
 chmod 500 hia-cross
 sha256sum hia-cross

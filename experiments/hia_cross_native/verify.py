@@ -13,12 +13,12 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 HIA = "157b4221e22b411d0df81b7f4ab3eddfadf8fad10c9379257bdabfd001b5493e"
-CROSS = "eef7cacf109ed28c0cb2f40854965f80f48e3950d2d1dba363c830c89bc8191a"
+CROSS = "0509d9849004970579408c8db52c07ac2cabf01924055b1827ee94ee96213d60"
 TRIPLES = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-linux-android",
            "arm64-apple-macos13", "arm64-apple-ios16.0", "x86_64-pc-windows-msvc"]
 PFX = [b"x86_64g\n", b"linux64\n", b"android\n", b"macos13\n", b"ios16.0\n", b""]
 BACKENDS = {"flow": ["flow"]*5 + ["win"], "buffer": ["buffer"]*5 + ["wbuf"],
-            "mutable": ["mutable"]*5, "rollback": ["rollback"]*5,
+            "mutable": ["mutable"]*5 + ["wmut"], "rollback": ["rollback"]*5 + ["wback"],
             "reg": ["xreg", "areg", None, None, None, "wreg"], "check": ["xcheck", "acheck"]}
 
 
@@ -85,7 +85,7 @@ def verify(root, seed, work, scratch):
              (src / (module+".hepta")).read_bytes(), module)
     obj = binary / "objects"
     objects = [(obj / (m+".o")).read_bytes() for m in ["entry"]+MODULES]
-    need(read_link(objects, cross.read_bytes()) == len(MODULES) == 14, "call count")
+    need(read_link(objects, cross.read_bytes()) == len(MODULES) == 16, "call count")
     need([v for k, v in parts(objects[0])[2]] == ["hia_"+m for m in MODULES], "call targets")
     counts, cases, tools = Counter(), sha256(), {}
 
@@ -170,8 +170,8 @@ def verify(root, seed, work, scratch):
                  b"flow\n"+demo, b"flow unknown\n"+demo, b"flow "+TRIPLES[0].encode()+b"\n",
                  request("flow", 0, b"incomplete"), request("flow", 0, corpus["buffer"][0]),
                  request("buffer", 0, demo), request("rollback", 1, demo),
-                 request("mutable", 5, corpus["mutable"][0]),
-                 request("rollback", 5, corpus["rollback"][0]), request("check", 5, header+got)):
+                 request("mutable", 5, corpus["buffer"][0]),
+                 request("rollback", 5, corpus["buffer"][0]), request("check", 5, header+got)):
         invoke(cross, data, True)
     return dict(sha256=CROSS, executable_bytes=cross.stat().st_size, objects=len(objects),
                 calls_read_back=len(MODULES), request_ledger=cases.hexdigest(),

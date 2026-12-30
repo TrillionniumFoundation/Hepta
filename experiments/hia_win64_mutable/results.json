@@ -1,0 +1,3107 @@
+{
+  "format": "hia-win64-mutable.v1",
+  "layout": {
+    "counterexamples": {
+      "carry": "unsat",
+      "commit_keeps_staging": "unsat",
+      "control_distinct_bases": "sat",
+      "control_subtraction": "sat",
+      "control_wrapped_1": "sat",
+      "control_wrapped_8": "sat",
+      "copy_earlier": "unsat",
+      "copy_iteration": "unsat",
+      "copy_source": "unsat",
+      "copy_store": "unsat",
+      "fill_earlier": "unsat",
+      "fill_source": "unsat",
+      "fill_store": "unsat",
+      "footprint_1": "unsat",
+      "footprint_8": "unsat",
+      "frame": "unsat",
+      "guard_1": "unsat",
+      "guard_8": "unsat",
+      "overlap_witness": "unsat",
+      "range_guard": "unsat",
+      "separate_views": "unsat",
+      "stage_keeps_values": "unsat",
+      "touching": "unsat"
+    },
+    "z3": "4.15.4"
+  },
+  "modes": {
+    "mutable": {
+      "baseline": "4aa0b399c37c4f7fb276eebbbf19a69636ed697525c7922d8a10f8af61ac30ee",
+      "command_sha256": "039e97e72dbb5e5034a57642c3312cdd2b31935a592affa827beb722b1beba44",
+      "execution": {
+        "host": "Linux x86-64",
+        "per_runner": {
+          "compared_bytes_per_call": 393216,
+          "outcomes": {
+            "abi_1": 44,
+            "abi_2": 33,
+            "abi_3": 22,
+            "abi_4": 55,
+            "high_length": 22,
+            "high_result": 2,
+            "returned": 368,
+            "trap_committed": 16,
+            "trap_unchanged": 86
+          },
+          "total": 648
+        },
+        "runner_sha256": {
+          "mutable-clang": "af39af72bd3c3f558029dd0a47a0eaa4ec30bf6686d46e4df1f39fefad3f3f98",
+          "mutable-gcc": "745a31deba0f4512473807f833a1dd3c46016fc6e421ee15e0a4b26ffe1fcedc",
+          "mutable-guarded": "a17f5974f36ea56b254311ab7ce683805f4049f05d3cce0e775cfeb6b2c28a64",
+          "mutable-sysv": "daefac83d954e8e361b5a479d595741a33418578a3f2551c4e03dfc1e939d320"
+        },
+        "total_calls": 2592
+      },
+      "fixtures": [
+        {
+          "arity": 2,
+          "core": "ed548ba7b54375f04c86da545d0d56d48ba429cece9a094310f8328531941797",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "copy_slice",
+          "objects": {
+            "aarch64-linux-android": "599316d5a6e7de88203d8c2accbe4d6c49e7b90a01728b8c13d967ffe81c9cd3",
+            "aarch64-unknown-linux-gnu": "599316d5a6e7de88203d8c2accbe4d6c49e7b90a01728b8c13d967ffe81c9cd3",
+            "arm64-apple-ios16.0": "375c05430340f6c2ada26c64f78199de8f835b29dff78ef8162208e1b7249b10",
+            "arm64-apple-macos13": "93f54c5d69aeda9ccbf623791befe5393020bf717c8ffa07970a457c20ed7d86",
+            "x86_64-pc-windows-msvc": "25395bc15bd9325bc137b03a7b92604c0e0a48e291b17f5747244edc85fa27f6",
+            "x86_64-unknown-linux-gnu": "0881c482d1c029c78c155b49c080be8ba9f716554ffc4ec16ec003fb991420e6"
+          },
+          "operations": [
+            "buffer.copy_range"
+          ],
+          "raw": "0c6e7e44f2334c0925f28b0405da5cd6e30363beab0eafc33b84b4d36a511ab3",
+          "v1": "9a59e983165f38b462483ebf43bb120c26c587a4bd9013423b5f089a9eaf3e10",
+          "vm_cases": 23,
+          "win_bytes": 415,
+          "win_text_sha256": "7453c9236d255898a5a5b233b6e152018f9004e1d6eb0e68be25f89860e8b35a"
+        },
+        {
+          "arity": 1,
+          "core": "27b98b86405ba1b7d9209fc20fa27c57045660a0f6c729c39bc78920b2484e50",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "copy_prefix",
+          "objects": {
+            "aarch64-linux-android": "09553ce16cb0f46a8b856ac29399fc92395efd885068dac6c1a1f8808f9b710c",
+            "aarch64-unknown-linux-gnu": "09553ce16cb0f46a8b856ac29399fc92395efd885068dac6c1a1f8808f9b710c",
+            "arm64-apple-ios16.0": "d89e44b4b1beaed0725d941a83e7bddd829bf2e1dbe83deb60579a25e20e7f00",
+            "arm64-apple-macos13": "281ed8881b410a7512ef5b82f2d0a950d28e7fda9e7d181c0a9403351ba7efe6",
+            "x86_64-pc-windows-msvc": "6b7c3f18adf775b8b52b58978bd7f1de0f216f07b84e128f02dfdd3eac7f6c2a",
+            "x86_64-unknown-linux-gnu": "c9387aa9a7068f04726504b1c6f3959d801d611a4d88f7356ebb7b4b1c63331d"
+          },
+          "operations": [
+            "buffer.copy"
+          ],
+          "raw": "2ca80e8cc52ff5b9654402deec9c8a138e1039dfabd7eedf3c52ccfee8b7683e",
+          "v1": "76d5e0780fede17b8ed30b5d44dcd4b9558bba587cf60d493c82e9361891cd61",
+          "vm_cases": 19,
+          "win_bytes": 354,
+          "win_text_sha256": "4de59c7998e79aa592ac2459d265e77525e830541b43fb9994fde54d6e127580"
+        },
+        {
+          "arity": 2,
+          "core": "bf0faade12c5106e34cf50a3e8af3f19d233fbc3da22b5bda86c31bfe0b58f8c",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "mix_bytes",
+          "objects": {
+            "aarch64-linux-android": "d88ec91a0448e1c9836ac36de65f27cd1b5e471ff57b5d050a23f3e25b02d787",
+            "aarch64-unknown-linux-gnu": "d88ec91a0448e1c9836ac36de65f27cd1b5e471ff57b5d050a23f3e25b02d787",
+            "arm64-apple-ios16.0": "5ba902b9b7b1ee2e13a93bb9b385cc06a052f872471a5b9873e1dfc2e4b9f4b8",
+            "arm64-apple-macos13": "0cb6e02d78fd2c214ebebb38ee6e7676a1600c3431cefd0d8bfd2c29642ee533",
+            "x86_64-pc-windows-msvc": "f3777914d300beb28f71b066289ca39b56ca417ea87fbea6cb1c63fff7785e90",
+            "x86_64-unknown-linux-gnu": "c1d4c739bf707f3fef1a4d5fe1a9ddca53a563862f0ca6552bf2a40c2859121e"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "1316c9201a3c969807da6b391a6b44be4cffe11e41eb4255d8f9504c49bd9dad",
+          "v1": "781336a97c7011c937ef7f833b2ea8481fa2a45e91ce5c85da18426859a1de36",
+          "vm_cases": 17,
+          "win_bytes": 1171,
+          "win_text_sha256": "af84e9bf35b0001b7900a9d8764ec110bc2eeac9502543784063efd27478116d"
+        },
+        {
+          "arity": 2,
+          "core": "ed6d0f239ecdb0d1975e214191e3e326db92f1b8f3e359428719522da7fc8416",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "transfer_word",
+          "objects": {
+            "aarch64-linux-android": "99cfdc5ef8a5f00459249aca8b1cc8fa92952d4a5669d689b28af4c5fb0c4cfd",
+            "aarch64-unknown-linux-gnu": "99cfdc5ef8a5f00459249aca8b1cc8fa92952d4a5669d689b28af4c5fb0c4cfd",
+            "arm64-apple-ios16.0": "311b681fb19dab7d7ad9d858e1d83b90cbad9775efbd4a2670084a97c1f01bb8",
+            "arm64-apple-macos13": "9134319ef55fca8c991d04805c6967c7cd12d504b37ab6da95ee697063f81dd2",
+            "x86_64-pc-windows-msvc": "4d0f46fd6b1cbeae6f512ddaf42299cefbb6f63206094de4a5ea120c0926ee6a",
+            "x86_64-unknown-linux-gnu": "7f0c78d8029f3fa6d4ff3bc4c277a2d93ad2406b8a35ff44ec48843b40c7049f"
+          },
+          "operations": [
+            "buffer.load.u64.le",
+            "buffer.store.u64.le"
+          ],
+          "raw": "b74b6d889b0159e22c61ead3e3fc452fe793b0dceebbc447f864577dcbe539c1",
+          "v1": "58999c56f92bcc82c2c51f105eec8563b6a2069956e4690de67199bcf18eb3cb",
+          "vm_cases": 19,
+          "win_bytes": 506,
+          "win_text_sha256": "9d16b70e8bbb53ba4051b069566133a6b699a7575da6d95b02df6fd06537b379"
+        },
+        {
+          "arity": 2,
+          "core": "9879fee32f06cd1492c56baee9ac2545e89670b953f73318914efaf0d4e0cad8",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "stamp_bytes",
+          "objects": {
+            "aarch64-linux-android": "9d75e4e8ec89c8ddd3eee0136dc4a9cc5c0e2cbd3fcde124fff85c360a215ed7",
+            "aarch64-unknown-linux-gnu": "9d75e4e8ec89c8ddd3eee0136dc4a9cc5c0e2cbd3fcde124fff85c360a215ed7",
+            "arm64-apple-ios16.0": "9a05aa5c60639768993b2037ead16a9990b3277f3ba1d785de255347cd3ecc3d",
+            "arm64-apple-macos13": "631434159cdcbdb255fec0ae0f0888ec899ecdd92d0d9754aff22eb2f7269b5b",
+            "x86_64-pc-windows-msvc": "e935dc6302b35dfeb06bb70c1f48e561d3d6b719c59fff4e5aaebf04b15bbefc",
+            "x86_64-unknown-linux-gnu": "4de1ed73b059688ddde63819d7829e5d692e8e302c2b692cc9522181ebca9438"
+          },
+          "operations": [
+            "buffer.fill_range",
+            "buffer.load"
+          ],
+          "raw": "251ec427741ce6355b9a32e13a6d92247ab041649ba12cc2033426171246130e",
+          "v1": "3cc745556e6f41d53beb2a6e3e1ef390557599c5c5496914a533f9240956017d",
+          "vm_cases": 19,
+          "win_bytes": 418,
+          "win_text_sha256": "98a2d2d7e27cca1eae89267883d3da82ec98746e24f346add7a3aad7184b2442"
+        },
+        {
+          "arity": 0,
+          "core": "aef096d98d35000ab413e35cff8373486d4da29547e5a2626a2fdd12a82c458b",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "paint_bytes",
+          "objects": {
+            "aarch64-linux-android": "95d17b323f5a1cf82f314241edb741493a729e8f54b56ae2352d5954ec839a42",
+            "aarch64-unknown-linux-gnu": "95d17b323f5a1cf82f314241edb741493a729e8f54b56ae2352d5954ec839a42",
+            "arm64-apple-ios16.0": "ea232e1bd23948c3eeaf2b161b869bde0024241785a9c988a7d3ee3c90c1f2f9",
+            "arm64-apple-macos13": "2f2a7c9df333b23d4d813f09eda14f8e0c8e53314cbeec46ee5f3c3a74603801",
+            "x86_64-pc-windows-msvc": "48712623d26ac78c10e3ba3e3a654b172a12878fbd38ba649c8ded3e7a05db1d",
+            "x86_64-unknown-linux-gnu": "887ecd216f9ec42b431b07c2622b7148df9307c3e42c7247368763f5570a9008"
+          },
+          "operations": [
+            "buffer.fill",
+            "buffer.len",
+            "buffer.load"
+          ],
+          "raw": "ff0ddc2ea925d593a586e84bf9ff9f0f5fa6228d971bb9972a8dcf9dc84d5f01",
+          "v1": "9453f9f61146a7e8d55370c79d373a7cfcfe04ef009dcd22a84cd39c63919678",
+          "vm_cases": 15,
+          "win_bytes": 354,
+          "win_text_sha256": "cbb8d0c84af91950d2da3d06f3591f05c595abcfc3ff2c2024acc77f437e1d9a"
+        },
+        {
+          "arity": 1,
+          "core": "5d9629c9b6feabe380843f1fea54a807277e078abbc38efa20247b8b892d85e4",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "commit_word",
+          "objects": {
+            "aarch64-linux-android": "e28046598c3d6d977bc204ffb4b562023555cd348c49cf91efb23e805133329e",
+            "aarch64-unknown-linux-gnu": "e28046598c3d6d977bc204ffb4b562023555cd348c49cf91efb23e805133329e",
+            "arm64-apple-ios16.0": "6afc6ce182e230e076eb4a0f052b9e8015b6488a5738752404c63a19fb38ed75",
+            "arm64-apple-macos13": "29047e8237c157ebe1a22968213bc1b589da54ab1b697e858147d10504100d19",
+            "x86_64-pc-windows-msvc": "1d9ffd5b16e96c25115ddef2681faf8217af8139e6d91d446e5a8b2d4ad6fa22",
+            "x86_64-unknown-linux-gnu": "89c7aa75b53045bffb617853c7771199098f5ed26edaee051c1d4c4a2a6a0957"
+          },
+          "operations": [
+            "buffer.load",
+            "buffer.load.u64.le",
+            "buffer.store",
+            "buffer.store.u64.le"
+          ],
+          "raw": "2b5755fae6b605d3c232452125a0421670cd5e6200661e071dd68158a6d6939f",
+          "v1": "da3020fbbef14b51c5100c1cb26078efe4cd231b9e53bad9368a557c2d5c9b4a",
+          "vm_cases": 17,
+          "win_bytes": 437,
+          "win_text_sha256": "bcb35e132ae9229cb342cd2ead95fc7774cf00a3acee1055f85d4c950a15c853"
+        },
+        {
+          "arity": 1,
+          "core": "df2a6ab6dc6d8e1f550016e382e541de580f4494fb1a6eff7c2a168a4af7a5f5",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "indirect_copy",
+          "objects": {
+            "aarch64-linux-android": "f50fbbd8fb95fb92c830e2166db4930047d4e369891eb60d076544bf64b41f2f",
+            "aarch64-unknown-linux-gnu": "f50fbbd8fb95fb92c830e2166db4930047d4e369891eb60d076544bf64b41f2f",
+            "arm64-apple-ios16.0": "36aebf7bbd1079e92f037d677e661e8bdc8f656bc74b34bbd632dab763feabae",
+            "arm64-apple-macos13": "07dd54c2a328e9dfb8ad83f974ed8eb1bfbd6a16e269ff9b6d3a1ba661d452f1",
+            "x86_64-pc-windows-msvc": "b8e80f1948fa964ba5e28b235418d3937beb7e06e010c59c98465d19bb0d6757",
+            "x86_64-unknown-linux-gnu": "9e01722099c75fdf0a13c48d60e2a8d71aeb4169e4f7a72e43fbca02f063ee64"
+          },
+          "operations": [
+            "buffer.copy_range",
+            "buffer.load.u64.le"
+          ],
+          "raw": "b543e88bd70ec36d3ea009907cb4bc0a96e3735dff751a502f96ddb037067c85",
+          "v1": "2161ba890ccf0c3d544814061d48e9f43bdd408a29c0368fcccbff27227e7d07",
+          "vm_cases": 21,
+          "win_bytes": 442,
+          "win_text_sha256": "7cc625bddbd841655799c42ae304eb7ba1b45b95eb9bf860ee0c66e9d7f4eade"
+        },
+        {
+          "arity": 2,
+          "core": "a4a7bbde0eb2782e240c82d4f8b707cb54f735ca9264cb9c4bfdce151a4c83ea",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "guarded_byte",
+          "objects": {
+            "aarch64-linux-android": "2d28b0e25d5928d1354f53246c5ccd113e420c3ccd65581d9d8b44e1191ecbf3",
+            "aarch64-unknown-linux-gnu": "2d28b0e25d5928d1354f53246c5ccd113e420c3ccd65581d9d8b44e1191ecbf3",
+            "arm64-apple-ios16.0": "a01cb14d81177650cfc67c72130e41aed4b0f0e18a57f4af8bdd7adef07470b8",
+            "arm64-apple-macos13": "2cf1f51491b9b46dd39a8ccee20871951ebbbcec0b5bb380f41a0f729f52b064",
+            "x86_64-pc-windows-msvc": "1b749be59077153acf75cb2a50c7e058a5bf2e6fab1aecaa142bdead05d803a5",
+            "x86_64-unknown-linux-gnu": "cfd7d4d83413d4cafc58c52df03166d831fad00d10280476acc60c51e6975b5b"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "5d0c4e495663c2c19ed48b7fa8d817925c9ab5209d0eafcd6df84d133182b429",
+          "v1": "86150f9ed753212c2cd9d0acff90340c4e33fb056c8299e529d555bb131dece9",
+          "vm_cases": 17,
+          "win_bytes": 685,
+          "win_text_sha256": "92d45677079da0665f9073bd2defd98c334c25d867f54cc268672d1c843adb22"
+        },
+        {
+          "arity": 0,
+          "core": "4ca5861e849b1f0f1996f664bdfffaf38bf8417927b0ceb1bbdff4f2cc544f45",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "reverse_bytes",
+          "objects": {
+            "aarch64-linux-android": "c8b1c91b286b9f6d99a64f4522676753a21dd352ed7d73588756c0296c421c76",
+            "aarch64-unknown-linux-gnu": "c8b1c91b286b9f6d99a64f4522676753a21dd352ed7d73588756c0296c421c76",
+            "arm64-apple-ios16.0": "a1fcf2dba00f318ec5e6239ef9bd4e36ca0c0bece386fe80ee52ad2ff9caa35e",
+            "arm64-apple-macos13": "a9bfc54bc73ef667ae620beca0fa9ba72b027032c7e509a3b54dccee43c97a61",
+            "x86_64-pc-windows-msvc": "0ef35819fe4932289463bbb6f425c3dc9e24b047618bb15c6d28becaceb6653b",
+            "x86_64-unknown-linux-gnu": "55281f0ad27469368ae8344571cbf168e8e1c6541ba6ea5e75faee650e982314"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "a58927c8d9580e964cd3693574505575640afb8608ebe0132e7b885c14a2d0f0",
+          "v1": "e1b7469ecabf2c1b017348758f2cc5240cca35f285585125be1be56bb8ff0479",
+          "vm_cases": 18,
+          "win_bytes": 742,
+          "win_text_sha256": "10d6c1694ed66de46e1f551f158dbc167732b12fe0405b4a7e3b849a90f1e1d4"
+        },
+        {
+          "arity": 2,
+          "core": "ae6fdbb8f76f1a96544b2e5b79baa3aec6ac8d5934935e61aa89b70a45b292d7",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "mix_sample",
+          "objects": {
+            "aarch64-linux-android": "b3478d04a38806cdca1d61fa992b89d7c9f49df4fe7d1d051d022e1ce8803e06",
+            "aarch64-unknown-linux-gnu": "b3478d04a38806cdca1d61fa992b89d7c9f49df4fe7d1d051d022e1ce8803e06",
+            "arm64-apple-ios16.0": "4a22e98b2a8551f22d4d22b42b71b070f12b52dc42efdcc848de3dfd2c90cc45",
+            "arm64-apple-macos13": "d1d0e0073e353810b7a6e95275cda275db0be5cdd904f59ccf67da49077bde9c",
+            "x86_64-pc-windows-msvc": "0e130e9ba72f48df794b97d75efdf694ef35d2e2b953681a4b47c1b8abac8f4c",
+            "x86_64-unknown-linux-gnu": "6bf397bc8e61ace4d9071f62d5c6fd54b04783a1483779a2ac48b0ba2e4c740c"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "ac3f9b8bd8c900cfc0ffdbd342d7b0dba0cfe4e1bfa90340b694713fe06f8c94",
+          "v1": "ad8800d498eb1f6f511537fd1985b0af84bd4cd28acb48317552d2071c0fc5dd",
+          "vm_cases": 21,
+          "win_bytes": 929,
+          "win_text_sha256": "e2a469350e57a69e0f4e874435724d2f7057118bd95963e72f847e227457d1d8"
+        }
+      ],
+      "ledger_sha256": "d886c66961f87ec0a90cb465bbbc812be988f4f29d37164aeb5a8c471ebdd5b0",
+      "link": {
+        "dll_sha256": "024034e780ae5b7fc52d4293e49dcbf7bd544fb1a2927ac21b57d9fab3f5fa23",
+        "exports": 11,
+        "function_entries": 11,
+        "hia_frames": 11,
+        "imports": 0,
+        "native_windows_run": false
+      },
+      "local_lemmas": {
+        "abi_status": "unsat",
+        "control_reads_qword": "sat",
+        "control_skips_pushes": "sat",
+        "control_truncated_length": "sat",
+        "eax_zero_extends": "unsat",
+        "prologue": "unsat"
+      },
+      "rejected": [
+        "export",
+        "wrong_version",
+        "missing_effect",
+        "extra_effect",
+        "extra_read",
+        "extra_write",
+        "wrong_order",
+        "third_scalar",
+        "wrong_scalar",
+        "two_mut",
+        "two_shared",
+        "write_readonly",
+        "read_alias",
+        "bad_count",
+        "bad_target",
+        "checked_cast",
+        "reserved",
+        "private",
+        "long_symbol",
+        "bad_arity",
+        "wrong_return",
+        "trailing_text",
+        "missing_read",
+        "missing_write",
+        "swapped_loans",
+        "store_to_input",
+        "cross_block",
+        "has_output",
+        "embedded_tag",
+        "empty",
+        "bare_core",
+        "extra_argv",
+        "oversize"
+      ],
+      "static_controls": [
+        "status",
+        "stack_slot",
+        "byte_store",
+        "word_store",
+        "saved_register",
+        "unwind"
+      ],
+      "traps_after_writes": [
+        {
+          "args": [
+            1
+          ],
+          "case": 1,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 1,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 2,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 2,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 3,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 7,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 4,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "case": 14,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 1,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            4294967295
+          ],
+          "case": 15,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [],
+          "case": 16,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              168
+            ],
+            [
+              1,
+              56,
+              227
+            ],
+            [
+              2,
+              117,
+              30
+            ],
+            [
+              3,
+              178,
+              89
+            ],
+            [
+              4,
+              239,
+              148
+            ],
+            [
+              5,
+              44,
+              207
+            ]
+          ],
+          "input_size": 7,
+          "name": "reverse_bytes",
+          "output_size": 6,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              168
+            ],
+            [
+              1,
+              56,
+              227
+            ],
+            [
+              2,
+              117,
+              30
+            ],
+            [
+              3,
+              178,
+              89
+            ],
+            [
+              4,
+              239,
+              148
+            ],
+            [
+              5,
+              44,
+              207
+            ]
+          ]
+        },
+        {
+          "args": [],
+          "case": 17,
+          "expected_external_delta": [
+            [
+              0,
+              251,
+              69
+            ],
+            [
+              1,
+              56,
+              128
+            ],
+            [
+              2,
+              117,
+              187
+            ],
+            [
+              3,
+              178,
+              246
+            ],
+            [
+              4,
+              239,
+              49
+            ],
+            [
+              5,
+              44,
+              108
+            ],
+            [
+              6,
+              105,
+              167
+            ],
+            [
+              7,
+              166,
+              226
+            ],
+            [
+              8,
+              227,
+              29
+            ],
+            [
+              9,
+              32,
+              88
+            ],
+            [
+              10,
+              93,
+              147
+            ],
+            [
+              11,
+              154,
+              206
+            ],
+            [
+              12,
+              215,
+              9
+            ],
+            [
+              13,
+              20,
+              68
+            ],
+            [
+              14,
+              81,
+              127
+            ],
+            [
+              15,
+              142,
+              186
+            ],
+            [
+              16,
+              203,
+              245
+            ],
+            [
+              17,
+              8,
+              48
+            ],
+            [
+              18,
+              69,
+              107
+            ],
+            [
+              19,
+              130,
+              166
+            ],
+            [
+              20,
+              191,
+              225
+            ],
+            [
+              21,
+              252,
+              28
+            ],
+            [
+              22,
+              57,
+              87
+            ],
+            [
+              23,
+              118,
+              146
+            ],
+            [
+              24,
+              179,
+              205
+            ],
+            [
+              25,
+              240,
+              8
+            ],
+            [
+              26,
+              45,
+              67
+            ],
+            [
+              27,
+              106,
+              126
+            ],
+            [
+              28,
+              167,
+              185
+            ],
+            [
+              29,
+              228,
+              244
+            ],
+            [
+              30,
+              33,
+              47
+            ],
+            [
+              31,
+              94,
+              106
+            ],
+            [
+              32,
+              155,
+              165
+            ],
+            [
+              33,
+              216,
+              224
+            ],
+            [
+              34,
+              21,
+              27
+            ],
+            [
+              35,
+              82,
+              86
+            ],
+            [
+              36,
+              143,
+              145
+            ],
+            [
+              38,
+              9,
+              7
+            ],
+            [
+              39,
+              70,
+              66
+            ],
+            [
+              40,
+              131,
+              125
+            ],
+            [
+              41,
+              192,
+              184
+            ],
+            [
+              42,
+              253,
+              243
+            ],
+            [
+              43,
+              58,
+              46
+            ],
+            [
+              44,
+              119,
+              105
+            ],
+            [
+              45,
+              180,
+              164
+            ],
+            [
+              46,
+              241,
+              223
+            ],
+            [
+              47,
+              46,
+              26
+            ],
+            [
+              48,
+              107,
+              85
+            ],
+            [
+              49,
+              168,
+              144
+            ],
+            [
+              50,
+              229,
+              203
+            ],
+            [
+              51,
+              34,
+              6
+            ],
+            [
+              52,
+              95,
+              65
+            ],
+            [
+              53,
+              156,
+              124
+            ],
+            [
+              54,
+              217,
+              183
+            ],
+            [
+              55,
+              22,
+              242
+            ],
+            [
+              56,
+              83,
+              45
+            ],
+            [
+              57,
+              144,
+              104
+            ],
+            [
+              58,
+              205,
+              163
+            ],
+            [
+              59,
+              10,
+              222
+            ],
+            [
+              60,
+              71,
+              25
+            ],
+            [
+              61,
+              132,
+              84
+            ],
+            [
+              62,
+              193,
+              143
+            ],
+            [
+              63,
+              254,
+              202
+            ],
+            [
+              64,
+              59,
+              5
+            ],
+            [
+              65,
+              120,
+              64
+            ],
+            [
+              66,
+              181,
+              123
+            ],
+            [
+              67,
+              242,
+              182
+            ],
+            [
+              68,
+              47,
+              241
+            ],
+            [
+              69,
+              108,
+              44
+            ],
+            [
+              70,
+              169,
+              103
+            ],
+            [
+              71,
+              230,
+              162
+            ],
+            [
+              72,
+              35,
+              221
+            ],
+            [
+              73,
+              96,
+              24
+            ],
+            [
+              74,
+              157,
+              83
+            ],
+            [
+              75,
+              218,
+              142
+            ],
+            [
+              76,
+              23,
+              201
+            ],
+            [
+              77,
+              84,
+              4
+            ],
+            [
+              78,
+              145,
+              63
+            ],
+            [
+              79,
+              206,
+              122
+            ],
+            [
+              80,
+              11,
+              181
+            ],
+            [
+              81,
+              72,
+              240
+            ],
+            [
+              82,
+              133,
+              43
+            ],
+            [
+              83,
+              194,
+              102
+            ],
+            [
+              84,
+              255,
+              161
+            ],
+            [
+              85,
+              60,
+              220
+            ],
+            [
+              86,
+              121,
+              23
+            ],
+            [
+              87,
+              182,
+              82
+            ],
+            [
+              88,
+              243,
+              141
+            ],
+            [
+              89,
+              48,
+              200
+            ],
+            [
+              90,
+              109,
+              3
+            ],
+            [
+              91,
+              170,
+              62
+            ],
+            [
+              92,
+              231,
+              121
+            ],
+            [
+              93,
+              36,
+              180
+            ],
+            [
+              94,
+              97,
+              239
+            ],
+            [
+              95,
+              158,
+              42
+            ],
+            [
+              96,
+              219,
+              101
+            ],
+            [
+              97,
+              24,
+              160
+            ],
+            [
+              98,
+              85,
+              219
+            ],
+            [
+              99,
+              146,
+              22
+            ],
+            [
+              100,
+              207,
+              81
+            ],
+            [
+              101,
+              12,
+              140
+            ],
+            [
+              102,
+              73,
+              199
+            ],
+            [
+              103,
+              134,
+              2
+            ],
+            [
+              104,
+              195,
+              61
+            ],
+            [
+              105,
+              0,
+              120
+            ],
+            [
+              106,
+              61,
+              179
+            ],
+            [
+              107,
+              122,
+              238
+            ],
+            [
+              108,
+              183,
+              41
+            ],
+            [
+              109,
+              244,
+              100
+            ],
+            [
+              110,
+              49,
+              159
+            ],
+            [
+              111,
+              110,
+              218
+            ],
+            [
+              112,
+              171,
+              21
+            ],
+            [
+              113,
+              232,
+              80
+            ],
+            [
+              114,
+              37,
+              139
+            ],
+            [
+              115,
+              98,
+              198
+            ],
+            [
+              116,
+              159,
+              1
+            ],
+            [
+              117,
+              220,
+              60
+            ],
+            [
+              118,
+              25,
+              119
+            ],
+            [
+              119,
+              86,
+              178
+            ],
+            [
+              120,
+              147,
+              237
+            ],
+            [
+              121,
+              208,
+              40
+            ],
+            [
+              122,
+              13,
+              99
+            ],
+            [
+              123,
+              74,
+              158
+            ],
+            [
+              124,
+              135,
+              217
+            ],
+            [
+              125,
+              196,
+              20
+            ],
+            [
+              126,
+              1,
+              79
+            ]
+          ],
+          "input_size": 256,
+          "name": "reverse_bytes",
+          "output_size": 127,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              69
+            ],
+            [
+              1,
+              56,
+              128
+            ],
+            [
+              2,
+              117,
+              187
+            ],
+            [
+              3,
+              178,
+              246
+            ],
+            [
+              4,
+              239,
+              49
+            ],
+            [
+              5,
+              44,
+              108
+            ],
+            [
+              6,
+              105,
+              167
+            ],
+            [
+              7,
+              166,
+              226
+            ],
+            [
+              8,
+              227,
+              29
+            ],
+            [
+              9,
+              32,
+              88
+            ],
+            [
+              10,
+              93,
+              147
+            ],
+            [
+              11,
+              154,
+              206
+            ],
+            [
+              12,
+              215,
+              9
+            ],
+            [
+              13,
+              20,
+              68
+            ],
+            [
+              14,
+              81,
+              127
+            ],
+            [
+              15,
+              142,
+              186
+            ],
+            [
+              16,
+              203,
+              245
+            ],
+            [
+              17,
+              8,
+              48
+            ],
+            [
+              18,
+              69,
+              107
+            ],
+            [
+              19,
+              130,
+              166
+            ],
+            [
+              20,
+              191,
+              225
+            ],
+            [
+              21,
+              252,
+              28
+            ],
+            [
+              22,
+              57,
+              87
+            ],
+            [
+              23,
+              118,
+              146
+            ],
+            [
+              24,
+              179,
+              205
+            ],
+            [
+              25,
+              240,
+              8
+            ],
+            [
+              26,
+              45,
+              67
+            ],
+            [
+              27,
+              106,
+              126
+            ],
+            [
+              28,
+              167,
+              185
+            ],
+            [
+              29,
+              228,
+              244
+            ],
+            [
+              30,
+              33,
+              47
+            ],
+            [
+              31,
+              94,
+              106
+            ],
+            [
+              32,
+              155,
+              165
+            ],
+            [
+              33,
+              216,
+              224
+            ],
+            [
+              34,
+              21,
+              27
+            ],
+            [
+              35,
+              82,
+              86
+            ],
+            [
+              36,
+              143,
+              145
+            ],
+            [
+              38,
+              9,
+              7
+            ],
+            [
+              39,
+              70,
+              66
+            ],
+            [
+              40,
+              131,
+              125
+            ],
+            [
+              41,
+              192,
+              184
+            ],
+            [
+              42,
+              253,
+              243
+            ],
+            [
+              43,
+              58,
+              46
+            ],
+            [
+              44,
+              119,
+              105
+            ],
+            [
+              45,
+              180,
+              164
+            ],
+            [
+              46,
+              241,
+              223
+            ],
+            [
+              47,
+              46,
+              26
+            ],
+            [
+              48,
+              107,
+              85
+            ],
+            [
+              49,
+              168,
+              144
+            ],
+            [
+              50,
+              229,
+              203
+            ],
+            [
+              51,
+              34,
+              6
+            ],
+            [
+              52,
+              95,
+              65
+            ],
+            [
+              53,
+              156,
+              124
+            ],
+            [
+              54,
+              217,
+              183
+            ],
+            [
+              55,
+              22,
+              242
+            ],
+            [
+              56,
+              83,
+              45
+            ],
+            [
+              57,
+              144,
+              104
+            ],
+            [
+              58,
+              205,
+              163
+            ],
+            [
+              59,
+              10,
+              222
+            ],
+            [
+              60,
+              71,
+              25
+            ],
+            [
+              61,
+              132,
+              84
+            ],
+            [
+              62,
+              193,
+              143
+            ],
+            [
+              63,
+              254,
+              202
+            ],
+            [
+              64,
+              59,
+              5
+            ],
+            [
+              65,
+              120,
+              64
+            ],
+            [
+              66,
+              181,
+              123
+            ],
+            [
+              67,
+              242,
+              182
+            ],
+            [
+              68,
+              47,
+              241
+            ],
+            [
+              69,
+              108,
+              44
+            ],
+            [
+              70,
+              169,
+              103
+            ],
+            [
+              71,
+              230,
+              162
+            ],
+            [
+              72,
+              35,
+              221
+            ],
+            [
+              73,
+              96,
+              24
+            ],
+            [
+              74,
+              157,
+              83
+            ],
+            [
+              75,
+              218,
+              142
+            ],
+            [
+              76,
+              23,
+              201
+            ],
+            [
+              77,
+              84,
+              4
+            ],
+            [
+              78,
+              145,
+              63
+            ],
+            [
+              79,
+              206,
+              122
+            ],
+            [
+              80,
+              11,
+              181
+            ],
+            [
+              81,
+              72,
+              240
+            ],
+            [
+              82,
+              133,
+              43
+            ],
+            [
+              83,
+              194,
+              102
+            ],
+            [
+              84,
+              255,
+              161
+            ],
+            [
+              85,
+              60,
+              220
+            ],
+            [
+              86,
+              121,
+              23
+            ],
+            [
+              87,
+              182,
+              82
+            ],
+            [
+              88,
+              243,
+              141
+            ],
+            [
+              89,
+              48,
+              200
+            ],
+            [
+              90,
+              109,
+              3
+            ],
+            [
+              91,
+              170,
+              62
+            ],
+            [
+              92,
+              231,
+              121
+            ],
+            [
+              93,
+              36,
+              180
+            ],
+            [
+              94,
+              97,
+              239
+            ],
+            [
+              95,
+              158,
+              42
+            ],
+            [
+              96,
+              219,
+              101
+            ],
+            [
+              97,
+              24,
+              160
+            ],
+            [
+              98,
+              85,
+              219
+            ],
+            [
+              99,
+              146,
+              22
+            ],
+            [
+              100,
+              207,
+              81
+            ],
+            [
+              101,
+              12,
+              140
+            ],
+            [
+              102,
+              73,
+              199
+            ],
+            [
+              103,
+              134,
+              2
+            ],
+            [
+              104,
+              195,
+              61
+            ],
+            [
+              105,
+              0,
+              120
+            ],
+            [
+              106,
+              61,
+              179
+            ],
+            [
+              107,
+              122,
+              238
+            ],
+            [
+              108,
+              183,
+              41
+            ],
+            [
+              109,
+              244,
+              100
+            ],
+            [
+              110,
+              49,
+              159
+            ],
+            [
+              111,
+              110,
+              218
+            ],
+            [
+              112,
+              171,
+              21
+            ],
+            [
+              113,
+              232,
+              80
+            ],
+            [
+              114,
+              37,
+              139
+            ],
+            [
+              115,
+              98,
+              198
+            ],
+            [
+              116,
+              159,
+              1
+            ],
+            [
+              117,
+              220,
+              60
+            ],
+            [
+              118,
+              25,
+              119
+            ],
+            [
+              119,
+              86,
+              178
+            ],
+            [
+              120,
+              147,
+              237
+            ],
+            [
+              121,
+              208,
+              40
+            ],
+            [
+              122,
+              13,
+              99
+            ],
+            [
+              123,
+              74,
+              158
+            ],
+            [
+              124,
+              135,
+              217
+            ],
+            [
+              125,
+              196,
+              20
+            ],
+            [
+              126,
+              1,
+              79
+            ]
+          ]
+        }
+      ]
+    },
+    "rollback": {
+      "baseline": "6e252d2c5d35a575b449834fcb9555cc39522d3733f3be163afbda44b2f7163a",
+      "command_sha256": "e3c335172323e3f619ef5b05e29fcdd18a23a5946a3049c65835d89e4c0a9dab",
+      "execution": {
+        "host": "Linux x86-64",
+        "per_runner": {
+          "compared_bytes_per_call": 393216,
+          "outcomes": {
+            "abi_1": 44,
+            "abi_2": 33,
+            "abi_3": 22,
+            "abi_4": 55,
+            "high_length": 22,
+            "high_result": 2,
+            "returned": 368,
+            "trap_rolled_back": 16,
+            "trap_unchanged": 86
+          },
+          "total": 648
+        },
+        "runner_sha256": {
+          "rollback-clang": "33082dad4b46931be2fcadd15211d7e90ee44f95bd007698cc41c4801cbaa426",
+          "rollback-gcc": "105c958dd4fd091c27f94a2030afc443791e56bdb5dbb443eb4b5734295e8e01",
+          "rollback-guarded": "53d06a7e572f49b6902a89f88e8a027d073bb14a70cfaacd6aa1871543b5ff31",
+          "rollback-sysv": "9feaa544a75fe16845e08341712c6f31a6c7f2cf28c786fe2b4d2e2020fd6fac"
+        },
+        "total_calls": 2592
+      },
+      "fixtures": [
+        {
+          "arity": 2,
+          "core": "ed548ba7b54375f04c86da545d0d56d48ba429cece9a094310f8328531941797",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "copy_slice",
+          "objects": {
+            "aarch64-linux-android": "53a51073308e8ae71b8682eba6b2b5ae20cf039db8985762e7f207a37ebdffb8",
+            "aarch64-unknown-linux-gnu": "53a51073308e8ae71b8682eba6b2b5ae20cf039db8985762e7f207a37ebdffb8",
+            "arm64-apple-ios16.0": "3f299a433606d5450aff2045e2ddaa45ca88d7fa1bf3800962dd0184b1601ea4",
+            "arm64-apple-macos13": "ee615073e8c501ffb4a6ae9d097b1320710c615423781759024ea55274ef2e43",
+            "x86_64-pc-windows-msvc": "95e756a1ac7330738f3e6146bb811cf387916c8f508b1d21d6bb74b50f814d96",
+            "x86_64-unknown-linux-gnu": "194cf7ed6c44004fa18161e318c7fce9a5a833d3e1e645f35359785258cd2691"
+          },
+          "operations": [
+            "buffer.copy_range"
+          ],
+          "raw": "0c6e7e44f2334c0925f28b0405da5cd6e30363beab0eafc33b84b4d36a511ab3",
+          "v1": "9a59e983165f38b462483ebf43bb120c26c587a4bd9013423b5f089a9eaf3e10",
+          "vm_cases": 23,
+          "win_bytes": 672,
+          "win_text_sha256": "28c3466a971b5f350d9e191a0bdc2214825f2f331542125178e257dddd660752"
+        },
+        {
+          "arity": 1,
+          "core": "27b98b86405ba1b7d9209fc20fa27c57045660a0f6c729c39bc78920b2484e50",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "copy_prefix",
+          "objects": {
+            "aarch64-linux-android": "8d2e780be418b0a8b318029bb8b6ce201e7cf7ad147d8e9a65e6d182771afe96",
+            "aarch64-unknown-linux-gnu": "8d2e780be418b0a8b318029bb8b6ce201e7cf7ad147d8e9a65e6d182771afe96",
+            "arm64-apple-ios16.0": "d052f9d5631592d448ddb56f27528640c27efe18c0078173514432e55da0a61e",
+            "arm64-apple-macos13": "b2f49ce83689b2e9d88980f7b94b30d46d2d5ad0dd3c8efaf9181905e3d13c14",
+            "x86_64-pc-windows-msvc": "a0dc0ddeabf2db3871d42e33fcfc34ca3fb575e010892a6569bb823217cc58f5",
+            "x86_64-unknown-linux-gnu": "da6e85427e34ce93464747ee6ce3c0bd306e2f350bda57990364a5628ef75a0a"
+          },
+          "operations": [
+            "buffer.copy"
+          ],
+          "raw": "2ca80e8cc52ff5b9654402deec9c8a138e1039dfabd7eedf3c52ccfee8b7683e",
+          "v1": "76d5e0780fede17b8ed30b5d44dcd4b9558bba587cf60d493c82e9361891cd61",
+          "vm_cases": 19,
+          "win_bytes": 611,
+          "win_text_sha256": "d27e901b2da47299fd8773a335797031b580c0f5e8c4f70edb1a4809cff93d82"
+        },
+        {
+          "arity": 2,
+          "core": "bf0faade12c5106e34cf50a3e8af3f19d233fbc3da22b5bda86c31bfe0b58f8c",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "mix_bytes",
+          "objects": {
+            "aarch64-linux-android": "1de0cdf38e8bb7ff986edfe931a99e4d2017f09ec8c015eda6657e7a50232dbe",
+            "aarch64-unknown-linux-gnu": "1de0cdf38e8bb7ff986edfe931a99e4d2017f09ec8c015eda6657e7a50232dbe",
+            "arm64-apple-ios16.0": "e79eb5557c7a24fc936d16eacd7e1aa9fd5d7aa414bba8f796ccf2cb4f5373a7",
+            "arm64-apple-macos13": "e290f640eeb2d8c635b2da30b4922bdc42d19bbbf4b756869e47626630dfe86f",
+            "x86_64-pc-windows-msvc": "1ae8dd6b5434634a063374373a5d3001cc2ca6506382ea259f4e4a2bdbe06649",
+            "x86_64-unknown-linux-gnu": "cec28b39068c2e3736f75059ead84b97426967a52ab791666d2fb2cfd89bb516"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "1316c9201a3c969807da6b391a6b44be4cffe11e41eb4255d8f9504c49bd9dad",
+          "v1": "781336a97c7011c937ef7f833b2ea8481fa2a45e91ce5c85da18426859a1de36",
+          "vm_cases": 17,
+          "win_bytes": 1428,
+          "win_text_sha256": "bf013b033cd3bb19d2c183a3d333487639c50254a962f3bc5559426130fa0764"
+        },
+        {
+          "arity": 2,
+          "core": "ed6d0f239ecdb0d1975e214191e3e326db92f1b8f3e359428719522da7fc8416",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "transfer_word",
+          "objects": {
+            "aarch64-linux-android": "e5c2c84ddb21ab51a919e802ca62b41aa51220ec6dfe03d642d0ef671ab82cba",
+            "aarch64-unknown-linux-gnu": "e5c2c84ddb21ab51a919e802ca62b41aa51220ec6dfe03d642d0ef671ab82cba",
+            "arm64-apple-ios16.0": "54389702f25669df8adba0388895f06df3f6afef84b8cd7bb64de7816601c210",
+            "arm64-apple-macos13": "28d18a0955dd61479b9b2d6585022e08da6442df3912efe3852cded72f74ed32",
+            "x86_64-pc-windows-msvc": "693e240f03e5a24b3de58ef0d027afbcf5d6232914f178c766068b7c0ea729e8",
+            "x86_64-unknown-linux-gnu": "a8450d6e94f6016096c37d356264021d795aceb00291e13fc8b857f3b19fd653"
+          },
+          "operations": [
+            "buffer.load.u64.le",
+            "buffer.store.u64.le"
+          ],
+          "raw": "b74b6d889b0159e22c61ead3e3fc452fe793b0dceebbc447f864577dcbe539c1",
+          "v1": "58999c56f92bcc82c2c51f105eec8563b6a2069956e4690de67199bcf18eb3cb",
+          "vm_cases": 19,
+          "win_bytes": 763,
+          "win_text_sha256": "32614c574a21c462becb6185b70606c5ef44208f0bab6a6365a86dbb07216c0d"
+        },
+        {
+          "arity": 2,
+          "core": "9879fee32f06cd1492c56baee9ac2545e89670b953f73318914efaf0d4e0cad8",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "stamp_bytes",
+          "objects": {
+            "aarch64-linux-android": "c959c2e0f70c05c882eab962dfc4ad93ab5e5d56533b7d88148b1a161d425ac8",
+            "aarch64-unknown-linux-gnu": "c959c2e0f70c05c882eab962dfc4ad93ab5e5d56533b7d88148b1a161d425ac8",
+            "arm64-apple-ios16.0": "73f2cb4d96e88f3dd98cbf412e0ba27d2360f361717e120858067b0bcde7931b",
+            "arm64-apple-macos13": "0653cc75cdc15aaa22d4622b5adac12ebd54f7c22939704773d7ea97aaf42ee3",
+            "x86_64-pc-windows-msvc": "bb4c69d3c86c22ba2a64bbdf731c7f788e0e6175f7d9a62f0b27f503828d580a",
+            "x86_64-unknown-linux-gnu": "12caebdfff224dafa658618b8f18c0ddc07db0ce6a36934fd4b2396eb0a3c1a0"
+          },
+          "operations": [
+            "buffer.fill_range",
+            "buffer.load"
+          ],
+          "raw": "251ec427741ce6355b9a32e13a6d92247ab041649ba12cc2033426171246130e",
+          "v1": "3cc745556e6f41d53beb2a6e3e1ef390557599c5c5496914a533f9240956017d",
+          "vm_cases": 19,
+          "win_bytes": 675,
+          "win_text_sha256": "0c8ce631e781ee8928ce9c257bb61d83eb586a4093b7d2ea503d297e6b06c203"
+        },
+        {
+          "arity": 0,
+          "core": "aef096d98d35000ab413e35cff8373486d4da29547e5a2626a2fdd12a82c458b",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "paint_bytes",
+          "objects": {
+            "aarch64-linux-android": "9dbccae44ba7f434347bdf7f9674f07d2cbc6fba1d1ae63f987b5e8535e14374",
+            "aarch64-unknown-linux-gnu": "9dbccae44ba7f434347bdf7f9674f07d2cbc6fba1d1ae63f987b5e8535e14374",
+            "arm64-apple-ios16.0": "00fea1b448dcd922d7c78535c8251832cdcfc52d36d42b66f2405a26562c52ba",
+            "arm64-apple-macos13": "497e52459b5228de136627d9d741a59487f1720273c8f662f1afb24e871f6297",
+            "x86_64-pc-windows-msvc": "819737abef50cd15892e7ed6b90f32d251c00b0ee36688886edcd4d7efb280bb",
+            "x86_64-unknown-linux-gnu": "b5057b09988bcc79a70e77694cf97ce3775d8f8fb402320b7672ce766648c172"
+          },
+          "operations": [
+            "buffer.fill",
+            "buffer.len",
+            "buffer.load"
+          ],
+          "raw": "ff0ddc2ea925d593a586e84bf9ff9f0f5fa6228d971bb9972a8dcf9dc84d5f01",
+          "v1": "9453f9f61146a7e8d55370c79d373a7cfcfe04ef009dcd22a84cd39c63919678",
+          "vm_cases": 15,
+          "win_bytes": 611,
+          "win_text_sha256": "ba81b769e4105631f158dd5542713e3cac259a4ad08fc31c204b8ce7073146f1"
+        },
+        {
+          "arity": 1,
+          "core": "5d9629c9b6feabe380843f1fea54a807277e078abbc38efa20247b8b892d85e4",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "commit_word",
+          "objects": {
+            "aarch64-linux-android": "60ad943333a951acac9269dd19bad96e6b77e19daa3757fb96b8b6b0daabdbc0",
+            "aarch64-unknown-linux-gnu": "60ad943333a951acac9269dd19bad96e6b77e19daa3757fb96b8b6b0daabdbc0",
+            "arm64-apple-ios16.0": "99bb3213b382882ede4babe2330e2537519e5698268a41ceba6e41e97eb68cc9",
+            "arm64-apple-macos13": "fffbf01d99127c745a3b5349d97936f203ce51d678943a7b6f8f4850a896a976",
+            "x86_64-pc-windows-msvc": "be7095e328554e0f4c80917a4e219381e17828c84d3fbce6623141a90f8ca8cc",
+            "x86_64-unknown-linux-gnu": "c98751caa5b6af29cf75653492bc40cbd8d0577896d6179e1c995674b54a4121"
+          },
+          "operations": [
+            "buffer.load",
+            "buffer.load.u64.le",
+            "buffer.store",
+            "buffer.store.u64.le"
+          ],
+          "raw": "2b5755fae6b605d3c232452125a0421670cd5e6200661e071dd68158a6d6939f",
+          "v1": "da3020fbbef14b51c5100c1cb26078efe4cd231b9e53bad9368a557c2d5c9b4a",
+          "vm_cases": 17,
+          "win_bytes": 694,
+          "win_text_sha256": "883954a908987f1f8033d6e979a9075141c9333208bbb45ce6ee218048579d5c"
+        },
+        {
+          "arity": 1,
+          "core": "df2a6ab6dc6d8e1f550016e382e541de580f4494fb1a6eff7c2a168a4af7a5f5",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "indirect_copy",
+          "objects": {
+            "aarch64-linux-android": "e0061c3356f5d4438fb64af2732e4b3ad8fe678bc717841e1fb9d38008143083",
+            "aarch64-unknown-linux-gnu": "e0061c3356f5d4438fb64af2732e4b3ad8fe678bc717841e1fb9d38008143083",
+            "arm64-apple-ios16.0": "dc0838028773eb907902cd2861ed6d26daa89dbd0022efe71d4225cf94c43270",
+            "arm64-apple-macos13": "defd1513341337d7561bd17b616cb077180f0fdadd305cb289d9fdbe52fcff73",
+            "x86_64-pc-windows-msvc": "d3dc4dfcec37fcaaf87b521ef2b145ea50fb0c43608c93632e41593d32852047",
+            "x86_64-unknown-linux-gnu": "91a3cfff98e5367f3957a6d8c8f25d740ae6f9f602e54ee44d4abfa266f627a8"
+          },
+          "operations": [
+            "buffer.copy_range",
+            "buffer.load.u64.le"
+          ],
+          "raw": "b543e88bd70ec36d3ea009907cb4bc0a96e3735dff751a502f96ddb037067c85",
+          "v1": "2161ba890ccf0c3d544814061d48e9f43bdd408a29c0368fcccbff27227e7d07",
+          "vm_cases": 21,
+          "win_bytes": 699,
+          "win_text_sha256": "f8b9676426e063296339cddbb371934fea001eda2b8aa9cee7289bf202732ed2"
+        },
+        {
+          "arity": 2,
+          "core": "a4a7bbde0eb2782e240c82d4f8b707cb54f735ca9264cb9c4bfdce151a4c83ea",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "guarded_byte",
+          "objects": {
+            "aarch64-linux-android": "cfe3a143dcaa132ce23f8c50e8111c0ff2d564701d7cdba836f6fd56e8a3c213",
+            "aarch64-unknown-linux-gnu": "cfe3a143dcaa132ce23f8c50e8111c0ff2d564701d7cdba836f6fd56e8a3c213",
+            "arm64-apple-ios16.0": "137406bff4e1b6043ee828b46a710740c42559e34d59660d58199fc394d9125b",
+            "arm64-apple-macos13": "40ad2a35627c982c78316421adb00d9ef5118a1db88452da88333563bff8c9b2",
+            "x86_64-pc-windows-msvc": "2b17b838cbd54a06cc37d5caf04c38c7c2a4eabd8798d4a814e51ebb139d3942",
+            "x86_64-unknown-linux-gnu": "c62672f54d3aee058cc7bec00c2fea43cd3a8309fb871782e0ea6472b3e4ddb0"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "5d0c4e495663c2c19ed48b7fa8d817925c9ab5209d0eafcd6df84d133182b429",
+          "v1": "86150f9ed753212c2cd9d0acff90340c4e33fb056c8299e529d555bb131dece9",
+          "vm_cases": 17,
+          "win_bytes": 942,
+          "win_text_sha256": "17f257b9d0b23584dbcd7abf248d57a49f043f4a5a61d73ebc3fb84804d1bb3e"
+        },
+        {
+          "arity": 0,
+          "core": "4ca5861e849b1f0f1996f664bdfffaf38bf8417927b0ceb1bbdff4f2cc544f45",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "reverse_bytes",
+          "objects": {
+            "aarch64-linux-android": "e10f94963bb3cd7e0f770317de7fae3190e02627ee09db1eff9c73a11c2aab02",
+            "aarch64-unknown-linux-gnu": "e10f94963bb3cd7e0f770317de7fae3190e02627ee09db1eff9c73a11c2aab02",
+            "arm64-apple-ios16.0": "9de15320290b3c19a1f4b873edb4e2423d7160b60a1160b7a23edc64041c1bf9",
+            "arm64-apple-macos13": "f3cb2ef9c9744d8aeb7ba5900890a131f191215a93b704ed50fca6370f4afe5a",
+            "x86_64-pc-windows-msvc": "758a3732a51602705f3a4d318748cc2984fc8cc306ef7a0206c4752a9ec4e8be",
+            "x86_64-unknown-linux-gnu": "8daa118803250762b9b638d55d9c049999f16061b9fc7d6c2429b8f8f3b4e75d"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "a58927c8d9580e964cd3693574505575640afb8608ebe0132e7b885c14a2d0f0",
+          "v1": "e1b7469ecabf2c1b017348758f2cc5240cca35f285585125be1be56bb8ff0479",
+          "vm_cases": 18,
+          "win_bytes": 999,
+          "win_text_sha256": "f0dbc6afeb22dc3c5c8068edb3e47c38a2f143f8225d381084864baa770d44d8"
+        },
+        {
+          "arity": 2,
+          "core": "ae6fdbb8f76f1a96544b2e5b79baa3aec6ac8d5934935e61aa89b70a45b292d7",
+          "effects": [
+            "read",
+            "write",
+            "trap"
+          ],
+          "name": "mix_sample",
+          "objects": {
+            "aarch64-linux-android": "b1c0a342e3f51e3b0ac0af08199a7454dc57b1783a9908794f4862f093ec4540",
+            "aarch64-unknown-linux-gnu": "b1c0a342e3f51e3b0ac0af08199a7454dc57b1783a9908794f4862f093ec4540",
+            "arm64-apple-ios16.0": "d98b7f73d246d056535128c7751b22d705a86caae0352c9d9730b6bb731aa0fc",
+            "arm64-apple-macos13": "51ecfedd51dcaed9da4dc76f85f4d497c976c842f7bbf70979e789f3b815481f",
+            "x86_64-pc-windows-msvc": "7c107109d8112d0169cb2cb768d28b68f8111da136b7a36c8daedf904f78ce56",
+            "x86_64-unknown-linux-gnu": "77d3715fab0c80a9ab552545c43c892738134aecdaab01de88b8419d38bd0696"
+          },
+          "operations": [
+            "buffer.len",
+            "buffer.load",
+            "buffer.store"
+          ],
+          "raw": "ac3f9b8bd8c900cfc0ffdbd342d7b0dba0cfe4e1bfa90340b694713fe06f8c94",
+          "v1": "ad8800d498eb1f6f511537fd1985b0af84bd4cd28acb48317552d2071c0fc5dd",
+          "vm_cases": 21,
+          "win_bytes": 1226,
+          "win_text_sha256": "8d74eae85bc7fb4026a22a9ef30191a0a49e7f1c8b7ba4223d3aaf6569e49af6"
+        }
+      ],
+      "ledger_sha256": "107153bf0f9ccf6856335a7900834fd2e7a0bbbcc1b2dde5cacd3571800554e6",
+      "link": {
+        "dll_sha256": "5beec85fd8a3c927223cc0b7638972e2f3ad963e5267bf4b4cf1999da7ffb601",
+        "exports": 11,
+        "function_entries": 11,
+        "hia_frames": 11,
+        "imports": 0,
+        "native_windows_run": false
+      },
+      "local_lemmas": {
+        "abi_status": "unsat",
+        "control_low_as_flag": "sat",
+        "control_reads_qword": "sat",
+        "control_short_copy": "sat",
+        "control_skips_pushes": "sat",
+        "control_truncated_length": "sat",
+        "copy_base": "unsat",
+        "copy_post": "unsat",
+        "copy_step": "unsat",
+        "eax_zero_extends": "unsat",
+        "flag_at_bit32": "unsat",
+        "loop_no_wrap": "unsat",
+        "prologue": "unsat",
+        "scratch_disjoint": "unsat"
+      },
+      "rejected": [
+        "export",
+        "wrong_version",
+        "missing_effect",
+        "extra_effect",
+        "extra_read",
+        "extra_write",
+        "wrong_order",
+        "third_scalar",
+        "wrong_scalar",
+        "two_mut",
+        "two_shared",
+        "write_readonly",
+        "read_alias",
+        "bad_count",
+        "bad_target",
+        "checked_cast",
+        "reserved",
+        "private",
+        "long_symbol",
+        "bad_arity",
+        "wrong_return",
+        "trailing_text",
+        "missing_read",
+        "missing_write",
+        "swapped_loans",
+        "store_to_input",
+        "cross_block",
+        "has_output",
+        "embedded_tag",
+        "empty",
+        "bare_core",
+        "extra_argv",
+        "oversize"
+      ],
+      "static_controls": [
+        "status",
+        "stack_slot",
+        "byte_store",
+        "word_store",
+        "saved_register",
+        "unwind",
+        "shadow",
+        "commit"
+      ],
+      "traps_after_writes": [
+        {
+          "args": [
+            1
+          ],
+          "case": 1,
+          "expected_external_delta": [],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 1,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 2,
+          "expected_external_delta": [],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 2,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 3,
+          "expected_external_delta": [],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 7,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            1
+          ],
+          "case": 4,
+          "expected_external_delta": [],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            0
+          ],
+          "case": 14,
+          "expected_external_delta": [],
+          "input_size": 1,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [
+            4294967295
+          ],
+          "case": 15,
+          "expected_external_delta": [],
+          "input_size": 8,
+          "name": "commit_word",
+          "output_size": 8,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              10
+            ]
+          ]
+        },
+        {
+          "args": [],
+          "case": 16,
+          "expected_external_delta": [],
+          "input_size": 7,
+          "name": "reverse_bytes",
+          "output_size": 6,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              168
+            ],
+            [
+              1,
+              56,
+              227
+            ],
+            [
+              2,
+              117,
+              30
+            ],
+            [
+              3,
+              178,
+              89
+            ],
+            [
+              4,
+              239,
+              148
+            ],
+            [
+              5,
+              44,
+              207
+            ]
+          ]
+        },
+        {
+          "args": [],
+          "case": 17,
+          "expected_external_delta": [],
+          "input_size": 256,
+          "name": "reverse_bytes",
+          "output_size": 127,
+          "vm_pretrap_delta": [
+            [
+              0,
+              251,
+              69
+            ],
+            [
+              1,
+              56,
+              128
+            ],
+            [
+              2,
+              117,
+              187
+            ],
+            [
+              3,
+              178,
+              246
+            ],
+            [
+              4,
+              239,
+              49
+            ],
+            [
+              5,
+              44,
+              108
+            ],
+            [
+              6,
+              105,
+              167
+            ],
+            [
+              7,
+              166,
+              226
+            ],
+            [
+              8,
+              227,
+              29
+            ],
+            [
+              9,
+              32,
+              88
+            ],
+            [
+              10,
+              93,
+              147
+            ],
+            [
+              11,
+              154,
+              206
+            ],
+            [
+              12,
+              215,
+              9
+            ],
+            [
+              13,
+              20,
+              68
+            ],
+            [
+              14,
+              81,
+              127
+            ],
+            [
+              15,
+              142,
+              186
+            ],
+            [
+              16,
+              203,
+              245
+            ],
+            [
+              17,
+              8,
+              48
+            ],
+            [
+              18,
+              69,
+              107
+            ],
+            [
+              19,
+              130,
+              166
+            ],
+            [
+              20,
+              191,
+              225
+            ],
+            [
+              21,
+              252,
+              28
+            ],
+            [
+              22,
+              57,
+              87
+            ],
+            [
+              23,
+              118,
+              146
+            ],
+            [
+              24,
+              179,
+              205
+            ],
+            [
+              25,
+              240,
+              8
+            ],
+            [
+              26,
+              45,
+              67
+            ],
+            [
+              27,
+              106,
+              126
+            ],
+            [
+              28,
+              167,
+              185
+            ],
+            [
+              29,
+              228,
+              244
+            ],
+            [
+              30,
+              33,
+              47
+            ],
+            [
+              31,
+              94,
+              106
+            ],
+            [
+              32,
+              155,
+              165
+            ],
+            [
+              33,
+              216,
+              224
+            ],
+            [
+              34,
+              21,
+              27
+            ],
+            [
+              35,
+              82,
+              86
+            ],
+            [
+              36,
+              143,
+              145
+            ],
+            [
+              38,
+              9,
+              7
+            ],
+            [
+              39,
+              70,
+              66
+            ],
+            [
+              40,
+              131,
+              125
+            ],
+            [
+              41,
+              192,
+              184
+            ],
+            [
+              42,
+              253,
+              243
+            ],
+            [
+              43,
+              58,
+              46
+            ],
+            [
+              44,
+              119,
+              105
+            ],
+            [
+              45,
+              180,
+              164
+            ],
+            [
+              46,
+              241,
+              223
+            ],
+            [
+              47,
+              46,
+              26
+            ],
+            [
+              48,
+              107,
+              85
+            ],
+            [
+              49,
+              168,
+              144
+            ],
+            [
+              50,
+              229,
+              203
+            ],
+            [
+              51,
+              34,
+              6
+            ],
+            [
+              52,
+              95,
+              65
+            ],
+            [
+              53,
+              156,
+              124
+            ],
+            [
+              54,
+              217,
+              183
+            ],
+            [
+              55,
+              22,
+              242
+            ],
+            [
+              56,
+              83,
+              45
+            ],
+            [
+              57,
+              144,
+              104
+            ],
+            [
+              58,
+              205,
+              163
+            ],
+            [
+              59,
+              10,
+              222
+            ],
+            [
+              60,
+              71,
+              25
+            ],
+            [
+              61,
+              132,
+              84
+            ],
+            [
+              62,
+              193,
+              143
+            ],
+            [
+              63,
+              254,
+              202
+            ],
+            [
+              64,
+              59,
+              5
+            ],
+            [
+              65,
+              120,
+              64
+            ],
+            [
+              66,
+              181,
+              123
+            ],
+            [
+              67,
+              242,
+              182
+            ],
+            [
+              68,
+              47,
+              241
+            ],
+            [
+              69,
+              108,
+              44
+            ],
+            [
+              70,
+              169,
+              103
+            ],
+            [
+              71,
+              230,
+              162
+            ],
+            [
+              72,
+              35,
+              221
+            ],
+            [
+              73,
+              96,
+              24
+            ],
+            [
+              74,
+              157,
+              83
+            ],
+            [
+              75,
+              218,
+              142
+            ],
+            [
+              76,
+              23,
+              201
+            ],
+            [
+              77,
+              84,
+              4
+            ],
+            [
+              78,
+              145,
+              63
+            ],
+            [
+              79,
+              206,
+              122
+            ],
+            [
+              80,
+              11,
+              181
+            ],
+            [
+              81,
+              72,
+              240
+            ],
+            [
+              82,
+              133,
+              43
+            ],
+            [
+              83,
+              194,
+              102
+            ],
+            [
+              84,
+              255,
+              161
+            ],
+            [
+              85,
+              60,
+              220
+            ],
+            [
+              86,
+              121,
+              23
+            ],
+            [
+              87,
+              182,
+              82
+            ],
+            [
+              88,
+              243,
+              141
+            ],
+            [
+              89,
+              48,
+              200
+            ],
+            [
+              90,
+              109,
+              3
+            ],
+            [
+              91,
+              170,
+              62
+            ],
+            [
+              92,
+              231,
+              121
+            ],
+            [
+              93,
+              36,
+              180
+            ],
+            [
+              94,
+              97,
+              239
+            ],
+            [
+              95,
+              158,
+              42
+            ],
+            [
+              96,
+              219,
+              101
+            ],
+            [
+              97,
+              24,
+              160
+            ],
+            [
+              98,
+              85,
+              219
+            ],
+            [
+              99,
+              146,
+              22
+            ],
+            [
+              100,
+              207,
+              81
+            ],
+            [
+              101,
+              12,
+              140
+            ],
+            [
+              102,
+              73,
+              199
+            ],
+            [
+              103,
+              134,
+              2
+            ],
+            [
+              104,
+              195,
+              61
+            ],
+            [
+              105,
+              0,
+              120
+            ],
+            [
+              106,
+              61,
+              179
+            ],
+            [
+              107,
+              122,
+              238
+            ],
+            [
+              108,
+              183,
+              41
+            ],
+            [
+              109,
+              244,
+              100
+            ],
+            [
+              110,
+              49,
+              159
+            ],
+            [
+              111,
+              110,
+              218
+            ],
+            [
+              112,
+              171,
+              21
+            ],
+            [
+              113,
+              232,
+              80
+            ],
+            [
+              114,
+              37,
+              139
+            ],
+            [
+              115,
+              98,
+              198
+            ],
+            [
+              116,
+              159,
+              1
+            ],
+            [
+              117,
+              220,
+              60
+            ],
+            [
+              118,
+              25,
+              119
+            ],
+            [
+              119,
+              86,
+              178
+            ],
+            [
+              120,
+              147,
+              237
+            ],
+            [
+              121,
+              208,
+              40
+            ],
+            [
+              122,
+              13,
+              99
+            ],
+            [
+              123,
+              74,
+              158
+            ],
+            [
+              124,
+              135,
+              217
+            ],
+            [
+              125,
+              196,
+              20
+            ],
+            [
+              126,
+              1,
+              79
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "stages": {
+    "frontend": "f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078",
+    "mutable": "bf72178309bedcbf39cadd9d12deeadba2a034f117442fc77d04ed884ff911e2",
+    "rollback": "adbc39ed6baf3b57bb516e3a12591125880c669e73046bbd405c0d8079f4c6cb"
+  },
+  "tools": {
+    "clang-21": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "ld.lld-21": "Ubuntu LLD 21.1.8 (compatible with GNU linkers)",
+    "lld-link-21": "Ubuntu LLD 21.1.8",
+    "llvm-readobj-21": "Ubuntu LLVM version 21.1.8"
+  }
+}

@@ -10,7 +10,7 @@ HIA=$(realpath -e -- "$2")
 D=$(cd -- "$(dirname -- "$0")" && pwd -P)
 mkdir -m 700 -- "$3"
 cd -- "$3"
-B=hia-cross-linux-x86_64
+B=hia-cross-0509d984-linux-x86_64
 mkdir -m 700 -- "$B"
 bash "$D/prepare.sh" "$H" work
 bash "$D/link.sh" work/src "$HIA" work/bin

@@ -58,7 +58,7 @@ def pipeline(o:mutbuf, w:mutbuf, start:u64) -> u64:
     x86("48 83 fb 06")
     pc = branch(o, w, pc, 4, WINDOWS)
     x86("48 83 fb 0e")
-    pc = branch(o, w, pc, 4, WINDOWS)
+    pc = branch(o, w, pc, 3, WINDOWS)
     x86("49 83 c5 08")
     pc = branch(o, w, pc, 16, SELECT)
     label(w, WINDOWS, pc)
@@ -89,10 +89,10 @@ def generate(root):
     p = runpy.run_path(str(base))["PACK"]
     names = dict(MAIN="hia_probe", SYMTAB=".symtab", STRTAB=".strtab",
                  RELA=".rela.text", STACK=".note.GNU-stack", TEXT=".text")
-    for old, new in [("mode > 3:", "mode > 14:"), ("2048", "4096"), ("count = 5", "count = 16"),
+    for old, new in [("mode > 3:", "mode > 16:"), ("2048", "4096"), ("count = 5", "count = 18"),
                      ("128 + key * 8", "384 + key * 8"), ("w, 256", "w, 768"),
                      ("w, 264 +", "w, 776 +"), ("w, 272 +", "w, 784 +"),
-                     ("count > 100 or load_word(w, 0) != 3:", "count > 200 or load_word(w, 0) != 14:"),
+                     ("count > 100 or load_word(w, 0) != 3:", "count > 200 or load_word(w, 0) != 16:"),
                      ("key > 9", "key > 31"), ("7 * MIB", "10 * MIB")]:
         if old not in p:
             raise ValueError(old)
