@@ -1,0 +1,177 @@
+{
+  "assemblies": {
+    "1": {
+      "branches": 7,
+      "family_sha256": "6e4d7b145292e77b193974f98035de6e3f8c2e685efca260129c48360e4813e4",
+      "full_loads": [
+        88
+      ],
+      "instructions": 60,
+      "labels": {
+        "check": 19,
+        "finish": 213,
+        "init": 59,
+        "nonempty": 26,
+        "one": 88,
+        "ptr": 41,
+        "rest": 145,
+        "single": 83
+      },
+      "masked_load": 168,
+      "needle_offset": 60,
+      "object_sha256": "97e54ef1c83bfa307c57ae01d530f0c6400cea09b491d36b8e7e5993a7039dd3",
+      "text_sha256": "11a3455d54fdaf795569ad35c82531b932683d11e54553314a3f228ef6c5bfd2",
+      "text_size": 222,
+      "variants": 256
+    },
+    "2": {
+      "branches": 9,
+      "family_sha256": "4b078d6127467f39f4925f6d5a611ec2b5a95e6732f6f597141fae4e5219cc83",
+      "full_loads": [
+        91,
+        136,
+        208
+      ],
+      "instructions": 84,
+      "labels": {
+        "big": 91,
+        "check": 19,
+        "finish": 333,
+        "init": 59,
+        "nonempty": 26,
+        "one": 208,
+        "ptr": 41,
+        "rest": 265,
+        "single": 203
+      },
+      "masked_load": 288,
+      "needle_offset": 60,
+      "object_sha256": "c856ad846cc240d21bee1433112715f87488070ac20deeb15628a66606f7c706",
+      "text_sha256": "f11b472a071a24bf447e426f8c6ae9f2ecb8de8c37313046d4f84e2eea0d63f8",
+      "text_size": 342,
+      "variants": 256
+    },
+    "4": {
+      "branches": 9,
+      "family_sha256": "40965ed29150ac8bfa808480907d4bf2fb0c97cbcb09a17f6ee5fc51c07f084d",
+      "full_loads": [
+        95,
+        140,
+        186,
+        232,
+        308
+      ],
+      "instructions": 102,
+      "labels": {
+        "big": 95,
+        "check": 19,
+        "finish": 433,
+        "init": 59,
+        "nonempty": 26,
+        "one": 308,
+        "ptr": 41,
+        "rest": 365,
+        "single": 303
+      },
+      "masked_load": 388,
+      "needle_offset": 60,
+      "object_sha256": "41442ecb0be3bf5a7b108f0ae9d5024f030b11321e54de8b7fbd1a10944eb6c4",
+      "text_sha256": "18e04241fa4292d17bb8e0d353e70b68b001a5f633dbd488f81063b5aa848401",
+      "text_size": 442,
+      "variants": 256
+    }
+  },
+  "emitter_sha256": "2b3798807f781773e14f3c25ee966539de1ae05ffe500ce8846af721220b5c1d",
+  "hardware_verified": false,
+  "hia_source_sha256": "5b1353189fc46771947129958c209e2eea3f4154fa26d3062279ebc12e336a58",
+  "lean": {
+    "dependencies": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "source_sha256": "16b3275721fd4d5bfdf3e0ded25fc9cf0275aa8746cfc08390045ff284eac93e",
+    "support_sha256": "823303f2f44547cdae2cfe65fb6e6f03b7b16c08ff786482dc9e5a6d26c8c382",
+    "theorems": [
+      "padded",
+      "population",
+      "pieces",
+      "add_fits",
+      "vectors_exact",
+      "progress",
+      "stays_small",
+      "tail_once",
+      "scan_exact",
+      "result_exact"
+    ],
+    "version": "4.19.0"
+  },
+  "ledger_sha256": "b67440ef5f4be81368dee2b44ea631cfce008341926112bb531175a12ad96c73",
+  "local": {
+    "counterexamples": [
+      "wrong-unsigned-threshold",
+      "missing-tail-load-mask",
+      "missing-equality-mask-zero",
+      "missing-nlt-mask",
+      "using-shift-at-64",
+      "wrong-full-tail-address",
+      "wrong-65536-cap"
+    ],
+    "unsat": [
+      "length-test",
+      "pointer-test",
+      "over-cap",
+      "empty",
+      "null",
+      "wrapping",
+      "valid-nonempty",
+      "signed-threshold",
+      "full-byte-equality",
+      "k3-active-iff-in-slice",
+      "k3-cardinality",
+      "zero-masked-load",
+      "k1-masked-eq",
+      "k2-masked-nlt",
+      "popcnt-bit-step",
+      "full-population",
+      "masked-population",
+      "words-1-add-0",
+      "words-1-advance",
+      "words-1-exit",
+      "words-2-add-0",
+      "words-2-add-1",
+      "words-2-advance",
+      "words-2-exit",
+      "words-4-add-0",
+      "words-4-add-1",
+      "words-4-add-2",
+      "words-4-add-3",
+      "words-4-advance",
+      "words-4-exit",
+      "tail-add-0",
+      "tail-final-bounds",
+      "read-and-advance-1",
+      "read-and-advance-2",
+      "read-and-advance-4",
+      "masked-address",
+      "returned-rax"
+    ],
+    "z3": "4.15.4"
+  },
+  "modeled_objects": 768,
+  "oracle_sha256": "67ea7908c6ab98e4e3130a98ccf4e57e83b651334cfe7339f7f44b5d67f38aa2",
+  "products_sha256": "2bc4dc9e55e332a6947be70486bb8226fa97fe7c09cb2f4cd82a243b63e28b11",
+  "rejected_mutations": [
+    "wrong_branch",
+    "unmasked_load",
+    "unmasked_equality",
+    "wrong_signed_predicate",
+    "wrong_destination",
+    "wrong_packing",
+    "wrong_disp8"
+  ],
+  "schema": "hepta.hia.mask-model.v1",
+  "target_executed": false,
+  "template_sha256": "00226eacc72933da08b0562669e3b70e6ee5fa152f9d5cb659b9fc8bc801a4b4",
+  "whole_compiler_proof": false
+}
