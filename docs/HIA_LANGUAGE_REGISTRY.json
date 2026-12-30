@@ -1484,6 +1484,33 @@
     },
     "machine_plans": {
       "arm_register_plans_supported": false,
+      "backend_profiles": {
+        "aarch64-direct": {
+          "declaration": {
+            "api_option": "machine_plan",
+            "cli_option": "--machine-plan",
+            "cli_owner": "hosted-python",
+            "complete_function_and_block_permutations": true,
+            "default": null,
+            "function_alignment": [
+              4,
+              16,
+              32,
+              64
+            ],
+            "max_plan_bytes": 1048576,
+            "native_cli_fallback": false,
+            "native_cli_supported": false,
+            "position_scope": "primitive function/block text-section offsets",
+            "register_assignment": false,
+            "schemas": [
+              "hepta.hia.agent.aarch64-machine-plan.v1"
+            ],
+            "scope": "layout only"
+          },
+          "target": "aarch64-unknown-linux-gnu"
+        }
+      },
       "core_changes_implied": false,
       "schemas": [
         "hepta.hia.agent.block-layout.v1",
@@ -1881,6 +1908,33 @@
   "language": "HIA",
   "machine_plans": {
     "arm_register_plans_supported": false,
+    "backend_profiles": {
+      "aarch64-direct": {
+        "declaration": {
+          "api_option": "machine_plan",
+          "cli_option": "--machine-plan",
+          "cli_owner": "hosted-python",
+          "complete_function_and_block_permutations": true,
+          "default": null,
+          "function_alignment": [
+            4,
+            16,
+            32,
+            64
+          ],
+          "max_plan_bytes": 1048576,
+          "native_cli_fallback": false,
+          "native_cli_supported": false,
+          "position_scope": "primitive function/block text-section offsets",
+          "register_assignment": false,
+          "schemas": [
+            "hepta.hia.agent.aarch64-machine-plan.v1"
+          ],
+          "scope": "layout only"
+        },
+        "target": "aarch64-unknown-linux-gnu"
+      }
+    },
     "core_changes_implied": false,
     "schemas": [
       "hepta.hia.agent.block-layout.v1",
@@ -3788,6 +3842,77 @@
     "whole_language_self_hosted": false,
     "whole_linked_core_admission_required": true,
     "workspace_schema": "hepta.hia.module-workspace.v1"
+  },
+  "opcode_catalogs": {
+    "projection": "hepta.hia_language_registry.opcode_schema_projection",
+    "registry_grants_admission": false,
+    "registry_grants_execution": false,
+    "schema": "hepta.hia.opcode-catalog-index.v1",
+    "versions": {
+      "hepta.hia.program.v1": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "f61bd0925582e4dbefa8907545872c5fbc66f0c28364c0cdda44f3947ad91ba5",
+        "instruction_count": 38,
+        "profile": "closed-ssa-integer-byte-resources-64-v1",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v2": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "8d6114b0e4f52708d4ac76d82f293a851b3c5f0e4801f8f41c1ca2cea0fd912a",
+        "instruction_count": 40,
+        "profile": "closed-ssa-integer-byte-resources-bulk-64-v2",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v3": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "fcd2624c5a5f94c855adb0c16aa72477229576b748414d4144ce021b229b6534",
+        "instruction_count": 41,
+        "profile": "closed-ssa-integer-byte-resources-overlap-64-v3",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v4": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "519d8bf26ccf2e3255377435cfa564eda387e2bde520daa3c06ec6ca69a8879d",
+        "instruction_count": 42,
+        "profile": "closed-ssa-integer-byte-resources-swap-64-v4",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v5": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "98eb1e82a36aa3232975b8c095756c456e50cf6b09804d97868e191f3dfeacea",
+        "instruction_count": 43,
+        "profile": "closed-ssa-integer-byte-resources-offset-copy-64-v5",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v6": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "c5c3b09350c15aa85e5e454b65beb2a6b5d2a5816f3892fb15766cd3497bdcf5",
+        "instruction_count": 44,
+        "profile": "closed-ssa-integer-byte-resources-range-fill-64-v6",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v7": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "eecdc24664e1511d7fcc4576bf29ce4698b0676245054f378c2be093d7c7b4d0",
+        "instruction_count": 50,
+        "profile": "closed-ssa-integer-recursive-buffer-chain-64-v7",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v8": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "94a65db4653777596572c8ceafe5a49448697c92077d2fe5ff6ddae29703362a",
+        "instruction_count": 50,
+        "profile": "closed-ssa-parameter-loan-returns-64-v8",
+        "terminator_count": 4
+      },
+      "hepta.hia.program.v9": {
+        "catalog_schema": "hepta.hia.opcode-catalog.v1",
+        "catalog_sha256": "de65169bc3c88a69dddd4049ea40a7109fd1a450f5bff1fc557bb93a929e9577",
+        "instruction_count": 54,
+        "profile": "closed-ssa-fixed-width-byte-memory-64-v9",
+        "terminator_count": 4
+      }
+    }
   },
   "optimization_entrypoints": {
     "agent": {
@@ -20434,7 +20559,7 @@
       ]
     }
   ],
-  "registry_sha256": "6567e2acfff8ab767a5f6967ae20b76a22e15e6da6d8713c9ca13e3b8203a235",
+  "registry_sha256": "d59ba5373c9e2b18378563d110e27ff13b4712d60fd9e00568df5203cb5a470d",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

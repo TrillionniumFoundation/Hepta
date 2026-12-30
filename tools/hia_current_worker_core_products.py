@@ -110,6 +110,11 @@ def linked_implementations(tools,codec,prover):
           'image_sha256':{p:c.digest(images[p]) for p in selected[kind]}})
     return result
 
+def _safe_prover(safe):
+    reference=c.modules()[1].checked_pin(safe.report['product'])
+    return safe.capture.read(reference['path'], expected=reference,
+                             limit=max(c.CAPACITY,reference['bytes']))
+
 def construct(session,nominal,safe):
     tools=kits.NativeKits(session);codec=static.ReleaseCodec(tools)
     products={}
@@ -122,7 +127,7 @@ def construct(session,nominal,safe):
         inputs=[Path(p).name for p in paths];sections=[images[n] for n in inputs]
         if kind=='import_assembly':sections=[*sections[:3],static.indexed_images(sections[3:])]
         products[name]=static.product(tools,session.sources,codec,kind,inputs,sources,images,b'',sections)
-    prover=safe.capture.pinned(safe.report['product']);safe.recheck();nominal.recheck()
+    prover=_safe_prover(safe);safe.recheck();nominal.recheck()
     for kind,(implementation,details) in linked_implementations(tools,codec,prover).items():
         attached=prover if kind=='build_object' else None
         binary,packed=static.pack_implementation(tools,session.sources,codec,implementation,prover=attached)

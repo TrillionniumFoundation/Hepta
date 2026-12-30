@@ -20,6 +20,59 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LanguageRegistryTests(unittest.TestCase):
+    def test_versioned_opcode_projection_matches_every_existing_checker_catalog(self):
+        from hepta.hia_language_registry import opcode_schema_projection, opcode_document_projections
+        from hepta.hia_opcodes import OpcodeRejected, opcode_catalog
+        from hepta.hia_schema import schema_registry
+        with patch("subprocess.Popen", side_effect=AssertionError("catalog discovery launched a process")):
+            registry = language_registry()
+            index = registry["opcode_catalogs"]
+            schemas = {row["schema"] for row in schema_registry()["primitive"]}
+            self.assertEqual(set(index["versions"]), schemas)
+            for schema in sorted(schemas):
+                with self.subTest(schema=schema):
+                    expected = json.loads(json.dumps(opcode_catalog(schema)))
+                    actual = opcode_schema_projection(schema)
+                    self.assertEqual(actual, expected)
+                    row = index["versions"][schema]
+                    self.assertEqual(row["catalog_schema"], actual["schema"])
+                    self.assertEqual(row["profile"], actual["profile"])
+                    self.assertEqual(row["catalog_sha256"], actual["catalog_sha256"])
+                    self.assertEqual(row["instruction_count"], len(actual["instructions"]))
+                    self.assertEqual(row["terminator_count"], len(actual["terminators"]))
+                    actual["instructions"].clear()
+                    self.assertEqual(opcode_schema_projection(schema), expected)
+            for name, text in opcode_document_projections().items():
+                self.assertEqual((ROOT / name).read_text(), text)
+            with self.assertRaises(OpcodeRejected):
+                opcode_schema_projection("hepta.hia.program.v999")
+        self.assertFalse(index["registry_grants_admission"])
+        self.assertFalse(index["registry_grants_execution"])
+
+    def test_machine_plan_matrix_retains_existing_target_bound_declarations(self):
+        from hepta.hia_machine_plan_aarch64 import SCHEMA, TARGET, ALIGNMENTS
+        with patch("subprocess.Popen", side_effect=AssertionError("plan discovery launched a process")):
+            registry = language_registry()
+            plans = registry["machine_plans"]
+            profiles = build_profiles()
+            expected = {name: {"target": row["target"], "declaration": row["machine_plan"]}
+                        for name, row in profiles.items() if "machine_plan" in row}
+            self.assertEqual(plans["backend_profiles"], expected)
+            arm = plans["backend_profiles"]["aarch64-direct"]
+            self.assertEqual(arm["target"], TARGET)
+            self.assertEqual(arm["declaration"]["schemas"], [SCHEMA])
+            self.assertEqual(arm["declaration"]["function_alignment"], sorted(ALIGNMENTS))
+            self.assertFalse(arm["declaration"]["register_assignment"])
+            self.assertFalse(arm["declaration"]["native_cli_supported"])
+            self.assertFalse(arm["declaration"]["native_cli_fallback"])
+            self.assertEqual(plans["target"], "x86_64-unknown-linux-gnu")
+            self.assertFalse(plans["arm_register_plans_supported"])
+            arm["declaration"]["schemas"].clear()
+            self.assertEqual(language_registry()["machine_plans"]["backend_profiles"], expected)
+            reference = render_language_reference()
+            self.assertIn("| aarch64-direct | " + TARGET + " |", reference)
+            self.assertIn(SCHEMA, reference)
+
     def test_direct_build_selections_share_the_closed_machine_scope(self):
         from hepta import hia_optimization as optimization
         from hepta.hia_safe_core_discovery import (

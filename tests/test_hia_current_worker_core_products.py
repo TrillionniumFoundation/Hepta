@@ -157,3 +157,78 @@ class ActualELFTransportControls(unittest.TestCase):
             root=Path(d).resolve();p=transport_request(root,executable_fixture(stderr=True))
             with self.assertRaises(ValueError):child.run(p)
             self.assertEqual((root/'native-stderr.bin').read_bytes(),b'OK\n');self.assertFalse((root/'CALL.json').exists())
+
+class OriginalProductReadBoundControls(unittest.TestCase):
+    """Real file publication/read admission; these fixtures are not Safe products."""
+    def published(self,root,raw):
+        path=root/'hia-safe-core-prove';path.write_bytes(raw);path.chmod(0o500)
+        capture=c.modules()[1].Capture()
+        session=product.construction.Session.__new__(product.construction.Session)
+        session.folder=root;session.execute=False;session.capture=capture
+        session.products={};session.expected=set()
+        session.publish('hia-safe-core-prove',raw)
+        selected=SimpleNamespace(capture=capture,report={'product':session.products['hia-safe-core-prove']})
+        return selected,path
+
+    def test_complete_published_bytes_reuse_the_original_small_and_wide_bounds(self):
+        for size in (257,c.CAPACITY-1,c.CAPACITY+1,8<<20):
+            with self.subTest(size=size),tempfile.TemporaryDirectory() as d:
+                raw=bytes((size%251,))*size;selected,path=self.published(Path(d).resolve(),raw)
+                original=dict(selected.capture.limits)
+                self.assertEqual(original[str(path)],max(c.CAPACITY,size))
+                self.assertEqual(product._safe_prover(selected),raw)
+                self.assertEqual(selected.capture.limits,original)
+                selected.capture.close()
+
+    def test_original_pinned_reader_reproduces_the_actual_bound_refusal(self):
+        with tempfile.TemporaryDirectory() as d:
+            raw=b'complete held fixture'*31;selected,path=self.published(Path(d).resolve(),raw)
+            original=dict(selected.capture.limits)
+            with self.assertRaisesRegex(ValueError,'input read bound changed'):
+                selected.capture.pinned(selected.report['product'])
+            self.assertEqual(product._safe_prover(selected),raw)
+            self.assertEqual(selected.capture.limits,original)
+            selected.capture.close()
+
+    def test_existing_capture_does_not_authorize_a_changed_explicit_pin(self):
+        with tempfile.TemporaryDirectory() as d:
+            selected,path=self.published(Path(d).resolve(),b'complete original bytes')
+            reference=selected.report['product'];original=dict(selected.capture.limits)
+            changed=({**reference,'bytes':reference['bytes']+1},{**reference,'bytes':True},
+                     {**reference,'sha256':'0'*64},{**reference,'sha256':'invalid'},
+                     {**reference,'mode':0o500})
+            for ref in changed:
+                with self.subTest(ref=ref),self.assertRaises(ValueError):
+                    product._safe_prover(SimpleNamespace(capture=selected.capture,report={'product':ref}))
+            self.assertEqual(selected.capture.limits,original)
+            selected.capture.close()
+
+    def test_same_bytes_replacement_keeps_the_original_physical_refusal(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();raw=b'same bytes, different inode'
+            selected,path=self.published(root,raw)
+            replacement=root/'replacement';replacement.write_bytes(raw);replacement.chmod(0o500)
+            os.replace(replacement,path)
+            with self.assertRaises(ValueError):product._safe_prover(selected)
+            with self.assertRaises(ValueError):selected.capture.close()
+
+    def test_modified_and_grown_held_products_still_refuse(self):
+        for replacement in (b'changed bytes',b'original bytes plus growth'):
+            with self.subTest(replacement=replacement),tempfile.TemporaryDirectory() as d:
+                selected,path=self.published(Path(d).resolve(),b'original bytes')
+                original=dict(selected.capture.limits)
+                path.chmod(0o700);path.write_bytes(replacement);path.chmod(0o500)
+                with self.assertRaises(ValueError):product._safe_prover(selected)
+                self.assertEqual(selected.capture.limits,original)
+                with self.assertRaises(ValueError):selected.capture.close()
+
+    def test_unrelated_read_bound_and_symlink_do_not_become_admitted(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();path=root/'actual';raw=b'actual fixture';path.write_bytes(raw)
+            capture=c.modules()[1].Capture();capture.read(path,limit=8<<20)
+            reference=c.pin(path,raw);selected=SimpleNamespace(capture=capture,report={'product':reference})
+            with self.assertRaisesRegex(ValueError,'input read bound changed'):product._safe_prover(selected)
+            capture.close()
+            alias=root/'alias';alias.symlink_to(path)
+            with self.assertRaises(ValueError):
+                product._safe_prover(SimpleNamespace(capture=c.modules()[1].Capture(),report={'product':c.pin(alias,raw)}))

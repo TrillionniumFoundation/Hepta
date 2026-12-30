@@ -79,7 +79,10 @@ def fixture(directory):
         holes = {}
         for index, name in enumerate(roles):
             at = 200 + index * 8
-            prefix[at - 1] = 0xe8
+            if role == "service" and name in ("bridge", "audit"):
+                prefix[at - 3:at] = b"\x48\x8d\x35"
+            else:
+                prefix[at - 1] = 0xe8
             holes[name] = at
         if role == "service":
             holes.update(bridge_size=500, bridge_pin=512, audit_size=548, audit_pin=560)
@@ -559,6 +562,66 @@ class CurrentJobProductBoundaryTests(unittest.TestCase):
             report = json.loads((Path(directory) / "build" / "BUILD.json").read_bytes())
             self.assertEqual(report["status"], "FAIL")
             self.assertIn("accepted malformed", report["error"]["message"])
+
+
+    def test_27_fixture_distinguishes_embedded_images_from_callable_roles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, geometry, _, _, _ = fixture(directory)
+            for role in base.PRODUCTS:
+                spec = base.checked_spec(geometry, role)
+                prefix = bytes.fromhex(spec["prefix_hex"])
+                for name in spec["roles"]:
+                    at = spec["holes"][name]
+                    with self.subTest(role=role, name=name):
+                        if role == "service" and name in ("bridge", "audit"):
+                            self.assertEqual(prefix[at - 3:at], b"\x48\x8d\x35")
+                        else:
+                            self.assertEqual(prefix[at - 1], 0xe8)
+                        self.assertEqual(prefix[at:at + 4], bytes(4))
+
+    def test_28_embedded_sites_reject_old_calls_wrong_register_and_resolved_offsets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, geometry, _, _, _ = fixture(directory)
+            spec = geometry["products"]["service"]
+            for name in ("bridge", "audit"):
+                for opcode, displacement in (
+                    (b"\x00\x00\xe8", bytes(4)),
+                    (b"\x48\x8d\x3d", bytes(4)),
+                    (b"\x48\x8b\x35", bytes(4)),
+                    (b"\x48\x8d\x35", b"\x01\x00\x00\x00"),
+                    (b"\x48\x8d\x35", b"\xff" * 4),
+                ):
+                    changed = copy.deepcopy(geometry)
+                    prefix = bytearray.fromhex(spec["prefix_hex"])
+                    at = spec["holes"][name]
+                    prefix[at - 3:at + 4] = opcode + displacement
+                    changed["products"]["service"].update(
+                        prefix_hex=prefix.hex(), prefix=base.pin(bytes(prefix)))
+                    with self.subTest(name=name, opcode=opcode.hex(), displacement=displacement.hex()), \
+                            self.assertRaisesRegex(ValueError, "unresolved LEA rsi RIP-relative disp32"):
+                        base.checked_spec(changed, "service")
+
+    def test_29_function_sites_still_reject_loads_jumps_and_resolved_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, geometry, _, _, _ = fixture(directory)
+            for role in base.PRODUCTS:
+                spec = geometry["products"][role]
+                name = next(name for name in spec["roles"]
+                            if role != "service" or name not in ("bridge", "audit"))
+                for opcode, displacement in (
+                    (b"\x48\x8d\x35", bytes(4)),
+                    (b"\x00\x00\xe9", bytes(4)),
+                    (b"\x00\x00\xe8", b"\x01\x00\x00\x00"),
+                ):
+                    changed = copy.deepcopy(geometry)
+                    prefix = bytearray.fromhex(spec["prefix_hex"])
+                    at = spec["holes"][name]
+                    prefix[at - 3:at + 4] = opcode + displacement
+                    changed["products"][role].update(
+                        prefix_hex=prefix.hex(), prefix=base.pin(bytes(prefix)))
+                    with self.subTest(role=role, opcode=opcode.hex(), displacement=displacement.hex()), \
+                            self.assertRaisesRegex(ValueError, "unresolved CALL rel32"):
+                        base.checked_spec(changed, role)
 
 
 if __name__ == "__main__":

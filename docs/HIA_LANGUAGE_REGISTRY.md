@@ -38,6 +38,22 @@ The additive capability_layers declaration separates public source syntax, compi
 | v1_grammar_preserved | true |
 | v2_conveniences | ["hash comments outside strings", "entry block (*)", "typed const literal", "typed call callee(arguments)"] |
 
+## Versioned opcode catalogs
+
+The common registry projects each catalog from the existing opcode checker table. The compact index binds the complete catalog returned by `hepta.hia_language_registry.opcode_schema_projection(schema)`. Catalog membership does not select a backend or prove a program.
+
+| Core schema | Instructions | Terminators | Catalog SHA-256 |
+| --- | --- | --- | --- |
+| hepta.hia.program.v1 | 38 | 4 | f61bd0925582e4dbefa8907545872c5fbc66f0c28364c0cdda44f3947ad91ba5 |
+| hepta.hia.program.v2 | 40 | 4 | 8d6114b0e4f52708d4ac76d82f293a851b3c5f0e4801f8f41c1ca2cea0fd912a |
+| hepta.hia.program.v3 | 41 | 4 | fcd2624c5a5f94c855adb0c16aa72477229576b748414d4144ce021b229b6534 |
+| hepta.hia.program.v4 | 42 | 4 | 519d8bf26ccf2e3255377435cfa564eda387e2bde520daa3c06ec6ca69a8879d |
+| hepta.hia.program.v5 | 43 | 4 | 98eb1e82a36aa3232975b8c095756c456e50cf6b09804d97868e191f3dfeacea |
+| hepta.hia.program.v6 | 44 | 4 | c5c3b09350c15aa85e5e454b65beb2a6b5d2a5816f3892fb15766cd3497bdcf5 |
+| hepta.hia.program.v7 | 50 | 4 | eecdc24664e1511d7fcc4576bf29ce4698b0676245054f378c2be093d7c7b4d0 |
+| hepta.hia.program.v8 | 50 | 4 | 94a65db4653777596572c8ceafe5a49448697c92077d2fe5ff6ddae29703362a |
+| hepta.hia.program.v9 | 54 | 4 | de65169bc3c88a69dddd4049ea40a7109fd1a450f5bff1fc557bb93a929e9577 |
+
 ## Explicit ordinary execution modes
 
 | Mode | Target | Contract |
@@ -260,3 +276,9 @@ Each explicit ordinary mode has a separate complete catalog and digest; the defa
 ## Machine plans
 
 Portable Core contains no physical-register or layout selection. Explicit target-bound machine plans are checked separately. Current x86-64 register plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes redundant stack slots for already validated scalar register assignments; it does not infer assignments or add an automatic optimizer. Earlier plan schemas retain their existing stack layout.
+
+The following target-specific layout declarations are projected from the existing build profiles. Their schema, ownership and register limits remain explicit.
+
+| Backend | Target | Existing machine-plan declaration |
+| --- | --- | --- |
+| aarch64-direct | aarch64-unknown-linux-gnu | {"api_option": "machine_plan", "cli_option": "--machine-plan", "cli_owner": "hosted-python", "complete_function_and_block_permutations": true, "default": null, "function_alignment": [4, 16, 32, 64], "max_plan_bytes": 1048576, "native_cli_fallback": false, "native_cli_supported": false, "position_scope": "primitive function/block text-section offsets", "register_assignment": false, "schemas": ["hepta.hia.agent.aarch64-machine-plan.v1"], "scope": "layout only"} |

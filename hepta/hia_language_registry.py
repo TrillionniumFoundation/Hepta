@@ -10,6 +10,44 @@ def _json_value(value):
     return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))
 
 
+def opcode_schema_projection(schema=None):
+    """Project the existing checker table for one exact primitive Core version."""
+    from .hia_opcodes import opcode_catalog
+    return _json_value(opcode_catalog(schema))
+
+
+def opcode_document_projections():
+    """Keep the existing catalog documents behind the common registry entry."""
+    import json
+    from .hia_opcodes import render_opcode_reference
+    return {
+        "docs/HIA_OPCODE_REFERENCE.md": render_opcode_reference(),
+        **{"docs/hia-opcode-catalog.v" + str(version) + ".json": json.dumps(
+            opcode_schema_projection("hepta.hia.program.v" + str(version)),
+            indent=2, sort_keys=True) + "\n" for version in (8, 9)},
+    }
+
+
+def _opcode_catalog_index(versions):
+    """Bind every declared primitive catalog without duplicating its full body."""
+    catalogs = {}
+    for version in versions["primitive"]:
+        schema = version["schema"]
+        catalog = opcode_schema_projection(schema)
+        catalogs[schema] = {
+            "catalog_schema": catalog["schema"], "profile": catalog["profile"],
+            "catalog_sha256": catalog["catalog_sha256"],
+            "instruction_count": len(catalog["instructions"]),
+            "terminator_count": len(catalog["terminators"]),
+        }
+    return {
+        "schema": "hepta.hia.opcode-catalog-index.v1",
+        "projection": "hepta.hia_language_registry.opcode_schema_projection",
+        "versions": catalogs,
+        "registry_grants_admission": False, "registry_grants_execution": False,
+    }
+
+
 def assembly_input_formats():
     """Shared ordinary-import formats come from the parser's declared grammar."""
     from .hia_agent_assembly import assembly_language_profile
@@ -231,15 +269,18 @@ def language_registry():
     from .hia_module_package import module_package_profile
     tools = mcp_schema_projection()
     grammar = assembly_language_profile()
+    versions = schema_registry()
+    backends = build_profiles()
     import_formats = _import_formats(tools["tools"])
     if set(grammar["accepted_headers"]) != {name for name in import_formats if name.startswith("hia-asm.")}:
         raise RuntimeError("public assembly formats differ from the MCP import contract")
     modules = _module_interface_declaration(import_formats)
     result = _json_value({
         "schema": REGISTRY_SCHEMA, "language": "HIA",
-        "grammar": grammar, "versions": schema_registry(),
+        "grammar": grammar, "versions": versions,
+        "opcode_catalogs": _opcode_catalog_index(versions),
         "migrations": migration_declaration(),
-        "build_profiles": build_profiles(), "module_interfaces": modules,
+        "build_profiles": backends, "module_interfaces": modules,
         "ordinary_execution_modes": ordinary_execution_modes(),
         "ordinary_execution_catalogs": {mode["execution_mode"]: mcp_schema_projection(
             execution_mode=mode["execution_mode"]) for mode in ordinary_execution_modes()},
@@ -257,7 +298,9 @@ def language_registry():
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
             "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],
-            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False},
+            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False,
+            "backend_profiles": {name: {"target": row["target"], "declaration": row["machine_plan"]}
+                for name, row in backends.items() if "machine_plan" in row}},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
             "tool_names": [tool["name"] for tool in tools["tools"]],
             "candidate_import_formats": import_formats,
@@ -292,6 +335,16 @@ def render_language_reference():
     for key, value in data["grammar"].items():
         encoded = json.dumps(value, ensure_ascii=False, sort_keys=True).replace("|", "\\|")
         lines.append("| " + key + " | " + encoded + " |")
+    lines += ["", "## Versioned opcode catalogs", "",
+        "The common registry projects each catalog from the existing opcode checker table. "
+        "The compact index binds the complete catalog returned by "
+        "`hepta.hia_language_registry.opcode_schema_projection(schema)`. "
+        "Catalog membership does not select a backend or prove a program.", "",
+        "| Core schema | Instructions | Terminators | Catalog SHA-256 |",
+        "| --- | --- | --- | --- |"]
+    for schema, row in data["opcode_catalogs"]["versions"].items():
+        lines.append("| " + schema + " | " + str(row["instruction_count"]) + " | "
+                     + str(row["terminator_count"]) + " | " + row["catalog_sha256"] + " |")
     lines += ["", "## Explicit ordinary execution modes", "",
               "| Mode | Target | Contract |", "| --- | --- | --- |"]
     for mode in data["ordinary_execution_modes"]:
@@ -475,5 +528,13 @@ def render_language_reference():
         "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "
         "redundant stack slots for already validated scalar register assignments; "
         "it does not infer assignments or add an automatic optimizer. Earlier plan "
-        "schemas retain their existing stack layout.", ""]
+        "schemas retain their existing stack layout.", "",
+        "The following target-specific layout declarations are projected from the "
+        "existing build profiles. Their schema, ownership and register limits remain explicit.", "",
+        "| Backend | Target | Existing machine-plan declaration |",
+        "| --- | --- | --- |"]
+    for backend, row in data["machine_plans"]["backend_profiles"].items():
+        encoded = json.dumps(row["declaration"], ensure_ascii=False, sort_keys=True).replace("|", "\\|")
+        lines.append("| " + backend + " | " + row["target"] + " | " + encoded + " |")
+    lines.append("")
     return "\n".join(lines)

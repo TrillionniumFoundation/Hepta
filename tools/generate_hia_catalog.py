@@ -2,21 +2,18 @@
 """Deterministically generate/check the public catalog from the checker table."""
 from pathlib import Path
 import argparse
-import json
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from hepta.hia_opcodes import opcode_catalog, render_opcode_reference
+from hepta.hia_language_registry import opcode_document_projections
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    outputs = {ROOT / "docs/HIA_OPCODE_REFERENCE.md": render_opcode_reference(),
-               ROOT / "docs/hia-opcode-catalog.v8.json": json.dumps(opcode_catalog("hepta.hia.program.v8"), indent=2, sort_keys=True) + "\n",
-               ROOT / "docs/hia-opcode-catalog.v9.json": json.dumps(opcode_catalog(), indent=2, sort_keys=True) + "\n"}
+    outputs = {ROOT / name: text for name, text in opcode_document_projections().items()}
     stale = []
     for path, text in outputs.items():
         if args.check:
