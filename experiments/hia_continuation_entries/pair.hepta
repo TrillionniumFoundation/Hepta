@@ -1,0 +1,116 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn make(s:readbuf,o:mutbuf,w:mutbuf) -> (u32) effects(read,write,trap) entry(begin)
+block begin(s:readbuf,o:mutbuf,w:mutbuf)
+  n:usize = buffer.len(s)
+  min:usize = const() {"value":126}
+  max:usize = const() {"value":800048}
+  enough:bool = compare.ge(n,min)
+  room:bool = compare.le(n,max)
+  safe:bool = bool.and(enough,room)
+  branch safe sizes(s,o,n) bad()
+block sizes(frame:readbuf,image:mutbuf,total:usize)
+  r0:usize = const() {"value":0}
+  init:u64 = buffer.load.u64.le(frame,r0)
+  r1:usize = const() {"value":8}
+  out:u64 = buffer.load.u64.le(frame,r1)
+  r2:usize = const() {"value":16}
+  work:u64 = buffer.load.u64.le(frame,r2)
+  r3:usize = const() {"value":24}
+  capture:u64 = buffer.load.u64.le(frame,r3)
+  r4:usize = const() {"value":32}
+  state:u64 = buffer.load.u64.le(frame,r4)
+  r5:usize = const() {"value":40}
+  reply:u64 = buffer.load.u64.le(frame,r5)
+  oc:u64 = const() {"value":8388608}
+  wc:u64 = const() {"value":16777216}
+  extra:u64 = const() {"value":4}
+  count:u64 = int.add.wrap(capture,state)
+  expected:u64 = int.add.wrap(count,extra)
+  c0:bool = compare.le(out,oc)
+  c1:bool = compare.le(work,wc)
+  ok1:bool = bool.and(c0,c1)
+  c2:bool = compare.le(init,work)
+  ok2:bool = bool.and(ok1,c2)
+  c3:bool = compare.le(init,oc)
+  ok3:bool = bool.and(ok2,c3)
+  c4:bool = compare.le(capture,out)
+  ok4:bool = bool.and(ok3,c4)
+  c5:bool = compare.le(state,work)
+  ok5:bool = bool.and(ok4,c5)
+  c6:bool = compare.eq(reply,expected)
+  ok6:bool = bool.and(ok5,c6)
+  c7:bool = compare.le(reply,oc)
+  ok7:bool = bool.and(ok6,c7)
+  branch ok7 emit(frame,image,total) bad()
+block emit(msg:readbuf,dst:mutbuf,span:usize)
+  pos0:usize = const() {"value":0}
+  part0:u64 = const() {"value":9892436447107189065}
+  _ = buffer.store.u64.le(dst,pos0,part0)
+  pos8:usize = const() {"value":8}
+  part8:u64 = const() {"value":11885843841560918487}
+  _ = buffer.store.u64.le(dst,pos8,part8)
+  pos16:usize = const() {"value":16}
+  part16:u64 = const() {"value":9315940510499047752}
+  _ = buffer.store.u64.le(dst,pos16,part16)
+  pos24:usize = const() {"value":24}
+  part24:u64 = const() {"value":10416984267782357230}
+  _ = buffer.store.u64.le(dst,pos24,part24)
+  pos32:usize = const() {"value":32}
+  part32:u64 = const() {"value":9893562347013835080}
+  _ = buffer.store.u64.le(dst,pos32,part32)
+  pos40:usize = const() {"value":40}
+  part40:u64 = const() {"value":11885843841560918471}
+  _ = buffer.store.u64.le(dst,pos40,part40)
+  pos48:usize = const() {"value":48}
+  part48:u64 = const() {"value":9315914122152872264}
+  _ = buffer.store.u64.le(dst,pos48,part48)
+  pos56:usize = const() {"value":56}
+  part56:u64 = const() {"value":203409651138798}
+  _ = buffer.store.u64.le(dst,pos56,part56)
+  pos64:usize = const() {"value":64}
+  part64:u64 = const() {"value":3108044800}
+  _ = buffer.store.u64.le(dst,pos64,part64)
+  pos72:usize = const() {"value":72}
+  part72:u64 = const() {"value":16719873665211056466}
+  _ = buffer.store.u64.le(dst,pos72,part72)
+  pos80:usize = const() {"value":80}
+  part80:u64 = const() {"value":631774192999596059}
+  _ = buffer.store.u64.le(dst,pos80,part80)
+  pos88:usize = const() {"value":88}
+  part88:u64 = const() {"value":856867495774}
+  _ = buffer.store.u64.le(dst,pos88,part88)
+  pos96:usize = const() {"value":96}
+  part96:u64 = const() {"value":11885843841560918272}
+  _ = buffer.store.u64.le(dst,pos96,part96)
+  pos104:usize = const() {"value":104}
+  part104:u64 = const() {"value":54887620458887339}
+  _ = buffer.store.u64.le(dst,pos104,part104)
+  width:usize = const() {"value":4}
+  patch10:usize = const() {"value":10}
+  _ = buffer.copy_range(dst,msg,patch10,pos8,width)
+  patch25:usize = const() {"value":25}
+  _ = buffer.copy_range(dst,msg,patch25,pos8,width)
+  patch42:usize = const() {"value":42}
+  _ = buffer.copy_range(dst,msg,patch42,pos0,width)
+  patch57:usize = const() {"value":57}
+  _ = buffer.copy_range(dst,msg,patch57,pos0,width)
+  patch62:usize = const() {"value":62}
+  _ = buffer.copy_range(dst,msg,patch62,pos8,width)
+  patch68:usize = const() {"value":68}
+  _ = buffer.copy_range(dst,msg,patch68,pos16,width)
+  patch93:usize = const() {"value":93}
+  _ = buffer.copy_range(dst,msg,patch93,pos24,width)
+  patch98:usize = const() {"value":98}
+  _ = buffer.copy_range(dst,msg,patch98,pos32,width)
+  patch106:usize = const() {"value":106}
+  _ = buffer.copy_range(dst,msg,patch106,pos40,width)
+  prefix:usize = const() {"value":111}
+  bytes:usize = int.sub.wrap(span,pos48)
+  _ = buffer.copy_range(dst,msg,prefix,pos48,bytes)
+  end:usize = int.add.wrap(prefix,bytes)
+  count32:u32 = int.cast(end) {"mode":"wrap"}
+  ret(count32)
+block bad()
+  fail:u32 = const() {"value":4294967295}
+  ret(fail)
+end
