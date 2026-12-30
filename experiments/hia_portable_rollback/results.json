@@ -1,0 +1,235 @@
+{
+  "device_run": false,
+  "links_without_sdk": {
+    "aarch64-linux-android": "d61ea6a4bc20a1c6f1c86fb65b25670ec44453ee0e81b97f75b5b0d0997ad8f0",
+    "arm64-apple-ios16.0": "b9d415251e27c634a0dda131b9824a71cc77eb8b19cd99f41988c8d01ff37bf1",
+    "arm64-apple-macos13": "7fa04885d47ae09c7f3fb3318972ed89408986fd1ace84a348fa055db9086b04"
+  },
+  "native_replay": {
+    "original_aarch64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_originally_changed": 16,
+        "trap_unchanged": 86
+      },
+      "partial_writes": 16,
+      "total": 624
+    },
+    "original_x86_64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_originally_changed": 16,
+        "trap_unchanged": 86
+      },
+      "partial_writes": 16,
+      "total": 624
+    },
+    "transaction_aarch64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_originally_changed": 16,
+        "trap_unchanged": 86
+      },
+      "partial_writes": 0,
+      "total": 624
+    },
+    "transaction_x86_64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_originally_changed": 16,
+        "trap_unchanged": 86
+      },
+      "partial_writes": 0,
+      "total": 624
+    }
+  },
+  "object_builds_per_mode": 110,
+  "rejected_sources": [
+    "export",
+    "wrong_version",
+    "missing_effect",
+    "extra_effect",
+    "extra_read",
+    "extra_write",
+    "wrong_order",
+    "third_scalar",
+    "wrong_scalar",
+    "two_mut",
+    "two_shared",
+    "write_readonly",
+    "read_alias",
+    "bad_count",
+    "bad_target",
+    "checked_cast",
+    "reserved",
+    "private",
+    "long_symbol",
+    "bad_arity",
+    "wrong_return",
+    "trailing_text",
+    "missing_read",
+    "missing_write",
+    "swapped_loans",
+    "store_to_input",
+    "cross_block",
+    "has_output",
+    "embedded_tag",
+    "empty"
+  ],
+  "sizes_x86_arm": {
+    "commit_word": {
+      "original": [
+        360,
+        312
+      ],
+      "transaction": [
+        560,
+        508
+      ]
+    },
+    "copy_prefix": {
+      "original": [
+        277,
+        256
+      ],
+      "transaction": [
+        477,
+        452
+      ]
+    },
+    "copy_slice": {
+      "original": [
+        334,
+        292
+      ],
+      "transaction": [
+        534,
+        488
+      ]
+    },
+    "guarded_byte": {
+      "original": [
+        604,
+        436
+      ],
+      "transaction": [
+        804,
+        632
+      ]
+    },
+    "indirect_copy": {
+      "original": [
+        365,
+        324
+      ],
+      "transaction": [
+        565,
+        520
+      ]
+    },
+    "mix_bytes": {
+      "original": [
+        1090,
+        728
+      ],
+      "transaction": [
+        1290,
+        924
+      ]
+    },
+    "mix_sample": {
+      "original": [
+        846,
+        600
+      ],
+      "transaction": [
+        1087,
+        840
+      ]
+    },
+    "paint_bytes": {
+      "original": [
+        281,
+        244
+      ],
+      "transaction": [
+        481,
+        440
+      ]
+    },
+    "reverse_bytes": {
+      "original": [
+        669,
+        480
+      ],
+      "transaction": [
+        869,
+        676
+      ]
+    },
+    "stamp_bytes": {
+      "original": [
+        337,
+        284
+      ],
+      "transaction": [
+        537,
+        480
+      ]
+    },
+    "transfer_word": {
+      "original": [
+        425,
+        356
+      ],
+      "transaction": [
+        625,
+        552
+      ]
+    }
+  },
+  "source_and_image_bindings": {
+    "images": {
+      "original_aarch64-unknown-linux-gnu": "ffe9f59c2b657c5f01829eaa85d2207413890954537fcdb619a78105d8a53daf",
+      "original_x86_64-unknown-linux-gnu": "daefac83d954e8e361b5a479d595741a33418578a3f2551c4e03dfc1e939d320",
+      "transaction_aarch64-unknown-linux-gnu": "8e20a639fc1975599cb9d3b7277a77f62d0fc3b376b8146f4759a89d05458234",
+      "transaction_x86_64-unknown-linux-gnu": "9feaa544a75fe16845e08341712c6f31a6c7f2cf28c786fe2b4d2e2020fd6fac"
+    },
+    "ledger": {
+      "original": "4aa0b399c37c4f7fb276eebbbf19a69636ed697525c7922d8a10f8af61ac30ee",
+      "transaction": "6e252d2c5d35a575b449834fcb9555cc39522d3733f3be163afbda44b2f7163a"
+    }
+  },
+  "targets": [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-linux-android",
+    "arm64-apple-macos13",
+    "arm64-apple-ios16.0"
+  ],
+  "vm_snapshots": {
+    "changed": 8,
+    "returned": 164,
+    "unchanged": 34
+  }
+}
