@@ -1,9 +1,11 @@
 # Focused module paths; the original complete native and formal workflows remain unchanged.
 name: HIA module MCP installed paths
 'on':
-- push
-- pull_request
-- workflow_dispatch
+  push:
+    branches-ignore:
+      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

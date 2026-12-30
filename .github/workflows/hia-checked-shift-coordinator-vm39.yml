@@ -1,0 +1,311 @@
+name: HIA checked-shift coordinator finite VM39
+# Independent finite VM validation. This workflow issues no native or release qualification.
+on:
+  push:
+    branches:
+      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finite-vm39:
+    runs-on: ubuntu-24.04
+    # Checkout/install/artifact transport only; project570 and owner180/+3 are enforced below.
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      HIA_COORDINATOR_EVIDENCE: ${{ runner.temp }}/hia-checked-shift-coordinator-vm39
+    steps:
+      - name: Checkout the exact validation commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the existing pinned public dependencies
+        run: python -m pip install jsonschema==4.26.0 z3-solver==4.15.4.0
+      - name: Natural VM39 under the original180 plus3 owner
+        run: |
+          set -euo pipefail
+          umask 077
+          HIA_VM39_TRANSPORT="$RUNNER_TEMP/hia-vm39-transport"
+          mkdir "$HIA_VM39_TRANSPORT"
+          cat > "$HIA_VM39_TRANSPORT/RUN.py" <<'HIA_VM39_PY'
+          from __future__ import annotations
+          import ast, base64, hashlib, importlib.metadata, json, os
+          from pathlib import Path
+          import stat, subprocess, sys, time, traceback, zipfile
+          
+          START = time.monotonic_ns()
+          ROOT = Path(sys.argv[1]).resolve()
+          OUT = Path(sys.argv[2]).resolve()
+          OUT.mkdir(mode=0o700, parents=True, exist_ok=False)
+          sys.path.insert(0, str(ROOT))
+          def require(ok, message):
+              if not ok:
+                  raise ValueError(message)
+          def wire(value):
+              return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+          def create(path, raw):
+              fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+              with os.fdopen(fd, "wb") as stream:
+                  require(stream.write(raw) == len(raw), "incomplete evidence write")
+                  stream.flush()
+                  os.fsync(stream.fileno())
+          def pin(path, raw=None):
+              raw = path.read_bytes() if raw is None else raw
+              return {"path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          def budget():
+              remaining = 570 - (time.monotonic_ns() - START) / 1e9
+              require(remaining > 0, "fixed whole570 budget elapsed")
+              return remaining
+          def git(*args):
+              result = subprocess.run(["git", *args], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                      timeout=min(30, budget()), check=False)
+              require(result.returncode == 0, "read-only Git command failed: " + repr(args) + " " + result.stderr.decode(errors="replace"))
+              return result.stdout
+          def snapshot(label):
+              tree = git("ls-tree", "-r", "-z", "HEAD")
+              rows = []
+              for entry in tree.split(b"\0"):
+                  if not entry:
+                      continue
+                  budget()
+                  header, encoded_path = entry.split(b"\t", 1)
+                  mode, kind, oid = header.decode("ascii").split(" ")
+                  relative = encoded_path.decode("utf-8")
+                  path = ROOT / relative
+                  require(kind == "blob" and not Path(relative).is_absolute() and ".." not in Path(relative).parts,
+                          "complete tracked file relation required")
+                  before = path.lstat()
+                  if mode == "120000":
+                      require(stat.S_ISLNK(before.st_mode), "tracked symlink kind changed")
+                      raw = os.fsencode(os.readlink(path))
+                  else:
+                      require(mode in ("100644", "100755") and stat.S_ISREG(before.st_mode),
+                              "tracked regular file kind changed")
+                      raw = path.read_bytes()
+                      require(bool(before.st_mode & 0o111) == (mode == "100755"), "tracked executable mode changed")
+                  after = path.lstat()
+                  require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) ==
+                          (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns),
+                          "tracked input changed while reading")
+                  blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                  require(blob == oid, "complete tracked bytes differ: " + relative)
+                  rows.append({"path": relative, "mode": mode, "bytes": len(raw),
+                               "sha256": hashlib.sha256(raw).hexdigest(), "git_blob": blob})
+              require(git("status", "--porcelain=v1", "--untracked-files=all") == b"", "checkout must remain clean")
+              create(OUT / (label + ".tree.z"), tree)
+              create(OUT / (label + ".json"), wire(rows))
+              return rows
+          
+          INPUT = json.loads("{\"schema\":\"hepta.audit.hosted-checked-shift-coordinator-vm39-input.v1\",\"base_commit\":\"cb82dfc3ea38932236c27ca2534eda998b9b09fe\",\"base_tree\":\"3ad50a870302d444732d2c00644ce5b1d66401f3\",\"branch\":\"codex/hia-checked-shift-coordinator-vm39-a79e-r1\",\"expected_count\":39,\"expected_ids\":[\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_actual_closed_graph_and_unchanged_compiler_capacities\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_all_five_obligations_are_ordered_and_success_waits_for_two_identity_hashes\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_backward_clock_cannot_keep_a_positive_result\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_binding_extent_is_complete_and_bounds_final_text\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_canonical_entry_retains_exact_current_canonicalizer_body\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_child_failure_is_typed_incomplete_after_all_hashes\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_clock_nanoseconds_overflow_and_deadline_addition_are_rejected\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_complete_legacy_identity_and_retained_bodies\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_complete_retained_source_drift_is_rejected\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_counterexample_roles_three_and_four_do_not_get_success_or_identity_tail\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_deadline_after_three_hashes_preserves_only_all_raw_identities\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_deadline_before_three_hashes_has_no_typed_receipt\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_duplicate_object_text_sections_are_refused\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_exact_profile_four_frame_admission\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_export_binding_retains_full_object_final_and_symbol_relations\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_failure_magic_is_distinct_and_never_legacy_receipt_adoption\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_final_deadline_clears_prepared_success_before_any_receipt_can_return\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_final_identity_hash_length_and_object_extent_are_mandatory\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_final_object_text_offset_is_rechecked_before_positive_return\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_loader_diagnostic_preserves_exact_refusal_and_never_success\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_machine_and_subject_graphs_are_joined_without_relabeling\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_machine_flag_is_explicit_unsigned_shift_bit_not_profile_formula\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_object_section_name_table_and_exact_name_are_required\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_object_section_table_count_index_and_extent_are_bounded\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_object_text_geometry_matches_binding_without_borrowing_final_bytes\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_object_text_hash_uses_admitted_section_offset_and_exact_complete_span\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_object_text_identity_requires_complete_elf_header_fields\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_obligation_formula_witness_table_partition_is_exact\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_obligation_output_cursor_and_role_bounds_fail_closed\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_old_request_magics_and_all_old_profiles_are_refused\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_output_and_workspace_capacities_are_exact\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_projection_full_extent_and_request_magic_are_required\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_remaining_solver_budget_is_not_reset_between_obligations\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_request_size_budget_and_file_boundaries\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_state_cannot_switch_to_legacy_or_simd_profile\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_subject_all_limits_reserved_words_and_graph_partition\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_subject_requires_exact_new_magic_and_profile\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_three_raw_hashes_are_ordered_and_subject_uses_exact_core_extent\",\"tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests.test_unknown_timeout_wrong_role_and_wrong_early_status_never_become_proof\"],\"inputs\":[{\"path\":\"tools/generate_hia_checked_shift_proof.py\",\"bytes\":20524,\"sha256\":\"af8443b7356740d4c83c199f1b5667d6aede8d177f53f9cf18dd1cd26a3e9760\"},{\"path\":\"tests/test_hia_checked_shift_native_proof.py\",\"bytes\":25991,\"sha256\":\"738e3f4431a3b73f8e721a7ae89b6add24b9593c54f61e97f6ae233d46c2c7dc\"},{\"path\":\"docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md\",\"bytes\":13441,\"sha256\":\"5512be2fadd97dfd31741b18048e39d79af797d0dcbe433638e3a8ffd3612242\"},{\"path\":\"tools/generate_hia_artifact_publication.py\",\"bytes\":14842,\"sha256\":\"80f66021e7b3fdb97360bab5d2624561822937d3952a4d36972a17ffdffcf56b\",\"git_blob\":\"720425385dd2ee12e0e60c3b5e1d66bfe35cc210\"},{\"path\":\"hepta/hia_agent_assembly.py\",\"bytes\":42147,\"sha256\":\"d139b50d634a1e41afdf0570457395fff743409bb10414ec2077fa697b958c2c\",\"git_blob\":\"8493f34d4e69a1427e62a16185f838169b6060b8\"},{\"path\":\"hepta/hia_program_runtime.py\",\"bytes\":30948,\"sha256\":\"cca465ef3cad591fe1a41d0f51e7671b5b9417593e032273c0b2cbc87e9c94db\",\"git_blob\":\"f58448f13e822c8b81d5eeec7cba272f07def66d\"},{\"path\":\"hepta/hia_safe_core_elf_inventory_native.py\",\"bytes\":36080,\"sha256\":\"97f3234134459bd92165ad43ca181d3328e469c85cbfd3fc19a358142cdd239a\",\"git_blob\":\"90d439acdf829d2d9f073a68d0a9a3e7afe57efb\"},{\"path\":\"tools/hia_selfhost_limits.py\",\"bytes\":1853,\"sha256\":\"e232997b64253b8f8150785b8947f78d91dfe93a0b41537edc54eaeede52a055\",\"git_blob\":\"5705a617e63d0e5f65766ab85b7588f7b9b73d66\"},{\"path\":\"tools/hia_selfhost_process_owner.py\",\"bytes\":21476,\"sha256\":\"415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea\",\"git_blob\":\"2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd\"},{\"path\":\"examples/hia_bootstrap/supplied_safe_core_proof.hepta\",\"bytes\":411032,\"sha256\":\"63b34549ea1c5a1125bc596fd5970c72c7391fb85c981f512c317f7d7c1e1d3b\",\"git_blob\":\"2ecbe34a2474080a14ff983e790d617047e2f7e2\"}],\"method_relation\":{\"prior_methods\":32,\"unchanged_method_bodies\":30,\"fixture_only_changed_methods\":[\"test_export_binding_retains_full_object_final_and_symbol_relations\",\"test_binding_extent_is_complete_and_bounds_final_text\"],\"new_methods\":[\"test_duplicate_object_text_sections_are_refused\",\"test_final_object_text_offset_is_rechecked_before_positive_return\",\"test_object_section_name_table_and_exact_name_are_required\",\"test_object_section_table_count_index_and_extent_are_bounded\",\"test_object_text_geometry_matches_binding_without_borrowing_final_bytes\",\"test_object_text_hash_uses_admitted_section_offset_and_exact_complete_span\",\"test_object_text_identity_requires_complete_elf_header_fields\"]},\"child_relation\":{\"original_component_child_bytes\":7772,\"original_component_child_sha256\":\"502dafde2fce4612932a1b65ed8be52d491c3715f3de60e8562f07441ad85b9a\",\"prefix_bytes\":4000,\"prefix_sha256\":\"147b0a34d03d2ce534023034b7c3735c694bfa56be69a826547332feb841c922\",\"new_bytes\":4307,\"new_sha256\":\"2b2da8e91366933eb45e5fd950d442c33a770f861db190154ce8a0b437b63806\",\"native_tail_removed\":true,\"native_tail_execution_claim\":false},\"source_checkpoint\":{\"git_blob\":\"40dd2336dc79143744612a88f82f64672ad16dd7\",\"bytes\":131722,\"sha256\":\"57f7a8c71f0bf68c992172493ba0a296ded6d4da2b70bbc65f025d67d8318b18\"},\"qualification_seconds\":180,\"cleanup_seconds\":3,\"whole_seconds\":570,\"scope\":{\"finite_current_core_vm_controls\":true,\"synthetic_child_responses\":true,\"native_b3_compile\":false,\"native_execution\":false,\"solver_obligations_proved\":false,\"installed_worker\":false,\"release_qualification\":false},\"trigger_projections\":[{\"path\":\".github/workflows/hia-author-tools.yml\",\"base_blob\":\"4b208f8e1f33f135b2abdb4124f689137b073f84\",\"before_bytes\":2044,\"before_sha256\":\"32f98d4b401af80d038bdc324358caffcae970ef9c6968971946640d1f74e0a7\",\"after_bytes\":2124,\"after_sha256\":\"35cd2752806b6f5ed80e7a48c0497e5274d454d1ec4fd97d132cb7fa34acff34\",\"edit\":{\"before\":\"  push:\\n    paths:\\n\",\"after\":\"  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n    paths:\\n\"}},{\"path\":\".github/workflows/hia-core.yml\",\"base_blob\":\"455b08f3734e975629ee777a69a4c16b6c94204f\",\"before_bytes\":129360,\"before_sha256\":\"fcf02bd8bd4939a4e135d733baa6bf0a9349ba83b9f3a73019ea7fc919999822\",\"after_bytes\":129445,\"after_sha256\":\"1248dab7e0339d1173cd32e220d4fddfb65ec8c503d356ebf6d7665ea9696d93\",\"edit\":{\"before\":\"on: [push, pull_request, workflow_dispatch]\\n\",\"after\":\"on:\\n  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n  pull_request:\\n  workflow_dispatch:\\n\"}},{\"path\":\".github/workflows/hia-cross-host-preflight.yml\",\"base_blob\":\"fd05d87434de5283cf09f44a9277c3a349e18f68\",\"before_bytes\":1803,\"before_sha256\":\"f286dd94acb394f90043dd1861d3ed5c7ded9a2bacc6047c323ff2ed8988d9c3\",\"after_bytes\":1888,\"after_sha256\":\"182000addcd3e77cba8f91d33ec2cb8ae8dca3166a9366b90585ea6fe7c52b2e\",\"edit\":{\"before\":\"on: [push, pull_request, workflow_dispatch]\\n\",\"after\":\"on:\\n  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n  pull_request:\\n  workflow_dispatch:\\n\"}},{\"path\":\".github/workflows/hia-formal.yml\",\"base_blob\":\"6fb320e632cf8fa1012f813778cb67578b51af6f\",\"before_bytes\":22771,\"before_sha256\":\"eed803773e0a1ec1f52b858388147cc1d7cd1c3602606b9bc4b7c49f15d3db66\",\"after_bytes\":22856,\"after_sha256\":\"20c6509f0aec6b29aea66f039a57470f4a785d0a997459f3bdb99d363e7d569f\",\"edit\":{\"before\":\"on: [push, pull_request, workflow_dispatch]\\n\",\"after\":\"on:\\n  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n  pull_request:\\n  workflow_dispatch:\\n\"}},{\"path\":\".github/workflows/hia-module-mcp.yml\",\"base_blob\":\"c9527e2b437368614f7645098084b141c13f02b8\",\"before_bytes\":6605,\"before_sha256\":\"e776ce5ec12c13affad52b851f3ca4b1f6720e8c8c5593de667fcd38c570f8cb\",\"after_bytes\":6688,\"after_sha256\":\"8951a4a2927644fbaa8ffd01ebb05d6cae6578ea5653168a651cf68f709a4bbd\",\"edit\":{\"before\":\"'on':\\n- push\\n- pull_request\\n- workflow_dispatch\\n\",\"after\":\"'on':\\n  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n  pull_request:\\n  workflow_dispatch:\\n\"}},{\"path\":\".github/workflows/hia-native-platforms.yml\",\"base_blob\":\"6d7aca4f35af3b1f600c78506de17b4f5c31c819\",\"before_bytes\":7381,\"before_sha256\":\"c4935510e235db2567e1aa52c4987a956e6619a7307f18c716ff88bb5cdc5f8c\",\"after_bytes\":7466,\"after_sha256\":\"0fd70b23be0219746094a638979d3b0d5f53722430a7a53c64ee5164fa25daf1\",\"edit\":{\"before\":\"on: [push, pull_request, workflow_dispatch]\\n\",\"after\":\"on:\\n  push:\\n    branches-ignore:\\n      - 'codex/hia-checked-shift-coordinator-vm39-a79e-r1'\\n  pull_request:\\n  workflow_dispatch:\\n\"}}],\"exact_change_paths\":[\".github/workflows/hia-author-tools.yml\",\".github/workflows/hia-checked-shift-coordinator-vm39.yml\",\".github/workflows/hia-core.yml\",\".github/workflows/hia-cross-host-preflight.yml\",\".github/workflows/hia-formal.yml\",\".github/workflows/hia-module-mcp.yml\",\".github/workflows/hia-native-platforms.yml\",\"docs/HIA_NATIVE_CHECKED_SHIFT_PROOF_COORDINATOR.md\",\"tests/test_hia_checked_shift_native_proof.py\",\"tools/generate_hia_checked_shift_proof.py\"]}")
+          CHILD = "from pathlib import Path\nimport json, os, subprocess, sys, time, unittest\nVIEW=Path(sys.argv[1]).resolve();OUT=Path(sys.argv[2]).resolve();GROUP=sys.argv[3]\nPERSIST=Path(sys.argv[4]).resolve();sys.path.insert(0,str(VIEW));START=time.monotonic_ns()\ndef write(path,obj):\n    raw=(json.dumps(obj,sort_keys=True,indent=2,allow_nan=False)+'\\n').encode()\n    temp=path.with_name(path.name+'.tmp')\n    with temp.open('wb') as f:f.write(raw);f.flush();os.fsync(f.fileno())\n    os.replace(temp,path)\nMODULES={'native_proof39': [\n    'tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests']}\nEXPECTED={'native_proof39':39}\nnames=MODULES[GROUP];loader=unittest.TestLoader();suite=loader.loadTestsFromNames(names)\ndef flatten(s):\n    for test in s:\n        if isinstance(test,unittest.TestSuite):yield from flatten(test)\n        else:yield test\nids=[t.id() for t in flatten(suite)]\ndiscovery={'modules':names,'ids':ids,'count':len(ids),'loader_errors':list(loader.errors)}\nwrite(OUT/'DISCOVERY.json',discovery)\nassert len(ids)==EXPECTED[GROUP] and len(set(ids))==len(ids) and not loader.errors,discovery\nevents=[]\nfailures_observed=[]\nclass Result(unittest.TextTestResult):\n    def addFailure(self,test,error):\n        super().addFailure(test,error)\n        entry={'id':test.id(),'kind':'failure','traceback':self.failures[-1][1]}\n        failures_observed.append(entry)\n        write(OUT/'FAILURE_OBSERVATION.json',entry);write(PERSIST/'FAILURE_OBSERVATION.json',entry)\n        write(OUT/'FAILURE_OBSERVATIONS.json',failures_observed);write(PERSIST/'FAILURE_OBSERVATIONS.json',failures_observed)\n    def addError(self,test,error):\n        super().addError(test,error)\n        entry={'id':test.id(),'kind':'error','traceback':self.errors[-1][1]}\n        failures_observed.append(entry)\n        write(OUT/'FAILURE_OBSERVATION.json',entry);write(PERSIST/'FAILURE_OBSERVATION.json',entry)\n        write(OUT/'FAILURE_OBSERVATIONS.json',failures_observed);write(PERSIST/'FAILURE_OBSERVATIONS.json',failures_observed)\n    def startTest(self,test):\n        events.append({'event':'start','id':test.id(),'elapsed_ns':time.monotonic_ns()-START})\n        write(OUT/'STARTED_OBSERVATION.json',events);write(PERSIST/'STARTED_OBSERVATION.json',events)\n        super().startTest(test)\n    def stopTest(self,test):\n        events.append({'event':'stop','id':test.id(),'elapsed_ns':time.monotonic_ns()-START})\n        super().stopTest(test)\n        progress={'group':GROUP,'started_count':sum(e['event']=='start' for e in events),\n                  'completed_count':sum(e['event']=='stop' for e in events),\n                  'tests_run':self.testsRun,'failures':len(self.failures),'errors':len(self.errors),\n                  'skipped':len(self.skipped),'elapsed_ns':time.monotonic_ns()-START,'events':events}\n        write(OUT/'PROGRESS.json',progress);write(PERSIST/'PROGRESS.json',progress)\nresult=unittest.TextTestRunner(stream=sys.stderr,verbosity=2,resultclass=Result).run(suite)\ndocument={'status':'PASS' if result.wasSuccessful() and not result.skipped else 'FAIL','modules':names,\n          'discovered':ids,'started':[e['id'] for e in events if e['event']=='start'],\n          'completed':[e['id'] for e in events if e['event']=='stop'],'events':events,'tests_run':result.testsRun,\n          'failures':[{'id':t.id(),'traceback':text} for t,text in result.failures],\n          'errors':[{'id':t.id(),'traceback':text} for t,text in result.errors],\n          'skipped':[{'id':t.id(),'reason':text} for t,text in result.skipped],\n          'expected_failures':[{'id':t.id(),'traceback':text} for t,text in result.expectedFailures],\n          'unexpected_successes':[t.id() for t in result.unexpectedSuccesses],\n          'elapsed_ns':time.monotonic_ns()-START}\nwrite(OUT/'TEST_RESULT.json',document);write(PERSIST/'TEST_RESULT.json',document)\nassert document['tests_run']==EXPECTED[GROUP] and document['started']==ids and document['completed']==ids\nif document['status']!='PASS':\n    sys.exit(1)\n\n# Hosted finite VM output only: no B3, native child, pack, or installed Worker.\nfrom tests.test_hia_checked_shift_native_proof import NativeProofCoordinatorSourceTests as cases\ngenerated=cases.generated\n(OUT/'GENERATED_COORDINATOR.hepta').write_bytes(generated)\nwrite(OUT/'COMPOSITION.json',cases.relation)\n"
+          
+          create(OUT / "INPUT.json", wire(INPUT))
+          create(OUT / "RUN.py", Path(__file__).read_bytes())
+          child_path = OUT / "CHILD.py"
+          create(child_path, CHILD.encode())
+          tests, live, temporary = OUT / "tests", OUT / "live", OUT / "tmp"
+          for directory in (tests, live, temporary):
+              directory.mkdir(mode=0o700)
+          report = {"schema": "hepta.audit.hosted-checked-shift-coordinator-vm39.v1",
+                    "status": "FAIL", "scope": INPUT["scope"], "qualification_seconds": 180,
+                    "cleanup_seconds": 3, "whole_seconds": 570, "closure_errors": [],
+                    "actual_qualification_started": False, "native_calls": 0,
+                    "method_relation": INPUT["method_relation"], "source_checkpoint": INPUT["source_checkpoint"]}
+          before = None
+          python_before = None
+          try:
+              require(os.environ.get("GITHUB_REF") == "refs/heads/" + INPUT["branch"], "exact independent draft branch required")
+              head = git("rev-parse", "HEAD").decode().strip()
+              require(head == os.environ["GITHUB_SHA"], "actual checkout differs from triggering commit")
+              raw_commit = git("cat-file", "commit", head)
+              create(OUT / "COMMIT.raw", raw_commit)
+              require(hashlib.sha1(b"commit " + str(len(raw_commit)).encode() + b"\0" + raw_commit).hexdigest() == head,
+                      "complete commit object identity differs")
+              parents = [line[7:].decode() for line in raw_commit.split(b"\n\n", 1)[0].splitlines() if line.startswith(b"parent ")]
+              require(parents == [INPUT["base_commit"]], "exact sole cb82 parent required")
+              require(git("rev-parse", INPUT["base_commit"] + "^{tree}").decode().strip() == INPUT["base_tree"],
+                      "base tree identity differs")
+              report["checkout"] = {"commit": head, "tree": git("rev-parse", "HEAD^{tree}").decode().strip(), "parents": parents}
+              delta_raw = git("diff", "--name-status", INPUT["base_commit"], "HEAD", "--")
+              create(OUT / "DELTA.tsv", delta_raw)
+              delta = [line.split("\t", 1) for line in delta_raw.decode().splitlines()]
+              require(sorted(row[1] for row in delta) == INPUT["exact_change_paths"]
+                      and sum(row[0] == "A" for row in delta) == 4
+                      and sum(row[0] == "M" for row in delta) == 6, "complete draft delta differs")
+              workflow_relations = OUT / "workflow-relations"
+              workflow_relations.mkdir(mode=0o700)
+              for relation in INPUT["trigger_projections"]:
+                  previous = git("show", INPUT["base_commit"] + ":" + relation["path"])
+                  current = (ROOT / relation["path"]).read_bytes()
+                  old, new = relation["edit"]["before"].encode(), relation["edit"]["after"].encode()
+                  require(len(previous) == relation["before_bytes"] and hashlib.sha256(previous).hexdigest() == relation["before_sha256"]
+                          and len(current) == relation["after_bytes"] and hashlib.sha256(current).hexdigest() == relation["after_sha256"],
+                          "complete workflow before/after pins differ")
+                  require(previous.count(old) == current.count(new) == 1
+                          and previous.replace(old, new) == current and current.replace(new, old) == previous,
+                          "exact branch-only trigger projection differs")
+                  name = Path(relation["path"]).name
+                  create(workflow_relations / (name + ".before"), previous)
+                  create(workflow_relations / (name + ".after"), current)
+              create(workflow_relations / "EXACT.json", wire(INPUT["trigger_projections"]))
+              before = snapshot("SOURCE_BEFORE")
+              table = {row["path"]: row for row in before}
+              for expected in INPUT["inputs"]:
+                  actual = table[expected["path"]]
+                  require(all(actual[name] == expected[name] for name in ("bytes", "sha256")), "candidate or input pin differs: " + expected["path"])
+                  if "git_blob" in expected:
+                      require(actual["git_blob"] == expected["git_blob"], "fixed public dependency blob differs")
+              require(sys.version_info[:3] == (3, 14, 10), "pinned hosted Python version differs")
+              versions = {name: importlib.metadata.version(name) for name in ("jsonschema", "z3-solver")}
+              require(versions == {"jsonschema": "4.26.0", "z3-solver": "4.15.4.0"}, "pinned hosted dependencies differ")
+              python_before = pin(Path(sys.executable).resolve())
+              report["hosted_tools"] = {"python": python_before, "version": sys.version, "packages": versions,
+                                        "private_h_tool_fence_claimed": False}
+              tree = ast.parse((ROOT / "tests/test_hia_checked_shift_native_proof.py").read_text())
+              classes = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "NativeProofCoordinatorSourceTests"]
+              require(len(classes) == 1, "exact source test class required")
+              method_names = sorted(node.name for node in classes[0].body if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"))
+              require(["tests.test_hia_checked_shift_native_proof.NativeProofCoordinatorSourceTests." + name for name in method_names] ==
+                      INPUT["expected_ids"], "complete natural method domain differs")
+              create(OUT / "METHODS.json", wire({"method_names": method_names, "relation": INPUT["method_relation"]}))
+              from tools import hia_selfhost_process_owner as owner
+              require(owner.QUALIFICATION_SECONDS == 180 and owner.CLEANUP_SECONDS == 3, "original owner budget differs")
+              require(budget() > 183, "insufficient fixed whole570 window for original owner")
+              command = [sys.executable, "-I", "-B", str(child_path), str(ROOT), str(tests), "native_proof39", str(live)]
+              environment = {"HOME": os.environ["HOME"], "PATH": os.environ["PATH"], "LANG": "C.UTF-8",
+                             "LC_ALL": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONHASHSEED": "0",
+                             "TMPDIR": str(temporary)}
+              returned = owner.run_owned(command, cwd=ROOT, env=environment,
+                                        stdout_path=OUT / "stdout.bin", stderr_path=OUT / "stderr.bin",
+                                        receipt_path=OUT / "owner.json", qualification_seconds=180, cleanup_seconds=3)
+              create(OUT / "OWNER_RETURNED.json", wire(returned))
+              report["owner"] = returned
+              report["actual_qualification_started"] = returned.get("qualification_started") is True
+              raw_receipt = (OUT / "owner.json").read_bytes()
+              receipt = json.loads(raw_receipt)
+              request_raw = (OUT / "owner.json.request.json").read_bytes()
+              request = json.loads(request_raw)
+              require(set(returned) == set(receipt) | {"supervisor_returncode", "receipt_sha256"}
+                      and all(returned[key] == value for key, value in receipt.items()), "full persisted receipt and exact two returned fields required")
+              require(returned["receipt_sha256"] == hashlib.sha256(raw_receipt).hexdigest()
+                      and receipt["request_sha256"] == hashlib.sha256(request_raw).hexdigest(), "complete owner request/receipt pins differ")
+              require(request["command"] == command and request["cwd"] == str(ROOT) and request["env"] == environment
+                      and request["parent_pid"] == os.getpid()
+                      and request["deadline_ns"] - request["started_ns"] == 180_000_000_000
+                      and request["qualification_seconds"] == 180 and request["cleanup_seconds"] == 3,
+                      "original command, actual HOME, identity or fixed budget differs")
+              require(receipt["implementation_sha256"] == hashlib.sha256((ROOT / "tools/hia_selfhost_process_owner.py").read_bytes()).hexdigest(),
+                      "owner implementation differs")
+              require(receipt["status"] == "OWNED_PROCESS_COMPLETED" and type(receipt["returncode"]) is int and receipt["returncode"] == 0
+                      and type(returned["supervisor_returncode"]) is int and returned["supervisor_returncode"] == 0
+                      and receipt["timed_out"] is False and receipt["exit_observed_before_deadline"] is True
+                      and receipt["interrupted_signals"] == [] and receipt["event_overflow"] is False,
+                      "original owner did not complete inside180")
+              cleanup = receipt["cleanup"]
+              require(cleanup["complete"] is True and cleanup["observed_echild"] is True
+                      and cleanup["leader_reaped"] is True and cleanup["deadline_exceeded"] is False
+                      and cleanup["errors"] == [] and cleanup["remaining_direct_children"] == []
+                      and cleanup["elapsed_ns"] <= 3_000_000_000, "original cleanup/ECHILD incomplete")
+              discovery = json.loads((tests / "DISCOVERY.json").read_bytes())
+              result = json.loads((tests / "TEST_RESULT.json").read_bytes())
+              require(discovery["loader_errors"] == [] and discovery["ids"] == INPUT["expected_ids"]
+                      and discovery["count"] == 39, "39 natural discovery required")
+              require(result["status"] == "PASS" and result["tests_run"] == 39
+                      and result["discovered"] == result["started"] == result["completed"] == INPUT["expected_ids"]
+                      and all(result[name] == [] for name in ("failures", "errors", "skipped", "expected_failures", "unexpected_successes")),
+                      "39 complete finite VM controls did not all pass")
+              report["result"] = {"count": 39, "test_result": pin(tests / "TEST_RESULT.json"),
+                                  "discovery": pin(tests / "DISCOVERY.json"),
+                                  "generated": pin(tests / "GENERATED_COORDINATOR.hepta"),
+                                  "composition": pin(tests / "COMPOSITION.json")}
+              report["status"] = "PASS_FINITE_HOSTED_VM39"
+          except BaseException as error:
+              report.update(status="FAIL", error=repr(error), traceback=traceback.format_exc())
+              traceback.print_exc()
+          finally:
+              if before is not None:
+                  try:
+                      after = snapshot("SOURCE_AFTER")
+                      require(after == before, "complete tracked source changed during finite gate")
+                      report["source_before"] = pin(OUT / "SOURCE_BEFORE.json")
+                      report["source_after"] = pin(OUT / "SOURCE_AFTER.json")
+                      report["source_files"] = len(before)
+                      report["source_bytes"] = sum(row["bytes"] for row in before)
+                  except BaseException as error:
+                      report["closure_errors"].append("source: " + repr(error))
+              if python_before is not None:
+                  try:
+                      require(pin(Path(sys.executable).resolve()) == python_before, "hosted Python changed")
+                  except BaseException as error:
+                      report["closure_errors"].append("python: " + repr(error))
+              report["owner_files"] = []
+              for name in ("owner.json", "owner.json.request.json", "owner.json.stdout.log",
+                           "owner.json.stderr.log", "stdout.bin", "stderr.bin"):
+                  path = OUT / name
+                  if path.is_file():
+                      report["owner_files"].append(pin(path))
+              try:
+                  budget()
+              except BaseException as error:
+                  report["closure_errors"].append("whole570: " + repr(error))
+              report["whole_elapsed_ns"] = time.monotonic_ns() - START
+              if report["closure_errors"] or report["whole_elapsed_ns"] > 570_000_000_000:
+                  report["status"] = "FAIL"
+              create(OUT / "REPORT.json", wire(report))
+          
+          # Archival transport is outside the finite project result. Its artifact retains
+          # the complete source tables; the compact log transport omits only those four
+          # large tables, whose full pins remain in REPORT.json and the uploaded artifact.
+          excluded = {"SOURCE_BEFORE.json", "SOURCE_AFTER.json", "SOURCE_BEFORE.tree.z", "SOURCE_AFTER.tree.z"}
+          files = sorted(path for path in OUT.rglob("*") if path.is_file())
+          members = []
+          for path in files:
+              item = pin(path)
+              item["relative_path"] = path.relative_to(OUT).as_posix()
+              members.append(item)
+          create(OUT / "MEMBERS.json", wire(members))
+          archive = OUT / "READBACK_EVIDENCE.zip"
+          with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as bundle:
+              for path in files + [OUT / "MEMBERS.json"]:
+                  relative = path.relative_to(OUT).as_posix()
+                  if relative not in excluded:
+                      bundle.writestr(relative, path.read_bytes())
+          raw = archive.read_bytes()
+          print("HIA_VM39_REPORT " + json.dumps(report, sort_keys=True), flush=True)
+          for relative in ("owner.json", "owner.json.request.json", "owner.json.stdout.log", "owner.json.stderr.log",
+                           "stdout.bin", "stderr.bin", "OWNER_RETURNED.json", "INPUT.json", "METHODS.json",
+                           "REPORT.json", "tests/DISCOVERY.json", "tests/TEST_RESULT.json", "tests/COMPOSITION.json"):
+              path = OUT / relative
+              if not path.is_file():
+                  continue
+              complete = path.read_bytes()
+              transport = base64.b64encode(complete).decode("ascii")
+              blocks = [transport[offset:offset + 4096] for offset in range(0, len(transport), 4096)] or [""]
+              print("HIA_VM39_FILE " + json.dumps({"relative_path": relative, "pin": pin(path, complete), "count": len(blocks)}, sort_keys=True), flush=True)
+              for index, data in enumerate(blocks):
+                  print("HIA_VM39_FILE_CHUNK " + json.dumps({"relative_path": relative, "index": index, "count": len(blocks), "base64": data}, sort_keys=True), flush=True)
+          print("HIA_VM39_ARCHIVE " + json.dumps(pin(archive, raw), sort_keys=True), flush=True)
+          encoded = base64.b64encode(raw).decode("ascii")
+          pieces = [encoded[offset:offset + 4096] for offset in range(0, len(encoded), 4096)]
+          for index, data in enumerate(pieces):
+              print("HIA_VM39_ARCHIVE_CHUNK " + json.dumps({"index": index, "count": len(pieces), "base64": data}, sort_keys=True), flush=True)
+          sys.exit(0 if report["status"] == "PASS_FINITE_HOSTED_VM39" else 1)
+          HIA_VM39_PY
+          python -I -B "$HIA_VM39_TRANSPORT/RUN.py" "$GITHUB_WORKSPACE" "$HIA_COORDINATOR_EVIDENCE"
+      - name: Retain complete inputs source tables owner streams and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-shift-coordinator-vm39-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_COORDINATOR_EVIDENCE }}
+          if-no-files-found: error
+          retention-days: 30
