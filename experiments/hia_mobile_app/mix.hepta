@@ -1,0 +1,28 @@
+hia-asm.v2 hepta.hia.program.v9 mix
+fn mix_bytes(input:readbuf,output:mutbuf,mask:u32,seed:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  a:usize = buffer.len(input)
+  b:usize = buffer.len(output)
+  smaller:bool = compare.le(a,b)
+  limit:usize = select(smaller,a,b)
+  key:u8 = int.cast(mask) {"mode":"wrap"}
+  zero:usize = const 0
+  jump loop(input,zero,output,limit,key,seed)
+block loop(src:readbuf,i:usize,dst:mutbuf,n:usize,k:u8,acc:u32)
+  more:bool = compare.lt(i,n)
+  branch more body(dst,i,src,n,k,acc) done(acc)
+block body(target:mutbuf,index:usize,data:readbuf,stop:usize,m:u8,total:u32)
+  original:u8 = buffer.load(data,index)
+  previous:u8 = buffer.load(target,index)
+  transformed:u8 = bit.xor(original,m)
+  added:u8 = int.add.wrap(previous,transformed)
+  _ = buffer.store(target,index,added)
+  readback:u8 = buffer.load(target,index)
+  widened:u32 = int.cast(readback) {"mode":"wrap"}
+  subtotal:u32 = int.add.wrap(total,widened)
+  one:usize = const 1
+  after:usize = int.add.checked(index,one)
+  jump loop(data,after,target,stop,m,subtotal)
+block done(result:u32)
+  ret(result)
+end
