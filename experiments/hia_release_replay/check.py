@@ -7,7 +7,8 @@ import re
 HERE = Path(__file__).resolve().parent
 CONTROL = HERE.parent / 'hia_direct_controller'
 HEADS = {'first': '5f54fe973bca0b930ede38935097729a08a4f26d',
-         'second': '780d89b6dd175fb9fbec183119b9fe23742c4c0b'}
+         'second': '780d89b6dd175fb9fbec183119b9fe23742c4c0b',
+         'third': 'ed420bcb02e64655a74f8b9b7da2a14124d73dc7'}
 IMAGE = 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96'
 CHANGED = '3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83'
 
@@ -51,12 +52,14 @@ def audit():
         need(len(receipt['refused']) == 36 and len(receipt['roles']) == 19 and
              receipt['package'] == census['package'], 'installed release')
         evidence.append((cold, receipt, census))
-    (a, b, c), (d, e, f) = evidence
-    need(a['checks'] == d['checks'] and a['modified_generation_sha256'] == d['modified_generation_sha256']
-         and a['seed_sha256'] == d['seed_sha256'] and a['profile'] == d['profile'], 'cold identities')
-    need(a['nested_report_sha256'] != d['nested_report_sha256'] and c['private_trace'] != f['private_trace']
-         and b['sha256']['installation'] != e['sha256']['installation'], 'distinct observations')
-    return {'summaries': 2, 'package': c['package'], 'cold_checks_each': 11,
+    a, _, c = evidence[0]
+    for d, _, _ in evidence[1:]:
+        need(a['checks'] == d['checks'] and a['modified_generation_sha256'] == d['modified_generation_sha256']
+             and a['seed_sha256'] == d['seed_sha256'] and a['profile'] == d['profile'], 'cold identities')
+    need(len({row[0]['nested_report_sha256'] for row in evidence}) == len(HEADS)
+         and len({row[1]['sha256']['installation'] for row in evidence}) == len(HEADS)
+         and len({row[2]['private_trace'] for row in evidence}) == len(HEADS), 'distinct observations')
+    return {'summaries': len(HEADS), 'package': c['package'], 'cold_checks_each': 11,
             'attempts_each': c['total_attempts'], 'raw_trace_replayed': False}
 
 

@@ -1,6 +1,6 @@
-# Cold bootstrap and native controller replay at two Hepta revisions
+# Cold bootstrap and native controller replay at three Hepta revisions
 
-Two fresh source checkouts ran on the same Linux x86-64 machine. Both used
+Three fresh source checkouts ran on the same Linux x86-64 machine. All used
 the original 180-second cold limit. No previous native image was supplied
 to the source export. Each new B3 image was admitted against its own
 cold report. The executable compiler derived from it had SHA-256
@@ -10,6 +10,7 @@ cold report. The executable compiler derived from it had SHA-256
 | --- | ---: | ---: | ---: |
 | [5f54fe9](first.json) | 11/11 | 63.582 s | 7,040,461 bytes |
 | [780d89b](second.json) | 11/11 | 63.384 s | 7,040,461 bytes |
+| [ed420bc](third.json) | 11/11 | 65.222 s | 7,040,461 bytes |
 
 The original B1, B2 and B3 images matched. A changed source produced a
 different first image, then two matching successors. Each independent
@@ -24,12 +25,12 @@ Each build reproduced the selected service, rolled back a second release
 and regenerated a 20-file controller. The service observer, 362 schema
 cases, 58 stateful cases and 681 stdio calls passed. The separate original
 installer recorded 87 executions, with 36 additional rejection cases.
-The package hash in both receipts agrees with the previously recorded
+The package hash in all three receipts agrees with the previously recorded
 controller. No deployment or external Worker call is covered here.
 
 A constrained development container had previously exceeded the cold
 deadline. With an independently admitted seed it rebuilt the package
-but did not allow the original process tracing. The two results here
+but did not allow the original process tracing. The three results here
 come from fresh checkouts on a host that permitted the original tests.
 The unsuccessful run remains a failure on that environment.
 

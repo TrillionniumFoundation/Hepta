@@ -55,36 +55,45 @@ def borrowed_rows():
 
 
 def borrowed_case(rows):
-    declarations = []
-    for index, row in enumerate(rows):
-        for name, values in [('command', row['command']), ('initial', row['initial']),
-                             ('target', row['target_after']), ('result', row['result_after'])]:
-            declarations.append('static const hepta_u8 ' + name + str(index) + '[] = ' + _bytes(values) + ';')
-    lines = [runtime_prefix('multi'), ADAPTER, OBSERVER,
-        'extern hepta_u64 f0(const hepta_u8 *, hepta_size, hepta_u8 *, hepta_size, hepta_u8 *, hepta_size);',
-        *declarations, 'static int smoke(void) {',
-        '  if (!memory_primitives_ok()) return 39;',
-        '  hepta_u8 source[19], target[66], result[10];']
-    for index, row in enumerate(rows):
-        n = str(index)
-        lines += ['  memset(source, 0x5a, sizeof(source));',
-            '  memcpy(source + 1, command' + n + ', 17);',
-            '  memset(target, 0xa5, sizeof(target));',
-            '  memcpy(target + 1, initial' + n + ', 64);',
-            '  memset(result, 0xc3, sizeof(result));',
-            '  if (f0(source + 1, 17, target + 1, ' + str(row['size']) + ', result + 1, 8) != 8) return 50;',
-            '  for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != command' + n + '[i]) return 51;',
-            '  for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != target' + n + '[i]) return 52;',
-            '  for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != result' + n + '[i]) return 53;',
-            '  if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5',
-            '      || result[0] != 0xc3 || result[9] != 0xc3) return 54;',
-            '  trace_case(' + n + ', 8);']
-    lines += ['  write_counters();',
-        '  return successful_allocations || releases || outstanding || denied_allocations ? 55 : 0;',
-        '}', '__attribute__((noreturn)) void _start(void) { hepta_exit((hepta_u32)smoke()); }']
+    # Keep one check loop so Clang optimizes the same amount of code as the corpus grows.
+    records = [
+        '    {' + ', '.join((str(row['size']), _bytes(row['command']), _bytes(row['initial']),
+                             _bytes(row['target_after']), _bytes(row['result_after']))) + '},'
+        for row in rows
+    ]
+    caller = runtime_prefix('multi') + ADAPTER + OBSERVER + r"""
+extern hepta_u64 f0(const hepta_u8 *, hepta_size, hepta_u8 *, hepta_size, hepta_u8 *, hepta_size);
+static const struct {
+    hepta_size size;
+    hepta_u8 command[17], initial[64], target_after[64], result_after[8];
+} cases[] = {
+""" + '\n'.join(records) + r"""
+};
+static int smoke(void) {
+    if (!memory_primitives_ok()) return 39;
+    hepta_u8 source[19], target[66], result[10];
+    for (hepta_size n = 0; n < sizeof(cases) / sizeof(cases[0]); ++n) {
+        memset(source, 0x5a, sizeof(source));
+        memcpy(source + 1, cases[n].command, 17);
+        memset(target, 0xa5, sizeof(target));
+        memcpy(target + 1, cases[n].initial, 64);
+        memset(result, 0xc3, sizeof(result));
+        if (f0(source + 1, 17, target + 1, cases[n].size, result + 1, 8) != 8) return 50;
+        for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != cases[n].command[i]) return 51;
+        for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != cases[n].target_after[i]) return 52;
+        for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != cases[n].result_after[i]) return 53;
+        if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5
+            || result[0] != 0xc3 || result[9] != 0xc3) return 54;
+        trace_case(n, 8);
+    }
+    write_counters();
+    return successful_allocations || releases || outstanding || denied_allocations ? 55 : 0;
+}
+__attribute__((noreturn)) void _start(void) { hepta_exit((hepta_u32)smoke()); }
+"""
     expected_lines = ['HIA_DIRECT_AARCH64 case ' + str(i) + ' 8' for i in range(len(rows))]
     expected_lines.append('HIA_AARCH64 resources 0 0 0 0')
-    return {'name': 'word-borrowed', 'document': foreign_program(), 'caller': '\n'.join(lines) + '\n',
+    return {'name': 'word-borrowed', 'document': foreign_program(), 'caller': caller,
             'expected_lines': expected_lines, 'foreign': (('f0', 64),)}
 
 
