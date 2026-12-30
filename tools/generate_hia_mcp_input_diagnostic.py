@@ -202,10 +202,191 @@ class Tables:
             for position,(at,value) in enumerate(rows):
                 if position:
                     delta=at-rows[position-1][0]
-                    helpers+=f'    cursor = cursor + {common.get(delta,str(delta))}\n'
-                helpers+=f'    word_store(w, cursor, {common.get(value,str(value))})\n'
+                    helpers+=f'    cursor = table_advance_store(w, cursor, {common.get(delta,str(delta))}, {common.get(value,str(value))})\n'
+                else:
+                    helpers+=f'    word_store(w, cursor, {common.get(value,str(value))})\n'
             helpers+='    return 0\n'
+        # Share the original wrapping-u64 addition followed by the same
+        # little-endian store. The mutable view, write order and first bounds
+        # trap are preserved; no allocation or workspace extent is added.
+        helpers+='\ndef table_advance_store(w:mutbuf, cursor:u64, stride:u64, value:u64) -> u64:\n    cursor = cursor + stride\n    word_store(w, cursor, value)\n    return cursor\n'
         return code+'    return 0\n'+helpers
+
+
+def rule_layers(tables):
+    """Compute the complete finite schema DAG; JSON values do not set this bound.
+
+    Every nested check receives a rule from one of these exact table edges.
+    Tables owns the normalized schemas and has no reference/recursive vocabulary.
+    The existing depth > 64 rejection remains in each check entry.
+    """
+    edges = {}
+    for index, schema in enumerate(tables.rules):
+        children = []
+        if type(schema) is dict:
+            for key, value in schema.items():
+                if key == 'properties':
+                    children.extend(value.values())
+                elif key in ('oneOf', 'anyOf', 'allOf'):
+                    children.extend(value)
+                elif key in ('additionalProperties', 'items', 'contains', 'not', 'if', 'then'):
+                    children.append(value)
+        edges[index] = tuple(sorted({tables.ids[tables.key(child)] for child in children}))
+    ranks = {}
+    while len(ranks) != len(edges):
+        ready = [index for index, children in edges.items()
+                 if index not in ranks and all(child in ranks for child in children)]
+        if not ready:
+            raise ValueError('diagnostic rule table has a recursive dependency')
+        for index in ready:
+            ranks[index] = max((1 + ranks[child] for child in edges[index]), default=0)
+    return edges, ranks
+
+
+ITERATIVE_EQUALITY = r'''
+def equal_value_head(s:readbuf, w:mutbuf, left:u64, right:u64) -> u64:
+    kind = get(w, left)
+    if kind != get(w, right):
+        return 0
+    if kind <= 2:
+        return 1
+    size = get(w, left + 32)
+    if kind == 7:
+        if widen(decimal_convert(s, w, get(w, left + 24), size)) != 8:
+            return 0
+        a = get(w, length(w) - 192)
+        if widen(decimal_convert(s, w, get(w, right + 24), get(w, right + 32))) != 8:
+            return 0
+        b = get(w, length(w) - 192)
+        return choose(a == b or ((a & 9223372036854775807) == 0 and (b & 9223372036854775807) == 0), 1, 0)
+    if size != get(w, right + 32):
+        return 0
+    if kind == 3:
+        return choose(equal_source(s, get(w, left + 24), get(w, right + 24), size), 1, 0)
+    if kind == 4:
+        return choose(equal_memory(w, get(w, left + 24), get(w, right + 24), size), 1, 0)
+    return 2
+
+def equal_value_key(w:mutbuf, left:u64, right:u64) -> bool:
+    if get(w, left + 48) != get(w, right + 48) or equal_memory(w, get(w, left + 40), get(w, right + 40), get(w, left + 48)) == False:
+        return False
+    return True
+
+def values_equal(s:readbuf, w:mutbuf, left:u64, right:u64) -> bool:
+    root = left
+    while True:
+        status = equal_value_head(s, w, left, right)
+        if status == 0:
+            return False
+        descending = False
+        if status == 2:
+            kind = get(w, left)
+            a = get(w, left + 24)
+            b = get(w, right + 24)
+            if a != 18446744073709551615:
+                la = 64 + a * 56
+                rb = 64 + b * 56
+                if kind == 6 and equal_value_key(w, la, rb) == False:
+                    return False
+                left = la
+                right = rb
+                descending = True
+        if descending == False:
+            climbing = True
+            while climbing:
+                if left == root:
+                    return True
+                a = get(w, left + 16)
+                b = get(w, right + 16)
+                left = 64 + get(w, left + 8) * 56
+                right = 64 + get(w, right + 8) * 56
+                if a != 18446744073709551615:
+                    la = 64 + a * 56
+                    rb = 64 + b * 56
+                    if get(w, left) == 6 and equal_value_key(w, la, rb) == False:
+                        return False
+                    left = la
+                    right = rb
+                    climbing = False
+    # The condition above is always true; its CFG exit still needs a terminator.
+    return False
+'''
+
+
+def acyclic_policy(policy, tables):
+    """Keep the original schema decisions in an acyclic finite call family.
+
+    The complete initialized rule table bounds nested schema calls, independently
+    of input JSON depth. Shared prefixes retain all original reads, writes and
+    rejection priority. No work-buffer region, allocation or limit is added.
+    Value equality follows the original depth-first sibling order using the
+    parent links of the already admitted JSON arena. The extra parent/kind reads
+    are inside those admitted records; the original number scratch and all
+    externally visible writes are unchanged.
+    """
+    edges, ranks = rule_layers(tables)
+    bound = min(max(ranks.values(), default=0), 64)
+    functions = {node.name: ast.get_source_segment(policy, node)
+                 for node in ast.parse(policy).body if isinstance(node, ast.FunctionDef)}
+    if set(('check', 'check_object', 'check_array', 'values_equal')) - functions.keys():
+        raise ValueError('original diagnostic call family is incomplete')
+    original_functions = {
+        'check': 'f7fc7fde65f36348f429281d2420f181be246741aa47ee7960c1af836f431491',
+        'check_object': '20b0ec796a25724878ea70aa92538712bc729117257fad16f353b8973e3cd351',
+        'check_array': '4f462248e467f783f20daabc8a490855ad6a91baef891b008a28c117f8bd6fd3',
+        'values_equal': 'cc4f967d82e4db51a7abb0324fce62272127d4e032f3cd7531faa1f2dba77ae0',
+    }
+    for name, digest in original_functions.items():
+        if sha256(functions[name].encode()).hexdigest() != digest:
+            raise ValueError('original diagnostic function changed: ' + name)
+
+    def split(text, marker):
+        if text.count(marker) != 1:
+            raise ValueError('original diagnostic decision boundary changed')
+        at = text.index(marker)
+        return text[:at], text[at:]
+
+    check_head, recursive = split(functions['check'], '    index = 0\n    while index < 3:')
+    recursive, tail = split(recursive, '    if kind == 4 and check_string(w, schema, node, plen) == 0:')
+    object_head, object_tail = split(functions['check_object'], '    values = database(w) + schema_word(w, schema + 64)\n')
+    array_head, array_tail = split(functions['check_array'], '    rule = schema_word(w, schema + 84)\n')
+    originals = [functions[name] for name in functions
+                 if name not in ('check', 'check_object', 'check_array', 'values_equal')]
+    check_signature = functions['check'].splitlines()[0]
+    object_signature = functions['check_object'].splitlines()[0]
+    array_signature = functions['check_array'].splitlines()[0]
+    output = [check_head.replace('def check(', 'def check_head(', 1) + '    return 2\n',
+              object_head.replace('def check_object(', 'def check_object_head(', 1) + '    return 1\n',
+              array_head.replace('def check_array(', 'def check_array_head(', 1) + '    return 1\n',
+              'def check_tail(s:readbuf, w:mutbuf, schema:u64, node:u64, plen:u64, kind:u64) -> u64:\n' + tail,
+              check_signature + f'\n    return check_level_{bound}(s, w, rule, node, plen, depth)\n',
+              check_signature.replace('def check(', 'def check_exhausted(', 1) + '\n    return refuse(w, 17, 0)\n',
+              ITERATIVE_EQUALITY]
+    # A rule edge strictly decreases its DAG rank. Exhaustion can therefore
+    # occur only after the original depth-64 bound, never for a lower-rank rule.
+    for level in range(bound + 1):
+        child = f'check_level_{level - 1}' if level else 'check_exhausted'
+        rename = {'check': child, 'check_object': f'check_object_level_{level}',
+                  'check_array': f'check_array_level_{level}'}
+
+        class Calls(ast.NodeTransformer):
+            def visit_Call(self, node):
+                self.generic_visit(node)
+                if isinstance(node.func, ast.Name) and node.func.id in rename:
+                    node.func.id = rename[node.func.id]
+                return node
+
+        check = check_signature.replace('def check(', f'def check_level_{level}(', 1) + '\n'
+        check += '    result = check_head(s, w, rule, node, plen, depth)\n    if result != 2:\n        return result\n'
+        check += '    schema = database(w) + 512 + rule * 128\n' + recursive
+        check += '    return check_tail(s, w, schema, node, plen, kind)\n'
+        obj = object_signature.replace('def check_object(', f'def check_object_level_{level}(', 1) + '\n'
+        obj += '    if check_object_head(s, w, schema, node, plen, depth) == 0:\n        return 0\n' + object_tail
+        array = array_signature.replace('def check_array(', f'def check_array_level_{level}(', 1) + '\n'
+        array += '    if check_array_head(s, w, schema, node, plen, depth) == 0:\n        return 0\n' + array_tail
+        for text in (check, obj, array):
+            output.append(ast.unparse(ast.fix_missing_locations(Calls().visit(ast.parse(text)))))
+    return '\n\n'.join((*originals, *output)) + '\n'
 
 
 POLICY = r'''
@@ -751,7 +932,7 @@ def source_program(raw=None):
     if old not in helpers:raise ValueError('reviewed pattern helper changed')
     helpers=helpers.replace(old,'',1)
     integer=PAYLOAD_HELPERS[PAYLOAD_HELPERS.index('\ndef unrestricted_integer('):PAYLOAD_HELPERS.index('\ndef unit_number(')]
-    return '\n'.join((POLICY,tables.source(),
+    return '\n'.join((acyclic_policy(POLICY, tables),tables.source(),
         table('pinned_catalog',[(1,sha256(raw).hexdigest())]),helpers,integer,
         mcp_argument_decoder(),decimal_program()))
 

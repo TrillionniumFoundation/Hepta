@@ -1764,6 +1764,12 @@ SOURCE_FILES = (*SOURCE_FILES,
     'tests/test_hia_mcp_service_projection.py',
 )
 
+# Explicit static inputs for the current release construction.
+SOURCE_FILES = (*SOURCE_FILES,
+    'tests/test_hia_mcp_input_diagnostic.py',
+    'tests/test_hia_mcp_sdk_request.py',
+)
+
 
 def _source_relative_path(path, root):
     """Spell an enumerated child lexically; never cache or resolve membership."""

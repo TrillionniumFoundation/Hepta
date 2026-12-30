@@ -633,11 +633,198 @@ def sdk_finite(s:readbuf, w:mutbuf, at:u64, size:u64) -> u64:
 '''
 
 
+# These AST fingerprints bind the finite-type projection to the unchanged
+# recursive semantic oracle above. A change to that oracle needs its projection
+# relation reviewed; it must not silently inherit the old specialization.
+_SDK_PROJECTION_MODELS = {'sdk_skip': 'a05ce65531f57cdd772f3df9c9aaed97c4fc3536fb4abd8fbe5a5c8d997e2ecc', 'sdk_valid': '04c6ba481076626c7056198c91284ecb4ef4b03597b84dd827b5883c80570ddd', 'sdk_struct': 'a8f1494138f6e455772c2f1f52495a6992e212ded5c5eb75075ebacf27e42822', 'sdk_reference': '4d3214c92f513aee79ff6ff479605f16375dbb25935e685f941d913875310a78', 'sdk_reference_tag': '9f22884ee347330e69149c3b63c1500d56fba935c5285b41898719a224a84024'}
+
+
+def _sdk_model_bytes(node):
+    """Stable field encoding across Python AST dump presentation versions."""
+    import ast
+    import json
+
+    def encode(value):
+        if isinstance(value, ast.AST):
+            return [type(value).__name__, [[key, encode(item)]
+                    for key, item in ast.iter_fields(value)
+                    if not (key == 'type_params' and item == [])]]
+        if isinstance(value, list):
+            return [encode(item) for item in value]
+        return value
+
+    return json.dumps(encode(node), ensure_ascii=True,
+                      separators=(',', ':')).encode('ascii')
+
+
+def _sdk_validation_levels(schemas):
+    """Return type-DAG levels, not a bound on the input JSON's depth.
+
+    A level-zero validator handles atoms. A struct/container level is one
+    greater than every child validator it can call. Unknown struct numbers
+    have the original empty schema; other unknown shapes retain the original
+    icon-array fallback. Option removes exactly one 1000 prefix, as in SOURCE.
+    The two Reference alternatives come from the separately bound oracle.
+    """
+    if any(type(key) is not int or not 1 <= key < 900 for key in schemas):
+        raise ValueError('SDK struct number overlaps the Option encoding')
+    for fields in schemas.values():
+        if len(fields) > 56 or len({key for key, _ in fields}) != len(fields):
+            raise ValueError('SDK schema fields do not fit the packed required-field mask')
+        if any(type(shape) is not int or not 0 <= shape < (1 << 32)
+               for _, shape in fields):
+            raise ValueError('SDK schema shape does not fit its u32 field slot')
+    cache = {}
+    active = []
+
+    def level(shape):
+        if shape >= 1000:
+            shape -= 1000
+        if shape in cache:
+            return cache[shape]
+        if shape in active:
+            raise ValueError('cyclic SDK schema types: ' + repr(active + [shape]))
+        active.append(shape)
+        if shape in (1, 2, 3, 4, 8, 9, 10, 13):
+            result = 0
+        elif shape >= 100:
+            result = 1 + max((level(child) for _, child in
+                              schemas.get(shape - 100, ())), default=0)
+        elif shape == 12:
+            result = max(level(120), level(121))
+        else:
+            child = 4 if shape == 5 else 2 if shape in (6, 11) else 114
+            result = 1 + level(child)
+        active.pop()
+        cache[shape] = result
+        return result
+
+    field_level = max((level(shape) for fields in schemas.values()
+                       for _, shape in fields), default=0)
+    valid_level = max([level(0), level(5), level(6), level(11), level(12),
+                       level(999)] + [level(100 + key) for key in schemas])
+    return {'valid': valid_level, 'struct': field_level,
+            'reference': level(12), 'shapes': dict(sorted(cache.items()))}
+
+
+def _acyclic_sdk_source(source=SOURCE, schemas=None):
+    """Deterministically specialize the fixed SDK type DAG to acyclic calls.
+
+    SOURCE stays the semantic oracle. Every loop, short-circuit, buffer write,
+    duplicate-key rule and failure return is copied in its original order.
+    Only the call target changes between finite type levels. No stack arena,
+    workspace field, runtime depth counter or new input limit is introduced.
+    """
+    import ast
+    import copy
+    import hashlib
+
+    if schemas is None:
+        schemas = SCHEMAS
+    parsed = ast.parse(source)
+    functions = {f.name: f for f in parsed.body if isinstance(f, ast.FunctionDef)}
+    if len(functions) != len(parsed.body) or any(
+            name.startswith('sdk_projection_') for name in functions):
+        raise ValueError('SDK projection source has duplicate or reserved definitions')
+    for name, expected in _SDK_PROJECTION_MODELS.items():
+        fn = functions.get(name)
+        if fn is None:
+            raise ValueError('SDK projection oracle is missing: ' + name)
+        actual = hashlib.sha256(_sdk_model_bytes(fn)).hexdigest()
+        if actual != expected:
+            raise ValueError('SDK projection oracle changed: ' + name)
+    levels = _sdk_validation_levels(schemas)
+
+    class Calls(ast.NodeTransformer):
+        def __init__(self, replacements):
+            self.replacements = replacements
+
+        def visit_Call(self, node):
+            self.generic_visit(node)
+            if isinstance(node.func, ast.Name) and node.func.id in self.replacements:
+                node.func.id = self.replacements[node.func.id]
+            return node
+
+    def clone(name, new_name, replacements=None):
+        fn = copy.deepcopy(functions[name])
+        fn.name = new_name
+        return Calls(replacements or {}).visit(fn)
+
+    def forward(name, target):
+        fn = clone(name, name)
+        fn.body = [ast.Return(value=ast.Call(
+            func=ast.Name(id=target, ctx=ast.Load()),
+            args=[ast.Name(id=a.arg, ctx=ast.Load()) for a in fn.args.args],
+            keywords=[]))]
+        return fn
+
+    # The only sdk_skip self-call is guarded by the current byte being a
+    # quote. Its child necessarily takes the nonrecursive string branch.
+    skip = clone('sdk_skip', 'sdk_skip')
+    string = clone('sdk_skip', 'sdk_projection_string')
+    string.body = copy.deepcopy(skip.body[1].body)
+    skip.body[1].body = [ast.parse('return sdk_projection_string(s, at)').body[0]]
+    skip = Calls({'sdk_skip': 'sdk_projection_string'}).visit(skip)
+
+    original_valid = functions['sdk_valid']
+    prefix = original_valid.body[:3]
+    atom_shapes = (1, 2, 3, 4, 9, 10, 8, 13)
+
+    def is_atom(node):
+        return (isinstance(node, ast.If) and isinstance(node.test, ast.Compare)
+                and isinstance(node.test.left, ast.Name) and node.test.left.id == 'shape'
+                and len(node.test.ops) == 1 and isinstance(node.test.ops[0], ast.Eq)
+                and isinstance(node.test.comparators[0], ast.Constant)
+                and node.test.comparators[0].value in atom_shapes)
+
+    # Atomic dispatch is shared by all levels to keep the emitted instruction
+    # inventory within the existing self-host compiler's 8192-operation limit.
+    atom = clone('sdk_valid', 'sdk_projection_atom')
+    atom.args.args[-1] = ast.arg(arg='ch', annotation=ast.Name(id='u64', ctx=ast.Load()))
+    atom.body = [copy.deepcopy(n) for n in original_valid.body[3:] if is_atom(n)]
+    atom.body.append(ast.Return(value=ast.Constant(value=2)))
+    rest = [n for n in original_valid.body[3:] if not is_atom(n)]
+    projected = [string, atom]
+    for index in range(levels['valid'] + 1):
+        fn = clone('sdk_valid', 'sdk_projection_valid_' + str(index))
+        fn.body = copy.deepcopy(prefix)
+        fn.body.extend(ast.parse('''answer = sdk_projection_atom(s, w, span, shape, ch)
+if answer != 2:
+    return answer
+''').body)
+        if index == 0:
+            # A non-atomic call cannot reach level zero: its type level is
+            # positive and every copied recursive edge strictly lowers it.
+            fn.body.append(ast.Return(value=ast.Constant(value=0)))
+        else:
+            fn.body.extend(copy.deepcopy(rest))
+            fn = Calls({'sdk_valid': 'sdk_projection_valid_' + str(index - 1),
+                        'sdk_struct': 'sdk_projection_struct_' + str(index - 1),
+                        'sdk_reference': 'sdk_projection_reference_' + str(index)}).visit(fn)
+        projected.append(fn)
+    struct_count = max(levels['valid'] - 1, levels['struct']) + 1
+    for index in range(struct_count):
+        projected.append(clone('sdk_struct', 'sdk_projection_struct_' + str(index),
+                               {'sdk_valid': 'sdk_projection_valid_' + str(index)}))
+    for index in range(1, levels['valid'] + 1):
+        projected.append(clone('sdk_reference', 'sdk_projection_reference_' + str(index),
+                               {'sdk_struct': 'sdk_projection_struct_' + str(index - 1)}))
+    replacements = {
+        'sdk_skip': skip,
+        'sdk_valid': forward('sdk_valid', 'sdk_projection_valid_' + str(levels['valid'])),
+        'sdk_struct': forward('sdk_struct', 'sdk_projection_struct_' + str(levels['struct'])),
+        'sdk_reference': forward('sdk_reference', 'sdk_projection_reference_' + str(levels['reference'])),
+    }
+    parsed.body = [replacements.get(fn.name, fn) for fn in parsed.body] + projected
+    ast.fix_missing_locations(parsed)
+    return ast.unparse(parsed) + '\n'
+
+
 def program():
     public_tools = (*legacy_tool_names(), 'request_history', 'request_archive', 'usage_stats', 'hia_slot_status')
     tokens = tuple(dict.fromkeys((*KEYS, *METHODS, *STANDARD, *public_tools, *VERSIONS, '2.0', 'light', 'dark', 'ref/resource', 'ref/prompt')))
     token = {name: i + 1 for i, name in enumerate(tokens)}
-    source = SOURCE
+    source = _acyclic_sdk_source()
     replacements = {**{'K_' + k: token[k] for k in KEYS if '/' not in k},
                     'K_INLINE_VERSION': token['io.modelcontextprotocol/protocolVersion'],
                     'K_INLINE_CAPS': token['io.modelcontextprotocol/clientCapabilities'],
@@ -673,21 +860,23 @@ def program():
     for ch in prefix:
         lines.extend(('    unit = decoded(s, at)', f'    if (unit & 4294967295) != {ord(ch)}:', '        return 0', '    at = unit >> 32'))
     lines.append('    return 1'); tables.append('\n'.join(lines))
-    info = ['def sdk_schema_info(schema:u64) -> u64:']
-    fields = ['def sdk_field_spec(schema:u64, field:u64) -> u64:']
-    seq = ['def sdk_sequence_spec(schema:u64, index:u64) -> u64:']
+    # These tables contain only total scalar comparisons and constants. Each
+    # schema/field or schema/index key is unique, so selecting the matching
+    # value preserves the original early-return lookup, including unknown=0.
+    # Keep them in one block each: finite type expansion must also fit the
+    # unchanged self-host compiler's 1536-block module limit.
+    info = ['def sdk_schema_info(schema:u64) -> u64:', '    value = 0']
+    fields = ['def sdk_field_spec(schema:u64, field:u64) -> u64:', '    value = 0']
+    seq = ['def sdk_sequence_spec(schema:u64, index:u64) -> u64:', '    value = 0']
     for schema, items in SCHEMAS.items():
         required = sum(1 << i for i, (_, shape) in enumerate(items) if shape < 1000)
-        info.extend((f'    if schema == {schema}:', f'        return {len(items) | (required << 8)}'))
-        if not items:
-            continue
-        for lines in (fields, seq): lines.append(f'    if schema == {schema}:')
+        info.append(f'    value = choose(schema == {schema}, {len(items) | (required << 8)}, value)')
         for i, (key, shape) in enumerate(items):
             spec = ((i + 1) << 32) | shape
-            fields.extend((f'        if field == {token[key]}:', f'            return {spec}'))
-            seq.extend((f'        if index == {i}:', f'            return {spec}'))
+            fields.append(f'    value = choose(schema == {schema} and field == {token[key]}, {spec}, value)')
+            seq.append(f'    value = choose(schema == {schema} and index == {i}, {spec}, value)')
     for lines in (info, fields, seq):
-        lines.append('    return 0'); tables.append('\n'.join(lines))
+        lines.append('    return value'); tables.append('\n'.join(lines))
     return source + '\n' + '\n\n'.join(tables)
 
 
