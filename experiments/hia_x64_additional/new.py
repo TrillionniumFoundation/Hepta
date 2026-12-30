@@ -1,4 +1,4 @@
-"""Rebuild the three new .hepta inputs since the original checkout."""
+"""Rebuild the five new .hepta inputs since the original checkout."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ shorten=load_shorten()
 rows=[]
 for key,mode in [('hia_a64_start_native/start.hepta','flat'),
                  ('hia_a64_runtime_native/runtime.hepta','flat'),
-                 ('hia_x64_additional/version.hepta','exec-wide')]:
+                 ('hia_x64_additional/version.hepta','exec-wide'),('hia_x64_allocator/emit.hepta','exec-wide'),('hia_x64_allocator/size.hepta','elf')]:
     raw=(HERE.parent/key).read_bytes()
     v2,_=shorten(raw)
     expected=assemble_program(raw)

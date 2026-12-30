@@ -1,0 +1,46 @@
+hia-asm.v1 hepta.hia.program.v8 allocation_limits
+exports(hia_alloc_size,hia_alloc_check)
+fn hia_alloc_size(count:u64,width:u64) -> (u64) effects() entry(start)
+block start(count:u64,width:u64)
+  limit:u64 = const() {"value":16777216}
+  large_count:bool = compare.gt(count,limit)
+  branch large_count fail() width_check(count,width,limit)
+block width_check(a:u64,b:u64,bound:u64)
+  large_width:bool = compare.gt(b,bound)
+  branch large_width fail() multiply(a,b,bound)
+block multiply(c:u64,d:u64,maximum:u64)
+  product:u64 = int.mul.wrap(c,d)
+  large_product:bool = compare.gt(product,maximum)
+  branch large_product fail() check_zero(product)
+block check_zero(n:u64)
+  nil:u64 = const() {"value":0}
+  empty:bool = compare.eq(n,nil)
+  branch empty fail() valid(n)
+block valid(payload:u64)
+  header:u64 = const() {"value":16}
+  total:u64 = int.add.wrap(payload,header)
+  ret(total)
+block fail()
+  zero:u64 = const() {"value":0}
+  ret(zero)
+end
+fn hia_alloc_check(total:u64,inverted:u64) -> (u64) effects() entry(start)
+block start(total:u64,inverted:u64)
+  header:u64 = const() {"value":16}
+  invalid:bool = compare.le(total,header)
+  branch invalid fail() size_check(total,inverted)
+block size_check(n:u64,i:u64)
+  maximum:u64 = const() {"value":16777232}
+  large:bool = compare.gt(n,maximum)
+  branch large fail() check(n,i)
+block check(bytes:u64,inv:u64)
+  sum:u64 = int.add.wrap(bytes,inv)
+  mask:u64 = const() {"value":18446744073709551615}
+  corrupt:bool = compare.ne(sum,mask)
+  branch corrupt fail() valid(bytes)
+block valid(length:u64)
+  ret(length)
+block fail()
+  zero:u64 = const() {"value":0}
+  ret(zero)
+end
