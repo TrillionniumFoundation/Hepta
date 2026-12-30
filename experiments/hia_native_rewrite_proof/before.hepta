@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v8 agent_choice
+exports(shift)
+fn shift(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  first:u8 = const 14
+  step:u8 = int.add.wrap(x,first)
+  second:u8 = const 37
+  result:u8 = int.add.wrap(step,second)
+  ret(result)
+end

@@ -25,7 +25,7 @@ if __package__ in {None, ""}:
 
 from hepta import clang_capture
 from hepta import hia_arm64_object_validation as validator_module
-from hepta.hia_arm64_object_format import MAX_OBJECT_BYTES, TARGETS
+from hepta.hia_arm64_object_format import MAX_OBJECT_BYTES, STANDALONE_TARGETS as TARGETS
 from hepta.hia_arm64_object_validation import (
     Budget, MAX_CORE_BYTES, SCHEMA, ValidationDeadline, _save, _validate, capture_regular,
 )

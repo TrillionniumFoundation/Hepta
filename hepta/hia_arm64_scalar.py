@@ -102,7 +102,7 @@ def _package_source_snapshot():
 
 
 @dataclass(frozen=True)
-class MacOSArm64ScalarObject:
+class _AppleArm64ScalarObject:
     object_bytes: bytes
     text_bytes: bytes
     core_sha256: str
@@ -110,12 +110,16 @@ class MacOSArm64ScalarObject:
     source_snapshot_sha256: str
     exports: tuple[str, ...]
     frame_bytes: int
-    profile: str = PROFILE
-    target: str = TARGET
 
     @property
     def sha256(self):
         return sha256(self.object_bytes).hexdigest()
+
+
+@dataclass(frozen=True)
+class MacOSArm64ScalarObject(_AppleArm64ScalarObject):
+    profile: str = PROFILE
+    target: str = TARGET
 
 
 class _ScalarA64:
@@ -270,13 +274,23 @@ def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
     """Public hosted API: checked Core to a newly published macOS scalar object."""
     _require_hosted_selection()
     image = emit_macos_arm64_scalar_object(verify_program(document), target=target)
+    return {
+        "schema": "hepta.hia.macos-arm64-scalar-object-build.v1",
+        "ok": True, "status": "hosted_direct_macos_arm64_scalar_object_published",
+        **macos_arm64_scalar_object_profile(),
+        **_publish_apple_scalar(image, output, ".hia-macos-scalar-"),
+    }
+
+
+def _publish_apple_scalar(image, output, prefix):
+    """Publish a freshly built image, with the same custody checks on both platforms."""
     destination = Path(output).absolute()
     if destination.exists() or destination.is_symlink():
         _reject("object output must be a new path")
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.parent.resolve() != destination.parent:
         _reject("object output parent must not traverse a symlink")
-    with tempfile.TemporaryDirectory(prefix=".hia-macos-scalar-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix=prefix, dir=destination.parent) as temporary:
         stage = Path(temporary) / "program.o"
         with stage.open("xb") as stream:
             stream.write(image.object_bytes)
@@ -296,9 +310,6 @@ def build_macos_arm64_scalar_object(document, output, *, target=TARGET):
                 withdraw_own_link(stage, destination)
             raise
     return {
-        "schema": "hepta.hia.macos-arm64-scalar-object-build.v1",
-        "ok": True, "status": "hosted_direct_macos_arm64_scalar_object_published",
-        **macos_arm64_scalar_object_profile(),
         "output": str(destination), "artifact_sha256": image.sha256,
         "artifact_bytes": len(image.object_bytes), "text_sha256": sha256(image.text_bytes).hexdigest(),
         "text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,

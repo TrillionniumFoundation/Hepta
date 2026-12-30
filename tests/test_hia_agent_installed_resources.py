@@ -745,6 +745,35 @@ assert not blocked.intersection(sys.modules)
                 self.assertFalse((self.installed/name).exists())
         self.assertEqual(self.identity,installation_manifest())
 
+    def test_binary64_profiles_load_their_installed_core_and_emit_objects(self):
+        archive, = (self.folder / 'sdist').glob('*.tar.gz')
+        with tarfile.open(archive) as source, zipfile.ZipFile(self.wheel) as wheel:
+            prefix = source.getnames()[0].split('/')[0]
+            for name in ('hepta/hia_binary64_r50_reference.hepta',
+                         'hepta/hia_binary64_gemm2x128_reference.hepta'):
+                expected = (ROOT / name).read_bytes()
+                self.assertEqual(source.extractfile(prefix + '/' + name).read(), expected)
+                self.assertEqual(wheel.read(name), expected)
+                self.assertEqual((self.installed / name).read_bytes(), expected)
+        child = '''
+import sys
+from pathlib import Path
+installed = Path(sys.argv[1])
+sys.path.insert(0, str(installed))
+from hepta import hia_binary64_gemm as gemm, hia_binary64_sse2 as scalar
+from hepta.hia_program_native import emit_program_machine
+for profile, exports in ((scalar, ()), (gemm, gemm.BUFFER_EXPORTS)):
+    assert Path(profile.__file__).resolve().parent == installed / 'hepta'
+    program = profile.reference_program()
+    image = emit_program_machine(program, binary64_sse2=profile.SELECTION, foreign_buffer_exports=exports)
+    assert image.profile == profile.PROFILE and image.core_sha256 == program.sha256
+    assert image.object_bytes.startswith(b'\\x7fELF')
+'''
+        result = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', child, str(self.installed)],
+                                cwd=self.folder, env={'PATH': '', 'LANG': 'C', 'LC_ALL': 'C'},
+                                capture_output=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_installed_final_image_is_independently_proved_and_actually_loaded(self):
         """One wheel supplies producer, checker and loader across fresh processes."""
         import importlib.util

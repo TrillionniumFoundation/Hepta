@@ -39,13 +39,16 @@ input; an old receipt or a manually constructed verified value is not authority.
 | Time | One default 15,000 ms deadline; explicit integer range 100–60,000 ms |
 | Query retention | At most 16 MiB of original SMT2 across all obligations |
 
-The exact targets are `arm64-apple-macos13` and `aarch64-linux-android`.
+The standalone checker accepts `arm64-apple-macos13`, `aarch64-linux-android`
+and [`arm64-apple-ios16.0`](HIA_DIRECT_IOS_ARM64_SCALAR.md). The installed
+Agent retains only the macOS and Android object profiles.
 Native helper manifests or an active selected native helper scope are refused;
 the consumer never clears an operator's selection to obtain a hosted fallback.
 
-The Mach-O layout is closed: ARM64 `MH_OBJECT`, one `__TEXT,__text` section,
-the macOS 13 build-version command, one external function starting at text byte
-zero, no relocation entries and exact symbol/string inventories. The segment's
+The closed ARM64 Mach-O `MH_OBJECT` layout has one `__TEXT,__text` section,
+the selected macOS 13 or iOS 16 device build-version command, one external
+function starting at text byte zero, no relocation entries and exact
+symbol/string inventories. The segment's
 object-file protection metadata is recorded; it is **not** runtime permission
 evidence.
 

@@ -44,4 +44,9 @@ class AgentResourceBuild(build_py):
     def get_outputs(self,include_bytecode=True):
         return super().get_outputs(include_bytecode)+getattr(self,'_agent_outputs',[])
 
-setup(cmdclass={'build_py':AgentResourceBuild})
+# These fixed Core programs are opened next to the binary64 modules. Keep
+# them in the package itself, separate from the Agent discovery resources.
+setup(cmdclass={'build_py':AgentResourceBuild}, package_data={'hepta': [
+    'hia_binary64_r50_reference.hepta',
+    'hia_binary64_gemm2x128_reference.hepta',
+]})

@@ -17,6 +17,12 @@ TARGETS = {
     "arm64-apple-macos13": "MACHO64",
     "aarch64-linux-android": "ELF64",
 }
+# An extra standalone object format does not enroll a new Agent or linked-image target.
+STANDALONE_TARGETS = {**TARGETS, "arm64-apple-ios16.0": "MACHO64"}
+_MACHO_BUILD_VERSIONS = {
+    "arm64-apple-macos13": (1, 13 << 16),
+    "arm64-apple-ios16.0": (2, 16 << 16),
+}
 _NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,191}\Z")
 
 
@@ -61,7 +67,7 @@ class BoundArm64Object:
     binding: dict
 
 
-def _macho(data, export):
+def _macho(data, export, target):
     require(_unpack(data, "<8I", 0) == (0xfeedfacf, 0x0100000c, 0, 1, 4, 280, 0, 0),
             "only the closed ARM64 MH_OBJECT header is supported")
     segment = _unpack(data, "<II16sQQQQiiII", 32)
@@ -75,8 +81,9 @@ def _macho(data, export):
     require(section == (b"__text" + bytes(10), b"__TEXT" + bytes(10), 0, text_size,
         text_offset, 4, relocation_offset, 0, 0x80000400, 0, 0, 0),
         "Mach-O text flags, alignment, reserved fields or relocations differ")
-    require(_unpack(data, "<6I", 184) == (0x32, 24, 1, 13 << 16, 0, 0),
-            "only the explicit macOS 13 build-version command is supported")
+    platform, minimum = _MACHO_BUILD_VERSIONS[target]
+    require(_unpack(data, "<6I", 184) == (0x32, 24, platform, minimum, 0, 0),
+            "Mach-O build-version command differs from the selected target")
     symbols = _unpack(data, "<6I", 208)
     require(symbols[:2] == (2, 24) and symbols[3] == 1,
             "one complete external definition is required")
@@ -154,14 +161,20 @@ def _elf(data, export):
 
 
 def bind_arm64_scalar_object(data, export, target):
+    """Keep the installed Agent and linked-image target set unchanged."""
+    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
+    return bind_standalone_arm64_scalar_object(data, export, target)
+
+
+def bind_standalone_arm64_scalar_object(data, export, target):
     """Consume actual supplied bytes, never a producer's object description."""
     require(type(data) is bytes and 0 < len(data) <= MAX_OBJECT_BYTES,
             "object must be immutable bytes within the 64 KiB limit")
     require(type(export) is str and _NAME.fullmatch(export) is not None,
             "one bounded ordinary C export is required")
-    require(type(target) is str and target in TARGETS, "unknown ARM64 object target")
-    text, binding = (_macho(data, export) if target == "arm64-apple-macos13" else _elf(data, export))
-    binding.update(target=target, object_format=TARGETS[target], entry_symbol=export,
+    require(type(target) is str and target in STANDALONE_TARGETS, "unknown ARM64 object target")
+    text, binding = (_macho(data, export, target) if target in _MACHO_BUILD_VERSIONS else _elf(data, export))
+    binding.update(target=target, object_format=STANDALONE_TARGETS[target], entry_symbol=export,
                    object_sha256=sha256(data).hexdigest(), object_bytes=len(data),
                    text_sha256=sha256(text).hexdigest(), entry_offset=0,
                    imports=[], relocations=[], supplied_object_consumed=True,

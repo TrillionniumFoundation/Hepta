@@ -1,0 +1,8 @@
+hia-asm.v2 hepta.hia.program.v8 agent_choice
+exports(shift)
+fn shift(x:u8) -> (u8) effects() entry(start)
+block start(*)
+  delta:u8 = const 51
+  result:u8 = int.add.wrap(x,delta)
+  ret(result)
+end

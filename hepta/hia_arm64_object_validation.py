@@ -13,7 +13,7 @@ import stat
 import sys
 import time
 
-from .hia_arm64_object_format import Arm64ObjectUnsupported, bind_arm64_scalar_object, require
+from .hia_arm64_object_format import Arm64ObjectUnsupported, bind_standalone_arm64_scalar_object, require
 from .hia_arm64_object_machine import execute_arm64_scalar
 from .hia_core_admission_sources import CORE_ADMISSION_SOURCE_FILES
 from .hia_native_helpers import native_helpers_identity
@@ -235,7 +235,7 @@ def _validate(source, object_bytes, target, budget, query_directory):
         result["checker_before"] = _checker_identity(budget)
         checked, function, block = _core(source, budget)
         result["core_sha256"] = sha256(checked.canonical_bytes).hexdigest()
-        bound = bind_arm64_scalar_object(object_bytes, function["name"], target)
+        bound = bind_standalone_arm64_scalar_object(object_bytes, function["name"], target)
         result["object_binding"] = bound.binding
         import z3 as z
         budget.check()

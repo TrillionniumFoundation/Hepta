@@ -1,0 +1,144 @@
+{
+  "adoption_refused": "E_HIA_COST_INCOMPLETE",
+  "canonical": {
+    "checks": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "result": "unsat"
+      }
+    ],
+    "encoding_check": "proved",
+    "image_sha256": "30e86346cc263e58da246d5f46a1f036cb570a9d98a01bf1221ac34f02078727",
+    "object_sha256": "ea5af60788b1e822c8c886b52df106910366a50620f1dea8cb6b320c6372579a",
+    "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+    "shared_bytes": 13720,
+    "solver": "4.15.4",
+    "text_bytes": 197
+  },
+  "costs": {
+    "context_tool_wall_ns_before_evaluation": "2846021580",
+    "evaluation_wall_ns_through_report": "3831907473",
+    "external_costs": {
+      "discovery_wall_ns": null,
+      "model_tokens": null,
+      "model_wall_ns": null
+    },
+    "full_search_cost_complete": false,
+    "native_child_wall_ns": "1134209270",
+    "net_optimization_benefit_proved": false
+  },
+  "installation": {
+    "backend_sha256": "9b6605202e8cc906128ad3f68b8ed43ca815486de5002d9afdde536565070991",
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "worker_sha256": "e57c0f104c84890f5f4d231ab4d80bfb9d375b1a247058eb07734ce8825e5f41"
+  },
+  "mode": "in_process_domain_service",
+  "native_cases_each": 256,
+  "objective": {
+    "allow_unchanged": true,
+    "metric": "artifact_bytes",
+    "min_improvement_ratio": 0.0,
+    "require_net_benefit": true,
+    "required_claims": [
+      "core_admission",
+      "encoding_check",
+      "lowering_refinement"
+    ],
+    "schema": "hepta.hia.agent.objective.v1"
+  },
+  "outcome": "unchanged",
+  "plan": {
+    "canonical_frame_bytes": {
+      "transform": 96
+    },
+    "planned_frame_bytes": {
+      "transform": 80
+    },
+    "request": {
+      "block_order": {},
+      "core_sha256": "15b7e8c1950533938b6a977c3e5a5378a814886bb8f21aea2f04cff25397d1a7",
+      "function_alignment": 1,
+      "function_order": [
+        "transform"
+      ],
+      "instruction_selection": {
+        "alu_immediate": "imm8_if_exact",
+        "move_immediate": "mov32_if_exact",
+        "scalar_select": "branch"
+      },
+      "schema": "hepta.hia.agent.machine-plan.v5",
+      "scratch_registers": {
+        "r10": "r10",
+        "r11": "r11"
+      },
+      "value_registers": {
+        "transform": {
+          "increment": "r9",
+          "x": "r8"
+        }
+      }
+    }
+  },
+  "planned": {
+    "checks": [
+      {
+        "name": "caller_contract_nonvacuous",
+        "result": "sat"
+      },
+      {
+        "name": "machine_memory_access_bounds",
+        "result": "unsat"
+      },
+      {
+        "name": "sysv_stack_alignment_and_preservation",
+        "result": "unsat"
+      },
+      {
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "result": "unsat"
+      },
+      {
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "result": "unsat"
+      }
+    ],
+    "encoding_check": "proved",
+    "image_sha256": "d769c5bf4f6b592897c9c83d98eb42140327ddd63d0c95990dd4c53fc315ccb7",
+    "object_sha256": "5276fdfe20757988698efa74e93a68f1986559d88ed9bc59adc5a934e92b9146",
+    "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+    "shared_bytes": 13720,
+    "solver": "4.15.4",
+    "text_bytes": 170
+  },
+  "schema": "hepta.experiment.agent-plan-comparison.v1",
+  "slot_present": false,
+  "source": "hia-asm.v2 hepta.hia.program.v8 agent_qualification\n# Explicit wrapping arithmetic, typed constants and entry parameters.\nfn transform(x:u8) -> (u8) effects() entry(entry)\nblock entry(*)\n  increment:u8 = const 7\n  answer:u8 = int.add.wrap(x,increment)\n  ret(answer)\nend\n",
+  "tool_calls": {
+    "hia_adopt": 1,
+    "hia_artifact": 5,
+    "hia_candidate": 1,
+    "hia_context": 1,
+    "hia_describe": 1,
+    "hia_emit": 2,
+    "hia_evaluate": 1,
+    "hia_read": 22,
+    "hia_slot_status": 1,
+    "hia_verify": 6
+  }
+}
