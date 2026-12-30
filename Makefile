@@ -7,6 +7,7 @@ source:
 	$(PYTHON) -B tools/check_hia_agent_schema_sources.py
 	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
 	$(PYTHON) -B tools/check_hia_core_only.py
+	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_inventory_matches_supported_features_actual_hia_and_source_closure
 	$(PYTHON) -B tools/generate_hia_selfhost_contract.py --check
 check: source
 	$(PYTHON) -B -m unittest tests.test_hia_core_only tests.test_hia_agent_entry tests.test_hia_edit_query tests.test_hia_edit_batch -v
