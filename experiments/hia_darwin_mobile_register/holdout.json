@@ -1,0 +1,157 @@
+{
+  "bench": "94d3bb9d3e3fb9ae0baead334a4b877dfbd5a82d139d5ff5b17bb56ce4443ee7",
+  "blocks": 12,
+  "caller": "bd47ddc0fe0137e9df64ffbb454f049f85adedddb7bb0ad32eb7fa8f018124ef",
+  "calls": 4194304,
+  "clang": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+  "cpu": "Apple M5",
+  "linked": {
+    "add": {
+      "direct_calls": 17,
+      "entry_mod64": 32,
+      "image": "3eaa0c0c6cc45278b2b5ee88c0f7229e438c2f89b14c57a928f0f9fa642afa19",
+      "object": "2c9f6959406dbcc8ed7fa42546683d9d6cc36da6f5166865673a80b76a418ed7",
+      "object_bytes": 376,
+      "text": "c19f49cfeb842d45c508b2503959ef358df4c4eaed8f141f3c0e82d7935794bb",
+      "text_bytes": 24
+    },
+    "baseline": {
+      "direct_calls": 17,
+      "entry_mod64": 32,
+      "image": "59247daa3a0e6375a28318937808198875e8bbdd9ada17ebf09cdb3327f81eed",
+      "object": "3de6554b84dded8101b638b0c49103696a3de5185be67297a3b31b9db8809134",
+      "object_bytes": 424,
+      "text": "d242991abec4a3189a20da441c51d5b1af0d6797ddb53d5c87a08be16b5b6d5f",
+      "text_bytes": 68
+    },
+    "mul": {
+      "direct_calls": 17,
+      "entry_mod64": 32,
+      "image": "79f1ad682cbf36c29279483459b5d5d1f14e8e57aac315913e2431308d8dc690",
+      "object": "5137709bde4daa5f1d0cf88a3cd7fd72ac1881fed0b6cb02effb7221b8b2a956",
+      "object_bytes": 376,
+      "text": "61fa35e020296c8dca030e511ee54dd6c5271cce45267997feea58cc61ec6aa0",
+      "text_bytes": 20
+    }
+  },
+  "objects": {
+    "aarch64-linux-android": [
+      "16ff2af4457e616b75da739a66618f04bc01709c508ab3ebc18bf8383feb7ef9",
+      "c05f87a0008fd569bd74a7612c61464586381933f61d38c2c9cd0733a61b80b2",
+      "6323d406dd1b2195da7b35e23bd819679408f3caa67c2490a4ca1f07014a4f0c",
+      "e50bbdb91388314e08fa70727178b9d7489e5450e608c1a2d0175e2d02370be8"
+    ],
+    "arm64-apple-ios16.0": [
+      "690abe6635de8d22f090dcce4aad9935599f1d6258d9c82ad9957fa2e1a087d8",
+      "3fdd2c53c16bce3554d7f09b991df232f687fa414002a9de49288522d72ff295",
+      "66ffc6f44813f309a472b34589220752d81b4be89bfbb1b68e308a09ad819cdc",
+      "cb953dca2293cecccd8ae01795858609bdd8ea5990dea9f89b9ad8be5dac8968"
+    ],
+    "arm64-apple-macos13": [
+      "3de6554b84dded8101b638b0c49103696a3de5185be67297a3b31b9db8809134",
+      "a042c015a2029be8da1ad65f7afae3105e674d1d49fa402427834f70a38a2ec3",
+      "2c9f6959406dbcc8ed7fa42546683d9d6cc36da6f5166865673a80b76a418ed7",
+      "5137709bde4daa5f1d0cf88a3cd7fd72ac1881fed0b6cb02effb7221b8b2a956"
+    ]
+  },
+  "raw_sha256": "8203e231e9dc5b7a125fa13be79dad3f39fcc0df4ac6082e8bb5c4c8047bac5f",
+  "results": {
+    "1": {
+      "ns_per_call": {
+        "add": {
+          "max": 1.288642406463623,
+          "median": 1.2477786540985107,
+          "min": 1.184831142425537
+        },
+        "baseline": {
+          "max": 3.1650266647338867,
+          "median": 2.537717342376709,
+          "min": 2.5042691230773926
+        },
+        "mul": {
+          "max": 1.2978911399841309,
+          "median": 1.2437798976898193,
+          "min": 1.1802117824554443
+        }
+      },
+      "paired_elapsed_ratio": {
+        "add_over_baseline": {
+          "ci95": [
+            0.48467635210877297,
+            0.4883285919699074
+          ],
+          "faster": 72,
+          "median": 0.48506300673711356,
+          "pairs": 72
+        },
+        "mul_over_add": {
+          "ci95": [
+            0.995418075110077,
+            1.0002745105885305
+          ],
+          "faster": 43,
+          "median": 0.9969830668817226,
+          "pairs": 72
+        },
+        "mul_over_baseline": {
+          "ci95": [
+            0.4830274246943765,
+            0.48646329508145203
+          ],
+          "faster": 72,
+          "median": 0.4834607698936461,
+          "pairs": 72
+        }
+      }
+    },
+    "8": {
+      "ns_per_call": {
+        "add": {
+          "max": 0.5702972412109375,
+          "median": 0.4975101947784424,
+          "min": 0.4708070755004883
+        },
+        "baseline": {
+          "max": 0.976433277130127,
+          "median": 0.875815749168396,
+          "min": 0.8286635875701904
+        },
+        "mul": {
+          "max": 0.5160074234008789,
+          "median": 0.4975099563598633,
+          "min": 0.4708070755004883
+        }
+      },
+      "paired_elapsed_ratio": {
+        "add_over_baseline": {
+          "ci95": [
+            0.5663919389564621,
+            0.5697236467306473
+          ],
+          "faster": 72,
+          "median": 0.5672847765810449,
+          "pairs": 72
+        },
+        "mul_over_add": {
+          "ci95": [
+            0.9999602268125911,
+            1.0000004792046735
+          ],
+          "faster": 37,
+          "median": 0.9999899366465114,
+          "pairs": 72
+        },
+        "mul_over_baseline": {
+          "ci95": [
+            0.5664055915583754,
+            0.5680242267515057
+          ],
+          "faster": 72,
+          "median": 0.5671808079835902,
+          "pairs": 72
+        }
+      }
+    }
+  },
+  "seed": 271828
+}
