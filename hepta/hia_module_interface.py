@@ -27,7 +27,8 @@ MCP_FORMAT = "module-workspace-json.v1"
 LEGACY_MCP_FORMAT = "core-workspace-json.v1"
 MODULE_OBJECT_MAP_SCHEMA = "hepta.hia.module-object-source-map.v1"
 TARGET = "x86_64-unknown-linux-gnu"
-TARGETS = frozenset({TARGET})
+AARCH64_TARGET = "aarch64-unknown-linux-gnu"
+TARGETS = frozenset({TARGET, AARCH64_TARGET})
 _SIGNATURE = {"params", "results", "effects", "return_loans"}
 
 
@@ -66,7 +67,7 @@ def _keys(value, keys, where):
 
 def _target(target):
     _require(type(target) is str and target in TARGETS,
-             "explicit supported target required: " + TARGET, "E_HIA_MODULE_TARGET")
+             "explicit supported target required: " + ", ".join(sorted(TARGETS)), "E_HIA_MODULE_TARGET")
     return target
 
 
@@ -76,6 +77,17 @@ def _targets(targets):
              and len(targets) == len(set(targets)),
              "interface targets must explicitly name supported targets", "E_HIA_MODULE_TARGET")
     return sorted(targets)
+
+
+def module_build_profiles():
+    """Describe target dispatch without loading a graph or selecting a machine."""
+    return {
+        TARGET: {"backend": "native", "kinds": ["object", "shared"],
+                 "external_linker_for_shared": True, "generated_program_executed": False},
+        AARCH64_TARGET: {"backend": "aarch64-direct", "kinds": ["object"],
+                         "external_linker_used": False, "generated_program_executed": False,
+                         "native_execution_qualified": False},
+    }
 
 
 def module_interface_profile():
@@ -114,7 +126,8 @@ def module_interface_profile():
             "MCP_available": False,
             "closed_core_intake_supported": False,
         },
-        "build_backend": "native", "kinds": ["object", "shared"],
+        "build_backend": "native", "build_backend_target": TARGET,
+        "kinds": ["object", "shared"], "target_build_profiles": module_build_profiles(),
         "native_graph_required": True, "whole_linked_core_admission_required": True,
         "hosted_contract_comparison": True, "nominal_type_linking": False,
         "package_filesystem_resolution": False, "MCP_available": True,
@@ -472,7 +485,10 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
                  "invalid retained native import index")
         targets.append(row["native_function_index"])
     actual, bindings = _resolved_interfaces(legacy, checked, observed_graph, targets, target)
-    _require(actual == required and bindings == imports,
+    # The receipt retains every declared target. Observed function contracts
+    # describe this explicitly selected target; no other field is projected.
+    selected_contracts = [{**row, "targets": [target]} for row in required]
+    _require(actual == selected_contracts and bindings == imports,
              "retained module contracts differ from the original admitted functions", "E_HIA_MODULE_CONTRACT")
     expected = {"schema": "hepta.hia.module-interface-link.v1", "status": "VERIFIED_UNPUBLISHED",
                 "target": target, "workspace_schema": WORKSPACE_SCHEMA,
@@ -491,9 +507,19 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
     return legacy_raw
 
 
-def _module_build_deadline(target, kind, timeout_seconds):
+def _module_build_selection(target, kind, linker):
     _target(target)
     _require(type(kind) is str and kind in {"object", "shared"}, "object or shared output required")
+    if target == AARCH64_TARGET:
+        _require(kind == "object", "Linux AArch64 module builds support only object output",
+                 "E_HIA_MODULE_TARGET")
+        _require(type(linker) is str and linker == "ld",
+                 "Linux AArch64 object emission does not accept a linker selection",
+                 "E_HIA_MODULE_TARGET")
+
+
+def _module_build_deadline(target, kind, timeout_seconds, *, linker="ld"):
+    _module_build_selection(target, kind, linker)
     _require(type(timeout_seconds) in (int, float) and math.isfinite(timeout_seconds)
              and 0 < timeout_seconds <= 300, "build timeout must be in (0,300] seconds")
     return time.monotonic() + timeout_seconds
@@ -503,13 +529,21 @@ def _build_linked_module(checked, interfaces, output, *, target, kind, linker, d
     """Emit an already admitted snapshot without resolving its imports again."""
     remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after interface validation")
-    from .hia_program_native import emit_program_machine, compile_program_machine
-    image = emit_program_machine(checked, target=target)
+    if target == AARCH64_TARGET:
+        from .hia_program_aarch64_direct import emit_program_aarch64_direct, compile_program_aarch64_direct
+        image = emit_program_aarch64_direct(checked, target=target)
+    else:
+        from .hia_program_native import emit_program_machine, compile_program_machine
+        image = emit_program_machine(checked, target=target)
     _require(image.core_sha256 == checked.sha256, "direct emitter received another Core")
     remaining = deadline - time.monotonic()
     _require(remaining > 0, "build deadline exhausted after direct emission")
-    built = compile_program_machine(image, program=checked, output=output, kind=kind,
-                                    linker=linker, timeout_seconds=remaining)
+    if target == AARCH64_TARGET:
+        built = compile_program_aarch64_direct(image, program=checked, output=output,
+                                               kind=kind, target=target, deadline=deadline)
+    else:
+        built = compile_program_machine(image, program=checked, output=output, kind=kind,
+                                        linker=linker, timeout_seconds=remaining)
     _require(built["core_sha256"] == checked.sha256, "direct backend built another Core")
     return {"schema": "hepta.hia.module-interface-build.v1", "status": "VERIFIED_CORE_DIRECT_BUILD",
             "target": target, "kind": kind, "interfaces": interfaces, "native": built,
@@ -532,7 +566,7 @@ def build_module_workspace(workspace, output, *, native, target, kind="object",
     format or operator selection. Native graph and backend implementations
     remain trusted; an interface receipt is not a machine-refinement proof.
     """
-    deadline = _module_build_deadline(target, kind, timeout_seconds)
+    deadline = _module_build_deadline(target, kind, timeout_seconds, linker=linker)
     checked, interfaces = link_module_workspace(workspace, native=native, target=target)
     return _build_linked_module(checked, interfaces, output, target=target, kind=kind,
                                 linker=linker, deadline=deadline)

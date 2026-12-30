@@ -54,9 +54,18 @@ Successful linked Core, native artifacts and success receipts are unchanged.
 
 ## Targets and side effects
 
-This version supports only x86_64-unknown-linux-gnu. An interface must list supported targets and the caller must choose a target explicitly. Unsupported targets are rejected before native graph invocation or output publication.
+The hosted interface and package APIs accept `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`. Every interface lists its allowed targets and the wrapper and caller select one target explicitly. All declared targets remain bound in the receipt. Contract comparison checks the selected target without discarding any signature, effect, returned-loan or import/export field.
 
-Build supports object and shared output through the existing direct backend. The receipt binds the exact linked Core, interfaces, native graph observation and artifact. It does not claim independent machine refinement or native execution authority.
+| Explicit target | Direct backend | Published kinds |
+| --- | --- | --- |
+| `x86_64-unknown-linux-gnu` | Existing x86 native backend | `object`, `shared` |
+| `aarch64-unknown-linux-gnu` | Existing `aarch64-direct` backend | `object` |
+
+A Linux AArch64 build sends the same complete, admitted canonical Core to the direct A64 emitter. Internal functions and cross-module calls remain in that Core; the adapter does not inline calls or create another resolver. The current native graph still runs as the explicitly selected Linux x86-64 hosted dependency. A64 object publication does not execute a target program, select a linker, or qualify an AArch64-hosted graph. The original build deadline covers graph admission, emission, independent re-emission and publication; an expiry detected after publication withdraws that invocation's output.
+
+AArch64 shared output and non-default linker selections are rejected before graph entry. The existing default `linker="ld"` is unused for A64 object emission. Mac ARM64 and Android ARM64 module builds remain rejected: their separate v8 scalar profiles accept one function without calls, and this API does not expand those profiles. Backend-specific type, ABI, opcode, resource and size restrictions still apply after whole-Core admission. The x86-only machine object source map and installed Typed MCP target remain separate scopes.
+
+The receipt binds the exact linked Core, interfaces, native graph observation and artifact. It does not claim independent machine refinement or native execution authority.
 
 ## Ordinary Typed MCP input
 
@@ -66,7 +75,7 @@ The caller retains the complete explicit wrapper as an input artifact. Every imp
 
 The service retains the original wrapper, its deterministic core-workspace.v1 projection and the interface receipt separately. New module imports use typed-workspace-candidate.v2 and typed-workspace-binding.v2: the binding's workspace is the original wrapper and its graph_receipt is the complete interface receipt. The candidate diagnostic retains the separate projected_workspace artifact and the original source map. These artifacts bind the context, admitted canonical Core and exact installed three-owner identity. Existing typed-module-workspace-binding.v1 records remain a separate retained branch with their original v1 candidate, projected workspace and interface fields; matching input-format text cannot mix these schemas. Candidate replay checks its issued binding without a graph invocation. Core verification makes a fresh graph/contract admission. ELF emission compares the builder's fresh canonical Core, graph, module objects and final ELF with the original binding. New module builds retain the complete wrapper and interface in their v2 build inventory; reading a completed build consumes its original version and raw bytes without recompilation.
 
-The request cannot select a native owner, infer missing effects, change targets implicitly, or acquire execution authority. The twelve MCP tools remain unchanged. Language discovery reports the additional format and its finite producer scope; package filesystem resolution, lockfiles, nominal type linking and general target ABI support remain separate work.
+The request cannot select a native owner, infer missing effects, change targets implicitly, or acquire execution authority. The MCP tool inventory remains the registry-generated catalog in `HIA_LANGUAGE_REGISTRY.md`. Language discovery reports the additional format and its finite producer scope; package filesystem resolution, lockfiles, nominal type linking and general target ABI support remain separate work.
 
 ## Functional checks and CI environments
 
@@ -75,6 +84,8 @@ ClosedModuleInterfaceTests in tests/test_hia_module_interface.py covers closed-m
 NativeModuleInterfaceTests builds the unchanged HIA native module graph through the actual compiler seed and uses it for real linking. It needs Linux x86-64 and a GNU-compatible linker, but no prebuilt cold artifact. This is a functional native-graph check, not a cold self-hosting claim.
 
 Native tests cover old/new wire equivalence, one observed graph run, namespace and import/export checks, target rejection before effects, actual call type/effect rejection, direct object/shared output and valid cross-module returned-loan behavior in v8 and v9. One optimized-Core alias test also needs pinned Z3 4.15.4. Native execution uses small arithmetic or correctly bounded borrowed-buffer examples. The current-cold Typed Agent tests separately exercise explicit module contracts through public requests and an installed one-request worker, including original source/projection retention, actual byte owners, refusal before emission and exact replay.
+
+`tests/test_hia_module_aarch64.py` exercises explicit target dispatch, retained cross-module calls, exact A64 object bytes, package locks and CLI selection, multi-target receipt readback, target restrictions, returned-loan and effect refusals, and deadline-bound publication. These hosted checks do not by themselves execute an AArch64 program.
 
 These records are typed compatibility evidence, not executable authorization tokens, machine proofs or claims of absolute safety.
 
@@ -87,6 +98,8 @@ The `hepta.hia.module-source-map.v1` nodes retain global linked function indexes
 Whole-Core refusals retain their original error code, message and structural context. When the same materialization has a source origin, the mapped SDK adds the exact original position and related loan definitions. It does not rerun the graph or verifier to manufacture a successful map after refusal. Syntax, graph or target failures keep their own rejection semantics; a failed location binding never replaces a Core error with acceptance.
 
 The shared source-map publisher supports complete module-map pages with a 256 KiB bound including JSON framing. Mapping leaves canonical Core and the ordinary link receipt unchanged.
+
+With `complete=True`, every declared interface target retains its own original token, span and `module_declared_target` relation to that interface. The selected target must occur in every interface. Only its declaration receives a `module_target` relation to the active wrapper target; another declared target remains metadata for that declaration and is not marked as compiled. The same complete graph retains signatures, effects and returned-loan origins from the single native graph call.
 
 The operator-selected three-owner Typed MCP producer publishes the same module-map index and complete pages through the candidate diagnostic artifact. Its existing hosted bounded JSON preflight supplies positions; graph, module object and linker remain the three selected native owners. Original SSA and loan refusals use the same materialization origins in their details artifact. A position failure preserves the original Core refusal, and an explicit incompatible JSON/position selection is reported as unavailable without loading another owner or falling back from that selection. Candidate replay retains the original map artifact and invokes no graph or byte owner. This does not expand the Typed producer's primitive-v8 scalar language or its compile-only authority.
 

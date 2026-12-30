@@ -804,20 +804,31 @@ def emit_program_aarch64_direct(program, *, target=TARGET, machine_plan=None,
         machine_plan_bytes=plan_bytes, machine_layout_bytes=layout_bytes)
 
 
-def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET):
+def compile_program_aarch64_direct(image, *, program, output, kind="object", target=TARGET,
+                                    deadline=None):
     """Reverify the exact Core/image and publish a new relocatable A64 object.
 
     This profile does not link or execute an image. Local publication retains
     the package's existing exact-byte, no-replace publication owner.
     """
+    import math
     import os
     from pathlib import Path
     import tempfile
+    import time
     from .artifact_publication import publish_verified, verify_published, withdraw_own_link
     from .object_symbols import inspect_object_symbols
     if target != TARGET or kind != "object":
         _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
                 "E_HIA_PROGRAM_TARGET")
+    if deadline is not None and (type(deadline) not in (int, float) or not math.isfinite(deadline)):
+        _reject("publication deadline must be a finite monotonic timestamp")
+
+    def check_deadline():
+        if deadline is not None and time.monotonic() >= deadline:
+            _reject("direct AArch64 publication deadline exhausted")
+
+    check_deadline()
     if type(image) is not HIAProgramAArch64Machine or image.target != target:
         _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
     plan = None
@@ -837,6 +848,7 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         _reject("AArch64 public ABI inventory changed", "E_HIA_PROGRAM_ORIGIN")
 
     def recheck():
+        check_deadline()
         if _implementation_identity() != image.implementation_sha256:
             _reject("declared verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
 
@@ -851,6 +863,7 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
         try:
             recheck()
             verify_published(stage, destination, image.object_bytes)
+            check_deadline()
         except BaseException:
             withdraw_own_link(stage, destination)
             raise
