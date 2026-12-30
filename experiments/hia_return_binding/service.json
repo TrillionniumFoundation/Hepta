@@ -1,0 +1,373 @@
+{
+  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "scope": "Installed Linux x86-64 agent service, supplied shared ELF and fixed scalar workload",
+  "target": "x86_64-unknown-linux-gnu",
+  "sources": {
+    "base": {
+      "source": "20fc84f1852eba776d5f3c8ad2f89c1a7e06bfbf72fddf8272f24984c0e72a20",
+      "core": "6667a751e9d5a19d5a3ae21d8063f3dc0c942fee92f98b6fad9378ae31b7ecda"
+    },
+    "short": {
+      "source": "41dbfc70ec16bf2e7c2c2adf6701885858c3362da19da34b06e27c3348e7a000",
+      "core": "7c30c8000da707714448eb9022c7375d43dca498f016765ebe89a7dc3ba9f25e"
+    },
+    "aligned": {
+      "source": "8dcfaafa6e2cb744ec2b872e07a0ca379357c098119b919ca46af91c45e8560c",
+      "core": "1d30a858aeb9a609d1b43648d0d2bc3bb83c6b293a3839478554762520d422db"
+    },
+    "control": {
+      "source": "71da7121628e1acd229b56e9572914d0b6bb2f587ca3ac4004101c24563f0cb0",
+      "core": "8e83e8e059d0755611331e79608bd96cbcda3ce7f9b56998597d3e2cdf513cc8"
+    }
+  },
+  "checks": {
+    "base": {
+      "receipt": "bb73d389f5dcb8930c94aec8ee5aa7e805327826753d0218bfbb74a5f5d243b6",
+      "checks": [
+        {
+          "claim": "core_admission",
+          "method": "core_admission",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "b3e3959b893c35fad152ff03e183b43dd3d80b33b72ff6f3c4c9394de0b978cb"
+        }
+      ]
+    },
+    "short": {
+      "receipt": "91d28e5cf76915b977cdeb9e6ff6e0f81ef84daa80b416d693ba5d6a5cd7537e",
+      "checks": [
+        {
+          "claim": "core_admission",
+          "method": "core_admission",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "1da22df6a36110a8cc633fd507a1d2b2cf5d290d44f08a04abfbe2a03c900b94"
+        },
+        {
+          "claim": "behavior_equivalence",
+          "method": "compositional_scalar_effect",
+          "status": "unknown",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "4989aa0c87d238f65e5cab270ac82ad47944f63945737b41766c1bf398aa5a69"
+        }
+      ]
+    },
+    "aligned": {
+      "receipt": "7b82b3d1b0f786c9fafe88691d41f40580e73181e8784274752732dc94aca97d",
+      "checks": [
+        {
+          "claim": "core_admission",
+          "method": "core_admission",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "b5970c3d4d1aae8dd73e102274b653dbf4473d9955ee53260a5937b8626cb50e"
+        },
+        {
+          "claim": "behavior_equivalence",
+          "method": "compositional_scalar_effect",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "b9fcc9c9805ba556a9dfd5b4f5a8f658446e652fa8289ca46ae7655a98168d70"
+        }
+      ]
+    },
+    "control": {
+      "receipt": "49e49b5b46f69a5cef03e824eba3c0e11edcbc19bc8edef24e8d317d21b93a0e",
+      "checks": [
+        {
+          "claim": "core_admission",
+          "method": "core_admission",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "f4ab81b0e0a826d53bbcdaa61bbcbef95e259bf3ec9ca030e53b0c94d01d1a73"
+        },
+        {
+          "claim": "behavior_equivalence",
+          "method": "compositional_scalar_effect",
+          "status": "refuted",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "9f360c644de34e7d856ee58f28cab21f35a990fd43c3186c2a4a7067a7ee60a2"
+        }
+      ]
+    },
+    "baseline_elf": {
+      "receipt": "bb3aa9d0c440f2101a0b42183f7aeac9bf4691c273e51eb1a3e5fb24775e9e6e",
+      "checks": [
+        {
+          "claim": "encoding_check",
+          "method": "complete_native_rederivation",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "e95d536a1293e8b757ac98e1db199bcf0804f5f60a439a8188d934b8526c3b21"
+        },
+        {
+          "claim": "lowering_refinement",
+          "method": "independent_safe_core_machine_validation",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "0d98b29d10649e7d5500d2828639dbd10c1e612ed1a02209d3a6c373e1bf9bc8"
+        }
+      ]
+    },
+    "candidate_elf": {
+      "receipt": "3f3965b81f6619604530be849f409243b70bc7ee14ab3e1189e6e308ccf00f69",
+      "checks": [
+        {
+          "claim": "encoding_check",
+          "method": "complete_native_rederivation",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "fc7cf6612b0cfbf07cc236aad7418f2575de55bca059fb7f0f0ead1bbdd7463a"
+        },
+        {
+          "claim": "lowering_refinement",
+          "method": "independent_safe_core_machine_validation",
+          "status": "proved",
+          "profile": "df7493b2abc2601a5dd591f975298b41dff80eb74a97b610109b5be30cd59a8b",
+          "evidence": "07429b7958b41a8d6539582c0b0216d1a47224be6fa0b2fcb79b3211ae461213"
+        }
+      ]
+    }
+  },
+  "workload": {
+    "schema": "hepta.hia.agent.workload.v1",
+    "cases": [
+      {
+        "function": "pair",
+        "arguments": [
+          0,
+          0
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            10
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          1,
+          2
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            19
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          4294967295,
+          1
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            10
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          4294967295,
+          4294967295
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            4
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          2147483648,
+          2147483648
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            10
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          0,
+          2147483647
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            2147483655
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          100270,
+          17000043
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            51300949
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          4294967294,
+          3
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            13
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          4294967294,
+          4294967292
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            4294967288
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          4,
+          5
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            37
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          13,
+          1967
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            5950
+          ]
+        }
+      },
+      {
+        "function": "pair",
+        "arguments": [
+          700,
+          800
+        ],
+        "expected": {
+          "status": "returned",
+          "values": [
+            4510
+          ]
+        }
+      }
+    ],
+    "warmup_iterations": 2,
+    "repetitions": 10
+  },
+  "objective": {
+    "schema": "hepta.hia.agent.objective.v1",
+    "metric": "artifact_bytes",
+    "required_claims": [
+      "core_admission",
+      "behavior_equivalence",
+      "lowering_refinement",
+      "encoding_check"
+    ],
+    "allow_unchanged": false,
+    "min_improvement_ratio": 0.001,
+    "require_net_benefit": false
+  },
+  "cost_policy": {
+    "schema": "hepta.hia.agent.cost-policy.v1",
+    "external_costs": {
+      "model_tokens": null,
+      "model_wall_ns": null,
+      "discovery_wall_ns": null
+    },
+    "external_costs_complete": false,
+    "expected_invocations": "100000"
+  },
+  "outcome": "unchanged",
+  "complete": true,
+  "adopted": false,
+  "measurement_sha256": "ef91d85a13dfa90aa9d0e9bd5649d074a7ec11ace12aed73484ec6dc39e32515",
+  "evaluation_receipt_sha256": "85847e00be01ae5c3e9be0dbab47168bba69d5c63a4219bbd15b3c85b09a689f",
+  "runs": {
+    "baseline": {
+      "artifact": "2a54000a5198229efd166c4e48164c9646e05aa5eca2b3d036541ffebcb1226e",
+      "bytes": 13712,
+      "codegen": "hia-direct",
+      "llvm": false,
+      "external_assembler": false,
+      "linker": true,
+      "warmup": 2,
+      "calls": 120,
+      "values": [
+        10,
+        19,
+        10,
+        4,
+        10,
+        2147483655,
+        51300949,
+        13,
+        4294967288,
+        37,
+        5950,
+        4510
+      ]
+    },
+    "candidate": {
+      "artifact": "883b9f9bb175b14f7af6da13c2ab45fd43c33c20451e18a6abe115f9fa5dc446",
+      "bytes": 13712,
+      "codegen": "hia-direct",
+      "llvm": false,
+      "external_assembler": false,
+      "linker": true,
+      "warmup": 2,
+      "calls": 120,
+      "values": [
+        10,
+        19,
+        10,
+        4,
+        10,
+        2147483655,
+        51300949,
+        13,
+        4294967288,
+        37,
+        5950,
+        4510
+      ]
+    }
+  }
+}
