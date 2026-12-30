@@ -25,14 +25,18 @@ run() {
 }
 
 install -m 500 "$seed" seed
-check seed 21b29fee067e4f9b6d88c1f8a52c8a2396fcc11919a80e11f541aaa3832d1cdc
+case "$(sha256sum < seed | cut -d' ' -f1)" in
+    21b29fee067e4f9b6d88c1f8a52c8a2396fcc11919a80e11f541aaa3832d1cdc|\
+    4cc7618f19d810c6c7693d06bf2044a23f905d463a0c622206fc073f0f5883d2) ;;
+    *) echo "Unexpected seed" >&2; exit 1 ;;
+esac
 cp "$root"/examples/hia_bootstrap/{assembly_core_frontend,core_admission}.hepta .
 cp "$root"/experiments/hia_wide_direct/wide.hepta .
-cp "$here"/wide.prefix.hepta .
+cp "$here"/wide.prefix.hepta.inc .
 check assembly_core_frontend.hepta 645052056e0678a871a88e35fe2423c7ab06530bb4a30e95668e7445fd08fc2e
 check core_admission.hepta 24feca81c641dadd527b09826e89d9f906386cadfdfe24d72ea5d4ccf5b5aab3
 check wide.hepta 824353e704e0958f0202f07780858cfcf25e6f2e10d76a104cc44681658b9ace
-check wide.prefix.hepta 4e5267d057d14206a9c93512b3be07b1cc102a27ea51411f6df62e20a1f145be
+check wide.prefix.hepta.inc 4e5267d057d14206a9c93512b3be07b1cc102a27ea51411f6df62e20a1f145be
 
 # Only change the mapping and buffer sizes from the first two hunks of
 # hia_core_admit_wide/state{4,8}.patch. Preserve the normal output loop.
@@ -45,7 +49,7 @@ check producer fc6568afb5680530500a43906b78e7f55b59a16d470e3387f6dbce14fff6d97f
 chmod 500 producer
 
 sed '1s/ assembly_core_frontend$/ selfhost_exec/' assembly_core_frontend.hepta > front.hepta
-cat wide.prefix.hepta > complete.hepta
+cat wide.prefix.hepta.inc > complete.hepta
 sed -e '1d' -e '2s/^fn f0(/fn f76(/' core_admission.hepta >> complete.hepta
 check complete.hepta 3fe5569b071ee3ca5804b8eea3f78ff6821dc839bce57705d5cf3c7837c821b9
 mkdir pending

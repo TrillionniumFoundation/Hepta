@@ -4,6 +4,8 @@
 
 ## 离线复建
 
+HIA_ALL 也可指向[扩展版 hia-self](../hia_block36)，其 SHA-256 以 4cc7618f 开头。两条路径的前端、后端及控制样本逐字节相同。带 .inc 后缀的文件为需拼接的 HIA 源码片段，完整原文见构建产物 control/complete.hepta。
+
 使用 Linux x86-64、4 KiB 页、Bash、GNU coreutils、diffutils 和 sed，在无并发写入者的私有可执行目录中操作。HEPTA 指向包含相邻实验的检出，HIA_ALL 指向 [hia-all](../hia_all_pipeline) 的固定静态 ELF，SHA-256 为 `21b29fee067e4f9b6d88c1f8a52c8a2396fcc11919a80e11f541aaa3832d1cdc`。[自举复建流程](../hia_single_seed) 可核查该种子。
 
 ~~~sh
@@ -20,7 +22,7 @@ sha256sum "$W/gate.o" "$W/selector.o"
 
 省略 `--controls` 即可仅生成 `bin/`。完整保留其中三个文件。仅在退出码为 0 时接收 stdout。Bash 只将原文送入两个固定 HIA 进程，`frontend` 输出 Core JSON，`backend` 校验并直接写出 ELF。编译和发码无需 Python、GNU as、C 编译器、链接器或 LLVM。两个进程的直接接口是 `frontend | backend`，调用方须检查两侧状态。未实现自动回退。
 
-[build.sh](build.sh) 使用种子编译原始 HIA 文本前端。后端源码由 [wide.prefix.hepta](wide.prefix.hepta) 和已有 [core_admission.hepta](../../examples/hia_bootstrap/core_admission.hepta) 去掉首行、将入口 f0 重命名为 f76 后拼接。构建脚本只改 [wide.hepta](../hia_wide_direct/wide.hepta) 的三个布局常量，使用 [8 MiB 方案](../hia_core_admit_wide) 的工作区，同时保留正常写出逻辑。每一步都核对摘要。Python [author.py](author.py) 是可选的可读源码生成器，从不接收待编译的目标程序。复验可执行以下操作。
+[build.sh](build.sh) 使用种子编译原始 HIA 文本前端。后端源码由 [wide.prefix.hepta.inc](wide.prefix.hepta.inc) 和已有 [core_admission.hepta](../../examples/hia_bootstrap/core_admission.hepta) 去掉首行、将入口 f0 重命名为 f76 后拼接。构建脚本只改 [wide.hepta](../hia_wide_direct/wide.hepta) 的三个布局常量，使用 [8 MiB 方案](../hia_core_admit_wide) 的工作区，同时保留正常写出逻辑。每一步都核对摘要。Python [author.py](author.py) 是可选的可读源码生成器，从不接收待编译的目标程序。复验可执行以下操作。
 
 ~~~sh
 python3 -IB "$D/author.py" "$HEPTA" > "$W/generated.hepta"
