@@ -14,8 +14,9 @@ import re
 import stat
 
 from .hia_module_interface import (
-    TARGET, WORKSPACE_SCHEMA, _build_linked_module, _interface,
-    _module_build_deadline, _target, link_module_workspace,
+    TARGET, TARGETS, WORKSPACE_SCHEMA, _build_linked_module, _interface,
+    _module_build_deadline, _module_build_selection, _target, link_module_workspace,
+    module_build_profiles,
 )
 from .hia_program_tools import bounded_json_wire, decode_json
 from .hia_module_package_diagnostics import (
@@ -325,7 +326,7 @@ def link_locked_module_package(directory, lock, *, native, target, include_prove
 def build_locked_module_package(directory, lock, output, *, native, target, kind="object",
                                 linker="ld", timeout_seconds=60):
     """Build exactly one locked admitted snapshot with the existing direct backend."""
-    deadline = _module_build_deadline(target, kind, timeout_seconds)
+    deadline = _module_build_deadline(target, kind, timeout_seconds, linker=linker)
     checked, package = link_locked_module_package(directory, lock, native=native, target=target)
     built = _build_linked_module(checked, package["interfaces"], output, target=target, kind=kind,
                                  linker=linker, deadline=deadline)
@@ -340,7 +341,8 @@ def build_locked_module_package(directory, lock, output, *, native, target, kind
 def module_package_profile():
     """Declare this opt-in hosted loader; discovery never opens package files."""
     return {"profile": "hia.module-package.local-lock.v1", "package_schema": PACKAGE_SCHEMA,
-            "lock_schema": LOCK_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA, "targets": [TARGET],
+            "lock_schema": LOCK_SCHEMA, "workspace_schema": WORKSPACE_SCHEMA, "targets": sorted(TARGETS),
+            "target_build_profiles": module_build_profiles(),
             "source_formats": list(SOURCE_FORMATS), "max_modules": MAX_MODULES,
             "max_total_input_bytes": MAX_BYTES, "relative_paths_only": True,
             "symlinks_allowed": False, "hardlinks_allowed": False, "network_resolution": False,
@@ -373,7 +375,7 @@ def main(argv=None):
     parser.add_argument("--directory", required=True)
     parser.add_argument("--package", default="hia.package.json")
     parser.add_argument("--lock", default="hia.lock.json")
-    parser.add_argument("--target", default=TARGET, choices=(TARGET,))
+    parser.add_argument("--target", default=TARGET, choices=sorted(TARGETS))
     parser.add_argument("--graph-manifest", required=True)
     parser.add_argument("--graph-manifest-sha256", required=True,
                         help="independently selected installed graph manifest identity")
@@ -385,6 +387,8 @@ def main(argv=None):
     if (args.action == "build") != (args.output is not None):
         parser.error("--output is required only for build")
     try:
+        if args.action == "build":
+            _module_build_selection(args.target, args.kind, args.linker)
         _require(_DIGEST.fullmatch(args.graph_manifest_sha256) is not None,
                  "graph manifest identity must be lowercase SHA-256")
         native = installed_module_graph(args.graph_manifest)
