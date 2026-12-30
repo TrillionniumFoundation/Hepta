@@ -1,0 +1,31 @@
+#!/bin/bash
+# HBE1 is an opt-in target framing protocol, separate from Core syntax.
+set -euo pipefail
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 077
+if [[ $# == 1 && $1 == --describe ]]; then
+    printf '%s\n' '{"frame":"HBE1","target":"x86_64-unknown-linux-gnu","input":"stdin v1/v2 Core v8/v9, no exports line","output":"ELF64 relocatable","args":["max_bytes_per_buffer 1..1048576","comma-separated exact export names"],"max_loans":8,"owns_memory":false,"requires_live_caller_ranges":true,"runs_output":false}'
+    exit 0
+fi
+[[ $# == 2 && $1 =~ ^[1-9][0-9]{0,6}$ && $1 -le 1048576 ]] || exit 64
+[[ $2 =~ ^[A-Za-z_][A-Za-z0-9_]{0,127}(,[A-Za-z_][A-Za-z0-9_]{0,127}){0,127}$ ]] || exit 64
+here=$(dirname "$(realpath -e -- "$0")")
+cd "$here"
+sha256sum -c --quiet --strict >&2 <<'PINS'
+536ff972fee27596831d678fcd90d4426db32d55d837184224ad42e528ef80a7  normalize
+2864ba0653157041eacc3d438727f6cd20bb475b6a1777b62ceb077ee2282d12  borrowed
+PINS
+temporary=$(mktemp -d)
+trap 'rm -f -- "$temporary/source" "$temporary/object"; rmdir -- "$temporary"' EXIT
+timeout 60 ./normalize > "$temporary/source"
+{
+    printf 'HBE1'
+    for shift in 0 8 16 24; do
+        printf '%b' "\\$(printf '%03o' "$((($1 >> shift) & 255))")"
+    done
+    printf 'exports(%s)\n' "$2"
+    cat "$temporary/source"
+} | timeout 60 ./borrowed > "$temporary/object"
+[[ -s $temporary/object ]]
+head -c 4 "$temporary/object" | cmp - <(printf '\177ELF')
+cat "$temporary/object"

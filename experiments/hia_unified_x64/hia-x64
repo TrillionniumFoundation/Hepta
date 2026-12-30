@@ -1,0 +1,57 @@
+#!/bin/bash
+# Offline HIA assembly, Linux x86-64. Never run the emitted bytes.
+set -euo pipefail
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 077
+if [[ $# == 1 && $1 == --describe ]]; then
+    printf '%s\n' '{"target":"x86_64-unknown-linux-gnu","formats":["hia-asm.v1","hia-asm.v2"],"commands":["flat","elf","exec-wide","bounded-flat","exports MAX_BYTES NAME[,NAME...]","v6-elf"],"exec_wide_scratch_bytes":3145728,"max_input_with_framing":1048576,"v6":"one restricted scalar target(i32,i32) returning i32","raw_buffers":"synchronous live borrowed regions only","automatic_fallback":false,"runs_result":false,"proof_included":false}'
+    exit 0
+fi
+[[ $# -gt 0 ]] || exit 64
+mode=$1
+shift
+case "$mode" in
+    flat|elf|exec-wide|bounded-flat|v6-elf) [[ $# == 0 ]] || exit 64 ;;
+    exports)
+        [[ $# == 2 && $1 =~ ^[1-9][0-9]{0,6}$ && $1 -le 1048576 ]] || exit 64
+        [[ $2 =~ ^[A-Za-z_][A-Za-z0-9_]{0,127}(,[A-Za-z_][A-Za-z0-9_]{0,127}){0,127}$ ]] || exit 64 ;;
+    *) exit 64 ;;
+esac
+cd -- "$(dirname -- "$(realpath -e -- "$0")")"
+sha256sum --check --strict --quiet commands.sha256 >&2
+temporary=$(mktemp -d)
+cleanup() {
+    rm -f -- "$temporary/source" "$temporary/check" "$temporary/core" "$temporary/out"
+    rmdir -- "$temporary"
+}
+trap cleanup EXIT
+run() { timeout 60 env -i LC_ALL=C PATH='' "$@"; }
+if [[ $mode == v6-elf ]]; then
+    run ./frontend | run ./gate > "$temporary/core"
+    [[ -s $temporary/core ]]
+    run ./admit < "$temporary/core" > "$temporary/check"
+    [[ ! -s $temporary/check ]]
+    run ./render < "$temporary/core" > "$temporary/source"
+else
+    run ./normalize > "$temporary/source"
+fi
+[[ -s $temporary/source ]]
+{
+    if [[ $mode == exports ]]; then
+        printf 'HBE1'
+        for shift in 0 8 16 24; do
+            printf '%b' "\\$(printf '%03o' "$((($1 >> shift) & 255))")"
+        done
+        printf 'exports(%s)\n' "$2"
+    elif [[ $mode == bounded-flat ]]; then
+        printf 'HBR1'
+    fi
+    cat "$temporary/source"
+} | run ./emit > "$temporary/out"
+[[ -s $temporary/out ]]
+case "$mode" in
+    flat|bounded-flat) head -c 4 "$temporary/out" | cmp -s - <(printf '\125\110\211\345') || exit 2 ;;
+    elf|exports|v6-elf) head -c 20 "$temporary/out" | cmp -s - <(printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0\76\0') || exit 2 ;;
+    exec-wide) head -c 20 "$temporary/out" | cmp -s - <(printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\76\0') || exit 2 ;;
+esac
+cat "$temporary/out"
