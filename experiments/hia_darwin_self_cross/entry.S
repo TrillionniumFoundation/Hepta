@@ -1,0 +1,151 @@
+// Copyright 2026 TrillionniumFoundation
+// SPDX-License-Identifier: Apache-2.0
+// Darwin LC_MAIN, stdin to stdout, only read and write imported through libSystem.
+.text
+Lmain:
+    stp x29,x30,[sp,#-48]!
+    mov x29,sp
+    stp x19,x20,[sp,#16]
+    stp x21,x28,[sp,#32]
+    cmp w0,#1
+    b.ne Largc
+    adrp x28,0x680000
+    mov x19,#0
+    movz x20,#0x80,lsl #16
+    add x20,x20,#1
+Lmore:
+    mov x0,#0
+    add x1,x28,x19
+    sub x2,x20,x19
+    bl Lread
+    tbnz x0,#63,Lerr
+    cbz x0,Lreceived
+    add x19,x19,x0
+    cmp x19,x20
+    b.lo Lmore
+Llarge:
+    mov w0,#74
+    b Lreturn
+Lreceived:
+    mov x0,x28
+    mov x1,x19
+    cmp x1,#256,lsl #12
+    b.hi Lboot
+    add x2,x28,#0x110,lsl #12
+    movz x3,#0xe0,lsl #16
+    add x4,x28,#0xf10,lsl #12
+    movz x5,#0x60,lsl #16
+    bl _hia_mod00
+    cbz w0,Lbad
+    cmp w0,#256,lsl #12
+    b.hi Lbad
+    mov w19,w0
+    add x20,x28,#0x110,lsl #12
+Lsend:
+    mov x0,#1
+    mov x1,x20
+    mov x2,x19
+    bl Lwrite
+    cmp x0,#0
+    b.le Lerr
+    add x20,x20,x0
+    subs x19,x19,x0
+    b.ne Lsend
+    mov w0,#0
+    b Lreturn
+Lerr:
+    mov w0,#4
+    b Lreturn
+Largc:
+    mov w0,#64
+    b Lreturn
+Lbad:
+    mov w0,#75
+Lreturn:
+    ldp x21,x28,[sp,#32]
+    ldp x19,x20,[sp,#16]
+    ldp x29,x30,[sp],#48
+    ret
+Lboot:
+    ldr x8,[x0]
+    movz x9,#0x4948
+    movk x9,#0x5341,lsl #16
+    movk x9,#0x5849,lsl #32
+    movk x9,#0x3630,lsl #48
+    cmp x8,x9
+    b.ne Llarge
+    add x2,x28,#0x810,lsl #12
+    movz x3,#0x80,lsl #16
+    movz x4,#0x102,lsl #16
+    add x4,x28,x4
+    movz x5,#0x40,lsl #16
+    bl _hia_mod18
+    cmp w0,#19
+    b.ne Lbad
+    mov x19,#0
+    movz x20,#0x154,lsl #16
+    add x20,x28,x20
+Lnext:
+    add x8,x28,#0x810,lsl #12
+    add x8,x8,x19
+    ldp x0,x1,[x8]
+    add x0,x28,x0
+    movz x2,#0x143,lsl #16
+    add x2,x28,x2
+    movz x3,#0x10,lsl #16
+    movz x4,#0x102,lsl #16
+    add x4,x28,x4
+    mov x5,x3
+    bl _hia_mod17
+    cbz w0,Lbad
+    cmp w0,#256,lsl #12
+    b.hi Lbad
+    tst w0,#65535
+    b.ne Lbad
+    mov w11,w0
+    add x12,x20,x11
+    movz x13,#0x1d4,lsl #16
+    add x13,x28,x13
+    cmp x12,x13
+    b.hi Lbad
+    movz x9,#0x143,lsl #16
+    add x9,x28,x9
+Lcopy:
+    ldr x12,[x9],#8
+    str x12,[x20],#8
+    subs x11,x11,#8
+    b.ne Lcopy
+    movz x9,#0x143,lsl #16
+    add x9,x28,x9
+    bl Lclear
+    movz x9,#0x102,lsl #16
+    add x9,x28,x9
+    bl Lclear
+    add x19,x19,#16
+    cmp x19,#304
+    b.lo Lnext
+    add x9,x28,#0x810,lsl #12
+    bl Lclear
+    movz x0,#0x154,lsl #16
+    add x0,x28,x0
+    sub x1,x20,x0
+    add x2,x28,#0x810,lsl #12
+    movz x3,#0x80,lsl #16
+    movz x4,#0x102,lsl #16
+    add x4,x28,x4
+    movz x5,#0x40,lsl #16
+    bl _hia_mod18
+    cmp w0,#1024,lsl #12
+    b.ls Lbad
+    cmp w0,#2048,lsl #12
+    b.hi Lbad
+    mov w19,w0
+    add x20,x28,#0x810,lsl #12
+    b Lsend
+Lclear:
+    movz x10,#0x10,lsl #16
+Lclearing:
+    stp xzr,xzr,[x9],#16
+    subs x10,x10,#16
+    b.ne Lclearing
+    ret
