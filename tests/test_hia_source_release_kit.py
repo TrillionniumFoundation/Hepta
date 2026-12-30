@@ -130,11 +130,15 @@ class SourceReleaseKitSourceTests(unittest.TestCase):
     def test_explicit_three_object_layout_keeps_original_compiler_bounds(self):
         self.assertEqual(seed.MIN_POLICY_WORK_BYTES, OBJECT_BASE)
         self.assertEqual(seed.RETAINED_KIT_OBJECTS, 3)
-        self.assertEqual(seed.POLICY_WORK_BYTES, WORK_BYTES)
+        self.assertEqual(seed.RETAINED_GROUP_OBJECTS, 4)
+        self.assertEqual(seed.RETAINED_OBJECTS, 4)
+        self.assertEqual(seed.POLICY_WORK_BYTES, OBJECT_BASE + 4 * OBJECT_BYTES)
+        self.assertGreaterEqual(seed.POLICY_WORK_BYTES, WORK_BYTES)
         self.assertEqual(OBJECT_BASE + 3 * OBJECT_BYTES, WORK_BYTES)
         self.assertEqual((seed.COMPILER_WORK_BYTES, seed.IMAGE_LIMIT, seed.WIRE_LIMIT),
                          (1048576, 1048576, 67108864))
-        self.assertEqual(seed.LAYOUT['MAPSIZE'], 142684160)
+        self.assertEqual(seed.LAYOUT['FRAME_CAP'], 4 * OBJECT_BYTES + 4096)
+        self.assertEqual(seed.LAYOUT['MAPSIZE'], 144781312)
 
     def test_vm_workspace_first_refusal_preserves_all_bytes(self):
         for extent in (0, OBJECT_BASE, WORK_BYTES - 1):

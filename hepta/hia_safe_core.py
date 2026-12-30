@@ -51,6 +51,8 @@ WORD64_CALL_LAYOUT = "hia.borrowed-word64-calls.elf.v1"
 WORD64_CALL_ARTIFACT_PROFILE = "hia.safe-core.borrowed-word64-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
 SCALAR_CALL_LAYOUT = "hia.scalar-calls.elf.v1"
 SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.unsigned-straight-line-acyclic-calls.supplied-elf.x86_64.v1"
+CHECKED_SHIFT_LAYOUT = "hia.unsigned-checked-shift.elf.v1"
+CHECKED_SHIFT_ARTIFACT_PROFILE = "hia.safe-core.unsigned-acyclic-checked-shift.supplied-elf.x86_64.v1"
 HIA_SOURCE_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-shared-elf.x86_64.v1"
 HIA_SOURCE_U32_SCALAR_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u32-hia-source-calls.supplied-shared-elf.x86_64.v1"
 HIA_SOURCE_STATIC_CALL_ARTIFACT_PROFILE = "hia.safe-core.pure-u8-hia-source-calls.supplied-static-elf.x86_64.v1"
@@ -76,6 +78,8 @@ WORD_MEMORY = {"buffer.load.u64.le": (False, "little"), "buffer.load.u64.be": (F
                "buffer.store.u64.le": (True, "little"), "buffer.store.u64.be": (True, "big")}
 OPERATIONS_V3 = OPERATIONS | WORD_MEMORY.keys()
 SCALAR_CALL_OPERATIONS = OPERATIONS - {"buffer.len", "buffer.load", "buffer.store"}
+CHECKED_SHIFTS = frozenset({"int.shl.checked", "int.shr.checked"})
+CHECKED_SHIFT_OPERATIONS = SCALAR_CALL_OPERATIONS | CHECKED_SHIFTS
 LIMITS = {
     "functions": 1, "blocks": 16, "operations": 64, "abi_argument_words": 6,
     "borrowed_ranges": 1, "foreign_extent": 1 << 20, "machine_text_bytes": 65536,
@@ -86,6 +90,7 @@ SCALAR_CALL_LIMITS = {**LIMITS, "functions": 4, "blocks": 4, "operations": 64,
                       "borrowed_ranges": 0, "source_call_sites": 32,
                       "expanded_operations": 256, "expanded_calls": 128}
 WORD64_CALL_LIMITS = {**SCALAR_CALL_LIMITS, "borrowed_ranges": 1}
+CHECKED_SHIFT_LIMITS = {**LIMITS, "borrowed_ranges": 0}
 CLAIMS = {
     "all_input_refinement_in_independent_model": True,
     "exact_final_image_and_relocations_bound": True,
@@ -118,6 +123,16 @@ WORD64_CALL_CLAIMS = dict(straight_line_borrowed_word64_call_dag_refinement_chec
     preceding_caller_bytes_preserved_on_callee_abort=True,
     recursive_calls_proved=False, branching_function_calls_proved=False,
     looping_function_calls_proved=False, returned_borrowed_values_proved=False)
+CHECKED_SHIFT_CLAIMS = {
+    "unsigned_checked_shift_count_domain_preserved": True,
+    "shift_result_truncation_to_core_width_checked": True,
+    "machine_masked_count_does_not_replace_core_guard": True,
+    "zero_masked_count_preserves_cf_zf_in_independent_model": True,
+    "signed_shifts_proved": False,
+    "recursive_calls_proved": False,
+    "looping_functions_proved": False,
+    "distinct_native_trap_codes_preserved": False,
+}
 
 ASSUMPTIONS = [
     "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
@@ -194,11 +209,16 @@ def _profile_configuration(profile_version):
             3: (PROFILE_V3, ARTIFACT_PROFILE_V3, WIDTHS_V2)}[profile_version]
 
 
-def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1):
+def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=1,
+             checked_shift_forms=False):
     _, _, widths = _profile_configuration(profile_version)
+    require(type(checked_shift_forms) is bool, "explicit checked-shift source profile required")
+    require(not checked_shift_forms or profile_version == 2,
+            "checked-shift source requires its explicit profile-2 selection")
     require(checked.structured_bytes is None, "an explicit primitive Core is required")
     document = checked.as_dict()
-    schemas = ({"hepta.hia.program.v9"} if profile_version == 3 else
+    schemas = ({"hepta.hia.program.v8", "hepta.hia.program.v9"} if checked_shift_forms else
+               {"hepta.hia.program.v9"} if profile_version == 3 else
                {"hepta.hia.program.v" + str(i) for i in range(1, 9)})
     require(document["schema"] in schemas and
             len(document["functions"]) == 1, "Safe Core admits exactly one primitive function")
@@ -211,6 +231,9 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
             "exactly one scalar entry/return is required")
     require(set(fn["effects"]) <= {"read", "write", "trap"}, "unreviewed resource effects")
     loan_count = sum(p["type"] in LOANS for p in fn["params"])
+    if checked_shift_forms:
+        require(not loan_count and set(fn["effects"]) <= {"trap"},
+                "checked-shift profile admits no borrowed or owned resource")
     require(loan_count <= 1 and sum(2 if p["type"] in LOANS else 1 for p in fn["params"]) <= 6,
             "one borrowed range and at most six ABI argument words are admitted")
     if loan_count:
@@ -228,12 +251,14 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for block in blocks.values():
         types.extend(p["type"] for p in block["params"])
         for op in block["ops"]:
-            require(op["op"] in (OPERATIONS_V3 if profile_version == 3 else OPERATIONS),
+            require(op["op"] in (CHECKED_SHIFT_OPERATIONS if checked_shift_forms else
+                                 OPERATIONS_V3 if profile_version == 3 else OPERATIONS),
                     "operation lies outside Safe Core: " + op["op"])
             require(op["op"] != "int.cast" or op["attrs"]["mode"] == "wrap" or profile_version in (2, 3),
                     "checked casts are outside Safe Core v1")
             types.extend(p["type"] for p in op["out"])
-    require(all(t in widths or t in LOANS for t in types), "type lies outside Safe Core")
+    require(all(t in widths or not checked_shift_forms and t in LOANS for t in types),
+            "type lies outside Safe Core")
     visiting, done = set(), set()
 
     def visit(name):
@@ -251,6 +276,26 @@ def _profile(checked, image=None, *, foreign_buffer_exports=(), profile_version=
     for name in blocks:
         visit(name)
     return fn, blocks
+
+
+def _checked_shift_profile(checked):
+    """Explicit modern scalar domain, with at least one actually checked shift."""
+    fn, blocks = _profile(checked, profile_version=2, checked_shift_forms=True)
+    require(checked.scalar_entrypoints == frozenset((fn["name"],)),
+            "checked-shift entry must exactly match the public scalar export")
+    operations = [op["op"] for block in blocks.values() for op in block["ops"]]
+    require(any(op in CHECKED_SHIFTS for op in operations),
+            "checked-shift profile requires a checked shift in the actual Core")
+    return fn, blocks, {
+        "entry": fn["name"], "core_schema": checked.as_dict()["schema"],
+        "scalar_entrypoints": sorted(checked.scalar_entrypoints),
+        "functions": 1, "blocks": len(blocks), "operations": len(operations),
+        "checked_shifts": {op: operations.count(op) for op in sorted(CHECKED_SHIFTS)},
+        "value_widths": dict(WIDTHS_V2), "source_count_rule": "unsigned count < operand width",
+        "left_shift_result": "low operand-width bits; discarded high bits do not trap",
+        "machine_count_rule": "64-bit SHL/SHR reads CL[5:0] independently of the Core guard",
+        "native_trap_observation": "nonreturning abort, without distinguishing HIA trap codes",
+    }
 
 
 def _scalar_call_profile(checked):
@@ -670,6 +715,14 @@ class _Theory:
                         trap = z.ULT(value, a) if name.startswith("int.add.") else z.ULT(a, b)
                 elif name == "int.mul.wrap":
                     value = self.normalized(args[0] * args[1], typ)
+                elif name in CHECKED_SHIFTS:
+                    # The complete normalized Core count, not CL[5:0], decides
+                    # the first abort. Left shift then keeps the low Core-width
+                    # bits; shifting a set high bit out is not an overflow trap.
+                    count = args[1]
+                    trap = z.UGE(count, self.bv(self.widths[typ]))
+                    value = self.normalized(args[0] << count if name == "int.shl.checked"
+                                            else z.LShR(args[0], count), typ)
                 elif name in ("bit.and", "bool.and", "bit.or", "bool.or", "bit.xor"):
                     a, b = args
                     value = a & b if name.endswith("and") else a | b if name.endswith("or") and name != "bit.xor" else a ^ b
@@ -800,6 +853,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "unsupported final refinement strategy")
     require(artifact_layout is None or type(artifact_layout) is str and
             artifact_layout in {LEAF_LAYOUT, SELFHOST_SCALAR_LAYOUT, SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT,
+                                CHECKED_SHIFT_LAYOUT,
                                 HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT},
             "unknown supplied-artifact layout")
@@ -817,8 +871,15 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     word64_calls = artifact_layout == WORD64_CALL_LAYOUT
     scalar_calls = artifact_layout == SCALAR_CALL_LAYOUT or hia_source_calls
     direct_calls = scalar_calls or word64_calls
+    checked_shifts = artifact_layout == CHECKED_SHIFT_LAYOUT
     call_profile = None
-    if word64_calls:
+    shift_profile = None
+    if checked_shifts:
+        require(profile_version == 2 and foreign_buffer_exports == (),
+                "checked-shift layout requires explicit profile 2 without foreign ranges")
+        fn, blocks, shift_profile = _checked_shift_profile(checked)
+        artifact_profile = CHECKED_SHIFT_ARTIFACT_PROFILE
+    elif word64_calls:
         require(profile_version == 3,
                 "borrowed-word64 call layout requires explicit primitive-v9 profile version 3")
         fn, blocks, call_profile = _word64_call_profile(checked, foreign_buffer_exports)
@@ -880,7 +941,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                        word_memory_forms=profile_version == 3, acyclic_scalar_calls=direct_calls,
                        selfhost_u32_forms=hia_source_u32_calls,
                        selfhost_u32_arithmetic_forms=hia_source_u32_calls,
-                       borrowed_call_contracts=binding.get("word64_call_contracts"))
+                       borrowed_call_contracts=binding.get("word64_call_contracts"),
+                       checked_shift_forms=checked_shifts)
     if leaf:
         _leaf_machine_profile(machine, binding, scalar_instruction_profile=scalar_instruction_profile)
     observed = machine.run()
@@ -927,7 +989,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                    "object_sha256": sha256(object_bytes).hexdigest(),
                    "final_image_sha256": sha256(final_bytes).hexdigest(),
                    "entry_symbol": fn["name"], "foreign_buffer_exports": [list(pair) for pair in foreign_buffer_exports]}
-        if leaf or selfhost_scalar or direct_calls:
+        if leaf or selfhost_scalar or direct_calls or checked_shifts:
             subject["artifact_layout"] = artifact_layout
         if scalar_instruction_profile is not None:
             subject["scalar_instruction_profile"] = scalar_instruction_profile
@@ -952,6 +1014,8 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                           looping_function_calls_proved=False)
         if word64_calls and complete:
             claims.update(WORD64_CALL_CLAIMS)
+        if checked_shifts and complete:
+            claims.update(CHECKED_SHIFT_CLAIMS)
         if hia_source_calls and complete:
             claims.update(zero_imports_and_relocations=True,
                           complete_private_body_and_public_wrapper_partition_checked=True,
@@ -993,7 +1057,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
                 "obligations": list(reports), "claims": claims,
                 "assumptions": assumptions,
-                "limits": dict(WORD64_CALL_LIMITS if word64_calls else SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
+                "limits": dict(CHECKED_SHIFT_LIMITS if checked_shifts else WORD64_CALL_LIMITS if word64_calls
+                               else SCALAR_CALL_LIMITS if scalar_calls else LIMITS),
+                **({"checked_shift_profile": shift_profile} if checked_shifts else {}),
                 **({"scalar_call_profile": call_profile} if scalar_calls else {}),
                 **({"word64_call_profile": call_profile} if word64_calls else {}),
                 "elapsed_seconds": time.monotonic() - t.started}

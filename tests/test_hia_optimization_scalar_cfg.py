@@ -637,7 +637,8 @@ class OptimizedDirectWord64CallBuildTests(unittest.TestCase):
         from hepta.hia_safe_core_discovery import borrowed_word64_call_validation_description
         description = optimized_direct_build_profile()
         rows = {row["machine_validation"]: row for row in description["selections"]}
-        self.assertEqual(set(rows), {"none", "safe-core", "safe-core-scalar-calls", "safe-core-word64-calls"})
+        self.assertEqual(set(rows), {"none", "safe-core", "safe-core-scalar-calls",
+                                     "safe-core-word64-calls", "safe-core-checked-shifts"})
         row = rows["safe-core-word64-calls"]
         self.assertEqual(row["model"], borrowed_word64_call_validation_description())
         self.assertEqual(row["required_keyword_argument"], "foreign_buffer_exports")
@@ -648,7 +649,8 @@ class OptimizedDirectWord64CallBuildTests(unittest.TestCase):
         self.assertFalse(description["receipt_grants_execution"])
         row["model"]["limits"]["functions"] = 999
         fresh = optimized_direct_build_profile()
-        self.assertEqual(fresh["selections"][-1]["model"]["limits"]["functions"], 4)
+        fresh_rows = {item["machine_validation"]: item for item in fresh["selections"]}
+        self.assertEqual(fresh_rows["safe-core-word64-calls"]["model"]["limits"]["functions"], 4)
 
     def test_changed_word_candidates_bind_all_queries_and_actual_sealed_calls(self):
         import _ctypes

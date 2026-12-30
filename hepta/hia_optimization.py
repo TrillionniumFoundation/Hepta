@@ -64,6 +64,7 @@ _DIRECT_MACHINE_VALIDATION_CHOICES = (
     ("safe-core", ("shared",), "single-function"),
     ("safe-core-scalar-calls", ("shared",), "scalar-calls"),
     ("safe-core-word64-calls", ("shared",), "word64-calls"),
+    ("safe-core-checked-shifts", ("shared",), "checked-shifts"),
 )
 
 
@@ -75,6 +76,7 @@ def optimized_direct_build_profile():
     )
     from .hia_safe_core_discovery import (
         borrowed_word64_call_validation_description, scalar_call_validation_description,
+        checked_shift_validation_description,
     )
     calls = scalar_call_validation_description()
     word_calls = borrowed_word64_call_validation_description()
@@ -111,6 +113,9 @@ def optimized_direct_build_profile():
                        model=word_calls,
                        required_keyword_argument="foreign_buffer_exports",
                        foreign_buffer_exports="exact immutable ((entry_name, maximum_bytes),) tuple; no inferred range or entry")
+        elif model == "checked-shifts":
+            row.update(scope="one explicit primitive v8/v9 unsigned/bool scalar function; acyclic CFG and checked shifts; no calls or resources",
+                       model=checked_shift_validation_description())
         else:
             raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
         selections.append(row)
@@ -887,7 +892,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     'safe-core-scalar-calls' selection uses the existing two-to-four unsigned,
     straight-line call-DAG model. Explicit safe-core-word64-calls reuses the
     existing primitive-v9 borrowed-word64 call model with one immutable entry /
-    maximum-extent manifest. The other selections still expose no foreign range.
+    maximum-extent manifest. Explicit 'safe-core-checked-shifts' validates one
+    acyclic unsigned scalar function against the independent complete-count
+    guard and final CL-shift semantics. Other selections expose no foreign range.
     Unsupported machine profiles and incomplete proofs fail, rather than dropping that requirement. No selection loads or
     executes the resulting artifact. An explicit required_profile restricts the
     fresh Core proof before emission; it never changes the machine model.
@@ -904,11 +911,12 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                       if type(machine_validation) is str and row[0] == machine_validation), None)
     if selection is None:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: explicit declared machine validation required")
-    if selection[2] not in {None, "single-function", "scalar-calls", "word64-calls"}:
+    if selection[2] not in {None, "single-function", "scalar-calls", "word64-calls", "checked-shifts"}:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: undeclared machine model")
     if kind not in selection[1]:
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: Safe Core requires a final shared ELF")
     word64_calls = selection[2] == "word64-calls"
+    checked_shifts = selection[2] == "checked-shifts"
     if type(foreign_buffer_exports) is not tuple or (not word64_calls and foreign_buffer_exports):
         raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: foreign ranges require the explicit borrowed-word64 call selection")
     selected_policy = _policy(policy)
@@ -936,6 +944,14 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
     if destination.exists() or destination.is_symlink() or not destination.parent.is_dir():
         raise OptimizationRejected("E_HIA_OPT_OUTPUT: new path in an existing directory required")
     borrowed_call_scope = None
+    checked_shift_scope = None
+    if checked_shifts:
+        from .hia_safe_core import _checked_shift_profile, SafeCoreRejected
+        try:
+            _, _, checked_shift_scope = _checked_shift_profile(program)
+        except SafeCoreRejected as exc:
+            raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: checked-shift source domain did not qualify: " + str(exc)) from exc
+        remaining()
     if word64_calls:
         from .hia_safe_core import _word64_call_profile, SafeCoreRejected
         try:
@@ -986,6 +1002,8 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                 ARTIFACT_OBLIGATIONS, SCALAR_CALL_ARTIFACT_PROFILE, SCALAR_CALL_LAYOUT,
                 SCALAR_CALL_LIMITS, WORD64_CALL_ARTIFACT_PROFILE, WORD64_CALL_LAYOUT,
                 WORD64_CALL_LIMITS, CLAIMS, WORD_MEMORY_CLAIMS, WORD64_CALL_CLAIMS,
+                CHECKED_SHIFT_ARTIFACT_PROFILE, CHECKED_SHIFT_LAYOUT, CHECKED_SHIFT_LIMITS,
+                CHECKED_SHIFT_CLAIMS,
                 validate_safe_core_artifact, SafeCoreRejected,
             )
             milliseconds = min(60000, int(remaining() * 1000))
@@ -993,8 +1011,9 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                 raise OptimizationRejected("E_HIA_OPT_DIRECT_BUDGET: no final-image proof budget remains")
             call_profile = selection[2] == "scalar-calls"
             document = program.as_dict()
-            version = 2 if call_profile else 3 if document["schema"] == "hepta.hia.program.v9" else 2
-            options = ({"artifact_layout": WORD64_CALL_LAYOUT, "foreign_buffer_exports": foreign_buffer_exports}
+            version = 2 if call_profile or checked_shifts else 3 if document["schema"] == "hepta.hia.program.v9" else 2
+            options = ({"artifact_layout": CHECKED_SHIFT_LAYOUT} if checked_shifts else
+                       {"artifact_layout": WORD64_CALL_LAYOUT, "foreign_buffer_exports": foreign_buffer_exports}
                        if word64_calls else {"artifact_layout": SCALAR_CALL_LAYOUT} if call_profile else {})
             try:
                 machine_proof = validate_safe_core_artifact(
@@ -1051,6 +1070,24 @@ def build_optimized_direct(base, candidate, output, *, policy=None, kind="object
                         or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
                             != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
                     raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: borrowed-word64 call scope or obligation inventory differs")
+            if checked_shifts:
+                rows = machine_proof.get("obligations")
+                if (machine_proof.get("profile") != CHECKED_SHIFT_ARTIFACT_PROFILE
+                        or machine_proof.get("artifact_input_profile") != CHECKED_SHIFT_ARTIFACT_PROFILE
+                        or machine_proof.get("core_schema") != document["schema"]
+                        or machine_proof.get("limits") != CHECKED_SHIFT_LIMITS
+                        or machine_proof.get("checked_shift_profile") != checked_shift_scope
+                        or machine_proof.get("claims") != {**CLAIMS, **CHECKED_SHIFT_CLAIMS}
+                        or subject.get("artifact_layout") != CHECKED_SHIFT_LAYOUT
+                        or subject.get("entry_symbol") != checked_shift_scope["entry"]
+                        or subject.get("foreign_buffer_exports") != []
+                        or machine_proof.get("foreign_buffer_exports") != []
+                        or native.get("foreign_buffer_exports") != []
+                        or native.get("exports") != [checked_shift_scope["entry"]]
+                        or type(rows) is not list or not all(type(row) is dict for row in rows)
+                        or tuple((row.get("name"), row.get("result"), row.get("expected")) for row in rows)
+                            != tuple((name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS)):
+                    raise OptimizationRejected("E_HIA_OPT_DIRECT_PROOF: checked-shift scope or obligation inventory differs")
         recheck(native)
         publish_verified(stage, destination, data)
         try:

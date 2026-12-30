@@ -24,7 +24,7 @@ from hepta.hia_program import verify_program
 from hepta.hia_safe_core import (validate_safe_core_artifact, SafeCoreRejected,
                                  UNPROVED_OBLIGATIONS, SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT,
                                  HIA_SOURCE_SCALAR_CALL_LAYOUT, HIA_SOURCE_STATIC_CALL_LAYOUT,
-                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT)
+                                 HIA_SOURCE_U32_SCALAR_CALL_LAYOUT, CHECKED_SHIFT_LAYOUT)
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 
@@ -145,11 +145,12 @@ def main(argv=None):
                         help="v1 preserves the original scope; v2 adds u16/checked unsigned casts; "
                              "v3 requires primitive Core v9 and admits borrowed LE/BE u64 memory")
     parser.add_argument("--artifact-layout", choices=(SCALAR_CALL_LAYOUT, WORD64_CALL_LAYOUT, HIA_SOURCE_SCALAR_CALL_LAYOUT,
-                                                     HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT),
+                                                     HIA_SOURCE_STATIC_CALL_LAYOUT, HIA_SOURCE_U32_SCALAR_CALL_LAYOUT,
+                                                     CHECKED_SHIFT_LAYOUT),
                         help="explicit bounded ELF layout; scalar calls require profile 2, "
                              "borrowed word64 calls require profile 3, entry-symbol and foreign-extent; "
                              "HIA source layouts admit their explicit pure u8 or u32 primitive-v8 calls; "
-                             "the static exit8 layout remains u8-only")
+                             "the static exit8 layout remains u8-only; checked shifts require profile 2")
     parser.add_argument("--entry-symbol", help="explicit borrowed-word64 call entry; invalid for other layouts")
     for kind in ("source", "object", "image"):
         parser.add_argument("--" + kind + "-sha256")

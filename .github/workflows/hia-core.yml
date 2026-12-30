@@ -237,6 +237,9 @@ jobs:
               'tests.test_hia_agent_schema_literals',
               'tests.test_hia_integrated_workflow',
               'tests.test_hia_safe_core_snapshot',
+              'tests.test_hia_safe_core_checked_shifts.CheckedShiftAdmissionTests',
+              'tests.test_hia_safe_core_checked_shifts.CheckedShiftDecoderTests',
+              'tests.test_hia_safe_core_checked_shifts.CheckedShiftCoreSemanticsTests',
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
               'tests.test_hia_core_workspace_json_cli.CoreWorkspaceJsonCliSourceTests',
               'tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests',
@@ -408,6 +411,7 @@ jobs:
               'tests.test_hia_installed_release_gate',
               'tests.test_hia_source_build.SourceBuilderSourceTests',
               'tests.test_hia_source_release_kit.SourceReleaseKitSourceTests',
+              'tests.test_hia_source_filter_workspace.SourceFilterWorkspaceSourceTests',
               'tests.test_hia_release_metadata_primary.ReleaseMetadataPrimarySourceTests',
               'tests.test_hia_nominal_json_native.NominalJSONSourceTests',
               'tests.test_hia_agent_journal_native.JournalSourceTests',
@@ -466,6 +470,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_assembly_v2_cycle tests.test_hia_agent_checked_release
       - name: Scalar and borrowed-call proof consumption and final publication deadline
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_scalar_call_proof tests.test_hia_agent_word64_proof tests.test_hia_agent_word64_calls_proof.AgentWord64CallProofTests tests.test_hia_safe_core_word_calls
+      - name: Validate unsigned checked shifts against final ELF
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_safe_core_checked_shifts.CheckedShiftArtifactTests
       - name: Service-owned execution scratch
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_runner_storage
       - name: Replay scalar and modern resource optimization with actual Agent and native consumers
@@ -1821,6 +1827,7 @@ jobs:
           suite = unittest.defaultTestLoader.loadTestsFromNames((
               'tests.test_hia_source_build',
               'tests.test_hia_source_release_kit',
+              'tests.test_hia_source_filter_workspace.SourceFilterWorkspaceNativeTests',
               'tests.test_hia_source_build_bootstrap'))
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
@@ -1833,6 +1840,7 @@ jobs:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SOURCE_BUILD_OBSERVATIONS: ${{ runner.temp }}/hia-source-build
           HEPTA_HIA_SOURCE_RELEASE_KIT_OBSERVATIONS: ${{ runner.temp }}/hia-source-release-kit
+          HEPTA_HIA_SOURCE_FILTER_WORKSPACE_OBSERVATIONS: ${{ runner.temp }}/hia-source-filter-workspace
       - name: Native raw JSON nominal packets and actual constructor ingress
         run: |
           python -B - <<'PYNOMINALJSON'
@@ -1923,6 +1931,8 @@ jobs:
             ${{ runner.temp }}/hia-owned-lease-transition/
             ${{ runner.temp }}/hia-slot-ledger/
             ${{ runner.temp }}/hia-source-build/
+            ${{ runner.temp }}/hia-source-release-kit/
+            ${{ runner.temp }}/hia-source-filter-workspace/
             ${{ runner.temp }}/hia-workspace-source-qualification/
             ${{ runner.temp }}/json-wire-cache-fixture/
             ${{ runner.temp }}/json-wire-entry-fixture/

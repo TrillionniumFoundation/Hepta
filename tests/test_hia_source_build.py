@@ -20,7 +20,8 @@ from hepta.hia_program import execute_program
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_source_build import (
     BUNDLE_MAGIC, PACK_MAGIC, IMAGE_AT, IMAGE_LIMIT, WIRE_LIMIT,
-    POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES, RETAINED_KIT_OBJECTS, COMPILER_WORK_BYTES, ROLE_NAMES, LAYOUT,
+    POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES, RETAINED_KIT_OBJECTS,
+    RETAINED_GROUP_OBJECTS, RETAINED_OBJECTS, COMPILER_WORK_BYTES, ROLE_NAMES, LAYOUT,
     policy_source, packer_source, template,
 )
 from tools.hia_selfhost_bulk import Body
@@ -256,9 +257,12 @@ class SourceBuilderSourceTests(unittest.TestCase):
             self.assertEqual(observe_policy(args, workspace(), work_offsets=(16,)), (16, b'\xff'))
         self.assertEqual(MIN_POLICY_WORK_BYTES, IMAGE_AT + IMAGE_LIMIT)
         self.assertEqual(RETAINED_KIT_OBJECTS, 3)
-        self.assertEqual(POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES + 3 * IMAGE_LIMIT)
+        self.assertEqual(RETAINED_GROUP_OBJECTS, 4)
+        self.assertEqual(RETAINED_OBJECTS, max(RETAINED_KIT_OBJECTS, RETAINED_GROUP_OBJECTS))
+        self.assertEqual(POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES + RETAINED_OBJECTS * IMAGE_LIMIT)
         self.assertEqual((IMAGE_LIMIT, COMPILER_WORK_BYTES, WIRE_LIMIT), (1 << 20, 1 << 20, 64 << 20))
-        self.assertEqual(LAYOUT['MAPSIZE'], 142684160)
+        self.assertEqual(LAYOUT['FRAME_CAP'], RETAINED_OBJECTS * IMAGE_LIMIT + 4096)
+        self.assertEqual(LAYOUT['MAPSIZE'], 144781312)
 
 
     def test_named_admission_orders_complete_rows_without_changing_source_bytes(self):

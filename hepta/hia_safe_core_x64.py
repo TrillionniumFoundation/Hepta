@@ -28,11 +28,12 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, checked_shift_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(checked_shift_forms) is bool, "explicit checked-shift instruction profile required")
     require(type(selfhost_u32_forms) is bool and (not selfhost_u32_forms or selfhost_scalar_forms),
             "u32 normalization requires its explicit selfhost instruction profile")
     require(type(selfhost_u32_arithmetic_forms) is bool and
@@ -183,6 +184,11 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
             require(wide and mode == 3 and high_r == 0 and group in (4, 5) and count < 64,
                     "unreviewed shift instruction")
             op, args = ("shl" if group == 4 else "shr"), (rm, count)
+        elif checked_shift_forms and opcode == 0xd3:
+            mode, reg, rm, disp, group = modrm()
+            require(wide and mode == 3 and high_r == 0 and group in (4, 5),
+                    "only 64-bit register SHL/SHR by CL is admitted")
+            op, args = "shift_cl", ("shl" if group == 4 else "shr", rm)
         elif opcode == 0xf7:
             mode, reg, rm, disp, group = modrm()
             require(wide and mode == 3 and high_r == 0 and group == 2,
@@ -225,11 +231,13 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False, borrowed_call_contracts=None):
+                 selfhost_u32_arithmetic_forms=False, borrowed_call_contracts=None,
+                 checked_shift_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           checked_shift_forms=checked_shift_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -405,6 +413,29 @@ class Executor:
         if action not in ("cmp", "test"):
             state.registers[destination] = self.z.simplify(result)
 
+    def shift_cl(self, state, action, destination):
+        """Model the supplied instruction, without assuming a preceding guard.
+
+        A 64-bit x86 shift uses CL[5:0]. The complete Core count is checked by
+        the separate reference model and by the final refinement obligation.
+        Both the old destination and RCX are read before the write, including
+        destination == RCX. A zero masked count preserves CF and ZF exactly.
+        All other flags remain unobservable in this decoder's closed condition
+        set; signed/overflow/parity flag consumers are rejected even if dead.
+        """
+        z = self.z
+        old = state.registers[destination]
+        count = z.ZeroExt(58, z.Extract(5, 0, state.registers[1]))
+        result = old << count if action == "shl" else z.LShR(old, count)
+        carry_shift = self.value(64) - count if action == "shl" else count - self.value(1)
+        carry = (z.LShR(old, carry_shift) & self.value(1)) != 0
+        old_cf, old_zf = state.flags["cf"], state.flags["zf"]
+        state.registers[destination] = z.simplify(result)
+        state.flags = {
+            "cf": z.If(count == 0, old_cf, carry),
+            "zf": z.If(count == 0, old_zf, result == 0),
+        }
+
     def run(self):
         z = self.z
         stack = {i: z.Extract(8 * i + 7, 8 * i, self.return_address) for i in range(8)}
@@ -481,6 +512,8 @@ class Executor:
                     self.alu(state, args[0], args[1], self.value(args[2]))
                 elif op == "not":
                     regs[args[0]] = ~regs[args[0]]
+                elif op == "shift_cl":
+                    self.shift_cl(state, args[0], args[1])
                 elif op in ("shl", "shr"):
                     register, count = args
                     if count:

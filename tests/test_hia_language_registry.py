@@ -76,7 +76,8 @@ class LanguageRegistryTests(unittest.TestCase):
     def test_direct_build_selections_share_the_closed_machine_scope(self):
         from hepta import hia_optimization as optimization
         from hepta.hia_safe_core_discovery import (
-            borrowed_word64_call_validation_description, scalar_call_validation_description)
+            borrowed_word64_call_validation_description, scalar_call_validation_description,
+            checked_shift_validation_description)
         describe = getattr(optimization, "optimized_direct_build_profile", None)
         self.assertTrue(callable(describe), "the actual direct builder needs discoverable selections")
         with patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")), \
@@ -89,7 +90,8 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(agent_capabilities()["language_registry"]["optimized_direct_build"], profile)
             rows = {row["machine_validation"]: row for row in profile["selections"]}
             self.assertEqual(tuple(rows), (
-                "none", "safe-core", "safe-core-scalar-calls", "safe-core-word64-calls"))
+                "none", "safe-core", "safe-core-scalar-calls", "safe-core-word64-calls",
+                "safe-core-checked-shifts"))
             self.assertEqual(profile["default"], "none")
             self.assertEqual(rows["none"]["kinds"], ["object", "shared"])
             self.assertFalse(rows["none"]["independent_final_image_check_required"])
@@ -137,6 +139,23 @@ class LanguageRegistryTests(unittest.TestCase):
                         "proof_receipt_consumable_via_hia_evaluate_or_hia_adopt",
                         "execution_authority_granted", "whole_language_soundness_proved"):
                 self.assertIs(word_calls["model"][key], False, key)
+            shifts = rows["safe-core-checked-shifts"]
+            self.assertEqual(shifts["kinds"], ["shared"])
+            self.assertTrue(shifts["independent_final_image_check_required"])
+            self.assertTrue(shifts["unsupported_required_model_prevents_publication"])
+            self.assertEqual(shifts["model"], checked_shift_validation_description())
+            self.assertEqual(shifts["model"]["scope"]["core_schemas"],
+                             ["hepta.hia.program.v8", "hepta.hia.program.v9"])
+            self.assertEqual(shifts["model"]["scope"]["functions"], 1)
+            self.assertEqual(shifts["model"]["limits"]["operations"], 64)
+            self.assertEqual(shifts["model"]["limits"]["borrowed_ranges"], 0)
+            self.assertTrue(shifts["model"]["scope"]["checked_shift_required"])
+            self.assertTrue(shifts["model"]["scope"]["acyclic_cfg_required"])
+            for key in ("available_via_hia_verify",
+                        "proof_receipt_consumable_via_hia_evaluate_or_hia_adopt",
+                        "execution_authority_granted", "whole_language_soundness_proved",
+                        "prefix_verified_accepted"):
+                self.assertIs(shifts["model"][key], False, key)
             for key in ("structural_profile_implies_machine_support", "selection_by_program_shape",
                         "receipt_grants_admission", "receipt_grants_execution", "backend_refinement_proved",
                         "whole_language_soundness_proved", "native_execution_qualified", "loaded_bytes_bound",
@@ -150,6 +169,8 @@ class LanguageRegistryTests(unittest.TestCase):
             reference = render_language_reference()
             for selector in rows:
                 self.assertIn("| " + selector + " |", reference)
+            shifts["model"]["scope"]["functions"] = 999
+            shifts["model"]["limits"]["operations"] = 999
             word_calls["model"]["scope"]["minimum_functions"] = 1
             word_calls["model"]["excluded"].clear()
             calls["model"]["scope"]["minimum_functions"] = 1
@@ -159,6 +180,7 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(fresh[2]["model"]["scope"]["minimum_functions"], 2)
             self.assertEqual(fresh[3]["model"]["scope"]["minimum_functions"], 2)
             self.assertIn("returned borrowed values", fresh[3]["model"]["excluded"])
+            self.assertEqual(fresh[4]["model"], checked_shift_validation_description())
 
     def test_a_new_selector_declaration_cannot_silently_choose_a_model(self):
         from hepta import hia_optimization as optimization

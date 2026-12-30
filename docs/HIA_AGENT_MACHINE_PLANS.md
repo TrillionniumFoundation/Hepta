@@ -220,8 +220,10 @@ python -m unittest tests.test_hia_machine_compaction \
    `hia_evaluate`. Adoption still requires the existing evidence and generation
    checks.
 
-The eleven-tool wire catalog is unchanged: plans are referenced artifacts and
-their versioned schema is discovered. Worker/backend hashes and derived profile
+The wire catalog remains unchanged by machine plans. Its current entries are
+recorded in the registry's [MCP schema projection](HIA_MCP_SCHEMA_PROJECTION.json).
+Plans are referenced artifacts and their versioned schema is discovered.
+Worker/backend hashes and derived profile
 identities change with this implementation. Old receipts cannot authorize a new
 implementation or a different plan.
 

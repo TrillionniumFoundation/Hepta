@@ -23,15 +23,19 @@ IMAGE_LIMIT = 1 << 20
 COMPILER_WORK_BYTES = 1 << 20
 IMAGE_AT = 65536
 MIN_POLICY_WORK_BYTES = IMAGE_AT + IMAGE_LIMIT
-# The release composer retains three separately compiled 1 MiB objects.
-# This is transport scratch space; compiler input/output/work bounds stay 1 MiB.
+# The same transport runs the three-object release composer and the member
+# filter, which retains up to four separately compiled objects. The active
+# compiler result remains separate from every retained object until framing.
+# These are transport bounds; compiler input/output/work bounds stay 1 MiB.
 RETAINED_KIT_OBJECTS = 3
-POLICY_WORK_BYTES = MIN_POLICY_WORK_BYTES + RETAINED_KIT_OBJECTS * IMAGE_LIMIT
+RETAINED_GROUP_OBJECTS = 4
+RETAINED_OBJECTS = max(RETAINED_KIT_OBJECTS, RETAINED_GROUP_OBJECTS)
+POLICY_WORK_BYTES = MIN_POLICY_WORK_BYTES + RETAINED_OBJECTS * IMAGE_LIMIT
 ROLE_NAMES = ('source_build_policy.hepta', 'selfhost.hepta', 'source_build_packer.hepta')
 LAYOUT = {'ARGS': 0, 'WORK': 4096}
 LAYOUT['COMPWORK'] = LAYOUT['WORK'] + POLICY_WORK_BYTES
 LAYOUT['FRAME'] = LAYOUT['COMPWORK'] + COMPILER_WORK_BYTES
-LAYOUT['FRAME_CAP'] = 3 * IMAGE_LIMIT + 4096
+LAYOUT['FRAME_CAP'] = RETAINED_OBJECTS * IMAGE_LIMIT + 4096
 LAYOUT['OUT'] = LAYOUT['FRAME'] + LAYOUT['FRAME_CAP']
 LAYOUT['WIRE'] = LAYOUT['OUT'] + WIRE_LIMIT
 LAYOUT['WIRE_CAP'] = WIRE_LIMIT + 4096

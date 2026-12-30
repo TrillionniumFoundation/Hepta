@@ -13,6 +13,74 @@ from .hia_safe_core import (
 )
 
 
+def checked_shift_validation_description():
+    """Describe the explicit all-input supplied-byte shift model, without running it."""
+    from .hia_safe_core import (
+        CHECKED_SHIFT_ARTIFACT_PROFILE, CHECKED_SHIFT_LAYOUT, CHECKED_SHIFT_LIMITS,
+        CHECKED_SHIFT_OPERATIONS, CHECKED_SHIFT_CLAIMS,
+    )
+    return {
+        "schema": "hepta.hia.safe-core.checked-shifts.discovery.v1",
+        "artifact_profile": CHECKED_SHIFT_ARTIFACT_PROFILE,
+        "available_via_hia_verify": False,
+        "available_via_python_api": True,
+        "available_via_source_tree_cli": True,
+        "proof_receipt_consumable_via_hia_evaluate_or_hia_adopt": False,
+        "execution_authority_granted": False,
+        "whole_language_soundness_proved": False,
+        "selection": {"profile_version": 2, "artifact_layout": CHECKED_SHIFT_LAYOUT},
+        "scope": {
+            "core_schemas": ["hepta.hia.program.v8", "hepta.hia.program.v9"],
+            "primitive_core_required": True, "functions": 1,
+            "acyclic_cfg_required": True, "returns_per_function": 1,
+            "value_types": sorted(WIDTHS_V2), "allowed_declared_effects": ["trap"],
+            "operations": sorted(CHECKED_SHIFT_OPERATIONS),
+            "terminators": ["ret", "trap", "jump", "branch"],
+            "checked_shift_required": True,
+            "count_rule": "unsigned complete count < operand width; otherwise first abort",
+            "left_shift_result": "low operand-width bits; discarded high bits do not trap",
+            "right_shift_result": "logical right shift",
+            "machine_rule": "64-bit register SHL/SHR by CL[5:0]; no preceding guard is assumed",
+            "zero_masked_count": "destination, CF and ZF are unchanged",
+            "flags_consumable": ["CF", "ZF"],
+            "other_flag_consumers": "rejected during complete-byte decoding, including unreachable bytes",
+            "native_trap_observation": "nonreturning abort, without distinguishing HIA trap codes",
+            "proved_subject": "complete exported invocation of exact supplied object/final shared ELF",
+        },
+        "limits": dict(CHECKED_SHIFT_LIMITS), "property": ARTIFACT_PROPERTY,
+        "conditional_claims": dict(CHECKED_SHIFT_CLAIMS),
+        "obligations": [{"name": name, "expected": expected}
+                        for name, expected in ARTIFACT_OBLIGATIONS],
+        "assumptions": list(ASSUMPTIONS),
+        "unproved_obligations": [dict(row) for row in UNPROVED_OBLIGATIONS],
+        "excluded": ["signed shifts", "borrowed or owned memory", "calls", "loops",
+                     "recursive calls", "multiple results", "floating point", "SIMD", "concurrency"],
+        "checker": {
+            "name": "hepta.hia_safe_core.validate_safe_core_artifact",
+            "source_identity": _checker_source_identity(), "producer_reemission_used": False,
+            "required_solver": {"name": "Z3", "version": PINNED_Z3_VERSION},
+        },
+        "python_api": {
+            "module": "hepta.hia_safe_core", "callable": "validate_safe_core_artifact",
+            "positional_inputs": ["original_core", "object_bytes", "final_bytes"],
+            "required_keyword_arguments": {"profile_version": 2,
+                                           "artifact_layout": CHECKED_SHIFT_LAYOUT},
+        },
+        "source_tree_cli": {
+            "requires_source_checkout": True,
+            "argv_template": ["python3", "-B", "tools/check_hia_safe_core.py",
+                "--source", "<source.core.json>", "--object", "<candidate.o>",
+                "--image", "<candidate.so>", "--profile-version", "2",
+                "--artifact-layout", CHECKED_SHIFT_LAYOUT, "--output", "<new-output-directory>"],
+            "successful_status": "smt_validated_not_executed",
+        },
+        "optimized_direct_build_selection": "safe-core-checked-shifts",
+        "structural_proof_implies_machine_support": False,
+        "default_validation_profile_changed": False,
+        "prefix_verified_accepted": False,
+    }
+
+
 def scalar_call_validation_description(*, agent_profile=None):
     """Return fresh, source-bound metadata; this is not a proof receipt."""
     result = {
