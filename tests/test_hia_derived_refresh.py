@@ -248,6 +248,10 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
         workflow.write_text('\n'.join(commands) + '\nfor component in '
                             + ' '.join(refresh.CORE_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$component"\n'
+                            + 'done\nfor construction_component in '
+                            + ' '.join(refresh.CONSTRUCTION_AUTHORS) + '; do\n'
+                            + '  python -B -m "tools.generate_hia_$construction_component"\n'
+                            + '  python -B -m "tools.generate_hia_$construction_component" --check\n'
                             + 'done\nfor installation_component in '
                             + ' '.join(refresh.INSTALLATION_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$installation_component"\n'
@@ -655,7 +659,7 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
         complete = tuple(refresh.maintenance_commands())
         self.assertEqual(len(original), 100)
         self.assertEqual(tuple(row for row in complete
-                               if not row[0].startswith('installation:')), original)
+                               if not row[0].startswith(('installation:', 'construction:'))), original)
         added = tuple(refresh.installation_commands())
         self.assertEqual(added, (
             ('installation:worker_install_sources',
@@ -664,8 +668,9 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
              ('-m', 'tools.generate_hia_worker_install_sources', '--check')),
         ))
         self.assertEqual(complete[-3:], (*added, original[-1]))
-        self.assertEqual(len(complete), 102)
-        self.assertEqual(len({label for label, _ in complete}), 102)
+        self.assertEqual(complete[-11:-3], tuple(refresh.construction_commands()))
+        self.assertEqual(len(complete), 110)
+        self.assertEqual(len({label for label, _ in complete}), 110)
 
     def test_current_three_source_domain_matches_the_original_authors(self):
         self.assertEqual(self.author.OUTPUTS, (
@@ -837,6 +842,7 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
               patch.object(refresh, 'check_ci_dependencies'),
               patch.object(refresh, 'check_staged_ci_dependencies'),
               patch.object(refresh, 'input_paths', return_value=tuple(self.rows)),
+              patch.object(refresh, 'construction_commands', return_value=()),
               patch.object(refresh, 'commands', return_value=(
                   ('selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)),)),
               patch.object(refresh.subprocess, 'run', side_effect=child)):

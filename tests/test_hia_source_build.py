@@ -20,7 +20,7 @@ from hepta.hia_program import execute_program
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_source_build import (
     BUNDLE_MAGIC, PACK_MAGIC, IMAGE_AT, IMAGE_LIMIT, WIRE_LIMIT,
-    POLICY_WORK_BYTES, COMPILER_WORK_BYTES, ROLE_NAMES, LAYOUT,
+    POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES, RETAINED_KIT_OBJECTS, COMPILER_WORK_BYTES, ROLE_NAMES, LAYOUT,
     policy_source, packer_source, template,
 )
 from tools.hia_selfhost_bulk import Body
@@ -169,6 +169,14 @@ def vm_packer():
     assert actual['status'] == 'returned' and actual['values'] == [len(expected), 0], actual
 
 
+def named_bundle(files):
+    result = bytearray(struct.pack('<2Q', int.from_bytes(b'HIANAM01', 'little'), len(files)))
+    for name, data in files:
+        name = name.encode('ascii') if isinstance(name, str) else name
+        result += struct.pack('<2Q', len(name), len(data)) + name + data
+    return bytes(result)
+
+
 class SourceBuilderSourceTests(unittest.TestCase):
     def test_complete_generated_sources_and_disjoint_fixed_layout(self):
         from tools.qualify_hia_selfhost import CAPACITY
@@ -236,6 +244,85 @@ class SourceBuilderSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'cold qualification'):
                 build(base / 'absent', base / 'compiler', base / 'cold.json')
             self.assertFalse((base / 'absent').exists())
+
+
+    def test_named_and_compile_arguments_keep_original_layout_and_limits(self):
+        for name, operation in ((b'sources', 4), (b'compile', 3)):
+            args = struct.pack('<2Q', 1, len(name)) + name
+            self.assertEqual(observe_policy(args, workspace(), work_offsets=(8, 16)),
+                             (0, bytes((operation, 1))))
+        for name in (b'inventory', b'source', b'sources\n', b'compile\x00', b'COMPILE'):
+            args = struct.pack('<2Q', 1, len(name)) + name
+            self.assertEqual(observe_policy(args, workspace(), work_offsets=(16,)), (16, b'\xff'))
+        self.assertEqual(MIN_POLICY_WORK_BYTES, IMAGE_AT + IMAGE_LIMIT)
+        self.assertEqual(RETAINED_KIT_OBJECTS, 3)
+        self.assertEqual(POLICY_WORK_BYTES, MIN_POLICY_WORK_BYTES + 3 * IMAGE_LIMIT)
+        self.assertEqual((IMAGE_LIMIT, COMPILER_WORK_BYTES, WIRE_LIMIT), (1 << 20, 1 << 20, 64 << 20))
+        self.assertEqual(LAYOUT['MAPSIZE'], 142684160)
+
+
+    def test_named_admission_orders_complete_rows_without_changing_source_bytes(self):
+        import itertools
+        entries = [('z.hepta', b'z'), ('a0.hepta', b'xy'), ('a.hepta', b'abc')]
+        initial = bytes([0xa5]) * 64
+        for files in itertools.permutations(entries):
+            wire = named_bundle(files)
+            position, rows = 16, {}
+            for name, raw in files:
+                rows[name] = (position + 16, len(name), position + 16 + len(name), len(raw))
+                position += 16 + len(name) + len(raw)
+            expected_rows = b''.join(struct.pack('<5Q', *rows[name], 0) for name in sorted(rows))
+            observed = tuple(range(4096, 4096 + len(expected_rows)))
+            code, actual = observe_policy(wire, workspace(p0=1, p8=4, p16=1), output=initial,
+                                          offsets=range(64), work_offsets=(8, 16, *observed))
+            expected_output = struct.pack('<3Q', BUNDLE_MAGIC, 6, 0) + initial[24:]
+            self.assertEqual((code, actual), (0, expected_output + b'\x01\x02' + expected_rows))
+
+    def test_named_complete_preflight_rejects_wrong_domain_before_output(self):
+        good = named_bundle([('a.hepta', b'x')])
+        malformed = [b'', good[:15], good[:-1], good + b'x',
+                     bytes([good[0] ^ 1]) + good[1:],
+                     good[:8] + struct.pack('<Q', 0) + good[16:],
+                     good[:8] + struct.pack('<Q', 129) + good[16:],
+                     bundle([('a.hepta', 0o400, b'x')]),
+                     named_bundle([('a.hepta', b'x'), ('a.hepta', b'y')]),
+                     named_bundle([('a.hepta', b'')])]
+        malformed += [named_bundle([(name, b'x')]) for name in
+                      ('../a.hepta', '.a.hepta', 'a/b.hepta', 'a.hia', 'a.HEPTA', '',
+                       'a' * 118 + '.hepta', b'\xff.hepta')]
+        initial = bytes([0xa5]) * 64
+        for raw in malformed:
+            with self.subTest(raw=raw[:32]):
+                self.assertEqual(observe_policy(raw, workspace(p0=1, p8=4, p16=1),
+                                                output=initial, offsets=range(64)), (16, initial))
+
+
+    def test_raw_compile_admission_keeps_image_bound_and_no_output(self):
+        initial = bytes([0xa5]) * 64
+        for raw in (SMALL, bytes(IMAGE_LIMIT)):
+            code, actual = observe_policy(raw, workspace(p0=1, p8=3, p16=1), output=initial,
+                                          offsets=range(64), work_offsets=(16, 24, 32))
+            self.assertEqual((code, actual), (0, initial + b'\x02\x01\x00'))
+        for raw, expected in ((b'', 16), (bytes(IMAGE_LIMIT + 1), 17)):
+            self.assertEqual(observe_policy(raw, workspace(p0=1, p8=3, p16=1),
+                                            output=initial, offsets=range(64)), (expected, initial))
+
+    def test_raw_compile_consume_copies_exact_bytes_or_no_prefix(self):
+        image = b'\x0f\x0b\x90\xc3'
+        initial = bytes([0xa5]) * 8
+        work = workspace(p0=3, p8=3, p16=3, p24=1, p32=0, p40=1, p72=len(image))
+        work[IMAGE_AT:] = image
+        code, actual = observe_policy(b'x', work, output=initial, output_size=8,
+                                      offsets=range(8), work_offsets=(16, 32, 48))
+        self.assertEqual((code, actual), (0, image + initial[4:] + b'\x02\x01\x04'))
+        self.assertEqual(observe_policy(b'x', work, output=initial[:3], output_size=3,
+                                        offsets=range(3)), (17, initial[:3]))
+        for field, value, expected in ((24, 2, 16), (32, 1, 16), (72, 0, 18),
+                                       (72, IMAGE_LIMIT + 1, 18)):
+            changed = bytearray(work)
+            struct.pack_into('<Q', changed, field, value)
+            self.assertEqual(observe_policy(b'x', changed, output=initial, output_size=8,
+                                            offsets=range(8)), (expected, initial))
 
 
 class SourceBuilderNativeTests(unittest.TestCase):
@@ -666,6 +753,81 @@ class SourceBuilderNativeTests(unittest.TestCase):
         self.assertNotRegex(trace, r'\b(?:execveat|clone|clone3|fork|vfork|open|openat|openat2|creat)\(')
         self.assertNotIn('PROT_WRITE|PROT_EXEC', trace)
         self.assertIn(str(LAYOUT['MAPSIZE']), trace)
+
+
+    def test_named_release_roles_reproduce_the_complete_current_seed(self):
+        expected = self.run_app(bundle(sorted(self.sources)))
+        for files in (self.sources, list(reversed(self.sources))):
+            actual = self.run_app(named_bundle([(name, raw) for name, _, raw in files]), 'sources')
+            self.assertEqual(actual, expected)
+            parsed = unpack(actual)
+            for name, _, raw in self.sources:
+                self.assertEqual(parsed[name.encode()], raw)
+            self.assertEqual(self.run_app(actual, 'pack'), self.original_app)
+
+
+    def test_named_source_order_and_modified_source_reach_actual_compiler(self):
+        from tools.qualify_hia_selfhost import invoke
+        changed = SMALL.replace(b'"value":7', b'"value":19')
+        entries = [('z.hepta', SMALL), ('a.hepta', changed)]
+        actual = self.run_app(named_bundle(entries), 'sources')
+        self.assertEqual(actual, self.run_app(named_bundle(list(reversed(entries))), 'sources'))
+        self.assertEqual(actual, self.run_app(bundle([(n, 0o400, s) for n, s in sorted(entries)])))
+        parsed = unpack(actual)
+        for name, value in (('z', 7), ('a', 19)):
+            path = self.case / (name + '.image.bin')
+            path.write_bytes(parsed[(name + '.hepta.bin').encode()])
+            receipt, _ = invoke(self.case, name, path, b'', capacity=0, workspace_size=0)
+            self.assertEqual((receipt['status'], receipt['core_u32']), ('returned', value))
+            self.observations.append({'named_actual_compile_receipt': receipt})
+
+    def test_named_invalid_records_and_late_compile_failure_publish_nothing(self):
+        good = named_bundle([('a.hepta', SMALL)])
+        invalid = [b'', good[:15], good[:-1], good + b'x',
+                   bytes([good[0] ^ 1]) + good[1:],
+                   good[:8] + struct.pack('<Q', 129) + good[16:],
+                   named_bundle([('a.hepta', SMALL), ('a.hepta', SMALL)]),
+                   named_bundle([('a.hepta', b'')]),
+                   bundle([('a.hepta', 0o400, SMALL)])]
+        invalid += [named_bundle([(name, SMALL)]) for name in
+                    ('../a.hepta', '.a.hepta', 'a/b.hepta', 'a.hia', '', b'\xff.hepta',
+                     'a' * 118 + '.hepta')]
+        for raw in invalid:
+            self.run_app(raw, 'sources', code=16)
+        self.run_app(named_bundle([('a.hepta', SMALL), ('z.hepta', b'not HIA assembly')]),
+                     'sources', code=18)
+        self.assertEqual(list(self.case.iterdir()), [])
+
+
+    def test_raw_compile_matches_complete_image_and_preserves_refusals(self):
+        from tools.qualify_hia_selfhost import invoke
+        for number in (7, 19):
+            raw = SMALL.replace(b'"value":7', ('"value":' + str(number)).encode())
+            image = self.run_app(raw, 'compile')
+            expected = unpack(self.run_app(bundle([('unit.hepta', 0o400, raw)])))[b'unit.hepta.bin']
+            self.assertEqual(image, expected)
+            path = self.case / ('value-' + str(number) + '.image.bin')
+            path.write_bytes(image)
+            receipt, _ = invoke(self.case, 'value-' + str(number), path, b'', capacity=0, workspace_size=0)
+            self.assertEqual((receipt['status'], receipt['core_u32']), ('returned', number))
+            self.observations.append({'raw_actual_compile_receipt': receipt})
+        self.run_app(b'', 'compile', code=16)
+        self.run_app(b'not HIA assembly', 'compile', code=18)
+        self.run_app(bytes(IMAGE_LIMIT), 'compile', code=18)
+        self.run_app(bytes(IMAGE_LIMIT + 1), 'compile', code=17)
+        for args in (['inventory'], ['sources', 'extra'], ['compile', 'extra']):
+            self.run_app(SMALL, args=args, code=16)
+
+    def test_named_exact_member_and_source_bounds_are_unchanged(self):
+        many = [(f'f{i:03}.hepta', SMALL) for i in range(128)]
+        actual = self.run_app(named_bundle(list(reversed(many))), 'sources')
+        self.assertEqual(actual, self.run_app(bundle([(n, 0o400, raw) for n, raw in many])))
+        self.assertEqual(len(unpack(actual)), 256)
+        self.run_app(named_bundle(many + [('overflow.hepta', SMALL)]), 'sources', code=16)
+        name = 'a' * 117 + '.hepta'
+        source = SMALL + b'\n' * (IMAGE_LIMIT - len(SMALL))
+        self.run_app(named_bundle([(name, source)]), 'sources', code=18)
+        self.run_app(named_bundle([(name, source + b'\n')]), 'sources', code=16)
 
 
 if __name__ == '__main__':

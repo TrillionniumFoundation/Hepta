@@ -65,6 +65,29 @@ INSTALLATION_OUTPUTS = frozenset((
     'examples/hia_bootstrap/installed_worker_entry_packer.hepta',
 ))
 
+# Fixed release-owner capture inputs are tracked Core source. The original
+# hundred commands and installed Worker trio keep their own author domains.
+CONSTRUCTION_AUTHORS = ('direct_load_plan', 'release_build_entry', 'worker_install_entry', 'worker_config_bind')
+PRIMARY_RELEASE_SOURCES = frozenset((
+    'examples/hia_bootstrap/source_release_kit.hepta',
+    'examples/hia_bootstrap/source_release_member_plan.hepta',
+    'examples/hia_bootstrap/source_release_stage_plan.hepta',
+    'examples/hia_bootstrap/source_compiler_manifest.hepta',
+))
+CONSTRUCTION_OUTPUTS = frozenset((
+    'examples/hia_bootstrap/direct_load_plan.hepta',
+    'examples/hia_bootstrap/direct_call_packer.hepta',
+    'examples/hia_bootstrap/release_build_entry.hepta',
+    'examples/hia_bootstrap/release_build_entry_bind.hepta',
+    'examples/hia_bootstrap/release_build_entry_packer.hepta',
+    'examples/hia_bootstrap/worker_install_entry.hepta',
+    'examples/hia_bootstrap/worker_install_entry_bind.hepta',
+    'examples/hia_bootstrap/worker_install_entry_packer.hepta',
+    'examples/hia_bootstrap/worker_config_bind.hepta',
+    'examples/hia_bootstrap/worker_config_json.hepta',
+    'examples/hia_bootstrap/worker_config_bind_packer.hepta',
+))
+
 DERIVED_DOCUMENTS = frozenset((
     'docs/CURRENT.md',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
@@ -127,6 +150,8 @@ def require(value, message):
 
 
 def generated(name):
+    if name in PRIMARY_RELEASE_SOURCES:
+        return False
     return name in DERIVED_DOCUMENTS or name in DERIVED_CODE or (
         name.startswith('examples/hia_bootstrap/') and name.endswith('.hepta'))
 
@@ -164,7 +189,8 @@ def input_paths(root):
     from tools.hia_selfhost_contract import bootstrap_source_files, CONTRACT_PATH
     paths = (set(bootstrap_source_files(root)) | set(EXTRA_INPUTS)
              | set(DERIVED_DOCUMENTS) | set(DERIVED_CODE)
-             | set(AGENT_SCHEMA_OUTPUTS) | set(INSTALLATION_OUTPUTS) | {CONTRACT_PATH})
+             | set(AGENT_SCHEMA_OUTPUTS) | set(INSTALLATION_OUTPUTS)
+             | set(CONSTRUCTION_OUTPUTS) | {CONTRACT_PATH})
     paths.update(path.relative_to(root).as_posix() for path in (root / 'hepta').rglob('*.py'))
     for name in ('tools/__init__.py', 'tests/__init__.py'):
         if (root / name).exists():
@@ -218,6 +244,17 @@ def check_author_domain(root):
             and INSTALLATION_AUTHORS
             and len(set(INSTALLATION_AUTHORS)) == len(INSTALLATION_AUTHORS),
             'current installation CI author domain differs')
+
+    construction = re.findall(
+        r'for construction_component in ([a-z0-9_ ]+); do\s+'
+        r'python -B -m "tools\.generate_hia_\$construction_component"\s+'
+        r'python -B -m "tools\.generate_hia_\$construction_component" --check\s+done', workflow)
+    require(len(construction) == 1
+            and tuple(construction[0].split()) == CONSTRUCTION_AUTHORS
+            and CONSTRUCTION_AUTHORS
+            and len(set(CONSTRUCTION_AUTHORS)) == len(CONSTRUCTION_AUTHORS)
+            and not set(CONSTRUCTION_AUTHORS).intersection(INSTALLATION_AUTHORS),
+            'current construction CI author domain differs')
 
 
 def check_ci_dependencies(root):
@@ -327,11 +364,19 @@ def installation_commands():
         yield 'installation:' + component + ':check', (*arguments, '--check')
 
 
+def construction_commands():
+    for component in CONSTRUCTION_AUTHORS:
+        arguments = ('-m', 'tools.generate_hia_' + component)
+        yield 'construction:' + component, arguments
+        yield 'construction:' + component + ':check', (*arguments, '--check')
+
+
 def maintenance_commands():
     # The final support identity must see the actual new installation bytes.
     # Removing this explicit group recovers every original command in order.
     for label, arguments in commands():
         if label == 'selfhost:source-contract':
+            yield from construction_commands()
             yield from installation_commands()
         yield label, arguments
 
@@ -377,6 +422,10 @@ def expected_outputs(stage, rows, staged_stamps):
     require(required_installation <= set(outputs)
             and all(outputs[name] for name in required_installation),
             'current installation author did not replay a complete declared source')
+    required_construction = CONSTRUCTION_OUTPUTS.intersection(rows)
+    require(required_construction <= set(outputs)
+            and all(outputs[name] for name in required_construction),
+            'current construction author did not replay a complete declared source')
     return outputs
 
 
@@ -454,6 +503,8 @@ def refresh(root, *, check, records):
             'original_author_stages': len(tuple(commands())),
             'installation_author_stages': len(tuple(installation_commands())),
             'installation_source_outputs': len(INSTALLATION_OUTPUTS),
+            'construction_author_stages': len(tuple(construction_commands())),
+            'construction_source_outputs': len(CONSTRUCTION_OUTPUTS),
             'mcp_syscall_adapters': 1, 'source_files': len(rows),
             'generated_outputs_replayed': len(outputs), 'changed': changed,
             'native_execution_qualified': False, 'formal_qualified': False, 'release_qualified': False}

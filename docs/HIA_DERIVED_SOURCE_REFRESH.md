@@ -63,13 +63,17 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
 | 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
 | 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 7 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
-| 8 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 7 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
+| 8 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 9 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
 The original 100 author stages remain an unchanged ordered subsequence: the 94
-Core authors and six surrounding stages. A separate current-installation writer
-and check add two commands, for 102 maintenance commands. Their CI declaration is
-checked independently from the original Core-author loop before any generation.
+Core authors and six surrounding stages. The four current construction authors
+add eight writer/check commands. The original current-installation writer and check
+remain the final two commands before support, for 110 maintenance commands.
+Each domain has its own exact CI declaration, checked independently before any
+generation. The original hundred commands and original installation pair remain
+ordered subsequences of this complete entry.
 Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
 earlier products. Registry precedes language inventory. The selfhost identity is
@@ -85,6 +89,22 @@ executes the generated ELF. Its relative adapter path is accepted only from the
 current source root. The context-dependent identity pair, continuation frontend,
 capsule checks, manifest and installation recipes keep their explicit installation
 authoring paths; this maintenance entry does not synthesize an installation context.
+
+The construction output set comprises `direct_load_plan.hepta`,
+`direct_call_packer.hepta`, and the policy, binder and packer triplets
+`release_build_entry{,_bind,_packer}.hepta` and
+`worker_install_entry{,_bind,_packer}.hepta`, followed by
+`worker_config_bind.hepta`, `worker_config_json.hepta`, and
+`worker_config_bind_packer.hepta`. The configuration writer reuses the existing
+JSON author; it does not replace that author with a second JSON implementation.
+Each is tracked Core source and
+enters the same cold/source-view closure. The Worker author uses the current
+explicit protocol `03`; all assembly adapters remain declared source inputs.
+Primary `source_release_kit.hepta`, member/stage plan and compiler-manifest HIA
+programs remain authored source. This entry captures them but does not invent
+replacement generators for them. They are excluded from the generated-output
+classification: a missing primary source is refused before author replay, and
+rewriting a primary source in the private stage prevents publication.
 
 The existing MCP closure excludes its own generated manifest and the final
 selfhost support document from its input digest. The language inventory's
@@ -117,8 +137,10 @@ declared derived document/adapter to be rewritten.
 All three declared tracked installation inputs must also be nonempty and
 rewritten in the private copy, even when their resulting bytes equal the
 captured bytes. Keeping a stale tracked binder untouched cannot count as replay.
-The installation check compares the complete output bytes without changing the
-tracked files. The final source contract is generated only after both commands
+Every captured construction output must likewise be nonempty and physically
+rewritten in the private stage. The construction and installation checks compare
+complete output bytes without changing tracked files. The final source contract
+is generated only after all eight construction and both installation commands
 succeed; a failed check prevents publication of all staged outputs.
 
 `docs/CURRENT.md` is a required captured input as well as an output of the
@@ -152,6 +174,13 @@ declaration and matching CI writer/check loop. Add their complete tracked output
 set to `INSTALLATION_OUTPUTS`. The original Core-author tuple and its hundred
 commands stay intact; the report records their count and the additional
 installation command/output counts separately.
+
+The fixed release-owner construction sources use `CONSTRUCTION_AUTHORS`, its
+matching CI `construction_component` writer/check loop, and the complete
+`CONSTRUCTION_OUTPUTS` set. Its counts are reported separately. Removing a
+constructor, reordering it, duplicating it or dropping its check fails before
+capture or author invocation. Add new constructor inputs to the same selfhost
+source closure rather than relying on ambient files.
 
 This entry covers the current source CI and current MCP closure. Historical or
 experimental authors outside those domains keep their separate explicit

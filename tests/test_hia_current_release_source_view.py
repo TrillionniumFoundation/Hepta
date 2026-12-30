@@ -348,6 +348,8 @@ class RealMetadataOwnerControls(unittest.TestCase):
         (self.core/'tools/fixture_helper.py').write_text("body=b'complete authored bytes\\n'\n")
         files={p.relative_to(self.core).as_posix():v.digest(p.read_bytes()) for p in self.core.rglob('*.py')}
         (self.core/v.CONTRACT).write_bytes(v.wire({'source_identity':{'files':files}}))
+        for path in self.core.rglob('*'):
+            if path.is_file():path.chmod(0o644)
         self.env={'PATH':os.environ['PATH'],'HOME':str(self.base/'home'),'TMPDIR':str(self.base/'tmp'),
           'GIT_OPTIONAL_LOCKS':'0','PYTHONDONTWRITEBYTECODE':'1','LC_ALL':'C'}
         def git(*args):

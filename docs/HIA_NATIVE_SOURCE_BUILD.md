@@ -8,6 +8,18 @@ each original source and its produced image into a new `HIAREL01` bundle. The
 first standard-output write occurs after every compilation and serialization
 has succeeded. The runtime opens no files and runs no child programs.
 
+`hia-source-build sources` accepts the release owner's explicit `HIANAM01`
+request: an eight-byte magic and 64-bit member count, followed by 64-bit name
+and source lengths and the exact name/source bytes for each member. The checked
+policy admits the complete group, sorts aliases bytewise, and emits the same
+source-and-image `HIAREL01` result format. Source and count limits match `build`.
+Duplicate aliases, path components, wrong suffixes, inconsistent lengths, and
+trailing bytes fail before stdout publication.
+
+`hia-source-build compile` accepts one nonempty raw assembly source of at most
+1 MiB and emits its compiler image. The same embedded compiler, result checks,
+and 1 MiB compiler workspace apply. Compilation failure emits no stdout.
+
 `hia-source-build pack` constructs a standalone executable with the checked HIA
 ELF packer. It accepts exactly the three image roles below, or exactly their
 three sources plus three images in any order:
@@ -28,7 +40,7 @@ its semantics or authorize its later execution.
 
 ## Retained boundaries
 
-Both commands use the existing release package envelope: a 24-byte little-endian
+The `build` and `pack` commands use the existing release package envelope: a 24-byte little-endian
 header `(HIAREL01, member_count, 0)`, then a 24-byte header
 `(name_bytes, mode, payload_bytes)` and exact name/payload bytes for each member.
 Names are ASCII `[A-Za-z0-9][A-Za-z0-9._-]*`, have no directory components, and
@@ -50,12 +62,15 @@ workspace. This standalone transport uses the same sizes and clears the entire
 compiler workspace before each call. The input package becomes read-only after
 EOF. Compiler output occupies a separate 1 MiB region inside the policy arena;
 input, output, policy, pack frame and compiler workspace never overlap during a
-call. The calculated anonymous mapping is 139,538,432 bytes (133 MiB + 76 KiB):
+call. Three additional 1 MiB saved-object slots let the release composer
+retain all three compiled objects while using the same active compiler result
+buffer. This explicit transport layout requires 142,684,160 bytes (136 MiB +
+76 KiB):
 
 | Region | Extent |
 | --- | ---: |
 | Arguments and syscall metadata | 4 KiB |
-| Policy state, member table and compiler result | 1 MiB + 64 KiB |
+| Policy state, member table, compiler result and three saved objects | 4 MiB + 64 KiB |
 | Compiler workspace | 1 MiB |
 | Three-image pack frame | 3 MiB + 4 KiB |
 | Deferred output | 64 MiB |
@@ -129,11 +144,18 @@ manifest. A development manifest must bind current exact source bytes and the
 exact standalone ELF image composition; it is explicitly recorded as development
 evidence and cannot substitute for cold qualification.
 
-These new files are developed in an isolated worktree based on suffix migration
-commit `20838a0a3e35493f4d96c74c3fca7ef86e4c529a`. Public source manifests, the
-source contract, inventories and CI registrations are intentionally integrated
-by the main development task, followed by a new complete cold qualification.
-Earlier lost-worktree results are not evidence for this implementation.
+The policy and packer are generated from the current source-builder author.
+The release composer is the primary HIA source
+`examples/hia_bootstrap/source_release_kit.hepta`. Its three saved-object slots
+and complete ELF-template check match this declared transport layout. The
+current cold contract includes every source and test needed for this path;
+changes to these inputs require a fresh same-source cold qualification.
+
+`tests.test_hia_source_release_kit` covers the actual three-object composition,
+complete ELF output, malformed input and phase refusals, source/image causality,
+and the distinction between an object being packaged and the embedded packer
+that performs packaging. The release member, stage, and compiler-manifest
+programs are described in `docs/HIA_NATIVE_RELEASE_METADATA.md`.
 
 The v67 integration additionally validates a normal captured sourcekit/executable
 publication: it reads the two actual files and receipt, checks their inode, mode,

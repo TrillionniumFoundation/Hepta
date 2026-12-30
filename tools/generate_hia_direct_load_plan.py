@@ -3,12 +3,15 @@
 This covers the two reviewed HIA link layouts, not a general dynamic loader.
 No callbacks are selected by ELF pointers or ELF-supplied addresses.
 """
+import argparse
 import ast
+from hashlib import sha256
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_elf_linker import LinkerBuilder
+from tools.generate_hia_elf_linker import LinkerBuilder, SOURCE as LINK_SOURCE
 from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -516,20 +519,74 @@ def document():
                                   'functions': functions})
 
 
+def _packer_source(adapter, hole):
+    from tools.hia_native_adapter_binding import elf_header
+
+    if (type(adapter) is not bytes or not 0 < len(adapter) < 1048576 - 176
+            or type(hole) is not int or not 0 < hole <= len(adapter) - 4
+            or adapter[hole - 1:hole + 4] != b'\xe8' + bytes(4)):
+        raise ValueError('direct packer requires one bounded unresolved call template')
+    prefix = elf_header() + adapter
+    call = len(elf_header()) + hole
+    text = f"""def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 17 or length(s) > 1048576:
+        return 4294967295
+    if uint(s, 0, 8) != {PACKER_MAGIC}:
+        return 4294967295
+    image = uint(s, 8, 8)
+    if image != length(s) - 16:
+        return 4294967295
+    size = {len(prefix)} + image
+    if size > 1048576 or length(o) < size:
+        return 4294967294
+"""
+    for at in range(0, len(prefix), 8):
+        chunk = prefix[at:at + 8]
+        text += f'    write(o, {at}, {int.from_bytes(chunk, "little")}, {len(chunk)})\n'
+    text += f"""    write(o, 96, size, 8)
+    write(o, 104, size, 8)
+    write(o, {call}, {len(prefix) - call - 4}, 4)
+    copy_bytes(s, o, 16, {len(prefix)}, image)
+    return size
+"""
+    return text + LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
+
+
 def cli_document():
     from tools.build_hia_agent_batch_commit import adapter_layout
-    from tools.generate_hia_native_filter import bind_adapter, document as packer_document, elf_header
+    from tools.generate_hia_agent_stdio import document as source_document
+    from tools.hia_native_adapter_binding import bind_adapter
 
     source = (ROOT / ADAPTER_PATH).read_bytes()
     with TemporaryDirectory(prefix='hia-direct-call-adapter-') as directory:
         adapter, holes, _ = adapter_layout(Path(directory), ADAPTER_PATH, source, CALL_SYMBOLS)
-    header = elf_header()
     hole = holes['plan']
-    packer = packer_document(magic=PACKER_MAGIC, module='direct_call_packer',
-                             image_template=(header + adapter, (len(header) + hole,)))
+    packer = source_document(_packer_source(adapter, hole), 'direct_call_packer')
     return bind_adapter(packer, source, adapter, (hole,))
 
 
+def outputs():
+    return {SOURCE_PATH: render_assembly(document()).encode('utf-8'),
+            PACKER_PATH: render_assembly(cli_document()).encode('utf-8')}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='compare both complete tracked outputs without writing')
+    args = parser.parse_args(argv)
+    generated = outputs()
+    if args.check:
+        for name, raw in generated.items():
+            if (ROOT / name).read_bytes() != raw:
+                raise ValueError('tracked direct author output is stale: ' + name)
+    else:
+        for name, raw in generated.items():
+            (ROOT / name).write_bytes(raw)
+    print(json.dumps({'schema': 'hepta.hia.direct-load-plan-author.v1', 'checked': args.check,
+                      'outputs': {name: {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+                                  for name, raw in generated.items()}}, sort_keys=True))
+    return 0
+
+
 if __name__ == '__main__':
-    (ROOT / SOURCE_PATH).write_text(render_assembly(document()))
-    (ROOT / PACKER_PATH).write_text(render_assembly(cli_document()))
+    raise SystemExit(main())

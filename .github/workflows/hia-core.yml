@@ -158,6 +158,14 @@ jobs:
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
+      - name: Regenerate current tracked release construction inputs
+        run: |
+          set -eu
+          for construction_component in direct_load_plan release_build_entry worker_install_entry worker_config_bind; do
+            python -B -m "tools.generate_hia_$construction_component"
+            python -B -m "tools.generate_hia_$construction_component" --check
+          done
+          git diff --exit-code
       - name: Regenerate current tracked Worker installation inputs
         run: |
           set -eu
@@ -219,6 +227,11 @@ jobs:
               'tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests',
               'tests.test_hia_source_head_identity',
               'tests.test_hia_derived_refresh',
+              'tests.test_hia_construction_refresh',
+              'tests.test_hia_current_native_entry_authors',
+              'tests.test_hia_direct_load_plan_author',
+              'tests.test_hia_current_release_capture_closure',
+              'tests.test_hia_worker_config_bind_source',
               'tests.test_hia_optimization_source_inventory',
               'tests.test_hia_optimization_v89.OptimizationResourceSourceTests',
               'tests.test_hia_agent_schema_literals',
@@ -394,6 +407,8 @@ jobs:
               'tests.test_hia_installed_release_source',
               'tests.test_hia_installed_release_gate',
               'tests.test_hia_source_build.SourceBuilderSourceTests',
+              'tests.test_hia_source_release_kit.SourceReleaseKitSourceTests',
+              'tests.test_hia_release_metadata_primary.ReleaseMetadataPrimarySourceTests',
               'tests.test_hia_nominal_json_native.NominalJSONSourceTests',
               'tests.test_hia_agent_journal_native.JournalSourceTests',
               'tests.test_hia_execution_budget_native.ExecutionBudgetSourceTests',
@@ -1803,7 +1818,10 @@ jobs:
         run: |
           python -B - <<'PYSOURCEBUILD'
           import unittest
-          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_source_build')
+          suite = unittest.defaultTestLoader.loadTestsFromNames((
+              'tests.test_hia_source_build',
+              'tests.test_hia_source_release_kit',
+              'tests.test_hia_source_build_bootstrap'))
           expected = suite.countTestCases()
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           complete = result.testsRun == expected and expected > 0
@@ -1814,6 +1832,7 @@ jobs:
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_SOURCE_BUILD_OBSERVATIONS: ${{ runner.temp }}/hia-source-build
+          HEPTA_HIA_SOURCE_RELEASE_KIT_OBSERVATIONS: ${{ runner.temp }}/hia-source-release-kit
       - name: Native raw JSON nominal packets and actual constructor ingress
         run: |
           python -B - <<'PYNOMINALJSON'

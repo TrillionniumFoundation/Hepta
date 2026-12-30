@@ -1,6 +1,6 @@
 # Retained abstract proofs and final-machine-byte validation
 
-The top-level formal inventory contains nine Lean model files. They are
+The top-level formal inventory contains ten Lean model files. They are
 executable proof inputs, not a claim that the complete HIA implementation is verified. The
 `HIA formal and final machine bytes` workflow replays these exact files on
 every pushed or proposed head, checks every theorem's axiom dependencies,
@@ -9,7 +9,7 @@ Five Lean sources under `selected/` belong to the separately qualified
 named-SSA source-to-model profile described below. `HiaCountedLoopControl.lean`
 and `HiaCountedControlBindings.lean` belong to the additional counted call/CFG
 control profile. These sources
-are separate from the top-level nine-model inventory.
+are separate from the top-level ten-model inventory.
 
 ## Current model inventory
 
@@ -24,6 +24,7 @@ are separate from the top-level nine-model inventory.
 | `HiaCapabilityCallCfg.lean` | Preservation across recorded operation/call/CFG edges and arbitrary finite repetition of a certified resource cycle |
 | `HiaInitializationPrefix.lean` | Initialization prefixes, exact completed bounds, and incomplete/strided counterexamples |
 | `HiaNduBudgetErasure.lean` | Budget erasure for a finite deterministic tree of nonnegative scalar costs |
+| `HiaScalarRecursivePrefix.lean` | Composition of explicitly bounded scalar event prefixes, actual call/return continuations, first-trap precedence and semantic cutoff reasons |
 
 The call/CFG additions describe recorded capability states. A valid call must
 include its guarded parameter binding, returned-loan relation and actual body
@@ -37,10 +38,13 @@ and uses no cached project `.olean` files. A missing or newly added model is a
 failure until the inventory is explicitly reviewed. Standard axiom dependencies
 are limited to `propext`, `Quot.sound`, and `Classical.choice`; custom axioms and
 `sorryAx` cannot qualify a positive theorem. A semantic change to capability
-kind renaming must be rejected at the intended preservation theorem.
+kind renaming must be rejected at the intended preservation theorem. Separate
+mutations of the scalar-prefix first-trap rule and call-depth cutoff must also
+be rejected at their named theorems, while the original models' axiom
+dependencies remain unchanged.
 
 Lean elaboration can execute metaprograms. This command is therefore **not a
-sandbox for arbitrary Lean input**: the nine reviewed model source hashes
+sandbox for arbitrary Lean input**: the ten reviewed model source hashes
 are pinned in the runner before any model reaches the kernel process. Updating
 a model requires an explicit review and profile update, then a real replay;
 the hash check itself is not a theorem proof. Additional lexical diagnostics
@@ -53,6 +57,13 @@ qualification commands also run, including their original negative mutations.
 The selected-Core commands reverify actual Core inputs before exporting them
 to their Lean model. This binding does **not** prove the Python exporter or
 verifier correct.
+
+The scalar-prefix model is a separate finite relation. Its explicit entry
+`verify_scalar_recursive_prefix` may return `prefix_verified` only for the
+declared event and call-depth limits. The existing acyclic scalar verifier and
+optimized-artifact builders retain their original refusal of recursion. The
+new relation makes no whole-program, termination, recursive-native or adoption
+claim; see [its semantic and evidence contract](../docs/HIA_SCALAR_RECURSIVE_PREFIX.md).
 
 ## Selected source-to-model profile
 
@@ -72,7 +83,9 @@ parameters, one `u32` result, one straight-line block, 1--128 operations and
 only constants, wrapping addition and ordered wrapping subtraction. The general
 Lean model theorems and the binding of two actual raw inputs have distinct
 roles. Neither establishes correctness of the whole Python exporter, general
-Core verifier or native backend. The current top-level inventory's 126 theorem outputs
+Core verifier or native backend. The top-level inventory retains the original
+126 theorem declarations and adds 11 explicit scalar-prefix theorems, for 137
+outputs per complete replay. Those outputs
 and this profile's 28/96 outputs per positive input overlap in dependencies;
 they are not independent counts of language features or a coverage percentage.
 

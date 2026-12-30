@@ -5,6 +5,7 @@ This tool does not install a Worker or grant native/cold qualification.
 """
 from __future__ import annotations
 import argparse
+import ast
 from dataclasses import dataclass
 import hashlib
 import importlib
@@ -573,6 +574,463 @@ def stage_graph(plan,stages,initial,materials,decoder,*,owner_inputs=None):
     return {'initial_products':list(initial),'owner_inputs':owner_inputs,
       'stages':graph,'all_products':sorted(products)}
 
+# Complete capture-helper/table-reader semantic model; paths and table extents remain dynamic.
+_CAPTURE_FUNCTION_AST_SHA256 = {'capture_row': '249eaf0c914f5695ef9be09b2251e44eda7ddbf3cc1937ee6c951fd82e4df669', 'capture_relative': '2b6321111ea24c82dec9550c5ab97cddf295bcb02659a1907250909ab0ae587e', 'capture_one': '305137a800a08136ee97fbebe96babe49c53f9c0d56375fa75328119d8ba2b33', 'capture_kit': 'a028fd081881721322656bd04808180aa4c53394c73c61894d413d12317b445f', 'member_capture': '07406d21cf6deb31e826d13e1e5dce16c0421a660ca03fe461a7705033c04f55', 'dag_capture': 'a8023d28740b3d1e3d8ca39b5a92ecc5d1abb9185f144556e8b85ba41aa7aac2', 'business': '5cf4471b3305e35262ecd5670a5f8581c3c8e29e364ba8daf627a56018696950', 'member_loop': '1d4d86da08936869627ad0152e7eba6abdc37d918c664e56577a154c32748494', 'binding_check': '1a8ebcb4cf470727db05c038ad4e8cf08434f721e801999d88d6f1c0b4297bd7', 'dag': '72460e90cb116ba35e7659e0f215e19483bd5e5168ecbb23e76fdf34d755fd07', 'source_audit': '1794ef8883f4bc792b84f3548b421638b27e6befe6373bbc0312d88d0410c193'}
+
+def _capture_ast(value):
+    """Stable full AST fields, including the pre-3.12 empty type-parameter spelling."""
+    if isinstance(value, ast.AST):
+        fields = {}
+        for name in value._fields:
+            item = getattr(value, name)
+            if isinstance(value, ast.FunctionDef) and name == 'type_params' and item == []:
+                continue
+            fields[name] = _capture_ast(item)
+        return {'node': type(value).__name__, 'fields': fields}
+    if isinstance(value, list):
+        return [_capture_ast(item) for item in value]
+    if type(value) is bytes:
+        return {'bytes_hex': value.hex()}
+    require(value is None or type(value) in (str, int, bool), 'unmodelled capture AST field')
+    return value
+
+
+
+# Full raw helper bodies and ordered caller records are separate from path discovery.
+_RAW_CAPTURE_FUNCTION_AST_SHA256 = {'capture_begin': '07456a6c79ed8fc6c57b09789cfe4e676a8b58fd8954626f259ae4b3b7fc3177', 'capture_request': 'b3d869c4b7c8c4ed3f97ed6f82c96b42dda1fa759f2aae4f5ea82fc022d661a9'}
+_RAW_CAPTURE_CALLS = {'binding_check': ['capture_request(o, w, capture_one(s, w, get(w, row + 16), get(w, row + 24), '
+                   'C_DATA_ALIAS, L_DATA_ALIAS, MAGIC_RAW), 1216)'],
+ 'business': ['capture_request(o, w, capture_kit(s, w, C_POLICY_ROLE, L_POLICY_ROLE, C_PACKER_ROLE, '
+              'L_PACKER_ROLE, MAGIC_NAMED), 1003)',
+              'capture_request(o, w, capture_kit(s, w, C_COMPOSER_POLICY, L_COMPOSER_POLICY, C_PACKER_ROLE, '
+              'L_PACKER_ROLE, MAGIC_NAMED), 1011)',
+              'capture_request(o, w, capture_kit(s, w, C_PLAN_POLICY, L_PLAN_POLICY, C_PACKER_ROLE, '
+              'L_PACKER_ROLE, MAGIC_KIT), 1015)',
+              'capture_request(o, w, capture_one(s, w, C_RECIPE_PATH, L_RECIPE_PATH, C_DATA_ALIAS, '
+              'L_DATA_ALIAS, MAGIC_RAW), 1018)',
+              'capture_request(o, w, capture_kit(s, w, C_STAGE_POLICY, L_STAGE_POLICY, C_PACKER_ROLE, '
+              'L_PACKER_ROLE, MAGIC_KIT), 1024)',
+              'capture_request(o, w, capture_one(s, w, get(w, row), get(w, row + 8), get(w, row + 16), '
+              'get(w, row + 24), MAGIC_RAW), 1302)'],
+ 'capture_kit': ['capture_begin(s, w, tag, 3)'],
+ 'capture_one': ['capture_begin(s, w, tag, 1)'],
+ 'cold_admission': ['capture_request(o, w, capture_kit(s, w, C_COLD_POLICY, L_COLD_POLICY, C_PACKER_ROLE, '
+                    'L_PACKER_ROLE, MAGIC_KIT), 4301)',
+                    'capture_request(o, w, capture_one(s, w, C_CONTRACT_PATH, L_CONTRACT_PATH, C_DATA_ALIAS, '
+                    'L_DATA_ALIAS, MAGIC_RAW), 4304)'],
+ 'compiler_manifest': ['capture_request(o, w, capture_kit(s, w, C_MANIFEST_POLICY, L_MANIFEST_POLICY, '
+                       'C_CORE_PACKER, L_CORE_PACKER, MAGIC_KIT), 2001)'],
+ 'dag': ['capture_request(o, w, capture_one(s, w, get(w, path), get(w, path + 8), C_DATA_ALIAS, '
+         'L_DATA_ALIAS, MAGIC_RAW), 5001)'],
+ 'dag_capture': ['capture_begin(s, w, dag_arg(w, 0), count)'],
+ 'dag_execute': ['capture_request(o, w, dag_capture(s, w), 5004)'],
+ 'frontend': ['capture_request(o, w, capture_kit(s, w, C_FILTER_POLICY, L_FILTER_POLICY, C_ENTRY_PACKER, '
+              'L_ENTRY_PACKER, MAGIC_KIT), 6001)',
+              'capture_begin(s, w, MAGIC_MULTI, 2)',
+              'capture_request(o, w, choose(at == 0, 0, at - 393216), 6004)',
+              'capture_request(o, w, capture_kit(s, w, C_ENTRY_BINDER, L_ENTRY_BINDER, C_PACKER_ROLE, '
+              'L_PACKER_ROLE, MAGIC_KIT), 6011)'],
+ 'member_capture': ['capture_begin(s, w, choose(get(w, 1000) == 1, MAGIC_IMAGE, MAGIC_MULTI), get(w, 1000))'],
+ 'member_loop': ['capture_request(o, w, capture_kit(s, w, C_FILTER_POLICY, L_FILTER_POLICY, get(w, record + '
+                 '24), get(w, record + 32), MAGIC_KIT), 1201)',
+                 'capture_request(o, w, member_capture(s, w), 1206)',
+                 'capture_request(o, w, capture_one(s, w, 530000, L_CORE_PREFIX + get(w, row + 32), '
+                 'C_DATA_ALIAS, L_DATA_ALIAS, MAGIC_RAW), 1215)'],
+ 'source_audit': ['capture_begin(s, w, MAGIC_AUDIT, count)', 'capture_request(o, w, at - 393216, 4501)'],
+ 'worker_frontend': ['capture_request(o, w, capture_kit(s, w, C_FILTER_POLICY, L_FILTER_POLICY, '
+                     'C_WORKER_ENTRY_PACKER, L_WORKER_ENTRY_PACKER, MAGIC_KIT), 6101)',
+                     'capture_begin(s, w, MAGIC_MULTI, 2)',
+                     'capture_request(o, w, choose(at == 0, 0, at - 393216), 6104)',
+                     'capture_request(o, w, capture_kit(s, w, C_WORKER_ENTRY_BINDER, L_WORKER_ENTRY_BINDER, '
+                     'C_PACKER_ROLE, L_PACKER_ROLE, MAGIC_KIT), 6111)']}
+_WORKER_RAW_CAPTURE_CALLS = {'worker_configuration': ['capture_request(o, w, capture_kit(s, w, C_FILTER_POLICY, L_FILTER_POLICY, '
+                          'W_C_CONFIG_PACKER, W_L_CONFIG_PACKER, MAGIC_KIT), 7102)',
+                          'capture_begin(s, w, MAGIC_MULTI, 3)',
+                          'capture_request(o, w, choose(at == 0, 0, at - 393216), 7105)'],
+ 'worker_result': ['capture_request(o, w, capture_kit(s, w, W_C_RESULT_POLICY, W_L_RESULT_POLICY, '
+                   'C_PACKER_ROLE, L_PACKER_ROLE, MAGIC_KIT), 7812)']}
+_WORKER_CAPTURE_FUNCTION_AST_SHA256 = {'worker_configuration': '1b8e105160797007771935767c993464d50d00737aa71ec832c16c1ba1f085e5', 'worker_result': '9af97fcf7ce06e7d87fc078b86e949cf6a02f6788c129e90e080ebeffae721ec'}
+_WORKER_AUTHOR_AST_SHA256 = {'raw_policies': '52f18c3f9c404a6a27f511ed069f10377d49e49d4cd14019c46970b7a5e36c78', 'constant_source': 'd73af56908f32a9e509b2dc73708ba45a763b7ba0f00f332290e535be4f59518', '_policy_source': '6772b3cb8faf2d7284e56844e6077bf8f882b65178b39b022b552b61bb7b4a3c', 'policy_source': '3dd1badbe0cbfb7c6a774eecc577b4771eadd28d3dbedc938162892cf184f9fe', 'replace_once': '2337e54cccd1246905f994513511048bbc5390464d6b795cf9a4f1cd2d6e0c9c', 'compact_owner_constants': 'b8021a936b442b6a3169b6b967d620402413d4576a7ee331075287778a8910ef', 'compact_artifact_header': '59f812e9a7f9da97341dd3eff8818dcedb202147a621865415b237d225d2abb0', 'release_alias_source': '5fa2f8ffba9cb45acd7183ddbf74965bce864131e9104f0655eec9f03cb5cd72'}
+
+def _capture_functions(*sources):
+    functions = {}
+    for label, source in sources:
+        require(type(source) is str, 'complete native capture source required')
+        tree = ast.parse(source)
+        require(all(isinstance(node, ast.FunctionDef) for node in tree.body),
+          'native capture source must contain only complete functions')
+        for node in tree.body:
+            require(node.name not in functions, 'duplicate native capture function')
+            functions[node.name] = (label, node)
+    return functions
+
+
+def _raw_capture_calls(function):
+    calls = []
+    class OrderedCalls(ast.NodeVisitor):
+        def visit_Call(self, node):
+            if isinstance(node.func, ast.Name) and node.func.id in ('capture_begin', 'capture_request'):
+                calls.append(_capture_ast(node))
+            self.generic_visit(node)
+    OrderedCalls().visit(function)
+    return calls
+
+
+def _validate_raw_capture_model(functions, *, worker=False):
+    known = {'capture_begin', 'capture_request', 'capture_row', 'capture_relative', 'capture_one', 'capture_kit'}
+    observed = {}
+    for name, (_, function) in functions.items():
+        require(not name.startswith('capture_') or name in known, 'unknown native capture helper')
+        parents = {id(child):node for node in ast.walk(function) for child in ast.iter_child_nodes(node)}
+        for node in ast.walk(function):
+            if isinstance(node, ast.Name) and node.id.startswith('capture_'):
+                parent = parents.get(id(node))
+                require(node.id in known and isinstance(parent, ast.Call) and parent.func is node,
+                  'capture helper aliases and indirect references are not modelled')
+            if isinstance(node, ast.Attribute) and node.attr.startswith('capture_'):
+                raise ValueError('attribute-based capture helper indirection is not modelled')
+        calls = _raw_capture_calls(function)
+        if calls:
+            observed[name] = calls
+    for name, expected in _RAW_CAPTURE_FUNCTION_AST_SHA256.items():
+        require(name in functions and digest(wire(_capture_ast(functions[name][1]))) == expected,
+          'complete raw native capture helper changed: ' + name)
+    def expected(current_cold):
+        rows = {name:list(calls) for name, calls in _RAW_CAPTURE_CALLS.items()}
+        if current_cold:
+            rows['cold_admission'].append(
+              'capture_request(o, w, capture_kit(s, w, C_CURRENT_INVENTORY_POLICY, '
+              'L_CURRENT_INVENTORY_POLICY, C_PACKER_ROLE, L_PACKER_ROLE, MAGIC_KIT), 4314)')
+        if worker:
+            require(not set(rows).intersection(_WORKER_RAW_CAPTURE_CALLS), 'Worker raw caller names collide')
+            rows.update(_WORKER_RAW_CAPTURE_CALLS)
+        return {name:[_capture_ast(ast.parse(call, mode='eval').body) for call in calls]
+          for name, calls in rows.items()}
+    require(same(observed, expected(False)) or same(observed, expected(True)),
+      'complete ordered raw native capture caller relation changed')
+
+
+def native_capture_requirements(owner, plan, member_paths, graph):
+    """Derive capture names from the actual configured owner and complete tables.
+
+    Indexed capture helpers retain their complete reviewed ASTs; unknown
+    indirection is refused. Names and counts come from the actual text, member,
+    stage and adapter maps. This condition does not authorize owner execution.
+    """
+    require(type(owner.TEXT) is dict and type(owner.POLICY) is str
+      and type(owner.DAG_POLICY) is str, 'complete configured owner source required')
+    require(type(plan) is dict and set(plan) == {'schema', 'member_recipe', 'stage_paths'}
+      and plan['schema'] == 'hepta.hia.release-source-plan.v1', 'actual source plan required')
+    stages = plan['stage_paths']
+    require(type(stages) is list and 1 <= len(stages) <= 31 and len(set(stages)) == len(stages),
+      'original ordered stage domain required')
+    require(tuple(BOOT + 'release_stage_' + name + '.hiastd' for name in owner.RELEASE_DAGS)
+      == tuple(stages), 'configured owner stages differ from actual source plan')
+    require(owner.TEXT.get('RECIPE_PATH') == relative(plan['member_recipe']).encode('ascii')
+      and owner.TEXT.get('CORE_PREFIX') == BOOT.encode('ascii'), 'configured capture prefixes differ')
+    require(type(member_paths) in (tuple, list, set) and member_paths,
+      'complete actual member source paths required')
+    require(type(graph) is dict and type(graph.get('stages')) is list
+      and [row['stage'] for row in graph['stages']] == stages, 'complete ordered native stage graph required')
+    domains = {name: set() for name in ('fixed', 'resources', 'members', 'stages', 'stage_captures', 'bindings')}
+    def add(domain, name):
+        domains[domain].add(relative(name))
+    def text(name):
+        raw = owner.TEXT.get(name)
+        require(type(raw) is bytes and raw and b'\0' not in raw, 'complete capture text required: ' + name)
+        return raw.decode('ascii')
+    def constant(path, length):
+        if isinstance(path, ast.Name) and path.id.startswith('C_'):
+            name = path.id[2:]
+            require(isinstance(length, ast.Name) and length.id == 'L_' + name,
+              'capture path and declared byte extent differ')
+            return text(name)
+        return None
+    functions = {}
+    for label, source in (('POLICY', owner.POLICY), ('DAG_POLICY', owner.DAG_POLICY)):
+        tree = ast.parse(source)
+        require(all(isinstance(node, ast.FunctionDef) for node in tree.body),
+          'owner capture source must contain complete function declarations')
+        for node in tree.body:
+            require(node.name not in functions, 'duplicate owner function name')
+            functions[node.name] = (label, node)
+    _validate_raw_capture_model(functions)
+    for name, expected in _CAPTURE_FUNCTION_AST_SHA256.items():
+        require(name in functions and digest(wire(_capture_ast(functions[name][1]))) == expected,
+          'native capture implementation changed outside the declared model: ' + name)
+    generic = {'capture_row', 'capture_relative', 'capture_one', 'capture_kit', 'member_capture', 'dag_capture'}
+    dynamic = {
+        ('business', 'capture_one(s, w, get(w, row), get(w, row + 8), get(w, row + 16), get(w, row + 24), MAGIC_RAW)'): 'resources',
+        ('member_loop', 'capture_kit(s, w, C_FILTER_POLICY, L_FILTER_POLICY, get(w, record + 24), get(w, record + 32), MAGIC_KIT)'): 'members',
+        ('member_loop', 'capture_one(s, w, 530000, L_CORE_PREFIX + get(w, row + 32), C_DATA_ALIAS, L_DATA_ALIAS, MAGIC_RAW)'): 'members',
+        ('binding_check', 'capture_one(s, w, get(w, row + 16), get(w, row + 24), C_DATA_ALIAS, L_DATA_ALIAS, MAGIC_RAW)'): 'bindings',
+        ('dag', 'capture_one(s, w, get(w, path), get(w, path + 8), C_DATA_ALIAS, L_DATA_ALIAS, MAGIC_RAW)'): 'stages',
+    }
+    dynamic_nodes = {(name, ast.dump(ast.parse(call, mode='eval').body, include_attributes=False)): domain
+      for (name, call), domain in dynamic.items()}
+    seen_dynamic = set()
+    for name, (_, function) in functions.items():
+        for call in ast.walk(function):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+                continue
+            kind = call.func.id
+            if kind.startswith('capture_'):
+                require(kind in {'capture_row', 'capture_relative', 'capture_one', 'capture_kit',
+                                  'capture_begin', 'capture_request'}, 'unknown native capture operation')
+            if kind not in {'capture_row', 'capture_relative', 'capture_one', 'capture_kit'}:
+                continue
+            require(not call.keywords and len(call.args) == 7, 'native capture argument shape changed')
+            if name in generic:
+                continue
+            key = (name, ast.dump(call, include_attributes=False))
+            if key in dynamic_nodes:
+                seen_dynamic.add(key)
+                if kind == 'capture_kit':
+                    add('fixed', BOOT + text('SELFHOST'))
+                    add('fixed', BOOT + text('FILTER_POLICY'))
+                continue
+            require(kind != 'capture_row', 'unresolved direct native capture row')
+            indices = ((2, 3), (4, 5)) if kind == 'capture_kit' else ((2, 3),) if kind == 'capture_one' else ((3, 4),)
+            for path_at, length_at in indices:
+                value = constant(call.args[path_at], call.args[length_at])
+                require(value is not None, 'unresolved native capture path: ' + name)
+                add('fixed', value if kind == 'capture_one' else BOOT + value)
+            if kind == 'capture_kit':
+                add('fixed', BOOT + text('SELFHOST'))
+    require(seen_dynamic == set(dynamic_nodes), 'complete original indexed capture domain changed')
+    require(type(owner.RESOURCES) in (tuple, list) and owner.RESOURCES, 'complete owner resource table required')
+    for path in owner.RESOURCES:
+        add('resources', path)
+    for path in member_paths:
+        add('members', path)
+    for path in stages:
+        add('stages', path)
+    for stage in graph['stages']:
+        require(type(stage['captures']) is list, 'complete stage capture list required')
+        for capture in stage['captures']:
+            require(type(capture) is dict and set(capture) == {'alias', 'source'}, 'complete stage capture row required')
+            relative(capture['alias']); add('stage_captures', capture['source'])
+    require(type(owner.ROLES) is dict and owner.ROLES and type(owner.VARIANTS) is dict and owner.VARIANTS,
+      'complete current binding declarations required')
+    for role, info in owner.ROLES.items():
+        require(type(role) is str and type(info) in (tuple, list) and len(info) == 5, 'complete direct-call binding row required')
+        add('bindings', str(info[2]))
+    add('bindings', str(owner.REFERENCE_CLI_ADAPTER))
+    for info in owner.VARIANTS.values():
+        require(type(info) in (tuple, list) and len(info) == 5, 'complete agent binding row required')
+        add('bindings', str(info[3]))
+    required = set().union(*domains.values())
+    require(1 <= len(required) <= 4096, 'original source inventory count bound')
+    nonproduct = set().union(*(paths for domain, paths in domains.items() if domain != 'stage_captures'))
+    return {'required_paths': sorted(required), 'nonproduct_paths': sorted(nonproduct),
+      'domains': {name: sorted(paths) for name, paths in domains.items()},
+      'indexed_capture_sites': len(seen_dynamic), 'execution_authorized': False}
+
+
+def _worker_author_model(source):
+    require(type(source) is bytes, 'complete current Worker author bytes required')
+    nodes = [node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)]
+    functions = {node.name:node for node in nodes}
+    require(len(functions) == len(nodes), 'duplicate Worker author function')
+    observed = {}
+    for name, expected in _WORKER_AUTHOR_AST_SHA256.items():
+        require(name in functions, 'Worker author function absent: ' + name)
+        observed[name] = digest(wire(_capture_ast(functions[name])))
+        require(observed[name] == expected, 'Worker capture composition changed outside the declared model: ' + name)
+    return observed
+
+
+def _worker_stage_paths(worker, protocol):
+    require(protocol.number == '03' and protocol.options_magic == b'HIAWOP03'
+      and protocol.install_stem == 'worker_install', 'actual current Worker transport required')
+    require(type(worker.STAGES) is tuple and len(worker.STAGES) == 17
+      and len(set(worker.STAGES)) == len(worker.STAGES)
+      and all(type(kind) is str and re.fullmatch('[a-z][a-z0-9_]*', kind) for kind in worker.STAGES),
+      'complete original ordered Worker stage declarations required')
+    return tuple(relative(BOOT + protocol.install_stem + '_' + kind + '.hiastd') for kind in worker.STAGES)
+
+
+def _worker_constant_relation(worker, protocol, stage_paths):
+    words, source = worker.constant_source(protocol.number)
+    require(type(words) is dict and type(source) is str
+      and all(type(name) is str and type(value) is int and 0 <= value < 1 << 64 for name, value in words.items()),
+      'complete current Worker constant mapping required')
+    nodes = ast.parse(source).body
+    require(len(nodes) == 1 and isinstance(nodes[0], ast.FunctionDef)
+      and nodes[0].name == 'worker_constants', 'current Worker constants function differs')
+    writes = {}
+    for statement in nodes[0].body[:-1]:
+        require(isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call),
+          'Worker constants contain an unmodelled statement')
+        call = statement.value
+        require(isinstance(call.func, ast.Name) and call.func.id == 'put' and not call.keywords
+          and len(call.args) == 3 and isinstance(call.args[0], ast.Name) and call.args[0].id == 'w'
+          and all(isinstance(node, ast.Constant) and type(node.value) is int for node in call.args[1:]),
+          'Worker constant write is not an exact scalar row')
+        at, value = (node.value for node in call.args[1:])
+        require(0 <= at < (1 << 64) - 7 and 0 <= value < 1 << 64 and at not in writes,
+          'Worker constant writes overlap or exceed their scalar domain')
+        writes[at] = value
+    offsets = sorted(writes)
+    require(all(a + 8 <= b for a, b in zip(offsets, offsets[1:])),
+      'Worker constant scalar byte ranges overlap')
+    final = nodes[0].body[-1]
+    require(isinstance(final, ast.Return) and isinstance(final.value, ast.Constant)
+      and type(final.value.value) is int and final.value.value == 0, 'Worker constants return differs')
+    for i, path in enumerate(stage_paths):
+        name = 'STAGE_' + str(i); raw = path.encode('ascii')
+        position = words.get('W_C_' + name); size = words.get('W_L_' + name)
+        require(type(position) is int and size == len(raw)
+          and writes.get(1812000 + i * 16) == position
+          and writes.get(1812008 + i * 16) == size,
+          'Worker stage table does not bind its exact ordered source path')
+        for at in range(0, len(raw) + 1, 8):
+            part = (raw + b'\0')[at:at + 8].ljust(8, b'\0')
+            require(writes.get(position + at) == int.from_bytes(part, 'little'),
+              'Worker stage source bytes differ from its constant table')
+    return {'source_bytes':len(source.encode()), 'source_sha256':digest(source.encode()),
+      'stage_table_offset':1812000, 'stage_count':len(stage_paths)}
+
+
+def native_worker_capture_requirements(owner, worker, author_source, protocol):
+    """Bind the full Worker composition before deriving its capture paths.
+
+    The release and Worker stage sequences keep their separate original bounds.
+    The generated constant table is checked against every declared Worker path.
+    This model only admits inputs; it does not execute or qualify either owner.
+    """
+    require(worker.base is owner and type(worker.TEXT) is dict, 'Worker must compose the same configured release owner')
+    author = _worker_author_model(author_source)
+    stages = _worker_stage_paths(worker, protocol)
+    constants = _worker_constant_relation(worker, protocol, stages)
+    policy, dag = worker.raw_policies(protocol.number)
+    functions = _capture_functions(('WORKER_POLICY', policy), ('WORKER_DAG_POLICY', dag))
+    _validate_raw_capture_model(functions, worker=True)
+    for name, expected in _WORKER_CAPTURE_FUNCTION_AST_SHA256.items():
+        require(name in functions and digest(wire(_capture_ast(functions[name][1]))) == expected,
+          'complete Worker capture implementation changed: ' + name)
+    base_functions = _capture_functions(('POLICY', owner.POLICY), ('DAG_POLICY', owner.DAG_POLICY))
+    for name in set(_CAPTURE_FUNCTION_AST_SHA256) - {'business', 'dag'}:
+        require(name in functions and name in base_functions
+          and same(_capture_ast(functions[name][1]), _capture_ast(base_functions[name][1])),
+          'Worker changed a common release capture helper: ' + name)
+    fixed = set()
+    def constant(path, length):
+        require(isinstance(path, ast.Name), 'Worker capture path is indirect')
+        if path.id.startswith('W_C_'):
+            key = path.id[4:]; lengths = 'W_L_'; table = worker.TEXT
+        else:
+            require(path.id.startswith('C_'), 'unknown Worker capture constant namespace')
+            key = path.id[2:]; lengths = 'L_'; table = owner.TEXT
+        require(isinstance(length, ast.Name) and length.id == lengths + key,
+          'Worker capture path and declared byte extent differ')
+        raw = table.get(key)
+        require(type(raw) is bytes and raw and b'\0' not in raw, 'complete Worker capture text required')
+        return relative(raw.decode('ascii'))
+    for name in functions.keys() - base_functions.keys():
+        for call in ast.walk(functions[name][1]):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+                continue
+            kind = call.func.id
+            if kind not in {'capture_row', 'capture_relative', 'capture_one', 'capture_kit'}:
+                continue
+            require(not call.keywords and len(call.args) == 7 and kind != 'capture_row',
+              'unresolved Worker native capture row')
+            indices = ((2, 3), (4, 5)) if kind == 'capture_kit' else ((2, 3),) if kind == 'capture_one' else ((3, 4),)
+            for path_at, length_at in indices:
+                path = constant(call.args[path_at], call.args[length_at])
+                fixed.add(relative(path if kind == 'capture_one' else BOOT + path))
+            if kind == 'capture_kit':
+                raw = owner.TEXT.get('SELFHOST')
+                require(type(raw) is bytes and raw and b'\0' not in raw, 'complete Worker selfhost capture required')
+                fixed.add(relative(BOOT + raw.decode('ascii')))
+    return {'fixed_paths':sorted(fixed), 'stage_paths':list(stages), 'stage_captures':[], 'stage_graph':[],
+      'protocol':{'number':protocol.number,'options_magic':protocol.options_magic.decode('ascii'),
+        'install_stem':protocol.install_stem},
+      'author_functions':author, 'constant_relation':constants,
+      'composed_policy_sha256':digest(policy.encode()), 'composed_dag_sha256':digest(dag.encode()),
+      'execution_authorized':False}
+
+
+def worker_stage_capture_requirements(requirements, stages, decoder):
+    """Read every actual Worker DAG through its original extension decoder."""
+    paths = requirements['stage_paths']
+    require(type(stages) is dict and set(stages) == set(paths)
+      and all(type(raw) is bytes for raw in stages.values()), 'complete actual Worker stage bytes required')
+    captured = set(); graph = []
+    for path in paths:
+        raw = stages[path]; decoded = decoder(raw)
+        require(type(decoded) is dict and all(key in decoded for key in ('nodes','captures','imports','outputs','remaining_handles'))
+          and not decoded['remaining_handles'], 'complete closed Worker DAG decoder relation required')
+        rows = []
+        for alias, name in decoded['captures']:
+            relative(alias); relative(name); captured.add(name)
+            rows.append({'alias':alias,'source':name})
+        graph.append({'stage':path,'bytes':len(raw),'sha256':digest(raw), 'nodes':len(decoded['nodes']),
+          'captures':rows,'imports':list(decoded['imports']),'outputs':list(decoded['outputs'])})
+    return {**requirements, 'stage_captures':sorted(captured), 'stage_graph':graph}
+
+
+def complete_native_capture_requirements(release, worker):
+    require(release['execution_authorized'] is False and worker['execution_authorized'] is False,
+      'source capture admission does not authorize execution')
+    domains = {name:set(paths) for name, paths in release['domains'].items()}
+    extra = {'worker_fixed':set(worker['fixed_paths']), 'worker_stages':set(worker['stage_paths']),
+      'worker_stage_captures':set(worker['stage_captures'])}
+    require(not set(extra).intersection(domains), 'Worker capture domains collide')
+    domains.update(extra)
+    required = set().union(*domains.values())
+    require(1 <= len(required) <= 4096, 'original complete source inventory count bound')
+    nonproduct = set(release['nonproduct_paths']).union(*extra.values())
+    return {'required_paths':sorted(required),'nonproduct_paths':sorted(nonproduct),
+      'domains':{name:sorted(paths) for name, paths in domains.items()},
+      'indexed_capture_sites':release['indexed_capture_sites'],'worker':worker,'execution_authorized':False}
+
+
+def require_native_capture_materials(requirements, materials):
+    missing = sorted(set(requirements['required_paths']) - set(materials))
+    require(not missing, {'missing_native_owner_capture_sources': missing})
+    wrong = sorted(name for name in requirements['nonproduct_paths']
+      if materials[name]['authority_domain'] not in ('core-source', 'generated-native-recipe'))
+    require(not wrong, {'native_owner_capture_wrong_authority': wrong})
+
+
+def admit_native_capture_closure(core, capture, plan_reference, plan, member_paths, graph, materials):
+    owner = actual_module(core, capture, 'tools.generate_hia_release_owner')
+    declarations = actual_module(core, capture, 'tools.hia_worker_installation_declarations')
+    agent = actual_module(core, capture, 'tools.build_hia_agent_batch_commit')
+    require(owner.ROLES is declarations.DIRECT_CALL_ROLES and owner.VARIANTS is agent.VARIANTS
+      and owner.REFERENCE_CLI_ADAPTER == declarations.REFERENCE_CLI_ADAPTER,
+      'owner adapter tables do not use the actual current declarations')
+    planner = actual_module(core, capture, 'tools.hia_release_source_plan')
+    actual_module(core, capture, 'tools.hia_release_current_cold')
+    original = capture.pinned(plan_reference)
+    with planner.configured_owner(owner, core.root, Path(plan_reference['path']), current_core_inventory=True) as selected:
+        require(same(selected.document(), plan), 'configured owner read another source plan')
+        requirements = native_capture_requirements(owner, plan, member_paths, graph)
+        worker = actual_module(core, capture, 'tools.generate_hia_worker_install_owner')
+        installation = actual_module(core, capture, 'tools.generate_hia_worker_install_recipes')
+        admission = actual_module(core, capture, 'tools.hia_worker_install_recipe_admission')
+        require(worker.base is owner and installation.STAGES == worker.STAGES
+          and installation.decode_installation_recipe is admission.decode_installation_recipe,
+          'actual Worker author and decoder declarations differ')
+        source = capture.read(core.root/'tools/generate_hia_worker_install_owner.py', limit=64<<20)
+        worker_requirements = native_worker_capture_requirements(owner, worker, source, declarations.protocol('03'))
+        require(not set(worker_requirements['stage_paths']).intersection(plan['stage_paths']),
+          'Worker installation and release stages overlap')
+        requirements = complete_native_capture_requirements(requirements, worker_requirements)
+        require_native_capture_materials(requirements, materials)
+        stages = {name:capture.pinned({k:materials[name][k] for k in ('path','bytes','sha256')})
+          for name in worker_requirements['stage_paths']}
+        worker_requirements = worker_stage_capture_requirements(worker_requirements, stages,
+          admission.decode_installation_recipe)
+        requirements = complete_native_capture_requirements(
+          native_capture_requirements(owner, plan, member_paths, graph), worker_requirements)
+        require_native_capture_materials(requirements, materials)
+    require(capture.pinned(plan_reference) == original, 'source plan changed across capture admission')
+    return requirements
+
+
 def add_material(materials,name,reference,domain,core,capture,*,expected_physical=None):
     relative(name);checked_pin(reference)
     require(name not in materials,'source-view logical input repeated')
@@ -674,8 +1132,10 @@ def collect_inputs(spec):
     stages={name:cap.pinned({k:materials[name][k] for k in ('path','bytes','sha256')}) for name in plan['stage_paths']}
     graph=stage_graph(plan,stages,tuple(row[0] for row in expected_rows),materials,prelude.decode_prelude,
       owner_inputs=owner_imports(spec['compiler'],spec['cold_report'],cap))
+    capture_closure=admit_native_capture_closure(core,cap,spec['source_plan'],plan,
+      member.source_paths(expected_rows),graph,materials)
     inventory(materials)
-    relation={'owner_member_chain':chain,'prepared_stage_pairs':pair_records,'producer_graph':graph,
+    relation={'native_capture_closure':capture_closure,'owner_member_chain':chain,'prepared_stage_pairs':pair_records,'producer_graph':graph,
       'cold_core_paths':list(paths),'source_plan':plan,'support':pin(cap.read(core.root/CONTRACT,limit=64<<20),core.root/CONTRACT)}
     result=CollectedInputs(spec,core,cap,authors,prepared,materials,plan,relation);result.recheck();return result
 
