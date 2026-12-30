@@ -1,0 +1,190 @@
+--- a/experiments/hia_portable_buffer/author.py
++++ b/experiments/hia_portable_buffer/author.py
+@@ -519,10 +519,13 @@
+     store_word(o, symbols + 48, 1 | (1 << 48))
+     store_word(o, symbols + 72, 4 | (18 << 32) | (1 << 48))
+     store_word(o, symbols + 88, size)
++    # The range was zeroed. Only write $x or .L inside the ELF string table.
+     if machine == 183:
+-        store_word(o, strings, ARM_NAMES)
++        store(o, strings + 1, 36)
++        store(o, strings + 2, 120)
+     else:
+-        store_word(o, strings, X86_NAMES)
++        store(o, strings + 1, 46)
++        store(o, strings + 2, 76)
+     write_name(o, w, name, strings + 4)
+     section(o, table, 1, TEXT, 1, 6, 64, size, 0, 16, 0)
+     section(o, table, 2, RELA, 4, 0, symbols, 0, 3 | (1 << 32), 8, 24)
+--- a/experiments/hia_portable_buffer/buffer.hepta.inc
++++ b/experiments/hia_portable_buffer/buffer.hepta.inc
+@@ -2490,54 +2490,72 @@
+   v69:bool = compare.eq(v4,v68)
+   branch v69 b1(v0,v1,v2,v6,v10,v12,v16,v21) b2(v0,v1,v2,v6,v10,v12,v16,v21)
+ block b1(v70:mutbuf,v71:mutbuf,v72:u64,v75:u64,v76:u64,v77:u64,v78:u64,v79:u64)
+-  v90:u64 = const() {"value":7873536}
+-  v91:usize = int.cast(v77) {"mode":"wrap"}
+-  _ = buffer.store.u64.le(v70,v91,v90)
++  v90:u64 = const() {"value":1}
++  v91:u64 = int.add.wrap(v77,v90)
++  v92:u64 = const() {"value":36}
++  v93:usize = int.cast(v91) {"mode":"wrap"}
++  v94:u8 = int.cast(v92) {"mode":"wrap"}
++  _ = buffer.store(v70,v93,v94)
++  v95:u64 = const() {"value":2}
++  v96:u64 = int.add.wrap(v77,v95)
++  v97:u64 = const() {"value":120}
++  v98:usize = int.cast(v96) {"mode":"wrap"}
++  v99:u8 = int.cast(v97) {"mode":"wrap"}
++  _ = buffer.store(v70,v98,v99)
+   jump b3(v70,v71,v72,v75,v76,v77,v78,v79)
+ block b2(v80:mutbuf,v81:mutbuf,v82:u64,v85:u64,v86:u64,v87:u64,v88:u64,v89:u64)
+-  v92:u64 = const() {"value":4992512}
+-  v93:usize = int.cast(v87) {"mode":"wrap"}
+-  _ = buffer.store.u64.le(v80,v93,v92)
++  v100:u64 = const() {"value":1}
++  v101:u64 = int.add.wrap(v87,v100)
++  v102:u64 = const() {"value":46}
++  v103:usize = int.cast(v101) {"mode":"wrap"}
++  v104:u8 = int.cast(v102) {"mode":"wrap"}
++  _ = buffer.store(v80,v103,v104)
++  v105:u64 = const() {"value":2}
++  v106:u64 = int.add.wrap(v87,v105)
++  v107:u64 = const() {"value":76}
++  v108:usize = int.cast(v106) {"mode":"wrap"}
++  v109:u8 = int.cast(v107) {"mode":"wrap"}
++  _ = buffer.store(v80,v108,v109)
+   jump b3(v80,v81,v82,v85,v86,v87,v88,v89)
+-block b3(v94:mutbuf,v95:mutbuf,v96:u64,v99:u64,v100:u64,v101:u64,v102:u64,v103:u64)
+-  v104:u64 = const() {"value":4}
+-  v105:u64 = int.add.wrap(v101,v104)
+-  v106:u64 = call(v94,v95,v96,v105) {"function":"f94"}
+-  v107:u64 = const() {"value":1}
+-  v108:u64 = const() {"value":6}
+-  v109:u64 = const() {"value":64}
+-  v110:u64 = const() {"value":0}
+-  v111:u64 = const() {"value":16}
+-  v112:u64 = call(v94,v103,v107,v107,v107,v108,v109,v99,v110,v111,v110) {"function":"f96"}
+-  v113:u64 = const() {"value":2}
+-  v114:u64 = const() {"value":7}
+-  v115:u64 = const() {"value":3}
+-  v116:u64 = const() {"value":32}
+-  v117:u64 = int.shl.checked(v107,v116)
+-  v118:u64 = bit.or(v115,v117)
+-  v119:u64 = const() {"value":8}
+-  v120:u64 = const() {"value":24}
+-  v121:u64 = call(v94,v103,v113,v114,v104,v110,v100,v110,v118,v119,v120) {"function":"f96"}
+-  v122:u64 = const() {"value":18}
+-  v123:u64 = const() {"value":96}
+-  v124:u64 = int.shl.checked(v115,v116)
+-  v125:u64 = bit.or(v104,v124)
+-  v126:u64 = call(v94,v103,v115,v122,v113,v110,v100,v123,v125,v119,v120) {"function":"f96"}
+-  v127:u64 = const() {"value":26}
+-  v128:u64 = const() {"value":5}
+-  v129:u64 = call(v95,v96) {"function":"f15"}
+-  v130:u64 = int.add.wrap(v128,v129)
+-  v131:u64 = call(v94,v103,v104,v127,v115,v110,v101,v130,v110,v107,v110) {"function":"f96"}
+-  v132:u64 = const() {"value":34}
+-  v133:u64 = const() {"value":60}
+-  v134:u64 = call(v94,v103,v128,v132,v115,v110,v102,v133,v110,v107,v110) {"function":"f96"}
+-  v135:u64 = const() {"value":44}
+-  v136:u64 = int.add.wrap(v102,v133)
+-  v137:u64 = call(v94,v103,v108,v135,v107,v110,v136,v110,v110,v107,v110) {"function":"f96"}
+-  v138:u64 = const() {"value":448}
+-  v139:u64 = int.add.wrap(v103,v138)
+-  v140:u32 = int.cast(v139) {"mode":"wrap"}
+-  ret(v140)
++block b3(v110:mutbuf,v111:mutbuf,v112:u64,v115:u64,v116:u64,v117:u64,v118:u64,v119:u64)
++  v120:u64 = const() {"value":4}
++  v121:u64 = int.add.wrap(v117,v120)
++  v122:u64 = call(v110,v111,v112,v121) {"function":"f94"}
++  v123:u64 = const() {"value":1}
++  v124:u64 = const() {"value":6}
++  v125:u64 = const() {"value":64}
++  v126:u64 = const() {"value":0}
++  v127:u64 = const() {"value":16}
++  v128:u64 = call(v110,v119,v123,v123,v123,v124,v125,v115,v126,v127,v126) {"function":"f96"}
++  v129:u64 = const() {"value":2}
++  v130:u64 = const() {"value":7}
++  v131:u64 = const() {"value":3}
++  v132:u64 = const() {"value":32}
++  v133:u64 = int.shl.checked(v123,v132)
++  v134:u64 = bit.or(v131,v133)
++  v135:u64 = const() {"value":8}
++  v136:u64 = const() {"value":24}
++  v137:u64 = call(v110,v119,v129,v130,v120,v126,v116,v126,v134,v135,v136) {"function":"f96"}
++  v138:u64 = const() {"value":18}
++  v139:u64 = const() {"value":96}
++  v140:u64 = int.shl.checked(v131,v132)
++  v141:u64 = bit.or(v120,v140)
++  v142:u64 = call(v110,v119,v131,v138,v129,v126,v116,v139,v141,v135,v136) {"function":"f96"}
++  v143:u64 = const() {"value":26}
++  v144:u64 = const() {"value":5}
++  v145:u64 = call(v111,v112) {"function":"f15"}
++  v146:u64 = int.add.wrap(v144,v145)
++  v147:u64 = call(v110,v119,v120,v143,v131,v126,v117,v146,v126,v123,v126) {"function":"f96"}
++  v148:u64 = const() {"value":34}
++  v149:u64 = const() {"value":60}
++  v150:u64 = call(v110,v119,v144,v148,v131,v126,v118,v149,v126,v123,v126) {"function":"f96"}
++  v151:u64 = const() {"value":44}
++  v152:u64 = int.add.wrap(v118,v149)
++  v153:u64 = call(v110,v119,v124,v151,v123,v126,v152,v126,v126,v123,v126) {"function":"f96"}
++  v154:u64 = const() {"value":448}
++  v155:u64 = int.add.wrap(v119,v154)
++  v156:u32 = int.cast(v155) {"mode":"wrap"}
++  ret(v156)
+ end
+ fn f96(v0:mutbuf,v1:u64,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64,v8:u64,v9:u64,v10:u64) -> (u64) effects(read,write,trap) entry(b0)
+ block b0(v0:mutbuf,v1:u64,v2:u64,v3:u64,v4:u64,v5:u64,v6:u64,v7:u64,v8:u64,v9:u64,v10:u64)
+--- a/experiments/hia_portable_buffer/build.sh
++++ b/experiments/hia_portable_buffer/build.sh
+@@ -17,14 +17,14 @@
+ 645052056e0678a871a88e35fe2423c7ab06530bb4a30e95668e7445fd08fc2e  assembly_core_frontend.hepta
+ 24feca81c641dadd527b09826e89d9f906386cadfdfe24d72ea5d4ccf5b5aab3  core_admission.hepta
+ 134dbdc1e4c6fdc314abd2e6d94e46fe0f956292a89f9333e552fa2e2c091b2b  offset.patch
+-beb9f36b1df09ed7ba56a3937619da36bb7fedcc3345729858275be3aa1d9e48  buffer.hepta.inc
++08d1f93eb55cb391a481b17ef432dbfbbd63738784953927e470550166dfd233  buffer.hepta.inc
+ PINS
+ sed '1s/assembly_core_frontend/selfhost_exec/' assembly_core_frontend.hepta > frontend.hepta
+ patch --batch --fuzz=0 --silent -o core.hepta core_admission.hepta < offset.patch
+ { cat buffer.hepta.inc; sed '1d; 2s/fn f0(/fn f76(/' core.hepta; } > buffer.hepta
+ sha256sum --check --strict --quiet <<'PINS'
+ 01f207047541f9b9b91abdcc29fc34c67721fa2a9621d9d1fee8e6d87dec7e30  frontend.hepta
+-5633d92c2d11496b495e67a68ccd94a5a284989184b55c8f089d2089f4e71e38  buffer.hepta
++00c7add255e2c50b1e8e925ad7ea9cafa10ca6e3ed7cc18003d95ebe482ec6b3  buffer.hepta
+ PINS
+ chmod 500 hia-all
+ for part in frontend buffer; do
+@@ -32,6 +32,6 @@
+ done
+ sha256sum --check --strict --quiet <<'PINS'
+ f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078  frontend
+-cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe  buffer
++adc1901dda3647357bf86e1631e56cccb0b538407ee738d545d83bc554198408  buffer
+ PINS
+ chmod 500 hia-buffer frontend buffer
+--- a/experiments/hia_portable_buffer/check.py
++++ b/experiments/hia_portable_buffer/check.py
+@@ -22,9 +22,9 @@
+     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-linux-android",
+     "arm64-apple-macos13", "arm64-apple-ios16.0")
+ PINS = {
+-    "hia-buffer": "6aaaf091be2274308b8dea93ef5d8504ceb5fd6e809f88b8ebf764389be6e503",
++    "hia-buffer": "41ca4b040805834354ec6012a3d0633d885e69d6692b4178662687d0d8962743",
+     "frontend": "f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078",
+-    "buffer": "cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe",
++    "buffer": "adc1901dda3647357bf86e1631e56cccb0b538407ee738d545d83bc554198408",
+ }
+ RUNNERS = {
+     X86: "5c6747c66feffe589de8935e0761dee7772280bca4a2cbb2fa7499257b8ef843",
+--- a/experiments/hia_portable_buffer/hia-buffer
++++ b/experiments/hia_portable_buffer/hia-buffer
+@@ -18,7 +18,7 @@
+ cd -- "$(dirname -- "$(realpath -e -- "$0")")"
+ sha256sum -c --strict --quiet >&2 <<'PINS'
+ f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078  frontend
+-cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe  buffer
++adc1901dda3647357bf86e1631e56cccb0b538407ee738d545d83bc554198408  buffer
+ PINS
+ work=$(mktemp -d)
+ trap 'rm -f -- "$work/result"; rmdir -- "$work"' EXIT

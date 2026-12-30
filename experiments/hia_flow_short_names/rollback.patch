@@ -1,0 +1,38 @@
+--- a/experiments/hia_portable_rollback/author.py
++++ b/experiments/hia_portable_rollback/author.py
+@@ -23 +23 @@
+-    if sha256(path.read_bytes()).hexdigest()!="ba31e7885f526d9a0036921771b94d31dc604de81334fc778432ec488f7a0d5b":
++    if sha256(path.read_bytes()).hexdigest()!="5a92e85160e3a4f8a8707dec0b16db6efccd6c4684b9b4171e9d2e832eb9e34b":
+--- a/experiments/hia_portable_rollback/build.sh
++++ b/experiments/hia_portable_rollback/build.sh
+@@ -15,2 +15,2 @@
+-e9bfe1b985db9f40c0bcd1052756b86b198311d5b1d04a96332f4840e43d7dd4  transaction.patch
+-970bac6d169a5ed513771d2d0907cc725c9fa6ffb9a1687ebccc4a0c68aea11c  hia-mutable
++4e8d304416b8bbef700bc5514c79d2812b890c3609c3aab11d49af5e885b5996  transaction.patch
++2925935e2a4214bda549111276fcf12c5180e13ff488327cd3b54d50f516bfc1  hia-mutable
+@@ -21,2 +21,2 @@
+-20739649fe7091613e45e9bd06b43cac9a8d295af039954acd4c37ec2d0603c8  transaction.hepta.inc
+-3082ff247ba8a1634cfea487384089655ae7927192f68fe3f3dbeaa9ac8ce9e7  transaction.hepta
++6f07131853ddd96138857a5f81f5849b4e17b7e31508a996d950ef577337ca3b  transaction.hepta.inc
++a7652f55a8ed8ca2e3fe504d2e78fb9b0f1c58861d0044f483a7c5dcb2edb61b  transaction.hepta
+@@ -26 +26 @@
+-f9cf66d24f34cfb0c19b48fb45a696501d9050f40dcce7911398b04a3aed9e81  transaction
++adbc39ed6baf3b57bb516e3a12591125880c669e73046bbd405c0d8079f4c6cb  transaction
+@@ -28 +28 @@
+-sed -e 's/363c426a73ce2b5dcb71de9a38c12b3826c110afc4b6cc3985bd67a9845c05bc  mutable/f9cf66d24f34cfb0c19b48fb45a696501d9050f40dcce7911398b04a3aed9e81  transaction/' \
++sed -e 's/bf72178309bedcbf39cadd9d12deeadba2a034f117442fc77d04ed884ff911e2  mutable/adbc39ed6baf3b57bb516e3a12591125880c669e73046bbd405c0d8079f4c6cb  transaction/' \
+--- a/experiments/hia_portable_rollback/replay.py
++++ b/experiments/hia_portable_rollback/replay.py
+@@ -31 +31 @@
+-TX="f9cf66d24f34cfb0c19b48fb45a696501d9050f40dcce7911398b04a3aed9e81"
++TX="adbc39ed6baf3b57bb516e3a12591125880c669e73046bbd405c0d8079f4c6cb"
+@@ -74 +74 @@
+-          "hia-rollback":"bff634902b69aa7e969467b1d5667f6f0a3884628666d8659f490b630d7d3027"}
++          "hia-rollback":"7d558b2ebe3e45e1425d50c684a3782008dfe6262105915f119842c838b54209"}
+--- a/experiments/hia_portable_rollback/transaction.patch
++++ b/experiments/hia_portable_rollback/transaction.patch
+@@ -1,2 +1,2 @@
+---- mutable.hepta.inc
+-+++ transaction.hepta.inc
++--- a/mutable.hepta.inc
+++++ b/mutable.hepta.inc
