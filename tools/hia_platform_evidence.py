@@ -85,12 +85,16 @@ def main(argv=None):
     parser.add_argument("--linker", default="ld.lld")
     parser.add_argument("--word-memory", action="store_true",
                         help="add Core v9 word-memory probes to the complete native AArch64 corpus")
+    parser.add_argument("--register-plan", action="store_true",
+                        help="add explicit saved-register plans after the complete native AArch64 corpus")
     args = parser.parse_args(argv)
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or (args.mode != MODES[2]) != bool(args.fixtures):
         raise ValueError("fresh external evidence directory and exact scalar fixture selection required")
     if args.word_memory and args.mode != MODES[2]:
         raise ValueError("word-memory qualification requires the native Linux AArch64 profile")
+    if args.register_plan and args.mode != MODES[2]:
+        raise ValueError("register-plan qualification requires the native Linux AArch64 profile")
     output.mkdir(parents=True, exist_ok=False)
     uname = platform.uname()
     # The lazy processor field can run an unbounded, unrecorded subprocess.
@@ -102,6 +106,7 @@ def main(argv=None):
         "python_executable": sys.executable, "python_sha256": sha256(Path(sys.executable).read_bytes()).hexdigest(),
         "runner_arch": os.environ.get("RUNNER_ARCH"), "runner_image": os.environ.get("ImageVersion"),
         "commands": [], "word_memory_requested": args.word_memory,
+        "register_plan_requested": args.register_plan,
         "emulator_fallback": False, "lan_installation_recovery_qualified": False,
         "physical_device_release_qualified": False, "formal_refinement_proved": False}
     def save():
@@ -166,12 +171,30 @@ def main(argv=None):
                 raise ValueError("native AArch64 qualifier did not finish both original and word-memory domains")
         elif result.get("status") != "PASS":
             raise ValueError("scalar qualifier did not finish its original native domain")
+        if args.register_plan:
+            register_output = output / "register-plan"
+            capture("register-plan", [sys.executable, "-B",
+                str(ROOT / "tools/qualify_hia_aarch64_register_plan.py"),
+                "--execution", "native", "--clang", args.clang, "--linker", args.linker,
+                "--output", str(register_output)], 180)
+            register_report = register_output / "REPORT.json"
+            register_result = json.loads(register_report.read_bytes())
+            if (register_result.get("passed") is not True
+                    or register_result.get("native_runner_execution") is not True
+                    or register_result.get("emulated_execution") is not False
+                    or register_result.get("case_count") != 13
+                    or len(register_result.get("encoding_cases", [])) != 10):
+                raise ValueError("native AArch64 register-plan qualifier did not finish its execution domain")
+            report["register_plan_qualification_sha256"] = sha256(register_report.read_bytes()).hexdigest()
         report["source_after"], after = source_snapshot(ROOT, args.expected_commit)
         if report["source_after"] != report["source_before"] or after != manifest:
             raise ValueError("source changed during native qualification")
         report.update(status="PASS", qualification_sha256=sha256(result_path.read_bytes()).hexdigest(),
             artifact_sha256={p.relative_to(output).as_posix(): sha256(p.read_bytes()).hexdigest()
                 for p in sorted((output / "qualification").rglob("*")) if p.is_file()})
+        if args.register_plan:
+            report["artifact_sha256"].update({p.relative_to(output).as_posix(): sha256(p.read_bytes()).hexdigest()
+                for p in sorted((output / "register-plan").rglob("*")) if p.is_file()})
     except BaseException as error:
         report.update(status="FAIL", error=type(error).__name__ + ": " + str(error))
         raise

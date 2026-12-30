@@ -50,7 +50,7 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertFalse(index["registry_grants_execution"])
 
     def test_machine_plan_matrix_retains_existing_target_bound_declarations(self):
-        from hepta.hia_machine_plan_aarch64 import SCHEMA, TARGET, ALIGNMENTS
+        from hepta.hia_machine_plan_aarch64 import SCHEMA, SCHEMAS, TARGET, ALIGNMENTS, VALUE_REGISTERS
         with patch("subprocess.Popen", side_effect=AssertionError("plan discovery launched a process")):
             registry = language_registry()
             plans = registry["machine_plans"]
@@ -60,13 +60,14 @@ class LanguageRegistryTests(unittest.TestCase):
             self.assertEqual(plans["backend_profiles"], expected)
             arm = plans["backend_profiles"]["aarch64-direct"]
             self.assertEqual(arm["target"], TARGET)
-            self.assertEqual(arm["declaration"]["schemas"], [SCHEMA])
+            self.assertEqual(arm["declaration"]["schemas"], list(SCHEMAS))
             self.assertEqual(arm["declaration"]["function_alignment"], sorted(ALIGNMENTS))
-            self.assertFalse(arm["declaration"]["register_assignment"])
+            self.assertTrue(arm["declaration"]["register_assignment"])
+            self.assertEqual(arm["declaration"]["value_registers"], list(VALUE_REGISTERS))
             self.assertFalse(arm["declaration"]["native_cli_supported"])
             self.assertFalse(arm["declaration"]["native_cli_fallback"])
             self.assertEqual(plans["target"], "x86_64-unknown-linux-gnu")
-            self.assertFalse(plans["arm_register_plans_supported"])
+            self.assertTrue(plans["arm_register_plans_supported"])
             arm["declaration"]["schemas"].clear()
             self.assertEqual(language_registry()["machine_plans"]["backend_profiles"], expected)
             reference = render_language_reference()
@@ -321,7 +322,7 @@ class LanguageRegistryTests(unittest.TestCase):
         self.assertFalse(selected_import["whole_native_delivery_qualified"])
         self.assertFalse(interfaces["interface_record_grants_execution_authority"])
         self.assertFalse(interfaces["backend_refinement_proved"])
-        self.assertFalse(layers["machine_plans"]["arm_register_plans_supported"])
+        self.assertTrue(layers["machine_plans"]["arm_register_plans_supported"])
         for name, row in layers["backend"].items():
             self.assertFalse(row["native_execution_qualified"], name)
             self.assertFalse(row["backend_refinement_proved"], name)

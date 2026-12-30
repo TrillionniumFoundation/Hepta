@@ -298,7 +298,9 @@ def language_registry():
         "machine_plans": {"separate_from_portable_core": True, "core_changes_implied": False,
             "target": "x86_64-unknown-linux-gnu",
             "schemas": [LAYOUT_V1, MACHINE_V2, MACHINE_V3, MACHINE_V4, MACHINE_V5],
-            "selector": "explicit machine_plan build option", "arm_register_plans_supported": False,
+            "selector": "explicit machine_plan build option",
+            "arm_register_plans_supported": any(row.get("machine_plan", {}).get("register_assignment")
+                is True for row in backends.values() if row.get("isa") == "AArch64"),
             "backend_profiles": {name: {"target": row["target"], "declaration": row["machine_plan"]}
                 for name, row in backends.items() if "machine_plan" in row}},
         "mcp": {"catalog_schema": tools["catalog_schema"], "catalog_sha256": tools["catalog_sha256"],
@@ -528,7 +530,10 @@ def render_language_reference():
         "plans are not reinterpreted as ARM plans. Explicit machine-plan.v5 removes "
         "redundant stack slots for already validated scalar register assignments; "
         "it does not infer assignments or add an automatic optimizer. Earlier plan "
-        "schemas retain their existing stack layout.", "",
+        "schemas retain their existing stack layout. AArch64 machine-plan.v2 "
+        "assigns explicit integer/boolean values to x19-x28, checks inclusive "
+        "lifetimes and preserves the selected callee-saved registers. Its v1 "
+        "layout-only schema remains accepted with its original bytes.", "",
         "The following target-specific layout declarations are projected from the "
         "existing build profiles. Their schema, ownership and register limits remain explicit.", "",
         "| Backend | Target | Existing machine-plan declaration |",

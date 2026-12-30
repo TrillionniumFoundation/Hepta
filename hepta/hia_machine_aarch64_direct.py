@@ -10,7 +10,8 @@ from __future__ import annotations
 import struct
 
 MAX_TEXT_BYTES = 16 * 1024 * 1024
-_REGISTERS = {f"x{i}": i for i in range(14)} | {"x29": 29, "x30": 30}
+_REGISTERS = ({f"x{i}": i for i in range(14)}
+              | {f"x{i}": i for i in range(19, 29)} | {"x29": 29, "x30": 30})
 _CONDITIONS = {"e": 0, "ne": 1, "b": 3, "ae": 2, "a": 8,
                "be": 9, "l": 11, "ge": 10, "g": 12, "le": 13,
                "o": 6, "no": 7}
@@ -30,8 +31,9 @@ class A64Code:
     """AAPCS64 caller registers, private x14-x17 scratch, no x18 use.
 
     Core argument/result arrays use x0/x1 internally. Calls return their scalar
-    C result through x0; the Core lowering's accumulator is x9. Registers x19
-    through x28 are never touched, and each frame saves/restores x29 and x30.
+    C result through x0; the Core lowering's accumulator is x9. Explicit plans
+    may select x19-x28 for values; the lowerer saves/restores every selected
+    register. Each frame independently saves/restores x29 and x30.
     """
 
     def __init__(self):

@@ -72,11 +72,39 @@
         "native_cli_fallback": false,
         "native_cli_supported": false,
         "position_scope": "primitive function/block text-section offsets",
-        "register_assignment": false,
+        "register_allocation_search": false,
+        "register_assignment": true,
+        "register_schema": "hepta.hia.agent.aarch64-machine-plan.v2",
         "schemas": [
-          "hepta.hia.agent.aarch64-machine-plan.v1"
+          "hepta.hia.agent.aarch64-machine-plan.v1",
+          "hepta.hia.agent.aarch64-machine-plan.v2"
         ],
-        "scope": "layout only"
+        "scope": "v1 layout; v2 layout and explicit scalar callee-saved registers",
+        "value_registers": [
+          "x19",
+          "x20",
+          "x21",
+          "x22",
+          "x23",
+          "x24",
+          "x25",
+          "x26",
+          "x27",
+          "x28"
+        ],
+        "value_types": [
+          "bool",
+          "i16",
+          "i32",
+          "i64",
+          "i8",
+          "isize",
+          "u16",
+          "u32",
+          "u64",
+          "u8",
+          "usize"
+        ]
       },
       "max_artifact_bytes": 67108864,
       "max_text_bytes": 16777216,
@@ -1483,7 +1511,7 @@
       }
     },
     "machine_plans": {
-      "arm_register_plans_supported": false,
+      "arm_register_plans_supported": true,
       "backend_profiles": {
         "aarch64-direct": {
           "declaration": {
@@ -1502,11 +1530,39 @@
             "native_cli_fallback": false,
             "native_cli_supported": false,
             "position_scope": "primitive function/block text-section offsets",
-            "register_assignment": false,
+            "register_allocation_search": false,
+            "register_assignment": true,
+            "register_schema": "hepta.hia.agent.aarch64-machine-plan.v2",
             "schemas": [
-              "hepta.hia.agent.aarch64-machine-plan.v1"
+              "hepta.hia.agent.aarch64-machine-plan.v1",
+              "hepta.hia.agent.aarch64-machine-plan.v2"
             ],
-            "scope": "layout only"
+            "scope": "v1 layout; v2 layout and explicit scalar callee-saved registers",
+            "value_registers": [
+              "x19",
+              "x20",
+              "x21",
+              "x22",
+              "x23",
+              "x24",
+              "x25",
+              "x26",
+              "x27",
+              "x28"
+            ],
+            "value_types": [
+              "bool",
+              "i16",
+              "i32",
+              "i64",
+              "i8",
+              "isize",
+              "u16",
+              "u32",
+              "u64",
+              "u8",
+              "usize"
+            ]
           },
           "target": "aarch64-unknown-linux-gnu"
         }
@@ -1907,7 +1963,7 @@
   },
   "language": "HIA",
   "machine_plans": {
-    "arm_register_plans_supported": false,
+    "arm_register_plans_supported": true,
     "backend_profiles": {
       "aarch64-direct": {
         "declaration": {
@@ -1926,11 +1982,39 @@
           "native_cli_fallback": false,
           "native_cli_supported": false,
           "position_scope": "primitive function/block text-section offsets",
-          "register_assignment": false,
+          "register_allocation_search": false,
+          "register_assignment": true,
+          "register_schema": "hepta.hia.agent.aarch64-machine-plan.v2",
           "schemas": [
-            "hepta.hia.agent.aarch64-machine-plan.v1"
+            "hepta.hia.agent.aarch64-machine-plan.v1",
+            "hepta.hia.agent.aarch64-machine-plan.v2"
           ],
-          "scope": "layout only"
+          "scope": "v1 layout; v2 layout and explicit scalar callee-saved registers",
+          "value_registers": [
+            "x19",
+            "x20",
+            "x21",
+            "x22",
+            "x23",
+            "x24",
+            "x25",
+            "x26",
+            "x27",
+            "x28"
+          ],
+          "value_types": [
+            "bool",
+            "i16",
+            "i32",
+            "i64",
+            "i8",
+            "isize",
+            "u16",
+            "u32",
+            "u64",
+            "u8",
+            "usize"
+          ]
         },
         "target": "aarch64-unknown-linux-gnu"
       }
@@ -20851,7 +20935,7 @@
       ]
     }
   ],
-  "registry_sha256": "5daa089db36c3bb59694cd9716c31059a08d180331e1d495f3af9ca986e37b45",
+  "registry_sha256": "4b1dba20d916f281cff7a37c6e4bf904e1a587840aa69ff881d6dfc7b87d3746",
   "schema": "hepta.hia.language-registry.v1",
   "versions": {
     "canonical_core_schema": "hepta.hia.program.v6",

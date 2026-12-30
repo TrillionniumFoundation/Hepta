@@ -107,7 +107,8 @@ class _Function:
         self.c = parent.c
         self.cursor = 8  # saved output-array pointer at rbp-8
         self.slots, self.types = {}, {}
-        self.value_registers = {}
+        self.value_registers = ({} if parent.machine_plan is None else
+                               parent.machine_plan.get("value_registers", {}).get(fn["name"], {}))
         self.scalar_select = "branch"
         self.blocks = {b["id"]: b for b in fn["blocks"]}
         for block in fn["blocks"]:
@@ -124,7 +125,10 @@ class _Function:
         self.call_slot = self.allocate(max(1, self.call_words))
         self.result_slot = self.allocate(max(1, self.result_words))
         self.temporary = self.allocate(4)
-        self.saved_registers = {}  # This explicit profile has no register-allocation plan.
+        # Keep all original scalar/resource slots and auxiliary staging areas.
+        # Only the explicit v2 plan adds disjoint callee-save slots.
+        self.saved_registers = {register: self.allocate(1) for register in
+                                sorted(set(self.value_registers.values()), key=lambda value: int(value[1:]))}
         self.frame = (self.cursor + 15) & -16
         if self.frame > MAX_FRAME_BYTES:
             _reject("function stack frame exceeds 64 KiB: " + fn["name"], "E_HIA_PROGRAM_LIMIT")
@@ -894,8 +898,9 @@ def compile_program_aarch64_direct(image, *, program, output, kind="object", tar
     }
     if image.machine_plan_bytes is not None:
         from .hia_machine_plan_aarch64 import preservation_checks
+        from .hia_program import verify_program
         receipt.update(machine_plan=plan, machine_plan_sha256=image.machine_plan_sha256,
-                       machine_plan_preservation_checks=preservation_checks(),
+                       machine_plan_preservation_checks=preservation_checks(verify_program(program), plan),
                        machine_layout=json.loads(image.machine_layout_bytes))
     return receipt
 

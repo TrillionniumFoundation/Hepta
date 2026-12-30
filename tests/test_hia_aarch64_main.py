@@ -12,7 +12,8 @@ import unittest
 from unittest.mock import patch
 from hepta.hia_core_api import build_core, build_profiles
 from hepta.hia_machine_plan_aarch64 import (
-    ALIGNMENTS, SCHEMA, TARGET as PLAN_TARGET, AArch64MachinePlanRejected, canonical)
+    ALIGNMENTS, SCHEMA, SCHEMAS, REGISTER_SCHEMA, VALUE_REGISTERS,
+    TARGET as PLAN_TARGET, AArch64MachinePlanRejected, canonical)
 from hepta.hia_machine_aarch64_direct import A64Code
 from hepta.hia_program import verify_program
 from hepta.hia_program_aarch64_direct import (
@@ -652,7 +653,7 @@ class AArch64MachinePlanTests(unittest.TestCase):
         profiles = _historical_build_profiles(build_profiles())
         descriptor = profiles["aarch64-direct"].pop("machine_plan")
         self.assertEqual(profiles, self.baseline["build_profiles"])
-        self.assertEqual(descriptor["schemas"], [SCHEMA])
+        self.assertEqual(descriptor["schemas"], list(SCHEMAS))
         self.assertEqual(descriptor["function_alignment"], sorted(ALIGNMENTS))
         self.assertEqual(descriptor["api_option"], "machine_plan")
         self.assertEqual(descriptor["cli_option"], "--machine-plan")
@@ -660,9 +661,12 @@ class AArch64MachinePlanTests(unittest.TestCase):
         self.assertFalse(descriptor["native_cli_supported"])
         self.assertFalse(descriptor["native_cli_fallback"])
         self.assertIsNone(descriptor["default"])
-        self.assertFalse(descriptor["register_assignment"])
+        self.assertTrue(descriptor["register_assignment"])
+        self.assertEqual(descriptor["register_schema"], REGISTER_SCHEMA)
+        self.assertEqual(descriptor["value_registers"], list(VALUE_REGISTERS))
+        self.assertFalse(descriptor["register_allocation_search"])
         descriptor["schemas"].clear()
-        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], [SCHEMA])
+        self.assertEqual(build_profiles()["aarch64-direct"]["machine_plan"]["schemas"], list(SCHEMAS))
 
 
 
