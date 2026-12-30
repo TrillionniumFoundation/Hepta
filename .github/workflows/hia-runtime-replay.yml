@@ -1,0 +1,48 @@
+# Copyright 2026 TrillionniumFoundation
+# SPDX-License-Identifier: Apache-2.0
+name: HIA runtime native reference replay
+on:
+  push:
+    paths:
+      - '.github/workflows/hia-runtime-replay.yml'
+      - 'experiments/hia_runtime_linux_replay/**'
+      - 'experiments/hia_runtime_input_scope/**'
+      - 'experiments/hia_runtime_memory_packing/**'
+  pull_request:
+    paths:
+      - '.github/workflows/hia-runtime-replay.yml'
+      - 'experiments/hia_runtime_linux_replay/**'
+      - 'experiments/hia_runtime_input_scope/**'
+      - 'experiments/hia_runtime_memory_packing/**'
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 125
+    steps:
+      - name: Read the tested Hepta revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          path: hepta
+      - name: Read fixed runtime sources and input observations
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrillionniumFoundation/hepta-runtime
+          ref: 398ab992e334d2971b754953bdcc699c91c85d6b
+          persist-credentials: false
+          path: runtime
+      - name: Reproduce input classifications and compare native results twice
+        working-directory: hepta
+        run: |
+          set -euo pipefail
+          umask 077
+          W=$(mktemp -d)
+          R=$(realpath ../runtime)
+          node experiments/hia_runtime_input_scope/check.mjs "$R"
+          timeout --kill-after=20s 120m bash experiments/hia_runtime_linux_replay/run.sh "$R" "$W/replay"
+          cat "$W/replay/result/summary.json"
