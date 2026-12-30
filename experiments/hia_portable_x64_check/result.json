@@ -1,0 +1,452 @@
+{
+  "controls": [
+    {
+      "actual": 255,
+      "after": "48 25 fe000000 48 89 85 b0",
+      "arguments": [
+        1
+      ],
+      "before": "48 25 ff000000 48 89 85 b0",
+      "counterexample": "sat",
+      "expected": 0,
+      "query_sha256": "e98fb8eceb8c8ef867cc743c092ee74fea671fa3de7ca5ab8286ca5262ea46fa",
+      "subject": "u8_added"
+    },
+    {
+      "actual": 4294967294,
+      "after": "48 b9 02",
+      "arguments": [
+        0
+      ],
+      "before": "48 b9 03",
+      "counterexample": "sat",
+      "expected": 4294967293,
+      "query_sha256": "9dfe98214f0b55b047bf575dfe9317d70463e3298ac51ed6d721211e6008856f",
+      "subject": "u32_multiplied"
+    },
+    {
+      "actual": 18446744073709551614,
+      "after": "48 01 c8",
+      "arguments": [
+        0
+      ],
+      "before": "48 29 c8",
+      "counterexample": "sat",
+      "expected": 18446744073709551612,
+      "query_sha256": "a2fc6c66c66145e4b95641cca40bfa739aa97e44b826f83f0c370e328f2f2ca3",
+      "subject": "u64_subtracted"
+    },
+    {
+      "actual": 1602884,
+      "after": "4c 89 c0",
+      "arguments": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "before": "4c 89 c8",
+      "counterexample": "sat",
+      "expected": 1602885,
+      "query_sha256": "a55cc71c6eaad280e9a0da44c9c441446a00f11fc5783f1fb67e8a1a75733b44",
+      "subject": "six_u64"
+    },
+    {
+      "actual": 18364758544493064721,
+      "after": "48 b8 11",
+      "arguments": [],
+      "before": "48 b8 10",
+      "counterexample": "sat",
+      "expected": 18364758544493064720,
+      "query_sha256": "b837a337e657f4e788c4c63ac438d61a8898e7a30c1b3936b2b9958f77b00c37",
+      "subject": "constant_u64"
+    },
+    {
+      "after": "0f af c2",
+      "before": "0f af c1",
+      "rejected": "unsupported arithmetic",
+      "subject": "u32_added"
+    },
+    {
+      "after": "e8 5b ff ff ff",
+      "before": "e8 5a ff ff ff",
+      "rejected": "call target",
+      "subject": "u32_added"
+    },
+    {
+      "after": "48 89 85 f8",
+      "before": "48 89 85 e0",
+      "rejected": "result pointer overwrite",
+      "subject": "u32_added"
+    },
+    {
+      "after": "48 89 85 a8",
+      "before": "48 89 85 b0",
+      "rejected": "stack slot",
+      "subject": "u32_added"
+    },
+    {
+      "after": "48 8b 85 b0 ff ff ff 89",
+      "before": "48 8b 85 c0 ff ff ff 89",
+      "rejected": "result reload",
+      "subject": "u32_added"
+    },
+    {
+      "after": "48 8b 85 d0",
+      "before": "48 8b 85 e0",
+      "rejected": "uninitialized rax source",
+      "subject": "u64_added"
+    },
+    {
+      "after": "48 8b 87 58",
+      "before": "48 8b 87 50",
+      "rejected": "input offset",
+      "subject": "six_u64"
+    },
+    {
+      "rejected": "changed final text only"
+    },
+    {
+      "rejected": "changed source only"
+    }
+  ],
+  "executed": false,
+  "images": [
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 145,
+        "entry_symbol": "hia_portable_u8_added",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "5edd4d8cfa3199ca099e8da771a28531c6e2cd2c2610212d690d968eb581b3ea",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "18a945dfb60c9dbce6b61ae37318904f85a6c6d6a2094f78bad3de66675b011b",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "19859fe599f21fc1e15b9763d0ecf44b28c9cb7b2aa5b7280cbd4312c389414c",
+        "relocations": []
+      },
+      "cases": 256,
+      "core_sha256": "57c6de84cf7c9051dd16b805716fce8e68cb8a5970f86c6c09960aad4f4b42bd",
+      "counterexample": "unsat",
+      "name": "hia_portable_u8_added",
+      "query_sha256": "a2ca4f5dba84e473382a9d4db31db9ea71f928a493c49cd1e66f61e9c3a6fb53",
+      "source_sha256": "5d3ba252de47f583f86c3b85819a8df541f53684d9e28fb2edba56fcdf1800e1",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 206,
+      "type": "u8"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 145,
+        "entry_symbol": "hia_portable_u8_multiplied",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "3a7e8025993ad1e8dcc214373d2fed96527cd03edc352b1f058893fb53658e4c",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "c45d7df0417d631af25065e9ceec6bf80102931faaaa9d5288b62ab1f275a7f5",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "21253d23ff7d516737128640e61b6e68b49dfa57f35ee54913b1735ff50c91fe",
+        "relocations": []
+      },
+      "cases": 256,
+      "core_sha256": "396f17be635a6e7def71d0e9476c7ed9defe39e03064f2485eb7e5071916d76e",
+      "counterexample": "unsat",
+      "name": "hia_portable_u8_multiplied",
+      "query_sha256": "3e54c0ef59e47c3813ce9be7acb4b3ea09515c3dfe5a1abe722e029923becb6b",
+      "source_sha256": "e3b85065130dcf2c2d11007e5dd89f009c056664abb46d1778689b7d3fca17e3",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 206,
+      "type": "u8"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 138,
+        "entry_symbol": "hia_portable_u8_subtracted",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "414fc01c04e95fe847a48feaf73c6197f8f7f21e3451c4e0eb314759444f3c12",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "56bc3db20266044b339251f04040d53a9aea91f701147c793a3c2746c85dbe2d",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "fccc063cb02ae760458d70723438243bfadf9ec62e1e0830027374994894ab7d",
+        "relocations": []
+      },
+      "cases": 256,
+      "core_sha256": "e8214f0c2e0163e5e11214094b1b72d5c4a72471f177a57d495e9b275793a411",
+      "counterexample": "unsat",
+      "name": "hia_portable_u8_subtracted",
+      "query_sha256": "3596229971aa854fa3d78528d73ef95af335eb4e0a769fb4967db19c71402ecd",
+      "source_sha256": "5d943d8dcf6f2758d3bce2dd76e88474ab7763c404f21b5c9edd4df24a44efb3",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 199,
+      "type": "u8"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 124,
+        "entry_symbol": "hia_portable_u32_added",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "84f2ee965de4c48d55c942c024de34654498b9e697195fc83444897ef56f0f1d",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "b4984b957d38492ef1c8526cd87f9f0d8a03ca22c3bf9f9912b81698fd5f2c95",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "4bcaaf527a9b25dfc757249be2644bdd9ac147de12a18e8e3ec76c0c6f19c8f9",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "5b231307ecb70eb654828ce501e627608be0fc8024b102791cbb5f4a2bc405c3",
+      "counterexample": "unsat",
+      "name": "hia_portable_u32_added",
+      "query_sha256": "472012d69342d45f04e23b160ac99ead30ea8c549dc72770205d60075c2bdc8b",
+      "source_sha256": "4c073f306e8cc69571c4db64c50fd753d97bd14c6c20dcf17b080886fd2023c5",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 177,
+      "type": "u32"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 124,
+        "entry_symbol": "hia_portable_u32_multiplied",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "4acd2f9d9fff3a6247a7fba5db6831c6d7ae2854536ecbfa9a454c02f8fc8807",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "3f045b3e2f6050de14f6c24a4856393adaa600f098b95937ad018e3a6f77f6e4",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "c79b8c3b1cb31828e74e34303648995be3a1f3d3e395ceaa225def6ad4475570",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "1e602fd6cdaee0bbbc7a2e3dedee1ad1328c9bcdba950099801c54faca6ad697",
+      "counterexample": "unsat",
+      "name": "hia_portable_u32_multiplied",
+      "query_sha256": "83727879e05ef1de8c1cba3186cba0879e7ce9830ddde00557c8d5f433571713",
+      "source_sha256": "1495b9edef64c1f338b52579f30748779e6947ceecaa0d4eaebf2ecea275f568",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 177,
+      "type": "u32"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 117,
+        "entry_symbol": "hia_portable_u32_subtracted",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "a001e78e575e4c4f0c16133330e2f1b60ede1f2378295cbde5937bd0162931de",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "bbb57ae4186b7de8f4b4b3ff9e7ea38190e3ba432cd9ecfffb638c6f9c99e66e",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "8e0f5482e0b956412b36853f7cbba93967bffdd7b3f88755bbaaec1e17a88fc9",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "4b945f50b46c72eb8a1ca2d7c1109e6964696b9c0b5461ad73e05f58f9e6924e",
+      "counterexample": "unsat",
+      "name": "hia_portable_u32_subtracted",
+      "query_sha256": "5b9b56949cb4599fb4e480e8d8789aa5faa2a2035fe527702e784a3879c544f1",
+      "source_sha256": "2873a7edc07521c181ee4b19de193f38f3b035f08e9a1251339e88299f97f522",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 170,
+      "type": "u32"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 127,
+        "entry_symbol": "hia_portable_u64_added",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "313cec229caa8a5a72b59de27ffc5d5cd62548a1d5590302f34f889c0a9c4ff3",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "cfde1990394eea6903a8c66a17af4aa9df822a35d32d72ffcebff4b19e792aaf",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "cbaf90a0b4a4a7b1e9ff4287aa5bab0f6aed3c4d95eb8c6b9413df67b970ec50",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "5bbdc031bdf493909af97e9369dff6cd118e110515475c01bf68bd39a3758101",
+      "counterexample": "unsat",
+      "name": "hia_portable_u64_added",
+      "query_sha256": "9728e6520f1d72faeb7b73bc98237ed7911bbe594d6b8eb360e5b78e25b1a090",
+      "source_sha256": "58952538cc8eea1d9844c9e71c7c1ab2a906928b094f922f02348e4e9b5bd89a",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 176,
+      "type": "u64"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 127,
+        "entry_symbol": "hia_portable_u64_multiplied",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "bd95ef157c017f082ae72fba93c8cb51345745d3a55e6d38f83a7e5c175ddf62",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "53297c05af2cae2f08176fc5d479bd8c16cc587d3c5a0edae450a638f67f5b22",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "ffb77b1162aa337d2f538ca750edbc68718593a808df95050d555045131da2cb",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "97d2d577254ca15fa016117378877fb7ad1654a497de418d05eacc4559e37a87",
+      "counterexample": "unsat",
+      "name": "hia_portable_u64_multiplied",
+      "query_sha256": "392a4ca4ccf280a47ad245a608dd42587c0612520318f4f4aa75d3ae2c9e2b18",
+      "source_sha256": "00ddd1fec0af70b228d6775fafabaf923eeb06e3a5edeadb4212d7feed981e35",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 176,
+      "type": "u64"
+    },
+    {
+      "arity": 1,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 120,
+        "entry_symbol": "hia_portable_u64_subtracted",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "c24800387b8ebf47a7ef784ad3046006b1142896655bf34b5fd05db0a96abb9d",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "64219010294841b8b4be86b9e856c108613f3a1e73d3d00f375b57a09577f053",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "a2b37aaf50a9cf161e34a97da9e2159b80ed7acf04bedb6fd9a83b2b3095f907",
+        "relocations": []
+      },
+      "cases": 15,
+      "core_sha256": "8c0f9cb36ecd5b5842107d29c16fba9b3184c528d1be2fb60a54569da8a644b5",
+      "counterexample": "unsat",
+      "name": "hia_portable_u64_subtracted",
+      "query_sha256": "5fa894dfd7947f5cac6740d4dfed6771b05d9e5499b9071b23456f2a18e54522",
+      "source_sha256": "3a777fc2364d5a9d4e024c04f0e1c3df83cefc45c8ca3529c6914124b0135e32",
+      "stack_bytes_below_entry_rsp": 808,
+      "text_bytes": 169,
+      "type": "u64"
+    },
+    {
+      "arity": 6,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 319,
+        "entry_symbol": "hia_portable_six_u64",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "6e07a2790558196db353df295d0bd301c8919d5121e7581f771d090959fcc1be",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "fc6d7129ee5e1d834cf0ca14a79e756db23c70ecde6d8cfcc199aae421bf09b4",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "097be6849e48bb414c7e8dfb549d6273504b58b9e5bee1973f6a9f971f8e06c3",
+        "relocations": []
+      },
+      "cases": 9,
+      "core_sha256": "da3d2ce4519f3a7b9112c66eccbb6a67fc0991be4c9e5a09e7b3e289a6e4efa4",
+      "counterexample": "unsat",
+      "name": "hia_portable_six_u64",
+      "query_sha256": "72dd35e96bd615b2c24509961228ad9622c7f9b542e3fc8cb01e73a9db3593e9",
+      "source_sha256": "8f8920aaf4408f1dd98c4d8040911041eac44a80cccd70910b84e738aa676a9a",
+      "stack_bytes_below_entry_rsp": 1048,
+      "text_bytes": 418,
+      "type": "u64"
+    },
+    {
+      "arity": 0,
+      "binding": {
+        "dynamic_binding": "NOW",
+        "dynamic_imports": [],
+        "effective_relro_vaddr": [
+          8192,
+          12288
+        ],
+        "entry_offset": 48,
+        "entry_symbol": "hia_portable_constant_u64",
+        "external_semantics": "no imported calls or loader hooks",
+        "final_image_sha256": "b0026dd65d0356f83ea670c6a5cd03b2caee47ee1eb7a361854013267a694638",
+        "layout": "experiment.portable-x64.scalar.v1",
+        "linked_text_file_offset": 4096,
+        "linked_text_sha256": "c3320cf62a8a7de0bc6e3fe68b363815fb36790baab00b16dc0edf538a679bee",
+        "linked_text_vaddr": 4096,
+        "object_sha256": "65f8bcb24653f571fd5b085e2deed6b89e96573db895de6d862c6bf65e6df4b4",
+        "relocations": []
+      },
+      "cases": 1,
+      "core_sha256": "62fb240be6029fb5be561577a018c8564c7728decb8bba0f6780e2c08f4ffc22",
+      "counterexample": "unsat",
+      "name": "hia_portable_constant_u64",
+      "query_sha256": "d3448f52ead07a520c378680c3ed0bcb1ca961ee69889766d9b1ee3ec211c50f",
+      "source_sha256": "99f1c140c094c02a99714ef2c1bdc6a82d4397a252171be0211d8aecb5cf4b34",
+      "stack_bytes_below_entry_rsp": 696,
+      "text_bytes": 87,
+      "type": "u64"
+    }
+  ],
+  "production_admission": false,
+  "schema": "experimental.hia.portable-x64-check.v1",
+  "scope": "SysV x86-64 return register under the documented machine and stack model",
+  "solver": "4.15.4"
+}

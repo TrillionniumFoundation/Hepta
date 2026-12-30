@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v8 portable_scalar_qualification
+fn hia_portable_u8_added(p0:u8) -> (u8) effects() entry(entry)
+block entry(*)
+  maximum:u8 = const 255
+  added:u8 = int.add.wrap(p0,maximum)
+  three:u8 = const 3
+  multiplied:u8 = int.mul.wrap(added,three)
+  one:u8 = const 1
+  subtracted:u8 = int.sub.wrap(multiplied,one)
+  ret(added)
+end

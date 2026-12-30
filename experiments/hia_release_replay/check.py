@@ -8,7 +8,8 @@ HERE = Path(__file__).resolve().parent
 CONTROL = HERE.parent / 'hia_direct_controller'
 HEADS = {'first': '5f54fe973bca0b930ede38935097729a08a4f26d',
          'second': '780d89b6dd175fb9fbec183119b9fe23742c4c0b',
-         'third': 'ed420bcb02e64655a74f8b9b7da2a14124d73dc7'}
+         'third': 'ed420bcb02e64655a74f8b9b7da2a14124d73dc7',
+         'fourth': 'b02a624f1e3d387968b826433644f0ba6c47061b'}
 IMAGE = 'b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96'
 CHANGED = '3a4d38c179862df59622fe05f3a0ace6ed10be037e8a61798ea67b835d11fb83'
 

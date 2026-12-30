@@ -93,14 +93,22 @@ def tool(directory, *args):
 
 
 def probe(work, directory, target, tools):
+    objects = {row["name"]: invoke(work, TAGS[target] + canonical(row["document"]))
+               for row in fixtures()}
+    return probe_objects(directory, target, tools, objects)
+
+
+def probe_objects(directory, target, tools, supplied):
+    """Link and call each object, including objects supplied by a text frontend."""
     rows = fixtures()
+    require(set(supplied) == {row["name"] for row in rows}, "object set")
     require(len(rows) == 11, "fixture count")
     prefix = "_" if target in APPLE else ""
     bodies = {}
     objects = []
     for row in rows:
         name = row["name"]
-        obj = invoke(work, TAGS[target] + canonical(row["document"]))
+        obj = supplied[name]
         path = directory / (name + ".o")
         path.write_bytes(obj)
         text, exports = read(path, target)

@@ -1,0 +1,38 @@
+#!/bin/bash
+# Run only from a trusted, private, read-only-by-convention installation.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin LC_ALL=C
+[[ $# == 1 ]] || exit 64
+case "$1" in
+    --describe)
+        printf '%s\n' '{"schema":"hepta.hia.experimental.assembler.v1","host":"x86_64-unknown-linux-gnu","input":"stdin","formats":["hia-asm.v1","hia-asm.v2"],"portable_core":"hepta.hia.program.v8","portable_subset":"one explicitly exported, single-block, pure scalar function with wrapping arithmetic","output":"relocatable object on stdout","targets":{"x86_64-unknown-linux-gnu":"ELF64","aarch64-unknown-linux-gnu":"ELF64","aarch64-linux-android":"ELF64","arm64-apple-macos13":"Mach-O","arm64-apple-ios16.0":"Mach-O"},"auto_target":false,"machine_proof_included":false,"installs_target_code":false}'
+        exit 0 ;;
+    x86_64-unknown-linux-gnu) tag=x86 ;;
+    aarch64-unknown-linux-gnu) tag=linux64 ;;
+    aarch64-linux-android) tag=android ;;
+    arm64-apple-macos13) tag=macos13 ;;
+    arm64-apple-ios16.0) tag=ios16.0 ;;
+    *) exit 64 ;;
+esac
+here=$(dirname -- "$(realpath -e -- "$0")")
+cd -- "$here"
+for image in elf assembly command; do
+    [[ -f $image && ! -L $image && -x $image ]] || exit 65
+done
+sha256sum -c --quiet --strict >&2 <<'PINS' || exit 65
+856609eaee76c54f2e11013c2853db5398c25b3525ae1d5f90a3d8e0fcef71ec  elf
+c965416f8f2d5aaba08a43005183f4dee59b057f1fab07fdc00d24265bc97aee  assembly
+2c8a62155e0b6ebf1a92ac7dc04b8ff128a31741de2dce1497374f27b28fe5ef  command
+PINS
+tmp=$(mktemp -d)
+trap 'rm -f -- "$tmp/out"; rmdir -- "$tmp"' EXIT
+run_native() { timeout 20 env -i PATH='' LC_ALL=C "$@"; }
+if [[ $tag == x86 ]]; then
+    run_native "$here/elf" assemble > "$tmp/out"
+else
+    { printf '%s\n' "$tag"; cat; } |
+        run_native "$here/assembly" | run_native "$here/command" > "$tmp/out"
+fi
+[[ -s "$tmp/out" ]]
+cat -- "$tmp/out"

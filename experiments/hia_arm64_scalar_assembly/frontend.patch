@@ -1,0 +1,62 @@
+--- a/frontend.hepta
++++ b/frontend.hepta
+@@ -1,4 +1,4 @@
+-hia-asm.v1 hepta.hia.program.v9 assembly_core_frontend
++hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+ fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+ block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+   v3:usize = buffer.len(v2)
+@@ -15,7 +15,14 @@
+   v16:u64 = int.cast(v15) {"mode":"wrap"}
+   v17:u64 = const() {"value":1048576}
+   v18:bool = compare.gt(v16,v17)
+-  branch v18 b3(v10,v11,v12) b4(v10,v11,v12)
++  v419:u64 = const() {"value":8}
++  v420:bool = compare.le(v16,v419)
++  v421:usize = buffer.len(v11)
++  v422:u64 = int.cast(v421) {"mode":"wrap"}
++  v423:bool = compare.lt(v422,v419)
++  v424:bool = bool.or(v18,v420)
++  v425:bool = bool.or(v424,v423)
++  branch v425 b3(v10,v11,v12) b4(v10,v11,v12)
+ block b3(v19:readbuf,v20:mutbuf,v21:mutbuf)
+   v25:u64 = const() {"value":4294967294}
+   v26:u32 = int.cast(v25) {"mode":"wrap"}
+@@ -34,14 +41,33 @@
+   v37:u8 = int.cast(v27) {"mode":"wrap"}
+   _ = buffer.fill_range(v24,v35,v36,v37)
+   _ = buffer.store.u64.le(v24,v29,v33)
+-  v38:u64 = call(v22) {"function":"f22"}
+-  v39:bool = compare.ne(v38,v27)
+-  branch v39 b5(v22,v23,v24,v38) b6(v22,v23,v24)
++  v426:u64 = buffer.load.u64.le(v22,v35)
++  v427:u64 = const() {"value":735272530162379116}
++  v428:bool = compare.eq(v426,v427)
++  v429:u64 = const() {"value":748839365431815777}
++  v430:bool = compare.eq(v426,v429)
++  v431:u64 = const() {"value":734985536051306861}
++  v432:bool = compare.eq(v426,v431)
++  v433:u64 = const() {"value":734137549554151273}
++  v434:bool = compare.eq(v426,v433)
++  v435:bool = bool.or(v428,v430)
++  v436:bool = bool.or(v432,v434)
++  v437:bool = bool.or(v435,v436)
++  branch v437 b35(v22,v23,v24,v426) b1(v22,v23,v24)
++block b35(v438:readbuf,v439:mutbuf,v440:mutbuf,v441:u64)
++  v442:u64 = const() {"value":0}
++  v443:usize = int.cast(v442) {"mode":"wrap"}
++  v444:u64 = const() {"value":8}
++  _ = buffer.store.u64.le(v439,v443,v441)
++  _ = buffer.store.u64.le(v440,v443,v444)
++  v38:u64 = call(v438) {"function":"f22"}
++  v39:bool = compare.ne(v38,v442)
++  branch v39 b5(v438,v439,v440,v38) b6(v438,v439,v440)
+ block b5(v40:readbuf,v41:mutbuf,v42:mutbuf,v44:u64)
+   v50:u32 = int.cast(v44) {"mode":"wrap"}
+   ret(v50)
+ block b6(v45:readbuf,v46:mutbuf,v47:mutbuf)
+-  v51:u64 = const() {"value":0}
++  v51:u64 = const() {"value":8}
+   v52:u64 = const() {"value":1}
+   jump b7(v45,v46,v47,v51,v52)
+ block b7(v53:readbuf,v54:mutbuf,v55:mutbuf,v58:u64,v59:u64)
