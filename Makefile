@@ -4,6 +4,7 @@ PYTHON ?= python3
 source:
 	$(PYTHON) -B tools/generate_hia_language_registry.py --check
 	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests.test_inventory_matches_supported_features_actual_hia_and_source_closure tests.test_hia_source_suffix.SourceInventoryTests
+	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_core_emitter_native.CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport
 	$(PYTHON) -B tools/qualify_hia_mcp_author_closure.py --check-contract
 	$(PYTHON) -B tools/check_hia_agent_schema_sources.py
 	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source

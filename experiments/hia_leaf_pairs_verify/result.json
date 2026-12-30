@@ -1,0 +1,134 @@
+{
+  "check": "fixed_x86_64_scanner_loop",
+  "code_ranges": [
+    {
+      "bytes": 313,
+      "object_file_offset": 730,
+      "object_text_offset": 666,
+      "sha256": "074d1f0eb4ee5acc14d1db9aec1518efa8d6c422575234d1962681be1795fd77",
+      "shared_file_offset": 5034
+    },
+    {
+      "bytes": 24,
+      "object_file_offset": 1322,
+      "object_text_offset": 1258,
+      "sha256": "f3629f2de931fcbcb897ab1edf0c26a9bdd39caa7f6f72be4d7508bc17c0d8a4",
+      "shared_file_offset": 5626
+    },
+    {
+      "bytes": 22,
+      "object_file_offset": 1400,
+      "object_text_offset": 1336,
+      "sha256": "41f2caced8f738860a103c3726ea71b654f66498f7971abe902903a563da73a5",
+      "shared_file_offset": 5704
+    }
+  ],
+  "finite_domain": {
+    "packed_words": 324,
+    "pair_transitions": 262144,
+    "reachable_pair_classes": 81,
+    "single_transitions": 1024
+  },
+  "loop": {
+    "bias": 7,
+    "lanes": [
+      {
+        "carry_shift": 16,
+        "high": 1,
+        "high_shift": 8,
+        "low": 0,
+        "read": 0,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 3,
+        "high_shift": 8,
+        "low": 2,
+        "read": 2,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 5,
+        "high_shift": 8,
+        "low": 4,
+        "read": 4,
+        "shift": 5
+      },
+      {
+        "carry_shift": 16,
+        "high": 7,
+        "high_shift": 8,
+        "low": 6,
+        "read": 6,
+        "shift": 5
+      }
+    ],
+    "minimum": 8,
+    "scalar_stride": 1,
+    "states": 4,
+    "stride": 8
+  },
+  "machine_loop_bytes_checked": true,
+  "measurement_sha256": "63a7c09c49cc2d44c281f916494ec8384b98340130cba979ea5fa6d5503adb00",
+  "native_image_executed": false,
+  "object_sha256": "5d74120dd189c37d42abcf98485613ae5a4e6b2aec82d033ed3494d2863689e6",
+  "obligations": [
+    {
+      "claim": "exact unsigned bulk guard",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "bulk progress and backedge",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "single and pair table addressing",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "four linked pair steps equal eight scalar steps",
+      "negation": "unsat",
+      "premise": "sat"
+    },
+    {
+      "claim": "tail load store progress and carry",
+      "negation": "unsat",
+      "premise": "sat"
+    }
+  ],
+  "producer_invoked": false,
+  "schema": "hepta.hia.experiment.paired-loop-check.v1",
+  "shared_sha256": "6eff3d90bb7128d5434d008d6ce4b3bd5015bcb804128f2f3e15516ac2e0045a",
+  "source_sha256": "ff4ad7c1456d47ed0bb61ca5bb818fd36ac7b96cd6bb50c8a6b906c200c2be0a",
+  "table_ranges": [
+    {
+      "bytes": 2048,
+      "object_file_offset": 2176,
+      "object_text_offset": 2112,
+      "sha256": "2fbef213061463fa4109b8b5edd2749f2ae9ab1ad2d328015ac28d031f38050a",
+      "shared_file_offset": 6480
+    },
+    {
+      "bytes": 65536,
+      "object_file_offset": 4224,
+      "object_text_offset": 4160,
+      "sha256": "a97230c4bade53533809487c812ec7b756f27b77cdacf4d9c1c7ede6fff6deea",
+      "shared_file_offset": 8528
+    },
+    {
+      "bytes": 2592,
+      "object_file_offset": 69760,
+      "object_text_offset": 69696,
+      "sha256": "0d6d3a81d214d8660ab5dd2a08795dbb1c4ec082d7d1050887460552da51d531",
+      "shared_file_offset": 74064
+    }
+  ],
+  "whole_machine_refinement_proved": false,
+  "wrapper_safety_proved": false,
+  "z3_version": "4.15.4"
+}

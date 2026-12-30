@@ -1,0 +1,87 @@
+{
+  "schema": "hepta.experiment.connected_hia_observation.v1",
+  "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+  "catalog_bytes": 451950,
+  "catalog_tools": 12,
+  "manifest_digest_is_execution_authority": false,
+  "installed_worker_matches_local_candidate": false,
+  "source_v2_sha256": "68fc6ae9b25097f377131a04781c5e1a57513bbcab9a8bffcf45a95e3c86ef3a",
+  "canonical_v1_sha256": "7ccc53bc8e5a4d2a9192d4ea1a60c8575791a6f1ccaf4c8488b633072788acc8",
+  "core_sha256": "15b7e8c1950533938b6a977c3e5a5378a814886bb8f21aea2f04cff25397d1a7",
+  "plan": {
+    "schema": "hepta.hia.agent.machine-plan.v5",
+    "core_sha256": "15b7e8c1950533938b6a977c3e5a5378a814886bb8f21aea2f04cff25397d1a7",
+    "block_order": {},
+    "function_order": [
+      "transform"
+    ],
+    "function_alignment": 1,
+    "scratch_registers": {
+      "r10": "r10",
+      "r11": "r11"
+    },
+    "instruction_selection": {
+      "move_immediate": "mov32_if_exact",
+      "alu_immediate": "imm8_if_exact",
+      "scalar_select": "branch"
+    },
+    "value_registers": {
+      "transform": {
+        "x": "r8",
+        "increment": "r9"
+      }
+    }
+  },
+  "metric": "artifact_bytes",
+  "measured_outcome": "unchanged",
+  "adopted": false,
+  "attempted_adoption": false,
+  "unknown_external_costs": true,
+  "net_benefit_proved": false,
+  "measurements_sha256": "ce2c28e03d6608c0d2ae2e53adc56bf4f88e7c62bc20fba237f00877f49f56db",
+  "cost_ledger_sha256": "97537ccefceeea4ba7a88856dcedca788482819240bd3cddc484b2c26f99d31e",
+  "baseline": {
+    "backend": "hia-direct",
+    "linker": true,
+    "external_assembler": false,
+    "llvm_codegen": false,
+    "object_sha256": "ea5af60788b1e822c8c886b52df106910366a50620f1dea8cb6b320c6372579a",
+    "elf_sha256": "30e86346cc263e58da246d5f46a1f036cb570a9d98a01bf1221ac34f02078727",
+    "elf_bytes": 13720,
+    "text_bytes": 197,
+    "matching_inputs": 256,
+    "proof_sha256": "721cb2dc94d366aad95e84ad6e08ad88af21b7692c246c86a5354f772d396deb",
+    "proof_method": "independent_safe_core_machine_validation",
+    "z3": "4.15.4",
+    "obligations": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "global_safety_proved": false
+  },
+  "candidate": {
+    "backend": "hia-direct",
+    "linker": true,
+    "external_assembler": false,
+    "llvm_codegen": false,
+    "object_sha256": "5276fdfe20757988698efa74e93a68f1986559d88ed9bc59adc5a934e92b9146",
+    "elf_sha256": "d769c5bf4f6b592897c9c83d98eb42140327ddd63d0c95990dd4c53fc315ccb7",
+    "elf_bytes": 13720,
+    "text_bytes": 170,
+    "matching_inputs": 256,
+    "proof_sha256": "561ec07dbb43bca75ecd9f11821ec13be96f526d0867085f6cece4e4c2aa580a",
+    "proof_method": "independent_safe_core_machine_validation",
+    "z3": "4.15.4",
+    "obligations": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "global_safety_proved": false
+  }
+}

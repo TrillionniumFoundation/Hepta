@@ -97,7 +97,7 @@ def emit_checked(program,exports,selection,plan,scan_simd):
  from .hia_core_emitter_selection import active_core_emitter
  from .hia_core_lowering_selection import active_core_lowering
  from .hia_byte_wrapper_selection import active_byte_wrapper
- from .hia_program_native import _Emitter,_prologue,_implementation_hash,_inspect_object,HIAProgramMachine,TARGET,MAX_ARTIFACT_BYTES
+ from .hia_program_native import _Emitter,_Function,_prologue,_implementation_hash,_inspect_object,HIAProgramMachine,TARGET,MAX_ARTIFACT_BYTES
  from .hia_native_byte_abi import normalize_exports
  from .hia_binary64_sse2 import verify_body
  from .hia_binary64_sse2_encoding import encode
@@ -107,19 +107,38 @@ def emit_checked(program,exports,selection,plan,scan_simd):
  need(not native_implementation_identity()and active_core_emitter()is None and active_core_lowering()is None and active_byte_wrapper()is None,"no incompatible selected native owner")
  before=implementation_hash(_implementation_hash(),selection);checked=classify(program)
  normalized=normalize_exports(exports,checked);need(normalized==BUFFER_EXPORTS,"borrow manifest normalization")
+ class GemmAdapter(_Function):
+  def __init__(self, parent, fn, index):
+   self.parent, self.fn = parent, fn
+
+  def render(self):
+   parent, fn = self.parent, self.fn
+   name = fn["name"]
+   need(name in PRIVATE and [p["type"] for p in fn["params"]] == ["u64", "u64"]
+        and fn["returns"] == ["u64"], "adapter exact signature")
+   c = parent.c
+   begin = len(c.data)
+   _prologue(c, 16)
+   c.store("rbp", -8, "rsi")
+   c.load("rax", "rdi", 0)
+   c.load("rsi", "rdi", 8)
+   c.mov_rr("rdi", "rax")
+   c.call(PRIVATE[name])
+   c.load("r10", "rbp", -8)
+   c.store("r10", 0, "rax")
+   c.leave()
+   c.ret()
+   parent.symbols.append({"name": parent.function_symbol(name), "offset": begin,
+                          "size": len(c.data) - begin, "global": False})
+   parent.frames.append((name, 16))
+
  class GemmEmitter(_Emitter):
+  _binary64_gemm_adapters = dict.fromkeys(PRIVATE, GemmAdapter)
   def render(self):
    for name in ("add64","mul64"):
     body=encode(name);verify_body(body,name);self.c.align(64);start=len(self.c.data);self.c.emit(body)
     self.symbols.append({"name":PRIVATE[name],"offset":start,"size":len(body),"global":False})
    return super().render()
-  def emit_function(self,fn):
-   name=fn["name"]
-   if name not in PRIVATE:return super().emit_function(fn)
-   need([p["type"]for p in fn["params"]]==["u64","u64"]and fn["returns"]==["u64"],"adapter exact signature")
-   c=self.c;begin=len(c.data);_prologue(c,16);c.store("rbp",-8,"rsi");c.load("rax","rdi",0);c.load("rsi","rdi",8);c.mov_rr("rdi","rax")
-   c.call(PRIVATE[name]);c.load("r10","rbp",-8);c.store("r10",0,"rax");c.leave();c.ret()
-   self.symbols.append({"name":self.function_symbol(name),"offset":begin,"size":len(c.data)-begin,"global":False});self.frames.append((name,16))
  emitter=GemmEmitter(checked.as_dict(),checked.scalar_entrypoints,foreign_buffer_exports=normalized)
  text,obj=emitter.render();need(len(obj)<=MAX_ARTIFACT_BYTES,"object budget")
  exported=tuple(sorted(emitter.exports));inventory=_inspect_object(obj,exported);need(inventory["undefined"]==["abort"],"only original Core abort import")

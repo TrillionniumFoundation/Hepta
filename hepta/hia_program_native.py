@@ -213,6 +213,14 @@ class _Function:
             capture = getattr(parent, "_source_map_capture", None)
             if capture is not None:
                 selected_class = capture.function_class(selected_class)
+            # The fixed GEMM profile substitutes only two private function
+            # bodies. Keep the six-method Emitter policy identical in both
+            # hosted and HIA-owned modes.
+            adapters = getattr(type(parent), "_binary64_gemm_adapters", None)
+            if adapters is not None:
+                if owner is not None or capture is not None:
+                    _reject("binary64 GEMM adapters require ordinary lowering", "E_HIA_BINARY64_GEMM")
+                selected_class = adapters.get(fn["name"], cls)
         return object.__new__(selected_class)
 
     def __init__(self, parent, fn, index):
@@ -726,10 +734,6 @@ class _Emitter:
         self.symbols.append({"name": name, "offset": begin, "size": len(c.data) - begin, "global": True})
         self.exports.append(name)
 
-    def emit_function(self, fn):
-        """Canonical default; an explicit closed profile may override this hook."""
-        _Function(self, fn, self.indices[fn["name"]]).render()
-
     def render(self):
         # Future Core additions require an explicit lowering review. A growing
         # verifier registry cannot silently widen this backend through prefixes.
@@ -753,7 +757,7 @@ class _Emitter:
             functions = [by_name[name] for name in self.machine_plan["function_order"]]
         for fn in functions:
             self.c.align(self.function_alignment)
-            self.emit_function(fn)
+            _Function(self, fn, self.indices[fn["name"]]).render()
         for fn in functions:
             self.c.align(self.function_alignment)
             self.wrapper(fn)

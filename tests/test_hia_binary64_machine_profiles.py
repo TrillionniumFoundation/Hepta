@@ -1,5 +1,6 @@
 """Exercise explicit fixed-graph SSE2 builds against the ordinary software Core."""
 import ctypes as ct
+from hashlib import sha256
 from itertools import product
 from pathlib import Path
 import platform
@@ -61,6 +62,23 @@ class NativeTests(unittest.TestCase):
                 elif 'binary64_sse2' in record or record['profile'] == profile.PROFILE:
                     raise AssertionError('implicit specialization')
                 cls.libs[profile].append(ct.CDLL(str(target)))
+
+    def test_ordinary_and_explicit_object_bytes_match_pre_dispatch_refactor(self):
+        # Independent byte pins from c575c6c, before isolating the GEMM adapters.
+        for module, exports, ordinary, selected in (
+            (gemm, gemm.BUFFER_EXPORTS,
+             'e595e35db8585390ab4d91d5fe50df556864c37424e3ddd4ce2f5bf40ab8507d',
+             'efc8fad1d4792d192be03ac95748c7f41da1a83e8eddc37b6139b9f5ab118cc4'),
+            (scalar, (),
+             '9cd0e10494ff2a5969a5c90da7ec1b003c75e8fc848b6c3eb5c42eb2a5dba3c5',
+             'bc35433be291ba8120807b6f71c2a7425cd90388898541da57ad2888c8e36cdb'),
+        ):
+            program = module.reference_program()
+            for profile, expected in ((None, ordinary), (module.SELECTION, selected)):
+                with self.subTest(module=module.__name__, profile=profile):
+                    image = emit_program_machine(program, binary64_sse2=profile,
+                                                 foreign_buffer_exports=exports)
+                    self.assertEqual(sha256(image.object_bytes).hexdigest(), expected)
 
     def test_scalar_bits_match_software_including_exceptional_values(self):
         magnitudes = [0, 1, (1 << 52)-1, 1 << 52, 0x3ca0000000000000, 0x3ff0000000000000,
