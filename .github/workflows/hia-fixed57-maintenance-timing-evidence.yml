@@ -1,0 +1,75 @@
+name: Read original fixed57 maintenance observation
+on:
+  push:
+    branches: ['codex/hia-fixed57-maintenance-timing-evidence-a79e-r1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the existing artifact without rerunning generators
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import base64,hashlib,io,json,os,pathlib,subprocess,time,zipfile
+          start=time.monotonic()
+          repo="TrillionniumFoundation/Hepta"
+          artifact=18285852661
+          expected="3f3a2500f2b8aff298db46ef95ab3b198199dc5d3a8bb14b0201d352971604da"
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"fixed57-maintenance-timing-evidence"
+          root.mkdir(mode=0o700)
+          target=root/"ORIGINAL_ARTIFACT.zip"
+          with target.open("xb") as out:
+              p=subprocess.run(["gh","api",f"/repos/{repo}/actions/artifacts/{artifact}/zip"],
+                  stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.PIPE,timeout=120)
+          os.environ.pop("GH_TOKEN",None)
+          if p.returncode:
+              raise RuntimeError("artifact transport failed, exit "+str(p.returncode))
+          raw=target.read_bytes()
+          assert len(raw)==6606602 and hashlib.sha256(raw).hexdigest()==expected
+          records=[]
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              infos=archive.infolist()
+              assert len(infos)==54 and len({i.filename for i in infos})==len(infos)
+              assert sum(i.file_size for i in infos)<=512<<20 and archive.testzip() is None
+              for entry in infos:
+                  name=entry.filename
+                  assert not name.startswith("/") and all(x not in ("",".","..") for x in name.rstrip("/").split("/"))
+                  if entry.is_dir():
+                      continue
+                  assert entry.file_size<=64<<20
+                  data=archive.read(entry)
+                  record={"path":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"crc32":entry.CRC}
+                  records.append(record)
+                  leaf=pathlib.PurePosixPath(name).name
+                  selected = "/observation/" in name and leaf in ("REPORT.json","DERIVED.json","OBSERVER_EXIT.json","MAINTENANCE_COMMANDS.json","owner.json","owner.json.request.json","owner.json.stdout.log","owner.json.stderr.log","RETURNED.json","stdout.bin","stderr.bin","START.json","COMPLETE.json","EXCEPTION.json")
+                  if selected:
+                      assert len(data)<=4<<20
+                      print("HIA_ORIGINAL_MEMBER_BEGIN "+json.dumps(record,sort_keys=True))
+                      encoded=base64.b64encode(data).decode()
+                      for offset in range(0,len(encoded),4096):
+                          print("HIA_ORIGINAL_MEMBER_CHUNK "+str(offset)+" "+encoded[offset:offset+4096])
+                      print("HIA_ORIGINAL_MEMBER_END")
+          report={"schema":"hepta.audit.module-tools-original-failure-readback.v1",
+              "source_run":52858849925,"source_job":163634917739,"artifact":artifact,
+              "archive_bytes":len(raw),"archive_sha256":expected,"files":records,
+              "generator_executions":0,"project_executions":0,"native_executions":0,"final_tuple":None,
+              "elapsed_seconds":time.monotonic()-start}
+          assert len(records)==54 and report["elapsed_seconds"]<240
+          (root/"READBACK.json").write_bytes((json.dumps(report,sort_keys=True,indent=2)+"\n").encode())
+          print("HIA_ORIGINAL_READBACK "+json.dumps(report,sort_keys=True))
+          PY
+      - name: Preserve original archive and readback
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: module-aarch64-component-r4-original-readback-${{ github.sha }}
+          path: ${{ runner.temp }}/fixed57-maintenance-timing-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
