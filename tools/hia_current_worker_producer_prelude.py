@@ -398,8 +398,67 @@ def admit_prerequisites(context, compiler, cold_report, producers):
         raise
 
 
+def _reader_source_snapshot(authority, early):
+    """Observe this reader's own source set without reusing a producer's set."""
+    manifest = modules()[3]
+    require(all(same(authority.pins.get(name), value) for name, value in early.items()),
+            "early current source snapshot is absent from the complete loaded source closure")
+    result = dict(early)
+    for name, module in sorted(tuple(sys.modules.items())):
+        value = getattr(module, "__file__", None)
+        if value is None:
+            continue
+        path = Path(value)
+        if path.is_absolute() and path.is_relative_to(authority.root):
+            relative = path.relative_to(authority.root).as_posix()
+            manifest._current(authority.capture, authority.root, authority.rows, relative, result)
+    return dict(sorted(result.items()))
+
+
+def _producer_source_observation(capture, folder, reported, role, context, variant,
+                                 compiler, cold_report, reader_sources):
+    """Read the producer's separately retained final observation and every source."""
+    _, _, jobs, manifest = modules()
+    require(reported.get("schema") == jobs.SCHEMA,
+            "explicit v2 original job producer report with source observation required")
+    required = {"loaded_source_observation", "loaded_source_observation_before",
+                "loaded_source_observation_after", "loaded_source_observation_closed"}
+    require(required.issubset(reported) and reported["loaded_source_observation_closed"] is True,
+            "complete original producer source observation required")
+    reference = reported["loaded_source_observation"]
+    require(type(reference) is dict and reference.get("path") == str(folder / jobs.SOURCE_OBSERVATION_NAME),
+            "fixed original producer source observation path required")
+    raw = _closed_product(capture, reference, reported["loaded_source_observation_before"],
+                          reported["loaded_source_observation_after"], mode=0o400)
+    observation = document(raw)
+    require(type(observation) is dict and type(observation.get("loaded_current_source_pins")) is dict,
+            "complete producer source observation document required")
+    root, rows, _ = manifest.core_inputs(capture, context)
+    require(root == ROOT and str(root) == variant["core_root"],
+            "producer observation belongs to another Core")
+    loaded = {}
+    for name, value in observation["loaded_current_source_pins"].items():
+        jobs.source_pin(value)
+        manifest._current(capture, root, rows, name, loaded)
+        require(same(loaded[name], value), "original producer source observation pin differs from Core")
+    expected = jobs.source_observation_document(variant, role, compiler["sha256"],
+                                                cold_report["sha256"], loaded)
+    require(same(observation, expected), "complete producer source observation document differs")
+    require(same(reported.get("loaded_current_source_pins"), loaded),
+            "reported producer source set differs from its original observation")
+    require(all(same(reader_sources.get(name), value)
+                for name, value in variant["current_source_pins"].items()),
+            "reader lost an early current source declaration")
+    closed = {reference["path"]: {**reference, "mode": 0o400,
+                                  "physical": capture.held[reference["path"]][1]}}
+    return loaded, {"loaded_source_observation": reference,
+                    "loaded_source_observation_before": closed,
+                    "loaded_source_observation_after": closed,
+                    "loaded_source_observation_closed": True}
+
+
 def _controller_report(capture, reference, family, role, context, compiler, cold_report,
-                       sources, seed, cold, plan, variant, generated, dependencies):
+                       sources, seed, cold, plan, variant, generated, dependencies, loaded_sources):
     """Rebuild the current producer's complete report from retained original files."""
     products, base, jobs, _ = modules()
     base.checked_pin(reference)
@@ -412,6 +471,10 @@ def _controller_report(capture, reference, family, role, context, compiler, cold
             "closed current controller producer selection required")
     selected = family == "current-jobs"
     actual_module = jobs if selected else base
+    producer_sources, observation_fields = ({}, {})
+    if selected:
+        producer_sources, observation_fields = _producer_source_observation(
+            capture, folder, reported, role, context, variant, compiler, cold_report, loaded_sources)
     spec = base.checked_spec(plan, role)
     runner = digest(capture.read(products.compiler_api.CHILD))
     invocations, stages = [], {}
@@ -523,7 +586,7 @@ def _controller_report(capture, reference, family, role, context, compiler, cold
         common.update(variant=variant, generated_sources=authored, implementation_pins=implementation,
             implementation_paths={name: str(ROOT / (name.replace(".", "/") + ".py")) for name in jobs.IMPLEMENTATIONS},
             historical_receipt_consumed=False, original_catalog_replaced=False, packer=packer_record,
-            loaded_current_source_pins=variant["current_source_pins"], native_composition_executed=True,
+            loaded_current_source_pins=producer_sources, **observation_fields, native_composition_executed=True,
             inputs_closed=True, authored_sources_before=authored_closed,
             authored_sources_after=authored_closed, authored_sources_closed=True)
         jobs.retained_authored_sources(capture, common, variant, generated)
@@ -534,7 +597,7 @@ def _controller_report(capture, reference, family, role, context, compiler, cold
             ("tools/hia_current_worker_controller_products.py", "tools/hia_current_worker_products.py",
              "tools/hia_current_worker_manifest.py")))
     require(same(reported, common), "complete original current controller report differs")
-    wanted = {"BUILD.json", product_path.name} | ({"authored"} if selected else set())
+    wanted = {"BUILD.json", product_path.name} | ({"authored", jobs.SOURCE_OBSERVATION_NAME} if selected else set())
     for files in stages.values():
         wanted.update(Path(row["path"]).name for row in files.values())
     require({p.name for p in folder.iterdir()} == wanted, "original controller build membership differs")
@@ -553,17 +616,22 @@ def inspect_mcp_producers(capture, context, compiler, cold_report, sources, seed
     require(same(plan, variant["base_geometry"]), "current base and job geometries differ")
     retained, evidence = {}, {}
     try:
+        authority.close_loaded_sources()
+        loaded_sources = _reader_source_snapshot(authority, variant["current_source_pins"])
+        require(all(same(loaded_sources.get(name), value)
+                    for name, value in variant["current_source_pins"].items()),
+                "early current source snapshot is absent from the complete loaded source closure")
         for family in ("base", "current-jobs"):
             admitted, family_evidence = {}, {}
             for role in base.PRODUCTS:
                 reference, raw, proof = _controller_report(capture, producers[family][role], family, role,
                     context, compiler, cold_report, sources, seed, cold, plan, variant, generated,
-                    admitted if role == "service" else {})
+                    admitted if role == "service" else {}, loaded_sources)
                 admitted[role] = (reference, raw)
                 family_evidence[role] = proof
             retained[family], evidence[family] = admitted, family_evidence
         authority.close_loaded_sources()
-        require(same(dict(sorted(authority.pins.items())), variant["current_source_pins"]),
+        require(same(_reader_source_snapshot(authority, variant["current_source_pins"]), loaded_sources),
                 "current job-control author source closure changed")
         return retained, evidence, variant, generated
     finally:

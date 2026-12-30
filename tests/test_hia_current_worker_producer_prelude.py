@@ -381,5 +381,268 @@ class ExplicitMcpSelectionTests(unittest.TestCase):
             mcp.publish_default_mcp(recipe, current=True)
 
 
+class McpLoadedSourceClosureTests(unittest.TestCase):
+    """Real loaded-source reads on private files; no native dispatch."""
+    def setUp(self):
+        import hashlib
+        import sys
+        self.hashlib, self.sys = hashlib, sys
+        self.temporary = tempfile.TemporaryDirectory(prefix="hia-mcp-loaded-source-controls-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+        (self.root / "tools").mkdir()
+        self.capture = control.Capture()
+        self.rows, self.values, self.registered = {}, {}, {}
+        for name, raw in (("early", b"EARLY = 1\n"), ("late", b"LATE = 2\n")):
+            path = self.root / "tools" / (name + ".py")
+            path.write_bytes(raw)
+            relative = path.relative_to(self.root).as_posix()
+            self.rows[relative] = {"mode": "100644", "bytes": len(raw), "sha256": c.digest(raw),
+                "blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+            self.values[relative] = {"bytes": len(raw), "sha256": c.digest(raw)}
+            module = types.ModuleType("_hia_mcp_closure_" + name)
+            module.__file__ = str(path)
+            self.registered[module.__name__] = module
+        self.patched = mock.patch.dict(sys.modules, self.registered)
+        self.patched.start(); self.addCleanup(self.patched.stop)
+        self.jobs = c.modules()[2]
+        self.authority = self.jobs.author.CurrentAuthority.__new__(self.jobs.author.CurrentAuthority)
+        self.authority.capture = self.capture
+        self.authority.root, self.authority.rows = self.root, self.rows
+        self.authority.pins = {"tools/early.py": dict(self.values["tools/early.py"])}
+        self.plan = {"test": "synthetic geometry, no native qualification"}
+        self.variant = {"base_geometry": self.plan,
+                        "current_source_pins": copy.deepcopy(self.authority.pins)}
+        self.calls = []
+
+    def replay(self, callback=None):
+        producers = {family: {role: {"test": family + "/" + role} for role in control.PRODUCTS}
+                     for family in ("base", "current-jobs")}
+        def observe(*args):
+            family, role, loaded = args[2], args[3], args[-1]
+            self.calls.append({"family": family, "role": role, "loaded": copy.deepcopy(loaded)})
+            if callback is not None:
+                callback(family, role, loaded)
+            return {"path": str(self.root / (family + "-" + role)),
+                    "bytes": 3, "sha256": c.digest(b"ELF")}, b"ELF", {"test": "observation only"}
+        with mock.patch.object(control, "current_plan", return_value=self.plan), \
+             mock.patch.object(self.jobs, "current_variant", return_value=(self.variant, {}, self.authority)), \
+             mock.patch.object(c, "_controller_report", side_effect=observe), \
+             mock.patch("subprocess.Popen", side_effect=AssertionError("finite source control dispatched")):
+            return c.inspect_mcp_producers(self.capture, {}, {}, {}, {}, b"seed", b"cold", producers)
+
+    def test_all_six_reports_receive_the_complete_late_loaded_source_snapshot(self):
+        self.replay()
+        self.assertEqual([(r["family"], r["role"]) for r in self.calls],
+                         [(f, r) for f in ("base", "current-jobs") for r in control.PRODUCTS])
+        self.assertTrue(all(row["loaded"] == self.values for row in self.calls))
+        self.capture.close()
+
+    def test_early_variant_snapshot_is_preserved_separately(self):
+        before = copy.deepcopy(self.variant)
+        _, _, returned, _ = self.replay()
+        self.assertEqual(returned, before)
+        self.assertEqual(self.variant, before)
+        self.assertEqual(set(returned["current_source_pins"]), {"tools/early.py"})
+        self.assertEqual(set(self.authority.pins), {"tools/early.py", "tools/late.py"})
+
+    def test_early_variant_cannot_contradict_the_full_original_source_pin(self):
+        self.variant["current_source_pins"]["tools/early.py"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "early current source snapshot"):
+            self.replay()
+        self.assertEqual(self.calls, [])
+
+    def test_loaded_source_absent_from_the_declared_core_tree_is_refused(self):
+        del self.rows["tools/late.py"]
+        with self.assertRaisesRegex(ValueError, "current source declaration absent"):
+            self.replay()
+        self.assertEqual(self.calls, [])
+
+    def test_loaded_source_content_must_match_the_complete_declared_pin(self):
+        (self.root / "tools/late.py").write_bytes(b"LATE = 3\n")
+        with self.assertRaises(ValueError):
+            self.replay()
+        self.assertEqual(self.calls, [])
+
+    def test_new_loaded_source_during_report_reconstruction_is_refused(self):
+        def introduce(family, role, loaded):
+            if len(self.calls) != 1:
+                return
+            raw = b"ADDED = 4\n"
+            path = self.root / "tools/added.py"; path.write_bytes(raw)
+            self.rows["tools/added.py"] = {"mode": "100644", "bytes": len(raw), "sha256": c.digest(raw),
+                "blob": self.hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+            module = types.ModuleType("_hia_mcp_closure_added"); module.__file__ = str(path)
+            self.sys.modules[module.__name__] = module
+        with self.assertRaisesRegex(ValueError, "current job-control author source closure changed"):
+            self.replay(introduce)
+        self.assertEqual(len(self.calls), 6)
+
+    def test_loaded_source_changes_after_the_snapshot_are_refused(self):
+        def alter(family, role, loaded):
+            if len(self.calls) == 1:
+                (self.root / "tools/late.py").write_bytes(b"LATE = 9\n")
+        with self.assertRaises(ValueError):
+            self.replay(alter)
+
+    def test_loaded_source_removal_after_the_snapshot_is_refused(self):
+        def remove(family, role, loaded):
+            if len(self.calls) == 1:
+                (self.root / "tools/late.py").unlink()
+        with self.assertRaises((OSError, ValueError)):
+            self.replay(remove)
+
+
+
+class McpProducerObservationTests(unittest.TestCase):
+    """Separate actual file custody for producer observations and reader loads."""
+    def setUp(self):
+        McpLoadedSourceClosureTests.setUp(self)
+        self.variant.update(core="1" * 40, core_tree="2" * 40, core_root=str(self.root))
+        self.compiler = {"path": str(self.root / "seed.bin"), "bytes": 1, "sha256": "3" * 64}
+        self.cold = {"path": str(self.root / "cold.json"), "bytes": 1, "sha256": "4" * 64}
+        self.folder = self.root.parent / (self.root.name + "-producer")
+        self.folder.mkdir()
+        self.addCleanup(__import__('shutil').rmtree, self.folder)
+        self.observation = self.jobs.source_observation_document(
+            self.variant, "bridge", self.compiler["sha256"], self.cold["sha256"], self.values)
+        self.raw = c.encoded(self.observation)
+        self.path = self.folder / self.jobs.SOURCE_OBSERVATION_NAME
+        self.path.write_bytes(self.raw); self.path.chmod(0o400)
+        self.reference = c.pin(self.path, self.raw)
+        row = {**self.reference, "mode": 0o400, "physical": control.physical(self.path.lstat())}
+        self.report = {"schema": self.jobs.SCHEMA,
+                       "loaded_current_source_pins": copy.deepcopy(self.values),
+                       "loaded_source_observation": self.reference,
+                       "loaded_source_observation_before": {str(self.path): row},
+                       "loaded_source_observation_after": {str(self.path): copy.deepcopy(row)},
+                       "loaded_source_observation_closed": True}
+        self.reader = copy.deepcopy(self.values)
+
+    def read_observation(self, *, role="bridge", compiler=None, cold=None):
+        manifest = c.modules()[3]
+        with mock.patch.object(c, "ROOT", self.root), \
+             mock.patch.object(manifest, "core_inputs", return_value=(self.root, self.rows, {})):
+            return c._producer_source_observation(self.capture, self.folder, self.report,
+                role, {}, self.variant, compiler or self.compiler, cold or self.cold, self.reader)
+
+    def replace_observation(self, document):
+        raw = c.encoded(document)
+        self.path.chmod(0o600); self.path.write_bytes(raw); self.path.chmod(0o400)
+        reference = c.pin(self.path, raw)
+        row = {**reference, "mode": 0o400, "physical": control.physical(self.path.lstat())}
+        self.report.update(loaded_source_observation=reference,
+                           loaded_source_observation_before={str(self.path): row},
+                           loaded_source_observation_after={str(self.path): copy.deepcopy(row)})
+
+    def add_existing_source(self, name="tools/not_loaded.py"):
+        raw = b"EXISTING_NOT_LOADED = 1\n"
+        path = self.root / name; path.write_bytes(raw)
+        self.rows[name] = {"mode": "100644", "bytes": len(raw), "sha256": c.digest(raw),
+            "blob": self.hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+        return name, {"bytes": len(raw), "sha256": c.digest(raw)}
+
+    def test_complete_producer_observation_is_reconstructed_from_actual_core_bytes(self):
+        loaded, fields = self.read_observation()
+        self.assertEqual(loaded, self.values)
+        self.assertEqual(fields, {k: v for k, v in self.report.items()
+                                  if k not in ("schema", "loaded_current_source_pins")})
+        self.capture.close()
+
+    def test_reader_additional_loaded_sources_do_not_rewrite_producer_observation(self):
+        name, pin = self.add_existing_source()
+        module = types.ModuleType("_hia_mcp_reader_additional"); module.__file__ = str(self.root / name)
+        self.sys.modules[module.__name__] = module
+        self.authority.close_loaded_sources()
+        self.reader = c._reader_source_snapshot(self.authority, self.variant["current_source_pins"])
+        self.assertEqual(self.reader[name], pin)
+        loaded, _ = self.read_observation()
+        self.assertEqual(loaded, self.values)
+        self.assertNotIn(name, loaded)
+        self.capture.close()
+
+    def test_legacy_v1_report_is_explicitly_refused_without_reclassification(self):
+        self.report["schema"] = "hepta.hia.current-native-worker-job-control-products.v1"
+        with self.assertRaisesRegex(ValueError, "explicit v2 original job producer report"):
+            self.read_observation()
+
+    def test_report_without_the_original_observation_is_refused(self):
+        for key in tuple(self.report):
+            if key not in ("schema", "loaded_current_source_pins"):
+                del self.report[key]
+        with self.assertRaisesRegex(ValueError, "complete original producer source observation"):
+            self.read_observation()
+
+    def test_reported_loaded_member_deletion_is_refused(self):
+        del self.report["loaded_current_source_pins"]["tools/late.py"]
+        with self.assertRaisesRegex(ValueError, "reported producer source set"):
+            self.read_observation()
+
+    def test_reported_loaded_pin_change_is_refused(self):
+        self.report["loaded_current_source_pins"]["tools/late.py"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "reported producer source set"):
+            self.read_observation()
+
+    def test_reported_existing_but_not_producer_loaded_source_is_refused(self):
+        name, pin = self.add_existing_source()
+        self.report["loaded_current_source_pins"][name] = pin
+        with self.assertRaisesRegex(ValueError, "reported producer source set"):
+            self.read_observation()
+
+    def test_observation_role_compiler_and_cold_are_independently_bound(self):
+        for change in ({"role": "audit"}, {"compiler": {**self.compiler, "sha256": "5" * 64}},
+                       {"cold": {**self.cold, "sha256": "6" * 64}}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "observation document differs"):
+                self.read_observation(**change)
+
+    def test_observation_complete_identity_and_variant_are_not_ignored(self):
+        for field, value in (("schema", "another-schema"), ("core", "5" * 40),
+                             ("core_tree", "6" * 40), ("profile", "another-profile"),
+                             ("variant", {"bytes": 1, "sha256": "7" * 64}),
+                             ("independent_semantic_refinement_proof", True)):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(self.observation); changed[field] = value
+                self.replace_observation(changed); self.capture = control.Capture()
+                with self.assertRaisesRegex(ValueError, "observation document differs"):
+                    self.read_observation()
+
+    def test_observation_unknown_extra_field_is_refused(self):
+        self.replace_observation({**self.observation, "unrequested_authority": True})
+        with self.assertRaisesRegex(ValueError, "observation document differs"):
+            self.read_observation()
+
+    def test_producer_source_not_in_the_actual_core_tree_is_refused(self):
+        del self.rows["tools/late.py"]
+        with self.assertRaisesRegex(ValueError, "current source declaration absent"):
+            self.read_observation()
+
+    def test_observed_source_pin_cannot_replace_actual_core_bytes(self):
+        changed = copy.deepcopy(self.observation)
+        changed["loaded_current_source_pins"]["tools/late.py"]["sha256"] = "0" * 64
+        self.replace_observation(changed)
+        with self.assertRaisesRegex(ValueError, "observation pin differs from Core"):
+            self.read_observation()
+
+    def test_snapshot_same_byte_replacement_breaks_original_custody(self):
+        replacement = self.folder / "replacement"
+        replacement.write_bytes(self.raw); replacement.chmod(0o400)
+        os.replace(replacement, self.path)
+        with self.assertRaisesRegex(ValueError, "physical custody"):
+            self.read_observation()
+
+    def test_snapshot_extra_output_cannot_hide_in_the_original_closed_set(self):
+        self.report["loaded_source_observation_before"]["extra"] = {}
+        self.report["loaded_source_observation_after"]["extra"] = {}
+        with self.assertRaisesRegex(ValueError, "single actual producer output closure"):
+            self.read_observation()
+
+    def test_reader_loaded_module_removal_during_admission_is_refused(self):
+        def remove(family, role, loaded):
+            if len(self.calls) == 1:
+                del self.sys.modules["_hia_mcp_closure_late"]
+        with self.assertRaisesRegex(ValueError, "current job-control author source closure changed"):
+            McpLoadedSourceClosureTests.replay(self, remove)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -624,5 +624,70 @@ class CurrentJobProductBoundaryTests(unittest.TestCase):
                         base.checked_spec(changed, role)
 
 
+class ProducerSourceObservationBoundaryTests(unittest.TestCase):
+    def test_actual_synthetic_builder_writes_and_closes_the_source_observation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            report, _ = synthetic_build(directory)
+            ref = report["loaded_source_observation"]
+            self.assertEqual(Path(ref["path"]).name, m.SOURCE_OBSERVATION_NAME)
+            raw = Path(ref["path"]).read_bytes()
+            self.assertEqual(base.pin(raw), {k: ref[k] for k in ("bytes", "sha256")})
+            self.assertEqual(json.loads(raw), m.source_observation_document(report["variant"], "bridge",
+                report["compiler_sha256"], report["cold_report_sha256"], report["loaded_current_source_pins"]))
+            self.assertTrue(report["loaded_source_observation_closed"])
+            self.assertEqual(report["loaded_source_observation_before"], report["loaded_source_observation_after"])
+            self.assertEqual(report["loaded_source_observation_after"][ref["path"]]["mode"], 0o400)
+            self.assertFalse(json.loads(raw)["independent_semantic_refinement_proof"])
+
+    def test_producer_observation_requires_all_original_early_source_pins(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, _, variant, _, current = fixture(directory)
+            for bad in ({}, {k: v for k, v in current.pins.items() if k != next(iter(current.pins))}):
+                with self.subTest(count=len(bad)), self.assertRaises(ValueError):
+                    m.source_observation_document(variant, "bridge", "3" * 64, "4" * 64, bad)
+
+    def test_producer_observation_rejects_noncanonical_names_and_scalar_pins(self):
+        with tempfile.TemporaryDirectory() as directory:
+            _, _, variant, _, current = fixture(directory)
+            for name, pin in (("../outside.py", {"bytes": 1, "sha256": "0" * 64}),
+                              ("tools/extra.py", {"bytes": True, "sha256": "0" * 64}),
+                              ("tools/extra.py", {"bytes": 1, "sha256": "0" * 64, "extra": 1})):
+                with self.subTest(name=name, pin=pin), self.assertRaises(ValueError):
+                    m.source_observation_document(variant, "bridge", "3" * 64, "4" * 64,
+                                                  {**current.pins, name: pin})
+
+    def mutate_snapshot(self, kind):
+        with tempfile.TemporaryDirectory() as directory:
+            original = m.write_new
+            def replace(path, raw, mode=0o400, *, outputs=None):
+                result = original(path, raw, mode, outputs=outputs)
+                if Path(path).name == m.SOURCE_OBSERVATION_NAME:
+                    path = Path(path)
+                    if kind == "replacement":
+                        other = path.with_name("replacement")
+                        other.write_bytes(raw); other.chmod(mode); os.replace(other, path)
+                    elif kind == "mode":
+                        path.chmod(0o600)
+                    else:
+                        path.chmod(0o600); path.write_bytes(raw[:-1] + b"X"); path.chmod(mode)
+                return result
+            with mock.patch.object(m, "write_new", side_effect=replace), self.assertRaises(ValueError):
+                synthetic_build(directory)
+            report = json.loads((Path(directory) / "build/BUILD.json").read_bytes())
+            self.assertEqual(report["status"], "FAIL")
+            self.assertFalse(report["loaded_source_observation_closed"])
+            self.assertTrue(any(row["scope"] == "loaded_source_observation"
+                                for row in report["closure_errors"]))
+
+    def test_same_byte_snapshot_replacement_prevents_success(self):
+        self.mutate_snapshot("replacement")
+
+    def test_snapshot_mode_change_prevents_success(self):
+        self.mutate_snapshot("mode")
+
+    def test_snapshot_byte_change_prevents_success(self):
+        self.mutate_snapshot("bytes")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ from tools.hia_current_worker_products import (
 )
 
 Capture = base.Capture
-SCHEMA = "hepta.hia.current-native-worker-job-control-products.v1"
+SCHEMA = "hepta.hia.current-native-worker-job-control-products.v2"
 PLAN_SCHEMA = "hepta.hia.current-native-worker-job-control-plan.v1"
 PROFILE = author.PROFILE
 PRODUCTS = base.PRODUCTS
@@ -56,6 +56,39 @@ IMPLEMENTATIONS = (
     "tools.hia_current_worker_products",
     "tools.hia_current_worker_manifest",
 )
+
+
+SOURCE_OBSERVATION_NAME = "LOADED_SOURCE_CLOSURE.json"
+SOURCE_OBSERVATION_SCHEMA = "hepta.hia.current-job-producer-source-observation.v1"
+
+
+def source_observation_document(variant, role, compiler_sha256, cold_sha256, loaded):
+    """Bind an actual producer's final source observation, not a semantic proof."""
+    require(role in PRODUCTS and type(variant) is dict
+            and type(loaded) is dict and loaded,
+            "complete original producer source observation required")
+    require(all(type(variant.get(key)) is str and len(variant[key]) == 40
+                and all(c in "0123456789abcdef" for c in variant[key])
+                for key in ("core", "core_tree"))
+            and type(variant.get("core_root")) is str and Path(variant["core_root"]).is_absolute()
+            and manifest.digest(compiler_sha256) and manifest.digest(cold_sha256),
+            "producer source observation identity differs")
+    for name, value in loaded.items():
+        manifest.relative_name(name)
+        source_pin(value)
+    early = variant["current_source_pins"]
+    require(type(early) is dict and early
+            and all(name in loaded and same_declaration(loaded[name], value)
+                    for name, value in early.items()),
+            "producer source observation omits or changes an early source declaration")
+    raw_variant = (json.dumps(variant, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+    return {"schema": SOURCE_OBSERVATION_SCHEMA, "profile": PROFILE, "role": role,
+            "core": variant["core"], "core_tree": variant["core_tree"],
+            "core_root": variant["core_root"], "variant": base.pin(raw_variant),
+            "compiler_sha256": compiler_sha256, "cold_report_sha256": cold_sha256,
+            "loaded_current_source_pins": dict(sorted(loaded.items())),
+            "producer_execution_observation_only": True,
+            "independent_semantic_refinement_proof": False}
 
 
 def generated_name(name):
@@ -349,7 +382,7 @@ def build(output, context, compiler, cold_report, role, *, embedded=None):
             "new canonical private native job-control output required")
     output.mkdir(mode=0o700)
     require(stat.S_IMODE(output.stat().st_mode) == 0o700, "private output mode differs")
-    capture, retained, authored = Capture(), Outputs(), Outputs()
+    capture, retained, authored, observed = Capture(), Outputs(), Outputs(), Outputs()
     result = {
         "schema": SCHEMA, "profile": PROFILE, "role": role, "status": "STARTED",
         "native_invocations": [], "native_packer_calls": [], "closure_errors": [],
@@ -444,6 +477,15 @@ def build(output, context, compiler, cold_report, role, *, embedded=None):
             try:
                 current.close_loaded_sources()
                 result["loaded_current_source_pins"] = dict(sorted(current.pins.items()))
+                if primary is None:
+                    observation = source_observation_document(variant, role, digest(seed), digest(cold),
+                                                              result["loaded_current_source_pins"])
+                    raw_observation = (json.dumps(observation, sort_keys=True, indent=2,
+                                                  allow_nan=False) + "\n").encode()
+                    written = write_new(output / SOURCE_OBSERVATION_NAME, raw_observation,
+                                        0o400, outputs=observed)
+                    result["loaded_source_observation"] = {
+                        key: written[key] for key in ("path", "bytes", "sha256")}
             except BaseException as error:
                 result["closure_errors"].append({
                     "scope": "loaded-current-source-modules", "error": repr(error)})
@@ -453,7 +495,8 @@ def build(output, context, compiler, cold_report, role, *, embedded=None):
             result["inputs_closed"] = True
         except BaseException as error:
             result["closure_errors"].append({"scope": "inputs", "error": repr(error)})
-        for prefix, retained_outputs in (("authored_sources", authored), ("outputs", retained)):
+        for prefix, retained_outputs in (("authored_sources", authored), ("outputs", retained),
+                                        ("loaded_source_observation", observed)):
             result[prefix + "_before"] = dict(retained_outputs.before)
             result[prefix + "_closed"] = False
             try:
