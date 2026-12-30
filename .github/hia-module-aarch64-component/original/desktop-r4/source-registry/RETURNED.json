@@ -1,0 +1,72 @@
+{
+  "child_enumeration": "bounded kernel task list with PPID scan when absent; final kernel waitid ECHILD required",
+  "cleanup": {
+    "attempted": true,
+    "complete": true,
+    "deadline_exceeded": false,
+    "elapsed_ns": 35405438,
+    "errors": [],
+    "leader_reaped": true,
+    "observed_echild": true,
+    "remaining_direct_children": [],
+    "started_ns": 314314115196579
+  },
+  "cleanup_seconds": 3,
+  "direct_and_adopted_children": [
+    {
+      "pgid": 3809110,
+      "pid": 3809111,
+      "ppid": 3809110,
+      "sid": 3809110,
+      "start_ticks": 31413443
+    }
+  ],
+  "event_overflow": false,
+  "events": [
+    {
+      "kind": "qualification_started",
+      "monotonic_ns": 314134436970184,
+      "pid": 3809111
+    },
+    {
+      "kind": "owned_child_observed",
+      "monotonic_ns": 314134437131306,
+      "pgid": 3809110,
+      "pid": 3809111,
+      "ppid": 3809110,
+      "sid": 3809110,
+      "start_ticks": 31413443
+    },
+    {
+      "kind": "owned_child_sigkill",
+      "monotonic_ns": 314314125756029,
+      "pid": 3809111,
+      "start_ticks": 31413443
+    },
+    {
+      "kind": "owned_child_reaped",
+      "monotonic_ns": 314314143596821,
+      "pid": 3809111,
+      "returncode": -9,
+      "start_ticks": 31413443
+    }
+  ],
+  "exit_observed_before_deadline": false,
+  "historical_descendant_inventory_complete": false,
+  "implementation_sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+  "interrupted_signals": [],
+  "parent_pid": 3800901,
+  "platform": "linux",
+  "qualification_pid": 3809111,
+  "qualification_seconds": 180,
+  "qualification_started": true,
+  "receipt_sha256": "15963761ccd913e6485423ec7ad0d80663547e7d8d0a3929e279fb6cbc1a410c",
+  "request_sha256": "7f191a946b5d8c6cb798d781acae8aba57a75e4e461ed77ce88e6c37d34f0c39",
+  "returncode": -9,
+  "schema": "hepta.hia.selfhost-process-owner.v1",
+  "status": "QUALIFICATION_TIMEOUT",
+  "subreaper_enabled": true,
+  "supervisor_pid": 3809110,
+  "supervisor_returncode": 1,
+  "timed_out": true
+}

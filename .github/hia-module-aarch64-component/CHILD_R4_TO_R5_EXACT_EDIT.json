@@ -1,0 +1,52 @@
+{
+  "schema": "hepta.audit.exact-external-fixture-format-repair.v1",
+  "base": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+  "before": {
+    "bytes": 10683,
+    "sha256": "c42d7d46b2f137b41bb2188cc80eb81652d82c88669f68986d5b44247faf0a86",
+    "git_blob": "73fe31e556b28305eafb3e514bc030ee0ff981de"
+  },
+  "after": {
+    "bytes": 10683,
+    "sha256": "7d8db2c59b65b551d6e379f98aca5b92e25a3cd08c342a6014005cade622aee8",
+    "git_blob": "fa79d732440d52b5e7c29fdb4386ec406a023ce4"
+  },
+  "edits": [
+    {
+      "old": "image,receipt=compile_stage(folder,name,seed,original,image_format='flat-x86-64')",
+      "new": "image,receipt=compile_stage(folder,name,seed,original,image_format='seed-shared')"
+    }
+  ],
+  "reason": "build_seed emits B0.so using compile_program_machine; the original native child requires seed-shared to seal and load its f0 entry. R4 incorrectly entered the ELF header through flat-x86-64.",
+  "failure": {
+    "run": 52856474468,
+    "job": 163626905214,
+    "group": "native-positions",
+    "child_returncode": -11,
+    "phase": "first of 33 explicit development-unit native compilations",
+    "tests_started": 0,
+    "input_bytes": 110513,
+    "input_sha256": "4b4c2ef89ec698a960702254e9079ecd6c9c3985c48bd2bf717ec28d9603a4a2",
+    "compiler_bytes": 719784,
+    "compiler_sha256": "453d7169e99cad0d26fa8d888f8607ba756e0c0b054fc171bdff779823509ea7"
+  },
+  "source_contracts": {
+    "tools/qualify_hia_selfhost.py": {
+      "bytes": 68286,
+      "sha256": "4ecf8bc5029dc2ee6c64bb359deca1a8e3103c5a39e281427c7b04ea4879a80e",
+      "git_blob": "2abac9e7cd50dbb0ae72aaf54646b24f24e42d36"
+    },
+    "tools/hia_selfhost_child.py": {
+      "bytes": 10530,
+      "sha256": "85c3987598b2f2c5574252438fe9294270263169adfdaeae0a142a6568f55143",
+      "git_blob": "886c08537998bc76b5940229e6a6c919f4aa4a4c"
+    }
+  },
+  "candidate_changed": false,
+  "owner_seconds": 180,
+  "cleanup_seconds": 3,
+  "whole_seconds": 570,
+  "source_map_tests_unchanged": true,
+  "all_four_groups_reexecuted": true,
+  "original_R4_status": "FAIL"
+}

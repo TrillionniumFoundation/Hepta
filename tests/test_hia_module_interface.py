@@ -19,7 +19,7 @@ from hepta.hia_core_module_graph_native import (
     CoreModuleRejected, NativeCoreModuleGraph, SOURCE, link_workspace as legacy_link,
 )
 from hepta.hia_module_interface import (
-    INTERFACE_SCHEMA, TARGET, WORKSPACE_SCHEMA, ModuleInterfaceRejected,
+    INTERFACE_SCHEMA, TARGET, TARGETS, WORKSPACE_SCHEMA, ModuleInterfaceRejected,
     module_interface_profile,
 )
 from hepta.hia_program_runtime import execute_program
@@ -99,7 +99,7 @@ class ClosedModuleInterfaceTests(unittest.TestCase):
         self.assertFalse(profile["existing_typed_producer_format_changed"])
         self.assertFalse(profile["backend_refinement_proved"])
         profile["targets"].clear()
-        self.assertEqual(module_interface_profile()["targets"], [TARGET])
+        self.assertEqual(module_interface_profile()["targets"], sorted(TARGETS))
 
 
     def test_descriptor_names_explicit_compile_only_mcp_without_machine_proof(self):
@@ -114,7 +114,7 @@ class ClosedModuleInterfaceTests(unittest.TestCase):
         self.assertFalse(profile["existing_typed_producer_format_changed"])
         self.assertFalse(profile["backend_refinement_proved"])
         profile["targets"].clear()
-        self.assertEqual(module_interface_profile()["targets"], [TARGET])
+        self.assertEqual(module_interface_profile()["targets"], sorted(TARGETS))
 
 
 _NATIVE = platform.system() == "Linux" and platform.machine() == "x86_64" and shutil.which("ld")

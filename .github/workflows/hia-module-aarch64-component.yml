@@ -1,0 +1,77 @@
+name: AArch64 module graph component (ce965)
+on:
+  push:
+    branches:
+      - 'codex/hia-module-aarch64-component-a79e-r6'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  component:
+    if: github.ref == 'refs/heads/codex/hia-module-aarch64-component-a79e-r6'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install public compiler and emulation prerequisites
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/module-aarch64-tools"
+          mkdir -m 700 "$RUNNER_TEMP/module-aarch64-tools/tmp"
+          export TMPDIR="$RUNNER_TEMP/module-aarch64-tools/tmp"
+          sudo apt-get update > "$RUNNER_TEMP/module-aarch64-tools/apt-update.stdout" 2> "$RUNNER_TEMP/module-aarch64-tools/apt-update.stderr"
+          sudo apt-get install -y binutils gcc clang clang-18 lld lld-18 qemu-user-static > "$RUNNER_TEMP/module-aarch64-tools/apt-install.stdout" 2> "$RUNNER_TEMP/module-aarch64-tools/apt-install.stderr"
+          python -m pip install --no-compile --only-binary=:all: --target "$RUNNER_TEMP/module-aarch64-tools/site" --report "$RUNNER_TEMP/module-aarch64-tools/pip-report.json" jsonschema==4.26.0 z3-solver==4.15.4.0 > "$RUNNER_TEMP/module-aarch64-tools/pip.stdout" 2> "$RUNNER_TEMP/module-aarch64-tools/pip.stderr"
+      - name: Copy public Python and derive its private ELF library search path
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/module-aarch64-tools/tmp"
+          timeout --signal=TERM --kill-after=3s 180s python -I -B .github/hia-module-aarch64-component/transport_python.py "$RUNNER_TEMP/module-aarch64-tools/python" "$RUNNER_TEMP/module-aarch64-tools/python-transport"
+      - name: Admit exact ce965 source and ten-leaf candidate with fresh tools
+        run: |
+          set -euo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/module-aarch64-tools/tmp"
+          env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH "$RUNNER_TEMP/module-aarch64-tools/python/bin/python3.14" -B .github/hia-module-aarch64-component/prepare.py "$RUNNER_TEMP/module-aarch64-four-groups" "$RUNNER_TEMP/module-aarch64-tools/site" "$RUNNER_TEMP/module-aarch64-tools/pip-report.json" "$RUNNER_TEMP/module-aarch64-tools/python-transport/REPORT.json"
+      - name: Original four groups, each owner 180 plus 3 and aggregate 570
+        run: |
+          set -uo pipefail
+          umask 077
+          export TMPDIR="$RUNNER_TEMP/module-aarch64-tools/tmp"
+          set +e
+          timeout --signal=TERM --kill-after=3s 570s env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH "$RUNNER_TEMP/module-aarch64-tools/python/bin/python3.14" -B .github/hia-module-aarch64-component/execute.py < "$RUNNER_TEMP/module-aarch64-four-groups/INPUT.json" > "$RUNNER_TEMP/module-aarch64-four-groups/HOST_STDOUT.bin" 2> "$RUNNER_TEMP/module-aarch64-four-groups/HOST_STDERR.bin"
+          result=$?
+          env -u LD_LIBRARY_PATH -u PYTHONHOME -u PYTHONPATH "$RUNNER_TEMP/module-aarch64-tools/python/bin/python3.14" -B .github/hia-module-aarch64-component/finish.py "$RUNNER_TEMP/module-aarch64-four-groups" "$result"
+          sealing=$?
+          if [ "$result" -ne 0 ]; then exit "$result"; fi
+          exit "$sealing"
+      - name: Preserve complete original controls and observed failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-aarch64-four-groups-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/module-aarch64-four-groups/preparation
+            ${{ runner.temp }}/module-aarch64-four-groups/component
+            ${{ runner.temp }}/module-aarch64-four-groups/generated
+            ${{ runner.temp }}/module-aarch64-four-groups/INPUT.json
+            ${{ runner.temp }}/module-aarch64-four-groups/HOST_*.*
+            ${{ runner.temp }}/module-aarch64-tools/*.json
+            ${{ runner.temp }}/module-aarch64-tools/*.stdout
+            ${{ runner.temp }}/module-aarch64-tools/*.stderr
+            ${{ runner.temp }}/module-aarch64-tools/python-transport

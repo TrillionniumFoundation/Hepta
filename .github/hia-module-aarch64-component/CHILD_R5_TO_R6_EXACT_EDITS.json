@@ -1,0 +1,884 @@
+{
+  "schema": "hepta.audit.module-development-selection-lifetime-repair.v1",
+  "before": {
+    "bytes": 10683,
+    "sha256": "7d8db2c59b65b551d6e379f98aca5b92e25a3cd08c342a6014005cade622aee8"
+  },
+  "after": {
+    "bytes": 12230,
+    "sha256": "87bb0a1ed11d6874e100fc26c61f7a079981d787f2edaa58b35673fc263ee481"
+  },
+  "edits": [
+    {
+      "old": "before=None\nreport=",
+      "new": "before=None\nDEVELOPMENT_SELECTION='HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST'\ndevelopment_selection_before=os.environ.get(DEVELOPMENT_SELECTION)\ndevelopment_selection_owned=None\ndef restore_development_selection():\n global development_selection_owned\n if development_selection_owned is None:return\n expected=development_selection_owned;actual=os.environ.get(DEVELOPMENT_SELECTION)\n if development_selection_before is None:os.environ.pop(DEVELOPMENT_SELECTION,None)\n else:os.environ[DEVELOPMENT_SELECTION]=development_selection_before\n development_selection_owned=None\n assert actual==expected,'development selection changed during its original native tests'\n assert os.environ.get(DEVELOPMENT_SELECTION)==development_selection_before,'development selection restoration differs'\nreport="
+    },
+    {
+      "old": " if stage['fixture']:\n  from tools.qualify_hia_selfhost",
+      "new": " if stage['fixture']:\n  assert development_selection_before is None,'development fixture requires an unselected input environment'\n  from tools.qualify_hia_selfhost"
+    },
+    {
+      "old": "  os.environ['HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST']=str(manifest)\n",
+      "new": "  development_selection_owned=str(manifest)\n  os.environ[DEVELOPMENT_SELECTION]=development_selection_owned\n  report['development_selection']={'name':DEVELOPMENT_SELECTION,'before':development_selection_before,\n   'selected':development_selection_owned,'scope':'original MachineSourceMapNativeTests and NativeLoweringModuleMapTests only'}\n"
+    },
+    {
+      "old": " if stage['qemu']:\n  from tools.qualify_hia_selfhost",
+      "new": " if stage['fixture']:\n  restore_development_selection()\n  report['development_selection']['restored_after_original_tests']=True\n if stage['qemu']:\n  assert os.environ.get(DEVELOPMENT_SELECTION)==development_selection_before is None,'hosted AArch64 caller inherited a native development selection'\n  from tools.qualify_hia_selfhost"
+    },
+    {
+      "old": "finally:\n if before is not None:\n",
+      "new": "finally:\n try:\n  restore_development_selection()\n except BaseException as e:report['closure'].append({'development_selection':repr(e)})\n if before is not None:\n"
+    }
+  ],
+  "prior_actual": {
+    "run": 52860031670,
+    "job": 163638906412,
+    "artifact": 18286785545,
+    "selected_originals": 117,
+    "complete_archive_members": 826,
+    "whole_seconds": 139.833574962,
+    "closure": [],
+    "stages": [
+      {
+        "label": "native-modules",
+        "tests": 98,
+        "discovered": 98,
+        "success": true,
+        "errors": [],
+        "failures": [],
+        "skipped": [],
+        "elapsed_seconds": 41.247923189000005,
+        "owner_status": "OWNED_PROCESS_COMPLETED",
+        "owner_returncode": 0,
+        "timed_out": false
+      },
+      {
+        "label": "source-registry",
+        "tests": 198,
+        "discovered": 198,
+        "success": true,
+        "errors": [],
+        "failures": [],
+        "skipped": [],
+        "elapsed_seconds": 57.069558594,
+        "owner_status": "OWNED_PROCESS_COMPLETED",
+        "owner_returncode": 0,
+        "timed_out": false
+      },
+      {
+        "label": "aarch64-source",
+        "tests": 69,
+        "discovered": 69,
+        "success": true,
+        "errors": [],
+        "failures": [],
+        "skipped": [],
+        "elapsed_seconds": 8.354181415999989,
+        "owner_status": "OWNED_PROCESS_COMPLETED",
+        "owner_returncode": 0,
+        "timed_out": false
+      },
+      {
+        "label": "native-positions",
+        "tests": 2,
+        "discovered": 2,
+        "success": true,
+        "errors": [],
+        "failures": [],
+        "skipped": [],
+        "elapsed_seconds": 22.910009064000008,
+        "owner_status": "QUALIFICATION_FAILED",
+        "owner_returncode": 1,
+        "timed_out": false
+      }
+    ],
+    "development_lowering": {
+      "pin": {
+        "bytes": 240200,
+        "crc32": 3632538568,
+        "path": "module-aarch64-four-groups/component/native-positions/results/DEVELOPMENT_LOWERING.json",
+        "sha256": "6e1a0b2873dea4cf10446bcbdde7a14f9475f337ec13b4e2ce494dc83c5d9a76"
+      },
+      "unit_count": 33,
+      "units": [
+        {
+          "name": "core_lowering_pool",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 97833,
+            "native9": {
+              "st_ctime_ns": 1798672696702781400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753042,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672696702781400,
+              "st_nlink": 1,
+              "st_size": 97833,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_pool/core_lowering_pool.image.bin",
+            "sha256": "cf4468192e62e8899ef2343e7a51c3b48d77c0092bbe485ed0244f200dbad4fe"
+          }
+        },
+        {
+          "name": "core_lowering_000",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 305072,
+            "native9": {
+              "st_ctime_ns": 1798672697158269400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753051,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672697158269400,
+              "st_nlink": 1,
+              "st_size": 305072,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_000/core_lowering_000.image.bin",
+            "sha256": "be53fb9fe510106bda5b827fe760c5a8e29debbeb6ceb84b76f2d5e0432b9d10"
+          }
+        },
+        {
+          "name": "core_lowering_001",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 205627,
+            "native9": {
+              "st_ctime_ns": 1798672697508980000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753060,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672697508980000,
+              "st_nlink": 1,
+              "st_size": 205627,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_001/core_lowering_001.image.bin",
+            "sha256": "bfe61eb2c13eaf4de4e0c5ea6aa605008c3203e3f7c650e59297147ec390a962"
+          }
+        },
+        {
+          "name": "core_lowering_002",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 192960,
+            "native9": {
+              "st_ctime_ns": 1798672697856443100,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753069,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672697856443100,
+              "st_nlink": 1,
+              "st_size": 192960,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_002/core_lowering_002.image.bin",
+            "sha256": "b9f2f0f13bfa2ec801b57b6a357c6f471f987d8fc31ec5740d2690072fa4b0f2"
+          }
+        },
+        {
+          "name": "core_lowering_003",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 166731,
+            "native9": {
+              "st_ctime_ns": 1798672698182706700,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753078,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672698182706700,
+              "st_nlink": 1,
+              "st_size": 166731,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_003/core_lowering_003.image.bin",
+            "sha256": "e9c27ac617e82d81760d89cf61ea386ea5b1eb6ea4c7b9108d85b5025bac2f87"
+          }
+        },
+        {
+          "name": "core_lowering_004",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 186910,
+            "native9": {
+              "st_ctime_ns": 1798672698532635400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753087,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672698532635400,
+              "st_nlink": 1,
+              "st_size": 186910,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_004/core_lowering_004.image.bin",
+            "sha256": "52f9cbb9542d01359446e4723bf4ce975ed9d5321ead448a5dd3fdf0d1fab65d"
+          }
+        },
+        {
+          "name": "core_lowering_005",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 212755,
+            "native9": {
+              "st_ctime_ns": 1798672698908486100,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753096,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672698908486100,
+              "st_nlink": 1,
+              "st_size": 212755,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_005/core_lowering_005.image.bin",
+            "sha256": "e6758c97fd533b4bef046777db4b8882a20583f6ded05bd74527c89b5a32f585"
+          }
+        },
+        {
+          "name": "core_lowering_006",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 216702,
+            "native9": {
+              "st_ctime_ns": 1798672699293239300,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753105,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672699293239300,
+              "st_nlink": 1,
+              "st_size": 216702,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_006/core_lowering_006.image.bin",
+            "sha256": "640889d90127b2267955a1f4dd11b2f5325b536baffeec0e272eb7cb6c28c877"
+          }
+        },
+        {
+          "name": "core_lowering_007",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 180294,
+            "native9": {
+              "st_ctime_ns": 1798672699632231000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753114,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672699632231000,
+              "st_nlink": 1,
+              "st_size": 180294,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_007/core_lowering_007.image.bin",
+            "sha256": "96d9212e30825b2ba258245c5a3fb1ec67a75d4c209f91ea273e7ba7eb788dba"
+          }
+        },
+        {
+          "name": "core_lowering_008",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 190356,
+            "native9": {
+              "st_ctime_ns": 1798672699986060500,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753123,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672699986060500,
+              "st_nlink": 1,
+              "st_size": 190356,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_008/core_lowering_008.image.bin",
+            "sha256": "9a0f8aebfcca8881e58b309ef3539beb448c9dc07461a8d4e6186fba710a6144"
+          }
+        },
+        {
+          "name": "core_lowering_009",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 192688,
+            "native9": {
+              "st_ctime_ns": 1798672700341708300,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753132,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672700341708300,
+              "st_nlink": 1,
+              "st_size": 192688,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_009/core_lowering_009.image.bin",
+            "sha256": "69e43125693a33724f5c6813bcb9a21327feb979baaafdd0b5dd51b1afac975e"
+          }
+        },
+        {
+          "name": "core_lowering_010",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 201191,
+            "native9": {
+              "st_ctime_ns": 1798672700700959500,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753141,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672700700959500,
+              "st_nlink": 1,
+              "st_size": 201191,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_010/core_lowering_010.image.bin",
+            "sha256": "6a7e6cb6f579095e23d944be660b8789b8bbb6269e72f30ab31c4ed6e608564e"
+          }
+        },
+        {
+          "name": "core_lowering_011",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 215139,
+            "native9": {
+              "st_ctime_ns": 1798672701069040400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753150,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672701069040400,
+              "st_nlink": 1,
+              "st_size": 215139,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_011/core_lowering_011.image.bin",
+            "sha256": "6615c03c5275a4efd52d251ef5e7fc62666a0ec9229e3ece1edbea60e8c86d46"
+          }
+        },
+        {
+          "name": "core_lowering_012",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 210282,
+            "native9": {
+              "st_ctime_ns": 1798672701430034400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753159,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672701430034400,
+              "st_nlink": 1,
+              "st_size": 210282,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_012/core_lowering_012.image.bin",
+            "sha256": "11463802b0c9f15380ec291d3d10ae8c71b0ac31914f27825a3409d22227a6f0"
+          }
+        },
+        {
+          "name": "core_lowering_013",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 218097,
+            "native9": {
+              "st_ctime_ns": 1798672701843265300,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753168,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672701843265300,
+              "st_nlink": 1,
+              "st_size": 218097,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_013/core_lowering_013.image.bin",
+            "sha256": "f9ebd914c78db891d544d235423c7182b33488defbf2c760c6b312860a910dc0"
+          }
+        },
+        {
+          "name": "core_lowering_014",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 205871,
+            "native9": {
+              "st_ctime_ns": 1798672702207394000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753177,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672702207394000,
+              "st_nlink": 1,
+              "st_size": 205871,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_014/core_lowering_014.image.bin",
+            "sha256": "1b2bffd02655beb2402ab39b4b2be52aeb6ecfd2687892fb1541cce4d320b3d4"
+          }
+        },
+        {
+          "name": "core_lowering_015",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 220987,
+            "native9": {
+              "st_ctime_ns": 1798672702597556000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753186,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672702597556000,
+              "st_nlink": 1,
+              "st_size": 220987,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_015/core_lowering_015.image.bin",
+            "sha256": "e5be2ab8bfbf49fb01a876204e0d0c5467a69514c7b1e6408d0bf6dbc66c2ed7"
+          }
+        },
+        {
+          "name": "core_lowering_016",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 202756,
+            "native9": {
+              "st_ctime_ns": 1798672702952901400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753195,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672702952901400,
+              "st_nlink": 1,
+              "st_size": 202756,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_016/core_lowering_016.image.bin",
+            "sha256": "86042d34cbe4dcbba1638f80941504936eaa3ca2a77c287a002581cc22eccc06"
+          }
+        },
+        {
+          "name": "core_lowering_017",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 223382,
+            "native9": {
+              "st_ctime_ns": 1798672703331948800,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753204,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672703331948800,
+              "st_nlink": 1,
+              "st_size": 223382,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_017/core_lowering_017.image.bin",
+            "sha256": "7b0576d2ff4143cd87cbe6068117701521b0a6958b592852b27a1be92a053382"
+          }
+        },
+        {
+          "name": "core_lowering_018",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 224134,
+            "native9": {
+              "st_ctime_ns": 1798672703720666400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753213,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672703720666400,
+              "st_nlink": 1,
+              "st_size": 224134,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_018/core_lowering_018.image.bin",
+            "sha256": "d4cfacf2252bba6164127b68a7d96d5cf7d70d6bc5491649004be87fc11652f9"
+          }
+        },
+        {
+          "name": "core_lowering_019",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 223462,
+            "native9": {
+              "st_ctime_ns": 1798672704119741200,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753222,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672704119741200,
+              "st_nlink": 1,
+              "st_size": 223462,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_019/core_lowering_019.image.bin",
+            "sha256": "2682834a122f7ea4b6f24eb2c2cb550d5137bc9759d208e8771bf9eba2e0cff7"
+          }
+        },
+        {
+          "name": "core_lowering_020",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 213343,
+            "native9": {
+              "st_ctime_ns": 1798672704485479400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753231,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672704485479400,
+              "st_nlink": 1,
+              "st_size": 213343,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_020/core_lowering_020.image.bin",
+            "sha256": "1a59c90432f64090827cad3164b1726b89cc3acafef0076ff6441b64f07e1159"
+          }
+        },
+        {
+          "name": "core_lowering_021",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 225990,
+            "native9": {
+              "st_ctime_ns": 1798672704868400000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753240,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672704868400000,
+              "st_nlink": 1,
+              "st_size": 225990,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_021/core_lowering_021.image.bin",
+            "sha256": "10350ba06f6fdcbbd2b319822b5d2649b2af8e975cc838f98ad6cc84b66fdf5e"
+          }
+        },
+        {
+          "name": "core_lowering_022",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 213407,
+            "native9": {
+              "st_ctime_ns": 1798672705248541700,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753249,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672705248541700,
+              "st_nlink": 1,
+              "st_size": 213407,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_022/core_lowering_022.image.bin",
+            "sha256": "fd5586e84ef3a29f660390e2f5ae425a7c143429719117607376dcbfdf91a655"
+          }
+        },
+        {
+          "name": "core_lowering_023",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 229683,
+            "native9": {
+              "st_ctime_ns": 1798672705642139600,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753258,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672705642139600,
+              "st_nlink": 1,
+              "st_size": 229683,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_023/core_lowering_023.image.bin",
+            "sha256": "bc3d98829a168d2c02cc9565d0b47e9a38fb469b0880c6a4d639aa01aac3c8aa"
+          }
+        },
+        {
+          "name": "core_lowering_024",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 186276,
+            "native9": {
+              "st_ctime_ns": 1798672705992845000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753267,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672705992845000,
+              "st_nlink": 1,
+              "st_size": 186276,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_024/core_lowering_024.image.bin",
+            "sha256": "1e8088605add93a2a91dd3162a338f86e23cf0edadfa0119cff06eab098e9d7e"
+          }
+        },
+        {
+          "name": "core_lowering_025",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 236064,
+            "native9": {
+              "st_ctime_ns": 1798672706393909000,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753276,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672706393909000,
+              "st_nlink": 1,
+              "st_size": 236064,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_025/core_lowering_025.image.bin",
+            "sha256": "773d698847bb25e8561f2e42a21e109852b1f53ecc4f14e6f5b87304f646fc61"
+          }
+        },
+        {
+          "name": "core_lowering_026",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 225888,
+            "native9": {
+              "st_ctime_ns": 1798672706781492500,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753285,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672706781492500,
+              "st_nlink": 1,
+              "st_size": 225888,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_026/core_lowering_026.image.bin",
+            "sha256": "3cc36d23e26d4f757e3b283d558b62baf1f409c9003418b7f7b88d24e7191a1d"
+          }
+        },
+        {
+          "name": "core_lowering_027",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 228161,
+            "native9": {
+              "st_ctime_ns": 1798672707182020600,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753294,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672707182020600,
+              "st_nlink": 1,
+              "st_size": 228161,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_027/core_lowering_027.image.bin",
+            "sha256": "f3cf869ba1deda3a41f52c5f6de7b298562732c34fa5fa159675ad91fcaf7fbb"
+          }
+        },
+        {
+          "name": "core_lowering_028",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 207927,
+            "native9": {
+              "st_ctime_ns": 1798672707551736300,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753303,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672707551736300,
+              "st_nlink": 1,
+              "st_size": 207927,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_028/core_lowering_028.image.bin",
+            "sha256": "81ef2c62a90b918f6fdc7d2cba5aa01aecab9eac157c440daf36e33d84fc84ad"
+          }
+        },
+        {
+          "name": "core_lowering_029",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 215987,
+            "native9": {
+              "st_ctime_ns": 1798672707920083200,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753312,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672707920083200,
+              "st_nlink": 1,
+              "st_size": 215987,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_029/core_lowering_029.image.bin",
+            "sha256": "1510664fcd563a0fb36ecc91de49f50806d38f6cdddba2414a0e0ec9e7feba0a"
+          }
+        },
+        {
+          "name": "core_lowering_030",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 217288,
+            "native9": {
+              "st_ctime_ns": 1798672708299311400,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753321,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672708299311400,
+              "st_nlink": 1,
+              "st_size": 217288,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_030/core_lowering_030.image.bin",
+            "sha256": "de3ffbed92f4b56a514c89443523991cf9984bb007b30d3bcf9dabab9d8f7248"
+          }
+        },
+        {
+          "name": "core_lowering_031",
+          "format": "seed-shared",
+          "status": "returned",
+          "abi_status": 0,
+          "source_unchanged": true,
+          "image": {
+            "bytes": 84407,
+            "native9": {
+              "st_ctime_ns": 1798672708542459100,
+              "st_dev": 66305,
+              "st_gid": 1001,
+              "st_ino": 4753330,
+              "st_mode": 33152,
+              "st_mtime_ns": 1798672708542459100,
+              "st_nlink": 1,
+              "st_size": 84407,
+              "st_uid": 1001
+            },
+            "path": "/home/runner/work/_temp/module-aarch64-four-groups/component/native-positions/results/development-lowering/core_lowering_031/core_lowering_031.image.bin",
+            "sha256": "913ff00707dff825fb1de51ea2225bf6b7969cf036f710a4d91676f9921c09ce"
+          }
+        }
+      ]
+    },
+    "failure": {
+      "pin": {
+        "bytes": 4777,
+        "crc32": 3842353780,
+        "path": "module-aarch64-four-groups/component/native-positions/results/RESULT.json",
+        "sha256": "dec484ddc29415a3753b741828d124b2f6d0417c4fa5c8411e5fb628dc4d39b7"
+      },
+      "error": "Traceback (most recent call last):\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/component/CHILD.py\", line 124, in <module>\n    built=build_module_workspace(wrapper,machine,native=native,target=AARCH64_TARGET,timeout_seconds=min(60,deadline-time.monotonic()))\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_core_api.py\", line 693, in build_module_workspace\n    return build(workspace, output, native=native, target=target, **options)\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_module_interface.py\", line 571, in build_module_workspace\n    return _build_linked_module(checked, interfaces, output, target=target, kind=kind,\n                                linker=linker, deadline=deadline)\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_module_interface.py\", line 534, in _build_linked_module\n    image = emit_program_aarch64_direct(checked, target=target)\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_program_aarch64_direct.py\", line 775, in emit_program_aarch64_direct\n    source_identity = _declared_source_identity()\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_program_aarch64_direct.py\", line 747, in _declared_source_identity\n    _reject_native_helper_selections()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_program_aarch64_direct.py\", line 728, in _reject_native_helper_selections\n    _reject(\"this hosted profile does not accept native helper selections: \" + \", \".join(selected))\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/module-aarch64-four-groups/Core/hepta/hia_program_aarch64_direct.py\", line 27, in _reject\n    raise HIAProgramAArch64DirectRejected(code + \": \" + message)\nhepta.hia_program_aarch64_direct.HIAProgramAArch64DirectRejected: E_HIA_PROGRAM_AARCH64_DIRECT: this hosted profile does not accept native helper selections: HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST\n"
+    }
+  },
+  "production_candidate_changed": false,
+  "private_tool_changed": false,
+  "owner_implementation_changed": false,
+  "outer_finally_changed": false,
+  "original_test_domain_changed": false,
+  "whole570_and_each180_plus3_unchanged": true,
+  "guard_not_relaxed": "The AArch64 production profile continues to reject all nonempty native helper selection manifests. The external development selection is active during the two original x86 native-position tests only, then restored on success and in finally.",
+  "old_attempt_status": "FAIL",
+  "forward_and_reverse_full_bytes_equal": true
+}
