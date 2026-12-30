@@ -1,0 +1,190 @@
+{
+  "schema": "hepta.audit.registry-and-mcp-author-static-cost-review.v1",
+  "scope": "read-only source and retained per-method timing; not a performance measurement or optimization qualification",
+  "project_executions": 0,
+  "source_changes": 0,
+  "observed_test": {
+    "id": "tests.test_hia_language_registry.LanguageRegistryTests.test_selected_manifest_matches_real_default_and_arm_tool_boundaries",
+    "elapsed_seconds": 77.33531633304665,
+    "profile_sequence": [
+      null,
+      "MACOS_PROFILE",
+      "ANDROID_PROFILE"
+    ],
+    "page_bytes": 8192,
+    "prior_component": "Desktop R4 remains FAIL; source-registry timed out at 180, 84 of 198 methods completed"
+  },
+  "source_pins": {
+    "tests/test_hia_language_registry.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 50821,
+      "sha256": "da988df9c4d96b26886c0a3b0cc24a45c0cefafeb4c4f914896d702c6b18eebe",
+      "git_blob": "d3b8d6d3305a5f73572bce2dc96ac0b9fa1c4251"
+    },
+    "tests/test_hia_agent_tool_discovery.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 19180,
+      "sha256": "fd38e7238e5344f7d1d0267b8d945ca0070acde72a9790b41ece802c57b30a27",
+      "git_blob": "7417e700b36d9dbfc18dd962ed4f6049bd9826db"
+    },
+    "hepta/hia_agent_contract.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 35377,
+      "sha256": "a2f451658d9e83886add7f7a4bc1fad09263efdf63b0c264e70c5918190c364a",
+      "git_blob": "e4da20ff77dbf1fc7e83c8cfde546b760eb7e93f"
+    },
+    "hepta/hia_agent_service.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 285420,
+      "sha256": "f75dbeeb69e49f644ad47bf623f71e43e55aeb0254c878b701b33a801b195fe0",
+      "git_blob": "bc5ff81a47e0b10070f3712941a15d4ff9af8d57"
+    },
+    "hepta/hia_program_native.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 60943,
+      "sha256": "32b2d3462726775686f43380a8c5667dcb67a623f1851b89fa2009135567078e",
+      "git_blob": "505343fd31b49fedcd1278fff05cd25532f0dc4f"
+    },
+    "hepta/hia_agent_store.py": {
+      "commit": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+      "bytes": 24044,
+      "sha256": "3b009fff3c6dda6884ced18ad7fb090dd664d01d909ecb73e693749077c55d83",
+      "git_blob": "b7810563a5fcdeb450832861e38d132fae89e984"
+    }
+  },
+  "static_main_scan": {
+    "groups": {
+      "NATIVE_SOURCE_FILES": 71,
+      "SOURCE_BUILD_FILES": 3,
+      "COMPILER_BUILD_FILES": 4,
+      "SCALAR_LEAF_BUILD_FILES": 2,
+      "PUBLICATION_BUILD_FILES": 4,
+      "BACKEND_BUILD_FILES": 34,
+      "EMITTER_BUILD_FILES": 10,
+      "BYTE_WRAPPER_BUILD_FILES": 10,
+      "MACHINE_OBJECT_BUILD_FILES": 14,
+      "EXECUTION_OBSERVATION_BUILD_FILES": 9,
+      "CONTINUATION_BUILD_FILES": 4,
+      "OBJECT_VALIDATION_FILES": 2,
+      "DISCOVERY_FILES": 39
+    },
+    "python": {
+      "count": 352,
+      "bytes": 5722310
+    },
+    "assets": {
+      "references": 167,
+      "distinct": 167,
+      "bytes": 24563163
+    },
+    "docs": {
+      "count": 39,
+      "bytes": 3333203
+    },
+    "scope": "fixed ce965 tree byte totals, before the candidate's official generated-document refresh"
+  },
+  "within_one_manifest_overlap": {
+    "python_files": 37,
+    "python_bytes": 607541,
+    "abi_docs": [
+      "docs/HIA_CORE_LOWERING_ABI.json",
+      "docs/HIA_CORE_EMITTER_ABI.json",
+      "docs/HIA_BYTE_WRAPPER_ABI.json",
+      "docs/HIA_MACHINE_OBJECT_ABI.json"
+    ],
+    "reader": "hia_program_native._implementation_hash",
+    "proposal_status": "pending measured benefit; no code change",
+    "constraints": [
+      "Explicit same-request captured bytes only",
+      "Complete name/value/physical binding and finally recheck",
+      "Every new public request starts fresh",
+      "No mtime-only or process-global cache",
+      "No changed owner limits, tests or page sizes"
+    ],
+    "tradeoff": "Adding complete end rechecks may offset saved reads; no speedup is claimed"
+  },
+  "mcp": {
+    "source_pins": {
+      "tools/refresh_hia_derived.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 27523,
+        "sha256": "2fc336fe2bef7562a4a66f8286c2033096410b2b0223e0b70a099de9842905a4",
+        "git_blob": "8e6dee7322928e48c223aff3c9c0148006daf6f4"
+      },
+      "tools/hia_mcp_author_closure.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 20863,
+        "sha256": "1238e7a228d7d6960d387ce33c0d3b6d09b7bc58ea2055deb850155626741ed2",
+        "git_blob": "322744ea1ff9fafdc3a06169d615c1d732a89724"
+      },
+      "tools/qualify_hia_mcp_author_closure.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 17978,
+        "sha256": "8980e13ba44cb8d279a53abb62ceb6e6bac1a17418f5020b6878dc589573103e",
+        "git_blob": "94ae7e2247a2328db0f734fc2616b6c36766d049"
+      },
+      "tools/generate_hia_mcp_service.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 7727,
+        "sha256": "511071190dfbe549f3b260499120169ff3e83b2b5f03ec0fc73b60f9a2156403",
+        "git_blob": "be42289181f903ec2dbae8843e2683a8bf8a3bbf"
+      },
+      "tools/generate_hia_mcp_job_bridge.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 6700,
+        "sha256": "2cad8f8cbc75b1e58194a765ea6bba86faeb3dc8111ffa022080f0877dfddfe1",
+        "git_blob": "d19bbc64f8a74dcf917e9e73d36fd3c42f86448e"
+      },
+      "tools/generate_hia_mcp_request_audit.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 6335,
+        "sha256": "61addbe392ce7d92d2d987ceaef8d79b524916fe1423f7ee50cedfc1cddff317",
+        "git_blob": "e5c1a00e0bb204f94cc641f952a1e327f42cd0e1"
+      },
+      "tools/generate_hia_mcp_request.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 8594,
+        "sha256": "840b68df9d67c593fd0d109ee433d7231eaeb255dc7d998362b959cd7f814532",
+        "git_blob": "ab380513e161f81e1b3b17d3baaa0fb20da7a605"
+      },
+      "tools/hia_mcp_service_tool_ordinals.py": {
+        "commit": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+        "bytes": 867,
+        "sha256": "29fc93a4f4d95661353dcdb4a7230b1f0dba5338f8eb941f1aa4350b11c63bcc",
+        "git_blob": "7595aaf283d0ee986e539bec1e9b3d73bf813a2e"
+      }
+    },
+    "actual_entry": "refresh_hia_derived.MCP_REPLAY (-c)",
+    "component_calls": 1,
+    "supplement_calls": 1,
+    "unique_component_sources": 62,
+    "supplement_sources": 1,
+    "full_shape_roundtrips": 63,
+    "source_generation_groups": [
+      12,
+      16,
+      22,
+      8,
+      4
+    ],
+    "manifest_scan_location": "next command mcp:source-manifest -> qualify_hia_mcp_author_closure --update-contract -> build_manifest",
+    "direct_call_to_installation_manifest_in_inspected_author_route": false,
+    "observed_shared_small_input": "CATALOG.read_bytes via tool_names and schema generators",
+    "timing_attribution": "Not established: reaching mcp:64-roles-and-http near a cumulative 180 deadline does not measure the full stage duration",
+    "no_unbounded_cache_proposal": true
+  },
+  "qualification": {
+    "all_four_groups_passed": false,
+    "performance_regression_resolved": false,
+    "source57_unknown_request_redispatched": false
+  },
+  "per_public_discovery_read_request": {
+    "calls_to_installation_manifest": 1,
+    "caller": "HIAAgentService._reference_call",
+    "read_handler": "HIAAgentService._hia_read",
+    "profiles_use": "self.identities without another installation_manifest call",
+    "artifact_read": "one complete store.get and UTF-8 classification per page request",
+    "page_boundary": "each page is a new public call without request_key; no cross-request source cache is allowed",
+    "existing_complete_manifest_tail_recheck": false
+  }
+}
