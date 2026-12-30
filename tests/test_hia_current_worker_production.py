@@ -184,5 +184,81 @@ class CurrentProductionProtocolTests(unittest.TestCase):
                 self.assertFalse(production.scope_is_closed(changed))
 
 
+    def test_graph_preserves_full_task_windows_before_starting_any_child(self):
+        import time
+        from tools import hia_current_worker_production_graph as graph
+        common = common_fixture()
+        spec = {"schema": graph.SCHEMA, "common": common, "parallel_tasks": 4}
+        self.assertIs(graph.shape(spec), spec)
+        for value in (0, 5, True, "4"):
+            with self.subTest(parallel_tasks=value):
+                with self.assertRaises(ValueError):
+                    graph.shape({**spec, "parallel_tasks": value})
+        with tempfile.TemporaryDirectory(prefix="hia-production-protocol-") as temporary:
+            output = Path(temporary).resolve(strict=True)
+            binding = SimpleNamespace(capture=sv.Capture(), common=common)
+            try:
+                with self.assertRaisesRegex(ValueError, "original native producer graph is incomplete"):
+                    graph.execute_dag(binding, spec, output,
+                                      time.monotonic_ns() + 572_000_000_000)
+                result = sv.document((output / "TASKS.json").read_bytes())
+                self.assertEqual(result["attempted"], [])
+                self.assertEqual(result["completed_task_reports"], {})
+                self.assertFalse(result["all_fifteen_completed"])
+                self.assertEqual(set(result["records"]), set(production.TASKS))
+                for task, row in result["records"].items():
+                    expected = ("BLOCKED_BY_FAILED_DEPENDENCY" if production.DEPENDENCIES[task]
+                                else "NOT_STARTED_INSUFFICIENT_SHARED_BUDGET")
+                    self.assertEqual(row["status"], expected)
+                self.assertEqual(list((output / "tasks").iterdir()), [])
+            finally:
+                binding.capture.close()
+
+    def test_graph_runs_independent_real_preflight_failures_once_and_blocks_only_dependants(self):
+        import time
+        from tools import hia_current_worker_production_graph as graph
+        common = common_fixture()
+        spec = {"schema": graph.SCHEMA, "common": common, "parallel_tasks": 4}
+        self.assertFalse(Path(common["context"]["path"]).exists())
+        independent = [task for task in production.TASKS if not production.DEPENDENCIES[task]]
+        self.assertEqual(len(independent), 11)
+        with tempfile.TemporaryDirectory(prefix="hia-production-protocol-") as temporary:
+            output = Path(temporary).resolve(strict=True)
+            binding = SimpleNamespace(capture=sv.Capture(), common=common)
+            try:
+                with self.assertRaisesRegex(ValueError, "original native producer graph is incomplete"):
+                    graph.execute_dag(binding, spec, output,
+                                      time.monotonic_ns() + 600_000_000_000)
+                result = sv.document((output / "TASKS.json").read_bytes())
+                self.assertEqual(result["attempted"], independent)
+                self.assertEqual(len(set(result["attempted"])), 11)
+                self.assertEqual(result["completed_task_reports"], {})
+                self.assertIsNone(result["scheduler_error"])
+                self.assertFalse(result["all_fifteen_completed"])
+                for task, row in result["records"].items():
+                    if task in independent:
+                        self.assertEqual(row["status"], "FAILED")
+                        self.assertEqual(row["returncode"], 1)
+                        self.assertGreater(row["wrapper_pid"], 0)
+                        original = sv.document(Path(row["original_task_report"]["path"]).read_bytes())
+                        self.assertEqual(original["status"], "FAIL")
+                        self.assertFalse(original["preflight_completed"])
+                        self.assertIsNone(original["owner_returned"])
+                        self.assertEqual(original["owner_files"], {})
+                    else:
+                        self.assertEqual(row["status"], "BLOCKED_BY_FAILED_DEPENDENCY")
+                observations = [sv.document(path.read_bytes())
+                                for path in sorted(output.glob("SCHEDULER-*.json"))]
+                self.assertTrue(observations)
+                self.assertLessEqual(max(len(row["active_tasks"]) for row in observations), 4)
+                self.assertEqual(observations[-1]["active_tasks"], [])
+                sv.new_file(output / "SCHEDULER_SCOPE.json", sv.wire({
+                    "actual_preflight_wrappers": 11, "dependent_tasks_not_started": 4,
+                    "actual_native_producer_calls": 0, "successful_producer_tasks": 0,
+                    "installation_qualified": False}), mode=0o600)
+            finally:
+                binding.capture.close()
+
+
 if __name__ == "__main__":
     unittest.main()
