@@ -1,5 +1,10 @@
 name: HIA native platform execution
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/hia-current-native-installation-public-a79e-r3'
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
