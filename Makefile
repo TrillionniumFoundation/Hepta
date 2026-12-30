@@ -10,7 +10,14 @@ source:
 	$(PYTHON) -B tools/run_hia_unittest_gate.py tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged tests.test_hia_slot_result_native.SlotResultSourceTests.test_complete_original_author_regenerates_checked_in_source
 	$(PYTHON) -B tools/check_hia_core_only.py
 	$(PYTHON) -B tools/generate_hia_selfhost_contract.py --check
+	$(PYTHON) -B -m unittest tests.test_hia_arm64_agent_entry -v
 check: source
 	$(PYTHON) -B -m unittest tests.test_hia_core_only tests.test_hia_agent_entry tests.test_hia_edit_query tests.test_hia_edit_batch -v
 cold:
 	$(PYTHON) -B tools/replay_hia_selfhost_cold.py --output $(OUTPUT)
+
+.PHONY: arm64-agent check-arm64-agent
+arm64-agent:
+	@$(PYTHON) -ISB tools/hia_arm64_agent.py install
+check-arm64-agent:
+	@$(PYTHON) -ISB tools/hia_arm64_agent.py replay

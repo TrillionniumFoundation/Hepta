@@ -23,6 +23,12 @@ service/runtime dependencies are not yet retired. See
 
 ## Agent entry
 
+To install the ARM64 development tools from this checkout, follow the
+[verified MCP installation](docs/HIA_ARM64_AGENT.md). The `arm64-agent`
+Make target builds the HIA assembler, replays proofs and returns a local
+stdio command for eight tools. It requires the matching Runtime sources
+and the listed Linux tools. It leaves the installed `hia` command unchanged.
+
 ```sh
 python -m pip install .
 hia capabilities
