@@ -1,45 +1,24 @@
-name: Artifact four-fix source generation observation
+name: Artifact source failure original readback
 on:
   push:
     branches: ['codex/hia-artifact-cli-pin-observation-a79e-r1']
 permissions:
   contents: read
+  actions: read
 jobs:
-  actual-four-fix-source:
+  retained-original-readback:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      PYTHONDONTWRITEBYTECODE: '1'
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/download-artifact@v4
         with:
-          python-version: '3.14.10'
-      - name: Install original hosted maintenance and cold prerequisites
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y binutils gcc
-          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
-      - name: Parse complete retained driver before executing the finite observation
-        run: |
-          python -I -B - <<'PYCHECK'
-          import ast
-          from pathlib import Path
-          for name in ('hia_artifact_four_fix_source.py', 'hia_artifact_construction_render.py', 'hia_artifact_construction_coordinate.py'):
-              ast.parse((Path('.github/scripts') / name).read_text())
-          PYCHECK
-      - name: Actual published golden and four-fix original source generation
-        run: python -I -B .github/scripts/hia_artifact_four_fix_source.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-four-fix-source-r1"
-      - name: Preserve all original owners streams source relation and cold artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: artifact-four-fix-source-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-artifact-four-fix-source-r1/evidence
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 30
+          github-token: ${{ github.token }}
+          run-id: 52857142503
+          artifact-ids: '18285575625'
+          path: ${{ runner.temp }}/source-observation-original
+          merge-multiple: true
+      - name: Read original complete failure records without project execution
+        run: python3 -I -B .github/scripts/hia_artifact_source_failure_readback.py "$RUNNER_TEMP/source-observation-original"
