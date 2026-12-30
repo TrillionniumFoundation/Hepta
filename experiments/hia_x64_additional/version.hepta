@@ -1,0 +1,84 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn promote(src:readbuf,dst:mutbuf,scratch:mutbuf) -> (u32) effects(read,write,trap) entry(start)
+block start(src:readbuf,dst:mutbuf,scratch:mutbuf)
+  size:usize = buffer.len(src)
+  length:u64 = int.cast(size) {"mode":"wrap"}
+  zero:u64 = const() {"value":0}
+  jump scan(src,dst,length,zero,zero)
+block scan(s:readbuf,d:mutbuf,n:u64,i:u64,where:u64)
+  more:bool = compare.lt(i,n)
+  branch more copy(s,d,n,i,where) finish(d,n,where)
+block copy(source:readbuf,target:mutbuf,bytes:u64,index:u64,seen:u64)
+  offset:usize = int.cast(index) {"mode":"wrap"}
+  value:u8 = buffer.load(source,offset)
+  slash:u8 = const() {"value":92}
+  escaped:bool = compare.eq(value,slash)
+  _ = buffer.store(target,offset,value)
+  one:u64 = const() {"value":1}
+  next:u64 = int.add.wrap(index,one)
+  branch escaped error() enough(source,target,bytes,index,next,seen)
+block enough(a:readbuf,b:mutbuf,size_a:u64,at:u64,step:u64,old:u64)
+  span:u64 = const() {"value":22}
+  end_at:u64 = int.add.wrap(at,span)
+  full:bool = compare.le(end_at,size_a)
+  branch full probe(a,b,size_a,at,step,old) scan(a,b,size_a,step,old)
+block probe(p:readbuf,q:mutbuf,size_b:u64,here:u64,after:u64,prev:u64)
+  eight:u64 = const() {"value":8}
+  twelve:u64 = const() {"value":12}
+  twenty_one:u64 = const() {"value":21}
+  middle:u64 = int.add.wrap(here,eight)
+  last:u64 = int.add.wrap(here,twelve)
+  quote_at:u64 = int.add.wrap(here,twenty_one)
+  p0:usize = int.cast(here) {"mode":"wrap"}
+  p1:usize = int.cast(middle) {"mode":"wrap"}
+  p2:usize = int.cast(last) {"mode":"wrap"}
+  p3:usize = int.cast(quote_at) {"mode":"wrap"}
+  x0:u64 = buffer.load.u64.le(p,p0)
+  x1:u64 = buffer.load.u64.le(p,p1)
+  x2:u64 = buffer.load.u64.le(p,p2)
+  tail:u8 = buffer.load(p,p3)
+  x3:u64 = int.cast(tail) {"mode":"wrap"}
+  c0:u64 = const() {"value":7507044781602990114}
+  c1:u64 = const() {"value":8243680180224024937}
+  c2:u64 = const() {"value":8515864210702823282}
+  c3:u64 = const() {"value":34}
+  d0:u64 = bit.xor(x0,c0)
+  d1:u64 = bit.xor(x1,c1)
+  d2:u64 = bit.xor(x2,c2)
+  d3:u64 = bit.xor(x3,c3)
+  y0:u64 = bit.or(d0,d1)
+  y1:u64 = bit.or(d2,d3)
+  mismatch:u64 = bit.or(y0,y1)
+  eqzero:u64 = const() {"value":0}
+  match:bool = compare.eq(mismatch,eqzero)
+  branch match check(p,q,size_b,here,after,prev) scan(p,q,size_b,after,prev)
+block check(r:readbuf,t:mutbuf,count:u64,begin:u64,forward:u64,previous:u64)
+  nothing:u64 = const() {"value":0}
+  repeat:bool = compare.ne(previous,nothing)
+  twenty:u64 = const() {"value":20}
+  found:u64 = int.add.wrap(begin,twenty)
+  branch repeat error() scan(r,t,count,forward,found)
+block finish(output:mutbuf,total:u64,pos:u64)
+  absent:u64 = const() {"value":0}
+  missing:bool = compare.eq(pos,absent)
+  branch missing error() change(output,total,pos)
+block change(buf:mutbuf,len:u64,location:u64)
+  site:usize = int.cast(location) {"mode":"wrap"}
+  digit:u8 = buffer.load(buf,site)
+  first:u8 = const() {"value":49}
+  distance:u8 = int.sub.wrap(digit,first)
+  bound:u8 = const() {"value":8}
+  invalid:bool = compare.gt(distance,bound)
+  branch invalid error() write_digit(buf,len,site,digit)
+block write_digit(region:mutbuf,amount:u64,place:usize,old_digit:u8)
+  nine:u8 = const() {"value":57}
+  eight_digit:u8 = const() {"value":56}
+  is_nine:bool = compare.eq(old_digit,nine)
+  new_digit:u8 = select(is_nine,nine,eight_digit)
+  _ = buffer.store(region,place,new_digit)
+  result:u32 = int.cast(amount) {"mode":"wrap"}
+  ret(result)
+block error()
+  refusal:u32 = const() {"value":4294967295}
+  ret(refusal)
+end

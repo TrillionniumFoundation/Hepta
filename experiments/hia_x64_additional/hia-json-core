@@ -1,0 +1,30 @@
+#!/bin/bash
+# Primitive HIA Core JSON, fully checked before and after the version change.
+set -euo pipefail
+export PATH=/usr/bin:/bin LC_ALL=C
+umask 077
+case "${1-}" in
+    elf) [[ $# == 1 ]] || exit 64; render=render ;;
+    exports) [[ $# == 3 ]] || exit 64; render=render-flat ;;
+    *) exit 64 ;;
+esac
+cd -- "$(dirname -- "$(realpath -e -- "$0")")"
+sha256sum --check --strict --quiet extra.sha256 >&2
+work=$(mktemp -d)
+cleanup() {
+    rm -f -- "$work"/{source,check,promoted,assembly}
+    rmdir -- "$work"
+}
+trap cleanup EXIT
+run() { timeout 60 env -i LC_ALL=C PATH='' "$@"; }
+head -c 1048577 >"$work/source"
+[[ $(stat -c %s "$work/source") -le 1048576 && -s "$work/source" ]] || exit 3
+run ./admit4 <"$work/source" >"$work/check"
+[[ ! -s "$work/check" ]] || exit 3
+run ./version <"$work/source" >"$work/promoted"
+[[ -s "$work/promoted" ]] || exit 2
+run ./admit4 <"$work/promoted" >"$work/check"
+[[ ! -s "$work/check" ]] || exit 3
+run "./$render" <"$work/promoted" >"$work/assembly"
+[[ -s "$work/assembly" ]] || exit 2
+./hia-x64 "$@" <"$work/assembly"
