@@ -1,0 +1,10 @@
+hia-asm.v1 hepta.hia.program.v8 case_8_3
+exports(work)
+fn work(p0:u8,p1:u8,p2:u8) -> (u8) effects() entry(start)
+block start(p0:u8,p1:u8,p2:u8)
+  s1:u8 = int.add.wrap(p0,p1)
+  s2:u8 = int.add.wrap(s1,p2)
+  offset:u8 = const() {"value":255}
+  result:u8 = int.sub.wrap(s2,offset)
+  ret(result)
+end
