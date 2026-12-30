@@ -1,0 +1,68 @@
+hia-asm.v2 hepta.hia.program.v8 paired_digits
+exports(scan2)
+fn scan2(a:u32,b:u32,c:u32,d:u32,e:u32,f:u32) -> (u32) effects() entry(start)
+block start(*)
+  one:u32 = const 1
+  two:u32 = const 2
+  four:u32 = const 4
+  five:u32 = const 5
+  six:u32 = const 6
+  seven:u32 = const 7
+  ten:u32 = const 10
+  twelve:u32 = const 12
+  scale:u32 = const 16777216
+  norm:u32 = const 737369
+  alor:u32 = int.sub.wrap(seven,a)
+  aloq:u32 = int.mul.wrap(a,alor)
+  alox:u32 = int.sub.wrap(a,five)
+  alos:u32 = int.sub.wrap(aloq,six)
+  alot:u32 = int.sub.wrap(aloq,twelve)
+  alou:u32 = int.mul.wrap(alox,aloq)
+  alov:u32 = int.mul.wrap(alos,alot)
+  alo:u32 = int.mul.wrap(alou,alov)
+  amidr:u32 = int.sub.wrap(seven,b)
+  amidq:u32 = int.mul.wrap(b,amidr)
+  amidx:u32 = int.sub.wrap(b,six)
+  amids:u32 = int.sub.wrap(amidq,ten)
+  amidt:u32 = int.sub.wrap(amidq,twelve)
+  amidu:u32 = int.mul.wrap(amidx,amidq)
+  amidv:u32 = int.mul.wrap(amids,amidt)
+  amid:u32 = int.mul.wrap(amidu,amidv)
+  ahir:u32 = int.sub.wrap(c,two)
+  ahis:u32 = int.mul.wrap(ahir,ahir)
+  ahit:u32 = int.sub.wrap(ahis,one)
+  ahi:u32 = int.mul.wrap(ahir,ahit)
+  acont:u32 = int.mul.wrap(c,ahit)
+  apart:u32 = int.mul.wrap(alo,amid)
+  alf:u32 = int.mul.wrap(apart,ahi)
+  blor:u32 = int.sub.wrap(seven,d)
+  bloq:u32 = int.mul.wrap(d,blor)
+  blox:u32 = int.sub.wrap(d,five)
+  blos:u32 = int.sub.wrap(bloq,six)
+  blot:u32 = int.sub.wrap(bloq,twelve)
+  blou:u32 = int.mul.wrap(blox,bloq)
+  blov:u32 = int.mul.wrap(blos,blot)
+  blo:u32 = int.mul.wrap(blou,blov)
+  bmidr:u32 = int.sub.wrap(seven,e)
+  bmidq:u32 = int.mul.wrap(e,bmidr)
+  bmidx:u32 = int.sub.wrap(e,six)
+  bmids:u32 = int.sub.wrap(bmidq,ten)
+  bmidt:u32 = int.sub.wrap(bmidq,twelve)
+  bmidu:u32 = int.mul.wrap(bmidx,bmidq)
+  bmidv:u32 = int.mul.wrap(bmids,bmidt)
+  bmid:u32 = int.mul.wrap(bmidu,bmidv)
+  bhir:u32 = int.sub.wrap(f,two)
+  bhis:u32 = int.mul.wrap(bhir,bhir)
+  bhit:u32 = int.sub.wrap(bhis,one)
+  bhi:u32 = int.mul.wrap(bhir,bhit)
+  bcont:u32 = int.mul.wrap(f,bhit)
+  bpart:u32 = int.mul.wrap(blo,bmid)
+  blf:u32 = int.mul.wrap(bpart,bhi)
+  lf:u32 = int.add.wrap(alf,blf)
+  low:u32 = int.mul.wrap(lf,norm)
+  cont:u32 = int.add.wrap(acont,bcont)
+  heads:u32 = int.add.wrap(cont,four)
+  high:u32 = int.mul.wrap(heads,scale)
+  pair:u32 = int.add.wrap(low,high)
+  ret(pair)
+end
