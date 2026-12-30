@@ -1,0 +1,82 @@
+name: Read original AArch64 module R4 failure
+on:
+  push:
+    branches: ['codex/hia-module-aarch64-component-r4-evidence-a79e-r1']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read the existing artifact without rerunning generators
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import base64,hashlib,io,json,os,pathlib,subprocess,time,zipfile
+          start=time.monotonic()
+          repo="TrillionniumFoundation/Hepta"
+          artifact=18285096703
+          expected="560fb5e77a81ce6184ab057e07f16e28d61e48a42b1542fb09f3842fc9d230c9"
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"module-aarch64-component-r4-evidence"
+          root.mkdir(mode=0o700)
+          target=root/"ORIGINAL_ARTIFACT.zip"
+          with target.open("xb") as out:
+              p=subprocess.run(["gh","api",f"/repos/{repo}/actions/artifacts/{artifact}/zip"],
+                  stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.PIPE,timeout=120)
+          os.environ.pop("GH_TOKEN",None)
+          if p.returncode:
+              raise RuntimeError("artifact transport failed, exit "+str(p.returncode))
+          raw=target.read_bytes()
+          assert len(raw)==12862799 and hashlib.sha256(raw).hexdigest()==expected
+          records=[]
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              infos=archive.infolist()
+              assert len(infos)==547 and len({i.filename for i in infos})==len(infos)
+              assert sum(i.file_size for i in infos)<=512<<20 and archive.testzip() is None
+              for entry in infos:
+                  name=entry.filename
+                  assert not name.startswith("/") and all(x not in ("",".","..") for x in name.rstrip("/").split("/"))
+                  if entry.is_dir():
+                      continue
+                  assert entry.file_size<=64<<20
+                  data=archive.read(entry)
+                  record={"path":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"crc32":entry.CRC}
+                  records.append(record)
+                  leaf=pathlib.PurePosixPath(name).name
+                  if name=="module-aarch64-four-groups/component/REPORT.json":
+                      assert len(data)==6622484 and record["sha256"]=="750314eb15da33fb06b07711f4af1079c97dc04e0e7019d6c5d4934236c8f419"
+                      value=json.loads(data)
+                      fields=("status","error","elapsed_seconds","closure","stages","tests","source_before","source_after","git_before","git_after","tools_before","tools_after","generated_changed","budget_relation","stage_source_observations")
+                      print("HIA_COMPONENT_REPORT_PROJECTION "+json.dumps({"original":record,"fields":{k:value[k] for k in fields if k in value},"complete_report_retained_in_original_archive":True,"full_report_body_printed":False},sort_keys=True))
+                  selected_component="/component/" in name and leaf in ("RESULT.json","STAGE_OBSERVATION.json","TESTS.json","COSTS.json","DISCOVERY.json","owner.json","owner.json.request.json","RETURNED.json")
+                  selected_stream="/component/" in name and len(pathlib.PurePosixPath(name).parts)==4 and leaf in ("stderr.bin","stdout.bin")
+                  selected_tool="/python-transport/" in name and leaf in ("REPORT.json","LOADER_RELOCATION.json","MAPPED_FILE_OBSERVATIONS.json","PROBE.stdout","PROBE.stderr")
+                  if selected_component or selected_stream or selected_tool or leaf in ("HOST_STDOUT.bin","HOST_STDERR.bin"):
+                      assert len(data)<=4<<20
+                      print("HIA_ORIGINAL_MEMBER_BEGIN "+json.dumps(record,sort_keys=True))
+                      encoded=base64.b64encode(data).decode()
+                      for offset in range(0,len(encoded),4096):
+                          print("HIA_ORIGINAL_MEMBER_CHUNK "+str(offset)+" "+encoded[offset:offset+4096])
+                      print("HIA_ORIGINAL_MEMBER_END")
+          report={"schema":"hepta.audit.module-tools-original-failure-readback.v1",
+              "source_run":52856474468,"source_job":163626905214,"artifact":artifact,
+              "archive_bytes":len(raw),"archive_sha256":expected,"files":records,
+              "generator_executions":0,"project_executions":0,"native_executions":0,"final_tuple":None,
+              "elapsed_seconds":time.monotonic()-start}
+          assert len(records)==547 and report["elapsed_seconds"]<240
+          (root/"READBACK.json").write_bytes((json.dumps(report,sort_keys=True,indent=2)+"\n").encode())
+          print("HIA_ORIGINAL_READBACK "+json.dumps(report,sort_keys=True))
+          PY
+      - name: Preserve original archive and readback
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: module-aarch64-component-r4-original-readback-${{ github.sha }}
+          path: ${{ runner.temp }}/module-aarch64-component-r4-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
