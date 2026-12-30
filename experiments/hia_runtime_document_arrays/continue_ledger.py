@@ -1,0 +1,40 @@
+"""Extend the pinned cumulative ledger from edit_body through the historical text checks."""
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+import importlib.util
+
+PRIOR = '6b598120f1868e46665831538b21c98cd735631fa8f45b486d573850c1402e36'
+ADDED = (
+    ('hia_runtime_line_projection', '6e351e5da3f8724325b50f11df68fa28c89c9f39dd843e5a3ba480b69f37751f'),
+    ('hia_runtime_byte_views', '195223a0cc72af9ea3885ac82c4c957e3d02f97c2aeeb85af93120cdad494528'),
+    ('hia_runtime_batch_body', '2c79df5e0854de3f9bc1ef5e6ceee34f74b7d271ded23395298379f61402526f'),
+    ('hia_runtime_protocol_frames', 'f5fbc792b210cd31d28da2274289530769a7274798ae70cbf3149179bb739fdb'),
+    ('hia_runtime_label_sources', '3f90cb6667d9564ea6d49458bb3899b9bf600a6822c115581b79e5eefa9ba8ce'),
+    ('hia_runtime_composed_arrays', '9f187ad87d0df5502a4de3774276a992e925c12e9b6d6b24d041eebd4b9d4c49'),
+    ('hia_runtime_further_arrays', '9226e74998bb953dc90c25544c0b39504405028f4a53d4766c74a02a1083e674'),
+    ('hia_runtime_memory_tree', '7f53cd5690e895993ad3b220fbe95563a59d89e20ac14dd294e06bdb82eb1473'),
+    ('hia_runtime_document_arrays', '3be189f7fa66ee8ef0f274da8f8e397bccd0f1fe26532749bfef1982d06ea708'),
+)
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('--ledger', type=Path, required=True)
+    parser.add_argument('--experiments', type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    root = args.experiments
+    path = root/'hia_runtime_edit_body/cumulative.py'
+    if sha256(path.read_bytes()).hexdigest() != PRIOR:
+        raise ValueError('previous ledger script')
+    spec = importlib.util.spec_from_file_location('prior', path)
+    prior = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(prior)
+    prior.BATCHES += ADDED
+    for folder, _ in ADDED[5:]:
+        count, stamp = prior.reproduce(args.ledger, root, folder)
+        print(folder, count, stamp)
+
+
+if __name__ == '__main__':
+    main()
