@@ -1,11 +1,11 @@
-name: Artifact publication CLI pin observation
+name: Artifact four-fix source generation observation
 on:
   push:
     branches: ['codex/hia-artifact-cli-pin-observation-a79e-r1']
 permissions:
   contents: read
 jobs:
-  actual-cli-pin:
+  actual-four-fix-source:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -29,16 +29,17 @@ jobs:
           python -I -B - <<'PYCHECK'
           import ast
           from pathlib import Path
-          ast.parse(Path('.github/scripts/hia_artifact_cli_pin.py').read_text())
+          for name in ('hia_artifact_four_fix_source.py', 'hia_artifact_construction_render.py', 'hia_artifact_construction_coordinate.py'):
+              ast.parse((Path('.github/scripts') / name).read_text())
           PYCHECK
-      - name: Actual fixed published source cold and CLI digest observation
-        run: python -I -B .github/scripts/hia_artifact_cli_pin.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-cli-pin-r3"
+      - name: Actual published golden and four-fix original source generation
+        run: python -I -B .github/scripts/hia_artifact_four_fix_source.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-four-fix-source-r1"
       - name: Preserve all original owners streams source relation and cold artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: artifact-cli-pin-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-artifact-cli-pin-r3/evidence
+          name: artifact-four-fix-source-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-artifact-four-fix-source-r1/evidence
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

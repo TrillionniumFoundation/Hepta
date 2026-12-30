@@ -12,11 +12,11 @@ from tools.hia_source_envelope import form
 
 PROGRAM = 'examples/hia_bootstrap/publication_build.hepta'
 FRAMER = '7d8fd3cd1378dc1eab85882f546bff977dec52996f128cb3251d785fc4b1ebe2'
-PACKER = 'e6b039179cf0aa6a15e059c49f1486c9cc466d5bdb558cb597422be2f736e79d'
-PRODUCT = '9a2b309742fa705a10367a5bfa4529d1238a0f922ccacc6c916405192ad8b613'
+PACKER = 'd5b6ea4a1e0ad3269b1f35ebd375d0e79918fd735e29e6d0c0a430bdcc684ab9'
+PRODUCT = '8ccef0b250151ade61815c95b5e28a7356d8a2898a1a74f86f551a0e52850766'
 IMAGES = {
-    'policy': 'b966b604a18ae030ca521d7615164413de5e2ec76dfd0aac766f26f795f0546c',
-    'packer': '1ffecd5b92a1d1d95f6ac977fdfea631afa284de5e9bacb5c9211fa0f3a5990c',
+    'policy': 'ae326e0bd2c8546c52b98ec43c4db53834844544abfa700d3cd3119d4ad8bda9',
+    'packer': '052263b98812da027ff66062005ce8194cb4ac850cdbb79004f5af5053898912',
     'sha256': '8d5827ea98ef546f19df2cd4c2a24ebcdd9a106a41e4ff24d40aafcb1f685ad0',
 }
 
