@@ -1,0 +1,7 @@
+hia-asm.v2 hepta.hia.program.v8 prefix
+fn copy_prefix(input:readbuf,output:mutbuf,count:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  n:usize = int.cast(count) {"mode":"wrap"}
+  _ = buffer.copy(output,input,n)
+  ret(count)
+end

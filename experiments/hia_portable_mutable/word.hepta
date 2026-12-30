@@ -1,0 +1,13 @@
+hia-asm.v2 hepta.hia.program.v9 word
+fn transfer_word(input:readbuf,output:mutbuf,from:u32,to:u32) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  src:usize = int.cast(from) {"mode":"wrap"}
+  dst:usize = int.cast(to) {"mode":"wrap"}
+  word:u64 = buffer.load.u64.le(input,src)
+  _ = buffer.store.u64.le(output,dst,word)
+  check:u64 = buffer.load.u64.le(output,dst)
+  amount:u64 = const 32
+  high:u64 = int.shr.checked(check,amount)
+  result:u32 = int.cast(high) {"mode":"wrap"}
+  ret(result)
+end

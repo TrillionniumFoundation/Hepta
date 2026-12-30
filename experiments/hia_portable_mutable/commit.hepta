@@ -1,0 +1,11 @@
+hia-asm.v2 hepta.hia.program.v9 commit
+fn commit_word(input:readbuf,output:mutbuf,offset:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  first:u8 = buffer.load(input,zero)
+  _ = buffer.store(output,zero,first)
+  word:u64 = buffer.load.u64.le(input,zero)
+  at:usize = int.cast(offset) {"mode":"wrap"}
+  _ = buffer.store.u64.le(output,at,word)
+  ret(offset)
+end

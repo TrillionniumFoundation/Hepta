@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v8 stamp
+fn stamp_bytes(input:readbuf,output:mutbuf,offset:u32,count:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  b:u8 = buffer.load(input,zero)
+  begin:usize = int.cast(offset) {"mode":"wrap"}
+  n:usize = int.cast(count) {"mode":"wrap"}
+  _ = buffer.fill_range(output,begin,n,b)
+  ret(count)
+end

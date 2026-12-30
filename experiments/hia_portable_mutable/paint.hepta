@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v8 paint
+fn paint_bytes(input:readbuf,output:mutbuf) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  color:u8 = buffer.load(input,zero)
+  _ = buffer.fill(output,color)
+  extent:usize = buffer.len(output)
+  result:u32 = int.cast(extent) {"mode":"wrap"}
+  ret(result)
+end

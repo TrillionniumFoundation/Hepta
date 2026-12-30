@@ -1,0 +1,30 @@
+hia-asm.v2 hepta.hia.program.v9 pixel
+fn mix_sample(input:readbuf,output:mutbuf,source:u32,destination:u32) -> (u32) effects(read,write,trap) entry(begin)
+block begin(*)
+  i:usize = int.cast(source) {"mode":"wrap"}
+  j:usize = int.cast(destination) {"mode":"wrap"}
+  n:usize = buffer.len(input)
+  m:usize = buffer.len(output)
+  missing_input:bool = compare.ge(i,n)
+  fits:bool = compare.gt(m,j)
+  missing_output:bool = bool.not(fits)
+  missing:bool = bool.or(missing_input,missing_output)
+  branch missing done() mix(input,i,output,j)
+block done()
+  fallback:u32 = const 4294967295
+  ret(fallback)
+block mix(src:readbuf,from:usize,dst:mutbuf,to:usize)
+  x:u8 = buffer.load(src,from)
+  old:u8 = buffer.load(dst,to)
+  shared:u8 = bit.and(x,old)
+  either:u8 = bit.or(x,old)
+  inverse:u8 = bit.not(shared)
+  toggled:u8 = bit.and(inverse,either)
+  same:bool = compare.eq(x,old)
+  weighted:u8 = int.mul.wrap(toggled,old)
+  adjusted:u8 = int.sub.wrap(x,weighted)
+  b:u8 = select(same,inverse,adjusted)
+  _ = buffer.store(dst,to,b)
+  value:u32 = int.cast(b) {"mode":"wrap"}
+  ret(value)
+end

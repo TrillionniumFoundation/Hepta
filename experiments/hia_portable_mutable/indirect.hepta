@@ -1,0 +1,10 @@
+hia-asm.v2 hepta.hia.program.v9 indirect
+fn indirect_copy(input:readbuf,output:mutbuf,count:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  zero:usize = const 0
+  first:u64 = buffer.load.u64.le(input,zero)
+  index:usize = int.cast(first) {"mode":"wrap"}
+  length:usize = int.cast(count) {"mode":"wrap"}
+  _ = buffer.copy_range(output,input,index,zero,length)
+  ret(count)
+end

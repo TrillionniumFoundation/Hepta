@@ -1,0 +1,9 @@
+hia-asm.v2 hepta.hia.program.v9 slice
+fn copy_slice(input:readbuf,output:mutbuf,start:u32,count:u32) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  source:usize = int.cast(start) {"mode":"wrap"}
+  offset:usize = const 1
+  n:usize = int.cast(count) {"mode":"wrap"}
+  _ = buffer.copy_range(output,input,offset,source,n)
+  ret(count)
+end

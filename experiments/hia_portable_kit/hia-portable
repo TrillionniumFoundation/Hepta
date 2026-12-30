@@ -1,0 +1,269 @@
+#!/usr/bin/python3 -IB
+"""Offline multi-target build driver. Translation and machine emission are HIA programs."""
+import argparse
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+NATIVE = ROOT / "libexec"
+PINS = {
+    "elf": "856609eaee76c54f2e11013c2853db5398c25b3525ae1d5f90a3d8e0fcef71ec",
+    "assembly": "c965416f8f2d5aaba08a43005183f4dee59b057f1fab07fdc00d24265bc97aee",
+    "command": "2c8a62155e0b6ebf1a92ac7dc04b8ff128a31741de2dce1497374f27b28fe5ef",
+    "frontend": "f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078",
+    "flow": "ca17f062954162f563f91c798c7a85ee2d3436aade790a2af34339f6572c708a",
+    "buffer": "cf45fb70ec6286864d6ab8016eb1a8dbafe83345c3537184d48964ce2461f8fe",
+    "mutable": "363c426a73ce2b5dcb71de9a38c12b3826c110afc4b6cc3985bd67a9845c05bc",
+}
+X86, ARM, ANDROID, MAC, IOS = TARGETS = (
+    "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "aarch64-linux-android",
+    "arm64-apple-macos13", "arm64-apple-ios16.0")
+TAGS = dict(zip(TARGETS, (b"x86_64g\n", b"linux64\n", b"android\n", b"macos13\n", b"ios16.0\n")))
+SCALAR = "const int.add.wrap int.sub.wrap int.mul.wrap".split()
+FLOW = SCALAR + ("bit.and bit.or bit.xor bit.not bool.and bool.or bool.not compare.eq "
+                 "compare.ne compare.lt compare.le compare.gt compare.ge select").split()
+BUFFER = FLOW + ("buffer.len buffer.load buffer.load.u64.le int.cast int.add.checked "
+                 "int.sub.checked int.shr.checked").split()
+MUTABLE = BUFFER + ("buffer.store buffer.store.u64.le buffer.copy buffer.copy_range "
+                    "buffer.fill buffer.fill_range").split()
+GRAPH = dict(core=[8, 9], max_blocks=16, max_parameters_per_block=12,
+             max_total_edge_arguments=40, max_definitions=128, terms=["jump", "branch", "ret"])
+BORROW = dict(GRAPH, max_bytes_per_buffer=65535, result="u32", scalar_export=False,
+              checked_widths=["usize", "u64"], cast="wrap", types=["u8", "u32", "usize", "u64", "bool"])
+PROFILES = {
+    "scalar": dict(core=[8], max_blocks=1, max_operations=64, ops=SCALAR, effects=[],
+                   parameters="0..6 of a common u8, u32 or u64 width", result="same width", scalar_export=True),
+    "flow": dict(GRAPH, ops=FLOW, effects=[], parameters="0..6 u32", result="u32", scalar_export=True),
+    "buffer": dict(BORROW, ops=BUFFER, effects=["read","trap"], parameters="readbuf then 0..4 u32",
+                   requires="at least one load"),
+    "mutable": dict(BORROW, ops=MUTABLE, effects=["read","write","trap"],
+                    parameters="readbuf, mutbuf then 0..2 u32",
+                    requires="static input load or copy plus write, disjoint nonempty ranges"),
+}
+LIMIT = 65536
+RESERVED = set(("alignas alignof and and_eq asm atomic_cancel atomic_commit atomic_noexcept auto "
+                "bitand bitor bool break case catch char char8_t char16_t char32_t class compl concept "
+                "const consteval constexpr constinit const_cast continue co_await co_return co_yield "
+                "decltype default delete do double dynamic_cast else enum explicit export extern false "
+                "float for friend goto if inline int long mutable namespace new noexcept not not_eq "
+                "nullptr operator or or_eq private protected public register reinterpret_cast requires "
+                "return short signed sizeof static static_assert static_cast struct switch template "
+                "this thread_local throw true try typedef typeid typename union unsigned using virtual "
+                "void volatile wchar_t while xor xor_eq restrict typeof typeof_unqual "
+                "main start abort calloc malloc free memcpy memset memmove").split())
+
+
+def need(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def dump(doc):
+    return json.dumps(doc, ensure_ascii=True, sort_keys=True, indent=2) + "\n"
+
+
+def verify_tools():
+    for tool, pin in PINS.items():
+        path = NATIVE / tool
+        need(path.is_file() and not path.is_symlink() and os.access(path, os.X_OK)
+             and digest(path.read_bytes()) == pin, "changed or missing HIA tool "+tool)
+
+
+def native(tool, data, *args):
+    result = subprocess.run([NATIVE/tool, *args], input=data, capture_output=True,
+                            env={"PATH": "", "LC_ALL": "C"}, timeout=30)
+    need(result.returncode == 0 and result.stdout and not result.stderr,
+         f"HIA {tool} refused input (exit {result.returncode})")
+    return result.stdout
+
+
+def interface(profile, core):
+    """Use the decoded Core signature for C metadata. Native admission is still required."""
+    doc = json.loads(core)
+    rules = PROFILES[profile]
+    need(doc["schema"] in [f"hepta.hia.program.v{v}" for v in rules["core"]], "wrong Core version")
+    fn, = doc["functions"]
+    name = fn["name"]
+    need(re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,62}", name) and "__" not in name and
+         name not in RESERVED and not name.endswith("_t") and not name.startswith(("INT", "UINT", "HIA_")),
+         "choose a 1..63 byte portable C symbol")
+    types = [p["type"] for p in fn["params"]]
+    result, = fn["returns"]
+    need(set(fn["effects"]) == set(rules["effects"]), "incorrect effects for "+profile)
+    if rules["scalar_export"]:
+        need(doc.get("exports") == [name], "explicit scalar export required")
+    else:
+        need("exports" not in doc, "borrowed entries use a distinct ABI and omit exports")
+    if profile == "scalar":
+        block, = fn["blocks"]
+        need(result in ("u8","u32","u64") and len(types) <= 6 and set(types) <= {result},
+             "scalar requires 0..6 parameters of the result width")
+        need(len(block["ops"]) <= 64 and block["term"]["op"] == "ret", "scalar block shape")
+        need(all(op["op"] in SCALAR and [x["type"] for x in op["out"]] == [result]
+                 for op in block["ops"]), "scalar operation or width outside portable subset")
+    else:
+        roots = {"flow": [], "buffer": ["readbuf"], "mutable": ["readbuf","mutbuf"]}[profile]
+        needed = len(roots)
+        need(result == "u32" and types[:needed] == roots and set(types[needed:]) <= {"u32"}
+             and len(types)+needed <= 6, "signature does not match "+profile)
+    return dict(name=name, params=types, result=result, schema=doc["schema"])
+
+
+def header(api):
+    name = api["name"]
+    c = {"u8":"uint8_t", "u32":"uint32_t", "u64":"uint64_t"}
+    args = []
+    borrowed = False
+    for i, typ in enumerate(api["params"]):
+        if typ in ("readbuf", "mutbuf"):
+            borrowed = True
+            ro = typ == "readbuf"
+            label = "input" if ro else "output"
+            args.extend([("const " if ro else "")+"uint8_t *"+label, "uint64_t "+label+"_size"])
+        else:
+            args.append(c[typ] + " arg" + str(i))
+    prefix = "HIA_PORTABLE_" + digest(name.encode())[:20].upper() + "_H"
+    result = "uint64_t" if borrowed else c[api["result"]]
+    comment = ""
+    if borrowed:
+        comment = ("/* Status in high 32 bits, value in low 32 bits. 0 success, 1 size above 65535,\n"
+                   " * 2 null nonempty, 3 address wrap, 4 overlap. Supply stable valid storage.\n"
+                   " * HIA traps do not return. Earlier writes survive a later trap. */\n")
+    return (f"#ifndef {prefix}\n#define {prefix}\n#include <stdint.h>\n"
+            "#ifdef __cplusplus\nextern \"C\" {\n#endif\n" + comment +
+            f"{result} {name}({', '.join(args) or 'void'});\n"
+            "#ifdef __cplusplus\n}\n#endif\n#endif\n").encode()
+
+
+def validate(obj, target, symbol):
+    def fields(fmt, off):
+        return struct.unpack_from("<" + fmt, obj, off)
+    if target in (MAC, IOS):
+        need(fields("IIII", 0) == (0xfeedfacf, 0x0100000c, 0, 1), "expected ARM64 Mach-O object")
+        commands = {}
+        pos = 32
+        for _ in range(fields("I", 16)[0]):
+            cmd, size = fields("II", pos)
+            need(size >= 8 and pos+size <= len(obj), "Mach-O command extent")
+            commands[cmd] = pos
+            pos += size
+        expected = (1, 13<<16) if target == MAC else (2, 16<<16)
+        need(fields("II", commands[50]+8) == expected, "Mach-O platform")
+        table, count, strings, _ = fields("IIII", commands[2]+8)
+        key, kind, sec, _, _ = fields("IBBHQ", table)
+        need((count,kind,sec)==(1,15,1) and obj[strings+key:].split(b"\0",1)[0] == b"_"+symbol.encode(),
+             "unexpected Mach-O symbol")
+        return "Mach-O"
+    need(obj[:7] == b"\x7fELF\x02\x01\x01" and fields("HH",16) ==
+         (1, 62 if target == X86 else 183), "expected ELF64 object")
+    table, = fields("Q",40)
+    stride, count = fields("HH",58)
+    need(stride==64 and table+count*stride <= len(obj), "ELF sections")
+    sections = [fields("IIQQQQIIQQ",table+j*stride) for j in range(count)]
+    sym, = [s for s in sections if s[1]==2]
+    need(sym[9] == 24 and sym[5] % 24 == 0, "ELF symbols")
+    strings = sections[sym[6]][4]
+    names = []
+    for j in range(sym[5]//24):
+        key, kind, _, sec, _, size = fields("IBBHQQ",sym[4]+24*j)
+        if kind == 18 and sec and size:
+            names.append(obj[strings+key:].split(b"\0",1)[0])
+    need(names == [symbol.encode()], "unexpected ELF symbol")
+    return "ELF64"
+
+
+def build(args):
+    profile = args.profile
+    targets = list(TARGETS) if args.all_targets else args.target
+    need(len(targets) == len(set(targets)), "duplicate target")
+    dest = args.out.absolute()
+    need(not dest.exists() and not dest.is_symlink(), "output directory must be new")
+    if args.source == "-":
+        raw = sys.stdin.buffer.read(LIMIT+1)
+    else:
+        with Path(args.source).open("rb") as f:
+            raw = f.read(LIMIT+1)
+    need(0 < len(raw) <= LIMIT, "input must contain 1..65536 bytes")
+    core = native("frontend", raw)
+    need(len(core)+8 <= LIMIT, "framed Core exceeds 65536 bytes")
+    api = interface(profile, core)
+    name = api["name"]
+    products = {}
+    for target in targets:
+        if profile == "scalar":
+            if target == X86:
+                obj = native("elf", raw, "assemble")
+            else:
+                framed = native("assembly", TAGS[target]+raw)
+                need(framed == TAGS[target]+core, "frontend disagreement")
+                obj = native("command", framed)
+        else:
+            obj = native(profile, TAGS[target]+core)
+        fmt = validate(obj, target, name)
+        products[target] = obj, fmt
+    details = dict(schema="hepta.hia.portable-kit.build.v1", profile=profile, interface=api,
+                   source_sha256=digest(raw), core_sha256=digest(core), targets={}, files={})
+    with tempfile.TemporaryDirectory(prefix=".hia-kit-", dir=dest.parent) as scratch:
+        stage = Path(scratch)/"output"
+        def emit(path, data):
+            f = stage / path
+            f.parent.mkdir(parents=True,exist_ok=True)
+            f.write_bytes(data)
+            details["files"][path] = digest(data)
+        emit("include/"+name+".h", header(api))
+        for target, (obj, fmt) in products.items():
+            path = target+"/"+name+".o"
+            emit(path, obj)
+            details["targets"][target] = dict(format=fmt, path=path)
+        emit("manifest.json", dump(details).encode())
+        sums = "".join(f"{sha}  {path}\n" for path, sha in sorted(details["files"].items()))
+        (stage/"SHA256SUMS").write_text(sums)
+        stage.rename(dest)
+    print(dest/"manifest.json")
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--describe", action="store_true", help="print JSON support matrix")
+    parser.add_argument("--verify", action="store_true", help="check native image hashes")
+    group = parser.add_subparsers(dest="action")
+    p = group.add_parser("build", allow_abbrev=False, help="create a new object and header directory")
+    p.add_argument("--profile", required=True, choices=PROFILES)
+    t = p.add_mutually_exclusive_group(required=True)
+    t.add_argument("--target", action="append", choices=TARGETS, help="repeat for multiple targets")
+    t.add_argument("--all-targets", action="store_true")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("source", nargs="?", default="-", help="one .hepta path, or - for stdin")
+    args = parser.parse_args()
+    if sum((args.describe, args.verify, bool(args.action))) != 1:
+        parser.error("select build, --describe or --verify")
+    if args.describe:
+        print(dump(dict(schema="hepta.hia.portable-kit.v1", host=X86, targets=TARGETS, profiles=PROFILES,
+                        source_bytes=LIMIT, framed_core_bytes=LIMIT, text=["hia-asm.v1","hia-asm.v2"],
+                        functions=1, native_images=PINS, executes_outputs=False, deploys=False)),end="")
+        return
+    verify_tools()
+    if args.verify:
+        print("Verified seven native HIA images.")
+        return
+    build(args)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, subprocess.TimeoutExpired) as exc:
+        print("hia-portable:", exc, file=sys.stderr)
+        sys.exit(2)

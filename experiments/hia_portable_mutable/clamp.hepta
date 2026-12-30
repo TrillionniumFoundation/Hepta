@@ -1,0 +1,20 @@
+hia-asm.v2 hepta.hia.program.v9 guarded
+fn guarded_byte(input:readbuf,output:mutbuf,source:u32,destination:u32) -> (u32) effects(read,write,trap) entry(init)
+block done(result:u32)
+  ret(result)
+block init(*)
+  a:usize = int.cast(source) {"mode":"wrap"}
+  b:usize = int.cast(destination) {"mode":"wrap"}
+  n:usize = buffer.len(input)
+  m:usize = buffer.len(output)
+  readable:bool = compare.lt(a,n)
+  writable:bool = compare.lt(b,m)
+  ok:bool = bool.and(readable,writable)
+  none:u32 = const 0
+  branch ok copy(input,a,b,output) done(none)
+block copy(src:readbuf,i:usize,j:usize,dst:mutbuf)
+  v:u8 = buffer.load(src,i)
+  _ = buffer.store(dst,j,v)
+  success:u32 = const 1
+  jump done(success)
+end

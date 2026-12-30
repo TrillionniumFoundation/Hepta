@@ -1,0 +1,348 @@
+{
+  "bounds": {
+    "counterexamples": {
+      "carry": "unsat",
+      "commit_keeps_staging": "unsat",
+      "control_distinct_bases": "sat",
+      "control_subtraction": "sat",
+      "control_wrapped_1": "sat",
+      "control_wrapped_8": "sat",
+      "copy_earlier": "unsat",
+      "copy_iteration": "unsat",
+      "copy_source": "unsat",
+      "copy_store": "unsat",
+      "fill_earlier": "unsat",
+      "fill_source": "unsat",
+      "fill_store": "unsat",
+      "footprint_1": "unsat",
+      "footprint_8": "unsat",
+      "frame": "unsat",
+      "guard_1": "unsat",
+      "guard_8": "unsat",
+      "overlap_witness": "unsat",
+      "range_guard": "unsat",
+      "separate_views": "unsat",
+      "stage_keeps_values": "unsat",
+      "touching": "unsat"
+    },
+    "z3": "4.15.4"
+  },
+  "copy_slice_objects_sha256": {
+    "aarch64-linux-android": "599316d5a6e7de88203d8c2accbe4d6c49e7b90a01728b8c13d967ffe81c9cd3",
+    "aarch64-unknown-linux-gnu": "599316d5a6e7de88203d8c2accbe4d6c49e7b90a01728b8c13d967ffe81c9cd3",
+    "arm64-apple-ios16.0": "375c05430340f6c2ada26c64f78199de8f835b29dff78ef8162208e1b7249b10",
+    "arm64-apple-macos13": "93f54c5d69aeda9ccbf623791befe5393020bf717c8ffa07970a457c20ed7d86",
+    "x86_64-unknown-linux-gnu": "0881c482d1c029c78c155b49c080be8ba9f716554ffc4ec16ec003fb991420e6"
+  },
+  "device_run": false,
+  "images": {
+    "frontend": "f9168f18f9f78a233fec648178f4a9d151c4ee6f8a5b52514c19ebab46597078",
+    "hia-mutable": "970bac6d169a5ed513771d2d0907cc725c9fa6ffb9a1687ebccc4a0c68aea11c",
+    "mutable": "363c426a73ce2b5dcb71de9a38c12b3826c110afc4b6cc3985bd67a9845c05bc"
+  },
+  "linux": {
+    "aarch64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "execution": "QEMU user Linux",
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_committed": 16,
+        "trap_unchanged": 86
+      },
+      "sha256": "ffe9f59c2b657c5f01829eaa85d2207413890954537fcdb619a78105d8a53daf",
+      "total": 624
+    },
+    "x86_64-unknown-linux-gnu": {
+      "compared_bytes_per_call": 393216,
+      "execution": "Linux native",
+      "outcomes": {
+        "abi_1": 44,
+        "abi_2": 33,
+        "abi_3": 22,
+        "abi_4": 55,
+        "returned": 368,
+        "trap_committed": 16,
+        "trap_unchanged": 86
+      },
+      "sha256": "daefac83d954e8e361b5a479d595741a33418578a3f2551c4e03dfc1e939d320",
+      "total": 624
+    }
+  },
+  "operations": [
+    "bit.and",
+    "bit.not",
+    "bit.or",
+    "bit.xor",
+    "bool.and",
+    "bool.not",
+    "bool.or",
+    "buffer.copy",
+    "buffer.copy_range",
+    "buffer.fill",
+    "buffer.fill_range",
+    "buffer.len",
+    "buffer.load",
+    "buffer.load.u64.le",
+    "buffer.store",
+    "buffer.store.u64.le",
+    "compare.eq",
+    "compare.ge",
+    "compare.gt",
+    "compare.le",
+    "compare.lt",
+    "compare.ne",
+    "const",
+    "int.add.checked",
+    "int.add.wrap",
+    "int.cast",
+    "int.mul.wrap",
+    "int.shr.checked",
+    "int.sub.checked",
+    "int.sub.wrap",
+    "select"
+  ],
+  "programs": {
+    "commit_word": {
+      "arity": 3,
+      "arm_bytes": 312,
+      "blocks": 1,
+      "cases": 17,
+      "ops": 6,
+      "x86_bytes": 360
+    },
+    "copy_prefix": {
+      "arity": 3,
+      "arm_bytes": 256,
+      "blocks": 1,
+      "cases": 19,
+      "ops": 2,
+      "x86_bytes": 277
+    },
+    "copy_slice": {
+      "arity": 4,
+      "arm_bytes": 292,
+      "blocks": 1,
+      "cases": 23,
+      "ops": 4,
+      "x86_bytes": 334
+    },
+    "guarded_byte": {
+      "arity": 4,
+      "arm_bytes": 436,
+      "blocks": 3,
+      "cases": 17,
+      "ops": 11,
+      "x86_bytes": 604
+    },
+    "indirect_copy": {
+      "arity": 3,
+      "arm_bytes": 324,
+      "blocks": 1,
+      "cases": 21,
+      "ops": 5,
+      "x86_bytes": 365
+    },
+    "mix_bytes": {
+      "arity": 4,
+      "arm_bytes": 728,
+      "blocks": 4,
+      "cases": 17,
+      "ops": 17,
+      "x86_bytes": 1090
+    },
+    "mix_sample": {
+      "arity": 4,
+      "arm_bytes": 600,
+      "blocks": 3,
+      "cases": 21,
+      "ops": 21,
+      "x86_bytes": 846
+    },
+    "paint_bytes": {
+      "arity": 2,
+      "arm_bytes": 244,
+      "blocks": 1,
+      "cases": 15,
+      "ops": 5,
+      "x86_bytes": 281
+    },
+    "reverse_bytes": {
+      "arity": 2,
+      "arm_bytes": 480,
+      "blocks": 4,
+      "cases": 18,
+      "ops": 10,
+      "x86_bytes": 669
+    },
+    "stamp_bytes": {
+      "arity": 4,
+      "arm_bytes": 284,
+      "blocks": 1,
+      "cases": 19,
+      "ops": 5,
+      "x86_bytes": 337
+    },
+    "transfer_word": {
+      "arity": 4,
+      "arm_bytes": 356,
+      "blocks": 1,
+      "cases": 19,
+      "ops": 8,
+      "x86_bytes": 425
+    }
+  },
+  "qemu": "qemu-aarch64 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+  "rejected": {
+    "bad_arity": [
+      2,
+      2
+    ],
+    "bad_count": [
+      2,
+      2
+    ],
+    "bad_header": [
+      2
+    ],
+    "bad_target": [
+      2,
+      2
+    ],
+    "checked_cast": [
+      2,
+      2
+    ],
+    "cross_block": [
+      2,
+      2
+    ],
+    "embedded_tag": [
+      2,
+      2
+    ],
+    "empty": [
+      2,
+      2
+    ],
+    "export": [
+      2,
+      2
+    ],
+    "extra_effect": [
+      2,
+      2
+    ],
+    "extra_read": [
+      2,
+      2
+    ],
+    "extra_write": [
+      2,
+      2
+    ],
+    "has_output": [
+      2,
+      2
+    ],
+    "long_symbol": [
+      2,
+      2
+    ],
+    "missing_effect": [
+      2,
+      2
+    ],
+    "missing_read": [
+      2,
+      2
+    ],
+    "missing_write": [
+      2,
+      2
+    ],
+    "no_target": [
+      64
+    ],
+    "private": [
+      2,
+      2
+    ],
+    "read_alias": [
+      2,
+      2
+    ],
+    "reserved": [
+      2,
+      2
+    ],
+    "store_to_input": [
+      2,
+      2
+    ],
+    "swapped_loans": [
+      2,
+      2
+    ],
+    "third_scalar": [
+      2,
+      2
+    ],
+    "trailing_text": [
+      2,
+      2
+    ],
+    "two_mut": [
+      2,
+      2
+    ],
+    "two_shared": [
+      2,
+      2
+    ],
+    "unknown_target": [
+      64
+    ],
+    "write_readonly": [
+      2,
+      2
+    ],
+    "wrong_order": [
+      2,
+      2
+    ],
+    "wrong_return": [
+      2,
+      2
+    ],
+    "wrong_scalar": [
+      2,
+      2
+    ],
+    "wrong_version": [
+      2,
+      2
+    ]
+  },
+  "sdk": false,
+  "sdk_free_cross_links": {
+    "aarch64-linux-android": {
+      "checked_exports": 11,
+      "sha256": "8d79ec3f0f1ad09a567b8dd947b715b554db989a931605bce832df52bba8ba3d"
+    },
+    "arm64-apple-ios16.0": {
+      "checked_exports": 11,
+      "sha256": "bb067149fb4b56e0b2a7f5824d17a0a600fcb90dabc0042b8b028cfe4f74bea2"
+    },
+    "arm64-apple-macos13": {
+      "checked_exports": 11,
+      "sha256": "e190b59ce40421b2764ab85f15d3239217eb11719ed8444a28e84dfd819ad90d"
+    }
+  },
+  "source_object_call_sha256": "4aa0b399c37c4f7fb276eebbbf19a69636ed697525c7922d8a10f8af61ac30ee",
+  "v1_and_v2_object_generation_count": 110,
+  "vm_snapshots": 206
+}

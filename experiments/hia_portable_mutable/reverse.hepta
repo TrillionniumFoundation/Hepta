@@ -1,0 +1,21 @@
+hia-asm.v2 hepta.hia.program.v9 reverse
+fn reverse_bytes(input:readbuf,output:mutbuf) -> (u32) effects(read,write,trap) entry(init)
+block init(*)
+  size:usize = buffer.len(input)
+  zero:usize = const 0
+  jump test(input,output,zero,size)
+block test(src:readbuf,dst:mutbuf,index:usize,left:usize)
+  end:usize = const 0
+  any:bool = compare.ne(left,end)
+  branch any body(src,dst,index,left) done(index)
+block body(data:readbuf,target:mutbuf,i:usize,n:usize)
+  one:usize = const 1
+  before:usize = int.sub.checked(n,one)
+  b:u8 = buffer.load(data,before)
+  _ = buffer.store(target,i,b)
+  next:usize = int.add.checked(i,one)
+  jump test(data,target,next,before)
+block done(total:usize)
+  answer:u32 = int.cast(total) {"mode":"wrap"}
+  ret(answer)
+end
