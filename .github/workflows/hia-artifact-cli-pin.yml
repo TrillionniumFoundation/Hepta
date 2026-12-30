@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -31,14 +31,14 @@ jobs:
           from pathlib import Path
           ast.parse(Path('.github/scripts/hia_artifact_cli_pin.py').read_text())
           PYCHECK
-      - name: Actual public maintenance cold and CLI digest observation
-        run: python -I -B .github/scripts/hia_artifact_cli_pin.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-cli-pin-r1"
+      - name: Actual fixed published source cold and CLI digest observation
+        run: python -I -B .github/scripts/hia_artifact_cli_pin.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-artifact-cli-pin-r2"
       - name: Preserve all original owners streams source relation and cold artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: artifact-cli-pin-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-artifact-cli-pin-r1/evidence
+          path: ${{ runner.temp }}/hia-artifact-cli-pin-r2/evidence
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

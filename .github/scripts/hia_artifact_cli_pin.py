@@ -134,7 +134,7 @@ def run_phase(label, command, seconds):
     report["phases"][label]["admission"] = admit_owner(folder,returned,command,environment,seconds,os.getpid())
     return returned
 
-INPUT = json.loads("{\"schema\":\"hepta.audit.hosted-artifact-cli-pin-input.v1\",\"base_commit\":\"57f980c0b889d24fc6235350b6d7b0fdf7f6a99c\",\"base_tree\":\"1c305c2af06c0e9c057631790dc94132f3fe6643\",\"branch\":\"codex/hia-artifact-cli-pin-observation-a79e-r1\",\"base_files\":7197,\"patches\":[{\"path\":\"tools/qualify_hia_selfhost_cli.py\",\"bytes\":13677,\"sha256\":\"f3d66feed518948d3cb81251c5bfbfc46ce050527804657a278f497af63667d0\",\"blob\":\"b593ab82aab4a061b0229143a42ddebfb1249585\"},{\"path\":\"tests/test_hia_artifact_delivery_descriptor.py\",\"bytes\":9128,\"sha256\":\"5b8ef89fd082080e19133597dc11acf2575072d2b5ff32b78e49d701de28f03e\",\"blob\":\"7ca90919433d95ad42fe76b120355f772bf87f8c\"}],\"maintenance_stages\":110,\"maintenance_unique_outputs\":277,\"original_three_slot_generation_performed\":false,\"source_author_complete_gate_qualified\":false,\"scope\":\"temporary public maintenance replay plus actual cold and one B3 CLI compile; no consumer suite or release qualification\",\"budgets\":{\"whole_seconds\":570,\"maintenance_owner_seconds\":180,\"cold_outer_owner_seconds\":300,\"cold_inner_owner_seconds\":180,\"cli_owner_seconds\":20,\"native_compile_seconds\":20,\"cleanup_seconds\":3},\"required_versions\":{\"jsonschema\":\"4.26.0\",\"z3-solver\":\"4.15.4.0\",\"setuptools\":\"78.1.1\",\"wheel\":\"0.46.3\"}}")
+INPUT = json.loads("{\"schema\":\"hepta.audit.hosted-artifact-cli-pin-input.v2\",\"base_commit\":\"57f980c0b889d24fc6235350b6d7b0fdf7f6a99c\",\"base_tree\":\"1c305c2af06c0e9c057631790dc94132f3fe6643\",\"branch\":\"codex/hia-artifact-cli-pin-observation-a79e-r1\",\"base_files\":7197,\"patches\":[],\"maintenance_stages\":110,\"maintenance_unique_outputs\":277,\"original_three_slot_generation_performed\":false,\"source_author_complete_gate_qualified\":false,\"scope\":\"actual fresh cold from complete clean published 57 source and one exact B3 CLI compile; full maintenance remains failed/open\",\"budgets\":{\"whole_seconds\":570,\"maintenance_owner_seconds\":180,\"cold_outer_owner_seconds\":300,\"cold_inner_owner_seconds\":180,\"cli_owner_seconds\":20,\"native_compile_seconds\":20,\"cleanup_seconds\":3},\"required_versions\":{\"jsonschema\":\"4.26.0\",\"z3-solver\":\"4.15.4.0\",\"setuptools\":\"78.1.1\",\"wheel\":\"0.46.3\"},\"validation_parent\":\"aca09874dd39f3b276caaf1cb4fcb6a8ff684d1d\",\"deferred_reviewed_patches\":[{\"path\":\"tools/qualify_hia_selfhost_cli.py\",\"bytes\":13677,\"sha256\":\"f3d66feed518948d3cb81251c5bfbfc46ce050527804657a278f497af63667d0\",\"blob\":\"b593ab82aab4a061b0229143a42ddebfb1249585\"},{\"path\":\"tests/test_hia_artifact_delivery_descriptor.py\",\"bytes\":9128,\"sha256\":\"5b8ef89fd082080e19133597dc11acf2575072d2b5ff32b78e49d701de28f03e\",\"blob\":\"7ca90919433d95ad42fe76b120355f772bf87f8c\"}],\"source_mode\":\"complete clean published 57 source; no production patch or regeneration\",\"maintenance_performed\":false,\"retained_maintenance_failure\":{\"run_id\":52850890316,\"job_id\":163607957467,\"report\":{\"bytes\":8415,\"sha256\":\"f946f83b8d091ba99870948206afbe11a05da598e6f46cbd1a5a44d94a8c6116\"},\"owner\":{\"bytes\":1815,\"sha256\":\"9ef50a6b570b32d2bf69c85628737bbb4e0e49eaa6feece8f5c71dd4cf129243\"},\"status\":\"QUALIFICATION_TIMEOUT\",\"seconds\":180,\"cleanup_seconds\":3}}")
 CHILD = "from __future__ import annotations\nimport hashlib, json, os, sys, traceback\nfrom pathlib import Path\nROOT, OUT, COLD = map(lambda x: Path(x).resolve(), sys.argv[1:4])\nsys.path.insert(0, str(ROOT))\ndef emit(path, value):\n    raw = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + \"\\n\").encode()\n    with path.open(\"xb\") as stream:\n        stream.write(raw); stream.flush(); os.fsync(stream.fileno())\ndef pin(path):\n    raw = path.read_bytes()\n    return {\"path\": str(path), \"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\nresult = {\"schema\": \"hepta.audit.artifact-packer-cli-input-observation.v1\",\n          \"status\": \"FAIL\", \"native_invoke_seconds\": 20,\n          \"scope\": \"one actual B3 compile for the exact ReleasePack.pack CLI source\",\n          \"publication_component_validated\": False,\n          \"ordinary_source_qualified\": False, \"installation_qualified\": False}\ntry:\n    from tools.qualify_hia_selfhost import compile_stage\n    from tools.qualify_hia_selfhost_cli import inspect_executable\n    cold_raw = COLD.read_bytes()\n    cold = json.loads(cold_raw)\n    if cold[\"status\"] != \"COLD_SELFHOST_REPLAY_PASS\" or not all(cold[\"checks\"].values()):\n        raise ValueError(\"actual cold prerequisite did not pass\")\n    nested_path = Path(cold[\"nested_report\"])\n    nested_raw = nested_path.read_bytes()\n    if hashlib.sha256(nested_raw).hexdigest() != cold[\"nested_report_sha256\"]:\n        raise ValueError(\"complete nested report pin differs\")\n    nested = json.loads(nested_raw)\n    if nested[\"status\"] != \"SELF_HOSTED_FIXED_CORE_PASS\":\n        raise ValueError(\"original complete nested qualification did not pass\")\n    row = nested[\"generations\"][-1]\n    compiler = Path(row[\"produced_image\"])\n    if pin(compiler)[\"sha256\"] != row[\"produced_sha256\"]:\n        raise ValueError(\"actual final cold compiler changed\")\n    path = ROOT / \"examples/hia_bootstrap/artifact_publication_packer.hepta\"\n    original = path.read_bytes()\n    first, sep, tail = original.partition(b\"\\n\")\n    if sep != b\"\\n\" or first != b\"hia-asm.v1 hepta.hia.program.v8 artifact_publication_packer\":\n        raise ValueError(\"exact current packer source first line differs\")\n    new_first = b\"hia-asm.v1 hepta.hia.program.v8 selfhost_exec\"\n    source = new_first + b\"\\n\" + tail\n    if source.split(b\"\\n\", 1)[1] != original.split(b\"\\n\", 1)[1]:\n        raise ValueError(\"source body was not preserved\")\n    (OUT / \"PACKER.original.hepta\").write_bytes(original)\n    (OUT / \"PACKER.selfhost_exec.hepta\").write_bytes(source)\n    image, receipt = compile_stage(OUT, \"publication-packer-cli\", compiler, source,\n                                   output_extension=\".elf\")\n    inspected = inspect_executable(image.read_bytes())\n    if inspected[\"entry\"] != 0x4000b0 or inspected[\"program_headers\"] != [\"PT_LOAD_RX\", \"PT_GNU_STACK_RW\"]:\n        raise ValueError(\"CLI wrapper must retain its original legacy executable layout\")\n    if path.read_bytes() != original or COLD.read_bytes() != cold_raw or nested_path.read_bytes() != nested_raw:\n        raise ValueError(\"complete source/cold prerequisite changed\")\n    if pin(compiler)[\"sha256\"] != row[\"produced_sha256\"]:\n        raise ValueError(\"cold compiler changed during compile\")\n    result.update(status=\"PASS_ACTUAL_CLI_DIGEST\", cold=pin(COLD), nested=pin(nested_path),\n                  compiler=pin(compiler), source=pin(path),\n                  original=pin(OUT / \"PACKER.original.hepta\"),\n                  profiled=pin(OUT / \"PACKER.selfhost_exec.hepta\"),\n                  projection={\"old_first_line\": first.decode(), \"new_first_line\": new_first.decode(),\n                              \"remainder_byte_equal\": True,\n                              \"inverse_byte_equal\": original == first + b\"\\n\" + source.split(b\"\\n\", 1)[1]},\n                  receipt=receipt, image=pin(image), inspection=inspected)\nexcept BaseException as error:\n    result.update(error=repr(error), traceback=traceback.format_exc())\n    traceback.print_exc()\nfinally:\n    emit(OUT / \"CLI_RESULT.json\", result)\nprint(json.dumps(result, sort_keys=True), flush=True)\nraise SystemExit(0 if result[\"status\"] == \"PASS_ACTUAL_CLI_DIGEST\" else 1)\n"
 report = {"schema":"hepta.audit.hosted-artifact-cli-pin-observation.v1","status":"FAIL",
           "scope":INPUT["scope"],"budgets":INPUT["budgets"],"phases":{},"closure_errors":[],
@@ -151,7 +151,7 @@ try:
     head = git(CHECKOUT,"rev-parse","HEAD").decode().strip()
     require(head == os.environ["GITHUB_SHA"], "actual workflow checkout identity differs")
     parents = git(CHECKOUT,"rev-list","--parents","-n","1","HEAD").decode().split()[1:]
-    require(parents == [INPUT["base_commit"]], "exact sole current57 parent required")
+    require(parents == [INPUT["validation_parent"]], "exact sole retained observation parent required")
     require(git(CHECKOUT,"rev-parse",INPUT["base_commit"]+"^{tree}").decode().strip() == INPUT["base_tree"],
             "complete current57 base tree differs")
     report["validation_checkout"] = {"commit":head,"tree":git(CHECKOUT,"rev-parse","HEAD^{tree}").decode().strip(),
@@ -168,90 +168,23 @@ try:
     require(len(base_rows) == INPUT["base_files"]
             and all(row["git_blob"] == row["head_git_blob"] for row in base_rows),
             "complete current57 source bytes differ")
-    base_table = {row["path"]:row for row in base_rows}
-    payload = E/"authored"
-    payload.mkdir(mode=0o700)
-    preimages = E/"before"
-    preimages.mkdir(mode=0o700)
-    for expected in INPUT["patches"]:
-        name = expected["path"]
-        raw = (CHECKOUT/name).read_bytes()
-        require(len(raw) == expected["bytes"] and digest(raw) == expected["sha256"]
-                and hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest() == expected["blob"],
-                "complete reviewed patch bytes differ")
-        prior = (ROOT/name).read_bytes()
-        require(digest(prior) == base_table[name]["sha256"], "complete current57 preimage differs")
-        for folder,data in ((payload,raw),(preimages,prior)):
-            target=folder/name;target.parent.mkdir(parents=True,exist_ok=True);create(target,data)
-        with (ROOT/name).open("wb") as stream:
-            stream.write(raw);stream.flush();os.fsync(stream.fileno())
     before_rows = snapshot("SOURCE_AUTHORED")
-    changed = [a["path"] for a,b in zip(before_rows,base_rows,strict=True) if a["git_blob"] != b["git_blob"]]
-    require(sorted(changed) == sorted(row["path"] for row in INPUT["patches"]), "temporary authored domain differs")
+    require(before_rows == base_rows and git(ROOT,"status","--porcelain=v1","--untracked-files=all") == b"",
+            "CLI pin observation requires complete unchanged published source")
     sys.path.insert(0,str(ROOT))
     require(sys.version_info[:3] == (3,14,10), "current workflow Python version differs")
     tools_before = tool_snapshot()
     require(tools_before["packages"] == INPUT["required_versions"], "current hosted prerequisite versions differ")
     report["hosted_tools"] = tools_before
-    from tools import refresh_hia_derived as refresh
-    expected_commands = list(refresh.maintenance_commands())
-    require(len(expected_commands) == 110, "complete current maintenance command domain differs")
-    derived = E/"DERIVED.json"
-    run_phase("maintenance",[sys.executable,"-I","-B",str(ROOT/"tools/refresh_hia_derived.py"),
-                            "--write","--report",str(derived)],180)
-    records = json.loads(derived.read_bytes())
-    require(records["status"] == "CURRENT" and records["mode"] == "write"
-            and records["generated_outputs_replayed"] == 277
-            and records["original_author_stages"] == 100
-            and records["installation_author_stages"] == 2
-            and records["construction_author_stages"] == 8,
-            "complete public maintenance result differs")
-    require([(row["stage"],row["arguments"]) for row in records["author_records"]] ==
-            [(label,list(args)) for label,args in expected_commands]
-            and all(type(row["returncode"]) is int and row["returncode"] == 0 for row in records["author_records"]),
-            "complete ordered 110 author records differ")
-    generated_rows = snapshot("SOURCE_GENERATED")
-    generated_changed = [a["path"] for a,b in zip(generated_rows,before_rows,strict=True) if a["git_blob"] != b["git_blob"]]
-    require(set(generated_changed) == set(records["changed"])
-            and all(refresh.generated(name) for name in generated_changed), "actual complete generated delta differs")
-    report["maintenance"] = {"report":pin(derived),"stages":len(expected_commands),
-                             "unique_outputs":277,"changed":generated_changed,
-                             "three_slot_generation_performed":False}
-    require(git(ROOT,"ls-files","--others","--exclude-standard") == b"", "author created undeclared untracked files")
-    git(ROOT,"add","--update")
-    generated_tree = git(ROOT,"write-tree").decode().strip()
-    commit_environment = dict(os.environ)
-    commit_environment.update(GIT_AUTHOR_NAME="HIA component validation",
-                              GIT_AUTHOR_EMAIL="hia-component-validation@users.noreply.github.com",
-                              GIT_COMMITTER_NAME="HIA component validation",
-                              GIT_COMMITTER_EMAIL="hia-component-validation@users.noreply.github.com")
-    commit_message = ("Temporary artifact CLI pin observation; full public maintenance replay\n\n"
-                      "Only a local evidence commit, not published or release-qualified.\n").encode()
-    generated_commit = git(ROOT,"commit-tree",generated_tree,"-p",INPUT["base_commit"],
-                           environment=commit_environment,data=commit_message).decode().strip()
-    git(ROOT,"checkout","--detach",generated_commit)
-    require(git(ROOT,"status","--porcelain=v1","--untracked-files=all") == b"", "frozen generated source must be clean")
-    create(E/"GENERATED_COMMIT.raw",git(ROOT,"cat-file","commit",generated_commit))
-    create(E/"GENERATED_TREE.raw",git(ROOT,"ls-tree","-r","-z",generated_commit))
     final_rows = snapshot("SOURCE_FROZEN")
-    require(semantic_rows(final_rows) == semantic_rows(generated_rows)
-            and all(row["git_blob"] == row["head_git_blob"] for row in final_rows),
-            "immutable generated source differs from actual maintenance bytes")
+    require(final_rows == base_rows, "fixed complete published source changed before cold")
     final_table = {row["path"]:row for row in final_rows}
-    published = E/"payload"
-    published.mkdir(mode=0o700)
-    delta = []
-    for row in final_rows:
-        before = base_table[row["path"]]
-        if row["git_blob"] != before["git_blob"]:
-            target = published/row["path"];target.parent.mkdir(parents=True,exist_ok=True)
-            create(target,(ROOT/row["path"]).read_bytes())
-            delta.append({"path":row["path"],"before":before,"after":row})
-    create(E/"PUBLICATION_FILES.json",wire(delta))
-    report["generated_source"] = {"local_commit":generated_commit,"tree":generated_tree,
-                                  "parent":INPUT["base_commit"],"published":False,
-                                  "rows":pin(E/"SOURCE_FROZEN.json"),"delta":pin(E/"PUBLICATION_FILES.json"),
-                                  "files":len(final_rows),"bytes":sum(row["bytes"] for row in final_rows)}
+    report["frozen_source"] = {"commit":INPUT["base_commit"],"tree":INPUT["base_tree"],
+                               "rows":pin(E/"SOURCE_FROZEN.json"),"files":len(final_rows),
+                               "bytes":sum(row["bytes"] for row in final_rows),
+                               "patches_applied":[],"regeneration_performed":False}
+    report["maintenance_performed"] = False
+    report["retained_maintenance_failure"] = INPUT["retained_maintenance_failure"]
     cold_path = E/"hia-cold.json"
     cold_returned = run_phase("cold",[sys.executable,"-I","-B",str(ROOT/"tools/replay_hia_selfhost_cold.py"),
                                      "--output",str(cold_path)],300)
@@ -294,7 +227,7 @@ finally:
         try:
             after = snapshot("SOURCE_AFTER")
             require(after == final_rows and git(ROOT,"status","--porcelain=v1","--untracked-files=all") == b"",
-                    "complete frozen generated source changed during cold/CLI observation")
+                    "complete frozen published source changed during cold/CLI observation")
             report["source_after"] = pin(E/"SOURCE_AFTER.json")
         except BaseException as error:
             report["closure_errors"].append("source: "+repr(error))
