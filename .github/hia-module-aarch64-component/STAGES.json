@@ -1,0 +1,127 @@
+[
+  {
+    "label": "native-modules",
+    "workflow_step": "Explicit module contracts through the native graph and direct objects",
+    "workflow_body": "Explicit module contracts through the native graph and direct objects\n        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_module_interface.NativeModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapNativeTests tests.test_hia_module_origin.NativeStructuralOriginTests tests.test_hia_module_machine_map.NativeModuleMachineMapTests tests.test_hia_module_mapping_interaction.ModuleMappingInteractionNativeTests tests.test_hia_module_package tests.test_hia_module_package_diagnostics tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests",
+    "original_suites": [
+      "tests.test_hia_module_interface.NativeModuleInterfaceTests",
+      "tests.test_hia_module_source_map.ModuleSourceMapNativeTests",
+      "tests.test_hia_module_origin.NativeStructuralOriginTests",
+      "tests.test_hia_module_machine_map.NativeModuleMachineMapTests",
+      "tests.test_hia_module_mapping_interaction.ModuleMappingInteractionNativeTests",
+      "tests.test_hia_module_package",
+      "tests.test_hia_module_package_diagnostics",
+      "tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests"
+    ],
+    "tests": [
+      "tests.test_hia_module_interface.NativeModuleInterfaceTests",
+      "tests.test_hia_module_source_map.ModuleSourceMapNativeTests",
+      "tests.test_hia_module_origin.NativeStructuralOriginTests",
+      "tests.test_hia_module_machine_map.NativeModuleMachineMapTests",
+      "tests.test_hia_module_mapping_interaction.ModuleMappingInteractionNativeTests",
+      "tests.test_hia_module_package",
+      "tests.test_hia_module_package_diagnostics",
+      "tests.test_hia_composite_module_source_map.NativeCompositeModuleMapTests",
+      "tests.test_hia_module_aarch64.NativeModuleAArch64Tests"
+    ],
+    "ci_step_wall_clock_seconds": null,
+    "component_owner_seconds": 180,
+    "cleanup_seconds": 3,
+    "fixture": false,
+    "qemu": false,
+    "generators": true,
+    "new_methods": 16
+  },
+  {
+    "label": "source-registry",
+    "workflow_step": "Unified language registry and exact assembly source positions",
+    "workflow_body": "Unified language registry and exact assembly source positions\n        run: |\n          python -B tools/generate_hia_language_registry.py --check\n          python -B tools/run_hia_unittest_gate.py tests.test_hia_language_registry tests.test_hia_source_map tests.test_hia_assembly_v2 tests.test_hia_module_interface.ClosedModuleInterfaceTests tests.test_hia_module_source_map.ModuleSourceMapSourceTests tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests tests.test_hia_safe_core_observability tests.test_hia_safe_core_partitions tests.test_hia_machine_source_map.MachineSourceMapTests tests.test_hia_module_origin.StructuralOriginSelectionTests tests.test_hia_module_machine_map.ModuleMapSelectionTests tests.test_hia_module_mapping_interaction.ModuleMappingInteractionSourceTests tests.test_hia_assembly_source_positions tests.test_hia_round4_routes",
+    "original_suites": [
+      "tests.test_hia_language_registry",
+      "tests.test_hia_source_map",
+      "tests.test_hia_assembly_v2",
+      "tests.test_hia_module_interface.ClosedModuleInterfaceTests",
+      "tests.test_hia_module_source_map.ModuleSourceMapSourceTests",
+      "tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests",
+      "tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests",
+      "tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests",
+      "tests.test_hia_safe_core_observability",
+      "tests.test_hia_safe_core_partitions",
+      "tests.test_hia_machine_source_map.MachineSourceMapTests",
+      "tests.test_hia_module_origin.StructuralOriginSelectionTests",
+      "tests.test_hia_module_machine_map.ModuleMapSelectionTests",
+      "tests.test_hia_module_mapping_interaction.ModuleMappingInteractionSourceTests",
+      "tests.test_hia_assembly_source_positions",
+      "tests.test_hia_round4_routes"
+    ],
+    "tests": [
+      "tests.test_hia_language_registry",
+      "tests.test_hia_source_map",
+      "tests.test_hia_assembly_v2",
+      "tests.test_hia_module_interface.ClosedModuleInterfaceTests",
+      "tests.test_hia_module_source_map.ModuleSourceMapSourceTests",
+      "tests.test_hia_module_workspace_agent.ModuleWorkspaceAgentSourceTests",
+      "tests.test_hia_rejection_diagnostics.AssemblyRejectionDiagnosticTests",
+      "tests.test_hia_rejection_diagnostics.AgentRejectionDiagnosticTests",
+      "tests.test_hia_safe_core_observability",
+      "tests.test_hia_safe_core_partitions",
+      "tests.test_hia_machine_source_map.MachineSourceMapTests",
+      "tests.test_hia_module_origin.StructuralOriginSelectionTests",
+      "tests.test_hia_module_machine_map.ModuleMapSelectionTests",
+      "tests.test_hia_module_mapping_interaction.ModuleMappingInteractionSourceTests",
+      "tests.test_hia_assembly_source_positions",
+      "tests.test_hia_round4_routes",
+      "tests.test_hia_module_aarch64.ModuleAArch64DeclarationTests",
+      "tests.test_hia_context_source_map.ContextCompleteSourceMapTests"
+    ],
+    "ci_step_wall_clock_seconds": null,
+    "component_owner_seconds": 180,
+    "cleanup_seconds": 3,
+    "fixture": false,
+    "qemu": false,
+    "generators": false,
+    "new_methods": 4
+  },
+  {
+    "label": "aarch64-source",
+    "workflow_step": "Hosted Linux AArch64 direct object and explicit platform source controls",
+    "workflow_body": "Hosted Linux AArch64 direct object and explicit platform source controls\n        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main tests.test_hia_aarch64_word_memory tests.test_hia_aarch64_register_plan",
+    "original_suites": [
+      "tests.test_hia_aarch64_main",
+      "tests.test_hia_aarch64_word_memory",
+      "tests.test_hia_aarch64_register_plan"
+    ],
+    "tests": [
+      "tests.test_hia_aarch64_main",
+      "tests.test_hia_aarch64_word_memory",
+      "tests.test_hia_aarch64_register_plan"
+    ],
+    "ci_step_wall_clock_seconds": null,
+    "component_owner_seconds": 180,
+    "cleanup_seconds": 3,
+    "fixture": false,
+    "qemu": false,
+    "generators": false,
+    "new_methods": 0
+  },
+  {
+    "label": "native-positions",
+    "workflow_step": "Actual instruction positions with the same cold-built Core lowering",
+    "workflow_body": "Actual instruction positions with the same cold-built Core lowering\n        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_machine_source_map.MachineSourceMapNativeTests tests.test_hia_module_machine_map.NativeLoweringModuleMapTests\n        env:\n          HEPTA_HIA_CORE_LOWERING_DEVELOPMENT_MANIFEST: ${{ runner.temp }}/core-lowering-fixture/qualified/manifest.json",
+    "original_suites": [
+      "tests.test_hia_machine_source_map.MachineSourceMapNativeTests",
+      "tests.test_hia_module_machine_map.NativeLoweringModuleMapTests"
+    ],
+    "tests": [
+      "tests.test_hia_machine_source_map.MachineSourceMapNativeTests",
+      "tests.test_hia_module_machine_map.NativeLoweringModuleMapTests"
+    ],
+    "ci_step_wall_clock_seconds": null,
+    "component_owner_seconds": 180,
+    "cleanup_seconds": 3,
+    "fixture": true,
+    "qemu": true,
+    "generators": false,
+    "new_methods": 0
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "schema": "hepta.audit.exact-source-edits.v1",
+  "before": {
+    "bytes": 16632,
+    "sha256": "ddcf012572ff59f28ad82506885ef0798c9bec71714df458107c46ee98e0ec81",
+    "git_blob": "94f4de91cdf8fa4e132b4c17232e3659217996b7"
+  },
+  "after": {
+    "bytes": 19355,
+    "sha256": "5cc8f5d179c7408149640ba03f9db2ebe67c35e7c3c8c716380e5227014d3ba8",
+    "git_blob": "1554f239a513b2bdf0a1268bbdd092c30aaebc5c"
+  },
+  "edits": [
+    {
+      "old": "assert transport['status']=='PASS_PRIVATE_PYTHON_TRANSPORT' and transport['closure']==[]",
+      "new": "assert transport['schema']=='hepta.audit.public-python-private-transport.v2' and transport['status']=='PASS_PRIVATE_PYTHON_RELOCATION' and transport['closure']==[]"
+    },
+    {
+      "old": " assert json.loads(held_reference(transport['source_before']))==json.loads(held_reference(transport['source_after']))\n",
+      "new": " public_before=json.loads(held_reference(transport['source_before']))\n assert public_before==json.loads(held_reference(transport['source_after']))\n original_copies=json.loads(held_reference(transport['copied_before_relocation']))\n original_executable=held_reference(transport['original_private_executable'])\n relocation=json.loads(held_reference(transport['loader_relocation']))\n layout=relocation['layout'];derived=relocation['files']\n assert relocation['original']==transport['original_private_executable']\n assert set(original_copies)==set(python_files)=={n for n,r in public_before.items() if r['kind']=='file'}\n for name,reference in original_copies.items():\n  assert reference['bytes']==public_before[name]['reference']['bytes'] and reference['sha256']==public_before[name]['reference']['sha256']\n assert layout['before_sha256']==sha(original_executable) and layout['bytes']==len(original_executable)\n assert layout['before_text']==transport['source']+'/lib' and layout['after_text']=='$ORIGIN/../lib'\n assert layout['dynamic_tag'] in (15,29) and layout['complete_inverse_equal'] is True and layout['code_and_all_other_file_bytes_unchanged'] is True\n at=layout['offset'];size=layout['capacity_with_nul'];assert 0<=at and at+size<=len(original_executable)\n assert original_executable[at:at+size]==bytes.fromhex(layout['before_field_hex'])\n new_field=bytes.fromhex(layout['after_field_hex']);assert len(new_field)==size\n expected=original_executable[:at]+new_field+original_executable[at+size:]\n assert sha(expected)==layout['after_sha256']\n assert expected[:at]+original_executable[at:at+size]+expected[at+size:]==original_executable\n assert layout['changed_offsets']==[i for i,(a,b) in enumerate(zip(original_executable,expected)) if a!=b]\n expected_derived={n for n,r in original_copies.items() if r['bytes']==len(original_executable) and r['sha256']==sha(original_executable)}\n assert set(derived)==expected_derived and 'bin/python3.14' in derived\n for name in python_files:\n  if name in derived:\n   assert derived[name]=={'before':original_copies[name],'after':python_files[name]}\n   assert read(private_prefix/name)[0]==expected\n  else:assert python_files[name]==original_copies[name]\n assert transport['relocation_controls']['count']==22\n mapping_observations=json.loads(held_reference(transport['mapped_file_observations']))\n probe=json.loads(held_reference(transport['probe']['stdout']))\n assert set(mapping_observations)==set(transport['actual_loader_files'])==set(probe['mapped_files'])\n assert transport['mapped_file_refusals']=={}\n for name,row in mapping_observations.items():\n  assert row['rejection_reasons']==[] and row['path']==row['resolved']==name\n  assert row['lstat']==row['target_lstat']==transport['actual_loader_files'][name]['native9']\n"
+    }
+  ],
+  "complete_inverse_equal": true
+}

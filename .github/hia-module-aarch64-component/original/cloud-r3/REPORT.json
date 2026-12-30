@@ -1,0 +1,97 @@
+{
+  "closure": [],
+  "destination": "/home/runner/work/_temp/module-aarch64-tools/python",
+  "error": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/.github/hia-module-aarch64-component/transport_python.py\", line 91, in <module>\n    p=Path(name).resolve(strict=True);loaded[str(p)]=ordinary(p)[1]\n                                                     ~~~~~~~~^^^\n  File \"/home/runner/work/Hepta/Hepta/.github/hia-module-aarch64-component/transport_python.py\", line 21, in ordinary\n    a=os.fstat(fd);require(stat.S_ISREG(a.st_mode) and a.st_nlink==1 and a.st_uid in (0,os.geteuid()) and not a.st_mode&0o022,'private ordinary guard')\n                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/.github/hia-module-aarch64-component/transport_python.py\", line 13, in require\n    if not v:raise ValueError(m)\n             ^^^^^^^^^^^^^^^^^^^\nValueError: private ordinary guard\n",
+  "metadata_whole_seconds": 180,
+  "probe": {
+    "argv": [
+      "/home/runner/work/_temp/module-aarch64-tools/python/bin/python3.14",
+      "-I",
+      "-B",
+      "-c",
+      "import sys,sysconfig,json,pathlib,math,ctypes,ssl,sqlite3,bz2,lzma,zlib; paths=sorted({line.split()[-1] for line in pathlib.Path('/proc/self/maps').read_text().splitlines() if line.split()[-1].startswith('/')}); print(json.dumps({'version':list(sys.version_info[:3]),'executable':sys.executable,'prefix':sys.prefix,'base_prefix':sys.base_prefix,'stdlib':sysconfig.get_path('stdlib'),'mapped_files':paths},sort_keys=True))"
+    ],
+    "env": {
+      "HOME": "/home/runner",
+      "LANG": "C.UTF-8",
+      "LC_ALL": "C.UTF-8",
+      "PATH": "/usr/bin:/bin",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONNOUSERSITE": "1",
+      "TMPDIR": "/home/runner/work/_temp/module-aarch64-tools/tmp"
+    },
+    "returncode": 0,
+    "seconds": 0.17419854700000315,
+    "stderr": {
+      "bytes": 0,
+      "native9": {
+        "st_ctime_ns": 1798670270975988085,
+        "st_dev": 66305,
+        "st_gid": 1001,
+        "st_ino": 4744668,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798670270975988085,
+        "st_nlink": 1,
+        "st_size": 0,
+        "st_uid": 1001
+      },
+      "path": "/home/runner/work/_temp/module-aarch64-tools/python-transport/PROBE.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 2609,
+      "native9": {
+        "st_ctime_ns": 1798670270975988085,
+        "st_dev": 66305,
+        "st_gid": 1001,
+        "st_ino": 4744667,
+        "st_mode": 33152,
+        "st_mtime_ns": 1798670270975988085,
+        "st_nlink": 1,
+        "st_size": 2609,
+        "st_uid": 1001
+      },
+      "path": "/home/runner/work/_temp/module-aarch64-tools/python-transport/PROBE.stdout",
+      "sha256": "041677ddc9928227e0d88ad97409cbc4f5ac170155c49c174fa417c08ebc3e73"
+    }
+  },
+  "project_executions": 0,
+  "public_permissions_changed": false,
+  "public_source_qualification_transferred": false,
+  "schema": "hepta.audit.public-python-private-transport.v1",
+  "source": "/opt/hostedtoolcache/Python/3.14.10/x64",
+  "source_before": {
+    "bytes": 13852082,
+    "native9": {
+      "st_ctime_ns": 1798670261945961351,
+      "st_dev": 66305,
+      "st_gid": 1001,
+      "st_ino": 4734337,
+      "st_mode": 33152,
+      "st_mtime_ns": 1798670261945961351,
+      "st_nlink": 1,
+      "st_size": 13852082,
+      "st_uid": 1001
+    },
+    "path": "/home/runner/work/_temp/module-aarch64-tools/python-transport/SOURCE_BEFORE.json",
+    "sha256": "7e1b9836db19316c1e6add861c43266b8e2be58ead9357401e3753fdd02e6a07"
+  },
+  "source_failed_after": {
+    "bytes": 13852082,
+    "native9": {
+      "st_ctime_ns": 1798670272803226470,
+      "st_dev": 66305,
+      "st_gid": 1001,
+      "st_ino": 4744669,
+      "st_mode": 33152,
+      "st_mtime_ns": 1798670272803226470,
+      "st_nlink": 1,
+      "st_size": 13852082,
+      "st_uid": 1001
+    },
+    "path": "/home/runner/work/_temp/module-aarch64-tools/python-transport/SOURCE_FAILED_AFTER.json",
+    "sha256": "7e1b9836db19316c1e6add861c43266b8e2be58ead9357401e3753fdd02e6a07"
+  },
+  "source_mutations": 0,
+  "status": "FAIL_PRIVATE_PYTHON_TRANSPORT"
+}

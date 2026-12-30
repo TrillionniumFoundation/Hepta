@@ -81,6 +81,7 @@ SOURCE_FILES = (
     'docs/HIA_NATIVE_PLATFORM_CI.md',
     '.github/workflows/hia-native-platforms.yml',
     'tests/test_hia_module_interface.py',
+    'tests/test_hia_module_aarch64.py',
     'tests/test_hia_module_workspace_agent.py',
     'tests/test_hia_safe_core_observability.py',
     'tests/test_hia_safe_core_partitions.py',
