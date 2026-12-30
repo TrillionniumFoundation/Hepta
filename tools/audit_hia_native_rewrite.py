@@ -25,6 +25,28 @@ def module_name(path: str) -> str:
     return name.removesuffix(".__init__")
 
 
+def source_format(raw: bytes) -> str:
+    """Identify source spelling without loading the package or admitting code."""
+    if raw.lstrip().startswith(b"{"):
+        return "hia-program-json"
+    comments = False
+    for line in raw.split(b"\n"):
+        line = line.strip(b" \t\r")
+        if not line:
+            continue
+        if line.startswith(b"#"):
+            comments = True
+            continue
+        marker = line.split(maxsplit=1)
+        if not marker:
+            break
+        marker = marker[0]
+        if marker == b"hia-asm.v2" or (marker == b"hia-asm.v1" and not comments):
+            return "hia-assembly"
+        break
+    return "unrecognized"
+
+
 def python_record(path: str, raw: bytes) -> dict:
     tree = ast.parse(raw, filename=path)
     package = module_name(path).rpartition(".")[0]
@@ -77,8 +99,7 @@ def inventory(excluded: set[str]) -> dict:
         record = {"path": name, "kind": path.suffix or "extensionless",
                   "bytes": len(raw), "sha256": sha256(raw).hexdigest()}
         if path.suffix == ".hepta":
-            record["source_format"] = ("hia-assembly" if raw.lstrip().startswith(b"hia-asm.v1")
-                                       else "hia-program-json")
+            record["source_format"] = source_format(raw)
         ledger.append(record)
         if name.endswith(".py"):
             python[name] = python_record(name, raw)
@@ -129,6 +150,7 @@ def inventory(excluded: set[str]) -> dict:
             "hepta_source_files": sum(x["kind"] == ".hepta" for x in ledger),
             "hia_assembly_files": sum(x.get("source_format") == "hia-assembly" for x in ledger),
             "hia_json_source_files": sum(x.get("source_format") == "hia-program-json" for x in ledger),
+            "hia_unrecognized_source_files": sum(x.get("source_format") == "unrecognized" for x in ledger),
             "files_by_extension": dict(sorted(Counter(x["kind"] for x in ledger).items())),
         },
         "package_modules": package,

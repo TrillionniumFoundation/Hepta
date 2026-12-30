@@ -9,6 +9,26 @@ import tempfile
 import unittest
 
 from tools.check_hia_core_only import ROOT, check
+from tools.audit_hia_native_rewrite import source_format
+
+
+class SourceInventoryTests(unittest.TestCase):
+    def test_static_format_matches_both_authoring_headers_and_json(self):
+        from hepta.hia_agent_assembly import WIRE_HEADERS
+
+        for header in WIRE_HEADERS:
+            with self.subTest(header=header):
+                self.assertEqual(source_format(header.encode() + b" hepta.hia.program.v8 x\n"),
+                                 "hia-assembly")
+        self.assertEqual(source_format(b"\r\n # header\r\n\thia-asm.v2 hepta.hia.program.v9 x"),
+                         "hia-assembly")
+        self.assertEqual(source_format(b' \n {"schema":"hepta.hia.program.v8"}'), "hia-program-json")
+
+    def test_unknown_headers_are_never_counted_as_core_json(self):
+        for raw in (b"", b"# only", b"# comment\nhia-asm.v1 x", b"hia-asm.v10 x",
+                    b"hia-asm.v2x", b"unknown", b"\x0b", b"\xff"):
+            with self.subTest(raw=raw):
+                self.assertEqual(source_format(raw), "unrecognized")
 
 
 @contextmanager
