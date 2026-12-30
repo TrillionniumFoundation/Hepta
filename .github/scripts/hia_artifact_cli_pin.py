@@ -134,7 +134,145 @@ def run_phase(label, command, seconds):
     report["phases"][label]["admission"] = admit_owner(folder,returned,command,environment,seconds,os.getpid())
     return returned
 
-INPUT = json.loads("{\"schema\":\"hepta.audit.hosted-artifact-cli-pin-input.v2\",\"base_commit\":\"57f980c0b889d24fc6235350b6d7b0fdf7f6a99c\",\"base_tree\":\"1c305c2af06c0e9c057631790dc94132f3fe6643\",\"branch\":\"codex/hia-artifact-cli-pin-observation-a79e-r1\",\"base_files\":7197,\"patches\":[],\"maintenance_stages\":110,\"maintenance_unique_outputs\":277,\"original_three_slot_generation_performed\":false,\"source_author_complete_gate_qualified\":false,\"scope\":\"actual fresh cold from complete clean published 57 source and one exact B3 CLI compile; full maintenance remains failed/open\",\"budgets\":{\"whole_seconds\":570,\"maintenance_owner_seconds\":180,\"cold_outer_owner_seconds\":300,\"cold_inner_owner_seconds\":180,\"cli_owner_seconds\":20,\"native_compile_seconds\":20,\"cleanup_seconds\":3},\"required_versions\":{\"jsonschema\":\"4.26.0\",\"z3-solver\":\"4.15.4.0\",\"setuptools\":\"78.1.1\",\"wheel\":\"0.46.3\"},\"validation_parent\":\"aca09874dd39f3b276caaf1cb4fcb6a8ff684d1d\",\"deferred_reviewed_patches\":[{\"path\":\"tools/qualify_hia_selfhost_cli.py\",\"bytes\":13677,\"sha256\":\"f3d66feed518948d3cb81251c5bfbfc46ce050527804657a278f497af63667d0\",\"blob\":\"b593ab82aab4a061b0229143a42ddebfb1249585\"},{\"path\":\"tests/test_hia_artifact_delivery_descriptor.py\",\"bytes\":9128,\"sha256\":\"5b8ef89fd082080e19133597dc11acf2575072d2b5ff32b78e49d701de28f03e\",\"blob\":\"7ca90919433d95ad42fe76b120355f772bf87f8c\"}],\"source_mode\":\"complete clean published 57 source; no production patch or regeneration\",\"maintenance_performed\":false,\"retained_maintenance_failure\":{\"run_id\":52850890316,\"job_id\":163607957467,\"report\":{\"bytes\":8415,\"sha256\":\"f946f83b8d091ba99870948206afbe11a05da598e6f46cbd1a5a44d94a8c6116\"},\"owner\":{\"bytes\":1815,\"sha256\":\"9ef50a6b570b32d2bf69c85628737bbb4e0e49eaa6feece8f5c71dd4cf129243\"},\"status\":\"QUALIFICATION_TIMEOUT\",\"seconds\":180,\"cleanup_seconds\":3}}")
+def cold_transport(command):
+    """New transport-only 300-second supervisor; the original cold owner remains 180/+3."""
+    import ctypes
+    import signal
+    folder=E/"cold-transport"
+    folder.mkdir(mode=0o700)
+    environment={"PATH":os.environ["PATH"],"HOME":os.environ["HOME"],"LANG":"C","LC_ALL":"C",
+                 "TZ":"UTC","GIT_OPTIONAL_LOCKS":"0","PYTHONDONTWRITEBYTECODE":"1",
+                 "TMPDIR":str(TEMP),"TEMP":str(TEMP),"TMP":str(TEMP)}
+    require(budget() >= 303, "complete cold transport and cleanup window required")
+    request={"schema":"hepta.audit.hosted-cold-cli-transport-request.v1","command":command,
+             "cwd":str(ROOT),"environment":environment,"transport_seconds":300,
+             "cleanup_seconds":3,"parent_pid":os.getpid(),
+             "production_owner_api_modified":False,"project_inner_owner_seconds":180}
+    raw=wire(request);create(folder/"request.json",raw)
+    receipt={"schema":"hepta.audit.hosted-cold-cli-transport.v1","status":"FAIL",
+             "request_sha256":digest(raw),"transport_seconds":300,"cleanup_seconds":3,
+             "qualification_granted":False,"production_owner_api_modified":False,
+             "parent_pid":os.getpid(),"child_pid":None,"returncode":None,"timed_out":False,
+             "interrupted_signals":[],"cleanup":{}}
+    libc=ctypes.CDLL(None,use_errno=True)
+    previous_subreaper=ctypes.c_int()
+    require(libc.prctl(37,ctypes.byref(previous_subreaper),0,0,0)==0,
+            "read current isolated supervisor subreaper state")
+    process=None;old_handlers={};subreaper_changed=False
+    def interrupted(number,frame):
+        receipt["interrupted_signals"].append(number)
+        raise RuntimeError("cold transport interrupted")
+    def child_rows():
+        children=Path("/proc/self/task")/str(os.getpid())/"children"
+        pids=[int(value) for value in children.read_text().split()]
+        rows=[]
+        for pid in pids:
+            try:
+                raw_stat=Path("/proc")/str(pid)/"stat"
+                value=raw_stat.read_text()
+                fields=value[value.rfind(")")+2:].split()
+                require(int(fields[1])==os.getpid(),"only direct/adopted task children may be observed")
+                rows.append({"pid":pid,"ppid":int(fields[1]),"start_ticks":int(fields[19])})
+            except FileNotFoundError: pass
+        return rows
+    def cleanup():
+        began=time.monotonic_ns();end=began+3_000_000_000
+        record={"started_ns":began,"complete":False,"observed_echild":False,
+                "events":[],"errors":[],"remaining_direct_children":[]}
+        while time.monotonic_ns()<end:
+            try:
+                current=child_rows()
+                for row in current:
+                    descriptor=None
+                    try:
+                        descriptor=os.pidfd_open(row["pid"],0)
+                        again={item["pid"]:item for item in child_rows()}
+                        if row["pid"] not in again: continue
+                        require(again[row["pid"]]==row,"task child identity changed before pidfd signal")
+                        signal.pidfd_send_signal(descriptor,signal.SIGKILL,None,0)
+                        record["events"].append({"kind":"pidfd_sigkill",**row})
+                    except ProcessLookupError: pass
+                    finally:
+                        if descriptor is not None: os.close(descriptor)
+                while True:
+                    try: pid,status=os.waitpid(-1,os.WNOHANG)
+                    except ChildProcessError:
+                        record["observed_echild"]=True
+                        break
+                    if pid==0: break
+                    code=os.waitstatus_to_exitcode(status)
+                    record["events"].append({"kind":"reaped","pid":pid,"returncode":code})
+                    if process is not None and pid==process.pid: process.returncode=code
+                if record["observed_echild"]:
+                    record["remaining_direct_children"]=child_rows()
+                    if not record["remaining_direct_children"]:
+                        record["complete"]=True
+                        break
+                time.sleep(0.002)
+            except BaseException as error:
+                record["errors"].append(repr(error))
+                break
+        record["remaining_direct_children"]=child_rows()
+        record["elapsed_ns"]=time.monotonic_ns()-began
+        record["deadline_exceeded"]=record["elapsed_ns"]>3_000_000_000
+        record["complete"]=bool(record["complete"] and not record["errors"]
+                                and not record["remaining_direct_children"]
+                                and not record["deadline_exceeded"])
+        return record
+    streams=[]
+    try:
+        try: os.waitpid(-1,os.WNOHANG)
+        except ChildProcessError: pass
+        else: raise ValueError("isolated cold transport must start with ECHILD")
+        require(libc.prctl(36,1,0,0,0)==0,"enable isolated transport subreaper")
+        subreaper_changed=True
+        for number in (signal.SIGTERM,signal.SIGINT):
+            old_handlers[number]=signal.signal(number,interrupted)
+        for name in ("stdout.bin","stderr.bin"):
+            descriptor=os.open(folder/name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+            streams.append(os.fdopen(descriptor,"wb"))
+        receipt["started_ns"]=time.monotonic_ns()
+        process=subprocess.Popen(command,cwd=ROOT,env=environment,stdin=subprocess.DEVNULL,
+                                 stdout=streams[0],stderr=streams[1],start_new_session=True)
+        receipt["child_pid"]=process.pid
+        receipt["child_identity"]=[row for row in child_rows() if row["pid"]==process.pid]
+        try:
+            receipt["returncode"]=process.wait(timeout=300)
+            receipt["finished_ns"]=time.monotonic_ns()
+            require(receipt["finished_ns"]-receipt["started_ns"]<=300_000_000_000,
+                    "cold transport finished beyond its fixed limit")
+        except subprocess.TimeoutExpired:
+            receipt["timed_out"]=True
+            raise
+        require(receipt["returncode"]==0,"original cold CLI returned nonzero")
+        receipt["status"]="TRANSPORT_COMPLETED"
+    except BaseException as error:
+        receipt.update(status="FAIL",error=repr(error),traceback=traceback.format_exc())
+    finally:
+        for number,handler in old_handlers.items(): signal.signal(number,handler)
+        try:
+            receipt["cleanup"]=cleanup()
+        except BaseException as error:
+            receipt["cleanup"]={"complete":False,"error":repr(error)}
+        for stream in streams:
+            try: stream.flush();os.fsync(stream.fileno())
+            finally: stream.close()
+        if subreaper_changed:
+            restored=libc.prctl(36,previous_subreaper.value,0,0,0)==0
+            receipt["original_subreaper_restored"]=restored
+            if not restored: receipt["status"]="FAIL"
+        if not receipt["cleanup"].get("complete") or receipt["interrupted_signals"]:
+            receipt["status"]="FAIL"
+        create(folder/"receipt.json",wire(receipt))
+        report["phases"]["cold_transport"]={"request":pin(folder/"request.json"),
+                                            "receipt":pin(folder/"receipt.json"),
+                                            "stdout":pin(folder/"stdout.bin") if (folder/"stdout.bin").exists() else None,
+                                            "stderr":pin(folder/"stderr.bin") if (folder/"stderr.bin").exists() else None,
+                                            "value":receipt}
+    require(receipt["status"]=="TRANSPORT_COMPLETED","bounded cold transport failed; inspect its complete original receipt")
+    return receipt
+
+INPUT = json.loads("{\"schema\":\"hepta.audit.hosted-artifact-cli-pin-input.v3\",\"base_commit\":\"57f980c0b889d24fc6235350b6d7b0fdf7f6a99c\",\"base_tree\":\"1c305c2af06c0e9c057631790dc94132f3fe6643\",\"branch\":\"codex/hia-artifact-cli-pin-observation-a79e-r1\",\"base_files\":7197,\"patches\":[],\"maintenance_stages\":110,\"maintenance_unique_outputs\":277,\"original_three_slot_generation_performed\":false,\"source_author_complete_gate_qualified\":false,\"scope\":\"actual fresh cold from complete clean published 57 source and one exact B3 CLI compile; full maintenance remains failed/open\",\"budgets\":{\"whole_seconds\":570,\"maintenance_owner_seconds\":180,\"cold_inner_owner_seconds\":180,\"cli_owner_seconds\":20,\"native_compile_seconds\":20,\"cleanup_seconds\":3,\"cold_outer_transport_seconds\":300},\"required_versions\":{\"jsonschema\":\"4.26.0\",\"z3-solver\":\"4.15.4.0\",\"setuptools\":\"78.1.1\",\"wheel\":\"0.46.3\"},\"validation_parent\":\"47a6467b6d7f224329b4ff638a1db8e02aabb595\",\"deferred_reviewed_patches\":[{\"path\":\"tools/qualify_hia_selfhost_cli.py\",\"bytes\":13677,\"sha256\":\"f3d66feed518948d3cb81251c5bfbfc46ce050527804657a278f497af63667d0\",\"blob\":\"b593ab82aab4a061b0229143a42ddebfb1249585\"},{\"path\":\"tests/test_hia_artifact_delivery_descriptor.py\",\"bytes\":9128,\"sha256\":\"5b8ef89fd082080e19133597dc11acf2575072d2b5ff32b78e49d701de28f03e\",\"blob\":\"7ca90919433d95ad42fe76b120355f772bf87f8c\"}],\"source_mode\":\"complete clean published 57 source; no production patch or regeneration\",\"maintenance_performed\":false,\"retained_maintenance_failure\":{\"run_id\":52850890316,\"job_id\":163607957467,\"report\":{\"bytes\":8415,\"sha256\":\"f946f83b8d091ba99870948206afbe11a05da598e6f46cbd1a5a44d94a8c6116\"},\"owner\":{\"bytes\":1815,\"sha256\":\"9ef50a6b570b32d2bf69c85628737bbb4e0e49eaa6feece8f5c71dd4cf129243\"},\"status\":\"QUALIFICATION_TIMEOUT\",\"seconds\":180,\"cleanup_seconds\":3},\"retained_transport_preflight_failure\":{\"run_id\":52852790649,\"job_id\":163614376937,\"report\":{\"bytes\":5459,\"path\":\"/home/runner/work/_temp/hia-artifact-cli-pin-r2/evidence/REPORT.json\",\"sha256\":\"6bf7da51e1d71ac38f7875fc9892f6beaa81597f36dbd614d594af299fe6bd02\"},\"status\":\"FAIL_OWNER_API_LIMIT\",\"inner_owner_started\":false,\"source_tools_closed\":true}}")
 CHILD = "from __future__ import annotations\nimport hashlib, json, os, sys, traceback\nfrom pathlib import Path\nROOT, OUT, COLD = map(lambda x: Path(x).resolve(), sys.argv[1:4])\nsys.path.insert(0, str(ROOT))\ndef emit(path, value):\n    raw = (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + \"\\n\").encode()\n    with path.open(\"xb\") as stream:\n        stream.write(raw); stream.flush(); os.fsync(stream.fileno())\ndef pin(path):\n    raw = path.read_bytes()\n    return {\"path\": str(path), \"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()}\nresult = {\"schema\": \"hepta.audit.artifact-packer-cli-input-observation.v1\",\n          \"status\": \"FAIL\", \"native_invoke_seconds\": 20,\n          \"scope\": \"one actual B3 compile for the exact ReleasePack.pack CLI source\",\n          \"publication_component_validated\": False,\n          \"ordinary_source_qualified\": False, \"installation_qualified\": False}\ntry:\n    from tools.qualify_hia_selfhost import compile_stage\n    from tools.qualify_hia_selfhost_cli import inspect_executable\n    cold_raw = COLD.read_bytes()\n    cold = json.loads(cold_raw)\n    if cold[\"status\"] != \"COLD_SELFHOST_REPLAY_PASS\" or not all(cold[\"checks\"].values()):\n        raise ValueError(\"actual cold prerequisite did not pass\")\n    nested_path = Path(cold[\"nested_report\"])\n    nested_raw = nested_path.read_bytes()\n    if hashlib.sha256(nested_raw).hexdigest() != cold[\"nested_report_sha256\"]:\n        raise ValueError(\"complete nested report pin differs\")\n    nested = json.loads(nested_raw)\n    if nested[\"status\"] != \"SELF_HOSTED_FIXED_CORE_PASS\":\n        raise ValueError(\"original complete nested qualification did not pass\")\n    row = nested[\"generations\"][-1]\n    compiler = Path(row[\"produced_image\"])\n    if pin(compiler)[\"sha256\"] != row[\"produced_sha256\"]:\n        raise ValueError(\"actual final cold compiler changed\")\n    path = ROOT / \"examples/hia_bootstrap/artifact_publication_packer.hepta\"\n    original = path.read_bytes()\n    first, sep, tail = original.partition(b\"\\n\")\n    if sep != b\"\\n\" or first != b\"hia-asm.v1 hepta.hia.program.v8 artifact_publication_packer\":\n        raise ValueError(\"exact current packer source first line differs\")\n    new_first = b\"hia-asm.v1 hepta.hia.program.v8 selfhost_exec\"\n    source = new_first + b\"\\n\" + tail\n    if source.split(b\"\\n\", 1)[1] != original.split(b\"\\n\", 1)[1]:\n        raise ValueError(\"source body was not preserved\")\n    (OUT / \"PACKER.original.hepta\").write_bytes(original)\n    (OUT / \"PACKER.selfhost_exec.hepta\").write_bytes(source)\n    image, receipt = compile_stage(OUT, \"publication-packer-cli\", compiler, source,\n                                   output_extension=\".elf\")\n    inspected = inspect_executable(image.read_bytes())\n    if inspected[\"entry\"] != 0x4000b0 or inspected[\"program_headers\"] != [\"PT_LOAD_RX\", \"PT_GNU_STACK_RW\"]:\n        raise ValueError(\"CLI wrapper must retain its original legacy executable layout\")\n    if path.read_bytes() != original or COLD.read_bytes() != cold_raw or nested_path.read_bytes() != nested_raw:\n        raise ValueError(\"complete source/cold prerequisite changed\")\n    if pin(compiler)[\"sha256\"] != row[\"produced_sha256\"]:\n        raise ValueError(\"cold compiler changed during compile\")\n    result.update(status=\"PASS_ACTUAL_CLI_DIGEST\", cold=pin(COLD), nested=pin(nested_path),\n                  compiler=pin(compiler), source=pin(path),\n                  original=pin(OUT / \"PACKER.original.hepta\"),\n                  profiled=pin(OUT / \"PACKER.selfhost_exec.hepta\"),\n                  projection={\"old_first_line\": first.decode(), \"new_first_line\": new_first.decode(),\n                              \"remainder_byte_equal\": True,\n                              \"inverse_byte_equal\": original == first + b\"\\n\" + source.split(b\"\\n\", 1)[1]},\n                  receipt=receipt, image=pin(image), inspection=inspected)\nexcept BaseException as error:\n    result.update(error=repr(error), traceback=traceback.format_exc())\n    traceback.print_exc()\nfinally:\n    emit(OUT / \"CLI_RESULT.json\", result)\nprint(json.dumps(result, sort_keys=True), flush=True)\nraise SystemExit(0 if result[\"status\"] == \"PASS_ACTUAL_CLI_DIGEST\" else 1)\n"
 report = {"schema":"hepta.audit.hosted-artifact-cli-pin-observation.v1","status":"FAIL",
           "scope":INPUT["scope"],"budgets":INPUT["budgets"],"phases":{},"closure_errors":[],
@@ -186,8 +324,8 @@ try:
     report["maintenance_performed"] = False
     report["retained_maintenance_failure"] = INPUT["retained_maintenance_failure"]
     cold_path = E/"hia-cold.json"
-    cold_returned = run_phase("cold",[sys.executable,"-I","-B",str(ROOT/"tools/replay_hia_selfhost_cold.py"),
-                                     "--output",str(cold_path)],300)
+    cold_returned = cold_transport([sys.executable,"-I","-B",str(ROOT/"tools/replay_hia_selfhost_cold.py"),
+                                    "--output",str(cold_path)])
     cold = json.loads(cold_path.read_bytes())
     require(cold["status"] == "COLD_SELFHOST_REPLAY_PASS" and all(cold["checks"].values()),
             "actual same-source cold replay failed")
@@ -199,7 +337,7 @@ try:
                                           receipt_name="process-owner.json")}
     nested_request = json.loads((cold_folder/"process-owner.json.request.json").read_bytes())
     cold_request = json.loads((cold_folder/"request.json").read_bytes())
-    require(nested_request["parent_pid"] == cold_returned["qualification_pid"]
+    require(nested_request["parent_pid"] == cold_returned["child_pid"]
             and nested_request["command"] == cold_request["command"]
             and nested_request["cwd"] == cold_request["new_home"]
             and nested_request["env"]["HOME"] == cold_request["new_home"],
@@ -269,6 +407,8 @@ with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=
         bundle.writestr(path.relative_to(E).as_posix(),path.read_bytes())
 print("HIA_ARTIFACT_CLI_REPORT "+json.dumps(report,sort_keys=True),flush=True)
 selected = [
+    "cold-transport/request.json","cold-transport/receipt.json",
+    "cold-transport/stdout.bin","cold-transport/stderr.bin",
     "REPORT.json","INPUT.json","DERIVED.json","cli/CLI_RESULT.json",
     "cli/publication-packer-cli.elf","cli/publication-packer-cli.receipt.json",
     "cli/publication-packer-cli.request.json","cli/publication-packer-cli.stdout.log",
