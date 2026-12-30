@@ -1,0 +1,567 @@
+100 53 exact # push   rbx
+101 4154 exact # push   r12
+103 4155 exact # push   r13
+105 4156 exact # push   r14
+107 4157 exact # push   r15
+109 48837c243001 exact # cmp    QWORD PTR [rsp+0x30],0x1
+10f 0f85d20a0000 branch 0xbe7 # jne    0xbe7
+115 b89d000000 exact # mov    eax,0x9d
+11a bf04000000 exact # mov    edi,0x4
+11f 31f6 exact # xor    esi,esi
+121 31d2 exact # xor    edx,edx
+123 4531d2 exact # xor    r10d,r10d
+126 4531c0 exact # xor    r8d,r8d
+129 0f05 exact # syscall
+12b 4885c0 exact # test   rax,rax
+12e 0f85a90a0000 branch 0xbdd # jne    0xbdd
+134 b89d000000 exact # mov    eax,0x9d
+139 bf03000000 exact # mov    edi,0x3
+13e 0f05 exact # syscall
+140 4885c0 exact # test   rax,rax
+143 0f85940a0000 branch 0xbdd # jne    0xbdd
+149 31ff exact # xor    edi,edi
+14b be00004003 arena 4 # mov    esi,0x3400000
+150 ba03000000 exact # mov    edx,0x3
+155 41ba22000000 exact # mov    r10d,0x22
+15b 49c7c0ffffffff exact # mov    r8,0xffffffffffffffff
+162 4531c9 exact # xor    r9d,r9d
+165 b809000000 exact # mov    eax,0x9
+16a 0f05 exact # syscall
+16c 483d01f0ffff exact # cmp    rax,0xfffffffffffff001
+172 0f83650a0000 branch 0xbdd # jae    0xbdd
+178 4989c4 exact # mov    r12,rax
+17b 4531ed exact # xor    r13d,r13d
+17e 31c0 exact # xor    eax,eax
+180 31ff exact # xor    edi,edi
+182 4b8d342c exact # lea    rsi,[r12+r13*1]
+186 ba01008000 readRequest 4 # mov    edx,0x800001
+18b 4c29ea exact # sub    rdx,r13
+18e 0f05 exact # syscall
+190 4883f8fc exact # cmp    rax,0xfffffffffffffffc
+194 0f84e4ffffff branch 0x17e # je     0x17e
+19a 4885c0 exact # test   rax,rax
+19d 0f883a0a0000 branch 0xbdd # js     0xbdd
+1a3 0f8415000000 branch 0x1be # je     0x1be
+1a9 4901c5 exact # add    r13,rax
+1ac 4981fd00008000 inputLimit 4 # cmp    r13,0x800000
+1b3 0f871a0a0000 branch 0xbd3 # ja     0xbd3
+1b9 e9c0ffffff branch 0x17e # jmp    0x17e
+1be 48b8484941424c443031 tagOld 8 # movabs rax,0x3130444c42414948
+1c8 49390424 exact # cmp    QWORD PTR [r12],rax
+1cc 0f8460060000 branch 0x832 # je     0x832
+1d2 48b8484941424c443032 tagNew 8 # movabs rax,0x3230444c42414948
+1dc 49390424 exact # cmp    QWORD PTR [r12],rax
+1e0 0f844c060000 branch 0x832 # je     0x832
+1e6 48b8484941424c443033 tagDual 8 # movabs rax,0x3330444c42414948
+1f0 49390424 exact # cmp    QWORD PTR [r12],rax
+1f4 0f8438060000 branch 0x832 # je     0x832
+1fa 48b84849414352533034 tagCross 8 # movabs rax,0x3430535243414948
+204 49390424 exact # cmp    QWORD PTR [r12],rax
+208 0f8424060000 branch 0x832 # je     0x832
+20e 4981fd00001000 smallLimit 4 # cmp    r13,0x100000
+215 0f87b8090000 branch 0xbd3 # ja     0xbd3
+21b 4983fd04 modeBytes 1 # cmp    r13,0x4
+21f 0f86a4090000 branch 0xbc9 # jbe    0xbc9
+225 4d89e7 exact # mov    r15,r12
+228 41813c2448424631 fpTag 4 # cmp    DWORD PTR [r12],0x31464248
+230 0f84c5020000 branch 0x4fb # je     0x4fb
+236 41813c2448425731 wideTag 4 # cmp    DWORD PTR [r12],0x31574248
+23e 0f8411030000 branch 0x555 # je     0x555
+244 31db exact # xor    ebx,ebx
+246 41813c2448425631 exact # cmp    DWORD PTR [r12],0x31564248
+24e 0f84a8030000 branch 0x5fc # je     0x5fc
+254 41813c2448424330 exact # cmp    DWORD PTR [r12],0x30434248
+25c 0f8478000000 branch 0x2da # je     0x2da
+262 41813c2448424331 exact # cmp    DWORD PTR [r12],0x31434248
+26a 0f8474000000 branch 0x2e4 # je     0x2e4
+270 41813c2448424a31 exact # cmp    DWORD PTR [r12],0x314a4248
+278 0f850d000000 branch 0x28b # jne    0x28b
+27e 4983c704 exact # add    r15,0x4
+282 4983ed04 exact # sub    r13,0x4
+286 bb01000000 exact # mov    ebx,0x1
+28b 4c89ff exact # mov    rdi,r15
+28e 4c89ee exact # mov    rsi,r13
+291 498d942400001000 exact # lea    rdx,[r12+0x100000]
+299 b900001000 exact # mov    ecx,0x100000
+29e 4d8d842400003000 exact # lea    r8,[r12+0x300000]
+2a6 41b900001000 exact # mov    r9d,0x100000
+2ac e84f090000 call 0xc00 # call   0xc00
+2b1 4189c6 exact # mov    r14d,eax
+2b4 4d39ee exact # cmp    r14,r13
+2b7 0f830c090000 branch 0xbc9 # jae    0xbc9
+2bd 4d01f7 exact # add    r15,r14
+2c0 4d29f5 exact # sub    r13,r14
+2c3 85db exact # test   ebx,ebx
+2c5 0f8464040000 branch 0x72f # je     0x72f
+2cb 4983fe04 exact # cmp    r14,0x4
+2cf 0f84f4080000 branch 0xbc9 # je     0xbc9
+2d5 e996000000 branch 0x370 # jmp    0x370
+2da bb04000000 exact # mov    ebx,0x4
+2df e905000000 branch 0x2e9 # jmp    0x2e9
+2e4 bb03000000 exact # mov    ebx,0x3
+2e9 4983c704 exact # add    r15,0x4
+2ed 4983ed04 exact # sub    r13,0x4
+2f1 4531f6 exact # xor    r14d,r14d
+2f4 4c89ff exact # mov    rdi,r15
+2f7 4c89ee exact # mov    rsi,r13
+2fa 498d942400003002 exact # lea    rdx,[r12+0x2300000]
+302 b900001000 exact # mov    ecx,0x100000
+307 4d8d842400004002 exact # lea    r8,[r12+0x2400000]
+30f 41b900003000 exact # mov    r9d,0x300000
+315 e856672800 call 0x286a70 # call   0x286a70
+31a 83f8ff exact # cmp    eax,0xffffffff
+31d 0f8526000000 branch 0x349 # jne    0x349
+323 4c89ff exact # mov    rdi,r15
+326 4c89ee exact # mov    rsi,r13
+329 498d942400003002 exact # lea    rdx,[r12+0x2300000]
+331 b900001000 exact # mov    ecx,0x100000
+336 4d8d842400004002 exact # lea    r8,[r12+0x2400000]
+33e 41b900003000 exact # mov    r9d,0x300000
+344 e817872f00 call 0x2f8a60 # call   0x2f8a60
+349 83f8fe exact # cmp    eax,0xfffffffe
+34c 0f8481080000 branch 0xbd3 # je     0xbd3
+352 3d00001000 exact # cmp    eax,0x100000
+357 0f876c080000 branch 0xbc9 # ja     0xbc9
+35d 85c0 exact # test   eax,eax
+35f 0f8464080000 branch 0xbc9 # je     0xbc9
+365 4189c5 exact # mov    r13d,eax
+368 4d8dbc2400003002 exact # lea    r15,[r12+0x2300000]
+370 4c89ff exact # mov    rdi,r15
+373 4c89ee exact # mov    rsi,r13
+376 498d94240000d000 exact # lea    rdx,[r12+0xd00000]
+37e b900004000 exact # mov    ecx,0x400000
+383 4d8d842400001001 exact # lea    r8,[r12+0x1100000]
+38b 41b900004000 exact # mov    r9d,0x400000
+391 e88a981900 call 0x199c20 # call   0x199c20
+396 83f8fd exact # cmp    eax,0xfffffffd
+399 0f8434080000 branch 0xbd3 # je     0xbd3
+39f 83f8fe exact # cmp    eax,0xfffffffe
+3a2 0f842b080000 branch 0xbd3 # je     0xbd3
+3a8 85c0 exact # test   eax,eax
+3aa 0f8519080000 branch 0xbc9 # jne    0xbc9
+3b0 83fb04 exact # cmp    ebx,0x4
+3b3 0f8508000000 branch 0x3c1 # jne    0x3c1
+3b9 4d89ee exact # mov    r14,r13
+3bc e9c8070000 branch 0xb89 # jmp    0xb89
+3c1 4c89ff exact # mov    rdi,r15
+3c4 4c89ee exact # mov    rsi,r13
+3c7 498d942400009000 exact # lea    rdx,[r12+0x900000]
+3cf b900001000 exact # mov    ecx,0x100000
+3d4 4d8d84240000d001 exact # lea    r8,[r12+0x1d00000]
+3dc 41b900003000 exact # mov    r9d,0x300000
+3e2 e899792100 call 0x217d80 # call   0x217d80
+3e7 83f8fe exact # cmp    eax,0xfffffffe
+3ea 0f84e3070000 branch 0xbd3 # je     0xbd3
+3f0 3d00001000 exact # cmp    eax,0x100000
+3f5 0f87ce070000 branch 0xbc9 # ja     0xbc9
+3fb 85c0 exact # test   eax,eax
+3fd 0f84c6070000 branch 0xbc9 # je     0xbc9
+403 4189c5 exact # mov    r13d,eax
+406 4d8dbc2400009000 exact # lea    r15,[r12+0x900000]
+40e 4c89ff exact # mov    rdi,r15
+411 4c89ee exact # mov    rsi,r13
+414 498d942400005001 exact # lea    rdx,[r12+0x1500000]
+41c b900004000 exact # mov    ecx,0x400000
+421 4d8d842400009001 exact # lea    r8,[r12+0x1900000]
+429 41b900004000 exact # mov    r9d,0x400000
+42f e8ec971900 call 0x199c20 # call   0x199c20
+434 83f8fd exact # cmp    eax,0xfffffffd
+437 0f8496070000 branch 0xbd3 # je     0xbd3
+43d 83f8fe exact # cmp    eax,0xfffffffe
+440 0f848d070000 branch 0xbd3 # je     0xbd3
+446 85c0 exact # test   eax,eax
+448 0f857b070000 branch 0xbc9 # jne    0xbc9
+44e 4d85f6 exact # test   r14,r14
+451 0f8552000000 branch 0x4a9 # jne    0x4a9
+457 4c89ff exact # mov    rdi,r15
+45a 4c89ee exact # mov    rsi,r13
+45d 498d942400007000 exact # lea    rdx,[r12+0x700000]
+465 b900001000 exact # mov    ecx,0x100000
+46a 4d8d842400008000 exact # lea    r8,[r12+0x800000]
+472 41b900001000 exact # mov    r9d,0x100000
+478 e8d3862100 call 0x218b50 # call   0x218b50
+47d 83f8fe exact # cmp    eax,0xfffffffe
+480 0f844d070000 branch 0xbd3 # je     0xbd3
+486 3d00001000 exact # cmp    eax,0x100000
+48b 0f8738070000 branch 0xbc9 # ja     0xbc9
+491 85c0 exact # test   eax,eax
+493 0f8430070000 branch 0xbc9 # je     0xbc9
+499 4189c5 exact # mov    r13d,eax
+49c 4d8dbc2400007000 exact # lea    r15,[r12+0x700000]
+4a4 e986020000 branch 0x72f # jmp    0x72f
+4a9 4c89ff exact # mov    rdi,r15
+4ac 4c89ee exact # mov    rsi,r13
+4af 498d942400007000 exact # lea    rdx,[r12+0x700000]
+4b7 b900001000 exact # mov    ecx,0x100000
+4bc 4d8d842400000002 exact # lea    r8,[r12+0x2000000]
+4c4 41b900003000 exact # mov    r9d,0x300000
+4ca e811f62400 call 0x24fae0 # call   0x24fae0
+4cf 83f8fe exact # cmp    eax,0xfffffffe
+4d2 0f84fb060000 branch 0xbd3 # je     0xbd3
+4d8 3d00001000 exact # cmp    eax,0x100000
+4dd 0f87e6060000 branch 0xbc9 # ja     0xbc9
+4e3 85c0 exact # test   eax,eax
+4e5 0f84de060000 branch 0xbc9 # je     0xbc9
+4eb 4189c5 exact # mov    r13d,eax
+4ee 4d8dbc2400007000 exact # lea    r15,[r12+0x700000]
+4f6 e934020000 branch 0x72f # jmp    0x72f
+4fb 4983c704 fpSkip 1 # add    r15,0x4
+4ff 4983ed04 fpSubtract 1 # sub    r13,0x4
+503 4c89ff exact # mov    rdi,r15
+506 4c89ee exact # mov    rsi,r13
+509 498d942400002000 fpAt 4 # lea    rdx,[r12+0x200000]
+511 b900001000 fpSize 4 # mov    ecx,0x100000
+516 4d8d842400004000 fpScratch 4 # lea    r8,[r12+0x400000]
+51e 41b900003000 fpWork 4 # mov    r9d,0x300000
+524 e8b7163d00 call 0x3d1be0 # call   0x3d1be0
+529 83f8fe exact # cmp    eax,0xfffffffe
+52c 0f84a1060000 branch 0xbd3 # je     0xbd3
+532 3d00001000 fpMax 4 # cmp    eax,0x100000
+537 0f878c060000 branch 0xbc9 # ja     0xbc9
+53d 85c0 exact # test   eax,eax
+53f 0f8484060000 branch 0xbc9 # je     0xbc9
+545 4189c5 exact # mov    r13d,eax
+548 4d8dbc2400002000 fpRead 4 # lea    r15,[r12+0x200000]
+550 e997020000 branch 0x7ec # jmp    0x7ec
+555 4983c704 wideSkip 1 # add    r15,0x4
+559 4983ed04 wideSubtract 1 # sub    r13,0x4
+55d 4c89ff exact # mov    rdi,r15
+560 4c89ee exact # mov    rsi,r13
+563 498d942400001000 jsonAt 4 # lea    rdx,[r12+0x100000]
+56b b900001000 jsonSize 4 # mov    ecx,0x100000
+570 4d8d842400003000 jsonScratch 4 # lea    r8,[r12+0x300000]
+578 41b900001000 jsonWork 4 # mov    r9d,0x100000
+57e e85dbf0c00 call 0xcc4e0 # call   0xcc4e0
+583 83f8fe exact # cmp    eax,0xfffffffe
+586 0f8447060000 branch 0xbd3 # je     0xbd3
+58c 3d00001000 jsonMax 4 # cmp    eax,0x100000
+591 0f8732060000 branch 0xbc9 # ja     0xbc9
+597 85c0 exact # test   eax,eax
+599 0f842a060000 branch 0xbc9 # je     0xbc9
+59f 4189c5 exact # mov    r13d,eax
+5a2 4d8dbc2400001000 jsonRead 4 # lea    r15,[r12+0x100000]
+5aa 4c89ff exact # mov    rdi,r15
+5ad 4c89ee exact # mov    rsi,r13
+5b0 498d942400004000 wideAt 4 # lea    rdx,[r12+0x400000]
+5b8 b900008000 wideSize 4 # mov    ecx,0x800000
+5bd 4d8d84240000c000 wideScratch 4 # lea    r8,[r12+0xc00000]
+5c5 41b900008000 wideWork 4 # mov    r9d,0x800000
+5cb e8f0104700 call 0x4716c0 # call   0x4716c0
+5d0 83f8fe exact # cmp    eax,0xfffffffe
+5d3 0f84fa050000 branch 0xbd3 # je     0xbd3
+5d9 3d00001000 wideMax 4 # cmp    eax,0x100000
+5de 0f87e5050000 branch 0xbc9 # ja     0xbc9
+5e4 85c0 exact # test   eax,eax
+5e6 0f84dd050000 branch 0xbc9 # je     0xbc9
+5ec 4189c5 exact # mov    r13d,eax
+5ef 4d8dbc2400004000 wideRead 4 # lea    r15,[r12+0x400000]
+5f7 e9f0010000 branch 0x7ec # jmp    0x7ec
+5fc 4983c704 exact # add    r15,0x4
+600 4983ed04 exact # sub    r13,0x4
+604 bb02000000 exact # mov    ebx,0x2
+609 4c89ff exact # mov    rdi,r15
+60c 4c89ee exact # mov    rsi,r13
+60f 498d942400009000 exact # lea    rdx,[r12+0x900000]
+617 b900001000 exact # mov    ecx,0x100000
+61c 4d8d84240000a000 exact # lea    r8,[r12+0xa00000]
+624 41b900001000 exact # mov    r9d,0x100000
+62a e8b1be0c00 call 0xcc4e0 # call   0xcc4e0
+62f 83f8fe exact # cmp    eax,0xfffffffe
+632 0f849b050000 branch 0xbd3 # je     0xbd3
+638 3d00001000 exact # cmp    eax,0x100000
+63d 0f8786050000 branch 0xbc9 # ja     0xbc9
+643 85c0 exact # test   eax,eax
+645 0f847e050000 branch 0xbc9 # je     0xbc9
+64b 4189c5 exact # mov    r13d,eax
+64e 4d8dbc2400009000 exact # lea    r15,[r12+0x900000]
+656 4c89ff exact # mov    rdi,r15
+659 4c89ee exact # mov    rsi,r13
+65c 498d94240000b000 exact # lea    rdx,[r12+0xb00000]
+664 b900001000 exact # mov    ecx,0x100000
+669 4d8d84240000c000 exact # lea    r8,[r12+0xc00000]
+671 41b900001000 exact # mov    r9d,0x100000
+677 e8545e1100 call 0x1164d0 # call   0x1164d0
+67c 83f8fe exact # cmp    eax,0xfffffffe
+67f 0f844e050000 branch 0xbd3 # je     0xbd3
+685 3d00001000 exact # cmp    eax,0x100000
+68a 0f8739050000 branch 0xbc9 # ja     0xbc9
+690 85c0 exact # test   eax,eax
+692 0f8431050000 branch 0xbc9 # je     0xbc9
+698 4189c5 exact # mov    r13d,eax
+69b 4d8dbc240000b000 exact # lea    r15,[r12+0xb00000]
+6a3 4c89ff exact # mov    rdi,r15
+6a6 4c89ee exact # mov    rsi,r13
+6a9 498d94240000d000 exact # lea    rdx,[r12+0xd00000]
+6b1 b900001000 exact # mov    ecx,0x100000
+6b6 4d8d842400001001 exact # lea    r8,[r12+0x1100000]
+6be 41b900001000 exact # mov    r9d,0x100000
+6c4 e857951900 call 0x199c20 # call   0x199c20
+6c9 83f8fe exact # cmp    eax,0xfffffffe
+6cc 0f8401050000 branch 0xbd3 # je     0xbd3
+6d2 85c0 exact # test   eax,eax
+6d4 0f85ef040000 branch 0xbc9 # jne    0xbc9
+6da 4c89ff exact # mov    rdi,r15
+6dd 4c89ee exact # mov    rsi,r13
+6e0 498d942400001000 exact # lea    rdx,[r12+0x100000]
+6e8 b900001000 exact # mov    ecx,0x100000
+6ed 4d8d842400008000 exact # lea    r8,[r12+0x800000]
+6f5 41b900001000 exact # mov    r9d,0x100000
+6fb e850842100 call 0x218b50 # call   0x218b50
+700 83f8fe exact # cmp    eax,0xfffffffe
+703 0f84ca040000 branch 0xbd3 # je     0xbd3
+709 3d00001000 exact # cmp    eax,0x100000
+70e 0f87b5040000 branch 0xbc9 # ja     0xbc9
+714 85c0 exact # test   eax,eax
+716 0f84ad040000 branch 0xbc9 # je     0xbc9
+71c 4189c5 exact # mov    r13d,eax
+71f 4d8dbc2400001000 exact # lea    r15,[r12+0x100000]
+727 4d89ee exact # mov    r14,r13
+72a e95a000000 branch 0x789 # jmp    0x789
+72f 4c89ff exact # mov    rdi,r15
+732 4c89ee exact # mov    rsi,r13
+735 498d942400001000 exact # lea    rdx,[r12+0x100000]
+73d 4c01f2 exact # add    rdx,r14
+740 b900001000 exact # mov    ecx,0x100000
+745 4c29f1 exact # sub    rcx,r14
+748 4d8d842400003000 exact # lea    r8,[r12+0x300000]
+750 41b900001000 exact # mov    r9d,0x100000
+756 e8353f0000 call 0x4690 # call   0x4690
+75b 83f8fe exact # cmp    eax,0xfffffffe
+75e 0f846f040000 branch 0xbd3 # je     0xbd3
+764 3d00001000 exact # cmp    eax,0x100000
+769 0f875a040000 branch 0xbc9 # ja     0xbc9
+76f 85c0 exact # test   eax,eax
+771 0f8452040000 branch 0xbc9 # je     0xbc9
+777 89c0 exact # mov    eax,eax
+779 4901c6 exact # add    r14,rax
+77c 4981fe00001000 exact # cmp    r14,0x100000
+783 0f874a040000 branch 0xbd3 # ja     0xbd3
+789 4d8dbc2400001000 exact # lea    r15,[r12+0x100000]
+791 4d89f5 exact # mov    r13,r14
+794 4c89ff exact # mov    rdi,r15
+797 4c89ee exact # mov    rsi,r13
+79a 498d942400002000 exact # lea    rdx,[r12+0x200000]
+7a2 b900001000 exact # mov    ecx,0x100000
+7a7 4d8d842400004000 exact # lea    r8,[r12+0x400000]
+7af 41b900003000 exact # mov    r9d,0x300000
+7b5 e8c6760200 call 0x27e80 # call   0x27e80
+7ba 83f8fe exact # cmp    eax,0xfffffffe
+7bd 0f8410040000 branch 0xbd3 # je     0xbd3
+7c3 3d00001000 exact # cmp    eax,0x100000
+7c8 0f87fb030000 branch 0xbc9 # ja     0xbc9
+7ce 85c0 exact # test   eax,eax
+7d0 0f84f3030000 branch 0xbc9 # je     0xbc9
+7d6 4189c5 exact # mov    r13d,eax
+7d9 4d8dbc2400002000 exact # lea    r15,[r12+0x200000]
+7e1 4d89ee exact # mov    r14,r13
+7e4 85db exact # test   ebx,ebx
+7e6 0f849d030000 branch 0xb89 # je     0xb89
+7ec 4d89ee exact # mov    r14,r13
+7ef 4983fe14 objMin 1 # cmp    r14,0x14
+7f3 0f82d0030000 branch 0xbc9 # jb     0xbc9
+7f9 41813f7f454c46 exact # cmp    DWORD PTR [r15],0x464c457f
+800 0f85c3030000 branch 0xbc9 # jne    0xbc9
+806 41817f0402010100 exact # cmp    DWORD PTR [r15+0x4],0x10102
+80e 0f85b5030000 branch 0xbc9 # jne    0xbc9
+814 49837f0800 exact # cmp    QWORD PTR [r15+0x8],0x0
+819 0f85aa030000 branch 0xbc9 # jne    0xbc9
+81f 41817f1001003e00 exact # cmp    DWORD PTR [r15+0x10],0x3e0001
+827 0f859c030000 branch 0xbc9 # jne    0xbc9
+82d e957030000 branch 0xb89 # jmp    0xb89
+832 498d5c2408 first 1 # lea    rbx,[r12+0x8]
+837 4f8d342c exact # lea    r14,[r12+r13*1]
+83b 498dbc2400000001 linkAt 4 # lea    rdi,[r12+0x1000000]
+843 48b84849414c4e4b3031 exact # movabs rax,0x31304b4e4c414948
+84d 48ab exact # stos   QWORD PTR es:[rdi],rax
+84f b811000000 newCount 4 # mov    eax,0x11
+854 b90e000000 oldCount 4 # mov    ecx,0xe
+859 41807c240731 cmpOne 1 # cmp    BYTE PTR [r12+0x7],0x31
+85f 0f44c1 exact # cmove  eax,ecx
+862 b913000000 dualCount 4 # mov    ecx,0x13
+867 41807c240733 cmpThree 1 # cmp    BYTE PTR [r12+0x7],0x33
+86d 0f44c1 exact # cmove  eax,ecx
+870 48ab exact # stos   QWORD PTR es:[rdi],rax
+872 b809000000 nameLen 4 # mov    eax,0x9
+877 48ab exact # stos   QWORD PTR es:[rdi],rax
+879 31c0 exact # xor    eax,eax
+87b 48ab exact # stos   QWORD PTR es:[rdi],rax
+87d 48b86869615f70726f62 exact # movabs rax,0x626f72705f616968
+887 48ab exact # stos   QWORD PTR es:[rdi],rax
+889 c60765 exact # mov    BYTE PTR [rdi],0x65
+88c 498d8c2400000003 stateAt 4 # lea    rcx,[r12+0x3000000]
+894 b829000000 initialBytes 4 # mov    eax,0x29
+899 488901 exact # mov    QWORD PTR [rcx],rax
+89c 31c0 exact # xor    eax,eax
+89e 48894108 exact # mov    QWORD PTR [rcx+0x8],rax
+8a2 41bd10000000 packHeader 4 # mov    r13d,0x10
+8a8 e9d7000000 branch 0x984 # jmp    0x984
+8ad 4c89f0 exact # mov    rax,r14
+8b0 4829d8 exact # sub    rax,rbx
+8b3 4883f808 fieldBytes 1 # cmp    rax,0x8
+8b7 0f820c030000 branch 0xbc9 # jb     0xbc9
+8bd 4c8b2b exact # mov    r13,QWORD PTR [rbx]
+8c0 4883c308 cursorDelta 1 # add    rbx,0x8
+8c4 4883e808 remainingDelta 1 # sub    rax,0x8
+8c8 4c39e8 exact # cmp    rax,r13
+8cb 0f82f8020000 branch 0xbc9 # jb     0xbc9
+8d1 4981fd00001000 sourceMax 4 # cmp    r13,0x100000
+8d8 0f87f5020000 branch 0xbd3 # ja     0xbd3
+8de 4d85ed exact # test   r13,r13
+8e1 0f84e2020000 branch 0xbc9 # je     0xbc9
+8e7 4989df exact # mov    r15,rbx
+8ea 4c01eb exact # add    rbx,r13
+8ed 4c89ff exact # mov    rdi,r15
+8f0 4c89ee exact # mov    rsi,r13
+8f3 498d942400001003 normalizedAt 4 # lea    rdx,[r12+0x3100000]
+8fb b900001000 normalSize 4 # mov    ecx,0x100000
+900 4d8d842400002003 normalTemp 4 # lea    r8,[r12+0x3200000]
+908 41b900001000 normalWork 4 # mov    r9d,0x100000
+90e e87d3d0000 call 0x4690 # call   0x4690
+913 83f8fe exact # cmp    eax,0xfffffffe
+916 0f84b7020000 branch 0xbd3 # je     0xbd3
+91c 3d00001000 normalMax 4 # cmp    eax,0x100000
+921 0f87a2020000 branch 0xbc9 # ja     0xbc9
+927 85c0 exact # test   eax,eax
+929 0f849a020000 branch 0xbc9 # je     0xbc9
+92f 4189c5 exact # mov    r13d,eax
+932 4d8dbc2400001003 normalRead 4 # lea    r15,[r12+0x3100000]
+93a 4c89ff exact # mov    rdi,r15
+93d 4c89ee exact # mov    rsi,r13
+940 498d942400008000 machineAt 4 # lea    rdx,[r12+0x800000]
+948 4883c210 machineSkip 1 # add    rdx,0x10
+94c b900001000 machineSize 4 # mov    ecx,0x100000
+951 4d8d84240000a000 emitTemp 4 # lea    r8,[r12+0xa00000]
+959 41b900003000 emitWork 4 # mov    r9d,0x300000
+95f e81c750200 call 0x27e80 # call   0x27e80
+964 83f8fe exact # cmp    eax,0xfffffffe
+967 0f8466020000 branch 0xbd3 # je     0xbd3
+96d 3d00001000 machineMax 4 # cmp    eax,0x100000
+972 0f8751020000 branch 0xbc9 # ja     0xbc9
+978 85c0 exact # test   eax,eax
+97a 0f8449020000 branch 0xbc9 # je     0xbc9
+980 448d6810 packSkip 1 # lea    r13d,[rax+0x10]
+984 4d8dbc2400008000 packRead 4 # lea    r15,[r12+0x800000]
+98c 498d8c2400000003 countAt 4 # lea    rcx,[r12+0x3000000]
+994 488b4108 exact # mov    rax,QWORD PTR [rcx+0x8]
+998 49894708 exact # mov    QWORD PTR [r15+0x8],rax
+99c 41807c240731 cmpOld 1 # cmp    BYTE PTR [r12+0x7],0x31
+9a2 0f84c0000000 branch 0xa68 # je     0xa68
+9a8 41807c240732 cmpPrior 1 # cmp    BYTE PTR [r12+0x7],0x32
+9ae 0f8444000000 branch 0x9f8 # je     0x9f8
+9b4 41807c240734 cmpCross 1 # cmp    BYTE PTR [r12+0x7],0x34
+9ba 0f8470000000 branch 0xa30 # je     0xa30
+9c0 48b8484941584b4c3037 packNew 8 # movabs rax,0x37304c4b58414948
+9ca 498907 exact # mov    QWORD PTR [r15],rax
+9cd 4c89ff exact # mov    rdi,r15
+9d0 4c89ee exact # mov    rsi,r13
+9d3 498d94240000d000 objectAt 4 # lea    rdx,[r12+0xd00000]
+9db b900002000 objectSize 4 # mov    ecx,0x200000
+9e0 4d8d84240000f000 packTemp 4 # lea    r8,[r12+0xf00000]
+9e8 41b900001000 packWork 4 # mov    r9d,0x100000
+9ee e84d3e3900 call 0x394840 # call   0x394840
+9f3 e9a3000000 branch 0xa9b # jmp    0xa9b
+9f8 48b8484941584b4c3036 packPrior 8 # movabs rax,0x36304c4b58414948
+a02 498907 exact # mov    QWORD PTR [r15],rax
+a05 4c89ff exact # mov    rdi,r15
+a08 4c89ee exact # mov    rsi,r13
+a0b 498d94240000d000 priorObjectAt 4 # lea    rdx,[r12+0xd00000]
+a13 b900002000 priorObjectSize 4 # mov    ecx,0x200000
+a18 4d8d84240000f000 priorPackTemp 4 # lea    r8,[r12+0xf00000]
+a20 41b900001000 priorPackWork 4 # mov    r9d,0x100000
+a26 e8b5555100 call 0x515fe0 # call   0x515fe0
+a2b e96b000000 branch 0xa9b # jmp    0xa9b
+a30 48b84849414352533031 packCross 8 # movabs rax,0x3130535243414948
+a3a 498907 exact # mov    QWORD PTR [r15],rax
+a3d 4c89ff exact # mov    rdi,r15
+a40 4c89ee exact # mov    rsi,r13
+a43 498d94240000d000 crossObjectAt 4 # lea    rdx,[r12+0xd00000]
+a4b b900002000 crossObjectSize 4 # mov    ecx,0x200000
+a50 4d8d84240000f000 crossPackTemp 4 # lea    r8,[r12+0xf00000]
+a58 41b900001000 crossPackWork 4 # mov    r9d,0x100000
+a5e e8cdc75200 call 0x52d230 # call   0x52d230
+a63 e933000000 branch 0xa9b # jmp    0xa9b
+a68 48b8484941584b4c3035 packOld 8 # movabs rax,0x35304c4b58414948
+a72 498907 exact # mov    QWORD PTR [r15],rax
+a75 4c89ff exact # mov    rdi,r15
+a78 4c89ee exact # mov    rsi,r13
+a7b 498d94240000d000 oldObjectAt 4 # lea    rdx,[r12+0xd00000]
+a83 b900002000 oldObjectSize 4 # mov    ecx,0x200000
+a88 4d8d84240000f000 oldPackTemp 4 # lea    r8,[r12+0xf00000]
+a90 41b900001000 oldPackWork 4 # mov    r9d,0x100000
+a96 e865075000 call 0x501200 # call   0x501200
+a9b 83f8fe exact # cmp    eax,0xfffffffe
+a9e 0f842f010000 branch 0xbd3 # je     0xbd3
+aa4 3d00001000 objectMax 4 # cmp    eax,0x100000
+aa9 0f871a010000 branch 0xbc9 # ja     0xbc9
+aaf 85c0 exact # test   eax,eax
+ab1 0f8412010000 branch 0xbc9 # je     0xbc9
+ab7 89c0 exact # mov    eax,eax
+ab9 498d942400000003 stateRead 4 # lea    rdx,[r12+0x3000000]
+ac1 488b0a exact # mov    rcx,QWORD PTR [rdx]
+ac4 488d7c0108 objectHeader 1 # lea    rdi,[rcx+rax*1+0x8]
+ac9 4881ff00008000 capacity 4 # cmp    rdi,0x800000
+ad0 0f87fd000000 branch 0xbd3 # ja     0xbd3
+ad6 48893a exact # mov    QWORD PTR [rdx],rdi
+ad9 498dbc2400000001 linkWrite 4 # lea    rdi,[r12+0x1000000]
+ae1 4801cf exact # add    rdi,rcx
+ae4 48ab exact # stos   QWORD PTR es:[rdi],rax
+ae6 4889c1 exact # mov    rcx,rax
+ae9 498db4240000d000 objectRead 4 # lea    rsi,[r12+0xd00000]
+af1 fc exact # cld
+af2 f3a4 exact # rep movs BYTE PTR es:[rdi],BYTE PTR ds:[rsi]
+af4 48ff4208 exact # inc    QWORD PTR [rdx+0x8]
+af8 498b8c2408000001 stopAt 4 # mov    rcx,QWORD PTR [r12+0x1000008]
+b00 48394a08 exact # cmp    QWORD PTR [rdx+0x8],rcx
+b04 0f82a3fdffff branch 0x8ad # jb     0x8ad
+b0a 4c39f3 exact # cmp    rbx,r14
+b0d 0f85b6000000 branch 0xbc9 # jne    0xbc9
+b13 4c8b2a exact # mov    r13,QWORD PTR [rdx]
+b16 4d8dbc2400000001 linkRead 4 # lea    r15,[r12+0x1000000]
+b1e 4c89ff exact # mov    rdi,r15
+b21 4c89ee exact # mov    rsi,r13
+b24 498d942400008001 imageAt 4 # lea    rdx,[r12+0x1800000]
+b2c b900008000 imageSize 4 # mov    ecx,0x800000
+b31 4d8d842400000002 linkTemp 4 # lea    r8,[r12+0x2000000]
+b39 41b900000001 linkWork 4 # mov    r9d,0x1000000
+b3f e8acc83a00 call 0x3ad3f0 # call   0x3ad3f0
+b44 83f8fe exact # cmp    eax,0xfffffffe
+b47 0f8486000000 branch 0xbd3 # je     0xbd3
+b4d 3d00008000 imageMax 4 # cmp    eax,0x800000
+b52 0f8771000000 branch 0xbc9 # ja     0xbc9
+b58 3d00100000 imageMin 4 # cmp    eax,0x1000
+b5d 0f8266000000 branch 0xbc9 # jb     0xbc9
+b63 4d8dbc2400008001 imageRead 4 # lea    r15,[r12+0x1800000]
+b6b 41813f7f454c46 exact # cmp    DWORD PTR [r15],0x464c457f
+b72 0f8551000000 branch 0xbc9 # jne    0xbc9
+b78 41817f1002003e00 exact # cmp    DWORD PTR [r15+0x10],0x3e0002
+b80 0f8543000000 branch 0xbc9 # jne    0xbc9
+b86 4189c6 exact # mov    r14d,eax
+b89 4d85f6 exact # test   r14,r14
+b8c 0f8430000000 branch 0xbc2 # je     0xbc2
+b92 b801000000 exact # mov    eax,0x1
+b97 bf01000000 exact # mov    edi,0x1
+b9c 4c89fe exact # mov    rsi,r15
+b9f 4c89f2 exact # mov    rdx,r14
+ba2 0f05 exact # syscall
+ba4 4883f8fc exact # cmp    rax,0xfffffffffffffffc
+ba8 0f84dbffffff branch 0xb89 # je     0xb89
+bae 4885c0 exact # test   rax,rax
+bb1 0f8e26000000 branch 0xbdd # jle    0xbdd
+bb7 4901c7 exact # add    r15,rax
+bba 4929c6 exact # sub    r14,rax
+bbd e9c7ffffff branch 0xb89 # jmp    0xb89
+bc2 31c0 exact # xor    eax,eax
+bc4 e923000000 branch 0xbec # jmp    0xbec
+bc9 b802000000 exact # mov    eax,0x2
+bce e919000000 branch 0xbec # jmp    0xbec
+bd3 b803000000 exact # mov    eax,0x3
+bd8 e90f000000 branch 0xbec # jmp    0xbec
+bdd b804000000 exact # mov    eax,0x4
+be2 e905000000 branch 0xbec # jmp    0xbec
+be7 b840000000 exact # mov    eax,0x40
+bec 415f exact # pop    r15
+bee 415e exact # pop    r14
+bf0 415d exact # pop    r13
+bf2 415c exact # pop    r12
+bf4 5b exact # pop    rbx
+bf5 c3 exact # ret
