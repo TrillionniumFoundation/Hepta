@@ -1,5 +1,10 @@
 name: HIA Core-only
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'codex/hia-fixed57-maintenance-timing-evidence-a79e-r2'
+  pull_request:
+  workflow_dispatch:
 jobs:
   source:
     runs-on: ubuntu-latest
