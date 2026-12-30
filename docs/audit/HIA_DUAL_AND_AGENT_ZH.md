@@ -2,7 +2,7 @@
 
 **HIA 能用自己的源码产生机器码并重建特定汇编器。** 它有自己的文本、类型、块参数、控制流、效果、数据表示和执行约定，属于带类型的抽象汇编语言，另有接近具体机器的显式寄存器计划。Agent 通过工具读取约定、提出新方案、解释反例并决定是否重新提案。执行这些步骤的 Agent 不属于语言语义。
 
-使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 现场验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/5d9443a68b46ecbd4d887ae0226c69bcb6ac5010/experiments/hia_live_mcp) 可以分别试用。以下工作分支的实验未替换默认安装和生产服务。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
+使用 [HIA 自举包](../../experiments/hia_dual_rebuild) 和 [Agent 六目标验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live) 可以分别试用。以下工作分支的实验未替换默认安装和生产服务。前版报告的 [Android 真机证据](HIA_20261230_ZH.md) 已更正。
 
 ## 1　仓库覆盖与版本
 
@@ -31,6 +31,13 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 
 全量覆盖指 Git 文件、Python 语法树与指定 HIA 清单。语义检查另有明确的函数、平台、输入和证明范围。逐文件读取不能证明每一行代码正确。
 
+### 新增来源复核
+
+[外层输入清单](../../experiments/hia_fragments)另查 Hepta 76eadf4 的 22 份 HIA 片段、2 份寄存器计划，以及 Runtime 107d40e 自前批以来新加的 5 份 .hepta 和 5 份 .hia。两棵树分别有 7,476、12,407 份文件，.hepta 路径仍单独计作 570、796 份。新加的实验如下文单独记录。各数字只对固定快照成立。
+
+- 7 条前缀必须拼接其他模块。对其中最长的 601,417 字节标量工具，原 ARM64 后端把形参编号与参数顺序绑定，遇到第二个参数 v124 即拒绝。[新版](../../experiments/hia_arm64_formals)按第一块读取槽号，7 条都能生成两种架构的独立 ELF。原 457 条、34 个组件、97 个内存探针的输出字节不变。补丁、三代重建、ABI 测试和 7 项主要 Lean 结论可复验。
+- [两缓冲区工具](../../experiments/hia_two_buffer_objects)又使两个原本只到 Core 的 .hia 程序生成实际 ARM64 对象。两种 Linux 宿主运行同一份 HIA，90 份输入的对象相同。68 组固定输入与 88 个算术测试核对了参考值、VM 与 QEMU 下实际返回值或预期异常。此实验使用显式私有链接约定，不能直接替代生产 ABI。
+
 ## 2　自举与直接发码
 
 | 问题 | 本次结果 | 剩余边界 |
@@ -44,6 +51,8 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 
 [第三批](../../experiments/hia_runtime_business_examples)又在 126 条路径上验证了非空报文或状态。288 次原生与参考端对照包含 68 次预期拒绝或容量控制。两轮记录一致。**截至这三批，固定的 788 份常规完整路径中，247 份有非空正例，541 份仍缺。** 46 份打包或链接用例只检查字节，28 份移交只检查状态。两份来源映射在默认 1 MiB 堆下停机，离线分别在 3 MiB 与 2 MiB 限额下通过，未改生产配置。
 
+[纯文本处理](../../experiments/hia_runtime_text_entries)以独立判据再补 18 路径，比较了 8,356,320 字节。与已发布的 126 路按路径和摘要去重后，18 路均可计入。[数组与匹配](../../experiments/hia_runtime_array_entries)另增 7 条，依赖用的表生成器不重复记入。9 个固定表达式另有自动机状态集合对照，90 次匹配中 30 次命中。**截至这些批次，788 条常规完整路径有 272 条非空正例，仍缺 516 条。** 正例均有明确输入、ABI 和预算，不代表线上验收。
+
 相同输入得到相同输出可以证实重建稳定。要减少对编译器的信任，还需独立的源码语义、异源冷启动、最终字节读回和性质验证。
 
 ## 3　Agent 应在哪里接入
@@ -55,6 +64,9 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 - [六目标扩展](https://github.com/TrillionniumFoundation/hepta-runtime/tree/3c7f55c6dc461e97cf3a74c02103f30356383f25/experiments/hia_six_live)用 33 组已有提案完成 198 次对照，186 次满足缩小条件。六个目标的错误方案都给出反例，修正后重提通过。另有 48 个新常量与六次无求解器回退。对象内容和平台信息由验证进程独立核对。
 - 同一份 3a+b 和三个显式计划，x86-64 两个目标选加法版本，95 字节降至 9 字节。四个 ARM64 目标选乘法版本，68 字节降至 20 字节，加法版本为 24 字节。调高节省阈值时原件保持不变。比较的是指令长度。
 - [跨函数实验](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6ff33752e7392618563e74a912df353b02ddc3fc/experiments/hia_interprocedural_inventory)覆盖已有纯标量调用链。[有副作用的提案](https://github.com/TrillionniumFoundation/hepta-runtime/tree/6ff33752e7392618563e74a912df353b02ddc3fc/experiments/hia_effect_call_plans)只处理部分调用、读写和分支。未知调用或副作用不应被自动删除。尚无通用全程序优化器，也未证明陌生模型能持续找到更快的程序。
+
+- [跨函数入口验证](https://github.com/TrillionniumFoundation/hepta-runtime/tree/107d40e34acf546bd0f6a9e6d5d83f2cd5d384b8/experiments/hia_global_returns)已能核对一整个受限纯调用图和消去调用后的提案。10 份输入在六目标上选择 48 份寄存器计划，保留 12 份无参数 flow。10 个错误提案以反例重放。双调用提案另测 Linux x86-64 和 QEMU ARM64 各 65,536 对参数。顶层反例的 expected 表示原始调用图。MCP 的 core_vs_proposal 回执采用相反方向，observed 是 Core，expected 是计划。
+- [Mac 本地 MCP](../../experiments/hia_darwin_syntax)用 Apple Silicon 实际运行 412 条请求。语法、前端、对象和检查回执可在 Mac 复现。[独立等价核对](../../experiments/hia_darwin_equiv)中，24 份固定程序在六目标上的 144 个基线均符合原返回值。156 份寄存器候选有 144 个等价、12 个反例。Mac 本地的有限表达式化简与 Linux 的 Z3 复核一致。此证明入口只适合已经覆盖的程序形状，普通语法工具不会给任意输入自动认证。
 
 建议先保留 v1 和兼容 Core，默认教 v2。主源码保持类型、块参数、读写、所有权、陷阱和溢出语义显式。通过独立计划表达特化。优先增加目标感知补全、可机读的约束和源位置诊断，尤其是导出、借用上限、调用约定与标志生命周期。语法变更先在全量旧源码做往返和等价校验，再考虑引入不兼容的 v3。
 
@@ -72,6 +84,12 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 
 [配对写入](https://github.com/TrillionniumFoundation/hepta-runtime/tree/caf4903362d0641322220ce2967fe16615d3ea5c/experiments/hia_effect_tune)在新的原件字节组上较旧 HIA 约快 5.2 倍，与最快跨语言对照比值为 1.032、1.038，仍未满足稳定领先判据。[第二个真实函数的分块方案](https://github.com/TrillionniumFoundation/hepta-runtime/tree/89fe9aa7aa8173a47d514102cc6be72afbc81499/experiments/hia_effect_block)覆盖 65 条请求。长短转义混合负载两轮稳态比值为 1.023、1.022，完整调用为 1.010、1.008。非 ASCII 样本稳态只有 0.050、0.049，实验范围内没有一类达成稳定跨语言领先。
 
+[多语言文本](https://github.com/TrillionniumFoundation/hepta-runtime/tree/b72a807cdaa7338c389d173077d025018a17b49a/experiments/hia_effect_unicode)针对上次回退修订了策略。非 ASCII 帧比上版最快 HIA 的稳态、完整调用分别快 57.08 和 11.03 倍，相对最快 Rust/C++ 则为 0.930 和 0.986。短 ASCII 稳态两次留出中位数为 1.177 和 1.133，但最低分层只有 1.023，未达到 1.04。
+
+[跨函数同 ABI 测试](https://github.com/TrillionniumFoundation/hepta-runtime/tree/af53ee18bb1e7be2043e3ff67f3cd0c7aa363fb2/experiments/hia_global_performance)在 Linux x86-64 上显示，消除调用且保持原后端可将直接调用加速 1.11 至 3.03 倍，加入显式寄存器计划后较原程序快 2.75 至 6.06 倍。24 个直接与 24 个间接场景中，均未达到领先最快 Rust/C++ 的预设条件。新加的 14 字节计划只在直接依赖链的独立数据上比上次 18 字节版快约 25%，与其他语言每轮最快对照耗时相近。
+
+[Apple Silicon 本机计时](../../experiments/hia_darwin_mobile_register)同样区分了大小与速度。3a+b 的 68 字节基线约 2.54–2.57 纳秒，20 字节与 24 字节两种提案均约 1.25 纳秒。后二者配对耗时比的置信区间都包含 1，不能仅按长度宣布 20 字节版本更快。
+
 若两个语言后端选择相同指令序列、布局和运行条件，机器执行的工作可以相同。无法要求任意程序都严格更快。最有价值的指标是独立留出业务负载上的净收益，应包含选择、验证、编译、切换、冷启动和回退成本。需要同时复验同算法、同 ISA 和各语言允许采用自身最强策略的比较。
 
 ## 5　跨平台与真机
@@ -81,6 +99,10 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 - [AArch64 Linux 宿主](../../experiments/hia_arm64_expanded_host)在 QEMU 下按原文直接接受 419/570 个输入和 34/34 个双重建模块。[单进程版](../../experiments/hia_arm64_dual_rebuild)用 3 段和 16 段源码连续三代重建自身及六目标工具 hia-cross，四处源码改动都符合独立重算。跨目标命令获 715 次成功和 23 次预期拒绝，651 个对象与 x86-64 宿主产生的字节相同。模拟主机的结果不能替代手机测试。
 - [新版 ARM64 后端](../../experiments/hia_arm64_regions)使普通入口扩大至 457/570，旧 419 份字节不变。[双工具重建](../../experiments/hia_arm64_regions_rebuild)分别在 Linux ARM64 模拟器和 Mac 实机通过三代复验。Mac 还直接调用了 70 个正常样例。27 个越界样例的实际退出行为由 Linux QEMU 核对。Lean 证明范围为抽象复制和重叠移动算法，另有八条 Z3 字级算术及字节顺序检查。尚缺从指令执行到这些算法的完整精化证明。
 - [额外入口对照](../../experiments/hia_arm64_deferred)为另 29 条原文在六目标生成 252 对相同的对象，尚有 84 条两套入口均拒绝。其中五个 u8 程序有[显式 u32 适配版](../../experiments/hia_portable_u8)，仍计作原文未通过。
+- [ARM64 上的 HIA 前端](../../experiments/hia_portable_u8_arm64)可从另 10 条原始文本转换出有明确新符号的 u32 接口。这里只算有适配版，未把 ABI 改写计入原文直接通过。
+- [JSON 前端](../../experiments/hia_arm64_core_json)可将 56 条 JSON 全部转为规范文本。[保留类型与可见性的对象后端](../../experiments/hia_arm64_owned)再以 51 条原文和 5 条经 HIA 展开的基础程序生成全部 56 份 Linux AArch64 对象。共有 182 个函数、88 个可观察入口。1,730 组指令模型与 VM 比对中，正常返回 1,390 组、按预期原因触发陷阱 340 组。每个入口可用分配区 16 KiB，单次申请上限 4 KiB。发码与证明范围不包括无限制内存、任意线程或外部调用。
+- [13 份无效果的实际调用](../../experiments/hia_arm64_pure_calls)覆盖 2,499 组数值，原 ABI 和显式提升的接口分别在 QEMU 执行 7,497 次，含不同的未用位填充。5 份原私有符号仅由专用测试入口调用。没有把模型对照当作另外 43 份程序的实际调用。
+- [Darwin 调度](../../experiments/hia_darwin_core)把组件选择、布局和拼接迁入 HIA，保留 C 标准流适配器、Apple SDK 和系统链接器。[后续三代重建](../../experiments/hia_darwin_formals)保持已有输出，77 份标量输入生成 308 份四平台对象，11 个 macOS 函数共实调 868 次。指定输出名会改变 Apple 链接器的 UUID 与签名数据，需固定路径约定方可比较完整文件。
 - **Android 已有真机证据。** [离线检查](android_archives.py)对 22 个历史目录执行 36 条检查并全部通过。包括 [18 个扫描函数的 1,872 次观察](../../experiments/hia_android_lifecycle)、[规划器的 250 个结果](../../experiments/hia_partition_android)、[ARM64 编译器多代重建](../../experiments/hia_a64_cli)和[手机生成 x86-64 工具](../../experiments/hia_compiler_android)。[设备冷启动](../../experiments/hia_a64_cold)首轮使用 Linux 上的解释器，另一条 CLI 启动路线使用手机上的 shell 和 awk。复核仓内记录无法重新证明设备身份，本次没有重新启动真机。
 - [显式寄存器后端](../../experiments/hia_mobile_register)核对了 340 条计划的 Android、macOS、iOS 对象共 1,020 个。Mac 真机及 Linux QEMU 中的 Android NDK 静态镜像分别运行 21,760 次对照。iOS 仅做未签名链接和 340 个函数正文回读。保留饱和加法规格的一项已知反例，不能把所有计划当作语义正确的提案。
 - [iPhoneOS](../../experiments/hia_ios_scan)有未签名链接映像和指令读回。新版 [移动应用示例](../../experiments/hia_mobile_app)未在 Android 或 iPhone 真机复验。[SDK 语料](../../experiments/hia_portable_sdk_corpus)含 macOS 真机调用。Win64 有对象和 ABI 试验，未完成 Windows 操作系统验收。
@@ -88,7 +110,7 @@ git -C "$H" archive 91abfa71d5a5046958fc09f796f351652b27d77e | tar xf - -C "$W"
 
 ## 6　按依赖推进
 
-1. 按 ARM64 两个入口仍拒绝的 84 条原文分组补全，并保留已成功输入的原始字节。区分独立模块发码、工具间组合与进程内自身重建。
+1. 对原 84 条拒绝项，先补齐 56 份 JSON 之外的 28 份文本在原接口下的对象发码，并保留已成功输入的原始字节。区分独立模块发码、工具间组合与进程内自身重建。
 2. 优先为 Runtime 补充非空协议对照。将服务外部行为、纯内存状态、错误处理、恢复与部署分别验收。
 3. 以前端、编码器、对象核验和显式回退作为 Agent 接口的稳定部分。保留独立反例与强基线，逐步增加跨过程、缓冲区和指令语义证明。
 4. 使用同一修订的源码、目标和签名应用完成真实系统验收。先测授权节点，再测设备间断连、撤销、流量和恢复。
