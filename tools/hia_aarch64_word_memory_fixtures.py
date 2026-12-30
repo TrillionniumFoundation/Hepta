@@ -62,22 +62,34 @@ def borrowed_case(rows):
             declarations.append('static const hepta_u8 ' + name + str(index) + '[] = ' + _bytes(values) + ';')
     lines = [runtime_prefix('multi'), ADAPTER, OBSERVER,
         'extern hepta_u64 f0(const hepta_u8 *, hepta_size, hepta_u8 *, hepta_size, hepta_u8 *, hepta_size);',
-        *declarations, 'static int smoke(void) {',
+        *declarations,
+        # Keep all byte and guard checks, but compile their body only once.
+        # Repeating it in smoke exceeded the independent caller's 45s budget.
+        '__attribute__((noinline)) static int check_borrowed_case(',
+        '    const hepta_u8 *command, const hepta_u8 *initial,',
+        '    const hepta_u8 *expected_target, const hepta_u8 *expected_result, hepta_size size) {',
+        '  hepta_u8 source[19], target[66], result[10];',
+        '  memset(source, 0x5a, sizeof(source));',
+        '  memcpy(source + 1, command, 17);',
+        '  memset(target, 0xa5, sizeof(target));',
+        '  memcpy(target + 1, initial, 64);',
+        '  memset(result, 0xc3, sizeof(result));',
+        '  if (f0(source + 1, 17, target + 1, size, result + 1, 8) != 8) return 50;',
+        '  for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != command[i]) return 51;',
+        '  for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != expected_target[i]) return 52;',
+        '  for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != expected_result[i]) return 53;',
+        '  if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5',
+        '      || result[0] != 0xc3 || result[9] != 0xc3) return 54;',
+        '  return 0;',
+        '}',
+        'static int smoke(void) {',
         '  if (!memory_primitives_ok()) return 39;',
-        '  hepta_u8 source[19], target[66], result[10];']
+        '  int status;']
     for index, row in enumerate(rows):
         n = str(index)
-        lines += ['  memset(source, 0x5a, sizeof(source));',
-            '  memcpy(source + 1, command' + n + ', 17);',
-            '  memset(target, 0xa5, sizeof(target));',
-            '  memcpy(target + 1, initial' + n + ', 64);',
-            '  memset(result, 0xc3, sizeof(result));',
-            '  if (f0(source + 1, 17, target + 1, ' + str(row['size']) + ', result + 1, 8) != 8) return 50;',
-            '  for (hepta_size i = 0; i < 17; ++i) if (source[i + 1] != command' + n + '[i]) return 51;',
-            '  for (hepta_size i = 0; i < 64; ++i) if (target[i + 1] != target' + n + '[i]) return 52;',
-            '  for (hepta_size i = 0; i < 8; ++i) if (result[i + 1] != result' + n + '[i]) return 53;',
-            '  if (source[0] != 0x5a || source[18] != 0x5a || target[0] != 0xa5 || target[65] != 0xa5',
-            '      || result[0] != 0xc3 || result[9] != 0xc3) return 54;',
+        lines += ['  status = check_borrowed_case(command' + n + ', initial' + n + ', target' + n
+                  + ', result' + n + ', ' + str(row['size']) + ');',
+            '  if (status) return status;',
             '  trace_case(' + n + ', 8);']
     lines += ['  write_counters();',
         '  return successful_allocations || releases || outstanding || denied_allocations ? 55 : 0;',
