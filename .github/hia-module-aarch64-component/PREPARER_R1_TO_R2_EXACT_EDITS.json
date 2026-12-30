@@ -1,0 +1,24 @@
+{
+  "schema": "hepta.audit.module-cloud-tools-observation-revision.v1",
+  "before": {
+    "bytes": 14138,
+    "sha256": "35e78856909c9b9e3ae2a648ff876ef7b94bf751278d21e063d719a3de0fc028"
+  },
+  "after": {
+    "bytes": 14881,
+    "sha256": "038c69a5a55c645d2e0ee2e3d4a45ceeeeefd1e6a1de032c404eb9d855e2a04d"
+  },
+  "edits": [
+    {
+      "old": " for name in sorted(resolved):tools[name]=pin(Path(name))",
+      "new": " tool_physical={}\n for name in sorted(resolved):\n  p=Path(name);s=p.lstat()\n  tool_physical[name]={'native9':stamp(s),'euid':os.geteuid(),'canonical':p.resolve(strict=True)==p,'regular':stat.S_ISREG(s.st_mode),'single_link':s.st_nlink==1,'owner_admitted':s.st_uid in (0,os.geteuid()),'group_other_write_clear':not bool(s.st_mode&0o022)}\n report['tool_physical_observation']=put(META/'TOOL_PHYSICAL_OBSERVATION.json',wire(tool_physical))\n print('HIA_PUBLIC_TOOL_PHYSICAL '+json.dumps(tool_physical,sort_keys=True),flush=True)\n for name in sorted(resolved):\n  try:tools[name]=pin(Path(name))\n  except BaseException:\n   report['tool_boundary_failure']={'path':name,**tool_physical[name]}\n   print('HIA_PUBLIC_TOOL_REFUSAL '+json.dumps(report['tool_boundary_failure'],sort_keys=True),flush=True)\n   raise"
+    }
+  ],
+  "purpose": "Expose exact actual tool path and all original physical predicates before the unchanged strict admission; original four groups remain gated.",
+  "original_run": 52849850562,
+  "original_job": 163604459126,
+  "original_artifact": 18281278327,
+  "qualification_guard_changed": false,
+  "project_sources_changed": false,
+  "tests_changed": false
+}
