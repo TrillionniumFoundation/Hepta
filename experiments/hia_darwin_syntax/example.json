@@ -1,0 +1,8 @@
+{
+  "name": "hia_pair",
+  "arguments": {
+    "source": "hia-asm.v2 hepta.hia.program.v9 tiny\nexports(step)\nfn step(a:u32) -> (u32) effects() entry(init)\nblock init(*)\n  one:u32 = const 1\n  sum:u32 = int.add.wrap(a,one)\n  ret(sum)\nend\n",
+    "target": "arm64-apple-macos13",
+    "plan": "HIAREG01 1 step\nlit r0 00000001\nadd r0 r1\nret\n"
+  }
+}
