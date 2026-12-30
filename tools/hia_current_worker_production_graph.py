@@ -3,8 +3,9 @@
 This product-construction owner has its own 3600/+3 budget and 3660-second
 outer observation. It does not share a deadline or qualification with the
 subsequent installation. Each producer retains its original 180/+3 owner and
-570-second outer relation. Failed tasks block only their dependants; each
-independent task is attempted once while a complete task window remains.
+570-second outer relation. A completed task failure blocks its dependants;
+independent tasks are each attempted once while a complete window remains.
+Scheduler metadata or custody failures abort the complete construction graph.
 """
 from __future__ import annotations
 import argparse
@@ -385,7 +386,8 @@ def run_graph(input_path, output):
         print(json.dumps({"report": reference, "status": report["status"], **SCOPE}, sort_keys=True))
     else:
         print(json.dumps({"preflight_report": report}, sort_keys=True))
-    return 0 if report["status"] == "PASS_CURRENT_NATIVE_PRODUCER_GRAPH" else 1
+    return 0 if (report["status"] == "PASS_CURRENT_NATIVE_PRODUCER_GRAPH"
+                 and time.monotonic_ns() < whole_deadline) else 1
 
 
 def main(argv=None):
