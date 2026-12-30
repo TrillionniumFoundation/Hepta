@@ -1,0 +1,24 @@
+{
+  "schema": "hepta.audit.exact-text-edits.v1",
+  "before": {
+    "bytes": 14881,
+    "sha256": "038c69a5a55c645d2e0ee2e3d4a45ceeeeefd1e6a1de032c404eb9d855e2a04d"
+  },
+  "after": {
+    "bytes": 16632,
+    "sha256": "ddcf012572ff59f28ad82506885ef0798c9bec71714df458107c46ee98e0ec81"
+  },
+  "edits": [
+    {
+      "old": " selected=[str(Path(sys.executable).resolve(strict=True))",
+      "new": " transport_path=Path(sys.argv[4]).resolve(strict=True)\n transport=json.loads(hold(transport_path))\n assert transport['status']=='PASS_PRIVATE_PYTHON_TRANSPORT' and transport['closure']==[]\n assert transport['source_mutations']==transport['project_executions']==0 and transport['public_permissions_changed'] is False and transport['public_source_qualification_transferred'] is False\n assert transport['elapsed_seconds']<=transport['metadata_whole_seconds']==180\n private_prefix=Path(transport['destination']).resolve(strict=True)\n assert Path(sys.executable).resolve(strict=True)==private_prefix/'bin/python3.14' and Path(sys.base_prefix)==private_prefix\n def held_reference(ref):\n  raw=hold(Path(ref['path']));assert held[ref['path']]==ref;return raw\n python_files=json.loads(held_reference(transport['copied_files']))\n assert len(python_files)==transport['file_count'] and sum(v['bytes'] for v in python_files.values())==transport['bytes']\n assert snap(private_prefix)==python_files\n assert json.loads(held_reference(transport['source_before']))==json.loads(held_reference(transport['source_after']))\n assert transport['executable']==python_files['bin/python3.14']\n assert transport['probe']['returncode']==0\n held_reference(transport['probe']['stdout']);held_reference(transport['probe']['stderr'])\n for name,expected in python_files.items():\n  actual=pin(private_prefix/name);assert actual==expected;tools[actual['path']]=actual\n for name,expected in transport['actual_loader_files'].items():\n  actual=pin(Path(name));assert actual==expected and not Path(name).is_relative_to(Path(transport['source']));tools[name]=actual\n report['python_transport']=held[str(transport_path)]\n selected=[str(Path(sys.executable).resolve(strict=True))"
+    },
+    {
+      "old": "  try:tools[name]=pin(Path(name))",
+      "new": "  try:\n   actual=pin(Path(name))\n   assert name not in tools or tools[name]==actual\n   tools[name]=actual"
+    }
+  ],
+  "inverse_equal": true,
+  "production_ten_leaves_unchanged": true,
+  "outer_child_unchanged": true
+}

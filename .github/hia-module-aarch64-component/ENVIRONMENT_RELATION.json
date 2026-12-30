@@ -1,0 +1,139 @@
+{
+  "schema": "hepta.audit.module-aarch64-cloud-environment-projection.v1",
+  "base": "ce965488cf4d488f1055b58a5b2d798c8974ae67",
+  "branch": "codex/hia-module-aarch64-component-a79e-r4",
+  "original_outer": {
+    "bytes": 14946,
+    "sha256": "e25261ef0e6b000720296cb6378e84bd9cdfd1610167aadf754fd18364d12dce"
+  },
+  "outer": {
+    "bytes": 15292,
+    "sha256": "14416be2b806de5264e32cec70dd12103bd5bcb07ee119b3fe45f1d5fd088b4b"
+  },
+  "outer_edits": [
+    {
+      "old": "and len(git_before)==25",
+      "new": "and len(git_before)==origin['git_file_count']>0"
+    },
+    {
+      "old": "tooling['tool_file_count']==193",
+      "new": "tooling['tool_file_count']>0"
+    },
+    {
+      "old": "assert failure['status']=='FAIL_MODULE_AARCH64_DESKTOP_COMPONENT' and failure['closure']==[]",
+      "new": "assert failure['status']=='FAIL_MODULE_AARCH64_DESKTOP_COMPONENT' and failure['closure']==[]\n r4=json.loads(admitted(cfg['r4_failure']));assert r4['status'].startswith('FAIL_') and r4['closure']==[]\n report['environment_projection']=json.loads(admitted(cfg['environment_projection']))\n for artifact in cfg['preparation_materials']:admitted(artifact)\n report['budget_relation']['R4_failure_retained']=cfg['r4_failure']"
+    }
+  ],
+  "original_child": {
+    "bytes": 10731,
+    "sha256": "19d2c8ac03e443f0bd7b0143710efe62e4080d95befee62483928b2a8851f26d"
+  },
+  "child": {
+    "bytes": 10683,
+    "sha256": "c42d7d46b2f137b41bb2188cc80eb81652d82c88669f68986d5b44247faf0a86"
+  },
+  "child_edits": [
+    {
+      "old": "/home/qian-qi/hia-aarch64-register-plan-cb82-r1/tools-r1/qemu-aarch64-static",
+      "new": "/usr/bin/qemu-aarch64-static"
+    }
+  ],
+  "scope": "fresh-public-tool-admission-and-physical-clone; unchanged four suites/180+3/570 and full finally",
+  "qualification_inherited": false,
+  "base_changed": false,
+  "source_candidate_changed": false,
+  "qemu_scope": "emulated execution; no physical AArch64 qualification",
+  "temporary_push_exclusions": [
+    {
+      "path": ".github/workflows/hia-author-tools.yml",
+      "before": {
+        "bytes": 2044,
+        "sha256": "32f98d4b401af80d038bdc324358caffcae970ef9c6968971946640d1f74e0a7"
+      },
+      "after": {
+        "bytes": 2118,
+        "sha256": "edbf0c3242f0187b259e33e7446a9b5675d69f0e2654eb1836098417846e3e7c"
+      },
+      "old": "  push:\n    paths:\n",
+      "new": "  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n    paths:\n"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "before": {
+        "bytes": 129512,
+        "sha256": "bde25a4be772d0c83ac26cf66a3b7cc05120f730d77df587ba7fe87d0eb5525b"
+      },
+      "after": {
+        "bytes": 129591,
+        "sha256": "ab0d7de00dbd6b35bac8b6dd2aa2830c31a5f99e1fd9978e99d9a06fb8d4c153"
+      },
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n  pull_request:\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/hia-cross-host-preflight.yml",
+      "before": {
+        "bytes": 1803,
+        "sha256": "f286dd94acb394f90043dd1861d3ed5c7ded9a2bacc6047c323ff2ed8988d9c3"
+      },
+      "after": {
+        "bytes": 1882,
+        "sha256": "a412b93dcefdc94e92484864ece6e166fc8cbecfcf376e1467688431f4c448f1"
+      },
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n  pull_request:\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "before": {
+        "bytes": 22771,
+        "sha256": "eed803773e0a1ec1f52b858388147cc1d7cd1c3602606b9bc4b7c49f15d3db66"
+      },
+      "after": {
+        "bytes": 22850,
+        "sha256": "7fedf8e2afc84a792f40caef7a9b07b563a354bc3c6032e7686be755f2f789b8"
+      },
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n  pull_request:\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/hia-module-mcp.yml",
+      "before": {
+        "bytes": 6605,
+        "sha256": "e776ce5ec12c13affad52b851f3ca4b1f6720e8c8c5593de667fcd38c570f8cb"
+      },
+      "after": {
+        "bytes": 6682,
+        "sha256": "9bda0baa1a74b11fae0939710d94c8a8758c3d37be5e3fc217d25c6016f0ec67"
+      },
+      "old": "'on':\n- push\n- pull_request\n- workflow_dispatch\n",
+      "new": "'on':\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n  pull_request:\n  workflow_dispatch:\n"
+    },
+    {
+      "path": ".github/workflows/hia-native-platforms.yml",
+      "before": {
+        "bytes": 7461,
+        "sha256": "5de2a6b3f10804c9b6fd4229c174300cf1fff3bba9c00761dd08f40bcecbce10"
+      },
+      "after": {
+        "bytes": 7540,
+        "sha256": "dfdcff5287b42e2fb65be65c77bcbfc61c1efc2bac014b230af6dfa082f6599c"
+      },
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-component-a79e-r4'\n  pull_request:\n  workflow_dispatch:\n"
+    }
+  ],
+  "terminal": false,
+  "python_transport": {
+    "source": "actual public setup-python 3.14.10 prefix",
+    "observed_r2_mode": 511,
+    "scope": "complete same-byte copies followed by explicit private ELF loader-string relocation; fresh full mapped-file physical observation; no public mutation or inherited qualification",
+    "private_files": "complete original copies preserved in metadata; derived executable aliases tracked by complete forward/inverse byte equality; all final ordinary files and actual loader files rechecked",
+    "metadata_seconds": 180,
+    "metadata_cleanup_seconds": 3,
+    "component_budgets_unchanged": true,
+    "executable_and_stdlib": "actual relocated prefix; clean environment; every copied file pinned into original tools before/after",
+    "derived_tool": true,
+    "code_and_all_other_file_bytes_unchanged": true
+  }
+}
