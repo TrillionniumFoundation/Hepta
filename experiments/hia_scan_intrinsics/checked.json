@@ -1,0 +1,57 @@
+{
+  "alignment_tail_cases_per_impl": 32768,
+  "binaries": {
+    "batch.so": "c223d61e4ec886a0165e25e10f5d84738166a6948179156157ddf530d569cb4f",
+    "cpp1.so": "067810824bbf3ced106231fdc5d1302feed664b1426324c8df5c53dce748c253",
+    "cpp2.so": "3f42e785f0777047c6551eea82a4e5401ede09c38d7ee868a611cbb76eb12f60",
+    "cpp4.so": "820df5a97687362189189c34f587896f6613f732c1caa7dbd9d311973fbc2b82",
+    "rust1.so": "9cc27c8be5f7e80166a83ac7a8c36b6ce79b835a6cc9b8fb448baffb12928c16",
+    "rust2.so": "ef126f73be3b32e77da316f1eb85175d953c3be60295d73ac8e005d2c34c069d",
+    "rust4.so": "ce138a00474079d28030da612ba827a0abc6b57ff74195a386d8e9a113048107",
+    "rust_auto1.so": "50ea7db7d175eb73ad0ead07ddc4da7c7d394d2d6db86b38ddd030d4579b3bfa",
+    "rust_auto2.so": "3216da1e25d4b758615fa4322540061d07469bddb7fc2639d4c9d0b65cfd2886",
+    "rust_auto4.so": "9b15202ebf5fa4ad835bcaaf32bce41f30235806eb42c2cde1b5936bc2161c62"
+  },
+  "cases_per_impl": 96549,
+  "checked_groups": [
+    "pairs",
+    "lane_8",
+    "lane_16",
+    "lane_32",
+    "lane_64",
+    "short",
+    "boundary_65535",
+    "boundary_131070",
+    "boundary_1048576"
+  ],
+  "explicit_width": [
+    "cpp1",
+    "cpp2",
+    "cpp4",
+    "rust1",
+    "rust2",
+    "rust4"
+  ],
+  "inputs": {
+    "batch.c": "58eee506bdf10e484569de50b32a4c0e9e60d35e7ade14f3075515a5acdbd0c3",
+    "checked.json": "e60e066e16f80d1292638cbabde7013dd4caa23525f81b400f48de0e929e25b2"
+  },
+  "max_loop_loads": {
+    "cpp1": 1,
+    "cpp2": 2,
+    "cpp4": 4,
+    "rust1": 1,
+    "rust2": 2,
+    "rust4": 4,
+    "rust_auto1": 8,
+    "rust_auto2": 8,
+    "rust_auto4": 8
+  },
+  "native_unroll": [
+    "rust_auto1",
+    "rust_auto2",
+    "rust_auto4"
+  ],
+  "pointer_status_per_impl": 3,
+  "schema": "hia.scan.intrinsics.v1"
+}
