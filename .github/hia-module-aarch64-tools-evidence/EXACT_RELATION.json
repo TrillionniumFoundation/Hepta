@@ -1,0 +1,172 @@
+{
+  "schema": "hepta.audit.exact-artifact-reader-projection.v1",
+  "branch": "codex/hia-module-aarch64-tools-r3-evidence-a79e-r1",
+  "source_basis": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "275eec50eb472dbe03722689bb340149287089a6",
+    "path": ".github/workflows/hia-cloud-r1-evidence.yml",
+    "bytes": 3788,
+    "sha256": "25b3179ba70599a88ca23c10e3df57d55d7e3c524c168c36d178f0aadfe56bbe"
+  },
+  "source_artifact": {
+    "id": 18283757599,
+    "name": "module-aarch64-four-groups-52854099551-1",
+    "size_in_bytes": 1719537,
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/18283757599",
+    "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/18283757599/zip",
+    "expired": false,
+    "created_at": "2026-12-30T22:37:53Z",
+    "expires_at": "2027-01-06T22:37:53Z",
+    "updated_at": "2026-12-30T22:37:53Z",
+    "digest": "sha256:938c3be813132e03ecfc09e6bb6f3f1c1dc6281b6577f699fcdccf89d0636e20",
+    "workflow_run": {
+      "id": 52854099551,
+      "repository_id": 1432132756,
+      "head_repository_id": 1432132756,
+      "head_branch": "codex/hia-module-aarch64-component-a79e-r3",
+      "head_sha": "26bb97797f9eb4e799b6ec6be470e377ff3ad11b"
+    }
+  },
+  "original_whole_archive_sha256": "938c3be813132e03ecfc09e6bb6f3f1c1dc6281b6577f699fcdccf89d0636e20",
+  "scope": "read-only full SHA/CRC/original selected bytes, zero generator/project/native execution",
+  "workflow": {
+    "bytes": 3837,
+    "sha256": "3ccb26b1e72dfd040e7b1d2aba5e3d4205a87517120ab6bbc1fee92dad262fb9"
+  },
+  "identity_edits": [
+    {
+      "old": "Read original Runtime cloud generation failure",
+      "new": "Read original AArch64 module tool transport failure"
+    },
+    {
+      "old": "integration/hia-runtime-cloud-r1-evidence-a79e-r1",
+      "new": "codex/hia-module-aarch64-tools-r3-evidence-a79e-r1"
+    },
+    {
+      "old": "repo=\"TrillionniumFoundation/hepta-runtime\"",
+      "new": "repo=\"TrillionniumFoundation/Hepta\""
+    },
+    {
+      "old": "artifact=18281124358",
+      "new": "artifact=18283757599"
+    },
+    {
+      "old": "expected=\"45a3d3cc403b3161ec9451a0a1b679b68e93653fbf041f4f46a119af90cd6b14\"",
+      "new": "expected=\"938c3be813132e03ecfc09e6bb6f3f1c1dc6281b6577f699fcdccf89d0636e20\""
+    },
+    {
+      "old": "assert len(raw)==3514898",
+      "new": "assert len(raw)==1719537"
+    },
+    {
+      "old": "(\"stderr\",\"COMMAND.json\",\"REPORT.json\",\"ERROR.txt\",\"001.stderr\")",
+      "new": "(\"PROBE.stdout\",\"PROBE.stderr\",\"REPORT.json\")"
+    },
+    {
+      "old": "\"hepta.runtime.original-cloud-failure-readback.v1\"",
+      "new": "\"hepta.audit.module-tools-original-failure-readback.v1\""
+    },
+    {
+      "old": "\"source_run\":52848661513,\"source_job\":163600485656",
+      "new": "\"source_run\":52854099551,\"source_job\":163618812762"
+    },
+    {
+      "old": "              \"generator_executions\":0,\"native_executions\":0,\"final_tuple\":None,",
+      "new": "              \"generator_executions\":0,\"project_executions\":0,\"native_executions\":0,\"final_tuple\":None,"
+    },
+    {
+      "old": "          assert report[\"elapsed_seconds\"]<240",
+      "new": "          assert len(records)==12 and report[\"elapsed_seconds\"]<240"
+    }
+  ],
+  "all_occurrence_path_edits": [
+    [
+      "runtime-cloud-r1-evidence",
+      "module-aarch64-tools-r3-evidence"
+    ],
+    [
+      "runtime-cloud-r1-original-readback",
+      "module-aarch64-tools-r3-original-readback"
+    ]
+  ],
+  "temporary_push_exclusions": [
+    {
+      "path": ".github/workflows/hia-author-tools.yml",
+      "old": "  push:\n    paths:\n",
+      "new": "  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n    paths:\n",
+      "before": {
+        "bytes": 2044,
+        "sha256": "32f98d4b401af80d038bdc324358caffcae970ef9c6968971946640d1f74e0a7"
+      },
+      "after": {
+        "bytes": 2126,
+        "sha256": "5f716e0cf04f2402a1771a90ffd74b5cc6f0cbf75c0505b7e1255770d172790a"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 129397,
+        "sha256": "0351faeb74133263cf32fb6dd9ecea6eba06ff6721c774d5fb1aa2583c098e93"
+      },
+      "after": {
+        "bytes": 129484,
+        "sha256": "79355c907897d912a28c09bedf274bea18037522e347169e5e9f4d8aa3ea9ce4"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-cross-host-preflight.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 1803,
+        "sha256": "f286dd94acb394f90043dd1861d3ed5c7ded9a2bacc6047c323ff2ed8988d9c3"
+      },
+      "after": {
+        "bytes": 1890,
+        "sha256": "c40306bcce194b2c1e043cd06f6dedced3f76443bab5b8d863a7c0dbf54397db"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 22771,
+        "sha256": "eed803773e0a1ec1f52b858388147cc1d7cd1c3602606b9bc4b7c49f15d3db66"
+      },
+      "after": {
+        "bytes": 22858,
+        "sha256": "48f155b5b11aec87d776cd4b0debc81099d7536f88e726cfe64debb3347d29a2"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-module-mcp.yml",
+      "old": "'on':\n- push\n- pull_request\n- workflow_dispatch\n",
+      "new": "'on':\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 6605,
+        "sha256": "e776ce5ec12c13affad52b851f3ca4b1f6720e8c8c5593de667fcd38c570f8cb"
+      },
+      "after": {
+        "bytes": 6690,
+        "sha256": "8dbda4763c7ef5d3d78430ecbb46020fb02ed5e23b4ae35899e1ecb52b269a7f"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-native-platforms.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-module-aarch64-tools-r3-evidence-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 7461,
+        "sha256": "5de2a6b3f10804c9b6fd4229c174300cf1fff3bba9c00761dd08f40bcecbce10"
+      },
+      "after": {
+        "bytes": 7548,
+        "sha256": "d597120f5251b7380d8462e90fdb9f2e336dbedb0f955c4151d3f9da4e323304"
+      }
+    }
+  ]
+}
