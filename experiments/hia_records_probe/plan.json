@@ -1,0 +1,55 @@
+{
+  "affinity": [
+    3,
+    6
+  ],
+  "cpu_metric": "RUSAGE_CHILDREN user_us + system_us; original flow.delta rounding",
+  "expected_frames": 7,
+  "historical_multilanguage_benchmark": false,
+  "order_by_round": [
+    [
+      "original",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "original"
+    ],
+    [
+      "original",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "original"
+    ],
+    [
+      "original",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "original"
+    ],
+    [
+      "original",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "original"
+    ]
+  ],
+  "per_timed_call_limit_seconds": 15,
+  "rounds": 8,
+  "schema": "audit.reader-pair-plan.v1",
+  "source_order": [
+    "agent_response_schema",
+    "mcp_input_diagnostic",
+    "mcp_service_setup"
+  ],
+  "timed_invocations": 112,
+  "wall_metric": "perf_counter_ns around subprocess.run; original flow.trace window",
+  "warmup_invocations": 14,
+  "warmup_passes": 1
+}

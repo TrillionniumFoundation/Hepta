@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-30",
+  "excluded_attempts": [
+    {
+      "label": "fixture-incomplete",
+      "reason": "Four owner source entries were absent from the initial fixture; its KeyError attempt is retained separately and is not valid RED evidence."
+    }
+  ],
+  "independent_read_only_review": "APPROVE",
+  "integration_base_head": "8f765f1076e22db59a133a315436529f590c5f10",
+  "interpretation": [
+    "The 38- and 133-test runs overlap; they are not additive unique coverage.",
+    "The source comparison used the old source checkout with only the function AST replaced in-process, and preserved both original source files. Integrated tests instead used the patched real production files.",
+    "The removed pass represents 1198 reads per generation capture for this source inventory; it is not a total Worker or CI latency claim.",
+    "Fresh physical snapshot reuse makes within-capture changes fail earlier; it does not establish an old installed-selector bypass."
+  ],
+  "patch_sha256": "ce2e582d4d430b7688ff236e0b3808bdaf944582057e99859586779e98f683e5",
+  "production_ast_changed_functions": [
+    "hepta.hia_module_compiler_v9_generation_producer.capture_sources"
+  ],
+  "records": {
+    "actual_source_comparison": {
+      "original_bytes": 1060,
+      "original_sha256": "f38ae8506c6b4c7fb767c4c703e87c1ca99cfced0c2a412ac8d4827cf28ee6b7",
+      "record": {
+        "all_read_limits_unchanged": true,
+        "all_snapshots_bytes_and_physical_identity_equal": true,
+        "baseline_commit": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+        "candidate_real_read_calls": 3594,
+        "candidate_returned_read_bytes": 58332204,
+        "candidate_source_sha256": "5a2f7ba066e030da74c5986b512f71d3d77e76697c1e37bbceaefc88502f181b",
+        "complete_original_candidate_wire_equal": true,
+        "cross_request_cache": false,
+        "hia_native_images_invoked": 0,
+        "original_real_read_calls": 4792,
+        "original_returned_read_bytes": 77776272,
+        "performance_benchmark": false,
+        "production_source_files_unchanged": true,
+        "schema": "hia-generation-capture-actual-source-comparison.v1",
+        "source_bytes": 19444068,
+        "source_entries": 1198,
+        "source_extra_not_in_module_roster": [],
+        "source_map_bytes": 192357,
+        "source_map_sha256": "f1b7b6ae484ade9cf4272eccdba73c2f60d86e21b76d379b7cc7d1f28146b5e9",
+        "source_sha256": "577560c03b93130bb8fab6f9555aa6c2e922a114a39aa96999684eb7f069bba1",
+        "status": "PASS",
+        "worker_or_native_qualification_claimed": false
+      }
+    },
+    "integrated_controls": {
+      "original_bytes": 1900,
+      "original_sha256": "5ee0a61beb9603d3858b0bbbef7950d5dbef43691fe5f2fc8f5ea857ad10910c",
+      "record": {
+        "elapsed_ns": 18601035029,
+        "errors": 0,
+        "expected_failures": 0,
+        "failures": 0,
+        "native_gate_executed": false,
+        "original_execution_and_cleanup_limits_changed": false,
+        "python": "3.12.16",
+        "returncode": 0,
+        "schema": "hia-generation-source-capture-integrated-controls-v1",
+        "selectors": [
+          "tests.test_hia_module_compiler_v9_generation_installation",
+          "tests.test_hia_module_compiler_v9_generation_json",
+          "tests.test_hia_module_compiler_v9_generation_core",
+          "tests.test_hia_module_compiler_v9_core_producer",
+          "tests.test_hia_module_compiler_v9_generations"
+        ],
+        "skipped": 0,
+        "source_base_head": "8f765f1076e22db59a133a315436529f590c5f10",
+        "source_file_sha256_after": {
+          "docs/HIA_SELFHOST_CORE_SUPPORT.json": "8ff9f73872f3284f96598bc9f1b6067b32bcc56f1946762ceb0827c516fcd706",
+          "hepta/hia_module_compiler_v9_generation_producer.py": "5a2f7ba066e030da74c5986b512f71d3d77e76697c1e37bbceaefc88502f181b",
+          "tests/test_hia_module_compiler_v9_generation_installation.py": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3"
+        },
+        "source_file_sha256_before": {
+          "docs/HIA_SELFHOST_CORE_SUPPORT.json": "8ff9f73872f3284f96598bc9f1b6067b32bcc56f1946762ceb0827c516fcd706",
+          "hepta/hia_module_compiler_v9_generation_producer.py": "5a2f7ba066e030da74c5986b512f71d3d77e76697c1e37bbceaefc88502f181b",
+          "tests/test_hia_module_compiler_v9_generation_installation.py": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3"
+        },
+        "support_changed_member_digests": [
+          "hepta/hia_module_compiler_v9_generation_producer.py",
+          "tests/test_hia_module_compiler_v9_generation_installation.py"
+        ],
+        "support_roster_unchanged": true,
+        "support_source_files": 2198,
+        "test_log_bytes": 28064,
+        "test_log_sha256": "cccf579daa7751f5b21ae0549c02f0bac96e2f20d71419f71ffbc9287780a668",
+        "tests": 133,
+        "unexpected_successes": 0
+      }
+    },
+    "isolated_candidate": {
+      "original_bytes": 1104,
+      "original_sha256": "2acf09b928c62a4eaf7fae96cdd2700205d0a95b9eec4b4145c7e4377b47862b",
+      "record": {
+        "elapsed_is_not_a_performance_benchmark": true,
+        "elapsed_seconds": 9.14077196299877,
+        "error_tests": [],
+        "existing_boundaries_included": true,
+        "expected_failures": 0,
+        "failure_tests": [],
+        "hia_native_images_invoked": 0,
+        "log_sha256": "c3d1da7dd4a99edd7a2eae703c4c36a92c3dc38323ea5ddd5c1bb73bb40ca0be",
+        "mode": "candidate",
+        "production_source_sha256": {
+          "hepta/hia_module_compiler_v9_generation_producer.py": "577560c03b93130bb8fab6f9555aa6c2e922a114a39aa96999684eb7f069bba1",
+          "tests/test_hia_module_compiler_v9_generation_installation.py": "27becc8a525a5d081fc57f60efe8489b2cedb027b461bd32bd369bd29faef8db"
+        },
+        "production_source_unchanged": true,
+        "python_version": "3.12.16",
+        "schema": "hia-generation-capture-regression.v1",
+        "skipped": [],
+        "source_loading": "Only the candidate function AST replaces the module function in this test process; all other source and real file readers remain original",
+        "successful": true,
+        "test_source_sha256": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3",
+        "tests_run": 38,
+        "unexpected_successes": 0
+      }
+    },
+    "original": {
+      "original_bytes": 1796,
+      "original_sha256": "916386f37cfd7cf16045484250cc5efe8de2fb489acb3d3eebc55dd42546252a",
+      "record": {
+        "elapsed_is_not_a_performance_benchmark": true,
+        "elapsed_seconds": 0.056981035999342566,
+        "error_tests": [],
+        "existing_boundaries_included": false,
+        "expected_failures": 0,
+        "failure_tests": [
+          "tests.generation_capture_candidate.GenerationSourceCaptureTests.test_content_change_after_base_capture_is_refused_even_with_restored_mtime",
+          "tests.generation_capture_candidate.GenerationSourceCaptureTests.test_equal_bytes_inode_replacement_after_base_capture_is_refused",
+          "tests.generation_capture_candidate.GenerationSourceCaptureTests.test_metadata_change_after_base_capture_is_refused",
+          "tests.generation_capture_candidate.GenerationSourceCaptureTests.test_stable_source_map_keeps_exact_original_wire_and_final_full_reads",
+          "tests.generation_capture_candidate.GenerationSourceCaptureTests.test_true_extra_source_is_captured_and_rechecked_with_the_same_bound"
+        ],
+        "hia_native_images_invoked": 0,
+        "log_sha256": "57919c573b5b3f4019c496f67e7286da43b7c245d6228f9e965a5d2a59907cb6",
+        "mode": "original",
+        "production_source_sha256": {
+          "hepta/hia_module_compiler_v9_generation_producer.py": "577560c03b93130bb8fab6f9555aa6c2e922a114a39aa96999684eb7f069bba1",
+          "tests/test_hia_module_compiler_v9_generation_installation.py": "27becc8a525a5d081fc57f60efe8489b2cedb027b461bd32bd369bd29faef8db"
+        },
+        "production_source_unchanged": true,
+        "python_version": "3.12.16",
+        "schema": "hia-generation-capture-regression.v1",
+        "skipped": [],
+        "source_loading": "Only the candidate function AST replaces the module function in this test process; all other source and real file readers remain original",
+        "successful": false,
+        "test_source_sha256": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3",
+        "tests_run": 13,
+        "unexpected_successes": 0
+      }
+    }
+  },
+  "schema": "hia-generation-source-capture-repair-v1",
+  "scope": {
+    "cancelled_json_ci_closed": false,
+    "cross_request_cache": false,
+    "elapsed_improvement_measured": false,
+    "final_full_physical_reads_preserved": true,
+    "new_native_images_executed_by_these_tests": 0,
+    "qualification_or_cleanup_limits_changed": false,
+    "same_call_immutable_snapshot_reuse": true,
+    "source_pins_and_limits_unchanged": true
+  },
+  "status": "INTEGRATED_SOURCE_CONTROLS_PASS_NATIVE_AND_MCP_REQUALIFICATION_PENDING",
+  "timezone": "America/New_York"
+}

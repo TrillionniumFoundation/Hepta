@@ -1,0 +1,475 @@
+{
+  "base_head": "6dceb06af486c69b7703d46ae6c75bce6792ef5f",
+  "candidate_phase": {
+    "interpretation": "Immutable earlier candidate observation. Its production_modified=false and NOT_INTEGRATED status describe the candidate phase; integration is recorded separately below.",
+    "record": {
+      "bare_tuple_candidate": "HOLD; changes StopIteration exception class; evidence retained separately",
+      "base_head": "6dceb06af486c69b7703d46ae6c75bce6792ef5f",
+      "candidate_sha256": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119",
+      "contract": {
+        "errors": 0,
+        "failures": 0,
+        "files": {
+          "candidate.py": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119",
+          "compare_identity.py": "54c7b9cb419ee08d9e71414d32abefc437eefd1b88c76b4eb38978aafebf0e7e",
+          "original.py": "35969f13533711e821832cec40f0d4d41c3555b05e07b783cbd9956bd30a064d"
+        },
+        "limits": [
+          "helper behavior differential only",
+          "traceback frame shape intentionally differs",
+          "no Worker, native, CI or timing qualification"
+        ],
+        "observations": {
+          "constructed_stat_results": 2,
+          "exception_observations": 145,
+          "real_stat_results": 6,
+          "successful_observations": 3
+        },
+        "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+        "status": "PASS",
+        "tests_run": 5
+      },
+      "evidence_sha256": {
+        "candidate-existing-controls.json": "4f4ec365b017d6ad53ad1a4b0e8780d31a308b3e9423d75888a8a0d80ec16268",
+        "candidate.patch": "0c88e95b961c5212e11152c29a12218b2d8455eb938330ebdf42b14a48e55fe0",
+        "compare_identity.py": "54c7b9cb419ee08d9e71414d32abefc437eefd1b88c76b4eb38978aafebf0e7e",
+        "contract-result.json": "98b30082ece05020fe0c107259bdb29c36ec5bb7063bd4e336c014a02367fb12",
+        "independent-review.txt": "70214e7339749e130d90511e1e0cb5c52edda78e1ef0c62f5f6a4dde6b561a63",
+        "microbenchmark-plan.json": "c568a02a345572ccdf84f13686805d1eb8e25acdeab2a331eeab20bb7d416726",
+        "microbenchmark-raw.csv": "d72276561e0639a4dce2e4b04397563c6c60ab65a00f68022aea4daae22e7fd1",
+        "microbenchmark-result.json": "30d547c844c852dfd988aec49ff3d9a41bfe82f9343c5e58c87dfc9ed632e53f",
+        "naive-HOLD.json": "2f7a89199cb14ecfa02fd81f81d7d1dd9fd792631b7585172a0587a333acc66c",
+        "original-existing-controls.json": "4c8f405018d07ef16b4af47fb6d08a35ca20f6ca6d48bb91f905aaff631a4a94",
+        "run_existing_controls.py": "ee7486d55f9ff16e631fe572ccaf149885df7b8dfce25015aa1d5e886cc22823",
+        "run_microbenchmark.py": "9182f20f51890bbd2c0b7b7715b335d9050518deddb26934d2d850f5d5d13e7d",
+        "source-after.json": "57cf2209438f68e5380f41c8ee5c24b34b2a820ebe0cd2268501eda283fae1d9"
+      },
+      "existing_controls": {
+        "candidate": {
+          "calls": {
+            "_identity": 1705,
+            "_read": 345
+          },
+          "diagnostic_only": "candidate mode substitutes only _identity in the isolated test process",
+          "disk_source_unchanged": true,
+          "errors": 0,
+          "failures": 0,
+          "mode": "candidate",
+          "read_function_object_unchanged": true,
+          "skipped": 0,
+          "status": "PASS",
+          "test_source_sha256": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3",
+          "tests_run": 15
+        },
+        "original": {
+          "calls": {
+            "_identity": 1705,
+            "_read": 345
+          },
+          "diagnostic_only": "candidate mode substitutes only _identity in the isolated test process",
+          "disk_source_unchanged": true,
+          "errors": 0,
+          "failures": 0,
+          "mode": "original",
+          "read_function_object_unchanged": true,
+          "skipped": 0,
+          "status": "PASS",
+          "test_source_sha256": "95a1f2b1c04d1360ca943dcac2d8ba2f19254f569b14ffc73e995f006158cbf3",
+          "tests_run": 15
+        }
+      },
+      "independent_reviewer": "runtime_tools",
+      "limits": [
+        "existing file controls use a process-local helper replacement; no disk source mutation",
+        "not a native, Worker, MCP, full M3, or CI qualification",
+        "local helper microbenchmark CPython 3.12.16 differs from original bc2 read profile CPython 3.14.4",
+        "all eight pairs retained; large variation forbids precise production speedup claim",
+        "no generation source, manifests, limits or state roots changed",
+        "no full-read candidate performance comparison was run"
+      ],
+      "microbenchmark": {
+        "environment_after": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "gc_enabled": true,
+          "implementation": "CPython",
+          "machine": "x86_64",
+          "perf_counter_clock": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+          "platform": "linux",
+          "process_time_clock": "namespace(implementation='clock_gettime(CLOCK_PROCESS_CPUTIME_ID)', monotonic=True, adjustable=False, resolution=1e-09)",
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]"
+        },
+        "environment_before": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "gc_enabled": true,
+          "implementation": "CPython",
+          "machine": "x86_64",
+          "perf_counter_clock": "namespace(implementation='clock_gettime(CLOCK_MONOTONIC)', monotonic=True, adjustable=False, resolution=1e-09)",
+          "platform": "linux",
+          "process_time_clock": "namespace(implementation='clock_gettime(CLOCK_PROCESS_CPUTIME_ID)', monotonic=True, adjustable=False, resolution=1e-09)",
+          "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]"
+        },
+        "limitations": [
+          "helper pure-computation cost only",
+          "no filesystem IO inside timed loop",
+          "no cProfile",
+          "shared container, no frequency/governor isolation or affinity change",
+          "not native, Worker, MCP, CI, cold-start, whole-program or production qualification",
+          "do not subtract cProfile time or extrapolate helper ratio to full read"
+        ],
+        "median_cpu_ns_per_call": {
+          "A": 1270.65003,
+          "B": 269.7985225
+        },
+        "median_paired_cpu_ratio": 0.26110518819312345,
+        "median_paired_wall_ratio": 0.26107712981006503,
+        "median_wall_ns_per_call": {
+          "A": 1270.7877,
+          "B": 271.5926
+        },
+        "paired": [
+          {
+            "cpu_ratio_candidate_over_original": 0.20327392063614386,
+            "round": 1,
+            "wall_ratio_candidate_over_original": 0.1958417432332946
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.256059041893407,
+            "round": 2,
+            "wall_ratio_candidate_over_original": 0.2559974423303372
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.2889316905241344,
+            "round": 3,
+            "wall_ratio_candidate_over_original": 0.2888863436212944
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.26615133449283984,
+            "round": 4,
+            "wall_ratio_candidate_over_original": 0.26615681728979285
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.11559073991093965,
+            "round": 5,
+            "wall_ratio_candidate_over_original": 0.11870076424179524
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.12795936295999702,
+            "round": 6,
+            "wall_ratio_candidate_over_original": 0.12971342510001277
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.36400236499312183,
+            "round": 7,
+            "wall_ratio_candidate_over_original": 0.3662723999990044
+          },
+          {
+            "cpu_ratio_candidate_over_original": 0.6208064531129842,
+            "round": 8,
+            "wall_ratio_candidate_over_original": 0.6215891837214412
+          }
+        ],
+        "plan_sha256": "c568a02a345572ccdf84f13686805d1eb8e25acdeab2a331eeab20bb7d416726",
+        "raw_csv_sha256": "d72276561e0639a4dce2e4b04397563c6c60ab65a00f68022aea4daae22e7fd1",
+        "rows": 16,
+        "status": "COMPLETED_HELPER_MICROBENCHMARK",
+        "total_timed_calls": 3200000
+      },
+      "original_sha256": "35969f13533711e821832cec40f0d4d41c3555b05e07b783cbd9956bd30a064d",
+      "patch_sha256": "0c88e95b961c5212e11152c29a12218b2d8455eb938330ebdf42b14a48e55fe0",
+      "production_modified": false,
+      "schema": "hia.audit.identity-tuple-candidate.v1",
+      "scope": {
+        "cache_added": false,
+        "exception_conversion": "StopIteration and subclasses become RuntimeError with original exception as cause/context",
+        "fields": [
+          "st_dev",
+          "st_ino",
+          "st_mode",
+          "st_uid",
+          "st_nlink",
+          "st_size",
+          "st_mtime_ns",
+          "st_ctime_ns"
+        ],
+        "only_changed_function": "_identity",
+        "read_text_sha256": "666ac405c3c8820fa5e431e89e0e05c4a73711068fe5fb5eba057d08800baf9e",
+        "read_text_unchanged": true,
+        "rest_of_module_AST_identical": true,
+        "traceback_frame_identity_claimed": false,
+        "type_restriction_added": false
+      },
+      "source_file": "hepta/hia_program_selfhost.py",
+      "status": "APPROVED_CANDIDATE_NOT_INTEGRATED"
+    },
+    "source_summary_sha256": "1492908058ee2e340be184f656966300eb3f09834455d020e5934af93e299830"
+  },
+  "evidence_scope": [
+    "135 integrated controls on CPython 3.12.16, zero skips; original 133 controls plus two permanent exception regression tests.",
+    "The 2198-member source contract retains the exact member set and changes only the two production/test member digests.",
+    "The predeclared eight-pair helper microbenchmark is local pure-computation evidence, not an end-to-end Worker or CI improvement.",
+    "The original M3 pass recorded separately binds the parent 6dceb06a source; it does not qualify this helper patch.",
+    "No native, MCP, default Worker deployment, source-pair update or CI pass is inferred for this new production patch."
+  ],
+  "integrated_controls": {
+    "elapsed_ns": 23122208162,
+    "errors": 0,
+    "expected_failures": 0,
+    "failures": 0,
+    "native_gate_executed": false,
+    "only_production_ast_function_changed": "_identity",
+    "physical_reads_or_checks_removed": false,
+    "python": "3.12.16",
+    "returncode": 0,
+    "schema": "hia-identity-helper-integrated-controls-v1",
+    "selectors": [
+      "tests.test_hia_module_compiler_v9_generation_installation",
+      "tests.test_hia_module_compiler_v9_generation_json",
+      "tests.test_hia_module_compiler_v9_generation_core",
+      "tests.test_hia_module_compiler_v9_core_producer",
+      "tests.test_hia_module_compiler_v9_generations",
+      "tests.test_hia_program_selfhost.SelfhostIdentityExceptionTests"
+    ],
+    "skipped": 0,
+    "source_base_head": "6dceb06af486c69b7703d46ae6c75bce6792ef5f",
+    "source_file_sha256_after": {
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json": "b00d37d3a0fafe77efd137e41278b3f178a6ff6f91144d59663520800b1182a4",
+      "hepta/hia_program_selfhost.py": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119",
+      "tests/test_hia_program_selfhost.py": "287127d89ab284a58736931c179447370ddd0e56aec17476f5eb34d363c79da0"
+    },
+    "source_file_sha256_before": {
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json": "b00d37d3a0fafe77efd137e41278b3f178a6ff6f91144d59663520800b1182a4",
+      "hepta/hia_program_selfhost.py": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119",
+      "tests/test_hia_program_selfhost.py": "287127d89ab284a58736931c179447370ddd0e56aec17476f5eb34d363c79da0"
+    },
+    "support_changed_member_digests": [
+      "hepta/hia_program_selfhost.py",
+      "tests/test_hia_program_selfhost.py"
+    ],
+    "support_roster_unchanged": true,
+    "support_source_files": 2198,
+    "test_log_bytes": 28484,
+    "test_log_sha256": "1c1af7a811ab8501cef899a68309cfcf850ef0ff8ece4e274f071920f9e6a0b3",
+    "tests": 135,
+    "unexpected_successes": 0
+  },
+  "integrated_controls_record_sha256": "fd4184555950e43c92f06d360947d9152304d2a483b7558d6fe8ad98fc67f7c7",
+  "microbenchmark_all_raw_rows": [
+    {
+      "calls": "200000",
+      "cpu_ns": "186900621",
+      "order": "AB",
+      "position": "1",
+      "round": "1",
+      "variant": "A",
+      "wall_ns": "194020342"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "37992022",
+      "order": "AB",
+      "position": "2",
+      "round": "1",
+      "variant": "B",
+      "wall_ns": "37997282"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "40985307",
+      "order": "BA",
+      "position": "1",
+      "round": "2",
+      "variant": "B",
+      "wall_ns": "40990504"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "160061940",
+      "order": "BA",
+      "position": "2",
+      "round": "2",
+      "variant": "A",
+      "wall_ns": "160120756"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "193486377",
+      "order": "AB",
+      "position": "1",
+      "round": "3",
+      "variant": "A",
+      "wall_ns": "193526912"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "55904346",
+      "order": "AB",
+      "position": "2",
+      "round": "3",
+      "variant": "B",
+      "wall_ns": "55907282"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "69855896",
+      "order": "BA",
+      "position": "1",
+      "round": "4",
+      "variant": "B",
+      "wall_ns": "69861469"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "262466826",
+      "order": "BA",
+      "position": "2",
+      "round": "4",
+      "variant": "A",
+      "wall_ns": "262482358"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "394217634",
+      "order": "AB",
+      "position": "1",
+      "round": "5",
+      "variant": "A",
+      "wall_ns": "394231514"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "45567908",
+      "order": "AB",
+      "position": "2",
+      "round": "5",
+      "variant": "B",
+      "wall_ns": "46795582"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "52015063",
+      "order": "BA",
+      "position": "1",
+      "round": "6",
+      "variant": "B",
+      "wall_ns": "52729758"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "406496733",
+      "order": "BA",
+      "position": "2",
+      "round": "6",
+      "variant": "A",
+      "wall_ns": "406509642"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "435021984",
+      "order": "AB",
+      "position": "1",
+      "round": "7",
+      "variant": "A",
+      "wall_ns": "435122843"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "158349031",
+      "order": "AB",
+      "position": "2",
+      "round": "7",
+      "variant": "B",
+      "wall_ns": "159373488"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "152589996",
+      "order": "BA",
+      "position": "1",
+      "round": "8",
+      "variant": "B",
+      "wall_ns": "152806961"
+    },
+    {
+      "calls": "200000",
+      "cpu_ns": "245793186",
+      "order": "BA",
+      "position": "2",
+      "round": "8",
+      "variant": "A",
+      "wall_ns": "245832722"
+    }
+  ],
+  "microbenchmark_plan": {
+    "calls_per_variant_per_round": 200000,
+    "environment": "local shared CPython container; preserve affinity and GC state; no AI395 work",
+    "input_method": "eight immutable real os.stat_result objects, collected once before timing from eight bounded private regular files",
+    "inputs": 8,
+    "limitations": [
+      "helper pure-computation cost only",
+      "no filesystem IO inside timed loop",
+      "no cProfile",
+      "shared container, no frequency/governor isolation or affinity change",
+      "not native, Worker, MCP, CI, cold-start, whole-program or production qualification",
+      "do not subtract cProfile time or extrapolate helper ratio to full read"
+    ],
+    "measurement": "same nested loop for both helpers; calls execute eagerly; final result and all eight cases checked after each timed batch",
+    "result_selection": "all eight predeclared pairs retained; no retries or optional stopping",
+    "round_orders": [
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB",
+      "BA"
+    ],
+    "schema": "hia.audit.identity-helper-microbenchmark-plan.v1",
+    "source_sha256": {
+      "candidate.py": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119",
+      "compare_identity.py": "54c7b9cb419ee08d9e71414d32abefc437eefd1b88c76b4eb38978aafebf0e7e",
+      "original.py": "35969f13533711e821832cec40f0d4d41c3555b05e07b783cbd9956bd30a064d",
+      "run_microbenchmark.py": "9182f20f51890bbd2c0b7b7715b335d9050518deddb26934d2d850f5d5d13e7d"
+    },
+    "timers": [
+      "process_time_ns",
+      "perf_counter_ns"
+    ],
+    "variant_names": {
+      "A": "frozen original generator/getattr",
+      "B": "direct tuple with PEP479-compatible exception conversion"
+    },
+    "warmup_calls_per_variant": 10000
+  },
+  "production_change": {
+    "cross_request_cache_added": false,
+    "file": "hepta/hia_program_selfhost.py",
+    "function": "_identity",
+    "physical_read_boundaries_removed": false,
+    "qualification_or_cleanup_limits_changed": false,
+    "semantics": "Eight fields in original order; StopIteration and subclasses retain original RuntimeError class, arguments, cause and context; other exceptions remain unchanged. Traceback frame shape is not claimed equivalent.",
+    "sha256": "b53d8dee15f04856006316018dabb1261309045d14fdfb0fe4595b6c7e4f5119"
+  },
+  "schema": "hia.audit.identity-helper-integration.v1",
+  "status": "INTEGRATED_CONTROLS_PASS_NATIVE_GATE_PENDING"
+}

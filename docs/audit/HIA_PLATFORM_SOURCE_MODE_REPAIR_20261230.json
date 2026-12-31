@@ -1,0 +1,72 @@
+{
+  "schema": "hepta.audit.platform-source-mode-repair.v1",
+  "audit_date": "2026-12-30",
+  "baseline_commit": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
+  "defect": "The platform wrapper and retained scalar consumer treated any execute bit as Git executable mode. This both refused correct owner-nonexecutable files and accepted owner-execute drift when a group/other execute bit remained.",
+  "repair": "Use only the POSIX owner execute bit (0o100), matching Git tree modes. Byte, symlink, path, complete source and post-run checks are unchanged.",
+  "oracle": "Actual git init, git -c core.filemode=true add, write-tree and ls-tree -r -z; no handwritten expected tree hash.",
+  "positive_modes": [
+    "0644",
+    "0645",
+    "0654",
+    "0744",
+    "0755"
+  ],
+  "rejected_drift_from_committed_100755": [
+    "0644",
+    "0645",
+    "0654"
+  ],
+  "red": {
+    "phase": "RED",
+    "returncode": 1,
+    "log_sha256": "02de1f3121c8ba2a27621236aa5b4dc776cf8c74ad4683d0dcacb4748922b729",
+    "source_sha256": {
+      "tools/hia_platform_evidence.py": "acc04e54c5d1b9cbaa27609548622635cd7e6d161028d576acbe5712b5959ada",
+      "tools/qualify_hia_macos_arm64_scalar.py": "c5339cabb61cc1363aeba131506489d3f7599ce5f0c5d8364846044aab8d12e4",
+      "tests/test_hia_aarch64_main.py": "a9cce4f85c2c659e7b85a3f62c0ecc4a1cfe621c75e11b98c8fae3be6c7438df"
+    },
+    "tests": 4,
+    "subtest_failures": 4,
+    "subtest_errors": 4,
+    "wall_seconds": 0.735
+  },
+  "green": {
+    "phase": "GREEN",
+    "returncode": 0,
+    "log_sha256": "7ca8223622c547bab131e5d66a6e3ac39c44f943ba29a3bd0ba276fd034c1cee",
+    "source_sha256": {
+      "tools/hia_platform_evidence.py": "abf5a5d69f37a2289e8f1b6a181d2aca0757313c951c5846c4ab2b05e1c356b1",
+      "tools/qualify_hia_macos_arm64_scalar.py": "db5c01cd822c98888bdc080baed6fd287026a1b2e2a3aa3e372896f2a422a3de",
+      "tests/test_hia_aarch64_main.py": "a9cce4f85c2c659e7b85a3f62c0ecc4a1cfe621c75e11b98c8fae3be6c7438df"
+    },
+    "tests": 62,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "wall_seconds": 14.78,
+    "modules": [
+      "tests.test_hia_aarch64_main",
+      "tests.test_hia_aarch64_word_memory",
+      "tests.test_hia_android_arm64_scalar"
+    ]
+  },
+  "same_regression_test_bytes_in_red_and_green": true,
+  "regenerated_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+  "contract_source_members": 2198,
+  "native_backend_changed": false,
+  "target_instruction_bytes_changed_by_this_repair": false,
+  "prior_physical_qualification_commit": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
+  "prior_qualification_relabelled_as_new_head": false,
+  "raw_logs_private": true,
+  "fixed_implementations": [
+    "tools/hia_platform_evidence.py:checked_files",
+    "tools/qualify_hia_macos_arm64_scalar.py:source_snapshot"
+  ],
+  "earlier_wrapper_only_development_attempts_retained": {
+    "red_log_sha256": "14e6140abe78d161ec7f76d483e22e44db53fc291239aab84866b7564bfb055d",
+    "green_log_sha256": "ad6d0c93ee3268e5234631cb5717d33764ab391fd0a6ef0d96cfd4b2cb07feba",
+    "green_tests": 60,
+    "superseded_by_complete_two_implementation_comparison": true
+  }
+}

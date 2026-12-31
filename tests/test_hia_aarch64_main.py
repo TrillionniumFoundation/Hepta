@@ -401,6 +401,100 @@ class NativePlatformQualificationControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ordinary tracked source"):
                 checked_files(root, entry)
 
+    def test_source_execute_modes_match_git_tree_writer(self):
+        from tools.hia_platform_evidence import checked_files
+        raw = b"reviewed source\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.py"
+            path.write_bytes(raw)
+            subprocess.run(["git", "init", "-q", str(root)], check=True,
+                           capture_output=True, timeout=10)
+            for mode in (0o644, 0o645, 0o654, 0o744, 0o755):
+                with self.subTest(mode=oct(mode)):
+                    path.chmod(mode)
+                    subprocess.run(["git", "-C", str(root), "-c", "core.filemode=true",
+                                    "add", "--", "source.py"], check=True,
+                                   capture_output=True, timeout=10)
+                    tree = subprocess.check_output(
+                        ["git", "-C", str(root), "write-tree"], text=True, timeout=10).strip()
+                    entries = subprocess.check_output(
+                        ["git", "-C", str(root), "ls-tree", "-r", "-z", tree], timeout=10)
+                    self.assertEqual(checked_files(root, entries),
+                                     {"source.py": sha256(raw).hexdigest()})
+
+    def test_group_or_other_execute_cannot_hide_owner_execute_drift(self):
+        from tools.hia_platform_evidence import checked_files
+        raw = b"reviewed executable source\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "source.py"
+            path.write_bytes(raw)
+            path.chmod(0o755)
+            subprocess.run(["git", "init", "-q", str(root)], check=True,
+                           capture_output=True, timeout=10)
+            subprocess.run(["git", "-C", str(root), "-c", "core.filemode=true",
+                            "add", "--", "source.py"], check=True,
+                           capture_output=True, timeout=10)
+            tree = subprocess.check_output(
+                ["git", "-C", str(root), "write-tree"], text=True, timeout=10).strip()
+            entries = subprocess.check_output(
+                ["git", "-C", str(root), "ls-tree", "-r", "-z", tree], timeout=10)
+            self.assertTrue(entries.startswith(b"100755 blob "))
+            for mode in (0o644, 0o645, 0o654):
+                with self.subTest(mode=oct(mode)):
+                    path.chmod(mode)
+                    self.assertEqual(path.read_bytes(), raw)
+                    with self.assertRaisesRegex(ValueError, "bytes/mode"):
+                        checked_files(root, entries)
+
+
+class ScalarConsumerSourceIdentityTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="scalar-source-identity-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.manifest = {}
+        for name in ("hepta/hia_program.py", "hepta/clang_capture.py",
+                     "hepta/hia_program_native.py", "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+                     "scripts/run.sh"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("source fixture: " + name + "\n")
+            path.chmod(0o644)
+            self.manifest[name] = sha256(path.read_bytes()).hexdigest()
+        self.script = self.root / "scripts/run.sh"
+        self.script.chmod(0o755)
+        self.git("init", "-q")
+        self.git("-c", "core.filemode=true", "add", "--all")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.root), *args], timeout=10)
+
+    def test_complete_consumer_modes_match_git_tree_writer(self):
+        from tools.qualify_hia_macos_arm64_scalar import source_snapshot
+        for mode in (0o644, 0o645, 0o654, 0o744, 0o755):
+            with self.subTest(mode=oct(mode)):
+                self.script.chmod(mode)
+                self.git("-c", "core.filemode=true", "add", "--", "scripts/run.sh")
+                tree = self.git("write-tree").decode().strip()
+                snapshot = source_snapshot(self.root, self.manifest, expected_tree=tree)
+                self.assertEqual(snapshot["git_tree"], tree)
+                self.assertEqual(snapshot["files"], self.manifest)
+                self.assertEqual(snapshot["scope"], "complete-tracked-tree")
+
+    def test_complete_consumer_rejects_owner_execute_drift(self):
+        from tools.qualify_hia_macos_arm64_scalar import source_snapshot
+        tree = self.git("write-tree").decode().strip()
+        self.assertTrue(self.git("ls-tree", tree, "scripts/run.sh").startswith(b"100755 blob "))
+        for mode in (0o644, 0o645, 0o654):
+            with self.subTest(mode=oct(mode)):
+                self.script.chmod(mode)
+                self.assertEqual(sha256(self.script.read_bytes()).hexdigest(),
+                                 self.manifest["scripts/run.sh"])
+                with self.assertRaisesRegex(ValueError, "actual complete consumer source tree differs"):
+                    source_snapshot(self.root, self.manifest, expected_tree=tree)
+
 
 def plan_for(checked, *, reverse=True, alignment=64):
     functions = checked.as_dict()["functions"]

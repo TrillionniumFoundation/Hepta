@@ -1,0 +1,279 @@
+{
+  "schema": "hepta.hia.tool-projection-audit.v1",
+  "audit_date": "2026-12-30",
+  "scope": "Source registration, deployed native discovery, configured running tunnel routes, worker catalog and this session's exposed tool declarations",
+  "status": "SERVICE_CONTRACT_VERIFIED_SESSION_PROJECTION_MISMATCH_OPEN",
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "remote_main_at_audit": "aa477e92f51562b90824619d19287f32532156f4",
+    "local_audited_commit": "f1f6dc47c69861dfed9fa179cc11b73c6a663c3d",
+    "relevant_blobs_identical_between_these_commits": true,
+    "files": [
+      {
+        "repository_path": "src/mcp/server.rs",
+        "git_blob_sha": "f33247cae3ebc9c53bbe58e83589329f05ec7ec0"
+      },
+      {
+        "repository_path": "src/mcp/hia_contract.rs",
+        "git_blob_sha": "da27d05102ad87286aa907b0bfe90da2ab2f66b3"
+      },
+      {
+        "repository_path": "src/mcp/hia_tool_catalog.json",
+        "git_blob_sha": "4a1d8df02cb007f3ecd8ddeb261a2ce5ccbc5957"
+      },
+      {
+        "repository_path": "deploy/hia_mcp_catalog.py",
+        "git_blob_sha": "9e400baa0ba59fcea0406dcd4893d08cc30ff0e8"
+      },
+      {
+        "repository_path": "deploy/chatgpt_full_operator.py",
+        "git_blob_sha": "4fc8f8773b6d8f852bb17afd9dfb63a2c7e255b4"
+      }
+    ],
+    "source_modified": false,
+    "build_started": false,
+    "deployed_binary_commit_inferred_from_catalog": false
+  },
+  "native_discovery": {
+    "actual_tools_list_captured": true,
+    "complete_pages": 1,
+    "total_tool_count": 126,
+    "hia_tool_count": 12,
+    "hia_names": [
+      "hia_adopt",
+      "hia_artifact",
+      "hia_candidate",
+      "hia_context",
+      "hia_describe",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_inspect",
+      "hia_read",
+      "hia_rollback",
+      "hia_slot_status",
+      "hia_verify"
+    ],
+    "candidate_import_formats": [
+      "hia-asm.v1",
+      "hia-asm.v2",
+      "core-json",
+      "core-workspace-json.v1",
+      "module-workspace-json.v1"
+    ],
+    "emit_codegen_kinds": [
+      "canonical",
+      "agent_plan",
+      "explicit_scalar_leaf"
+    ],
+    "describe_observation_key": true,
+    "catalog_gate": {
+      "program": "deploy/hia_mcp_catalog.py",
+      "build_contract_profile": "default",
+      "exit_code": 0,
+      "actual_native_catalog_verified": true,
+      "contract_catalog_sha256": "0a1a0b9d72c945d463b561e2478e191ac6212481e1762db3cb130cb21bc523ad",
+      "contract_file_sha256": "8cad7615b46fd308b465f2b767d0c487ea29e86768a780202c9f30f07ed95c43",
+      "hia_catalog_file_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "tool_count": 12
+    },
+    "new_observation_session_closed": true
+  },
+  "worker_discovery": {
+    "complete_catalog_pages": 7,
+    "catalog_bytes": 451950,
+    "catalog_sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+    "catalog_exact_bytes_equal_source": true,
+    "frontend_source_formats": [
+      "core-json",
+      "hia-asm.v1",
+      "hia-asm.v2"
+    ],
+    "worker_owner": "hosted-python",
+    "whole_worker_self_hosted": false,
+    "registered_contract": "default"
+  },
+  "tunnel_observation": {
+    "inspected_running_profile_count": 4,
+    "all_launches_running": true,
+    "all_live_launch_arguments_reference_inspected_profiles": true,
+    "all_profiles_use_direct_http_server_urls": true,
+    "all_profiles_route_to_same_observed_native_listener": true,
+    "stdio_command_facade_configured": false,
+    "raw_forwarded_tools_list_response_at_control_plane_captured": false,
+    "app_to_individual_tunnel_mapping_observed": false,
+    "profile_configuration_sha256": [
+      "d7a16bb5596648ccb6d8c1d881604360bfb627b3c7399a4fa19e2a2acefda3e7",
+      "a224b96d7ed381c5b5bd8b79f1282df3bf0ecec558a8584fb7b0c8066061e52b",
+      "71f3b58be53736da2e336aafca6622faab8964ed36d2fec5d6946ab5a0f998bf",
+      "ce92c90169f0acb56c2470e3914bb4a96fc4860cf58af1ff4fc0549c9fe69f25"
+    ]
+  },
+  "session_projection": {
+    "observation_kind": "Current enabled ALL_TOOLS metadata and its declared callable signatures; not an original platform tools/list export",
+    "total_h_tool_count": 114,
+    "hia_tool_count": 11,
+    "hia_names": [
+      "hia_adopt",
+      "hia_artifact",
+      "hia_candidate",
+      "hia_context",
+      "hia_describe",
+      "hia_emit",
+      "hia_evaluate",
+      "hia_inspect",
+      "hia_read",
+      "hia_rollback",
+      "hia_verify"
+    ],
+    "missing_hia_names": [
+      "hia_slot_status"
+    ],
+    "candidate_import_formats": [
+      "hia-asm.v1",
+      "core-json"
+    ],
+    "emit_codegen_kinds": [
+      "canonical",
+      "agent_plan"
+    ],
+    "describe_observation_key": false,
+    "complete_platform_json_schema_export_available": false
+  },
+  "attribution": {
+    "native_registration_and_worker_catalog_defect_observed": false,
+    "source_schema_export_defect_observed": false,
+    "established_divergence_interval": "The captured native HIA catalog and this session's exposed declarations differ. The exact app-to-ingress binding and forwarded control-plane response were not observed, so a single end-to-end request path is not proved.",
+    "exact_downstream_component": "UNDETERMINED",
+    "client_cache_specific_cause_proved": false,
+    "possible_unobserved_components": [
+      "tunnel or control-plane catalog ingestion",
+      "app catalog snapshot",
+      "connector schema projection",
+      "session tool snapshot"
+    ],
+    "historical_c703_profile_not_the_observed_native_registration": true,
+    "actual_app_ingress_binding_verified": false
+  },
+  "changes": {
+    "production_service_changes": false,
+    "service_restart": false,
+    "source_pair_change": false,
+    "permission_expansion": false,
+    "tool_alias_workaround": false,
+    "runtime_source_patch": false
+  },
+  "admission_plan": [
+    {
+      "order": 1,
+      "required": "Bind the selected build profile and exact HIA catalog hash. Keep C703 and default catalogs distinct."
+    },
+    {
+      "order": 2,
+      "required": "Capture every native tools/list page and run the existing exact HIA catalog verifier.",
+      "command": "python3 deploy/hia_mcp_catalog.py --build-contract-profile default --native-tools NATIVE_TOOLS_JSON --output VERIFIED_HIA_CONTRACT_JSON",
+      "observed_result": "PASS for the retained native capture"
+    },
+    {
+      "order": 3,
+      "required": "At each actual tool-discovery ingress, capture the complete tools/list response and verify the same 12 definitions, including input/output schema, description, title and typed annotations. Record any unavailable export as unverified."
+    },
+    {
+      "order": 4,
+      "required": "Use the client's supported discovery refresh procedure and obtain a fresh session tool snapshot. Require slot_status, all five candidate formats, explicit_scalar_leaf and observation_key; do not substitute server-side aliases or change security annotations."
+    },
+    {
+      "order": 5,
+      "required": "Do not mark client pairing closed while this session still exposes 11 tools or while a required schema/export check remains unavailable. Successful server compilation or native discovery alone is insufficient."
+    }
+  ],
+  "retained_evidence": [
+    {
+      "artifact": "native-tools-pages.json",
+      "sha256": "24b3571f598e19e57288744a91d54e96377c139aeed37d1fe99f625e3cbd5339",
+      "bytes": 3594662
+    },
+    {
+      "artifact": "native-tools-list.json",
+      "sha256": "6bd9fc9a0ed2dc9bb39414a69143aced699c94dca869c097d68220913a475497",
+      "bytes": 2292317
+    },
+    {
+      "artifact": "source-hia-tool-catalog.json",
+      "sha256": "e2f7a2377812edd8fe500e27da70aa702ca5be16fe9510f7feb405b6e5ec84a9",
+      "bytes": 451950
+    },
+    {
+      "artifact": "session-callable-hia-tools.json",
+      "sha256": "b46733cb0ae9d4ac5e6d1f487581e31fac3a33e6480ed0c9f714ebaa0fc6604f",
+      "bytes": 18748
+    },
+    {
+      "artifact": "session-all-h-tool-names.json",
+      "sha256": "edfc444ab1126753e5755c2d5cac447c36d0f56c0f98f29352bd7c79e4d1308b",
+      "bytes": 4661
+    },
+    {
+      "artifact": "native-catalog-gate.stdout",
+      "sha256": "41dd782d593014624271edffc2b10299df9bcadbb5651d77e3f0189814ca060a",
+      "bytes": 341
+    },
+    {
+      "artifact": "native-catalog-gate.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "artifact": "native-slot-status.private.json",
+      "bytes": 2374,
+      "sha256": "3bde1341d33c62334c6a91d4b89efe1ea3c24862c16049ff080f5d8a9c6c8c07"
+    },
+    {
+      "artifact": "SLOT_WORKER_REPORT.private.json",
+      "bytes": 2148,
+      "sha256": "3a1797ff216e5d9874c751f0c581375cd25d9275e706b0bd9d3b7f0942a509ed"
+    }
+  ],
+  "redaction": {
+    "credentials": false,
+    "authorization_headers": false,
+    "urls": false,
+    "private_addresses": false,
+    "session_identifiers": false,
+    "host_paths": false,
+    "raw_tunnel_profiles": false
+  },
+  "native_slot_absent_probe": {
+    "original_native_mcp_tool_calls": 1,
+    "call_surface": "Existing native MCP tools/call; not a refreshed session hia_slot_status tool",
+    "target_name_kind": "New caller-chosen audit-only name permitted by the original identifier schema; not a previously existing slot or server-issued ID",
+    "target_slot_previously_created": false,
+    "initial_mcp_status": "accepted",
+    "original_worker_job_state": "succeeded",
+    "original_worker_exit_code": 0,
+    "original_worker_output_complete": true,
+    "original_worker_terminal_publication_confirmed": true,
+    "original_request_digest_matches_worker_report": true,
+    "original_worker_report_complete": true,
+    "worker_response_status": "completed",
+    "observed_result": {
+      "present": false,
+      "current": {
+        "epoch": "0",
+        "generation": "0"
+      },
+      "active_artifact": null,
+      "context": null,
+      "in_flight_leases": 0,
+      "snapshot_is_adoption_authority": false,
+      "execution_authority_granted": false,
+      "is_formal_proof": false,
+      "native_journal_observed": true,
+      "native_slot_ledger_observed": true
+    },
+    "postcompletion_mcp_replay_performed": false,
+    "adopt_called": false,
+    "rollback_called": false,
+    "slot_creation_called": false,
+    "result_scope": "The native MCP accepted the original read-only request; its original owned worker completed an absent snapshot. No second slot-status call was made."
+  }
+}
