@@ -10,8 +10,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import signal
-import subprocess
 import sys
 import tempfile
 import threading
@@ -19,6 +17,10 @@ import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.hia_source117_process_owner import run_source_command
+
 MATERIAL = ROOT / "docs/audit/HIA_SOURCE117_RECOVERY_20261231"
 OUTPUT = ROOT / "hia-source117-recovery-results"
 BASE = "4674035adabe4377de6556ba0cd76153fc16a6b5"
@@ -58,13 +60,39 @@ def resource_sample():
         }
     except (OSError, ValueError) as error:
         observation["memory_observation_error"] = type(error).__name__
+    root = Path("/sys/fs/cgroup")
+    selected = root
+    cgroup = {"path": str(root), "scope": "mount-root-only; process membership unverified"}
+    try:
+        membership = Path("/proc/self/cgroup").read_text()
+        cgroup["proc_self_cgroup"] = membership
+        unified = [line.split(":", 2)[2] for line in membership.splitlines() if line.startswith("0::")]
+        candidates = []
+        if len(unified) == 1:
+            relative = Path(unified[0])
+            if relative.is_absolute() and ".." not in relative.parts:
+                candidates.append(root / unified[0].lstrip("/"))
+        candidates.append(root)
+        for candidate in dict.fromkeys(candidates):
+            try:
+                with (candidate / "cgroup.procs").open() as stream:
+                    members = stream.read(65537)
+                if (len(members) <= 65536 and str(os.getpid()) in members.split()
+                        and Path("/proc/self/cgroup").read_text() == membership):
+                    selected = candidate
+                    cgroup.update(path=str(candidate), scope="verified current process membership")
+                    break
+            except OSError:
+                continue
+    except (OSError, ValueError) as error:
+        cgroup["membership_observation_error"] = type(error).__name__
+    observation["cgroup_observation"] = cgroup
     for name in ("memory.current", "memory.max", "memory.events", "memory.events.local"):
         try:
-            observation[name] = (Path("/sys/fs/cgroup") / name).read_text().strip()
+            observation[name] = (selected / name).read_text().strip()
         except OSError as error:
             observation[name] = {"error": type(error).__name__}
     return observation
-
 
 def monitor():
     with (OUTPUT / "resource-observations.jsonl").open("w") as stream:
@@ -80,23 +108,16 @@ def command(label, argv, *, cwd=ROOT, env=None, budget=300):
     report["commands"].append(record)
     save()
     started = time.monotonic()
-    with (OUTPUT / (label + ".stdout")).open("wb") as stdout, (OUTPUT / (label + ".stderr")).open("wb") as stderr:
-        child = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                                 stdout=stdout, stderr=stderr, start_new_session=True)
-        timed_out = False
-        try:
-            child.wait(timeout=budget)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(child.pid, signal.SIGTERM)
-            try:
-                child.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
-                child.wait()
-    record.update({"returncode": child.returncode, "timed_out": timed_out,
-                   "seconds": time.monotonic() - started,
-                   "status": "PASS" if child.returncode == 0 and not timed_out else "FAIL"})
+    owned = run_source_command(
+        argv, cwd=cwd, env=dict(os.environ) if env is None else env,
+        stdout_path=OUTPUT / (label + ".stdout"), stderr_path=OUTPUT / (label + ".stderr"),
+        receipt_path=OUTPUT / (label + ".owner.json"), budget_seconds=budget)
+    completed = (owned.get("status") == "OWNED_PROCESS_COMPLETED"
+                 and owned.get("returncode") == 0 and owned.get("timed_out") is False
+                 and owned.get("cleanup", {}).get("complete") is True)
+    record.update({"returncode": owned.get("returncode"), "timed_out": owned.get("timed_out"),
+                   "seconds": time.monotonic() - started, "process_owner": owned,
+                   "status": "PASS" if completed else "FAIL"})
     for channel in ("stdout", "stderr"):
         raw = (OUTPUT / (label + "." + channel)).read_bytes()
         record[channel] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
@@ -117,6 +138,14 @@ try:
     controller = command("controller-identity", ["git", "rev-parse", "HEAD"]).decode().strip()
     assert controller == os.environ["GITHUB_SHA"]
     report["controller_commit"] = controller
+    controls_environment = dict(os.environ)
+    controls_environment.update({
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "HIA_SOURCE117_LIFECYCLE_RESULTS": str(OUTPUT / "controller-lifecycle-controls"),
+    })
+    command("controller-lifecycle-controls",
+            [sys.executable, "-B", "-m", "unittest", "tests.test_hia_source117_process_owner"],
+            env=controls_environment, budget=60)
     pins = json.loads((MATERIAL / "inputs.json").read_text())
     for pin in pins:
         raw = (MATERIAL / pin["path"]).read_bytes()
@@ -134,6 +163,7 @@ try:
     environment = dict(os.environ)
     environment.update({
         "HIA_SOURCE117_REPOSITORY": str(repo),
+        "GITHUB_WORKSPACE": str(repo),
         "HIA_SOURCE117_OUTPUT": str(OUTPUT),
         "HIA_SOURCE117_INPUTS": str(MATERIAL / "inputs"),
         "HIA_SOURCE117_PREFIX_PATCH": str(PREFIX),
@@ -166,12 +196,14 @@ except BaseException as error:
 finally:
     if repo is not None and repo.exists():
         try:
-            delta = subprocess.run(["git", "diff", "--binary", "--full-index", BASE],
-                                   cwd=repo, stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
-            (OUTPUT / "source-worktree-delta.patch").write_bytes(delta.stdout)
-            (OUTPUT / "source-worktree-delta.stderr").write_bytes(delta.stderr)
-            report["delta_returncode"] = delta.returncode
-        except (OSError, subprocess.TimeoutExpired) as error:
+            delta = run_source_command(
+                ["git", "diff", "--binary", "--full-index", BASE], cwd=repo, env=dict(os.environ),
+                stdout_path=OUTPUT / "source-worktree-delta.patch",
+                stderr_path=OUTPUT / "source-worktree-delta.stderr",
+                receipt_path=OUTPUT / "source-worktree-delta.owner.json", budget_seconds=30)
+            report["delta_returncode"] = delta.get("returncode")
+            report["delta_process_owner"] = delta
+        except (OSError, RuntimeError, ValueError) as error:
             report["delta_capture_error"] = repr(error)
     stop.set()
     observer.join(timeout=5)
