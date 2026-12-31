@@ -1,5 +1,10 @@
 name: HIA Core-only
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'audit/hia-main4fd-catalog-controls367-a79e-r1'
+  pull_request:
+  workflow_dispatch:
 jobs:
   source:
     runs-on: ubuntu-latest
