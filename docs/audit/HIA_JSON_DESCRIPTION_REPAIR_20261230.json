@@ -1,0 +1,223 @@
+{
+  "schema": "hepta.audit.runtime-f1-private-json-worker-timeout-candidate.v1",
+  "status": "COMPLETE_CHECKOUT_SOURCE_VERIFIED_NATIVE_GATE_PENDING",
+  "original_ci": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "runtime_commit": "f1f6dc47c69861dfed9fa179cc11b73c6a663c3d",
+    "runtime_tree": "726c71c807fd8128ad63d7da2fa77a842b51c84d",
+    "hepta_source_pair": "e8e4620c38ddad64a57a8fc54aed027fb85b82b7",
+    "run_id": 52906872438,
+    "job_id": 163794672895,
+    "lane": "generation_core_json",
+    "conclusion": "failure",
+    "primary_failed_step": 51,
+    "dependent_outcome_step": 57,
+    "other_three_lane_conclusions": "success; not rerun",
+    "workflow": ".github/workflows/hia-current-module-core.yml"
+  },
+  "archive": {
+    "artifact_id": 18308861310,
+    "bytes": 144882344,
+    "sha256": "de293589071ce2b2db7762c75bb15b1fcb3daabd4199fed3d15dcd98036bd65b",
+    "whole_archive_sha256_locally_verified": true,
+    "members": 7445,
+    "uncompressed_bytes": 1383578910,
+    "full_archive_not_extracted": true
+  },
+  "original_owner": {
+    "directory": "generation_core_json-worker/worker-037",
+    "tool": "hia_verify",
+    "claim": "encoding_check",
+    "subject": "complete current v9 compiler native artifact",
+    "status": "QUALIFICATION_TIMEOUT",
+    "qualification_seconds": 45,
+    "cleanup_seconds": 3,
+    "timed_out": true,
+    "returncode": -9,
+    "exit_observed_before_deadline": false,
+    "cleanup_complete": true,
+    "cleanup_observed_echild": true,
+    "leader_reaped": true,
+    "remaining_direct_children": [],
+    "cleanup_errors": [],
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "owner_sha256": "d79bd01f0a7e0e3a18f3d154f94c2597d96eb59d65753546be36f6057cdb113f"
+  },
+  "retained_partial_operation": {
+    "object_bytes": 629272,
+    "object_sha256": "f84ed62f275337a0aad8d69a4216116efb6791147b468d9f04f69d2f11f344f6",
+    "equals_prior_emitted_native_artifact": true,
+    "whole_worker_completed": false,
+    "zip_object_mtime_utc_precision_seconds": 2,
+    "object_zip_mtime_utc": "2026-12-31T06:13:34Z",
+    "owner_zip_mtime_utc": "2026-12-31T06:13:36Z",
+    "mtime_is_not_a_stage_profiler": true
+  },
+  "timing_observations_same_job": {
+    "ordinary_read_median_seconds": {
+      "module": 2.7746,
+      "generation": 5.005,
+      "generation_core": 8.5678,
+      "generation_core_json": 13.8103
+    },
+    "json_complete_candidate_seconds": 20.273364,
+    "json_complete_core_admission_seconds": 23.583347,
+    "json_complete_emit_seconds": 39.817662,
+    "timer": "owner observed event span; not compiler-only execution time"
+  },
+  "localized_candidate": {
+    "file": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+    "finding": "JSON description performed a checked Core description then nested JSON/Core/module identities, duplicating three complete child selection scans.",
+    "change": "Assemble detached module/Core/JSON identity fields between full entry and exit JSON check_selection calls. Preserve the base selection check and public identity checking route. Require original Core and module alias identities.",
+    "cross_request_cache": false,
+    "native_gate_limits_changed": false,
+    "source_pair_changed": false,
+    "production_service_changed": false,
+    "pending_native_effect": "The performance effect at the original 45 second Worker deadline is not yet measured."
+  },
+  "unit_validation": {
+    "worktree_base": "c197bf88fb319804d5faa0f804e1b600bed9008e",
+    "sparse_worktree": true,
+    "native_source_qualification_claimed": false,
+    "python": "3.12.16",
+    "production_baseline_blob_equal_to_e8": true,
+    "production_baseline_git_blob": "728ac66b6d864d83c1ca020107fe43d6b05a02ec",
+    "production_baseline_sha256": "733b148e26a666ed6092fbc5415e625b89261939b193d6b1750ca72f9396a81b",
+    "production_candidate_sha256": "a33258a8de98292d101b0422676ef788f7fe891dba554d0b98c784d8dc28ebef",
+    "tests_sha256": "254c26bb99ef250be2abf07aaeefa78cd4a981f75294c03e26bb3370002c8b0a",
+    "same_tests_in_valid_red_and_green": true,
+    "red": {
+      "tests": 5,
+      "returncode": 1,
+      "failed_assertions_including_subtests": 11,
+      "errors": 0,
+      "unchanged_identity_and_preexisting_rejection_passed": true
+    },
+    "green": {
+      "tests": 5,
+      "returncode": 0
+    },
+    "related_controls": {
+      "tests": 60,
+      "returncode": 0,
+      "elapsed_seconds": 7.45,
+      "selectors": [
+        "tests.test_hia_module_compiler_v9_generation_json",
+        "tests.test_hia_module_compiler_v9_generation_core",
+        "tests.test_hia_module_compiler_v9_core_producer.CoreDescriptionIdentityTests"
+      ]
+    },
+    "negative_controls": [
+      "same bytes with replacement inode during final field assembly",
+      "changed package bytes",
+      "JSON metadata change",
+      "Core metadata change",
+      "module metadata change",
+      "JSON owner routing replacement",
+      "Core image replacement",
+      "module child identity replacement",
+      "equivalent replacement outer Core or module child",
+      "invalid preexisting metadata rejected before field assembly"
+    ],
+    "independent_identity_oracle": "Original JSON identity field formula, independently retained; nested metadata mutation isolation checked.",
+    "native_boundary": "Tests retain real metadata seals and physical file rechecks; mapped Core native execution is explicitly a fixture boundary.",
+    "earlier_incomplete_attempts": [
+      {
+        "kind": "test fixture setup error",
+        "reason": "Missing image_path in newly written inert fixture; corrected before valid RED.",
+        "retained": true
+      },
+      {
+        "kind": "broader sparse unit attempt",
+        "tests": 78,
+        "errors": 5,
+        "reason": "Missing original catalog and complete-source workflow/contract files in sparse view. Catalog was then included. Full source-inventory control awaits complete checkout and regenerated contract.",
+        "counted_as_pass": false
+      }
+    ],
+    "full_source_contract_generated_in_sparse_view": false,
+    "diff_check_exit": 0
+  },
+  "independent_review": {
+    "reviewer_role": "backend_selfhost",
+    "status": "APPROVE",
+    "production_sha256": "a33258a8de98292d101b0422676ef788f7fe891dba554d0b98c784d8dc28ebef",
+    "tests_sha256": "254c26bb99ef250be2abf07aaeefa78cd4a981f75294c03e26bb3370002c8b0a",
+    "native_gate_not_claimed": true
+  },
+  "remaining": [
+    "Run original full 45 second / 3 second ordinary Worker qualification with the correct complete source pair; retain original failing CI as failure.",
+    "Do not turn unit PASS, output equality, source scan counts, or an unchanged historical 7f PASS into a replacement native PASS."
+  ],
+  "evidence": [
+    {
+      "file": "ORIGINAL_JOB_LOG.txt",
+      "bytes": 296499,
+      "sha256": "519d003081b85ae2e8b32393e71f27a199db52b801b913b9ce2134c4c1ea0d86"
+    },
+    {
+      "file": "selected-originals/INDEX.json",
+      "bytes": 1863,
+      "sha256": "58a648de24b4a0d82acbdfe64e264bc4d20096e29340d10651d2164d5478b7f3"
+    },
+    {
+      "file": "worker-observed-timelines.json",
+      "bytes": 29557,
+      "sha256": "62b3fd1267eb73ad63962df22fe33673d9c69b18b8583675ad33b6c28e1165fb"
+    },
+    {
+      "file": "json-description-candidate.patch",
+      "bytes": 15751,
+      "sha256": "a9b026eed2ff795b46a73da1a2202621ba03ff2e5250724647cb980e37b8a48d"
+    },
+    {
+      "file": "json-description-regression-RED.log",
+      "bytes": 12772,
+      "sha256": "c2ab2a76190388a1c7dbefac4f592fd3f5c745dcc68ff08ad40a1e0a6191564b"
+    },
+    {
+      "file": "json-description-regression-GREEN.log",
+      "bytes": 1273,
+      "sha256": "6a6b117633bcccd6895a24ed94f401e1d4c0b1ffa057e4e6e228fbf73d4b225a"
+    },
+    {
+      "file": "json-description-related-controls.log",
+      "bytes": 12506,
+      "sha256": "800a1ea98621ee5319f62239c9d7736e747b351b02f8824a551830ec2ea92df8"
+    },
+    {
+      "file": "json-description-initial-fixture-error.log",
+      "bytes": 24067,
+      "sha256": "da74d487b6c59c4a5fa7e11ddd4f340c077ef1d61af0baf461685827667d9f72"
+    },
+    {
+      "file": "json-description-sparse-controls-incomplete.log",
+      "bytes": 27870,
+      "sha256": "395470c9c0f6f76bb8c6af7a82e5c139eeb90474a5644756c9f97cf230bc39e9"
+    }
+  ],
+  "complete_checkout_integration": {
+    "base_commit": "c197bf88fb319804d5faa0f804e1b600bed9008e",
+    "sparse_checkout": false,
+    "python": "3.12.16",
+    "source_contract_members": 2198,
+    "source_contract_original_member_set_preserved": true,
+    "source_contract_changed_members": [
+      "hepta/hia_module_compiler_v9_generation_json_producer.py",
+      "tests/test_hia_module_compiler_v9_generation_json.py"
+    ],
+    "source_contract_generate_and_check_exit": 0,
+    "tests": 78,
+    "elapsed_seconds": 10.205,
+    "test_exit_code": 0,
+    "test_log_bytes": 16241,
+    "test_log_sha256": "994a884900219fb21fc32b25692f9ddb2622dd74ccee8dee1b572f6dbb1c9972",
+    "selectors": [
+      "tests.test_hia_module_compiler_v9_generation_json",
+      "tests.test_hia_module_compiler_v9_generation_core",
+      "tests.test_hia_module_compiler_v9_core_producer"
+    ],
+    "native_gate_executed": false
+  }
+}

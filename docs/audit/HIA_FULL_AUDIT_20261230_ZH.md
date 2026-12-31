@@ -145,6 +145,14 @@ Linux x86_64 同源 scalar 原 CI job 亦已 success：11 程序、868 用例，
 
 ## 9. 本轮工程修复与后续验收
 
+### 三组件 JSON Worker 超时与描述层修复
+
+Runtime `f1f6dc47` 配对 Hepta `e8e4620c` 的原 CI 失败已从完整 artifact 核实：`generation_core_json-worker/worker-037` 在完整当前 v9 编译器对象的 `hia_verify / encoding_check` 超过原 45 秒资格门槛，owner 记录 `QUALIFICATION_TIMEOUT`、returncode -9；原 3 秒清理门槛内已完成 ECHILD 和 leader 回收，没有残留子进程或清理错误。进程留下的 629,272-byte 对象与前一个成功 emit 的对象相同，但整个验证请求没有完成。第 57 步是在保留第 51 步的失败，不是另一项独立故障。完整 archive 的大小、SHA-256、原 owner、请求、日志和各阶段记录均已保全。
+
+源码定位到 JSON `description()` 通过嵌套 `identity()` 重复进行三轮子选择检查。现改为在完整 JSON 入口、出口检查之间组装分离的 module/Core/JSON 身份字段，并要求原始 Core、module 子选择对象身份一致。公开 `identity()` 的检查路线、base selection 检查、源码与包内容、原文件身份、元数据封印和实际 owner 检查继续保留；没有跨请求缓存，也没有修改 45/3 秒限额。
+
+新增 5 项测试在原实现上产生 11 个有效失败断言，修复后全部通过；完整检出中的三个原相关模块共 78 tests / 10.205 秒 / OK。独立审查通过。完整 source contract 重新生成并核验，原 2,198 个成员完全保留，只变更本次生产与测试文件的两个摘要。这些结果证明源码回归和检查边界，原 45 秒完整 Worker gate 仍待新精确配对实际执行，不能据此提前改写原 CI 失败。见 [HIA_JSON_DESCRIPTION_REPAIR_20261230.json](HIA_JSON_DESCRIPTION_REPAIR_20261230.json)。
+
 ### 后续完成的精确资格
 
 截至记录内的 2026-12-31 06:24:48–49 UTC 快照，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和 Core-only source 已 success；native job 已完成前 66 个步骤且无失败，整组仍运行。其 native-platform 三个 Linux job success，但整个 workflow 最终 failure：Mac job cancelled，原 REST 记录 runner_id=0、steps=[]；公开 annotation 明确 hosted runner 多次未能取得并出现内部服务错误，没有执行仓库 checkout、编译或测试。实体 Mac 资格单独保留，不改写这次 CI 终态。

@@ -290,13 +290,16 @@ class ModuleV9GenerationJsonSelection:
                 "image_sha256": manifest["image_sha256"], "compiler_sha256": manifest["compiler_sha256"]}
         return deepcopy(result)
 
-    def identity(self):
-        self.check()
+    def _identity_fields(self, core_identity):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
             "source_map_sha256": self.value["source_map_sha256"], "qualification": "development", "scope": scope(),
-            "native_core_installation": self.core_selection.identity(),
+            "native_core_installation": core_identity,
             "private_json_owner_descriptor_sha256": self.value["files"]["private-json-owners.json"]["sha256"],
             "owner_binding": self.owner_identities()})
+
+    def identity(self):
+        self.check()
+        return self._identity_fields(self.core_selection.identity())
 
 
 class ModuleV9GenerationJsonProducer(core_install.ModuleV9GenerationCoreProducer):
@@ -317,13 +320,26 @@ class ModuleV9GenerationJsonProducer(core_install.ModuleV9GenerationCoreProducer
         self.observation_scope, self.sequence = uuid4().hex, 0
 
     def check_selection(self):
+        require(self.composition is self.json_composition.core_selection
+            and self.module_selection is self.json_composition.module_selection,
+            "private JSON composition child selection changed")
         super().check_selection()
         self.json_composition.check_json_files()
         if self.json_owner is not None:
             self.json_owner.check_state()
 
     def description(self):
-        return {**super().description(), "native_json_installation": self.json_composition.identity()}
+        # Keep every original source/package/custody and mapped-owner check at
+        # both boundaries. Assemble detached nested fields inside that scope;
+        # each identity copy need not re-admit the same complete child closure.
+        self.check_selection()
+        value = module.SelfhostProducer.description(self)
+        module_identity = self.module_selection._identity_fields()
+        core_identity = self.composition._identity_fields(module_identity)
+        value.update(module_installation=module_identity, native_core_installation=core_identity,
+            native_json_installation=self.json_composition._identity_fields(core_identity))
+        self.check_selection()
+        return value
 
     def check_raw_core_intake(self, observation, raw, program, artifact_ref):
         from .hia_agent_store import reject

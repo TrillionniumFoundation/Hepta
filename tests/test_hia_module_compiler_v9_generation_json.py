@@ -291,6 +291,194 @@ class SelectionAndPathTests(unittest.TestCase):
         self.assertTrue(captures)
 
 
+class PrivateDescriptionIdentityTests(unittest.TestCase):
+    """Metadata and physical-file controls, without native owner qualification."""
+
+    @contextmanager
+    def metadata_fixture(self):
+        with tempfile.TemporaryDirectory(prefix="hia-private-description-") as directory:
+            root = Path(directory).resolve()
+            paths = {}
+            for name in ("module-source", "generation-source", "core-package",
+                         "json-package", "json-source", "json-role"):
+                paths[name] = root / name
+                paths[name].write_bytes((name + " original bytes\n").encode())
+                paths[name].chmod(0o600)
+
+            def snapshot(name):
+                return (policy.module._read(paths[name], policy.module.SOURCE_FILE_LIMIT),
+                        policy.module.SOURCE_FILE_LIMIT)
+
+            baseline = object.__new__(policy.module.ModuleV9Selection)
+            baseline.value, baseline.proof = {"source_map_sha256": "1" * 64}, {"wire_fixture": True}
+            baseline.sha256, baseline.source_names = "2" * 64, ()
+            baseline.snapshots, baseline.base = [snapshot("module-source")], SimpleNamespace(check=lambda: None)
+            baseline._metadata_preimage = policy.wire({"manifest": baseline.value, "proof": baseline.proof})
+            child = object.__new__(policy.generation.ModuleV9GenerationSelection)
+            child.baseline, child.base = baseline, SimpleNamespace(check=lambda: None)
+            child.value, child.sha256 = {"source_map_sha256": "3" * 64}, "4" * 64
+            child.proof, child.generation, child.checkout = {}, {"generation": 3}, {"wire_fixture": True}
+            child.snapshots = [snapshot("generation-source")]
+            child._metadata_preimage = policy.wire({"manifest": child.value, "proof": child.proof,
+                "generation": child.generation, "checkout": child.checkout})
+            core = object.__new__(policy.core_install.ModuleV9GenerationCoreSelection)
+            core.module_selection, core.snapshots, core.originals = child, [snapshot("core-package")], []
+            core.value = {"source_map_sha256": "5" * 64,
+                "files": {"core-admission.manifest.json": {"sha256": "6" * 64}}}
+            core.sha256, core.helper_sha256 = "7" * 64, "8" * 64
+            core.core_manifest = {"source_sha256": policy.core_install.CORE_SOURCE_SHA,
+                "image_path": "unselected-core.image.bin", "image_sha256": "9" * 64,
+                "compiler_sha256": policy.module.IMAGE_SHA}
+            core.core_manifest_path = root / "unselected-core-manifest.json"
+            core.root = root
+            core._preimage = policy.wire({"manifest": core.value, "core": core.core_manifest})
+            selected = object.__new__(policy.ModuleV9GenerationJsonSelection)
+            selected.core_selection, selected.module_selection, selected.root = core, child, root
+            selected.compiler_sha256, selected.sha256 = policy.module.IMAGE_SHA, "a" * 64
+            selected.value = {"source_map_sha256": "b" * 64,
+                "files": {"private-json-owners.json": {"sha256": "c" * 64}}}
+            selected.json_manifests = {}
+            for role, (prefix, _source, schema) in policy.ROLES.items():
+                selected.value["files"][prefix + ".manifest.json"] = {"sha256": "d" * 64}
+                selected.json_manifests[role] = {"schema": schema, "source_sha256": "e" * 64,
+                    "image_path": prefix + ".image.bin", "image_sha256": "f" * 64,
+                    "compiler_sha256": policy.module.IMAGE_SHA}
+            selected.snapshots = [snapshot("json-package")]
+            selected.originals = [policy.capture_original(paths["json-source"])]
+            selected._preimage = policy.wire({"manifest": selected.value,
+                "json": selected.json_manifests, "compiler_sha256": selected.compiler_sha256})
+            producer = object.__new__(policy.ModuleV9GenerationJsonProducer)
+            producer.json_composition, producer.composition, producer.module_selection = selected, core, child
+            producer.owner = (os.getpid(), threading.get_ident())
+            producer.binding = SimpleNamespace(check=lambda: None)
+            image_identity = {"manifest_sha256": "6" * 64,
+                "source_sha256": policy.core_install.CORE_SOURCE_SHA, "image_sha256": "9" * 64}
+            producer.core_image = SimpleNamespace(_observation_identity=lambda: dict(image_identity))
+            owner = object.__new__(intake.ModuleCoreJsonOwner)
+            owner.producer, owner.owner = producer, producer.owner
+            owner._owners = selected.owner_identities()
+            owner._owner_bytes = intake._wire(owner._owners)
+            role_capture = policy.capture_original(paths["json-role"])
+            owner._roles = {role: SimpleNamespace(check=role_capture.recheck) for role in policy.ROLES}
+            owner._fixed_roles, owner._core_image = tuple(owner._roles.items()), producer.core_image
+            producer.json_owner = owner
+            base = {"schema": "test-only-base-description", "retained": {"values": [1, 2]}}
+
+            class ExternalNativeBoundary(Exception):
+                pass
+
+            original_check = policy.core_install.core_policy.ModuleV9CoreProducer.check_selection
+
+            def check_metadata_boundary(value):
+                # Keep the real process/thread, child, source and package checks.
+                # Stop before selecting/mapping Core; its physical execution is
+                # exercised only by the unchanged full native Worker gate.
+                with patch.object(value.binding, "check", side_effect=ExternalNativeBoundary):
+                    try:
+                        original_check(value)
+                    except ExternalNativeBoundary:
+                        pass
+
+            def check_fixture_checkout(value):
+                self.assertEqual(value, {"wire_fixture": True})
+
+            with (patch.object(policy.module, "source_paths", return_value=()),
+                  patch.object(policy.module, "check_repository_imports"),
+                  patch.object(policy.generation, "require_checkout", side_effect=check_fixture_checkout),
+                  patch.object(policy.core_install.core_policy.ModuleV9CoreProducer,
+                               "check_selection", check_metadata_boundary),
+                  patch.object(policy.core_install.core, "installed_core_admission",
+                               side_effect=AssertionError("metadata fixture cannot map native code")),
+                  patch.object(policy.module.SelfhostProducer, "description", autospec=True,
+                               side_effect=lambda _producer: deepcopy(base))):
+                yield producer, child, selected, paths, base
+
+    def test_description_preserves_all_original_identities_without_mutable_aliases(self):
+        with self.metadata_fixture() as (producer, child, selected, _paths, base):
+            # Preserve the original public JSON identity formula as the oracle;
+            # do not derive both expected and actual from the new pure helper.
+            original_json_identity = deepcopy({"schema": policy.SCHEMA, "profile": policy.PROFILE,
+                "manifest_sha256": selected.sha256,
+                "source_map_sha256": selected.value["source_map_sha256"],
+                "qualification": "development", "scope": policy.scope(),
+                "native_core_installation": selected.core_selection.identity(),
+                "private_json_owner_descriptor_sha256": selected.value["files"]["private-json-owners.json"]["sha256"],
+                "owner_binding": selected.owner_identities()})
+            expected = {**deepcopy(base), "module_installation": child.identity(),
+                "native_core_installation": producer.composition.identity(),
+                "native_json_installation": original_json_identity}
+            actual = producer.description()
+            self.assertEqual(actual, expected)
+            actual["module_installation"]["scope"]["execution_authority"] = "consumer change"
+            actual["native_core_installation"]["module_installation"]["scope"].clear()
+            actual["native_json_installation"]["native_core_installation"]["scope"].clear()
+            actual["native_json_installation"]["owner_binding"].clear()
+            actual["retained"]["values"].append(3)
+            self.assertEqual(producer.description(), expected)
+            self.assertEqual(selected.identity(), expected["native_json_installation"])
+
+    def test_description_bounds_source_revalidation_to_entry_and_exit(self):
+        with self.metadata_fixture() as (producer, child, _selected, _paths, _base):
+            with patch.object(child, "check", wraps=child.check) as source_check:
+                producer.description()
+            self.assertEqual(source_check.call_count, 2)
+
+    def test_preexisting_invalid_metadata_is_refused_before_field_assembly(self):
+        with self.metadata_fixture() as (producer, _child, selected, _paths, _base):
+            selected.value["source_map_sha256"] = "0" * 64
+            with patch.object(policy.module.SelfhostProducer, "description") as fields:
+                with self.assertRaisesRegex(ValueError, "metadata changed"):
+                    producer.description()
+                fields.assert_not_called()
+
+    def test_final_field_assembly_cannot_hide_changed_sources_packages_or_owner_routing(self):
+        for mutation in ("source-replacement", "package-bytes", "json-metadata", "core-metadata",
+                         "module-metadata", "json-role", "core-image", "child-selection"):
+            with self.subTest(mutation=mutation), self.metadata_fixture() as (
+                    producer, child, selected, paths, _base):
+                original = selected.owner_identities
+
+                def mutate_after_fields():
+                    value = original()
+                    if mutation == "source-replacement":
+                        replacement = paths["json-source"].with_name("replacement")
+                        replacement.write_bytes(paths["json-source"].read_bytes())
+                        replacement.chmod(0o600)
+                        replacement.replace(paths["json-source"])
+                    elif mutation == "package-bytes":
+                        paths["json-package"].write_bytes(b"changed package\n")
+                    elif mutation == "json-metadata":
+                        selected.value["source_map_sha256"] = "0" * 64
+                    elif mutation == "core-metadata":
+                        producer.composition.value["source_map_sha256"] = "0" * 64
+                    elif mutation == "module-metadata":
+                        child.value["source_map_sha256"] = "0" * 64
+                    elif mutation == "json-role":
+                        producer.json_owner._roles["json_decode"] = SimpleNamespace(check=lambda: None)
+                    elif mutation == "core-image":
+                        producer.core_image = SimpleNamespace(_observation_identity=lambda: {})
+                    else:
+                        from copy import copy
+                        producer.module_selection = copy(child)
+                    return value
+
+                with patch.object(selected, "owner_identities", side_effect=mutate_after_fields):
+                    with self.assertRaises(ValueError):
+                        producer.description()
+
+    def test_equivalent_replacement_outer_children_are_not_the_original_composition(self):
+        from copy import copy
+        for field in ("core_selection", "module_selection"):
+            with self.subTest(field=field), self.metadata_fixture() as (
+                    producer, _child, selected, _paths, _base):
+                original = getattr(selected, field)
+                replacement = copy(original)
+                self.assertEqual(replacement.identity(), original.identity())
+                setattr(selected, field, replacement)
+                with self.assertRaisesRegex(ValueError, "child selection changed"):
+                    producer.description()
+
+
 class RequestProgramReaderTests(unittest.TestCase):
     """Wire and physical-custody controls; these fixtures execute no native owner.
 
