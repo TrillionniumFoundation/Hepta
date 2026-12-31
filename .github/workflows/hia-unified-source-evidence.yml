@@ -1,0 +1,32 @@
+name: Read immutable unified source R7 originals
+on:
+  push:
+    branches: ['codex/hia-unified-source-evidence-a79e-r7']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  read-original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Read full original archive and exact source and owner relations
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          timeout --signal=TERM --kill-after=3s 240s python3 -I -B .github/hia-unified-source-evidence/read.py
+      - name: Preserve complete original archive and readback
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unified-source-r7-readback-${{ github.sha }}
+          path: ${{ runner.temp }}/source110-r7-original-readback-r1
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
