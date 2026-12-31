@@ -1,7 +1,8 @@
 """Explicit source-export Core -> complete native workspace -> ELF object.
 
 This seam is not an Agent selector or an installed-package backend. It admits
-one primitive-v8 Core with the ordinary hosted verifier, frames one closed
+one explicitly profiled primitive-v8 or primitive-v9 Core with the ordinary
+hosted verifier, frames one closed
 workspace and uses the existing pinned four-stage pipeline. The generated
 object is never loaded or executed. Source and manifest pins are identities,
 not proofs of compiler correctness or complete language support.
@@ -25,11 +26,13 @@ from .hia_producer_scope_state import COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER
 from .hia_program import SCALARS, verify_program
 from .hia_program_tools import bounded_json_wire
 from .hia_program_selfhost import IMPORTS, SelfhostBuildRejected, TARGET, _path
-from .hia_schema import SCHEMA_V8
+from .hia_schema import SCHEMA_V8, SCHEMA_V9
 from .object_symbols import inspect_object_symbols
 
 PROFILE = "hepta.hia.core.complete-pipeline-source-object.v1"
 CONTEXT_SCHEMA = "hepta.hia.core.complete-pipeline-source-context.v1"
+PROFILE_V9 = "hepta.hia.core.complete-pipeline-source-object.v2"
+CONTEXT_SCHEMA_V9 = "hepta.hia.core.complete-pipeline-source-context.v2"
 MAX_SECONDS = 20.0
 MAX_CONTEXT_BYTES = 65536
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,6 +64,18 @@ def _reject(code, message):
 
 def _digest(value):
     return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _profile_contract(value):
+    """Select a closed contract; input schemas never select their own profile."""
+    if value is None:
+        value = PROFILE
+    if type(value) is str:
+        if value == PROFILE:
+            return PROFILE, CONTEXT_SCHEMA, SCHEMA_V8
+        if value == PROFILE_V9:
+            return PROFILE_V9, CONTEXT_SCHEMA_V9, SCHEMA_V9
+    _reject("E_HIA_SELFHOST_PROFILE", "an explicit complete source v1/v8 or v2/v9 profile is required")
 
 
 def _remaining(deadline):
@@ -140,17 +155,18 @@ def _pipeline(root):
     return module
 
 
-def _frame_core(document, root, deadline):
+def _frame_core(document, root, deadline, *, source_profile=PROFILE):
     """Preserve every admitted function; move only public exports to the wrapper."""
     _remaining(deadline)
     _unselected()
+    profile, context_schema, core_schema = _profile_contract(source_profile)
     checked = verify_program(document)
     _remaining(deadline)
     value = checked.as_dict()
-    if (checked.structured_bytes is not None or value.get("schema") != SCHEMA_V8
+    if (checked.structured_bytes is not None or value.get("schema") != core_schema
             or set(value) not in ({"schema", "module", "functions"},
                                   {"schema", "module", "functions", "exports"})):
-        _reject("E_HIA_SELFHOST_PROFILE", "only explicit primitive-v8 Core is admitted")
+        _reject("E_HIA_SELFHOST_PROFILE", "Core schema must match the selected source profile: " + core_schema)
     # Preserve the caller's already admitted explicit export sequence.  Only
     # an implicit scalar inventory receives the existing canonical sort.
     exports = list(value["exports"]) if "exports" in value else sorted(checked.scalar_entrypoints)
@@ -173,8 +189,8 @@ def _frame_core(document, root, deadline):
     canonical = checked.canonical_bytes
     digest = sha256(canonical).hexdigest()
     context = {
-        "schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
-        "source_root": str(root), "core_schema": SCHEMA_V8,
+        "schema": context_schema, "profile": profile, "target": TARGET,
+        "source_root": str(root), "core_schema": core_schema,
         "verified_input_sha256": digest, "canonical_core_sha256": digest,
         "canonical_core_bytes": len(canonical),
         "workspace_sha256": sha256(wire).hexdigest(), "workspace_bytes": len(wire),
@@ -208,8 +224,9 @@ def _admit_context(raw, wire, sources, deadline):
     value = json.loads(raw, object_pairs_hook=_pairs)
     if type(value) is not dict or set(value) != _CONTEXT_FIELDS:
         _reject("E_HIA_SELFHOST_PROFILE", "closed source wrapper context required")
-    fixed = {"schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
-             "core_schema": SCHEMA_V8, "loaded_source_paths": list(LOADED_SOURCE_PATHS)}
+    profile, context_schema, core_schema = _profile_contract(value["profile"])
+    fixed = {"schema": context_schema, "profile": profile, "target": TARGET,
+             "core_schema": core_schema, "loaded_source_paths": list(LOADED_SOURCE_PATHS)}
     if any(type(value[key]) is not type(item) or value[key] != item
            for key, item in fixed.items()):
         _reject("E_HIA_SELFHOST_PROFILE", "source wrapper profile or loaded-source inventory differs")
@@ -267,7 +284,7 @@ def _inspect_capture_and_object(wire, data, capture, context, deadline):
 
 def _build_core_pipeline_object(document, output_directory, *, source_root, manifest,
                                 manifest_sha256, deadline, target, kind, linker,
-                                machine_plan, foreign_buffer_exports):
+                                machine_plan, foreign_buffer_exports, source_profile=PROFILE):
     """The public API supplies the deadline before importing this module."""
     if (type(target) is not str or target != TARGET or type(kind) is not str or kind != "object"
             or linker is not None or machine_plan is not None
@@ -277,11 +294,12 @@ def _build_core_pipeline_object(document, output_directory, *, source_root, mani
         _reject("E_HIA_SELFHOST_PIN", "an independent lowercase operator manifest SHA256 is required")
     if _remaining(deadline) > MAX_SECONDS:
         _reject("E_HIA_SELFHOST_BUDGET", "source pipeline cannot extend its original twenty seconds")
+    profile, _, _ = _profile_contract(source_profile)
     _unselected()
     root = _source_root(source_root)
     pipeline = _pipeline(root)
     _remaining(deadline)
-    wire, context = _frame_core(document, root, deadline)
+    wire, context = _frame_core(document, root, deadline, source_profile=profile)
     _unselected()
     _loaded_source_binding(root)
     _remaining(deadline)
