@@ -1,0 +1,73 @@
+{
+  "schema": "hepta.audit.current-mcp-nonblocking-source-observation.v1",
+  "record_kind": "Observed terminal summary; original receipt retained separately.",
+  "source_commit": "c3130835eb50863fb6ecec50ddd02ab818496c50",
+  "source_tree": "78a076cd59db37d7a4316df09ad9b398882a43e8",
+  "python": "3.14.10",
+  "status": "COMPLETE_CURRENT_MCP_SOURCE_CONTROLS_PASS",
+  "source_files": [
+    {
+      "path": "experiments/hia_mcp_native_rebuild/readmit_current.py",
+      "git_blob": "d3f1480aecd99a9c54b99795bca5858cce9961a3"
+    },
+    {
+      "path": "experiments/hia_mcp_native_rebuild/discovery_current.py",
+      "git_blob": "fc3a64ec85c157f66e2deadfa775aebf5d2d704e"
+    },
+    {
+      "path": "experiments/hia_mcp_native_rebuild/discovery.py",
+      "git_blob": "bb53e45540123961da5f98c7d34ca9e475b3372d"
+    },
+    {
+      "path": "tools/run_hia_unittest_gate.py",
+      "git_blob": "235603e28602761b7406f7a50dc3b07b9e2bc752"
+    },
+    {
+      "path": "tests/__init__.py",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "experiments/hia_mcp_native_rebuild/current_contract.py",
+      "git_blob": "cc6ae957cd1c8252e97a39447ebfdecc9900d9e6"
+    },
+    {
+      "path": "tests/test_hia_mcp_native_current.py",
+      "git_blob": "3f1791aa9b5d2906e32f9008870ed6aeb62111d7"
+    }
+  ],
+  "negative_control": {
+    "returncode": 1,
+    "seconds": 6.149767778999376,
+    "tests": 2,
+    "stderr_bytes": 4674,
+    "stderr_sha256": "faec4045fb423e511d23b394f547e8c77f525e7d7fb9a5b9f72d521ffa927a42",
+    "observed_failures": 1,
+    "unittest_expected_failures": 0,
+    "contract_commit": "642b9269d6d881cbb4e564a650fd1c142eb5fed7",
+    "contract_blob": "bcd6c855bb8d2ac2436f2bcbfff1685e82766879",
+    "expected_outcome": "Real FIFO replacement blocks before descriptor identity refusal; the isolated child deadline exposes the defect. Same-byte/new-inode replacement refuses."
+  },
+  "fixed_source_controls": {
+    "returncode": 0,
+    "seconds": 6.571911565999471,
+    "tests": 26,
+    "skipped": 0,
+    "stderr_bytes": 4619,
+    "stderr_sha256": "39bf15d8d3d556c51116babc3d01a6badd56ba2db53e9fce3ee5dd2d21bf6031",
+    "failures": 0,
+    "errors": 0,
+    "source_inputs_unchanged": true
+  },
+  "retained_receipt": {
+    "path": "/workspace/scratch/5ff1fe7fbfe5/root-recovery-v2/current-mcp-tests/validation-v1/receipt.json",
+    "embedded": false
+  },
+  "scope": {
+    "hia_native_calls": 0,
+    "worker_calls": 0,
+    "whole_source_manifest_refreshed": false,
+    "full_native_qualification": false,
+    "production_activated": false
+  },
+  "budget": "Original native and discovery budgets unchanged. Added race controls use a five-second isolated Python child deadline."
+}

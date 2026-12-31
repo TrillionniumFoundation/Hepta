@@ -73,6 +73,14 @@ five-second regression deadline, checks the original identity refusal and
 verifies that the actual opened descriptor was closed. The original 24 controls,
 complete package admission and seven-round discovery scope remain unchanged.
 
-These two added controls are pending execution because the executor is offline.
-The earlier v3 observations above apply to the original 24 controls only.
-The added code and tests are a source candidate, not a native observation.
+The complete current source module passed all 26 controls with no skips on
+Python 3.14.10, using the exact source blobs from commit
+`c3130835eb50863fb6ecec50ddd02ab818496c50`. Running the two new controls against
+the parent contract reproduced the real FIFO blockage as one expected regression
+failure, while the same-byte/new-inode control still refused the replacement.
+The original v3 observations above continue to describe their original 24 tests.
+
+The [observed source-control record](audit/HIA_CURRENT_MCP_NONBLOCKING_SOURCE_20261231.json)
+retains the source identities, complete-module result and original log hashes.
+These are source controls. Full manifest regeneration, integrated native
+qualification and Worker lifecycle remain separate required observations.
