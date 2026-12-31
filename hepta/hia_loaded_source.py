@@ -6,7 +6,7 @@ nested functions and constant initializers) with an independent compilation
 of the snapshot. This catches a timestamp-valid stale pyc without
 relying on its header, loader cache, or a hash of source that was never run.
 Later identity requests require the same module object and unchanged source.
-Hosts without POSIX descriptor capabilities may import hosted compiler code,
+Hosts without the POSIX module may import hosted compiler code,
 but retain no source-binding record and cannot obtain a proof-source identity.
 
 This is a package-loading contract for a fresh, trusted Python process. It
