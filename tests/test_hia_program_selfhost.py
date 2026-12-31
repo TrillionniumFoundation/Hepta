@@ -44,6 +44,53 @@ def _test_executable(code):
     return bytes(raw)
 
 
+class SelfhostIdentityExceptionTests(unittest.TestCase):
+    def test_iteration_failure_keeps_cause_and_stops_at_the_original_field(self):
+        class EndOfMetadata(StopIteration):
+            pass
+
+        names = ("st_dev", "st_ino", "st_mode", "st_uid", "st_nlink", "st_size",
+                 "st_mtime_ns", "st_ctime_ns")
+        for failure_type in (StopIteration, EndOfMetadata):
+            for index, failing in enumerate(names):
+                with self.subTest(exception=failure_type.__name__, field=failing):
+                    seen = []
+                    failure = failure_type("metadata exhausted", 17)
+
+                    class Info:
+                        def __getattr__(self, name):
+                            seen.append(name)
+                            if name == failing:
+                                raise failure
+                            return 7
+
+                    with self.assertRaises(RuntimeError) as caught:
+                        native._identity(Info())
+                    self.assertEqual(caught.exception.args, ("generator raised StopIteration",))
+                    self.assertIs(caught.exception.__cause__, failure)
+                    self.assertIs(caught.exception.__context__, failure)
+                    self.assertTrue(caught.exception.__suppress_context__)
+                    self.assertEqual(seen, list(names[:index + 1]))
+
+    def test_other_metadata_failures_propagate_without_wrapping_or_later_reads(self):
+        for failure_type in (AttributeError, OSError, StopAsyncIteration):
+            with self.subTest(exception=failure_type.__name__):
+                seen = []
+                failure = failure_type("metadata unavailable")
+
+                class Info:
+                    def __getattr__(self, name):
+                        seen.append(name)
+                        if name == "st_mode":
+                            raise failure
+                        return 7
+
+                with self.assertRaises(failure_type) as caught:
+                    native._identity(Info())
+                self.assertIs(caught.exception, failure)
+                self.assertEqual(seen, ["st_dev", "st_ino", "st_mode"])
+
+
 class SelfhostBuildSourceTests(unittest.TestCase):
     def test_unsupported_hosts_refuse_before_input_output_or_child_effects(self):
         from hepta.hia_core_api import build_core

@@ -103,9 +103,12 @@ def _path(value):
 
 
 def _identity(info):
-    return tuple(getattr(info, name) for name in (
-        "st_dev", "st_ino", "st_mode", "st_uid", "st_nlink", "st_size",
-        "st_mtime_ns", "st_ctime_ns"))
+    try:
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_uid,
+                info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    except StopIteration as exc:
+        # Preserve the generator expression's PEP 479 exception contract.
+        raise RuntimeError("generator raised StopIteration") from exc
 
 
 def _open_directory(path):

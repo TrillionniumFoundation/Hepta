@@ -14,7 +14,9 @@
 
 HIA 是具有独立语义、类型、控制流、效果和资源规则的抽象汇编语言，已有真正直接机器码后端，并且能在明确范围内用 HIA 编写和自举后端。当前整语言、整套工具和 Runtime 还没有完全自闭环。Agent 驱动上下文优化的架构已经有实际接口和验证链；绝对安全、所有程序全面快于 Rust/C++、完整覆盖所有设备均未成立。
 
-### 最新精确配对的验收结果
+### bc2 / 2c 精确配对的验收结果
+
+原 Runtime `2c23c7f0` generic CI 和 Hepta `bc2d9bee` Core-only CI 后续也已完整 success。Runtime exact-head job 原 30/30 步骤成功；两项 nextest 分别记录 all-features 3,013 passed / 46 skipped、no-default 2,968 passed / 34 skipped，45 次 Python unittest invocation 中 44 次 OK、一次 OK(skipped=1)，不把它们相加为独立测试总数或称为全无跳过。prospective-merge 在 push 场景中 skipped。Hepta 原 source 为 61/61、native 为 132/132 步骤成功；native 内 92 次 Python invocation 均 OK、22 个 Rust result group 均 ok，原 cold 11/11 及两组 Emitter caller 均 PASS。原始日志已各完整获取一次并保全；这些终态关闭相应旧精确提交的 gate，不转移到新 `6dceb06a / 89d4996c`，也不覆盖另一项已取消的 JSON MCP。见 [原 CI 完整终态](HIA_ORIGINAL_CI_TERMINAL_2C23_BC2_20261230.json)。
 
 Runtime `2c23c7f0` / Hepta `bc2d9bee` 的 audited-candidate 原 native 路线、完整编译管线路线及汇总 job 已全部 success。原 native MCP/SSH 生命周期 123 项检查通过；完整管线 MCP 准备检查为 6 项，加入同源 HIA linker 的最终对象 consumer 为 9 项，前 6 项包含在后 9 项内，不能相加为 15。两路线各自执行原 cold 11/11 与 selfhost language 1,330/1,330。这里仍是有界 profile：JSON/journal 使用 Python，未部署生产，也不等于整个 Worker 已原生替代。见 [精确配对原 audited CI](HIA_RUNTIME_CURRENT_AUDITED_CI_20261230.json)。
 
@@ -30,6 +32,8 @@ Hepta `0f6d37fe` 的 Core-only source 与 native job 后续均已完整 success�
 
 ### 重复捕获修复与原始成本定位
 
+捕获修复已发布为 Hepta [`6dceb06af486c69b7703d46ae6c75bce6792ef5f`](https://github.com/TrillionniumFoundation/Hepta/commit/6dceb06af486c69b7703d46ae6c75bce6792ef5f)，新 Runtime 配对为 [`89d4996c01cbdeabc8ba0b9fc84b53517b792712`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/89d4996c01cbdeabc8ba0b9fc84b53517b792712)。默认 Worker 摘要经实际新源码发现，已由 `3fc5deb0` 变为 `5a66d873`；backend 与 12-tool catalog 不变。原 source-pair checker 在完整、干净、非 promisor 的 6,330-file 新 Hepta 检出中通过，使用的是原 Runtime checker 十文件依赖包和候选 pair；它不冒充一次完整 Runtime 构建。新精确配对的原四路线 CI 已触发，原生/MCP 资格仍独立取得。
+
 继续合入的 generation 捕获修复，只复用同次基础捕获已返回的不可变快照；新增文件仍真实读取，末尾所有文件完整字节和 metadata 的重新读取比较保留。真实 1,198 文件的两版 source-map 及有序物理快照完全相同，读取由 4,792 次降为 3,594 次。新增 13 项回归在旧函数上有 5 项失败，候选及原边界 38 项通过；集成后五个原模块共 133 项全部通过，无跳过。后两组重叠，不能相加。原契约仍有 2,198 个相同成员，只更新生产函数和测试的两项摘要。详见 [修复与复现](HIA_GENERATION_CAPTURE_REPAIR_20261230.md)。
 
 这次只是减少一遍重复捕获，尚未测得整个请求的净收益，也没有把旧精确提交的原生/MCP 资格转移给新代码。原 `bc2` 单次只读安装发现 cProfile 记录 47,570 次完整 `_read`；JSON Producer 构造累计占 70.8065%，包含嵌套读取，不能把累计时间相加。可消除的初始 generator 为 3,594 次、0.138731395 秒；必须保留的末尾复核为 3,594 次、0.130207959 秒。这是原 instrumented run 的 caller 成本，不是补丁加速量；正确摘要明确更正首次私有摘要中倒置的 caller 标签，原 profile 保持不变。见 [原始发现剖析](HIA_JSON_DISCOVERY_PROFILE_20261230.json)。
@@ -37,6 +41,26 @@ Hepta `0f6d37fe` 的 Core-only source 与 native job 后续均已完整 success�
 原取消 MCP 的协议与 journal 又按完整参数逐项对齐：前两段 121 个逻辑调用全部对应；第一命名空间 62 个新读取页中位耗时 9.800731 秒，27 个同参数重放中位 1.996661 秒，后者回复逐字等同。新命名空间再次请求仍约 9.7–9.9 秒。这些是含客户端源码检查和传输的墙钟观察；未保留的第三段完整 protocol、最后 owner 和最终清理继续列为未知，不据此重构。见 [读取与 RPC 成本](HIA_RUNTIME_JSON_READ_COST_20261230.json)。
 
 reader 候选的额外静态映射也已完成：81 个函数全部定位，290 个 E8、82 个目标和 288 个源码调用顺序对应；调用重定位按目标归一化后，仅 f14 机器函数体不同，其余 80 个相同。f14 栈帧由 6,224 降为 5,808 字节，排除了“候选栈帧更大”这一解释，但静态指令数不能解释已观察到的 8/8 轮负性能。该候选继续保留为拒绝采用的研究结果。见 [完整静态映射](HIA_RECORDS_READER_STATIC_MAPPING_20261230.json)。
+
+### 完整读取剖析与取消位置更正
+
+对旧精确 `bc2` 安装又完成一次新状态诊断：先用原 stock `hia_describe` 初始化一个全新状态，再仅对该状态新发布的 manifest 执行一次 cProfile 包装的 `hia_read`。两次 owner 均保持原 45 秒执行/3 秒清理，正常退出并确认 ECHILD，无残留；6,305-file 源身份及旧安装原件前后相同。本次完整读回 29,356 bytes，artifact SHA 匹配且无后续 cursor。它使用独立诊断 launcher，不是原 MCP/SSH 资格；未重放旧请求，也没有执行生成程序。
+
+这次 profile 的 `_hia_read` 本体累计 0.001014500 秒；Producer 构造 2.285370160 秒，四次 `installation_manifest` 共 1.850043258 秒，`_profiles` 为 0.529207315 秒（包含一次 0.419307478 秒的 Producer description）。实际顶层 description 为五次、selection check 为十三次、完整 `_read` 为 82,109 次。scope generator 累计时间包括进入、构造与退出，不能全部算作退出；各累计范围相互嵌套，也不能相加。此观察进一步说明小资源读取的主要成本在接纳与身份检查，而不是本次 artifact 取数。cProfile、源码预读缓存、主机和 Python 版本不同，不能把这些绝对时间替换原 CI 的延迟，或称为候选收益。见 [完整新状态读取剖析](HIA_JSON_FRESH_READ_PROFILE_20261230.json)。
+
+原取消 CI 的追加逐项核对更正了中断位置：sequence 143 已完整读完 39,642-byte encoding evidence；144 完整读完 14,662-byte Core evidence；145、146 分别读完 12,092-byte candidate 和原 source。四次完整 SHA 均相等、next_cursor 均为 null。147 的未响应请求精确对应 sequence 136 发布的 import diagnostics，位置为原 `native_json_observations()` 的 diagnostics 读取。后面仍需 admission evidence、三组件绑定、七项 fresh-context 拒绝控制、管理员字段注入拒绝、完整源身份与 owner/SSH 清理，不能称为只差一页。原 60 分钟 job 在 MCP 开始前已使用 2,243 秒，名义剩余 1,357 秒；记录与这一上限相符，实际取消触发原因仍未从现有日志独立确定。见 [追加更正与原剩余动作](HIA_JSON_MCP_PHASE_CORRECTION_20261230.json)。旧记录和未知 owner 状态均保留。
+
+### 新捕获修复的原 M3 资格与元数据计算优化
+
+精确 Hepta `6dceb06af486c69b7703d46ae6c75bce6792ef5f` 的新完整检出已通过原 14 阶段 M3 开发资格链。原 driver 未改，完整 Git fsck 通过；执行前后全部 6,330 个 tracked 文件的字节、Git owner execute 位和物理身份均匹配。普通、Core、JSON 三条路径分别有 49、51、73 个实际 Worker owner，共 173 个，全部在原 45 秒资格与 3 秒清理门槛内完成并确认 ECHILD、leader 回收、无残留子进程。三个预设中断发布仍按原规则 HOLD；cold 原 180 秒上限保留。完整原件归档 356,946,554 bytes，SHA-256 `cb1c2d4aab77842bc14b4a7f272f84d883eb8fd9ab3810f237d9ad3055cd7e22`，14,319 个成员逐项核验并持久保全。见 [新精确 M3 原始观察](HIA_M3_6DCEB06A_OBSERVATION_20261230.json)。
+
+这项新资格关闭了捕获修复的本地开发 gate，仍不等于整个 Rust MCP/SSH、当前四路线 CI、默认原生 Worker 或全语言自举已完成。Worker 正例产出完整编译器对象，但没有执行其入口 `f0`；cold 自举的实际执行有独立记录。新 Runtime `89d4996c` 继续精确绑定这一个 `6dceb06a` 源版本，资格结果不随之后的主干变化漂移。
+
+原完整新状态读取 profile 中，`_identity` 被调用 410,545 次。随后集成的修复只把同序八字段的 generator/getattr 构造改为直接元组，并明确保留 PEP 479 对 `StopIteration` 的 RuntimeError 转换、原异常 cause/context 以及首错后的停止访问。裸元组候选的异常变化先被发现并拒绝，相关失败保留。除 `_identity` 外模块 AST 不变，`_read` 原文不变，没有减少物理读取、改变权限、增加跨请求缓存或放宽期限。
+
+候选的五项差分测试覆盖真实与构造 stat 对象、145 个异常观察和成功返回对象身份；原实现和候选各自 15 项实际文件拒绝控制通过，两侧均为 345 次 `_read`、1,705 次 `_identity`。集成后的五个原模块加两项永久异常回归，共 **135 tests / 23.122 秒 / OK，零跳过**。2,198 个源码契约成员集合完全保留，仅本次生产与测试两个成员摘要变化；新契约 SHA-256 为 `b00d37d3a0fafe77efd137e41278b3f178a6ff6f91144d59663520800b1182a4`。
+
+预声明的本地微基准保留全部八个 AB/BA 配对、16 批和 320 万次 helper 调用。原/候选 CPU 中位数分别为 1,270.65003 和 269.7985225 ns/调用，配对候选/原比值中位数 0.261105188，8/8 配对更低，但单组比值范围为 0.115590740–0.620806453。该结果仅对应共享容器 CPython 3.12.16 的纯 helper 计算，不能外推 CPython 3.14.4 的整个 Worker、CI 时间或生产净收益。此次 helper 新补丁尚无独立原生/MCP 资格，前述 `6dceb06a` PASS 不迁移给它。完整计划、全部原始计时行和集成记录见 [元数据 helper 修复](HIA_IDENTITY_HELPER_REPAIR_20261230.json)。
 
 ## 2. 独立语言与直接后端
 

@@ -1,0 +1,398 @@
+{
+  "api_evidence": {
+    "bytes": 274716,
+    "private_raw_snapshot_retained": true,
+    "raw_snapshot_contains_complete_api_tool_responses": true,
+    "sha256": "6cd9ca5f8ee76ae386d94866d0ebb1418bb9f9d7c72b63ba372b71d1a4ba0419"
+  },
+  "append_only_correction": {
+    "corrected_description": "The encoding evidence and next three artifacts had already returned complete single-page payloads. The unanswered sequence 147 reads candidate-import diagnostics inside native_json_observations.",
+    "earlier_description": "Interrupted during fresh-word encoding-evidence paging",
+    "earlier_label_replaced_as_interpretation_only": true,
+    "evidence_matches": [
+      {
+        "complete_artifact_bytes": 39642,
+        "elapsed_ns": 9636907165,
+        "expected_artifact_sha256": "b267f13005908206258ab5622911c435240af2ae73f7efc1b9464420715ae4df",
+        "observed_payload_sha256": "b267f13005908206258ab5622911c435240af2ae73f7efc1b9464420715ae4df",
+        "purpose": "encoding_evidence",
+        "request_artifact_reference_exact_match": true,
+        "request_cursor": null,
+        "response_next_cursor": null,
+        "response_present": true,
+        "sequence": 143,
+        "whole_artifact_hash_equal": true
+      },
+      {
+        "complete_artifact_bytes": 14662,
+        "elapsed_ns": 10762403149,
+        "expected_artifact_sha256": "770d6ec5078bc5b7c86a47b4e4fcbd19eb095ecc09a766dbfa72f75baf6d73e1",
+        "observed_payload_sha256": "770d6ec5078bc5b7c86a47b4e4fcbd19eb095ecc09a766dbfa72f75baf6d73e1",
+        "purpose": "core_admission_evidence",
+        "request_artifact_reference_exact_match": true,
+        "request_cursor": null,
+        "response_next_cursor": null,
+        "response_present": true,
+        "sequence": 144,
+        "whole_artifact_hash_equal": true
+      },
+      {
+        "complete_artifact_bytes": 12092,
+        "elapsed_ns": 1849619149,
+        "expected_artifact_sha256": "6396cbe396a6bb0207e00a2dd53d83306cb184387aa33ad843ddf665a52ed0e4",
+        "observed_payload_sha256": "6396cbe396a6bb0207e00a2dd53d83306cb184387aa33ad843ddf665a52ed0e4",
+        "purpose": "candidate_canonical_source",
+        "request_artifact_reference_exact_match": true,
+        "request_cursor": null,
+        "response_next_cursor": null,
+        "response_present": true,
+        "sequence": 145,
+        "whole_artifact_hash_equal": true
+      },
+      {
+        "complete_artifact_bytes": 12092,
+        "elapsed_ns": 11902394190,
+        "expected_artifact_sha256": "6396cbe396a6bb0207e00a2dd53d83306cb184387aa33ad843ddf665a52ed0e4",
+        "observed_payload_sha256": "6396cbe396a6bb0207e00a2dd53d83306cb184387aa33ad843ddf665a52ed0e4",
+        "purpose": "original_source_artifact",
+        "request_artifact_reference_exact_match": true,
+        "request_cursor": null,
+        "response_next_cursor": null,
+        "response_present": true,
+        "sequence": 146,
+        "whole_artifact_hash_equal": true
+      },
+      {
+        "diagnostics_reference_origin_field": "result.diagnostics",
+        "diagnostics_reference_origin_sequence": 136,
+        "expected_artifact_sha256": "cd5de907602fcf78768e897b0b70c77e004569f8b2c152852d95a010c093acf9",
+        "purpose": "candidate_import_diagnostics",
+        "request_artifact_reference_exact_match": true,
+        "request_cursor": null,
+        "response_present": false,
+        "sequence": 147,
+        "terminal_owner_observed": false
+      }
+    ],
+    "next_source_location": {
+      "following_line": 367,
+      "following_operation": "evidence = session.read_json(admitted['checks'][0]['evidence_artifact'])",
+      "function": "native_json_observations",
+      "line": 366,
+      "operation": "diagnostics = session.read_json(imported['diagnostics'])"
+    },
+    "original_journal_completed_response_count": 146,
+    "original_last_intent_sequence": 147,
+    "original_report_checkpoint_call_count": 142,
+    "original_report_journal_and_previous_summaries_unchanged": true,
+    "previous_count_and_reuse_analysis_still_valid": true,
+    "previous_public_read_cost_summary_sha256": "589894aa5a5dc76f5b22861c176476deecc70d6605e1ae84a576f83849c577db"
+  },
+  "ci_runs": [
+    {
+      "conclusion": null,
+      "head_sha": "2c23c7f0e7d4025c74fd4e06e79724c695d49fdc",
+      "jobs": [
+        {
+          "active_steps": [
+            {
+              "name": "Release build",
+              "number": 21,
+              "started_at": "2026-12-31T09:03:02Z"
+            }
+          ],
+          "completed_at": null,
+          "conclusion": null,
+          "failed_steps": [],
+          "id": 163839156373,
+          "name": "Rust exact-head validation",
+          "skipped_job_does_not_mean_executed_tests": false,
+          "started_at": "2026-12-31T07:31:30Z",
+          "status": "in_progress",
+          "step_counts": {
+            "in_progress": 1,
+            "pending": 8,
+            "success": 20
+          },
+          "steps_present": 29
+        },
+        {
+          "active_steps": [],
+          "completed_at": "2026-12-31T07:04:09Z",
+          "conclusion": "skipped",
+          "failed_steps": [],
+          "id": 163839159028,
+          "name": "Rust prospective-merge validation",
+          "skipped_job_does_not_mean_executed_tests": true,
+          "started_at": "2026-12-31T07:04:09Z",
+          "status": "completed",
+          "step_counts": {},
+          "steps_present": 0
+        }
+      ],
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "run_attempt": 1,
+      "run_id": 52920497286,
+      "run_terminal": false,
+      "status": "in_progress",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52920497286",
+      "whole_run_gate_closed": false
+    },
+    {
+      "conclusion": null,
+      "head_sha": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+      "jobs": [
+        {
+          "active_steps": [],
+          "completed_at": "2026-12-31T07:40:54Z",
+          "conclusion": "success",
+          "failed_steps": [],
+          "id": 163834467573,
+          "name": "source",
+          "skipped_job_does_not_mean_executed_tests": false,
+          "started_at": "2026-12-31T07:10:02Z",
+          "status": "completed",
+          "step_counts": {
+            "success": 61
+          },
+          "steps_present": 61
+        },
+        {
+          "active_steps": [
+            {
+              "name": "Native JSON wire entry, exact graph budgets, key cache and installed resources",
+              "number": 128,
+              "started_at": "2026-12-31T09:09:57Z"
+            }
+          ],
+          "completed_at": null,
+          "conclusion": null,
+          "failed_steps": [],
+          "id": 163834467781,
+          "name": "native",
+          "skipped_job_does_not_mean_executed_tests": false,
+          "started_at": "2026-12-31T07:12:24Z",
+          "status": "in_progress",
+          "step_counts": {
+            "in_progress": 1,
+            "pending": 3,
+            "success": 127
+          },
+          "steps_present": 131
+        }
+      ],
+      "repository": "TrillionniumFoundation/Hepta",
+      "run_attempt": 1,
+      "run_id": 52919045263,
+      "run_terminal": false,
+      "status": "in_progress",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52919045263",
+      "whole_run_gate_closed": false
+    }
+  ],
+  "conclusions": [
+    "The original JSON MCP gate is still not qualified. Step 51 success does not replace cancelled step 53 or failed step 57.",
+    "The original MCP phase began after 2243 seconds of the same 3600-second job budget, leaving nominally 1357 seconds. At cancellation, more than the unanswered artifact remained: seven fresh refusals, authority/source checks and full terminal cleanup were still unproved.",
+    "No exact remaining runtime or future candidate speedup is claimed. Monotonic checkpoint elapsed and complete-call totals cover different scopes and are not subtracted.",
+    "Both requested CI runs were still in progress in this API observation. A successful Hepta source job and a deliberately skipped prospective-merge job do not prove either whole run passed.",
+    "This follow-up did not alter repositories, source pair, production services, limits or workflows, and did not trigger or rerun CI/native work."
+  ],
+  "existing_source_log_reused": {
+    "bytes": 550137,
+    "downloaded_again": false,
+    "head_sha": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+    "job_id": 163834467573,
+    "native_job_result_not_inferred_from_source_job": true,
+    "original_core_source_controls": {
+      "elapsed_seconds": 860.937,
+      "terminal": "OK",
+      "tests": 894
+    },
+    "run_id": 52919045263,
+    "sha256": "ff39507cba56514bbb4595bcd16e5d8d748cf86f53169d8853356560b9d8c9fa"
+  },
+  "new_log_downloads": [],
+  "observed_from_utc": "2026-12-31 09:10:18 UTC",
+  "observed_until_utc": "2026-12-31 09:10:18 UTC",
+  "original_initial_refusal_reference": {
+    "calls": [
+      {
+        "control": "shared",
+        "elapsed_ns": 11561522411,
+        "error_code": "E_HIA_SELFHOST_PROFILE",
+        "sequence": 28,
+        "status": "rejected",
+        "tool": "hia_emit"
+      },
+      {
+        "control": "unissued_backend",
+        "elapsed_ns": 9786457463,
+        "error_code": "E_HIA_PROFILE",
+        "sequence": 29,
+        "status": "rejected",
+        "tool": "hia_describe"
+      },
+      {
+        "control": "stale_backend",
+        "elapsed_ns": 9120855814,
+        "error_code": "E_HIA_PROFILE_STALE",
+        "sequence": 30,
+        "status": "rejected",
+        "tool": "hia_emit"
+      },
+      {
+        "control": "object_execution",
+        "elapsed_ns": 9757993045,
+        "error_code": "E_HIA_MODULE_V9_PROFILE",
+        "sequence": 31,
+        "status": "rejected",
+        "tool": "hia_evaluate"
+      },
+      {
+        "control": "hia_slot_status",
+        "elapsed_ns": 10149821593,
+        "error_code": "E_HIA_MODULE_V9_PROFILE",
+        "sequence": 32,
+        "status": "rejected",
+        "tool": "hia_slot_status"
+      },
+      {
+        "control": "hia_rollback",
+        "elapsed_ns": 9619877514,
+        "error_code": "E_HIA_MODULE_V9_PROFILE",
+        "sequence": 33,
+        "status": "rejected",
+        "tool": "hia_rollback"
+      },
+      {
+        "control": "hia_adopt",
+        "elapsed_ns": 9746505918,
+        "error_code": "E_HIA_MODULE_V9_PROFILE",
+        "sequence": 34,
+        "status": "rejected",
+        "tool": "hia_adopt"
+      }
+    ],
+    "forecast_or_lower_bound_for_unexecuted_fresh_controls": false,
+    "includes_final_cleanup": false,
+    "includes_owner_retention": false,
+    "logical_call_elapsed_sum_ns": 69743033758,
+    "purpose": "Observed cost of the same seven control categories earlier in this original run; not a prediction or a replacement for actually completing the fresh group."
+  },
+  "original_job_budget": {
+    "actual_mcp_worker_timeout_seconds": 120,
+    "context_max_native_wall_ms": 10000,
+    "context_max_total_wall_ms": 600000,
+    "elapsed_before_mcp_seconds": 2243,
+    "job_recorded_end": "2026-12-31T08:30:55Z",
+    "job_started_at": "2026-12-31T07:30:07Z",
+    "mcp_step_recorded_elapsed_seconds": 1370,
+    "mcp_step_recorded_end": "2026-12-31T08:30:20Z",
+    "mcp_step_started_at": "2026-12-31T08:07:30Z",
+    "no_limit_changed": true,
+    "nominal_60_minute_deadline": "2026-12-31T08:30:07Z",
+    "nominal_budget_at_mcp_start_seconds": 1357,
+    "post_deadline_metadata_and_artifact_retention_are_not_extra_qualification_budget": true,
+    "prior_ordinary_worker_qualification_seconds": 45,
+    "prior_worker_cleanup_seconds": 3,
+    "timeout_minutes": 60,
+    "transport_same_request_deadline_seconds": 180
+  },
+  "reason_no_new_logs_downloaded": "The only terminal successful job already had its complete original log. Both other requested jobs were still running in the recorded API observation.",
+  "remaining_original_actions": [
+    {
+      "first_of_these_already_has_intent": true,
+      "order": 1,
+      "remaining_business_calls_on_success_path_minimum": 2,
+      "required": "The original sequence 147 must have a correlated completed response, validated content, artifact identity and complete hash. No such response or terminal owner is retained. The following admission-evidence read is still required.",
+      "source_lines": [
+        366,
+        367
+      ],
+      "stage": "complete pending diagnostics observation"
+    },
+    {
+      "order": 2,
+      "required": "Validate import, verification and emission raw-intake observations against original bytes/references; require distinct observation scopes, unchanged three-owner binding and encoding producer; complete fresh-subject checks and preserve unchanged old contexts and original subject/object bytes.",
+      "source_lines": [
+        368,
+        391,
+        895,
+        906,
+        1186,
+        1192
+      ],
+      "stage": "finish fresh subject composition checks"
+    },
+    {
+      "controls": [
+        "shared output",
+        "unissued backend",
+        "stale backend",
+        "object execution",
+        "slot status",
+        "rollback",
+        "adopt"
+      ],
+      "order": 3,
+      "remaining_business_calls_on_success_path_minimum": 7,
+      "required": "Execute all seven original rejection controls, retain every original Worker report/owner, preserve exact error codes, prove contexts remain distinct and unchanged, and remain within the original 600000-ms context lifetime.",
+      "source_lines": [
+        531,
+        600,
+        1193,
+        1205
+      ],
+      "stage": "fresh-context seven-refusal group"
+    },
+    {
+      "order": 4,
+      "required": "Take original job inventory; send one explicit invalid public MCP request; retain the protocol error/isError; compare inventory to prove no Worker was launched.",
+      "source_lines": [
+        1206,
+        1224
+      ],
+      "stage": "public administrator-field injection refusal"
+    },
+    {
+      "order": 5,
+      "required": "Perform the complete original selection check and identity comparison; reobserve exact Runtime and Hepta HEAD/tree/source/import inventories and compare to admitted identities.",
+      "source_lines": [
+        1225,
+        1234
+      ],
+      "stage": "final source and installation qualification"
+    },
+    {
+      "order": 6,
+      "required": "Observe all original jobs in the active owner namespace. Any nonterminal job makes the result HOLD and requires original-owner cancel/wait reconciliation with its existing 30-second wait bound. Require successful terminal Workers for PASS, close controller, retain closed Worker state, close SSH, save final report, and require no cleanup errors.",
+      "source_lines": [
+        1238,
+        1292
+      ],
+      "stage": "owned terminal reconciliation and cleanup"
+    },
+    {
+      "order": 7,
+      "required": "Step 53 must exit successfully and the unchanged fifth-profile consumer must accept every required stage, exact objects, source pair, complete three-owner identities, MCP checks and cleanup. Original step 57 failed and remains failed.",
+      "source": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/2c23c7f0e7d4025c74fd4e06e79724c695d49fdc/.github/workflows/hia-current-module-core.yml#L874",
+      "stage": "original workflow aggregate gate"
+    }
+  ],
+  "schema": "hepta.audit.json-mcp-phase-correction-and-ci-followup.v1",
+  "source_evidence": {
+    "artifact_zip_sha256": "10c009d3e0b2be498671c282017a6488c1cee14d9fa4cff9b632e8f96a1ed978",
+    "as_executed_driver": {
+      "archive_member": "generation_core_json-mcp/client.as-executed.py",
+      "byte_equal_to_reviewed_source": true,
+      "bytes": 87205,
+      "sha256": "3966363e25a4e4c0fcfbfca5baf4a9e3eeeb0059eb4d6f3207148cabff1ee8a7"
+    },
+    "hepta_commit": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+    "journal_sha256": "d5ff2cb5456b2a4f16dcff9ab5feea4d73437dbe08770da3c10e5030e09c09b2",
+    "report_sha256": "60b6f22ce14aa77eedd066e9f7376b4611c1b85a0f8b3492c259a8d3cbd92d86",
+    "runtime_commit": "2c23c7f0e7d4025c74fd4e06e79724c695d49fdc",
+    "terminal_job_metadata_sha256": "7416be3e56e7ffa10e527f9a5616a97029131563d957fc7ebdcdd1ebff985389"
+  },
+  "status": "ORIGINAL_JSON_GATE_NOT_CLOSED_OTHER_RUNS_PENDING"
+}
