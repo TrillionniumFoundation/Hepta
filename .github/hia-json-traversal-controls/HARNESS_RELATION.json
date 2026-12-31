@@ -1,0 +1,187 @@
+{
+  "schema": "hepta.audit.json-traversal-component-harness-relation.v1",
+  "base": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+  "component_branch": "codex/hia-json-traversal-component-a79e-r1",
+  "qualification": false,
+  "old_profile_commit": "1e24b44a8f3e3b63ea754859f368c85899ab6f28",
+  "budgets": {
+    "each_owner": 180,
+    "cleanup_each": 3,
+    "whole": 570,
+    "stages": 2
+  },
+  "prepare": {
+    "before": {
+      "bytes": 16213,
+      "sha256": "12859cb8602e08213d90ce364a3f899a06175bb78a847a51c63b0d351717cb01",
+      "git_blob": "01d956829b924ce90195ad1d6ddf126fab537544"
+    },
+    "after": {
+      "bytes": 18452,
+      "sha256": "f8cc442166287e43b0fd98b21972ddd2ee09351eaec2a77f319d922c87535cfb",
+      "git_blob": "22d862931e14df36decdd5c350f6c98a913a9742"
+    },
+    "edits": [
+      {
+        "old": "\"\"\"Prepare the unchanged complete worklist view for one Core lowering profile observation.\"\"\"",
+        "replacement": "\"\"\"Prepare one complete fixed57 view with five explicit traversal component overlays.\"\"\""
+      },
+      {
+        "old": "'hepta.audit.core-lowering-author-profile-preparation.v1'",
+        "replacement": "'hepta.audit.json-traversal-component-preparation.v1'"
+      },
+      {
+        "old": "zz_hia_perf_dependencies.pth",
+        "replacement": "zz_hia_traversal_dependencies.pth"
+      },
+      {
+        "old": "patches['schema']=='hepta.audit.authoring-cfg-index-candidate.v1'",
+        "replacement": "patches['schema']=='hepta.audit.json-traversal-joint-candidate.v1'"
+      },
+      {
+        "old": "{'tools/generate_hia_selfhost.py','tests/test_hia_authoring_cfg.py'} and len(patches['entries'])==2,",
+        "replacement": "{'tools/generate_hia_selfhost.py','tests/test_hia_authoring_cfg.py','hepta/hia_program.py',\n          'tests/test_hia_structure_traversal.py','tools/qualify_hia_mcp_author_closure.py'} and len(patches['entries'])==5,"
+      },
+      {
+        "old": "  edit=row['edit'];offset=edit['offset_utf8'];old=edit['old'].encode();new=edit['replacement'].encode()\n  require(before[offset:offset+len(old)]==old\n          and before[:offset]+new+before[offset+len(old):]==after\n          and after[:offset]+old+after[offset+len(new):]==before,'complete candidate forward/inverse')",
+        "replacement": "  reconstructed=before\n  for edit in row['edits']:\n   offset=edit['offset_utf8'];old=edit['old'].encode();new=edit['replacement'].encode()\n   require(reconstructed[offset:offset+len(old)]==old,'complete candidate old span')\n   reconstructed=reconstructed[:offset]+new+reconstructed[offset+len(old):]\n  require(reconstructed==after,'complete candidate forward')\n  for edit in reversed(row['edits']):\n   offset=edit['offset_utf8'];old=edit['old'].encode();new=edit['replacement'].encode()\n   require(reconstructed[offset:offset+len(new)]==new,'complete candidate new span')\n   reconstructed=reconstructed[:offset]+old+reconstructed[offset+len(new):]\n  require(reconstructed==before,'complete candidate inverse')"
+      },
+      {
+        "old": "  else:\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)",
+        "replacement": "  elif row['path']=='tests/test_hia_authoring_cfg.py':\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)"
+      },
+      {
+        "old": "  fd=os.open(path,os.O_WRONLY|os.O_TRUNC|os.O_NOFOLLOW)\n",
+        "replacement": "  elif row['path'] in ('hepta/hia_program.py','tools/qualify_hia_mcp_author_closure.py'):\n   a=ast.parse(before);b=ast.parse(after)\n   require(len(a.body)==len(b.body),'traversal top-level node domain')\n   changed_functions=set()\n   for left,right in zip(a.body,b.body,strict=True):\n    if ast.dump(left,include_attributes=False)!=ast.dump(right,include_attributes=False):\n     require(isinstance(left,ast.FunctionDef) and isinstance(right,ast.FunctionDef)\n             and left.name==right.name and left.name in row['allowed_functions'],\n             'unrelated production AST changed')\n     changed_functions.add(left.name)\n   require(changed_functions==set(row['allowed_functions']),'precise changed production functions')\n  else:\n   require(row['path']=='tests/test_hia_structure_traversal.py','unexpected candidate test')\n   old_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(before).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   new_methods={(node.name,method.name):ast.dump(method,include_attributes=False)\n    for node in ast.parse(after).body if isinstance(node,ast.ClassDef)\n    for method in node.body if isinstance(method,ast.FunctionDef) and method.name.startswith('test_')}\n   require(len(old_methods)==10 and len(new_methods)==21\n           and all(new_methods.get(k)==v for k,v in old_methods.items()),\n           'original10 traversal controls or complete2400 corpus changed')\n  fd=os.open(path,os.O_WRONLY|os.O_TRUNC|os.O_NOFOLLOW)\n"
+      },
+      {
+        "old": "==293387028\n         and patches['delta_bytes']==26040",
+        "replacement": "==293403533\n         and patches['delta_bytes']==42545"
+      },
+      {
+        "old": "report['status']='READY_CORE_LOWERING_PROFILE_OBSERVATION'",
+        "replacement": "report['status']='READY_JSON_TRAVERSAL_COMPONENT'"
+      },
+      {
+        "old": "'held':held,'child':read(H/'child.py')[1],",
+        "replacement": "'held':held,'children':{label:read(H/name)[1] for label,name in (\n   ('boundaries-and-abba','controls.py'),('authors-and-shapes','authors.py'))},\n  'baseline_program':read(H/'BASELINE_PROGRAM.py')[1],"
+      },
+      {
+        "old": "'component_only':True,'expected_source_bytes':293387028",
+        "replacement": "'component_only':True,'expected_source_bytes':293403533"
+      },
+      {
+        "old": "report['status']='FAIL_CORE_LOWERING_PROFILE_PREPARATION'",
+        "replacement": "report['status']='FAIL_JSON_TRAVERSAL_PREPARATION'"
+      }
+    ],
+    "full_inverse": true
+  },
+  "outer": {
+    "before": {
+      "bytes": 8729,
+      "sha256": "f92643af3784ea7d889d0e493b30af3c383fd5fa207d523299bf1c02b40b04ad",
+      "git_blob": "4a1379a5707d130e5aec2c9952ec1541bb5e613e"
+    },
+    "after": {
+      "bytes": 10891,
+      "sha256": "2312a64daa85843e3f968cc56de4bbd01a5e1298110d2520ceeeb47a3aada56a",
+      "git_blob": "f92251a78a42958a1cc663e9763e4a0d1a4462c1"
+    },
+    "before_source": "\"\"\"One Core lowering author diagnostic under original180+3 and whole570; no qualification transfer.\"\"\"\nimport json,os,sys,time,traceback\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).resolve().parent))\nfrom common import *\nBEGAN=time.monotonic();input_path=Path(sys.argv[1]);input_raw,input_ref=read(input_path);cfg=json.loads(input_raw)\nOUT=Path(cfg['output']);OUT.mkdir(mode=0o700);ROOT=Path(cfg['root'])\nreport={'schema':'hepta.audit.core-lowering-author-profile-owner.v1','status':'STARTED',\n 'base':cfg['base'],'tree':cfg['tree'],'input':input_ref,'qualification_seconds':180,'cleanup_seconds':3,\n 'whole_seconds':570,'observational_instrumentation':True,'qualification_inherited':False,\n 'source_author_complete_gate_qualified':False,'source_qualified':False,'cold_qualified':False,\n 'native_qualified':False,'installation_qualified':False,'closure':[]}\nsource_before=None;git_before=None;tools_before=None;prefix_before=None;site_before=None\nheld={str(input_path):input_ref};returned=None;planned=None\ndef hold(ref):\n raw=admitted(ref);held[ref['path']]=ref;return raw\ntry:\n require(cfg['base']=='57f980c0b889d24fc6235350b6d7b0fdf7f6a99c' and cfg['tree']=='1c305c2af06c0e9c057631790dc94132f3fe6643','fixed source identity')\n require(cfg['component_only'] is True and cfg['qualification_seconds']==180 and cfg['cleanup_seconds']==3 and cfg['whole_seconds']==570,'unchanged requested bounds')\n source_before=json.loads(hold(cfg['source']));git_before=json.loads(hold(cfg['git']))\n require(snapshot(ROOT,True)==source_before and len(source_before)==7197 and sum(x['bytes'] for x in source_before.values())==293387028==cfg['expected_source_bytes'],'full source before')\n require(snapshot(ROOT/'.git')==git_before,'full Git before')\n tools_before=json.loads(hold(cfg['tools']))\n prefix_before=json.loads(hold(cfg['prefix_files']));site_before=json.loads(hold(cfg['site_files']))\n require(snapshot(Path(cfg['prefix']))==prefix_before and snapshot(Path(cfg['site']))==site_before,'complete private tool domains before')\n for name,reference in tools_before.items():require(read(Path(name))[1]==reference,'actual tool before')\n preparation=json.loads(hold(cfg['preparation']));require(preparation['status']=='READY_CORE_LOWERING_PROFILE_OBSERVATION' and preparation['closure']==[],'preparation')\n for reference in cfg['held'].values():hold(reference)\n require(preparation['candidate_relation']==cfg['candidate_relation'],'candidate origin relation')\n hold(cfg['candidate_relation'])\n for name in ('child','common','run'):hold(cfg[name])\n owner=load_module('fixed57_component_owner',ROOT/'tools/hia_selfhost_process_owner.py')\n require(read(ROOT/'tools/hia_selfhost_process_owner.py')[1]['sha256']=='415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea','original owner implementation')\n events=OUT/'commands';environment=dict(cfg['environment'])\n require(environment['HOME']==os.environ['HOME'],'real HOME')\n require(not any(k in environment for k in ('LD_LIBRARY_PATH','PYTHONPATH','PYTHONHOME','PKG_CONFIG_PATH')),'unreviewed environment field')\n argv=[sys.executable,'-I','-B',cfg['child']['path'],str(ROOT),str(events)]\n report['invocation']={'argv':argv,'env':environment,'cwd':str(ROOT)}\n returned=owner.run_owned(argv,cwd=ROOT,env=environment,stdout_path=OUT/'stdout.bin',stderr_path=OUT/'stderr.bin',\n  receipt_path=OUT/'owner.json',qualification_seconds=180,cleanup_seconds=3)\n report['returned']=put(OUT/'RETURNED.json',wire(returned))\n receipt_raw,receipt_ref=read(OUT/'owner.json');receipt=json.loads(receipt_raw)\n request_raw,request_ref=read(OUT/'owner.json.request.json');request=json.loads(request_raw)\n report['owner_files']={name:read(OUT/name)[1] for name in ('owner.json','owner.json.request.json','owner.json.stdout.log','owner.json.stderr.log','stdout.bin','stderr.bin','RETURNED.json')}\n require(set(returned)==set(receipt)|{'supervisor_returncode','receipt_sha256'} and all(returned[k]==v for k,v in receipt.items()),'raw receipt and returned domain')\n require(returned['receipt_sha256']==sha(receipt_raw) and returned['request_sha256']==sha(request_raw),'raw owner hashes')\n require(request['command']==argv and request['cwd']==str(ROOT) and request['env']==environment and request['qualification_seconds']==180 and request['cleanup_seconds']==3,'actual original owner request')\n require(request['deadline_ns']==request['started_ns']+180_000_000_000,'single original absolute deadline')\n cleanup=returned['cleanup']\n require(cleanup['complete'] and cleanup['observed_echild'] and not cleanup['remaining_direct_children'] and not cleanup['errors'] and not cleanup['deadline_exceeded'],'original owner closure')\n require(not returned['event_overflow'] and not returned['interrupted_signals'],'owner observation complete')\n report['owner']=returned;report['original_component_owner_result']={'status':returned['status'],'returncode':returned['returncode'],'timed_out':returned['timed_out']}\n require(returned['status']=='OWNED_PROCESS_COMPLETED' and returned['returncode']==0\n         and returned['supervisor_returncode']==0 and not returned['timed_out'],'actual component owner failed')\n result_raw,result_ref=read(events/'RESULT.json');result=json.loads(result_raw)\n require(result['status']=='PASS_CORE_LOWERING_PROFILE_OBSERVATION' and result['closure']==[]\n         and result['tests_completed']==0 and result['groups_completed']==1\n         and result['render_started']==result['render_completed']==33\n         and result['outputs_completed']==34 and result['compaction_calls']==33\n         and result['production_calls']=={'compact_authoring_cfg':33,'fold_authoring_constants':0,\n          'total_scalar_functions':33,'verify_program':132,'document':33,\n          'generated':1,'render_assembly':33}\n         and result['elapsed_seconds']<=180,'complete Core lowering profile observation')\n report['component_result']=result_ref\n report['tests_completed']=result['tests_completed']\n report['author_groups']=result['phases']\n report['compaction_calls']=result['compaction_calls']\n report['outputs_completed']=result['outputs_completed']\n report['production_calls']=result['production_calls']\n report['profile']=result['profile'];report['raw_profile']=result['raw_profile']\n report['diagnostic_only']=True\n report['status']='PASS_CORE_LOWERING_PROFILE_OBSERVATION'\nexcept BaseException:\n report['status']='FAIL_CORE_LOWERING_PROFILE_OBSERVATION';report['error']=traceback.format_exc()\nfinally:\n for label,root0,before0,skip0 in (\n  ('source',ROOT,source_before,True),('git',ROOT/'.git',git_before,False),\n  ('python_prefix',Path(cfg['prefix']),prefix_before,False),('dependency_site',Path(cfg['site']),site_before,False)):\n  if before0 is None:continue\n  try:\n   after=snapshot(root0,skip0);report[label+'_after']=put(OUT/(label.upper()+'_AFTER.json'),wire(after))\n   if after!=before0:report['closure'].append(label+' changed')\n  except BaseException as error:report['closure'].append({label:repr(error)})\n if tools_before is not None:\n  try:\n   after={name:read(Path(name))[1] for name in tools_before};report['tools_after']=put(OUT/'TOOLS_AFTER.json',wire(after))\n   if after!=tools_before:report['closure'].append('tools changed')\n  except BaseException as error:report['closure'].append({'tools':repr(error)})\n for name,reference in cfg['aliases'].items():\n  try:\n   pp=Path(name);now={'lstat':stamp(pp.lstat()),'resolved':str(pp.resolve(strict=True)),'link':os.readlink(pp) if pp.is_symlink() else None}\n   if now!=reference:report['closure'].append({'alias_changed':name})\n  except BaseException as error:report['closure'].append({'alias':name,'error':repr(error)})\n for name,reference in held.items():\n  try:\n   if read(Path(name))[1]!=reference:report['closure'].append({'input_changed':name})\n  except BaseException as error:report['closure'].append({'input':name,'error':repr(error)})\n report['elapsed_seconds']=time.monotonic()-BEGAN\n if report['closure'] or report['elapsed_seconds']>570:report['status']='FAIL_CORE_LOWERING_PROFILE_OBSERVATION_CLOSURE'\n report['component_valid']=report['status']=='PASS_CORE_LOWERING_PROFILE_OBSERVATION'\n reference=put(OUT/'REPORT.json',wire(report))\n print(json.dumps({'status':report['status'],'report':reference,'tests_completed':report.get('tests_completed'),\n  'compaction_calls':report.get('compaction_calls'),'elapsed_seconds':report['elapsed_seconds'],'qualification':False},sort_keys=True))\nfinal_elapsed=time.monotonic()-BEGAN\nfinal_valid=report['component_valid'] and final_elapsed<=570\nput(OUT/'EXIT.json',wire({'component_valid':final_valid,'elapsed_seconds':final_elapsed,\n 'whole_seconds':570,'report':reference,'qualification':False}))\nraise SystemExit(0 if final_valid and time.monotonic()-BEGAN<=570 else 1)\n",
+    "after_source": "\"\"\"Two sequential original180+3 component owners, one absolute whole570, complete custody closure.\"\"\"\nimport json,os,sys,time,traceback\nfrom pathlib import Path\nsys.path.insert(0,str(Path(__file__).resolve().parent))\nfrom common import *\nBEGAN=time.monotonic();input_path=Path(sys.argv[1]);input_raw,input_ref=read(input_path);cfg=json.loads(input_raw)\nOUT=Path(cfg['output']);OUT.mkdir(mode=0o700);ROOT=Path(cfg['root'])\nreport={'schema':'hepta.audit.json-traversal-component-owner.v1','status':'STARTED',\n 'base':cfg['base'],'tree':cfg['tree'],'input':input_ref,'qualification_seconds':180,'cleanup_seconds':3,\n 'whole_seconds':570,'observational_instrumentation':True,'stages':[],'stage_order':['boundaries-and-abba','authors-and-shapes'],'qualification_inherited':False,\n 'source_author_complete_gate_qualified':False,'source_qualified':False,'cold_qualified':False,\n 'native_qualified':False,'installation_qualified':False,'closure':[]}\nsource_before=None;git_before=None;tools_before=None;prefix_before=None;site_before=None\nheld={str(input_path):input_ref};returned=None;planned=None\ndef hold(ref):\n raw=admitted(ref);held[ref['path']]=ref;return raw\ndef recheck_before_next_stage():\n require(snapshot(ROOT,True)==source_before and snapshot(ROOT/'.git')==git_before,\n         'full source and Git changed between stages')\n require(snapshot(Path(cfg['prefix']))==prefix_before and snapshot(Path(cfg['site']))==site_before,\n         'private tools changed between stages')\n for name,reference in tools_before.items():require(read(Path(name))[1]==reference,'tool changed between stages')\n for name,reference in held.items():require(read(Path(name))[1]==reference,'held input changed between stages')\ndef run_stage(label):\n require(570-(time.monotonic()-BEGAN)>183,'insufficient whole budget for original180+3 stage')\n stage_out=OUT/label;stage_out.mkdir(mode=0o700);events=stage_out/'commands'\n environment=dict(cfg['environment'])\n require(environment['HOME']==os.environ['HOME'],'real HOME')\n require(not any(k in environment for k in ('LD_LIBRARY_PATH','PYTHONPATH','PYTHONHOME','PKG_CONFIG_PATH')),\n         'unreviewed environment field')\n argv=[sys.executable,'-I','-B',cfg['children'][label]['path'],str(ROOT),str(events),cfg['baseline_program']['path']]\n row={'label':label,'state':'ATTEMPTED','invocation':{'argv':argv,'env':environment,'cwd':str(ROOT)},\n      'qualification_seconds':180,'cleanup_seconds':3,'began_ns':time.monotonic_ns()}\n report['stages'].append(row);put(stage_out/'ATTEMPT.json',wire(row))\n returned=owner.run_owned(argv,cwd=ROOT,env=environment,\n  stdout_path=stage_out/'stdout.bin',stderr_path=stage_out/'stderr.bin',\n  receipt_path=stage_out/'owner.json',qualification_seconds=180,cleanup_seconds=3)\n row['returned']=put(stage_out/'RETURNED.json',wire(returned));row['state']='OWNER_RETURNED'\n receipt_raw,receipt_ref=read(stage_out/'owner.json');receipt=json.loads(receipt_raw)\n request_raw,request_ref=read(stage_out/'owner.json.request.json');request=json.loads(request_raw)\n row['owner_files']={name:read(stage_out/name)[1] for name in (\n  'owner.json','owner.json.request.json','owner.json.stdout.log','owner.json.stderr.log',\n  'stdout.bin','stderr.bin','RETURNED.json')}\n row['owner']=returned\n if (events/'RESULT.json').exists():row['result']=read(events/'RESULT.json')[1]\n require(set(returned)==set(receipt)|{'supervisor_returncode','receipt_sha256'}\n         and all(returned[k]==v for k,v in receipt.items()),'raw receipt and returned domain')\n require(returned['receipt_sha256']==sha(receipt_raw) and returned['request_sha256']==sha(request_raw),\n         'raw owner hashes')\n require(request['command']==argv and request['cwd']==str(ROOT) and request['env']==environment\n         and request['qualification_seconds']==180 and request['cleanup_seconds']==3,'actual original owner request')\n require(request['deadline_ns']==request['started_ns']+180_000_000_000,'single original absolute deadline')\n cleanup=returned['cleanup']\n require(cleanup['complete'] and cleanup['observed_echild'] and not cleanup['remaining_direct_children']\n         and not cleanup['errors'] and not cleanup['deadline_exceeded'],'original owner closure')\n require(not returned['event_overflow'] and not returned['interrupted_signals'],'owner observation complete')\n require(returned['status']=='OWNED_PROCESS_COMPLETED' and returned['returncode']==0\n         and returned['supervisor_returncode']==0 and not returned['timed_out'],'actual component owner failed')\n result_raw,result_ref=read(events/'RESULT.json');result=json.loads(result_raw)\n require(result['closure']==[] and result['elapsed_seconds']<=180,'complete child closure and deadline')\n if label=='boundaries-and-abba':\n  require(result['status']=='PASS_JSON_TRAVERSAL_CONTROLS' and result['tests_completed']==74\n          and result['documents_started']==result['documents_completed']==114\n          and result['direct_calls_completed']==912\n          and result['performance_threshold'] is None,'complete controls and natural ABBA')\n else:\n  require(label=='authors-and-shapes' and result['status']=='PASS_JSON_TRAVERSAL_AUTHORS'\n          and result['tests_completed']==0 and result['groups_completed']==4\n          and result['calls_started']==result['calls_completed']==result['compaction_calls']==114\n          and result['outputs_completed']==116\n          and result['mcp_shapes_started']==result['mcp_shapes_completed']==63\n          and result['shape_verify_calls']==189,'complete four authors and63 canonical shapes')\n row.update(state='COMPLETE',result=result_ref,elapsed_ns=time.monotonic_ns()-row['began_ns'])\n put(stage_out/'STAGE_COMPLETE.json',wire(row))\n return result\ntry:\n require(cfg['base']=='57f980c0b889d24fc6235350b6d7b0fdf7f6a99c' and cfg['tree']=='1c305c2af06c0e9c057631790dc94132f3fe6643','fixed source identity')\n require(cfg['component_only'] is True and cfg['qualification_seconds']==180 and cfg['cleanup_seconds']==3 and cfg['whole_seconds']==570,'unchanged requested bounds')\n source_before=json.loads(hold(cfg['source']));git_before=json.loads(hold(cfg['git']))\n require(snapshot(ROOT,True)==source_before and len(source_before)==7197 and sum(x['bytes'] for x in source_before.values())==293403533==cfg['expected_source_bytes'],'full source before')\n require(snapshot(ROOT/'.git')==git_before,'full Git before')\n tools_before=json.loads(hold(cfg['tools']))\n prefix_before=json.loads(hold(cfg['prefix_files']));site_before=json.loads(hold(cfg['site_files']))\n require(snapshot(Path(cfg['prefix']))==prefix_before and snapshot(Path(cfg['site']))==site_before,'complete private tool domains before')\n for name,reference in tools_before.items():require(read(Path(name))[1]==reference,'actual tool before')\n preparation=json.loads(hold(cfg['preparation']));require(preparation['status']=='READY_JSON_TRAVERSAL_COMPONENT' and preparation['closure']==[],'preparation')\n for reference in cfg['held'].values():hold(reference)\n require(preparation['candidate_relation']==cfg['candidate_relation'],'candidate origin relation')\n hold(cfg['candidate_relation'])\n require(list(cfg['children'])==['authors-and-shapes','boundaries-and-abba'] or\n         set(cfg['children'])=={'boundaries-and-abba','authors-and-shapes'},'two explicit child roles')\n for reference in cfg['children'].values():hold(reference)\n for name in ('baseline_program','common','run'):hold(cfg[name])\n owner=load_module('fixed57_component_owner',ROOT/'tools/hia_selfhost_process_owner.py')\n require(read(ROOT/'tools/hia_selfhost_process_owner.py')[1]['sha256']=='415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea','original owner implementation')\n first=run_stage('boundaries-and-abba')\n recheck_before_next_stage()\n second=run_stage('authors-and-shapes')\n report['tests_completed']=first['tests_completed']\n report['documents_completed']=first['documents_completed']\n report['abba_call_counts']=first['direct_call_counts'];report['abba_timings_ns']=first['timing_totals_ns']\n report['author_groups']=second['author_groups'];report['compaction_calls']=second['compaction_calls']\n report['outputs_completed']=second['outputs_completed'];report['mcp_shapes_completed']=second['mcp_shapes_completed']\n report['shape_verify_calls']=second['shape_verify_calls']\n report['source_author_complete_gate_qualified']=False\n report['component_scope']='five original test modules plus11 controls and two-function natural ABBA; four complete author groups and63 canonical shapes'\n report['status']='PASS_JSON_TRAVERSAL_COMPONENT'\nexcept BaseException:\n report['status']='FAIL_JSON_TRAVERSAL_COMPONENT';report['error']=traceback.format_exc()\nfinally:\n for label,root0,before0,skip0 in (\n  ('source',ROOT,source_before,True),('git',ROOT/'.git',git_before,False),\n  ('python_prefix',Path(cfg['prefix']),prefix_before,False),('dependency_site',Path(cfg['site']),site_before,False)):\n  if before0 is None:continue\n  try:\n   after=snapshot(root0,skip0);report[label+'_after']=put(OUT/(label.upper()+'_AFTER.json'),wire(after))\n   if after!=before0:report['closure'].append(label+' changed')\n  except BaseException as error:report['closure'].append({label:repr(error)})\n if tools_before is not None:\n  try:\n   after={name:read(Path(name))[1] for name in tools_before};report['tools_after']=put(OUT/'TOOLS_AFTER.json',wire(after))\n   if after!=tools_before:report['closure'].append('tools changed')\n  except BaseException as error:report['closure'].append({'tools':repr(error)})\n for name,reference in cfg['aliases'].items():\n  try:\n   pp=Path(name);now={'lstat':stamp(pp.lstat()),'resolved':str(pp.resolve(strict=True)),'link':os.readlink(pp) if pp.is_symlink() else None}\n   if now!=reference:report['closure'].append({'alias_changed':name})\n  except BaseException as error:report['closure'].append({'alias':name,'error':repr(error)})\n for name,reference in held.items():\n  try:\n   if read(Path(name))[1]!=reference:report['closure'].append({'input_changed':name})\n  except BaseException as error:report['closure'].append({'input':name,'error':repr(error)})\n report['elapsed_seconds']=time.monotonic()-BEGAN\n if report['closure'] or report['elapsed_seconds']>570:report['status']='FAIL_JSON_TRAVERSAL_COMPONENT_CLOSURE'\n report['component_valid']=report['status']=='PASS_JSON_TRAVERSAL_COMPONENT'\n reference=put(OUT/'REPORT.json',wire(report))\n print(json.dumps({'status':report['status'],'report':reference,'tests_completed':report.get('tests_completed'),\n  'compaction_calls':report.get('compaction_calls'),'elapsed_seconds':report['elapsed_seconds'],'qualification':False},sort_keys=True))\nfinal_elapsed=time.monotonic()-BEGAN\nfinal_valid=report['component_valid'] and final_elapsed<=570\nput(OUT/'EXIT.json',wire({'component_valid':final_valid,'elapsed_seconds':final_elapsed,\n 'whole_seconds':570,'report':reference,'qualification':False}))\nraise SystemExit(0 if final_valid and time.monotonic()-BEGAN<=570 else 1)\n",
+    "final_closure_byte_equal_apart_status": true,
+    "explicit_new_two_stage_scope": true
+  },
+  "authors": {
+    "before": {
+      "bytes": 10941,
+      "sha256": "74779f0dac83452c2f050268557681255411b7edba0fbf408036ac43bcc06b66",
+      "git_blob": "681d02c476f29f32158431fe0cb593fd2267ba4d"
+    },
+    "after": {
+      "bytes": 12253,
+      "sha256": "6666b946485b6a94ea36a9af1af202d00330ab78a92cef531b9b88154cb438b1",
+      "git_blob": "525e864e5140aba7f06758748ec909e59798fc1b"
+    },
+    "edits": [
+      {
+        "old": "\"\"\"Bounded component controls and exact public-author output comparison.\"\"\"",
+        "replacement": "\"\"\"Four unchanged public author groups, complete tracked bytes and all63 canonical MCP shapes.\"\"\""
+      },
+      {
+        "old": "'hepta.audit.authoring-cfg-index-component.v1'",
+        "replacement": "'hepta.audit.json-traversal-authors.v1'"
+      },
+      {
+        "old": "current_group=None\ntry:",
+        "replacement": "current_group=None\nmcp_payloads={};shape_results=[];assembly_verify_original=None;assembly=None\ntry:"
+      },
+      {
+        "old": " modules=('tests.test_hia_authoring_cfg','tests.test_hia_authoring_cfg_cli',\n          'tests.test_hia_authoring_cfg_review')\n loader=unittest.TestLoader();suite=loader.loadTestsFromNames(modules)\n ids=[test.id() for test in flatten(suite)]\n require(not loader.errors and len(ids)==36 and len(ids)==len(set(ids)),\n         'complete retained 27 plus new 9 method discovery')\n require(sum('.AuthoringCompactionIndexTests.' in name for name in ids)==9,'retained index controls missing')\n require(sum('.AuthoringLivenessWorklistTests.' in name for name in ids)==9,'new liveness controls missing')\n report['discovery']=put(OUT/'DISCOVERY.json',wire({'modules':modules,'methods':ids,'count':len(ids)}))\n result=unittest.TextTestRunner(stream=sys.stderr,verbosity=2,resultclass=Result).run(suite)\n report['tests']=put(OUT/'TESTS.json',wire({'discovered':ids,'started':len(result.rows)+len(result.active),\n  'completed':len(result.rows),'records':result.rows,'tests_run':result.testsRun,\n  'failures':[(test.id(),detail) for test,detail in result.failures],\n  'errors':[(test.id(),detail) for test,detail in result.errors],\n  'skips':[(test.id(),reason) for test,reason in result.skipped],\n  'expected_failures':[(test.id(),detail) for test,detail in result.expectedFailures],\n  'unexpected_successes':[test.id() for test in result.unexpectedSuccesses]}))\n require(result.wasSuccessful() and not result.skipped and not result.expectedFailures\n         and not result.unexpectedSuccesses and not result.active\n         and result.testsRun==len(ids)==len(result.rows),'complete zero-skip source controls')\n report['tests_completed']=result.testsRun\n",
+        "replacement": " report['tests_completed']=0\n"
+      },
+      {
+        "old": " def mcp_sources():\n",
+        "replacement": " def mcp_sources():\n  global mcp_payloads\n"
+      },
+      {
+        "old": "  all_sources={**result,**extra}\n",
+        "replacement": "  all_sources={**result,**extra}\n  mcp_payloads=dict(all_sources)\n"
+      },
+      {
+        "old": " require(len(groups)==4 and all(row['compaction_calls']>0 for row in groups),'actual author coverage')",
+        "replacement": " require(len(groups)==4 and [row['compaction_calls'] for row in groups]==[33,5,13,63]\n         and [len(row['outputs']) for row in groups]==[34,5,14,63]\n         and len(calls)==114 and len(outputs)==116,'complete actual author coverage')\n from hepta import hia_agent_assembly as assembly\n from tools import qualify_hia_mcp_author_closure as mcp_qualifier\n assembly_verify_original=assembly.verify_program\n verify_results=[]\n def shape_verify(*args,**kwargs):\n  checked=assembly_verify_original(*args,**kwargs)\n  verify_results.append(checked)\n  return checked\n assembly.verify_program=shape_verify\n try:\n  for ordinal,(logical,raw) in enumerate(mcp_payloads.items()):\n   folder=OUT/'mcp-shapes'/('%04d'%ordinal)\n   start={'ordinal':ordinal,'logical':logical,'input_bytes':len(raw),'input_sha256':sha(raw),\n          'state':'STARTED','whole_mcp_stage_qualified':False}\n   put(folder/'START.json',wire(start));shape_results.append(start)\n   before=len(verify_results);began=time.monotonic_ns()\n   value=mcp_qualifier.shape(raw)\n   elapsed=time.monotonic_ns()-began;checks=verify_results[before:]\n   require(len(checks)==3,'shape must retain all three complete verifier calls')\n   require(all(item.canonical_bytes==checks[0].canonical_bytes for item in checks),\n           'canonical bytes changed within shape')\n   document=checks[0].as_dict();blocks=[block for function in document['functions'] for block in function['blocks']]\n   expected={'schema':document['schema'],'functions':len(document['functions']),\n             'blocks':len(blocks),'operations':sum(len(block['ops']) for block in blocks)}\n   require(value==expected,'complete shape object differs')\n   start.update(state='COMPLETE',elapsed_ns=elapsed,shape=value,\n     verifier_calls=len(checks),canonical_bytes=len(checks[0].canonical_bytes),\n     canonical_sha256=sha(checks[0].canonical_bytes),full_roundtrip_equal=True)\n   put(folder/'COMPLETE.json',wire(start))\n  require(len(shape_results)==63 and len(verify_results)==189\n          and all(row['state']=='COMPLETE' for row in shape_results),'complete63 MCP shapes')\n finally:\n  assembly.verify_program=assembly_verify_original\n require(assembly.verify_program is assembly_verify_original,'verifier observer not restored')\n report['mcp_shapes']=put(OUT/'MCP_SHAPES.json',wire(shape_results))\n report['shape_verify_calls']=len(verify_results)\n report['shape_elapsed_ns']=sum(row['elapsed_ns'] for row in shape_results)\n report['whole_mcp_stage_qualified']=False"
+      },
+      {
+        "old": " report['reference_execution_scope']='complete fixed57 function retained as the oracle for index and liveness controls; public authored outputs compared to complete published fixed57 bytes'",
+        "replacement": " report['reference_execution_scope']='all116 public authored outputs compared to complete published fixed57 bytes; the five boundary suites and ABBA run in a separate original180 owner'"
+      },
+      {
+        "old": "finally:\n if observed is not None:",
+        "replacement": "finally:\n if assembly is not None and assembly_verify_original is not None:\n  if assembly.verify_program is not assembly_verify_original:\n   assembly.verify_program=assembly_verify_original\n   report['closure'].append('verifier observer required late restoration')\n if observed is not None:"
+      },
+      {
+        "old": " report['outputs_completed']=len(outputs);report['elapsed_seconds']=time.monotonic()-BEGAN",
+        "replacement": " report['outputs_completed']=len(outputs)\n report['mcp_shapes_started']=len(shape_results);report['mcp_shapes_completed']=sum(row['state']=='COMPLETE' for row in shape_results)\n report['elapsed_seconds']=time.monotonic()-BEGAN"
+      }
+    ],
+    "status_renames": [
+      {
+        "old": "PASS_COMPACTOR_COMPONENT",
+        "replacement": "PASS_JSON_TRAVERSAL_AUTHORS"
+      },
+      {
+        "old": "FAIL_COMPACTOR_COMPONENT",
+        "replacement": "FAIL_JSON_TRAVERSAL_AUTHORS"
+      }
+    ],
+    "original_four_calls_unchanged": true
+  },
+  "controls": {
+    "after": {
+      "bytes": 10074,
+      "sha256": "05362bc37fd588b39bdb405f1e6eeddf2df692ceff27d2ae53728a81d0c92678",
+      "git_blob": "2d19e2afd32d1d3e43bfa3c700eaa6c3a9fe38c9"
+    },
+    "scope": "Original five suites63 + new11; full2400 corpus; natural114 documents x two full functions x ABBA; no time threshold."
+  },
+  "baseline_program": {
+    "bytes": 51838,
+    "sha256": "84951a11452e34dc4f704b09a5f23124664eb2b11dc372364620540754900675",
+    "git_blob": "3211ea59d9827d90c94c596bdb6b7affabadfc50"
+  },
+  "tool_transport": {
+    "pin": {
+      "bytes": 15941,
+      "sha256": "b0ed7792c39d992faeb09d84bd22cde3f0dd5534966bfd826434e4c7094d7290",
+      "git_blob": "bae3973dbbb7802128ee38fcbca274b14437dd98"
+    },
+    "full_bytes_equal": true
+  },
+  "triggers": {
+    "ordinary_pr_manual_jobs_unchanged": true,
+    "temporary_branch_only": true,
+    "never_integrate_exclusions": true
+  }
+}

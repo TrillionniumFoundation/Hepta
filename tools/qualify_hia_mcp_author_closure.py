@@ -252,8 +252,11 @@ def recheck(root, captured, stamps):
 
 def shape(raw):
     from hepta.hia_agent_assembly import assemble_program, render_assembly
-    document = assemble_program(raw).as_dict()
-    require(render_assembly(document).encode() == raw, 'complete Core round trip differs')
+    checked = assemble_program(raw)
+    document = checked.as_dict()
+    # The renderer independently rechecks these canonical bytes and its full
+    # round trip; passing the immutable wire avoids a second mutable snapshot.
+    require(render_assembly(checked).encode() == raw, 'complete Core round trip differs')
     functions = document['functions']
     blocks = [block for function in functions for block in function['blocks']]
     return {'schema': document['schema'], 'functions': len(functions),

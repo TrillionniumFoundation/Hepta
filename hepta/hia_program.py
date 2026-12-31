@@ -179,93 +179,97 @@ def _structure(value):
     # lower-bound/escape/surrogate rejection order. No admission is memoized.
     string_sizes = {}
 
-    # Keep node references directly, rather than allocating a task tuple for
-    # every scalar. A private marker closes each active container and restores
-    # its depth; it cannot be confused with any caller-provided JSON value.
-    leaving = object()
-    pending = [value]
+    # Capture every container's children before descent, in the original
+    # order, then visit them right to left. A frame retains the container,
+    # parent iterator and prior depth until all those captured children finish.
+    # Scalar visits need no work-stack tuple, pop or synthetic leave marker.
+    pending = iter((value,))
+    frames = []
     active = set()
-    count, queued, size, depth = 0, 1, 0, 0
-    while pending:
-        current = pending.pop()
-        if current is leaving:
-            depth = pending.pop()
-            active.remove(id(pending.pop()))
-            continue
-        queued -= 1
-        count += 1
-        if count > MAX_NODES or depth > MAX_DEPTH:
-            _reject("program exceeds structural budget", "E_HIA_LIMIT")
-        kind = type(current)
-        if kind in (dict, list):
-            identity = id(current)
-            if identity in active:
-                _reject("cyclic HIA JSON structure", "E_HIA_FORMAT")
-            active.add(identity)
-            children = len(current)
-            if children > MAX_NODES - count - queued:
-                _reject("program exceeds queued-node budget", "E_HIA_LIMIT")
-            queued += children
-            size += 2 + max(0, children - 1)  # container plus commas
-            if kind is dict:
-                size += children  # colons
-                for key in current:
-                    if type(key) is not str:
-                        _reject("non-string JSON key", "E_HIA_FORMAT")
-                    remaining = MAX_BYTES - size
-                    if len(key) + 2 > remaining:
-                        size += _json_string_bytes(key, remaining)
-                    else:
-                        encoded = string_sizes.get(key)
-                        if encoded is None or encoded > remaining:
-                            encoded = _json_string_bytes(key, remaining)
-                            if len(string_sizes) < 1024:
-                                string_sizes[key] = encoded
-                        size += encoded
-                values = current.values()
+    # reserved equals visited nodes plus their still-queued children. Visiting
+    # one node leaves that sum unchanged; discovering a container adds only
+    # its children. Keep the independent per-visit count/depth refusal too.
+    count, reserved, size, depth = 0, 1, 0, 0
+    while True:
+        for current in pending:
+            count += 1
+            if count > MAX_NODES or depth > MAX_DEPTH:
+                _reject("program exceeds structural budget", "E_HIA_LIMIT")
+            kind = type(current)
+            if kind is dict or kind is list:
+                identity = id(current)
+                if identity in active:
+                    _reject("cyclic HIA JSON structure", "E_HIA_FORMAT")
+                active.add(identity)
+                children = len(current)
+                if children > MAX_NODES - reserved:
+                    _reject("program exceeds queued-node budget", "E_HIA_LIMIT")
+                reserved += children
+                size += 2 + max(0, children - 1)  # container plus commas
+                if kind is dict:
+                    size += children  # colons
+                    for key in current:
+                        if type(key) is not str:
+                            _reject("non-string JSON key", "E_HIA_FORMAT")
+                        remaining = MAX_BYTES - size
+                        if len(key) + 2 > remaining:
+                            size += _json_string_bytes(key, remaining)
+                        else:
+                            encoded = string_sizes.get(key)
+                            if encoded is None or encoded > remaining:
+                                encoded = _json_string_bytes(key, remaining)
+                                if len(string_sizes) < 1024:
+                                    string_sizes[key] = encoded
+                            size += encoded
+                    values = current.values()
+                else:
+                    values = current
+                frames.append((current, depth, pending))
+                pending = reversed(tuple(values))
+                depth += 1
+                if size > MAX_BYTES:
+                    _reject("program exceeds byte budget before encoding", "E_HIA_LIMIT")
+                break
+            elif kind is str:
+                remaining = MAX_BYTES - size
+                if len(current) + 2 > remaining:
+                    size += _json_string_bytes(current, remaining)
+                else:
+                    encoded = string_sizes.get(current)
+                    if encoded is None or encoded > remaining:
+                        encoded = _json_string_bytes(current, remaining)
+                        if len(string_sizes) < 1024:
+                            string_sizes[current] = encoded
+                    size += encoded
+            elif kind is bool:
+                size += 4 if current else 5
+            elif kind is int:
+                # Fail without converting a potentially enormous host integer
+                # into a decimal string merely to discover it exceeds 8 MiB.
+                if current.bit_length() > MAX_BYTES * 4:
+                    _reject("integer exceeds JSON byte budget", "E_HIA_LIMIT")
+                size += len(str(current))
+            elif current is None:
+                size += 4
             else:
-                values = current
-            # Retain the original container until its active-path scope ends.
-            # Children are still captured before descent, in the same order;
-            # the stack therefore visits them right to left as before.
-            pending.extend((current, depth, leaving))
-            pending.extend(values)
-            depth += 1
-        elif kind is str:
-            remaining = MAX_BYTES - size
-            if len(current) + 2 > remaining:
-                size += _json_string_bytes(current, remaining)
-            else:
-                encoded = string_sizes.get(current)
-                if encoded is None or encoded > remaining:
-                    encoded = _json_string_bytes(current, remaining)
-                    if len(string_sizes) < 1024:
-                        string_sizes[current] = encoded
-                size += encoded
-        elif kind is bool:
-            size += 4 if current else 5
-        elif kind is int:
-            # Fail without converting a potentially enormous host integer
-            # into a decimal string merely to discover it exceeds 8 MiB.
-            if current.bit_length() > MAX_BYTES * 4:
-                _reject("integer exceeds JSON byte budget", "E_HIA_LIMIT")
-            size += len(str(current))
-        elif current is None:
-            size += 4
+                _reject("only bounded integer JSON values are supported", "E_HIA_FORMAT")
+            if size > MAX_BYTES:
+                _reject("program exceeds byte budget before encoding", "E_HIA_LIMIT")
         else:
-            _reject("only bounded integer JSON values are supported", "E_HIA_FORMAT")
-        if size > MAX_BYTES:
-            _reject("program exceeds byte budget before encoding", "E_HIA_LIMIT")
-    return size
+            if not frames:
+                return size
+            container, depth, pending = frames.pop()
+            active.remove(id(container))
 
 
 
 def _bounded_detached_snapshot(root):
     """Capture caller-owned JSON containers before byte accounting/encoding.
 
-    A bounded capture of each container's children owns all references used
-    below. Scalar leaves are immutable; child containers are replaced with
-    independently captured plain containers before this tree can be returned.
+    Every container is captured afresh under the original bounds. Private
+    traversal frames coalesce only consecutive exact immutable scalar leaves;
+    all non-scalar occurrences keep their original order and strong references.
+    The detached tree still takes the complete structure and Core verification.
     """
     frames = []
     active = set()
@@ -278,7 +282,7 @@ def _bounded_detached_snapshot(root):
         if count > MAX_NODES or len(frames) > MAX_DEPTH:
             _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
         kind = type(node)
-        if kind in (dict, list):
+        if kind is dict or kind is list:
             identity = id(node)
             if identity in active:
                 _reject("cyclic caller-owned HIA tree", "E_HIA_FORMAT")
@@ -287,25 +291,40 @@ def _bounded_detached_snapshot(root):
             if len(node) > available:
                 _reject("caller-owned tree exceeds queued-node budget", "E_HIA_LIMIT")
             children = []
+            captured_count = scalar_run = 0
             try:
                 if kind is dict:
+                    captured = {}
                     for key, child in node.items():
                         if type(key) is not str:
                             _reject("non-string caller-owned JSON key", "E_HIA_FORMAT")
-                        if len(children) >= available:
+                        if captured_count >= available:
                             _reject("caller-owned dictionary grew past node budget",
                                     "E_HIA_LIMIT")
-                        children.append((key, child))
-                    captured = dict(children)
-                    iterator = iter(children)
+                        captured[key] = child
+                        captured_count += 1
+                        child_kind = type(child)
+                        if (child_kind is str or child_kind is int
+                                or child_kind is bool or child is None):
+                            scalar_run += 1
+                        else:
+                            children.append((scalar_run, key, child))
+                            scalar_run = 0
                 else:
+                    captured = []
                     for child in node:
-                        if len(children) >= available:
+                        if captured_count >= available:
                             _reject("caller-owned list grew past node budget",
                                     "E_HIA_LIMIT")
-                        children.append(child)
-                    captured = children
-                    iterator = enumerate(children)
+                        captured.append(child)
+                        child_kind = type(child)
+                        if (child_kind is str or child_kind is int
+                                or child_kind is bool or child is None):
+                            scalar_run += 1
+                        else:
+                            children.append((scalar_run, captured_count, child))
+                            scalar_run = 0
+                        captured_count += 1
             except RuntimeError as exc:
                 raise HIAProgramRejected(
                     "caller-owned tree mutated during bounded snapshot",
@@ -314,33 +333,33 @@ def _bounded_detached_snapshot(root):
                 result = captured
             else:
                 parent[slot] = captured
-            queued += len(children)
-            frames.append((node, iterator, captured))
+            queued += captured_count
+            frames.append((node, iter(children), captured, scalar_run))
         else:
-            if kind not in (str, int, bool) and node is not None:
+            if (kind is not str and kind is not int and kind is not bool
+                    and node is not None):
                 _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
             result = node
 
-        # The shallow capture already contains each scalar reference. Validate
-        # every occurrence in the original order, without a frame transition
-        # and assignment for each immutable leaf. A child container returns
-        # to the outer loop for its own bounded capture and active-path check.
+        # A run contains only exact immutable scalar types, captured above
+        # without raising a leaf error before the entire shallow capture ends.
+        # Its occurrences all have this frame's depth. Charge them before the
+        # next non-scalar event (or frame exit), so limits still precede that
+        # event's type/cycle/capture errors. Empty runs perform no depth check.
         while frames:
-            original, children, parent = frames[-1]
-            for slot, node in children:
-                kind = type(node)
-                if kind is dict or kind is list:
-                    break
-                queued -= 1
-                count += 1
+            original, children, parent, tail = frames[-1]
+            item = next(children, None)
+            scalar_run = tail if item is None else item[0]
+            if scalar_run:
+                queued -= scalar_run
+                count += scalar_run
                 if count > MAX_NODES or len(frames) > MAX_DEPTH:
                     _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
-                if kind not in (str, int, bool) and node is not None:
-                    _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
-            else:
+            if item is None:
                 active.remove(id(original))
                 frames.pop()
                 continue
+            _, slot, node = item
             break
         else:
             return result
@@ -360,7 +379,7 @@ def _decode(value):
     if isinstance(value, VerifiedProgram):
         value = value.canonical_bytes
     try:
-        caller_owned = type(value) in (dict, list)
+        caller_owned = type(value) is dict or type(value) is list
         reference_wire = False
         submitted_text = None
         if type(value) is bytes:
