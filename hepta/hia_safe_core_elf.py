@@ -228,6 +228,69 @@ def bind_final_artifact(object_bytes, final_bytes, export):
     text = obj.section(".text", 1)["data"]
     return bind_final_image(object_bytes, text, final_bytes, export)
 
+def bind_word64_calls_artifact(object_bytes, final_bytes, export, functions, signatures):
+    """Bind actual ELF function spans to the explicit packed-loan call contract.
+
+    Source function order defines this layout's private symbol ordinals. The
+    parser independently verifies every symbol, span and relocated final byte;
+    a producer's reported source map or call receipt is never consumed.
+    """
+    require(type(functions) is list and 2 <= len(functions) <= 4 and
+            len(set(functions)) == len(functions) and export in functions and
+            type(signatures) is dict and set(signatures) == set(functions),
+            "closed borrowed-call source signatures required")
+    bound = bind_scalar_calls_artifact(object_bytes, final_bytes, export, len(functions))
+    obj = _ELF(object_bytes, 1)
+    symbols = _functions(obj, obj.section(".text", 1), ".symtab")
+    contracts = {}
+    for index, name in enumerate(functions):
+        signature = signatures[name]
+        require(type(signature) is dict and set(signature) ==
+                {"parameter_types", "return_types", "effects"},
+                "borrowed-call signature fields differ")
+        parameters = signature["parameter_types"]
+        scalar = {"bool", "u8", "u16", "u32", "u64", "usize"}
+        require(type(parameters) is list and
+                all(t in scalar | {"readbuf", "mutbuf"} for t in parameters) and
+                sum(t in {"readbuf", "mutbuf"} for t in parameters) == 1 and
+                signature["return_types"] in [[t] for t in scalar] and
+                set(signature["effects"]) <= {"read", "write", "trap"},
+                "borrowed-call signature is outside the finite packed ABI")
+        words, loan_word, loan_type = 0, None, None
+        for typ in parameters:
+            if typ in {"readbuf", "mutbuf"}:
+                loan_word, loan_type = words, typ
+                words += 2
+            else:
+                words += 1
+        require(words <= 6, "borrowed-call packed parameters exceed six words")
+        symbol = "__hia_native_fn_" + str(index)
+        row = symbols[symbol]
+        contracts[row["value"]] = {
+            "symbol": symbol, "source_function": name, "start": row["value"],
+            "end": row["value"] + row["size"], "role": "packed-body",
+            "parameter_words": words, "loan_word": loan_word, "loan_type": loan_type,
+            "return_words": 1, "effects": list(signature["effects"])}
+    entry = symbols[export]
+    entry_signature = signatures[export]
+    contracts[entry["value"]] = {
+        "symbol": export, "source_function": export, "start": entry["value"],
+        "end": entry["value"] + entry["size"], "role": "public-wrapper",
+        "loan_type": next(t for t in entry_signature["parameter_types"] if t in {"readbuf", "mutbuf"}),
+        "effects": list(entry_signature["effects"])}
+    spans = sorted((r["start"], r["end"]) for r in contracts.values())
+    require(len(contracts) == len(functions) + 1 and spans[0][0] == 0 and
+            spans[-1][1] == len(bound["text"]) and
+            all(a[1] == b[0] for a, b in zip(spans, spans[1:])),
+            "borrowed-call contracts do not partition the actual final text")
+    bound["word64_call_contracts"] = contracts
+    bound["binding"]["word64_call_contracts"] = list(contracts.values())
+    bound["binding"]["word64_call_abi"] = (
+        "explicit source-ordinal private packed arrays; unchanged entry loan words, "
+        "per-callee effects, owned frame and exact one-word result")
+    return bound
+
+
 def bind_scalar_calls_artifact(object_bytes, final_bytes, export, function_count):
     """Explicit bounded scalar-call layout; ordinary one-function rules stay closed."""
     require(type(function_count) is int and 2 <= function_count <= 4,

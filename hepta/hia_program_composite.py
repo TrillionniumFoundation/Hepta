@@ -802,6 +802,8 @@ class _Elaborator:
             self.reserve_values(params)
             signatures[ident] = params
             flattened[ident], environments[ident] = self.flat_parameters(params)
+            if capture is not None:
+                capture.values(block, "params", params, environments[ident])
             if type(block["ops"]) is not list:
                 _reject("block operations must be a list", "E_HIA_FORMAT")
             current = [name for name, _ in params]
@@ -1132,6 +1134,7 @@ class _Elaborator:
                     ops.append({"op": op, "args": [x for v in actual for x in v.names],
                                 "out": [_param(name, typ.key) for name, typ in declared], "attrs": attrs})
                 if capture is not None:
+                    capture.values(ins, "out", declared, env)
                     capture.operation(ins, ops[operation_start:])
             term = block["term"]
             if capture is not None:
@@ -1260,6 +1263,7 @@ class _Elaborator:
                 for typ, origin in zip(self.signatures[fn["name"]][1], self.return_origins[fn["name"]])
                 for _ in typ.flat]
         if capture is not None:
+            capture.signature(fn, *self.signatures[fn["name"]])
             capture.function(fn, lowered)
         return lowered
 

@@ -4,7 +4,7 @@
  */
 .intel_syntax noprefix
 .text
-.global _start, policy_hole, sha_hole
+.global _start, _delivery_start, policy_initial_hole, policy_hole, policy_control_hole, sha_hole
 .equ PATHS,524320
 .equ WORK,1576960
 .equ FILEBUF,1581056
@@ -28,7 +28,35 @@
 _start:
  mov r15,rsp
  cmp QWORD PTR [r15],4
+ je legacy_entry
+ cmp QWORD PTR [r15],2
  jne usage
+ jmp _delivery_start
+legacy_entry:
+ xor r14d,r14d
+ jmp allocate_state
+/* First implemented HIADCTL1 process-entry ABI. This exact entry is also
+ * reached by the explicit --hia-control-v1 command; no e_entry rewrite. */
+_delivery_start:
+ mov r15,rsp
+ cmp QWORD PTR [r15],2
+ jne usage
+ mov rsi,[r15+16]
+ lea rdi,[rip+delivery_command]
+ xor ecx,ecx
+delivery_command_next:
+ mov al,[rsi+rcx]
+ cmp al,[rdi+rcx]
+ jne usage
+ test al,al
+ jz delivery_command_ready
+ inc ecx
+ cmp ecx,17
+ jb delivery_command_next
+ jmp usage
+delivery_command_ready:
+ mov r14d,1
+allocate_state:
  xor edi,edi
  mov esi,MAPSIZE
  mov edx,3
@@ -38,8 +66,9 @@ _start:
  mov eax,9
  syscall
  cmp rax,-4095
- jae io_exit
+ jae early_io_exit
  mov rbp,rax
+ mov [rbp+WORK+2800],r14
  /* Report EPIPE as an I/O exit, without changing parent/process-global policy. */
  mov QWORD PTR [rbp+WORK+2000],1
  mov edi,13
@@ -50,6 +79,8 @@ _start:
  syscall
  test rax,rax
  js io_exit
+ cmp QWORD PTR [rbp+WORK+2800],1
+ je delivery_request
  /* Pack three argv strings with a fourth getcwd string for HIA admission. */
  mov r12d,32
  mov ebx,1
@@ -75,6 +106,7 @@ argv_next:
  dec rax
  mov [rbp+24],rax
  add r12,rax
+policy_begin:
  mov QWORD PTR [rbp+WORK],0
  mov rdi,rbp
  mov rsi,r12
@@ -89,6 +121,11 @@ policy_initial_hole: .long 0
  ja input_exit
  test eax,eax
  jz input_exit
+ cmp QWORD PTR [rbp+WORK+2800],1
+ jne operation_ready
+ call delivery_transport
+operation_ready:
+ mov eax,DWORD PTR [rbp+WORK+8]
  cmp eax,3
  je withdraw
  cmp eax,5
@@ -128,6 +165,12 @@ stdin_room:
  lea rsi,[r12+r13]
  mov rdx,rbx
  sub rdx,r13
+ cmp QWORD PTR [rbp+WORK+2800],2
+ jne stdin_operation_ready
+ mov eax,17
+ mov rdi,[rbp+WORK+2824]
+ mov r10,r13
+stdin_operation_ready:
  retry stdin_read
  test rax,rax
  js io_exit
@@ -141,6 +184,11 @@ stdin_room:
  jnz policy_exit
  jmp stdin_next
 stdin_done:
+ cmp QWORD PTR [rbp+WORK+2800],2
+ jne stdin_extent_ready
+ cmp r13,[rbp+WORK+2848]
+ jne delivery_bytes_exit
+stdin_extent_ready:
  mov [rbp+WORK+16],r13
  cmp QWORD PTR [rbp+WORK+8],4
  jae hash_begin
@@ -208,6 +256,13 @@ hash_finish:
  call sha_call
  cmp eax,32
  jne sha_error
+ cmp QWORD PTR [rbp+WORK+2800],2
+ jne hash_delivery_ready
+ gate 13
+ test eax,eax
+ jnz sha_error
+ mov QWORD PTR [rbp+WORK+2952],1
+hash_delivery_ready:
  cmp QWORD PTR [rbp+WORK+8],4
  jae store_hashed
  gate 7
@@ -764,12 +819,165 @@ stdout_write:
  jz success
  mov eax,1
  mov edi,1
+ cmp QWORD PTR [rbp+WORK+2800],2
+ jne stdout_operation_ready
+ mov eax,18
+ mov rdi,[rbp+WORK+2832]
+ mov r10,[rbp+WORK+2936]
+stdout_operation_ready:
  retry stdout_retry
  test rax,rax
  jle io_exit
+ add [rbp+WORK+2936],rax
  add rsi,rax
  sub rdx,rax
  jmp stdout_write
+
+/* The sealed control frame is borrowed through fd 0. HIA translates its
+ * canonical path views to the SAME original argv/cwd policy wire. */
+delivery_request:
+ mov eax,107
+ syscall
+ mov [rbp+WORK+2920],rax
+ mov QWORD PTR [rbp+WORK+2896],3
+ xor edi,edi
+ call delivery_file
+ mov r13,[rbp+WORK+320]
+ mov eax,9
+ xor edi,edi
+ mov rsi,r13
+ mov edx,1
+ mov r10d,2
+ xor r8d,r8d
+ xor r9d,r9d
+ syscall
+ cmp rax,-4095
+ jae io_exit
+ mov [rbp+WORK+2960],rax
+ mov [rbp+WORK+2968],r13
+ mov rdi,rax
+ mov rsi,r13
+ mov rdx,rbp
+ mov ecx,PATHS
+ lea r8,[rbp+WORK]
+ mov r9d,4096
+ mov QWORD PTR [rbp+WORK],21
+ .byte 0xe8
+policy_control_hole: .long 0
+ cmp eax,32
+ jbe input_exit
+ cmp eax,PATHS
+ ja input_exit
+ mov [rbp+WORK+2976],rax
+ mov rdi,[rbp+WORK+2960]
+ mov rsi,[rbp+WORK+2968]
+ mov eax,11
+ syscall
+ test rax,rax
+ js io_exit
+ mov r12,[rbp+WORK+2976]
+ jmp policy_begin
+
+/* Preserve SysV call alignment for the same compiled HIA policy. */
+delivery_file:
+ push rbx
+ mov rbx,rdi
+ lea rsi,[rbp+WORK+272]
+ mov eax,5
+ retry delivery_stat_retry
+ test rax,rax
+ js input_exit
+ mov rdi,rbx
+ mov esi,3
+ mov eax,72
+ retry delivery_flags_retry
+ mov [rbp+WORK+2904],rax
+ mov rdi,rbx
+ mov esi,1034
+ mov eax,72
+ retry delivery_seals_retry
+ mov [rbp+WORK+2912],rax
+ gate 24
+ test eax,eax
+ jnz policy_exit
+ pop rbx
+ ret
+
+delivery_clock:
+ push rbx
+ mov eax,110
+ syscall
+ mov [rbp+WORK+2864],rax
+ mov edi,1
+ lea rsi,[rbp+WORK+2880]
+ mov eax,228
+ syscall
+ test rax,rax
+ js io_exit
+ gate 22
+ test eax,eax
+ jnz policy_exit
+ pop rbx
+ ret
+
+delivery_transport:
+ push rbx
+ call delivery_clock
+ mov QWORD PTR [rbp+WORK+2896],1
+ mov rdi,[rbp+WORK+2832]
+ call delivery_file
+ mov QWORD PTR [rbp+WORK+2896],2
+ mov rdi,[rbp+WORK+2840]
+ call delivery_file
+ mov rdi,[rbp+WORK+2824]
+ test rdi,rdi
+ jz delivery_payload_ready
+ mov QWORD PTR [rbp+WORK+2896],0
+ call delivery_file
+delivery_payload_ready:
+ /* Parent death and one inherited absolute CLOCK_MONOTONIC deadline
+  * remain effective even inside a blocked syscall. Both are child-local. */
+ mov edi,1
+ mov esi,9
+ xor edx,edx
+ xor r10d,r10d
+ xor r8d,r8d
+ mov eax,157
+ syscall
+ test rax,rax
+ js io_exit
+ call delivery_clock
+ mov DWORD PTR [rbp+WORK+3008],9
+ mov edi,1
+ lea rsi,[rbp+WORK+3000]
+ lea rdx,[rbp+WORK+3064]
+ mov eax,222
+ syscall
+ test rax,rax
+ js io_exit
+ mov rax,[rbp+WORK+2816]
+ xor edx,edx
+ mov ecx,1000000000
+ div rcx
+ mov [rbp+WORK+3088],rax
+ mov [rbp+WORK+3096],rdx
+ mov edi,DWORD PTR [rbp+WORK+3064]
+ mov esi,1
+ lea rdx,[rbp+WORK+3072]
+ xor r10d,r10d
+ mov eax,223
+ syscall
+ test rax,rax
+ js io_exit
+ call delivery_clock
+ mov QWORD PTR [rbp+WORK+2800],2
+ pop rbx
+ ret
+
+delivery_bytes_exit:
+ mov edi,11
+ jmp exit
+
 strlen_bounded:
  xor eax,eax
 strlen_next:
@@ -788,6 +996,36 @@ input_exit: mov edi,16
 io_exit: mov edi,15
  jmp exit
 usage: mov edi,64
-exit: mov eax,60
+ jmp process_exit
+early_io_exit: mov edi,15
+ jmp process_exit
+exit:
+ cmp QWORD PTR [rbp+WORK+2800],2
+ jne process_exit
+ mov [rbp+WORK+2944],rdi
+ gate 23
+ cmp eax,96
+ jne delivery_result_failed
+ xor ebx,ebx
+delivery_result_write:
+ mov rdi,[rbp+WORK+2840]
+ lea rsi,[rbp+FILEBUF+rbx]
+ mov edx,96
+ sub rdx,rbx
+ mov r10,rbx
+ mov eax,18
+ retry delivery_result_retry
+ test rax,rax
+ jle delivery_result_failed
+ add rbx,rax
+ cmp rbx,96
+ jb delivery_result_write
+ mov rdi,[rbp+WORK+2944]
+ jmp process_exit
+delivery_result_failed:
+ mov edi,15
+process_exit:
+ mov eax,60
  syscall
  ud2
+delivery_command: .asciz "--hia-control-v1"

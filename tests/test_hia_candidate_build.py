@@ -6,7 +6,7 @@ import unittest
 
 from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_program_runtime import _Machine, _Owner, _View
-from tools.build_hia_json_preflight import CANDIDATES, ROOT, build, protocol_version
+from tools.build_hia_json_preflight import CANDIDATES, CANDIDATE_ROLES, ROOT, build, protocol_version
 from tools.generate_hia_candidate_build import OUTPUT, generate
 from tools.hia_candidate_native_build import IMAGES, member
 
@@ -31,12 +31,75 @@ class CandidateBuildTests(unittest.TestCase):
     def test_source_and_reviewed_candidate_set(self):
         self.assertEqual(OUTPUT.read_bytes(), generate())
         self.assertEqual(set(CANDIDATES), set(IMAGES))
-        self.assertEqual(len(CANDIDATES), 54)
-        self.assertEqual(Counter(protocol_version(k) for k in CANDIDATES), {'1': 45, '2': 6, '3': 3})
+        self.assertEqual(len(CANDIDATES), 55)
+        self.assertEqual(Counter(protocol_version(k) for k in CANDIDATES), {'1': 46, '2': 6, '3': 3})
+
+    def test_legacy_wire_roles_remain_stable(self):
+        original = (
+            'agent-journal',
+            'agent-slice',
+            'agent-snapshot',
+            'agent-snapshot-json',
+            'arm64-encoding',
+            'arm64-object-container',
+            'arm64-scalar-lowering',
+            'arm64-scalar-packet',
+            'assembly-core',
+            'assembly-renderer',
+            'borrowed-cfg-module-frontend',
+            'borrowed-cfg-module-linker',
+            'borrowed-cfg-module-object',
+            'borrowed-module-frontend',
+            'borrowed-module-linker',
+            'borrowed-module-object',
+            'borrowed-write-module-frontend',
+            'borrowed-write-module-linker',
+            'borrowed-write-module-object',
+            'candidate-budget',
+            'canonical',
+            'capability-renaming',
+            'composite-constructor-owner',
+            'composite-constructor-render',
+            'composite-function-admit',
+            'composite-function-advanced',
+            'composite-function-records',
+            'composite-function-render',
+            'composite-function-terms',
+            'composite-outer-owner',
+            'composite-outer-render',
+            'composite-types',
+            'core-admission',
+            'core-frontend',
+            'core-module-graph',
+            'core-workspace-facts',
+            'core-workspace-json',
+            'core-workspace-materialize',
+            'decode',
+            'elf-linker',
+            'execution-budget',
+            'function-shape',
+            'instruction-policy',
+            'machine-encoding',
+            'machine-plan',
+            'native-filter',
+            'preflight',
+            'program-shape',
+            'retirement-state',
+            'scalar-helper-module-frontend',
+            'scalar-helper-module-object',
+            'scalar-module-object',
+            'task-helpers',
+            'worker-request',
+        )
+        self.assertEqual({key: CANDIDATE_ROLES[key] for key in original},
+                         {key: tag for tag, key in enumerate(original, 1)})
+        self.assertEqual(CANDIDATE_ROLES['decode-positions'], 55)
+        self.assertEqual(set(CANDIDATE_ROLES), set(CANDIDATES))
+        self.assertEqual(set(CANDIDATE_ROLES.values()), set(range(1, 56)))
 
     def test_every_candidate_name_original_header_and_manifest(self):
         keys = bytes(range(96))
-        for tag, key in enumerate(sorted(CANDIDATES), 1):
+        for key, tag in sorted(CANDIDATE_ROLES.items(), key=lambda item: item[1]):
             name, protocol = CANDIDATES[key]
             with self.subTest(candidate=key):
                 label = (name + '.hepta').encode()
@@ -54,7 +117,7 @@ class CandidateBuildTests(unittest.TestCase):
     def test_malformed_and_capacity_failures_leave_output_intact(self):
         keys = bytes(96)
         source = b'W\x01hia-asm.v1 hepta.hia.program.v8 agent_journal\nx'
-        for bad in (b'', b'M', b'M\0' + keys, b'M\x37' + keys, b'M\xff' + keys,
+        for bad in (b'', b'M', b'M\0' + keys, b'M\x38' + keys, b'M\xff' + keys,
                     b'M\x01' + keys[:-1], b'M\x01' + keys + b'x', b'X\x01' + keys, source[:-1],
                     source.replace(b'v8', b'v9'), source.replace(b'\x01', b'\x02'),
                     source.replace(b'agent_journal', b'selfhost')):

@@ -253,5 +253,29 @@ class RepositorySourceSnapshotTests(unittest.TestCase):
         self.assertEqual(len(BUILDERS), 17)
 
 
+
+class SourcePathProjectionTests(unittest.TestCase):
+    def test_lexical_names_match_original_relative_to(self):
+        for root in (Path("."), Path("relative"), Path("/"), Path("/space root/é"),
+                     Path("relative/../root")):
+            for tail in ("", "hepta/x.py", "nested space/é.py", "../sibling.py"):
+                path = root / tail
+                with self.subTest(root=root, tail=tail):
+                    self.assertEqual(contract._source_relative_path(path, root),
+                                     path.relative_to(root).as_posix())
+        with self.assertRaises(ValueError):
+            contract._source_relative_path(Path("/elsewhere/file.py"), Path("/declared"))
+
+    def test_complete_real_inventory_hashes_and_metadata_match_original_projection(self):
+        expected_paths = contract._source_paths(contract.ROOT)
+        expected_hashes = contract.file_digests()
+        expected_metadata = contract._source_metadata(contract.ROOT)
+        with patch.object(contract, "_source_relative_path",
+                          side_effect=lambda path, root: path.relative_to(root).as_posix()):
+            self.assertEqual(contract._source_paths(contract.ROOT), expected_paths)
+            self.assertEqual(contract.file_digests(), expected_hashes)
+            self.assertEqual(contract._source_metadata(contract.ROOT), expected_metadata)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,8 @@
 """Author exact CLI and encoder runtime manifests for the executable HIA ABI."""
 from pathlib import Path
+import json
+
+from hepta.hia_optimization import native_optimization_cli_profile
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_artifact_publication import document
@@ -31,13 +34,45 @@ def fields():
     )
 
 
+def modern_fields():
+    """Extend the original four wire operations from the one CLI declaration."""
+    profile = native_optimization_cli_profile()
+    for tag, name in (('c', 'control'), ('f', 'format')):
+        yield tag, (
+            b'{\n  "compiler_sha256": "',
+            f'",\n  "image_path": "cli-{name}.image.bin",\n  "image_sha256": "'.encode(),
+            f'",\n  "schema": "{profile[name + "_schema"]}",\n  "source_sha256": "'.encode(),
+            b'"\n}\n',
+        )
+    routes = sorted(profile['route_source_files'])
+    markers = [f'__native_digest_{i:02d}__' for i in range(2 + len(routes))]
+    model = {
+        'schema': profile['bundle_schema'], 'profile': profile,
+        'control_manifest': 'control/manifest.json',
+        'control_manifest_sha256': markers[0],
+        'format_manifest': 'format/manifest.json',
+        'format_manifest_sha256': markers[1],
+        'route_sources': dict(zip(routes, markers[2:], strict=True)),
+    }
+    wire = (json.dumps(model, sort_keys=True, indent=2) + '\n').encode('ascii')
+    pieces = []
+    for marker in markers:
+        token = marker.encode('ascii')
+        if wire.count(token) != 1:
+            raise ValueError('modern CLI manifest digest placement is not unique')
+        before, wire = wire.split(token, 1)
+        pieces.append(before)
+    pieces.append(wire)
+    yield 'b', tuple(pieces)
+
+
 def source():
     text = '''def dispatch(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) == 0:
         return 4294967295
     tag = byte(s, 0)
 '''
-    for tag, pieces in fields():
+    for tag, pieces in (*fields(), *modern_fields()):
         count = len(pieces) - 1
         size = sum(map(len, pieces)) + count * 64
         text += f'''    if tag == {ord(tag)}:

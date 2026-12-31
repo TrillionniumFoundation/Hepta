@@ -34,6 +34,7 @@ MODELS = (
     ("HiaCapabilityCallCfg", ("HiaCapabilityCalls",)),
     ("HiaInitializationPrefix", ("Lean.Elab.Tactic.Omega",)),
     ("HiaNduBudgetErasure", ("Lean.Elab.Tactic.Omega",)),
+    ("HiaScalarRecursivePrefix", ("Lean.Elab.Tactic.Omega",)),
 )
 # Lean elaboration is executable metaprogramming. A lexical reject list is
 # useful diagnostics, not a sandbox for arbitrary Lean. Only this explicitly
@@ -49,6 +50,7 @@ MODEL_SOURCE_SHA256 = {
     "HiaNduBudgetErasure": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
     "HiaRegisterSafety": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
     "HiaSelectedCore": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+    "HiaScalarRecursivePrefix": "c9cad1ca73f70021c950c5cc25e32cb042539fdb229e81ae49ffbc81758f1628",
 }
 ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 CLAIMS = {
@@ -178,6 +180,22 @@ def dependencies(log, expected, *, broken=False):
     return found
 
 
+def prefix_mutation_documents(text):
+    """Change the new model's behavior while retaining its named theorems."""
+    controls = (
+        ("recursive_prefix_first_trap_changed", "| some code => some code",
+         "| some code => current", "HiaScalarRecursivePrefix.first_trap_cannot_be_replaced"),
+        ("recursive_prefix_depth_stop_changed", "else .stop (.call calleeName arguments) .callDepth",
+         "else .stop (.call calleeName arguments) .eventLimit",
+         "HiaScalarRecursivePrefix.depth_stop_still_observes_call"),
+    )
+    result = []
+    for name, site, replacement, theorem in controls:
+        require(text.count(site) == 1, "recursive prefix mutation site differs: " + name)
+        result.append((name, text.replace(site, replacement), theorem))
+    return tuple(result)
+
+
 def _write(path, data):
     path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
@@ -242,6 +260,21 @@ def qualify(lean, output_directory, *, expected_head):
                 "negative control did not invalidate the intended theorem")
         report["negative_mutations"].append({"name": "capability_kind_changed",
             "generated_lean_sha256": digest(mutant.encode()), "theorems": axioms, **negative})
+        for name, changed, theorem in prefix_mutation_documents(text):
+            (output / (name + ".lean")).write_text(changed, encoding="utf-8")
+            observation = _run_lean(executable, output / (name + ".lean"))
+            _write(output / (name + ".json"), observation)
+            log = observation["stdout"] + observation["stderr"]
+            require(observation["returncode"] != 0 and "error:" in log,
+                    "changed recursive prefix model was not rejected: " + name)
+            axioms = dependencies(log, names, broken=True)
+            require("sorryAx" in axioms[theorem],
+                    "recursive prefix mutation missed its intended theorem: " + name)
+            require(all(axioms[key] == report["theorems"][key] for key in names
+                        if not key.startswith("HiaScalarRecursivePrefix.")),
+                    "recursive prefix mutation changed a retained model dependency")
+            report["negative_mutations"].append({"name": name,
+                "generated_lean_sha256": digest(changed.encode()), "theorems": axioms, **observation})
         require(sources == {name: digest((ROOT / name).read_bytes()) for name in sources}
                 and support == _support_identity(executable)
                 and executable_hash == digest(executable.read_bytes())

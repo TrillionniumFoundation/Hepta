@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 import struct
 
+from hepta.hia_optimization import native_optimization_cli_profile
+
 from tools.build_hia_json_preflight import ROOT, admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage
 
@@ -19,12 +21,14 @@ SOURCES = {
     "control": "examples/hia_bootstrap/cli_control.hepta",
     "format": "examples/hia_bootstrap/cli_format.hepta",
 }
+CLI_PROFILE = native_optimization_cli_profile()
 SCHEMAS = {
-    "control": "hepta.hia.cli-control-native.v1",
-    "format": "hepta.hia.cli-format-native.v1",
+    "control": CLI_PROFILE["control_schema"],
+    "format": CLI_PROFILE["format_schema"],
 }
 OWNER_FILES = (
     "hepta/cli.py", "hepta/hia_cli_native.py", "hepta/hia_core_api.py",
+    "hepta/hia_optimization.py", "hepta/hia_native_helpers.py",
     "tools/build_hia_cli_native.py",
     "tools/generate_hia_cli_control.py", "tools/hia_cli_control_phases.py",
     "tools/generate_hia_cli_format.py", "tools/hia_cli_unicode_tables.json",
@@ -279,6 +283,11 @@ def _build(output, compiler, *, cold_report=None,
     sources = admit_cold_build(compiler_raw, cold_raw) if cold_raw is not None else None
     before = owner_sources()
     inputs = {name: (ROOT / path).read_bytes() for name, path in SOURCES.items()}
+    route_inputs = {name: (ROOT / "hepta" / name).read_bytes()
+                    for name in CLI_PROFILE["route_source_files"]}
+    if any(before["hepta/" + name] != sha256(raw).hexdigest()
+           for name, raw in route_inputs.items()):
+        raise ValueError("CLI route inputs changed during capture")
     if sources is not None and any(sources.get(name) != digest for name, digest in before.items()):
         raise ValueError("CLI bundle inputs are outside the matching current cold closure")
     selection = None
@@ -289,7 +298,9 @@ def _build(output, compiler, *, cold_report=None,
     native_images, native_receipts = ({}, {})
     if selection is not None:
         native_images, native_receipts = _native_cli_images(output, selection, compiler_raw, inputs)
-    bundle = {"schema": "hepta.hia.cli-native-bundle.v1"}
+    bundle = {"schema": CLI_PROFILE["bundle_schema"], "profile": CLI_PROFILE,
+              "route_sources": {name: sha256(raw).hexdigest()
+                                for name, raw in route_inputs.items()}}
     receipts, pending = {}, {}
     context = nullcontext()
     if selection is not None and "runtime_manifest" in selection:
@@ -323,19 +334,22 @@ def _build(output, compiler, *, cold_report=None,
                 target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
                 rendered = target.read_bytes()
             else:
-                tag = {"control": b"C", "format": b"F"}[name]
+                tag = {"control": b"c", "format": b"f"}[name]
                 rendered = runtime.member(tag, name, compiler_key, raw, body, manifest)
                 pending[member] = rendered
             bundle[name + "_manifest"] = member
             bundle[name + "_manifest_sha256"] = sha256(rendered).hexdigest()
             receipts[name] = {"manifest": manifest, "native_compile_receipt": receipt}
         if runtime is not None:
-            wire = runtime.bundle(pending["control/manifest.json"], pending["format/manifest.json"], bundle)
+            wire = runtime.bundle(pending["control/manifest.json"], pending["format/manifest.json"],
+                                  bundle, route_sources=route_inputs)
 
     def recheck():
         after = owner_sources()
         if (before != after or compiler.read_bytes() != compiler_raw
                 or any((ROOT / SOURCES[name]).read_bytes() != raw for name, raw in inputs.items())
+                or any((ROOT / "hepta" / name).read_bytes() != raw
+                       for name, raw in route_inputs.items())
                 or (cold_report is not None
                     and (cold_report.read_bytes() != cold_raw or current_sources() != sources))):
             raise ValueError("CLI bundle build inputs changed")
@@ -366,6 +380,8 @@ def _build(output, compiler, *, cold_report=None,
         "compiler_sha256": sha256(compiler_raw).hexdigest(),
         "cold_report_sha256": sha256(cold_raw).hexdigest() if cold_raw is not None else None,
         "children": receipts, "bundle": bundle,
+        "optimization_control_profile": CLI_PROFILE,
+        "optimization_semantic_checker_owned_by_HIA": False,
         "native_compiler_profile_expanded": False,
         "retained_foreign_owners": ["semantic action bodies", "read_bounded file policy",
                                     "publication bodies", "ordinary successful pretty-JSON presentation"],

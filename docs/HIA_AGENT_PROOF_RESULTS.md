@@ -120,10 +120,29 @@ assumptions remain explicit.
 The direct scalar build path separately offers
 `machine_validation="safe-core"` for a shared x86-64 artifact within the
 existing unsigned, acyclic, single-function final-ELF model. The default
-`machine_validation="none"` leaves that obligation open. Neither the direct
-build binding nor its optional narrow machine check broadens the Agent's
+`machine_validation="none"` leaves that obligation open. The distinct
+`machine_validation="safe-core-scalar-calls"` selection connects the existing
+supplied-ELF call model for explicit primitive v8/v9, one exported entry and
+two to four reachable straight-line unsigned/bool functions. All original
+limits and obligations remain; branching/looping callees, resources and
+recursion are outside that model. Each selection checks actual candidate and
+final bytes, and an unsupported required proof prevents publication.
+Neither the direct build binding nor its optional narrow machine check broadens the Agent's
 independent-native-refinement domain below, or proves a general resource,
 recursive-call or whole-language backend relation.
+
+The builder itself does not load or invoke code. The separately selected
+Agent scalar-call execution profile still performs its original fresh proof
+before sealed loading and fresh proof/live-RX observations before and after
+actual calls in the owned child. A retained build receipt grants no execution
+authority and does not substitute for any of those checks.
+
+These explicit build choices are discoverable through the same declaration
+that admits the builder's `machine_validation` option. The language registry
+publishes their distinct machine scopes and links each structural optimization
+profile to that separate inventory; a wider structural profile never selects
+or qualifies a machine model. The call inventory reuses the existing independent
+checker's source-bound discovery rather than a duplicate version-only claim.
 
 ## Requesting independent native refinement
 

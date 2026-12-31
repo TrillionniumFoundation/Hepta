@@ -1,15 +1,110 @@
 """Standalone Core API with explicit direct or pinned selfhost compilation."""
 from .hia_program import verify_program
-verify_core = verify_program
+
+
+def verify_core(program, *, source_name="<memory>"):
+    """Use the same Core checker and retain positions for original wire inputs."""
+    from .hia_program import HIAProgramRejected, MAX_BYTES, _bounded_input_utf8_bytes
+    try:
+        return verify_program(program)
+    except HIAProgramRejected as error:
+        raw = program if type(program) is bytes and len(program) <= MAX_BYTES else None
+        if type(program) is str:
+            try:
+                _bounded_input_utf8_bytes(program)
+                raw = program.encode('utf-8')
+            except (HIAProgramRejected, UnicodeError):
+                pass
+        if raw is not None:
+            from .hia_diagnostics import bind_core_diagnostic
+            bind_core_diagnostic(error, raw, source_name)
+        raise
+
+
+
+def migrate_core(program, *, adapter, target_core_schema, legacy_profile=None,
+                 source_name="<memory>", source_map=False):
+    """Use the declared, hosted adapter and preserve original-input diagnostics."""
+    from .hia_core_upgrade import migrate_program
+    from .hia_program import HIAProgramRejected, MAX_BYTES, _bounded_input_utf8_bytes
+    try:
+        return migrate_program(program, adapter=adapter, target_core_schema=target_core_schema,
+                               legacy_profile=legacy_profile, source_map=source_map,
+                               source_name=source_name)
+    except HIAProgramRejected as error:
+        raw = program if type(program) is bytes and len(program) <= MAX_BYTES else None
+        if type(program) is str:
+            try:
+                _bounded_input_utf8_bytes(program)
+                raw = program.encode("utf-8")
+            except (HIAProgramRejected, UnicodeError):
+                pass
+        if raw is not None:
+            from .hia_diagnostics import bind_core_diagnostic
+            bind_core_diagnostic(error, raw, source_name)
+        raise
+
+def verify_core_with_map(raw, *, source_name="<memory>"):
+    """Check primitive JSON and return its source map beside canonical Core."""
+    if type(raw) is not bytes:
+        raise TypeError('original Core JSON bytes are required for a source map')
+    checked = verify_core(raw, source_name=source_name)
+    from .hia_core_json_source_map import mapping_for_admitted_core
+    return checked, mapping_for_admitted_core(checked, raw, source_name)
+
+def verify_source_with_map(raw, *, source_format="core-json", source_name="<memory>"):
+    """Return whole-admitted Core and complete original-source provenance."""
+    from .hia_complete_source_map import verify_source_with_map as verify
+    return verify(raw, source_format=source_format, source_name=source_name)
+
+
+def verify_macos_core_with_complete_map(raw, *, source_name="<memory>"):
+    """Explicit reference metadata inside the actual current Mac execution scope."""
+    from .hia_context_source_map import verify_macos_core_with_complete_map as verify
+    return verify(raw, source_name=source_name)
+
+
+def complete_map_for_live_core_intake(checked, raw, *, source_name="<memory>"):
+    """Use the same-call v4 decoder arena; a detached Core object is not authority."""
+    from .hia_context_source_map import complete_map_for_live_core_intake as mapping
+    return mapping(checked, raw, source_name=source_name)
+
+
+def link_module_workspace_with_complete_map(raw, *, native, target, source_name="<memory>"):
+    """Join complete metadata to exactly one original native module link."""
+    from .hia_module_source_map import link_module_workspace_with_map as link
+    return link(raw, native=native, target=target, source_name=source_name, complete=True)
+
+
+def validate_module_complete_source_map(raw, mapping, *, native, target, source_name="<memory>"):
+    """Rebuild from the original source and a fresh explicit link, never a sidecar."""
+    from .hia_complete_source_map import _wire
+    from copy import deepcopy
+    checked, receipt, actual = link_module_workspace_with_complete_map(
+        raw, native=native, target=target, source_name=source_name)
+    if type(mapping) is not dict or _wire(mapping) != _wire(actual):
+        raise ValueError("complete module map differs from the actual original link")
+    return checked, receipt, deepcopy(actual)
+
+
+def validate_complete_source_map(raw, mapping, *, source_format="core-json", source_name="<memory>"):
+    """Re-admit source and compare a submitted sidecar to actual provenance."""
+    from .hia_complete_source_map import validate_complete_source_map as validate
+    return validate(raw, mapping, source_format=source_format, source_name=source_name)
+
+
+from .hia_current_module_sources import CURRENT_MODULE_BUILD_BACKEND
 
 COMPLETE_PIPELINE_BACKEND = "complete-pipeline-source-object"
-PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND)
+PINNED_BUILD_BACKENDS = ("selfhost", COMPLETE_PIPELINE_BACKEND, CURRENT_MODULE_BUILD_BACKEND)
 
-BUILD_BACKENDS = (
+# The original native argv owner has a separate, unchanged closed grammar.
+NATIVE_CLI_BUILD_BACKENDS = (
     "native", "selfhost", "aarch64-direct",
     "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
     COMPLETE_PIPELINE_BACKEND,
 )
+BUILD_BACKENDS = (*NATIVE_CLI_BUILD_BACKENDS, CURRENT_MODULE_BUILD_BACKEND)
 BUILD_TARGETS = (
     "x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
     "arm64-apple-macos13", "aarch64-linux-android",
@@ -24,6 +119,7 @@ _BUILD_TARGET_BY_BACKEND = {
     "macos-arm64-scalar-object-hosted": BUILD_TARGETS[2],
     "android-arm64-scalar-object-hosted": BUILD_TARGETS[3],
     COMPLETE_PIPELINE_BACKEND: BUILD_TARGETS[0],
+    CURRENT_MODULE_BUILD_BACKEND: BUILD_TARGETS[0],
 }
 
 
@@ -103,7 +199,9 @@ def build_profiles():
             "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
             "machine_plan": {
                 "schemas": [aarch64_plan.SCHEMA], "api_option": "machine_plan",
-                "cli_option": None, "default": None, "scope": "layout only",
+                "cli_option": "--machine-plan", "default": None, "scope": "layout only",
+                "cli_owner": "hosted-python", "native_cli_supported": False,
+                "native_cli_fallback": False,
                 "function_alignment": sorted(aarch64_plan.ALIGNMENTS),
                 "max_plan_bytes": aarch64_plan.MAX_PLAN_BYTES,
                 "complete_function_and_block_permutations": True,
@@ -154,6 +252,8 @@ def build_profiles():
         "mcp_producer_available": False, "installed_worker_qualified": False,
         "generated_object_executed": False,
     }
+    from .hia_current_module_build import public_build_profile
+    profiles[CURRENT_MODULE_BUILD_BACKEND] = public_build_profile()
     for backend in BUILD_BACKENDS:
         row = profiles[backend]
         # A stale metadata mapping must never silently advertise another target.
@@ -162,7 +262,8 @@ def build_profiles():
         row.update({
             "backend": backend, "api_entry": "hepta.hia_core_api.build_core",
             "assembly_header": WIRE_HEADER,
-            "assembly_core_schemas": sorted(set(row["core_schemas"]) & ASSEMBLY_SCHEMAS),
+            "assembly_core_schemas": ([] if backend == CURRENT_MODULE_BUILD_BACKEND else
+                                      sorted(set(row["core_schemas"]) & ASSEMBLY_SCHEMAS)),
             "cli_arguments": ["--backend", backend, "--target", row["target"],
                               "--kind", "object"],
             "cli_kinds": ["object"], "default_kind": "object",
@@ -257,7 +358,8 @@ def _build_pinned_object(program, output, target, manifest, pin):
 
 def _validate_build_selection(*, backend="native", kind="object", linker=None,
                               manifest=None, manifest_sha256=None,
-                              encoding_manifest=None, encoding_manifest_sha256=None, **options):
+                              encoding_manifest=None, encoding_manifest_sha256=None,
+                              module_profile=None, **options):
     """Reject unsupported selection before Core admission or input/output effects.
 
     An omitted API target keeps that explicit backend's default. A supplied
@@ -266,9 +368,18 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
     """
     if type(backend) is not str or backend not in _BUILD_TARGET_BY_BACKEND:
         raise ValueError("explicit native, selfhost, aarch64-direct, "
-                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted "
-                         "or complete-pipeline-source-object backend required")
+                         "macos-arm64-scalar-object-hosted, android-arm64-scalar-object-hosted, "
+                         "complete-pipeline-source-object or current-module backend required")
     target = options.get("target", _BUILD_TARGET_BY_BACKEND[backend])
+    if backend == CURRENT_MODULE_BUILD_BACKEND:
+        from .hia_current_module_build import validate_public_selection
+        validate_public_selection(module_profile, manifest, manifest_sha256,
+            target=target, kind=kind, linker=linker, encoding_manifest=encoding_manifest,
+            encoding_manifest_sha256=encoding_manifest_sha256,
+            **{key: value for key, value in options.items() if key != "target"})
+        return target
+    if module_profile is not None:
+        raise ValueError("module_profile requires the explicit current-module backend")
     if encoding_manifest is not None or encoding_manifest_sha256 is not None:
         from .hia_native_helpers import _digest, _path
         if (backend != "native" or kind != "object" or linker not in (None, "cc")
@@ -345,7 +456,8 @@ def _validate_build_selection(*, backend="native", kind="object", linker=None,
 
 def build_core(program, output, *, backend="native", kind="object", linker=None,
                manifest=None, manifest_sha256=None,
-               encoding_manifest=None, encoding_manifest_sha256=None, **options):
+               encoding_manifest=None, encoding_manifest_sha256=None,
+               module_profile=None, **options):
     """Build using the explicitly selected backend, without target-based fallback.
 
     Native x86-64 retains its direct backend and defaults shared linkage to ld.
@@ -357,6 +469,19 @@ def build_core(program, output, *, backend="native", kind="object", linker=None,
     complete pipeline source backend requires a new output directory and keeps
     its original full workspace receipt, source identity and twenty-second cap.
     """
+    if backend == CURRENT_MODULE_BUILD_BACKEND:
+        import time
+        started = time.monotonic()
+        _validate_build_selection(backend=backend, kind=kind, linker=linker,
+            manifest=manifest, manifest_sha256=manifest_sha256,
+            encoding_manifest=encoding_manifest, encoding_manifest_sha256=encoding_manifest_sha256,
+            module_profile=module_profile, **options)
+        from .hia_current_module_build import build_current_module
+        return build_current_module(program, output, module_profile=module_profile,
+            manifest=manifest, manifest_sha256=manifest_sha256,
+            deadline=started + options.get("timeout_seconds", 30))
+    if module_profile is not None:
+        raise ValueError("module_profile requires the explicit current-module backend")
     if backend == COMPLETE_PIPELINE_BACKEND:
         # The ordinary build entry owns one deadline, including lazy imports and
         # selection. The source producer retains its own custody and receipt.
@@ -466,6 +591,18 @@ def build_scalar_record_pipeline_object(program, output_directory, *, source_roo
 
 
 
+def verify_core_optimization(base, candidate, *, profile, policy=None):
+    """Check the exact declared whole-Core structural relation over fresh inputs.
+
+    Selection restricts the existing checker; it grants neither Core admission
+    nor machine refinement. UNKNOWN and timeout remain non-proof outcomes.
+    """
+    from .hia_optimization import OptimizationRejected, verify_optimization
+    if profile is None:
+        raise OptimizationRejected("E_HIA_OPT_PROFILE: an explicit structural profile is required")
+    return verify_optimization(base, candidate, policy, required_profile=profile)
+
+
 def build_optimized_core_direct(base, candidate, output, **options):
     """Prove Core equivalence and bind an explicit direct x86-64 object/shared build."""
     from .hia_optimization import build_optimized_direct
@@ -537,6 +674,12 @@ def link_module_workspace(workspace, *, native, target, include_provenance=False
     """Link admitted Core, optionally retaining the same materialization's structural origins."""
     from .hia_module_interface import link_module_workspace as link
     return link(workspace, native=native, target=target, include_provenance=include_provenance)
+
+
+def link_module_workspace_with_map(raw, *, native, target, source_name="<memory>"):
+    """Link the original module wire once and map linked IDs to its JSON spans."""
+    from .hia_module_source_map import link_module_workspace_with_map as link
+    return link(raw, native=native, target=target, source_name=source_name)
 
 
 def build_module_workspace(workspace, output, *, native, target, **options):

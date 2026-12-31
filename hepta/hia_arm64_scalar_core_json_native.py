@@ -23,7 +23,8 @@ from .hia_arm64_scalar_native_lowering import (
 )
 from .hia_native_helpers import require_core_arm64_composition, require_no_raw_core_intake
 from .hia_core_json_intake_native import (
-    PROFILE, CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+    PROFILE, POSITION_PROFILE, CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+    CoreJsonPositionDecoderSelection,
     validate_json_intake_fields,
 )
 from .hia_arm64_scalar_core_native import (
@@ -37,10 +38,16 @@ BUILD_SCHEMA = "hepta.hia.arm64-scalar-native-lowering-object-build.v3"
 
 
 def arm64_scalar_core_json_native_profile(target):
+    return _core_json_profile(target, PROFILE)
+
+
+def _core_json_profile(target, owner_profile):
+    if owner_profile not in (PROFILE, POSITION_PROFILE):
+        raise ValueError('unknown explicit native Core JSON composition profile')
     from .hia_arm64_scalar_core_native import arm64_scalar_core_native_profile
     result = arm64_scalar_core_native_profile(target)
     result.update(
-        profile=PROFILE,
+        profile=owner_profile,
         producer="hosted-agent-with-six-explicit-hia-owners",
         native_owner_count=6,
         scalar_packet_owner="HIA-original-fields-from-admitted-canonical-Core",
@@ -54,6 +61,14 @@ def arm64_scalar_core_json_native_profile(target):
         public_object_api_implies_raw_intake=False,
         owner_selection_implies_execution_or_proof=False,
     )
+    if owner_profile == POSITION_PROFILE:
+        result.update(
+            core_json_source_positions_owner='same-original-decoder-arena',
+            source_mapping_scope='live-same-call-primitive-Core-intake',
+            source_mapping_replay=False,
+            seventh_position_owner=False,
+            mapping_grants_admission=False,
+        )
     return result
 
 
@@ -62,8 +77,10 @@ def _selection(lowering_manifest, lowering_manifest_sha256,
                core_admission_manifest, core_admission_manifest_sha256,
                json_decode_manifest, json_decode_manifest_sha256,
                json_canonical_manifest, json_canonical_manifest_sha256,
-               packet_manifest, packet_manifest_sha256):
-    return (PROFILE, lowering_manifest, lowering_manifest_sha256,
+               packet_manifest, packet_manifest_sha256, *, owner_profile=PROFILE):
+    if owner_profile not in (PROFILE, POSITION_PROFILE):
+        raise ValueError('unknown explicit native Core JSON composition profile')
+    return (owner_profile, lowering_manifest, lowering_manifest_sha256,
             container_manifest, container_manifest_sha256,
             core_admission_manifest, core_admission_manifest_sha256,
             json_decode_manifest, json_decode_manifest_sha256,
@@ -94,8 +111,8 @@ def _emit(program, *, target, lowering_manifest, lowering_manifest_sha256,
           json_decode_manifest, json_decode_manifest_sha256,
           json_canonical_manifest, json_canonical_manifest_sha256,
           packet_manifest, packet_manifest_sha256,
-          machine_plan, foreign_buffer_exports):
-    profile = arm64_scalar_core_json_native_profile(target)
+          machine_plan, foreign_buffer_exports, owner_profile=PROFILE):
+    profile = _core_json_profile(target, owner_profile)
     require_no_raw_core_intake()
     if machine_plan is not None or foreign_buffer_exports != ():
         _reject("machine plans and foreign-buffer public exports are unsupported")
@@ -105,14 +122,16 @@ def _emit(program, *, target, lowering_manifest, lowering_manifest_sha256,
         core_admission_manifest, core_admission_manifest_sha256,
         json_decode_manifest, json_decode_manifest_sha256,
         json_canonical_manifest, json_canonical_manifest_sha256,
-        packet_manifest, packet_manifest_sha256))
+        packet_manifest, packet_manifest_sha256, owner_profile=owner_profile))
     before = _source_snapshot()
     # Recheck all six exact selections. Mapping the JSON owners here does not
     # claim that a public dict/Program input passed through their entrypoints.
     admission = CoreAdmissionSelection(core_admission_manifest, core_admission_manifest_sha256)
     lowering = Arm64ScalarLoweringSelection(lowering_manifest, lowering_manifest_sha256)
     container = Arm64ObjectContainerSelection(container_manifest, container_manifest_sha256)
-    decoder = CoreJsonDecoderSelection(json_decode_manifest, json_decode_manifest_sha256)
+    decoder_type = (CoreJsonPositionDecoderSelection if owner_profile == POSITION_PROFILE
+                    else CoreJsonDecoderSelection)
+    decoder = decoder_type(json_decode_manifest, json_decode_manifest_sha256)
     canonicalizer = CoreJsonCanonicalSelection(
         json_canonical_manifest, json_canonical_manifest_sha256)
     packet_owner = Arm64ScalarPacketSelection(packet_manifest, packet_manifest_sha256)
@@ -152,7 +171,7 @@ def _emit(program, *, target, lowering_manifest, lowering_manifest_sha256,
         core_admission_identity=admission.identity,
         json_decode_identity=decoder.identity, json_canonical_identity=canonicalizer.identity,
         packet_identity=packet_owner.identity, lowering_packet_bytes=packet,
-        packet_input_bytes=len(checked.canonical_bytes),
+        packet_input_bytes=len(checked.canonical_bytes), profile=owner_profile,
         core_admission_observation=json.dumps(
             observed, sort_keys=True, separators=(",", ":"),
             ensure_ascii=False, allow_nan=False).encode("utf-8"))

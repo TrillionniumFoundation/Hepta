@@ -39,6 +39,7 @@ HELPERS = {
     "HEPTA_HIA_AGENT_SLICE_MANIFEST": ("hia_agent_slice_native", "NativeAgentSlice"),
     "HEPTA_HIA_JSON_PREFLIGHT_MANIFEST": ("hia_json_preflight_native", "NativeJsonPreflight"),
     "HEPTA_HIA_JSON_DECODE_MANIFEST": ("hia_json_decode_native", "NativeJsonDecoder"),
+    "HEPTA_HIA_JSON_SOURCE_POSITIONS_MANIFEST": ("hia_json_source_positions_native", "NativeJsonSourcePositions"),
     "HEPTA_HIA_JSON_CANONICAL_MANIFEST": ("hia_json_canonical_native", "NativeJsonCanonicalizer"),
     "HEPTA_HIA_SHA256_MANIFEST": ("hia_sha256_native", "NativeSha256"),
     "HEPTA_HIA_SHA256_STREAM_MANIFEST": ("hia_sha256_stream_native", "NativeSha256Stream"),
@@ -143,6 +144,22 @@ def _read(path, limit):
         raise ValueError("native helper input changed while being read")
     return _Snapshot(path, raw, identity)
 
+
+def _check_owner_observations(requirements):
+    """Fresh observation for every expected owner, shared only within this call.
+
+    Equal paths can have independently captured expectations. Read their bytes
+    once at the strictest original limit, then compare every complete snapshot.
+    No observation or successful check survives this function's return.
+    """
+    grouped = {}
+    for before, limit, message in requirements:
+        grouped.setdefault(before.path, []).append((before, limit, message))
+    for path, expected in grouped.items():
+        after = _read(path, min(limit for _before, limit, _message in expected))
+        for before, _limit, message in expected:
+            if after != before:
+                raise ValueError(message)
 
 
 def check_native_scheduling_scope(owner=None, *, engine=None, constructing=False,
@@ -527,15 +544,17 @@ class _CoreAdmissionCheckpoint:
 
 
 class _CoreArm64ObjectOwnerBinding:
-    """Closed v2 three-owner or explicit v3 six-owner composition."""
+    """Closed v2 three-owner or explicit v3/v4 six-owner composition."""
 
     PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
     JSON_PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+    POSITION_PROFILE = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    JSON_PROFILES = (JSON_PROFILE, POSITION_PROFILE)
 
     def __init__(self, selection):
         global _CORE_ARM64_BUILD
         json_profile = (type(selection) is tuple and bool(selection)
-                        and selection[0] == self.JSON_PROFILE)
+                        and selection[0] in self.JSON_PROFILES)
         if json_profile:
             if (len(selection) != 13
                     or any(type(value) is not str or not value for value in selection)
@@ -571,10 +590,15 @@ class _CoreArm64ObjectOwnerBinding:
             from . import hia_json_canonical_native as canonicalizer
             from . import hia_arm64_scalar_packet_native as packet
             from .hia_core_json_intake_native import (
-                CoreJsonDecoderSelection, CoreJsonCanonicalSelection,
+                CoreJsonDecoderSelection, CoreJsonCanonicalSelection, CoreJsonPositionDecoderSelection,
             )
+            decoder_selection, decoder_factory = CoreJsonDecoderSelection, decoder.NativeJsonDecoder
+            if self.profile == self.POSITION_PROFILE:
+                from . import hia_core_json_decode_positions_native as decoder
+                decoder_selection = CoreJsonPositionDecoderSelection
+                decoder_factory = decoder.NativeCoreJsonPositionDecoder
             roles += (
-                (decoder, CoreJsonDecoderSelection, decoder.NativeJsonDecoder,
+                (decoder, decoder_selection, decoder_factory,
                  paths[3], selection[8], 'decoder', 'json_decode_identity'),
                 (canonicalizer, CoreJsonCanonicalSelection, canonicalizer.NativeJsonCanonicalizer,
                  paths[4], selection[10], 'canonicalizer', 'json_canonical_identity'),
@@ -642,11 +666,14 @@ class _CoreArm64ObjectOwnerBinding:
         if (_ACTIVE is not None or _ARM64_OBJECT_BINDING is not None
                 or _manifest_environment()):
             raise ValueError("native Core ARM64 composition cannot mix helper or ambient selections")
-        for before in self._manifest_snapshots:
-            if _read(before.path, MAX_MANIFEST_BYTES) != before:
-                raise ValueError("native Core ARM64 composition manifest changed")
+        requirements = [
+            (before, MAX_MANIFEST_BYTES, "native Core ARM64 composition manifest changed")
+            for before in self._manifest_snapshots
+        ]
         for _role, selected in self.selections:
-            selected.check()
+            requirements.extend(selected._check_requirements())
+        _check_owner_observations(requirements)
+        for _role, selected in self.selections:
             if dict(selected.identity)["compiler_sha256"] != self.compiler_sha256:
                 raise ValueError("native Core ARM64 compiler pairing changed")
 
@@ -689,7 +716,7 @@ class _CoreArm64ObjectOwnerBinding:
 
     def json_image(self, role):
         self.check()
-        if self.profile != self.JSON_PROFILE or role not in ("json_decode", "json_canonical"):
+        if self.profile not in self.JSON_PROFILES or role not in ("json_decode", "json_canonical"):
             raise ValueError("a fixed JSON owner requires the explicit six-owner composition")
         expected_role, attribute = (("json_decode_identity", "decoder") if role == "json_decode"
                                     else ("json_canonical_identity", "canonicalizer"))
@@ -718,7 +745,7 @@ class _CoreArm64ObjectOwnerBinding:
 
 def core_json_arm64_composition_selected():
     if (_CORE_ARM64_BINDING is None
-            or _CORE_ARM64_BINDING.profile != _CoreArm64ObjectOwnerBinding.JSON_PROFILE):
+            or _CORE_ARM64_BINDING.profile not in _CoreArm64ObjectOwnerBinding.JSON_PROFILES):
         return False
     _check_scope_owner()
     _CORE_ARM64_BINDING.check()
@@ -740,6 +767,16 @@ def current_core_json_intake():
     return intake
 
 
+def note_core_json_verified_program(checked):
+    """Bind only the actual return of the same native semantic admission."""
+    if (_CORE_ARM64_BINDING is None
+            or _CORE_ARM64_BINDING.profile != _CoreArm64ObjectOwnerBinding.POSITION_PROFILE):
+        return
+    intake = current_core_json_intake()
+    if intake is not None:
+        intake.note_verified_program(checked)
+
+
 @contextmanager
 def raw_core_artifact_intake_scope(raw, *, artifact_ref, caller):
     if not core_json_arm64_composition_selected():
@@ -752,6 +789,9 @@ def raw_core_artifact_intake_scope(raw, *, artifact_ref, caller):
     if binding._json_intake_sequence > 0xffffffffffffffff:
         raise ValueError("raw Core intake observation sequence exhausted")
     from .hia_core_json_intake_native import RawCoreArtifactIntake
+    if binding.profile == _CoreArm64ObjectOwnerBinding.POSITION_PROFILE:
+        from .hia_core_json_source_map_intake import PositionedRawCoreArtifactIntake
+        RawCoreArtifactIntake = PositionedRawCoreArtifactIntake
     intake = RawCoreArtifactIntake(binding, raw, artifact_ref, caller,
                                    binding._json_intake_sequence)
     binding._json_intake = intake
@@ -787,10 +827,10 @@ def require_core_arm64_composition(selection=None):
     _check_scope_owner()
     if _CORE_ARM64_BINDING is None:
         raise ValueError("the explicit native Core ARM64 composition is not selected")
-    _CORE_ARM64_BINDING.check()
+    identity = _CORE_ARM64_BINDING.identity()
     if selection is not None and selection != _CORE_ARM64_BINDING.selection:
         raise ValueError("native Core ARM64 producer differs from its worker composition")
-    return _CORE_ARM64_BINDING.identity()
+    return identity
 
 
 def begin_core_arm64_admission():

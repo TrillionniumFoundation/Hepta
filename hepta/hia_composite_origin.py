@@ -142,6 +142,14 @@ class _ElaborationOriginCapture:
         self.records[key] = (node, sha256(_wire(node)).hexdigest(), tuple(sources),
                              synthetic, reason, helper)
 
+    def signature(self, source, parameters, returns):
+        """Optional signature components observed by the actual elaborator."""
+        pass
+
+    def values(self, source, field, declared, environment):
+        """Optional value provenance; the existing structural protocol is unchanged."""
+        pass
+
     def operation(self, source, emitted):
         path = self._path(source)
         _require(path in self.source_operations and self.source_operations[path] is None,
@@ -293,8 +301,8 @@ class _ElaborationOriginCapture:
         return origin
 
 
-def verify_composite_with_origin(program):
-    """Admit the actual elaboration and return a separate structural sidecar."""
+def _verify_composite_with_capture(program, capture_type):
+    """Shared admission lifecycle for structural and complete source sidecars."""
     from .hia_program import verify_program
     from .hia_program_composite import elaborate_program
     expected = program if isinstance(program, VerifiedProgram) else None
@@ -307,7 +315,7 @@ def verify_composite_with_origin(program):
              "an explicit supported composite schema is required")
     original = program if type(program) is bytes else program.encode("utf-8") if type(program) is str else canonical
     implementation = _implementation()
-    capture = _ElaborationOriginCapture(document, canonical, original)
+    capture = capture_type(document, canonical, original)
     try:
         lowered = elaborate_program(document, _origin_capture=capture)
     except HIAProgramRejected as error:
@@ -325,6 +333,12 @@ def verify_composite_with_origin(program):
         raise HIAProgramRejected("structured input and executable core differ", "E_HIA_CORE")
     origin = capture.document(checked, lowered, implementation)
     _require(_implementation() == implementation, "origin implementation changed during generation")
+    return checked, origin, capture
+
+
+def verify_composite_with_origin(program):
+    """Admit the actual elaboration and return a separate structural sidecar."""
+    checked, origin, _ = _verify_composite_with_capture(program, _ElaborationOriginCapture)
     return checked, origin
 
 

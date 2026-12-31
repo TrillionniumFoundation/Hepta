@@ -7,14 +7,22 @@ ordered expansion relation passes independently, and the actual budgets are
 recomputed. A retained receipt is replayed against the independently supplied
 policy, function and arguments. It cannot authorize a different invocation.
 
-The scope is **one exact public scalar invocation** of a finite acyclic byte
-program. In v7/v8, the existing finite invocation heap analyzer accounts for
+The scope is **one exact public scalar invocation** of a finite acyclic
+program using byte operations or explicit v9 word-memory operations. In
+v7/v8, the existing finite invocation heap analyzer accounts for
 owners transferred into and returned from calls. V8 uses its separately
 reviewed caller-derived borrowed-extent profile. Legacy v1-v6 retain their
 stricter all-function heap analyzer and reject unsupported owner-return
-boundaries. No schema is silently upgraded. Every definition still passes
-the whole-module opcode and acyclic call/CFG audits, including unused private
-definitions.
+boundaries.
+
+Explicit v9 uses `qualify_finite_entry_live_heap_budget_v9` with
+`propagate_borrowed_extents=True`. The existing finite model accounts for
+caller-derived borrowed extents together with owned returns and word-memory
+operations. The supplied policy still bounds the exact scalar invocation;
+leaf expansion preserves word operations, their byte order, checked arithmetic
+and first-trap behavior. Each schema selects its own existing analyzer. Every
+definition still passes the whole-module opcode and acyclic call/CFG audits,
+including unused private definitions.
 
 ## What the transformation must retain
 
@@ -111,7 +119,7 @@ The qualifier retains these actual outcomes:
 | Frame limit `1` | Source stops; requalified candidate returns | Recorded separately | No stop-equivalence claim |
 | Tick limit `11` | Source stops; requalified candidate returns | Recorded separately | No stop-equivalence claim |
 
-The qualifier also executes the complete 13-test boundary suite with no
+The qualifier also executes the original 13-test boundary suite with no
 skips. It rejects a deleted cancellation cleanup, resource operation drift,
 unresolved calls, a valid owner-carrying CFG cycle, an unused recursive-chain
 definition, an unsupported legacy owner-return profile, policy/receipt
@@ -120,6 +128,17 @@ forgeries and reuse for another typed invocation.
 ```sh
 python3 -B tools/qualify_hia_optimization_contract.py \
   --output artifacts/hia-core-contracts-20261030/resource-contract.json
+```
+
+The ordinary test module additionally contains eight v9 controls. They cover
+real owners and returned loans, all four word store/load byte-order pairs,
+caller-derived borrowed extents, first traps, fresh payload limits and exact
+receipt replay. Changed word byte order or checked arithmetic is rejected as
+a different transformation. The original fixed-fixture qualifier above keeps
+its 13-test selection; the strict module gate runs all 21 controls together:
+
+```sh
+python -B tools/run_hia_unittest_gate.py tests.test_hia_optimization_contract
 ```
 
 These observations establish the stated finite contract. They do not complete

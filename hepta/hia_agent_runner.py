@@ -98,6 +98,13 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
                      foreign_buffer_exports=(), capture_buffers=False, _execution_inputs=None,
                      _temporary_root=None):
+    if _mode == "macos-arm64-scalar-executable":
+        from .hia_macos_scalar_execution import run_macos_scalar_batch
+        return run_macos_scalar_batch(artifact_bytes, signatures, cases,
+            image=_execution_inputs, warmup=warmup, repetitions=repetitions,
+            timeout_ms=timeout_ms, memory_bytes=memory_bytes,
+            foreign_buffer_exports=foreign_buffer_exports, capture_buffers=capture_buffers,
+            scratch_parent=_temporary_root)
     if sys.platform != "linux" or not 64 * 1024 * 1024 <= memory_bytes <= 4 * 1024 * 1024 * 1024:
         reject("E_HIA_EXECUTION_PROFILE", "native execution requires Linux and 64 MiB..4 GiB address-space budget")
     if timeout_ms <= 0:

@@ -8,7 +8,7 @@ import subprocess
 
 from hepta.hia_program_selfhost import _sealed_executable
 from tools.build_hia_cli_native import _native_selection, _recheck_native_selection
-from tools.build_hia_json_preflight import CANDIDATES, protocol_version
+from tools.build_hia_json_preflight import CANDIDATES, CANDIDATE_ROLES, protocol_version
 from tools.hia_release_native_pack import _images
 from tools.hia_runtime_manifest import RuntimeManifest, verify
 from tools.hia_source_build_bootstrap import LIMIT
@@ -17,10 +17,11 @@ from tools.qualify_hia_selfhost_cli import inspect_executable
 
 ROOT = Path(__file__).resolve().parents[1]
 PROGRAM = 'examples/hia_bootstrap/candidate_build.hepta'
-COMMAND = '040dbfef40e248579d914ddd3abb5443abe0f223ec36f045fd71ee7d72450abb'
-# Frozen from independent builds with the original matching cold compiler.
+COMMAND = '1a9ef5fafe2db91c6f1c3b0f59f9f8155b2641b763992f1ddf2937fa9b30c462'
+# Pinned from actual builds with the reviewed executable compiler.
+# Complete matching cold-source admission remains mandatory below.
 IMAGES = {
-    'agent-journal': 'a452a394208b79808c0f774430468fa4f270ed275cd0726098209ba81408605d',
+    'agent-journal': '533835c516fe9f2ac4c3efd785cf16f50ac5f4672dbb2c3d5f4e937b7a820000',
     'agent-slice': 'a57d3f5de9138006e181352bd958720537e3f3a33e21171aa369e2c78676ff8f',
     'agent-snapshot': 'd7205e4605cdb747ebcdeb1ec036772b1ba273734cc699a7e9c6e43a0a533c7b',
     'agent-snapshot-json': '618515da56ca296f4eb1a64e5488b39391fa75c9885d3f4c3caca856f959691b',
@@ -52,22 +53,23 @@ IMAGES = {
     'composite-outer-owner': 'c49502758cf5017263842dc373a64177a59afba6b338019bcc1af333e22c667f',
     'composite-outer-render': 'da0e47c305302f06bba0b1cafd3465e894d697055e96a817626fc8243b1819c3',
     'composite-types': 'bcae74eaf33346255d21bdd4173630a605e7be47c1fb05f24b2feee41f534ebb',
-    'core-admission': 'f4141e33a2d7016cbe839b712999924b01b4784e8701b716592a5ff0e6a780ea',
+    'core-admission': '7e8072b4f414c518d22f4f4aec992f0fe91807e1d51e69da63b57b4af7828322',
     'core-frontend': 'd4aadf3c6639cdf9b1d77a314c70b15deb9073b9da3692b2d332157a769792ef',
     'core-module-graph': 'b0c888d84dacf24ca391ec6dc36fcdf2e21005476fa3f570aa8c8edce62150b8',
     'core-workspace-facts': 'ffdf4ef8915fc1fd796550ce802626998ad62b3fae51a5064fbc632d965a96cf',
     'core-workspace-json': 'b1e1660c8ef9095d6e3797f43fffc8af14d19d354bb24bf8b7ffe1c4bd465dcc',
     'core-workspace-materialize': 'ec5067ade51ea17b10acae37b9a83afb87d65fb60df822cbd15da5e395df0152',
     'decode': '8f07d4efaf2c7a7d196916949a8c0a29fe03304dc25a2238fb2e259ec484388c',
+    'decode-positions': '7285683404c900577f41640a1e98be9e76647c8fd1caefe1be6f23e9e140564c',
     'elf-linker': '86b554f693c3d04092b5940529d2be2bd3d2f2b24e30b8085ac96476955d7dca',
     'execution-budget': 'aed38392f7ace064342884dcd9b9c4fe21a5267ccaf8108d96e9296a9a949826',
-    'function-shape': 'f182328080e403d0ddf49e63f805adab3c800683ce931f4be1de08c86b8120cb',
+    'function-shape': 'ebac18767e37c3672285637fc1fe8c91a4663fee2ca91fcd33ef4a7f220554aa',
     'instruction-policy': '1901fead85836e730ac074fd3350ca0772eb88807660f8870abc52569163e841',
     'machine-encoding': '3771c6f4674d24348bf135a631deadd49554cbca755d11d0a052f2585246ad20',
     'machine-plan': '2d5d01ef2a9c9229db2f6c49e605a2689988a3c862d088c3ff477bc9277543fe',
     'native-filter': '7339de36771677f5bfc30309a147ca95ca81590184a898938c4a17d3127c81f7',
     'preflight': '148d024050ab124f15917a4afbf8caeebd60f781011b91e44ef09f70aa40d23a',
-    'program-shape': '3cf81b4afb27e75919343c8cd31163bb211a63c2bb491ce6d7a767a6ba344421',
+    'program-shape': '8ee906c3a37dea37f569eb11ad0537c7bcae78161419997705a3327e931c3269',
     'retirement-state': '4f1bb39cbb9b63460b2a3b3d954297e7ad0938825b14727428b72a65c784bc94',
     'scalar-helper-module-frontend': '152f719b05caf6f5913d06d6773a3d96f92161816b7c7eb82bbc1fbe434aa4c7',
     'scalar-helper-module-object': '4894a120d1f87993a6ef515ca9534c8409d16bf61cc7c5185387fbafc5173af9',
@@ -115,7 +117,7 @@ class CandidateBuild:
         if digest(self.program) != sources.get(PROGRAM) or candidate not in IMAGES:
             raise ValueError('candidate command outside current admission')
         self.candidate = candidate
-        self.tag = bytes([sorted(CANDIDATES).index(candidate) + 1])
+        self.tag = bytes([CANDIDATE_ROLES[candidate]])
         self.commands = []
         self.receipt = {
             'schema': 'hepta.hia.candidate-native-build.v1', 'status': 'FAILED',

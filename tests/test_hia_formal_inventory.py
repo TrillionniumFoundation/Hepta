@@ -7,7 +7,8 @@ import unittest
 from unittest.mock import patch
 
 from tools.qualify_hia_formal_inventory import (ROOT, MODELS, MODEL_SOURCE_SHA256, assemble_models,
-                                              dependencies, checked_checkout_identity)
+                                              dependencies, checked_checkout_identity,
+                                              prefix_mutation_documents)
 from tools.install_hia_proof_checker import install
 
 
@@ -36,14 +37,54 @@ class FormalInventoryTests(unittest.TestCase):
 
     def test_current_models_have_unique_complete_qualified_theorems(self):
         text, names, sources = assemble_models()
-        self.assertEqual(len(sources), 9)
-        self.assertEqual(len(names), 126)
+        original_sources = {path: value for path, value in sources.items()
+                            if path != "formal/HiaScalarRecursivePrefix.lean"}
+        original_names = [name for name in names if not name.startswith("HiaScalarRecursivePrefix.")]
+        self.assertEqual(len(original_sources), 9)
+        self.assertEqual(len(original_names), 126)
+        self.assertEqual(len(sources), 10)
+        self.assertEqual(len(names), 137)
         self.assertEqual(text.count("#print axioms "), len(names))
         self.assertEqual(text.count("import Lean.Elab.Tactic.Omega"), 1)
         self.assertIn("HiaCapabilityBorrow.trace_accessible_exclusive", names)
         self.assertIn("HiaCapabilityCalls.safe_permutation", names)
         self.assertIn("HiaCapabilityCallCfg.walk_safe", names)
         self.assertIn("HiaCapabilityCallCfg.repeat_cycle", names)
+
+    def test_recursive_prefix_theorems_are_an_explicit_closed_inventory(self):
+        _, names, sources = assemble_models()
+        prefix = "HiaScalarRecursivePrefix."
+        self.assertEqual(tuple(name for name in names if name.startswith(prefix)), tuple(prefix + name for name in (
+            "related_observations", "zero_observes_no_next_step",
+            "stop_on_final_event_preserves_reason", "first_trap_cannot_be_replaced",
+            "absent_prior_trap_observes_current", "call_pushes_exact_callee",
+            "depth_stop_still_observes_call", "root_return_finishes",
+            "return_restores_saved_continuation", "one_event_agrees", "two_events_disagree")))
+        self.assertEqual(MODELS[-1], ("HiaScalarRecursivePrefix", ("Lean.Elab.Tactic.Omega",)))
+        self.assertEqual(sources["formal/HiaScalarRecursivePrefix.lean"],
+                         MODEL_SOURCE_SHA256["HiaScalarRecursivePrefix"])
+        root = self.copy_models()
+        path = root / "formal/HiaScalarRecursivePrefix.lean"
+        path.write_bytes(path.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "source profile changed"):
+            assemble_models(root)
+
+    def test_recursive_prefix_kernel_mutations_keep_the_original_theorem_statements(self):
+        text, _, _ = assemble_models()
+        mutations = prefix_mutation_documents(text)
+        self.assertEqual(tuple(row[0] for row in mutations),
+                         ("recursive_prefix_first_trap_changed", "recursive_prefix_depth_stop_changed"))
+        before_new_model = text.index("namespace HiaScalarRecursivePrefix")
+        for name, changed, theorem in mutations:
+            self.assertNotEqual(changed, text)
+            self.assertEqual(changed[:before_new_model], text[:before_new_model])
+            self.assertIn("#print axioms " + theorem, changed)
+            self.assertEqual(changed.count("#print axioms "), 137)
+            self.assertNotIn("by sorry", changed)
+        for bad in (text.replace("| some code => some code", "| some code => previous"),
+                    text + "\n| some code => some code\n"):
+            with self.assertRaisesRegex(ValueError, "mutation site differs"):
+                prefix_mutation_documents(bad)
 
     def test_new_or_missing_model_cannot_silently_escape_the_gate(self):
         root = self.copy_models()
@@ -86,7 +127,9 @@ class FormalInventoryTests(unittest.TestCase):
         with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
             _, names, _ = assemble_models(root)
         self.assertIn("Extra.included", names)
-        self.assertEqual(len(names), 127)
+        original_names = [name for name in names if not name.startswith("HiaScalarRecursivePrefix.")]
+        self.assertEqual(len(original_names), 127)
+        self.assertEqual(len(names), 138)
         path.write_text(original + "\n/- comment /- inner -/ still comment -/\nprivate axiom bad : False\n")
         with patch.dict(MODEL_SOURCE_SHA256, {"HiaSelectedCore": sha256(path.read_bytes()).hexdigest()}):
             with self.assertRaises(ValueError):

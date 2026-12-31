@@ -159,6 +159,42 @@ class HIAPreflightTests(unittest.TestCase):
                     admit(text, max_nodes=nodes, max_depth=depth)
                 self.assertEqual(str(caught.exception), message)
 
+    def test_field_scan_preserves_exported_key_and_value_spans(self):
+        # Position export and the single-visit field scan are independent
+        # consumers of the same token boundary. Whitespace and the colon must
+        # never become part of the original key's span.
+        text = '{"\\u0061" \t:\n [true, -23, {"Ω" \r: "𐐷"}]}'
+        positions = []
+        _preflight_hia_json_reference(text, max_nodes=6, max_depth=3,
+                                     _positions=positions)
+        self.assertEqual(len(positions), 6)
+        self.assertEqual(positions[0], {"parent": None, "kind": "object",
+            "start": 0, "end": len(text), "key": None, "key_position": None})
+        key = '"\\u0061"'
+        self.assertEqual(positions[1], {"parent": 0, "kind": "array",
+            "start": text.index('['), "end": text.rindex(']') + 1, "key": "a",
+            "key_position": (text.index(key), text.index(key) + len(key))})
+        key = '"Ω"'; value = '"𐐷"'
+        self.assertEqual(positions[5], {"parent": 4, "kind": "scalar",
+            "start": text.index(value), "end": text.index(value) + len(value), "key": "Ω",
+            "key_position": (text.index(key), text.index(key) + len(key))})
+
+    def test_field_span_export_keeps_refusal_and_budget_order(self):
+        cases = (
+            ('{"a" true}', 1, 0, ValueError, 'HIA JSON preflight: expected object colon'),
+            (r'{"a":0,"\u0061" true}', 2, 1, ValueError,
+             'HIA JSON preflight: duplicate decoded object key'),
+            (r'{"a" : "\ud800"}', 1, 0, OverflowError,
+             'HIA JSON exceeds node/depth budget before decoding'),
+            (r'{"a" : "\ud800"}', 2, 1, ValueError,
+             'HIA JSON preflight: unpaired high Unicode surrogate'),
+        )
+        for text, nodes, depth, error, message in cases:
+            with self.subTest(text=text, nodes=nodes, depth=depth), self.assertRaises(error) as caught:
+                _preflight_hia_json_reference(text, max_nodes=nodes, max_depth=depth,
+                                             _positions=[])
+            self.assertEqual(str(caught.exception), message)
+
     def test_randomized_grammar_and_budget_equivalence_to_stdlib(self):
         rng = random.Random(1776)
         def value(depth=0):

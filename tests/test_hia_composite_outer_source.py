@@ -44,12 +44,17 @@ class OuterSourceTests(unittest.TestCase):
                     self.assertLessEqual(len(definitions), 2048)
 
     def test_retained_lower_exact_and_bundle_indivisible(self):
-        original = inspect.getsource(_Elaborator._reference_lower).replace(
-            'def _reference_lower(', 'def lower(', 1)
+        from tests.test_hia_composite_functions_native import retained_reference_body
+        source = inspect.getsource(_Elaborator._reference_lower)
+        original = source.replace('def _reference_lower(', 'def lower(', 1)
         # f68f2419 added structural-origin observations to this retained owner.
         # Keep the reviewed current body exact, including those observations.
         self.assertEqual(sha256(original.encode()).hexdigest(),
                          'e94a3deabf06d0cfb8c8c4774b022a7a8db6fa04c09862b17a27479597de8329')
+        retained = retained_reference_body(source, '_reference_lower').replace(
+            'def _reference_lower(', 'def lower(', 1)
+        self.assertEqual(sha256(retained.encode()).hexdigest(),
+                         '3f49bdaabc0cd14e01e1d8f0eabb0559306e22cc66d8656cb5eb40ff1facfc89')
         with self.assertRaisesRegex(ValueError, 'every kernel and dependency'):
             NativeCompositeOuter({'owner': object()}, types_source_sha256='0' * 64,
                                  helpers_source_sha256='0' * 64, function_sources_sha256={})

@@ -94,7 +94,13 @@ def create_candidate(service, args):
     if change["kind"] != "import" or change.get("format") != "core-json":
         reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "this pipeline imports explicit primitive-v8 Core JSON only")
     raw, _ = service.store.get(change["source"], kind="input")
-    admission = _admit(service, raw, context)
+    from .hia_program import HIAProgramRejected
+    try:
+        admission = _admit(service, raw, context)
+    except HIAProgramRejected as exc:
+        from .hia_diagnostics import core_rejection
+        exc.pending_core_diagnostic = core_rejection(exc, raw, source_artifact=change["source"])
+        raise
     producer = check_current(service, context)
     bodies = {**producer.originals(), "workspace.json": admission.workspace_raw,
               "source-context.json": admission.context_raw, "source-binding.json": admission.source_binding_raw}

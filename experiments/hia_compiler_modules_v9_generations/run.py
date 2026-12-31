@@ -153,7 +153,8 @@ def valid_digest(value, length):
 
 def git_identity(root, *, clean=False, expected_head=None):
     def git(*args):
-        return subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root), *args], env=CLEAN_ENV, text=True).strip()
+        return subprocess.check_output(["git", "-c", "core.preloadIndex=false", "-C", str(root), *args],
+                                       env={**CLEAN_ENV, "GIT_OPTIONAL_LOCKS": "0"}, text=True).strip()
     value = {"root": str(root), "head": git("rev-parse", "HEAD"),
              "tree": git("rev-parse", "HEAD^{tree}"), "status": git("status", "--porcelain=v1")}
     if clean:
@@ -164,7 +165,7 @@ def git_identity(root, *, clean=False, expected_head=None):
 
 def ordinary_git(root):
     result = subprocess.run(["git", "-C", str(root), "config", "--get-regexp", "remote.*.promisor"],
-                            env=CLEAN_ENV, capture_output=True, text=True)
+                            env={**CLEAN_ENV, "GIT_OPTIONAL_LOCKS": "0"}, capture_output=True, text=True)
     require(result.returncode == 1 and result.stdout == "", "normal non-promisor baseline required")
 
 
@@ -663,7 +664,7 @@ def controller(args):
         save(output / "report.json", wire(report))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-root", required=True, type=Path)
     parser.add_argument("--expected-baseline-head")
@@ -673,7 +674,7 @@ def main():
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--controller", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--request-sha256", help=argparse.SUPPRESS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     require(not any(key.startswith(("HEPTA_", "HIA_")) for key in os.environ),
             "ambient compiler or runtime selectors refused")
     require(sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode,

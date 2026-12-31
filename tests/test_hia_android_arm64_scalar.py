@@ -262,5 +262,136 @@ class AndroidArm64ScalarSourceTests(unittest.TestCase):
                 require_shell_v2_feature(unavailable)
 
 
+class ArmCompleteSourceModeTests(unittest.TestCase):
+    """Git is an independent oracle for both consumers; no ADB or A64 runs."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="arm-source-modes-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+
+    def _git(self, root, *args):
+        environment = {name: value for name, value in os.environ.items()
+                       if not name.startswith("GIT_")}
+        environment.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                           GIT_TERMINAL_PROMPT="0")
+        return subprocess.check_output(
+            ["git", "-c", "core.filemode=true", "-c", "core.autocrlf=false",
+             "-c", "core.safecrlf=false", "-C", str(root), *args],
+            env=environment, stderr=subprocess.STDOUT, timeout=30,
+        ).decode().strip()
+
+    def _fixture(self, name, mode):
+        from tools.qualify_hia_android_arm64_scalar import REQUIRED_SOURCE
+
+        root = self.root / name
+        root.mkdir()
+        manifest = {}
+        for relative in (*REQUIRED_SOURCE, "hepta/hia_program_native.py",
+                         "bin/retained-source.sh"):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            raw = (relative + "\n").encode()
+            path.write_bytes(raw)
+            path.chmod(mode if relative == "bin/retained-source.sh" else 0o644)
+            manifest[relative] = sha256(raw).hexdigest()
+        self._git(root, "init", "--quiet")
+        self._git(root, "add", "--", ".")
+        return root, manifest, self._git(root, "write-tree")
+
+    def _snapshot(self, root, manifest, tree, consumer):
+        from tools.qualify_hia_android_arm64_scalar import complete_source_snapshot
+        from tools.qualify_hia_macos_arm64_scalar import source_snapshot
+        import time
+
+        with patch.object(subprocess, "Popen",
+                          side_effect=AssertionError("source observation must not invoke a tool")):
+            if consumer == "android":
+                return complete_source_snapshot(root, manifest, tree, time.monotonic() + 30)
+            self.assertEqual(consumer, "macos")
+            return source_snapshot(root, manifest, expected_tree=tree)
+
+    def test_complete_source_matches_actual_git_for_both_tracked_modes(self):
+        observations = {}
+        git_trees = {}
+        for mode, git_executable in ((0o644, False), (0o755, True),
+                                     (0o645, False), (0o654, False),
+                                     (0o700, True), (0o744, True)):
+            root, manifest, tree = self._fixture(format(mode, "04o"), mode)
+            if git_executable in git_trees:
+                self.assertEqual(tree, git_trees[git_executable])
+            else:
+                git_trees[git_executable] = tree
+            for consumer in ("android", "macos"):
+                with self.subTest(mode=oct(mode), consumer=consumer):
+                    result = self._snapshot(root, manifest, tree, consumer)
+                    self.assertEqual(result, {
+                        "files": manifest,
+                        "sha256": sha256(canonical(manifest)).hexdigest(),
+                        "git_tree": tree,
+                        "scope": "complete-tracked-tree",
+                    })
+                    observations[consumer, mode] = result
+        self.assertNotEqual(git_trees[False], git_trees[True])
+        self.assertEqual(observations["android", 0o644]["files"],
+                         observations["macos", 0o755]["files"])
+
+    def test_actual_mode_change_is_rejected_against_the_declared_tree(self):
+        for executable in (False, True):
+            root, manifest, tree = self._fixture(str(executable), 0o755 if executable else 0o644)
+            (root / "bin/retained-source.sh").chmod(0o644 if executable else 0o755)
+            for consumer in ("android", "macos"):
+                with self.subTest(executable=executable, consumer=consumer):
+                    with self.assertRaisesRegex(ValueError, "tree differs"):
+                        self._snapshot(root, manifest, tree, consumer)
+            self._git(root, "add", "--", ".")
+            changed_tree = self._git(root, "write-tree")
+            self.assertNotEqual(changed_tree, tree)
+            for consumer in ("android", "macos"):
+                self.assertEqual(self._snapshot(root, manifest, changed_tree, consumer)["git_tree"],
+                                 changed_tree)
+
+    def test_correct_modes_and_hashes_do_not_accept_a_wrong_tree(self):
+        root, manifest, tree = self._fixture("correct", 0o755)
+        different_tree = ("0" if tree[0] != "0" else "1") + tree[1:]
+        for consumer in ("android", "macos"):
+            with self.subTest(consumer=consumer):
+                with self.assertRaisesRegex(ValueError, "tree differs"):
+                    self._snapshot(root, manifest, different_tree, consumer)
+                self.assertEqual(self._snapshot(root, manifest, tree, consumer)["files"], manifest)
+
+    def test_executable_support_keeps_source_inventory_hash_and_symlink_refusals(self):
+        root, manifest, tree = self._fixture("refusals", 0o755)
+        missing = dict(manifest)
+        del missing["hepta/hia_program.py"]
+        for consumer, reason in (
+                ("android", "complete producer/observer source closure"),
+                ("macos", "exact complete consumer source inventory")):
+            with self.subTest(consumer=consumer, case="missing"), self.assertRaisesRegex(ValueError, reason):
+                self._snapshot(root, missing, tree, consumer)
+        changed = dict(manifest, **{"bin/retained-source.sh": "0" * 64})
+        for consumer in ("android", "macos"):
+            with self.subTest(consumer=consumer, case="hash"), self.assertRaisesRegex(ValueError, "source hash differs"):
+                self._snapshot(root, changed, tree, consumer)
+        extra = root / "unlisted.txt"
+        extra.write_bytes(b"unlisted")
+        for consumer, reason in (
+                ("android", "exact complete source file inventory"),
+                ("macos", "exact complete consumer source inventory")):
+            with self.subTest(consumer=consumer, case="inventory"), self.assertRaisesRegex(ValueError, reason):
+                self._snapshot(root, manifest, tree, consumer)
+        extra.unlink()
+        alias = root / "unexpected-link"
+        alias.symlink_to("bin/retained-source.sh")
+        for consumer, reason in (
+                ("android", "ordinary source members only"),
+                ("macos", "ordinary complete consumer source")):
+            with self.subTest(consumer=consumer, case="symlink"), self.assertRaisesRegex(ValueError, reason):
+                self._snapshot(root, manifest, tree, consumer)
+        alias.unlink()
+        for consumer in ("android", "macos"):
+            self.assertEqual(self._snapshot(root, manifest, tree, consumer)["git_tree"], tree)
+
+
 if __name__ == "__main__":
     unittest.main()

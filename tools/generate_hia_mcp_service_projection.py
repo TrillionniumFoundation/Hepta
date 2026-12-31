@@ -8,6 +8,9 @@ Every overwritten struct still passes deserialization before replacement.
 Struct arrays follow serde's declared field order and missing-field defaults;
 maps remain objects. Both representations produce the same derived view.
 """
+import ast
+from copy import deepcopy
+
 from tools.generate_hia_mcp_service_config import FIELD
 from tools.generate_hia_mcp_typed_json import IGNORED_VALUE
 
@@ -340,7 +343,136 @@ def project_enum_write(w:mutbuf, value:u64) -> bool:
 '''
 
 
-def helpers():
+_TAIL_PARAMETERS = {
+    'project_open': ('kind',),
+    'project_sequence_value': ('at',),
+    'project_value': ('at', 'key'),
+    'project_next': (),
+    'project_close': (),
+}
+
+
+def _iterative_projection(text):
+    """Lower this five-function synchronous tail cycle to local loop state.
+
+    The original bodies remain the authoring oracle. Only their eight direct
+    tail returns change: evaluate the original arguments, assign local state,
+    and finish this iteration. No workspace slot or packed continuation is
+    introduced. All other returns, accesses, guards and decoder calls retain
+    their order. This does not change the compiler's acyclic-call restriction.
+    """
+    module = ast.parse(text)
+    nodes = [node for node in module.body if isinstance(node, ast.FunctionDef)]
+    functions = {node.name: node for node in nodes}
+    if len(functions) != len(nodes):
+        raise ValueError('projection function names are not unique')
+    actions = {name: index + 1 for index, name in enumerate(_TAIL_PARAMETERS)}
+    changed = {}
+    transitions = {}
+
+    def assign(name, value):
+        return ast.Assign(targets=[ast.Name(id=name, ctx=ast.Store())], value=value)
+
+    def name(value):
+        return ast.Name(id=value, ctx=ast.Load())
+
+    def tail(call):
+        target = call.func.id
+        parameters = _TAIL_PARAMETERS[target]
+        if (call.keywords or len(call.args) != len(parameters) + 2
+                or [ast.dump(arg) for arg in call.args[:2]]
+                != [ast.dump(name('o')), ast.dump(name('w'))]):
+            raise ValueError('projection tail-call signature changed')
+        # Preserve simultaneous argument evaluation before replacing any local.
+        result = [assign('_projection_argument_' + str(index), deepcopy(arg))
+                  for index, arg in enumerate(call.args[2:])]
+        values = {parameter: name('_projection_argument_' + str(index))
+                  for index, parameter in enumerate(parameters)}
+        result += [assign(parameter, values.get(parameter, ast.Constant(value=0)))
+                   for parameter in ('at', 'key', 'kind')]
+        result.append(assign('_projection_action', ast.Constant(value=actions[target])))
+        transitions[target] = transitions.get(target, 0) + 1
+        return result
+
+    def statements(body):
+        result = []
+        for index, statement in enumerate(body):
+            if (isinstance(statement, ast.Return)
+                    and isinstance(statement.value, ast.Call)
+                    and isinstance(statement.value.func, ast.Name)
+                    and statement.value.func.id in actions):
+                result.extend(tail(statement.value))
+                return result, True
+            if isinstance(statement, ast.If):
+                yes, yes_tail = statements(statement.body)
+                no, no_tail = statements(statement.orelse)
+                result.append(ast.If(test=deepcopy(statement.test), body=yes, orelse=no))
+                if yes_tail or no_tail:
+                    rest, _ = statements(body[index + 1:])
+                    if rest:
+                        result.append(ast.If(
+                            test=ast.Compare(left=name('_projection_action'),
+                                             ops=[ast.Eq()], comparators=[ast.Constant(value=0)]),
+                            body=rest, orelse=[]))
+                    return result, True
+            else:
+                if any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                       and node.func.id in actions for node in ast.walk(statement)):
+                    raise ValueError('projection call is no longer a direct tail return')
+                result.append(deepcopy(statement))
+        return result, False
+
+    dispatch = ast.parse('''
+def project_dispatch(o:mutbuf, w:mutbuf, _projection_action:u64, at:u64, key:u64, kind:u64) -> u32:
+    while _projection_action != 0:
+        _projection_step = _projection_action
+        _projection_action = 0
+    return 0
+''').body[0]
+    if 'project_dispatch' in functions or '_projection_' in text:
+        raise ValueError('projection dispatch namespace already exists')
+    for function, parameters in _TAIL_PARAMETERS.items():
+        original = functions.get(function)
+        if (original is None or [arg.arg for arg in original.args.args]
+                != ['o', 'w', *parameters]
+                or [ast.unparse(arg.annotation) for arg in original.args.args]
+                != ['mutbuf', 'mutbuf', *['u64' for _ in parameters]]
+                or ast.unparse(original.returns) != 'u32'
+                or original.args.defaults or original.args.kwonlyargs
+                or original.args.posonlyargs or original.args.vararg or original.args.kwarg
+                or original.decorator_list):
+            raise ValueError('projection function signature changed')
+        parents = {child: node for node in ast.walk(original)
+                   for child in ast.iter_child_nodes(node)}
+        for node in ast.walk(original):
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                    and node.func.id in actions):
+                parent = parents[node]
+                if not isinstance(parent, ast.Return) or parent.value is not node:
+                    raise ValueError('projection call is no longer a direct tail return')
+        body, _ = statements(original.body)
+        dispatch.body[0].body.append(ast.If(
+            test=ast.Compare(left=name('_projection_step'), ops=[ast.Eq()],
+                             comparators=[ast.Constant(value=actions[function])]),
+            body=body, orelse=[]))
+        wrapper = deepcopy(original)
+        wrapper.body = [ast.Return(value=ast.Call(
+            func=name('project_dispatch'),
+            args=[name('o'), name('w'), ast.Constant(value=actions[function]),
+                  *[name(parameter) if parameter in parameters else ast.Constant(value=0)
+                    for parameter in ('at', 'key', 'kind')]], keywords=[]))]
+        changed[function] = ast.unparse(ast.fix_missing_locations(wrapper))
+    if transitions != {'project_close': 2, 'project_sequence_value': 2,
+                       'project_value': 1, 'project_next': 2, 'project_open': 1}:
+        raise ValueError('projection tail-transition set changed')
+    lines = text.splitlines(keepends=True)
+    for node in sorted((functions[function] for function in changed),
+                       key=lambda item: item.lineno, reverse=True):
+        lines[node.lineno - 1:node.end_lineno] = [changed[node.name] + '\n']
+    return ''.join(lines) + '\n' + ast.unparse(ast.fix_missing_locations(dispatch)) + '\n'
+
+
+def _projection_source():
     text = SOURCE + '\n' + IGNORED_VALUE
     text += '\ndef project_sequence_key(kind:u64, index:u64) -> u64:\n'
     for kind, fields in STRUCT_FIELDS.items():
@@ -428,6 +560,10 @@ def helpers():
     text += f'    if {condition}:\n        return kind == 6\n'
     text += '    return False\n'
     return text
+
+
+def helpers():
+    return _iterative_projection(_projection_source())
 
 
 EXTRA = {**CONSTANTS, **{'K_' + key.upper(): value for key, value in PROJECT_FIELDS.items()}}

@@ -26,10 +26,29 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def _execute_reference_window(source):
+    """Keep fresh VM admission, with the selected assembler's refusal boundary."""
+    from hepta.hia_agent_assembly import (
+        HIAAssemblyRejected, _native_assembly_selection, assemble_program,
+    )
+    from hepta.hia_program import execute_program
+    from tools.hia_selfhost_references import _execute_reference_assembly
+
+    # An explicitly selected frontend keeps its original authority and checks.
+    if _native_assembly_selection() is not None:
+        return execute_program(assemble_program(source), 'reference_entry', [])
+    try:
+        return _execute_reference_assembly(source, 'reference_entry', [])
+    except HIAAssemblyRejected as error:
+        failure = error
+    # Syntax failures from the construction parser still acquire the public
+    # assembler's original diagnostic. This never executes a second VM call.
+    assemble_program(source)
+    raise failure
+
+
 def independent_reference():
     """VM executes the actual HIA ELF packer, before any B0 is generated."""
-    from hepta.hia_agent_assembly import assemble_program
-    from hepta.hia_program import execute_program
     from tools.generate_hia_native_observer import reference_image
     image = reference_image()
     from tools.hia_selfhost_bulk import Body
@@ -56,11 +75,10 @@ def independent_reference():
             +'fn reference_entry() -> ('+returns+') effects(alloc,read,write,trap) entry(b0)\n'
             +'block b0()\n'+body.text()+'  ret('+','.join(values)+')\nend\n'
             +PACKER.read_text().split('\n',1)[1])
-        checked=assemble_program(wrapper.encode())
-        observed=execute_program(checked,'reference_entry',[])
+        observed=_execute_reference_window(wrapper.encode())
         if observed.get('status')!='returned' or observed['values']!=[len(image),*image[begin:end]]:
             raise AssertionError('independent VM did not reproduce exact observer ELF window')
-        observations.append({'begin':begin,'end':end,'vm_core_sha256':checked.sha256,'result':observed})
+        observations.append({'begin':begin,'end':end,'vm_core_sha256':observed['program_sha256'],'result':observed})
     return {'before_B0':True, 'packer_source_sha256':digest(PACKER.read_bytes()),
         'vm_windows':observations, 'expected_image_sha256':digest(image),
         'expected_image_bytes':len(image), 'every_output_byte_compared':True,

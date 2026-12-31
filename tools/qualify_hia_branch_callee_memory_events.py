@@ -144,7 +144,7 @@ def qualify(lean, output_directory, *, expected_head=None):
                   "support_manifest_sha256": file_digest(output / "lean-support-files.json")},
             python={"executable": sys.executable, "sha256": file_digest(sys.executable), "version": sys.version})
         models = [modules.Model(name, ROOT / relative, digest) for relative, name, digest in MODEL_IDENTITIES]
-        engine = modules.ColdModules(executable, output / "kernel-modules", models,
+        engine = modules.DagColdModules(executable, output / "kernel-modules", models,
             expected_kernel_sha256=binary, support=support, overall_deadline=overall_deadline)
         report["cold_models"] = engine.cold_compile()
         originals, prepared = [], []
@@ -169,7 +169,7 @@ def qualify(lean, output_directory, *, expected_head=None):
             cm_fact = retain_json(case / "complete-bridge.json", cm, retained)
             hm_fact = retain_json(case / "physical-bridge.json", hm, retained)
             mm_fact = retain_json(case / "memory-event-bridge.json", mm, retained)
-            kernel_started = time.monotonic(); process = engine.check_case(proof_path)
+            kernel_started = time.monotonic(); process = engine.check_resource_case(proof_path, control_namespace="HiaBranchCalleeObservedVmComplete")
             seconds = time.monotonic() - kernel_started
             process_fact = retain_json(case / "process.json", process, retained)
             audit = _audit(process, queries)

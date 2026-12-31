@@ -15,6 +15,14 @@ POLICY_SOURCE='''def policy(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(w) < 4096:
         return 16
     phase = get(w, 0)
+    if phase == 21:
+        return control_arguments(s, o, w)
+    if phase == 22:
+        return control_clock(w)
+    if phase == 23:
+        return control_receipt(o, w)
+    if phase == 24:
+        return control_file(w)
     if phase == 0:
         if length(s) < 32 or length(o) < 1048576:
             return 16
@@ -387,6 +395,162 @@ def write(o:mutbuf, p:u64, v:u64, n:u64) -> u64:
         store(o, p + i, (v >> (8 * i)) & 255)
         i = i + 1
     return 0
+
+def control_arguments(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
+    if length(s) < 201 or length(s) > 524320 or length(o) < 524320:
+        return 16
+    if uint(s, 0, 8) != 3553697800606796104 or uint(s, 8, 8) != 1:
+        return 16
+    op = uint(s, 16, 8)
+    parent = uint(s, 24, 8)
+    deadline = uint(s, 32, 8)
+    payload = uint(s, 40, 8)
+    output = uint(s, 48, 8)
+    receipt = uint(s, 56, 8)
+    if op < 1 or op > 6 or parent < 2 or parent > 2147483647 or deadline == 0 or deadline > 9223372036854775807:
+        return 16
+    if output < 3 or output > 2147483647 or receipt < 3 or receipt > 2147483647 or output == receipt:
+        return 16
+    if op == 3 or op == 5:
+        if payload != 0:
+            return 16
+    else:
+        if payload < 3 or payload > 2147483647 or payload == output or payload == receipt:
+            return 16
+    if uint(s, 64, 8) != 3:
+        return 16
+    at = 72
+    while at < 128:
+        if uint(s, at, 8) != 0:
+            return 16
+        at = at + 8
+    cursor = 200
+    index = 0
+    while index < 3:
+        row = 128 + index * 24
+        count = uint(s, row + 16, 8)
+        if uint(s, row, 8) != index + 1 or uint(s, row + 8, 8) != cursor or count > 131071:
+            return 16
+        if cursor > length(s) or count > length(s) - cursor:
+            return 16
+        i = 0
+        while i < count:
+            if byte(s, cursor + i) == 0:
+                return 16
+            i = i + 1
+        if index == 2:
+            if count == 0 or byte(s, cursor) != 47:
+                return 16
+        cursor = cursor + count
+        index = index + 1
+    if cursor != length(s):
+        return 16
+    command = 7
+    write(o, 32, 29400294205060464, 7)
+    if op == 2:
+        command = 6
+        write(o, 32, 133480762729846, 6)
+    if op == 3:
+        command = 8
+        write(o, 32, 8602282538829113719, 8)
+    if op == 4:
+        command = 9
+        write(o, 32, 8462313613564015731, 8)
+        store(o, 40, 116)
+    if op == 5:
+        command = 9
+        write(o, 32, 7306858834166772851, 8)
+        store(o, 40, 116)
+    if op == 6:
+        command = 10
+        write(o, 32, 7018909932991771763, 8)
+        write(o, 40, 26739, 2)
+    write(o, 0, command, 8)
+    target = 32 + command
+    index = 0
+    while index < 3:
+        row = 128 + index * 24
+        count = uint(s, row + 16, 8)
+        start = uint(s, row + 8, 8)
+        write(o, 8 + index * 8, count, 8)
+        i = 0
+        while i < count:
+            store(o, target + i, byte(s, start + i))
+            i = i + 1
+        target = target + count
+        index = index + 1
+    put(w, 2808, parent)
+    put(w, 2816, deadline)
+    put(w, 2824, payload)
+    put(w, 2832, output)
+    put(w, 2840, receipt)
+    put(w, 2856, op)
+    return target
+
+def control_clock(w:mutbuf) -> u32:
+    seconds = get(w, 2880)
+    nanos = get(w, 2888)
+    if get(w, 2864) != get(w, 2808) or seconds > 9223372036 or nanos >= 1000000000:
+        return 16
+    now = seconds * 1000000000 + nanos
+    if now >= get(w, 2816):
+        return 16
+    return 0
+
+def control_file(w:mutbuf) -> u32:
+    role = get(w, 2896)
+    mode = get(w, 296) & 4294967295
+    uid = get(w, 300) & 4294967295
+    size = get(w, 320)
+    flags = get(w, 2904)
+    seals = get(w, 2912)
+    if role > 3 or mode != 33152 or uid != get(w, 2920) or get(w, 288) != 0:
+        return 16
+    if flags >= 18446744073709547521 or seals >= 18446744073709547521 or flags & 2097152 != 0:
+        return 16
+    if role == 0 or role == 3:
+        if flags & 3 == 1 or flags & 3 == 3 or seals & 15 != 15 or size > 9223372036854775807:
+            return 16
+        if role == 3:
+            if size < 201 or size > 524320:
+                return 16
+        else:
+            op = get(w, 8)
+            if (op == 1 or op == 2) and size == 0:
+                return 16
+            if (op == 4 or op == 6) and size > 67108864:
+                return 17
+            put(w, 2848, size)
+        return 0
+    if flags & 3 == 0 or flags & 3 == 3 or flags & 1024 != 0 or seals != 0 or size != 0:
+        return 16
+    if role == 1:
+        put(w, 2984, get(w, 272))
+        put(w, 2992, get(w, 280))
+    elif get(w, 272) == get(w, 2984) and get(w, 280) == get(w, 2992):
+        return 16
+    return 0
+
+def control_receipt(o:mutbuf, w:mutbuf) -> u32:
+    if length(o) < 96:
+        return 16
+    i = 0
+    while i < 96:
+        store(o, i, 0)
+        i = i + 1
+    write(o, 0, 3544424519538133320, 8)
+    write(o, 8, 1, 8)
+    write(o, 16, get(w, 8), 8)
+    write(o, 24, get(w, 2944), 8)
+    write(o, 32, get(w, 2936), 8)
+    write(o, 40, get(w, 16), 8)
+    if get(w, 2952) == 1:
+        i = 0
+        while i < 32:
+            store(o, 48 + i, byte(w, 2560 + i))
+            i = i + 1
+        write(o, 80, 1, 8)
+    return 96
 '''
 
 
@@ -418,11 +582,30 @@ def template():
         relocations=subprocess.check_output(['objdump','-r',str(obj)],text=True)
         if 'R_X86_64' in relocations: raise ValueError('unresolved template relocation')
         code=raw.read_bytes()
-    head=(b'\x7fELF\x02\x01\x01'+bytes(9)+struct.pack('<HHIQQQIHHHHHH',2,62,1,0x4000b0,64,0,0,64,56,2,0,0,0)
-        +struct.pack('<IIQQQQQQ',1,5,0,0x400000,0x400000,0,0,4096)
-        +struct.pack('<IIQQQQQQ',0x6474e551,6,0,0,0,0,0,16))
-    assert len(head)==176
-    holes={key:176+symbols[key] for key in ('policy_initial_hole','policy_hole','sha_hole')}
+    # HIADCTL1 is implemented by the separate sealed-request entry below.
+    # The legacy entry still dispatches the same six HIA policy operations.
+    base = 0x400000
+    header_bytes = 352
+    control = symbols['_delivery_start']
+    if symbols['_start'] != 0 or not 0 < control < len(code):
+        raise ValueError('distinct declared delivery entry is outside the adapter')
+    descriptor = struct.pack('<12Q', int.from_bytes(b'HIADCTL1', 'little'), 1,
+        base + header_bytes, base + header_bytes + control,
+        16, 128, 96, 24, 0, 0, 63, 0)
+    note = struct.pack('<III', 9, len(descriptor), 1) + b'HIADELIV\0\0\0\0' + descriptor
+    if len(note) != 120:
+        raise ValueError('exact delivery note extent required')
+    head = (b'\x7fELF\x02\x01\x01' + bytes(9)
+        + struct.pack('<HHIQQQIHHHHHH', 2, 62, 1, base + header_bytes,
+                      64, 0, 0, 64, 56, 3, 0, 0, 0)
+        + struct.pack('<IIQQQQQQ', 1, 5, 0, base, base, 0, 0, 4096)
+        + struct.pack('<IIQQQQQQ', 0x6474e551, 6, 0, 0, 0, 0, 0, 16)
+        + struct.pack('<IIQQQQQQ', 4, 4, 232, base + 232, base + 232, 120, 120, 4)
+        + note)
+    if len(head) != header_bytes:
+        raise ValueError('exact delivery prefix extent required')
+    holes = {key: header_bytes + symbols[key] for key in
+             ('policy_initial_hole', 'policy_hole', 'policy_control_hole', 'sha_hole')}
     return head+code,holes
 
 
@@ -444,8 +627,17 @@ def packer_source():
     if size > 1048576 or length(o) < size:
         return 4294967294
 '''
-    for at in range(0,len(prefix),8):
-        chunk=prefix[at:at+8];text+=f'    write(o, {at}, {int.from_bytes(chunk,"little")}, {len(chunk)})\n'
+    # The canonical seed has 2048 named values per function. Split only
+    # constant-prefix writes; the generated image and all admission stay exact.
+    initializers = ''
+    for start in range(0, len(prefix), 1024):
+        name = 'initialize_prefix_' + str(start // 1024)
+        text += f'    {name}(o)\n'
+        initializers += f'\ndef {name}(o:mutbuf) -> u64:\n'
+        for at in range(start, min(start + 1024, len(prefix)), 8):
+            chunk = prefix[at:at + 8]
+            initializers += f'    write(o, {at}, {int.from_bytes(chunk, "little")}, {len(chunk)})\n'
+        initializers += '    return 0\n'
     text+='    write(o, 96, size, 8)\n    write(o, 104, size, 8)\n'
     for key,offset in holes.items():
         target=str(len(prefix))+(' + policy' if key=='sha_hole' else '')
@@ -453,7 +645,7 @@ def packer_source():
     text+=f'''    copy_bytes(s, o, 24, {len(prefix)}, policy + sha)
     return size
 '''
-    return text+LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]
+    return text+LINK_SOURCE[LINK_SOURCE.index('\ndef uint('):]+initializers
 
 
 def main():
