@@ -45,4 +45,11 @@ EXTRA = (
     "tests/test_hia_module_compiler_v9_generation_json.py",
     "tests/test_hia_agent_runner_storage.py",
     "docs/HIA_M3_NATIVE_JSON_CORE_COMPOSITION.md",
+    'experiments/hia_compiler_modules_v9_generations/capacity_v97/README.md',
+    'docs/HIA_CAPACITY_V97_M3_COMPOSITION.md',
+    'tests/test_hia_module_compiler_v9_capacity_v97_generational.py',
+    'tests/test_hia_module_compiler_v9_capacity_v97_generations.py',
+    'tests/test_hia_module_compiler_v9_capacity_v97_generation_installation.py',
+    'tests/test_hia_module_compiler_v9_capacity_v97_generation_core.py',
+    'tests/test_hia_module_compiler_v9_capacity_v97_generation_json.py',
 )

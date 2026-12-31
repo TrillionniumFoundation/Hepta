@@ -69,7 +69,7 @@ def _admit_raw_core_artifact(raw, ref, caller):
     from .hia_producer_scope_state import MODULE_CORE_JSON_OWNER
     module_owner = None
     if MODULE_CORE_JSON_OWNER.get() is not None:
-        from .hia_module_core_json_intake import selected_owner
+        from .hia_module_core_json_router import selected_owner
         module_owner = selected_owner()
         intake_scope = module_owner.raw_scope
     elif core_json_arm64_composition_selected():
@@ -1294,7 +1294,7 @@ class HIAAgentService:
         on the service or survives the nested receipt-consumption operation.
         """
         from .hia_compiler_producer import selected_compiler_producer
-        from .hia_module_core_json_intake import selected_owner
+        from .hia_module_core_json_router import selected_owner
         from .hia_program import VerifiedProgram
         import threading
 

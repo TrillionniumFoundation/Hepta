@@ -122,7 +122,7 @@ def selected_core_structure(data, raw):
     from .hia_native_helpers import selected_core_arm64_admission
     from .hia_producer_scope_state import MODULE_CORE_JSON_INTAKE
     if MODULE_CORE_JSON_INTAKE.get() is not None:
-        from .hia_module_core_json_intake import current_intake
+        from .hia_module_core_json_router import current_intake
         composed = current_intake().binding.admit_core(raw)
     else:
         composed = selected_core_arm64_admission(raw)
