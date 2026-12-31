@@ -1,0 +1,338 @@
+{
+  "schema": "hepta.hia.verifier-audit.v1",
+  "audit_date": "2026-12-30",
+  "timezone": "America/New_York",
+  "recorded_at": "2026-12-30T23:52:46.799152-05:00",
+  "baseline_commit": "809f3523b585a33f2229db941de052cce9b35be8",
+  "scope": "Selected verifier, proof-scope, final-byte and machine-plan controls; not the full repository suite or a new Lean replay.",
+  "environment": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "z3_solver_package": "4.15.4.0",
+    "z3_runtime_version": "4.15.4",
+    "installation": "isolated scratch venv; version-pinned wheel resolved by pip from its existing cache"
+  },
+  "initial_environment_attempt": {
+    "tests_run": 94,
+    "elapsed_seconds": 21.616,
+    "exit_code": 1,
+    "failures": 16,
+    "errors": 4,
+    "skipped": 33,
+    "qualification_passed": false,
+    "root_cause": "z3-solver absent from the original Python environment",
+    "original_log_sha256": "ef03cf29b6093e102027f8135b9a552f2c2c358a743b83d2e018109d1f3b9b13"
+  },
+  "qualified_local_gate": {
+    "modules": [
+      "tests.test_hia_formal_inventory",
+      "tests.test_hia_translation_validation",
+      "tests.test_hia_scalar_proof_contract",
+      "tests.test_hia_safe_core_artifact",
+      "tests.test_hia_safe_core_loader_contract",
+      "tests.test_hia_safe_core_cmovne",
+      "tests.test_hia_safe_core_word_memory",
+      "tests.test_hia_machine_registers",
+      "tests.test_hia_machine_compaction"
+    ],
+    "runner": "tools/run_hia_unittest_gate.py",
+    "outer_timeout_seconds": 115,
+    "tests_run": 102,
+    "elapsed_seconds": 65.02,
+    "exit_code": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "log": "HIA_VERIFIER_GATE_20261230.log",
+    "log_sha256": "d5eab387df8d46832e6d9aa29a59cab6c3723f6f3d40b8270e7f036c50c8009d"
+  },
+  "observed_baseline_ci": [
+    {
+      "run_id": 52692701718,
+      "name": "HIA formal and final machine bytes",
+      "conclusion": "success",
+      "read_job_id": 163073010931,
+      "kernel_abstract_theorem_outputs": 126
+    },
+    {
+      "run_id": 52692701711,
+      "name": "HIA certificate-extended selected proof",
+      "conclusion": "success",
+      "read_job_id": 163073010945,
+      "source_controls": 29,
+      "evidence_controls": 7,
+      "actual_subjects_per_profile": 2,
+      "named_theorem_outputs_per_positive": 28,
+      "model_bridge_theorem_outputs_per_positive": 96
+    },
+    {
+      "run_id": 52692701717,
+      "name": "HIA Core-only",
+      "conclusion": "failure",
+      "read_job_ids": [
+        163073011038,
+        163073011469
+      ],
+      "common_failure": "CoreEmitterSourceTests.test_complete_original_Emitter_AST_and_constructor_transport",
+      "source_stage_tests": 894,
+      "native_emitter_stage_tests": 11
+    },
+    {
+      "run_id": 52692701700,
+      "name": "HIA native platform execution",
+      "conclusion": "failure",
+      "linux_x64_scalar": "success",
+      "linux_arm64_resource_abi": "success",
+      "linux_arm64_scalar": "success",
+      "mac_arm64_scalar": "cancelled"
+    }
+  ],
+  "reviewed_input_identities_at_recording": {
+    "formal/HiaCapabilityBorrow.lean": {
+      "sha256": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+      "matches_baseline": true
+    },
+    "formal/HiaCapabilityCallCfg.lean": {
+      "sha256": "d89861d9de982662eeda622bdbc8b52d32366b086c3585516364560e105a154e",
+      "matches_baseline": true
+    },
+    "formal/HiaCapabilityCalls.lean": {
+      "sha256": "868938c36dc829537cb69e1b6f40896cda74007e7591c9f9c0a43d3c56a2bdb1",
+      "matches_baseline": true
+    },
+    "formal/HiaCapabilityLifecycle.lean": {
+      "sha256": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+      "matches_baseline": true
+    },
+    "formal/HiaCapabilityRenaming.lean": {
+      "sha256": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+      "matches_baseline": true
+    },
+    "formal/HiaInitializationPrefix.lean": {
+      "sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+      "matches_baseline": true
+    },
+    "formal/HiaNduBudgetErasure.lean": {
+      "sha256": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+      "matches_baseline": true
+    },
+    "formal/HiaRegisterSafety.lean": {
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "matches_baseline": true
+    },
+    "formal/HiaSelectedCore.lean": {
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "matches_baseline": true
+    },
+    "formal/calls/HiaCallReturnSafety.lean": {
+      "sha256": "02fd11e9c657667a661cd166a17ea5fd12bf0394de7f172be52c2d85fa8bcb3e",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaBranchCalleeMeteredControl.lean": {
+      "sha256": "069578a66bbbfd8da2131cdb1cb8847953962c357f442cc3c5f5d9ba4fdb5871",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaCountedControlBindings.lean": {
+      "sha256": "a48da5a34b71bbb1657adc79a28463a2a442c093daf93444a89206b9b37242a7",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaCountedLoopControl.lean": {
+      "sha256": "0132ea66ec3fad30717f4f1d87b0c82dabf6ec4ccb105ca7b4ce6d1d7d9ffeeb",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaCountedMeteredControl.lean": {
+      "sha256": "61741d8749828a881bb86a9c0ee3e2200a501b514936e87b459fdb46559094a6",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaCountedObservedComplete.lean": {
+      "sha256": "2388262aea6f267959690c81282dced8482b9bb9e227725bbebeb88dbf0ad1f5",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaLinearCalleeMeteredControl.lean": {
+      "sha256": "9edbbde599ce0c1c6bbf27df28d9e6b32138bb9150ac2ef1b6ecf76611e1264e",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaNamedSelectedCore.lean": {
+      "sha256": "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaNestedCountedMeteredControl.lean": {
+      "sha256": "a769181e59afbe5b0a6e845857f8118af63ce669e4693b0701ae0beb900a6788",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedCallBindings.lean": {
+      "sha256": "06799a3ef520b3853b71ee842afa2dd946ad7e56b0c6eddcab9be5c70501e45d",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedCallEndpoints.lean": {
+      "sha256": "2b00011e54972983c231db5f718bb0cbf77b4f4b99c2c2910ea32d16bbf1acf0",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedCallEntries.lean": {
+      "sha256": "e1600697440d5ff1c40ad9daab399fffbae31673ccfd44fe6049b2b80da9c802",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedHeapDeterminism.lean": {
+      "sha256": "f086f438eb8909bc529da3d8b6ba91be51e8e9c6dcae1c001f13f50e073d1838",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedMemoryEndpoints.lean": {
+      "sha256": "97ad9cfa7a5547528b608b015196061ee7def7d684bb4b58691ea93efd489f22",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedMemoryEvents.lean": {
+      "sha256": "9b5a17452881d37cce2c498c72389ec98ca696472df92dd4649c3f0644f61aaa",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedMemoryWalk.lean": {
+      "sha256": "711715fcc0bfb322f04855d3b82ef8c87684db113285f03faa786ba4d3c1c065",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedResourceHeap.lean": {
+      "sha256": "d9ac02ff3f36ae8f5c1d228f6819c16bbd48486ba63e1e2e9c0b70d95f2a3ce4",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedReturnContracts.lean": {
+      "sha256": "5be6525225b029722fc08340fe8ce307691b9875cbdcaed69a26b697f21551ee",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaObservedReturnedLoans.lean": {
+      "sha256": "71906a58cbfe908e34f31a7dba10b83b24b927c6d8254006d79630b24cda4739",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaSelectedSsaBridgeProof.lean": {
+      "sha256": "312cd92670ae2949996520213067f7f45b1160dd9424f8d6c50c93e45979e5db",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaSelectedSsaBridgeSpec.lean": {
+      "sha256": "9dcb749433424a1608f07a43816343a348b3de3b0b8a7d246dc0b82cbebbd3a9",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaSelectedSsaReflection.lean": {
+      "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+      "matches_baseline": true
+    },
+    "formal/selected/HiaSsaCertificateSoundness.lean": {
+      "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988",
+      "matches_baseline": true
+    },
+    "hepta/hia_agent_service.py": {
+      "sha256": "71e1fa3ee2409b0c73f99eb2afa106d1af21fde68f79a6de8f2c011abcbd074f",
+      "matches_baseline": true
+    },
+    "hepta/hia_bounded_unroll.py": {
+      "sha256": "06268254148d1deea4966b4383ddcfe5ffdcb1855e7158be2120dd8922244032",
+      "matches_baseline": true
+    },
+    "hepta/hia_capability_flow.py": {
+      "sha256": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587",
+      "matches_baseline": true
+    },
+    "hepta/hia_machine_plan.py": {
+      "sha256": "9d79d2a80d474af87b1ba77fb1087b92b7e0f5167e3ffe9e633fdcb873cd95b1",
+      "matches_baseline": true
+    },
+    "hepta/hia_machine_x64.py": {
+      "sha256": "8f0ee4e739c56c2465594e49f2da0f007a57236c06a1a70832af99e5d6aae875",
+      "matches_baseline": true
+    },
+    "hepta/hia_opcodes.py": {
+      "sha256": "89b65445d62f2b2c1476a8b70bb7dddf432aedba9bc021793c66cdcb5e705a75",
+      "matches_baseline": true
+    },
+    "hepta/hia_program.py": {
+      "sha256": "be01d89f00518a23ebd229a6fa906fec9fac00607f4b451b501a37c8b61ede11",
+      "matches_baseline": true
+    },
+    "hepta/hia_program_native.py": {
+      "sha256": "32b2d3462726775686f43380a8c5667dcb67a623f1851b89fa2009135567078e",
+      "matches_baseline": true
+    },
+    "hepta/hia_safe_core.py": {
+      "sha256": "fbe0eaafdbfb7a7e17d0460105d8db07f55dbeb7d594a320dcb6b824f9e51b78",
+      "matches_baseline": true
+    },
+    "hepta/hia_safe_core_elf.py": {
+      "sha256": "f3388eb091a0d8bc15caac3eed450d4aa57dc787c04dae6d0119662124b5f257",
+      "matches_baseline": true
+    },
+    "hepta/hia_safe_core_loaded.py": {
+      "sha256": "1e91d6358d3f2d8874fb72d3a310fa55bc4d4f8c6e82d475d19f38eacb0ec6a1",
+      "matches_baseline": true
+    },
+    "hepta/hia_safe_core_x64.py": {
+      "sha256": "dc28de7fed8e351147e6d976f93faebb14ac105b585b81ee96094a907a0058d9",
+      "matches_baseline": true
+    },
+    "hepta/hia_scalar_call_validation.py": {
+      "sha256": "76265b09c7819e29b8e6e5ff3df3e26abdb2d04cf2fd06d27b64d88cc59d9f04",
+      "matches_baseline": true
+    },
+    "hepta/hia_scalar_proof_contract.py": {
+      "sha256": "bfdd4258a4979b9db9173595acb6456b2afd120268619fd34fa720272f730ff0",
+      "matches_baseline": true
+    },
+    "hepta/hia_scalar_totality.py": {
+      "sha256": "9a7d3523031d31101385c69d374ee3c533e730049047b2b9e09d2ccd8faa500f",
+      "matches_baseline": true
+    },
+    "hepta/hia_schema.py": {
+      "sha256": "5fcd97ac08de8ab618f047a47388e15c543c0ec7ac109cb9666eedae670e067d",
+      "matches_baseline": true
+    },
+    "hepta/hia_translation_validation.py": {
+      "sha256": "1b3bc18ad72609cf8f89ae9efe657e1e5f532d438120f8c5535e7cbb85619eeb",
+      "matches_baseline": true
+    },
+    "tests/test_hia_formal_inventory.py": {
+      "sha256": "bbaec6ba7fc73211294965fe48f0b83af8b64d0abc92b3ce39fe48799ed927d4",
+      "matches_baseline": true
+    },
+    "tests/test_hia_machine_compaction.py": {
+      "sha256": "67ffd16fc66e9b837527355719e3101ccd984b49832744fa177952894fa7d7ae",
+      "matches_baseline": true
+    },
+    "tests/test_hia_machine_registers.py": {
+      "sha256": "d0b5d65108c68a87339dfc11c9ea278d90a8c6e07f27131cd1f1a4095a57dda5",
+      "matches_baseline": true
+    },
+    "tests/test_hia_safe_core_artifact.py": {
+      "sha256": "f2cb87ff649d7f5af8ec809086ccd8de093bd13214410f790d5b3fef87f62f81",
+      "matches_baseline": true
+    },
+    "tests/test_hia_safe_core_cmovne.py": {
+      "sha256": "02570d827c7a4906b30ffb560280c28ed494ad3794192e5bc2d752815cf5c1d1",
+      "matches_baseline": true
+    },
+    "tests/test_hia_safe_core_loader_contract.py": {
+      "sha256": "551a837050327a29f3645efeabb9a4f5501a10e209dc5e5f8b5fe2307598b15a",
+      "matches_baseline": true
+    },
+    "tests/test_hia_safe_core_word_memory.py": {
+      "sha256": "498f1e2f472cda92584276fd98a7aeff7410855c10d5008ddc4e415ea72e4073",
+      "matches_baseline": true
+    },
+    "tests/test_hia_scalar_proof_contract.py": {
+      "sha256": "bf418ed8ee9c799837c356c6c65fa6abd0c53f487f5488c8b643f38011c2a8d3",
+      "matches_baseline": true
+    },
+    "tests/test_hia_translation_validation.py": {
+      "sha256": "eca5c0af7e058a90f1b28b1a0ba98bf52c0c4963767325f683640822a6a987ea",
+      "matches_baseline": true
+    },
+    "tools/run_hia_unittest_gate.py": {
+      "sha256": "5d90f1c76ba8a3c829bb331c14701124ce7bb54b335217daf9de0302d9468a10",
+      "matches_baseline": true
+    }
+  },
+  "whole_worktree_clean_asserted": false,
+  "new_commit_ci_success_asserted": false,
+  "local_lean_kernel_replayed": false,
+  "whole_language_soundness_proved": false,
+  "whole_backend_isa_refinement_proved": false,
+  "absolute_environment_safety_claimed": false,
+  "universal_performance_dominance_claimed": false
+}

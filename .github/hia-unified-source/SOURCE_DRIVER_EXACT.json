@@ -1,0 +1,58 @@
+{
+  "schema": "hepta.audit.r7-cloud-h67-r4-exact-source-projection.v1",
+  "before": {
+    "git_blob": "ee1d326511467265a6a1e32b616121f9ac4833c8",
+    "bytes": 38149,
+    "sha256": "f5ebb712ef87199f85339495fc1fdb74831314405fb6baed5fb6f67a71cc106c"
+  },
+  "after": {
+    "bytes": 42705,
+    "sha256": "2bc1567a0dfe4d67dfd13c10427cd106a6cb87454950e4ceae1a889efd1bbde9"
+  },
+  "edits": [
+    {
+      "before": "\"schema\":\"hepta.audit.explicit-unified-current-source-generation.v2\"",
+      "after": "\"schema\":\"hepta.audit.h67-current-main-source-cloud-recovery.v1\""
+    },
+    {
+      "before": "INPUT[\"schema\"]==\"hepta.audit.unified-current-source-input.v2\"",
+      "after": "INPUT[\"schema\"]==\"hepta.audit.h67-current-main-source-cloud-recovery-input.v1\""
+    },
+    {
+      "before": "    require(INPUT[\"base_commit\"]==\"57f980c0b889d24fc6235350b6d7b0fdf7f6a99c\"\n            and INPUT[\"base_tree\"]==\"1c305c2af06c0e9c057631790dc94132f3fe6643\"\n            and INPUT[\"base_files\"]==7197 and INPUT[\"base_bytes\"]==293360988,",
+      "after": "    require(INPUT[\"base_commit\"]==\"67bd311e8a30f0a5979d03a438b740931a8f4c10\"\n            and INPUT[\"base_tree\"]==\"5697d9954c36ea7f5651151c0999714f5733d290\"\n            and INPUT[\"base_files\"]==7212 and INPUT[\"base_bytes\"]==293780091,"
+    },
+    {
+      "before": "    create(E/\"AUTHORED_DELTA.json\",wire(authored))",
+      "after": "    require(len(patched)==7224 and sum(row[\"bytes\"] for row in patched)==294016068\n            and authored_tree==\"5292674fd495f1f96bf7e9d4ea655106e786f399\",\n            \"complete actual pocket4 R4 sixty-input source must be reproduced\")\n    create(E/\"AUTHORED_DELTA.json\",wire(authored))"
+    },
+    {
+      "before": "    run_phase(\"authors-owner\",[sys.executable,\"-I\",\"-B\",str(ROOT/\"tools/refresh_hia_derived.py\"),\n",
+      "after": "    extension=INPUT[\"maintenance_extension\"]\n    require(extension[\"schema\"]==\"hepta.audit.current-main-maintenance-output-extension.v1\"\n            and extension[\"base_generated_outputs\"]==277\n            and extension[\"additional_output_paths\"]==[\"examples/hia_bootstrap/core_emitter_008.hepta\"]\n            and INPUT[\"expected_generated_outputs\"]==278\n            and extension[\"commands_unchanged\"] is True,\n            \"explicit current-main original-maintenance output extension required\")\n    new_unit=extension[\"additional_output_paths\"][0]\n    require(new_unit not in base_table and new_unit in phase_table\n            and {k:phase_table[new_unit][k] for k in (\"mode\",\"bytes\",\"sha256\",\"git_blob\")}\n                ==extension[\"new_unit\"],\n            \"new current-main Core Emitter unit must be an exact complete source input\")\n    abi=json.loads(exact_read(ROOT/\"docs/HIA_CORE_EMITTER_ABI.json\"))\n    require(abi[\"schema\"]==\"hepta.hia.core-emitter-abi.v1\"\n            and abi[\"units\"]==[\"core_emitter_\"+format(index,\"03d\") for index in range(9)]\n            and set(abi[\"modes\"])=={\"_Emitter.__init__\",\"_Emitter.ordered_blocks\",\"_Emitter.label\",\n                \"_Emitter.function_symbol\",\"_Emitter.wrapper\",\"_Emitter.emit_function\",\"_Emitter.render\"},\n            \"complete current seven-method ten-HIA Emitter declaration required\")\n    report[\"maintenance_extension\"]=extension\n\n    run_phase(\"authors-owner\",[sys.executable,\"-I\",\"-B\",str(ROOT/\"tools/refresh_hia_derived.py\"),\n"
+    },
+    {
+      "before": "            and derived[\"generated_outputs_replayed\"]==INPUT[\"expected_generated_outputs\"]==277",
+      "after": "            and derived[\"generated_outputs_replayed\"]==INPUT[\"expected_generated_outputs\"]==278"
+    },
+    {
+      "before": "            \"complete original110 labels/argv/results and277 unique outputs differ\")",
+      "after": "            \"complete original110 labels/argv/results and current278 unique outputs differ\")\n    emitter_records=[row for row in derived[\"author_records\"] if row[\"stage\"]==\"core:core_emitter\"]\n    require(len(emitter_records)==1 and\n            sorted(Path(line).name for line in emitter_records[0][\"stdout\"].splitlines())\n                ==sorted([\"core_emitter_pool.hepta\"]+[name+\".hepta\" for name in abi[\"units\"]]),\n            \"actual original Emitter author must replay the complete ten current HIA outputs\")"
+    },
+    {
+      "before": "        author_records=110,generated_outputs_replayed=277,",
+      "after": "        author_records=len(actual),generated_outputs_replayed=derived[\"generated_outputs_replayed\"],"
+    },
+    {
+      "before": "    final_map=canonical_rows(final_rows)\n",
+      "after": "    final_map=canonical_rows(final_rows)\n    recovery=INPUT[\"recovery\"]\n    require(recovery[\"schema\"]==\"hepta.audit.pocket4-r4-complete-source-recovery.v1\"\n            and recovery[\"pocket4_job\"]==\"1a2cac1c879-13a23-2069\"\n            and recovery[\"source\"][\"commit\"]==\"c892a628041b56e02d43a67f59457151975d2dfc\"\n            and recovery[\"source\"][\"tree\"]==\"fe0eaceb618d9c1946dd8c6fb07d40c6cc70e940\",\n            \"complete actual R4 source recovery identity required\")\n    expected_paths={\n        \"docs/HIA_LANGUAGE_REGISTRY.json\",\"docs/HIA_LANGUAGE_REGISTRY.md\",\n        \"docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json\",\"docs/HIA_NATIVE_SOURCE_AUTHORITY.json\",\n        \"docs/HIA_SELFHOST_CORE_SUPPORT.json\",\"docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json\",\n        \"examples/hia_bootstrap/source_current_release_inventory.hepta\",\n        \"examples/hia_bootstrap/source_release_cold_admit.hepta\"}\n    require(set(recovery[\"derived\"])==expected_paths\n            and len(final_map)==recovery[\"source\"][\"files\"]==7224\n            and sum(row[\"bytes\"] for row in final_map.values())==recovery[\"source\"][\"bytes\"]==294026316\n            and tree==recovery[\"source\"][\"tree\"]\n            and len(wire(final_map))==recovery[\"rows\"][\"bytes\"]==1787355\n            and digest(wire(final_map))==recovery[\"rows\"][\"sha256\"]\n                ==\"f16eb4ea584fe8aebdd807a562279f8aade7e0720b1de335c9d279e24765224f\",\n            \"complete newly generated source must equal actual R4 tree and every row\")\n    recovered={}\n    for name in sorted(expected_paths):\n        expected_row=recovery[\"derived\"][name]\n        raw=exact_read(ROOT/name)\n        require(final_map[name]==expected_row and source_row(raw,expected_row[\"mode\"])==expected_row,\n                \"complete original R4 derived bytes were not recovered: \"+name)\n        target=E/\"recovered-derived\"/name\n        target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)\n        create(target,raw)\n        recovered[name]=pin(target,raw)\n    report[\"recovery\"]={\"actual_R4_reference\":recovery,\"complete_rows_equal\":True,\n        \"all_eight_derived_complete_bytes_equal\":True,\"recovered\":recovered,\n        \"pocket4_physical_qualification_inherited\":False,\"pocket4_missing_owner_originals_replaced\":False,\n        \"cloud_source_commit_is_new_actual_observation\":True}\n"
+    },
+    {
+      "before": "          \"AUTHORED_DELTA.json\",\"PUBLICATION_FILES.json\",\"FINAL_COMMIT.raw\"]",
+      "after": "          \"AUTHORED_DELTA.json\",\"PUBLICATION_FILES.json\",\"FINAL_COMMIT.raw\",\n          \"FINAL_SOURCE_ROWS.json\",\"FULL_MEMBERS.json\",\"RUN.py\",\"COORDINATE.py\",\"RENDER.py\"]\nselected.extend(\"recovered-derived/\"+name for name in sorted(INPUT[\"recovery\"][\"derived\"]))"
+    }
+  ],
+  "complete_inverse_equal": true,
+  "original_function_prefix_unchanged": true,
+  "all_original_owners_and_finally_preserved": true,
+  "qualification_inherited": false
+}
