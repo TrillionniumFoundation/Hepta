@@ -1,0 +1,105 @@
+{
+  "base_commit": "028773c4bfa2cd9adba0a954570dd51f4513ac48",
+  "cause": {
+    "after": {
+      "bytes": 31520,
+      "mode": 420,
+      "sha256": "190370d883cf36864cdd90a55cc8954d302335b55ec063de23ab18da27241b27"
+    },
+    "before": {
+      "bytes": 31462,
+      "mode": 420,
+      "sha256": "58916945e079d312dddff67090777bb54a5c8184b0a042fcb3623677a5322f5f"
+    },
+    "member": "hepta/hia_agent_contract.py",
+    "member_set_unchanged": true,
+    "other_manifest_fields_unchanged": true,
+    "source_members": 220,
+    "stale_inner_contract_covered_by_already_regenerated_outer_contract": true
+  },
+  "complete_original_author_replay": {
+    "all_complete_Core_round_trips_equal": true,
+    "all_current_sources_rechecked": true,
+    "all_materialized_inputs_rechecked": true,
+    "canonical_roles": 64,
+    "canonical_unique_HIA_sources": 62,
+    "elapsed_seconds": 201.0613830689981,
+    "native_target_entries": 0,
+    "original_log": {
+      "bytes": 252,
+      "sha256": "79589bf239d323873396a411224fc5a8642fff4ab3b05f945cd28d196cb51588"
+    },
+    "original_report": {
+      "bytes": 58349,
+      "sha256": "b2bd0160c53b33f91096739f922243e0088560faf971638e62915771cb3c89d3"
+    },
+    "public_tools": 12,
+    "source_members": 220,
+    "status": "CURRENT_AUTHORS_REPRODUCED",
+    "supplemental_sources": 1
+  },
+  "original_CI": {
+    "error": "ValueError: checked-in current author contract differs",
+    "job_id": 164030570899,
+    "log": {
+      "bytes": 284395,
+      "sha256": "b68e518ca2e0eff4126ee3ea9ebf3e1f8e78e8bd02efbb4ba26106852ea8f4df"
+    },
+    "original_result_preserved": true,
+    "run_id": 52978194956,
+    "source_job_conclusion": "failure",
+    "step": 46
+  },
+  "original_source_tests": {
+    "log": {
+      "bytes": 3397,
+      "sha256": "1a6509b64f7858a9209bf0f88f887586f620e915750bff1b4904181d84fe04a5"
+    },
+    "module": "tests.test_hia_mcp_author_closure",
+    "reported_seconds": 0.651,
+    "skipped": 0,
+    "status": "OK",
+    "tests": 20
+  },
+  "repair": {
+    "instructions_documented_in": "docs/HIA_MCP_CURRENT_AUTHORS_V1.md",
+    "order": [
+      "qualify_hia_mcp_author_closure.py --update-contract",
+      "generate_hia_selfhost_contract.py",
+      "qualify_hia_mcp_author_closure.py --check-contract",
+      "generate_hia_selfhost_contract.py --check"
+    ],
+    "previous_author_manifest": {
+      "bytes": 46041,
+      "sha256": "b12fe93b83ed721a4f76eaa66d3b07b57060ecbc75201d7b1f44b6625a7d21a4"
+    },
+    "production_and_gate_source_bytes_unchanged": {
+      "hepta/hia_agent_contract.py": true,
+      "tests/test_hia_mcp_author_closure.py": true,
+      "tools/generate_hia_selfhost_contract.py": true,
+      "tools/hia_mcp_author_closure.py": true,
+      "tools/hia_selfhost_contract.py": true,
+      "tools/qualify_hia_mcp_author_closure.py": true
+    },
+    "selfhost_contract": {
+      "bytes": 377490,
+      "sha256": "266dd4b3165c42318a33102b40c1807e9a13d0459b7e400898615adddd5ba79e"
+    },
+    "selfhost_members": 2206,
+    "updated_author_manifest": {
+      "bytes": 46041,
+      "sha256": "f6a67bc3890b3778feb3dc85a127ec08a1bc5c1cf464928d785425ff8e056ebb"
+    }
+  },
+  "schema": "hepta.audit.mcp-author-contract-repair.v1",
+  "scope": {
+    "complete_new_commit_CI_pass_claimed": false,
+    "native_or_production_qualification": false,
+    "old_CI_failure_relabelled": false,
+    "old_native_diagnostic_PASS_rebound_to_new_commit": false,
+    "original_limits_or_checker_modified": false,
+    "same_220_source_domain_preserved": true,
+    "source_only": true
+  },
+  "status": "SOURCE_AUTHOR_CONTRACT_REPAIR_PASS"
+}

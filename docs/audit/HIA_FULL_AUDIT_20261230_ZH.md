@@ -8,11 +8,12 @@
 | --- | --- |
 | 当前已完成完整 Core CI 的基准 | Hepta [`4959d90065628ef211531e7272e74d4f980d11b3`](https://github.com/TrillionniumFoundation/Hepta/commit/4959d90065628ef211531e7272e74d4f980d11b3)：包含 `_identity` 修复及原 CI 选择器遗漏修复；原 source 61/61、native 132/132 步骤 success |
 | 最近完成的原 M3 开发链 | 精确 `4959d900`：原 14 阶段、173 个原 45/3 秒 Worker owner 通过；6,341 个 tracked 文件和原构建身份前后保持一致 |
-| 当前 Runtime 验收配对 | Runtime [`ee6104c5008e589a57405c9857360b9ac10e8391`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ee6104c5008e589a57405c9857360b9ac10e8391) 精确绑定 Hepta `4959d900`；原 source-pair checker 通过，新完整 Rust 构建及 MCP 阶段独立执行中 |
-| 最近完成的原 Rust MCP/SSH 开发阶段 | 旧 `89d4996c / 6dceb06a`：原 30/30 检查通过、155 条 ToolClient 记录和 33 个唯一 retained owner；不转移给新 `ee6104c5 / 4959d900` |
-| 旧配对 CI 最新终态 | `89d / 6d` 四路线整体 success、generic exact-head success；另一项 audited-native 原任务 cancelled，98 项已完成检查不构成整轮 PASS |
-| 本次新增 HIA 单元 | `core_admission_result.hepta`：HIA 在函数形状实际拒绝点产生完整结构化诊断；精确 `4959d900` 加四文件候选的 source/VM 和 1,884 次实际原生入口均通过，作用域为 function-shape |
-| 最新实体平台观察 | `4959d900` Mac ARM64 原 11 程序/868 案例通过；Android 同版本原轮因输出不完整而严格失败，原记录、清理和原因调查单独保留 |
+| 当前 Runtime 验收配对 | Runtime [`ee6104c5008e589a57405c9857360b9ac10e8391`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ee6104c5008e589a57405c9857360b9ac10e8391) 精确绑定 Hepta `4959d900`；原 source-pair、完整 Rust 构建和原 JSON MCP/SSH 开发阶段均通过 |
+| 最近完成的原 Rust MCP/SSH 开发阶段 | 新 `ee6104c5 / 4959d900`：独立执行原 30/30 检查，实算 155 条 ToolClient 记录、33 个唯一 retained owner；最终两个 inventory 共 122 个不重复终态 |
+| 新配对 CI 最新终态 | `ee6104 / 4959` 四路线和两条 product 路线 success；audited-native 原任务 cancelled，汇总 failure，98/123 不能写成整轮 PASS；generic CI 继续独立核对 |
+| 本次新增 HIA 单元 | 已发布 [`028773c4`](https://github.com/TrillionniumFoundation/Hepta/commit/028773c4bfa2cd9adba0a954570dd51f4513ac48) 的永久 CLI 独立通过 938 样例、1,884 次实际原生入口及全部七组；完整记录为 1,929 项观察，不混同入口数 |
+| 最新实体平台观察 | `4959d900` Mac ARM64 原 11 程序/868 案例通过；Android 同版本原轮严格失败后，以经核实的私有 ext4 临时目录执行一次新原资格，完整 11/868 通过，旧失败保留 |
+| 新 Hepta 集成发现与修复 | `028773c4` source CI 的 MCP author 契约过期而失败；本次同步原 220-member 内层契约和 2,206-member 外层 selfhost 契约，原检查器与拒绝规则不变 |
 | 已安装服务 | 仓库提交没有切换默认生产 Worker；实际安装态与开发资格分别核对 |
 
 两个仓库各自的最新 main 不能直接解释为已经端到端验证的组合。Runtime 配对继续锁定 `4959d900`；新增诊断组件的源码、原生组件资格、后续整仓 CI 和生产安装分别验收。包含新组件的 Hepta 提交不会自动取得旧 source-pair 或整轮资格。
@@ -29,9 +30,19 @@ Runtime `ee6104c5` 保留并发主干 `0ee15de1` 的 Colab 固定 kernel 更新�
 
 这次组件实测是 `4959d900` 的完整 6,341 文件加四个冻结新文件。source/VM 的 10 项测试通过、零跳过；原 seed→B1→B2 的后两代逐字一致，生成 269,603-byte 新原生镜像。938 个固定样例分别经过 direct image 和 explicit selection，再加 8 次协议/身份控制的实际入口，共 **1,884 次 native entry**，七个有限子进程组均在原限额内完成并确认 ECHILD。包含全部语义 reason、特性组合、多故障首错以及 8 MiB、262,144 nodes、depth 64、4,096 blocks 的边界。全部输入、加载字节、源码与构建输入的物理身份前后相同。见 [实际原生结果](HIA_FUNCTION_SHAPE_RESULT_NATIVE_20261231.json) 和 [独立源码/VM 复核](HIA_FUNCTION_SHAPE_RESULT_SOURCE_REVIEW_20261231.json)。
 
-该组件只接纳函数声明形状。未知 opcode 或错误 export 仍须由完整 Core 检查拒绝；声明成功没有 execute/adopt 权限，也没有把整个 verifier、自举工具、宿主对象回调或默认 Worker 宣称完成。永久 CLI 与 CI 接入必须按其自身精确源码另行执行，不能继承临时原 harness 的 PASS。
+该组件只接纳函数声明形状。未知 opcode 或错误 export 仍须由完整 Core 检查拒绝；声明成功没有 execute/adopt 权限，也没有把整个 verifier、自举工具、宿主对象回调或默认 Worker 宣称完成。
 
-本次实际集成也补齐 wheel/sdist 的显式 HIA 源资源、安装态 source-binding consumer、原生成检查、两项 source test class 选择、独立原生资格命令，以及成功/失败时的完整产物保全。资源与源码契约的原 27 项 source tests 通过，零跳过；另一个 15 项集成尝试在执行器断线时失去终态，原日志保留为 UNKNOWN。Core-only 全树扫描通过 499 个 HIA 源和 2,624 个 Python 源，运行后重新计算全部源摘要仍一致。最终 support contract 包含 2,206 个成员，重新生成与检查通过。三工具改造保留原 14 个函数 AST，并明确固定协议组 53 个观察/8 次实际入口和总计 1,884 次入口。详见 [集成范围与执行记录](HIA_FUNCTION_SHAPE_RESULT_INTEGRATION_20261231.json)；新永久入口和实际安装包消费者继续各自验收。
+已发布 `028773c4` 的永久 CLI 随后在新的完整、干净、非 promisor 检出中独立执行通过：6,356 个 tracked 文件共 214,213,755 bytes，准备、夹具、原生前后四份物理源码快照逐项相同。B1/B2 与新诊断镜像分别保持前述逐字结果。938 个样例经过两条实际入口得到 1,876 项功能观察，协议/来源组另有 53 项观察而只进入原生镜像 8 次，因此总数为 **1,884 native entries / 1,929 observations**。七组均正常退出，原 20 秒组限额、10 秒 CPU 和 3 秒清理不变。原完整包的 102 个成员已经逐项核验；该资格不覆盖安装 wheel 的原生消费、其他平台、全 Core 或整仓 CI。见 [永久入口独立原生资格](HIA_FUNCTION_SHAPE_RESULT_028773_PERMANENT_NATIVE_20261231.json)。
+
+本次实际集成也补齐 wheel/sdist 的显式 HIA 源资源、安装态 source-binding consumer、原生成检查、两项 source test class 选择、独立原生资格命令，以及成功/失败时的完整产物保全。资源与源码契约的原 27 项 source tests 通过，零跳过；另一个 15 项集成尝试在执行器断线时失去终态，原日志保留为 UNKNOWN。Core-only 全树扫描通过 499 个 HIA 源和 2,624 个 Python 源，运行后重新计算全部源摘要仍一致。support contract 包含 2,206 个成员，重新生成与检查通过。三工具改造保留原 14 个函数 AST，并明确固定协议组 53 个观察/8 次实际入口和总计 1,884 次入口。详见 [集成范围与执行记录](HIA_FUNCTION_SHAPE_RESULT_INTEGRATION_20261231.json)；原生永久入口的新结果如上，实际安装包消费者继续按其原门禁验收。
+
+`028773c4` 的原 Core source CI 在 step 46 正确拒绝了过期的 MCP author 源码契约：唯一过期成员是新增资源后的 `hepta/hia_agent_contract.py`，其 31,520-byte 当前源未同步进入内层契约。当前修复只更新该成员的实际长度/摘要，再更新依赖它的 selfhost 契约；220 个 author 成员、64 个角色、62 个唯一 HIA 源与原检查器全部不变。原 20 项来源/拒绝测试已通过，完整 author replay 也以 `CURRENT_AUTHORS_REPRODUCED` 结束：62 个 canonical HIA 源和一个 HTTP 补充源逐字一致、Core round-trip 全部通过、原来源和私有副本完整复核。文档同时明确先生成 author 契约、再生成 selfhost 契约的依赖顺序，避免只更新外层而保留过期内层。该源码验收没有进入任何生成目标；原失败继续保留，新提交 CI 独立取得。见 [契约修复及原完整重建](HIA_MCP_AUTHOR_CONTRACT_REPAIR_20261231.json)。
+
+### 新精确配对的原 Rust MCP/SSH 开发阶段
+
+新 `ee6104c5 / 4959d900` 的完整 locked/all-features 构建实际通过，550,710,672-byte 可执行文件 SHA-256 为 `8dc1cb4926038f075f7d41eb8ce0e930b320ae2d4c86eadd4bff049303983d7d`。原开发阶段在同一真实 Rust stdio MCP、私有 SSH 和已安装 Python HIA Worker 上单次完成 30/30 检查，原任务 exit 0，完整 durable 终态，无超时。新报告独立实算 155 条 ToolClient 记录（140 completed、15 expected rejected），35 条 retained 观察对应 33 个唯一 owner 与 30 个唯一 request SHA；两个最终 inventory 为 90 与 32 项、无交集，全部正常终止。
+
+三条 transport 均 exit 0、请求响应 ID 对应；第三条保留原 `[WARN] response error`，不能描述为全部 stderr 为空。12 项本地 owner 控制保持原 45/3 秒：一次安装 exit 0、11 项预期拒绝 exit 2，均完成清理和 ECHILD。Runtime 11,716 文件、Hepta 6,341 文件、实际 executable 与原 M3 输入身份前后一致。原 Worker 120 秒、RPC 180 秒和 context/native 预算均保留，582.014 秒是此次资格时间而非性能对照。见 [新原 MCP 开发阶段](HIA_RUNTIME_EE6104_4959_MCP_DEVELOPMENT_20261231.json)。
 
 ### 仍保留的失败与下一条实际修复
 
@@ -39,9 +50,13 @@ Runtime `ee6104c5` 保留并发主干 `0ee15de1` 的 Colab 固定 kernel 更新�
 
 新实体 Mac `4959d900` 已完成原 11 程序、868 案例、实际加载字节和整数 ABI/RX 检查，原 180 秒上限不变；11 个对象与旧合格版本相同。原件保全范围和逐项摘要见 [Mac 4959](HIA_MACOS_4959_PHYSICAL_20261231.json)。这不改变另一条 cancelled Mac GitHub job 的状态。
 
-新实体 Android `4959d900` 原轮严格失败：设备命令返回 0、stderr 为空，但原捕获 stdout 只有 212,992 bytes，在第 695 号 case 的半行截断；11 个 before mapping 和 11 个 before text 存在，全部 after 记录缺失。原 gate 正确拒绝，整个 qualifier exit 1，设备清理 CONFIRMED；没有因 adb exit 0 而接受不完整分母。当前正在定位输出丢失的实际原因，后续修复需保留全部 868 cases 和前后映射/加载字节观测。见 [Android 原失败](HIA_ANDROID_4959_ORIGINAL_FAILURE_20261231.json)。
+新实体 Android `4959d900` 原轮严格失败：设备命令返回 0、stderr 为空，但原捕获 stdout 只有 212,992 bytes，在第 695 号 case 的半行截断；11 个 before mapping 和 11 个 before text 存在，全部 after 记录缺失。原 gate 正确拒绝，整个 qualifier exit 1，设备清理 CONFIRMED；没有因 adb exit 0 而接受不完整分母。该失败与后续新资格按各自原件保留，见 [Android 原失败](HIA_ANDROID_4959_ORIGINAL_FAILURE_20261231.json)。
 
-当前继续执行新 `ee6104c5 / 4959d900` 的完整 Rust 构建和原 MCP 阶段；同时对固定 immutable schema 的重复深拷贝构造候选，要求完整验证分支、首错顺序、current/retained/C703 catalog 和物理身份检查不变。尚未完成的 gate 不写成 PASS，资格流程计时不写成性能收益。
+后续只读调查发现系统 `/tmp` 的当前用户配额余量为 376,832 bytes；该观察晚于旧失败，因此旧瞬时写入 errno 仍未知。新的单次原资格预先选择私有 ext4 临时目录，并完成 4 MiB 写入、fsync 和读回容量检查；全局配额、系统临时目录、源码和原 gate 均未改。新结果完整得到 868 case、22 mapping、22 text，270,286-byte stdout 无截断，11 个程序的实际加载字节、整数 ABI、前后 RX/nonwrite 映射以及 6,341-file 源码身份全部满足原门禁，设备清理确认。整个 240 秒、45 秒预留、20 秒 native command、10 秒 CPU 和 3 秒单命令清理限额不变。它关闭本次存储前提修正后的有限 Android scalar 验收，不证明旧失败的瞬时 errno，也不构成完整 Android 应用、JNI、FP/SIMD 或全 ABI 的资格。见 [Android 新原资格及原失败并列记录](HIA_ANDROID_4959_STORAGE_QUALIFICATION_20261231.json)。
+
+新 `ee6104 / 4959` 的四路线 CI 全部 success，JSON 路线原 29 项检查通过；两条 product 路线也 success，其中 scalar-call 为 12 项、complete-pipeline 最终 consumer 为 9 项，准备阶段 6 项包含在这 9 项内。独立 audited-native 路线却在真实 MCP/SSH step 21 被取消，汇总原 job failure。其 178,917,093-byte 完整 artifact 已核 SHA 并保存；中间报告仍为 STARTED，98/123 已记录检查为 true，2,107 行 journal 有 830 intents 和 829 responses，最后是 Mac proof 场景的 `hia_emit` sequence 19 未应答。最终 owner、源码复核和清理继续未知；取消靠近原 60 分钟边界，日志没有独立给出具体触发原因。见 [新原 CI 终态与完整原件指向](HIA_RUNTIME_EE6104_CI_TERMINALS_20261231.json)。
+
+当前对固定 immutable schema 的重复深拷贝候选执行真实差分与预声明微基准，要求完整验证分支、首错顺序、current/retained/C703 catalog 和物理身份检查不变。该候选的结果必须独立取得，不能把局部微基准或私有 30 项资格替换尚未完成的原 audited gate。
 
 审计期间 Runtime 主干推进至 `2bfd1fcc39d8a58b34117bfff0be40978bba4353`；该段增加 15 个研究文件，未改本轮修复的 Rust、配置和构建输入，发布时保留这些变更。
 

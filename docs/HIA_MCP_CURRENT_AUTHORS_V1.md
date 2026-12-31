@@ -1,6 +1,6 @@
 # Current Core MCP author closure
 
-The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 217 Hepta
+The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 220 Hepta
 source members. Its canonical role map contains all 64 service, bridge and audit
 roles and their 62 complete HIA sources. The full HTTP session is one additional
 source, outside those canonical counts. The public catalog retains all 12 tools
@@ -48,6 +48,21 @@ requires the installed full-cost pin to be absent, and writes evidence outside
 the checkout. The output directory must be new. No generated HIA target runs.
 After an intentional source change, `--update-contract` regenerates only the
 input contract; the complete replay must still pass against checked-in outputs.
+
+Regenerate the dependent contracts in this order when an admitted member changes,
+including `hepta/hia_agent_contract.py` after adding an installed HIA resource:
+
+```sh
+python -B tools/qualify_hia_mcp_author_closure.py --update-contract
+python -B tools/generate_hia_selfhost_contract.py
+python -B tools/qualify_hia_mcp_author_closure.py --check-contract
+python -B tools/generate_hia_selfhost_contract.py --check
+```
+
+The selfhost contract includes the complete author manifest. Updating only that
+outer contract preserves a stale inner source pin and the current-author gate
+correctly rejects it. Regeneration updates the recorded bytes and hashes; it
+does not relax source custody, change the member domain, or qualify native code.
 
 ## Runtime boundary
 
