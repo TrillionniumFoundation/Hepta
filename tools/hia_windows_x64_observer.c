@@ -106,8 +106,11 @@ static unsigned check_unwind(const struct Fixture *f) {
     MEMORY_BASIC_INFORMATION memory;
     unsigned i;
     if (!VirtualQuery(f->entry, &memory, sizeof(memory)) || memory.State != MEM_COMMIT
-            || memory.Type != MEM_IMAGE || (memory.Protect & 0xff) != PAGE_EXECUTE_READ)
-        fail("native image text is not read-execute", f->name);
+            || memory.Type != MEM_IMAGE || (memory.Protect & 0xff) != PAGE_EXECUTE_READ
+            || (uintptr_t)memory.BaseAddress > (uintptr_t)f->entry
+            || (uintptr_t)f->entry - (uintptr_t)memory.BaseAddress > memory.RegionSize
+            || f->length > memory.RegionSize - ((uintptr_t)f->entry - (uintptr_t)memory.BaseAddress))
+        fail("native image text is not wholly inside a read-execute region", f->name);
     if (!function || base + function->BeginAddress != (DWORD64)(uintptr_t)f->entry
             || function->EndAddress - function->BeginAddress != f->length
             || memcmp((void *)(uintptr_t)(base + function->UnwindData), f->unwind, 8))

@@ -34,6 +34,91 @@ class WindowsX64ScalarTests(unittest.TestCase):
         environment.start()
         self.addCleanup(environment.stop)
 
+    @unittest.skipUnless(shutil.which("gcc"), "GCC is required for the portable C guard control")
+    def test_actual_windows_mapping_guard_requires_the_complete_text_span(self):
+        # Compile the production C condition itself. Mocked VirtualQuery records
+        # check only this range predicate, not an actual Windows loader or page
+        # permission observation. The real Windows gate remains separate.
+        source = (Path(__file__).resolve().parents[1] / "tools/hia_windows_x64_observer.c").read_text()
+        start = source.index("    if (!VirtualQuery(")
+        stop = source.index("    if (!function", start)
+        guard = source[start:stop]
+        harness = r'''
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#define MEM_COMMIT 0x1000
+#define MEM_IMAGE 0x1000000
+#define PAGE_EXECUTE_READ 0x20
+typedef struct {
+    void *BaseAddress;
+    size_t RegionSize;
+    unsigned State, Type, Protect;
+} MEMORY_BASIC_INFORMATION;
+struct Fixture { void *entry; size_t length; const char *name; };
+static MEMORY_BASIC_INFORMATION selected;
+static int query_ok, rejected;
+static size_t VirtualQuery(const void *entry, MEMORY_BASIC_INFORMATION *memory, size_t bytes) {
+    (void)entry;
+    if (!query_ok || bytes != sizeof(*memory)) return 0;
+    *memory = selected;
+    return sizeof(*memory);
+}
+static void fail(const char *reason, const char *name) {
+    (void)reason; (void)name; rejected = 1;
+}
+static int check(uintptr_t base, size_t extent, uintptr_t entry, size_t length, unsigned defect) {
+    struct Fixture value = {(void *)entry, length, "range-control"};
+    const struct Fixture *f = &value;
+    MEMORY_BASIC_INFORMATION memory;
+    selected.BaseAddress = (void *)base; selected.RegionSize = extent;
+    selected.State = defect == 1 ? 0 : MEM_COMMIT;
+    selected.Type = defect == 2 ? 0 : MEM_IMAGE;
+    selected.Protect = defect == 3 ? 4 : PAGE_EXECUTE_READ;
+    query_ok = defect != 4; rejected = 0;
+''' + guard + r'''
+    return !rejected;
+}
+int main(void) {
+    const struct {
+        uintptr_t base; size_t extent; uintptr_t entry; size_t length; int accepted;
+    } rows[] = {
+        {0x1000, 0x1000, 0x1000, 0x1000, 1},
+        {0x1000, 0x1000, 0x1800, 0x800, 1},
+        {0x1000, 0x1000, 0x1800, 0x801, 0},
+        {0x1000, 0x1000, 0x0fff, 1, 0},
+        {0x1000, 0x1000, 0x2000, 1, 0},
+        {0x1000, 0x1000, 0x2001, 1, 0},
+        {0x1000, 0x1000, 0x1800, SIZE_MAX, 0},
+        {0x1000, 0, 0x1000, 1, 0},
+        {UINTPTR_MAX - 0xfff, 0xfff, UINTPTR_MAX - 7, 7, 1},
+        {UINTPTR_MAX - 0xfff, 0xfff, UINTPTR_MAX - 7, 8, 0},
+    };
+    size_t i;
+    unsigned defect;
+    for (i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        if (check(rows[i].base, rows[i].extent, rows[i].entry, rows[i].length, 0) != rows[i].accepted) {
+            fprintf(stderr, "mapping span control failed at row %u\n", (unsigned)i);
+            return 1;
+        }
+    }
+    for (defect = 1; defect <= 4; ++defect)
+        if (check(0x1000, 0x1000, 0x1800, 0x800, defect)) return 2;
+    puts("range_controls=10 original_metadata_controls=4");
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory(prefix="hia-win64-mapping-control-") as temporary:
+            root = Path(temporary)
+            (root / "guard.c").write_text(harness)
+            executable = root / ("guard.exe" if os.name == "nt" else "guard")
+            compilation = subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2",
+                "guard.c", "-o", str(executable)], cwd=root, text=True, capture_output=True, timeout=15)
+            self.assertEqual(compilation.returncode, 0, compilation.stdout + compilation.stderr)
+            observed = subprocess.run([str(executable)], cwd=root, text=True, capture_output=True, timeout=5)
+            self.assertEqual(observed.returncode, 0, observed.stdout + observed.stderr)
+            self.assertEqual(observed.stdout.strip(), "range_controls=10 original_metadata_controls=4")
+
     def test_direct_emission_all_widths_arities_and_maximum_frame_without_host_tools(self):
         with patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected external codegen")):
             for typ in ("u8", "u32", "u64"):
