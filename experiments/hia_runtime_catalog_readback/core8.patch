@@ -1,0 +1,61 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -7,15 +7,17 @@
+   const invariant = (test, reason = "unsupported tool source") => {
+     if (!test) throw new TypeError(reason)
+   }
+-  const message = profile === "message"
++  const connection = profile === "connection"
++  const message = profile === "message" || connection
+   const weights = profile === "weights"
+   const protocol = profile === "protocol"
+   const request = profile === "request"
+-  const front = profile === "front" || request
++  const render = profile === "static-reply"
++  const front = profile === "front" || request || render
+   const projection = protocol || front
+   invariant(message || weights || projection || profile === "packing", "profile")
+   if (projection) {
+-    const name = protocol ? "runtime_protocol_span" :
++    const name = render ? "public_tool_dispatch" : protocol ? "runtime_protocol_span" :
+       request ? "sdk_target_request_projection" : "sdk_target_frontend_call_projection"
+     invariant(typeof source === "string" &&
+       source.startsWith("hia-asm.v1 hepta.hia.program.v8 "+name+"\n"), "projection source")
+@@ -23,7 +25,7 @@
+   if (weights) invariant(typeof source === "string" &&
+     source.startsWith("hia-asm.v1 hepta.hia.program.v8 runtime_weight_profiles_params\n"), "weights source")
+   if (message) invariant(typeof source === "string" &&
+-    source.startsWith("hia-asm.v1 hepta.hia.program.v8 runtime_sdk_message\n"), "message source")
++    source.startsWith("hia-asm.v1 hepta.hia.program.v8 "+(connection?"sdk_connection":"runtime_sdk_message")+"\n"), "message source")
+   const widths = new Map([["u8",8],["u32",32],["u64",64],["usize",64]])
+   const numbers = new Set(widths.keys())
+   const types = new Set([...numbers, "bool", "readbuf", "mutbuf"])
+@@ -119,8 +121,8 @@
+       const callee = functions.get(op.callee)
+       return callee && ty === callee.result && exact(...callee.params.map(p => p[1]))
+     }
+-    if (code === "borrow.read") return projection && exact("mutbuf") && ty === "readbuf"
+-    if (code === "loan.end") return projection && exact("readbuf") && ty === null
++    if (code === "borrow.read") return (connection || projection) && exact("mutbuf") && ty === "readbuf"
++    if (code === "loan.end") return (connection || projection) && exact("readbuf") && ty === null
+     if (code === "buffer.len") return exact(a) && buffer(a) && ty === "usize"
+     if (code === "buffer.load") return exact(a,"usize") && buffer(a) && ty === "u8"
+     if (code === "buffer.store") return ty === null && exact("mutbuf","usize","u8")
+@@ -194,7 +196,7 @@
+     if (t.edges) for (const e of t.edges) e.args = e.args.map(slot)
+   }
+   const checkRange = (a,start,n) => invariant(start+n <= BigInt(a.byteLength), "range")
+-  // Only "front" and "request" take a size instead of a pre-existing scratch image.
++  // "front", "request" and fixed "static-reply" take a size instead of a pre-existing scratch image.
+   // It starts with zeroes and reserves at most 64 actual 4 KiB pages.
+   class Scratch {
+     constructor(n) { this.byteLength = n; this.pages = new Map() }
+@@ -232,7 +234,7 @@
+   return function run(input, output, work, budget) {
+     const bounded = (a, limit) => a instanceof Uint8Array && a.length <= limit
+     const cap = projection ? 65536 : 2097152
+-    const workspace = front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
++    const workspace = front ? Number.isInteger(work) && work >= 0 && work <= (render ? 268435456 : 100663296) :
+       bounded(work,protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+     invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
+     invariant(Number.isInteger(budget) && budget > 0 && budget <= 40000000, "step limit")

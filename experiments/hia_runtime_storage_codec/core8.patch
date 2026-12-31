@@ -1,0 +1,46 @@
+--- a/core8.mjs
++++ b/core8.mjs
+@@ -7,7 +7,10 @@
+   const invariant = (test, reason = "unsupported tool source") => {
+     if (!test) throw new TypeError(reason)
+   }
+-  const message = profile === "message"
++  const records = profile === "records"
++  if (records) invariant(["runtime_request_record_validation","runtime_request_storage_json",
++    "hepta_runtime_binary_codec"].includes(source.split("\n")[0].split(" ").pop()))
++  const message = profile === "message" || records
+   const weights = profile === "weights"
+   const protocol = profile === "protocol"
+   const request = profile === "request"
+@@ -22,7 +25,7 @@
+   }
+   if (weights) invariant(typeof source === "string" &&
+     source.startsWith("hia-asm.v1 hepta.hia.program.v8 runtime_weight_profiles_params\n"), "weights source")
+-  if (message) invariant(typeof source === "string" &&
++  if (message && !records) invariant(typeof source === "string" &&
+     source.startsWith("hia-asm.v1 hepta.hia.program.v8 runtime_sdk_message\n"), "message source")
+   const widths = new Map([["u8",8],["u32",32],["u64",64],["usize",64]])
+   const numbers = new Set(widths.keys())
+@@ -119,8 +122,8 @@
+       const callee = functions.get(op.callee)
+       return callee && ty === callee.result && exact(...callee.params.map(p => p[1]))
+     }
+-    if (code === "borrow.read") return projection && exact("mutbuf") && ty === "readbuf"
+-    if (code === "loan.end") return projection && exact("readbuf") && ty === null
++    if (code === "borrow.read") return (projection || records) && exact("mutbuf") && ty === "readbuf"
++    if (code === "loan.end") return (projection || records) && exact("readbuf") && ty === null
+     if (code === "buffer.len") return exact(a) && buffer(a) && ty === "usize"
+     if (code === "buffer.load") return exact(a,"usize") && buffer(a) && ty === "u8"
+     if (code === "buffer.store") return ty === null && exact("mutbuf","usize","u8")
+@@ -231,9 +234,9 @@
+   const bytes = a => a instanceof Scratch ? a : new Uint8Array(a.buffer,a.byteOffset,a.byteLength)
+   return function run(input, output, work, budget) {
+     const bounded = (a, limit) => a instanceof Uint8Array && a.length <= limit
+-    const cap = projection ? 65536 : 2097152
++    const cap = records ? 1048576 : projection ? 65536 : 2097152
+     const workspace = front ? Number.isInteger(work) && work >= 0 && work <= 100663296 :
+-      bounded(work,protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
++      bounded(work,records ? 4194304 : protocol ? 65536 : weights ? 73728 : message ? 65536 : 4096)
+     invariant(bounded(input,cap) && bounded(output,cap) && workspace, "size")
+     invariant(Number.isInteger(budget) && budget > 0 && budget <= 40000000, "step limit")
+     const out = Uint8Array.from(output), state = front ? new Scratch(work) : Uint8Array.from(work)

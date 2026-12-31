@@ -11,6 +11,9 @@ on:
       - 'experiments/hia_runtime_text_pages/**'
       - 'experiments/hia_runtime_row_codec/**'
       - 'experiments/hia_runtime_record_view/**'
+      - 'experiments/hia_runtime_catalog_readback/**'
+      - 'experiments/hia_runtime_storage_codec/**'
+      - 'experiments/hia_runtime_abi_scope/**'
   pull_request:
     paths:
       - '.github/workflows/hia-runtime-replay.yml'
@@ -20,6 +23,9 @@ on:
       - 'experiments/hia_runtime_text_pages/**'
       - 'experiments/hia_runtime_row_codec/**'
       - 'experiments/hia_runtime_record_view/**'
+      - 'experiments/hia_runtime_catalog_readback/**'
+      - 'experiments/hia_runtime_storage_codec/**'
+      - 'experiments/hia_runtime_abi_scope/**'
 
 permissions:
   contents: read
@@ -27,7 +33,7 @@ permissions:
 jobs:
   reference:
     runs-on: ubuntu-24.04
-    timeout-minutes: 215
+    timeout-minutes: 330
     steps:
       - name: Read the tested Hepta revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -61,24 +67,39 @@ jobs:
             cp "$W/$batch/result/"{summary.json,events.jsonl,remaining.jsonl,inventory.json} "$dst/"
           }
           save_receipts replay
-          echo "Replaying text_pages"
           D=experiments/hia_runtime_text_pages
           patch --batch --fuzz=0 -o "$W/pages.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
           node "$D/check.mjs" "$R" "$W/pages.mjs"
-          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages"
-          save_receipts pages
-          echo "Replaying row_codec"
           D=experiments/hia_runtime_row_codec
           patch --batch --fuzz=0 -o "$W/codec.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
           node "$D/check.mjs" "$R" "$W/codec.mjs"
-          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages" "$W/codec"
-          save_receipts codec
-          echo "Replaying record_view"
           D=experiments/hia_runtime_record_view
           patch --batch --fuzz=0 -o "$W/view.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
           node "$D/check.mjs" "$R" "$W/view.mjs"
-          timeout --kill-after=10s 30m bash "$D/run.sh" "$R" "$W/replay" "$W/pages" "$W/codec" "$W/view"
-          save_receipts view
+          D=experiments/hia_runtime_catalog_readback
+          patch --batch --fuzz=0 -o "$W/catalog.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/catalog.mjs"
+          D=experiments/hia_runtime_storage_codec
+          patch --batch --fuzz=0 -o "$W/storage.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/storage.mjs"
+          D=experiments/hia_runtime_abi_scope
+          patch --batch --fuzz=0 -o "$W/abi.mjs" "$R/experiments/hia_arm64_portable_inputs/core8.mjs" < "$D/core8.patch"
+          node "$D/check.mjs" "$R" "$W/abi.mjs"
+          T="$W/increments"
+          bash experiments/hia_runtime_storage_codec/suite.sh "$R" "$W/replay" "$T"
+          for batch in pages codec view catalog storage; do
+            save_receipts "increments/$batch"
+            cat "$T/$batch/result/summary.json"
+          done
+          cmp "$T/pages/result/summary.json" experiments/hia_runtime_text_pages/summary.json
+          cmp "$T/codec/result/summary.json" experiments/hia_runtime_row_codec/summary.json
+          cmp "$T/view/result/summary.json" experiments/hia_runtime_record_view/summary.json
+          cmp "$T/view/result/remaining.jsonl" experiments/hia_runtime_record_view/remaining.jsonl
+          bash experiments/hia_runtime_abi_scope/run.sh "$R" "$W/replay" "$T" "$W/abi"
+          A="$RUNNER_TEMP/hia-checked/abi"
+          mkdir -p "$A"
+          cp "$W/abi/result/"{summary.json,events.jsonl,paths.jsonl,remaining.jsonl,byte-readers.jsonl} "$A/"
+          cat "$A/summary.json"
       - name: Retain only the verified summaries and synthetic receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
