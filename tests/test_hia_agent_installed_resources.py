@@ -28,6 +28,10 @@ SINGLE_SOURCE_BINDINGS={
     'slot_status_result':'hepta.hia_slot_result_native',
     'assembly_core_frontend':'hepta.hia_assembly_core_native',
 }
+DYNAMIC_SOURCE_BINDINGS={
+    'core_admission_result':'hepta.hia_core_admission_result',
+    'program_admission_result':'hepta.hia_program_admission_result',
+}
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
     'borrowed_module_frontend':('hepta.hia_borrowed_module_native','borrowed-module-frontend'),
@@ -193,6 +197,8 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             if name in BUNDLED_SOURCE_BINDINGS:
                 module,key=BUNDLED_SOURCE_BINDINGS[name]
                 source=import_module(module).SOURCES[key]
+            elif name in DYNAMIC_SOURCE_BINDINGS:
+                source=import_module(DYNAMIC_SOURCE_BINDINGS[name]).source_path()
             else:
                 source=import_module(SINGLE_SOURCE_BINDINGS.get(name,'hepta.hia_'+name+'_native')).SOURCE
             self.assertEqual(source,ROOT/resource)
@@ -200,6 +206,7 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertEqual(len(observed),len(NATIVE_SOURCE_FILES))
         self.assertLessEqual(set(BUNDLED_SOURCE_BINDINGS),set(observed))
         self.assertLessEqual(set(SINGLE_SOURCE_BINDINGS),set(observed))
+        self.assertLessEqual(set(DYNAMIC_SOURCE_BINDINGS),set(observed))
 
 class AgentInstalledResourceTests(unittest.TestCase):
     @classmethod
@@ -367,7 +374,7 @@ class AgentInstalledResourceTests(unittest.TestCase):
             cls.source_builder=cls.source_build/'hia-source-build'
             cls.source_builder.write_bytes(code);cls.source_builder.chmod(0o500)
         prefix=CHILD.split('from hepta.cli import')[0]
-        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nSINGLE_SOURCE_BINDINGS='+repr(SINGLE_SOURCE_BINDINGS)+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\n'+'''
+        cls.child='import sys\nsys.path.insert(0,sys.argv[1])\n'+prefix+'\nSINGLE_SOURCE_BINDINGS='+repr(SINGLE_SOURCE_BINDINGS)+'\nBUNDLED_SOURCE_BINDINGS='+repr(BUNDLED_SOURCE_BINDINGS)+'\nDYNAMIC_SOURCE_BINDINGS='+repr(DYNAMIC_SOURCE_BINDINGS)+'\n'+'''
 from pathlib import Path
 from hepta import hia_agent_store as store
 from hepta.hia_agent_identity_native import SOURCE
@@ -484,6 +491,8 @@ elif sys.argv[2]=='source-bindings':
         if name in BUNDLED_SOURCE_BINDINGS:
             module,key=BUNDLED_SOURCE_BINDINGS[name]
             source=import_module(module).SOURCES[key]
+        elif name in DYNAMIC_SOURCE_BINDINGS:
+            source=import_module(DYNAMIC_SOURCE_BINDINGS[name]).source_path()
         else:
             source=import_module(SINGLE_SOURCE_BINDINGS.get(name,'hepta.hia_'+name+'_native')).SOURCE
         assert Path(sys.argv[1]) in source.parents,source

@@ -1,0 +1,362 @@
+{
+  "schema": "hepta.audit.function-shape-structured-result-native.v1",
+  "status": "FUNCTION_SHAPE_RESULT_NATIVE_PROTOTYPE_PASS",
+  "qualified_source": {
+    "base_commit": "4959d90065628ef211531e7272e74d4f980d11b3",
+    "base_tree": "fdff72db1a19bb025a975bceb5e6e7366ddf7549",
+    "base_tracked_files": 6341,
+    "base_tracked_bytes": 213797314,
+    "qualification_is_exact_base_plus_four_files": true,
+    "candidate_files": [
+      {
+        "path": "examples/hia_bootstrap/core_admission_result.hepta",
+        "bytes": 210573,
+        "sha256": "d8151e90b0a1c5b28ca4a18c68883e83040a3683d0b27527d8858fc3d91a6ce3"
+      },
+      {
+        "path": "hepta/hia_core_admission_result.py",
+        "bytes": 20019,
+        "sha256": "67a9ac6f00cada90dba5137507ff92405dc6931e8d70f460537574ceef3251b6"
+      },
+      {
+        "path": "tests/test_hia_core_admission_result.py",
+        "bytes": 22038,
+        "sha256": "acdf7a95df15640623b7232a97b81bcb295538e0d21fbf028fce7245d5071f44"
+      },
+      {
+        "path": "tools/generate_hia_core_admission_result.py",
+        "bytes": 15986,
+        "sha256": "45de98faf696ea38270a3f08cf0029c7f7fde305367c165f58f49b558130dece"
+      }
+    ],
+    "not_a_new_production_commit": true
+  },
+  "protocol": {
+    "name": "hepta.hia.core-admission-result.v1",
+    "scope": "function-shape",
+    "version": 1,
+    "record_bytes": 320,
+    "reported_fields": [
+      "code",
+      "message",
+      "original location or None",
+      "ordered related_values",
+      "versioned message parameters",
+      "native JSON reason when applicable"
+    ],
+    "first_cause_is_emitted_at_HIA_refusal": true,
+    "host_input_parser_or_reference_policy_used_during_native_invocation": false,
+    "nonce_is_same_invocation_tag_not_transferable_proof": true,
+    "owner_captures_input_source_image_binding": true
+  },
+  "build": {
+    "route": [
+      "original build_seed",
+      "original compile_stage B1 seed-shared",
+      "original compile_stage B2 flat",
+      "B1 and B2 byte equality",
+      "original compile_stage core-admission-result"
+    ],
+    "B1_equals_B2": true,
+    "stages": [
+      {
+        "stage": "B0",
+        "image_bytes": 719784,
+        "image_sha256": "453d7169e99cad0d26fa8d888f8607ba756e0c0b054fc171bdff779823509ea7",
+        "receipt_sha256": "25b9afc4aeedf79e7dfc52e8fe1c3980a5ad5ff24da177c673392dbeed77c9bd"
+      },
+      {
+        "stage": "B1",
+        "image_bytes": 628108,
+        "image_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "receipt_sha256": "ca02207ee83a95774ee2e87a69f0ee4f3df2f58caaff7089e229e28f2da439fc"
+      },
+      {
+        "stage": "B2",
+        "image_bytes": 628108,
+        "image_sha256": "b795b6c7113388d6beb58e0e545164ad1cd03cc30ab07a7786b740efe4b9df96",
+        "receipt_sha256": "77c1f5f32c5cd8495c80c514fa6a84b57972ce670a8e5018ea9243f3207e6627"
+      },
+      {
+        "stage": "core-admission-result",
+        "image_bytes": 269603,
+        "image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "receipt_sha256": "923089e67e1f5efae3e52747fdecb1697c0c881c2737cf46506755d51251a28c"
+      }
+    ],
+    "manifest_sha256": "628c8e34b677a7fab393228c7b48fec2dfd5f3c4250924ad2be95423248fec4b",
+    "compiler_child_limits": {
+      "address_bytes": 268435456,
+      "cpu_seconds": 10,
+      "descriptors": 32,
+      "file_bytes": 16777216,
+      "input_output_workspace_bytes_each": 1048576,
+      "stack_bytes": 8388608,
+      "wall_seconds": 20
+    },
+    "seed_linker_limits": {
+      "existing_cleanup_seconds": 3,
+      "identity_wall_seconds": 10,
+      "link_wall_seconds": 60
+    }
+  },
+  "source_vm": {
+    "status": "PASS",
+    "tests": 10,
+    "skipped": 0,
+    "unittest_seconds": 206.18,
+    "log_bytes": 1995,
+    "log_sha256": "59ac0f093585e94984072f08de6f37f5b9a50428c68b61ac0c20526620fccd1c",
+    "original_tracked_and_candidate_bytes_physical_before_after_equal": true,
+    "interpretation": "Source and Core VM qualification is separate from native execution."
+  },
+  "counts": {
+    "module_before": {
+      "functions": 40,
+      "blocks": 697,
+      "operations": 2826,
+      "operations_and_terminators": 3523
+    },
+    "module_after": {
+      "functions": 46,
+      "blocks": 754,
+      "operations": 3338,
+      "operations_and_terminators": 4092
+    },
+    "classic_limits": {
+      "functions": 128,
+      "total_blocks": 1536,
+      "total_operations": 8192,
+      "max_blocks_per_function": 256
+    },
+    "candidate_max_blocks_per_function": 137,
+    "candidate_max_function_parameters": 8,
+    "candidate_max_block_parameters": 15,
+    "semantic_reason_ids_exercised": 41,
+    "fixtures": 938,
+    "fixture_native_entries": 1876,
+    "protocol_or_custody_native_entries": 8,
+    "native_entries_total": 1884,
+    "groups": 7,
+    "protocol_or_custody_observations": 53
+  },
+  "native": {
+    "authoritative_exit_code": 0,
+    "original_outer_state": "succeeded",
+    "original_output_complete": true,
+    "original_output_durable": true,
+    "original_terminal_publication_confirmed": true,
+    "original_timeout": false,
+    "original_cancelled": false,
+    "group_supervision": {
+      "address_bytes": 268435456,
+      "cpu_seconds": 10,
+      "descriptors": 32,
+      "distinction": "The retained FunctionShapeNativeTests FFI calls have no independent per-call owner wall limit. These are new finite group guards using existing run_bounded, not a claim of an existing FFI/MCP owner.",
+      "existing_run_bounded_cleanup_seconds": 3,
+      "file_bytes": 16777216,
+      "stack_bytes": 8388608,
+      "stdout_stderr_bytes_each": 1048576,
+      "wall_seconds_per_group": 20
+    },
+    "groups": [
+      {
+        "group": "fixed",
+        "fixture_cases": 55,
+        "native_entry_calls": 110,
+        "observations": 110,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.1512807320104912,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 110,
+        "fixture_sha256": "9946fe2008bd1c43964a421b38728d0bb8245974b79a2965d8745ee5bf5182be",
+        "result_sha256": "05a9822e7ff88ccda6989cc019dd31fc9b80746e9ba0788cf7f657444f170def",
+        "observations_sha256": "a5c13708b226bbb05c4648f045cd8351806461de0aea49cbe6ee32599085806c"
+      },
+      {
+        "group": "json",
+        "fixture_cases": 17,
+        "native_entry_calls": 34,
+        "observations": 34,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.10361100104637444,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 34,
+        "fixture_sha256": "3e2bab40fd4d1d2ec93e14a94cd9eb731dd980ef5f8f28ad8e280825787881ad",
+        "result_sha256": "e103bf156bb70101207a188ac3f1907d257c9a2e608cec015d07d3d7bd296d45",
+        "observations_sha256": "422a50903883ed0d1881ed1f9d6f4d869b1c0337d95f13c528e26978003d5471"
+      },
+      {
+        "group": "features",
+        "fixture_cases": 211,
+        "native_entry_calls": 422,
+        "observations": 422,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.2626225170097314,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 422,
+        "fixture_sha256": "fb3edc4e7d9037b2bb0438e78eea15dc4437232e1071c37047fa1b3d515af417",
+        "result_sha256": "4b3c91b52f6507bd0f43b78cb492662ea9880852cb6d72359e8c8bf47edd72d1",
+        "observations_sha256": "e252e9e17a491047659083b89b039287d3b53e7ba5707b03c4176f9b3bba7455"
+      },
+      {
+        "group": "structure",
+        "fixture_cases": 108,
+        "native_entry_calls": 216,
+        "observations": 216,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.18265118799172342,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 216,
+        "fixture_sha256": "49b9969795f2d4950557c276f059b532ae0bdacb641c6dffc2482a8de4922443",
+        "result_sha256": "0837af729c538f08b9d9afe835899b0253d9c0fd5919bd098786d617ff393b17",
+        "observations_sha256": "07857c76667b2a8bdcd0faa363f8c50177ede1eae8090a8777131fca5461199b"
+      },
+      {
+        "group": "multifault",
+        "fixture_cases": 540,
+        "native_entry_calls": 1080,
+        "observations": 1080,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.5346364400465973,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 1080,
+        "fixture_sha256": "cc35df5d13d2b13a4cbfd4513ddd5bbdd3bcef1454e01111374117a23afb123c",
+        "result_sha256": "e754f7656a98718f1a238236c5ec9b6bd9b3cc99c2edc0b2c31eb8cdb9ec47be",
+        "observations_sha256": "4152cf6c106ed47e19641f7fd12dd0d5603d782ee8c646cfa4b59ef901b7b92f"
+      },
+      {
+        "group": "limits",
+        "fixture_cases": 7,
+        "native_entry_calls": 14,
+        "observations": 14,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 2.5714164600358345,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 14,
+        "fixture_sha256": "f0e3f0edf54b8567fd17dcd76409187afe9e78a01648d13ab4828c0cab9bd208",
+        "result_sha256": "2633162e8c8482450a36ecd9a54780eda1c6a8679fd555c7dc6af050cf19f131",
+        "observations_sha256": "437952927800d60a0b47be5487c908c16ffa714bcc878bb22ad4a671b17d7f10"
+      },
+      {
+        "group": "protocol-and-custody",
+        "fixture_cases": null,
+        "native_entry_calls": 8,
+        "observations": 53,
+        "status": "NATIVE_GROUP_OWNER_PASS",
+        "returncode": 0,
+        "wall_limit_seconds": 20,
+        "cleanup_limit_seconds": 3,
+        "observed_wall_seconds": 0.1175505819846876,
+        "direct_children_ECHILD": true,
+        "loaded_before_after_equal": true,
+        "loaded_image_sha256": "4c25f801164fac70b47b1bf4ecd0114aaf79a66a138ae69aa05e6d71d0f03a7d",
+        "loaded_image_bytes": 269603,
+        "mapping_permissions": "r-xs",
+        "input_unchanged_checks": 8,
+        "fixture_sha256": null,
+        "result_sha256": "9e619bdfeefdbbecddf3b709c460498e0e63f4342441845191affd2a962a4882",
+        "observations_sha256": "6d48306cbf5403de1b39b7214a8eed8798957188e6946a7f0812b5d27093d20a"
+      }
+    ],
+    "source_and_build_physical_bytes_before_after_equal": true,
+    "all_groups_loaded_bytes_rx_verified": true,
+    "compile_child_forbidden_compiler_modules_loaded": [],
+    "harness_hashes": {
+      "controller": "e53c52903db180bbaab3d26c14a983528abff60e560ad16f0b5ee8e03826dd00",
+      "diagnostic_child": "7cb6dff2caec866bc05c8815d1afe4e5c10a55b8677d69bfc2062e319ac6eee6"
+    },
+    "plan_sha256": "4a851b80ebc2278c7a4c4adef2fa7d33bcf7a50073d4291e58b26870b0cab6e9",
+    "measurement_is_not_a_performance_comparison": true
+  },
+  "boundaries": {
+    "input_blocks_at_4096_and_4097_exercised": true,
+    "input_nodes_at_262144_and_262145_exercised": true,
+    "input_depth_at_64_and_65_exercised": true,
+    "input_bytes_at_8388608_exercised": true,
+    "public_diagnose_over_byte_profile": "ValueError before image; no claim of full reference equivalence outside the owner profile",
+    "raw_abi_over_byte_branch": "HIA BYTE_LIMIT reason independently exercised using explicit raw ABI",
+    "compiler_256_block_limit_was_not_substituted_for_language_4096_input_blocks": true
+  },
+  "scope_limits": [
+    "Function declarations, parameters, return-loan contract, declaration SSA and CFG only.",
+    "Not whole-Core body opcode/type/effect/resource checking, program exports, implicit exports or outer function_index.",
+    "Default selectors and the old status-only images are unchanged by these four files; no execute/adopt entry added.",
+    "No whole-language formal proof, absolute safety or C++/Rust performance claim.",
+    "The retained FFI tests had no independent owner deadline. The new native diagnostic groups use 20s and the existing run_bounded 3s cleanup, with 10 CPU seconds and the recorded memory limits. This is not a Rust MCP/SSH product owner qualification.",
+    "Backup archives do not preserve original inode or live process ownership."
+  ],
+  "history": {
+    "v1_source_vm": {
+      "status": "FAILED",
+      "tests": 9,
+      "errors": 2,
+      "reason": "Two test-fixture defects; fixed complete 55-case tuple and other successful observations were retained.",
+      "raw_log_available": false,
+      "original_log_bytes_observed": 3723,
+      "original_log_sha256_observed": "c79ceff1686aad9de0fdd8bf8e2f0afcc12c58f41c59e8fdb8692a1b2be3cd4b",
+      "transcript_reconstruction_bytes": 3721,
+      "transcript_reconstruction_sha256": "1285063dacc34e4af8768035e8521ad6f3996fe33a194eb1c29c7c59d3089554",
+      "transcript_is_not_byte_exact_raw": true
+    },
+    "v2_source_vm": "UNKNOWN after executor storage/session loss; never relabelled as PASS",
+    "v3_recovered_source_vm": "PASS with complete original log",
+    "local_native_preparation": "Initial space guard and missing ephemeral source refused before native HIA execution; a later seed-only local B0 was saved separately. No local B1/B2 or diagnostic image was executed.",
+    "remote_native_execution": "One complete run; no timeout retry or budget increase."
+  },
+  "raw_evidence": {
+    "result_bytes": 42378,
+    "result_sha256": "0aaaa0d012c458ef84a92fa065532a0d6f13c5e9f2bb0ea26ecdd1fa37e1cd6c",
+    "archive_bytes": 1561103,
+    "archive_sha256": "d7a3f6bcfd6dd1bb7ae087bbe00111bffa87a9825c5b00b09b3a2e712a52d495",
+    "archive_entries": 98,
+    "archive_manifest_bytes": 16272,
+    "archive_manifest_sha256": "86f2d7dd44a696db2fd4d0ed5fadb8f0374b9d34cabc662254e4af79153c93ac",
+    "payload_bytes_without_manifest": 10424296,
+    "mac_backup_content_verified": true,
+    "mac_copy_management_call_timed_out": true,
+    "mac_copy_was_reconciled_by_independent_full_file_sha_and_complete_copy_receipt": true
+  }
+}

@@ -47,9 +47,10 @@ explicitly after temporary-directory creation; neither check runs an author.
 The entry first checks its explicit `CORE_AUTHORS` tuple against the actual
 source-CI loop in `.github/workflows/hia-core.yml`. A missing, added, reordered or
 duplicated author requires an explicit update; it cannot silently escape this
-entry. The current tuple has 94 authors. `agent_schema` runs immediately after the
+entry. The current tuple has 96 authors. `agent_schema` runs immediately after the
 catalog and rewrites all five current input, response, verify, payload and plan
-schema sources. The remaining 93 authors retain their order, including `json_source_positions`
+schema sources. The previous 93 other authors retain their order; `core_admission_result` and
+`program_admission_result` are inserted after `function_shape` in that order. This includes `json_source_positions`
 immediately after `json_decode`, and `assembly_v2_frontend`,
 `assembly_core_frontend`, and `assembly_renderer` after `core_json_frontend`
 and before `selfhost`. These three existing authors rewrite their captured
@@ -62,22 +63,28 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | 3 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
 | 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
 | 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
-| 6 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 7 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
-| 8 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
-| 9 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 6 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
+| 7 | The original language inventory generator | Regenerate the source-facing language support inventory. |
+| 8 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
+| 9 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 10 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
 The original 100 author stages remain an unchanged ordered subsequence: the 94
 Core authors and six surrounding stages. The four current construction authors
 add eight writer/check commands. The original current-installation writer and check
-remain the final two commands before support, for 110 maintenance commands.
+remain the final two commands before support. The new function-shape and program-structure result authors
+and the original support author's semantic prepass extend these 110 commands to
+113 maintenance commands; removing exactly those three additions recovers every
+original command byte in its original order.
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain
 ordered subsequences of this complete entry.
 Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
-earlier products. Registry precedes language inventory. The selfhost identity is
-last so it covers the final source bytes.
+earlier products. Registry and the current semantic support prepass precede language inventory.
+The final selfhost identity remains last so it covers every final source byte.
+The prepass invokes the same original support author; it does not substitute or
+skip any author or custody check.
 
 The current installation entry invokes the complete existing binder author and
 the installed-entry policy and packer authors. Its closed output set is

@@ -42,7 +42,7 @@ CORE_AUTHORS = (
     'json_decode', 'json_source_positions', 'json_canonical', 'core_json_frontend',
     'assembly_v2_frontend', 'assembly_core_frontend', 'assembly_renderer', 'selfhost',
     'selfhost_keyword_modules', 'agent_binary64', 'agent_data_json', 'instruction_policy',
-    'program_shape', 'function_shape', 'artifact_publication', 'core_admission_cli',
+    'program_shape', 'function_shape', 'core_admission_result', 'program_admission_result', 'artifact_publication', 'core_admission_cli',
     'core_admission', 'agent_binary64_format', 'core_patch', 'core_patch_cli',
     'core_patch_result_cli', 'composite_types', 'task_helpers', 'composite_functions',
     'composite_constructor', 'composite_outer', 'worker_request', 'subprocess',
@@ -353,6 +353,9 @@ def commands():
     yield 'mcp:64-roles-and-http', ('-c', MCP_REPLAY)
     yield 'mcp:source-manifest', ('tools/qualify_hia_mcp_author_closure.py', '--update-contract')
     yield 'language:registry', ('tools/generate_hia_language_registry.py',)
+    # The inventory binds the semantic support projection. Replay that original
+    # author first; the final pass still binds every completed output byte.
+    yield 'selfhost:semantic-contract', ('tools/generate_hia_selfhost_contract.py',)
     yield 'language:inventory', ('tests/test_hia_selfhost_language_coverage.py', '--generate-inventory')
     yield 'selfhost:source-contract', ('tools/generate_hia_selfhost_contract.py',)
 

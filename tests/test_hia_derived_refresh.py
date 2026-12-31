@@ -116,7 +116,7 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
                          ['core:' + name for name in refresh.CORE_AUTHORS])
         self.assertEqual(labels[1 + len(refresh.CORE_AUTHORS):], [
             'mcp:64-roles-and-http', 'mcp:source-manifest', 'language:registry',
-            'language:inventory', 'selfhost:source-contract'])
+            'selfhost:semantic-contract', 'language:inventory', 'selfhost:source-contract'])
         self.assertEqual(len(labels), len(set(labels)))
         self.assertEqual(refresh.CORE_AUTHORS[refresh.CORE_AUTHORS.index('json_decode') + 1],
                          'json_source_positions')
@@ -549,6 +549,75 @@ class CurrentDocumentMaintenanceTests(unittest.TestCase):
 
 
 
+class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
+    def test_result_author_and_semantic_support_precede_their_consumers(self):
+        refresh.check_author_domain(ROOT)
+        authors = refresh.CORE_AUTHORS
+        start = authors.index('function_shape')
+        self.assertEqual(authors[start:start + 4], (
+            'function_shape', 'core_admission_result', 'program_admission_result', 'artifact_publication'))
+        commands = tuple(refresh.maintenance_commands())
+        labels = [label for label, _ in commands]
+        self.assertEqual(dict(commands)['core:core_admission_result'],
+                         ('-m', 'tools.generate_hia_core_admission_result'))
+        self.assertEqual(dict(commands)['core:program_admission_result'],
+                         ('-m', 'tools.generate_hia_program_admission_result'))
+        self.assertEqual(dict(commands)['selfhost:semantic-contract'],
+                         dict(commands)['selfhost:source-contract'])
+        self.assertLess(labels.index('language:registry'), labels.index('selfhost:semantic-contract'))
+        self.assertLess(labels.index('selfhost:semantic-contract'), labels.index('language:inventory'))
+        self.assertEqual(labels[-1], 'selfhost:source-contract')
+        paths = set(refresh.input_paths(ROOT))
+        for name in ('tools/generate_hia_core_admission_result.py',
+                     'examples/hia_bootstrap/core_admission_result.hepta',
+                     'tools/generate_hia_program_admission_result.py',
+                     'examples/hia_bootstrap/program_admission_result.hepta'):
+            self.assertIn(name, paths)
+
+    def test_all_f50_commands_are_an_exact_ordered_subsequence(self):
+        import hashlib
+        import json
+        additions = {'core:core_admission_result', 'core:program_admission_result',
+                     'selfhost:semantic-contract'}
+        complete = tuple(refresh.maintenance_commands())
+        self.assertEqual(sum(label in additions for label, _ in complete), 3)
+        retained = tuple(row for row in complete if row[0] not in additions)
+        self.assertEqual(len(retained), 110)
+        raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
+        # Complete command bytes from f50ab3a69d44b92d0cc56cc82fb651a470b0a841.
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         'ac38ae378fc49f3f91576fd92b9c16983d714496458131e14d4c17cd9b3ab8d6')
+
+    def test_missing_reordered_or_duplicate_result_author_refuses_before_capture(self):
+        original = (ROOT / '.github/workflows/hia-core.yml').read_text()
+        before = 'function_shape core_admission_result program_admission_result artifact_publication'
+        self.assertEqual(original.count(before), 1)
+        for after in ('function_shape program_admission_result artifact_publication',
+                      'core_admission_result function_shape program_admission_result artifact_publication',
+                      'function_shape core_admission_result core_admission_result program_admission_result artifact_publication',
+                      'function_shape core_admission_result artifact_publication',
+                      'function_shape program_admission_result core_admission_result artifact_publication',
+                      'function_shape core_admission_result program_admission_result program_admission_result artifact_publication'):
+            with self.subTest(declaration=after), tempfile.TemporaryDirectory(
+                    prefix='hia-result-author-domain-') as directory:
+                root = Path(directory)
+                workflow = root / '.github/workflows/hia-core.yml'
+                workflow.parent.mkdir(parents=True)
+                workflow.write_text(original.replace(before, after))
+                workflow.chmod(0o644)
+                for check in (True, False):
+                    records = []
+                    with (patch.object(refresh, 'capture') as capture,
+                          patch.object(refresh.tempfile, 'TemporaryDirectory') as temporary,
+                          patch.object(refresh, 'run_stage') as replay):
+                        with self.assertRaisesRegex(ValueError, 'original CI author domain differs'):
+                            refresh.refresh(root, check=check, records=records)
+                        capture.assert_not_called()
+                        temporary.assert_not_called()
+                        replay.assert_not_called()
+                        self.assertEqual(records, [])
+
+
 class CurrentAgentSchemaAuthorDomainTests(unittest.TestCase):
     def test_complete_catalog_schema_author_and_all_five_outputs_are_admitted(self):
         refresh.check_author_domain(ROOT)
@@ -657,7 +726,10 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
     def test_original_hundred_commands_remain_in_order_before_final_support(self):
         original = tuple(refresh.commands())
         complete = tuple(refresh.maintenance_commands())
-        self.assertEqual(len(original), 100)
+        additions = {'core:core_admission_result', 'core:program_admission_result',
+                     'selfhost:semantic-contract'}
+        self.assertEqual(len(tuple(row for row in original if row[0] not in additions)), 100)
+        self.assertEqual(len(original), 103)
         self.assertEqual(tuple(row for row in complete
                                if not row[0].startswith(('installation:', 'construction:'))), original)
         added = tuple(refresh.installation_commands())
@@ -669,8 +741,8 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
         ))
         self.assertEqual(complete[-3:], (*added, original[-1]))
         self.assertEqual(complete[-11:-3], tuple(refresh.construction_commands()))
-        self.assertEqual(len(complete), 110)
-        self.assertEqual(len({label for label, _ in complete}), 110)
+        self.assertEqual(len(complete), 113)
+        self.assertEqual(len({label for label, _ in complete}), 113)
 
     def test_current_three_source_domain_matches_the_original_authors(self):
         self.assertEqual(self.author.OUTPUTS, (
