@@ -1,5 +1,10 @@
 name: HIA native platform execution
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches-ignore:
+      - 'audit/hia-current-installed-native-ssh-h67-r-r1'
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

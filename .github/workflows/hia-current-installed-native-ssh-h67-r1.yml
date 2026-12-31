@@ -1,0 +1,296 @@
+name: Actual current installed Worker through Rust MCP and same-runner SSH
+
+on:
+  push:
+    branches:
+      - 'audit/hia-current-installed-native-ssh-h67-r-r1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-current-installed-native-ssh-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  installed-worker-ssh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout the exact external transport candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: transport-core
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Reject NULL source identities before any qualification
+        id: binding
+        shell: bash
+        env:
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import hashlib, json, os, pathlib, re
+          bundle = pathlib.Path(os.environ["TRANSPORT_ROOT"]) / "ci/hia_current_installation_public"
+          core_raw = (bundle / "PLAN.json").read_bytes()
+          core = json.loads(core_raw)
+          ssh = json.loads((bundle / "SSH_PLAN.json").read_bytes())
+          if core.get("ready") is not True or ssh.get("ready") is not True:
+              raise SystemExit("ready:false: actual Core and Runtime publications are not bound; no owner started")
+          if core.get("final_runtime_tuple") is not None or ssh.get("final_runtime_tuple") is not None:
+              raise SystemExit("a prospective consumer cannot manufacture a final Runtime tuple")
+          if ssh["core_plan_sha256"] != hashlib.sha256(core_raw).hexdigest():
+              raise SystemExit("SSH plan is not bound to the entire actual Core plan")
+          for name, expected in (("core", core["expected_core"]), ("runtime", ssh["expected_runtime"])):
+              if not all(type(expected[k]) is str and re.fullmatch("[0-9a-f]{40}", expected[k])
+                         for k in ("head", "tree", "parent")):
+                  raise SystemExit("complete published " + name + " identity is required")
+              if not all(type(expected[k]) is int and expected[k] > 0 for k in ("files", "bytes")):
+                  raise SystemExit("complete " + name + " source inventory is required")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                  stream.write(name + "=" + expected["head"] + "\n")
+                  stream.write(name + "_tree=" + expected["tree"] + "\n")
+                  stream.write(name + "_parent=" + expected["parent"] + "\n")
+          PY
+
+      - name: Checkout the independent ordinary Core publication
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ steps.binding.outputs.core }}
+          path: ordinary-core
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Checkout the independent generated Runtime publication
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/hepta-runtime
+          ref: ${{ steps.binding.outputs.runtime }}
+          path: ordinary-runtime
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select the original Python transport version
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+
+      - name: Prepare explicit native, SSH, Rust and Python prerequisites
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$CHAIN_BASE"
+          mkdir -m 700 "$CHAIN_BASE/tmp" "$CHAIN_BASE/bootstrap"
+          sudo -n apt-get update > "$CHAIN_BASE/bootstrap/APT_UPDATE.stdout" 2> "$CHAIN_BASE/bootstrap/APT_UPDATE.stderr"
+          sudo -n apt-get install -y binutils gcc pkg-config strace openssh-server \
+            > "$CHAIN_BASE/bootstrap/APT_INSTALL.stdout" 2> "$CHAIN_BASE/bootstrap/APT_INSTALL.stderr"
+          python -I -B -m pip install --disable-pip-version-check --no-cache-dir \
+            'jsonschema==4.26.0' 'z3-solver==4.15.4.0' \
+            'setuptools==78.1.1' 'wheel==0.46.3' \
+            > "$CHAIN_BASE/bootstrap/DEPENDENCIES.stdout" 2> "$CHAIN_BASE/bootstrap/DEPENDENCIES.stderr"
+          python -I -B -m pip list --format=json > "$CHAIN_BASE/bootstrap/DEPENDENCIES.json"
+          rustup toolchain install 1.95.0 --profile minimal \
+            > "$CHAIN_BASE/bootstrap/RUST_INSTALL.stdout" 2> "$CHAIN_BASE/bootstrap/RUST_INSTALL.stderr"
+          rustup run 1.95.0 rustc --print sysroot > "$CHAIN_BASE/bootstrap/RUST_SYSROOT.txt"
+          for tool in git as objcopy nm objdump readelf ld strace ssh ssh-keygen ssh-agent ssh-add sudo; do
+            test -x "/usr/bin/$tool"
+          done
+          test -x /usr/sbin/sshd
+
+      - name: Transport the complete private Python prefix
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+        run: |
+          set -euo pipefail
+          umask 077
+          selected_python="$(command -v python)"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            "$selected_python" -I -B \
+            "$TRANSPORT_ROOT/ci/hia_current_installation_public/TRANSPORT_PYTHON.py" \
+            "$CHAIN_BASE/private-python" "$CHAIN_BASE/python-transport" \
+            > "$CHAIN_BASE/bootstrap/PYTHON_TRANSPORT.stdout" 2> "$CHAIN_BASE/bootstrap/PYTHON_TRANSPORT.stderr"
+
+      - name: Parse every complete external Python source with the actual private Python
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+        run: |
+          set -euo pipefail
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            "$CHAIN_BASE/private-python/bin/python3.14" -I -B - \
+            "$TRANSPORT_ROOT/ci/hia_current_installation_public" \
+            > "$CHAIN_BASE/bootstrap/TRANSPORT_SYNTAX.json" <<'PY'
+          import ast, hashlib, json, pathlib, stat, sys
+          bundle = pathlib.Path(sys.argv[1])
+          files = sorted(bundle.rglob("*.py"))
+          assert 1 <= len(files) <= 64
+          result = {}
+          for path in files:
+              before = path.lstat()
+              assert stat.S_ISREG(before.st_mode) and not path.is_symlink()
+              raw = path.read_bytes()
+              assert len(raw) <= 1024 * 1024
+              ast.parse(raw, filename=str(path))
+              after = path.lstat()
+              assert tuple(getattr(before, k) for k in ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")) == tuple(getattr(after, k) for k in ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns"))
+              result[path.relative_to(bundle).as_posix()] = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+          print(json.dumps({"syntax_only": True, "project_executions": 0, "files": result}, sort_keys=True))
+          PY
+
+      - name: Transport and fully admit the actual Rust prefix before any Core gate
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+        run: |
+          set -euo pipefail
+          umask 077
+          rust_source="$(cat "$CHAIN_BASE/bootstrap/RUST_SYSROOT.txt")"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            "$CHAIN_BASE/private-python/bin/python3.14" -I -B \
+            "$TRANSPORT_ROOT/ci/hia_current_installation_public/TRANSPORT_RUST.py" \
+            --source "$rust_source" --destination "$CHAIN_BASE/private-rust" \
+            --output "$CHAIN_BASE/bootstrap/rust-transport" \
+            > "$CHAIN_BASE/bootstrap/RUST_TRANSPORT.stdout" 2> "$CHAIN_BASE/bootstrap/RUST_TRANSPORT.stderr"
+
+      - name: Prepare both exact ordinary Git representations before any Core gate
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+          CORE_ROOT: ${{ github.workspace }}/ordinary-core
+          RUNTIME_ROOT: ${{ github.workspace }}/ordinary-runtime
+          CORE_HEAD: ${{ steps.binding.outputs.core }}
+          CORE_TREE: ${{ steps.binding.outputs.core_tree }}
+          CORE_PARENT: ${{ steps.binding.outputs.core_parent }}
+          RUNTIME_HEAD: ${{ steps.binding.outputs.runtime }}
+          RUNTIME_TREE: ${{ steps.binding.outputs.runtime_tree }}
+          RUNTIME_PARENT: ${{ steps.binding.outputs.runtime_parent }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for selected in core runtime; do
+            if test "$selected" = core; then
+              selected_root="$CORE_ROOT"
+              selected_head="$CORE_HEAD"
+              selected_tree="$CORE_TREE"
+              selected_parent="$CORE_PARENT"
+            else
+              selected_root="$RUNTIME_ROOT"
+              selected_head="$RUNTIME_HEAD"
+              selected_tree="$RUNTIME_TREE"
+              selected_parent="$RUNTIME_PARENT"
+            fi
+            env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+              LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+              PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0 \
+              "$CHAIN_BASE/private-python/bin/python3.14" -I -B \
+              "$TRANSPORT_ROOT/ci/hia_current_installation_public/TRANSPORT_GIT.py" \
+              --root "$selected_root" --workspace "$GITHUB_WORKSPACE" \
+              --expected-head "$selected_head" --expected-tree "$selected_tree" \
+              --expected-parent "$selected_parent" \
+              --output "$CHAIN_BASE/git-$selected-transport" \
+              --scratch "$CHAIN_BASE/git-$selected-object-streams" \
+              --tmpdir "$CHAIN_BASE/tmp" \
+              > "$CHAIN_BASE/bootstrap/GIT_$selected.stdout" \
+              2> "$CHAIN_BASE/bootstrap/GIT_$selected.stderr"
+          done
+
+      - name: Observe the original installation and actual native Worker through SSH
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          CHAIN_OUTPUT: ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+          CORE_ROOT: ${{ github.workspace }}/ordinary-core
+          RUNTIME_ROOT: ${{ github.workspace }}/ordinary-runtime
+          TRANSPORT_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0 \
+            GITHUB_ACTIONS="$GITHUB_ACTIONS" RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" \
+            RUNNER_TEMP="$RUNNER_TEMP" \
+            "$CHAIN_BASE/private-python/bin/python3.14" -I -B \
+            "$TRANSPORT_ROOT/ci/hia_current_installation_public/SSH_WRAPPER.py" \
+            --plan "$TRANSPORT_ROOT/ci/hia_current_installation_public/SSH_PLAN.json" \
+            --core-plan "$TRANSPORT_ROOT/ci/hia_current_installation_public/PLAN.json" \
+            --core-root "$CORE_ROOT" --runtime-root "$RUNTIME_ROOT" \
+            --transport-root "$TRANSPORT_ROOT" --transport-head "$TRANSPORT_HEAD" \
+            --python-report "$CHAIN_BASE/python-transport/REPORT.json" \
+            --rust-toolchain "$CHAIN_BASE/private-rust" \
+            --rust-report "$CHAIN_BASE/bootstrap/rust-transport/REPORT.json" --tmpdir "$CHAIN_BASE/tmp" \
+            --output "$CHAIN_OUTPUT" \
+            > "$CHAIN_BASE/bootstrap/SSH_COORDINATOR.stdout" \
+            2> "$CHAIN_BASE/bootstrap/SSH_COORDINATOR.stderr"
+
+      - name: Archive complete original observations without running a qualification
+        id: archive
+        if: always()
+        shell: bash
+        env:
+          CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
+          CHAIN_OUTPUT: ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1
+          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+        run: |
+          set -euo pipefail
+          if test -x "$CHAIN_BASE/private-python/bin/python3.14" && test -d "$CHAIN_OUTPUT"; then
+            cargo_selection=()
+            cargo_build="$CHAIN_OUTPUT/scenario/runtime/build/BUILD.json"
+            cargo_profile="$CHAIN_OUTPUT/scenario/runtime-owner/PROFILE.json"
+            if test -e "$cargo_build" || test -e "$cargo_profile"; then
+              cargo_selection=(--cargo-build "$cargo_build" --cargo-owner-profile "$cargo_profile")
+            fi
+            env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
+              LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+              "$CHAIN_BASE/private-python/bin/python3.14" -I -B \
+              "$TRANSPORT_ROOT/ci/hia_current_installation_public/DRIVER.py" \
+              --archive --archive-run "$CHAIN_OUTPUT" "${cargo_selection[@]}" \
+              --python-metadata "$CHAIN_BASE/python-transport" --bootstrap "$CHAIN_BASE/bootstrap" \
+              --output "$CHAIN_BASE/artifacts"
+          fi
+
+      - name: Upload complete successful or failed originals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-current-installed-native-ssh-${{ steps.binding.outputs.core }}-${{ steps.binding.outputs.runtime }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/artifacts/
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/bootstrap/
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/python-transport/
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-core-transport/
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-runtime-transport/
+            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/REPORT.json
+            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario-owner/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Preserve raw evidence if metadata archive did not complete
+        if: ${{ always() && steps.archive.outcome != 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-current-installed-native-ssh-raw-fallback-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
