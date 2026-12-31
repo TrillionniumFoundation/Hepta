@@ -8,6 +8,18 @@ each original source and its produced image into a new `HIAREL01` bundle. The
 first standard-output write occurs after every compilation and serialization
 has succeeded. The runtime opens no files and runs no child programs.
 
+`hia-source-build sources` accepts the release owner's explicit `HIANAM01`
+request: an eight-byte magic and 64-bit member count, followed by 64-bit name
+and source lengths and the exact name/source bytes for each member. The checked
+policy admits the complete group, sorts aliases bytewise, and emits the same
+source-and-image `HIAREL01` result format. Source and count limits match `build`.
+Duplicate aliases, path components, wrong suffixes, inconsistent lengths, and
+trailing bytes fail before stdout publication.
+
+`hia-source-build compile` accepts one nonempty raw assembly source of at most
+1 MiB and emits its compiler image. The same embedded compiler, result checks,
+and 1 MiB compiler workspace apply. Compilation failure emits no stdout.
+
 `hia-source-build pack` constructs a standalone executable with the checked HIA
 ELF packer. It accepts exactly the three image roles below, or exactly their
 three sources plus three images in any order:
@@ -28,7 +40,7 @@ its semantics or authorize its later execution.
 
 ## Retained boundaries
 
-Both commands use the existing release package envelope: a 24-byte little-endian
+The `build` and `pack` commands use the existing release package envelope: a 24-byte little-endian
 header `(HIAREL01, member_count, 0)`, then a 24-byte header
 `(name_bytes, mode, payload_bytes)` and exact name/payload bytes for each member.
 Names are ASCII `[A-Za-z0-9][A-Za-z0-9._-]*`, have no directory components, and
@@ -50,16 +62,52 @@ workspace. This standalone transport uses the same sizes and clears the entire
 compiler workspace before each call. The input package becomes read-only after
 EOF. Compiler output occupies a separate 1 MiB region inside the policy arena;
 input, output, policy, pack frame and compiler workspace never overlap during a
-call. The calculated anonymous mapping is 139,538,432 bytes (133 MiB + 76 KiB):
+call. The release composer retains three objects; the member filter accepts
+groups of two through four sources and retains all their compiled objects until
+framing. The shared transport therefore reserves four additional 1 MiB
+saved-object slots and a four-image frame. The active compiler result remains
+separate while each object is copied into retained storage. Neither this scratch
+allocation nor the frame increases any compiler input, image, instruction, or
+workspace limit. This explicit transport layout requires 144,781,312 bytes
+(138 MiB + 76 KiB):
 
-| Region | Extent |
-| --- | ---: |
-| Arguments and syscall metadata | 4 KiB |
-| Policy state, member table and compiler result | 1 MiB + 64 KiB |
-| Compiler workspace | 1 MiB |
-| Three-image pack frame | 3 MiB + 4 KiB |
-| Deferred output | 64 MiB |
-| Captured input and oversize guard | 64 MiB + 4 KiB |
+| Region | Offset | Extent |
+| --- | ---: | ---: |
+| Arguments and syscall metadata | 0 | 4 KiB |
+| Policy state, member table, compiler result and four saved objects | 4,096 | 5 MiB + 64 KiB |
+| Compiler workspace | 5,312,512 | 1 MiB |
+| Four-image pack frame | 6,361,088 | 4 MiB + 4 KiB |
+| Deferred output | 10,559,488 | 64 MiB |
+| Captured input and oversize guard | 77,668,352 | 64 MiB + 4 KiB |
+
+Every region boundary is page aligned. Within policy workspace, the compiler
+result occupies `[65536, 1114112)` and retained objects occupy
+`[1114112, 5308416)`. The composer uses three fixed 1 MiB slots in that retained
+region. The member filter stores up to four variable-length objects backwards
+from the workspace end, checking the active-result boundary before each copy.
+All retained objects remain live through frame construction; the separate
+compiler workspace can be reused by the packer only after compilation has
+finished. The largest four-object frame has four 1 MiB images and at most
+48 header bytes, within the unchanged 4 KiB framing allowance. Existing policy
+and packer-specific refusals remain in force, including status 17 for an
+undersized policy workspace or frame.
+
+The release and Worker DAGs select the shared template for plan, inventory,
+manifest, continuation, identity, capsule, entry-binding and native-filter
+policies as well as these two object-retaining policies. Each native process
+owns its mapping; these policy invocations do not retain objects in another
+process's arena. Their own input, output and workspace checks still apply.
+The declared entry minimum alone is not a proof of every internal memory
+access. The allocation above follows the live object regions and keeps the
+compiler's independently bounded workspace separate from them.
+
+Member-group admission first rejects an input shorter than 24 bytes before
+reading its tag. A complete group tag then reaches the group workspace check,
+so the old 4,259,840-byte arena returns 17 even for an otherwise valid group.
+After packing, a successful group publication contains the complete ELF,
+the original-order compiled objects, and an `HIAOBJS1` footer with the ELF
+length, every object length and the object count. The full byte sequence is
+part of the product; validation must not discard its object tail.
 
 The ELF has one readable/executable load segment and a non-executable stack.
 No writable/executable mapping is made. Input images are not mapped or called.
@@ -129,11 +177,24 @@ manifest. A development manifest must bind current exact source bytes and the
 exact standalone ELF image composition; it is explicitly recorded as development
 evidence and cannot substitute for cold qualification.
 
-These new files are developed in an isolated worktree based on suffix migration
-commit `20838a0a3e35493f4d96c74c3fca7ef86e4c529a`. Public source manifests, the
-source contract, inventories and CI registrations are intentionally integrated
-by the main development task, followed by a new complete cold qualification.
-Earlier lost-worktree results are not evidence for this implementation.
+The policy and packer are generated from the current source-builder author.
+The release composer is the primary HIA source
+`examples/hia_bootstrap/source_release_kit.hepta`. Its three saved-object slots
+fit within the shared four-object workspace, and its complete ELF-template
+check matches this declared transport layout. The
+current cold contract includes every source and test needed for this path;
+changes to these inputs require a fresh same-source cold qualification.
+
+`tests.test_hia_source_release_kit` covers the actual three-object composition,
+complete ELF output, malformed input and phase refusals, source/image causality,
+and the distinction between an object being packaged and the embedded packer
+that performs packaging. The release member, stage, and compiler-manifest
+programs are described in `docs/HIA_NATIVE_RELEASE_METADATA.md`.
+
+`tests.test_hia_source_filter_workspace` additionally checks the actual first
+member and all current four-source member groups, complete publication bytes
+against independent compilation, packing and object-footer construction, retained-object lifetimes, frame
+capacity refusals, and the original 4,259,840-byte transport's status-17 refusal.
 
 The v67 integration additionally validates a normal captured sourcekit/executable
 publication: it reads the two actual files and receipt, checks their inode, mode,

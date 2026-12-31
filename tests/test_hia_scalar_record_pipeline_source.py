@@ -233,7 +233,7 @@ class ScalarRecordPipelineSourceTests(unittest.TestCase):
             spawn.assert_not_called()
         self.assertEqual(api.BUILD_BACKENDS, ("native", "selfhost", "aarch64-direct",
             "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
-            "complete-pipeline-source-object"))
+            "complete-pipeline-source-object", "current-module"))
         profiles = api.build_profiles()
         self.assertEqual([name for name, row in profiles.items() if row["default_selected"]],
                          ["native"])

@@ -18,6 +18,7 @@ from .hia_module_import_scope import select_repository_namespaces, check_reposit
 select_repository_namespaces()
 from .hia_compiler_producer import SelfhostProducer
 from .hia_producer_scope_state import COMPILER_PRODUCER
+from .hia_current_module_sources import MODULE_CORE_SCHEMAS, module_profile_for_producer
 from .hia_current_module_sources import DIRECTORIES as SOURCE_DIRECTORIES, EXTRA as MODULE_SOURCES
 from .hia_program_selfhost import (SOURCE_FILES as LEGACY_SOURCES, TARGET,
     SelfhostBuildRejected, _Selection, _decode, _digest, _read)
@@ -26,7 +27,7 @@ from experiments.hia_compiler_modules_v5_install.generate_bridge import template
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "hepta.audit.current-v9-module-worker-installation.v1"
 PROFILE = "hia.current-v9-module-compiler-linux-x86_64.v1"
-WORKER_PROFILE = "module-built-classic-v9-object-development-v1"
+WORKER_PROFILE = module_profile_for_producer(__name__.rsplit(".", 1)[-1])["profile"]
 BUILD_SCHEMA = "hepta.audit.current-v9-module-worker-build.v1"
 REQUEST_SCHEMA = "hepta.audit.current-v9-module-worker-request.v1"
 NATIVE_SCHEMA = "hepta.audit.current-v9-module-worker-native.v1"
@@ -433,6 +434,24 @@ def check_layout(files, proof, legacy):
         and legacy["cold_report_sha256"] is None, "module-built delivery provenance differs")
 
 
+def _check_observations(requirements):
+    """Read a joint selection's complete requirements once per exact path.
+
+    Each caller retains its own expected bytes, physical identity and limit.
+    This local plan holds no observed bytes before validation and is discarded
+    at return. A later check always opens and reads every member again.
+    """
+    grouped = {}
+    for item, limit, code, message in requirements:
+        require(type(limit) is int and limit > 0, "exact observation byte bound required")
+        grouped.setdefault(item.path, []).append((item, limit, code, message))
+    for path, rows in grouped.items():
+        observed = _read(path, min(row[1] for row in rows))
+        for expected, _limit, code, message in rows:
+            if observed != expected:
+                raise SelfhostBuildRejected(code, message)
+
+
 class ModuleV9Selection:
     def __init__(self, path, expected_sha256):
         path = Path(path).absolute()
@@ -467,14 +486,17 @@ class ModuleV9Selection:
         self._metadata_preimage = canonical({"manifest": value, "proof": proof})
         self.check()
 
-    def check(self):
+    def _check_requirements(self):
         check_repository_imports()
         require(source_paths() == self.source_names, "current-module source member set changed")
         require(canonical({"manifest": self.value, "proof": self.proof}) == self._metadata_preimage,
                 "current-module selection metadata changed")
         self.base.check()
-        for item, limit in self.snapshots:
-            require(_read(item.path, limit) == item, "current-module selection changed during use")
+        return [(item, limit, "E_HIA_MODULE_V9_INSTALLATION",
+                 "current-module selection changed during use") for item, limit in self.snapshots]
+
+    def check(self):
+        _check_observations(self._check_requirements())
 
     def _identity_fields(self):
         return deepcopy({"schema": SCHEMA, "profile": PROFILE, "manifest_sha256": self.sha256,
@@ -488,7 +510,7 @@ class ModuleV9Selection:
 
 
 class ModuleV9Producer(SelfhostProducer):
-    core_schemas = ("hepta.hia.program.v8", "hepta.hia.program.v9")
+    core_schemas = MODULE_CORE_SCHEMAS
     object_only_runtime = True
 
     def __init__(self, manifest, manifest_sha256):
@@ -501,7 +523,7 @@ class ModuleV9Producer(SelfhostProducer):
         from .hia_program import VerifiedProgram, verify_program
         checked = program if type(program) is VerifiedProgram else verify_program(program)
         require(checked.structured_bytes is None
-            and checked.as_dict().get("schema") in {"hepta.hia.program.v8", "hepta.hia.program.v9"},
+            and checked.as_dict().get("schema") in MODULE_CORE_SCHEMAS,
             "selected current-module producer requires explicit primitive Core v8 or v9")
         return checked
 

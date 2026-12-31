@@ -103,7 +103,8 @@ class Fixture:
                 if fixture.close_error is not None:
                     raise fixture.close_error
         reads = 0
-        def installation():
+        def installation(*, execution_mode=None):
+            assert execution_mode is None, 'native-report fixture requires the unselected execution mode'
             nonlocal reads
             reads += 1
             fixture.events.append(('manifest', reads))
@@ -154,6 +155,7 @@ class Fixture:
                              'expected-native-helpers-sha256'):
                     parser.add_argument('--' + name)
                 parser.add_argument('--artifact-root', action='append', default=[])
+                parser.set_defaults(execution_mode=None)
                 args = parser.parse_args(self.argv)
                 selected = worker._run if manifest is not None else worker._reference_run
                 result = ('return', selected(parser, args))

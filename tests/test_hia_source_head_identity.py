@@ -230,5 +230,68 @@ class SourceHeadIdentityTests(unittest.TestCase):
                     integrated._digest_file(path)
 
 
+    def git_custody(self, root):
+        names = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                 "st_size", "st_mtime_ns", "st_ctime_ns")
+        base = root / ".git"
+        rows = {}
+        for path in (base, *sorted(base.rglob("*"))):
+            value = path.lstat()
+            row = {"physical": tuple(getattr(value, key) for key in names)}
+            if path.is_file():
+                row["bytes_sha256"] = sha256(path.read_bytes()).hexdigest()
+            rows[path.relative_to(base).as_posix()] = row
+        return rows
+
+    def test_source_state_keeps_stale_private_index_and_all_git_custody_read_only(self):
+        with self.repository() as root:
+            expected = integrated._source_state()
+            self.git(root, "update-index", "--refresh")
+            path = root / "sample.py"
+            old = path.stat()
+            os.utime(path, ns=(old.st_atime_ns, old.st_mtime_ns - 2_000_000_000))
+            before = self.git_custody(root)
+            with patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1"}):
+                self.assertEqual(integrated._source_state(), expected)
+                self.assertEqual(self.git_custody(root), before)
+                # Independent old invocation demonstrates the stale-index fixture.
+                self.assertEqual(subprocess.check_output(
+                    ["git", "--no-replace-objects", "status", "--porcelain",
+                     "--untracked-files=all"], cwd=root,
+                    env={**os.environ, "GIT_OPTIONAL_LOCKS": "1"}), b"")
+            changed = self.git_custody(root)
+            self.assertNotEqual(changed["index"]["physical"], before["index"]["physical"])
+            self.assertTrue({key for key in before if before[key] != changed[key]} <= {".", "index"})
+
+    def test_source_state_local_lock_override_preserves_environment_and_refusals(self):
+        with self.repository() as root:
+            real = subprocess.check_output
+            calls = []
+            def observe(argv, **kwargs):
+                calls.append((list(argv), dict(kwargs["env"])))
+                return real(argv, **kwargs)
+            with patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1",
+                                        "HIA_SOURCE_IDENTITY_TEST_MARKER": "preserved"}):
+                environment = dict(os.environ)
+                before = self.git_custody(root)
+                with patch.object(integrated.subprocess, "check_output", side_effect=observe):
+                    observed = integrated._source_state()
+                self.assertEqual(dict(os.environ), environment)
+                self.assertTrue(calls)
+                self.assertTrue(all(env == {**environment, "GIT_OPTIONAL_LOCKS": "0"}
+                                    for _argv, env in calls))
+                self.assertTrue(all(argv[:2] == ["git", "--no-replace-objects"]
+                                    for argv, _env in calls))
+                self.assertEqual(self.git_custody(root), before)
+                (root / "untracked").write_bytes(b"untracked\n")
+                self.assertEqual(integrated._source_state()["status"], "?? untracked\n")
+                self.assertEqual(integrated._source_state()["files"], observed["files"])
+                self.assertEqual(self.git_custody(root), before)
+                (root / "sample.py").write_bytes(b"changed committed bytes\n")
+                with self.assertRaisesRegex(ValueError, "source bytes differ from raw HEAD blob"):
+                    integrated._source_state()
+                self.assertEqual(self.git_custody(root), before)
+
+
 if __name__ == "__main__":
     unittest.main()

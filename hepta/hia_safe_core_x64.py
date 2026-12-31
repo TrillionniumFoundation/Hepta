@@ -28,11 +28,12 @@ class Instruction:
 
 
 def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfhost_u32_forms=False,
-           selfhost_u32_arithmetic_forms=False):
+           selfhost_u32_arithmetic_forms=False, checked_shift_forms=False):
     """Decode complete bytes, including unreachable code, with exact boundaries."""
     require(type(data) is bytes and 0 < len(data) <= 65536, "machine text budget exceeded")
     require(type(selfhost_scalar_forms) is bool, "explicit instruction profile required")
     require(type(word_memory_forms) is bool, "explicit word-memory instruction profile required")
+    require(type(checked_shift_forms) is bool, "explicit checked-shift instruction profile required")
     require(type(selfhost_u32_forms) is bool and (not selfhost_u32_forms or selfhost_scalar_forms),
             "u32 normalization requires its explicit selfhost instruction profile")
     require(type(selfhost_u32_arithmetic_forms) is bool and
@@ -183,6 +184,11 @@ def decode(data, *, selfhost_scalar_forms=False, word_memory_forms=False, selfho
             require(wide and mode == 3 and high_r == 0 and group in (4, 5) and count < 64,
                     "unreviewed shift instruction")
             op, args = ("shl" if group == 4 else "shr"), (rm, count)
+        elif checked_shift_forms and opcode == 0xd3:
+            mode, reg, rm, disp, group = modrm()
+            require(wide and mode == 3 and high_r == 0 and group in (4, 5),
+                    "only 64-bit register SHL/SHR by CL is admitted")
+            op, args = "shift_cl", ("shl" if group == 4 else "shr", rm)
         elif opcode == 0xf7:
             mode, reg, rm, disp, group = modrm()
             require(wide and mode == 3 and high_r == 0 and group == 2,
@@ -212,10 +218,12 @@ class State:
     memory: object
     visited: frozenset = field(default_factory=frozenset)
     call_frames: tuple = ()
+    borrowed_frames: tuple = ()
 
     def fork(self, pc, path):
         return State(pc, path, dict(self.registers), dict(self.flags), dict(self.stack),
-                     dict(self.stack_words), self.memory, self.visited, self.call_frames)
+                     dict(self.stack_words), self.memory, self.visited, self.call_frames,
+                     self.borrowed_frames)
 
 
 class Executor:
@@ -223,11 +231,13 @@ class Executor:
 
     def __init__(self, theory, binding, words, loan, *, selfhost_scalar_forms=False,
                  word_memory_forms=False, acyclic_scalar_calls=False, selfhost_u32_forms=False,
-                 selfhost_u32_arithmetic_forms=False):
+                 selfhost_u32_arithmetic_forms=False, borrowed_call_contracts=None,
+                 checked_shift_forms=False):
         self.t, self.z, self.ctx = theory, theory.z, theory.ctx
         self.code = decode(binding["text"], selfhost_scalar_forms=selfhost_scalar_forms,
                            word_memory_forms=word_memory_forms, selfhost_u32_forms=selfhost_u32_forms,
-                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms)
+                           selfhost_u32_arithmetic_forms=selfhost_u32_arithmetic_forms,
+                           checked_shift_forms=checked_shift_forms)
         self.word_memory_forms = word_memory_forms
         require(type(acyclic_scalar_calls) is bool, "explicit scalar-call instruction profile required")
         self.acyclic_scalar_calls = acyclic_scalar_calls
@@ -238,6 +248,19 @@ class Executor:
             if target != "abort":
                 require(target in self.code and self.code[pc].args == (target,),
                         "call target is not an admitted function boundary")
+        self.borrowed_call_contracts = borrowed_call_contracts
+        if borrowed_call_contracts is not None:
+            require(type(borrowed_call_contracts) is dict and word_memory_forms and
+                    acyclic_scalar_calls and loan is not None and self.entry in borrowed_call_contracts,
+                    "borrowed call contracts require their explicit word/call profile")
+            spans = sorted((r["start"], r["end"]) for r in borrowed_call_contracts.values())
+            require(spans[0][0] == 0 and spans[-1][1] == len(binding["text"]) and
+                    all(a[1] == b[0] for a, b in zip(spans, spans[1:])) and
+                    all(key == row["start"] and key in self.code and row["end"] > key
+                        for key, row in borrowed_call_contracts.items()) and
+                    all(target == "abort" or target in borrowed_call_contracts
+                        for target in self.calls.values()),
+                    "borrowed call contracts differ from decoded function boundaries")
         self.loan = loan
         self.words = words
         self.initial = {i: self.z.BitVec("native_register_" + str(i), 64, ctx=self.ctx) for i in range(16)}
@@ -251,6 +274,38 @@ class Executor:
         self.outcomes, self.faults, self.abi_faults = [], [], []
         self.steps = 0
         self.minimum_stack_offset = 0
+
+    def _borrowed_region(self, state):
+        active = state.call_frames[-1][1] if state.call_frames else self.entry
+        contract = self.borrowed_call_contracts[active]
+        require(contract["start"] <= state.pc < contract["end"],
+                "borrowed call jumped outside its active ELF function")
+        require(len(state.borrowed_frames) == len(state.call_frames),
+                "borrowed call frame custody differs")
+        return contract
+
+    def _borrowed_edge(self, state, target):
+        """Check real packed words and retain the direct call's stack custody."""
+        caller = self._borrowed_region(state)
+        callee = self.borrowed_call_contracts[target]
+        require(callee["role"] == "packed-body", "a private call cannot enter a public wrapper")
+        require(not (caller["loan_type"] == "readbuf" and callee["loan_type"] == "mutbuf"),
+                "read-only caller cannot transfer a mutable loan")
+        low = self.stack_offset(state)
+        high = state.borrowed_frames[-1][1] if state.borrowed_frames else 0
+        arguments, result = self.offset(state.registers[7]), self.offset(state.registers[6])
+        size = callee["parameter_words"] * 8
+        require(arguments is not None and result is not None and
+                low <= arguments and arguments + size <= high and
+                low <= result and result + 8 <= high and
+                (result + 8 <= arguments or arguments + size <= result),
+                "packed arguments/result must be separate owned caller-stack ranges")
+        pointer = self.memory(state, state.registers[7] + self.value(8 * callee["loan_word"]), 8)
+        length = self.memory(state, state.registers[7] + self.value(8 * (callee["loan_word"] + 1)), 8)
+        self.abi_faults.append(self.z.And(state.path,
+            self.z.Or(pointer != self.loan[0], length != self.loan[1])))
+        saved = tuple(state.registers[r] for r in (3, 5, 12, 13, 14, 15))
+        return (target, low - 8, arguments, size, result, saved)
 
     def value(self, n):
         return self.z.BitVecVal(n & ((1 << 64) - 1), 64, ctx=self.ctx)
@@ -274,6 +329,12 @@ class Executor:
         if offset is not None:
             low = self.stack_offset(state)
             allowed = low <= offset and offset + size <= (0 if write else 8)
+            if self.borrowed_call_contracts is not None and state.borrowed_frames:
+                _, entry_sp, arguments, argument_bytes, result, _ = state.borrowed_frames[-1]
+                owned = offset + size <= entry_sp + (0 if write else 8)
+                inputs = not write and arguments <= offset and offset + size <= arguments + argument_bytes
+                output = result <= offset and offset + size <= result + 8
+                allowed = allowed and (owned or inputs or output)
             if not allowed:
                 self.faults.append(state.path)
                 state.path = self.z.BoolVal(False, ctx=self.ctx)
@@ -299,6 +360,14 @@ class Executor:
                     self.unknown_stack[at] = self.z.BitVec("initial_stack_byte_" + str(at), 8, ctx=self.ctx)
                 result.append(state.stack.get(at, self.unknown_stack[at]))
             return self.z.Concat(*reversed(result)) if size > 1 else result[0]
+        if self.borrowed_call_contracts is not None:
+            contract = self._borrowed_region(state)
+            permitted = ("write" in contract["effects"] and contract["loan_type"] == "mutbuf"
+                         if write else "read" in contract["effects"])
+            if not permitted:
+                self.faults.append(state.path)
+                state.path = self.z.BoolVal(False, ctx=self.ctx)
+                return self.z.BitVecVal(0, size * 8, ctx=self.ctx)
         sizes = (1, 8) if self.word_memory_forms else (1,)
         if self.loan is None or size not in sizes or (write and self.loan[2] != "mutbuf"):
             self.faults.append(state.path)
@@ -344,6 +413,29 @@ class Executor:
         if action not in ("cmp", "test"):
             state.registers[destination] = self.z.simplify(result)
 
+    def shift_cl(self, state, action, destination):
+        """Model the supplied instruction, without assuming a preceding guard.
+
+        A 64-bit x86 shift uses CL[5:0]. The complete Core count is checked by
+        the separate reference model and by the final refinement obligation.
+        Both the old destination and RCX are read before the write, including
+        destination == RCX. A zero masked count preserves CF and ZF exactly.
+        All other flags remain unobservable in this decoder's closed condition
+        set; signed/overflow/parity flag consumers are rejected even if dead.
+        """
+        z = self.z
+        old = state.registers[destination]
+        count = z.ZeroExt(58, z.Extract(5, 0, state.registers[1]))
+        result = old << count if action == "shl" else z.LShR(old, count)
+        carry_shift = self.value(64) - count if action == "shl" else count - self.value(1)
+        carry = (z.LShR(old, carry_shift) & self.value(1)) != 0
+        old_cf, old_zf = state.flags["cf"], state.flags["zf"]
+        state.registers[destination] = z.simplify(result)
+        state.flags = {
+            "cf": z.If(count == 0, old_cf, carry),
+            "zf": z.If(count == 0, old_zf, result == 0),
+        }
+
     def run(self):
         z = self.z
         stack = {i: z.Extract(8 * i + 7, 8 * i, self.return_address) for i in range(8)}
@@ -358,6 +450,8 @@ class Executor:
             require(states <= 4096, "machine path budget exceeded")
             while not z.is_false(z.simplify(state.path)):
                 self.t.check_time()
+                if self.borrowed_call_contracts is not None:
+                    self._borrowed_region(state)
                 self.steps += 1
                 require(self.steps <= 65536, "machine execution budget exceeded")
                 visit = (state.pc, state.call_frames) if self.acyclic_scalar_calls else state.pc
@@ -418,6 +512,8 @@ class Executor:
                     self.alu(state, args[0], args[1], self.value(args[2]))
                 elif op == "not":
                     regs[args[0]] = ~regs[args[0]]
+                elif op == "shift_cl":
+                    self.shift_cl(state, args[0], args[1])
                 elif op in ("shl", "shr"):
                     register, count = args
                     if count:
@@ -444,6 +540,8 @@ class Executor:
                 elif op == "call":
                     self.abi_faults.append(z.And(state.path, (regs[4] & self.value(15)) != 0))
                     target = self.calls[state.pc]
+                    borrowed_frame = (self._borrowed_edge(state, target)
+                        if self.borrowed_call_contracts is not None and target != "abort" else None)
                     # CALL writes its return address before entering either a
                     # local function or a nonreturning external one.  Modelling
                     # abort as terminal must not erase this stack memory access.
@@ -457,6 +555,8 @@ class Executor:
                                 "recursive machine call is outside the scalar-call profile")
                         require(len(state.call_frames) < 4, "scalar-call machine depth exceeds four functions")
                         state.call_frames += ((nextpc, target),)
+                        if borrowed_frame is not None:
+                            state.borrowed_frames += (borrowed_frame,)
                     state.pc = target
                     continue
                 elif op == "ret":
@@ -466,6 +566,14 @@ class Executor:
                         expected, _ = state.call_frames[-1]
                         require(z.eq(address, z.simplify(self.codebase + self.value(expected))),
                                 "scalar-call return does not match its exact active call site")
+                        if self.borrowed_call_contracts is not None:
+                            frame = state.borrowed_frames[-1]
+                            require(frame[0] == state.call_frames[-1][1],
+                                    "borrowed return frame identity differs")
+                            restored = z.And(regs[4] == self.sp + self.value(frame[1] + 8),
+                                *[regs[r] == saved for r, saved in zip((3, 5, 12, 13, 14, 15), frame[5])])
+                            self.abi_faults.append(z.And(state.path, z.Not(restored)))
+                            state.borrowed_frames = state.borrowed_frames[:-1]
                         state.call_frames = state.call_frames[:-1]
                         state.pc = expected
                         continue

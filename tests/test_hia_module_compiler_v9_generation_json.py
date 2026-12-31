@@ -418,10 +418,34 @@ class PrivateDescriptionIdentityTests(unittest.TestCase):
             self.assertEqual(selected.identity(), expected["native_json_installation"])
 
     def test_description_bounds_source_revalidation_to_entry_and_exit(self):
-        with self.metadata_fixture() as (producer, child, _selected, _paths, _base):
-            with patch.object(child, "check", wraps=child.check) as source_check:
+        with self.metadata_fixture() as (producer, child, _selected, paths, _base):
+            # The Core composition combines each child's requirements before
+            # checking their complete physical observations. The child.check
+            # convenience method is not an entry on this composition path.
+            expected = child._check_requirements()
+            expected_paths = {item.path for item, _limit, _code, _message in expected}
+            self.assertEqual(expected_paths, {paths["module-source"], paths["generation-source"]})
+            observed = []
+            original_read = policy.module._read
+
+            def observe_read(path, limit):
+                result = original_read(path, limit)
+                if path in expected_paths:
+                    observed.append((result, limit))
+                return result
+
+            with (patch.object(child, "_check_requirements",
+                               wraps=child._check_requirements) as requirements,
+                  patch.object(policy.module, "_check_observations",
+                               wraps=policy.module._check_observations) as checked,
+                  patch.object(policy.module, "_read", side_effect=observe_read)):
                 producer.description()
-            self.assertEqual(source_check.call_count, 2)
+            self.assertEqual(requirements.call_count, 2)
+            consumed = [[row for row in call.args[0] if row[0].path in expected_paths]
+                        for call in checked.call_args_list]
+            self.assertEqual([rows for rows in consumed if rows], [expected, expected])
+            expected_reads = [(item, limit) for item, limit, _code, _message in expected]
+            self.assertEqual(observed, expected_reads + expected_reads)
 
     def test_preexisting_invalid_metadata_is_refused_before_field_assembly(self):
         with self.metadata_fixture() as (producer, _child, selected, _paths, _base):
@@ -547,6 +571,7 @@ class RequestProgramReaderTests(unittest.TestCase):
         self.producer, self.owner = producer, owner
         self.service = object.__new__(HIAAgentService)
         self.service.producer, self.service.store = producer, self.store
+        self.service.profiles = {}  # This wire fixture issues no word64 proof profile.
         self.service.hosted_scalar = self.service.typed_workspace = self.service.complete_pipeline_source = None
         for variable, value in ((COMPILER_PRODUCER, producer), (MODULE_CORE_JSON_OWNER, owner)):
             token = variable.set(value)

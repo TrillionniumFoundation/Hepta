@@ -202,6 +202,14 @@ def complete_compiler_case(client, inputs, output, producer, *, composition=None
         **({'native_json_observations':json_observed} if json_composition is not None else {})}
 
 
+def capture_selected_sources(selected_policy, selection, *, native_core, generational):
+    """The admitted M0 Core manifest selects its explicit source-count wire."""
+    if native_core and not generational:
+        contract = selected_policy.source_count_contract_for_manifest(selection.value)
+        return selected_policy.capture_sources(source_count_contract=contract)
+    return selected_policy.capture_sources()
+
+
 def run(manifest, pin, output, *, native_core=False, generational=False, native_json=False):
     policy.require(type(native_core) is bool and type(generational) is bool and type(native_json) is bool
         and (not native_json or native_core and generational), 'explicit ordinary worker profile flags required')
@@ -230,7 +238,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False, native_
         selected_policy = policy
         selection = policy.ModuleV9Selection(manifest, pin)
         module_pin, composition = pin, None
-    source_map_sha = policy.digest(selected_policy.capture_sources()[0])
+    source_map_sha = policy.digest(capture_selected_sources(selected_policy, selection,
+        native_core=native_core, generational=generational)[0])
     report = {'schema': ('hepta.audit.current-v9-generation-native-json-core-installed-worker-local.v1'
             if native_json else 'hepta.audit.current-v9-generation-native-core-installed-worker-local.v1'
             if native_core and generational else 'hepta.audit.current-v9-module-native-core-installed-worker-local.v1'
@@ -427,7 +436,8 @@ def run(manifest, pin, output, *, native_core=False, generational=False, native_
                 report['complete_compiler']['complete_compiler_object_emitted']
                 and report['complete_compiler']['fresh_worker_request_replay_equal'])
         selection.check()
-        require('all current source pins unchanged', policy.digest(selected_policy.capture_sources()[0])==source_map_sha)
+        require('all current source pins unchanged', policy.digest(capture_selected_sources(
+            selected_policy, selection, native_core=native_core, generational=generational)[0])==source_map_sha)
         report['tool_calls']=client.records
         report['status']=('ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_JSON_CORE_WORKER_TOOL_PATH_PASS'
             if native_json else 'ACTUAL_INSTALLED_CURRENT_V9_GENERATION_NATIVE_CORE_WORKER_TOOL_PATH_PASS'

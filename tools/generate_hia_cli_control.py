@@ -9,8 +9,10 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
+from hepta.hia_core_api import NATIVE_CLI_BUILD_BACKENDS as BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, COMPLETE_PIPELINE_BACKEND
 from hepta.hia_schema import LATEST_CORE_SCHEMA, PRIMITIVE_PROFILES
+from hepta.cli import HIA_AGENT_ACTIONS
+from hepta.hia_optimization import native_optimization_cli_profile
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
 HIA_BUILD_TARGETS = BUILD_TARGETS
@@ -18,15 +20,17 @@ from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
 SOURCE_PATH = "examples/hia_bootstrap/cli_control.hepta"
-ACTIONS = (
-    "capabilities", "catalog", "import-assembly", "render-assembly",
-    "check-assembly", "verify", "inspect", "normalize", "build", "patch",
-    "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply",
-)
+MODERN_CLI_PROFILE = native_optimization_cli_profile()
+ACTIONS = (*HIA_AGENT_ACTIONS, MODERN_CLI_PROFILE["action"])
+if len(ACTIONS) != MODERN_CLI_PROFILE["action_number"]:
+    raise ValueError("native modern action must append to the original action table")
 FIELDS = ("help", "version", "schema", "output", "backend", "kind", "target",
           "request", "function", "block", "value", "fields", "selections",
           "query", "response", "input", "hia_action", "selfhost_manifest", "selfhost_manifest_sha256",
-          "encoding_manifest", "encoding_manifest_sha256")
+          "machine_plan", *MODERN_CLI_PROFILE["appended_namespace_fields"],
+          *MODERN_CLI_PROFILE["build_encoding_namespace_fields"])
+if len(FIELDS) != MODERN_CLI_PROFILE["namespace_field_count"]:
+    raise ValueError("native modern fields must preserve the original field indices")
 OUTPUT_ACTIONS = frozenset((3, 4, 8, 9, 10, 12, 13, 14, 15))
 TOKENS = (
     ("-h", 0), ("--help", 0), ("--version", 1), ("--schema", 2),
@@ -35,12 +39,15 @@ TOKENS = (
     ("--value", 10), ("--fields", 11), ("--selections", 12),
     ("--query", 13), ("--response", 14),
     ("--selfhost-manifest", 17), ("--selfhost-manifest-sha256", 18),
-    ("--encoding-manifest", 19), ("--encoding-manifest-sha256", 20),
+    ("--machine-plan", 19),
+    ("--candidate", 20), ("--profile", 21), ("--policy", 22),
+    ("--encoding-manifest", 23), ("--encoding-manifest-sha256", 24),
 )
 SCHEMAS = tuple(PRIMITIVE_PROFILES)
 DEFAULTS = {2: LATEST_CORE_SCHEMA, 4: "native", 5: "object",
             6: HIA_BUILD_TARGETS[0]}
-CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object",), 6: HIA_BUILD_TARGETS}
+CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object",), 6: HIA_BUILD_TARGETS,
+           21: tuple(MODERN_CLI_PROFILE["profiles"])}
 LITERALS = tuple(dict.fromkeys(
     [text for text, _ in TOKENS] + list(ACTIONS) + list(FIELDS) +
     list(SCHEMAS) + list(DEFAULTS.values()) +
@@ -48,11 +55,14 @@ LITERALS = tuple(dict.fromkeys(
 LITERAL_IDS = {text: i for i, text in enumerate(LITERALS)}
 SYMBOLS = {
     "SOURCE_PIPELINE_BACKEND": BUILD_BACKENDS.index(COMPLETE_PIPELINE_BACKEND),
+    "MODERN_ACTION": MODERN_CLI_PROFILE["action_number"],
+    "AARCH64_PLAN_BACKEND": BUILD_BACKENDS.index("aarch64-direct"),
+    "FIELD_COUNT": len(FIELDS),
     "ARGV_MAGIC": int.from_bytes(b"HCLIARG4", "little"),
     "RESULT_MAGIC": int.from_bytes(b"HCLIRES4", "little"),
     "STEP_MAGIC": int.from_bytes(b"HCLISTP4", "little"),
     "CONTROL_MAGIC": int.from_bytes(b"HCLICTL4", "little"),
-    "TOKEN_COUNT": len(TOKENS), "FIELD_COUNT": len(FIELDS), "ACTION_COUNT": len(ACTIONS),
+    "TOKEN_COUNT": len(TOKENS), "ACTION_COUNT": len(ACTIONS),
     "FIELD_BASE": 256, "FIELD_STRIDE": 32,
     "ARG_BASE": 32768, "ARG_STRIDE": 48, "EXTRA_STRIDE": 24,
     "LITERAL_BASE": 8192, "LITERAL_DATA": 16384,
@@ -142,15 +152,18 @@ def cli(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
                 if get(w, FIELD_BASE + 17 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 18 * FIELD_STRIDE) > 1:
                     put(w, 24, 0)
                     refusal(w, 9, 0, 0, 0, 0)
+            if get(w, 8) == 0 and get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1 and backend != AARCH64_PLAN_BACKEND:
+                put(w, 24, 0)
+                refusal(w, 11, 0, 0, 0, 0)
             if get(w, 8) == 0:
-                if get(w, FIELD_BASE + 19 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 20 * FIELD_STRIDE) > 1:
+                if get(w, FIELD_BASE + 23 * FIELD_STRIDE) > 1 or get(w, FIELD_BASE + 24 * FIELD_STRIDE) > 1:
                     if backend != 0:
                         put(w, 24, 0)
-                        refusal(w, 11, 0, 0, 0, 0)
+                        refusal(w, 12, 0, 0, 0, 0)
                     else:
-                        if field_truth(w, 19) == 0 or field_truth(w, 20) == 0:
+                        if field_truth(w, 23) == 0 or field_truth(w, 24) == 0:
                             put(w, 24, 0)
-                            refusal(w, 12, 0, 0, 0, 0)
+                            refusal(w, 13, 0, 0, 0, 0)
         if get(w, 8) == 0:
             control_seed(w, get(w, 16), field_truth(w, 3), backend)
     index = 0
@@ -545,10 +558,12 @@ def allowed_fields(scope):
     result = [0]
     if scope == 2:
         result.append(2)
+    if scope == MODERN_CLI_PROFILE["action_number"]:
+        result += [20, 21, 22]
     if scope in OUTPUT_ACTIONS:
         result.append(3)
     if scope == 9:
-        result += [4, 5, 6, 17, 18, 19, 20]
+        result += [4, 5, 6, 17, 18, 19, 23, 24]
     if scope in (10, 11):
         result.append(7)
     if scope == 12:
@@ -561,6 +576,8 @@ def allowed_fields(scope):
 
 def required_fields(scope):
     result = [15] if scope > 2 else []
+    if scope == MODERN_CLI_PROFILE["action_number"]:
+        result += [20, 21]
     if scope == 9:
         result.append(3)
     if scope in (10, 11):
@@ -585,9 +602,9 @@ def _tables():
         _lookup("token_field", "token", ((i, field) for i, (_, field) in enumerate(TOKENS))),
         _lookup("field_literal", "field", ((i, LITERAL_IDS[t]) for i, t in enumerate(FIELDS))),
         _lookup("token_mask", "scope", ((scope, sum(1 << i for i, (_, field) in enumerate(TOKENS)
-                                                   if field in allowed_fields(scope))) for scope in range(16))),
+                                                   if field in allowed_fields(scope))) for scope in range(len(ACTIONS) + 1))),
         _lookup("required_mask", "scope", ((scope, sum(1 << field for field in required_fields(scope)))
-                                          for scope in range(1, 16))),
+                                          for scope in range(1, len(ACTIONS) + 1))),
     ]
     lines = ["def action_value(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:"]
     for index, text in enumerate(ACTIONS, 1):
@@ -605,7 +622,7 @@ def _tables():
         lines.append("        return 0")
     pieces.append("\n".join(lines + ["    return 1", ""]))
     lines = ["def namespace_defaults(w:mutbuf, scope:u64) -> u64:"]
-    for scope in range(1, 16):
+    for scope in range(1, len(ACTIONS) + 1):
         lines.append(f"    if scope == {scope}:")
         fields = [field for field in allowed_fields(scope) if field > 1]
         for field in fields:

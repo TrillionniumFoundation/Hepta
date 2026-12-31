@@ -93,6 +93,71 @@ assumptions. Reports retain false `backend_refinement_proved`,
 `whole_language_soundness_proved` and `native_execution_qualified` claims.
 VM ticks, wall-clock/solver cost and performance are outside this equivalence.
 
+## Observation boundaries between Core and native proofs
+
+The structural optimizer compares exact typed return values and the first
+specified Core trap code. The supplied-ELF checker instead compares typed
+returns or a nonreturning native abort, with preceding caller-memory effects,
+memory bounds and SysV preservation. Its existing ABI does not carry distinct
+Core trap codes. These are different relations.
+
+For example, consider two unsigned single-function programs that return
+their argument when it is nonzero. At zero, one takes an explicit
+`overflow` trap and the other takes `division_by_zero`. The normal
+returns agree, and an ELF implementing their common return/abort projection
+can satisfy the independent machine relation for either program. This does
+not establish strict Core equivalence: the zero input distinguishes the
+two Core observations. In particular, two successful machine receipts
+cannot replace the fresh Core proof required by `build_optimized_direct`.
+
+The regression controls in `tests.test_hia_optimization_scalar_cfg`
+exercise this distinction at the existing source and native boundaries.
+The selected-function checker first supplies a replayed legacy
+counterexample; its existing v1-v7 boundary still returns `unknown` for
+v8/v9, even when a retained legacy receipt is given exact modern input
+hashes. The modern structural checker also refuses the changed terminator.
+The native control constructs one real object and linked ELF per modern
+schema, submits the same immutable bytes for both Core programs, and
+requires the complete original five machine obligations for each relation.
+It then requires the normal optimized-build entry to reject publication
+before emission. The test does not execute an aborting ELF or establish
+native trap-code recovery.
+
+These controls preserve the existing acceptance profiles. They do not
+extend the selected-function encoder, establish full v8/v9 backend
+refinement, or turn the finite recursive `prefix_verified` relation into
+ordinary whole-program equivalence.
+
+## Direct-build consumer scope
+
+The smallest independently checked modern direct-build selection is an
+explicit primitive v8/v9 program with one public unsigned/bool scalar
+function, one result, at most six scalar ABI arguments, an acyclic CFG of
+at most 16 blocks and 64 operations, and no calls, resources or composite
+lowering. The Core rewrite must retain its exact interface and CFG and
+pass the structural equivalence query. The default single-function
+machine model admits its closed scalar operation set; signed values,
+division/remainder, checked multiplication and checked shifts do not
+inherit that selection. Checked shifts have a separate explicit
+`safe-core-checked-shifts` selection.
+
+For `machine_validation="safe-core"`, the publication consumer binds the
+freshly computed result to the exact v2 supplied-ELF profile for v8 or v3
+profile for v9, the complete original limits and claims, its single entry,
+empty foreign-range contract, and the full ordered five obligations.
+Both top-level Core identities and the complete subject identity must
+match the actual proved Core, object and final ELF. A different profile,
+range, entry, claim set or incomplete obligation list cannot be accepted
+because its byte hashes happen to match. The existing absolute build
+deadline, checker/solver identity rechecks and atomic publication checks
+remain required.
+
+The native regression mutates these result fields only after a real
+independent validation has completed all five obligations. It requires the
+normal consumer to refuse and leave no published output. This is a
+consumer-contract check; it neither replaces the actual SMT queries nor
+extends the machine or Core semantics.
+
 ## Replay
 
 Install `z3-solver==4.15.4.0` and an actual host-matching Clang 20+.

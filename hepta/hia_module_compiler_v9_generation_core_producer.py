@@ -17,12 +17,13 @@ from . import hia_module_compiler_v9_generation_producer as generation
 from . import hia_module_compiler_v9_core_producer as core_policy
 from .hia_program_selfhost import SelfhostBuildRejected
 from .hia_producer_scope_state import COMPILER_PRODUCER
+from .hia_current_module_sources import module_profile_for_producer
 
 module, core, helpers = generation.module, core_policy.core, core_policy.helpers
 ROOT, LIMIT = module.ROOT, module.LIMIT
 SCHEMA = "hepta.audit.current-v9-generation-native-core-installation.v1"
 PROFILE = "hia.current-v9-generational-module-native-core-compiler-linux-x86_64.v1"
-WORKER_PROFILE = "module-built-classic-v9-generational-native-core-object-development-v1"
+WORKER_PROFILE = module_profile_for_producer(__name__.rsplit(".", 1)[-1])["profile"]
 SOURCE_SCHEMA = "hepta.audit.current-v9-generation-native-core-source-map.v1"
 BUILD_SCHEMA = "hepta.audit.current-v9-generation-native-core-build.v1"
 REQUEST_SCHEMA = "hepta.audit.current-v9-generation-native-core-request.v1"
@@ -289,11 +290,16 @@ class ModuleV9GenerationCoreSelection:
         self._preimage = wire({"manifest": value, "core": self.core_manifest})
         self.check()
 
-    def check(self):
-        self.module_selection.check()
+    def _check_requirements(self):
+        requirements = self.module_selection._check_requirements()
         require(wire({"manifest": self.value, "core": self.core_manifest}) == self._preimage,
                 "M3 Core composition metadata changed")
-        generation.check_snapshots(self.snapshots)
+        return requirements + [(item, limit, "E_HIA_MODULE_GENERATION_INSTALLATION",
+                                "generation selection source or artifact changed during use")
+                               for item, limit in self.snapshots]
+
+    def check(self):
+        module._check_observations(self._check_requirements())
         for item in self.originals:
             item.recheck()
 

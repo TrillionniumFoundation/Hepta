@@ -313,6 +313,16 @@ def _prepare_scalar_module_workspace(document, entry, selections, *, helper_v2,
         raise ValueError('workspace exceeds original 8 MiB input')
     _check_module_images(selections, installed_scope)
     checked, graph_receipt = link_workspace(raw, native=selections[0].native)
+    return _prepare_admitted_scalar_workspace(
+        raw, entry, selections, checked, graph_receipt, helper_v2=helper_v2,
+        native_render=native_render, native_packet=native_packet,
+        expected_canonical_core=expected_canonical_core)
+
+
+def _prepare_admitted_scalar_workspace(raw, entry, selections, checked, graph_receipt, *,
+                                       helper_v2, native_render=False, native_packet=False,
+                                       expected_canonical_core=None):
+    """Frame only the Core returned by a selected graph's actual admission."""
     if (expected_canonical_core is not None
             and checked.canonical_bytes != expected_canonical_core):
         raise ValueError('fresh typed workspace Core differs from the retained canonical candidate')
@@ -519,6 +529,33 @@ def admit_installed_scalar_workspace(raw: bytes, *, entry: str):
         raw, entry, selections, helper_v2=False, installed_scope=installed_scope)
     _check_installed_scalar_source(installed_scope)
     return checked, graph_receipt, installed_scope[2]
+
+
+def admit_installed_module_workspace(raw: bytes, *, entry: str):
+    """Admit explicit contracts through the same installed graph and scalar limits."""
+    if type(raw) is not bytes:
+        raise ValueError('installed module admission requires retained raw bytes')
+    from .hia_module_interface import (
+        TARGET, link_module_workspace, module_workspace_projection,
+        check_module_workspace_receipt,
+    )
+    # Target and wrapper shape are checked before any graph entry.
+    legacy_raw, _declared, original = module_workspace_projection(raw, target=TARGET)
+    if original != raw:
+        raise ValueError('module workspace projection changed its original bytes')
+    installed_scope = _capture_installed_scalar_scope()
+    selections = installed_scope[0].selections
+    _check_module_images(selections, installed_scope)
+    checked, interfaces = link_module_workspace(raw, native=selections[0].native, target=TARGET)
+    graph_receipt = {key: value for key, value in interfaces['graph'].items()
+                     if key not in {'native_graph_input_sha256', 'native_graph_result_sha256'}}
+    _prepare_admitted_scalar_workspace(
+        legacy_raw, entry, selections, checked, graph_receipt, helper_v2=False)
+    if check_module_workspace_receipt(raw, checked.canonical_bytes, graph_receipt,
+                                      interfaces, target=TARGET) != legacy_raw:
+        raise ValueError('module interface receipt changed the original workspace projection')
+    _check_installed_scalar_source(installed_scope)
+    return checked, graph_receipt, installed_scope[2], legacy_raw, interfaces
 
 
 def build_installed_scalar_workspace(raw: bytes, destination, *, entry: str,

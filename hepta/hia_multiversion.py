@@ -472,6 +472,27 @@ class ScalarMultiversionRuntime:
     receipt import, untrusted DSO entrypoint, native pointer escape, heap-state
     migration, crash recovery or cross-process publication protocol.
     """
+    @classmethod
+    def open_macos(cls, baseline, directory, *, clang, sdk, recover=False,
+                   max_live_generations=8, timeout_seconds=60):
+        """Explicit Mac executable profile, retaining ordinary generation rules.
+
+        This does not change the Linux constructor or authorize hosted objects.
+        A recovery call uses baseline=None and freshly rebuilds retained bytes.
+        """
+        if platform.system() != "Darwin" or platform.machine() != "arm64":
+            _reject("explicit Mac scalar slots require Darwin arm64")
+        from .hia_macos_scalar_slots import MacOSScalarSlotRuntime
+        if type(recover) is not bool:
+            _reject("recover must be an explicit Boolean choice")
+        if recover:
+            if baseline is not None:
+                _reject("recovery uses the retained immutable baseline")
+            return MacOSScalarSlotRuntime.recover(directory, clang=clang, sdk=sdk,
+                                                  timeout_seconds=timeout_seconds)
+        return MacOSScalarSlotRuntime.install(baseline, directory, clang=clang, sdk=sdk,
+            max_live_generations=max_live_generations, timeout_seconds=timeout_seconds)
+
     def __init__(self, baseline, directory, *, clang="clang", validation_timeout_ms=2000,
                  max_live_generations=8, prove_total=False):
         if (platform.system() != "Linux" or platform.machine() not in {"x86_64", "amd64"}

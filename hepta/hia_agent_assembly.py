@@ -296,7 +296,7 @@ def _json_member_string_span(text, member):
             raise ValueError("admitted attribute member has no delimiter")
         position += 1
 
-def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
+def _parse_assembly_document(source: str | bytes, *, locations=None, token_locations=None) -> dict:
     """Construct a fresh syntax document without granting Core authority.
 
     The same source, syntax and attribute bounds apply. The returned mutable
@@ -318,7 +318,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
         byte_offset += len(raw.encode("utf-8")) + 1
 
         def mark(path, kind, *, match=None, group=0, value=None, start=None, end=None):
-            if locations is None:
+            if locations is None and token_locations is None:
                 return
             indent = len(raw) - len(raw.lstrip(" \t"))
             begin = indent + (match.start(group) if match is not None else 0) if start is None else start
@@ -333,25 +333,59 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                 row["block"] = block["id"]
             if value is not None:
                 row["value"] = value
-            locations.append(row)
+            if locations is not None:
+                locations.append(row)
+            if token_locations is not None and kind in {
+                    "module", "block_reference", "function_reference", "returned_loan_origin"}:
+                token_locations.append({key: value for key, value in row.items()
+                                        if key not in {"function", "block", "value"}}
+                                       | {"kind": "assembly_token", "role": kind})
+
+        def mark_token(path, role, *, match=None, group=0, start=None, end=None):
+            if token_locations is None:
+                return
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            begin = indent + match.start(group) if start is None else start
+            finish = indent + match.end(group) if end is None else end
+            token_locations.append({
+                "path": path, "kind": "assembly_token", "role": role,
+                "line": number, "column": begin + 1,
+                "end_line": number, "end_column": finish + 1,
+                "byte_start": line_offset + len(raw[:begin].encode("utf-8")),
+                "byte_end": line_offset + len(raw[:finish].encode("utf-8")),
+            })
+
+        def mark_token_items(path, match, group, role):
+            if token_locations is None:
+                return
+            indent = len(raw) - len(raw.lstrip(" \t"))
+            for index, item in enumerate(re.finditer(_NAME, match[group])):
+                mark_token(path + "/" + str(index), role,
+                           start=indent + match.start(group) + item.start(),
+                           end=indent + match.start(group) + item.end())
 
         def mark_parameters(path, match, group):
-            if locations is None:
+            if locations is None and token_locations is None:
                 return
             indent = len(raw) - len(raw.lstrip(" \t"))
             for index, item in enumerate(re.finditer(rf"({_NAME})\s*:\s*({_NAME})", match[group])):
                 begin = indent + match.start(group) + item.start(1)
                 end = indent + match.start(group) + item.end(1)
                 mark(path + "/" + str(index), "value_definition", value=item[1], start=begin, end=end)
+                mark_token(path + "/" + str(index) + "/name", "value_name", start=begin, end=end)
+                mark_token(path + "/" + str(index) + "/type", "type",
+                           start=indent + match.start(group) + item.start(2),
+                           end=indent + match.start(group) + item.end(2))
 
         def mark_names(path, match, group):
-            if locations is None:
+            if locations is None and token_locations is None:
                 return
             indent = len(raw) - len(raw.lstrip(" \t"))
             for index, item in enumerate(re.finditer(_NAME, match[group])):
                 begin = indent + match.start(group) + item.start()
                 end = indent + match.start(group) + item.end()
                 mark(path + "/" + str(index), "value_use", value=item[0], start=begin, end=end)
+                mark_token(path + "/" + str(index), "value_use", start=begin, end=end)
         if not line:
             continue
         if document is None:
@@ -360,6 +394,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                 _reject("expected explicit hia-asm.v1/v2, primitive v6/v7/v8/v9 schema, and module", line=number)
             document = {"schema": match[1], "module": match[2], "functions": []}
             mark("/module", "module", match=match, group=2, value=match[2])
+            mark_token("/schema", "schema", match=match, group=1)
             continue
         if function is None:
             exports = re.fullmatch(r"exports\(([^()]*)\)", line)
@@ -368,6 +403,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                     _reject("exports may occur once, before all functions", line=number)
                 document["exports"] = _names(exports[1], number)
                 mark("/exports", "exports", match=exports)
+                mark_token_items("/exports", exports, 1, "function_reference")
                 continue
             match = _FUNCTION.fullmatch(line)
             if match is None:
@@ -394,8 +430,12 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             block = None
             function_path = "/functions/" + str(len(document["functions"]) - 1)
             mark(function_path, "function", match=match)
+            mark_token(function_path + "/name", "function_name", match=match, group=1)
+            mark_token_items(function_path + "/returns", match, 3, "type")
+            mark_token_items(function_path + "/effects", match, 4, "effect")
+            mark_token(function_path + "/entry", "block_reference", match=match, group=5)
             mark_parameters(function_path + "/params", match, 2)
-            if match[6] is not None and locations is not None:
+            if match[6] is not None and (locations is not None or token_locations is not None):
                 indent = len(raw) - len(raw.lstrip(" \t"))
                 # The complete JSON list was admitted above. Walk its actual
                 # tokens so escaped names cannot disappear or shift later
@@ -441,8 +481,10 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             function["blocks"].append(block)
             block_path = function_path + "/blocks/" + str(len(function["blocks"]) - 1)
             mark(block_path, "block", match=match)
+            mark_token(block_path + "/id", "block_name", match=match, group=1)
             mark_parameters(block_path + "/params", match, 2)
             if abbreviated:
+                mark_token(block_path + "/params", "entry_parameter_expansion", match=match, group=2)
                 for index, parameter in enumerate(params):
                     mark(block_path + "/params/" + str(index), "expanded_value_definition",
                          match=match, group=2, value=parameter["name"])
@@ -463,12 +505,14 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                              "then": {"target": match[2], "args": _names(match[3], number)},
                              "else": {"target": match[4], "args": _names(match[5], number)}}
             mark(block_path + "/term/cond", "value_use", match=match, group=1, value=match[1])
+            mark_token(block_path + "/term/cond", "value_use", match=match, group=1)
             for arm, target_group, args_group in (("then", 2, 3), ("else", 4, 5)):
                 mark(block_path + "/term/" + arm + "/target", "block_reference",
                      match=match, group=target_group, value=match[target_group])
                 mark_names(block_path + "/term/" + arm + "/args", match, args_group)
         elif match := _TRAP.fullmatch(line):
             block["term"] = {"op": "trap", "code": match[1]}
+            mark_token(block_path + "/term/code", "trap_code", match=match, group=1)
         elif authoring and (match := _SHORT_CONST.fullmatch(line)):
             operations += 1
             if operations > MAX_OPERATIONS:
@@ -479,6 +523,9 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
             mark(operation_path + "/attrs", "expanded_attributes", match=match, group=2)
+            if token_locations is not None:
+                start = len(raw) - len(raw.lstrip(" \t")) + line.index("const", match.end(1))
+                mark_token(operation_path + "/op", "opcode", start=start, end=start + 5)
         elif authoring and (match := _SHORT_CALL.fullmatch(line)):
             operations += 1
             if operations > MAX_OPERATIONS:
@@ -492,6 +539,9 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark_names(operation_path + "/args", match, 3)
             mark(operation_path + "/attrs", "expanded_attributes", match=match, group=2)
             mark(operation_path + "/attrs/function", "function_reference", match=match, group=2, value=match[2])
+            if token_locations is not None:
+                start = len(raw) - len(raw.lstrip(" \t")) + line.index("call", match.end(1))
+                mark_token(operation_path + "/op", "opcode", start=start, end=start + 4)
         elif match := _INSTRUCTION.fullmatch(line):
             operations += 1
             if operations > MAX_OPERATIONS:
@@ -503,6 +553,9 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark(operation_path, "instruction", match=match)
             mark_parameters(operation_path + "/out", match, 1)
             mark_names(operation_path + "/args", match, 3)
+            mark_token(operation_path + "/op", "opcode", match=match, group=2)
+            if token_locations is not None and match[4] is not None:
+                mark_token(operation_path + "/attrs", "attribute_json", match=match, group=4)
             attrs = block["ops"][-1]["attrs"]
             if match[4] is not None and attrs:
                 mark(operation_path + "/attrs", "attributes", match=match, group=4)
@@ -517,6 +570,10 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             _reject("expected typed instruction or explicit terminator", line=number)
         if "term" in block:
             mark(block_path + "/term", "terminator", match=match)
+            if token_locations is not None:
+                start = len(raw) - len(raw.lstrip(" \t")) + match.start()
+                mark_token(block_path + "/term/op", "opcode",
+                           start=start, end=start + len(block["term"]["op"]))
     if document is None:
         _reject("missing assembly header")
     if function is not None:

@@ -112,5 +112,45 @@ class HIAMutableSnapshotTests(unittest.TestCase):
             self.assertEqual(detached, source)
 
 
+    def test_mixed_capture_detaches_every_shared_container_occurrence(self):
+        shared = {"payload": [1, None, True]}
+        source = ["before", shared, 7, {"again": shared}, "after"]
+        captured = hia_program._bounded_detached_snapshot(source)
+        self.assertEqual(captured, source)
+        self.assertIsNot(captured, source)
+        self.assertIsNot(captured[1], shared)
+        self.assertIsNot(captured[3]["again"], shared)
+        self.assertIsNot(captured[1], captured[3]["again"])
+        self.assertIsNot(captured[1]["payload"], captured[3]["again"]["payload"])
+        shared["payload"][0] = 99
+        source[0] = "changed"
+        self.assertEqual(captured, [
+            "before", {"payload": [1, None, True]}, 7,
+            {"again": {"payload": [1, None, True]}}, "after"])
+        captured[1]["payload"][1] = "local"
+        self.assertEqual(captured[3]["again"]["payload"], [1, None, True])
+
+    def test_capture_counts_scalar_occurrences_and_nested_leaf_depth(self):
+        source = [0, {"a": [False, None]}, "end"]
+        # Root, three direct children, one nested list and its two leaves.
+        with patch.object(hia_program, "MAX_NODES", 7):
+            self.assertEqual(hia_program._bounded_detached_snapshot(source), source)
+        with patch.object(hia_program, "MAX_NODES", 6):
+            with self.assertRaisesRegex(HIAProgramRejected, "snapshot budget|queued-node budget"):
+                hia_program._bounded_detached_snapshot(source)
+        with patch.object(hia_program, "MAX_DEPTH", 3):
+            self.assertEqual(hia_program._bounded_detached_snapshot(source), source)
+        with patch.object(hia_program, "MAX_DEPTH", 2):
+            with self.assertRaisesRegex(HIAProgramRejected, "snapshot budget"):
+                hia_program._bounded_detached_snapshot(source)
+        circular = []
+        circular.append(circular)
+        with self.assertRaisesRegex(HIAProgramRejected, "unsupported caller-owned JSON node"):
+            hia_program._bounded_detached_snapshot([object(), circular])
+        with self.assertRaisesRegex(HIAProgramRejected, "cyclic caller-owned HIA tree"):
+            hia_program._bounded_detached_snapshot([circular, object()])
+
+
+
 if __name__ == "__main__":
     unittest.main()

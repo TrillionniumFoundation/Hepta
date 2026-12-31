@@ -42,37 +42,45 @@ def selected_guard(manifest):
     return stack
 
 
+def reviewed_emitter_dispatch(original):
+    """Derive the one reviewed default-dispatch extension from the frozen policy."""
+    expected = deepcopy(original)
+    if expected.name != '_Emitter' or [getattr(n, 'name', None) for n in expected.body] != [
+            '__init__', 'ordered_blocks', 'label', 'function_symbol', 'wrapper', 'render']:
+        raise AssertionError('complete original Emitter policy differs')
+    old = ast.parse('_Function(self, fn, self.indices[fn["name"]]).render()').body[0]
+    new = ast.parse('self.emit_function(fn)').body[0]
+    class Dispatch(ast.NodeTransformer):
+        count = 0
+        def visit_Expr(self, node):
+            if ast.dump(node) == ast.dump(old):
+                self.count += 1
+                return deepcopy(new)
+            return self.generic_visit(node)
+    dispatch = Dispatch()
+    expected.body[-1] = dispatch.visit(expected.body[-1])
+    if dispatch.count != 1:
+        raise AssertionError('exact original function-emission site required')
+    hook = ast.parse(
+        'def emit_function(self, fn):\n'
+        '    """Canonical default; an explicit closed profile may override this hook."""\n'
+        '    _Function(self, fn, self.indices[fn["name"]]).render()\n').body[0]
+    expected.body.insert(-1, hook)
+    return expected
+
+
 class CoreEmitterSourceTests(unittest.TestCase):
     def test_complete_original_Emitter_AST_and_constructor_transport(self):
         original = next(n for n in original_nodes().body
                         if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
-        # Keep the pinned six-method baseline intact. The only reviewed delta
-        # extracts its exact function-body call into the explicit profile hook.
-        # Compare the complete resulting class with both current implementations.
-        original = deepcopy(original)
-        hook = ast.parse('''def emit_function(self, fn):
-    """Canonical default; an explicit closed profile may override this hook."""
-    _Function(self, fn, self.indices[fn["name"]]).render()
-''').body[0]
-        direct_call = ast.dump(hook.body[-1])
-        class ExtractFunction(ast.NodeTransformer):
-            count = 0
-            def visit_Expr(self, node):
-                if ast.dump(node) == direct_call:
-                    self.count += 1
-                    return ast.parse('self.emit_function(fn)').body[0]
-                return self.generic_visit(node)
-        render = next(n for n in original.body if n.name == 'render')
-        extraction = ExtractFunction()
-        extraction.visit(render)
-        self.assertEqual(extraction.count, 1)
-        original.body.insert(original.body.index(render), hook)
+        # Project the frozen six-method baseline once, then compare both complete classes.
+        expected = reviewed_emitter_dispatch(original)
         policy = ast.parse((ROOT / 'tools/hia_core_emitter_policy.py').read_text()).body[-1]
-        self.assertEqual(ast.dump(original), ast.dump(policy))
+        self.assertEqual(ast.dump(expected), ast.dump(policy))
         current = next(n for n in ast.parse(inspect.getsource(backend)).body
                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
         current.body = [n for n in current.body if getattr(n, 'name', None) != '__new__']
-        self.assertEqual(ast.dump(original), ast.dump(current))
+        self.assertEqual(ast.dump(expected), ast.dump(current))
         from tools.hia_core_emitter_ir import transported_constructor, compile_policy
         constructor = original.body[0]
         transported = transported_constructor(constructor)
@@ -200,6 +208,60 @@ class CoreEmitterSourceTests(unittest.TestCase):
         self.assertEqual(function_calls, [(receiver, function, 7), 'render'])
         self.assertTrue(observations)
         self.assertTrue(all(o['live_owners'] == o['live_local_loans'] == 0 for o in observations))
+
+
+    def test_default_dispatch_preserves_complete_object_bytes_and_metadata(self):
+        from hepta.hia_program import verify_program
+        from tests.test_hia_program_native import minimal_document
+        from tests.test_hia_program_native_review import _empty_memory_program
+        from tools.qualify_hia_program import qualification_program
+        original = next(n for n in original_nodes().body
+                        if isinstance(n, ast.ClassDef) and n.name == '_Emitter')
+        namespace = dict(vars(backend))
+        exec(compile(ast.Module(body=[deepcopy(original)], type_ignores=[]),
+                     '<complete-original-emitter-control>', 'exec'), namespace)
+        retained = namespace['_Emitter']
+        for document in (minimal_document(), _empty_memory_program(), qualification_program()):
+            checked = verify_program(document)
+            document = checked.as_dict()
+            with self.subTest(entrypoints=tuple(sorted(checked.scalar_entrypoints))):
+                with patch.dict(os.environ, {SELECTOR: ''}):
+                    reference = retained(document, checked.scalar_entrypoints)
+                    actual = backend._Emitter(document, checked.scalar_entrypoints)
+                    self.assertEqual(actual.render(), reference.render())
+                    for name in ('symbols', 'exports', 'frames', 'serial', 'indices'):
+                        self.assertEqual(getattr(actual, name), getattr(reference, name))
+
+    def test_default_dispatch_preserves_foreign_lookup_and_first_failure_order(self):
+        def original_site(receiver, fn):
+            backend._Function(receiver, fn, receiver.indices[fn["name"]]).render()
+        def observe(native, refusal):
+            events = []
+            def step(name, detail=None):
+                events.append((name, detail))
+                if refusal == name:
+                    raise LookupError('original dispatch refusal: ' + name)
+            class Function:
+                def __getitem__(self, key):
+                    step('name', key)
+                    return 'run'
+            class Indices:
+                def __getitem__(self, key):
+                    step('index', key)
+                    return 17
+            receiver, fn = types.SimpleNamespace(indices=Indices()), Function()
+            class Lowering:
+                def __init__(self, parent, function, index):
+                    step('construct', (parent is receiver, function is fn, index))
+                def render(self):
+                    step('render')
+            with patch.object(backend, '_Function', Lowering):
+                result = recorded(backend._Emitter.emit_function if native else original_site,
+                                  receiver, fn)
+            return result, events
+        for refusal in (None, 'name', 'index', 'construct', 'render'):
+            with self.subTest(refusal=refusal):
+                self.assertEqual(observe(True, refusal), observe(False, refusal))
 
 
 class CoreEmitterNativeTests(unittest.TestCase):

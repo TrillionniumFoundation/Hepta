@@ -6,6 +6,7 @@ import ast
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
 import ctypes
 from hashlib import sha256
+from functools import partial
 import io
 import json
 import os
@@ -29,6 +30,11 @@ from hepta.hia_cli_native import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+# The selected native CLI retains its original closed grammar. The new public
+# current-module backend is deliberately hosted-only and is tested as a refusal.
+NATIVE_BUILD_BACKENDS = ("native", "selfhost", "aarch64-direct",
+    "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted",
+    "complete-pipeline-source-object")
 COLD = "HEPTA_HIA_CLI_COLD_REPORT"
 DEVELOPMENT = "HEPTA_HIA_CLI_DEVELOPMENT_MANIFEST"
 FIXTURE_EVIDENCE = "HEPTA_HIA_CLI_FIXTURE_EVIDENCE"
@@ -72,7 +78,7 @@ def parser_outcome(owner, argv, *, selected):
                         answer = ("exit", session.exit_code)
             else:
                 with patch.object(argparse.ArgumentParser, "parse_args", stop):
-                    cli._reference_hia_main(argv)
+                    cli._reference_hia_main(argv, _native_build_grammar=True)
                 raise AssertionError("reference parser did not produce a namespace")
         except Parsed as result:
             answer = ("namespace", vars(result.namespace))
@@ -88,6 +94,11 @@ def entry_outcome(argv, manifest=None, *, owner=None):
     with ExitStack() as stack:
         stack.enter_context(redirect_stdout(output))
         stack.enter_context(redirect_stderr(errors))
+        if manifest is None and owner is None:
+            # Keep the original reference grammar while hia_main still owns
+            # environment selection and all installed native dispatch checks.
+            stack.enter_context(patch.object(cli, "_reference_hia_main",
+                partial(cli._reference_hia_main, _native_build_grammar=True)))
         if manifest is not None:
             stack.enter_context(patch.dict(os.environ, {SELECTOR: str(manifest)}))
         if manifest is not None or owner is not None:
@@ -127,6 +138,48 @@ class CliSourceTests(unittest.TestCase):
                     self.assertLessEqual(len(fn["blocks"]), 256)
                     self.assertLessEqual(len(definitions), 2048)
                 self.assertLessEqual(len(assembly.encode()), 1 << 20)
+
+
+    def test_fresh_generated_core_vm_refuses_hosted_module_extension(self):
+        script = r'''
+import ctypes,io,json,resource
+from contextlib import redirect_stdout,redirect_stderr
+from unittest.mock import patch
+resource.setrlimit(resource.RLIMIT_AS,(384<<20,384<<20))
+from hepta import cli
+from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_program_runtime import _Machine,_Owner,_View
+from hepta.hia_cli_native import NativeCli,SOURCES
+class VM:
+ def __init__(self,path):self.program=assemble_program(path.read_bytes());self.calls=0
+ def _entry(self,s,ns,o,no,w,nw):
+  owners=[_Owner(-1,bytearray(ctypes.string_at(s,ns))),_Owner(-2,bytearray(ctypes.string_at(o,no))),_Owner(-3,bytearray(ctypes.string_at(w,nw)))]
+  machine=_Machine(self.program,25000000,64<<20,None,128)
+  result=machine.invoke(self.program.as_dict()['functions'][0],[_View(owners[0],False),_View(owners[1],True),_View(owners[2],True)])[0]
+  ctypes.memmove(o,bytes(owners[1].data),no);ctypes.memmove(w,bytes(owners[2].data),nw)
+  self.calls+=1
+  return result
+control,formatter=VM(SOURCES['control']),VM(SOURCES['format'])
+owner=NativeCli(control,formatter)
+prefix=['build','unread.json','-o','unpublished.o']
+cases=[(['--backend','current-module'],'invalid choice'),
+ (['--module-profile','module-built-classic-v9-object-development-v1'],'unrecognized arguments')]
+with patch('argparse.ArgumentParser',side_effect=AssertionError('retained parser entered')):
+ for tail,message in cases:
+  session=owner.prepare(prefix+tail,cli)
+  assert session.kind==3 and session.exit_code==2,(tail,session.kind,session.exit_code)
+  first,second=owner.format_result(session)
+  assert message in first+second,(tail,first,second)
+print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False,'input_or_backend_entered':False}))
+'''
+        process = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                 capture_output=True, timeout=60)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        report = json.loads(process.stdout)
+        self.assertEqual(report["control_calls"], 2)
+        self.assertEqual(report["formatter_calls"], 4)
+        self.assertIs(report["native_image_loaded"], False)
+        self.assertIs(report["input_or_backend_entered"], False)
 
     def test_matching_cold_build_rejects_before_output_creation(self):
         from tools.build_hia_cli_native import build
@@ -275,6 +328,133 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
         self.assertEqual(report["control_calls"], 3)
         self.assertEqual(report["formatter_calls"], 6)
         self.assertIs(report["native_image_loaded"], False)
+
+
+    def test_modern_native_control_declaration_keeps_semantic_and_backend_boundaries(self):
+        from hepta.hia_optimization import native_optimization_cli_profile, optimization_entrypoints
+        from tools import generate_hia_cli_control as control, generate_hia_cli_format as formatter
+        from tools.hia_cli_control_phases import COMMANDS
+        declaration = native_optimization_cli_profile()
+        self.assertEqual(control.ACTIONS, (*cli.HIA_AGENT_ACTIONS, declaration["action"]))
+        self.assertEqual(len(cli.HIA_AGENT_ACTIONS), 15)
+        self.assertEqual(declaration["action_number"], 16)
+        self.assertEqual(len(control.FIELDS), 25)
+        self.assertEqual(control.FIELDS[20:23], tuple(declaration["appended_namespace_fields"]))
+        self.assertEqual(control.FIELDS[23:], tuple(declaration["build_encoding_namespace_fields"]))
+        self.assertEqual(declaration["semantic_effect"], 45)
+        self.assertEqual(COMMANDS[45], "verify_core_optimization")
+        self.assertEqual(control.CHOICES[21], tuple(declaration["profiles"]))
+        self.assertEqual(optimization_entrypoints()["native_cli"], declaration)
+        self.assertFalse(declaration["native_semantic_checker_implemented"])
+        self.assertFalse(declaration["backend_refinement_proved"])
+        self.assertFalse(declaration["native_execution_qualified"])
+        self.assertFalse(declaration["receipt_grants_admission"])
+        self.assertFalse(declaration["receipt_grants_execution"])
+        self.assertFalse(declaration["fallback_used"])
+        self.assertEqual(declaration["other_native_helper_selection"], "rejected")
+        self.assertEqual(formatter.SYMBOLS["F_USAGE_PARTS"] - formatter.SYMBOLS["F_USAGE_ROWS"], 17 * 16)
+        self.assertEqual(formatter.SYMBOLS["F_HELP_LABELS"] - formatter.SYMBOLS["F_HELP_ROWS"], 17 * 16)
+        declaration["profiles"].clear()
+        self.assertEqual(len(native_optimization_cli_profile()["profiles"]), 2)
+
+
+
+    def test_merged_namespace_and_formatter_regions_are_disjoint(self):
+        from hepta.hia_optimization import native_optimization_cli_profile
+        from hepta import hia_cli_native
+        from tools import generate_hia_cli_control as control, generate_hia_cli_format as formatter
+        declaration = native_optimization_cli_profile()
+        original = ("help", "version", "schema", "output", "backend", "kind", "target",
+                    "request", "function", "block", "value", "fields", "selections",
+                    "query", "response", "input", "hia_action", "selfhost_manifest",
+                    "selfhost_manifest_sha256", "machine_plan", "candidate", "profile", "policy")
+        self.assertEqual(control.FIELDS[:23], original)
+        self.assertEqual(control.FIELDS[23:], ("encoding_manifest", "encoding_manifest_sha256"))
+        self.assertEqual(declaration["namespace_field_count"], 25)
+        self.assertEqual(declaration["formatter_state_base"], 1280)
+        self.assertEqual(hia_cli_native.NAMESPACE_FIELD_COUNT, len(control.FIELDS))
+        self.assertEqual(hia_cli_native.FORMAT_STATE_BASE, formatter.FORMAT_STATE_BASE)
+        field_end = control.SYMBOLS["FIELD_BASE"] + len(control.FIELDS) * control.SYMBOLS["FIELD_STRIDE"]
+        self.assertEqual(field_end, 1056)
+        self.assertLessEqual(field_end, formatter.FORMAT_STATE_BASE)
+        state = ("F_CURSOR", "F_SPLIT", "F_COLUMNS", "F_WIDTH", "F_NEGATIVE", "F_COLOR",
+                 "F_OVERFLOW", "F_HELP_POSITION", "F_UNICODE_COUNT", "F_USAGE_ROW",
+                 "F_HELP_ROW", "F_LINE", "F_WORDS", "F_VAR_CURSOR")
+        self.assertEqual([formatter.SYMBOLS[name] for name in state],
+                         list(range(1280, 1280 + 8 * len(state), 8)))
+        self.assertLessEqual(formatter.SYMBOLS[state[-1]] + 8, control.SYMBOLS["CONTROL_BASE"])
+        self.assertEqual(dict(control.TOKENS)["--machine-plan"], 19)
+        self.assertEqual(dict(control.TOKENS)["--candidate"], 20)
+        self.assertEqual(dict(control.TOKENS)["--profile"], 21)
+        self.assertEqual(dict(control.TOKENS)["--policy"], 22)
+        self.assertEqual(dict(control.TOKENS)["--encoding-manifest"], 23)
+        self.assertEqual(dict(control.TOKENS)["--encoding-manifest-sha256"], 24)
+
+    def test_merged_encoding_plan_and_modern_cli_in_independent_core_vm(self):
+        script = r'''
+import ctypes,io,json,os,resource
+from contextlib import redirect_stdout,redirect_stderr
+from unittest.mock import patch
+resource.setrlimit(resource.RLIMIT_AS,(384<<20,384<<20))
+from hepta import cli
+from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_program_runtime import _Machine,_Owner,_View
+from hepta.hia_cli_native import NativeCli,SOURCES,_print_parser_message
+from hepta.hia_optimization import native_optimization_cli_profile
+from tests.test_hia_cli_native import entry_outcome,parser_outcome
+from hepta import hia_program_tools,hia_core_api
+class VM:
+ def __init__(self,path):self.program=assemble_program(path.read_bytes());self.calls=0
+ def _entry(self,s,ns,o,no,w,nw):
+  owners=[_Owner(-1,bytearray(ctypes.string_at(s,ns))),_Owner(-2,bytearray(ctypes.string_at(o,no))),_Owner(-3,bytearray(ctypes.string_at(w,nw)))]
+  machine=_Machine(self.program,25000000,64<<20,None,128)
+  result=machine.invoke(self.program.as_dict()['functions'][0],[_View(owners[0],False),_View(owners[1],True),_View(owners[2],True)])[0]
+  ctypes.memmove(o,bytes(owners[1].data),no);ctypes.memmove(w,bytes(owners[2].data),nw)
+  self.calls+=1
+  return result
+control,formatter=VM(SOURCES['control']),VM(SOURCES['format'])
+owner=NativeCli(control,formatter)
+with patch.dict(os.environ,{'COLUMNS':'80','LINES':'24','PYTHON_COLORS':'0','TERM':'dumb'},clear=True), \
+     patch.object(hia_program_tools,'read_bounded',side_effect=AssertionError('input read')) as input_read, \
+     patch.object(hia_core_api,'build_core',side_effect=AssertionError('backend entered')) as backend:
+ build=['build','unread.core.hepta','-o','unpublished.o']
+ encoding=['--encoding-manifest','雪 encoder.json','--encoding-manifest-sha256','a'*64]
+ session=owner.prepare(build+encoding,cli)
+ assert session.kind==0 and session.namespace.encoding_manifest=='雪 encoder.json'
+ assert session.namespace.encoding_manifest_sha256=='a'*64 and session.namespace.machine_plan is None
+ assert not hasattr(session.namespace,'candidate')
+ modern=['verify-optimization','source.core.hepta','--candidate','candidate.core.hepta',
+         '--profile',native_optimization_cli_profile()['profiles'][0]]
+ assert parser_outcome(owner,modern,selected=True)==parser_outcome(owner,modern,selected=False)
+ cases=[
+  (build+['--machine-plan','plan.json']+encoding,'--machine-plan requires the explicit hosted --backend aarch64-direct'),
+  (build+['--backend','aarch64-direct']+encoding,'encoding options require --backend native'),
+  (build+encoding[:2],'supply both --encoding-manifest and --encoding-manifest-sha256'),
+  (modern+encoding,'unrecognized arguments:')]
+ for argv,message in cases:
+  session=owner.prepare(argv,cli)
+  assert session.kind==3 and session.exit_code==2
+  first,second=owner.format_result(session)
+  errors=io.StringIO()
+  _print_parser_message(first,errors);_print_parser_message(second,errors)
+  actual=(('exit',2),'',errors.getvalue())
+  assert message in actual[2],actual
+  # Modern native parsing is bound to the declared native reference grammar.
+  # The default public optimization entry has a separate hosted profile scope.
+  expected=(parser_outcome(owner,argv,selected=False) if argv[0]=='verify-optimization'
+            else entry_outcome(argv))
+  assert actual==expected,(argv,actual,expected)
+ input_read.assert_not_called();backend.assert_not_called()
+print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.calls,'native_image_loaded':False,'input_or_backend_entered':False}))
+'''
+        process = subprocess.run([sys.executable, "-B", "-c", script], cwd=ROOT,
+                                 capture_output=True, timeout=60)
+        self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+        report = json.loads(process.stdout)
+        self.assertEqual(report["control_calls"], 6)
+        self.assertEqual(report["formatter_calls"], 10)
+        self.assertIs(report["native_image_loaded"], False)
+        self.assertIs(report["input_or_backend_entered"], False)
 
 
 class CliNativeTests(unittest.TestCase):
@@ -513,8 +693,27 @@ class CliNativeTests(unittest.TestCase):
                                   'native_build_semantics_qualified_by_this_control': False})
 
 
+    def test_current_module_backend_and_selector_remain_native_cli_refusals(self):
+        from hepta import hia_core_api, hia_program_tools
+        prefix = ["build", str(self.folder / "unread-current-module"),
+                  "-o", str(self.folder / "unpublished-current-module")]
+        for tail in (
+                ["--backend", "current-module"],
+                ["--backend", "current-module", "--selfhost-manifest", "complete.json",
+                 "--selfhost-manifest-sha256", "c" * 64],
+                ["--backend", "native", "--module-profile",
+                 "module-built-classic-v9-object-development-v1"]):
+            with self.subTest(tail=tail), patch.dict(os.environ, environment(), clear=True), \
+                    patch.object(hia_core_api, "build_core", side_effect=AssertionError("backend fallback")), \
+                    patch.object(hia_program_tools, "read_bounded", side_effect=AssertionError("input read")):
+                actual = entry_outcome(prefix + tail, self.manifest)
+            self.assertEqual(actual[0], ("exit", 2))
+            self.assertEqual(actual[1], "")
+        self.assertFalse(Path(prefix[3]).exists())
+
     def test_all_platform_backend_and_target_choices_match_reference(self):
-        for backend in cli.HIA_BUILD_BACKENDS:
+        self.assertEqual(cli.HIA_BUILD_BACKENDS, (*NATIVE_BUILD_BACKENDS, "current-module"))
+        for backend in NATIVE_BUILD_BACKENDS:
             for target in cli.HIA_BUILD_TARGETS:
                 argv = ["build", "source.core.hepta", "-o", "output.o",
                         "--backend", backend, "--target", target]
@@ -1059,32 +1258,90 @@ class CliNativeTests(unittest.TestCase):
     def test_unchanged_original_agent_entry_suite_with_native_selected(self):
         output = self.folder / "original-agent-entry"
         output.mkdir(mode=0o700)
+        # Run the complete original module. Its original eight CLI tests use
+        # the selected native fifteen-action entry; the two migration classes
+        # exercise the explicitly hosted entry and its own refusal controls.
         script = r'''
 import json,os,subprocess,sys,unittest
 from pathlib import Path
 from tests import test_hia_agent_entry as original
 manifest,report_path=sys.argv[1:3]
-actual_run=subprocess.run;injected=[]
-guard="import argparse\nfrom hepta import cli\ndef reject(*args,**kwargs):raise AssertionError('retained ordinary CLI/parser entered')\ncli._reference_hia_main=reject\nargparse.ArgumentParser=reject\n"
+actual_run=subprocess.run
+injected=[];hosted=[];active=None;executed=[]
+native_guard="""import argparse
+from hepta import cli
+def reject(*args,**kwargs):raise AssertionError('retained ordinary CLI/parser entered')
+cli._reference_hia_main=reject
+argparse.ArgumentParser=reject
+"""
+hosted_guard="""import os as _hosted_os
+from hepta import cli as _hosted_cli
+from hepta.hia_cli_native import SELECTOR as _hosted_selector
+from hepta.hia_core_upgrade import migration_declaration as _hosted_declaration
+assert _hosted_selector not in _hosted_os.environ
+_hosted_reference=_hosted_cli._reference_hia_main
+_hosted_migration=_hosted_cli._migration_main
+_hosted_entry=_hosted_cli.hia_main
+_hosted_calls=[]
+def _observed_hosted_reference(*args,**kwargs):
+ _hosted_calls.append('reference')
+ return _hosted_reference(*args,**kwargs)
+def _observed_hosted_migration(*args,**kwargs):
+ _hosted_calls.append('migration')
+ return _hosted_migration(*args,**kwargs)
+def _observed_hosted_entry(argv):
+ assert type(argv) is list
+ action=_hosted_declaration()['entrypoints']['cli']['action']
+ expected='migration' if argv and argv[0]==action else 'reference'
+ try:return _hosted_entry(argv)
+ finally:assert _hosted_calls==[expected], ('ordinary hosted dispatch differs',expected,_hosted_calls)
+_hosted_cli._reference_hia_main=_observed_hosted_reference
+_hosted_cli._migration_main=_observed_hosted_migration
+_hosted_cli.hia_main=_observed_hosted_entry
+"""
+hosted_classes=(original.ExplicitMigrationEntryTests,original.MigrationSourceSpanTests)
 def run(argv,*args,**kwargs):
  if type(argv) is list and len(argv)>3 and argv[:3]==[sys.executable,'-B','-c'] and argv[3]==original.CHILD:
-  argv=list(argv);argv[3]=guard+argv[3]
-  env=dict(kwargs['env']);env['HEPTA_HIA_CLI_MANIFEST']=manifest;kwargs['env']=env
-  injected.append(json.loads(argv[4]))
+  assert active is not None, 'CLI child outside an original test'
+  argv=list(argv);env=dict(kwargs['env'])
+  record={'test_id':active.id(),'argv':json.loads(argv[4])}
+  if type(active) is original.AgentEntryTests:
+   argv[3]=native_guard+argv[3]
+   env['HEPTA_HIA_CLI_MANIFEST']=manifest
+   injected.append(record)
+  else:
+   assert type(active) in hosted_classes, 'undeclared entry class'
+   assert 'HEPTA_HIA_CLI_MANIFEST' not in env
+   argv[3]=hosted_guard+argv[3]
+   hosted.append(record)
+  kwargs['env']=env
  return actual_run(argv,*args,**kwargs)
 subprocess.run=run
-suite=unittest.defaultTestLoader.loadTestsFromModule(original)
 def flatten(value):
  for member in value:
   if isinstance(member,unittest.TestSuite):yield from flatten(member)
   else:yield member
-loaded=[case.id() for case in flatten(suite)];executed=[]
+loader=unittest.defaultTestLoader
+suite=loader.loadTestsFromModule(original)
+loaded=[case.id() for case in flatten(suite)]
+native_ids=[case.id() for case in flatten(loader.loadTestsFromTestCase(original.AgentEntryTests))]
+hosted_ids=[case.id() for cls in hosted_classes for case in flatten(loader.loadTestsFromTestCase(cls))]
+assert loaded==native_ids+hosted_ids, 'complete original class inventory changed'
 class Result(unittest.TextTestResult):
- def startTest(self,test):executed.append(test.id());super().startTest(test)
+ def startTest(self,test):
+  global active
+  assert active is None
+  active=test;executed.append(test.id());super().startTest(test)
+ def stopTest(self,test):
+  global active
+  try:super().stopTest(test)
+  finally:active=None
 result=unittest.TextTestRunner(verbosity=2,resultclass=Result).run(suite)
 anomalies={'failures':[(t.id(),s) for t,s in result.failures],'errors':[(t.id(),s) for t,s in result.errors],'skipped':[(t.id(),s) for t,s in result.skipped],'expected_failures':[(t.id(),s) for t,s in result.expectedFailures],'unexpected_successes':[t.id() for t in result.unexpectedSuccesses]}
-passed=bool(loaded) and len(set(loaded))==len(loaded) and loaded==executed and result.testsRun==len(loaded) and bool(injected) and not any(anomalies.values())
-report={'schema':'hia.cli.original-agent-entry-native-selection.v1','status':'PASS' if passed else 'FAIL','loaded_test_ids':loaded,'executed_test_ids':executed,'tests_run':result.testsRun,'selected_child_argv':injected,**anomalies}
+native_children={row['test_id'] for row in injected}
+hosted_children={row['test_id'] for row in hosted}
+passed=bool(loaded) and len(set(loaded))==len(loaded) and loaded==executed and result.testsRun==len(loaded) and native_children==set(native_ids) and bool(hosted_children) and hosted_children<=set(hosted_ids) and not any(anomalies.values())
+report={'schema':'hia.cli.original-agent-entry-native-selection.v1','status':'PASS' if passed else 'FAIL','loaded_test_ids':loaded,'executed_test_ids':executed,'tests_run':result.testsRun,'native_test_ids':native_ids,'hosted_test_ids':hosted_ids,'selected_child_argv':[row['argv'] for row in injected],'selected_children':injected,'hosted_children':hosted,'hosted_reference_entry_checked':True,**anomalies}
 Path(report_path).write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
 raise SystemExit(0 if passed else 1)
 '''
@@ -1101,8 +1358,45 @@ raise SystemExit(0 if passed else 1)
         self.assertTrue(report["loaded_test_ids"])
         self.assertEqual(report["loaded_test_ids"], report["executed_test_ids"])
         self.assertEqual(report["tests_run"], len(report["loaded_test_ids"]))
+        self.assertEqual(report["native_test_ids"] + report["hosted_test_ids"],
+                         report["loaded_test_ids"])
+        self.assertTrue(report["hosted_reference_entry_checked"])
         self.assertFalse(any(report[key] for key in
                              ("failures", "errors", "skipped", "expected_failures", "unexpected_successes")))
+
+        # A valid native selection still rejects the hosted-only operation.
+        # Neither migration nor source-map requests may enter an adapter or
+        # publish an output by falling back to the retained hosted parser.
+        from hepta import hia_core_api, hia_core_upgrade
+        targets = [(hia_core_api, "migrate_core")] + [
+            (hia_core_upgrade, name) for name in
+            ("migrate_program", "upgrade_core_to_v6", "upgrade_core_to_v7",
+             "import_legacy_composite_v2")]
+        self.assertEqual(len(cli.HIA_AGENT_ACTIONS), 15)
+        self.assertNotIn("migrate", cli.HIA_AGENT_ACTIONS)
+        for source_map in (False, True):
+            destination = output / ("unpublished-map.json" if source_map else "unpublished.json")
+            argv = ["migrate", str(output / "unread-source.json"),
+                    "--adapter", "upgrade_core_to_v7",
+                    "--target-core-schema", "hepta.hia.program.v7",
+                    "--output", str(destination)]
+            if source_map:
+                argv.append("--source-map")
+            with self.subTest(source_map=source_map), ExitStack() as stack:
+                stack.enter_context(patch.dict(os.environ, environment(), clear=True))
+                controls = [stack.enter_context(patch.object(module, name,
+                    side_effect=AssertionError("selected native migration entered " + name)))
+                    for module, name in targets]
+                result = entry_outcome(argv, self.manifest)
+                for control in controls:
+                    control.assert_not_called()
+            self.assertEqual(result[0], ("exit", 2), result)
+            self.assertEqual(result[1], "")
+            self.assertIn("invalid choice: 'migrate'", result[2])
+            self.assertFalse(destination.exists())
+            self.observations.append({"test": self.id(), "argv": argv, "actual": result,
+                                      "selected_native_cli_used": True,
+                                      "migration_adapter_calls": 0, "fallback_used": False})
 
 
     def test_actual_installed_wheel_without_retained_cli_or_checkout_resources(self):
@@ -1310,6 +1604,665 @@ print(json.dumps({"schema":"hepta.hia.cli-installed-execution.v1",
                 report["status"] = "HOLD"
             (case / "report.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         self.assertTrue(report["original_sources_preserved"])
+
+
+    def test_merged_encoder_options_preserve_modern_fields_and_plan_error_precedence(self):
+        prefix = ["build", str(self.folder / "merged-unread.core.hepta"),
+                  "-o", str(self.folder / "merged-unpublished.o")]
+        encoding = ["--encoding-manifest", "雪 encoding.json",
+                    "--encoding-manifest-sha256", "a" * 64]
+        result = self.assert_parse_same(prefix + encoding)
+        self.assertEqual(result[0][0], "namespace")
+        self.assertEqual(result[0][1]["encoding_manifest"], "雪 encoding.json")
+        self.assertEqual(result[0][1]["encoding_manifest_sha256"], "a" * 64)
+        self.assertIsNone(result[0][1]["machine_plan"])
+        self.assertNotIn("candidate", result[0][1])
+        for tail, message in (
+                (["--machine-plan", "plan.json"] + encoding,
+                 "--machine-plan requires the explicit hosted --backend aarch64-direct"),
+                (["--backend", "aarch64-direct"] + encoding,
+                 "encoding options require --backend native"),
+                (encoding[:2],
+                 "supply both --encoding-manifest and --encoding-manifest-sha256")):
+            with self.subTest(tail=tail), patch.dict(os.environ, environment(), clear=True):
+                expected = entry_outcome(prefix + tail)
+                actual = entry_outcome(prefix + tail, self.manifest)
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual[0], ("exit", 2))
+            self.assertEqual(actual[1], "")
+            self.assertIn(message, actual[2])
+        self.assertFalse(Path(prefix[3]).exists())
+
+
+    def test_machine_plan_namespace_and_option_forms_match_reference(self):
+        prefix = ["build", "source.core.hepta", "-o", "output.o",
+                  "--backend", "aarch64-direct",
+                  "--target", "aarch64-unknown-linux-gnu"]
+        for tail, expected in (
+                ([], None),
+                (["--machine-plan", "plan.json"], "plan.json"),
+                (["--machine-plan=plan.json"], "plan.json"),
+                (["--machine", "plan.json"], "plan.json"),
+                (["--machine-plan", ""], ""),
+                (["--machine-plan", "雪 plan.json"], "雪 plan.json"),
+                (["--machine-plan", "first", "--machine-plan=second"], "second")):
+            with self.subTest(tail=tail):
+                result = self.assert_parse_same(prefix + tail)
+                self.assertEqual(result[0][0], "namespace")
+                self.assertEqual(result[0][1]["machine_plan"], expected)
+        for tail in (["--machine-plan"], ["--machine-plan", "--"],
+                     ["--machine-plan", "--help"], ["--machine-plan=x", "--help"]):
+            with self.subTest(error_or_help=tail):
+                self.assert_parse_same(prefix + tail)
+
+    def test_machine_plan_wrong_backend_keeps_reference_error_precedence(self):
+        prefix = ["build", str(self.folder / "machine-plan-unread-source"),
+                  "-o", str(self.folder / "machine-plan-unpublished")]
+        for backend in NATIVE_BUILD_BACKENDS:
+            if backend == "aarch64-direct":
+                continue
+            for plan in ("plan.json", ""):
+                argv = prefix + ["--backend", backend, "--machine-plan", plan]
+                if backend in cli.PINNED_BUILD_BACKENDS:
+                    argv += ["--selfhost-manifest", "compiler.json",
+                             "--selfhost-manifest-sha256", "c" * 64]
+                with self.subTest(backend=backend, plan=plan), \
+                        patch.dict(os.environ, environment(), clear=True):
+                    expected = entry_outcome(argv)
+                    actual = entry_outcome(argv, self.manifest)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("exit", 2))
+                self.assertIn("--machine-plan requires the explicit hosted --backend aarch64-direct",
+                              actual[2])
+                self.assertEqual(actual[1], "")
+        self.assertFalse(Path(prefix[3]).exists())
+
+    def test_machine_plan_selected_cli_refuses_before_input_and_backend(self):
+        from hepta import hia_program_tools
+        from hepta.hia_core_api import build_profiles
+        declaration = build_profiles()["aarch64-direct"]["machine_plan"]
+        self.assertEqual(declaration["cli_owner"], "hosted-python")
+        self.assertFalse(declaration["native_cli_supported"])
+        self.assertFalse(declaration["native_cli_fallback"])
+        for plan in ("unread-plan.json", "", "雪 plan.json"):
+            destination = self.folder / ("machine-plan-refused-" + str(len(plan)) + ".o")
+            argv = ["build", str(self.folder / "machine-plan-unread.core"),
+                    "-o", str(destination), "--backend", "aarch64-direct",
+                    "--target", "aarch64-unknown-linux-gnu", "--machine-plan", plan]
+            with self.subTest(plan=plan), \
+                    patch.dict(os.environ, environment(), clear=True), \
+                    patch.object(hia_program_tools, "decode_json",
+                                 side_effect=AssertionError("native plan decoded")) as decode:
+                actual = self._assert_selected_build_refused_before_input(
+                    argv, "--machine-plan requires the explicit hosted CLI without a native CLI selection")
+                decode.assert_not_called()
+            self.assertFalse(destination.exists())
+            self.observations.append({"test": self.id(), "argv": argv, "actual": actual,
+                                      "plan_read": False, "input_read": False,
+                                      "backend_called": False, "fallback_used": False})
+
+
+
+    def test_modern_native_actual_installed_wheel_preserves_foreign_checker_boundary(self):
+        from hepta.hia_agent_contract import (
+            DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES,
+            SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES,
+            EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES,
+            EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES,
+        )
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE, fold_constants
+        from tests.test_hia_optimization_scalar_cfg import affine
+        case = self.folder / "installed-modern-control"
+        case.mkdir(mode=0o700)
+        source, wheels, installed = case / "source", case / "wheels", case / "installed"
+        source.mkdir(mode=0o700)
+        resources = (tuple("docs/" + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES
+            + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + SCALAR_LEAF_BUILD_FILES
+            + PUBLICATION_BUILD_FILES + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES
+            + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES
+            + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+            + OBJECT_VALIDATION_FILES)
+        shutil.copytree(ROOT / "hepta", source / "hepta",
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for name in (*resources, "setup.py", "pyproject.toml", "MANIFEST.in"):
+            target = source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, target)
+        bundle = case / "bundle"
+        shutil.copytree(self.manifest.parent, bundle)
+        manifest = bundle / self.manifest.name
+        cases = []
+        for version in (8, 9):
+            before = affine(version)
+            candidate, _ = fold_constants(before)
+            paths = []
+            for name, value in (("before", before), ("candidate", candidate.as_dict())):
+                path = case / ("%s-v%d.json" % (name, version))
+                path.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
+                paths.append(str(path))
+            cases.append({"version": version, "before": paths[0],
+                          "candidate": paths[1], "profile": SCALAR_CFG_PROFILE})
+        subjects = case / "subjects.json"
+        subjects.write_text(json.dumps(cases, sort_keys=True), encoding="utf-8")
+        records = []
+        packaging_python = os.environ.get("HEPTA_HIA_TEST_PACKAGING_PYTHON", sys.executable)
+
+        def command(arguments, label, *, env=None):
+            result = subprocess.run(arguments, cwd=case, env=env,
+                                    capture_output=True, timeout=120)
+            (case / (label + ".stdout")).write_bytes(result.stdout)
+            (case / (label + ".stderr")).write_bytes(result.stderr)
+            records.append({"label": label, "argv": arguments,
+                "returncode": result.returncode,
+                "stdout_sha256": sha256(result.stdout).hexdigest(),
+                "stderr_sha256": sha256(result.stderr).hexdigest()})
+            (case / "processes.json").write_text(
+                json.dumps(records, sort_keys=True, indent=2) + "\n")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return result
+
+        child = r'''
+import argparse,importlib.abc,importlib.metadata,importlib.util,io,json,os,sys
+from contextlib import redirect_stdout,redirect_stderr
+from hashlib import sha256
+from pathlib import Path
+installed=Path(sys.argv[1]).resolve(strict=True)
+manifest=Path(sys.argv[2]).resolve(strict=True)
+subjects=json.loads(Path(sys.argv[3]).read_bytes())
+expect=sys.argv[4]
+checkout=Path(sys.argv[5]).resolve(strict=True)
+assert sys.flags.isolated and os.environ["PATH"]==""
+assert not any(p and (Path(p).resolve()==checkout or checkout in Path(p).resolve().parents) for p in sys.path)
+sys.path.insert(0,str(installed))
+forbidden={"tools":[],"hosted":[],"argparse":[]}
+class NoTools(importlib.abc.MetaPathFinder):
+ def find_spec(self,fullname,path=None,target=None):
+  if fullname=="tools" or fullname.startswith("tools."):
+   forbidden["tools"].append(fullname)
+   raise AssertionError("installed native optimization imported authoring tools")
+sys.meta_path.insert(0,NoTools())
+import hepta
+from hepta import cli
+from hepta.hia_cli_native import SOURCES,SELECTOR,installed_cli
+from hepta.hia_optimization import native_optimization_cli_profile
+from hepta.hia_program import verify_program
+assert Path(hepta.__file__).resolve().parent==installed/"hepta"
+def no_hosted(*args,**kwargs):
+ forbidden["hosted"].append(True)
+ raise AssertionError("selected optimization entered hosted CLI")
+def no_argparse(*args,**kwargs):
+ forbidden["argparse"].append(True)
+ raise AssertionError("selected optimization entered retained argparse")
+cli._reference_hia_main=no_hosted
+cli._optimization_main=no_hosted
+cli._run_hosted_optimization=no_hosted
+argparse.ArgumentParser=no_argparse
+entries=[x for x in importlib.metadata.distribution("hia-core").entry_points
+         if x.group=="console_scripts" and x.name=="hia"]
+assert len(entries)==1 and entries[0].value=="hepta.cli:hia_main"
+entry=entries[0].load()
+assert entry is cli.hia_main
+os.environ[SELECTOR]=str(manifest)
+declaration=native_optimization_cli_profile()
+metadata=json.loads(manifest.read_bytes())
+assert metadata["profile"]==declaration
+sources={}
+for name,path in SOURCES.items():
+ assert path.resolve(strict=True)==installed/"hepta/_data/examples/hia_bootstrap"/("cli_"+name+".hepta")
+ sources[str(path)]=path.read_bytes()
+for name in declaration["route_source_files"]:
+ path=installed/"hepta"/name
+ sources[str(path)]=path.read_bytes()
+ assert sha256(sources[str(path)]).hexdigest()==metadata["route_sources"][name]
+sources[str(manifest)]=manifest.read_bytes()
+owner=installed_cli(str(manifest))
+native_returns={"control":[],"format":[]}
+for name,image in (("control",owner.control),("format",owner.formatter)):
+ original=image._entry
+ def record(*args,_name=name,_original=original):
+  value=_original(*args)
+  native_returns[_name].append(int(value))
+  return value
+ image._entry=record
+output,errors=io.StringIO(),io.StringIO()
+with redirect_stdout(output),redirect_stderr(errors):
+ try:entry(["verify-optimization","--help"])
+ except SystemExit as error:assert error.code==0
+ else:raise AssertionError("native help did not terminate")
+assert "verify-optimization" in output.getvalue() and errors.getvalue()==""
+solver_available=importlib.util.find_spec("z3") is not None
+assert solver_available==(expect=="verified")
+assert bool(sys.flags.no_site)==(expect=="unknown")
+calls=[]
+for subject in subjects:
+ supplied_inputs={side:Path(subject[key]).read_bytes() for side,key in (("base","before"),("candidate","candidate"))}
+ argv=["verify-optimization",subject["before"],"--candidate",subject["candidate"],
+       "--profile",subject["profile"]]
+ output,errors=io.StringIO(),io.StringIO()
+ with redirect_stdout(output),redirect_stderr(errors):code=entry(argv)
+ assert errors.getvalue()==""
+ report=json.loads(output.getvalue())
+ assert report["status"]==expect and code==(0 if expect=="verified" else 1)
+ assert report["required_profile"]==subject["profile"]
+ inputs={}
+ for side,key in (("base","before"),("candidate","candidate")):
+  supplied=supplied_inputs[side]
+  assert Path(subject[key]).read_bytes()==supplied
+  admitted=verify_program(supplied)
+  assert report[side+"_input_sha256"]==admitted.input_sha256
+  assert report[side+"_sha256"]==admitted.sha256
+  supplied_sha256=sha256(supplied).hexdigest()
+  assert admitted.input_sha256!=supplied_sha256
+  inputs[side]={"path":subject[key],"bytes":len(supplied),"supplied_sha256":supplied_sha256,
+                "canonical_input_sha256":admitted.input_sha256,"core_sha256":admitted.sha256}
+ assert not report["claims"]["backend_refinement_proved"]
+ assert not report["claims"]["native_execution_qualified"]
+ if expect=="verified":
+  assert report["base_sha256"]!=report["candidate_sha256"]
+  assert report["obligations"] and all(x["result"]=="unsat" for x in report["obligations"])
+ calls.append({"version":subject["version"],"argv":argv,"exit_code":code,"report":report,"inputs":inputs})
+assert all(native_returns.values())
+assert not any(forbidden.values())
+assert not any(name=="tools" or name.startswith("tools.") for name in sys.modules)
+assert all(Path(path).read_bytes()==raw for path,raw in sources.items())
+print(json.dumps({"schema":"hepta.hia.cli-native-modern-installed-control.v1",
+ "status":"PASS_INSTALLED_NATIVE_MODERN_CONTROL","expected_semantic_status":expect,
+ "solver_available":solver_available,"semantic_owner":"Python/Z3",
+ "semantic_checker_owned_by_HIA":False,"whole_native_delivery_qualified":False,
+ "console_entry_point":entries[0].value,"installed_root":str(installed),
+ "empty_PATH":True,"isolated":True,"no_site":bool(sys.flags.no_site),
+ "source_sha256":{path:sha256(raw).hexdigest() for path,raw in sources.items()},
+ "native_returns":native_returns,"forbidden_entries":forbidden,"calls":calls},sort_keys=True))
+'''
+        command([packaging_python, "-B", "-m", "pip", "wheel", "--no-cache-dir", "--no-deps",
+                 "--no-index", "--no-build-isolation", "--wheel-dir", str(wheels), str(source)],
+                "wheel-build")
+        wheel, = wheels.glob("*.whl")
+        with zipfile.ZipFile(wheel) as archive:
+            self.assertFalse(any(name.startswith(("tools/", "examples/"))
+                                 for name in archive.namelist()))
+            for name, path in SOURCES.items():
+                resource = "hepta/_data/examples/hia_bootstrap/cli_" + name + ".hepta"
+                self.assertEqual(archive.read(resource), path.read_bytes())
+        command([packaging_python, "-B", "-m", "pip", "install", "--no-cache-dir", "--no-deps",
+                 "--no-index", "--target", str(installed), str(wheel)], "wheel-install")
+        source.rename(case / "source-not-used-by-installed-child")
+        script = case / "installed-modern-control.py"
+        script.write_text(child, encoding="utf-8")
+        for expect, options in (("verified", ["-I", "-B"]), ("unknown", ["-I", "-S", "-B"])):
+            result = command([sys.executable, *options, str(script), str(installed),
+                              str(manifest), str(subjects), expect, str(ROOT)],
+                             "installed-" + expect,
+                             env=environment({"PATH": "", "PYTHONPATH": ""}))
+            observed = json.loads(result.stdout)
+            (case / ("installed-" + expect + ".json")).write_text(
+                json.dumps(observed, sort_keys=True, indent=2) + "\n")
+            self.assertEqual(observed["status"], "PASS_INSTALLED_NATIVE_MODERN_CONTROL")
+            self.assertEqual(observed["expected_semantic_status"], expect)
+            self.assertEqual([row["version"] for row in observed["calls"]], [8, 9])
+            self.assertFalse(observed["semantic_checker_owned_by_HIA"])
+            self.assertFalse(observed["whole_native_delivery_qualified"])
+            self.assertTrue(all(observed["native_returns"].values()))
+            self.assertFalse(any(observed["forbidden_entries"].values()))
+            self.observations.append({"test": self.id(), "installed_report":
+                str(case / ("installed-" + expect + ".json")),
+                "semantic_owner": observed["semantic_owner"], "status": expect})
+
+    def _modern_native_arguments(self, original, candidate, profile, policy=None):
+        root = Path(tempfile.mkdtemp(prefix="modern-native-", dir=self.folder))
+        paths = {}
+        values = {"before": original, "candidate": candidate}
+        if policy is not None:
+            values["policy"] = policy
+        for name, value in values.items():
+            path = root / (name + ".json")
+            if hasattr(value, "as_dict"):
+                value = value.as_dict()
+            path.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
+            paths[name] = path
+        argv = ["verify-optimization", str(paths["before"]),
+                "--candidate", str(paths["candidate"]), "--profile", profile]
+        if policy is not None:
+            argv += ["--policy", str(paths["policy"])]
+        return argv, paths
+
+    def _modern_native_outcome(self, argv, *, variables=None, owner=None):
+        selected = {SELECTOR: str(self.manifest), **(variables or {})}
+        with patch.dict(os.environ, environment(selected), clear=True), \
+                patch.object(cli, "_optimization_main", side_effect=AssertionError("hosted optimization fallback")), \
+                patch.object(cli, "_run_hosted_optimization", side_effect=AssertionError("hosted semantic dispatch")):
+            observed = entry_outcome(argv, None if owner is not None else self.manifest, owner=owner)
+        self.observations.append({"test": self.id(), "argv": argv, "actual": observed,
+                                  "control": "native", "semantic_checker": "Python/Z3",
+                                  "native_semantic_checker_qualified": False})
+        return observed, json.loads(observed[1]) if observed[1] else None
+
+    def test_modern_native_grammar_profiles_and_help_match_declared_reference(self):
+        from hepta.hia_optimization import native_optimization_cli_profile
+        declaration = native_optimization_cli_profile()
+        for profile in declaration["profiles"]:
+            prefix = ["verify-optimization", "before.json", "--candidate", "after.json",
+                      "--profile", profile]
+            observed = self.assert_parse_same(prefix)
+            self.assertEqual(observed[0][1], {
+                "hia_action": "verify-optimization", "input": "before.json",
+                "candidate": "after.json", "profile": profile, "policy": None})
+            for option in ("--policy", "--pol"):
+                self.assert_parse_same(prefix + [option, "policy.json"])
+            self.assert_parse_same(["verify-optimization", "雪 before.json",
+                "--candidate=雪 after.json", "--prof=" + profile, "--policy="])
+        for argv in (["verify-optimization"],
+                     ["verify-optimization", "before.json"],
+                     ["verify-optimization", "before.json", "--candidate", "after.json"],
+                     ["verify-optimization", "before.json", "--candidate", "after.json",
+                      "--profile", "hia.optimization.future.v10"],
+                     ["verify-optimization", "before.json", "--candidate", "after.json",
+                      "--profile", "hia.optimization.scalar-regions.v1"]):
+            self.assertEqual(self.assert_parse_same(argv)[0], ("exit", 2))
+        for width in (1, 2, 7, 16, 24, 40, 79, 120, 160):
+            with self.subTest(width=width):
+                self.assert_parse_same(["verify-optimization", "--help"], {"COLUMNS": str(width)})
+
+    def test_modern_native_v8_v9_actual_nonidentity_proofs_keep_foreign_scope(self):
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE, fold_constants
+        from hepta.hia_program import verify_program
+        from tests.test_hia_optimization_scalar_cfg import affine
+        for version in (8, 9):
+            original = affine(version)
+            candidate, _ = fold_constants(original)
+            argv, paths = self._modern_native_arguments(original, candidate, SCALAR_CFG_PROFILE)
+            observed, report = self._modern_native_outcome(argv)
+            self.assertEqual(observed[0], ("return", 0), observed)
+            self.assertEqual(observed[2], "")
+            self.assertEqual(report["status"], "verified")
+            self.assertEqual(report["required_profile"], SCALAR_CFG_PROFILE)
+            self.assertNotEqual(report["base_sha256"], report["candidate_sha256"])
+            for side, name in (("base", "before"), ("candidate", "candidate")):
+                admitted = verify_program(paths[name].read_bytes())
+                self.assertEqual(report[side + "_input_sha256"], admitted.input_sha256)
+                self.assertEqual(report[side + "_sha256"], admitted.sha256)
+            self.assertTrue(report["obligations"])
+            self.assertTrue(all(row["result"] == "unsat" for row in report["obligations"]))
+            self.assertFalse(report["claims"]["backend_refinement_proved"])
+            self.assertFalse(report["claims"]["native_execution_qualified"])
+
+    def test_modern_native_all_callees_and_loop_obligations_are_actual(self):
+        from copy import deepcopy
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE, fold_constants
+        from tests.test_hia_optimization_scalar_cfg import foldable_scalar_calls, swapping_loop
+        document = foldable_scalar_calls(9)
+        folded, _ = fold_constants(document)
+        argv, _ = self._modern_native_arguments(document, folded, SCALAR_CFG_PROFILE)
+        observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 0), proof)
+        self.assertEqual({row["function"] for row in proof["obligations"]}, {"entry", "helper"})
+        changed = deepcopy(folded.as_dict())
+        constant = next(op for op in changed["functions"][1]["blocks"][0]["ops"]
+                        if op["op"] == "const" and op["attrs"]["value"] == 42)
+        constant["attrs"]["value"] = 43
+        argv, _ = self._modern_native_arguments(document, changed, SCALAR_CFG_PROFILE)
+        observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 1), proof)
+        self.assertEqual(proof["status"], "rejected")
+        self.assertTrue(any(row["result"] == "sat" for row in proof["obligations"]))
+        loop = swapping_loop(8)
+        changed = deepcopy(loop)
+        changed["functions"][0]["blocks"][2]["ops"][3]["op"] = "int.sub.wrap"
+        argv, _ = self._modern_native_arguments(loop, changed, SCALAR_CFG_PROFILE)
+        observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 0), proof)
+        self.assertEqual(len(proof["obligations"]), 4)
+        self.assertFalse(proof["claims"]["termination_proved"])
+        self.assertFalse(proof["resource_delta"]["vm_tick_count_preserved"])
+
+    def test_modern_native_resource_models_and_barrier_refusal(self):
+        from copy import deepcopy
+        from hepta.hia_optimization import RESOURCE_V89_PROFILE
+        from hepta.hia_optimization_models import word_model_obligation_names
+        from tests.test_hia_optimization_v89 import equivalent_literal
+        from tests.test_hia_returned_loans import loan_program
+        from tools.hia_word_memory_cases import owned_program
+        for document in (loan_program("mut", "recursive"), owned_program()):
+            argv, _ = self._modern_native_arguments(
+                document, equivalent_literal(document), RESOURCE_V89_PROFILE)
+            observed, proof = self._modern_native_outcome(argv)
+            self.assertEqual(observed[0], ("return", 0), proof)
+            self.assertTrue(proof["claims"]["returned_loan_contracts_preserved"])
+            self.assertFalse(proof["claims"]["resource_operation_rewrites_proved"])
+            self.assertFalse(proof["claims"]["termination_proved"])
+            self.assertEqual([row["model"] for row in proof["model_obligations"]],
+                             word_model_obligation_names(proof["resource_model"]["word_operations"]))
+            self.assertTrue(all(row["result"] == "unsat" for row in proof["model_obligations"]))
+            self.assertFalse(proof["claims"]["backend_refinement_proved"])
+        document = owned_program()
+        changed = deepcopy(document)
+        next(op for fn in changed["functions"] for block in fn["blocks"] for op in block["ops"]
+             if op["op"] == "buffer.load.u64.le")["op"] = "buffer.load.u64.be"
+        argv, _ = self._modern_native_arguments(document, changed, RESOURCE_V89_PROFILE)
+        observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 1), proof)
+        self.assertEqual(proof["status"], "unknown")
+        self.assertEqual(proof["model_obligations"], [])
+
+    def test_modern_native_unknown_timeout_and_solver_failures_remain_nonproof(self):
+        from hepta.hia_optimization import DEFAULT_POLICY, SCALAR_CFG_PROFILE, RESOURCE_V89_PROFILE
+        from tests.test_hia_optimization_scalar_cfg import affine, modern
+        from tests.test_hia_program import b, f, i, m, ret
+        recursive = modern(m(f("entry", [("x", "u32")], ["u32"], [], [
+            b("entry", [("x", "u32")], [
+                i("call", ["x"], [("v", "u32")], function="entry")], ret("v"))])), 9)
+        cases = [(affine(8), affine(9), SCALAR_CFG_PROFILE, None, "unknown"),
+                 (recursive, recursive, SCALAR_CFG_PROFILE, None, "unknown"),
+                 (affine(9), affine(9), RESOURCE_V89_PROFILE, None, "unknown")]
+        cases.extend((affine(9), affine(9), SCALAR_CFG_PROFILE,
+                      {**DEFAULT_POLICY, **delta}, status)
+                     for delta, status in (({"timeout_ms": 0}, "timeout"),
+                                           ({"max_scalar_operations": 0}, "unknown"),
+                                           ({"max_obligations": 0}, "unknown")))
+        for original, candidate, profile, policy, status in cases:
+            argv, _ = self._modern_native_arguments(original, candidate, profile, policy)
+            observed, proof = self._modern_native_outcome(argv)
+            self.assertEqual(observed[0], ("return", 1), proof)
+            self.assertEqual(proof["status"], status)
+            self.assertFalse(proof["claims"]["backend_refinement_proved"])
+        argv, _ = self._modern_native_arguments(affine(9), affine(9), SCALAR_CFG_PROFILE)
+        with patch.dict(sys.modules, {"z3": None}):
+            observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 1))
+        self.assertEqual(proof["status"], "unknown")
+        with patch("z3.get_version_string", return_value="unqualified"):
+            observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 1))
+        self.assertEqual(proof["status"], "unknown")
+
+    def test_modern_native_bounded_inputs_and_receipts_do_not_grant_authority(self):
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE, DEFAULT_POLICY
+        from hepta.hia_core_api import verify_core_optimization
+        from tests.test_hia_optimization_scalar_cfg import affine
+        document = affine(9)
+        argv, paths = self._modern_native_arguments(document, document, SCALAR_CFG_PROFILE)
+        alias = paths["before"].with_name("alias.json")
+        alias.symlink_to(paths["before"])
+        bad = list(argv)
+        bad[1] = str(alias)
+        with patch("hepta.hia_core_api.verify_core_optimization",
+                   side_effect=AssertionError("symlink entered checker")) as checker:
+            observed, error = self._modern_native_outcome(bad)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        checker.assert_not_called()
+        self.assertIn("diagnostics", error)
+        oversized = paths["before"].with_name("oversized.json")
+        oversized.write_bytes(b" " * ((8 << 20) + 1))
+        bad[1] = str(oversized)
+        with patch("hepta.hia_core_api.verify_core_optimization",
+                   side_effect=AssertionError("oversized input entered checker")) as checker:
+            observed, _ = self._modern_native_outcome(bad)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        checker.assert_not_called()
+        receipt = verify_core_optimization(document, document, profile=SCALAR_CFG_PROFILE)
+        argv, _ = self._modern_native_arguments(document, receipt, SCALAR_CFG_PROFILE)
+        observed, proof = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 1), proof)
+        self.assertEqual(proof["status"], "rejected")
+        self.assertFalse(proof["claims"]["backend_refinement_proved"])
+        argv, paths = self._modern_native_arguments(document, document, SCALAR_CFG_PROFILE, DEFAULT_POLICY)
+        paths["policy"].write_text('{"schema":"first","schema":"second"}', encoding="utf-8")
+        with patch("hepta.hia_core_api.verify_core_optimization",
+                   side_effect=AssertionError("duplicate policy entered checker")) as checker:
+            observed, _ = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        checker.assert_not_called()
+
+    def test_modern_native_selection_changes_refuse_before_checker_and_output(self):
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE
+        from hepta.hia_program_tools import read_bounded
+        from hepta.hia_core_api import verify_core_optimization
+        from tests.test_hia_optimization_scalar_cfg import affine
+        argv, _ = self._modern_native_arguments(affine(9), affine(9), SCALAR_CFG_PROFILE)
+        with patch("hepta.hia_program_tools.read_bounded",
+                   side_effect=AssertionError("input read under foreign native selection")) as reader:
+            observed, _ = self._modern_native_outcome(
+                argv, variables={"HEPTA_HIA_CORE_ADMISSION_MANIFEST": ""})
+        self.assertEqual(observed[0], ("return", 2), observed)
+        reader.assert_not_called()
+        with patch("hepta.hia_native_helpers.native_helpers_scope_active", return_value=True), \
+                patch("hepta.hia_program_tools.read_bounded",
+                      side_effect=AssertionError("input read under active helper scope")) as reader:
+            observed, _ = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        reader.assert_not_called()
+        reads = []
+        def late_read(path, **options):
+            reads.append(path)
+            raw = read_bounded(path, **options)
+            os.environ["HEPTA_HIA_CORE_ADMISSION_MANIFEST"] = ""
+            return raw
+        with patch("hepta.hia_program_tools.read_bounded", side_effect=late_read), \
+                patch("hepta.hia_core_api.verify_core_optimization",
+                      side_effect=AssertionError("late selection entered checker")) as checker:
+            observed, _ = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        self.assertEqual(len(reads), 1)
+        checker.assert_not_called()
+        def late_checker(*args, **kwargs):
+            report = verify_core_optimization(*args, **kwargs)
+            self.assertEqual(report["status"], "verified")
+            os.environ["HEPTA_HIA_CORE_ADMISSION_MANIFEST"] = ""
+            return report
+        with patch("hepta.hia_core_api.verify_core_optimization", side_effect=late_checker) as checker:
+            observed, report = self._modern_native_outcome(argv)
+        self.assertEqual(observed[0], ("return", 2), observed)
+        self.assertEqual(checker.call_count, 1)
+        self.assertNotIn("verified", json.dumps(report))
+
+    def test_modern_native_namespace_and_retained_bundle_cannot_drift(self):
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE
+        from tests.test_hia_optimization_scalar_cfg import affine
+        argv, _ = self._modern_native_arguments(affine(9), affine(9), SCALAR_CFG_PROFILE)
+        with patch.dict(os.environ, environment({SELECTOR: str(self.manifest)}), clear=True):
+            session = self.owner.prepare(argv, cli)
+            session.namespace.candidate = "changed-after-parse"
+            with patch("hepta.hia_program_tools.read_bounded",
+                       side_effect=AssertionError("drifted namespace read input")) as reader, \
+                    redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(session.run(), 2)
+            reader.assert_not_called()
+            self.assertNotIn("verified", output.getvalue())
+        copied = self.folder / "modern-drift-bundle"
+        shutil.copytree(self.manifest.parent, copied)
+        manifest = copied / self.manifest.name
+        owner = installed_cli(str(manifest))
+        with patch.dict(os.environ, environment({SELECTOR: str(manifest)}), clear=True):
+            session = owner.prepare(argv, cli)
+            manifest.write_bytes(manifest.read_bytes() + b"\n")
+            with patch("hepta.hia_program_tools.read_bounded",
+                       side_effect=AssertionError("drifted bundle read input")) as reader, \
+                    redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(session.run(), 2)
+            reader.assert_not_called()
+            self.assertNotIn("verified", output.getvalue())
+
+    def test_modern_native_typed_reply_and_one_shot_effect_permissions(self):
+        from hepta.hia_optimization import SCALAR_CFG_PROFILE
+        from tests.test_hia_optimization_scalar_cfg import affine
+        argv, _ = self._modern_native_arguments(affine(9), affine(9), SCALAR_CFG_PROFILE)
+        for defect in ("handle", "status-zero", "status-outside", "reserved-result"):
+            with self.subTest(defect=defect), \
+                    patch.dict(os.environ, environment({SELECTOR: str(self.manifest)}), clear=True):
+                session = self.owner.prepare(argv, cli)
+                for _ in range(12):
+                    self.assertEqual(session.step(), 1)
+                    if session.command[0] == 45:
+                        break
+                    session.observe()
+                self.assertEqual(session.command[0], 45)
+                operation, sequence = session.command[:2]
+                handle = session.register({"status": "verified"})
+                values = [handle, 1, 0]
+                values[{"handle": 0, "status-zero": 1,
+                        "status-outside": 1, "reserved-result": 2}[defect]] = {
+                    "handle": 0, "status-zero": 0,
+                    "status-outside": 5, "reserved-result": 1}[defect]
+                bad = session._packet(sequence, operation, 0, *values)
+                good = session._packet(sequence, operation, 0, handle, 1, 0)
+                def native(raw):
+                    source = ctypes.create_string_buffer(raw, len(raw))
+                    return self.owner.control._entry(
+                        source, len(raw), session.output, len(session.output),
+                        session.workspace, len(session.workspace))
+                self.assertEqual(native(bad), 199)
+                self.assertEqual(native(good), 199)
+        with patch.dict(os.environ, environment({SELECTOR: str(self.manifest)}), clear=True):
+            session = self.owner.prepare(argv, cli)
+            while session.step() == 1:
+                if session.command[0] == 45:
+                    break
+                session.observe()
+            with patch("hepta.hia_core_api.verify_core_optimization",
+                       return_value={"status": "undeclared"}) as checker:
+                with self.assertRaisesRegex(RuntimeError, "undeclared outcome"):
+                    session.observe()
+            self.assertEqual(checker.call_count, 1)
+            self.assertTrue(session.finished)
+            self.assertFalse(session.pending)
+            with self.assertRaises(RuntimeError):
+                session.observe()
+            with self.assertRaises(RuntimeError):
+                session.step()
+
+    def test_modern_native_v1_and_mixed_bundles_are_explicitly_rejected(self):
+        from hepta.hia_cli_native import SCHEMA, FORMAT_SCHEMA
+        original = json.loads(self.manifest.read_bytes())
+        for defect in ("v1", "missing-profile", "wrong-profile", "route-source", "mixed-control", "mixed-format"):
+            copied = self.folder / ("modern-bundle-" + defect)
+            shutil.copytree(self.manifest.parent, copied)
+            manifest = copied / self.manifest.name
+            bundle = json.loads(manifest.read_bytes())
+            if defect == "v1":
+                bundle["schema"] = "hepta.hia.cli-native-bundle.v1"
+            elif defect == "missing-profile":
+                del bundle["profile"]
+            elif defect == "wrong-profile":
+                bundle["profile"]["semantic_effect"] = 44
+            elif defect == "route-source":
+                bundle["route_sources"]["hia_optimization.py"] = "0" * 64
+            else:
+                name = defect.removeprefix("mixed-")
+                child = copied / bundle[name + "_manifest"]
+                metadata = json.loads(child.read_bytes())
+                metadata["schema"] = "hepta.hia.cli-" + name + "-native.v1"
+                raw = (json.dumps(metadata, sort_keys=True) + "\n").encode()
+                child.write_bytes(raw)
+                bundle[name + "_manifest_sha256"] = sha256(raw).hexdigest()
+            manifest.write_text(json.dumps(bundle, sort_keys=True), encoding="utf-8")
+            with self.subTest(defect=defect), self.assertRaises(ValueError):
+                installed_cli(str(manifest))
+        self.assertEqual(json.loads(self.manifest.read_bytes()), original)
+        self.assertEqual(original["schema"], SCHEMA)
+        self.assertEqual(json.loads((self.manifest.parent / original["control_manifest"]).read_bytes())["schema"],
+                         CONTROL_SCHEMA)
+        self.assertEqual(json.loads((self.manifest.parent / original["format_manifest"]).read_bytes())["schema"],
+                         FORMAT_SCHEMA)
 
 
 def _q(buffer, offset):

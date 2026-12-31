@@ -13,7 +13,8 @@ import tempfile
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_direct_load_plan import LinkerBuilder
-from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
+from tools.generate_hia_selfhost import (compact_authoring_cfg,
+                                         compact_authoring_cfg_checked, total_scalar_functions)
 from tools.generate_hia_mcp_json_decode import source_program as generic_json
 from tools.generate_hia_native_filter import LINK_SOURCE
 
@@ -49,7 +50,7 @@ class ServiceBuilder(LinkerBuilder):
         return super().expr(node)
 
 
-def document(source, module):
+def _authoring_document(source, module):
     nodes = ast.parse(source).body
     names = {node.name: 'f' + str(i) for i, node in enumerate(nodes)}
     signatures = {node.name: ([a.annotation.id for a in node.args.args], node.returns.id) for node in nodes}
@@ -61,7 +62,15 @@ def document(source, module):
         functions.append({'name': names[node.name], 'params': [builder.param(a) for a in builder.params],
                           'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v9', 'module': module, 'functions': functions})
+    return {'schema': 'hepta.hia.program.v9', 'module': module, 'functions': functions}
+
+
+def document(source, module):
+    return compact_authoring_cfg(_authoring_document(source, module))
+
+
+def checked_document(source, module):
+    return compact_authoring_cfg_checked(_authoring_document(source, module))
 
 
 def template():

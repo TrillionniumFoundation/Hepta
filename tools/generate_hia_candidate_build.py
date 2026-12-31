@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.build_hia_json_preflight import CANDIDATES, protocol_version
+from tools.build_hia_json_preflight import CANDIDATES, CANDIDATE_ROLES, protocol_version
 from tools.generate_hia_artifact_publication import document
 from tools.generate_hia_runtime_manifest import source as runtime_source
 from tools.generate_hia_source_build import BUNDLE_MAGIC
@@ -23,7 +23,7 @@ def roles():
     # Fixed workspace offsets hold the module, protocol and their lengths.
     text = '\ndef select_role(role:u64, w:mutbuf) -> u64:\n'
     # Keep each table function below the existing per-function SSA bound.
-    for tag, key in enumerate(sorted(CANDIDATES), 1):
+    for key, tag in sorted(CANDIDATE_ROLES.items(), key=lambda item: item[1]):
         name, protocol = CANDIDATES[key]
         if not 0 < len(name) <= 40 or not 0 < len(protocol) <= 40 or tag > 255:
             raise ValueError('candidate exceeds the HIA role table bounds')

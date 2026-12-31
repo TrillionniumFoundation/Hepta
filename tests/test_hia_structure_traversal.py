@@ -160,6 +160,94 @@ LEGACY_STRUCTURE = types.FunctionType(_reference_structure.__code__, core.__dict
 LEGACY_SNAPSHOT = types.FunctionType(_reference_bounded_detached_snapshot.__code__, core.__dict__)
 
 
+def _reference_fixed57_snapshot(root):
+    """Capture caller-owned JSON containers before byte accounting/encoding.
+
+    A bounded capture of each container's children owns all references used
+    below. Scalar leaves are immutable; child containers are replaced with
+    independently captured plain containers before this tree can be returned.
+    """
+    frames = []
+    active = set()
+    count, queued = 0, 1
+    result = None
+    node, parent, slot = root, None, None
+    while True:
+        queued -= 1
+        count += 1
+        if count > MAX_NODES or len(frames) > MAX_DEPTH:
+            _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
+        kind = type(node)
+        if kind in (dict, list):
+            identity = id(node)
+            if identity in active:
+                _reject("cyclic caller-owned HIA tree", "E_HIA_FORMAT")
+            active.add(identity)
+            available = MAX_NODES - count - queued
+            if len(node) > available:
+                _reject("caller-owned tree exceeds queued-node budget", "E_HIA_LIMIT")
+            children = []
+            try:
+                if kind is dict:
+                    for key, child in node.items():
+                        if type(key) is not str:
+                            _reject("non-string caller-owned JSON key", "E_HIA_FORMAT")
+                        if len(children) >= available:
+                            _reject("caller-owned dictionary grew past node budget",
+                                    "E_HIA_LIMIT")
+                        children.append((key, child))
+                    captured = dict(children)
+                    iterator = iter(children)
+                else:
+                    for child in node:
+                        if len(children) >= available:
+                            _reject("caller-owned list grew past node budget",
+                                    "E_HIA_LIMIT")
+                        children.append(child)
+                    captured = children
+                    iterator = enumerate(children)
+            except RuntimeError as exc:
+                raise HIAProgramRejected(
+                    "caller-owned tree mutated during bounded snapshot",
+                    "E_HIA_FORMAT") from exc
+            if parent is None:
+                result = captured
+            else:
+                parent[slot] = captured
+            queued += len(children)
+            frames.append((node, iterator, captured))
+        else:
+            if kind not in (str, int, bool) and node is not None:
+                _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
+            result = node
+
+        # The shallow capture already contains each scalar reference. Validate
+        # every occurrence in the original order, without a frame transition
+        # and assignment for each immutable leaf. A child container returns
+        # to the outer loop for its own bounded capture and active-path check.
+        while frames:
+            original, children, parent = frames[-1]
+            for slot, node in children:
+                kind = type(node)
+                if kind is dict or kind is list:
+                    break
+                queued -= 1
+                count += 1
+                if count > MAX_NODES or len(frames) > MAX_DEPTH:
+                    _reject("caller-owned tree exceeds snapshot budget", "E_HIA_LIMIT")
+                if kind not in (str, int, bool) and node is not None:
+                    _reject("unsupported caller-owned JSON node", "E_HIA_FORMAT")
+            else:
+                active.remove(id(original))
+                frames.pop()
+                continue
+            break
+        else:
+            return result
+
+FIXED57_SNAPSHOT = types.FunctionType(_reference_fixed57_snapshot.__code__, core.__dict__)
+
+
 def outcome(call):
     try:
         return ("returned", call())
@@ -176,6 +264,12 @@ def outcome(call):
 def at_boundary(function, marker, mutate, value, *, predicate=lambda frame: True):
     """Deterministically mutate caller bytes at one real traversal boundary."""
     lines, first = inspect.getsourcelines(function)
+    # Map only this candidate's real dictionary-capture write. The frozen
+    # references and every other boundary retain their original source marker.
+    if (function is core._bounded_detached_snapshot
+            and marker == "children.append((key, child))"
+            and any(line.strip() == "captured[key] = child" for line in lines)):
+        marker = "captured[key] = child"
     targets = {first + offset for offset, line in enumerate(lines) if marker in line}
     if not targets:
         raise AssertionError("mutation boundary marker missing: " + marker)
@@ -396,6 +490,214 @@ class StructureTraversalTests(unittest.TestCase):
                                     _structure=LEGACY_STRUCTURE):
                     prior = outcome(lambda: core.verify_program(submitted).canonical_bytes)
                 self.assertEqual(prior, current)
+
+
+class SparseSnapshotTraversalTests(unittest.TestCase):
+    def compare_snapshot(self, value):
+        baseline = outcome(lambda: FIXED57_SNAPSHOT(value))
+        current = outcome(lambda: core._bounded_detached_snapshot(value))
+        self.assertEqual(current, baseline)
+        return current
+
+    def test_scalar_and_empty_roots_keep_exact_budget_boundaries(self):
+        for value in (None, False, True, 0, -3, 1 << 256, "", "\ud800", {}, []):
+            with self.subTest(value_type=type(value)), patch.multiple(
+                    core, MAX_NODES=1, MAX_DEPTH=0, MAX_BYTES=0):
+                self.assertEqual(self.compare_snapshot(value), ("returned", value))
+            with patch.object(core, "MAX_NODES", 0):
+                result = self.compare_snapshot(value)
+                self.assertEqual(result[3], "E_HIA_LIMIT")
+        for value, maximum, accepted in (([[]], 1, True), ([[None]], 1, False),
+                                          ({"x": {}}, 1, True),
+                                          ({"x": {"y": None}}, 1, False)):
+            with self.subTest(value=value), patch.object(core, "MAX_DEPTH", maximum):
+                result = self.compare_snapshot(value)
+                self.assertEqual(result[0], "returned" if accepted else "raised")
+                if not accepted:
+                    self.assertEqual(result[3], "E_HIA_LIMIT")
+
+    def test_scalar_runs_charge_every_occurrence_and_nested_depth(self):
+        for run in (0, 1, 2, 17, 1024):
+            value = [False] * run + [{"inside": [True, None]}] + ["tail"] * run
+            # Root + 2*run leaves + dictionary + list + its two leaves.
+            count = 2 * run + 5
+            with self.subTest(run=run), patch.multiple(
+                    core, MAX_NODES=count, MAX_DEPTH=3):
+                self.assertEqual(self.compare_snapshot(value), ("returned", value))
+            with patch.multiple(core, MAX_NODES=count - 1, MAX_DEPTH=3):
+                self.assertEqual(self.compare_snapshot(value)[3], "E_HIA_LIMIT")
+            with patch.multiple(core, MAX_NODES=count, MAX_DEPTH=2):
+                self.assertEqual(self.compare_snapshot(value)[3], "E_HIA_LIMIT")
+
+    def test_runs_preserve_next_invalid_leaf_cycle_and_limit_priority(self):
+        cycle = []; cycle.append(cycle)
+        for run in (0, 1, 7, 256):
+            for failures, message in (([object(), cycle], "unsupported caller-owned"),
+                                      ([cycle, object()], "cyclic caller-owned")):
+                value = ["prefix"] * run + failures + [None] * run
+                with patch.multiple(core, MAX_NODES=4 * run + 64, MAX_DEPTH=64):
+                    result = self.compare_snapshot(value)
+                    self.assertEqual(result[3], "E_HIA_FORMAT")
+                    self.assertIn(message, result[4])
+                with patch.multiple(core, MAX_NODES=4 * run + 64, MAX_DEPTH=0):
+                    result = self.compare_snapshot(value)
+                    self.assertEqual(result[3], "E_HIA_LIMIT")
+                    self.assertIn("snapshot budget", result[4])
+
+    def test_whole_shallow_dictionary_key_check_precedes_leaf_rejection(self):
+        for run in (0, 1, 31):
+            value = {"first": object()}
+            value.update({str(index): index for index in range(run)})
+            value[False] = None
+            with patch.multiple(core, MAX_NODES=run + 3, MAX_DEPTH=4):
+                result = self.compare_snapshot(value)
+            self.assertEqual(result[3], "E_HIA_FORMAT")
+            self.assertIn("non-string caller-owned JSON key", result[4])
+
+    def test_key_type_still_precedes_growth_at_the_same_capture_slot(self):
+        observed = []
+        for function in (FIXED57_SNAPSHOT, core._bounded_detached_snapshot):
+            value = {"a": 0}
+            with patch.object(core, "MAX_NODES", 2):
+                observed.append(at_boundary(
+                    function, "children = []", lambda: value.update({7: None}), value))
+        self.assertEqual(*observed)
+        self.assertEqual(observed[0][3], "E_HIA_FORMAT")
+        self.assertIn("non-string caller-owned JSON key", observed[0][4])
+
+    def test_capture_keeps_bound_scalar_references_and_defers_bad_leaf_errors(self):
+        observed = []
+        for function in (FIXED57_SNAPSHOT, core._bounded_detached_snapshot):
+            value = {"a": 1, "b": 2}
+            observed.append(at_boundary(
+                function, "children.append((key, child))",
+                lambda: value.update(a=99, b=99), value))
+        self.assertEqual(*observed)
+        self.assertEqual(observed[0], ("returned", {"a": 1, "b": 99}))
+        for kind in (list, dict):
+            observed = []
+            for function in (FIXED57_SNAPSHOT, core._bounded_detached_snapshot):
+                value = [object()] if kind is list else {"a": object()}
+                def replace():
+                    if kind is list:
+                        value[:] = [0]
+                    else:
+                        value["a"] = 0
+                observed.append(at_boundary(
+                    function, "if parent is None:", replace, value))
+            self.assertEqual(*observed)
+            self.assertEqual(observed[0][3], "E_HIA_FORMAT")
+            self.assertIn("unsupported caller-owned JSON node", observed[0][4])
+
+    def test_shared_subtree_is_captured_again_at_each_later_occurrence(self):
+        observed = []
+        for function in (FIXED57_SNAPSHOT, core._bounded_detached_snapshot):
+            shared = [1]
+            value = {"left": shared, "right": shared}
+            visits = []
+            def second_capture(frame):
+                if frame.f_locals["node"] is shared:
+                    visits.append(True)
+                    return len(visits) == 2
+                return False
+            result = at_boundary(
+                function, "if len(node) > available:",
+                lambda: shared.__setitem__(0, 2), value, predicate=second_capture)
+            self.assertEqual(result, ("returned", {"left": [1], "right": [2]}))
+            self.assertIsNot(result[1]["left"], result[1]["right"])
+            self.assertIsNot(result[1]["right"], shared)
+            observed.append(result)
+        self.assertEqual(*observed)
+
+    def test_invalid_mutation_of_a_later_alias_is_rechecked_before_return(self):
+        observed = []
+        for function in (FIXED57_SNAPSHOT, core._bounded_detached_snapshot):
+            shared = [1]
+            value = [shared, "between", shared]
+            visits = []
+            def second_capture(frame):
+                if frame.f_locals["node"] is shared:
+                    visits.append(True)
+                    return len(visits) == 2
+                return False
+            observed.append(at_boundary(
+                function, "if len(node) > available:",
+                lambda: shared.__setitem__(0, object()), value, predicate=second_capture))
+        self.assertEqual(*observed)
+        self.assertEqual(observed[0][3], "E_HIA_FORMAT")
+        self.assertIn("unsupported caller-owned JSON node", observed[0][4])
+
+    def test_repeated_calls_keep_fresh_limits_values_and_container_identity(self):
+        value = [0] * 16
+        first = core._bounded_detached_snapshot(value)
+        with patch.object(core, "MAX_NODES", 16):
+            self.assertEqual(self.compare_snapshot(value)[3], "E_HIA_LIMIT")
+        value[-1] = object()
+        with patch.object(core, "MAX_NODES", 17):
+            self.assertEqual(self.compare_snapshot(value)[3], "E_HIA_FORMAT")
+        value[-1] = 2
+        second = core._bounded_detached_snapshot(value)
+        self.assertEqual(first, [0] * 16)
+        self.assertEqual(second, [0] * 15 + [2])
+        self.assertIsNot(first, second)
+        self.assertIsNot(second, value)
+
+    def test_exact_types_refuse_metaclass_equality_without_any_caller_hook(self):
+        calls = []
+        class EqualMeta(type):
+            def __eq__(cls, other):
+                calls.append("metaclass equality")
+                raise AssertionError("caller metaclass equality executed")
+            __hash__ = type.__hash__
+        class Hooked(metaclass=EqualMeta):
+            def fail(self, *args, **kwargs):
+                calls.append("instance hook")
+                raise AssertionError("caller instance hook executed")
+            __iter__ = __len__ = items = fail
+        class ListSubclass(list, metaclass=EqualMeta):
+            __iter__ = __len__ = Hooked.fail
+        class DictSubclass(dict, metaclass=EqualMeta):
+            items = __iter__ = __len__ = Hooked.fail
+        class StrSubclass(str, metaclass=EqualMeta):
+            pass
+        class IntSubclass(int, metaclass=EqualMeta):
+            pass
+        values = (Hooked(), [Hooked()], {"x": Hooked()},
+                  ListSubclass([1]), DictSubclass(x=1), StrSubclass("x"),
+                  IntSubclass(1), {StrSubclass("key"): 0})
+        # This is an explicit exact-type hardening boundary. The historical
+        # tuple-membership hook behavior is not treated as a valid oracle.
+        for function in (core._bounded_detached_snapshot, core._structure, core._decode):
+            for index, value in enumerate(values):
+                with self.subTest(function=function.__name__, case=index), \
+                        self.assertRaises(core.HIAProgramRejected) as caught:
+                    function(value)
+                self.assertEqual(caught.exception.code, "E_HIA_FORMAT")
+                self.assertEqual(calls, [])
+
+    def test_oversized_strings_refuse_before_actual_structure_memo_lookup(self):
+        lookups = []
+        previous = sys.getprofile()
+        def observe(frame, event, arg):
+            if (event == "c_call" and frame.f_code is core._structure.__code__
+                    and getattr(arg, "__name__", None) == "get"
+                    and type(getattr(arg, "__self__", None)) is dict):
+                lookups.append(True)
+        try:
+            sys.setprofile(observe)
+            with patch.object(core, "MAX_BYTES", 32):
+                # The small-string control proves this exact function probe
+                # observes the current memo lookup, rather than a stale name.
+                self.assertEqual(core._structure("ok"), 4)
+                self.assertGreater(len(lookups), 0)
+                for value in ("x" * 65536, ["x" * 65536], {"x" * 65536: None}):
+                    lookups.clear()
+                    with self.assertRaises(core.HIAProgramRejected) as caught:
+                        core._structure(value)
+                    self.assertEqual(caught.exception.code, "E_HIA_LIMIT")
+                    self.assertEqual(lookups, [])
+        finally:
+            sys.setprofile(previous)
 
 
 if __name__ == "__main__":

@@ -99,6 +99,7 @@ SOURCE_FILES = ('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
  'hepta/hia_capability_renaming_native.py',
  'hepta/hia_core_admission_native.py',
  'hepta/hia_core_diagnostic_protocol.py',
+ 'hepta/hia_core_upgrade.py',
  'hepta/hia_default_native.py',
  'hepta/hia_default_native_pin.py',
  'hepta/hia_diagnostics.py',
@@ -113,6 +114,7 @@ SOURCE_FILES = ('docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
  'hepta/hia_json_preflight_native.py',
  'hepta/hia_loaded_source.py',
  'hepta/hia_machine_x64.py',
+ 'hepta/hia_macos_scalar_profile.py',
  'hepta/hia_native_admission_io.py',
  'hepta/hia_native_delivery.py',
  'hepta/hia_native_helpers.py',
@@ -346,7 +348,7 @@ def current_component_sources():
             else:
                 source = importlib.import_module('tools.generate_hia_' + name).source()
             add('examples/hia_bootstrap/' + name + '.hepta',
-                render_assembly(module.document(source, name)))
+                render_assembly(module.checked_document(source, name)))
 
     for name, author in (
             ('mcp_service_session', 'mcp_service_session'),

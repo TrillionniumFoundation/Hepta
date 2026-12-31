@@ -1,4 +1,4 @@
-"""HIA continuation for the fifteen ordinary CLI actions.
+"""HIA continuation for fifteen ordinary actions and explicit modern verification.
 
 The command numbers are transport ABI, not host dispatch policy. HIA chooses
 every action, read budget, sequencing branch, report update and exit code.
@@ -23,12 +23,14 @@ COMMANDS = {
     37: "import_edit_query", 38: "import_edit_apply", 39: "import_batch_query",
     40: "import_batch_apply", 41: "import_impact", 42: "build_selfhost",
     43: "build_aarch64_direct", 44: "build_hosted_arm64_scalar",
+    45: "verify_core_optimization",
 }
 # These remain foreign implementation boundaries and are not called HIA
 # implementations merely because the continuation selects their invocation.
 RETAINED_OWNERS = (
     "semantic action bodies", "read_bounded file policy", "publication bodies",
     "ordinary successful pretty-JSON presentation",
+    "Python optimization admission and obligation encoding", "pinned Z3",
 )
 LITERALS = (
     False, True, "schema", "ok", "status", "native_executed", "publication",
@@ -40,7 +42,7 @@ SYMBOLS = {
     "C_MAGIC": 2048, "C_PHASE": 2056, "C_SEQ": 2064, "C_PENDING": 2072,
     "C_CLOSED": 2080, "C_ACTION": 2088, "C_NS": 2096, "C_PROGRAM": 2104,
     "C_REVISED": 2112, "C_RECEIPT": 2120, "C_VALUE": 2128, "C_QUERY": 2136,
-    "C_RESPONSE": 2144, "C_OUTPUT": 2152, "C_LIST": 2160,
+    "C_RESPONSE": 2144, "C_OUTPUT": 2152, "C_LIST": 2160, "C_OPT_EXIT": 2248,
     "C_SPLIT_START": 2168, "C_SPLIT_END": 2176, "C_SPLIT_DONE": 2184, "C_BACKEND": 2240,
     "C_A": 2192, "C_B": 2200, "C_C": 2208, "C_HANDLER": 2216,
     "C_CATCH": 2224, "C_EXCEPTION": 2232, "C_COMMAND": 2304,
@@ -167,6 +169,8 @@ def control_reply_valid(s:readbuf, w:mutbuf) -> u64:
         return choose(a <= 1 and b == 0 and c == 0, 1, 0)
     if a == 0 or a >= 9223372036854775808:
         return 0
+    if operation == 45:
+        return choose(b >= 1 and b <= 4 and c == 0, 1, 0)
     if operation == 13 or operation == 16 or operation == 18:
         return choose(b > 0 and b < 9223372036854775808 and c == 0, 1, 0)
     if operation == 14:
@@ -178,13 +182,15 @@ def control_initial(w:mutbuf) -> u64:
     action = get(w, C_ACTION)
     value = get(w, C_A)
     if phase == 0:
-        if value == 0 or action < 1 or action > 15:
+        if value == 0 or action < 1 or action > MODERN_ACTION:
             return 199
         put(w, C_NS, value)
         if action == 1:
             return control_ask(w, 1, 200, 0, 0, 0, 0)
         return control_ask(w, 35, 1, 0, 0, 0, 0)
     if phase == 1:
+        if action == MODERN_ACTION:
+            return control_ask(w, 3, 100, get(w, C_NS), 15, 8388608, 0)
         if action == 2:
             return control_ask(w, 2, 200, get(w, C_NS), 2, 0, 0)
         if action == 3 or action == 4 or action == 5:
@@ -361,6 +367,23 @@ def control_edits(w:mutbuf) -> u64:
 def control_reports(w:mutbuf) -> u64:
     phase = get(w, C_PHASE)
     value = get(w, C_A)
+    if phase == 100:
+        put(w, C_PROGRAM, value)
+        return control_ask(w, 3, 101, get(w, C_NS), 20, 8388608, 0)
+    if phase == 101:
+        put(w, C_REVISED, value)
+        if field_truth(w, 22) != 0:
+            return control_ask(w, 3, 102, get(w, C_NS), 22, 8388608, 0)
+        return control_ask(w, 45, 104, get(w, C_PROGRAM), value, get(w, C_NS), 0)
+    if phase == 102:
+        return control_ask(w, 12, 103, value, 0, 0, 0)
+    if phase == 103:
+        return control_ask(w, 45, 104, get(w, C_PROGRAM), get(w, C_REVISED), get(w, C_NS), value)
+    if phase == 104:
+        put(w, C_OPT_EXIT, choose(get(w, C_B) == 1, 0, 1))
+        return control_ask(w, 22, 105, value, 0, 0, 0)
+    if phase == 105:
+        return control_done(w, get(w, C_OPT_EXIT))
     if phase == 80:
         if get(w, C_OUTPUT) != 0:
             return control_ask(w, 19, 200, get(w, C_PROGRAM), get(w, C_NS), 3, 0)

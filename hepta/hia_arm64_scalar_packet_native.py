@@ -112,7 +112,11 @@ class Arm64ScalarPacketSelection:
             raise ValueError("native scalar packet loaded identity mismatch")
         self.check()
 
+    def _check_requirements(self):
+        return tuple((before, limit, "native scalar packet selected file changed")
+                     for before, limit in self._snapshots)
+
     def check(self):
-        for before, maximum in self._snapshots:
+        for before, maximum, message in self._check_requirements():
             if _read(before.path, maximum) != before:
-                raise ValueError("native scalar packet selected file changed")
+                raise ValueError(message)

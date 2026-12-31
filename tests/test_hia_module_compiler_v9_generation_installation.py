@@ -405,5 +405,785 @@ print(json.dumps({"identity": observed, "raw_porcelain": raw, "limits": limits,
                 self.assertFalse(output.exists())
 
 
+
+
+    @staticmethod
+    def git_state(root):
+        """Complete private fixture Git bytes and native metadata, without atime."""
+        fields = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
+                  "st_size", "st_mtime_ns", "st_ctime_ns")
+        git = root / ".git"
+        paths = [git] + sorted(git.rglob("*"))
+        result = {}
+        for path in paths:
+            info = path.lstat()
+            result[path.relative_to(git).as_posix()] = {
+                "physical": tuple(getattr(info, field) for field in fields),
+                "bytes": path.read_bytes() if path.is_file() else None}
+        return result
+
+    def test_selector_read_only_git_preserves_complete_fixture_metadata(self):
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        source = root / "source.py"
+        info = source.stat()
+        os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns - 2_000_000_000))
+        before = self.git_state(root)
+        policy.require_checkout(identity, root=root)
+        self.assertEqual(self.git_state(root), before)
+        self.assertEqual(source.read_bytes(), b"value = 1\n")
+
+    def test_selector_forces_no_optional_locks_without_inheriting_git_overrides(self):
+        from unittest.mock import patch
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        before = self.git_state(root)
+        real = subprocess.check_output
+        calls = []
+        foreign = self.folder / "foreign-index"
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1", "GIT_INDEX_FILE": str(foreign)}),
+              patch.object(policy.subprocess, "check_output", side_effect=observed)):
+            policy.require_checkout(identity, root=root)
+        self.assertEqual([argv[5:] for argv, _env in calls],
+                         [["rev-parse", "HEAD"], ["rev-parse", "HEAD^{tree}"],
+                          ["status", "--porcelain=v1"]])
+        self.assertTrue(all(env == {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+                                    "GIT_OPTIONAL_LOCKS": "0"} for _argv, env in calls))
+        self.assertFalse(foreign.exists())
+        self.assertEqual(self.git_state(root), before)
+
+    def test_selector_still_rejects_dirty_source_without_refreshing_git(self):
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        (root / "source.py").write_text("value = 2\n")
+        before = self.git_state(root)
+        with self.assertRaisesRegex(SelfhostBuildRejected, "HEAD/tree/source"):
+            policy.require_checkout(identity, root=root)
+        self.assertEqual(self.git_state(root), before)
+
+
+
+    def test_generation_driver_read_only_identity_preserves_stale_private_git(self):
+        from unittest.mock import patch
+        root, identity, git = self.checkout()
+        git("status", "--porcelain=v1")
+        source = root / "source.py"
+        info = source.stat()
+        os.utime(source, ns=(info.st_atime_ns, info.st_mtime_ns - 2_000_000_000))
+        before = self.git_state(root)
+        original_env = dict(generation.CLEAN_ENV)
+        self.assertNotIn("GIT_OPTIONAL_LOCKS", original_env)
+        real = subprocess.check_output
+        calls = []
+        foreign = self.folder / "foreign-index"
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1", "GIT_INDEX_FILE": str(foreign)}),
+              patch.object(generation.subprocess, "check_output", side_effect=observed)):
+            self.assertEqual(generation.git_identity(root, clean=True,
+                             expected_head=identity["head"]), identity)
+        self.assertEqual([argv for argv, _env in calls],
+            [["git", "-c", "core.preloadIndex=false", "-C", str(root), *args]
+             for args in (("rev-parse", "HEAD"), ("rev-parse", "HEAD^{tree}"),
+                          ("status", "--porcelain=v1"))])
+        self.assertTrue(all(env == {**original_env, "GIT_OPTIONAL_LOCKS": "0"}
+                            for _argv, env in calls))
+        self.assertEqual(generation.CLEAN_ENV, original_env)
+        self.assertFalse(foreign.exists())
+        self.assertEqual(self.git_state(root), before)
+        self.assertEqual(source.read_bytes(), b"value = 1\n")
+
+    def test_generation_driver_ordinary_git_is_local_and_keeps_promisor_refusal(self):
+        from unittest.mock import patch
+        root, _identity, git = self.checkout()
+        original_env = dict(generation.CLEAN_ENV)
+        self.assertNotIn("GIT_OPTIONAL_LOCKS", original_env)
+        real = subprocess.run
+        calls = []
+        def observed(argv, **kwargs):
+            calls.append((list(argv), dict(kwargs["env"])))
+            return real(argv, **kwargs)
+        before = self.git_state(root)
+        with (patch.dict(os.environ, {"GIT_OPTIONAL_LOCKS": "1",
+                                      "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "remote.fake.promisor",
+                                      "GIT_CONFIG_VALUE_0": "true"}),
+              patch.object(generation.subprocess, "run", side_effect=observed)):
+            generation.ordinary_git(root)
+        self.assertEqual(self.git_state(root), before)
+        git("config", "remote.origin.promisor", "true")
+        refused = self.git_state(root)
+        with patch.object(generation.subprocess, "run", side_effect=observed):
+            with self.assertRaisesRegex(ValueError, "normal non-promisor baseline"):
+                generation.ordinary_git(root)
+        self.assertEqual(self.git_state(root), refused)
+        self.assertEqual([argv for argv, _env in calls],
+            [["git", "-C", str(root), "config", "--get-regexp", "remote.*.promisor"]] * 2)
+        self.assertTrue(all(env == {**original_env, "GIT_OPTIONAL_LOCKS": "0"}
+                            for _argv, env in calls))
+        self.assertEqual(generation.CLEAN_ENV, original_env)
+
+
+class CurrentModuleBundleBoundaryTests(unittest.TestCase):
+    """Finite orchestration controls; fixtures never map or execute an image."""
+
+    def setUp(self):
+        from unittest import mock
+        from tools import build_hia_current_module_bundle as bundle
+        self.mock, self.bundle = mock, bundle
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.folder = Path(self.temporary.name).resolve()
+        self.checkout = {"root": str(bundle.ROOT), "head": "a" * 40,
+                         "tree": "b" * 40, "status": ""}
+        self.profiles = bundle.current_module_profiles()
+
+    def arguments(self):
+        return argparse.Namespace(profile=[], all_profiles=True, expected_head="a" * 40,
+            cold_report=self.folder / "cold.json", cold_report_sha256="c" * 64,
+            output=self.folder / "bundle")
+
+    def dependencies(self, output):
+        values = {}
+        names = {"m0": "module-manifest.json", "m3": "module-generation-manifest.json",
+                 "m3-core": "module-generation-core-manifest.json"}
+        for index, (stage, name) in enumerate(names.items(), 1):
+            values[stage] = {"manifest": str(output / "builds" / stage / "installation-files" / name),
+                             "manifest_sha256": str(index) * 64}
+        values["generations"] = {"inputs_sha256": "4" * 64, "result_sha256": "5" * 64}
+        return values
+
+    def selected(self, sha="d" * 64):
+        selected = self.mock.Mock()
+        selected.sha256 = sha
+        selected.proof = {"head": self.checkout["head"], "source_checkout": dict(self.checkout)}
+        selected.checkout = dict(self.checkout)
+        selected.identity.return_value = {"manifest_sha256": sha, "qualification": "development"}
+        return selected
+
+    def manifest_result(self, stage, change=None):
+        name, status, _selection = self.bundle._INSTALLATIONS[stage]
+        folder = self.folder / stage
+        install = folder / "installation-files"
+        install.mkdir(parents=True)
+        manifest = install / name
+        raw = b'{"fixture":"unexecuted outer bytes"}\n'
+        manifest.write_bytes(raw)
+        value = {"status": status, "manifest": str(manifest), "manifest_sha256": sha256(raw).hexdigest()}
+        if change:
+            value.update(change)
+        (folder / "installation-result.json").write_text(json.dumps(value))
+        return folder, manifest, value
+
+    def test_profiles_are_the_exact_existing_five_and_never_default(self):
+        expected = (
+            "module-built-classic-v9-object-development-v1",
+            "module-built-classic-v9-native-core-object-development-v1",
+            "module-built-classic-v9-generational-object-development-v1",
+            "module-built-classic-v9-generational-native-core-object-development-v1",
+            "module-built-classic-v9-generational-native-json-core-object-development-v1",
+        )
+        rows = self.bundle.requested_profiles([], True)
+        self.assertEqual(tuple(row["profile"] for row in rows), expected)
+        self.assertTrue(all(row["default_selected"] is False for row in rows))
+        for name in expected:
+            self.assertEqual([row["profile"] for row in self.bundle.requested_profiles([name], False)], [name])
+
+    def test_unknown_legacy_duplicate_empty_and_ambiguous_profile_choices_refuse(self):
+        name = self.profiles[0]["profile"]
+        for profiles, all_profiles in (([], False), (["unknown"], False),
+                (["module-built-classic-object-development-v1"], False),
+                ([name, name], False), ([name], True), ([True], False), ([], 1)):
+            with self.subTest(profiles=profiles, all_profiles=all_profiles):
+                with self.assertRaises(ValueError):
+                    self.bundle.requested_profiles(profiles, all_profiles)
+
+    def test_changed_declared_profile_set_needs_an_explicit_route_review(self):
+        for rows in (self.profiles[:-1], list(reversed(self.profiles)),
+                     [*self.profiles, {**self.profiles[-1], "key": "extra"}]):
+            with self.subTest(rows=len(rows)):
+                with self.mock.patch.object(self.bundle, "current_module_profiles", return_value=rows):
+                    with self.assertRaisesRegex(ValueError, "explicit source review"):
+                        self.bundle.requested_profiles([], True)
+
+    def test_all_profiles_share_one_m0_and_one_original_generation_chain(self):
+        self.assertEqual(self.bundle.stage_plan(self.profiles),
+                         ("m0", "m0-core", "generations", "m3", "m3-core", "m3-json"))
+        self.assertEqual(self.bundle.stage_plan([self.profiles[0]]), ("m0",))
+        self.assertEqual(self.bundle.stage_plan([self.profiles[1]]), ("m0", "m0-core"))
+        self.assertEqual(self.bundle.stage_plan([self.profiles[-1]]),
+                         ("m0", "generations", "m3", "m3-core", "m3-json"))
+
+    def test_original_entry_arguments_keep_controller_and_full_outer_manifest_boundaries(self):
+        args = self.arguments()
+        admitted = self.dependencies(args.output)
+        generation_argv = self.bundle.stage_argv("generations", args, args.output, admitted)
+        self.assertEqual(generation_argv[:4], [sys.executable, "-I", "-S", "-B"])
+        self.assertEqual(Path(generation_argv[4]).name, "run.py")
+        self.assertNotIn("--controller", generation_argv)
+        self.assertNotIn("--child", generation_argv)
+        self.assertEqual(generation_argv[generation_argv.index("--module-manifest") + 1],
+                         admitted["m0"]["manifest"])
+        core_argv = self.bundle.stage_argv("m0-core", args, args.output, admitted)
+        self.assertEqual(core_argv[core_argv.index("--source-count-contract") + 1],
+                         "module-and-cold-source-domains-v3")
+        json_argv = self.bundle.stage_argv("m3-json", args, args.output, admitted)
+        self.assertEqual(json_argv[json_argv.index("--core-manifest") + 1],
+                         admitted["m3-core"]["manifest"])
+        self.assertEqual(json_argv[json_argv.index("--core-manifest-sha256") + 1],
+                         admitted["m3-core"]["manifest_sha256"])
+        self.assertNotIn("compiler-manifest.json", json_argv)
+        install_argv = self.bundle.stage_argv("m3", args, args.output, admitted)
+        self.assertEqual(install_argv[install_argv.index("--expected-generation-inputs-sha256") + 1], "4" * 64)
+        self.assertEqual(install_argv[install_argv.index("--expected-generation-result-sha256") + 1], "5" * 64)
+
+    def test_native_core_cannot_silently_fall_back_to_retained_v1_count(self):
+        args = self.arguments()
+        changed = [dict(row) for row in self.profiles]
+        changed[1]["current_native_core_build_arguments"] = ["--source-count-contract", "cold-source-members-v1"]
+        with self.mock.patch.object(self.bundle, "current_module_profiles", return_value=changed):
+            with self.assertRaisesRegex(ValueError, "complete-capture"):
+                self.bundle.stage_argv("m0-core", args, args.output, self.dependencies(args.output))
+
+    def owner(self):
+        return {"status": "OWNED_PROCESS_COMPLETED", "returncode": 0, "supervisor_returncode": 0,
+                "timed_out": False, "exit_observed_before_deadline": True,
+                "qualification_seconds": 180, "cleanup_seconds": 3, "event_overflow": False,
+                "interrupted_signals": [], "cleanup": {"complete": True, "observed_echild": True,
+                    "leader_reaped": True, "remaining_direct_children": [], "errors": []}}
+
+    def test_parent_owner_observes_the_complete_original_cli_and_retains_all_streams(self):
+        args = self.arguments()
+        args.output.mkdir()
+        (args.output / "processes").mkdir()
+        owner = self.owner()
+        def invoke(argv, **kwargs):
+            self.assertEqual(kwargs["qualification_seconds"], 180)
+            self.assertEqual(kwargs["cleanup_seconds"], 3)
+            self.assertEqual(kwargs["env"], generation.CLEAN_ENV)
+            self.assertNotIn("--controller", argv)
+            request = {key: str(kwargs[key].absolute()) for key in
+                       ("cwd", "stdout_path", "stderr_path", "receipt_path")}
+            request.update(command=argv, env=kwargs["env"], qualification_seconds=180, cleanup_seconds=3)
+            request_raw = self.bundle.wire(request)
+            Path(str(kwargs["receipt_path"]) + ".request.json").write_bytes(request_raw)
+            receipt = {key: value for key, value in owner.items() if key != "supervisor_returncode"}
+            receipt["request_sha256"] = sha256(request_raw).hexdigest()
+            receipt_raw = self.bundle.wire(receipt)
+            kwargs["receipt_path"].write_bytes(receipt_raw)
+            kwargs["stdout_path"].write_bytes(b"original CLI output\n")
+            kwargs["stderr_path"].write_bytes(b"")
+            return {**receipt, "supervisor_returncode": 0, "receipt_sha256": sha256(receipt_raw).hexdigest()}
+        with self.mock.patch.object(self.bundle, "run_owned", side_effect=invoke) as run:
+            record, captures = self.bundle.run_stage("m0", args, args.output, {})
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual((record["observation_seconds"], record["original_generation_seconds"],
+                          record["original_native_seconds"], record["original_cleanup_seconds"]), (180, None, 20, 3))
+        self.assertEqual(len(captures), 4)
+        self.assertEqual(captures[2].raw, b"original CLI output\n")
+        self.assertEqual(captures[3].raw, b"")
+        for captured in captures:
+            self.assertEqual(len(captured.identity), 9)
+            captured.recheck()
+
+    def test_original_owner_rejects_excess_budgets_before_any_dispatch_or_output(self):
+        from tools.hia_selfhost_process_owner import OwnerFailure, run_owned, QUALIFICATION_SECONDS, CLEANUP_SECONDS
+        self.assertEqual((self.bundle.STAGE_OBSERVATION_SECONDS, QUALIFICATION_SECONDS,
+                          self.bundle.CLEANUP_SECONDS, CLEANUP_SECONDS), (180, 180, 3, 3))
+        for seconds, cleanup in ((300, 3), (181, 3), (180, 4), (True, 3)):
+            with self.subTest(seconds=seconds, cleanup=cleanup):
+                folder = self.folder / ("reject-%s-%s" % (seconds, cleanup))
+                folder.mkdir()
+                marker = folder / "dispatched"
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text('ran')",
+                        str(marker)]
+                with self.assertRaisesRegex(OwnerFailure, "fixed process/cleanup budget exceeded"):
+                    run_owned(argv, cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "stdout", stderr_path=folder / "stderr",
+                              receipt_path=folder / "owner.json",
+                              qualification_seconds=seconds, cleanup_seconds=cleanup)
+                self.assertEqual(list(folder.iterdir()), [])
+
+    def test_each_stage_accepts_the_real_original_owner_and_exact_persisted_receipt(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        self.assertIs(self.bundle.run_owned, run_owned)
+        for stage in (name for name in self.bundle._STAGE_ORDER if name != "generations"):
+            with self.subTest(stage=stage):
+                args = self.arguments()
+                args.output = self.folder / stage
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "import sys; print(sys.argv[1])", stage]
+                # Only the lightweight subject replaces the native builder.
+                # The process owner, its arguments and all capture admission are real.
+                with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                    record, captures = self.bundle.run_stage(stage, args, args.output, {})
+                receipt = json.loads(captures[0].raw)
+                request = json.loads(captures[1].raw)
+                self.assertNotIn("supervisor_returncode", receipt)
+                self.assertNotIn("receipt_sha256", receipt)
+                self.assertEqual(self.bundle.wire(record["owner"]),
+                    self.bundle.wire({**receipt, "supervisor_returncode": 0,
+                                      "receipt_sha256": sha256(captures[0].raw).hexdigest()}))
+                self.assertEqual(receipt["request_sha256"], sha256(captures[1].raw).hexdigest())
+                self.assertEqual(request["command"], argv)
+                self.assertEqual((request["qualification_seconds"], request["cleanup_seconds"]), (180, 3))
+                self.assertEqual(captures[2].raw, (stage + "\n").encode())
+                self.assertEqual(captures[3].raw, b"")
+                self.assertEqual(record["owner"]["status"], "OWNED_PROCESS_COMPLETED")
+                self.assertEqual(record["owner"]["returncode"], 0)
+                self.assertIs(record["owner"]["cleanup"]["observed_echild"], True)
+                self.assertEqual(record["owner"]["cleanup"]["remaining_direct_children"], [])
+                for captured in captures:
+                    captured.recheck()
+
+    def test_real_owner_evidence_drift_refuses_after_the_single_original_execution(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        for mutation in ("receipt-hash", "returned-field", "persisted-augmentation",
+                         "request-hash", "command", "budget-boolean"):
+            with self.subTest(mutation=mutation):
+                args = self.arguments()
+                args.output = self.folder / mutation
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                marker = args.output / "dispatched"
+                argv = [sys.executable, "-I", "-S", "-B", "-c",
+                        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text('once')",
+                        str(marker)]
+                def invoke(command, **kwargs):
+                    value = run_owned(command, **kwargs)
+                    self.assertEqual(value["status"], "OWNED_PROCESS_COMPLETED")
+                    self.assertTrue(value["cleanup"]["observed_echild"])
+                    receipt_path = kwargs["receipt_path"]
+                    request_path = Path(str(receipt_path) + ".request.json")
+                    if mutation == "receipt-hash":
+                        value["receipt_sha256"] = "0" * 64
+                    elif mutation == "returned-field":
+                        value["foreign_return_field"] = True
+                    elif mutation == "request-hash":
+                        request_path.write_bytes(request_path.read_bytes() + b" ")
+                    else:
+                        receipt = json.loads(receipt_path.read_bytes())
+                        if mutation == "persisted-augmentation":
+                            receipt["supervisor_returncode"] = 0
+                        else:
+                            request = json.loads(request_path.read_bytes())
+                            if mutation == "command":
+                                request["command"] = [sys.executable, "-V"]
+                            else:
+                                request["cleanup_seconds"] = True
+                            request_raw = self.bundle.wire(request)
+                            request_path.write_bytes(request_raw)
+                            receipt["request_sha256"] = sha256(request_raw).hexdigest()
+                        receipt_raw = self.bundle.wire(receipt)
+                        receipt_path.write_bytes(receipt_raw)
+                        value = {**receipt, "supervisor_returncode": 0,
+                                 "receipt_sha256": sha256(receipt_raw).hexdigest()}
+                    return value
+                with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                    with self.mock.patch.object(self.bundle, "run_owned", side_effect=invoke) as observed:
+                        with self.assertRaisesRegex(ValueError, "stage (owner receipt|original owner request) differs"):
+                            self.bundle.run_stage("m0", args, args.output, {})
+                self.assertEqual(observed.call_count, 1)
+                self.assertEqual(marker.read_text(), "once")
+
+    def test_generation_main_keeps_default_cli_and_explicit_argv_parsing(self):
+        from tools.hia_selfhost_process_owner import run_owned
+        script = str(Path(generation.__file__).resolve())
+        source = str(self.bundle.ROOT)
+        explicit = ("import sys; sys.path.insert(0, " + repr(source) + "); "
+                    "from experiments.hia_compiler_modules_v9_generations import run; "
+                    "sys.argv=[" + repr(script) + ", '--must-not-be-parsed']; "
+                    "raise SystemExit(run.main(['--help']))")
+        commands = ([sys.executable, "-I", "-S", "-B", script, "--help"],
+                    [sys.executable, "-I", "-S", "-B", "-c", explicit])
+        outputs = []
+        for index, command in enumerate(commands):
+            folder = self.folder / ("help-%d" % index)
+            folder.mkdir()
+            owner = run_owned(command, cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "stdout", stderr_path=folder / "stderr",
+                              receipt_path=folder / "owner.json", qualification_seconds=20, cleanup_seconds=3)
+            generation.validate_owner(owner, seconds=20)
+            outputs.append((folder / "stdout").read_bytes())
+            self.assertEqual((folder / "stderr").read_bytes(), b"")
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertIn(b"--baseline-root", outputs[0])
+        self.assertNotIn(b"--must-not-be-parsed", outputs[1])
+        with self.mock.patch.dict(os.environ, {"HIA_FOREIGN_SELECTOR": "refuse"}):
+            with self.mock.patch.object(generation, "bootstrap") as bootstrap:
+                with self.assertRaisesRegex(ValueError, "ambient compiler or runtime selectors refused"):
+                    generation.main(["--baseline-root", str(self.bundle.ROOT),
+                                     "--output", str(self.folder / "never-created")])
+                bootstrap.assert_not_called()
+        self.assertFalse((self.folder / "never-created").exists())
+
+    def test_generation_reuses_one_real_inner_owner_without_an_earlier_parent_deadline(self):
+        import time
+        from tools.hia_selfhost_process_owner import run_owned
+        args = self.arguments()
+        args.output.mkdir()
+        (args.output / "processes").mkdir()
+        (args.output / "builds").mkdir()
+        source = self.folder / "lightweight-source"
+        script = source / self.bundle._BUILDERS["generations"]
+        script.parent.mkdir(parents=True)
+        script.write_text("print('lightweight controller')\n")
+        folder = args.output / "builds" / "generations"
+        argv = [sys.executable, "-I", "-S", "-B", str(script),
+                "--baseline-root", str(source), "--expected-baseline-head", "a" * 40,
+                "--module-manifest", str(self.folder / "fixture-manifest"),
+                "--module-manifest-sha256", "b" * 64, "--output", str(folder)]
+        prior_path, path_values = sys.path, list(sys.path)
+        names = ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT")
+        prior_environment = {name: os.environ.get(name) for name in names}
+        prior_stdout, prior_stderr = sys.stdout, sys.stderr
+        prepared = []
+        def original_entry(arguments):
+            self.assertEqual(arguments, argv[5:])
+            folder.mkdir()
+            for name in names:
+                os.environ[name] = str(folder)
+            sys.path.insert(0, str(source))
+            print("entry setup complete")
+            prepared.append(time.monotonic_ns())
+            inner = run_owned(argv + ["--controller"], cwd=folder, env=dict(generation.CLEAN_ENV),
+                              stdout_path=folder / "controller.stdout.raw",
+                              stderr_path=folder / "controller.stderr.raw",
+                              receipt_path=folder / "controller-owner.json",
+                              qualification_seconds=180, cleanup_seconds=3)
+            generation.validate_owner(inner, seconds=180)
+            # This fixture contains no native report and cannot pass admit_generation.
+            (folder / "result.json").write_bytes(self.bundle.wire(
+                {"status": "EXPERIMENT_COMPLETED", "owner": inner}))
+            return 0
+        with self.mock.patch.object(self.bundle, "ROOT", source):
+            with self.mock.patch.object(self.bundle, "stage_argv", return_value=argv):
+                with self.mock.patch.object(generation, "main", side_effect=original_entry) as entry:
+                    with self.mock.patch.object(self.bundle, "run_owned",
+                                                side_effect=AssertionError("duplicate outer owner")) as outer:
+                        record, captures = self.bundle.run_stage("generations", args, args.output, {})
+                entry.assert_called_once_with(argv[5:])
+                outer.assert_not_called()
+        request = json.loads(captures[1].raw)
+        self.assertGreaterEqual(request["started_ns"], prepared[0])
+        self.assertEqual(request["deadline_ns"] - request["started_ns"], 180 * 1_000_000_000)
+        self.assertEqual((request["qualification_seconds"], request["cleanup_seconds"]), (180, 3))
+        self.assertEqual(request["command"], argv + ["--controller"])
+        self.assertEqual(captures[2].raw, b"lightweight controller\n")
+        self.assertEqual(captures[3].raw, b"")
+        self.assertEqual(captures[5].raw, b"entry setup complete\n")
+        self.assertEqual(captures[6].raw, b"")
+        self.assertEqual(len(captures), 7)
+        self.assertEqual(record["owner_scope"], "original-generation-controller")
+        self.assertIs(record["outer_owner_added"], False)
+        self.assertIs(record["entry_runtime_restored"], True)
+        self.assertIs(sys.path, prior_path)
+        self.assertEqual(sys.path, path_values)
+        self.assertEqual({name: os.environ.get(name) for name in names}, prior_environment)
+        self.assertIs(sys.stdout, prior_stdout)
+        self.assertIs(sys.stderr, prior_stderr)
+        for captured in captures:
+            captured.recheck()
+
+    def test_generation_entry_failure_restores_runtime_and_retains_unqualified_evidence(self):
+        for failure in ("exception", "nonzero", "boolean"):
+            with self.subTest(failure=failure):
+                args = self.arguments()
+                args.output = self.folder / failure
+                args.output.mkdir()
+                (args.output / "processes").mkdir()
+                argv = self.bundle.stage_argv("generations", args, args.output,
+                                              self.dependencies(args.output))
+                prior_path, path_values = sys.path, list(sys.path)
+                names = ("HIA_COMPILER_MODULE_V4_OUTPUT", "HIA_COMPILER_MODULE_V5_OUTPUT")
+                prior_environment = {name: os.environ.get(name) for name in names}
+                prior_stdout, prior_stderr = sys.stdout, sys.stderr
+                def fail(arguments):
+                    self.assertEqual(arguments, argv[5:])
+                    sys.path.insert(0, "discarded-generation-fixture")
+                    for name in names:
+                        os.environ[name] = "discarded-generation-fixture"
+                    print("retained entry output")
+                    print("retained entry diagnostic", file=sys.stderr)
+                    if failure == "exception":
+                        raise RuntimeError("controlled original entry failure")
+                    return 1 if failure == "nonzero" else False
+                with self.mock.patch.object(generation, "main", side_effect=fail):
+                    with self.mock.patch.object(self.bundle, "run_owned") as outer:
+                        with self.assertRaises((ValueError, RuntimeError)):
+                            self.bundle.run_stage("generations", args, args.output,
+                                                  self.dependencies(args.output))
+                        outer.assert_not_called()
+                self.assertIs(sys.path, prior_path)
+                self.assertEqual(sys.path, path_values)
+                self.assertEqual({name: os.environ.get(name) for name in names}, prior_environment)
+                self.assertIs(sys.stdout, prior_stdout)
+                self.assertIs(sys.stderr, prior_stderr)
+                process = args.output / "processes" / "generations"
+                evidence = json.loads((process / "generation-entry-failure.json").read_bytes())
+                self.assertEqual(evidence["status"], "HOLD")
+                self.assertIs(evidence["outer_owner_added"], False)
+                self.assertIs(evidence["entry_runtime_restored"], True)
+                self.assertEqual(evidence["capture_errors"], [])
+                self.assertEqual(set(evidence["retained"]),
+                                 {str(process / "entry.stdout"), str(process / "entry.stderr")})
+                for path, expected in ((process / "entry.stdout", b"retained entry output\n"),
+                                       (process / "entry.stderr", b"retained entry diagnostic\n")):
+                    self.assertEqual(path.read_bytes(), expected)
+                    self.assertEqual(evidence["retained"][str(path)]["sha256"], sha256(expected).hexdigest())
+                self.assertFalse((args.output / "bundle-result.json").exists())
+
+    def test_zero_exit_without_original_deadline_or_echild_is_not_admitted(self):
+        for field in ("exit_observed_before_deadline", "timed_out", "observed_echild"):
+            args = self.arguments()
+            args.output = self.folder / field
+            args.output.mkdir()
+            (args.output / "processes").mkdir()
+            owner = self.owner()
+            if field == "observed_echild":
+                owner["cleanup"][field] = False
+            else:
+                owner[field] = field == "timed_out"
+            with self.subTest(field=field):
+                with self.mock.patch.object(self.bundle, "run_owned", return_value=owner):
+                    with self.assertRaisesRegex(ValueError, "original process budget"):
+                        self.bundle.run_stage("m0", args, args.output, {})
+
+    def test_generation_result_must_bind_its_original_complete_report(self):
+        folder = self.folder / "generation"
+        folder.mkdir()
+        (folder / "inputs.json").write_text("{}\n")
+        report = {"status": "PASS", "completed_transitions": 3, "completed_native_calls": 175}
+        report_raw = json.dumps(report).encode()
+        (folder / "report.json").write_bytes(report_raw)
+        result = {"status": "EXPERIMENT_COMPLETED", "report_sha256": sha256(report_raw).hexdigest()}
+        (folder / "result.json").write_text(json.dumps(result))
+        admitted, captures = self.bundle.admit_generation(folder)
+        self.assertEqual(admitted["report_sha256"], sha256(report_raw).hexdigest())
+        self.assertEqual(len(captures), 3)
+        for key, invalid in (("status", "HOLD"), ("completed_transitions", 2),
+                             ("completed_native_calls", 174)):
+            with self.subTest(key=key):
+                raw = json.dumps({**report, key: invalid}).encode()
+                (folder / "report.json").write_bytes(raw)
+                (folder / "result.json").write_text(json.dumps({**result, "report_sha256": sha256(raw).hexdigest()}))
+                with self.assertRaisesRegex(ValueError, "complete original"):
+                    self.bundle.admit_generation(folder)
+        (folder / "report.json").write_bytes(report_raw)
+        (folder / "result.json").write_text(json.dumps({**result, "report_sha256": "0" * 64}))
+        with self.assertRaisesRegex(ValueError, "complete original"):
+            self.bundle.admit_generation(folder)
+
+    def test_json_installation_uses_the_full_outer_selector_and_original_core(self):
+        folder, manifest, value = self.manifest_result("m3-json")
+        admitted = self.dependencies(self.folder)
+        selected = self.selected(value["manifest_sha256"])
+        selected.module_selection.checkout = dict(self.checkout)
+        selected.core_path = Path(admitted["m3-core"]["manifest"])
+        selected.core_selection.sha256 = admitted["m3-core"]["manifest_sha256"]
+        factory = self.mock.Mock(return_value=selected)
+        row = (*self.bundle._INSTALLATIONS["m3-json"][:2], factory)
+        with self.mock.patch.dict(self.bundle._INSTALLATIONS, {"m3-json": row}):
+            result, actual, captures = self.bundle.admit_installation("m3-json", folder, self.checkout, admitted)
+        factory.assert_called_once_with(manifest, value["manifest_sha256"])
+        self.assertIs(actual, selected)
+        self.assertEqual(result["manifest"], str(manifest))
+        self.assertEqual(result["installation"], selected.identity.return_value)
+        self.assertEqual(len(captures), 2)
+        selected.check.assert_called_once_with()
+
+    def test_inner_classic_result_and_hash_substitution_fail_before_selector(self):
+        for change in ({"manifest": str(self.folder / "compiler-manifest.json")},
+                       {"manifest_sha256": "0" * 64}):
+            with self.subTest(change=change):
+                subfolder = self.folder / ("inner" if "manifest" in change else "digest")
+                subfolder.mkdir()
+                original = self.folder
+                self.folder = subfolder
+                folder, _manifest, _value = self.manifest_result("m0", change)
+                self.folder = original
+                factory = self.mock.Mock()
+                row = (*self.bundle._INSTALLATIONS["m0"][:2], factory)
+                with self.mock.patch.dict(self.bundle._INSTALLATIONS, {"m0": row}):
+                    with self.assertRaises(ValueError):
+                        self.bundle.admit_installation("m0", folder, self.checkout, {})
+                factory.assert_not_called()
+
+    def test_m0_same_manifest_hash_at_another_head_is_refused(self):
+        folder, _manifest, value = self.manifest_result("m0")
+        selected = self.selected(value["manifest_sha256"])
+        selected.proof["source_checkout"]["head"] = "e" * 40
+        factory = self.mock.Mock(return_value=selected)
+        row = (*self.bundle._INSTALLATIONS["m0"][:2], factory)
+        with self.mock.patch.dict(self.bundle._INSTALLATIONS, {"m0": row}):
+            with self.assertRaisesRegex(ValueError, "another source HEAD/tree"):
+                self.bundle.admit_installation("m0", folder, self.checkout, {})
+
+    def test_m3_original_root_and_original_m0_are_not_interchangeable(self):
+        folder, _manifest, value = self.manifest_result("m3")
+        admitted = self.dependencies(self.folder)
+        selected = self.selected(value["manifest_sha256"])
+        selected.baseline.sha256 = admitted["m0"]["manifest_sha256"]
+        selected.value = {"baseline_module_manifest": admitted["m0"]["manifest"],
+                          "generation_inputs_sha256": "4" * 64, "generation_result_sha256": "5" * 64}
+        factory = self.mock.Mock(return_value=selected)
+        row = (*self.bundle._INSTALLATIONS["m3"][:2], factory)
+        with self.mock.patch.dict(self.bundle._INSTALLATIONS, {"m3": row}):
+            self.bundle.admit_installation("m3", folder, self.checkout, admitted)
+            selected.checkout = {**self.checkout, "root": str(self.folder)}
+            with self.assertRaisesRegex(ValueError, "another original build or source"):
+                self.bundle.admit_installation("m3", folder, self.checkout, admitted)
+            selected.checkout = dict(self.checkout)
+            selected.value["baseline_module_manifest"] = str(self.folder / "copied-module-manifest.json")
+            with self.assertRaisesRegex(ValueError, "another original build or source"):
+                self.bundle.admit_installation("m3", folder, self.checkout, admitted)
+
+    def test_json_cannot_substitute_another_core_with_the_same_source(self):
+        folder, _manifest, value = self.manifest_result("m3-json")
+        admitted = self.dependencies(self.folder)
+        selected = self.selected(value["manifest_sha256"])
+        selected.module_selection.checkout = dict(self.checkout)
+        selected.core_path = Path(admitted["m3-core"]["manifest"])
+        selected.core_selection.sha256 = "f" * 64
+        row = (*self.bundle._INSTALLATIONS["m3-json"][:2], self.mock.Mock(return_value=selected))
+        with self.mock.patch.dict(self.bundle._INSTALLATIONS, {"m3-json": row}):
+            with self.assertRaisesRegex(ValueError, "this original M3 Core"):
+                self.bundle.admit_installation("m3-json", folder, self.checkout, admitted)
+
+    def mock_build(self, args, *, failing_stage=None, closing_error=None):
+        from contextlib import ExitStack
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(self.mock.patch.object(self.bundle, "preflight",
+            return_value=(tuple(self.profiles), dict(self.checkout), b"{}\n", (), (), "c" * 64)))
+        stages = []
+        def run(stage, _args, output, admitted):
+            stages.append(stage)
+            if stage == failing_stage:
+                raise ValueError("incomplete original stage")
+            return {"stage": stage}, ()
+        stack.enter_context(self.mock.patch.object(self.bundle, "run_stage", side_effect=run))
+        stack.enter_context(self.mock.patch.object(self.bundle, "admit_generation",
+            return_value=({"inputs_sha256": "4" * 64, "result_sha256": "5" * 64}, ())))
+        def admit(stage, folder, checkout, admitted):
+            name = self.bundle._INSTALLATIONS[stage][0]
+            return ({"manifest": str(folder / "installation-files" / name),
+                     "manifest_sha256": "d" * 64, "installation": {"qualification": "development"}},
+                    self.selected(), ())
+        stack.enter_context(self.mock.patch.object(self.bundle, "admit_installation", side_effect=admit))
+        close = stack.enter_context(self.mock.patch.object(self.bundle, "close_inputs", side_effect=closing_error))
+        return stages, close
+
+    def test_complete_bundle_indexes_five_outer_manifests_only_after_closure(self):
+        args = self.arguments()
+        stages, close = self.mock_build(args)
+        result = self.bundle.build_bundle(args)
+        self.assertEqual(stages, ["m0", "m0-core", "generations", "m3", "m3-core", "m3-json"])
+        close.assert_called_once()
+        self.assertEqual([row["profile"] for row in result["profiles"]],
+                         [row["profile"] for row in self.profiles])
+        self.assertEqual([Path(row["manifest"]).name for row in result["profiles"]],
+            ["module-manifest.json", "module-core-manifest.json", "module-generation-manifest.json",
+             "module-generation-core-manifest.json", "module-generation-json-core-manifest.json"])
+        self.assertTrue(all(row["backend"] == "current-module" for row in result["profiles"]))
+        for key in ("index_is_producer_authority", "physical_custody_restored_by_copy",
+                    "default_selected", "worker_qualified", "mcp_qualified", "execution_authority",
+                    "release_qualified", "general_refinement_proved"):
+            self.assertIs(result["scope"][key], False)
+        self.assertEqual(json.loads((args.output / "bundle-result.json").read_bytes()), result)
+
+    def test_failed_stage_does_not_continue_or_publish_a_bundle_index(self):
+        args = self.arguments()
+        stages, close = self.mock_build(args, failing_stage="generations")
+        with self.assertRaisesRegex(ValueError, "incomplete original stage"):
+            self.bundle.build_bundle(args)
+        self.assertEqual(stages, ["m0", "m0-core", "generations"])
+        self.assertFalse((args.output / "bundle-result.json").exists())
+        failure = json.loads((args.output / "bundle-failure.json").read_bytes())
+        self.assertEqual(failure["status"], "HOLD")
+        self.assertIs(failure["bundle_published"], False)
+        close.assert_called_once()
+
+    def test_closure_failure_cannot_publish_completed_stage_results(self):
+        args = self.arguments()
+        _stages, _close = self.mock_build(args, closing_error=ValueError("source changed"))
+        with self.assertRaisesRegex(ValueError, "source changed"):
+            self.bundle.build_bundle(args)
+        self.assertFalse((args.output / "bundle-result.json").exists())
+        value = json.loads((args.output / "bundle-failure.json").read_bytes())
+        self.assertEqual(value["closure_error"], "ValueError: source changed")
+
+    def test_retained_input_byte_equality_does_not_restore_original_inode(self):
+        path = self.folder / "retained.json"
+        path.write_bytes(b"{}\n")
+        frozen = self.bundle.capture_file(path, 1024)
+        replacement = self.folder / "replacement.json"
+        replacement.write_bytes(frozen.raw)
+        os.replace(replacement, path)
+        with self.assertRaisesRegex(ValueError, "retained file changed"):
+            self.bundle.close_inputs(self.checkout, b"{}\n", (), [frozen], [])
+
+    def test_argument_and_platform_refusals_happen_before_any_build_output(self):
+        args = self.arguments()
+        with self.mock.patch.object(self.bundle, "compiler_inputs") as compiler:
+            for head in (None, True, "A" * 40, "a" * 39):
+                args.expected_head = head
+                with self.subTest(head=head):
+                    with self.assertRaisesRegex(ValueError, "expected-head"):
+                        self.bundle.preflight(args)
+                    self.assertFalse(args.output.exists())
+            args.expected_head = "a" * 40
+            with self.mock.patch.object(self.bundle.sys, "platform", "darwin"):
+                with self.assertRaisesRegex(ValueError, "Linux x86_64"):
+                    self.bundle.preflight(args)
+            compiler.assert_not_called()
+
+    def test_real_cli_unknown_profile_refuses_without_source_or_native_dispatch(self):
+        args = self.arguments()
+        process = subprocess.run([sys.executable, "-I", "-S", "-B", str(Path(self.bundle.__file__)),
+            "--profile", "unknown", "--expected-head", args.expected_head,
+            "--cold-report", str(args.cold_report), "--cold-report-sha256", args.cold_report_sha256,
+            "--output", str(args.output)], env={"PATH": "/usr/bin:/bin", "LANG": "C",
+            "PYTHONDONTWRITEBYTECODE": "1"}, cwd=self.folder, capture_output=True, text=True, timeout=20)
+        self.assertEqual(process.returncode, 1, process.stderr)
+        self.assertIn("unknown current-module profile", process.stderr)
+        self.assertFalse(args.output.exists())
+
+    def test_wrong_cold_pin_is_rejected_before_original_compiler_or_output(self):
+        args = self.arguments()
+        args.cold_report.write_bytes(b'{"nested_report":"/original/retained.json"}\n')
+        with self.mock.patch.object(self.bundle.generation, "ordinary_git"), \
+             self.mock.patch.object(self.bundle.generation, "git_identity", return_value=self.checkout), \
+             self.mock.patch.object(self.bundle.module, "capture_sources", return_value=(b"{}\n", ())), \
+             self.mock.patch.object(self.bundle, "compiler_inputs") as compiler:
+            with self.assertRaisesRegex(ValueError, "cold report differs"):
+                self.bundle.preflight(args)
+        compiler.assert_not_called()
+        self.assertFalse(args.output.exists())
+
+    def test_output_inside_the_source_is_rejected_before_creating_any_path(self):
+        args = self.arguments()
+        args.output = self.bundle.ROOT / ("uncreated-bundle-" + self.folder.name)
+        self.assertFalse(args.output.exists())
+        with self.mock.patch.object(self.bundle, "compiler_inputs") as compiler:
+            with self.assertRaisesRegex(ValueError, "overlap its source"):
+                self.bundle.preflight(args)
+        compiler.assert_not_called()
+        self.assertFalse(args.output.exists())
+
+    def test_final_equal_bytes_with_changed_checkout_identity_are_rejected(self):
+        with self.mock.patch.object(self.bundle.module, "capture_sources", return_value=(b"{}\n", ())), \
+             self.mock.patch.object(self.bundle.generation, "git_identity",
+                                    return_value={**self.checkout, "head": "f" * 40}):
+            with self.assertRaisesRegex(ValueError, "source, original checkout"):
+                self.bundle.close_inputs(self.checkout, b"{}\n", (), [], [])
+
+
 if __name__ == "__main__":
     unittest.main()

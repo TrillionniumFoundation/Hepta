@@ -172,7 +172,7 @@ def _read(path, limit):
                     or before.st_uid not in (0, os.getuid()) or before.st_mode & 0o022
                     or not 0 < before.st_size <= limit):
                 _reject("E_HIA_SELFHOST_FILE", "compiler input must be an owned bounded regular file")
-            raw = stream.read(limit + 1)
+            raw = stream.read(before.st_size + 1)
             after = os.fstat(stream.fileno())
             if len(raw) != before.st_size or _identity(before) != _identity(after):
                 _reject("E_HIA_SELFHOST_STALE", "compiler input changed during read")
@@ -491,6 +491,31 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     # full timeout to the child after preparation used to grant a fresh budget;
     # inspection and publication could then accept an arbitrarily late result.
     deadline = time.monotonic() + timeout_seconds
+    return _build_program_selfhost_until(
+        document, output, manifest=manifest, manifest_sha256=manifest_sha256,
+        deadline=deadline, target=target, kind=kind, machine_plan=machine_plan,
+        foreign_buffer_exports=foreign_buffer_exports)
+
+
+def _build_program_selfhost_until(document, output, *, manifest, manifest_sha256,
+                                 deadline, target=TARGET, kind="object",
+                                 machine_plan=None, foreign_buffer_exports=(),
+                                 expected_core_sha256=None):
+    """Continue one admitted build under the caller's original absolute deadline.
+
+    The ordinary public entry supplies its original deadline. Module callers
+    additionally bind the complete linked Core; no export projection or machine
+    emitter fallback is permitted. This remains the same pinned compiler and
+    publication transaction.
+    """
+    if (target != TARGET or kind != "object" or machine_plan is not None
+            or foreign_buffer_exports):
+        _reject("E_HIA_SELFHOST_PROFILE", "selfhost supports canonical scalar ELF objects only")
+    if (type(deadline) not in (int, float) or not math.isfinite(deadline)
+            or deadline - time.monotonic() > 3600):
+        _reject("E_HIA_SELFHOST_BUDGET", "an original finite selfhost deadline is required")
+    if expected_core_sha256 is not None and not _digest(expected_core_sha256):
+        _reject("E_HIA_SELFHOST_CORE_BINDING", "complete linked Core SHA256 is required")
 
     def remaining():
         budget = deadline - time.monotonic()
@@ -509,6 +534,8 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     remaining()
     program = verify_program(document)
     remaining()
+    if expected_core_sha256 is not None and program.sha256 != expected_core_sha256:
+        _reject("E_HIA_SELFHOST_CORE_BINDING", "selfhost received another complete linked Core")
     value = program.as_dict()
     if value["schema"] not in CORE_SCHEMAS or program.structured_bytes is not None:
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost accepts explicit primitive Core v8/v9, not nominal input")
