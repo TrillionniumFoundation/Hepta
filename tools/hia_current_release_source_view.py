@@ -6,6 +6,10 @@ This tool does not install a Worker or grant native/cold qualification.
 from __future__ import annotations
 import argparse
 import ast
+import contextlib
+import contextvars
+from concurrent.futures import ProcessPoolExecutor
+import multiprocessing
 from dataclasses import dataclass
 import hashlib
 import importlib
@@ -46,6 +50,82 @@ SCOPE = {'native_owner_executed':False,'worker_installation_qualified':False,
 
 def require(condition,message):
     if not condition:raise ValueError(message)
+
+
+_ACTIVE_PROCESS_BATCH = contextvars.ContextVar('hia_current_independent_batch', default=None)
+
+@contextlib.contextmanager
+def independent_processes(*, enabled=True, workers=4):
+    """Bound independent original calls; every worker exits before the owner."""
+    require(type(enabled) is bool and type(workers) is int and 1 <= workers <= 4,
+      'bounded explicit independent process count required')
+    active = _ACTIVE_PROCESS_BATCH.get()
+    if not enabled or workers == 1:
+        token = _ACTIVE_PROCESS_BATCH.set(None)
+        try:
+            yield
+        finally:
+            _ACTIVE_PROCESS_BATCH.reset(token)
+        return
+    if sys.platform != 'linux' or active is not None:
+        yield
+        return
+    # Fork only from the single-threaded owned preparation child. The ordinary
+    # serial path keeps the same checks when another caller already has threads.
+    if threading.active_count() != 1:
+        yield
+        return
+    pool = ProcessPoolExecutor(max_workers=workers,
+      mp_context=multiprocessing.get_context('fork'))
+    token = _ACTIVE_PROCESS_BATCH.set((os.getpid(), pool))
+    try:
+        yield
+    finally:
+        try:
+            pool.shutdown(wait=True, cancel_futures=True)
+        finally:
+            _ACTIVE_PROCESS_BATCH.reset(token)
+
+def independent_calls(calls, *, observe=None):
+    """Keep original input-order checks and retain each successful result."""
+    require(type(calls) is list and len(calls) <= 64
+      and (observe is None or callable(observe)),
+      'bounded explicit independent calls and observer required')
+    active = _ACTIVE_PROCESS_BATCH.get()
+    if active is None or active[0] != os.getpid() or len(calls) < 2:
+        results = []
+        for index, (function, args, kwargs) in enumerate(calls):
+            value = function(*args, **kwargs)
+            if observe is not None:
+                observe(index, value)
+            results.append(value)
+        return results
+    futures = []
+    submission_error = None
+    for function, args, kwargs in calls:
+        try:
+            futures.append(active[1].submit(function, *args, **kwargs))
+        except BaseException as error:
+            submission_error = error
+            break
+    results = []
+    first_error = None
+    for index, future in enumerate(futures):
+        try:
+            value = future.result()
+            if observe is not None:
+                observe(index, value)
+            results.append(value)
+        except BaseException as error:
+            results.append(None)
+            if first_error is None:
+                first_error = error
+    if first_error is not None:
+        raise first_error
+    if submission_error is not None:
+        raise submission_error
+    return results
+
 
 def wire(value):
     return (json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False)+'\n').encode()
@@ -526,6 +606,16 @@ def owner_table_chain(authors,plan_reference,plan):
     return {'release_author':release.reference,'worker_author':worker.reference,'table_author':table.reference,
       'source_plan':plan_reference,'dynamic_owner_sources':six,'member_table':outputs[plan['member_recipe']]}
 
+def _read_original_prepared(reference,context,old_schema,new_schema,old_reader,new_reader):
+    """Run one complete original reader after its own original manifest read."""
+    capture=Capture();raw=capture.pinned(reference);report=document(raw)
+    require(type(report) is dict and report.get('schema') in (old_schema,new_schema),
+      'prepared manifest is outside both original readers')
+    reader=old_reader if report['schema']==old_schema else new_reader
+    admission=reader(reference,context)
+    capture.close()
+    return admission,report,capture.records[reference['path']]
+
 def prepared_admissions(references,context,compiler,cold_report,plan,core,capture):
     require(type(references) is list and len(references)==8,'exact eight prepared groups required')
     old=actual_module(core,capture,'tools.hia_current_worker_prepared_inputs')
@@ -534,12 +624,13 @@ def prepared_admissions(references,context,compiler,cold_report,plan,core,captur
       and new.SCHEMA=='hepta.hia.current-worker-remaining-inputs.v1',
       'distinct closed prepared manifest schemas required')
     selected=[];kinds=set();used=set();pairs=[]
-    for reference in references:
+    def retain(index,original):
+        reference=references[index];admission,observed_report,observed_identity=original
         raw=capture.pinned(reference);report=document(raw)
-        require(type(report) is dict and report.get('schema') in (old.SCHEMA,new.SCHEMA),
-          'prepared manifest is outside both original readers')
+        require(same(report,observed_report)
+          and same(capture.records[reference['path']],observed_identity),
+          'original prepared manifest changed during independent read')
         module=old if report['schema']==old.SCHEMA else new
-        admission=module.admit_prepared(reference,context)
         require(same(admission.report,report) and same(admission.reference,reference),
           'actual prepared reader returned different original evidence')
         kind=report['kind'];domain=GROUPS[:3] if module is old else GROUPS[3:]
@@ -556,6 +647,8 @@ def prepared_admissions(references,context,compiler,cold_report,plan,core,captur
           and plan['stage_paths'].index(stages[1])==plan['stage_paths'].index(stages[0])+1,
           'prepared capture must immediately precede its original consumer')
         kinds.add(kind);used.update(stages);selected.append(admission);pairs.append({'kind':kind,'stage_paths':stages,'manifest':reference})
+    independent_calls([(_read_original_prepared,(reference,context,old.SCHEMA,new.SCHEMA,
+      old.admit_prepared,new.admit_prepared),{}) for reference in references],observe=retain)
     require(kinds==set(GROUPS) and len(used)==16,'complete original three plus current five groups required')
     return selected,pairs
 
@@ -1086,7 +1179,7 @@ class CollectedInputs:
     plan:dict
     relation:dict
     def recheck(self):
-        for author in self.authors:author.recheck()
+        independent_calls([(author.recheck,(),{}) for author in self.authors])
         for selected in self.prepared:selected.recheck()
         self.core.recheck();self.capture.close()
 

@@ -166,22 +166,40 @@ class Binding:
                 errors.append({"domain": name, "error": repr(error)})
         return errors
     def author(self, name, arguments, outputs, inputs, output, deadline_ns):
-        """Run the actual checked-in author and retain all six owner originals."""
-        self.module(name[:-3].replace("/", "."))
-        spec = {
-            "schema": sv.AUTHOR_INPUT_SCHEMA, "context": self.context, "author": name,
-            "argv": sv.isolated_author_command(self.common["tools"]["python"]["path"],
-                                               ROOT, name, list(arguments)),
-            "env": self.common["environment"], "cwd": str(ROOT),
-            "qualification_seconds": deadline_remaining(deadline_ns),
-            "cleanup_seconds": 3, "inputs": inputs, "outputs": outputs,
-            "tools": self.common["tools"],
-        }
-        report, reference = sv.run_recipe_author(spec, output)
-        admitted = sv.admit_recipe_author(reference, self.context, core=self.core)
-        require(sv.same(admitted.report, report), "whole author readmission differs")
-        self.observe(name + ":" + str(output), admitted)
+        return self.authors([(name, arguments, outputs, inputs, output)], deadline_ns)[0]
+
+    def authors(self, requests, deadline_ns):
+        """Keep every original author and readmission in separate output roots."""
+        require(type(requests) is list and 1 <= len(requests) <= 8,
+                "bounded independent author requests required")
+        roots = [sv.canonical(request[4], fresh=True) for request in requests]
+        require(len(set(roots)) == len(roots) and all(
+                not left.is_relative_to(right) for left in roots for right in roots if left != right),
+                "independent author output roots overlap")
+        calls = []
+        for name, arguments, outputs, inputs, output in requests:
+            self.module(name[:-3].replace("/", "."))
+            spec = {
+                "schema": sv.AUTHOR_INPUT_SCHEMA, "context": self.context, "author": name,
+                "argv": sv.isolated_author_command(self.common["tools"]["python"]["path"],
+                                                   ROOT, name, list(arguments)),
+                "env": self.common["environment"], "cwd": str(ROOT),
+                "qualification_seconds": deadline_remaining(deadline_ns),
+                "cleanup_seconds": 3, "inputs": inputs, "outputs": outputs,
+                "tools": self.common["tools"],
+            }
+            calls.append((sv.run_recipe_author, (spec, output), {}))
+        admitted = [None] * len(requests)
+        def retain(index, original):
+            report, reference = original
+            current = sv.admit_recipe_author(reference, self.context, core=self.core)
+            require(sv.same(current.report, report), "whole author readmission differs")
+            request = requests[index]
+            self.observe(request[0] + ":" + str(request[4]), current)
+            admitted[index] = current
+        sv.independent_calls(calls, observe=retain)
         return admitted
+
 
 def independent_output(path):
     path = sv.canonical(path, fresh=True)
@@ -322,9 +340,9 @@ def admit_eight(binding, references):
     old = binding.module("tools.hia_current_worker_prepared_inputs")
     new = binding.module("tools.hia_current_worker_remaining_inputs")
     result = {}
-    for kind in GROUPS:
-        module = old if kind in old.KINDS else new
-        admitted = module.admit_prepared(references[kind], binding.context)
+    readers = [(kind, old if kind in old.KINDS else new) for kind in GROUPS]
+    def retain(index, admitted):
+        kind, module = readers[index]
         report = admitted.report
         require(report["kind"] == kind, "prepared kind/reference mapping differs")
         configuration = report if module is old else report["producer_config"]
@@ -333,6 +351,8 @@ def admit_eight(binding, references):
                 "prepared products use another actual compiler/cold pair")
         binding.observe("original prepared " + kind, admitted)
         result[kind] = admitted
+    sv.independent_calls([(module.admit_prepared, (references[kind], binding.context), {})
+                          for kind, module in readers], observe=retain)
     return result
 
 def prepare_dynamic21(binding, spec, output, deadline_ns):
@@ -363,16 +383,16 @@ def prepare_dynamic21(binding, spec, output, deadline_ns):
     binding.capture.pinned(plan_ref)
     authors = [installation]
     context_input = {"context.json": binding.common["context"]}
+    independent_authors = []
     for kind in ("helpers", "machine-plan"):
         destination = output / ("author-" + kind)
         names = tuple(helper.kind_paths(kind).values())
         outputs = author_outputs(destination, names)
-        author = binding.author("tools/generate_hia_current_worker_helper_prelude.py",
+        independent_authors.append(("tools/generate_hia_current_worker_helper_prelude.py",
             ["--core-root", str(ROOT), "--kind", kind,
              "--manifest-context", binding.common["context"]["path"],
              "--output-directory", str(destination / "products")],
-            outputs, context_input, destination, deadline_ns)
-        authors.append(author)
+            outputs, context_input, destination))
     for label, module, name in (
         ("collection", collection, "tools/generate_hia_current_collection_release.py"),
         ("scalar-workspace", scalar, "tools/generate_hia_current_scalar_workspace_release.py"),
@@ -380,11 +400,11 @@ def prepare_dynamic21(binding, spec, output, deadline_ns):
     ):
         destination = output / ("author-" + label)
         outputs = author_outputs(destination, (module.RECIPE,))
-        author = binding.author(name,
+        independent_authors.append((name,
             ["--core-root", str(ROOT), "--output", outputs[module.RECIPE]],
-            outputs, context_input, destination, deadline_ns)
-        authors.append(author)
-    owners = {}
+            outputs, context_input, destination))
+    authors.extend(binding.authors(independent_authors, deadline_ns))
+    owner_requests = []
     for role, name, stem in (
         ("release", "tools/generate_hia_release_owner.py", "current_release"),
         ("worker", "tools/generate_hia_worker_install_owner.py", "current_worker_install"),
@@ -392,12 +412,13 @@ def prepare_dynamic21(binding, spec, output, deadline_ns):
         destination = output / ("author-" + role)
         names = tuple(BOOT + stem + "_" + part + ".hepta" for part in ("owner", "dag", "owner_packer"))
         outputs = author_outputs(destination, names)
-        author = binding.author(name,
+        owner_requests.append((name,
             ["--source-plan", plan_ref["path"], "--current-core-inventory",
              "--output-stem", stem, "--output-directory", str(destination / "products")],
-            outputs, {**context_input, "source-plan.json": plan_ref}, destination, deadline_ns)
-        owners[role] = author
-        authors.append(author)
+            outputs, {**context_input, "source-plan.json": plan_ref}, destination))
+    owner_admissions = binding.authors(owner_requests, deadline_ns)
+    owners = dict(zip(("release", "worker"), owner_admissions, strict=True))
+    authors.extend(owner_admissions)
     destination = output / "author-members"
     outputs = author_outputs(destination, (plan["member_recipe"],))
     owner_inputs = {
@@ -498,38 +519,45 @@ def prepare_child(spec, output, owner_request, input_path):
     output = independent_output(output)
     output.mkdir(mode=0o700)
     try:
-        request = sv.document(request_cap.read(owner_request, limit=4 << 20))
-        require(request.get("schema") == sv.OWNER_SCHEMA
-                and request.get("qualification_seconds") == 180 and request.get("cleanup_seconds") == 3
-                and type(request.get("started_ns")) is int and request["started_ns"] > 0
-                and request.get("deadline_ns") == request["started_ns"] + 180_000_000_000
-                and request.get("cwd") == str(ROOT)
-                and request.get("env") == spec["common"]["environment"],
-                "actual original 180/+3 preparation owner request required")
-        actual_argv = [spec["common"]["tools"]["python"]["path"], "-I", "-B",
-                       str(Path(__file__).resolve()), "--child", "--input", str(input_path),
-                       "--output", str(output), "--owner-request", str(owner_request)]
-        require(request.get("command") == actual_argv
-                and request.get("implementation_sha256") == sv.digest(
-                    request_cap.read(ROOT / "tools/hia_selfhost_process_owner.py")),
-                "actual child argv or original owner implementation differs")
-        deadline_ns = request["deadline_ns"]
-        deadline_remaining(deadline_ns)
-        binding.admit()
-        handler = {"prepared8": prepare_eight, "source27": prepare_source27,
-                   "dynamic21": prepare_dynamic21}[spec["phase"]]
-        report["result"] = handler(binding, spec, output, deadline_ns)
-        report["status"] = "CURRENT_INPUTS_PREPARED"
+        with sv.independent_processes(enabled=spec["phase"] == "dynamic21", workers=4):
+            try:
+                request = sv.document(request_cap.read(owner_request, limit=4 << 20))
+                require(request.get("schema") == sv.OWNER_SCHEMA
+                        and request.get("qualification_seconds") == 180 and request.get("cleanup_seconds") == 3
+                        and type(request.get("started_ns")) is int and request["started_ns"] > 0
+                        and request.get("deadline_ns") == request["started_ns"] + 180_000_000_000
+                        and request.get("cwd") == str(ROOT)
+                        and request.get("env") == spec["common"]["environment"],
+                        "actual original 180/+3 preparation owner request required")
+                actual_argv = [spec["common"]["tools"]["python"]["path"], "-I", "-B",
+                               str(Path(__file__).resolve()), "--child", "--input", str(input_path),
+                               "--output", str(output), "--owner-request", str(owner_request)]
+                require(request.get("command") == actual_argv
+                        and request.get("implementation_sha256") == sv.digest(
+                            request_cap.read(ROOT / "tools/hia_selfhost_process_owner.py")),
+                        "actual child argv or original owner implementation differs")
+                deadline_ns = request["deadline_ns"]
+                deadline_remaining(deadline_ns)
+                binding.admit()
+                handler = {"prepared8": prepare_eight, "source27": prepare_source27,
+                           "dynamic21": prepare_dynamic21}[spec["phase"]]
+                report["result"] = handler(binding, spec, output, deadline_ns)
+                report["status"] = "CURRENT_INPUTS_PREPARED"
+            except BaseException as error:
+                report["error"] = repr(error)
+            finally:
+                report["closure"].extend(binding.close())
+                try:
+                    request_cap.close()
+                except BaseException as error:
+                    report["closure"].append({"domain": "owner request", "error": repr(error)})
+                if report["closure"]:
+                    report["status"] = "FAIL"
     except BaseException as error:
-        report["error"] = repr(error)
-    finally:
-        report["closure"].extend(binding.close())
-        try:
-            request_cap.close()
-        except BaseException as error:
-            report["closure"].append({"domain": "owner request", "error": repr(error)})
-        if report["closure"]:
-            report["status"] = "FAIL"
+        report["status"] = "FAIL"
+        if report["error"] is None:
+            report["error"] = repr(error)
+        report["closure"].append({"domain": "independent process ownership", "error": repr(error)})
     report["elapsed_seconds"] = (time.monotonic_ns() - started) / 1e9
     if deadline_ns is None or time.monotonic_ns() >= deadline_ns:
         report["status"] = "FAIL"
