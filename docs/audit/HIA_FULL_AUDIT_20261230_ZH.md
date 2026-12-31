@@ -10,6 +10,8 @@
 
 ## 1. 总体判断
 
+后续已发布 JSON 描述层修复 [`bc2d9beef63b957dff2ad3ebc0f4997cb814fb85`](https://github.com/TrillionniumFoundation/Hepta/commit/bc2d9beef63b957dff2ad3ebc0f4997cb814fb85)，以及 Runtime 精确配对 [`2c23c7f0e7d4025c74fd4e06e79724c695d49fdc`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/2c23c7f0e7d4025c74fd4e06e79724c695d49fdc)。新 Hepta 提交在真正完整、非 promisor 检出中通过原 14 阶段 M3 开发链；173 个实际 Worker 进程全部在原 45 秒资格与 3 秒清理门槛内完成。原 source-pair checker 对新配对也已通过。新 Runtime 四模式 CI 独立运行，开发链通过不代替其终态。
+
 HIA 是具有独立语义、类型、控制流、效果和资源规则的抽象汇编语言，已有真正直接机器码后端，并且能在明确范围内用 HIA 编写和自举后端。当前整语言、整套工具和 Runtime 还没有完全自闭环。Agent 驱动上下文优化的架构已经有实际接口和验证链；绝对安全、所有程序全面快于 Rust/C++、完整覆盖所有设备均未成立。
 
 ## 2. 独立语言与直接后端
@@ -81,6 +83,12 @@ flowchart TD
 
 第一次评价引用其他上下文的旧基线，服务以 E_HIA_RECEIPT_BINDING 拒绝。随后在当前上下文重新生成 canonical 基线（字节与旧基线相同），才完成合法配对评价；原拒绝记录保留。完整计划、产物摘要、证明范围与评价见 [HIA_AGENT_PLAN_OBSERVATION_20261230.json](HIA_AGENT_PLAN_OBSERVATION_20261230.json)。
 
+### 原 Runtime MCP/SSH CI 终态
+
+原 Runtime `f1f6dc47` / Hepta `e8e4620c` 的 audited-candidate CI 已完成两个独立 runner 路线及汇总门槛，三个 job 均 success。native 路线原报告 123 项检查全部通过，包含实际 stdio MCP、loopback OpenSSH、native image、采用/回滚/在途 lease 和重启重放。complete-pipeline 路线又分别通过 6 项 MCP 检查和 9 项独立对象消费者检查，实际 MCP 对象由同源 HIA 静态链接器处理并得到三组原生结果。两份完整 artifact 的大小、SHA-256、选定成员 CRC/摘要、源提交和原日志已核验并持久保存，见 [HIA_RUNTIME_AUDITED_CI_OBSERVATION_20261230.json](HIA_RUNTIME_AUDITED_CI_OBSERVATION_20261230.json)。
+
+两个路线中按 matrix 排除的步骤仍记录 skipped，由第三个 job 验收两条原路线共同成功。该资格保留明确边界：Worker JSON/journal 仍由 Python 承担；complete-pipeline 对象执行由独立、显式的 fixture consumer 授权，原报告不声明该完整路径的 machine refinement；没有部署生产，也没有把旧 `f1/e8` 成功转移给新 `2c23/bc2`，或覆盖另一项原三组件 JSON 45 秒超时。ARM64 跨目标对象及证明不替代物理 Mac/Android CPU 的独立执行资格。
+
 ## 5. 形式化安全及与 Rust 的比较
 
 详细实现、精确 CI 和本轮 102 项严格 gate 见 [HIA_VERIFIER_AUDIT_20261230.md](HIA_VERIFIER_AUDIT_20261230.md)。需要分别建立 Core 接纳、优化行为关系、最终机器字节实现、实际加载执行四项保证，不能用其中一个代替其余。
@@ -151,13 +159,31 @@ Runtime `f1f6dc47` 配对 Hepta `e8e4620c` 的原 CI 失败已从完整 artifact
 
 源码定位到 JSON `description()` 通过嵌套 `identity()` 重复进行三轮子选择检查。现改为在完整 JSON 入口、出口检查之间组装分离的 module/Core/JSON 身份字段，并要求原始 Core、module 子选择对象身份一致。公开 `identity()` 的检查路线、base selection 检查、源码与包内容、原文件身份、元数据封印和实际 owner 检查继续保留；没有跨请求缓存，也没有修改 45/3 秒限额。
 
-新增 5 项测试在原实现上产生 11 个有效失败断言，修复后全部通过；完整检出中的三个原相关模块共 78 tests / 10.205 秒 / OK。独立审查通过。完整 source contract 重新生成并核验，原 2,198 个成员完全保留，只变更本次生产与测试文件的两个摘要。这些结果证明源码回归和检查边界，原 45 秒完整 Worker gate 仍待新精确配对实际执行，不能据此提前改写原 CI 失败。见 [HIA_JSON_DESCRIPTION_REPAIR_20261230.json](HIA_JSON_DESCRIPTION_REPAIR_20261230.json)。
+新增 5 项测试在原实现上产生 11 个有效失败断言，修复后全部通过；完整检出中的三个原相关模块共 78 tests / 10.205 秒 / OK。独立审查通过。完整 source contract 重新生成并核验，原 2,198 个成员完全保留，只变更本次生产与测试文件的两个摘要。修复已发布到 Hepta [`bc2d9beef63b957dff2ad3ebc0f4997cb814fb85`](https://github.com/TrillionniumFoundation/Hepta/commit/bc2d9beef63b957dff2ad3ebc0f4997cb814fb85)；源码回归、随后通过的原 45/3 秒开发资格及新配对 CI 分别记录，不提前改写原 CI 失败。见 [HIA_JSON_DESCRIPTION_REPAIR_20261230.json](HIA_JSON_DESCRIPTION_REPAIR_20261230.json)。
 
-### 后续完成的精确资格
+### 修复后的开发资格与精确 source-pair
+
+在完整、干净、非 promisor 的 `bc2d9bee` 检出上，原 14 阶段 M3 开发链已实际得到 `LOCAL_M3_DEVELOPMENT_CHAIN_PASS`。源码前后均为 tree `a6d3670d17b02ac176bd4a8715d98108ca2563a1`、6,305 个 tracked files，完整 source contract 的 2,198 个成员通过检查。冷启动保留原 180 秒上限；M0、三代生成、M3/Core/JSON 安装、独立控制和三个实际安装 Worker 路径均完成。三个预设中断阶段仍按原条件产生 HOLD，不能把它们描述为全部子进程 exit 0。
+
+三条 Worker 路径分别执行 49、51、73 个受 owner 监督的实际进程，共 173 个；全部原 owner 检查通过，45 秒资格预算和 3 秒清理预算未变。其中完整编译器对象的 JSON `hia_verify / encoding_check` 请求在 14.519977 秒观察到退出 0，清理约 0.002822 秒，leader 已回收、ECHILD 已确认、无残留子进程及清理错误。这里闭合的是精确 `bc2d9bee` 的本地开发资格。旧 CI 超时与新旧本地流程耗时属于不同运行条件下的观察，不构成受控 benchmark，也不证明提速归因或净优化收益。
+
+Worker 正例保留全部 126 个函数、1,520 个块和 8,057 个操作，并产出 629,272-byte 完整编译器对象；但该路径没有导出编译器入口 `f0`，记录中的 `native_target_executions=0`，不能写成 Worker 已经原生执行了整个编译器。冷启动自举有其独立证据。这一开发 driver 仍未执行 Rust MCP 或产品 SSH 协议，没有切换默认生产服务，也未证明整个语言自宿主或编译器语义正确。见 [HIA_M3_JSON_REPAIR_OBSERVATION_20261230.json](HIA_M3_JSON_REPAIR_OBSERVATION_20261230.json)。
+
+完整原件已保存在新的私有持久目录：归档 321,246,453 bytes，包含 13,215 个普通文件，各成员字节及原身份摘要已经核对。归档保全不等于重建当时的文件持有关系和进程状态，也不算重新执行资格。原归档、清单、完整交叉核对记录和公开摘要的摘要链见 [HIA_M3_JSON_REPAIR_RETENTION_20261230.json](HIA_M3_JSON_REPAIR_RETENTION_20261230.json)。
+
+Runtime [`2c23c7f0e7d4025c74fd4e06e79724c695d49fdc`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/2c23c7f0e7d4025c74fd4e06e79724c695d49fdc) 与 Hepta `bc2d9bee` 的原 source-pair checker 也已在完整 Hepta 检出上实际通过，结果为 `ORIGINAL_SOURCE_PAIR_CHECK_PASS`：源码版本和字节检查通过，前后源码身份相同，catalog 及 12 项工具绑定一致。Runtime 端只提供了 10 个检查依赖文件的片段，不能把它称为 Runtime 全仓检出、完整构建或 native/MCP 资格；记录明确 `native_or_mcp_qualified=false`、`production_activated=false`。见 [HIA_SOURCE_PAIR_BC2_OBSERVATION_20261230.json](HIA_SOURCE_PAIR_BC2_OBSERVATION_20261230.json)。新精确配对的原四 lane CI 继续作为独立验收，开发 PASS 和 source-pair PASS 均不能替代它的终态。
+
+### 历史资格与后续 CI 快照
 
 截至记录内的 2026-12-31 06:24:48–49 UTC 快照，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和 Core-only source 已 success；native job 已完成前 66 个步骤且无失败，整组仍运行。其 native-platform 三个 Linux job success，但整个 workflow 最终 failure：Mac job cancelled，原 REST 记录 runner_id=0、steps=[]；公开 annotation 明确 hosted runner 多次未能取得并出现内部服务错误，没有执行仓库 checkout、编译或测试。实体 Mac 资格单独保留，不改写这次 CI 终态。
 
-`0f6d37fe` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和三个 Linux 平台 job 均已 success；Core-only 仍运行，Mac CI 仍 queued。本轮已在实体 Mac 单独完成同一代码提交的原 consumer 资格，详见下文。Runtime `f1f6dc47` 的 explicit-product integration 与 documentary provenance 已 success，Runtime CI cancelled；current-module 四模式中的 generation、generation_core、module_core 已 success，generation_core_json 在第 51 步三组件 ordinary Worker 验证及第 57 步结果保留检查 failure，另一项 audited-candidate integration 仍运行。JSON 模式失败作为新的实际 blocker 继续排查，不将三个已通过模式合并成整组成功。状态按精确提交记录，见 [HIA_CI_OBSERVATION_20261230.json](HIA_CI_OBSERVATION_20261230.json)。
+同一历史快照中，`0f6d37fe` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和三个 Linux 平台 job 均已 success；Core-only 仍运行，Mac CI 仍 queued。本轮已在实体 Mac 单独完成同一代码提交的原 consumer 资格，详见下文。Runtime `f1f6dc47` 的 explicit-product integration 与 documentary provenance 已 success，Runtime CI cancelled；current-module 四模式中的 generation、generation_core、module_core 已 success，generation_core_json 在第 51 步三组件 ordinary Worker 验证及第 57 步结果保留检查 failure，另一项 audited-candidate integration 当时仍运行。这个 JSON 模式失败促成了上面的代码修复与新本地开发资格；原失败仍保留，三个已通过模式没有被合并成整组成功。历史状态按精确提交记录，见 [HIA_CI_OBSERVATION_20261230.json](HIA_CI_OBSERVATION_20261230.json)。
+
+随后的 07:20:27–28 UTC 独立快照中，`7f1074ed` 和 `0f6d37fe` 的原 source job 均已 success，原 source controls 组分别为 894 tests / 566.921 秒和 894 tests / 957.931 秒；native job 分别完成 119/131 和 99/131 个步骤，仍未终态。`0f6d37fe` Mac CI 已变为 cancelled、runner_id=0、steps=[]；其具体取消原因未从旧 `7f1074ed` 的 annotation 推断。新 `bc2d9bee` 的 selected-proof 和 cross-host 整个 run 已 success，Linux x64 scalar 和 Linux AArch64 native job 已 success，Core、formal 和平台的剩余作业仍运行或排队。这个快照未观察到所查七个 Hepta run 的代码失败，但未完成的 workflow 没有记为通过。各 run/job 的精确提交、更新时间和原日志摘要见 [HIA_CI_LATEST_OBSERVATION_20261230.json](HIA_CI_LATEST_OBSERVATION_20261230.json)。
+
+在更新的 07:48:04–05 UTC 原始 API 与日志快照中，首批修复 `7f1074ed` 的 Core-only run `52906608324` 已完整 success：native 132/132、source 61/61 个工作流步骤成功，均为原 attempt 1。native 的 92 组 unittest 终态均 OK，不把可能重叠的组相加为独立测试总数。最新 `bc2d9bee` 的 source job 也已 success，原 894 项 source controls 为 860.937 秒 / OK；其 native 仍运行。`0f6d37fe` native 也仍运行。各成功只绑定自己的原始提交；原完整日志、摘要和未完成状态见 [HIA_CORE_NATIVE_CI_TERMINAL_20261230.json](HIA_CORE_NATIVE_CI_TERMINAL_20261230.json)。
+
+旧 Runtime `f1f6dc47` 配对 Hepta `e8e4620c` 的另一项 audited-candidate workflow 后续已得到 `BOTH_ORIGINAL_AUDITED_ROUTES_PASS`：原 native route、complete-pipeline route 及要求两路完成的汇总 job 均 success。native route 的 123 项检查通过；complete-pipeline 的独立对象 consumer 实际执行了生成对象。原路线各自有条件跳过的步骤仍按原样保留。这里有实际 stdio MCP 经隔离 loopback OpenSSH 的集成证据，但 Worker JSON/journal 仍为 hosted Python，未部署生产服务，也不推导物理 ARM64 执行或净性能收益。这些结果只绑定旧 `f1f6dc47/e8e4620c`，既不覆盖原四 lane JSON 超时，也不重标为新 `2c23c7f0/bc2d9bee` CI。见 [HIA_RUNTIME_AUDITED_CI_OBSERVATION_20261230.json](HIA_RUNTIME_AUDITED_CI_OBSERVATION_20261230.json)。
 
 精确 `7f1074ed` 的 GitHub 原 source job 已整体 success。其第 55 步完整执行原 151-selector heredoc，894 tests / 566.921 秒 / OK，完整非空且无 skip/xfail；命令 echo 与原 workflow 字节一致，使用原 Python 3.14.10、jsonschema 4.26.0。没有拼接分组结果，也没有在外部开发主机重复整组。本地 Python 3.12.16 的不完整尝试和精确 pin 拒绝保留为失败记录，不改成通过。见 [HIA_SOURCE_GATE_OBSERVATION_20261230.json](HIA_SOURCE_GATE_OBSERVATION_20261230.json)。
 
