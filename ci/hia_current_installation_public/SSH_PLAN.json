@@ -1,12 +1,14 @@
 {
-  "schema": "hepta.audit.current-installed-rust-mcp.v1",
+  "schema": "hepta.audit.current-installed-rust-mcp-plan.v3",
   "ready": true,
   "expected_runtime": {
-    "head": "79153092928a94ba2c57e35cb6dd0148644e6ded",
-    "tree": "8a07b28e9069fd68d46d2463a5c955953cda9e41",
-    "parent": "2ba61ddabc921b33a5bb8c212dcd6c43c1f87ed3",
-    "files": 12172,
-    "bytes": 480128715
+    "head": "12e1e867e3133ef9279fbad3ee8b3be8228bff23",
+    "tree": "8376a4a6376ae11a36b44d48f59ed73e03cc43a9",
+    "parents": [
+      "3e3cee854e7aa191599b00a7acc38b9d58659ed4"
+    ],
+    "files": 12201,
+    "bytes": 480919857
   },
   "required_main_router": {
     "tools/cloud-compute/router/hepta_compute.py": {
@@ -20,7 +22,7 @@
       "blob": "44c5e85753d9304c3e1eac6092026d6b69a893fa"
     }
   },
-  "core_plan_sha256": "692b685064f7b839c173e6d78db8937646e719cb85f40ba23641c1762bedbc6b",
+  "core_plan_sha256": "45ebdcb2209a5a7cc367329f9dd0f0d3066fca8419b3c4c15b1403ccc89259a1",
   "budgets": {
     "coordination_seconds": 13860,
     "cleanup_seconds": 3,
@@ -36,5 +38,6 @@
   "source_format": "hia-asm.v2",
   "environment_profile": "github-disposable-ssh-v1",
   "rust_version": "1.95.0",
-  "final_runtime_tuple": null
+  "final_runtime_tuple": null,
+  "runtime_api_profile": "hepta.hia.agent.module-selfhost-object.v1"
 }

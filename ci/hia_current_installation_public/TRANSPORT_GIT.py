@@ -22,7 +22,8 @@ import traceback
 
 BUNDLE=Path(__file__).resolve().parent
 SCHEMA="hepta.audit.bounded-checkout-git-transport.v1"
-DRIVER_SHA="1f0ff0cc290c033bdb61f216c26c889abc2ac2aa519ec27028d07d5ebf92d55b"
+SCHEMA_V2="hepta.audit.bounded-checkout-git-transport.v2"
+DRIVER_SHA="d26509788c9bfb6bae8ac785b8c6f4c47eb90c4de1aa2cf9f068a619564d92da"
 OWNER_SHA="415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea"
 OWNER_SCHEMA="hepta.hia.selfhost-process-owner.v1"
 SECONDS,CLEANUP,WHOLE=180,3,240
@@ -59,6 +60,51 @@ def load_module(path,raw,name):
     return value
 
 d=load_module(BUNDLE/"DRIVER.py",initial(BUNDLE/"DRIVER.py",DRIVER_SHA),"_git_transport_driver")
+
+
+def driver_plan_schema(schema):
+    if schema==SCHEMA:return d.SCHEMA
+    require(schema==SCHEMA_V2,"explicit supported Git transport schema required")
+    return d.PLAN_SCHEMA_V3
+
+def checked_expected(expected,schema):
+    driver_plan_schema(schema)
+    parent_field="parent" if schema==SCHEMA else "parents"
+    d.exact(expected,{"head","tree",parent_field},"closed selected Git identity required")
+    require(all(d.hex_value(expected[name],40) for name in ("head","tree")),
+            "explicit complete head and tree required")
+    if schema==SCHEMA:
+        require(d.hex_value(expected["parent"],40) and expected["head"]!=expected["parent"],
+                "explicit sole parent required")
+        return [expected["parent"]]
+    parents=expected["parents"]
+    require(type(parents) is list and bool(parents)
+            and all(d.hex_value(parent,40) for parent in parents)
+            and len(set(parents))==len(parents) and expected["head"] not in parents,
+            "explicit nonempty unique ordered parents required")
+    return list(parents)
+
+def expected_from_args(args):
+    driver_plan_schema(args.schema)
+    expected={"head":args.expected_head,"tree":args.expected_tree}
+    if args.schema==SCHEMA:
+        require(args.expected_parent is not None and args.expected_parents_json is None,
+                "v1 requires only the explicit sole-parent argument")
+        expected["parent"]=args.expected_parent
+    else:
+        require(args.expected_parent is None and args.expected_parents_json is not None,
+                "v2 requires only the explicit ordered-parents JSON argument")
+        expected["parents"]=d.document(args.expected_parents_json.encode("utf-8"))
+    checked_expected(expected,args.schema)
+    return expected
+
+def checkout_expected(expected,schema,source):
+    checked_expected(expected,schema)
+    result=dict(expected)
+    if schema==SCHEMA_V2:result["parents"]=list(expected["parents"])
+    result.update(files=len(source["files"]),bytes=sum(row["bytes"] for row in source["files"].values()))
+    d.checked_core_identity(result,driver_plan_schema(schema))
+    return result
 
 def stream_file(path,maximum):
     path=d.canonical(path)
@@ -213,7 +259,8 @@ def object_stream(path,expected):
     return {"objects":objects,"stream_bytes":total,"stream_sha256":overall.hexdigest(),
             "count":len(objects),"object_bytes":sum(x["bytes"] for x in objects.values())}
 
-def identity_before(root,expected,source,output,scratch,env,deadline,held):
+def identity_before(root,expected,source,output,scratch,env,deadline,held,*,schema=SCHEMA):
+    expected_parents=checked_expected(expected,schema)
     require(held.read(root/".git"/"HEAD")== (expected["head"]+"\n").encode(),"detached exact HEAD required")
     commit_ref,_=run_git(root,["cat-file","commit","HEAD"],"raw-commit",output,scratch,env,deadline,held)
     commit=held.read(Path(commit_ref["path"]))
@@ -222,7 +269,7 @@ def identity_before(root,expected,source,output,scratch,env,deadline,held):
     header=commit.split(b"\n\n",1)[0].splitlines()
     tree=header[0][5:].decode("ascii") if header and header[0].startswith(b"tree ") else ""
     parents=[x[7:].decode("ascii") for x in header if x.startswith(b"parent ")]
-    require(tree==expected["tree"] and parents==[expected["parent"]],"selected tree or sole parent differs")
+    require(tree==expected["tree"] and parents==expected_parents,"selected tree or complete ordered parents differ")
     listing_ref,_=run_git(root,["ls-tree","-r","-z","--full-tree","HEAD"],"tree",output,scratch,env,deadline,held)
     listing=held.read(Path(listing_ref["path"]));rows={}
     for record in listing.split(b"\0"):
@@ -242,9 +289,12 @@ def identity_before(root,expected,source,output,scratch,env,deadline,held):
     return {"head":expected["head"],"tree":tree,"parents":parents,"raw_commit":commit_ref,
             "listing":listing_ref,"refs":refs_ref,"source_rows":d.new_file(output/"SOURCE_ROWS.json",d.wire(rows))}
 
-def child_command(input_path,output,request):
-    return [str(Path(sys.executable).resolve(strict=True)),"-I","-B",str(BUNDLE/"TRANSPORT_GIT.py"),
-            "--child","--input",str(input_path),"--output",str(output),"--owner-request",str(request)]
+def child_command(input_path,output,request,*,schema=SCHEMA):
+    driver_plan_schema(schema)
+    argv=[str(Path(sys.executable).resolve(strict=True)),"-I","-B",str(BUNDLE/"TRANSPORT_GIT.py"),
+          "--child","--input",str(input_path),"--output",str(output),"--owner-request",str(request)]
+    if schema==SCHEMA_V2:argv.extend(("--schema",schema))
+    return argv
 
 def terminal(output,report,held,deadline,status):
     report["finished_ns"]=time.monotonic_ns()
@@ -254,21 +304,22 @@ def terminal(output,report,held,deadline,status):
     if deadline is None or time.monotonic_ns()>=deadline:
         report["status"]="FAIL";report["closure"].append({"publication":"deadline exceeded"})
     reference=d.new_file(output/"REPORT.json",d.wire(report))
-    print(d.wire({"schema":SCHEMA,"status":report["status"],"report":reference}).decode(),end="",flush=True)
+    print(d.wire({"schema":report["schema"],"status":report["status"],"report":reference}).decode(),end="",flush=True)
     return 0 if report["status"]==status and time.monotonic_ns()<deadline else 1
 
 def child(args):
     held=d.Held();created=False;deadline=None
     source_before=git_before=git_after=after_identity=data=None
-    report={"schema":SCHEMA,"status":"FAIL","error":None,"closure":[],
+    report={"schema":args.schema,"status":"FAIL","error":None,"closure":[],
             "actual_pid":os.getpid(),"actual_parent_pid":os.getppid(),**SCOPE}
     try:
         os.umask(0o077);output=d.new_directory(args.output);created=True
         raw=held.read(d.canonical(args.input));data=d.document(raw)
         d.exact(data,{"schema","root","expected","environment","scratch","outer_pid",
                       "implementation","git_executable","python"},"complete Git transport input required")
-        require(data["schema"]==SCHEMA and held.pinned(data["implementation"])==held.read(BUNDLE/"TRANSPORT_GIT.py"),
-                "actual metadata implementation differs")
+        require(data["schema"]==args.schema and held.pinned(data["implementation"])==held.read(BUNDLE/"TRANSPORT_GIT.py"),
+                "actual metadata implementation or explicit schema differs")
+        checked_expected(data["expected"],args.schema)
         root=d.canonical(data["root"]);scratch=d.new_directory(Path(data["scratch"]))
         require(not root.is_relative_to(output) and not output.is_relative_to(root)
                 and not scratch.is_relative_to(root) and not root.is_relative_to(scratch)
@@ -279,7 +330,7 @@ def child(args):
         d.exact(request,{"schema","command","cwd","env","stdout_path","stderr_path","receipt_path",
             "parent_pid","started_ns","deadline_ns","qualification_seconds","cleanup_seconds",
             "implementation_sha256"},"complete original owner request required")
-        require(request["schema"]==OWNER_SCHEMA and request["command"]==child_command(args.input,output,args.owner_request)
+        require(request["schema"]==OWNER_SCHEMA and request["command"]==child_command(args.input,output,args.owner_request,schema=args.schema)
                 and request["cwd"]==str(root) and d.same(request["env"],data["environment"])
                 and request["parent_pid"]==data["outer_pid"] and request["implementation_sha256"]==OWNER_SHA
                 and request["qualification_seconds"]==SECONDS and request["cleanup_seconds"]==CLEANUP
@@ -308,7 +359,7 @@ def child(args):
                 "only oversized pack representations may be repaired")
         report["oversized_packs"]=large
         before=d.new_directory(output/"before")
-        identity=identity_before(root,data["expected"],source_before,before,scratch,data["environment"],deadline,held)
+        identity=identity_before(root,data["expected"],source_before,before,scratch,data["environment"],deadline,held,schema=args.schema)
         report["logical_identity_before"]=identity
         inventory_ref,_=run_git(root,["cat-file","--batch-all-objects","--batch-check"],"object-inventory",
                                 output,scratch,data["environment"],deadline,held)
@@ -353,8 +404,9 @@ def child(args):
         source_after=d.tree_snapshot(root,held,skip_git=True)
         require(d.same(source_before,source_after),"complete tracked source bytes/native identities changed")
         report["source_after"]=d.new_file(output/"SOURCE_AFTER.json",d.wire(source_after))
-        after_identity=d.selected_checkout(root,data["expected"],d.new_directory(output/"strict-after"),
-                                            data["environment"],held)
+        after_identity=d.selected_checkout(root,checkout_expected(data["expected"],args.schema,source_after),
+            d.new_directory(output/"strict-after"),data["environment"],held,
+            plan_schema=driver_plan_schema(args.schema))
         report["strict_identity_after"]=after_identity
         strict_git_relation(d.document(held.pinned(after_identity["snapshot"]))["git"],git_after)
         require(held.pinned(after_identity["raw_commit"])==held.pinned(d.raw_pin(identity["raw_commit"]))
@@ -384,9 +436,10 @@ def child(args):
     print(d.wire(report).decode(),end="",flush=True)
     return 1
 
-def admit(path,root,expected,identity,held):
+def admit(path,root,expected,identity,held,*,schema=SCHEMA):
+    checked_expected(expected,schema)
     path=d.canonical(path);raw=held.read(path);report=d.document(raw)
-    require(report["schema"]==SCHEMA and report["status"]=="PASS_BOUNDED_GIT_TRANSPORT"
+    require(report["schema"]==schema and report["status"]=="PASS_BOUNDED_GIT_TRANSPORT"
             and report["error"] is None and report["closure"]==[]
             and report["root"]==str(root) and d.same(report["expected"],expected)
             and all(d.same(report[k],v) for k,v in SCOPE.items())
@@ -395,12 +448,17 @@ def admit(path,root,expected,identity,held):
             and report["started_ns"]<report["finished_ns"]<report["started_ns"]+WHOLE*1_000_000_000,
             "complete successful Git metadata transport required")
     input_raw=held.pinned(report["input"]);data=d.document(input_raw)
-    require(data["root"]==str(root) and d.same(data["expected"],expected)
+    d.exact(data,{"schema","root","expected","environment","scratch","outer_pid",
+                 "implementation","git_executable","python"},"complete Git transport input required")
+    require(data["schema"]==schema and data["root"]==str(root) and d.same(data["expected"],expected)
             and data["outer_pid"]==report["actual_pid"]
             and held.pinned(data["implementation"])==held.read(BUNDLE/"TRANSPORT_GIT.py"),
             "actual original metadata input or implementation differs")
     files=report["owner_files"];returned=d.document(held.pinned(report["returned"]))
     request_raw=held.pinned(files["request"]);receipt_raw=held.pinned(files["receipt_path"])
+    require(report["command"]==child_command(Path(report["input"]["path"]),
+            Path(report["child_report"]["path"]).parent,Path(files["request"]["path"]),schema=schema),
+            "exact versioned original metadata child command differs")
     paths={k:files[k]["path"] for k in ("stdout_path","stderr_path","receipt_path")}
     request,receipt=d.validate_completed_owner(returned,request_raw,receipt_raw,
         schema=OWNER_SCHEMA,seconds=SECONDS,command=report["command"],cwd=root,
@@ -409,7 +467,7 @@ def admit(path,root,expected,identity,held):
             and request["deadline_ns"]+CLEANUP*1_000_000_000<report["started_ns"]+WHOLE*1_000_000_000,
             "original metadata owner exceeds independent outer transport")
     child_raw=held.pinned(report["child_report"]);child_report=d.document(child_raw)
-    require(child_report["status"]=="PASS_BOUNDED_GIT_PHYSICAL_PREPARATION"
+    require(child_report["schema"]==schema and child_report["status"]=="PASS_BOUNDED_GIT_PHYSICAL_PREPARATION"
             and child_report["error"] is None and child_report["closure"]==[]
             and child_report["actual_pid"]==receipt["qualification_pid"]
             and child_report["actual_parent_pid"]==receipt["supervisor_pid"]
@@ -419,7 +477,7 @@ def admit(path,root,expected,identity,held):
             and d.same(child_report["owner_request"],files["request"]),
             "historical metadata child/owner relation differs")
     require(held.pinned(files["stderr_path"])==b""
-            and held.pinned(files["stdout_path"])==d.wire({"schema":SCHEMA,
+            and held.pinned(files["stdout_path"])==d.wire({"schema":schema,
                 "status":child_report["status"],"report":report["child_report"]}),
             "complete metadata child streams differ")
     for ref in files.values():held.pinned(ref)
@@ -447,7 +505,7 @@ def admit(path,root,expected,identity,held):
 def outer(args):
     began=time.monotonic_ns();deadline=began+WHOLE*1_000_000_000
     held=d.Held();created=False;after_identity=None
-    report={"schema":SCHEMA,"status":"FAIL","error":None,"closure":[],
+    report={"schema":args.schema,"status":"FAIL","error":None,"closure":[],
             "started_ns":began,"actual_pid":os.getpid(),"whole_seconds":WHOLE,
             "owner_seconds":SECONDS,"cleanup_seconds":CLEANUP,**SCOPE}
     try:
@@ -461,8 +519,7 @@ def outer(args):
                 and scratch.parent==output.parent and scratch!=output
                 and not scratch.is_relative_to(root) and not root.is_relative_to(scratch),
                 "new separate metadata/scratch domains required")
-        expected={"head":args.expected_head,"tree":args.expected_tree,"parent":args.expected_parent}
-        require(all(re.fullmatch(r"[0-9a-f]{40}",v) for v in expected.values()),"explicit complete head/tree/parent required")
+        expected=expected_from_args(args)
         env=d.clean_environment(tmp)
         env.update(GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL="/dev/null",
                    GIT_NO_LAZY_FETCH="1",GIT_TERMINAL_PROMPT="0")
@@ -472,7 +529,7 @@ def outer(args):
         require(owner.SCHEMA==OWNER_SCHEMA and owner.QUALIFICATION_SECONDS==SECONDS
                 and owner.CLEANUP_SECONDS==CLEANUP,"original 180/+3 owner differs")
         git=Path("/usr/bin/git").resolve(strict=True);python=Path(sys.executable).resolve(strict=True)
-        data={"schema":SCHEMA,"root":str(root),"expected":expected,"environment":env,
+        data={"schema":args.schema,"root":str(root),"expected":expected,"environment":env,
               "scratch":str(scratch),"outer_pid":os.getpid(),
               "implementation":d.pin(held.read(BUNDLE/"TRANSPORT_GIT.py"),BUNDLE/"TRANSPORT_GIT.py"),
               "git_executable":d.pin(held.read(git),git),"python":d.pin(held.read(python,512<<20),python)}
@@ -480,7 +537,7 @@ def outer(args):
         child_output=output/"child";owner_output=d.new_directory(output/"owner")
         paths={k:str(owner_output/f) for k,f in (("stdout_path","stdout.bin"),
                  ("stderr_path","stderr.bin"),("receipt_path","owner.json"))}
-        request=Path(paths["receipt_path"]+".request.json");argv=child_command(Path(input_ref["path"]),child_output,request)
+        request=Path(paths["receipt_path"]+".request.json");argv=child_command(Path(input_ref["path"]),child_output,request,schema=args.schema)
         report.update(root=str(root),expected=expected,input=input_ref,command=argv)
         d.check_time(deadline,SECONDS+CLEANUP+2)
         returned=owner.run_owned(argv,cwd=root,env=env,**paths,qualification_seconds=SECONDS,cleanup_seconds=CLEANUP)
@@ -495,7 +552,8 @@ def outer(args):
         actual_request,receipt=d.validate_completed_owner(returned,held.pinned(files["request"]),
             held.pinned(files["receipt_path"]),schema=OWNER_SCHEMA,seconds=SECONDS,command=argv,
             cwd=root,environment=env,paths=paths,implementation=OWNER_SHA,parent_pid=os.getpid())
-        require(observed is not None and observed["status"]=="PASS_BOUNDED_GIT_PHYSICAL_PREPARATION"
+        require(observed is not None and observed["schema"]==args.schema
+                and observed["status"]=="PASS_BOUNDED_GIT_PHYSICAL_PREPARATION"
                 and observed["error"] is None and observed["closure"]==[]
                 and observed["actual_pid"]==receipt["qualification_pid"]
                 and observed["actual_parent_pid"]==receipt["supervisor_pid"]
@@ -505,9 +563,11 @@ def outer(args):
                 and d.same(observed["owner_request"],files["request"]),
                 "complete actual metadata child relation differs")
         require(held.pinned(files["stderr_path"])==b"" and held.pinned(files["stdout_path"])==
-            d.wire({"schema":SCHEMA,"status":observed["status"],"report":report["child_report"]}),
+            d.wire({"schema":args.schema,"status":observed["status"],"report":report["child_report"]}),
             "complete metadata original streams differ")
-        after_identity=d.selected_checkout(root,expected,d.new_directory(output/"strict-current"),env,held)
+        source_after=d.document(held.pinned(observed["source_after"]))
+        after_identity=d.selected_checkout(root,checkout_expected(expected,args.schema,source_after),
+            d.new_directory(output/"strict-current"),env,held,plan_schema=driver_plan_schema(args.schema))
         require(d.same(d.document(held.pinned(after_identity["snapshot"])),
                 d.document(held.pinned(observed["strict_identity_after"]["snapshot"]))),
                 "fresh original strict checkout differs from actual child")
@@ -536,14 +596,16 @@ def main():
     parser.add_argument("--child",action="store_true")
     for name in ("root","workspace","output","scratch","tmpdir","input","owner-request"):
         parser.add_argument("--"+name,type=Path)
-    for name in ("expected-head","expected-tree","expected-parent"):parser.add_argument("--"+name)
+    for name in ("expected-head","expected-tree","expected-parent","expected-parents-json"):parser.add_argument("--"+name)
+    parser.add_argument("--schema",choices=(SCHEMA,SCHEMA_V2),default=SCHEMA)
     args=parser.parse_args()
     require(args.output is not None,"explicit new output required")
     if args.child:
         require(args.input is not None and args.owner_request is not None,"explicit child owner/input required")
         return child(args)
     require(all(getattr(args,k) is not None for k in ("root","workspace","scratch","tmpdir",
-                "expected_head","expected_tree","expected_parent")),"complete explicit Git physical preparation required")
+                "expected_head","expected_tree")),"complete explicit Git physical preparation required")
+    expected_from_args(args)
     return outer(args)
 
 if __name__=="__main__":raise SystemExit(main())

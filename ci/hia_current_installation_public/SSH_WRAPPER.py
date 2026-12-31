@@ -31,9 +31,12 @@ from types import SimpleNamespace
 
 BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.current-installed-rust-mcp.v1"
+PLAN_SCHEMA_V2 = "hepta.audit.current-installed-rust-mcp-plan.v2"
+PLAN_SCHEMA_V3 = "hepta.audit.current-installed-rust-mcp-plan.v3"
+RUNTIME_API_PROFILE_MODULE_SELFHOST = "hepta.hia.agent.module-selfhost-object.v1"
 OWNER_SCHEMA = "hepta.audit.current-installed-rust-mcp-owner.v1"
 OWNER_SHA = "8e8e363935e31bdfcb405da71902d94902f745121e35f053e753daed13d91d40"
-DRIVER_SHA = "1f0ff0cc290c033bdb61f216c26c889abc2ac2aa519ec27028d07d5ebf92d55b"
+DRIVER_SHA = "d26509788c9bfb6bae8ac785b8c6f4c47eb90c4de1aa2cf9f068a619564d92da"
 RUST_TRANSPORT_SHA = "6d8487692d4c298243dcc8f68f6c3bb3425f8dad8bd2dfdc05c528957db08275"
 CARGO_CAPTURE_SHA = "7bcaee9f9483c018c3711306c04e8c4d8c3c6b0f8440269d44083f4eb1c84f47"
 SECONDS, OUTER_SECONDS, RUNTIME_SECONDS = 13860, 13920, 2700
@@ -57,6 +60,12 @@ RUNTIME_LEAVES = {
     "tests/hia_private_local_ssh.py": (19331, "67aac151fcc6337766f3e52703ac49a12c700665b21a6ccf9c3725f9ebc7ede9"),
     "src/mcp/hia_provider.rs": (106143, "959a4c8e9d3f5b646e1e87f82d1f98c8781237774955d6e11007a1801ab424ae"),
     "config/hia-worker.example.json": (565, "268ec00d9602b6505ded5da2f712126d481136ea318e4fb005fe793be25a4917"),
+}
+RUNTIME_MODULE_SELFHOST_LEAVES = {
+    "tests/hia_native_helper_mcp_integration.py": (529252, "34567ace29e423551195b94a2de4f2bb9fc0b99b9a7df0f8df2fc47cdd53fd43"),
+    "tests/hia_private_local_ssh.py": (19331, "67aac151fcc6337766f3e52703ac49a12c700665b21a6ccf9c3725f9ebc7ede9"),
+    "src/mcp/hia_provider.rs": (114906, "6ceb20487fd427bd96fc4516cbfaecbee05fd58d23fb2d5405d382e0c7d129b6"),
+    "config/hia-worker.example.json": (565, "fbcf5d6076457ec6e69fcf9522c44a1a6ee11dae177bac25724ac854d8564d8b"),
 }
 CORE_CLIENT_LEAVES = {
     "tools/hia_agent_native_qualification.py": (26017, "6c3cc066fec04a9a70963c0c974c14a81af73a5dc3a21ae295cfd9dbaab05dbd"),
@@ -271,11 +280,31 @@ def provider_profile(config):
         item.encode("utf-8", errors="strict")
     return profile
 
+def runtime_identity_schema(schema):
+    if schema == SCHEMA:
+        return d.SCHEMA
+    require(schema in (PLAN_SCHEMA_V2, PLAN_SCHEMA_V3), "explicit supported SSH plan schema required")
+    return d.PLAN_SCHEMA_V3
+
+
+def selected_runtime_checkout(runtime, plan, output, environment, held):
+    plan_shape(plan)
+    return d.selected_checkout(runtime, plan["expected_runtime"], output, environment, held,
+                               plan_schema=runtime_identity_schema(plan["schema"]))
+
+
 def plan_shape(value):
-    d.exact(value, {"schema", "ready", "expected_runtime", "required_main_router",
+    fields = {"schema", "ready", "expected_runtime", "required_main_router",
         "core_plan_sha256", "budgets", "source_format", "environment_profile",
-        "rust_version", "final_runtime_tuple"}, "closed SSH plan required")
-    require(value["schema"] == SCHEMA and value["ready"] is True
+        "rust_version", "final_runtime_tuple"}
+    if type(value) is dict and value.get("schema") == PLAN_SCHEMA_V3:
+        fields.add("runtime_api_profile")
+    d.exact(value, fields, "closed SSH plan required")
+    if value["schema"] == PLAN_SCHEMA_V3:
+        require(type(value["runtime_api_profile"]) is str
+                and value["runtime_api_profile"] == RUNTIME_API_PROFILE_MODULE_SELFHOST,
+                "explicit supported Runtime API profile required")
+    require(value["schema"] in (SCHEMA, PLAN_SCHEMA_V2, PLAN_SCHEMA_V3) and value["ready"] is True
             and value["final_runtime_tuple"] is None
             and value["source_format"] == "hia-asm.v2"
             and value["environment_profile"] == "github-disposable-ssh-v1"
@@ -283,11 +312,14 @@ def plan_shape(value):
             and d.same(value["budgets"], EXPECTED_BUDGETS)
             and d.hex_value(value["core_plan_sha256"], 64), "unbound or changed SSH plan")
     identity = value["expected_runtime"]
-    d.exact(identity, {"head", "tree", "parent", "files", "bytes"}, "whole Runtime identity required")
-    require(all(d.hex_value(identity[name], 40) for name in ("head", "tree", "parent"))
-            and type(identity["files"]) is int and identity["files"] > 0
-            and type(identity["bytes"]) is int and identity["bytes"] > 0,
-            "actual published Runtime identity is not ready")
+    if value["schema"] == SCHEMA:
+        d.exact(identity, {"head", "tree", "parent", "files", "bytes"}, "whole Runtime identity required")
+        require(all(d.hex_value(identity[name], 40) for name in ("head", "tree", "parent"))
+                and type(identity["files"]) is int and identity["files"] > 0
+                and type(identity["bytes"]) is int and identity["bytes"] > 0,
+                "actual published Runtime identity is not ready")
+    else:
+        d.checked_core_identity(identity, runtime_identity_schema(value["schema"]))
     d.exact(value["required_main_router"],
         {"tools/cloud-compute/router/hepta_compute.py", "tools/cloud-compute/router/test_hepta_compute.py"},
         "both independently reconciled main router leaves required")
@@ -321,8 +353,11 @@ def owner_module(held, core):
     return owner
 
 def runtime_leaves(held, root, plan):
+    plan_shape(plan)
+    leaves = (RUNTIME_MODULE_SELFHOST_LEAVES
+              if plan["schema"] == PLAN_SCHEMA_V3 else RUNTIME_LEAVES)
     result = {}
-    for name, (size, digest) in RUNTIME_LEAVES.items():
+    for name, (size, digest) in leaves.items():
         raw = held.read(root / name)
         require(len(raw) == size and d.digest(raw) == digest, "original Runtime API changed: " + name)
         result[name] = d.pin(raw, root / name)
@@ -538,7 +573,8 @@ def fixture_capture_imports(held, core, core_plan, directory, environment, deadl
             and str(core) not in sys.path, "Core capture package was loaded before source admission")
     directory = d.new_directory(directory)
     identity = d.selected_checkout(core, core_plan["expected_core"],
-        d.new_directory(directory / "selected-core"), environment, held)
+        d.new_directory(directory / "selected-core"), environment, held,
+        plan_schema=core_plan["schema"])
     rows = d.document(held.pinned(identity["source_rows"]))
     required = {
         "hepta": ("hepta/__init__.py", 93,
@@ -802,8 +838,10 @@ def scenario(input_path, output, owner_request):
             except BaseException as error:
                 report["closure"].append({"original_and_private_Rust_prefix": repr(error)})
         if python_state is not None:
+            mapping_observation = {}
+            report["python_mapping_recheck"] = mapping_observation
             try:
-                d.python_recheck(python_state, held)
+                d.python_recheck_observed(python_state, held, mapping_observation)
             except BaseException as error:
                 report["closure"].append({"private_Python_and_mapped_libraries": repr(error)})
         try:
@@ -1426,8 +1464,10 @@ def runtime_observation(input_path, output, owner_request):
             except BaseException as error:
                 report["closure"].append({"Rust_toolchain_dependencies": repr(error)})
         if python_state is not None:
+            mapping_observation = {}
+            report["python_mapping_recheck"] = mapping_observation
             try:
-                d.python_recheck(python_state, held)
+                d.python_recheck_observed(python_state, held, mapping_observation)
             except BaseException as error:
                 report["closure"].append({"private_Python_and_mapped_libraries": repr(error)})
         try:
@@ -1649,12 +1689,12 @@ def outer(args):
         rust_toolchain = d.canonical(args.rust_toolchain)
         rust_report_path = d.canonical(args.rust_report)
         rust_report_ref = d.pin(held.read(rust_report_path), rust_report_path)
-        runtime_identity = d.selected_checkout(runtime, plan["expected_runtime"],
+        runtime_identity = selected_runtime_checkout(runtime, plan,
             d.new_directory(admission / "runtime"), env, held)
         transport_identity = d.selected_checkout(transport, {"head": args.transport_head},
             d.new_directory(admission / "transport"), env, held)
         runtime_leaves(held, runtime, plan)
-        # The complete Core checkout is admitted by the unchanged v2 driver.
+        # The complete Core checkout is admitted under the explicit Core plan version.
         # Its original owner source is read now only for the exact new profile.
         owner = owner_module(held, core)
         pyraw = held.read(d.canonical(args.python_report))
@@ -1711,8 +1751,10 @@ def outer(args):
             except BaseException as error:
                 report["closure"].append({"original_and_private_Rust_prefix": repr(error)})
         if python_state is not None:
+            mapping_observation = {}
+            report["python_mapping_recheck"] = mapping_observation
             try:
-                d.python_recheck(python_state, held)
+                d.python_recheck_observed(python_state, held, mapping_observation)
             except BaseException as error:
                 report["closure"].append({"private_Python_public_origin_mapped_libraries": repr(error)})
         try:

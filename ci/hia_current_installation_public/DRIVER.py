@@ -34,6 +34,9 @@ import zlib
 
 BUNDLE = Path(__file__).resolve().parent
 SCHEMA = "hepta.audit.current-installation-coordination.v2"
+# The coordination report/owner envelope is unchanged. Ordered parents are
+# admitted only by the explicitly selected v3 plan and v2 public common input.
+PLAN_SCHEMA_V3 = "hepta.audit.current-installation-plan.v3"
 OWNER_SCHEMA = "hepta.audit.current-installation-coordination-owner.v1"
 SECONDS, CLEANUP = 10800, 3
 FIELDS = ("st_dev", "st_ino", "st_mode", "st_uid", "st_gid", "st_nlink",
@@ -227,7 +230,55 @@ def git_read(root, arguments, evidence, environment, held):
     require(result.returncode == 0 and result.stderr == b"", "read-only Git command failed")
     return result.stdout
 
-def selected_checkout(root, expected, output, environment, held):
+def core_identity_fields(schema):
+    if schema == SCHEMA:
+        return ("head", "tree", "parent")
+    require(schema == PLAN_SCHEMA_V3, "explicit supported coordination plan version required")
+    return ("head", "tree", "parents")
+
+def checked_core_identity(identity, schema):
+    fields = core_identity_fields(schema)
+    exact(identity, (*fields, "files", "bytes"),
+          "complete published ordinary Core identity required")
+    require(all(hex_value(identity[k], 40) for k in ("head", "tree"))
+            and type(identity["files"]) is int and 1 <= identity["files"] <= 16384
+            and type(identity["bytes"]) is int and 0 < identity["bytes"] <= TOTAL_LIMIT,
+            "unbound or malformed ordinary Core publication")
+    if schema == SCHEMA:
+        require(hex_value(identity["parent"], 40) and identity["head"] != identity["parent"],
+                "unbound or malformed ordinary Core publication")
+    else:
+        parents = identity["parents"]
+        require(type(parents) is list and parents
+                and all(hex_value(parent, 40) for parent in parents)
+                and len(set(parents)) == len(parents) and identity["head"] not in parents,
+                "explicit complete ordered Core parents are absent or malformed")
+    return identity
+
+def capture_selection(plan, capture, preparation):
+    identity = checked_core_identity(plan["expected_core"], plan["schema"])
+    if plan["schema"] == SCHEMA:
+        capture_schema = capture.SCHEMA
+        common_schema = preparation.COMMON_SCHEMA
+        require(capture_schema == "hepta.hia.public-current-input-capture.v1"
+                and common_schema == "hepta.hia.public-current-installation-common.v1",
+                "original explicit capture/common profile differs")
+    else:
+        capture_schema = getattr(capture, "SCHEMA_V2", None)
+        common_schema = getattr(preparation, "COMMON_SCHEMA_V2", None)
+        require(capture_schema == "hepta.hia.public-current-input-capture.v2"
+                and common_schema == "hepta.hia.public-current-installation-common.v2",
+                "selected Core lacks the explicit ordered-parent capture/common profile")
+    return capture_schema, common_schema, {
+        key: list(identity[key]) if key == "parents" else identity[key]
+        for key in core_identity_fields(plan["schema"])}
+
+def selected_checkout(root, expected, output, environment, held, *, plan_schema=None):
+    if plan_schema is None:
+        exact(expected, {"head"}, "transport checkout requires its complete commit identity")
+        require(hex_value(expected["head"], 40), "explicit transport commit required")
+    else:
+        checked_core_identity(expected, plan_schema)
     before = checkout_snapshot(root, held)
     require(held.read(root / ".git" / "HEAD") == (expected["head"] + "\n").encode(),
             "checkout must be detached at the explicit full commit")
@@ -237,9 +288,10 @@ def selected_checkout(root, expected, output, environment, held):
     header = commit.split(b"\n\n", 1)[0].splitlines()
     tree = header[0][5:].decode("ascii") if header and header[0].startswith(b"tree ") else ""
     parents = [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
-    if expected.get("tree") is not None:
-        require(tree == expected["tree"] and parents == [expected["parent"]],
-                "selected ordinary tree or sole parent differs")
+    if plan_schema is not None:
+        declared = [expected["parent"]] if plan_schema == SCHEMA else expected["parents"]
+        require(tree == expected["tree"] and parents == declared,
+                "selected ordinary tree or complete declared parents differ")
     listing = git_read(root, ["ls-tree", "-r", "-z", "--full-tree", "HEAD"],
                        output / "git-tree", environment, held)
     rows = {}
@@ -273,16 +325,9 @@ def plan_shape(plan):
                  "source_profile", "execution_protocols", "required_core_files",
                  "dependency_versions", "coordination_seconds", "cleanup_seconds", "final_runtime_tuple"},
           "closed explicit coordination plan required")
-    require(plan["schema"] == SCHEMA and plan["ready"] is True,
+    require(plan["schema"] in (SCHEMA, PLAN_SCHEMA_V3) and plan["ready"] is True,
             "ready:false template cannot start a qualification or owner")
-    exact(plan["expected_core"], ("head", "tree", "parent", "files", "bytes"),
-          "complete published ordinary Core identity required")
-    identity = plan["expected_core"]
-    require(all(hex_value(identity[k], 40) for k in ("head", "tree", "parent"))
-            and identity["head"] != identity["parent"]
-            and type(identity["files"]) is int and 1 <= identity["files"] <= 16384
-            and type(identity["bytes"]) is int and 0 < identity["bytes"] <= TOTAL_LIMIT,
-            "unbound or malformed ordinary Core publication")
+    checked_core_identity(plan["expected_core"], plan["schema"])
     require(type(plan["parallel_tasks"]) is int and 1 <= plan["parallel_tasks"] <= 4
             and plan["coordination_seconds"] == SECONDS and plan["cleanup_seconds"] == CLEANUP
             and plan["final_runtime_tuple"] is None, "explicit original coordination scope required")
@@ -453,13 +498,72 @@ def python_admission(reference, plan, held):
             "mapped_before": mapped_files(held, prefix, public),
             "dependency_versions": plan["dependency_versions"]}
 
-def python_recheck(state, held):
+def python_recheck(state, held, *, observation=None):
     prefix, public = Path(state["private_prefix"]), Path(state["public_prefix"])
     require(same(tree_snapshot(prefix, held, maximum=512 << 20), state["private_before"]),
             "complete private Python prefix changed")
     public_prefix_recheck(public, state["public_before"])
-    require(same(mapped_files(held, prefix, public), state["mapped_before"]),
+    mapped_after = mapped_files(held, prefix, public)
+    if observation is not None:
+        observation["after"] = mapped_after
+        observation["after_source"] = "original_check_complete_mapping"
+    require(same(mapped_after, state["mapped_before"]),
             "actual mapped-library domain or complete bytes changed")
+
+
+def python_recheck_observed(state, held, observation):
+    """Retain mapping evidence even when the unchanged equality checks refuse."""
+    exact(observation, (), "new Python recheck observation required")
+    observation.update(schema="hepta.audit.python-mapping-recheck.v1",
+        started_ns=time.monotonic_ns(), before=document(wire(state["mapped_before"])),
+        original_check_passed=False, original_error=None, observation_errors=[],
+        after=None, after_source=None, after_complete=False, status="FAIL")
+    failure = failure_traceback = None
+    try:
+        python_recheck(state, held, observation=observation)
+        observation["original_check_passed"] = True
+    except BaseException as error:
+        failure, failure_traceback = error, error.__traceback__
+        observation["original_error"] = repr(error)
+        observation["original_error_type"] = type(error).__name__
+    observation["original_check_finished_ns"] = time.monotonic_ns()
+    try:
+        raw_maps = Path("/proc/self/maps").read_bytes()
+        observation["raw_maps_after"] = {
+            "bytes": len(raw_maps), "sha256": digest(raw_maps), "hex": raw_maps.hex(),
+            "observed_ns": time.monotonic_ns(),
+        }
+    except BaseException as error:
+        observation["observation_errors"].append({"raw_maps": repr(error)})
+    if observation["after_source"] == "original_check_complete_mapping":
+        observation["after_complete"] = True
+    else:
+        # An earlier physical refusal can precede the original map comparison.
+        # This independent, strict read is diagnostic only and never replaces
+        # the failing original Held checks or their captured native identities.
+        observer = Held()
+        try:
+            observation["after"] = mapped_files(observer,
+                Path(state["private_prefix"]), Path(state["public_prefix"]))
+            observation["after_source"] = "independent_post_refusal_mapping"
+            observation["after_complete"] = True
+        except BaseException as error:
+            observation["after_partial"] = document(wire(observer.records))
+            observation["observation_errors"].append({"mapping": repr(error)})
+        finally:
+            try:
+                observer.close()
+            except BaseException as error:
+                observation["observation_errors"].append({"mapping_closure": repr(error)})
+                observation["after_complete"] = False
+    observation["finished_ns"] = time.monotonic_ns()
+    if observation["original_check_passed"] and not observation["observation_errors"]:
+        observation["status"] = "PASS"
+    if failure is not None:
+        raise failure.with_traceback(failure_traceback)
+    require(observation["status"] == "PASS" and observation["after_complete"],
+            "complete Python mapping observation failed")
+
 
 def tool_admission(held):
     result = {"python": pin(held.read(Path(sys.executable).resolve(strict=True)),
@@ -703,6 +807,8 @@ def coordinate(runtime_path, output, owner_request):
         require(BUNDLE.is_relative_to(transport), "external driver is outside the transport checkout")
         rows = document(held.pinned(data["core"]["source_rows"]))
         modules = load_public(core, held, rows, plan)
+        capture_schema, common_schema, selected_core = capture_selection(
+            plan, modules["capture"], modules["preparation"])
         require(modules["sv"].tree_hash(document(held.pinned(data["transport"]["source_rows"])))
                 == data["transport"]["tree"], "complete transport checkout Merkle tree differs")
         request_raw = held.read(owner_request)
@@ -775,8 +881,8 @@ def coordinate(runtime_path, output, owner_request):
             cold_path, "COLD_SELFHOST_REPLAY_PASS",
             (cold_path.with_suffix(".cold"), cold_runtime))
         compiler_path = cold_runtime / "qualification.evidence/B3.image.bin"
-        common_request = {"schema": modules["capture"].SCHEMA,
-            "expected_core": {k: plan["expected_core"][k] for k in ("head", "tree", "parent")},
+        common_request = {"schema": capture_schema,
+            "expected_core": selected_core,
             "raw_commit": data["core"]["raw_commit"], "source_rows": data["core"]["source_rows"],
             "compiler": pin(held.read(compiler_path), compiler_path), "cold_report": cold_ref,
             "tools": data["tools"], "environment": data["environment"]}
@@ -789,7 +895,7 @@ def coordinate(runtime_path, output, owner_request):
             common_output / "REPORT.json", "CAPTURED_CURRENT_INPUTS", (common_output,))
         common = document(held.pinned(common_report["common"]))
         preparation, sv = modules["preparation"], modules["sv"]
-        preparation.same_common(common, {"schema": preparation.COMMON_SCHEMA,
+        preparation.same_common(common, {"schema": common_schema,
             "context": common["context"], **{k: common_request[k] for k in
             ("expected_core", "compiler", "cold_report", "tools", "environment")}})
         require("strace" in common["tools"], "full37 strace must belong to the first common input")
@@ -920,8 +1026,10 @@ def coordinate(runtime_path, output, owner_request):
             except BaseException as error:
                 report["closure"].append({"explicit_tools": repr(error)})
         if python_state is not None:
+            mapping_observation = {}
+            report["python_mapping_recheck"] = mapping_observation
             try:
-                python_recheck(python_state, held)
+                python_recheck_observed(python_state, held, mapping_observation)
             except BaseException as error:
                 report["closure"].append({"complete_private_python_and_mapped_libraries": repr(error)})
         try:
@@ -981,7 +1089,8 @@ def outer(args):
                           ("PLANNER.py", PLANNER_SHA256), ("TRANSPORT_PYTHON.py", PRIVATE_PYTHON_SHA256)):
             require(digest(held.read(BUNDLE / name)) == sha, "transport helper differs: " + name)
         identity_dir = new_directory(meta / "ordinary-core")
-        core_identity = selected_checkout(core, plan["expected_core"], identity_dir, env, held)
+        core_identity = selected_checkout(core, plan["expected_core"], identity_dir, env, held,
+                                          plan_schema=plan["schema"])
         transport_dir = new_directory(meta / "transport")
         transport_identity = selected_checkout(transport, {"head": args.transport_head},
                                                 transport_dir, env, held)
@@ -1105,8 +1214,10 @@ def outer(args):
             except BaseException as error:
                 report["closure"].append({"tools": repr(error)})
         if python_state is not None:
+            mapping_observation = {}
+            report["python_mapping_recheck"] = mapping_observation
             try:
-                python_recheck(python_state, held)
+                python_recheck_observed(python_state, held, mapping_observation)
             except BaseException as error:
                 report["closure"].append({"private_python_public_origin_and_mapped_libraries": repr(error)})
         try:

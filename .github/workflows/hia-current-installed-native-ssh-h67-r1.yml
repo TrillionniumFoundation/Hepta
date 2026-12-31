@@ -3,7 +3,7 @@ name: Actual current installed Worker through Rust MCP and same-runner SSH
 on:
   push:
     branches:
-      - 'audit/hia-current-installed-native-ssh-h67-r-r1'
+      - 'audit/hia-current-installed-native-ssh-core05-r12-a79e-r1'
   workflow_dispatch:
 
 permissions:
@@ -58,13 +58,15 @@ jobs:
           header = commit.split(b"\n\n", 1)[0].splitlines()
           tree = header[0][5:].decode("ascii") if header and header[0].startswith(b"tree ") else ""
           parents = [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
-          if re.fullmatch("[0-9a-f]{40}", tree) is None or len(parents) != 1 or re.fullmatch(
-                  "[0-9a-f]{40}", parents[0]) is None:
-              raise SystemExit("actual transport tree and sole parent are required")
+          if re.fullmatch("[0-9a-f]{40}", tree) is None or not parents or not all(
+                  re.fullmatch("[0-9a-f]{40}", parent) for parent in parents
+                  ) or len(set(parents)) != len(parents) or expected_head in parents:
+              raise SystemExit("actual transport tree and complete ordered parents are required")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
               stream.write("transport=" + expected_head + "\n")
               stream.write("transport_tree=" + tree + "\n")
-              stream.write("transport_parent=" + parents[0] + "\n")
+              stream.write("transport_git_schema=hepta.audit.bounded-checkout-git-transport.v2\n")
+              stream.write("transport_parents_json=" + json.dumps(parents, separators=(",", ":")) + "\n")
           bundle = transport / "ci/hia_current_installation_public"
           core_raw = (bundle / "PLAN.json").read_bytes()
           core = json.loads(core_raw)
@@ -75,16 +77,48 @@ jobs:
               raise SystemExit("a prospective consumer cannot manufacture a final Runtime tuple")
           if ssh["core_plan_sha256"] != hashlib.sha256(core_raw).hexdigest():
               raise SystemExit("SSH plan is not bound to the entire actual Core plan")
-          for name, expected in (("core", core["expected_core"]), ("runtime", ssh["expected_runtime"])):
+          schemas = {
+              "core": {
+                  "hepta.audit.current-installation-coordination.v2": "hepta.audit.bounded-checkout-git-transport.v1",
+                  "hepta.audit.current-installation-plan.v3": "hepta.audit.bounded-checkout-git-transport.v2",
+              },
+              "runtime": {
+                  "hepta.audit.current-installed-rust-mcp.v1": "hepta.audit.bounded-checkout-git-transport.v1",
+                  "hepta.audit.current-installed-rust-mcp-plan.v2": "hepta.audit.bounded-checkout-git-transport.v2",
+                  "hepta.audit.current-installed-rust-mcp-plan.v3": "hepta.audit.bounded-checkout-git-transport.v2",
+              },
+          }
+          for name, plan, field in (("core", core, "expected_core"), ("runtime", ssh, "expected_runtime")):
+              if type(plan.get("schema")) is not str or plan["schema"] not in schemas[name]:
+                  raise SystemExit("explicit supported " + name + " plan version is required")
+              if name == "runtime":
+                  if plan["schema"] == "hepta.audit.current-installed-rust-mcp-plan.v3":
+                      if type(plan.get("runtime_api_profile")) is not str or plan["runtime_api_profile"] != "hepta.hia.agent.module-selfhost-object.v1":
+                          raise SystemExit("explicit supported Runtime API profile is required")
+                  elif "runtime_api_profile" in plan:
+                      raise SystemExit("legacy SSH plans cannot select a new Runtime API profile")
+              schema = schemas[name][plan["schema"]]
+              expected = plan[field]
+              parent_field = "parent" if schema == "hepta.audit.bounded-checkout-git-transport.v1" else "parents"
+              if type(expected) is not dict or set(expected) != {"head", "tree", parent_field, "files", "bytes"}:
+                  raise SystemExit("closed versioned " + name + " identity is required")
               if not all(type(expected[k]) is str and re.fullmatch("[0-9a-f]{40}", expected[k])
-                         for k in ("head", "tree", "parent")):
+                         for k in ("head", "tree")):
                   raise SystemExit("complete published " + name + " identity is required")
               if not all(type(expected[k]) is int and expected[k] > 0 for k in ("files", "bytes")):
                   raise SystemExit("complete " + name + " source inventory is required")
+              parents = [expected["parent"]] if schema == "hepta.audit.bounded-checkout-git-transport.v1" else expected["parents"]
+              if type(parents) is not list or not parents or not all(
+                      type(parent) is str and re.fullmatch("[0-9a-f]{40}", parent) for parent in parents
+                      ) or len(set(parents)) != len(parents) or expected["head"] in parents:
+                  raise SystemExit("complete nonempty unique ordered " + name + " parents are required")
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
                   stream.write(name + "=" + expected["head"] + "\n")
                   stream.write(name + "_tree=" + expected["tree"] + "\n")
-                  stream.write(name + "_parent=" + expected["parent"] + "\n")
+                  stream.write(name + "_git_schema=" + schema + "\n")
+                  stream.write(name + "_parents_json=" + json.dumps(parents, separators=(",", ":")) + "\n")
+                  if schema == "hepta.audit.bounded-checkout-git-transport.v1":
+                      stream.write(name + "_parent=" + parents[0] + "\n")
           PY
 
       - name: Checkout the independent ordinary Core publication
@@ -207,12 +241,18 @@ jobs:
           TRANSPORT_HEAD: ${{ steps.binding.outputs.transport }}
           TRANSPORT_TREE: ${{ steps.binding.outputs.transport_tree }}
           TRANSPORT_PARENT: ${{ steps.binding.outputs.transport_parent }}
+          TRANSPORT_GIT_SCHEMA: ${{ steps.binding.outputs.transport_git_schema }}
+          TRANSPORT_PARENTS_JSON: ${{ steps.binding.outputs.transport_parents_json }}
           CORE_HEAD: ${{ steps.binding.outputs.core }}
           CORE_TREE: ${{ steps.binding.outputs.core_tree }}
           CORE_PARENT: ${{ steps.binding.outputs.core_parent }}
+          CORE_GIT_SCHEMA: ${{ steps.binding.outputs.core_git_schema }}
+          CORE_PARENTS_JSON: ${{ steps.binding.outputs.core_parents_json }}
           RUNTIME_HEAD: ${{ steps.binding.outputs.runtime }}
           RUNTIME_TREE: ${{ steps.binding.outputs.runtime_tree }}
           RUNTIME_PARENT: ${{ steps.binding.outputs.runtime_parent }}
+          RUNTIME_GIT_SCHEMA: ${{ steps.binding.outputs.runtime_git_schema }}
+          RUNTIME_PARENTS_JSON: ${{ steps.binding.outputs.runtime_parents_json }}
         run: |
           set -euo pipefail
           umask 077
@@ -222,17 +262,32 @@ jobs:
               selected_head="$CORE_HEAD"
               selected_tree="$CORE_TREE"
               selected_parent="$CORE_PARENT"
+              selected_schema="$CORE_GIT_SCHEMA"
+              selected_parents="$CORE_PARENTS_JSON"
             elif test "$selected" = runtime; then
               selected_root="$RUNTIME_ROOT"
               selected_head="$RUNTIME_HEAD"
               selected_tree="$RUNTIME_TREE"
               selected_parent="$RUNTIME_PARENT"
+              selected_schema="$RUNTIME_GIT_SCHEMA"
+              selected_parents="$RUNTIME_PARENTS_JSON"
             else
               selected_root="$TRANSPORT_ROOT"
               selected_head="$TRANSPORT_HEAD"
               selected_tree="$TRANSPORT_TREE"
               selected_parent="$TRANSPORT_PARENT"
+              selected_schema="$TRANSPORT_GIT_SCHEMA"
+              selected_parents="$TRANSPORT_PARENTS_JSON"
             fi
+            case "$selected_schema" in
+              hepta.audit.bounded-checkout-git-transport.v1)
+                parent_arguments=(--expected-parent "$selected_parent")
+                ;;
+              hepta.audit.bounded-checkout-git-transport.v2)
+                parent_arguments=(--expected-parents-json "$selected_parents")
+                ;;
+              *) echo "Explicit Git transport version is required" >&2; exit 1 ;;
+            esac
             env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
               LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
               PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0 \
@@ -240,7 +295,7 @@ jobs:
               "$TRANSPORT_ROOT/ci/hia_current_installation_public/TRANSPORT_GIT.py" \
               --root "$selected_root" --workspace "$GITHUB_WORKSPACE" \
               --expected-head "$selected_head" --expected-tree "$selected_tree" \
-              --expected-parent "$selected_parent" \
+              --schema "$selected_schema" "${parent_arguments[@]}" \
               --output "$CHAIN_BASE/git-$selected-transport" \
               --scratch "$CHAIN_BASE/git-$selected-object-streams" \
               --tmpdir "$CHAIN_BASE/tmp" \
