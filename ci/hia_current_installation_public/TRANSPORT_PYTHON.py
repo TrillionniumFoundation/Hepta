@@ -24,11 +24,18 @@ def ordinary(p):
   require(len(b)==a.st_size and stamp(a)==stamp(os.fstat(fd))==stamp(p.stat()),'private file changed')
  finally:os.close(fd)
  return b,{'path':str(p),'bytes':len(b),'sha256':sha(b),'native9':stamp(a)}
-def save(p,b,mode=0o600):
+def save(p,b,mode=0o600,mtime_ns=None):
  p.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
  fd=os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,mode)
- with os.fdopen(fd,'wb') as f:f.write(b);f.flush();os.fsync(f.fileno())
- rb,ref=ordinary(p);require(rb==b,'private complete readback differs');return ref
+ with os.fdopen(fd,'wb') as f:
+  f.write(b);f.flush()
+  if mtime_ns is not None:
+   require(type(mtime_ns) is int,'private source mtime must be an integer')
+   os.utime(f.fileno(),ns=(os.fstat(f.fileno()).st_atime_ns,mtime_ns))
+  os.fsync(f.fileno())
+ rb,ref=ordinary(p);require(rb==b,'private complete readback differs')
+ require(mtime_ns is None or ref['native9']['st_mtime_ns']==mtime_ns,'private source mtime differs')
+ return ref
 def transport_read(p):
  require(p.is_absolute() and p.resolve(strict=True)==p and p.is_relative_to(SOURCE),'source transport escaped prefix')
  fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
@@ -182,7 +189,7 @@ try:
   raw,ref=transport_read(Path(row['resolved']))
   require(ref==row['reference'],'source changed between initial observation and copy')
   mode=0o755 if ref['native9']['st_mode']&0o111 else 0o644
-  copied[name]=save(target,raw,mode)
+  copied[name]=save(target,raw,mode,mtime_ns=ref['native9']['st_mtime_ns'])
  require(before==source_snapshot(),'complete public source domain changed after copy')
  executable=DEST/'bin/python3.14'
  require(str(executable) in {r['path'] for r in copied.values()},'private Python executable missing')
