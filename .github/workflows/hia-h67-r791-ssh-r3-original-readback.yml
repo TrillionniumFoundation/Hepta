@@ -1,0 +1,57 @@
+name: Read original failed H67 R791 SSH R3 evidence
+
+on:
+  push:
+    branches: ['audit/hia-h67-r791-ssh-r3-original-readback-a79e-r1']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  read-original:
+    name: Read complete original SSH R3 failure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read only the small external audit carrier
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Parse complete frozen reader text and verify plan bytes
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import ast, hashlib, pathlib
+          root=pathlib.Path("audit/ssh-r3-original-readback")
+          required={
+            "READER.py":(15418,"14aa14f4c936fb9dd8f72197086bdf85bee54dc3f240566f302a2869f39a63ff"),
+            "PLAN.json":(2276,"745c3c6f9f5f58a7c7facdf5a819a67298ca90631d7197081c42907425b2e1a1"),
+          }
+          for name,(size,digest) in required.items():
+              raw=(root/name).read_bytes()
+              assert len(raw)==size and hashlib.sha256(raw).hexdigest()==digest
+              if name.endswith(".py"):
+                  ast.parse(raw,filename=str(root/name))
+          print("PASS_COMPLETE_FROZEN_READER_AST_AND_PLAN_BYTES; zero project execution")
+          PY
+      - name: Read the original failed archive without executing contents
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 -I -B audit/ssh-r3-original-readback/READER.py \
+            --plan audit/ssh-r3-original-readback/PLAN.json \
+            --key ssh_r3 \
+            --output "$RUNNER_TEMP/ssh-r3-original-readback"
+      - name: Preserve complete original ZIP, full manifest, original reports and failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h67-r791-ssh-r3-original-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ssh-r3-original-readback
+          include-hidden-files: true
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
