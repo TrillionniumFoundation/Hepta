@@ -17,6 +17,12 @@ the explicit `complete-pipeline-source-object` backend. `build_profiles()`,
 including its new-directory output contract and required operator manifest pin.
 The existing five backend selections keep their contracts.
 
+The original v1 source profile remains the default and admits primitive v8
+only. Both Python entries also accept an explicit v2 source profile for
+primitive v9, including owned-buffer 64-bit word loads and stores. This is a
+separate schema-bound selection, not automatic promotion based on the input.
+The hosted CLI and the separately configured Agent source route retain v1.
+
 This remains a source-export route. This API/CLI selector does not select an
 Agent or installed Worker producer. The separately configured Agent source
 route and its six-field selection are documented in
@@ -70,6 +76,35 @@ result = build_core(
 # result["receipt"]: .../workspace.receipt.json
 ```
 
+To submit primitive v9 through either Python entry, pass
+`source_profile="hepta.hia.core.complete-pipeline-source-object.v2"` in addition
+to the same manifest and source-custody arguments. For example:
+
+```python
+result = build_core(
+    primitive_v9_core_bytes,
+    "/absolute/owned/new-v9-output-directory",
+    backend="complete-pipeline-source-object",
+    source_profile="hepta.hia.core.complete-pipeline-source-object.v2",
+    manifest="/absolute/operator-pipeline/build.json",
+    manifest_sha256="<operator-provided 64 lowercase hexadecimal digits>",
+)
+```
+
+The profile and receipt context bind a single Core schema:
+
+| Source profile suffix | Context schema suffix | Admitted Core schema | Selection |
+| --- | --- | --- | --- |
+| `complete-pipeline-source-object.v1` | `complete-pipeline-source-context.v1` | `hepta.hia.program.v8` | Default Python and hosted CLI |
+| `complete-pipeline-source-object.v2` | `complete-pipeline-source-context.v2` | `hepta.hia.program.v9` | Explicit Python `source_profile` only |
+
+Both profile and context schema names have the `hepta.hia.core.` prefix.
+An explicit unknown profile, a schema/profile mismatch, duplicate schema
+fields or a mismatched context refuses. The v1 route does not accept v9 by
+omission, and v2 does not accept v8. `build_profiles()` retains the default v1
+descriptor and lists the two contracts under `source_profiles`; this does not
+add a CLI option or Agent selection.
+
 The hosted CLI accepts ordinary HIA assembly or standalone Core JSON:
 
 ```text
@@ -81,7 +116,7 @@ hia build input.core.json \
 ```
 
 Both ordinary entries bind the source root to the exact export containing the
-loaded Hepta package. They keep the independent manifest pin, primitive-v8
+loaded Hepta package. They keep the independent manifest pin, default primitive-v8
 admission, source/loaded-module checks and complete two-file publication.
 A source export and a newly qualified matching-source complete pipeline bundle
 are required; selecting this backend never repairs or builds that bundle.
@@ -90,7 +125,7 @@ are required; selecting this backend never repairs or builds that bundle.
 Only Linux x86-64 ELF64 relocatable objects are admitted. A different target,
 shared output, linker, machine plan, foreign-buffer export or another observed
 producer/helper selection refuses. The ordinary hosted verifier checks
-primitive Core v8. Composite/structured inputs do not become a new native
+the exactly selected primitive Core schema. Composite/structured inputs do not become a new native
 language profile. The unchanged compiler retains its own operation, function,
 block, byte and arena limits; hosted admission does not imply native acceptance.
 
@@ -178,7 +213,9 @@ ordinary API/CLI dispatch, complete-receipt retention and inherited-scope refusa
 closed selection and pins; actual Core framing/detachment; hosted refusals and
 framing limits; source origin/authority; original capture and object inventory
 before publication; deadline/rollback; first-cause/partial-capture preservation;
-unchanged legacy receipts/caps; and explicit export order without mutation.
+unchanged legacy receipts/caps; explicit export order without mutation; and
+v9 profile selection, actual schema-preserving framing, mixed-schema/context
+refusal and capture mismatch before publication.
 
 They explicitly substitute the process edge and authority lookup. Actual
 hosted Core verification, byte-only object parsing, bounded file operations and
@@ -198,7 +235,9 @@ fail explicitly. It calls the unchanged public builder with complete
 matching-source cold checks, builds the actual four-stage image bundle, then
 calls the public API with a separately captured manifest SHA. It preserves Core,
 workspace/context, builder outputs, original capture, object, receipt, source
-joins and terminal result. The returned object is never executed. The Source
+joins and terminal result. The public build calls never execute their returned
+objects. The v9 integration then uses a separate disposable test consumer to
+link and execute its retained object. The Source
 class selector does not select this method. The existing Native workspace step
 adds this Native class after its three unchanged original selectors and supplies
 the evidence directory; the existing always-upload step retains it.
@@ -221,3 +260,20 @@ object bytes and independently retained full receipts, records each original
 capture in `native-result.json`, and preserves the source/manifest/compiler
 identity rechecks. It has no skip or stale-cold fallback. Adding this check is
 not itself a passing current-revision native qualification.
+
+The same Native entry additionally submits identical canonical v9 input bytes
+through the direct source API and ordinary Python API using the explicit v2
+profile. Both routes must traverse the actual four-stage native bundle, produce
+identical objects and retain complete request/output capture joined to the v2
+context, original manifest and unchanged source identity. No single native
+stage or controlled process observation can satisfy this entry.
+
+The separate consumer links that exact retained object and checks all four
+little-/big-endian u64 load/store exports against byte arithmetic, over aligned
+and unaligned offsets, end-of-buffer accesses and several bit patterns. It also
+requires SIGILL for short buffers, end overflow and the maximum unsigned offset.
+It has its own 20-second owned-process limit and 3-second cleanup limit, plus
+10 CPU seconds, 256 MiB address space, 8 MiB stack, 16 MiB output-file and 32
+descriptor limits. Its observations and cleanup receipt remain in the evidence
+directory. These finite native results do not grant a general refinement proof,
+Agent/installed qualification, a changed default or compiler correctness.

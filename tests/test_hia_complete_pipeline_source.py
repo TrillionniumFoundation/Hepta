@@ -29,7 +29,7 @@ from hepta import artifact_publication as publication
 from hepta.hia_core_module_graph_native import CoreModuleRejected
 from hepta.hia_machine_elf import _reference_write_elf_object
 from hepta.hia_program import VerifiedProgram, verify_program
-from hepta.hia_schema import SCHEMA_V8
+from hepta.hia_schema import SCHEMA_V8, SCHEMA_V9
 from tools import compile_hia_core_workspace as pipeline
 from tools import build_hia_core_workspace_pipeline as builder
 
@@ -91,7 +91,9 @@ def _capture(wire, obj):
     }
 
 
-def _fixture(folder, *, now=100.0):
+def _fixture(folder, *, now=100.0, document=None, source_profile=source.PROFILE):
+    if document is None:
+        document = _program()
     root = Path(folder).resolve()
     parent = root / "out"
     parent.mkdir(mode=0o700)
@@ -104,7 +106,7 @@ def _fixture(folder, *, now=100.0):
     executable.chmod(0o600)
     # The data-only writer lazily imports product helpers. Finish it before
     # freezing the actual loaded-source authority for this fixture.
-    obj = _object()
+    obj = _object(export=document["exports"][0])
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)
@@ -121,7 +123,7 @@ def _fixture(folder, *, now=100.0):
     manifest.write_bytes((json.dumps(metadata, sort_keys=True) + "\n").encode())
     manifest.chmod(0o600)
     deadline = now + 20.0
-    wire, context = source._frame_core(_program(), ROOT, deadline)
+    wire, context = source._frame_core(document, ROOT, deadline, source_profile=source_profile)
     return SimpleNamespace(root=root, output=parent / "result", code=code,
                            executable=executable, sources=sources, metadata=metadata,
                            manifest=manifest, pin=sha256(manifest.read_bytes()).hexdigest(),
@@ -428,6 +430,105 @@ class CompletePipelineSourceTests(unittest.TestCase):
             source._frame_core(_program(), ROOT, time.monotonic() + 20)
         self.process_guard.assert_not_called()
 
+    def test_v9_requires_its_explicit_profile_and_rejects_mixed_schemas(self):
+        from tools.hia_word_memory_cases import acyclic_program
+        word = acyclic_program()
+        old_word = copy.deepcopy(word)
+        old_word["schema"] = SCHEMA_V8
+        duplicate = json.dumps(word).replace(
+            '"schema": ', '"schema": "' + SCHEMA_V8 + '", "schema": ', 1).encode()
+        for profile, document in ((None, word), (source.PROFILE, word),
+                                  (source.PROFILE_V9, _program()),
+                                  (source.PROFILE_V9, old_word), (source.PROFILE_V9, duplicate)):
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                source._frame_core(document, ROOT, time.monotonic() + 20, source_profile=profile)
+        with patch.object(source, "_pipeline") as prepare:
+            for profile in (False, 9, {}, [], "v9", source.PROFILE_V9 + " "):
+                for route in ("source", "api"):
+                    options = {"manifest": "/not-read/build.json", "manifest_sha256": "a" * 64,
+                               "source_profile": profile}
+                    with self.subTest(profile=profile, route=route), self.assertRaises(ValueError):
+                        if route == "source":
+                            api.build_core_pipeline_object(None, "/not-created/result",
+                                source_root=ROOT, **options)
+                        else:
+                            api.build_core(None, "/not-created/result",
+                                backend=api.COMPLETE_PIPELINE_BACKEND, **options)
+            prepare.assert_not_called()
+        with patch.object(api, "verify_core") as admission:
+            for backend in set(api.BUILD_BACKENDS) - {api.COMPLETE_PIPELINE_BACKEND}:
+                with self.subTest(backend=backend), self.assertRaisesRegex(ValueError, "source_profile"):
+                    api.build_core(None, "/not-created/result", backend=backend,
+                                   source_profile=source.PROFILE_V9)
+            admission.assert_not_called()
+        self.process_guard.assert_not_called()
+
+    def test_v9_public_routes_bind_actual_input_profile_and_complete_receipt(self):
+        from tools.hia_word_memory_cases import acyclic_program
+        document = acyclic_program()
+        raw_core = verify_program(document).canonical_bytes
+        for route in ("source", "api"):
+            with self.subTest(route=route), patch.object(time, "monotonic", return_value=100.0), \
+                    tempfile.TemporaryDirectory(prefix="hia-pipeline-v9-source-") as temporary:
+                fixture = _fixture(temporary, document=document, source_profile=source.PROFILE_V9)
+                capture = _capture(fixture.wire, fixture.obj)
+                with patch.object(builder, "current_sources", return_value=fixture.sources), \
+                        patch.object(custody, "_run", return_value=(fixture.obj, capture)) as run:
+                    options = {"manifest": fixture.manifest, "manifest_sha256": fixture.pin,
+                               "source_profile": source.PROFILE_V9}
+                    if route == "source":
+                        image = api.build_core_pipeline_object(raw_core, fixture.output,
+                            source_root=ROOT, **options)
+                    else:
+                        dispatch = api.build_core(raw_core, fixture.output,
+                            backend=api.COMPLETE_PIPELINE_BACKEND, **options)
+                        self.assertEqual(dispatch["profile"], source.PROFILE_V9)
+                        self.assertFalse(dispatch["generated_object_executed"])
+                        image = Path(dispatch["output"])
+                self.assertEqual(image.read_bytes(), fixture.obj)
+                self.assertEqual(run.call_args.args[1], fixture.wire)
+                self.assertEqual(run.call_args.kwargs["deadline"], 120.0)
+                receipt = json.loads((image.parent / "workspace.receipt.json").read_bytes())
+                context = receipt["source_export"]["context"]
+                self.assertEqual(context, json.loads(fixture.context))
+                self.assertEqual((context["profile"], context["schema"], context["core_schema"]),
+                                 (source.PROFILE_V9, source.CONTEXT_SCHEMA_V9, SCHEMA_V9))
+                self.assertEqual(context["verified_input_sha256"], sha256(raw_core).hexdigest())
+                self.assertEqual(context["workspace_sha256"], sha256(fixture.wire).hexdigest())
+                self.assertEqual(json.loads(fixture.wire)["modules"][0]["core"]["schema"], SCHEMA_V9)
+                self.assertEqual(receipt["capture"], capture)
+                self.assertEqual(receipt["operator_manifest"], fixture.metadata)
+                self.assertEqual(receipt["binary_inventory"], {"defined": ["probe"], "undefined": []})
+                self.assertEqual(sorted(path.name for path in fixture.output.iterdir()),
+                                 ["core.o", "workspace.receipt.json"])
+
+    def test_v9_context_or_capture_mismatch_cannot_publish(self):
+        from tools.hia_word_memory_cases import acyclic_program
+        with patch.object(time, "monotonic", return_value=100.0), \
+                tempfile.TemporaryDirectory(prefix="hia-pipeline-v9-context-") as temporary:
+            fixture = _fixture(temporary, document=acyclic_program(), source_profile=source.PROFILE_V9)
+            original = json.loads(fixture.context)
+            variants = [{"profile": source.PROFILE}, {"schema": source.CONTEXT_SCHEMA},
+                        {"core_schema": SCHEMA_V8}, {"profile": None},
+                        {"workspace_sha256": "0" * 64}, {"verified_input_sha256": "0" * 64}]
+            with patch.object(builder, "current_sources", return_value=fixture.sources):
+                for changes in variants:
+                    raw = source.bounded_json_wire(original | changes, source.MAX_CONTEXT_BYTES)
+                    with self.subTest(changes=changes), self.assertRaises(custody.SelfhostBuildRejected):
+                        _invoke(fixture, _source_context=raw)
+                    self.assertFalse(fixture.output.exists())
+                self.process_guard.assert_not_called()
+                old_wire, _ = source._frame_core(_program(), ROOT, fixture.deadline)
+                capture = _capture(fixture.wire, fixture.obj)
+                capture["stdin_sha256"] = sha256(old_wire).hexdigest()
+                with patch.object(custody, "_run", return_value=(fixture.obj, capture)):
+                    with self.assertRaises(custody.SelfhostBuildRejected) as caught:
+                        api.build_core_pipeline_object(acyclic_program(), fixture.output,
+                            source_root=ROOT, manifest=fixture.manifest, manifest_sha256=fixture.pin,
+                            source_profile=source.PROFILE_V9)
+                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_CAPTURE")
+                self.assertFalse(fixture.output.exists())
+
     def test_manifest_origin_and_registered_source_fail_closed_before_publish(self):
         with patch.object(time, "monotonic", return_value=100.0), \
                 tempfile.TemporaryDirectory(prefix="hia-pipeline-source-pins-") as temporary:
@@ -677,6 +778,99 @@ class CompletePipelineSourceTests(unittest.TestCase):
 class CompletePipelineNativeTests(unittest.TestCase):
     """Explicit integration entry; never included by the Source class selector."""
 
+    def _consume_v9_object(self, evidence, image, object_raw):
+        """Separate bounded consumer; no product compiler or VM supplies the oracle."""
+        from tools.hia_selfhost_process_owner import run_owned
+        from tools.hia_word_memory_cases import ORDERS, expected
+        cases = []
+        for mode in ("load", "store"):
+            for order in ORDERS:
+                for n in (8, 9, 17, 32, 64):
+                    for offset in sorted({0, min(1, n - 8), n - 8}):
+                        for value in (0, 1, 0x0123456789ABCDEF, (1 << 64) - 1):
+                            for probe in sorted({0, offset, offset + 7, n - 1}):
+                                cases.append({"function": mode + "_" + order,
+                                    "arguments": [n, offset, value, probe],
+                                    "expected": expected(mode, order, n, offset, value, probe)})
+        request_path = evidence / "v9-consumer-cases.json"
+        request = {"object": str(image), "object_sha256": sha256(object_raw).hexdigest(),
+                   "cases": cases}
+        request_path.write_text(json.dumps(request, indent=2, sort_keys=True) + "\n")
+        # The isolated child only links the retained object and calls its public
+        # scalar exports. Every oracle uses byte arithmetic in the parent.
+        script = r'''
+import ctypes, hashlib, json, os, pathlib, resource, signal, subprocess, sys
+for key, limit in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_CPU, 10),
+                   (resource.RLIMIT_AS, 256 * 1024 * 1024),
+                   (resource.RLIMIT_STACK, 8 * 1024 * 1024),
+                   (resource.RLIMIT_FSIZE, 16 * 1024 * 1024), (resource.RLIMIT_NOFILE, 32)):
+    resource.setrlimit(key, (limit, limit))
+libc = ctypes.CDLL(None)
+libc.prctl.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+libc.prctl.restype = ctypes.c_int
+assert libc.prctl(4, 0, 0, 0, 0) == 0
+request_path = pathlib.Path(sys.argv[1])
+request = json.loads(request_path.read_bytes())
+image = pathlib.Path(request["object"])
+raw = image.read_bytes()
+assert hashlib.sha256(raw).hexdigest() == request["object_sha256"]
+library = request_path.parent / "v9-consumer.so"
+command = ["/usr/bin/ld", "-m", "elf_x86_64", "-shared", "-z", "defs", "-z", "noexecstack",
+           str(image), "-o", str(library), "-lc"]
+linked = subprocess.run(command, capture_output=True, timeout=10)
+assert linked.returncode == 0, (linked.returncode, linked.stdout, linked.stderr)
+library_raw = library.read_bytes()
+owner = ctypes.CDLL(str(library))
+functions = {}
+for name in ("load_le", "load_be", "store_le", "store_be"):
+    fn = getattr(owner, name)
+    fn.argtypes, fn.restype = [ctypes.c_uint64] * 4, ctypes.c_uint64
+    functions[name] = fn
+rows = []
+for case in request["cases"]:
+    actual = functions[case["function"]](*case["arguments"])
+    rows.append({**case, "actual": actual})
+    assert actual == case["expected"], rows[-1]
+traps = []
+for name, fn in functions.items():
+    for arguments in ([7, 0, 0, 0], [8, 1, 0, 0], [8, (1 << 64) - 1, 0, 0]):
+        pid = os.fork()
+        if pid == 0:
+            signal.alarm(3)
+            fn(*arguments)
+            os._exit(90)
+        _, status = os.waitpid(pid, 0)
+        assert os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGILL, (name, arguments, status)
+        traps.append({"function": name, "arguments": arguments, "signal": signal.SIGILL})
+assert image.read_bytes() == raw and library.read_bytes() == library_raw
+print(json.dumps({"status": "V9_OBJECT_CONSUMER_PASS", "object_sha256": request["object_sha256"],
+                  "library_sha256": hashlib.sha256(library_raw).hexdigest(),
+                  "link_command": command, "comparisons": rows, "bounds_traps": traps}, sort_keys=True))
+'''
+        owner = run_owned([sys.executable, "-I", "-S", "-B", "-c", script, str(request_path)],
+            cwd=evidence, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"},
+            stdout_path=evidence / "v9-consumer.stdout.json",
+            stderr_path=evidence / "v9-consumer.stderr.log",
+            receipt_path=evidence / "v9-consumer-owner.json",
+            qualification_seconds=20, cleanup_seconds=3)
+        self.assertEqual(owner["status"], "OWNED_PROCESS_COMPLETED", owner)
+        self.assertIs(owner["exit_observed_before_deadline"], True)
+        self.assertIs(owner["timed_out"], False)
+        self.assertIs(owner["cleanup"]["complete"], True)
+        self.assertEqual(owner["returncode"], 0, (evidence / "v9-consumer.stderr.log").read_text())
+        observation = json.loads((evidence / "v9-consumer.stdout.json").read_bytes())
+        self.assertEqual(observation["status"], "V9_OBJECT_CONSUMER_PASS")
+        self.assertEqual(observation["object_sha256"], sha256(object_raw).hexdigest())
+        self.assertEqual([{k: row[k] for k in ("function", "arguments", "expected")}
+                          for row in observation["comparisons"]], cases)
+        self.assertTrue(all(row["actual"] == row["expected"] for row in observation["comparisons"]))
+        self.assertEqual(len(observation["bounds_traps"]), 12)
+        self.assertEqual(image.read_bytes(), object_raw)
+        return {"observation": observation, "process_owner": owner,
+                "independent_test_consumer_executed": True,
+                "API_build_executed_generated_objects": False,
+                "machine_semantics_proved": False}
+
     def test_actual_cold_bound_public_object_and_complete_capture(self):
         cold_name = os.environ.get("HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT")
         evidence_name = os.environ.get("HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE")
@@ -790,6 +984,65 @@ class CompletePipelineNativeTests(unittest.TestCase):
                     "receipt_sha256": sha256(ordinary_receipt_raw).hexdigest(),
                     "capture": ordinary_receipt["capture"],
                 }
+            from tools.hia_word_memory_cases import owned_program
+            word_core = verify_program(owned_program())
+            word_raw = word_core.canonical_bytes
+            (evidence / "v9-core.json").write_bytes(word_raw)
+            word_wire, word_context = source._frame_core(word_raw, ROOT, time.monotonic() + 20,
+                source_profile=source.PROFILE_V9)
+            (evidence / "v9-expected-workspace.json").write_bytes(word_wire)
+            (evidence / "v9-expected-context.json").write_bytes(word_context)
+            v9_routes = {}
+            v9_image = None
+            v9_object = None
+            for route in ("source", "api"):
+                output_directory = evidence / ("v9-" + route)
+                options = {"manifest": manifest, "manifest_sha256": manifest_pin,
+                           "source_profile": source.PROFILE_V9}
+                if route == "source":
+                    word_image = api.build_core_pipeline_object(word_raw, output_directory,
+                        source_root=ROOT, **options)
+                else:
+                    dispatch = api.build_core(word_raw, output_directory,
+                        backend=api.COMPLETE_PIPELINE_BACKEND, **options)
+                    self.assertEqual(dispatch["profile"], source.PROFILE_V9)
+                    self.assertFalse(dispatch["generated_object_executed"])
+                    word_image = Path(dispatch["output"])
+                word_object = word_image.read_bytes()
+                word_receipt_raw = (word_image.parent / "workspace.receipt.json").read_bytes()
+                word_receipt = json.loads(word_receipt_raw)
+                self.assertEqual(word_receipt["operator_manifest"], manifest_value)
+                self.assertEqual(word_receipt["manifest_sha256"], manifest_pin)
+                self.assertEqual(word_receipt["executable_sha256"], executable_pin)
+                self.assertEqual(word_receipt["source_export"]["context"], json.loads(word_context))
+                self.assertEqual(word_receipt["workspace_sha256"], sha256(word_wire).hexdigest())
+                self.assertEqual(word_receipt["output_sha256"], sha256(word_object).hexdigest())
+                self.assertEqual(word_receipt["binary_inventory"], {
+                    "defined": ["load_be", "load_le", "store_be", "store_le"],
+                    "undefined": ["calloc", "free"]})
+                word_capture = word_receipt["capture"]
+                self.assertEqual(word_capture["returncode"], 0)
+                self.assertEqual(word_capture["stdin_sha256"], sha256(word_wire).hexdigest())
+                self.assertEqual(word_capture["stdout_sha256"], sha256(word_object).hexdigest())
+                self.assertEqual((word_capture["stdin_bytes"], word_capture["stdin_written_bytes"],
+                                  word_capture["stdout_bytes"], word_capture["stderr_bytes"]),
+                                 (len(word_wire), len(word_wire), len(word_object), 0))
+                self.assertTrue(all(word_capture[key] is True for key in (
+                    "stdout_complete", "stderr_complete", "leader_reaped")))
+                self.assertEqual(word_capture["execution"], "sealed-memfd-exec")
+                self.assertEqual(word_capture["runtime_executable_dependencies"], [])
+                self.assertNotIn("source_control_observation", word_capture)
+                if v9_object is not None:
+                    self.assertEqual(word_object, v9_object)
+                v9_image, v9_object = word_image, word_object
+                v9_routes[route] = {"profile": source.PROFILE_V9,
+                    "object_sha256": sha256(word_object).hexdigest(),
+                    "receipt_sha256": sha256(word_receipt_raw).hexdigest(), "capture": word_capture}
+            result["v9"] = {"routes": v9_routes, "core_sha256": sha256(word_raw).hexdigest(),
+                            "workspace_sha256": sha256(word_wire).hexdigest()}
+            result["v9"]["consumer"] = self._consume_v9_object(evidence, v9_image, v9_object)
+            result["generated_object_executed"] = True
+            result["API_build_executed_generated_objects"] = False
             self.assertEqual(manifest.read_bytes(), manifest_raw)
             self.assertEqual(executable.read_bytes(), executable_raw)
             self.assertEqual(cold.read_bytes(), cold_raw)

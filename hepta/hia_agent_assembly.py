@@ -34,6 +34,9 @@ MAX_ATTRIBUTE_DEPTH = 16
 
 _NAME = r"[A-Za-z_][A-Za-z_0-9]{0,127}"
 _OPCODE = r"[A-Za-z_][A-Za-z_0-9.]{0,127}"
+_NAME_TOKEN = re.compile(_NAME)
+_PARAMETER_TOKEN = re.compile(rf"({_NAME})\s*:\s*({_NAME})")
+_EXPORTS = re.compile(r"exports\(([^()]*)\)")
 _HEADER = re.compile(rf"(?:{re.escape(WIRE_HEADER)}|{re.escape(AUTHORING_HEADER)})\s+(\S+)\s+({_NAME})")
 _FUNCTION = re.compile(
     rf"fn\s+({_NAME})\(([^()]*)\)\s*->\s*\(([^()]*)\)"
@@ -208,7 +211,7 @@ def _items(value, line):
 
 def _names(value, line):
     parts = _items(value, line)
-    if any(re.fullmatch(_NAME, part) is None for part in parts):
+    if any(_NAME_TOKEN.fullmatch(part) is None for part in parts):
         _reject("expected explicit ASCII names", line=line)
     return parts
 
@@ -216,7 +219,7 @@ def _names(value, line):
 def _parameters(value, line):
     result = []
     for part in _items(value, line):
-        match = re.fullmatch(rf"({_NAME})\s*:\s*({_NAME})", part)
+        match = _PARAMETER_TOKEN.fullmatch(part)
         if match is None:
             _reject("expected name:type for every value", line=line)
         result.append({"name": match[1], "type": match[2]})
@@ -339,7 +342,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             if locations is None:
                 return
             indent = len(raw) - len(raw.lstrip(" \t"))
-            for index, item in enumerate(re.finditer(rf"({_NAME})\s*:\s*({_NAME})", match[group])):
+            for index, item in enumerate(_PARAMETER_TOKEN.finditer(match[group])):
                 begin = indent + match.start(group) + item.start(1)
                 end = indent + match.start(group) + item.end(1)
                 mark(path + "/" + str(index), "value_definition", value=item[1], start=begin, end=end)
@@ -348,7 +351,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             if locations is None:
                 return
             indent = len(raw) - len(raw.lstrip(" \t"))
-            for index, item in enumerate(re.finditer(_NAME, match[group])):
+            for index, item in enumerate(_NAME_TOKEN.finditer(match[group])):
                 begin = indent + match.start(group) + item.start()
                 end = indent + match.start(group) + item.end()
                 mark(path + "/" + str(index), "value_use", value=item[0], start=begin, end=end)
@@ -362,7 +365,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
             mark("/module", "module", match=match, group=2, value=match[2])
             continue
         if function is None:
-            exports = re.fullmatch(r"exports\(([^()]*)\)", line)
+            exports = _EXPORTS.fullmatch(line)
             if exports is not None:
                 if "exports" in document or document["functions"]:
                     _reject("exports may occur once, before all functions", line=number)
@@ -386,7 +389,7 @@ def _parse_assembly_document(source: str | bytes, *, locations=None) -> dict:
                 except (ValueError, OverflowError, HIAEditRejected) as exc:
                     raise HIAAssemblyRejected("return_loans requires bounded strict JSON", line=number) from exc
                 if (type(origins) is not list or len(origins) > MAX_LIST_ITEMS
-                        or any(x is not None and (type(x) is not str or re.fullmatch(_NAME, x) is None)
+                        or any(x is not None and (type(x) is not str or _NAME_TOKEN.fullmatch(x) is None)
                                for x in origins)):
                     _reject("return_loans requires a list of formal names or null", line=number)
                 function["return_loans"] = origins

@@ -286,10 +286,20 @@ class BuildProfileTests(unittest.TestCase):
 
 
     def test_complete_pipeline_descriptor_requires_source_export_and_new_output_directory(self):
+        from hepta import hia_complete_pipeline_source as source
         row = build_profiles()["complete-pipeline-source-object"]
         self.assertTrue(row["source_export_only"])
         self.assertTrue(row["self_hosted_compiler"])
         self.assertEqual(row["core_schemas"], [SCHEMA_V8])
+        self.assertEqual(row["profile"], source.PROFILE)
+        self.assertEqual(row["optional_api_options"], ["source_profile"])
+        self.assertEqual(row["source_profiles"], {
+            source.PROFILE: {"core_schema": SCHEMA_V8, "context_schema": source.CONTEXT_SCHEMA,
+                             "default_selected": True, "cli_available": True},
+            source.PROFILE_V9: {"core_schema": source.SCHEMA_V9,
+                                "context_schema": source.CONTEXT_SCHEMA_V9,
+                                "default_selected": False, "cli_available": False},
+        })
         self.assertEqual(row["required_api_options"], ["manifest", "manifest_sha256"])
         self.assertEqual(row["required_cli_options"],
                          ["--selfhost-manifest", "--selfhost-manifest-sha256"])
