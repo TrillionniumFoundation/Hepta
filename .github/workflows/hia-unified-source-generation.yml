@@ -1,0 +1,50 @@
+name: Unified exact source generation observation
+on:
+  push:
+    branches: ['codex/hia-unified-source-generation-a79e-r5']
+permissions:
+  contents: read
+jobs:
+  original-source-authors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install original hosted maintenance prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc
+          python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Parse complete frozen driver and generation helpers
+        run: |
+          python -I -B - <<'PYCHECK'
+          import ast
+          from pathlib import Path
+          for name in ('hia_unified_current_source.py', 'hia_artifact_construction_render.py', 'hia_artifact_construction_coordinate.py'):
+              path = Path('.github/scripts') / name
+              ast.parse(path.read_bytes(), filename=str(path))
+          PYCHECK
+      - name: Actual fixed57 golden and complete 31-leaf original110 cost observation
+        run: |
+          python -I -B .github/scripts/hia_unified_current_source.py \
+            "$GITHUB_WORKSPACE" "$RUNNER_TEMP/hia-unified-source-generation-r5" \
+            "$GITHUB_WORKSPACE/.github/hia-unified-source/INPUT.json" \
+            "26e65a1751e5bc63d5303c7f2a6def55db6da0dc66d5fdd0acec2545ae04502a"
+      - name: Preserve original owners full streams complete source relations and generation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unified-source-original110-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-unified-source-generation-r5/evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
