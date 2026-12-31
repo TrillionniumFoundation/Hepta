@@ -980,6 +980,10 @@ def _share_constant_return_tails(document):
 
 
 def _renumber_schema_values(document):
+    return _renumber_schema_values_result(document)[0]
+
+
+def _renumber_schema_values_result(document):
     """Use a dense per-function SSA spelling without changing any operation.
 
     This schema-author-only bijection retains all blocks, instructions, types,
@@ -1041,11 +1045,11 @@ def _renumber_schema_values(document):
                                     ensure_ascii=False, allow_nan=False)
     if wire(restored) != wire(document):
         raise ValueError('schema SSA renaming is not a complete bijection')
-    verify_program(result)
-    return result
+    checked = verify_program(result)
+    return result, checked
 
 
-def document(raw=None, *, profile='input'):
+def _document_result(raw=None, *, profile='input'):
     nodes = ast.parse(source_program(CATALOG.read_bytes() if raw is None else raw,
                                      profile=profile)).body
     names = {node.name: f'f{index}' for index, node in enumerate(nodes)}
@@ -1062,13 +1066,21 @@ def document(raw=None, *, profile='input'):
     module = {'input': SOURCE.stem, 'response': RESPONSE_SOURCE.stem,
               'verify': VERIFY_RESPONSE_SOURCE.stem, 'payload': PAYLOAD_SOURCE.stem,
               'plan': PLAN_SOURCE.stem}[profile]
-    return _renumber_schema_values(_share_constant_return_tails(compact_authoring_cfg({
+    return _renumber_schema_values_result(_share_constant_return_tails(compact_authoring_cfg({
         'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions})))
 
 
+def document(raw=None, *, profile='input'):
+    return _document_result(raw, profile=profile)[0]
+
+
+def checked_document(raw=None, *, profile='input'):
+    return _document_result(raw, profile=profile)[1]
+
+
 if __name__ == '__main__':
-    SOURCE.write_text(render_assembly(document()))
-    RESPONSE_SOURCE.write_text(render_assembly(document(profile='response')))
-    VERIFY_RESPONSE_SOURCE.write_text(render_assembly(document(profile='verify')))
-    PAYLOAD_SOURCE.write_text(render_assembly(document(profile='payload')))
-    PLAN_SOURCE.write_text(render_assembly(document(profile='plan')))
+    SOURCE.write_text(render_assembly(checked_document()))
+    RESPONSE_SOURCE.write_text(render_assembly(checked_document(profile='response')))
+    VERIFY_RESPONSE_SOURCE.write_text(render_assembly(checked_document(profile='verify')))
+    PAYLOAD_SOURCE.write_text(render_assembly(checked_document(profile='payload')))
+    PLAN_SOURCE.write_text(render_assembly(checked_document(profile='plan')))

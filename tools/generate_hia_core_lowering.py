@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
+from tools.generate_hia_selfhost import (Builder, compact_authoring_cfg,
+                                         compact_authoring_cfg_checked, total_scalar_functions)
 from tools.hia_core_lowering_ir import Ref, Raw, compile_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -317,7 +318,7 @@ def pool_source(raw):
     return '\n\n'.join(functions) + '\n'
 
 
-def document(source, module):
+def _authoring_document(source, module):
     nodes = ast.parse(source).body
     names = {node.name: 'f' + str(i) for i, node in enumerate(nodes)}
     signatures = {node.name: ([a.annotation.id for a in node.args.args], node.returns.id) for node in nodes}
@@ -331,7 +332,15 @@ def document(source, module):
                           'returns': [builder.returns],
                           'effects': ['read', 'write', 'trap'],
                           'entry': 'b0', 'blocks': builder.blocks})
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions})
+    return {'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions}
+
+
+def document(source, module):
+    return compact_authoring_cfg(_authoring_document(source, module))
+
+
+def checked_document(source, module):
+    return compact_authoring_cfg_checked(_authoring_document(source, module))
 
 
 def generated():
@@ -372,7 +381,7 @@ def write(output, metadata):
     sources, abi = generated()
     output.mkdir(parents=True, exist_ok=True)
     for name, source in sources:
-        assembly = render_assembly(document(source, name))
+        assembly = render_assembly(checked_document(source, name))
         (output / (name + '.hepta')).write_text(assembly)
     metadata.write_text(json.dumps(abi, indent=2, sort_keys=True) + '\n')
     return [str(output / (name + '.hepta')) for name, _ in sources]

@@ -348,7 +348,7 @@ def current_component_sources():
             else:
                 source = importlib.import_module('tools.generate_hia_' + name).source()
             add('examples/hia_bootstrap/' + name + '.hepta',
-                render_assembly(module.document(source, name)))
+                render_assembly(module.checked_document(source, name)))
 
     for name, author in (
             ('mcp_service_session', 'mcp_service_session'),

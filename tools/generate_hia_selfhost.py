@@ -2132,6 +2132,16 @@ def total_scalar_functions(nodes):
 
 
 def compact_authoring_cfg(document):
+    """Return the original detached authoring dictionary."""
+    return _compact_authoring_cfg_result(document)[0]
+
+
+def compact_authoring_cfg_checked(document):
+    """Return this invocation's final checked bytes; consumers still reverify."""
+    return _compact_authoring_cfg_result(document)[1]
+
+
+def _compact_authoring_cfg_result(document):
     """Compose parameter-only forwarding edges in the authoring output.
 
     This is not an optimization of programs supplied to the native compiler.
@@ -2167,50 +2177,82 @@ def compact_authoring_cfg(document):
                 if (block['id'] == function['entry'] or not isinstance(typ, str)
                         or typ not in scalar or param['name'] in used):
                     live.add((block['id'], param['name']))
-        while True:
-            previous = set(live)
-            for block in function['blocks']:
-                params = {p['name'] for p in block['params']}
-                for edge in edges(block):
-                    for actual, formal in zip(edge['args'], blocks[edge['target']]['params'], strict=True):
-                        if (edge['target'], formal['name']) in live and actual in params:
-                            live.add((block['id'], actual))
-            if live == previous:
-                break
+        # A target parameter makes only its incoming source parameters live.
+        # Build this dependency relation once for this function and propagate
+        # the unchanged root set to its least fixed point. No state is shared
+        # across functions, documents or calls.
+        dependants = {}
+        for block in function['blocks']:
+            params = {p['name'] for p in block['params']}
+            for edge in edges(block):
+                for actual, formal in zip(edge['args'], blocks[edge['target']]['params'], strict=True):
+                    if actual in params:
+                        dependants.setdefault((edge['target'], formal['name']), []).append(
+                            (block['id'], actual))
+        pending = [(block['id'], param['name'])
+                   for block in function['blocks'] for param in block['params']
+                   if (block['id'], param['name']) in live]
+        cursor = 0
+        while cursor < len(pending):
+            parameter = pending[cursor]
+            cursor += 1
+            for source_parameter in dependants.get(parameter, ()):
+                if source_parameter not in live:
+                    live.add(source_parameter)
+                    pending.append(source_parameter)
         keep = {b['id']: [i for i, p in enumerate(b['params']) if (b['id'], p['name']) in live]
                 for b in function['blocks']}
         for block in function['blocks']:
             for edge in edges(block):
                 edge['args'] = [edge['args'][i] for i in keep[edge['target']]]
             block['params'] = [block['params'][i] for i in keep[block['id']]]
-        while True:
-            candidates = {block['id']: block for block in function['blocks']
-                if block['id'] != function['entry'] and not block['ops']
-                and block['term']['op'] == 'jump'
-                and block['term']['target'] != block['id']
-                and set(block['term']['args']) <= {p['name'] for p in block['params']}}
-            selected = None
-            for name, block in candidates.items():
-                seen = {name}
-                target = block['term']['target']
-                while target in candidates and target not in seen:
-                    seen.add(target)
-                    target = candidates[target]['term']['target']
-                if target not in seen:
-                    selected = block
-                    break
-            if selected is None:
-                break
+        # Classify only the original candidate-induced graph. Entry blocks
+        # and self-loops are non-candidates, so chains reaching them remain
+        # removable; candidate cycles and chains entering those cycles remain.
+        candidates = {block['id']: block for block in function['blocks']
+            if block['id'] != function['entry'] and not block['ops']
+            and block['term']['op'] == 'jump'
+            and block['term']['target'] != block['id']
+            and set(block['term']['args']) <= {p['name'] for p in block['params']}}
+        removable = {}
+        for name in candidates:
+            path, seen = [], set()
+            target = name
+            while target in candidates and target not in removable and target not in seen:
+                seen.add(target)
+                path.append(target)
+                target = candidates[target]['term']['target']
+            safe = target not in candidates or removable.get(target, False)
+            for visited in path:
+                removable[visited] = safe
+
+        # Preserve the original first-candidate order and simultaneous
+        # substitution, visiting only the actual incoming edges.
+        incoming = {}
+        for block in function['blocks']:
+            for edge in edges(block):
+                incoming.setdefault(edge['target'], []).append((block['id'], edge))
+        removed = set()
+        for name, selected in candidates.items():
+            if not removable[name]:
+                continue
             names = [p['name'] for p in selected['params']]
-            for block in function['blocks']:
-                for edge in edges(block):
-                    if edge['target'] == selected['id']:
-                        actual = dict(zip(names, edge['args'], strict=True))
-                        edge['args'] = [actual[name] for name in selected['term']['args']]
-                        edge['target'] = selected['term']['target']
-            function['blocks'] = [b for b in function['blocks'] if b is not selected]
-    verify_program(result)
-    return result
+            target = selected['term']['target']
+            removed.add(name)
+            for owner, edge in incoming.pop(name, ()):
+                if owner in removed:
+                    continue
+                # Shared edge dictionaries are substituted once; every live
+                # owner's index follows the edge to its current target.
+                if edge['target'] == name:
+                    actual = dict(zip(names, edge['args'], strict=True))
+                    edge['args'] = [actual[value] for value in selected['term']['args']]
+                    edge['target'] = target
+                incoming.setdefault(edge['target'], []).append((owner, edge))
+        function['blocks'] = [block for block in function['blocks']
+                              if block['id'] not in removed]
+    checked = verify_program(result)
+    return result, checked
 
 
 def fold_authoring_constants(document):

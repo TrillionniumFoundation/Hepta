@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib, struct, subprocess, tempfile
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
-from tools.generate_hia_mcp_service import document
+from tools.generate_hia_mcp_service import document, checked_document
 from tools.generate_hia_mcp_json_decode import source_program as generic_json
 from tools.generate_hia_native_filter import LINK_SOURCE
 ROOT = Path(__file__).resolve().parents[1]

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_core_lowering import (
-    CHUNK, SLOTS, MAGIC, POOL_MAGIC, document, pool_wire, pool_source, unit_source)
+    CHUNK, SLOTS, MAGIC, POOL_MAGIC, document, checked_document, pool_wire, pool_source, unit_source)
 from tools.hia_machine_object_ir import compile_policy
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +41,7 @@ def write(output, metadata):
     sources, abi = generated()
     output.mkdir(parents=True, exist_ok=True)
     for name, source in sources:
-        (output / (name + '.hepta')).write_text(render_assembly(document(source, name)))
+        (output / (name + '.hepta')).write_text(render_assembly(checked_document(source, name)))
     metadata.write_text(json.dumps(abi, indent=2, sort_keys=True) + '\n')
     return [str(output / (name + '.hepta')) for name, _ in sources]
 
