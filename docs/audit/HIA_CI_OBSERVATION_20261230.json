@@ -1,21 +1,16 @@
 {
   "schema": "hepta.audit.public-ci-observation.v1",
   "audit_date": "2026-12-30",
-  "observed_at_utc": "2026-12-31 05:58:27 UTC",
-  "scope": "Exact commit observations. Successful jobs and steps do not qualify unfinished workflows. Queued and cancelled runs are not passes.",
+  "observation_interval_utc": {
+    "start": "2026-12-31 06:24:48 UTC",
+    "end": "2026-12-31 06:24:49 UTC"
+  },
+  "scope": "Exact commit observations. Successful jobs and steps do not qualify unfinished workflows. Queued and cancelled runs are not passes. This file is a time-bounded observation, not a live status feed.",
   "runs_by_commit": [
     {
       "repository": "TrillionniumFoundation/Hepta",
       "head_sha": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
       "runs": [
-        {
-          "id": 52906608300,
-          "name": "HIA native platform execution",
-          "status": "queued",
-          "conclusion": null,
-          "event": "push",
-          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906608300"
-        },
         {
           "id": 52906608357,
           "name": "HIA cross-host preflight role controls",
@@ -49,6 +44,14 @@
           "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906607895"
         },
         {
+          "id": 52906608300,
+          "name": "HIA native platform execution",
+          "status": "completed",
+          "conclusion": "failure",
+          "event": "push",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906608300"
+        },
+        {
           "id": 52906608351,
           "name": "HIA formal and final machine bytes",
           "status": "completed",
@@ -63,20 +66,28 @@
       "head_sha": "0f6d37fe78e9947a436e5eb510207173fd17bf57",
       "runs": [
         {
-          "id": 52911829304,
-          "name": "HIA formal and final machine bytes",
-          "status": "queued",
-          "conclusion": null,
-          "event": "push",
-          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829304"
-        },
-        {
           "id": 52911829230,
           "name": "HIA certificate-extended selected proof",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "event": "push",
           "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829230"
+        },
+        {
+          "id": 52911829300,
+          "name": "HIA Core-only",
+          "status": "in_progress",
+          "conclusion": null,
+          "event": "push",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829300"
+        },
+        {
+          "id": 52911829322,
+          "name": "HIA cross-host preflight role controls",
+          "status": "completed",
+          "conclusion": "success",
+          "event": "push",
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829322"
         },
         {
           "id": 52911829308,
@@ -87,26 +98,18 @@
           "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829308"
         },
         {
-          "id": 52911829300,
-          "name": "HIA Core-only",
-          "status": "queued",
-          "conclusion": null,
+          "id": 52911829304,
+          "name": "HIA formal and final machine bytes",
+          "status": "completed",
+          "conclusion": "success",
           "event": "push",
-          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829300"
-        },
-        {
-          "id": 52911829322,
-          "name": "HIA cross-host preflight role controls",
-          "status": "queued",
-          "conclusion": null,
-          "event": "push",
-          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829322"
+          "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911829304"
         },
         {
           "id": 52911828285,
           "name": "Push on main",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "cancelled",
           "event": "dynamic",
           "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52911828285"
         }
@@ -133,14 +136,6 @@
           "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52906872377"
         },
         {
-          "id": 52906872438,
-          "name": "HIA current v9 module, native Core, M3 and private JSON",
-          "status": "in_progress",
-          "conclusion": null,
-          "event": "push",
-          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52906872438"
-        },
-        {
           "id": 52906872344,
           "name": "HIA audited candidate native integration",
           "status": "in_progress",
@@ -157,6 +152,14 @@
           "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52906872416"
         },
         {
+          "id": 52906872438,
+          "name": "HIA current v9 module, native Core, M3 and private JSON",
+          "status": "completed",
+          "conclusion": "failure",
+          "event": "push",
+          "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52906872438"
+        },
+        {
           "id": 52906871747,
           "name": "Push on main",
           "status": "completed",
@@ -166,5 +169,211 @@
         }
       ]
     }
-  ]
+  ],
+  "selected_jobs": [
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "head_sha": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
+      "run_id": 52906608324,
+      "jobs": [
+        {
+          "id": 163793814607,
+          "name": "native",
+          "status": "in_progress",
+          "conclusion": null,
+          "completed_steps": 66,
+          "total_steps": 131,
+          "active_steps": [
+            {
+              "number": 67,
+              "name": "Actual original machine and Core callers with complete HIA Function control"
+            }
+          ],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163793814996,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 61,
+          "total_steps": 61,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        }
+      ],
+      "metadata_scope": "The workflow-jobs tool returned job statuses and steps; runner identity and timestamps are not inferred from omitted fields."
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "head_sha": "7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee",
+      "run_id": 52906608300,
+      "jobs": [
+        {
+          "id": 163793814574,
+          "name": "Linux ARM64 direct ELF resource and ABI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 9,
+          "total_steps": 9,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163793814964,
+          "name": "Linux x64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 11,
+          "total_steps": 11,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163799005892,
+          "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "completed_steps": 0,
+          "total_steps": 0,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163799005959,
+          "name": "Linux ARM64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 9,
+          "total_steps": 9,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        }
+      ],
+      "metadata_scope": "The workflow-jobs tool returned job statuses and steps; runner identity and timestamps are not inferred from omitted fields."
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "head_sha": "0f6d37fe78e9947a436e5eb510207173fd17bf57",
+      "run_id": 52911829308,
+      "jobs": [
+        {
+          "id": 163810868621,
+          "name": "Linux x64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 11,
+          "total_steps": 11,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163810868903,
+          "name": "Linux ARM64 direct ELF resource and ABI execution",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 9,
+          "total_steps": 9,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163811944330,
+          "name": "Mac ARM64 actual scalar execution and loaded-byte ABI observation",
+          "status": "queued",
+          "conclusion": null,
+          "completed_steps": 0,
+          "total_steps": 0,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163811944402,
+          "name": "Linux ARM64 same-source scalar reference",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 9,
+          "total_steps": 9,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        }
+      ],
+      "metadata_scope": "The workflow-jobs tool returned job statuses and steps; runner identity and timestamps are not inferred from omitted fields."
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "head_sha": "f1f6dc47c69861dfed9fa179cc11b73c6a663c3d",
+      "run_id": 52906872438,
+      "jobs": [
+        {
+          "id": 163794672461,
+          "name": "Exact source pair / generation_core",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 62,
+          "total_steps": 62,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163794672893,
+          "name": "Exact source pair / generation",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 62,
+          "total_steps": 62,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        },
+        {
+          "id": 163794672895,
+          "name": "Exact source pair / generation_core_json",
+          "status": "completed",
+          "conclusion": "failure",
+          "completed_steps": 62,
+          "total_steps": 62,
+          "active_steps": [],
+          "non_successful_completed_steps": [
+            {
+              "number": 51,
+              "name": "Qualify the three-owner ordinary Worker on both complete subjects",
+              "conclusion": "failure"
+            },
+            {
+              "number": 57,
+              "name": "Preserve the fifth outcome with its exact objects and three-owner identity",
+              "conclusion": "failure"
+            }
+          ]
+        },
+        {
+          "id": 163794672963,
+          "name": "Exact source pair / module_core",
+          "status": "completed",
+          "conclusion": "success",
+          "completed_steps": 62,
+          "total_steps": 62,
+          "active_steps": [],
+          "non_successful_completed_steps": []
+        }
+      ],
+      "metadata_scope": "The workflow-jobs tool returned job statuses and steps; runner identity and timestamps are not inferred from omitted fields."
+    }
+  ],
+  "platform_7f_terminal_failure": {
+    "run_id": 52906608300,
+    "run_conclusion": "failure",
+    "job_id": 163799005892,
+    "job_conclusion": "cancelled",
+    "runner_assigned": false,
+    "executed_steps": 0,
+    "classification": "Hosted runner acquisition/infrastructure failure before checkout, build or tests",
+    "annotations_observed": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Internal server error"
+    ],
+    "public_job_page": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52906608300/job/163799005892",
+    "physical_mac_observation_is_separate": true,
+    "workflow_rerun_requested": false
+  }
 }

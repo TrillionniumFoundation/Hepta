@@ -4,7 +4,7 @@
 
 审计期间 Runtime 主干推进至 `2bfd1fcc39d8a58b34117bfff0be40978bba4353`；该段增加 15 个研究文件，未改本轮修复的 Rust、配置和构建输入，发布时保留这些变更。
 
-本轮代码已直接发布到两仓 main：Hepta 首批修复 [`7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee`](https://github.com/TrillionniumFoundation/Hepta/commit/7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee)、后续平台源身份修复 [`0f6d37fe78e9947a436e5eb510207173fd17bf57`](https://github.com/TrillionniumFoundation/Hepta/commit/0f6d37fe78e9947a436e5eb510207173fd17bf57)，以及 Runtime [`f1f6dc47c69861dfed9fa179cc11b73c6a663c3d`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f1f6dc47c69861dfed9fa179cc11b73c6a663c3d)。以下最终原生资格绑定 Hepta `7f1074ed` 与 tree `8a4ebb58d026bdb9dbae12e22b064f96abcdbe7b`；`0f6d37fe` 的源身份修复另有 62 项回归，不把前者重标成后者。这些仓库提交也不是当前安装服务已升级的声明。
+本轮代码已直接发布到两仓 main：Hepta 首批修复 [`7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee`](https://github.com/TrillionniumFoundation/Hepta/commit/7f1074ed48cc3b7b574b9eddf1eb2d3daa2c53ee)、后续平台源身份修复 [`0f6d37fe78e9947a436e5eb510207173fd17bf57`](https://github.com/TrillionniumFoundation/Hepta/commit/0f6d37fe78e9947a436e5eb510207173fd17bf57)，以及 Runtime [`f1f6dc47c69861dfed9fa179cc11b73c6a663c3d`](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f1f6dc47c69861dfed9fa179cc11b73c6a663c3d)。自举、Emitter 和三平台同源对照绑定 Hepta `7f1074ed` 与 tree `8a4ebb58d026bdb9dbae12e22b064f96abcdbe7b`；`0f6d37fe` 的源身份修复另有 62 项回归和一次精确提交的实体 Mac consumer 验收，不把前者重标成后者。这些仓库提交也不是当前安装服务已升级的声明。
 
 初始源码清单覆盖 Hepta 6,283 个 tracked files 和 Runtime 11,678 个 tracked files；Hepta 首批修复后为 6,291 个 tracked files。实质复核集中在语言、后端、自举、Agent/Worker、形式化与最终字节验证、平台、现行 CI 及对等性能实验；这不是对每个实验数据行完成逐行证明的声明。
 
@@ -73,7 +73,9 @@ flowchart TD
 
 基线和候选有意使用同一产物，结果 unchanged，未 adopt；该实验验证管线和行为，不证明速度优势，也未切换生产槽位。
 
-本会话客户端 callable schema 与 live discovery 有差距：这里只有 11 个可调用 HIA 工具，缺 hia_slot_status；candidate enum 只暴露 v1，而 live catalog 描述 v2。需核对部署 tools/list 及客户端/Facade 投影后定位，不能单凭此观察断言故障在哪一层，也不能将仓库提交视为当前服务已升级。
+本会话 callable schema 仍只有 11 个 HIA 工具，缺 hia_slot_status，candidate enum 只暴露 v1/core-json。补查实际已部署 native tools/list 后确认服务返回 12 个 HIA 工具，含 slot_status、全部五种 candidate 格式、explicit_scalar_leaf 和 observation_key；现有严格导出验证器通过。Worker catalog 的七页、451,950 bytes 与当前源码逐字一致。又通过原生 MCP 发起一次全新审计名称的只读 slot_status，原始 Worker succeeded/exit 0，返回 present=false、generation/epoch 为 0、无 active artifact/context、无在途 lease；没有 adopt、rollback 或创建槽位。
+
+四个已检查运行中的 tunnel profile 都指向同一已观察 native listener，没有配置 stdio facade；但当前 app 到具体入口的绑定、控制面转发的完整 tools/list 尚未采集。因此已确定的是 native catalog 与当前会话曝光不一致，具体下游组件仍为 UNDETERMINED，不能断言一定是客户端缓存。当前管理工具没有 catalog 刷新入口；没有修改权限、重启服务、改 source pair 或添加工具别名。客户端版本配对仍为 HOLD，见 [HIA_TOOL_PROJECTION_OBSERVATION_20261230.json](HIA_TOOL_PROJECTION_OBSERVATION_20261230.json)。这些观察也不把当前 catalog 相同推断成已部署二进制就是最新源码提交。
 
 随后还实际提交了显式 v5 机器计划：将 identity 的 value 置于 r8，使用受检的栈槽省略和明确布局选择。Core 保持不变，机器文本从 148 bytes 降到 134 bytes，函数帧从 80 bytes 降到 64 bytes；最终 shared ELF 都为 13,712 bytes。因此预先声明的 artifact_bytes 目标结果仍为 unchanged，未采用，不能把局部缩小写成整体提速或净收益。计划保持检查与独立最终 ELF refinement 都在各自范围内 proved，三组实际输入均正确。
 
@@ -145,7 +147,9 @@ Linux x86_64 同源 scalar 原 CI job 亦已 success：11 程序、868 用例，
 
 ### 后续完成的精确资格
 
-CI 快照中，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 已 success；Core-only 的 source job 已 success，完整 native job 仍运行。native-platform 的 Linux 三个作业成功，整个 workflow 尚未完成。`0f6d37fe` 新工作流仍 queued。Runtime `f1f6dc47` 的 explicit-product integration 与 documentary provenance 已 success，Runtime CI 为 cancelled，另外两项 native integration 仍运行。状态按精确提交记录，不把排队、取消或局部成功当成整组通过，见 [HIA_CI_OBSERVATION_20261230.json](HIA_CI_OBSERVATION_20261230.json)。
+截至记录内的 2026-12-31 06:24:48–49 UTC 快照，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和 Core-only source 已 success；native job 已完成前 66 个步骤且无失败，整组仍运行。其 native-platform 三个 Linux job success，但整个 workflow 最终 failure：Mac job cancelled，原 REST 记录 runner_id=0、steps=[]；公开 annotation 明确 hosted runner 多次未能取得并出现内部服务错误，没有执行仓库 checkout、编译或测试。实体 Mac 资格单独保留，不改写这次 CI 终态。
+
+`0f6d37fe` 的 formal/final-machine-bytes、selected-proof、cross-host preflight 和三个 Linux 平台 job 均已 success；Core-only 仍运行，Mac CI 仍 queued。本轮已在实体 Mac 单独完成同一代码提交的原 consumer 资格，详见下文。Runtime `f1f6dc47` 的 explicit-product integration 与 documentary provenance 已 success，Runtime CI cancelled；current-module 四模式中的 generation、generation_core、module_core 已 success，generation_core_json 在第 51 步三组件 ordinary Worker 验证及第 57 步结果保留检查 failure，另一项 audited-candidate integration 仍运行。JSON 模式失败作为新的实际 blocker 继续排查，不将三个已通过模式合并成整组成功。状态按精确提交记录，见 [HIA_CI_OBSERVATION_20261230.json](HIA_CI_OBSERVATION_20261230.json)。
 
 精确 `7f1074ed` 的 GitHub 原 source job 已整体 success。其第 55 步完整执行原 151-selector heredoc，894 tests / 566.921 秒 / OK，完整非空且无 skip/xfail；命令 echo 与原 workflow 字节一致，使用原 Python 3.14.10、jsonschema 4.26.0。没有拼接分组结果，也没有在外部开发主机重复整组。本地 Python 3.12.16 的不完整尝试和精确 pin 拒绝保留为失败记录，不改成通过。见 [HIA_SOURCE_GATE_OBSERVATION_20261230.json](HIA_SOURCE_GATE_OBSERVATION_20261230.json)。
 
@@ -158,6 +162,8 @@ CI 快照中，`7f1074ed` 的 formal/final-machine-bytes、selected-proof、cros
 Android 实际设备资格也已通过：11 程序、868 用例、一次设备原生调用、2.054989 秒，设备目录清理 CONFIRMED。原 240 秒整轮预算和其中 45 秒清理预留未变。独立复核重新解析 11 对象、最终 ELF 和 912 行原执行记录，确认返回值、指定整数 ABI、完整函数范围加载字节以及执行前后 RX/private/nonwritable 映射一致，没有新增设备调用。见 [HIA_ANDROID_FINAL_OBSERVATION_20261230.json](HIA_ANDROID_FINAL_OBSERVATION_20261230.json)。
 
 又发布了 [`0f6d37fe78e9947a436e5eb510207173fd17bf57`](https://github.com/TrillionniumFoundation/Hepta/commit/0f6d37fe78e9947a436e5eb510207173fd17bf57)，修复通用平台 wrapper 与 retained scalar consumer 同类 Git 模式错误：按任意 execute 位判断会误拒合法 nonexecutable 条目，也会误接纳 owner execute 已撤销、仅 group/other execute 残留的漂移。两处均改为 owner execute 位；四项新增测试使用真实 Git tree writer。原实现产生 4 个失败和 4 个错误子例，修复后三个原模块 62 tests 全部通过，RED/GREEN 测试源码字节相同，source contract 只更新三项源摘要。原生后端未改；此前精确 `7f1074ed` 资格不重标成此新提交。见 [HIA_PLATFORM_SOURCE_MODE_REPAIR_20261230.json](HIA_PLATFORM_SOURCE_MODE_REPAIR_20261230.json)。
+
+为闭合受模式修复影响的实际 Mac consumer，在新的完整、干净、非 promisor 检出中，对精确 `0f6d37fe` 单独执行一次原 Mac wrapper，结果 11 程序、868 用例 PASS。源码前后均为 6,292 个 tracked files、tree `62d5776bed210bd1c25f226a4ae35ed3a643c032`；对象、最终 Mach-O、实际加载文本、指定整数 ABI 与执行前后 RX/不可写映射检查通过。所有 11 个标量对象与 `7f1074ed` 实际轮逐字节相同，fixture map 同样一致。原 180 秒外层与 wrapper 限额、10/30/20 秒分阶段限额未改；7.928423 秒仅为资格流程耗时。完整原件直接保存到新的持久目录。原 wrapper 未传 `--source-tree`，retained-object helper 的 `expected_tree` 分支仍由独立 Git oracle 回归覆盖，不把本次写成执行了另一种模式。见 [HIA_MACOS_MODEFIX_OBSERVATION_20261230.json](HIA_MACOS_MODEFIX_OBSERVATION_20261230.json)。
 
 本轮安装态只读配置确认 registered contract 为 default，native_helpers 已选择，selfhost_compiler、selfhost_delivery、selfhost_execution 和 worker_release 均未选择。它与 live discovery 的 hosted-python 一致；两仓提交没有切换生产服务。
 
