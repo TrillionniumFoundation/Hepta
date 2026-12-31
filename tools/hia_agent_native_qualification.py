@@ -579,11 +579,11 @@ def main(argv=None):
                 parser.error("--mcp-command-json must be a nonempty JSON array of argv strings")
             transport = MCPStdio(command, cwd=args.cwd)
             listing = transport.list_tools()
-            client = ToolClient(transport.call, journal=journal,
-                catalog_path=None if args.contract_source == "compact-discovery" else CATALOG_PATH)
             mode = "actual_hepta_runtime_stdio_mcp"
             report["mode"] = mode
             report["tools_list"] = listing
+            client = ToolClient(transport.call, journal=journal,
+                catalog_path=None if args.contract_source == "compact-discovery" else CATALOG_PATH)
             report["tools_list_contract"] = client.verify_tool_listing(listing)
         else:
             from hepta.hia_agent_service import HIAAgentService
