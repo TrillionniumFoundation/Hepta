@@ -5,7 +5,8 @@ import struct
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_elf_linker as legacy
-from tools.generate_hia_selfhost import MAX_INSTRUCTIONS, compact_authoring_cfg, total_scalar_functions
+from tools.generate_hia_selfhost import compact_authoring_cfg, total_scalar_functions
+from tools.hia_selfhost_limits import MODULE_MAX_INSTRUCTIONS
 PROFILE = 'hia.core-loan-scalar-linker.v1-linux-x86_64'
 MAGIC = int.from_bytes(b'HIACLLN1', 'little')
 ABI_MAGIC = int.from_bytes(b'HIACLAB1', 'little')
@@ -487,7 +488,7 @@ def document():
         'module': 'core_loan_module_linker', 'functions': functions})
     blocks = [b for f in result['functions'] for b in f['blocks']]
     if (len(functions) > 128 or len(blocks) > 1536 or
-        sum(len(b['ops']) for b in blocks) > MAX_INSTRUCTIONS or
+        sum(len(b['ops']) for b in blocks) > MODULE_MAX_INSTRUCTIONS or
         any(len(f['blocks']) > 256 for f in result['functions']) or
         any(len(b['params']) > 16 for b in blocks) or
         any(len({p['name'] for b in f['blocks'] for p in

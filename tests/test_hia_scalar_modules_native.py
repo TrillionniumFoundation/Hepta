@@ -257,11 +257,13 @@ class ScalarModuleSourceTests(unittest.TestCase):
         import ast
         ast.parse(FULL_WIDTH_OBSERVER)
         from tools.generate_hia_scalar_module_object import document
-        from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+        from tools.hia_selfhost_limits import (MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES,
+                                               MODULE_MAX_RELOCATIONS, MODULE_RELOCATION_STRIDE)
         doc = document()
         self.assertEqual(SOURCE.read_bytes(), render_assembly(doc).encode())
-        self.assertEqual((MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS),
+        self.assertEqual((MODULE_MAX_INSTRUCTIONS, MAX_CORE_NODES, MODULE_MAX_RELOCATIONS),
                          (8192, 262144, 12000))
+        self.assertEqual(MODULE_RELOCATION_STRIDE, 24)
         self.assertLessEqual(len(doc['functions']), 128)
         self.assertLessEqual(sum(len(fn['blocks']) for fn in doc['functions']), 1536)
         self.assertLessEqual(sum(len(b['ops']) for fn in doc['functions'] for b in fn['blocks']), 8192)

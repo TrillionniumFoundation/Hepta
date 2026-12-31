@@ -319,6 +319,19 @@ class AndroidCompleteSourceIdentityTests(unittest.TestCase):
     def test_owner_execute_only_matches_git_tree(self):
         self.assert_git_tree_for_mode(0o744)
 
+    def test_readonly_source_modes_match_the_real_git_tree(self):
+        for mode, expected_mode in ((0o400, "100644"), (0o500, "100755")):
+            with self.subTest(mode=oct(mode)):
+                self.assert_git_tree_for_mode(mode)
+                row = subprocess.check_output(
+                    ["git", "-C", str(self.root), "ls-tree", self.tree, "--", "scripts/run.sh"],
+                    text=True, timeout=10,
+                )
+                self.assertEqual(row.split()[0], expected_mode)
+
+    def test_entire_nonexecutable_tree_remains_supported(self):
+        self.assert_git_tree_for_mode(0o644)
+
     def test_executable_bit_drift_is_not_hidden_by_unchanged_byte_hashes(self):
         self.script.chmod(0o644)
         self.assertEqual(sha256(self.script.read_bytes()).hexdigest(), self.manifest["scripts/run.sh"])

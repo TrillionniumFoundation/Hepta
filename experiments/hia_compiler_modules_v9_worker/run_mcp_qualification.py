@@ -33,6 +33,12 @@ CATALOG_TOOLS = frozenset(('hia_describe', 'hia_artifact', 'hia_read', 'hia_cont
     'hia_adopt', 'hia_rollback', 'hia_slot_status'))
 PROFILE = 'module-built-classic-v9-object-development-v1'
 NATIVE_CORE_PROFILE = 'module-built-classic-v9-native-core-object-development-v1'
+CAPACITY_V96_PROFILE = 'module-built-classic-v9-capacity-v96-object-development-v1'
+CAPACITY_V96_NATIVE_CORE_PROFILE = 'module-built-classic-v9-capacity-v96-native-core-object-development-v1'
+CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v96-module-native-core-compiler-linux-x86_64.v1'
+CAPACITY_V97_PROFILE = 'module-built-classic-v9-capacity-v97-object-development-v1'
+CAPACITY_V97_NATIVE_CORE_PROFILE = 'module-built-classic-v9-capacity-v97-native-core-object-development-v1'
+CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE = 'hia.current-v9-capacity-v97-module-native-core-compiler-linux-x86_64.v1'
 GENERATION_PROFILE = 'module-built-classic-v9-generational-object-development-v1'
 GENERATION_INSTALLATION_PROFILE = 'hia.current-v9-generational-module-compiler-linux-x86_64.v1'
 GENERATION_NATIVE_CORE_PROFILE = 'module-built-classic-v9-generational-native-core-object-development-v1'
@@ -43,6 +49,12 @@ GENERATION_NATIVE_JSON_CORE_INSTALLATION_PROFILE = 'hia.current-v9-generational-
 GENERATION_NATIVE_JSON_CORE_SCHEMA = 'hepta.audit.current-v9-generation-native-json-core-installation.v1'
 COMPLETE_CORE_BYTES = 1170914
 COMPLETE_CORE_SHA256 = '9f64aa36469582c5dd8671c5f54d63aee9cd5ce52025a2577914eeeef7b5539e'
+# Separate actual f8 capacity-v96 subject; the original five profile pins stay fixed.
+CAPACITY_V96_COMPLETE_CORE_BYTES = 1170912
+CAPACITY_V96_COMPLETE_CORE_SHA256 = '430ccaf221e6667d67612d7bcdc450b78af83299dda6ad449108a5f8c74ced44'
+# New v97 canonical bytes require actual capture; no v96 pin is inherited.
+CAPACITY_V97_COMPLETE_CORE_BYTES = 1170912
+CAPACITY_V97_COMPLETE_CORE_SHA256 = '5c9153719bad39322172d5cf914edbe7a3a016bbbc308c29ab09cac29d636d0c'
 COMPLETE_EXPORTS = ('f32', 'f66', 'f67', 'f92', 'f96', 'f97', 'f98', 'f99')
 GITHUB_ENVIRONMENT = 'github-disposable-ssh-v1'
 EXISTING_DEV_ENVIRONMENT = 'existing-dev-ssh-v1'
@@ -52,6 +64,14 @@ PRIVATE_LOCAL_ENVIRONMENT = 'private-local-ssh-v1'
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def require_frozen_capacity_v97_core_reference():
+    require(type(CAPACITY_V97_COMPLETE_CORE_BYTES) is int
+            and 0 < CAPACITY_V97_COMPLETE_CORE_BYTES <= 8 << 20
+            and type(CAPACITY_V97_COMPLETE_CORE_SHA256) is str
+            and re.fullmatch(r'[0-9a-f]{64}', CAPACITY_V97_COMPLETE_CORE_SHA256) is not None,
+            'capacity-v97 canonical reference is not frozen')
 
 
 def checked_wire_catalog(source_bytes, runtime_bytes, installed_sha256):
@@ -330,9 +350,24 @@ def operator_worker_pins(pins, composition):
             'selfhost_module_native_helpers_sha256': pins['native_helpers_sha256']}
 
 
-def native_core_observations(session, admitted, built, encoded, program, composition):
+def native_core_observations(session, admitted, built, encoded, program, composition, *,
+                             capacity_v96=False, capacity_v97=False):
     """Bind the actual verification, emission and fresh encoding observations."""
-    from hepta.hia_module_compiler_v9_core_producer import validate_observation
+    require(type(capacity_v96) is bool, 'explicit capacity-v96 Core observation selection required')
+    require(type(capacity_v97) is bool, 'explicit capacity-v97 Core observation selection required')
+    require(not (capacity_v96 and capacity_v97), 'capacity observation versions are mutually exclusive')
+    if capacity_v97:
+        require(type(composition) is dict
+                and composition.get('profile') == CAPACITY_V97_NATIVE_CORE_INSTALLATION_PROFILE,
+                'capacity-v97 observations require their exact native Core composition')
+        from hepta.hia_module_compiler_v9_capacity_v97_core_producer import validate_observation
+    elif capacity_v96:
+        require(type(composition) is dict
+                and composition.get('profile') == CAPACITY_V96_NATIVE_CORE_INSTALLATION_PROFILE,
+                'capacity-v96 observations require their exact native Core composition')
+        from hepta.hia_module_compiler_v9_capacity_v96_core_producer import validate_observation
+    else:
+        from hepta.hia_module_compiler_v9_core_producer import validate_observation
     evidence = session.read_json(admitted['checks'][0]['evidence_artifact'])
     require(evidence.get('core_admission_owner') == 'HIA'
             and evidence.get('core_sha256') == program.sha256
@@ -612,7 +647,9 @@ def main(argv=None):
         parser.add_argument('--expected-' + name + '-object-sha256', required=True)
         parser.add_argument('--expected-' + name + '-object-bytes', type=int, required=True)
     parser.add_argument('--worker-profile', choices=(PROFILE, NATIVE_CORE_PROFILE, GENERATION_PROFILE,
-                        GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE), default=PROFILE)
+                        GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE,
+                        CAPACITY_V96_PROFILE, CAPACITY_V96_NATIVE_CORE_PROFILE,
+                        CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE), default=PROFILE)
     parser.add_argument('--allow-disposable-sshd', action='store_true')
     parser.add_argument('--environment-profile', choices=(GITHUB_ENVIRONMENT, EXISTING_DEV_ENVIRONMENT, PRIVATE_LOCAL_ENVIRONMENT),
                         default=GITHUB_ENVIRONMENT)
@@ -621,6 +658,8 @@ def main(argv=None):
     parser.add_argument('--allow-private-local-sshd', action='store_true')
     parser.add_argument('--private-local-root', type=Path)
     args = parser.parse_args(argv)
+    if args.worker_profile in (CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE):
+        require_frozen_capacity_v97_core_reference()
     require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True and not sys.flags.optimize,
             'unoptimized Python -I -B required')
     expected_objects = {}
@@ -890,7 +929,8 @@ def main(argv=None):
         observed['encoding'] = {'result': encoded, 'evidence': evidence}
         if composition is not None:
             observed['native_core_observations'] = native_core_observations(
-                session, admitted, built, evidence, checked, composition)
+                session, admitted, built, evidence, checked, composition,
+                capacity_v96=capacity_v96, capacity_v97=capacity_v97)
             report['checks'][label + '_actual_hia_core_verification_emission_and_encoding'] = True
         if json_composition is not None:
             observed['native_json_observations'] = native_json_observations(session,
@@ -964,7 +1004,14 @@ def main(argv=None):
             [hepta, runtime_source], private / 'qualification-import-cache')
         report['experiment_imports'] = experiment_import_inventory(hepta)
         sys.path.insert(0, str(hepta))
-        from hepta import hia_module_compiler_v9_producer as policy
+        capacity_v96 = args.worker_profile in (CAPACITY_V96_PROFILE, CAPACITY_V96_NATIVE_CORE_PROFILE)
+        capacity_v97 = args.worker_profile in (CAPACITY_V97_PROFILE, CAPACITY_V97_NATIVE_CORE_PROFILE)
+        if capacity_v97:
+            from hepta import hia_module_compiler_v9_capacity_v97_producer as policy
+        elif capacity_v96:
+            from hepta import hia_module_compiler_v9_capacity_v96_producer as policy
+        else:
+            from hepta import hia_module_compiler_v9_producer as policy
         from tools.hia_agent_native_qualification import ToolClient, Session
         from hepta.hia_agent_assembly import assemble_program
         from hepta.hia_program import execute_program, verify_program
@@ -974,7 +1021,34 @@ def main(argv=None):
         composition = generation = json_composition = None
         native_json = args.worker_profile == GENERATION_NATIVE_JSON_CORE_PROFILE
         generation_core = args.worker_profile in (GENERATION_NATIVE_CORE_PROFILE, GENERATION_NATIVE_JSON_CORE_PROFILE)
-        if native_json:
+        if capacity_v97:
+            if args.worker_profile == CAPACITY_V97_NATIVE_CORE_PROFILE:
+                from hepta import hia_module_compiler_v9_capacity_v97_core_producer as core_policy
+                selection = core_policy.ModuleV9CapacityV97CoreSelection(
+                    manifest, args.expected_manifest_sha256)
+                composition = selection.identity()
+                module_selection = selection.module_selection
+                report['native_core_selection'] = composition
+            else:
+                selection = module_selection = policy.ModuleV9CapacityV97Selection(
+                    manifest, args.expected_manifest_sha256)
+            report['scope'].update(capacity_v97_selected=True, frozen_v5_profile_changed=False,
+                                   capacity_v96_qualification_inherited=False,
+                                   previous_generation_qualification_inherited=False)
+        elif capacity_v96:
+            if args.worker_profile == CAPACITY_V96_NATIVE_CORE_PROFILE:
+                from hepta import hia_module_compiler_v9_capacity_v96_core_producer as core_policy
+                selection = core_policy.ModuleV9CapacityV96CoreSelection(
+                    manifest, args.expected_manifest_sha256)
+                composition = selection.identity()
+                module_selection = selection.module_selection
+                report['native_core_selection'] = composition
+            else:
+                selection = module_selection = policy.ModuleV9CapacityV96Selection(
+                    manifest, args.expected_manifest_sha256)
+            report['scope'].update(capacity_v96_selected=True, frozen_v5_profile_changed=False,
+                                   previous_generation_qualification_inherited=False)
+        elif native_json:
             from hepta import hia_module_compiler_v9_generation_json_producer as json_policy
             selection = json_policy.ModuleV9GenerationJsonSelection(manifest, args.expected_manifest_sha256)
             composition = selection.core_selection.identity()
@@ -1118,9 +1192,13 @@ def main(argv=None):
         counts = (len(complete_document['functions']),
             sum(len(function['blocks']) for function in complete_document['functions']),
             sum(len(block['ops']) for function in complete_document['functions'] for block in function['blocks']))
+        complete_core_bytes = (CAPACITY_V97_COMPLETE_CORE_BYTES if capacity_v97 else
+                               CAPACITY_V96_COMPLETE_CORE_BYTES if capacity_v96 else COMPLETE_CORE_BYTES)
+        complete_core_sha256 = (CAPACITY_V97_COMPLETE_CORE_SHA256 if capacity_v97 else
+                                CAPACITY_V96_COMPLETE_CORE_SHA256 if capacity_v96 else COMPLETE_CORE_SHA256)
         require(counts == (126, 1520, 8057) and 'exports' not in complete_document
-                and len(complete_checked.canonical_bytes) == COMPLETE_CORE_BYTES
-                and complete_checked.sha256 == COMPLETE_CORE_SHA256
+                and len(complete_checked.canonical_bytes) == complete_core_bytes
+                and complete_checked.sha256 == complete_core_sha256
                 and tuple(sorted(complete_checked.scalar_entrypoints)) == COMPLETE_EXPORTS,
                 'complete original compiler bodies, canonical bytes or implicit scalar exports differ')
         context_oracle = execute_program(complete_checked, 'f66', [0])
