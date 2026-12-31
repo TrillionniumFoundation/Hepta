@@ -1,0 +1,104 @@
+{
+  "schema": "hepta.audit.temporary-branch-push-exclusions.v1",
+  "base": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+  "branch": "codex/hia-mcp-author-profile-a79e-r1",
+  "edits": [
+    {
+      "path": ".github/workflows/hia-author-tools.yml",
+      "old": "  push:\n    paths:\n",
+      "new": "  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n    paths:\n",
+      "before": {
+        "bytes": 2044,
+        "sha256": "32f98d4b401af80d038bdc324358caffcae970ef9c6968971946640d1f74e0a7",
+        "git_blob": "4b208f8e1f33f135b2abdb4124f689137b073f84"
+      },
+      "after": {
+        "bytes": 2112,
+        "sha256": "2151e277d0e4118d0ddd769dcfbf168da0b1552e006530d45dd06077672b354a",
+        "git_blob": "ce4cda166c0d62611696ec6c62c691c5a4ba408e"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 129444,
+        "sha256": "c55fa0e18ff9aab14c76d8a78e42e90918616bc72938b93db7d29ebf461deb30",
+        "git_blob": "4326ef31e98817111b9664a6e93e95f8c4b7f4c8"
+      },
+      "after": {
+        "bytes": 129517,
+        "sha256": "82d3c097275bb31a8548cb81159a922b23b8b67e26a0f997538a100da8f105d7",
+        "git_blob": "69a2bc191ac305baab01ae1d1738b686dba62714"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-cross-host-preflight.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 1803,
+        "sha256": "f286dd94acb394f90043dd1861d3ed5c7ded9a2bacc6047c323ff2ed8988d9c3",
+        "git_blob": "fd05d87434de5283cf09f44a9277c3a349e18f68"
+      },
+      "after": {
+        "bytes": 1876,
+        "sha256": "1e3e3ef13b61eef68272864745fe823d63795e146fb15b59784dcf03a8a26ed8",
+        "git_blob": "2ec0d7f409107f8907c33e53001a95e6b144f678"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 22771,
+        "sha256": "eed803773e0a1ec1f52b858388147cc1d7cd1c3602606b9bc4b7c49f15d3db66",
+        "git_blob": "6fb320e632cf8fa1012f813778cb67578b51af6f"
+      },
+      "after": {
+        "bytes": 22844,
+        "sha256": "ce2b1f142fa2a7cbdb1ab7b9cbce0b8341fa5adfac061aaf52226d96c65f815c",
+        "git_blob": "61ba4e8b647878ff613ad64ad5dd0cf04698bebc"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-module-mcp.yml",
+      "old": "'on':\n- push\n- pull_request\n- workflow_dispatch\n",
+      "new": "'on':\n  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 6605,
+        "sha256": "e776ce5ec12c13affad52b851f3ca4b1f6720e8c8c5593de667fcd38c570f8cb",
+        "git_blob": "c9527e2b437368614f7645098084b141c13f02b8"
+      },
+      "after": {
+        "bytes": 6676,
+        "sha256": "6b58f91f6767fcdf9249a7f3681fce5da6569b0f278a13f0784e1fc1e7c38550",
+        "git_blob": "cfd844922a614839d44e9c906cba77d02c0b6792"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-native-platforms.yml",
+      "old": "on: [push, pull_request, workflow_dispatch]\n",
+      "new": "on:\n  push:\n    branches-ignore:\n      - 'codex/hia-mcp-author-profile-a79e-r1'\n  pull_request:\n  workflow_dispatch:\n",
+      "before": {
+        "bytes": 7381,
+        "sha256": "c4935510e235db2567e1aa52c4987a956e6619a7307f18c716ff88bb5cdc5f8c",
+        "git_blob": "6d7aca4f35af3b1f600c78506de17b4f5c31c819"
+      },
+      "after": {
+        "bytes": 7454,
+        "sha256": "4b844b665d6b23922eaf3e9f7815be533a96f338bff2d8855c433c25b06c7ed4",
+        "git_blob": "53ac39ca48deafed77a33dec9cf3caa40fa29fd9"
+      }
+    }
+  ],
+  "other_workflows_unchanged": [
+    "hia-ndu-feedback.yml",
+    "hia-runtime-exact-pair.yml",
+    "hia-selected-certificate-proof.yml"
+  ],
+  "pull_request_manual_jobs_unchanged": true,
+  "final_integration_includes_exclusions": false
+}
