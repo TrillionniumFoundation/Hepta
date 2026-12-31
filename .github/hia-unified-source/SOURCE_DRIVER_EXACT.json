@@ -1,0 +1,105 @@
+{
+  "schema": "hepta.audit.source-reconstruction-budget-profile-exact.v1",
+  "basis": {
+    "blob": "11a7d7bf7fb6cc4b377b8f5f73f60349e2c5150b",
+    "bytes": 34513,
+    "sha256": "72d509466ece34a8687c3807385ba1b8740ed3bd89a221c7f46c56f1f05924b9"
+  },
+  "candidate": {
+    "bytes": 38149,
+    "sha256": "f5ebb712ef87199f85339495fc1fdb74831314405fb6baed5fb6f67a71cc106c"
+  },
+  "edits": [
+    {
+      "before": "import ast, base64, hashlib, importlib.metadata, json, os",
+      "after": "import ast, base64, hashlib, importlib.metadata, importlib.util, json, os",
+      "before_sha256": "72d509466ece34a8687c3807385ba1b8740ed3bd89a221c7f46c56f1f05924b9",
+      "after_sha256": "83e857de6b88e603c6599936d2182f3a452da04388d2111cd9e384d1b4ba3faf"
+    },
+    {
+      "before": "def admit_owner(folder, returned, command=None, environment=None, qualification=None, parent=None, receipt_name=\"owner.json\"):",
+      "after": "def admit_owner(folder, returned, command=None, environment=None, qualification=None, parent=None, receipt_name=\"owner.json\", *, implementation=None, owner_schema=\"hepta.hia.selfhost-process-owner.v1\"):",
+      "before_sha256": "83e857de6b88e603c6599936d2182f3a452da04388d2111cd9e384d1b4ba3faf",
+      "after_sha256": "395479c955c9359398c609aff483d1e3f8882b92c4cbb662d629f59b55b51fa4"
+    },
+    {
+      "before": "    require(receipt[\"implementation_sha256\"] == digest((ROOT/\"tools/hia_selfhost_process_owner.py\").read_bytes()),\n            \"original owner implementation differs\")",
+      "after": "    implementation = ROOT/\"tools/hia_selfhost_process_owner.py\" if implementation is None else implementation\n    require(request[\"schema\"] == receipt[\"schema\"] == owner_schema\n            and request[\"implementation_sha256\"] == receipt[\"implementation_sha256\"]\n            == digest(exact_read(implementation)),\n            \"complete selected owner schema or implementation differs\")",
+      "before_sha256": "395479c955c9359398c609aff483d1e3f8882b92c4cbb662d629f59b55b51fa4",
+      "after_sha256": "20f04332a119e20d01b03829594ca010264ed2d00321212db60043b95da86651"
+    },
+    {
+      "before": "    from tools.hia_selfhost_process_owner import run_owned\n",
+      "after": "    from tools.hia_selfhost_process_owner import run_owned\n    implementation = ROOT/\"tools/hia_selfhost_process_owner.py\"\n    owner_schema = \"hepta.hia.selfhost-process-owner.v1\"\n    if label == \"authors-owner\":\n        require(seconds == 300, \"explicit source-author300 profile required\")\n        spec = INPUT[\"author_owner\"]\n        require(set(spec) == {\"path\", \"bytes\", \"sha256\", \"git_blob\"}\n                and spec[\"path\"] == \".github/scripts/hia_source_author_replay_owner.py\",\n                \"complete external source-author owner selection required\")\n        owner_input = CHECKOUT/relative_name(spec[\"path\"])\n        owner_raw = exact_read(owner_input)\n        require(len(owner_raw) == spec[\"bytes\"] and digest(owner_raw) == spec[\"sha256\"],\n                \"complete external author owner differs\")\n        owner_basis = exact_read(implementation)\n        require(len(owner_basis) == 21476\n                and digest(owner_basis) == \"415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea\",\n                \"unchanged original Core process owner required\")\n        projected = owner_basis.decode(\"utf-8\")\n        for old, new in (\n            ('\"\"\"Linux-only owner for one cold qualification and its ordinary descendants.',\n             '\"\"\"Linux-only owner for one explicit 300-second source-author replay.'),\n            ('SCHEMA = \"hepta.hia.selfhost-process-owner.v1\"',\n             'SCHEMA = \"hepta.audit.source-author-replay-owner.v1\"'),\n            ('QUALIFICATION_SECONDS = 180', 'QUALIFICATION_SECONDS = 300'),\n        ):\n            require(projected.count(old) == 1, \"unique explicit external owner span required\")\n            projected = projected.replace(old, new)\n        require(projected.encode(\"utf-8\") == owner_raw,\n                \"external author owner contains an undeclared lifecycle change\")\n        input_files[str(owner_input)] = pin(owner_input, owner_raw)\n        implementation = E/\"AUTHOR_OWNER.py\"\n        create(implementation, owner_raw)\n        input_files[str(implementation)] = pin(implementation, owner_raw)\n        module_name = \"_hia_explicit_source_author_owner_300\"\n        require(module_name not in sys.modules, \"fresh external author owner module required\")\n        module = importlib.util.module_from_spec(\n            importlib.util.spec_from_file_location(module_name, implementation))\n        sys.modules[module_name] = module\n        exec(compile(owner_raw, str(implementation), \"exec\", dont_inherit=True), module.__dict__)\n        owner_schema = \"hepta.audit.source-author-replay-owner.v1\"\n        require(module.SCHEMA == owner_schema and module.QUALIFICATION_SECONDS == 300\n                and module.CLEANUP_SECONDS == 3, \"external author owner profile differs\")\n        run_owned = module.run_owned\n    else:\n        require(label == \"generation-owner\" and seconds == 180,\n                \"unchanged original generation180 owner required\")\n",
+      "before_sha256": "20f04332a119e20d01b03829594ca010264ed2d00321212db60043b95da86651",
+      "after_sha256": "8ea3c442d9e45dc6a16bac7d9da7d96745dcd41f5d2050ac5c65758634149dfc"
+    },
+    {
+      "before": "\"whole570 has insufficient room for the unchanged phase: \"+label",
+      "after": "\"whole570 has insufficient room for the declared phase: \"+label",
+      "before_sha256": "8ea3c442d9e45dc6a16bac7d9da7d96745dcd41f5d2050ac5c65758634149dfc",
+      "after_sha256": "3318f126f0e0d3287ab0bac127ebcfd31c974c6951befce39f14fbd0cc88add3"
+    },
+    {
+      "before": "    report[\"phases\"][label] = {\"returned\":returned,\"command\":command}\n    report[\"phases\"][label][\"admission\"] = admit_owner(folder,returned,command,environment,seconds,os.getpid())",
+      "after": "    report[\"phases\"][label] = {\"returned\":returned,\"command\":command,\n        \"owner_schema\":owner_schema,\"owner_implementation\":pin(implementation)}\n    report[\"phases\"][label][\"admission\"] = admit_owner(\n        folder,returned,command,environment,seconds,os.getpid(),\n        implementation=implementation,owner_schema=owner_schema)",
+      "before_sha256": "3318f126f0e0d3287ab0bac127ebcfd31c974c6951befce39f14fbd0cc88add3",
+      "after_sha256": "b651ffa4e03f1fb8b7897488de709281780dd7928413e751102e51dddc60f6cc"
+    },
+    {
+      "before": "report={\"schema\":\"hepta.audit.explicit-unified-current-source-generation.v1\",\"status\":\"FAIL\",",
+      "after": "report={\"schema\":\"hepta.audit.explicit-unified-current-source-generation.v2\",\"status\":\"FAIL\",",
+      "before_sha256": "b651ffa4e03f1fb8b7897488de709281780dd7928413e751102e51dddc60f6cc",
+      "after_sha256": "65634ade5c88db266f86a4637933698bfe0e56ea2df58c1a5e56d4e3fc8d7230"
+    },
+    {
+      "before": "\"budgets\":{\"whole_seconds\":570,\"generation_owner_seconds\":180,\"authors_owner_seconds\":180,\"cleanup_seconds\":3},",
+      "after": "\"budgets\":{\"whole_seconds\":570,\"generation_owner_seconds\":180,\"authors_owner_seconds\":300,\"cleanup_seconds\":3},\n    \"author_budget_profile\":\"explicit-source-author110-300-v1\",\n    \"original_product_source_aggregate180_requirement\":False,\n    \"prior_aggregate180_failures_preserved\":True,\n    \"aggregate180_qualification_inherited\":False,",
+      "before_sha256": "65634ade5c88db266f86a4637933698bfe0e56ea2df58c1a5e56d4e3fc8d7230",
+      "after_sha256": "fcb7412598fcf082c0a6a603e4cdb537c953bb58940ba314fd7b3cb0add49b7e"
+    },
+    {
+      "before": "require(INPUT[\"schema\"]==\"hepta.audit.unified-current-source-input.v1\"",
+      "after": "require(INPUT[\"schema\"]==\"hepta.audit.unified-current-source-input.v2\"",
+      "before_sha256": "fcb7412598fcf082c0a6a603e4cdb537c953bb58940ba314fd7b3cb0add49b7e",
+      "after_sha256": "ec76ab9891bc6310731bbeef3dcd098508558f5b8713348cb5b0a2145f5890c8"
+    },
+    {
+      "before": "require(INPUT[\"budgets\"]==report[\"budgets\"],\"original two180/+3 and whole570 budgets differ\")",
+      "after": "require(INPUT[\"budgets\"]==report[\"budgets\"],\"declared generation180/author300/+3 and whole570 budgets differ\")",
+      "before_sha256": "ec76ab9891bc6310731bbeef3dcd098508558f5b8713348cb5b0a2145f5890c8",
+      "after_sha256": "c97100d75ea60f0b94386db06bfeba8cec2beb94b7d3f01d42588d365e9384b9"
+    },
+    {
+      "before": "                                \"--write\",\"--report\",str(E/\"DERIVED.json\")],180)",
+      "after": "                                \"--write\",\"--report\",str(E/\"DERIVED.json\")],300)",
+      "before_sha256": "c97100d75ea60f0b94386db06bfeba8cec2beb94b7d3f01d42588d365e9384b9",
+      "after_sha256": "e1fb5c9ad264336cb2e754fcb7c2437a92f3e485a55a6c97522fc5ce096d8043"
+    },
+    {
+      "before": "selected=[\"REPORT.json\",\"INPUT.json\",\"DERIVED.json\",\"generation/REPORT.json\",",
+      "after": "selected=[\"REPORT.json\",\"INPUT.json\",\"DERIVED.json\",\"AUTHOR_OWNER.py\",\"generation/REPORT.json\",",
+      "before_sha256": "e1fb5c9ad264336cb2e754fcb7c2437a92f3e485a55a6c97522fc5ce096d8043",
+      "after_sha256": "d8f4be8360610d56abae5a20303f27572318e0e9778346a33353c56e152a24b3"
+    },
+    {
+      "before": "        require(len(owner_raw) == spec[\"bytes\"] and digest(owner_raw) == spec[\"sha256\"],\n                \"complete external author owner differs\")",
+      "after": "        require(len(owner_raw) == spec[\"bytes\"] and digest(owner_raw) == spec[\"sha256\"]\n                and blob(owner_raw) == spec[\"git_blob\"],\n                \"complete external author owner differs\")",
+      "before_sha256": "d8f4be8360610d56abae5a20303f27572318e0e9778346a33353c56e152a24b3",
+      "after_sha256": "f5ebb712ef87199f85339495fc1fdb74831314405fb6baed5fb6f67a71cc106c"
+    }
+  ],
+  "complete_inverse_equal": true,
+  "ordinary_source_payload_unchanged": true,
+  "original_110_arguments_order_and_277_outputs_unchanged": true,
+  "original_Core_owner_unchanged": true,
+  "source_replay_profile": {
+    "generation_owner_seconds": 180,
+    "authors_owner_seconds": 300,
+    "cleanup_seconds": 3,
+    "whole_seconds": 570
+  },
+  "product_formal_and_native_budgets_unchanged": true,
+  "original_aggregate180_attempts_preserved": true,
+  "independent_review_correction": "Consume the declared Git blob identity in addition to full bytes/SHA and exact owner projection"
+}

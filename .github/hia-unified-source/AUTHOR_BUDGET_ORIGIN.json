@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.unified-author-budget-provenance.v1",
+  "fixed_base": "57f980c0b889d24fc6235350b6d7b0fdf7f6a99c",
+  "sources": {
+    "refresh": {
+      "path": "tools/refresh_hia_derived.py",
+      "bytes": 27523,
+      "sha256": "2fc336fe2bef7562a4a66f8286c2033096410b2b0223e0b70a099de9842905a4",
+      "git_blob": "8e6dee7322928e48c223aff3c9c0148006daf6f4"
+    },
+    "workflow": {
+      "path": ".github/workflows/hia-core.yml",
+      "bytes": 129444,
+      "sha256": "c55fa0e18ff9aab14c76d8a78e42e90918616bc72938b93db7d29ebf461deb30",
+      "git_blob": "4326ef31e98817111b9664a6e93e95f8c4b7f4c8"
+    },
+    "owner": {
+      "path": "tools/hia_selfhost_process_owner.py",
+      "bytes": 21476,
+      "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+      "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd"
+    },
+    "observer": {
+      "path": ".github/scripts/hia_unified_current_source.py",
+      "commit": "5f296f8a6a15858426ecafc1f04a395747d9a32d",
+      "bytes": 34513,
+      "sha256": "72d509466ece34a8687c3807385ba1b8740ed3bd89a221c7f46c56f1f05924b9",
+      "git_blob": "11a7d7bf7fb6cc4b377b8f5f73f60349e2c5150b"
+    }
+  },
+  "source_refresh": {
+    "run_stage": "def run_stage(stage, records):\n    require(os.pathsep not in str(stage), 'replay stage contains a Python path separator')\n    # Normalize the admitted parent before invoking existing authors, including\n    # ones which use the stdlib's temporary-directory discovery internally.\n    # Script-style authors start with stage/tools or stage/tests on sys.path.\n    # Resolve their package imports from this captured source, never an\n    # unrelated checkout inherited through the operator's PYTHONPATH.\n    environment = author_environment(stage)\n    for label, args in maintenance_commands():\n        print('Replaying ' + label, file=sys.stderr, flush=True)\n        started = time.monotonic()\n        result = subprocess.run([sys.executable, '-B', *args], cwd=stage,\n            env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)\n        record = {'stage': label, 'arguments': list(args), 'returncode': result.returncode,\n                  'elapsed_s': time.monotonic() - started,\n                  'stdout': result.stdout.decode('utf-8'), 'stderr': result.stderr.decode('utf-8')}\n        records.append(record)\n        require(result.returncode == 0, 'original author failed: ' + label + '\\n' + record['stderr'])\n\n\n",
+    "aggregate_180_seconds": false,
+    "individual_subprocess_timeout": false,
+    "dependency_probe_seconds": 10,
+    "actual_timeout_statements": [
+      "            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10, check=False)"
+    ]
+  },
+  "ordinary_source_workflow": {
+    "source_job": "source",
+    "direct_author_loop": true,
+    "whole_110_180_owner_call": false,
+    "aggregate_180_seconds_requirement_found": false,
+    "framework_job_limits_not_claimed_unbounded": true
+  },
+  "owner_mechanism": {
+    "default_seconds": 180,
+    "hard_max_seconds": 180,
+    "cleanup_default_and_max": 3,
+    "exact_validation": "def run_owned(command, *, cwd, env, stdout_path, stderr_path, receipt_path,\n              qualification_seconds=QUALIFICATION_SECONDS, cleanup_seconds=CLEANUP_SECONDS):\n    \"\"\"Launch the dedicated owner; never set subreaper attributes in this caller.\"\"\"\n    require_linux()\n    for value, maximum in ((qualification_seconds, QUALIFICATION_SECONDS), (cleanup_seconds, CLEANUP_SECONDS)):\n        require(type(value) in (int, float) and math.isfinite(value) and 0 < value <= maximum\n                and int(value * 1e9) > 0,\n                \"fixed process/cleanup budget exceeded\")\n    require(type(comm"
+  },
+  "added_observer": {
+    "explicit_generation_owner_seconds": 180,
+    "explicit_authors_owner_seconds": 180,
+    "whole_seconds": 570,
+    "actual_author_command": [
+      "python",
+      "-I",
+      "-B",
+      "tools/refresh_hia_derived.py",
+      "--write",
+      "--report",
+      "DERIVED.json"
+    ],
+    "origin_of_aggregate_180": "the external observation driver explicitly bounds the entire refresh invocation with the fixed180 owner; the original refresh and source workflow do not define this aggregate author deadline"
+  },
+  "judgment": {
+    "existing_180_failures_remain_failures": true,
+    "external_engineering_author_owner_300_is_distinct_scope": true,
+    "direct_300_argument_to_unchanged_core_owner_would_be_rejected": true,
+    "preserve_core_owner_bytes_and_native_formal_qualification": true,
+    "generation_owner_remains_original180": true,
+    "cleanup_seconds": 3,
+    "whole_seconds": 570,
+    "unchanged_author_commands_and_complete_validation": true,
+    "no_claim_new300_pass_without_actual_execution": true
+  },
+  "executions": 0,
+  "source_edits": 0,
+  "project_dispatches": 0
+}
