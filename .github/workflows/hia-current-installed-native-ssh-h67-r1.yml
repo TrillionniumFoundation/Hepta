@@ -31,11 +31,41 @@ jobs:
         shell: bash
         env:
           TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
+          TRANSPORT_HEAD: ${{ github.sha }}
         run: |
           set -euo pipefail
           python3 -I -B - <<'PY'
-          import hashlib, json, os, pathlib, re
-          bundle = pathlib.Path(os.environ["TRANSPORT_ROOT"]) / "ci/hia_current_installation_public"
+          import hashlib, json, os, pathlib, re, subprocess
+          transport = pathlib.Path(os.environ["TRANSPORT_ROOT"])
+          expected_head = os.environ["TRANSPORT_HEAD"]
+          if re.fullmatch("[0-9a-f]{40}", expected_head) is None:
+              raise SystemExit("complete actual transport commit is required")
+          git_env = {"PATH": "/usr/bin:/bin", "HOME": os.environ["HOME"],
+                     "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+                     "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+                     "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0",
+                     "GIT_OPTIONAL_LOCKS": "0"}
+          result = subprocess.run(
+              ["/usr/bin/git", "-c", "gc.auto=0", "-C", str(transport),
+               "cat-file", "commit", "HEAD"],
+              stdin=subprocess.DEVNULL, capture_output=True, timeout=30,
+              check=False, env=git_env)
+          commit = result.stdout
+          if result.returncode != 0 or result.stderr or hashlib.sha1(
+                  b"commit " + str(len(commit)).encode("ascii") + b"\0" + commit
+                  ).hexdigest() != expected_head:
+              raise SystemExit("complete raw transport commit differs from the actual GitHub SHA")
+          header = commit.split(b"\n\n", 1)[0].splitlines()
+          tree = header[0][5:].decode("ascii") if header and header[0].startswith(b"tree ") else ""
+          parents = [line[7:].decode("ascii") for line in header if line.startswith(b"parent ")]
+          if re.fullmatch("[0-9a-f]{40}", tree) is None or len(parents) != 1 or re.fullmatch(
+                  "[0-9a-f]{40}", parents[0]) is None:
+              raise SystemExit("actual transport tree and sole parent are required")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+              stream.write("transport=" + expected_head + "\n")
+              stream.write("transport_tree=" + tree + "\n")
+              stream.write("transport_parent=" + parents[0] + "\n")
+          bundle = transport / "ci/hia_current_installation_public"
           core_raw = (bundle / "PLAN.json").read_bytes()
           core = json.loads(core_raw)
           ssh = json.loads((bundle / "SSH_PLAN.json").read_bytes())
@@ -167,13 +197,16 @@ jobs:
             --output "$CHAIN_BASE/bootstrap/rust-transport" \
             > "$CHAIN_BASE/bootstrap/RUST_TRANSPORT.stdout" 2> "$CHAIN_BASE/bootstrap/RUST_TRANSPORT.stderr"
 
-      - name: Prepare both exact ordinary Git representations before any Core gate
+      - name: Prepare all three exact Git representations before any Core gate
         shell: bash
         env:
           CHAIN_BASE: ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1
           TRANSPORT_ROOT: ${{ github.workspace }}/transport-core
           CORE_ROOT: ${{ github.workspace }}/ordinary-core
           RUNTIME_ROOT: ${{ github.workspace }}/ordinary-runtime
+          TRANSPORT_HEAD: ${{ steps.binding.outputs.transport }}
+          TRANSPORT_TREE: ${{ steps.binding.outputs.transport_tree }}
+          TRANSPORT_PARENT: ${{ steps.binding.outputs.transport_parent }}
           CORE_HEAD: ${{ steps.binding.outputs.core }}
           CORE_TREE: ${{ steps.binding.outputs.core_tree }}
           CORE_PARENT: ${{ steps.binding.outputs.core_parent }}
@@ -183,17 +216,22 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          for selected in core runtime; do
+          for selected in transport core runtime; do
             if test "$selected" = core; then
               selected_root="$CORE_ROOT"
               selected_head="$CORE_HEAD"
               selected_tree="$CORE_TREE"
               selected_parent="$CORE_PARENT"
-            else
+            elif test "$selected" = runtime; then
               selected_root="$RUNTIME_ROOT"
               selected_head="$RUNTIME_HEAD"
               selected_tree="$RUNTIME_TREE"
               selected_parent="$RUNTIME_PARENT"
+            else
+              selected_root="$TRANSPORT_ROOT"
+              selected_head="$TRANSPORT_HEAD"
+              selected_tree="$TRANSPORT_TREE"
+              selected_parent="$TRANSPORT_PARENT"
             fi
             env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$CHAIN_BASE/tmp" \
               LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
@@ -277,6 +315,7 @@ jobs:
             ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/artifacts/
             ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/bootstrap/
             ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/python-transport/
+            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-transport-transport/
             ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-core-transport/
             ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-runtime-transport/
             ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/REPORT.json

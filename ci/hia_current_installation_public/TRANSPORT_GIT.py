@@ -453,7 +453,7 @@ def outer(args):
     try:
         os.umask(0o077)
         root=d.canonical(args.root);workspace=d.canonical(args.workspace)
-        require(root.parent==workspace and root.name in ("ordinary-runtime","ordinary-core"),
+        require(root.parent==workspace and root.name in ("ordinary-runtime","ordinary-core","transport-core"),
                 "explicit new CI checkout under the task workspace required")
         output=d.new_directory(args.output);created=True
         scratch=d.canonical(args.scratch,fresh=True);tmp=d.canonical(args.tmpdir)

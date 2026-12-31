@@ -1,0 +1,254 @@
+{
+  "schema": "hepta.audit.h67-runtime-installed-ssh-revision.v2",
+  "carrier_parent": "33818be40f16c7c83f319d97a9b727192f7b7df2",
+  "core": {
+    "head": "67bd311e8a30f0a5979d03a438b740931a8f4c10",
+    "tree": "5697d9954c36ea7f5651151c0999714f5733d290",
+    "parent": "9f2b2ec51de0b7dd31b8ccd066d9182ef1c22613",
+    "files": 7212,
+    "bytes": 293780091
+  },
+  "runtime": {
+    "head": "79153092928a94ba2c57e35cb6dd0148644e6ded",
+    "tree": "8a07b28e9069fd68d46d2463a5c955953cda9e41",
+    "parent": "2ba61ddabc921b33a5bb8c212dcd6c43c1f87ed3",
+    "files": 12172,
+    "bytes": 480128715
+  },
+  "project_sources_changed": false,
+  "original_wrapper_driver_owners_changed": false,
+  "old_activation_preserved": {
+    "blob": "8b7a3b1a7bd1e68418acb1f98639e5f0df319d98",
+    "bytes": 6678,
+    "sha256": "46058dfc039b53a7458cd3cc2058130d3bb7524e9cff8c61f703511b999a7900"
+  },
+  "git_preparation": {
+    "schema": "hepta.audit.external-carrier-git-preparation-exact.v1",
+    "failed_run": 52904638986,
+    "failed_job": 163787398185,
+    "failed_artifact": {
+      "id": 18306220044,
+      "bytes": 30452872,
+      "sha256": "52360d3993f7dfd4852c2007931029be471134bed1748574ce9a972cf5d66b38"
+    },
+    "failure": "The unchanged Held reader refused the external transport Git pack before any product owner. The historical report did not distinguish which physical-input predicate failed.",
+    "source_changes": [
+      {
+        "path": "ci/hia_current_installation_public/TRANSPORT_GIT.py",
+        "before": {
+          "bytes": 36568,
+          "sha256": "84f50a37d59278c588df5eec720005b516dfb12dc8f32816be505e41ad2030e2"
+        },
+        "after": {
+          "bytes": 36585,
+          "sha256": "b4311ed52440835257885942c506a0feb68181bf30db3a6221ca92423da405e0"
+        },
+        "edits": [
+          {
+            "before": "root.name in (\"ordinary-runtime\",\"ordinary-core\")",
+            "after": "root.name in (\"ordinary-runtime\",\"ordinary-core\",\"transport-core\")"
+          }
+        ]
+      },
+      {
+        "path": ".github/workflows/hia-current-installed-native-ssh-h67-r1.yml",
+        "before": {
+          "bytes": 15329,
+          "sha256": "1a7b1ba0c33f34e436ab6d9a860518e2210d77b67adbc724841a857cdd1e7212"
+        },
+        "after": {
+          "bytes": 17873,
+          "sha256": "7e9dd47e9a0003f14dc40d0b784f5986978fb89f0dd130b2331537596351b04c"
+        },
+        "edits": [
+          {
+            "before": "          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core\n        run: |\n          set -euo pipefail\n          python3 -I -B",
+            "after": "          TRANSPORT_ROOT: ${{ github.workspace }}/transport-core\n          TRANSPORT_HEAD: ${{ github.sha }}\n        run: |\n          set -euo pipefail\n          python3 -I -B"
+          },
+          {
+            "before": "          import hashlib, json, os, pathlib, re\n",
+            "after": "          import hashlib, json, os, pathlib, re, subprocess\n"
+          },
+          {
+            "before": "      - name: Prepare both exact ordinary Git representations before any Core gate\n",
+            "after": "      - name: Prepare all three exact Git representations before any Core gate\n"
+          },
+          {
+            "before": "          CORE_HEAD: ${{ steps.binding.outputs.core }}\n",
+            "after": "          TRANSPORT_HEAD: ${{ steps.binding.outputs.transport }}\n          TRANSPORT_TREE: ${{ steps.binding.outputs.transport_tree }}\n          TRANSPORT_PARENT: ${{ steps.binding.outputs.transport_parent }}\n          CORE_HEAD: ${{ steps.binding.outputs.core }}\n"
+          },
+          {
+            "before": "          for selected in core runtime; do\n",
+            "after": "          for selected in transport core runtime; do\n"
+          },
+          {
+            "before": "              selected_parent=\"$CORE_PARENT\"\n            else\n",
+            "after": "              selected_parent=\"$CORE_PARENT\"\n            elif test \"$selected\" = runtime; then\n"
+          },
+          {
+            "before": "              selected_parent=\"$RUNTIME_PARENT\"\n            fi\n",
+            "after": "              selected_parent=\"$RUNTIME_PARENT\"\n            else\n              selected_root=\"$TRANSPORT_ROOT\"\n              selected_head=\"$TRANSPORT_HEAD\"\n              selected_tree=\"$TRANSPORT_TREE\"\n              selected_parent=\"$TRANSPORT_PARENT\"\n            fi\n"
+          },
+          {
+            "before": "            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-core-transport/\n",
+            "after": "            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-transport-transport/\n            ${{ runner.temp }}/hia-current-installed-ssh-preparation-r1/git-core-transport/\n"
+          },
+          {
+            "before": "          bundle = pathlib.Path(os.environ[\"TRANSPORT_ROOT\"]) / \"ci/hia_current_installation_public\"\n",
+            "after": "          transport = pathlib.Path(os.environ[\"TRANSPORT_ROOT\"])\n          expected_head = os.environ[\"TRANSPORT_HEAD\"]\n          if re.fullmatch(\"[0-9a-f]{40}\", expected_head) is None:\n              raise SystemExit(\"complete actual transport commit is required\")\n          git_env = {\"PATH\": \"/usr/bin:/bin\", \"HOME\": os.environ[\"HOME\"],\n                     \"LANG\": \"C.UTF-8\", \"LC_ALL\": \"C.UTF-8\",\n                     \"GIT_CONFIG_NOSYSTEM\": \"1\", \"GIT_CONFIG_GLOBAL\": \"/dev/null\",\n                     \"GIT_NO_LAZY_FETCH\": \"1\", \"GIT_TERMINAL_PROMPT\": \"0\",\n                     \"GIT_OPTIONAL_LOCKS\": \"0\"}\n          result = subprocess.run(\n              [\"/usr/bin/git\", \"-c\", \"gc.auto=0\", \"-C\", str(transport),\n               \"cat-file\", \"commit\", \"HEAD\"],\n              stdin=subprocess.DEVNULL, capture_output=True, timeout=30,\n              check=False, env=git_env)\n          commit = result.stdout\n          if result.returncode != 0 or result.stderr or hashlib.sha1(\n                  b\"commit \" + str(len(commit)).encode(\"ascii\") + b\"\\0\" + commit\n                  ).hexdigest() != expected_head:\n              raise SystemExit(\"complete raw transport commit differs from the actual GitHub SHA\")\n          header = commit.split(b\"\\n\\n\", 1)[0].splitlines()\n          tree = header[0][5:].decode(\"ascii\") if header and header[0].startswith(b\"tree \") else \"\"\n          parents = [line[7:].decode(\"ascii\") for line in header if line.startswith(b\"parent \")]\n          if re.fullmatch(\"[0-9a-f]{40}\", tree) is None or len(parents) != 1 or re.fullmatch(\n                  \"[0-9a-f]{40}\", parents[0]) is None:\n              raise SystemExit(\"actual transport tree and sole parent are required\")\n          with open(os.environ[\"GITHUB_OUTPUT\"], \"a\", encoding=\"utf-8\") as stream:\n              stream.write(\"transport=\" + expected_head + \"\\n\")\n              stream.write(\"transport_tree=\" + tree + \"\\n\")\n              stream.write(\"transport_parent=\" + parents[0] + \"\\n\")\n          bundle = transport / \"ci/hia_current_installation_public\"\n"
+          }
+        ]
+      }
+    ],
+    "scope": {
+      "product_sources_changed": false,
+      "held_file_limit_changed": false,
+      "metadata_owner_seconds": 180,
+      "metadata_cleanup_seconds": 3,
+      "metadata_outer_seconds": 240,
+      "full_chain_budgets_changed": false,
+      "raw_commit_bound_to_actual_github_sha": true,
+      "tracked_source_and_complete_git_object_contents_equal_required": true,
+      "actual_qualification": null
+    },
+    "inverse_exact": true
+  },
+  "plan_relation": {
+    "before": {
+      "schema": "hepta.audit.current-installed-rust-mcp.v1",
+      "ready": true,
+      "expected_runtime": {
+        "head": "2ba61ddabc921b33a5bb8c212dcd6c43c1f87ed3",
+        "tree": "8e2c289957c671993a2a13808c717d7890d277b1",
+        "parent": "9d5fa6ffe5dba441fafbede3762ecd09e3158fcc",
+        "files": 12172,
+        "bytes": 480127306
+      },
+      "required_main_router": {
+        "tools/cloud-compute/router/hepta_compute.py": {
+          "bytes": 67640,
+          "sha256": "e60cb179f72779827cf3da2a0123a95191320a34df9326ad74d433290e9ddc25",
+          "blob": "fb7f3662d7fa79fcbae41b2ee74ea1bdbaff1680"
+        },
+        "tools/cloud-compute/router/test_hepta_compute.py": {
+          "bytes": 51725,
+          "sha256": "50c6f9d4bd7db5716c23caa2a8b64041e19344c1fff0950cadf58dde7ce7b0de",
+          "blob": "44c5e85753d9304c3e1eac6092026d6b69a893fa"
+        }
+      },
+      "core_plan_sha256": "692b685064f7b839c173e6d78db8937646e719cb85f40ba23641c1762bedbc6b",
+      "budgets": {
+        "coordination_seconds": 13860,
+        "cleanup_seconds": 3,
+        "outer_seconds": 13920,
+        "core_transport_seconds": 10860,
+        "core_coordination_seconds": 10800,
+        "runtime_build_and_mcp_seconds": 2700,
+        "mcp_call_seconds": 180,
+        "worker_request_seconds": 120,
+        "fixture_and_metadata_allowance_seconds": 300,
+        "ci_timeout_minutes": 240
+      },
+      "source_format": "hia-asm.v2",
+      "environment_profile": "github-disposable-ssh-v1",
+      "rust_version": "1.95.0",
+      "final_runtime_tuple": null
+    },
+    "after": {
+      "schema": "hepta.audit.current-installed-rust-mcp.v1",
+      "ready": true,
+      "expected_runtime": {
+        "head": "79153092928a94ba2c57e35cb6dd0148644e6ded",
+        "tree": "8a07b28e9069fd68d46d2463a5c955953cda9e41",
+        "parent": "2ba61ddabc921b33a5bb8c212dcd6c43c1f87ed3",
+        "files": 12172,
+        "bytes": 480128715
+      },
+      "required_main_router": {
+        "tools/cloud-compute/router/hepta_compute.py": {
+          "bytes": 67640,
+          "sha256": "e60cb179f72779827cf3da2a0123a95191320a34df9326ad74d433290e9ddc25",
+          "blob": "fb7f3662d7fa79fcbae41b2ee74ea1bdbaff1680"
+        },
+        "tools/cloud-compute/router/test_hepta_compute.py": {
+          "bytes": 51725,
+          "sha256": "50c6f9d4bd7db5716c23caa2a8b64041e19344c1fff0950cadf58dde7ce7b0de",
+          "blob": "44c5e85753d9304c3e1eac6092026d6b69a893fa"
+        }
+      },
+      "core_plan_sha256": "692b685064f7b839c173e6d78db8937646e719cb85f40ba23641c1762bedbc6b",
+      "budgets": {
+        "coordination_seconds": 13860,
+        "cleanup_seconds": 3,
+        "outer_seconds": 13920,
+        "core_transport_seconds": 10860,
+        "core_coordination_seconds": 10800,
+        "runtime_build_and_mcp_seconds": 2700,
+        "mcp_call_seconds": 180,
+        "worker_request_seconds": 120,
+        "fixture_and_metadata_allowance_seconds": 300,
+        "ci_timeout_minutes": 240
+      },
+      "source_format": "hia-asm.v2",
+      "environment_profile": "github-disposable-ssh-v1",
+      "rust_version": "1.95.0",
+      "final_runtime_tuple": null
+    },
+    "changed_fields": [
+      "expected_runtime.head",
+      "expected_runtime.tree",
+      "expected_runtime.parent",
+      "expected_runtime.files",
+      "expected_runtime.bytes"
+    ],
+    "inverse_exact": true
+  },
+  "manifest": {
+    "before": {
+      "blob": "719385bbe070ef489ce201018757d33d52a2c286",
+      "bytes": 5849,
+      "sha256": "726f71517433e89139bf7b8d815fbaaf818714f6fd6dcb09092f8b0aad88fffa"
+    },
+    "after": {
+      "blob": "eae32cad98f79b39fc6b887c806dfba782a50bba",
+      "bytes": 6194,
+      "sha256": "749e80dc44e068988cf496d9acaf5d9a2e70faf0f77ab64a3907e65d00edfb56"
+    }
+  },
+  "source_repair": {
+    "handoff": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "blob": "bb51326a7655c504fa87fb6ecdb5a92836e6db35",
+      "bytes": 22029,
+      "sha256": "77b8ccc4f916b6af724f86fb3f2ca042cdf019aadd6e977d14874d301ef24b42"
+    },
+    "root_originals": {
+      "blob": "8a16799a77474d7fd510b6c415706b14650c7bfe",
+      "bytes": 202292,
+      "sha256": "090adfe564ebb4340507fcffd3c745d033693d930556c1b911d4f41b4e59ac87"
+    }
+  },
+  "syntax_only": {
+    "h_job": "1a2ca86edd8-13a23-18c7",
+    "host": "pocket4",
+    "python_sources": 1,
+    "workflow_python_blocks": 2,
+    "workflow_shell_blocks": 8,
+    "project_executions": 0
+  },
+  "budgets": {
+    "coordination_seconds": 13860,
+    "cleanup_seconds": 3,
+    "outer_seconds": 13920,
+    "core_transport_seconds": 10860,
+    "core_coordination_seconds": 10800,
+    "runtime_build_and_mcp_seconds": 2700,
+    "mcp_call_seconds": 180,
+    "worker_request_seconds": 120,
+    "fixture_and_metadata_allowance_seconds": 300,
+    "ci_timeout_minutes": 240
+  },
+  "ordinary_product_ci_inherited": false,
+  "actual_qualification": null,
+  "final_runtime_tuple": null
+}
