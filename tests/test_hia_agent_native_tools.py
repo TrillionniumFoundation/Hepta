@@ -118,6 +118,52 @@ class ArtifactContractTests(AgentToolCase):
         request["verified"] = True
         self.assertFalse(validator.is_valid(request))
 
+    def test_compact_client_discovers_without_reading_the_full_catalog(self):
+        client = ToolClient(self.service.call, catalog_path=None)
+        self.assertIsNone(client.catalog)
+        self.assertEqual(set(client.tools), set(self.client.tools))
+        self.assertEqual({name for name, row in client.tools.items() if "outputSchema" in row},
+                         {"hia_describe", "hia_read"})
+        for name, row in client.tools.items():
+            self.assertEqual(row["inputSchema"], self.client.tools[name]["inputSchema"])
+        session = Session(client, prefix="compact-client")
+        artifact = session.artifact("discovered request and response contracts")
+        self.assertEqual(session.read(artifact), b"discovered request and response contracts")
+        self.assertEqual(client.tools["hia_artifact"]["outputSchema"],
+                         self.client.tools["hia_artifact"]["outputSchema"])
+        full = session.manifest["resources"]["tool_catalog"]
+        self.assertFalse(any(row["arguments"].get("artifact") == full
+                             for row in client.records if row["tool"] == "hia_read"))
+
+    def test_compact_client_revalidates_bootstrap_before_mutating_calls(self):
+        called = []
+        def corrupted_describe(tool, arguments):
+            called.append(tool)
+            response = deepcopy(self.service.call(tool, arguments))
+            if tool == "hia_describe":
+                response["unadvertised_authority"] = True
+            return response
+        from jsonschema.exceptions import ValidationError
+        with self.assertRaises(ValidationError):
+            ToolClient(corrupted_describe, catalog_path=None)
+        self.assertTrue(called)
+        self.assertTrue(set(called) <= {"hia_describe", "hia_read"})
+
+    def test_compact_client_rejects_changed_resource_bytes_before_mutation(self):
+        called = []
+        def corrupted_read(tool, arguments):
+            called.append(tool)
+            response = deepcopy(self.service.call(tool, arguments))
+            if tool == "hia_read" and arguments["artifact"] == self.service.resources["tool_input_catalog"]:
+                result = response["result"]
+                self.assertEqual(result["encoding"], "utf8")
+                result["content"] = result["content"].replace("hia_describe", "hia_describf", 1)
+            return response
+        from tools.hia_agent_native_transport import QualificationFailure
+        with self.assertRaisesRegex(QualificationFailure, "issued digest"):
+            ToolClient(corrupted_read, catalog_path=None)
+        self.assertTrue(set(called) <= {"hia_describe", "hia_read"})
+
     def test_discovery_is_readable_and_source_bound(self):
         session = self.session
         self.assertEqual(session.catalog_sha256, sha256(CATALOG_PATH.read_bytes()).hexdigest())

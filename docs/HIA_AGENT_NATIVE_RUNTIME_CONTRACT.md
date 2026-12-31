@@ -47,6 +47,24 @@ grant execution authority. Older installations without this resource continue
 to use the complete catalog. The current compact resource fits one 65,536-byte
 read; this is a measured size bound for this catalog, not a new schema limit.
 
+The qualification client can select `--contract-source compact-discovery` with
+either its local domain service or the existing `--mcp-command-json` transport.
+That mode does not read a local catalog or fetch the full catalog artifact.
+It first uses only `hia_describe` and digest-checked, bounded `hia_read` calls.
+After obtaining the exact schemas for those two tools, it validates every
+retained bootstrap request and response before allowing a mutating tool call.
+Other complete response schemas are read lazily before their first use.
+Schema validation resolves local references but does not fetch remote schemas.
+Changed artifact bytes, malformed bootstrap responses and incomplete discovery
+fail before candidate submission. The retained-catalog mode remains the default.
+
+The same original qualification scenario and budgets can then run with
+`--source-format hia-asm.v2`; its fixed synthetic arithmetic workload checks
+discovery, direct emission, native observations, conditional adoption and rollback.
+Its results distinguish an in-process domain service from actual Runtime MCP.
+The client's scripted task does not establish fresh-model learning or a general
+performance advantage, and unknown external optimization costs remain unknown.
+
 ## 2. Responsibility boundary
 
 | Owner | Responsibility |
