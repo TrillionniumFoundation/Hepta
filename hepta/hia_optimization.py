@@ -606,9 +606,20 @@ def verify_optimization(base, candidate, policy=None, *, required_profile=None):
     if required_profile is not None:
         report["required_profile"] = required_profile
 
+    unqualified_claims = dict(report["claims"])
+
     def finish(status, reason):
         report.update(status=status, reason=reason, elapsed_ns=time.monotonic_ns() - started)
         report["verification_sha256"] = _digest(report)
+        # Complete query serialization and hashing belong to the same policy
+        # deadline. Retain late evidence, but never return it as admission.
+        if status == "verified" and time.monotonic_ns() >= deadline:
+            del report["verification_sha256"]
+            report["claims"] = dict(unqualified_claims)
+            report["resource_delta"]["allocation_failure_sequence_preserved_under_core_model"] = False
+            report["resource_delta"].pop("resource_trace_equivalence_checked", None)
+            report["resource_delta"].pop("peak_live_bytes_change_under_core_model", None)
+            return finish("timeout", "verification deadline exhausted during evidence sealing")
         return report
 
     try:

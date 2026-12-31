@@ -80,14 +80,15 @@ def _admit(service, raw, context):
     return result
 
 
-def _mapping(service, source_ref, raw, admitted):
-    # Mapping consumes the same completed graph, never another compiler run.
-    from .hia_module_source_map import typed_module_positions, _mapping_for_module_link
+def _mapping(service, source_ref, raw, admitted, *, positioned, unavailable=None):
+    # Mapping consumes the same completed graph and original position arena.
+    from .hia_module_source_map import _mapping_for_module_link
     from .hia_context_source_map import _complete_mapping_for_module_link
     from .hia_complete_source_map import CompleteSourceMapUnavailable
     from .hia_source_map import publish_source_map
     try:
-        positioned = typed_module_positions(raw)
+        if positioned is None:
+            raise ValueError(unavailable or "original positions unavailable")
         report = {**admitted["interfaces"], "structural_origin": admitted["origin"]}
         mapping = _mapping_for_module_link(admitted["program"], report, positioned,
                                            source_name=source_ref["uri"], target=TARGET)
@@ -118,12 +119,21 @@ def create_candidate(service, args):
         reject("E_HIA_MODULE_SELFHOST_PROFILE",
                "module selfhost imports only the explicit declared module-workspace format")
     raw, _ = service.store.get(change["source"], kind="input")
+    check_current(service, context)
+    from .hia_module_source_map import typed_module_positions
+    positioned, mapping_unavailable = None, None
+    try:
+        positioned = typed_module_positions(raw)
+    except (ValueError, KeyError, OverflowError, OSError, RuntimeError) as failure:
+        # Position availability never replaces the original graph/Core outcome.
+        mapping_unavailable = str(failure)[:4096]
     try:
         admitted = _admit(service, raw, context)
     except HIAProgramRejected as error:
         from .hia_module_source_map import module_rejection
         error.pending_core_diagnostic = module_rejection(
-            error, raw, source_artifact=change["source"], target=TARGET)
+            error, raw, positioned=positioned, source_artifact=change["source"],
+            target=TARGET, unavailable=mapping_unavailable)
         raise
     metadata = _metadata(service, args["context"], change["source"])
     interfaces_ref = service.store.json(admitted["interfaces"], "module-selfhost-interfaces", metadata)
@@ -142,7 +152,8 @@ def create_candidate(service, args):
     candidate = service.store.put(admitted["program"].canonical_bytes, "core", {
         "schema": CANDIDATE_SCHEMA, "context": args["context"],
         "module_selfhost_binding": record_ref, "installation": service.identities})
-    mapping = _mapping(service, change["source"], raw, admitted)
+    mapping = _mapping(service, change["source"], raw, admitted,
+                       positioned=positioned, unavailable=mapping_unavailable)
     check_current(service, context)
     diagnostic = service.store.json({
         "schema": "hepta.hia.agent.candidate-diagnostic.v1",

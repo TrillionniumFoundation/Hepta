@@ -483,6 +483,39 @@ def module_workspace_projection(workspace, *, target):
     return _wire(legacy), interfaces, raw
 
 
+def _same_retained_value_types(left, right):
+    """Add corresponding value-type identity after the existing equality.
+
+    This is not JSON serialization: no aggregate byte limit is introduced.
+    Same-type scalar equality remains the original comparison, including
+    -0.0 == 0.0. Iterator frames and visited container pairs avoid recursion
+    and repeated traversal of shared retained metadata.
+    """
+    frames = [iter(((left, right),))]
+    seen = set()
+    while frames:
+        try:
+            first, second = next(frames[-1])
+        except StopIteration:
+            frames.pop()
+            continue
+        kind = type(first)
+        if kind is not type(second):
+            return False
+        if kind is dict:
+            children = zip(first.values(), map(second.__getitem__, first))
+        elif kind is list or kind is tuple:
+            children = zip(first, second)
+        else:
+            continue
+        pair = (id(first), id(second))
+        if pair in seen:
+            continue
+        seen.add(pair)
+        frames.append(iter(children))
+    return True
+
+
 def check_module_workspace_receipt(workspace, canonical, graph, report, *, target):
     """Check retained original evidence without invoking a native owner.
 
@@ -500,8 +533,10 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
     _require(type(observed_graph) is dict and type(graph) is dict,
              "module graph receipt must be an object")
     graph_hashes = {"native_graph_input_sha256", "native_graph_result_sha256"}
+    retained_graph = {k: v for k, v in observed_graph.items() if k not in graph_hashes}
     _require(set(observed_graph) == set(graph) | graph_hashes
-             and {k: v for k, v in observed_graph.items() if k not in graph_hashes} == graph,
+             and retained_graph == graph
+             and _same_retained_value_types(retained_graph, graph),
              "module receipt differs from the retained original graph")
     from .hia_core_module_graph_native import encode_workspace
     packet, _, _, _, _ = encode_workspace(legacy_raw)
@@ -540,7 +575,8 @@ def check_module_workspace_receipt(workspace, canonical, graph, report, *, targe
                            "old_workspace_wire_changed": False, "fallback_used": False,
                            "backend_refinement_proved": False, "execution_authority_granted": False,
                            "MCP_available": False, "whole_language_self_hosted": False}}
-    _require(report == expected, "retained module link receipt does not bind its exact inputs")
+    _require(report == expected and _same_retained_value_types(report, expected),
+             "retained module link receipt does not bind its exact inputs")
     return legacy_raw
 
 

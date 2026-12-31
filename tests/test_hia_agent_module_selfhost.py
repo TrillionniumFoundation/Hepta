@@ -490,6 +490,126 @@ class ModuleSelfhostAgentSourceTests(_ModuleSourceFixture, unittest.TestCase):
         self.assertEqual(compiler.call_count, 1)
 
 
+    def test_stale_selection_is_refused_before_module_positions(self):
+        from hepta import hia_module_source_map as module_maps
+        service, session, _, link, compiler = self.service_fixture()
+        source = service.store.put(wire({"source_control_only": True}), "input")
+        request = {"context": session.context, "change": {
+            "kind": "import", "format": producer_module.MCP_FORMAT, "source": source}}
+        for code in ("E_HIA_IMPLEMENTATION_STALE", "E_HIA_MODULE_SELFHOST_PROFILE"):
+            failure = AgentRejected(code, "source-control current-selection refusal")
+            with self.subTest(code=code), patch.object(
+                    agent, "check_current", side_effect=failure), patch.object(
+                    module_maps, "typed_module_positions",
+                    side_effect=AssertionError("positions before current selection")) as positions:
+                with self.assertRaises(AgentRejected) as caught:
+                    agent.create_candidate(service, request)
+                self.assertIs(caught.exception, failure)
+                positions.assert_not_called()
+        link.assert_not_called()
+        compiler.assert_not_called()
+
+    def test_original_core_refusal_retains_module_input_and_error(self):
+        from hepta import hia_agent_contract as contract
+        from hepta import hia_module_source_map as module_maps
+        from hepta.hia_program import HIAProgramRejected
+        from tests.test_hia_rejection_diagnostics import actual_core_refusal, core_refusal_documents
+        service, session, _, link, compiler = self.service_fixture(version=9)
+        raw = (json.dumps({"source_transport_fixture": "module π"},
+                          ensure_ascii=False, indent=2).replace("\n", "\r\n") + "\r\n").encode()
+        source = service.store.put(raw, "input")
+        request = {"context": session.context, "change": {
+            "kind": "import", "format": producer_module.MCP_FORMAT, "source": source}}
+        original_positions = module_maps.typed_module_positions
+        for unavailable in (False, True):
+            for name, invalid in core_refusal_documents():
+                failure = actual_core_refusal(invalid)
+                calls = []
+
+                def positions(actual):
+                    self.assertEqual(actual, raw)
+                    calls.append("positions")
+                    if unavailable:
+                        raise ValueError("original position arena unavailable")
+                    return original_positions(actual)
+
+                def refused(*args, **options):
+                    calls.append("admission")
+                    raise failure
+
+                link.side_effect = refused
+                with self.subTest(case=name, unavailable=unavailable), patch.object(
+                        module_maps, "typed_module_positions", side_effect=positions) as mapping:
+                    with self.assertRaises(HIAProgramRejected) as caught:
+                        agent.create_candidate(service, request)
+                    self.assertIs(caught.exception, failure)
+                    self.assertEqual(calls, ["positions", "admission"])
+                    mapping.assert_called_once_with(raw)
+                    response = service._error("module-refusal-" + name, failure)
+                    contract.validate(response, service.tools["hia_candidate"]["outputSchema"])
+                    self.assertEqual(response["status"], "rejected")
+                    self.assertEqual(response["error"]["code"], failure.code)
+                    self.assertEqual(response["error"]["message"], str(failure))
+                    details, _ = service.store.get_json(response["error"]["details_artifact"])
+                    self.assertEqual(details["source_artifact"], source)
+                    self.assertEqual(details["source_format"], producer_module.MCP_FORMAT)
+                    self.assertEqual(details["diagnostic"]["core_location"], failure.location)
+                    self.assertEqual(details["diagnostic"]["core_related_values"],
+                                     list(failure.related_values))
+                    self.assertEqual(details["diagnostic"]["source_sha256"],
+                                     sha256(raw).hexdigest())
+                    if unavailable:
+                        self.assertEqual(failure.source_mapping["status"], "unavailable")
+                        self.assertEqual(failure.source_mapping["reason"],
+                                         "original position arena unavailable")
+        self.assertEqual(link.call_count, 6)
+        compiler.assert_not_called()
+
+    def test_noncore_module_refusals_keep_the_original_error_boundary(self):
+        from hepta import hia_module_source_map as module_maps
+        from hepta.hia_core_module_graph_image import CoreModuleRejected
+        service, session, _, link, compiler = self.service_fixture()
+        raw = wire({"source_transport_fixture": "module"})
+        source = service.store.put(raw, "input")
+        request = {"context": session.context, "change": {
+            "kind": "import", "format": producer_module.MCP_FORMAT, "source": source}}
+        for failure in (CoreModuleRejected("source graph refusal"),
+                        ValueError("source selection refusal")):
+            link.side_effect = failure
+            with self.subTest(error=type(failure).__name__), patch.object(
+                    module_maps, "typed_module_positions",
+                    side_effect=ValueError("original position arena unavailable")):
+                with self.assertRaises(type(failure)) as caught:
+                    agent.create_candidate(service, request)
+                self.assertIs(caught.exception, failure)
+                self.assertFalse(hasattr(failure, "pending_core_diagnostic"))
+        self.assertEqual(link.call_count, 2)
+        compiler.assert_not_called()
+
+    def test_success_reuses_the_original_position_observation(self):
+        from hepta import hia_module_source_map as module_maps
+        service, session, checked, link, compiler = self.service_fixture()
+        original_positions = module_maps.typed_module_positions
+        calls = []
+
+        def positions(raw):
+            calls.append("positions")
+            return original_positions(raw)
+
+        def admitted(*args, **options):
+            calls.append("admission")
+            return link.return_value
+
+        link.side_effect = admitted
+        with patch.object(module_maps, "typed_module_positions", side_effect=positions) as mapping:
+            candidate = session.import_program({"source_control_only": True},
+                                               format=producer_module.MCP_FORMAT)
+        self.assertEqual(session.read(candidate), checked.canonical_bytes)
+        self.assertEqual(calls, ["positions", "admission"])
+        self.assertEqual(mapping.call_count, 1)
+        self.assertEqual(link.call_count, 1)
+        compiler.assert_not_called()
+
     def test_retained_selection_boolean_type_drift_is_refused_before_fresh_graph(self):
         service, session, _, link, compiler = self.service_fixture()
         candidate = session.import_program({"source_control_only": True},

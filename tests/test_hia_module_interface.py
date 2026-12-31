@@ -384,6 +384,165 @@ class NativeModuleInterfaceTests(unittest.TestCase):
             with self.assertRaises(ModuleInterfaceRejected):
                 check_module_workspace_receipt(wrapper, checked.canonical_bytes, graph, changed, target=TARGET)
 
+    def test_retained_receipt_claims_keep_exact_json_types(self):
+        from hepta.hia_module_interface import (
+            _wire, check_module_workspace_receipt, module_workspace_projection,
+        )
+        wrapper = self.typed()
+        saved_wrapper = deepcopy(wrapper)
+        checked, report = link_module_workspace(wrapper, native=self.native, target=TARGET)
+        saved_report, canonical = deepcopy(report), checked.canonical_bytes
+        graph = {key: value for key, value in report["graph"].items()
+                 if key not in {"native_graph_input_sha256", "native_graph_result_sha256"}}
+        projected, _interfaces, _raw = module_workspace_projection(wrapper, target=TARGET)
+        with patch.object(self.native, "run", side_effect=AssertionError("receipt reissued the graph")):
+            self.assertEqual(check_module_workspace_receipt(
+                wrapper, canonical, graph, report, target=TARGET), projected)
+            # JSON object insertion order is not part of canonical wire identity.
+            reordered = dict(reversed(tuple(report.items())))
+            reordered["claims"] = dict(reversed(tuple(report["claims"].items())))
+            self.assertEqual(_wire(reordered), _wire(report))
+            self.assertEqual(check_module_workspace_receipt(
+                wrapper, canonical, graph, reordered, target=TARGET), projected)
+            for field, original in report["claims"].items():
+                self.assertIs(type(original), bool)
+                for replacement in (int(original), float(original)):
+                    changed = deepcopy(report)
+                    changed["claims"][field] = replacement
+                    self.assertEqual(changed, report, "this control exercises Python type-coalescing equality")
+                    self.assertNotEqual(_wire(changed), _wire(report))
+                    with self.subTest(field=field, replacement_type=type(replacement).__name__):
+                        with self.assertRaisesRegex(ModuleInterfaceRejected,
+                                "retained module link receipt does not bind its exact inputs"):
+                            check_module_workspace_receipt(
+                                wrapper, canonical, graph, changed, target=TARGET)
+        self.assertEqual(wrapper, saved_wrapper)
+        self.assertEqual(report, saved_report)
+        self.assertEqual(checked.canonical_bytes, canonical)
+
+    def test_retained_receipt_loan_positions_keep_integer_identity(self):
+        from hepta.hia_module_interface import (
+            _wire, check_module_workspace_receipt, module_workspace_projection,
+        )
+        for version in (8, 9):
+            with self.subTest(version=version):
+                wrapper = self.typed(returned_loan_workspace(version))
+                checked, report = link_module_workspace(wrapper, native=self.native, target=TARGET)
+                canonical = checked.canonical_bytes
+                graph = {key: value for key, value in report["graph"].items()
+                         if key not in {"native_graph_input_sha256", "native_graph_result_sha256"}}
+                projected, _interfaces, _raw = module_workspace_projection(wrapper, target=TARGET)
+                positions = [
+                    (mi, section, ri, li)
+                    for mi, interface in enumerate(report["interfaces"])
+                    for section in ("imports", "exports")
+                    for ri, row in enumerate(interface[section])
+                    for li, origin in enumerate(row["return_loans"])
+                    if origin is not None
+                ]
+                self.assertEqual(len(positions), 2, "actual imported and exported returned-loan contracts")
+                with patch.object(self.native, "run", side_effect=AssertionError("receipt reissued the graph")):
+                    self.assertEqual(check_module_workspace_receipt(
+                        wrapper, canonical, graph, report, target=TARGET), projected)
+                    for mi, section, ri, li in positions:
+                        original = report["interfaces"][mi][section][ri]["return_loans"][li]
+                        self.assertIs(type(original), int)
+                        self.assertEqual(original, 0)
+                        for replacement in (False, 0.0):
+                            changed = deepcopy(report)
+                            changed["interfaces"][mi][section][ri]["return_loans"][li] = replacement
+                            self.assertEqual(changed, report)
+                            self.assertNotEqual(_wire(changed), _wire(report))
+                            with self.subTest(module=mi, section=section,
+                                              replacement_type=type(replacement).__name__):
+                                with self.assertRaisesRegex(ModuleInterfaceRejected,
+                                        "retained module link receipt does not bind its exact inputs"):
+                                    check_module_workspace_receipt(
+                                        wrapper, canonical, graph, changed, target=TARGET)
+                self.assertEqual(checked.canonical_bytes, canonical)
+
+    def test_retained_graph_identity_does_not_coalesce_json_types(self):
+        from hepta.hia_module_interface import (
+            _wire, check_module_workspace_receipt, module_workspace_projection,
+        )
+        wrapper = self.typed()
+        checked, report = link_module_workspace(wrapper, native=self.native, target=TARGET)
+        canonical = checked.canonical_bytes
+        graph = {key: value for key, value in report["graph"].items()
+                 if key not in {"native_graph_input_sha256", "native_graph_result_sha256"}}
+        saved_graph, saved_report = deepcopy(graph), deepcopy(report)
+        projected, _interfaces, _raw = module_workspace_projection(wrapper, target=TARGET)
+        cases = []
+        indexes = [(("entry_module_index",), graph["entry_module_index"])]
+        indexes += [(("module_order", index), value)
+                    for index, value in enumerate(graph["module_order"])]
+        indexes += [(("function_names", index, "module_index"), row["module_index"])
+                    for index, row in enumerate(graph["function_names"])]
+        for path, original in indexes:
+            self.assertIs(type(original), int)
+            self.assertIn(original, (0, 1), "the actual two-module fixture")
+            cases.extend((path, value) for value in (bool(original), float(original)))
+        for field in ("original_external_export_names_preserved",
+                      "host_JSON_Core_materialization_verification_and_build_bridge",
+                      "high_level_Hepta_resolver_used", "reference_module_policy_fallback",
+                      "whole_native_workspace_qualified", "production_activated"):
+            self.assertIs(type(graph[field]), bool)
+            cases.extend(((field,), value) for value in (int(graph[field]), float(graph[field])))
+        with patch.object(self.native, "run", side_effect=AssertionError("receipt reissued the graph")):
+            self.assertEqual(check_module_workspace_receipt(
+                wrapper, canonical, graph, report, target=TARGET), projected)
+            # The original retained checker accepts additional retained graph
+            # metadata. Preserve that domain instead of adding a whole-report
+            # JSON byte cap. These extra observations do not authenticate a graph.
+            from hepta.hia_core_module_graph_native import MAX_BYTES
+            padding = "retained" * (MAX_BYTES // len("retained") + 1)
+            self.assertGreater(len(padding), MAX_BYTES)
+            large_graph = {**graph, "retained_metadata": padding}
+            large_report = deepcopy(report)
+            large_report["graph"]["retained_metadata"] = padding
+            self.assertEqual(check_module_workspace_receipt(
+                wrapper, canonical, large_graph, large_report, target=TARGET), projected)
+            wrong_large_report = deepcopy(large_report)
+            wrong_large_report["claims"]["whole_core_admission_checked"] = 1
+            with self.assertRaisesRegex(ModuleInterfaceRejected,
+                    "retained module link receipt does not bind its exact inputs"):
+                check_module_workspace_receipt(
+                    wrapper, canonical, large_graph, wrong_large_report, target=TARGET)
+            # This check adds value-type identity, not canonical JSON bytes.
+            # Same-type signed-zero equality deliberately keeps the old domain.
+            zero_graph = {**graph, "retained_float": 0.0}
+            zero_report = deepcopy(report)
+            zero_report["graph"]["retained_float"] = -0.0
+            self.assertEqual(check_module_workspace_receipt(
+                wrapper, canonical, zero_graph, zero_report, target=TARGET), projected)
+            for path, replacement in cases:
+                changed_graph = deepcopy(graph)
+                cursor = changed_graph
+                for part in path[:-1]:
+                    cursor = cursor[part]
+                cursor[path[-1]] = replacement
+                self.assertEqual(changed_graph, graph)
+                self.assertNotEqual(_wire(changed_graph), _wire(graph))
+                for changed_input in ("retained_graph", "report_graph"):
+                    submitted_graph, submitted_report = graph, deepcopy(report)
+                    if changed_input == "retained_graph":
+                        submitted_graph = changed_graph
+                    else:
+                        submitted_report["graph"] = {
+                            **changed_graph,
+                            **{key: report["graph"][key] for key in
+                               ("native_graph_input_sha256", "native_graph_result_sha256")},
+                        }
+                    with self.subTest(path=path, changed_input=changed_input,
+                                      replacement_type=type(replacement).__name__):
+                        with self.assertRaisesRegex(ModuleInterfaceRejected,
+                                "module receipt differs from the retained original graph"):
+                            check_module_workspace_receipt(wrapper, canonical, submitted_graph,
+                                                           submitted_report, target=TARGET)
+        self.assertEqual(graph, saved_graph)
+        self.assertEqual(report, saved_report)
+        self.assertEqual(checked.canonical_bytes, canonical)
+
     def test_actual_cross_module_parameter_result_and_effect_contracts_are_checked(self):
         for field, value in (("params", ["u64"]), ("results", ["u64"]), ("effects", ["trap"])):
             wrapper = self.typed()
