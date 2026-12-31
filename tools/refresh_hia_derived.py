@@ -90,6 +90,7 @@ CONSTRUCTION_OUTPUTS = frozenset((
 
 DERIVED_DOCUMENTS = frozenset((
     'docs/CURRENT.md',
+    'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
     'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
     'docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json',
     'docs/HIA_AGENT_MACOS_ARM64_SCALAR_TOOL_CATALOG.json',
@@ -141,6 +142,16 @@ for name, raw in sorted({**sources, **supplement}.items()):
     Path(name).write_bytes(raw)
 Path('tools/hia_mcp_request_audit_syscalls.S').write_bytes(audit.adapter_source().encode())
 print('MCP authors replayed: 64 roles, 62 unique sources, 1 HTTP supplement, 1 syscall adapter')
+'''
+
+NATIVE_AUTHORITY_REPLAY = '''from tools import generate_hia_current_native_source_authority as author
+raw, _report = author.generated(author.ROOT)
+target = author.ROOT / author.SOURCE_PATH
+if target.exists():
+    author.captured_document(target)
+    target.unlink()
+author.publish(target, raw)
+author.main(['--root', str(author.ROOT), '--check'])
 '''
 
 
@@ -255,6 +266,10 @@ def check_author_domain(root):
             and len(set(CONSTRUCTION_AUTHORS)) == len(CONSTRUCTION_AUTHORS)
             and not set(CONSTRUCTION_AUTHORS).intersection(INSTALLATION_AUTHORS),
             'current construction CI author domain differs')
+    authority = re.findall(
+        r'(?m)^[ \t]*(?:run:[ \t]*)?python -B -m '
+        r'tools\.generate_hia_current_native_source_authority --check[ \t]*$', workflow)
+    require(len(authority) == 1, 'current native authority CI check differs')
 
 
 def check_ci_dependencies(root):
@@ -374,10 +389,16 @@ def construction_commands():
         yield 'construction:' + component + ':check', (*arguments, '--check')
 
 
+def authority_commands():
+    yield 'authority:current-native-source', ('-c', NATIVE_AUTHORITY_REPLAY)
+
+
 def maintenance_commands():
     # The final support identity must see the actual new installation bytes.
     # Removing this explicit group recovers every original command in order.
     for label, arguments in commands():
+        if label == 'selfhost:semantic-contract':
+            yield from authority_commands()
         if label == 'selfhost:source-contract':
             yield from construction_commands()
             yield from installation_commands()
@@ -515,6 +536,8 @@ def refresh(root, *, check, records):
             'installation_source_outputs': len(INSTALLATION_OUTPUTS),
             'construction_author_stages': len(tuple(construction_commands())),
             'construction_source_outputs': len(CONSTRUCTION_OUTPUTS),
+            'native_authority_author_stages': len(tuple(authority_commands())),
+            'native_authority_source_outputs': 1,
             'mcp_syscall_adapters': 1, 'source_files': len(rows),
             'generated_outputs_replayed': len(outputs), 'changed': changed,
             'native_execution_qualified': False, 'formal_qualified': False, 'release_qualified': False}

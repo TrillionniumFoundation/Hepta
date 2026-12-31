@@ -185,6 +185,8 @@ jobs:
             python -B -m "tools.generate_hia_$installation_component" --check
           done
           git diff --exit-code
+      - name: Check complete current native source authority
+        run: python -B -m tools.generate_hia_current_native_source_authority --check
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - name: Owned compiler completion notification and capture controls

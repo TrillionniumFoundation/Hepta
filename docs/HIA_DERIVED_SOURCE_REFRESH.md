@@ -63,11 +63,12 @@ bootstrap HIA sources. This number is descriptive, not a permanent ceiling.
 | 3 | `current_component_sources()`, `current_supplemental_sources()`, and the audit adapter author | Regenerate all 64 current MCP roles / 62 unique HIA sources, the HTTP supplement and the syscall adapter; apply the original shape/roundtrip check to every emitted HIA source. |
 | 4 | `qualify_hia_mcp_author_closure.py --update-contract` | Bind the complete actual current author closure to its generated sources. |
 | 5 | `generate_hia_language_registry.py` | Regenerate the shared language registry, prose and MCP projection. |
-| 6 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
-| 7 | The original language inventory generator | Regenerate the source-facing language support inventory. |
-| 8 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
-| 9 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
-| 10 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
+| 6 | `generate_hia_current_native_source_authority.py` | Replay the complete current native path projection through its original create-only publisher and exact read-only check in the private stage. |
+| 7 | `generate_hia_selfhost_contract.py` | Regenerate the semantic support projection before its language-inventory consumer. |
+| 8 | The original language inventory generator | Regenerate the source-facing language support inventory. |
+| 9 | `generate_hia_direct_load_plan.py`, `generate_hia_release_build_entry.py`, `generate_hia_worker_install_entry.py`, `generate_hia_worker_config_bind.py`, each followed by `--check` | Regenerate and fully compare the eleven tracked direct-load, release/Worker entry and Worker configuration sources. |
+| 10 | `generate_hia_worker_install_sources.py`, then its `--check` entry | Run the current binder and installed-entry authors for the three tracked installation sources, then compare every full output byte. |
+| 11 | `generate_hia_selfhost_contract.py` | Regenerate the final selfhost source identity after all preceding outputs. |
 
 The original 100 author stages remain an unchanged ordered subsequence: the 94
 Core authors and six surrounding stages. The four current construction authors
@@ -75,13 +76,22 @@ add eight writer/check commands. The original current-installation writer and ch
 remain the final two commands before support. The new function-shape and program-structure result authors
 and the original support author's semantic prepass extend these 110 commands to
 113 maintenance commands; removing exactly those three additions recovers every
-original command byte in its original order.
+original command byte in its original order. The current native authority replay
+adds one further stage, for 114 total; removing that one stage recovers the
+complete 113-command sequence from commit `310350b201595f5180b9ed7223beb370d9493b5d`.
 Each domain has its own exact CI declaration, checked independently before any
 generation. The original hundred commands and original installation pair remain
 ordered subsequences of this complete entry.
 Catalog-bound sources are emitted after the catalog. The full MCP replay
 runs after the legacy source loop because some current MCP authors compose these
 earlier products. Registry and the current semantic support prepass precede language inventory.
+The native path authority runs before the semantic support prepass. Its complete
+path set must equal the native projection of the full current source registry;
+source CI checks the tracked document through the original author's `--check`
+entry. The maintenance replay validates and removes only the private staged
+preimage, then invokes the original create-only publisher and complete readback.
+The original checkout is still published only after all stages succeed. Symlink,
+hardlink, invalid-document and concurrent-source refusals remain enforced.
 The final selfhost identity remains last so it covers every final source byte.
 The prepass invokes the same original support author; it does not substitute or
 skip any author or custody check.

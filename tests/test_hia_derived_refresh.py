@@ -256,7 +256,8 @@ class DerivedSourceMaintenanceTests(unittest.TestCase):
                             + ' '.join(refresh.INSTALLATION_AUTHORS) + '; do\n'
                             + '  python -B -m "tools.generate_hia_$installation_component"\n'
                             + '  python -B -m "tools.generate_hia_$installation_component" --check\n'
-                            + 'done\n')
+                            + 'done\n'
+                            + 'python -B -m tools.generate_hia_current_native_source_authority --check\n')
         workflow.chmod(0o644)
         return workflow
 
@@ -578,9 +579,9 @@ class CurrentStructuredResultAuthorDomainTests(unittest.TestCase):
         import hashlib
         import json
         additions = {'core:core_admission_result', 'core:program_admission_result',
-                     'selfhost:semantic-contract'}
+                     'selfhost:semantic-contract', 'authority:current-native-source'}
         complete = tuple(refresh.maintenance_commands())
-        self.assertEqual(sum(label in additions for label, _ in complete), 3)
+        self.assertEqual(sum(label in additions for label, _ in complete), 4)
         retained = tuple(row for row in complete if row[0] not in additions)
         self.assertEqual(len(retained), 110)
         raw = (json.dumps(retained, sort_keys=True, separators=(',', ':')) + '\n').encode()
@@ -727,11 +728,11 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
         original = tuple(refresh.commands())
         complete = tuple(refresh.maintenance_commands())
         additions = {'core:core_admission_result', 'core:program_admission_result',
-                     'selfhost:semantic-contract'}
+                     'selfhost:semantic-contract', 'authority:current-native-source'}
         self.assertEqual(len(tuple(row for row in original if row[0] not in additions)), 100)
         self.assertEqual(len(original), 103)
         self.assertEqual(tuple(row for row in complete
-                               if not row[0].startswith(('installation:', 'construction:'))), original)
+                               if not row[0].startswith(('installation:', 'construction:', 'authority:'))), original)
         added = tuple(refresh.installation_commands())
         self.assertEqual(added, (
             ('installation:worker_install_sources',
@@ -741,8 +742,8 @@ class CurrentInstallationSourceRefreshTests(unittest.TestCase):
         ))
         self.assertEqual(complete[-3:], (*added, original[-1]))
         self.assertEqual(complete[-11:-3], tuple(refresh.construction_commands()))
-        self.assertEqual(len(complete), 113)
-        self.assertEqual(len({label for label, _ in complete}), 113)
+        self.assertEqual(len(complete), 114)
+        self.assertEqual(len({label for label, _ in complete}), 114)
 
     def test_current_three_source_domain_matches_the_original_authors(self):
         self.assertEqual(self.author.OUTPUTS, (
