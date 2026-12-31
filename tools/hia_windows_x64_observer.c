@@ -23,6 +23,11 @@ struct Fixture {
     size_t count;
 };
 extern unsigned hia_win64_observe(void *, const uint64_t *, uint64_t *);
+#ifdef _WIN32
+typedef uint64_t (*CompilerEntry)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+#else
+typedef uint64_t (__attribute__((ms_abi)) *CompilerEntry)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+#endif
 #include "fixtures.h"
 
 static void fail(const char *reason, const char *name) {
@@ -159,9 +164,12 @@ int main(void) {
         if (memcmp(f->entry, f->text, f->length)) fail("linked/loaded HIA bytes differ", f->name);
         for (j = 0; j < f->count; ++j) {
             uint64_t actual = 0;
+            const uint64_t *a = f->cases[j].arguments;
             if (hia_win64_observe(f->entry, f->cases[j].arguments, &actual))
                 fail("callee changed nonvolatile registers or stack", f->name);
             if (actual != f->cases[j].expected) fail("scalar result differs", f->name);
+            if (((CompilerEntry)f->entry)(a[0], a[1], a[2], a[3], a[4], a[5]) != f->cases[j].expected)
+                fail("independent compiler ABI call differs", f->name);
             ++cases;
         }
 #ifndef _WIN32
@@ -171,9 +179,10 @@ int main(void) {
 #endif
     }
     printf("{\"functions\":%u,\"cases\":%u,\"abi_observations\":%u,"
+           "\"compiler_abi_calls\":%u,"
            "\"unwind_observations\":%u,\"loaded_bytes_match\":true,"
            "\"code_pages_read_execute\":true,\"observer_negative_controls\":%u}\n",
            (unsigned)(sizeof(fixtures) / sizeof(fixtures[0])), (unsigned)cases,
-           (unsigned)cases, unwind, controls);
+           (unsigned)cases, (unsigned)cases, unwind, controls);
     return 0;
 }

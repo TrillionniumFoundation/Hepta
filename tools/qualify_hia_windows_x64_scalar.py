@@ -12,14 +12,12 @@ from __future__ import annotations
 import argparse
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import platform
 import re
 import shutil
 import struct
 import subprocess
-import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +72,18 @@ def fixtures():
             cases.append({"arguments": row, "expected": expected})
         result.append({"name": name, "type": typ, "cases": cases,
                        "document": _document(name, typ, 6, operations, "v63")})
+    mixed = ("u8", "u32", "u64", "u8", "u32", "u64")
+    arguments = [[0] * 6, [(1 << int(typ[1:])) - 1 for typ in mixed],
+                 [17, 0x89abcdef, 0xfedcba9876543210, 128, 0x76543210, 0x123456789abcdef]]
+    for returned in (0, 4, 5):
+        typ = mixed[returned]
+        name = "hia_windows_mixed_return_" + str(returned)
+        document = _document(name, typ, 6, [], "p" + str(returned))
+        parameters = [{"name": "p" + str(i), "type": value} for i, value in enumerate(mixed)]
+        document["functions"][0]["params"] = parameters
+        document["functions"][0]["blocks"][0]["params"] = [dict(value) for value in parameters]
+        result.append({"name": name, "type": typ, "document": document,
+                       "cases": [{"arguments": row, "expected": row[returned]} for row in arguments]})
     return result
 
 
@@ -116,9 +126,26 @@ def coff_sections(data):
     extents.sort()
     require(all(left[1] <= right[0] for left, right in zip(extents, extents[1:])),
             "nonoverlapping object records")
+    require(all(not any(data[left[1]:right[0]]) for left, right in zip(extents, extents[1:])),
+            "only zero alignment padding outside records")
     require(result[".pdata"] == struct.pack("<III", 0, len(result[".text"]), 0),
             "complete function extent and unwind RVA addends")
     require(len(result[".xdata"]) == 8, "one bounded unwind record")
+    unwind, text = result[".xdata"], result[".text"]
+    require(unwind[:2] == b"\x01\x07" and unwind[3:5] == b"\0\x07",
+            "version-one handler-free seven-byte allocation prolog")
+    if unwind[2] == 1:
+        require(unwind[5] & 15 == 2 and unwind[6:] == b"\0\0", "small allocation unwind code")
+        frame = ((unwind[5] >> 4) + 1) * 8
+    else:
+        require(unwind[2] == 2 and unwind[5] == 1, "large allocation unwind code")
+        frame = struct.unpack_from("<H", unwind, 6)[0] * 8
+        require(frame > 128, "shortest unwind allocation encoding")
+    require(8 <= frame <= 568 and frame % 16 == 8, "finite 16-byte-aligned body stack")
+    immediate = struct.pack("<I", frame)
+    require(text.startswith(b"\x48\x81\xec" + immediate)
+            and text.endswith(b"\x48\x81\xc4" + immediate + b"\xc3"),
+            "unwind allocation matches actual instruction bytes")
     return result
 
 
@@ -135,12 +162,12 @@ def observer_header(rows, images, *, windows):
         lines += ["static const unsigned char text_" + str(index) + "[]={" + _array(image.text_bytes) + "};",
                   "static const unsigned char unwind_" + str(index) + "[]={" + _array(image.unwind_bytes) + "};"]
         cases = []
-        width = int(row["type"][1:])
+        widths = [int(parameter["type"][1:]) for parameter in row["document"]["functions"][0]["params"]]
         for case in row["cases"]:
             variants = [case["arguments"]]
-            if width < 64 and case["arguments"]:
-                high = 0xa5b6c7d8e9f00123 & ~((1 << width) - 1)
-                variants.append([value | high for value in case["arguments"]])
+            if any(width < 64 for width in widths):
+                variants.append([value | (0xa5b6c7d8e9f00123 & ~((1 << width) - 1))
+                                 for value, width in zip(case["arguments"], widths)])
             for arguments in variants:
                 args = arguments + [0] * (6 - len(arguments))
                 cases.append("{{" + ",".join("UINT64_C(" + str(x) + ")" for x in args)
@@ -200,10 +227,11 @@ def run_observer(output, mode):
         run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-o", str(executable),
              "observer.c", assembly], "compile-observer")
     observation = json.loads(run([str(executable)], "execute-observer"))
-    expected_cases = sum(len(row["cases"]) * (2 if row["type"] != "u64"
-                            and row["document"]["functions"][0]["params"] else 1) for row in rows)
+    expected_cases = sum(len(row["cases"]) * (2 if any(parameter["type"] != "u64" for parameter
+                            in row["document"]["functions"][0]["params"]) else 1) for row in rows)
     require(observation == {"functions": len(rows), "cases": expected_cases,
-            "abi_observations": expected_cases, "unwind_observations": 4 * len(rows) if windows else 0,
+            "abi_observations": expected_cases, "compiler_abi_calls": expected_cases,
+            "unwind_observations": 4 * len(rows) if windows else 0,
             "loaded_bytes_match": True, "code_pages_read_execute": True,
             "observer_negative_controls": 18}, "exact native observer result required")
     elapsed = time.monotonic() - start

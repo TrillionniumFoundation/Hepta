@@ -1,0 +1,198 @@
+"""Bounded Win64 source controls and an explicit Linux Microsoft-ABI observer.
+
+The Linux observer checks real instructions with GCC's ms_abi call convention
+and an independent register sentinel wrapper. Only the dedicated Windows job
+can observe PE loading and Windows virtual unwind; these tests do not grant it.
+"""
+from copy import deepcopy
+import os
+from pathlib import Path
+import platform
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from hepta.hia_machine_x64_coff import WindowsScalarObjectRejected, scalar_unwind_info, write_scalar_coff
+from hepta.hia_program import HIAProgramRejected, execute_program, verify_program
+from hepta.hia_windows_x64_scalar import (
+    PROFILE, TARGET, WindowsX64ScalarRejected, emit_windows_x64_scalar_object,
+    windows_x64_scalar_object_profile,
+)
+from hepta.object_symbols import inspect_object_symbols
+from tests.test_hia_arm64_scalar import scalar_document
+from tools.qualify_hia_windows_x64_scalar import coff_sections, fixtures, run_observer
+
+
+class WindowsX64ScalarTests(unittest.TestCase):
+    def setUp(self):
+        environment = patch.dict(os.environ, {k: v for k, v in os.environ.items()
+            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))}, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def test_direct_emission_all_widths_arities_and_maximum_frame_without_host_tools(self):
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("unexpected external codegen")):
+            for typ in ("u8", "u32", "u64"):
+                for count in range(7):
+                    with self.subTest(typ=typ, count=count):
+                        program = verify_program(scalar_document(typ, count=count, operations=64))
+                        image = emit_windows_x64_scalar_object(program)
+                        self.assertEqual(image, emit_windows_x64_scalar_object(program))
+                        self.assertEqual((image.profile, image.target), (PROFILE, TARGET))
+                        self.assertEqual((image.core_sha256, image.input_sha256),
+                                         (program.sha256, program.input_sha256))
+                        self.assertEqual(image.frame_bytes % 16, 8)
+                        self.assertLessEqual(image.frame_bytes, 568)
+                        self.assertEqual(coff_sections(image.object_bytes)[".text"], image.text_bytes)
+                        self.assertEqual(inspect_object_symbols(image.object_bytes, "COFF", 0x8664),
+                                         {"defined": frozenset({"macos_scalar"}), "undefined": frozenset()})
+        self.assertEqual(image.frame_bytes, 568)
+
+    def test_zero_operations_identity_and_short_long_export_names(self):
+        for name in ("f", "eightchr", "scalar_" + "x" * 121):
+            document = scalar_document(name=name)
+            block = document["functions"][0]["blocks"][0]
+            block["ops"] = []
+            block["term"]["values"] = ["p0"]
+            image = emit_windows_x64_scalar_object(verify_program(document))
+            self.assertEqual(image.frame_bytes, 8)
+            self.assertEqual(inspect_object_symbols(image.object_bytes, "COFF", 0x8664)["defined"],
+                             frozenset({name}))
+            self.assertEqual(coff_sections(image.object_bytes)[".xdata"], b"\x01\x07\x01\x00\x07\x02\x00\x00")
+
+    def test_finite_fixtures_match_independent_current_core_interpreter(self):
+        rows = fixtures()
+        self.assertEqual(len(rows), 38)
+        self.assertEqual(sum(len(row["cases"]) for row in rows[:11]), 868)
+        for row in rows:
+            program = verify_program(row["document"])
+            for case in row["cases"]:
+                observed = execute_program(program, row["name"], case["arguments"], max_steps=128)
+                self.assertEqual((observed["status"], observed["values"]), ("returned", [case["expected"]]))
+
+    def test_valid_core_outside_finite_contract_is_refused(self):
+        old = scalar_document()
+        old["schema"] = "hepta.hia.program.v1"
+        multiple = scalar_document()
+        extra = deepcopy(multiple["functions"][0])
+        extra["name"] = "second"
+        multiple["functions"].append(extra)
+        for document in (old, multiple, scalar_document(count=7), scalar_document(operations=65),
+                         scalar_document(name="main"), scalar_document(name="__reserved")):
+            with self.subTest(document=document), self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(verify_program(document))
+        with self.assertRaises(WindowsX64ScalarRejected):
+            emit_windows_x64_scalar_object(scalar_document())
+
+    def test_bad_core_cannot_reach_emission(self):
+        document = scalar_document()
+        document["functions"][0]["blocks"][0]["ops"][0]["attrs"]["value"] = 256
+        with self.assertRaises(HIAProgramRejected):
+            emit_windows_x64_scalar_object(verify_program(document))
+
+    def test_target_plan_foreign_exports_and_native_owner_selection_fail_closed(self):
+        program = verify_program(scalar_document())
+        for target in ("x86_64-unknown-linux-gnu", "aarch64-pc-windows-msvc", None, 1):
+            with self.subTest(target=target), self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program, target=target)
+        for options in ({"machine_plan": {}}, {"foreign_buffer_exports": []}):
+            with self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program, **options)
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "/selected/native-owner.json"}):
+            with self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program)
+
+    def test_source_change_and_wrong_export_inventory_are_refused(self):
+        program = verify_program(scalar_document())
+        with patch("hepta.hia_windows_x64_scalar._source_snapshot", side_effect=["before", "after"]):
+            with self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program)
+        with patch("hepta.hia_windows_x64_scalar.inspect_object_symbols",
+                   return_value={"defined": frozenset({"other"}), "undefined": frozenset()}):
+            with self.assertRaises(WindowsX64ScalarRejected):
+                emit_windows_x64_scalar_object(program)
+
+    def test_profile_has_no_unearned_qualification_or_publication(self):
+        first = windows_x64_scalar_object_profile()
+        first["opcodes"].append("unreviewed")
+        second = windows_x64_scalar_object_profile()
+        self.assertNotIn("unreviewed", second["opcodes"])
+        self.assertEqual(second["publication"], "immutable-in-memory-only")
+        for key in ("self_hosted", "mcp_producer_available", "backend_refinement_proved",
+                    "native_execution_established", "whole_native_delivery_qualified",
+                    "external_assembler_used", "external_linker_used", "fallback_used"):
+            self.assertIs(second[key], False, key)
+
+    def test_writer_refuses_malformed_symbols_frames_and_prolog_relations(self):
+        image = emit_windows_x64_scalar_object(verify_program(scalar_document()))
+        for frame in (True, 0, 16, 128, 576, 584):
+            with self.subTest(frame=frame), self.assertRaises(WindowsScalarObjectRejected):
+                scalar_unwind_info(frame)
+        for symbol in (None, "", "bad-name", "x" * 129, "é"):
+            with self.subTest(symbol=symbol), self.assertRaises(WindowsScalarObjectRejected):
+                write_scalar_coff(image.text_bytes, symbol, image.frame_bytes)
+        for text in (bytearray(image.text_bytes), b"", image.text_bytes[1:], image.text_bytes[:-1],
+                     b"\x90" + image.text_bytes[1:]):
+            with self.assertRaises(WindowsScalarObjectRejected):
+                write_scalar_coff(text, "valid", image.frame_bytes)
+        with self.assertRaises(WindowsScalarObjectRejected):
+            write_scalar_coff(image.text_bytes, "valid", image.frame_bytes + 16)
+
+    def test_independent_record_inspector_rejects_relocation_unwind_and_extent_tampering(self):
+        image = emit_windows_x64_scalar_object(verify_program(scalar_document(count=6, operations=64)))
+        obj = image.object_bytes
+        symbols = struct.unpack_from("<I", obj, 8)[0]
+        text = struct.unpack_from("<I", obj, 20 + 20)[0]
+        unwind = struct.unpack_from("<I", obj, 60 + 20)[0]
+        relocations = struct.unpack_from("<I", obj, 100 + 24)[0]
+        mutations = [(0, b"\x00\x00"), (4, b"\x01"), (12, b"\x08"), (16, b"\x01"),
+                     (60 + 20, struct.pack("<I", text)), (symbols + 14, b"\x20"),
+                     (relocations + 8, b"\x01\x00"), (relocations + 4, b"\x04"),
+                     (unwind, b"\x09"), (unwind + 1, b"\x06"), (unwind + 4, b"\x06"),
+                     (unwind + 6, b"\x01\x00"), (text + 3, b"\x00\x00\x00\x00")]
+        for offset, value in mutations:
+            changed = bytearray(obj)
+            changed[offset:offset + len(value)] = value
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                coff_sections(bytes(changed))
+        for truncated in (obj[:139], obj[:-1], obj + b"\0"):
+            with self.assertRaises(ValueError):
+                coff_sections(truncated)
+
+    @unittest.skipUnless(shutil.which("objdump"), "GNU object inspection tool unavailable")
+    def test_independent_gnu_coff_unwind_and_relocations(self):
+        with tempfile.TemporaryDirectory(prefix="hia-win64-coff-") as temporary:
+            for count, operations, frame, label in ((0, 1, 8, "alloc small"), (6, 64, 568, "alloc large")):
+                image = emit_windows_x64_scalar_object(verify_program(scalar_document(count=count, operations=operations)))
+                path = Path(temporary, "program.obj")
+                path.write_bytes(image.object_bytes)
+                observed = subprocess.run(["objdump", "-x", str(path)], stdout=subprocess.PIPE,
+                                          stderr=subprocess.STDOUT, check=True, text=True, timeout=10).stdout
+                self.assertIn("file format pe-x86-64", observed)
+                self.assertIn(label, observed)
+                self.assertIn("rsp = rsp - 0x" + format(frame, "x"), observed)
+                self.assertEqual(observed.count("IMAGE_REL_AMD64_ADDR32NB"), 3)
+
+    @unittest.skipUnless(platform.system() == "Linux" and platform.machine().lower() in ("x86_64", "amd64")
+                         and shutil.which("gcc"), "Linux x64 GCC observer unavailable")
+    def test_actual_linux_microsoft_abi_execution_and_corrupt_register_negative_controls(self):
+        with tempfile.TemporaryDirectory(prefix="hia-win64-native-") as temporary:
+            result = run_observer(Path(temporary, "observation"), "linux-ms-abi-observer")
+        self.assertEqual(result["observation"], {"functions": 38, "cases": 1942,
+            "abi_observations": 1942, "compiler_abi_calls": 1942, "unwind_observations": 0,
+            "loaded_bytes_match": True, "code_pages_read_execute": True, "observer_negative_controls": 18})
+        self.assertFalse(result["windows_native_observed"])
+        self.assertFalse(result["whole_native_delivery_qualified"])
+        self.assertFalse(result["backend_refinement_proved"])
+
+    def test_windows_mode_cannot_turn_a_linux_observation_into_native_evidence(self):
+        with patch("tools.qualify_hia_windows_x64_scalar.platform.system", return_value="Linux"):
+            with tempfile.TemporaryDirectory() as temporary, self.assertRaises(ValueError):
+                run_observer(Path(temporary, "observation"), "windows-x64-native")
+
+
+if __name__ == "__main__":
+    unittest.main()

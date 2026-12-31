@@ -1,5 +1,6 @@
 ; Test observer only. External assembly never participates in HIA emission.
 option casemap:none
+PUBLIC hia_win64_observe
 .code
 hia_win64_observe PROC FRAME
     push rbp
