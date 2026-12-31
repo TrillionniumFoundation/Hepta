@@ -1,0 +1,105 @@
+{
+  "schema": "hepta.audit.h67-r791-privileged-system-alias-review.v1",
+  "source_parent": "497b43923076950572a3c36f34b191c355672f23",
+  "source_wrapper": {
+    "blob": "90b57645c83cc2eef1c76b92a975c62c48370dec",
+    "bytes": 101198,
+    "sha256": "c91e93a350e8571149ff0b711a20b4aa17d477d361d563af6177707b20b70fe4"
+  },
+  "revised_wrapper": {
+    "blob": "b3da5e8fe4fe5989fdc3d5a2a26ab242e1127446",
+    "bytes": 104546,
+    "sha256": "ac51274fe8dd16e9c83dc3ab645894e8a1c475a538d567814924cc8c8c31590e"
+  },
+  "complete_exact_wrapper_spans": [
+    {
+      "before": "def privileged_fixture_tools():\n    \"\"\"Read the original fixture system programs separately from private inputs.\n\n    This observer does not relax Held or any Core native tool guard. Only the\n    root-owned sudo and ssh-agent programs may retain their deployment setuid\n    or setgid modes. The fixed system mkdir keeps mode 0755 and its observed\n    hard links. Complete bytes, aliases and physical identities are rebound\n    before fixture start and rechecked by both enclosing finally paths.\n    \"\"\"\n    observed = {}\n    for name, modes in ((\"sudo\", (0o755, 0o4755)), (\"ssh-agent\", (0o755, 0o2755))):\n        path = Path(\"/usr/bin\") / name\n        require(path.resolve(strict=True) == path and not path.is_symlink(),\n                \"fixed privilege-bearing fixture program must be canonical\")\n        before = d.native9(path.lstat())\n        require(stat.S_ISREG(before[\"st_mode\"]) and before[\"st_uid\"] == 0\n                and before[\"st_nlink\"] == 1 and stat.S_IMODE(before[\"st_mode\"]) in modes\n                and 0 < before[\"st_size\"] <= 64 << 20, \"explicit fixture program mode differs\")\n        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n        try:\n            require(d.native9(os.fstat(descriptor)) == before, \"fixture program open changed\")\n            parts = []\n            while True:\n                raw = os.read(descriptor, 1 << 20)\n                if not raw:\n                    break\n                parts.append(raw)\n            raw = b\"\".join(parts)\n            require(len(raw) == before[\"st_size\"] and d.native9(os.fstat(descriptor)) == before\n                    and d.native9(path.lstat()) == before, \"complete fixture program read changed\")\n        finally:\n            os.close(descriptor)\n        require(raw.startswith(b\"\\x7fELF\"), \"privileged fixture tool is not ELF\")\n        observed[name] = {**d.pin(raw, path), \"native9\": before,\n                          \"admission\": \"explicit_original_disposable_fixture_tool\"}\n    observed[\"mkdir\"] = root_owned_mkdir()\n    return observed\n",
+      "after": "def fixture_program_path(path):\n    \"\"\"Bind a fixed system entry through a bounded root-owned alias chain.\"\"\"\n    require(path in (Path(\"/usr/bin/sudo\"), Path(\"/usr/bin/ssh-agent\")),\n            \"only the two explicit fixture program entries may use system aliases\")\n    directories, aliases, seen = {}, [], set()\n    remaining, current, hops = list(path.parts[1:]), Path(\"/\"), 0\n\n    def directory(candidate):\n        value = d.native9(candidate.lstat())\n        require(stat.S_ISDIR(value[\"st_mode\"]) and value[\"st_uid\"] == 0\n                and value[\"st_mode\"] & 0o022 == 0,\n                \"fixture alias directory is not root-owned and non-writable: \" + str(candidate))\n        key = str(candidate)\n        require(key not in directories or directories[key] == value,\n                \"fixture alias directory changed during resolution: \" + key)\n        directories[key] = value\n\n    directory(current)\n    while remaining:\n        hops += 1\n        require(hops <= 128, \"fixture alias path resolution exceeded its component bound\")\n        name, remaining = remaining[0], remaining[1:]\n        require(name not in (\"\", \".\"), \"fixture alias path component is not normalized\")\n        if name == \"..\":\n            current = current.parent\n            directory(current)\n            continue\n        candidate = current / name\n        value = d.native9(candidate.lstat())\n        if stat.S_ISLNK(value[\"st_mode\"]):\n            key = str(candidate)\n            require(key not in seen and len(aliases) < 8,\n                    \"fixture alias cycle or link limit: \" + key)\n            require(value[\"st_uid\"] == value[\"st_gid\"] == 0 and value[\"st_nlink\"] == 1,\n                    \"fixture alias must be a single root-owned link: \" + key)\n            link = os.readlink(candidate)\n            require(link and \"\\0\" not in link\n                    and (bool(remaining) or not link.endswith((\"/\", \"/.\")))\n                    and d.native9(candidate.lstat()) == value,\n                    \"fixture alias changed or requires a terminal directory: \" + key)\n            aliases.append({\"path\": key, \"native9\": value, \"link\": link})\n            seen.add(key)\n            target = Path(link)\n            require(not target.anchor or target.anchor == \"/\",\n                    \"fixture alias has an unsupported path anchor: \" + key)\n            if target.is_absolute():\n                remaining = list(target.parts[1:]) + remaining\n                current = Path(\"/\")\n                directory(current)\n            else:\n                remaining = list(target.parts) + remaining\n        elif remaining:\n            directory(candidate)\n            current = candidate\n        else:\n            require(stat.S_ISREG(value[\"st_mode\"]),\n                    \"fixture alias terminal is not a regular file: \" + str(candidate))\n            return {\"path\": str(path), \"resolved\": str(candidate), \"native9\": value,\n                    \"aliases\": aliases,\n                    \"directories\": [{\"path\": key, \"native9\": directories[key]}\n                                    for key in sorted(directories)]}\n    raise RuntimeError(\"fixture system program did not resolve to a regular file: \" + str(path))\n\n\ndef privileged_fixture_tools():\n    \"\"\"Read fixed root-owned fixture programs independently of private inputs.\n\n    System aliases bind every root-owned link and non-writable parent directory.\n    Target modes, single-link ELF bytes and native identities stay explicit.\n    Held and all private/Core guards are unchanged. The complete binding is\n    checked before the fixture and by both enclosing finally paths.\n    \"\"\"\n    observed = {}\n    for name, modes in ((\"sudo\", (0o755, 0o4755)), (\"ssh-agent\", (0o755, 0o2755))):\n        path = Path(\"/usr/bin\") / name\n        binding = fixture_program_path(path)\n        target, before = Path(binding[\"resolved\"]), binding[\"native9\"]\n        require(before[\"st_uid\"] == 0 and before[\"st_nlink\"] == 1\n                and stat.S_IMODE(before[\"st_mode\"]) in modes\n                and 0 < before[\"st_size\"] <= 64 << 20,\n                \"explicit fixture program identity or mode differs: \" + name)\n        descriptor = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n        try:\n            require(d.native9(os.fstat(descriptor)) == before,\n                    \"fixture program open changed: \" + name)\n            parts, total = [], 0\n            while True:\n                raw = os.read(descriptor, 1 << 20)\n                if not raw:\n                    break\n                total += len(raw)\n                require(total <= before[\"st_size\"], \"fixture program grew while reading: \" + name)\n                parts.append(raw)\n            raw = b\"\".join(parts)\n            require(len(raw) == before[\"st_size\"] and raw.startswith(b\"\\x7fELF\")\n                    and d.native9(os.fstat(descriptor)) == before\n                    and d.native9(target.lstat()) == before\n                    and d.same(fixture_program_path(path), binding),\n                    \"complete fixture program bytes or path identity changed: \" + name)\n        finally:\n            os.close(descriptor)\n        observed[name] = {**d.pin(raw, target), **binding, \"elf\": True,\n                          \"admission\": \"fixed_root_owned_system_alias_chain\"}\n    observed[\"mkdir\"] = root_owned_mkdir()\n    return observed"
+    },
+    {
+      "before": "        privilege_tools = privileged_fixture_tools()\n        data = {",
+      "after": "        privilege_tools = privileged_fixture_tools()\n        report[\"privileged_fixture_tools\"] = privilege_tools\n        data = {"
+    }
+  ],
+  "full_forward_inverse_equal": true,
+  "workflow": {
+    "before": {
+      "blob": "d83e4eda14d5932aa9dff5a0babdb18f4f8473cf",
+      "bytes": 17873,
+      "sha256": "7e9dd47e9a0003f14dc40d0b784f5986978fb89f0dd130b2331537596351b04c"
+    },
+    "after": {
+      "blob": "f44cda3d0e1a58b1d4bd581c9073e733447db482",
+      "bytes": 18168,
+      "sha256": "9d3375fe72623f94d9b9af810b8e6c7ed58268feb62c787a8d02f451edb76a6d"
+    },
+    "exact_spans": {
+      "before": "            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/REPORT.json\n            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario-owner/\n",
+      "after": "            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/REPORT.json\n            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario/REPORT.json\n            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario/core-chain/REPORT.json\n            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario/runtime/REPORT.json\n            ${{ runner.temp }}/hia-current-installed-native-ssh-run-r1/scenario-owner/\n"
+    }
+  },
+  "original_failure": {
+    "run": 52916553627,
+    "job": 163826344316,
+    "head": "497b43923076950572a3c36f34b191c355672f23",
+    "report_bytes": 1979,
+    "report_sha256": "5881f8368486c6508eb517ac43040369375b526fe32f2f2553cc671bdc646f16",
+    "complete_original_packet": {
+      "blob": "46320c10d0bda9ed4b63c7f8e658a22727c8ae44",
+      "bytes": 408324,
+      "sha256": "36d9a0e26df1684711ae7c4ec5d325cb41c0e1966911ae8c118871e2b0fe73f9"
+    },
+    "actual_error": "fixed privilege-bearing fixture program must be canonical",
+    "scenario_started": false,
+    "exact_original_tool_unknown": true,
+    "original_failure_retained": true
+  },
+  "admission": {
+    "fixed_entries": [
+      "/usr/bin/sudo",
+      "/usr/bin/ssh-agent"
+    ],
+    "maximum_aliases": 8,
+    "maximum_components": 128,
+    "root_owned_links": true,
+    "root_owned_nonwritable_parent_directories": true,
+    "relative_dotdot_after_actual_component_resolution": true,
+    "complete_ELF_max_bytes": 67108864,
+    "target_single_link": true,
+    "allowed_modes": {
+      "sudo": [
+        "0755",
+        "04755"
+      ],
+      "ssh-agent": [
+        "0755",
+        "02755"
+      ]
+    },
+    "full_native9_aliases_directories_and_target_rechecked": true,
+    "before_fixture_and_both_finally_rechecks_retained": true,
+    "terminal_directory_links_refused_only_without_remaining_suffix": true
+  },
+  "unchanged": {
+    "root_owned_mkdir": true,
+    "general_Held": true,
+    "Core_guards": true,
+    "Core_source": true,
+    "Runtime_source": true,
+    "all_owners_and_time_budgets": true,
+    "qualification_commands": true
+  },
+  "scope": {
+    "draft_syntax_executed": false,
+    "actual_qualification_executed": false,
+    "new_metadata_observation": null,
+    "original_source_qualification_transferred": false,
+    "final_runtime_tuple": null
+  },
+  "independent_static_review": {
+    "reviewer": "core_optimizer",
+    "complete_wrapper_read": true,
+    "found_and_repaired": "Path parsing discarded terminal slash or slash-dot directory semantics",
+    "actual_execution": false
+  }
+}

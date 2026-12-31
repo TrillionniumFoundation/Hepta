@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.audit.h67-runtime-installed-ssh-inputs.v2",
+  "schema": "hepta.audit.h67-runtime-installed-ssh-inputs.v3",
   "ready": true,
   "core": {
     "head": "67bd311e8a30f0a5979d03a438b740931a8f4c10",
@@ -15,16 +15,16 @@
     "files": 12172,
     "bytes": 480128715
   },
-  "transport_parent": "75817cc7a8abbe4290fa9516d9e7851bcd7411f5",
+  "transport_parent": "497b43923076950572a3c36f34b191c355672f23",
   "transport_branch": "audit/hia-current-installed-native-ssh-h67-r-r1",
   "core_plan_sha256": "692b685064f7b839c173e6d78db8937646e719cb85f40ba23641c1762bedbc6b",
   "ssh_plan_sha256": "2a19b6ffe3aa16815f20053317fb6ea672f44a8195f736959d564a0e24036a0b",
   "source_files": [
     {
       "path": "ci/hia_current_installation_public/SSH_WRAPPER.py",
-      "blob": "90b57645c83cc2eef1c76b92a975c62c48370dec",
-      "bytes": 101198,
-      "sha256": "c91e93a350e8571149ff0b711a20b4aa17d477d361d563af6177707b20b70fe4"
+      "blob": "b3da5e8fe4fe5989fdc3d5a2a26ab242e1127446",
+      "bytes": 104546,
+      "sha256": "ac51274fe8dd16e9c83dc3ab645894e8a1c475a538d567814924cc8c8c31590e"
     },
     {
       "path": "ci/hia_current_installation_public/DRIVER.py",
@@ -94,9 +94,9 @@
     },
     {
       "path": ".github/workflows/hia-current-installed-native-ssh-h67-r1.yml",
-      "bytes": 17873,
-      "sha256": "7e9dd47e9a0003f14dc40d0b784f5986978fb89f0dd130b2331537596351b04c",
-      "blob": "d83e4eda14d5932aa9dff5a0babdb18f4f8473cf"
+      "bytes": 18168,
+      "sha256": "9d3375fe72623f94d9b9af810b8e6c7ed58268feb62c787a8d02f451edb76a6d",
+      "blob": "f44cda3d0e1a58b1d4bd581c9073e733447db482"
     },
     {
       "path": ".github/workflows/hia-core.yml",
@@ -151,6 +151,12 @@
       "blob": "e6021ff433d68ff7259022e4394c577d2ab0cf94",
       "bytes": 28791,
       "sha256": "ba8bdd7054a66b9278211955f1c78a70005066d016c7c19842a7ff816e1eee48"
+    },
+    {
+      "path": "ci/hia_current_installation_public/PRIVILEGED_TOOL_REVIEW.json",
+      "blob": "0332dbef9e20f1bc527517a618f93a2f62766ee4",
+      "bytes": 11761,
+      "sha256": "136f30f67a9a14811dcb83587e6138dafcdba2cd951e5e1ca52d8969d96dc9e0"
     }
   ],
   "budgets": {
@@ -173,7 +179,7 @@
     "final_runtime_tuple": null
   },
   "actual_result": null,
-  "previous_failed_run": 52911110423,
+  "previous_failed_run": 52916553627,
   "source_repair_h_job": "1a2ca9a120c-13a23-1b4d",
   "system_tool_observation": {
     "fixed_path": "/usr/bin/mkdir",
@@ -207,5 +213,28 @@
     "idempotency_key": "hia-cloud-ssh-combined-syntax-system-tool-review-a79e-r3",
     "state": "control_plane_timeout_not_reconciled",
     "qualification": false
-  }
+  },
+  "privileged_system_alias_admission": {
+    "entries": [
+      "/usr/bin/sudo",
+      "/usr/bin/ssh-agent"
+    ],
+    "review_blob": "0332dbef9e20f1bc527517a618f93a2f62766ee4",
+    "original_failure_report_sha256": "5881f8368486c6508eb517ac43040369375b526fe32f2f2553cc671bdc646f16",
+    "exact_original_tool_unknown": true,
+    "complete_root_owned_alias_chain": true,
+    "nonwritable_root_owned_parent_directories": true,
+    "single_link_target_and_original_modes_preserved": true,
+    "complete_target_ELF_and_native9": true,
+    "terminal_directory_semantics_preserved": true,
+    "actual_new_observation": null,
+    "general_Held_unchanged": true,
+    "qualification_budgets_unchanged": true
+  },
+  "direct_report_uploads": [
+    "REPORT.json",
+    "scenario/REPORT.json",
+    "scenario/core-chain/REPORT.json",
+    "scenario/runtime/REPORT.json"
+  ]
 }
