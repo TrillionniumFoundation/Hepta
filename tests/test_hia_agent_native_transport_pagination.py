@@ -637,5 +637,473 @@ class NativeArtifactReadTests(unittest.TestCase):
                 self.assertEqual(len(requests), 1)
 
 
+DIAGNOSTIC_SERVER = r'''
+import json,os,sys
+from hashlib import sha256
+mode, record = sys.argv[1:3]
+for line in sys.stdin:
+    request = json.loads(line)
+    if 'id' not in request:
+        continue
+    if request['method'] == 'initialize':
+        value = {}
+    else:
+        with open(record, 'a') as stream:
+            stream.write(json.dumps(request) + '\n')
+        if mode == 'exit':
+            sys.exit(0)
+        if mode == 'half':
+            os.write(1, b'{"jsonrpc":"2.0","id":2,"result":')
+            sys.exit(0)
+        envelope = {'contract_version':'hepta.hia.agent-native.v1',
+            'request_id':'original-result', 'status':'completed',
+            'result':{'password':'response-secret-never-journalled'}}
+        if mode == 'unknown':
+            raw = json.dumps(request['params'], sort_keys=True, separators=(',', ':'))
+            digest = sha256(raw.encode()).hexdigest()
+            envelope = {'contract_version':'hepta.hia.agent-native.v1',
+                'request_id':'hia_' + digest, 'status':'unknown',
+                'operation':{'host':'worker', 'job_id':'original-job', 'request_sha256':digest},
+                'error':{'code':'HIA_OPERATION_UNKNOWN', 'phase':'runtime_observation',
+                         'retry_action':'observe_original'}}
+        value = {'structuredContent':envelope}
+    print(json.dumps({'jsonrpc':'2.0', 'id':request['id'], 'result':value}), flush=True)
+'''
+
+
+class NativeDurableObservationTests(unittest.TestCase):
+    """Synthetic original pipe owners; no native HIA or SSH qualification."""
+
+    @contextmanager
+    def observed_server(self, mode='complete', *, fail_event=None, timeout=0.2, diagnostics_enabled=True):
+        with tempfile.TemporaryDirectory(prefix='hia-observation-control-') as temporary:
+            root = Path(temporary)
+            original = root / 'original-requests.jsonl'
+            journal_type = getattr(transport, 'MCPDiagnosticJournal', None)
+            # Baseline-only path: the durable-witness assertion must fail on
+            # the old transport. Production never contains this fallback.
+            journal = journal_type(root) if journal_type is not None and diagnostics_enabled else None
+            def observe(event):
+                journal(event)
+                if event.get('rpc_id') == 2 and event['event'] == fail_event:
+                    raise OSError('synthetic diagnostic sink failure')
+            options = {'observer': observe} if journal is not None else {}
+            client = transport.MCPStdio([sys.executable, '-I', '-B', '-c', DIAGNOSTIC_SERVER,
+                                        mode, str(original)], timeout=2, **options)
+            client.timeout = timeout
+            try:
+                yield client, root / 'transport-observations.jsonl', original, journal
+            finally:
+                if client.process.poll() is None:
+                    client.process.kill()
+                client.close()
+                if journal is not None:
+                    journal.close()
+
+    @staticmethod
+    def events(path):
+        return [json.loads(line) for line in path.read_bytes().splitlines()] if path.exists() else []
+
+    def test_live_sent_protocol_is_durable_before_controller_close(self):
+        with self.observed_server('exit') as (client, path, original, journal):
+            with self.assertRaisesRegex(transport.MCPTransportFailure, 'outcome is unknown'):
+                client.rpc('tools/call', {'name':'hia_read', 'arguments':{'request_key':'original'}})
+            rows = self.events(path)
+            sent = [row for row in rows if row['event'] == 'request_written' and row.get('rpc_id') == 2]
+            self.assertEqual(len(sent), 1, 'last original RPC has no durable send witness before close')
+            self.assertEqual(sent[0]['written_bytes'], sent[0]['frame_bytes'])
+            self.assertFalse(any(row['event'] == 'response_received' and row.get('rpc_id') == 2 for row in rows))
+            self.assertEqual(len(original.read_text().splitlines()), 1)
+
+    def test_partial_response_records_bytes_without_inventing_a_response(self):
+        with self.observed_server('half') as (client, path, original, journal):
+            with self.assertRaisesRegex(transport.MCPTransportFailure, 'outcome is unknown'):
+                client.rpc('tools/call', {'name':'hia_read', 'arguments':{}})
+            rows = [row for row in self.events(path) if row.get('rpc_id') == 2]
+            self.assertTrue(any(row['event'] == 'response_read_progress' and row['chunk_bytes'] > 0 for row in rows))
+            self.assertFalse(any(row['event'] == 'response_received' for row in rows))
+            self.assertEqual(len(original.read_text().splitlines()), 1)
+
+    def test_enabling_the_metadata_sink_adds_no_rpc_or_owner_operation(self):
+        transcripts = []
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled), self.observed_server(diagnostics_enabled=enabled) as (client, path, original, journal):
+                arguments = {'request_key':'same-original', 'payload':{'value':7}}
+                result = client.call('hia_emit', arguments)
+                self.assertEqual(result['status'], 'completed')
+                before = original.read_bytes()
+                if enabled:
+                    for _ in range(3):
+                        journal({'event':'owner_observed', 'owner_reference': {
+                            'host':'worker', 'job_id':'original-job', 'request_sha256':'a' * 64},
+                            'owner_state':'unknown', 'terminal_publication_confirmed':False})
+                self.assertEqual(original.read_bytes(), before)
+                rows = [json.loads(line) for line in before.splitlines()]
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]['method'], 'tools/call')
+                self.assertEqual(rows[0]['params'], {'name':'hia_emit', 'arguments':arguments})
+                transcripts.append(rows)
+        self.assertEqual(transcripts[0], transcripts[1])
+
+    def test_received_protocol_is_bound_before_close_without_secret_bodies(self):
+        arguments = {'password':'request-secret-never-journalled', 'request_key':'original'}
+        with self.observed_server() as (client, path, original, journal):
+            result = client.call('hia_emit', arguments)
+            self.assertEqual(result['status'], 'completed')
+            rows = self.events(path)
+            sent = next(row for row in rows if row['event'] == 'request_written' and row.get('rpc_id') == 2)
+            received = next(row for row in rows if row['event'] == 'response_received' and row.get('rpc_id') == 2)
+            protocol = client.protocol_records[-1]
+            self.assertEqual(sent['request_sha256'], sha256(transport.json_bytes(protocol['request']) + b'\n').hexdigest())
+            self.assertEqual(received['response_sha256'], sha256(transport.json_bytes(protocol['response'])).hexdigest())
+            self.assertTrue(received['response_id_matches'])
+            self.assertEqual(received['domain_status'], 'completed')
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            self.assertNotIn(b'never-journalled', path.read_bytes())
+            self.assertNotIn(b'password', path.read_bytes())
+            self.assertFalse(any('qualification_status' in row or 'terminal_publication_confirmed' in row for row in rows))
+
+    def test_unknown_owner_observation_keeps_original_key_and_deadline(self):
+        arguments = {'request_key':'same-original', 'payload':{'value':7}}
+        with self.observed_server('unknown', timeout=0.13) as (client, path, original, journal):
+            result = client.call('hia_emit', arguments)
+            self.assertEqual(result['status'], 'unknown')
+            calls = [json.loads(line) for line in original.read_text().splitlines()]
+            self.assertGreaterEqual(len(calls), 1)
+            self.assertTrue(all(row['params'] == {'name':'hia_emit', 'arguments':arguments} for row in calls))
+            owners = [row for row in self.events(path) if row['event'] == 'response_received' and 'owner_reference' in row]
+            self.assertTrue(owners)
+            self.assertTrue(all(row['owner_reference'] == result['operation'] for row in owners))
+            self.assertTrue(all(row['owner_envelope_identity_consistent'] is True for row in owners))
+            self.assertTrue(all(row['domain_status'] == 'unknown' for row in owners))
+
+    def test_envelope_consistency_does_not_claim_current_rpc_or_owner_binding(self):
+        request = {'id':7, 'method':'tools/call', 'params':{'name':'hia_emit', 'arguments':{}}}
+        envelope = {'contract_version':'hepta.hia.agent-native.v1',
+            'request_id':'hia_' + 'b' * 64, 'status':'unknown',
+            'operation':{'host':'other-worker', 'job_id':'other-job', 'request_sha256':'b' * 64}}
+        response = {'id':999, 'result':{'structuredContent':envelope}}
+        client = object.__new__(transport.MCPStdio)
+        metadata = client._response_metadata(request, response)
+        self.assertFalse(metadata['response_id_matches'])
+        self.assertNotIn('owner_binding_checked', metadata)
+        self.assertTrue(metadata['owner_envelope_identity_consistent'])
+        self.assertNotIn('terminal_publication_confirmed', metadata)
+        self.assertEqual(metadata['owner_reference'], envelope['operation'])
+        envelope['request_id'] = 'hia_' + 'c' * 64
+        self.assertFalse(client._response_metadata(request, response)['owner_envelope_identity_consistent'])
+        for reply_id, expected in ((1, True), (True, False), (1.0, True), ('1', False), (None, False)):
+            with self.subTest(response_id_type=type(reply_id).__name__):
+                metadata = client._response_metadata({**request, 'id':1}, {'id':reply_id, 'result':{}})
+                self.assertIs(metadata['response_id_matches'], expected)
+
+    def test_sink_failure_after_send_or_receive_fences_without_resubmission(self):
+        for phase in ('request_written', 'response_received'):
+            with self.subTest(phase=phase), self.observed_server(fail_event=phase) as (client, path, original, journal):
+                arguments = {'request_key':'same-original'}
+                with self.assertRaisesRegex(transport.MCPTransportFailure, 'diagnostic sink failed'):
+                    client.call('hia_emit', arguments)
+                self.assertTrue(client.write_failed)
+                self.assertTrue(client.process.stdin.closed)
+                before = path.read_bytes()
+                with self.assertRaisesRegex(transport.MCPTransportFailure, 'outcome is unknown'):
+                    client.call('hia_emit', arguments)
+                self.assertEqual(path.read_bytes(), before)
+                calls = original.read_text().splitlines() if original.exists() else []
+                self.assertLessEqual(len(calls), 1)
+                if phase == 'response_received':
+                    self.assertEqual(len(calls), 1)
+                    self.assertEqual(client.protocol_records[-1]['response']['result']['structuredContent']['status'], 'completed')
+
+    def test_partial_write_is_not_reported_as_a_complete_dispatch(self):
+        with self.observed_server() as (client, path, original, journal):
+            descriptor, actual, attempts = client.process.stdin.fileno(), os.write, []
+            def partial(fd, raw):
+                if fd != descriptor:
+                    return actual(fd, raw)
+                attempts.append(len(raw))
+                if len(attempts) == 1:
+                    return actual(fd, raw[:17])
+                raise BrokenPipeError('synthetic original pipe failure')
+            with patch.object(transport.os, 'write', side_effect=partial):
+                with self.assertRaisesRegex(transport.MCPTransportFailure, 'outcome is unknown'):
+                    client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'payload':'x' * 32768}})
+            rows = [row for row in self.events(path) if row.get('rpc_id') == 2]
+            progress = [row for row in rows if row['event'] == 'request_write_progress']
+            self.assertEqual([row['written_bytes'] for row in progress], [17])
+            self.assertLess(17, progress[0]['frame_bytes'])
+            self.assertFalse(any(row['event'] == 'request_written' for row in rows))
+            self.assertTrue(client.write_failed)
+            with self.assertRaises(transport.MCPTransportFailure):
+                client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'payload':'x' * 32768}})
+
+    def test_sink_interrupt_fences_the_stream_without_swallowing_interrupt(self):
+        with self.observed_server() as (client, path, original, journal):
+            def interrupt(event):
+                journal(event)
+                if event['event'] == 'request_written' and event.get('rpc_id') == 2:
+                    raise KeyboardInterrupt('synthetic stop')
+            client.observer = interrupt
+            with self.assertRaises(KeyboardInterrupt):
+                client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'request_key':'same'}})
+            self.assertTrue(client.write_failed)
+            self.assertTrue(client.process.stdin.closed)
+            with self.assertRaises(transport.MCPTransportFailure):
+                client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'request_key':'same'}})
+
+    def test_phase_preserves_sink_interrupt_and_original_stream_fence(self):
+        for error_type in (KeyboardInterrupt, SystemExit):
+            with self.subTest(error_type=error_type.__name__), self.observed_server() as (client, path, original, journal):
+                interruption = error_type('synthetic interruption never journalled')
+                def observe(event):
+                    if event['event'] == 'request_written' and event.get('rpc_id') == 2:
+                        with patch.object(transport.os, 'fsync', side_effect=interruption):
+                            journal(event)
+                    else:
+                        journal(event)
+                client.observer = observe
+                with self.assertRaises(error_type) as raised:
+                    with journal.phase('transport_call', tool='hia_emit'):
+                        client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'request_key':'same'}})
+                self.assertIs(raised.exception, interruption)
+                self.assertTrue(journal.failed)
+                self.assertTrue(client.write_failed)
+                self.assertTrue(client.process.stdin.closed)
+                before = path.read_bytes()
+                with self.assertRaises(transport.MCPTransportFailure):
+                    client.rpc('tools/call', {'name':'hia_emit', 'arguments':{'request_key':'same'}})
+                self.assertEqual(path.read_bytes(), before)
+                self.assertFalse(any(row['event'] == 'phase_completed' for row in self.events(path)))
+                calls = original.read_text().splitlines() if original.exists() else []
+                self.assertLessEqual(len(calls), 1)
+
+    def test_phase_keeps_original_error_when_its_secondary_marker_fails(self):
+        for error_type in (KeyboardInterrupt, SystemExit, RuntimeError):
+            with self.subTest(error_type=error_type.__name__), tempfile.TemporaryDirectory() as temporary:
+                with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                    original = error_type('private original error never journalled')
+                    actual, calls = os.fsync, []
+                    def fail_second_sync(descriptor):
+                        calls.append(descriptor)
+                        if len(calls) == 2:
+                            raise OSError('synthetic secondary sink failure')
+                        return actual(descriptor)
+                    with patch.object(transport.os, 'fsync', side_effect=fail_second_sync):
+                        with self.assertRaises(error_type) as raised:
+                            with journal.phase('source_check_before', tool='hia_read'):
+                                raise original
+                    self.assertIs(raised.exception, original)
+                    self.assertTrue(journal.failed)
+                    self.assertEqual(len(calls), 2)
+                    self.assertEqual(journal.sequence, 1)
+                    raw = (Path(temporary) / journal.name).read_bytes()
+                    self.assertNotIn(b'private original error', raw)
+                    self.assertFalse(any(row['event'] == 'phase_completed' for row in self.events(Path(temporary) / journal.name)))
+
+    def test_creation_syncs_original_file_and_directory_before_events(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            calls, actual = [], os.fsync
+            def record_sync(descriptor):
+                info = os.fstat(descriptor)
+                calls.append(('directory' if transport.stat.S_ISDIR(info.st_mode) else 'file',
+                              info.st_dev, info.st_ino))
+                return actual(descriptor)
+            with patch.object(transport.os, 'fsync', side_effect=record_sync):
+                with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                    self.assertEqual([item[0] for item in calls], ['file', 'directory'])
+                    self.assertEqual(calls[0][1:], (journal.file_identity.st_dev, journal.file_identity.st_ino))
+                    self.assertEqual(calls[1][1:], (journal.directory_identity.st_dev, journal.directory_identity.st_ino))
+                    self.assertEqual(journal.sequence, 0)
+                    journal({'event':'phase_started', 'phase':'source_check_before'})
+                    self.assertEqual([item[0] for item in calls], ['file', 'directory', 'file'])
+
+    def test_creation_sync_failure_closes_original_fds_without_replacing_file(self):
+        for fail_kind in ('file', 'directory'):
+            with self.subTest(fail_kind=fail_kind), tempfile.TemporaryDirectory() as temporary:
+                root, descriptors, actual = Path(temporary), [], os.fsync
+                failure = OSError('synthetic creation sync failure')
+                def fail_sync(descriptor):
+                    descriptors.append(descriptor)
+                    kind = 'directory' if transport.stat.S_ISDIR(os.fstat(descriptor).st_mode) else 'file'
+                    if kind == fail_kind:
+                        raise failure
+                    return actual(descriptor)
+                with patch.object(transport.os, 'fsync', side_effect=fail_sync):
+                    with self.assertRaises(OSError) as raised:
+                        transport.MCPDiagnosticJournal(root)
+                self.assertIs(raised.exception, failure)
+                for descriptor in descriptors:
+                    with self.assertRaises(OSError):
+                        os.fstat(descriptor)
+                path = root / 'transport-observations.jsonl'
+                self.assertEqual(path.read_bytes(), b'')
+                with self.assertRaises(FileExistsError):
+                    transport.MCPDiagnosticJournal(root)
+                self.assertEqual(path.read_bytes(), b'')
+
+    def test_creation_rechecks_original_inode_and_directory_after_sync(self):
+        for mutation in ('file', 'directory'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                parent = Path(temporary)
+                root = parent / 'private'
+                root.mkdir(mode=0o700)
+                actual = os.fsync
+                def mutate_after_directory_sync(descriptor):
+                    result = actual(descriptor)
+                    if transport.stat.S_ISDIR(os.fstat(descriptor).st_mode):
+                        if mutation == 'directory':
+                            root.rename(parent / 'original-directory')
+                            root.mkdir(mode=0o700)
+                        else:
+                            path = root / 'transport-observations.jsonl'
+                            path.rename(root / 'original-file')
+                            path.write_bytes(b'')
+                            path.chmod(0o600)
+                    return result
+                with patch.object(transport.os, 'fsync', side_effect=mutate_after_directory_sync):
+                    with self.assertRaises(OSError):
+                        transport.MCPDiagnosticJournal(root)
+                retained = ((parent / 'original-directory' / 'transport-observations.jsonl')
+                            if mutation == 'directory' else root / 'original-file')
+                self.assertEqual(retained.read_bytes(), b'')
+
+    def test_partial_journal_io_failure_retains_tail_and_refuses_new_records(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                event = {'event':'phase_started', 'phase':'source_check_before'}
+                journal(event)
+                path, actual, attempts = Path(temporary) / journal.name, os.write, []
+                prefix = path.read_bytes()
+                def partial(fd, raw):
+                    if fd != journal.fd:
+                        return actual(fd, raw)
+                    attempts.append(len(raw))
+                    if len(attempts) == 1:
+                        return actual(fd, raw[:13])
+                    raise OSError('synthetic storage exhaustion')
+                with patch.object(transport.os, 'write', side_effect=partial):
+                    with self.assertRaises(OSError):
+                        journal(event)
+                self.assertTrue(journal.failed)
+                retained = path.read_bytes()
+                self.assertTrue(retained.startswith(prefix))
+                self.assertEqual(len(retained) - len(prefix), 13)
+                with self.assertRaises(OSError):
+                    journal(event)
+                self.assertEqual(path.read_bytes(), retained)
+
+    def test_directory_file_identity_and_extent_are_not_rebound(self):
+        for mutation in ('file', 'directory', 'hardlink', 'mode', 'extent', 'same-size-edit'):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
+                parent = Path(temporary)
+                root = parent / 'private'
+                root.mkdir(mode=0o700)
+                with transport.MCPDiagnosticJournal(root) as journal:
+                    event = {'event':'phase_started', 'phase':'source_check_before'}
+                    journal(event)
+                    path = root / journal.name
+                    if mutation == 'file':
+                        path.rename(root / 'original-retained')
+                        path.write_bytes(b'')
+                    elif mutation == 'directory':
+                        root.rename(parent / 'original-directory')
+                        root.mkdir(mode=0o700)
+                    elif mutation == 'hardlink':
+                        os.link(path, root / 'other-link')
+                    elif mutation == 'mode':
+                        path.chmod(0o644)
+                    elif mutation == 'same-size-edit':
+                        with path.open('r+b') as stream:
+                            stream.write(b'!')
+                    else:
+                        with path.open('ab') as stream:
+                            stream.write(b'outside-journal')
+                    with self.assertRaises(OSError):
+                        journal(event)
+                    self.assertTrue(journal.failed)
+                    if mutation == 'file':
+                        self.assertEqual(path.read_bytes(), b'')
+                    elif mutation == 'directory':
+                        self.assertFalse(path.exists())
+
+    def test_private_create_only_journal_refuses_unsafe_directory_or_existing_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            weak = root / 'weak'
+            weak.mkdir(mode=0o755)
+            weak.chmod(0o755)
+            self.assertEqual(weak.stat().st_mode & 0o777, 0o755)
+            with self.assertRaises(OSError):
+                transport.MCPDiagnosticJournal(weak)
+            private = root / 'private'
+            private.mkdir(mode=0o700)
+            link = root / 'link'
+            link.symlink_to(private, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                transport.MCPDiagnosticJournal(link)
+            existing = private / 'transport-observations.jsonl'
+            existing.write_bytes(b'original')
+            with self.assertRaises(FileExistsError):
+                transport.MCPDiagnosticJournal(private)
+            self.assertEqual(existing.read_bytes(), b'original')
+
+    def test_schema_bounds_refuse_credentials_and_untyped_owner_fields(self):
+        bad = [
+            {'event':'phase_started', 'phase':'source_check_before', 'message':'credential-value'},
+            {'event':'session_opened', 'controller_pid':True},
+            {'event':'owner_observed', 'owner_reference':None},
+            {'event':'owner_observed', 'owner_reference':{'host':True, 'job_id':'id'}},
+            {'event':'owner_observed', 'owner_reference':{'host':'host', 'job_id':[]}},
+            {'event':'owner_observed', 'owner_reference':{'host':'h' * 129, 'job_id':'id'}},
+            {'event':'owner_observed', 'owner_reference':{'host':'host', 'job_id':'id', 'password':'credential-value'}},
+            {'event':'owner_observed', 'owner_reference':{'host':'host', 'job_id':'id', 'request_sha256':'no'}},
+        ]
+        for event in bad:
+            with self.subTest(event=event), tempfile.TemporaryDirectory() as temporary:
+                with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                    with self.assertRaises(ValueError):
+                        journal(event)
+                    self.assertTrue(journal.failed)
+                    self.assertEqual((Path(temporary) / journal.name).read_bytes(), b'')
+        for name in ('MAX_OBSERVATION_EVENT_BYTES', 'MAX_OBSERVATION_JOURNAL_BYTES'):
+            with self.subTest(bound=name), tempfile.TemporaryDirectory() as temporary:
+                with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                    with patch.object(transport, name, 1), self.assertRaises(OSError):
+                        journal({'event':'session_opened', 'controller_pid':1})
+                    self.assertEqual((Path(temporary) / journal.name).read_bytes(), b'')
+
+    def test_harness_source_phases_distinguish_before_and_after_rpc_failures(self):
+        observer_path = PATH.parents[1] / 'experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py'
+        spec = importlib.util.spec_from_file_location('hia_observation_harness_control', observer_path)
+        observer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(observer)
+        for fail_at in (1, 2, None):
+            with self.subTest(fail_at=fail_at), tempfile.TemporaryDirectory() as temporary:
+                checks, calls = [], []
+                response = {'status':'completed'}
+                def check():
+                    checks.append('source')
+                    if len(checks) == fail_at:
+                        raise KeyboardInterrupt('credential-value-never-journalled')
+                def call(tool, arguments):
+                    calls.append((tool, arguments))
+                    return response
+                with transport.MCPDiagnosticJournal(Path(temporary)) as journal:
+                    if fail_at is None:
+                        self.assertIs(observer.observed_source_call(journal, 'hia_read', {'value':7}, check, call), response)
+                    else:
+                        with self.assertRaises(KeyboardInterrupt):
+                            observer.observed_source_call(journal, 'hia_read', {'value':7}, check, call)
+                    raw = (Path(temporary) / journal.name).read_bytes()
+                    rows = [json.loads(line) for line in raw.splitlines()]
+                    completed = [row['phase'] for row in rows if row['event'] == 'phase_completed']
+                    self.assertNotIn(b'credential-value', raw)
+                    self.assertEqual(len(calls), 0 if fail_at == 1 else 1)
+                    self.assertEqual(completed, [] if fail_at == 1 else
+                        ['source_check_before', 'transport_call'] if fail_at == 2 else
+                        ['source_check_before', 'transport_call', 'source_check_after'])
+                    self.assertEqual(len(checks), 1 if fail_at == 1 else 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,9 +4,14 @@ This module carries no HIA grammar, examples, optimizer or task fixture.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from hashlib import sha256
 import json
 import os
+from pathlib import Path
+import re
 import select
+import stat
 import subprocess
 import tempfile
 import time
@@ -15,6 +20,35 @@ import time
 MAX_CATALOG_PAGES = 128
 MAX_CATALOG_TOOLS = 4096
 MAX_CATALOG_BYTES = 4 * 1024 * 1024
+MAX_OBSERVATION_EVENT_BYTES = 8192
+MAX_OBSERVATION_JOURNAL_BYTES = 32 * 1024 * 1024
+_OBSERVATION_EVENTS = frozenset(("session_opened", "rpc_prepared", "request_write_progress",
+    "request_written", "response_read_progress", "response_received", "owner_observed",
+    "phase_started", "phase_completed", "phase_left_without_completion"))
+_OBSERVATION_TOOLS = frozenset(("hia_describe", "hia_artifact", "hia_read", "hia_context",
+    "hia_inspect", "hia_candidate", "hia_verify", "hia_emit", "hia_evaluate", "hia_adopt",
+    "hia_rollback", "hia_slot_status", "process_list", "process_status", "process_read",
+    "process_wait", "process_cancel", "other"))
+_OBSERVATION_METHODS = frozenset(("initialize", "tools/list", "tools/call",
+                                "notifications/initialized", "other"))
+_OBSERVATION_PHASES = frozenset(("source_check_before", "transport_call", "source_check_after"))
+
+
+def _observation_owner(value):
+    if not isinstance(value, dict):
+        return None
+    result = {}
+    for key, limit in (("host", 128), ("job_id", 192)):
+        item = value.get(key)
+        if type(item) is not str or not 0 < len(item) <= limit or re.fullmatch(r"[A-Za-z0-9_.:-]+", item) is None:
+            return None
+        result[key] = item
+    if "request_sha256" in value:
+        item = value["request_sha256"]
+        if type(item) is not str or re.fullmatch(r"[0-9a-f]{64}", item) is None:
+            return None
+        result["request_sha256"] = item
+    return result
 
 
 def json_bytes(value):
@@ -30,6 +64,161 @@ class MCPTransportFailure(QualificationFailure):
     """A failed observation leaves the original operation outcome unknown."""
 
 
+class MCPDiagnosticJournal:
+    """Append bounded metadata to one original private inode; never a receipt.
+
+    No command, environment, argument body, error text or response body is
+    accepted. Digests bind these observations to the existing call journal.
+    A partial final line remains partial after an I/O failure; it is not repaired.
+    """
+
+    def __init__(self, directory, name="transport-observations.jsonl"):
+        self.directory = Path(directory)
+        if (not self.directory.is_absolute() or self.directory.resolve(strict=True) != self.directory
+                or type(name) is not str or re.fullmatch(r"[A-Za-z0-9_.-]{1,96}", name) is None
+                or name in (".", "..")):
+            raise ValueError("private original diagnostic directory and basename required")
+        self.name, self.failed, self.closed = name, False, False
+        self.sequence = self.written = 0
+        self.directory_fd = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        self.fd = None
+        try:
+            self.directory_identity = self._directory_stat()
+            self.fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | os.O_NOFOLLOW,
+                              0o600, dir_fd=self.directory_fd)
+            self.file_identity = os.fstat(self.fd)
+            self.file_version = self._file_version(self.file_identity)
+            self._check_identity()
+            # Publish this new inode and its entry in the already supplied
+            # private directory before an event or any observed RPC can start.
+            # The caller owns persistence of the directory's parent entry.
+            os.fsync(self.fd)
+            os.fsync(self.directory_fd)
+            self._check_identity()
+        except BaseException:
+            self.close()
+            raise
+
+    def _directory_stat(self):
+        value = os.fstat(self.directory_fd)
+        path = os.stat(self.directory, follow_symlinks=False)
+        if (not stat.S_ISDIR(value.st_mode) or value.st_uid != os.geteuid()
+                or value.st_mode & 0o077 or (value.st_dev, value.st_ino) != (path.st_dev, path.st_ino)):
+            raise OSError("diagnostic directory identity or private ownership changed")
+        return value
+
+    @staticmethod
+    def _file_version(value):
+        return value.st_size, value.st_mtime_ns, value.st_ctime_ns
+
+    def _check_identity(self, *, check_version=True):
+        directory = self._directory_stat()
+        if (directory.st_dev, directory.st_ino) != (self.directory_identity.st_dev, self.directory_identity.st_ino):
+            raise OSError("diagnostic directory identity changed")
+        value = os.fstat(self.fd)
+        path = os.stat(self.name, dir_fd=self.directory_fd, follow_symlinks=False)
+        expected = self.file_identity
+        if (not stat.S_ISREG(value.st_mode) or value.st_uid != os.geteuid()
+                or stat.S_IMODE(value.st_mode) != 0o600 or value.st_nlink != 1
+                or (value.st_dev, value.st_ino) != (expected.st_dev, expected.st_ino)
+                or (value.st_dev, value.st_ino) != (path.st_dev, path.st_ino)
+                or value.st_size != self.written
+                or (check_version and self._file_version(value) != self.file_version)):
+            raise OSError("diagnostic file identity, mode or extent changed")
+
+    @staticmethod
+    def _checked_event(value):
+        if (type(value) is not dict or type(value.get("event")) is not str
+                or value["event"] not in _OBSERVATION_EVENTS):
+            raise ValueError("bounded diagnostic event required")
+        integers = {"controller_pid", "rpc_id", "frame_bytes", "written_bytes", "chunk_bytes",
+                    "buffered_bytes", "response_bytes", "elapsed_ns", "phase_sequence"}
+        hashes = {"request_sha256", "call_sha256", "response_sha256", "buffered_sha256"}
+        booleans = {"response_id_matches", "owner_envelope_identity_consistent", "terminal_publication_confirmed"}
+        enums = {"method": _OBSERVATION_METHODS, "tool": _OBSERVATION_TOOLS,
+                 "phase": _OBSERVATION_PHASES,
+                 "domain_status": frozenset(("accepted", "unknown", "completed", "rejected", "other")),
+                 "owner_state": frozenset(("accepted", "unknown", "launching", "running", "succeeded",
+                                           "failed", "cancelled", "timed_out", "retired_unobserved"))}
+        for key, item in value.items():
+            if key == "event":
+                continue
+            if key in integers:
+                valid = type(item) is int and 0 <= item < 1 << 63
+            elif key in hashes:
+                valid = type(item) is str and re.fullmatch(r"[0-9a-f]{64}", item) is not None
+            elif key in booleans:
+                valid = type(item) is bool
+            elif key in enums:
+                valid = type(item) is str and item in enums[key]
+            elif key == "owner_reference":
+                valid = type(item) is dict and _observation_owner(item) == item
+            else:
+                valid = False
+            if not valid:
+                raise ValueError("unexpected or malformed diagnostic field")
+        return value
+
+    def __call__(self, event):
+        if self.failed or self.closed:
+            raise OSError("original diagnostic journal is unavailable")
+        try:
+            event = self._checked_event(event)
+            row = {"schema": "hepta.hia.mcp-observation.v1", "sequence": self.sequence + 1,
+                   "monotonic_ns": str(time.monotonic_ns()), **event}
+            raw = json_bytes(row) + b"\n"
+            if len(raw) > MAX_OBSERVATION_EVENT_BYTES or self.written + len(raw) > MAX_OBSERVATION_JOURNAL_BYTES:
+                raise OSError("diagnostic journal exceeded its fixed byte bound")
+            self._check_identity()
+            offset = 0
+            while offset < len(raw):
+                count = os.write(self.fd, raw[offset:])
+                if count <= 0:
+                    raise OSError("diagnostic write made no progress")
+                offset += count
+            self.written += len(raw)
+            os.fsync(self.fd)
+            self._check_identity(check_version=False)
+            self.file_version = self._file_version(os.fstat(self.fd))
+            self.sequence += 1
+        except BaseException:
+            self.failed = True
+            raise
+
+    @contextmanager
+    def phase(self, phase, **metadata):
+        self({"event": "phase_started", "phase": phase, **metadata})
+        sequence, started = self.sequence, time.monotonic_ns()
+        try:
+            yield
+        except BaseException:
+            # The body may already have fenced the stream after a sink failure.
+            # A secondary diagnostic failure must not replace its interruption
+            # or original error, and must never cause the RPC to be resubmitted.
+            if not self.failed:
+                try:
+                    self({"event": "phase_left_without_completion", "phase": phase,
+                          "phase_sequence": sequence, "elapsed_ns": time.monotonic_ns() - started, **metadata})
+                except BaseException:
+                    self.failed = True
+            raise
+        self({"event": "phase_completed", "phase": phase,
+              "phase_sequence": sequence, "elapsed_ns": time.monotonic_ns() - started, **metadata})
+
+    def close(self):
+        if not self.closed:
+            self.closed = True
+            if self.fd is not None:
+                os.close(self.fd)
+            os.close(self.directory_fd)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        self.close()
+
+
 class MCPStdio:
     """An actual newline-delimited MCP client with bounded waits and readback.
 
@@ -38,8 +227,9 @@ class MCPStdio:
     original call; a fresh request key is never manufactured for a retry.
     """
 
-    def __init__(self, command, *, cwd=None, env=None, timeout=180):
+    def __init__(self, command, *, cwd=None, env=None, timeout=180, observer=None):
         self.timeout = timeout
+        self.observer = observer
         self.stderr_file = tempfile.TemporaryFile(mode="w+b")
         self.process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE,
                                         stdout=subprocess.PIPE, stderr=self.stderr_file,
@@ -49,6 +239,7 @@ class MCPStdio:
         self.protocol_records = []
         self.write_failed = False
         try:
+            self._observe({"event": "session_opened", "controller_pid": self.process.pid})
             os.set_blocking(self.process.stdin.fileno(), False)
             deadline = time.monotonic() + self.timeout
             self.initialized = self.rpc("initialize", {
@@ -59,6 +250,67 @@ class MCPStdio:
         except BaseException:
             self.close()
             raise
+
+    def _observe(self, event):
+        observer = getattr(self, "observer", None)
+        if observer is not None:
+            try:
+                observer(event)
+            except BaseException as error:
+                # A diagnostic failure may follow a partial/full write or a
+                # response. Fence this stream; never resubmit an original call.
+                self._fence_write()
+                if not isinstance(error, Exception):
+                    raise
+                raise MCPTransportFailure("MCP diagnostic sink failed; operation outcome is unknown") from error
+
+    @staticmethod
+    def _request_metadata(message, payload):
+        method = message.get("method")
+        result = {"method": method if type(method) is str and method in _OBSERVATION_METHODS else "other",
+                  "request_sha256": sha256(payload).hexdigest(), "frame_bytes": len(payload)}
+        if type(message.get("id")) is int:
+            result["rpc_id"] = message["id"]
+        params = message.get("params")
+        if method == "tools/call" and isinstance(params, dict):
+            name = params.get("name")
+            result["tool"] = name if type(name) is str and name in _OBSERVATION_TOOLS else "other"
+            result["call_sha256"] = sha256(json_bytes(params)).hexdigest()
+            if type(name) is str and name in {"process_status", "process_read", "process_wait", "process_cancel"}:
+                owner = _observation_owner(params.get("arguments"))
+                if owner is not None:
+                    result["owner_reference"] = owner
+        return result
+
+    def _response_metadata(self, request, response):
+        raw = json_bytes(response)
+        result = {"rpc_id": request["id"],
+                  # JSON booleans are not numeric RPC IDs. Numerically equal
+                  # JSON numbers (such as 1 and 1.0) share this observation;
+                  # the original transport admission comparison is unchanged.
+                  "response_id_matches": (isinstance(response, dict)
+                      and type(response.get("id")) in (int, float)
+                      and response.get("id") == request["id"]),
+                  "response_sha256": sha256(raw).hexdigest(), "response_bytes": len(raw)}
+        if not isinstance(response, dict):
+            return result
+        # Retain only a typed HIA operation reference. This is an observation,
+        # not a new terminal receipt or an authorization to observe another job.
+        try:
+            envelope = self._domain_result(response.get("result", {}))
+        except (QualificationFailure, TypeError, ValueError, AttributeError):
+            return result
+        status = envelope.get("status")
+        result["domain_status"] = status if type(status) is str and status in {"accepted", "unknown", "completed", "rejected"} else "other"
+        owner = _observation_owner(envelope.get("operation"))
+        if owner is not None:
+            result["owner_reference"] = owner
+            # Only the envelope's internal request-ID/digest consistency is
+            # checked here. The independent response_id_matches field records
+            # RPC-ID matching; neither field authorizes this owner or proves its
+            # completion or its binding to the current request's parameters.
+            result["owner_envelope_identity_consistent"] = self._pending_operation_identity(envelope) is not None
+        return result
 
     def _check_write_channel(self):
         if self.write_failed:
@@ -80,6 +332,10 @@ class MCPStdio:
         payload = memoryview(json_bytes(message) + b"\n")
         offset = 0
         try:
+            observed = getattr(self, "observer", None) is not None
+            metadata = self._request_metadata(message, payload) if observed else None
+            if observed:
+                self._observe({"event": "rpc_prepared", **metadata})
             descriptor = self.process.stdin.fileno()
             while offset < len(payload):
                 remaining = deadline - time.monotonic()
@@ -99,6 +355,10 @@ class MCPStdio:
                 if written <= 0:
                     raise MCPTransportFailure("MCP request write made no progress; operation outcome is unknown")
                 offset += written
+                if observed:
+                    self._observe({"event": "request_write_progress", "written_bytes": offset, **metadata})
+            if observed:
+                self._observe({"event": "request_written", "written_bytes": offset, **metadata})
             if time.monotonic() >= deadline:
                 raise TimeoutError("MCP request write deadline expired; operation outcome is unknown")
         except TimeoutError:
@@ -136,6 +396,10 @@ class MCPStdio:
             if not chunk:
                 raise MCPTransportFailure("MCP stream closed; operation outcome is unknown: " + self.stderr())
             self.pending_bytes += chunk
+            if getattr(self, "observer", None) is not None:
+                self._observe({"event": "response_read_progress", "rpc_id": self.counter,
+                    "chunk_bytes": len(chunk), "buffered_bytes": len(self.pending_bytes),
+                    "buffered_sha256": sha256(self.pending_bytes).hexdigest()})
             if len(self.pending_bytes) > 4 * 1024 * 1024:
                 raise QualificationFailure("MCP response exceeded qualification client limit")
 
@@ -151,6 +415,8 @@ class MCPStdio:
         while True:
             response = self._read_message(deadline)
             self.protocol_records.append({"request": request, "response": response})
+            if getattr(self, "observer", None) is not None:
+                self._observe({"event": "response_received", **self._response_metadata(request, response)})
             if time.monotonic() >= deadline:
                 raise TimeoutError("MCP response deadline expired; operation outcome is unknown")
             if response.get("id") != request["id"]:

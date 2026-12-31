@@ -637,6 +637,21 @@ def word_profile_refusals(subject, client, keep_worker, *, phase):
             'old_context_renewed': False, 'generated_object_invocations': 0}
 
 
+def observed_source_call(diagnostics, tool, arguments, check_sources, call):
+    """Retain the actual phase boundaries without changing the original call."""
+    encoded = json.dumps({'name': tool, 'arguments': arguments}, sort_keys=True,
+        separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')
+    metadata = {'tool': tool if tool in CATALOG_TOOLS else 'other',
+                'call_sha256': sha256(encoded).hexdigest()}
+    with diagnostics.phase('source_check_before', **metadata):
+        check_sources()
+    with diagnostics.phase('transport_call', **metadata):
+        response = call(tool, arguments)
+    with diagnostics.phase('source_check_after', **metadata):
+        check_sources()
+    return response
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('runtime', 'runtime-source', 'hepta', 'manifest', 'output'):
@@ -711,6 +726,7 @@ def main(argv=None):
         'reused_runtime_fixture_sha256': fixture_sha}
     (output / 'client.as-executed.py').write_bytes(Path(__file__).read_bytes())
     journal = (output / 'calls.jsonl').open('xb')
+    diagnostics = None
     ssh = transport = client = None
     active_config = None
     cleanup_errors = []
@@ -761,17 +777,19 @@ def main(argv=None):
         active_config = config
         from tools.hia_agent_native_transport import MCPStdio
         transport = MCPStdio([str(runtime), 'mcp', '--path', str(output), '--runtime-config', str(path)],
-                             cwd=runtime_source, env=ssh.env, timeout=180)
+                             cwd=runtime_source, env=ssh.env, timeout=180, observer=diagnostics)
 
     def checked_call(tool, arguments):
-        check_sources()
-        response = transport.call(tool, arguments)
-        check_sources()
-        return response
+        return observed_source_call(diagnostics, tool, arguments, check_sources, transport.call)
 
     def keep_worker(label, call):
         value = helper.retain_selected_worker_report(transport, active_config, call,
             report['installation'], output, journal, directory_name='owner-' + label)
+        diagnostics({'event': 'owner_observed', 'owner_reference': {
+            'host': value['owner']['host'], 'job_id': value['owner']['id'],
+            'request_sha256': value['owner']['request_digest']},
+            'owner_state': value['status']['state'],
+            'terminal_publication_confirmed': value['status']['terminal_publication_confirmed']})
         report['owner_observations'][label] = value
         save()
         return value
@@ -1013,6 +1031,11 @@ def main(argv=None):
         else:
             from hepta import hia_module_compiler_v9_producer as policy
         from tools.hia_agent_native_qualification import ToolClient, Session
+        from tools.hia_agent_native_transport import MCPDiagnosticJournal
+        # Keep this import behind the original source/import-custody checks.
+        # Metadata only; the original calls and owner receipts stay authoritative.
+        diagnostics = MCPDiagnosticJournal(output)
+        report['transport_observation_journal'] = 'transport-observations.jsonl'
         from hepta.hia_agent_assembly import assemble_program
         from hepta.hia_program import execute_program, verify_program
         from hepta.hia_agent_store import wire
@@ -1361,6 +1384,13 @@ def main(argv=None):
                 cleanup_errors.extend(ssh.close())
             except Exception as exc:
                 cleanup_errors.append('SSH: ' + str(exc))
+        if diagnostics is not None:
+            try:
+                diagnostics.close()
+            except OSError:
+                cleanup_errors.append('diagnostic journal close failed')
+            if diagnostics.failed:
+                cleanup_errors.append('diagnostic journal incomplete; original outcomes not upgraded')
         report['cleanup_errors'] = cleanup_errors
         if cleanup_errors:
             report['status'] = 'HOLD'
