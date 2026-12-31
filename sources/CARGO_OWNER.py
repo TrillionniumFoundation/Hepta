@@ -1,4 +1,4 @@
-"""External CI owner for one explicit 10800-second installation coordination.
+"""Independent owner for one actual private Rust/Cargo build observation.
 
 A fresh, single-threaded supervisor enables CHILD_SUBREAPER only in itself.
 Reparented descendants remain owned across setsid(), as used by the normal
@@ -20,8 +20,8 @@ import subprocess
 import sys
 import time
 
-SCHEMA = "hepta.audit.current-installation-coordination-owner.v1"
-QUALIFICATION_SECONDS = 10800
+SCHEMA = "hepta.audit.private-cargo-build-owner.v1"
+QUALIFICATION_SECONDS = 2700
 CLEANUP_SECONDS = 3
 MAX_REQUEST_BYTES = 262144
 MAX_CHILDREN = 4096

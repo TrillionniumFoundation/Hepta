@@ -1,0 +1,140 @@
+name: Actual fixed Runtime private Cargo compatibility
+on:
+  push:
+    branches: [codex/hia-private-cargo-compatibility-a79e-r1]
+permissions:
+  contents: read
+concurrency:
+  group: private-cargo-compatibility-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  fixed-source-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout the exact external audit transport
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: transport-audit
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Checkout the exact independent Runtime886 source
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/hepta-runtime
+          ref: 886526016ce68076ec09d2175a6a995387b8bfef
+          path: ordinary-runtime
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Prepare explicit build tools before complete admission
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$BUILD_BASE"
+          mkdir -m 700 "$BUILD_BASE/tmp" "$BUILD_BASE/bootstrap"
+          sudo -n apt-get update > "$BUILD_BASE/bootstrap/APT_UPDATE.stdout" 2> "$BUILD_BASE/bootstrap/APT_UPDATE.stderr"
+          sudo -n apt-get install -y binutils gcc g++ pkg-config \
+            > "$BUILD_BASE/bootstrap/APT_INSTALL.stdout" 2> "$BUILD_BASE/bootstrap/APT_INSTALL.stderr"
+          python -I -B -m pip install --disable-pip-version-check --no-cache-dir \
+            'jsonschema==4.26.0' 'z3-solver==4.15.4.0' 'setuptools==78.1.1' 'wheel==0.46.3' \
+            > "$BUILD_BASE/bootstrap/PIP.stdout" 2> "$BUILD_BASE/bootstrap/PIP.stderr"
+          rustup toolchain install 1.95.0 --profile minimal \
+            > "$BUILD_BASE/bootstrap/RUSTUP.stdout" 2> "$BUILD_BASE/bootstrap/RUSTUP.stderr"
+          rustup run 1.95.0 rustc --print sysroot > "$BUILD_BASE/bootstrap/RUST_SYSROOT.txt"
+      - name: Prepare fresh complete private Python for this runner
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          AUDIT_ROOT: ${{ github.workspace }}/transport-audit
+        run: |
+          set -euo pipefail
+          selected_python="$(command -v python)"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$BUILD_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 \
+            "$selected_python" -I -B "$AUDIT_ROOT/sources/TRANSPORT_PYTHON.py" \
+            "$BUILD_BASE/private-python" "$BUILD_BASE/python-transport" \
+            > "$BUILD_BASE/bootstrap/PYTHON.stdout" 2> "$BUILD_BASE/bootstrap/PYTHON.stderr"
+      - name: Parse and pin every complete audit source before execution
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          AUDIT_ROOT: ${{ github.workspace }}/transport-audit
+        run: |
+          set -euo pipefail
+          "$BUILD_BASE/private-python/bin/python3.14" -I -B - <<'PY' > "$BUILD_BASE/bootstrap/SYNTAX.json"
+          import ast,hashlib,json,os,pathlib
+          root=pathlib.Path(os.environ["AUDIT_ROOT"])
+          manifest=json.loads((root/"MANIFEST.json").read_bytes())
+          expected=manifest["files"]
+          assert set(expected)=={p.relative_to(root).as_posix() for p in (root/"sources").glob("*.py")}
+          records={}
+          for name,record in sorted(expected.items()):
+              path=root/name;raw=path.read_bytes()
+              assert len(raw)==record["bytes"] and hashlib.sha256(raw).hexdigest()==record["sha256"]
+              ast.parse(raw,filename=str(path))
+              records[name]={"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}
+          print(json.dumps({"syntax_only":True,"project_executions":0,"files":records},sort_keys=True))
+          PY
+      - name: Transport the actual Rust prefix in the new runner
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          AUDIT_ROOT: ${{ github.workspace }}/transport-audit
+        run: |
+          set -euo pipefail
+          source_prefix="$(cat "$BUILD_BASE/bootstrap/RUST_SYSROOT.txt")"
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$BUILD_BASE/tmp" \
+            LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 \
+            "$BUILD_BASE/private-python/bin/python3.14" -I -B "$AUDIT_ROOT/sources/TRANSPORT_RUST.py" \
+            --source "$source_prefix" --destination "$BUILD_BASE/private-rust" \
+            --output "$BUILD_BASE/rust-transport" \
+            > "$BUILD_BASE/bootstrap/RUST.stdout" 2> "$BUILD_BASE/bootstrap/RUST.stderr"
+      - name: Observe the unchanged fresh locked offline build and complete closure
+        shell: bash
+        env:
+          BUILD_BASE: ${{ runner.temp }}/hia-private-cargo-preparation-r1
+          AUDIT_ROOT: ${{ github.workspace }}/transport-audit
+          ACTUAL_RUNTIME: ${{ github.workspace }}/ordinary-runtime
+          AUDIT_HEAD: ${{ github.sha }}
+          OBSERVATION: ${{ runner.temp }}/hia-private-cargo-observation-r1
+        run: |
+          set -euo pipefail
+          umask 077
+          env -i HOME="$HOME" PATH="/usr/bin:/bin" TMPDIR="$BUILD_BASE/tmp" \
+            RUNNER_TEMP="$RUNNER_TEMP" LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
+            PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 GIT_OPTIONAL_LOCKS=0 \
+            "$BUILD_BASE/private-python/bin/python3.14" -I -B "$AUDIT_ROOT/sources/CARGO_COMPONENT.py" \
+            --runtime-root "$ACTUAL_RUNTIME" --transport-root "$AUDIT_ROOT" \
+            --transport-head "$AUDIT_HEAD" --python-report "$BUILD_BASE/python-transport/REPORT.json" \
+            --rust-report "$BUILD_BASE/rust-transport/REPORT.json" \
+            --rust-toolchain "$BUILD_BASE/private-rust" --tmpdir "$BUILD_BASE/tmp" \
+            --output "$OBSERVATION" \
+            > "$BUILD_BASE/bootstrap/CARGO_COMPONENT.stdout" 2> "$BUILD_BASE/bootstrap/CARGO_COMPONENT.stderr"
+      - name: Preserve complete sources and actual command owner originals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-cargo-compatibility-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            transport-audit/sources/
+            transport-audit/MANIFEST.json
+            transport-audit/README.md
+            transport-audit/CARGO_HELPERS_EXACT.json
+            transport-audit/CARGO_OWNER_EXACT.json
+            transport-audit/SSH_EXACT_EDITS_R4.json
+            transport-audit/PYTHON_TRANSPORT_EXACT_EDITS.json
+            transport-audit/.github/workflows/hia-private-cargo-compatibility.yml
+            ${{ runner.temp }}/hia-private-cargo-preparation-r1/bootstrap/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r1/python-transport/
+            ${{ runner.temp }}/hia-private-cargo-preparation-r1/rust-transport/
+            ${{ runner.temp }}/hia-private-cargo-observation-r1/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7

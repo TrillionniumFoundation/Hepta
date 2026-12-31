@@ -1,0 +1,28 @@
+{
+  "schema": "hepta.audit.private-cargo-build-helper-exact.v1",
+  "basis": {
+    "bytes": 91619,
+    "sha256": "5f126f5473e9539a0e80da0addf5d539c827fe9ef6570e0f7300efcc3bbe79e5",
+    "blob": "36cff0bbb329446b925ce9312d6cfc6668f17e42"
+  },
+  "candidate": {
+    "bytes": 91578,
+    "sha256": "061f8973d3559044301eca8379743fe30e635bbbb41f338ce1fc965bd015863b"
+  },
+  "edits": [
+    {
+      "before": "    require(not any(prefix.is_relative_to(Path(data[k])) or Path(data[k]).is_relative_to(prefix)\n                    for k in (\"runtime_root\", \"core_root\", \"transport_root\")),\n            \"Rust prefix overlaps an immutable source\")",
+      "after": "    require(not any(prefix.is_relative_to(Path(data[k])) or Path(data[k]).is_relative_to(prefix)\n                    for k in (\"runtime_root\", \"transport_root\")),\n            \"Rust prefix overlaps an immutable source\")"
+    },
+    {
+      "before": "    require(workspace.parent == runner and workspace.name.endswith(\".cargo-private\")\n            and not any(workspace.is_relative_to(Path(data[k])) or Path(data[k]).is_relative_to(workspace)\n                        for k in (\"runtime_root\", \"core_root\", \"transport_root\", \"private_ssh\"))\n            and not output.is_relative_to(workspace) and not workspace.is_relative_to(output),\n            \"fresh Cargo workspace must be independent of source, evidence and SSH keys\")",
+      "after": "    require(workspace.parent == runner and workspace.name.endswith(\".cargo-private\")\n            and not any(workspace.is_relative_to(Path(data[k])) or Path(data[k]).is_relative_to(workspace)\n                        for k in (\"runtime_root\", \"transport_root\"))\n            and not output.is_relative_to(workspace) and not workspace.is_relative_to(output),\n            \"fresh Cargo workspace must be independent of source, evidence and SSH keys\")"
+    }
+  ],
+  "inverse_exact": true,
+  "existing_finally_unchanged": true,
+  "all_build_commands_unchanged": true,
+  "all_budgets_unchanged": true,
+  "scope": "Only actual Runtime and audit transport sources exist in this independent build component. No Core source, installation, configuration or SSH fixture is invented.",
+  "future_full_ssh_wrapper_root_guards_unchanged": true
+}

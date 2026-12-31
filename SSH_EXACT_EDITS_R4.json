@@ -1,0 +1,25 @@
+{
+  "schema": "hepta.audit.current-installed-rust-mcp-r4-exact.v1",
+  "basis": {
+    "blob": "b3a452f98701080e43e7d0a01c8f725b18926d39",
+    "bytes": 91613,
+    "sha256": "7a4955d6d4d23adb3d7ab25b77cc11d3b009650492e988d024e175c61b400889"
+  },
+  "candidate": {
+    "bytes": 91619,
+    "sha256": "5f126f5473e9539a0e80da0addf5d539c827fe9ef6570e0f7300efcc3bbe79e5"
+  },
+  "edits": [
+    {
+      "before": "record = {\"argv\": [str(x) for x in argv], \"cwd\": str(cwd), \"environment\": environment,\n",
+      "after": "record = {\"argv\": [str(x) for x in argv], \"cwd\": str(cwd), \"environment\": dict(environment),\n"
+    }
+  ],
+  "inverse_exact": true,
+  "reason": "Freeze each command's actual environment at the time its original REPORT is written. Later offline-mode selection must not rewrite earlier command observations.",
+  "all_command_execution_arguments_unchanged": true,
+  "all_existing_finally_unchanged": true,
+  "all_budgets_unchanged": true,
+  "actual_build_executions": 0,
+  "final_runtime_tuple": null
+}

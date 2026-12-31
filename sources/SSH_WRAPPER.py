@@ -698,7 +698,7 @@ def retained_command(argv, cwd, environment, output, label, deadline, *, maximum
     left = (deadline - time.monotonic_ns()) / 1e9 - reserve
     require(left > 0, "command lacks its share of the actual Runtime deadline")
     limit = min(left, maximum) if maximum is not None else left
-    record = {"argv": [str(x) for x in argv], "cwd": str(cwd), "environment": environment,
+    record = {"argv": [str(x) for x in argv], "cwd": str(cwd), "environment": dict(environment),
               "timeout_seconds": limit, "started_ns": time.monotonic_ns(),
               "returncode": None, "timed_out": False}
     streams = {}
