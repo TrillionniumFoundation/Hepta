@@ -1,0 +1,257 @@
+{
+  "schema": "hepta.audit.current-modern-optimization-scope.v1",
+  "inspection": {
+    "source_commit": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+    "current_child": "a323ea9b3d5ecbb4aa904b5a147e1d6c1f20b239",
+    "basis": "C2 changes only refresh author, its tests, its doc and official SUPPORT; these optimizer/model/test leaves are retained unchanged",
+    "new_execution": false,
+    "not_a_new_qualification": true
+  },
+  "source_files": [
+    {
+      "path": "hepta/hia_optimization.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 69429,
+      "sha256": "4a60ee10f4270bf57257cb074232eb9c9136e4ac3f942c3fc792435bb4510e90",
+      "git_blob": "eff204ee305a416834bb7e5fc20f033d28cba4dd"
+    },
+    {
+      "path": "hepta/hia_optimization_models.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 8255,
+      "sha256": "81803b851b78f1a6603dda89a728855f7cfb11d208205771419af07fcaff3304",
+      "git_blob": "acdfed031f520165385ef33c4a31d96b38139933"
+    },
+    {
+      "path": "hepta/hia_safe_core.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 71772,
+      "sha256": "d11d4a743439a6976c4a5fe7815e5ef67b2f48a9d043297c89db051c192f70ac",
+      "git_blob": "e8cea6ea167faa83c61592d7bcdeaadd335227a2"
+    },
+    {
+      "path": "hepta/hia_safe_core_discovery.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 18433,
+      "sha256": "c11bd82f233031b179af5018b78d1b72762249e722c036295e5e0fa8e64d638b",
+      "git_blob": "9c515309452ff429383f5fcfbfdf12be6714072a"
+    },
+    {
+      "path": "hepta/hia_ndu_proof.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 11116,
+      "sha256": "b40a71ffcd82c4193d8b0bf42a26b3ea5fa711e5e386502271951282c21f5eb5",
+      "git_blob": "1d886c4d9d9d5addf4e4f4b36f9dc86ead6f7e0d"
+    },
+    {
+      "path": "tests/test_hia_optimization_v89.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 21728,
+      "sha256": "b2e8f65752ea191d1f217ab8deb97da18603a7657750da0269f0f240b486ee2a",
+      "git_blob": "84bcb8255011c62e1a9a97e48f6bd5635fa4a132"
+    },
+    {
+      "path": "tests/test_hia_optimization_contract.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 26405,
+      "sha256": "280824d796c914bc98fb67c9e76dd7dd703889b503a69768f90be9160a6512b1",
+      "git_blob": "50639dfaca985f2b04ab1cdf9ca2f3fcbfc2bb23"
+    },
+    {
+      "path": "tests/test_hia_optimization_resource_agent.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 7859,
+      "sha256": "308caf77276c14866749c9a2eef7a430ad3db202445bd4ca0f29ad6489e4504c",
+      "git_blob": "cc8ae32458d2d021a4a3fe1af40cbeab112a2ae7"
+    },
+    {
+      "path": "tests/test_hia_optimization_scalar_cfg.py",
+      "observed_at": "a84635314c9b3514eb50dab9bb1456e569083fcc",
+      "bytes": 74176,
+      "sha256": "c313077f7d88ba24f2988fa6d7834f601c02cb707382420a5bc5192337369d59",
+      "git_blob": "4787022cc0f1bddea41ae2b126efb1c293640d00"
+    }
+  ],
+  "conclusion": "The old v1-v7 selected-function UNKNOWN boundary remains for that legacy profile. Current Core additionally admits explicit primitive v8/v9 whole-module structural scalar/resource profiles and separate finite final-machine models; it does not merely widen a schema guard.",
+  "structural": [
+    {
+      "profile": "hia.optimization.scalar-cfg.v8-v9.v1",
+      "entry": "hepta.hia_optimization.verify_optimization",
+      "functions": [
+        "_scalar_cfg_profile",
+        "_Encoder",
+        "_skeleton",
+        "_segments"
+      ],
+      "schemas": [
+        "v8",
+        "v9"
+      ],
+      "types": [
+        "i8",
+        "i16",
+        "i32",
+        "i64",
+        "u8",
+        "u16",
+        "u32",
+        "u64",
+        "isize",
+        "usize",
+        "bool",
+        "unit"
+      ],
+      "ops": "const/select; checked and wrap add/sub/mul; checked neg/div/rem/shl/shr; checked/wrap casts; bitwise/boolean ops and eq/ne/lt/le/gt/ge",
+      "effects": [
+        "trap"
+      ],
+      "relation": "Exact CFG/interfaces/ordered call skeleton; all finite-width scalar inputs; equal strict first-trap codes and equal values at each barrier and simultaneous outgoing edge; all callee bodies in dependency order",
+      "loops": "unchanged block CFG, universally checked edges; termination not proved",
+      "calls": "closed scalar DAG; multiple scalar results handled as corresponding barrier outputs",
+      "excluded": [
+        "composite/structured lowering",
+        "resources/word memory",
+        "returned loans",
+        "recursive scalar call graph",
+        "changed CFG/call/resource operations",
+        "cross-schema/profile proof"
+      ]
+    },
+    {
+      "profile": "hia.optimization.scalar-resource-relations.v8-v9.v1",
+      "entry": "hepta.hia_optimization.verify_optimization",
+      "functions": [
+        "_optimization_core_profile",
+        "resource_model",
+        "word_model_obligations"
+      ],
+      "schemas": [
+        "v8",
+        "v9"
+      ],
+      "types": "same scalars plus buffer/chain/mutbuf/readbuf",
+      "effects": [
+        "alloc",
+        "read",
+        "write",
+        "trap"
+      ],
+      "relation": "Exact ordered closed barrier operations and semantic_rule strings; corresponding owner roots/byte contents/chains/loan parents/permissions/formal origins; all function bodies checked; scalar operands and strict first trap equal",
+      "loops_calls": "unchanged loops and recursive resource calls, finite-call-prefix relation; no termination or stack-exhaustion proof",
+      "word_memory": "v9 four u64 LE/BE load/store operations; universal 64-bit offset/length range lemma plus independent byte-array/word relation and whole-heap preservation on failed store",
+      "excluded": [
+        "new unreviewed barrier",
+        "resource operation reordering/rewrite",
+        "changed returned-loan origin",
+        "owned-memory machine refinement inferred from Core proof",
+        "VM tick equality or performance"
+      ]
+    }
+  ],
+  "machine": {
+    "target": "x86_64-unknown-linux-gnu",
+    "builder": "hepta.hia_optimization.build_optimized_direct",
+    "common": "fresh strict Core equivalence precedes emission; exact Core/input/object/final ELF digests; actual final supplied-byte independent model; complete profile/limits/claims/subject/obligation rebinding and checker/solver/linker freshness before/after atomic publication; no receipt alone authorizes loading",
+    "choices": [
+      {
+        "selection": "none",
+        "scope": "structural Core equivalence plus exact object/shared-image bindings",
+        "independent_machine_model": false
+      },
+      {
+        "selection": "safe-core",
+        "scope": "one primitive unsigned/bool function; acyclic CFG; at most16 blocks/64 ops/6 ABI words; v8 selects model2, v9 model3; builder forbids foreign-buffer manifest so this build selection is scalar only",
+        "excludes": "signed/unit values, calls, loops, resources, checked mul/div/rem/shifts outside explicit allowed operations"
+      },
+      {
+        "selection": "safe-core-scalar-calls",
+        "scope": "2-4 reachable unsigned/bool v8/v9 functions; one block/result each; straight-line acyclic call graph;64 source ops/32 call sites,256 expanded ops/128 expanded calls"
+      },
+      {
+        "selection": "safe-core-word64-calls",
+        "scope": "2-4 reachable v9 functions, one unchanged borrowed range per function, straight-line DAG, one unsigned result per callee and u32 packed entry result; explicit ((entry,max_bytes),) with1..1048576; at least one actual word operation",
+        "excludes": "owned memory, reborrow/loan return, changed range, signed/aggregate values, branching/recursive/looping calls"
+      },
+      {
+        "selection": "safe-core-checked-shifts",
+        "scope": "one unsigned/bool v8/v9 scalar acyclic function with an actual checked shift; independent full count guard and CL masked shift semantics; no calls/resources"
+      }
+    ],
+    "supplied_artifact_lower_level": "validate_safe_core_artifact profile3 also admits a separate single-function v9 borrowed range with explicit foreign extent/u32 entry result; this is not implicitly enabled by optimized-direct safe-core",
+    "obligations": [
+      [
+        "caller_contract_nonvacuous",
+        "sat"
+      ],
+      [
+        "machine_memory_access_bounds",
+        "unsat"
+      ],
+      [
+        "sysv_stack_alignment_and_preservation",
+        "unsat"
+      ],
+      [
+        "all_inputs_reach_a_terminal_model_outcome",
+        "unsat"
+      ],
+      [
+        "core_to_final_image_return_abort_and_caller_bytes",
+        "unsat"
+      ]
+    ],
+    "observation": "Native return/nonreturning abort and preceding caller bytes; distinct Core trap codes are not preserved by the native ABI. Two native model PASS reports do not establish strict Core equivalence.",
+    "global_unproved": [
+      "whole-language soundness",
+      "complete hardware ISA refinement",
+      "Python checker soundness",
+      "foreign pointer provenance/liveness",
+      "concurrency/signals/faults/side channels",
+      "native execution authority"
+    ],
+    "llvm_builder": "build_optimized_native binds exact selected target/profile and final actual bytes, but compiler/loader refinement remains an explicit external assumption; backend_refinement_proved remains false",
+    "pure_u8_leaf": {
+      "checker": "hia_safe_core._leaf_core_profile within validate_safe_core_artifact",
+      "profile": "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1",
+      "scope": "exactly one u8 parameter/result, one straight-line ret block, no declared effects; const and wrap add/sub/mul plus bit and/or/xor/not only; actual independent leaf machine profile is separately admitted",
+      "not_implied_by": "the broader modern structural CFG/resource proof or a schema header"
+    }
+  },
+  "actual_call_regression_sources": {
+    "single_function": "OptimizedDirectBuildTests.test_real_unsigned_images_get_independent_all_input_validation: versions8/9, all-input final model plus finite ctypes calls",
+    "scalar_calls": "OptimizedDirectScalarCallBuildTests.test_explicit_call_profile_binds_actual_v8_v9_images_and_live_calls: exact object/final binding, sealed memfd, before/after validate_loaded_scalar_call_artifact and actual calls",
+    "borrowed_word_calls": "OptimizedDirectWord64CallBuildTests.test_changed_word_candidates_bind_all_queries_and_actual_sealed_calls: LE/BE load/store, depth3, five exact obligations, memfd/final bytes/live-symbol checks, real caller-memory calls/ABI refusal",
+    "trap_projection_negative": "OptimizedDirectBuildTests.test_same_final_elf_can_refine_distinct_core_trap_codes_without_equivalence: one identical actual image validates two abort projections; strict Core unknown and optimized publication refused"
+  },
+  "ndu": {
+    "entry": "hia_ndu_optimizer.rank_candidates via hia_ndu_proof.fresh_modern_equivalence",
+    "profiles": "reuses the two declared modern structural profiles",
+    "report_schema": "hepta.hia.ndu-optimization.v2",
+    "scope": "candidate and final selected pair freshly whole-Core proved; selected function only may change; original recipe set unchanged",
+    "limits": "advisory ranking only, legacy v1 default/consumer guards retained; no modern BackgroundOptimizer/multiversion publication or installed CLI/Agent authority"
+  },
+  "regression_binding": {
+    "original_native_step": "Replay scalar and modern resource optimization with actual Agent and native consumers",
+    "complete_selectors": [
+      "tests.test_hia_optimization",
+      "tests.test_hia_optimization_v89",
+      "tests.test_hia_optimization_contract",
+      "tests.test_hia_optimization_resource_agent",
+      "tests.test_hia_optimization_scalar_agent",
+      "tests.test_hia_optimization_scalar_cfg",
+      "tests.test_hia_optimization_scalar_llvm",
+      "tests.test_hia_returned_loan_interfaces",
+      "tests.test_hia_optimization_cli.HostedModernOptimizationTests",
+      "tests.test_hia_ndu_modern_proof"
+    ],
+    "source1944_related_selectors": [
+      "tests.test_hia_optimization_source_inventory",
+      "tests.test_hia_optimization_v89.OptimizationResourceSourceTests",
+      "tests.test_hia_safe_core_snapshot",
+      "tests.test_hia_safe_core_checked_shifts.CheckedShiftAdmissionTests",
+      "tests.test_hia_safe_core_checked_shifts.CheckedShiftDecoderTests",
+      "tests.test_hia_safe_core_checked_shifts.CheckedShiftCoreSemanticsTests"
+    ],
+    "distinction": "The1944 source step and previous119/251 source gates do not substitute for this original native optimization step. Parent has separately retained same-C1 actual native/formal job evidence; this packet claims no fresh C2 execution."
+  }
+}
