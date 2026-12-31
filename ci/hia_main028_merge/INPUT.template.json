@@ -1,0 +1,157 @@
+{
+  "schema": "hepta.audit.main028-merge-input.v1",
+  "ready": false,
+  "base": "c7fcd451b81bf4ef229371003c168eae30158f1a",
+  "base_tree": "3d370bd21b1e4abfa5b7bb3c8450992595915425",
+  "parents": [
+    "981fcd93a770f16882ddd12116dee3f94a9b3d91",
+    "028773c4bfa2cd9adba0a954570dd51f4513ac48"
+  ],
+  "raw_commit_pin": {
+    "bytes": 679,
+    "sha256": "9e5ad754a44d89ae03f5903aef5925805a3c66f77381078a92a60a89f662b93e",
+    "git_blob": "ebabc5f71af02e003eba62c3e9ab7ba72600da3e"
+  },
+  "raw_commit_base64": "dHJlZSAzZDM3MGJkMjFiMWU0YWJmYTViN2JiM2M4NDUwOTkyNTk1OTE1NDI1CnBhcmVudCA5ODFmY2Q5M2E3NzBmMTY4ODJkZGQxMjExNmRlZTNmOTRhOWIzZDkxCnBhcmVudCAwMjg3NzNjNGJmYTJjZDlhZGJhMGE5NTQ1NzBkZDUxZjQ1MTNhYzQ4CmF1dGhvciBRaWFuIFFJIDwxMDIxNTkyNDArUHJvZkhlcHRhQHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5ODcyODE2NCAtMDUwMApjb21taXR0ZXIgUWlhbiBRSSA8MTAyMTU5MjQwK1Byb2ZIZXB0YUB1c2Vycy5ub3JlcGx5LmdpdGh1Yi5jb20+IDE3OTg3MjgxNjQgLTA1MDAKCnN0YWdpbmc6IHByZXNlcnZlIGNvbXBsZXRlIG1haW4gbWVyZ2UgaW5wdXRzIGZvciBvcmlnaW5hbCBzb3VyY2Ugd3JpdGVycyBbc2tpcCBjaV0KClVucXVhbGlmaWVkIHNvdXJjZSBzbmFwc2hvdCBiZWZvcmUgYXV0aG9yaXRhdGl2ZSByZWdlbmVyYXRpb24gYW5kIHNvdXJjZSBjb250cm9scy4gUHJlc2VydmUgYm90aCBvcmlnaW5hbCBwYXJlbnRzLCBleGFjdCByZXZpZXdlZCBmdW5jdGlvbmFsIG1lcmdlcyBhbmQgb3JpZ2luYWwgZmFpbHVyZXMuIFRoaXMgY29tbWl0IGlzIG9ubHkgYW4gaW1tdXRhYmxlIGlucHV0IGZvciB0aGUgaXNvbGF0ZWQgb3JpZ2luYWwtd3JpdGVyIGdhdGU7IGl0IGlzIG5vdCBhIHB1Ymxpc2hlZCByZWxlYXNlIGNvbWJpbmF0aW9uLg==",
+  "rows_transport": {
+    "raw": {
+      "bytes": 1892537,
+      "sha256": "f35501623918afce9db012290a9cae6943416853c685955718a9817fe39d00b4",
+      "git_blob": "0d2e013e1937cb774f56a921febb7e03f7663867"
+    },
+    "compressed": {
+      "bytes": 806891,
+      "sha256": "99da3c59c4b79bc184d8e04c33474f2c06bcae9fb6b18afeef95347a389696bc"
+    },
+    "file": {
+      "bytes": 1075857,
+      "sha256": "800f8061c1a749df24b17d4daa62eedf505551c5b14a9f5bb2528b4bca912c23",
+      "git_blob": "5c972278288868a613f055624449ebbc5e260282"
+    }
+  },
+  "python_version": [
+    3,
+    14,
+    10
+  ],
+  "owner": {
+    "bytes": 21476,
+    "sha256": "415fc329ce3feae64dc6d3dc10aa1863a992d7b6ac1e83bc0df6a4fbaf72ceea",
+    "git_blob": "2e5329f9dc46665d4481cdbe6eb1cf5408d8dffd"
+  },
+  "selectors": {
+    "source67": [
+      "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests",
+      "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests",
+      "tests.test_hia_program_selfhost.SelfhostBuildSourceTests",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+      "tests.test_hia_agent_schema_sources"
+    ],
+    "generation148": [
+      "tests.test_hia_module_compiler_v9_generations",
+      "tests.test_hia_module_compiler_v9_generation_installation",
+      "tests.test_hia_module_mcp_generational",
+      "tests.test_hia_module_mcp_catalog"
+    ]
+  },
+  "counts": {
+    "source67": 67,
+    "generation148": 148
+  },
+  "commands": {
+    "writers": [
+      [
+        "tools/generate_hia_core_admission_result.py"
+      ],
+      [
+        "@SLOTS",
+        "--mode",
+        "write"
+      ],
+      [
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--update-contract"
+      ],
+      [
+        "tools/qualify_hia_mcp_author_closure.py",
+        "--check-contract"
+      ],
+      [
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      [
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      [
+        "@SLOTS",
+        "--mode",
+        "check"
+      ]
+    ],
+    "source67": [
+      [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_core_admission_result.FunctionShapeResultSourceTests",
+        "tests.test_hia_core_admission_result.FunctionShapeResultProtocolTests",
+        "tests.test_hia_program_selfhost.SelfhostBuildSourceTests",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+        "tests.test_hia_agent_schema_sources"
+      ]
+    ],
+    "generation148": [
+      [
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_module_compiler_v9_generations",
+        "tests.test_hia_module_compiler_v9_generation_installation",
+        "tests.test_hia_module_mcp_generational",
+        "tests.test_hia_module_mcp_catalog"
+      ]
+    ]
+  },
+  "allowed_changes": [
+    "examples/hia_bootstrap/core_admission_result.hepta",
+    "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+    "examples/hia_bootstrap/source_current_release_inventory.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta",
+    "docs/HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  ],
+  "scope": {
+    "source": "exact unqualified two-parent pre-writer snapshot",
+    "writers": "original diagnostic and three ordinary-profile slot renderers, MCP and SUPPORT writer/check",
+    "tests": "natural complete source67 and generation148 under the original strict gate",
+    "native_observations": "original Linux memfd/seals and two synthetic x86 ELF owner controls within SelfhostBuildSourceTests",
+    "fresh_cold": false,
+    "selfhost_compiler_execution": false,
+    "native_installation": false,
+    "ordinary_published_merge": false
+  },
+  "prior_H_transport": {
+    "metadata_R1": {
+      "job": "1a2cc78a3f7-13a23-4d2d",
+      "result": "FAIL: 981 checkout is dirty",
+      "project_executions": 0
+    },
+    "metadata_R2": [
+      {
+        "job": "1a2cc838018-13a23-4dee",
+        "state": "unknown after status MCP timeout",
+        "part": 0
+      },
+      {
+        "job": "1a2cc842c20-13a23-4df9",
+        "state": "unknown after status MCP timeout",
+        "part": 1
+      },
+      {
+        "job": null,
+        "idempotency_key": "hia-main028-exact-compressed-object-transport-r2-part-2-a79e",
+        "state": "start outcome unknown",
+        "part": 2
+      }
+    ],
+    "project_executions": 0,
+    "not_relaunched": true
+  }
+}

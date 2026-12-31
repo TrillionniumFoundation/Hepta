@@ -1,0 +1,95 @@
+name: Fixed merged Core writers and complete 215 controls
+on:
+  push:
+    branches:
+      - 'audit/hia-core-main028-merge-controls-a79e-r1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hia-main028-merge-controls-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  component:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: carrier
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c7fcd451b81bf4ef229371003c168eae30158f1a
+          path: source-donor
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Install the fixed observed tool dependencies
+        run: |
+          python -I -B -m pip install 'jsonschema==4.26.0' 'z3-solver==4.15.4.0' 'setuptools==78.1.1' 'wheel==0.46.3'
+      - name: Check the complete carrier files and helper syntax
+        run: |
+          python -I -B - <<'PY'
+          import ast, hashlib, json, os, stat
+          from pathlib import Path
+          p=Path(os.environ["GITHUB_WORKSPACE"])/"carrier/ci/hia_main028_merge"
+          raw=(p/"MANIFEST.json").read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=="540a76fe3d555977e8c6a5149fad1d7a694f0d552bb62733ecf2892c669d2957"
+          manifest=json.loads(raw)
+          assert {x.name for x in p.iterdir()}==set(manifest["files"])|{"MANIFEST.json"}
+          for name,expected in manifest["files"].items():
+              f=p/name;s=f.lstat();raw=f.read_bytes()
+              assert stat.S_ISREG(s.st_mode) and s.st_nlink==1 and not s.st_mode&0o022
+              assert {"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),"git_blob":hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()}==expected
+              if name.endswith(".py"):ast.parse(raw,filename=name)
+          print("Complete fixed carrier bytes and Python syntax passed; zero project gates.")
+          PY
+      - name: Transport the observed public Python into one private prefix
+        run: |
+          umask 077
+          root="$RUNNER_TEMP/hia-core981-main028-merge-r1"
+          mkdir "$root"
+          mkdir "$root/metadata-tmp"
+          export TMPDIR="$root/metadata-tmp"
+          python -I -B "$GITHUB_WORKSPACE/carrier/ci/hia_main028_merge/TRANSPORT_PYTHON.py" "$root/python" "$root/python-metadata" >"$root/TRANSPORT.stdout" 2>"$root/TRANSPORT.stderr"
+      - name: Prepare an independent complete ordinary source checkout
+        run: |
+          root="$RUNNER_TEMP/hia-core981-main028-merge-r1"
+          export TMPDIR="$root/metadata-tmp"
+          "$root/python/bin/python3.14" -I -B "$GITHUB_WORKSPACE/carrier/ci/hia_main028_merge/PREPARE.py" --bundle "$GITHUB_WORKSPACE/carrier/ci/hia_main028_merge" --donor "$GITHUB_WORKSPACE/source-donor" --root "$root" >"$root/PREPARE.stdout" 2>"$root/PREPARE.stderr"
+      - name: Original writers then complete source67 and generation148
+        run: |
+          root="$RUNNER_TEMP/hia-core981-main028-merge-r1"
+          export TMPDIR="$root/metadata-tmp"
+          "$root/python/bin/python3.14" -I -B "$root/run-inputs/RUN.py" --input "$root/run-inputs/INPUT.json" >"$root/COMPONENT.stdout" 2>"$root/COMPONENT.stderr"
+      - name: Read the completed original records without executing artifacts
+        if: always()
+        run: |
+          root="$RUNNER_TEMP/hia-core981-main028-merge-r1"
+          if test -d "$root"; then
+            python -I -B "$GITHUB_WORKSPACE/carrier/ci/hia_main028_merge/READBACK.py" "$root"
+          fi
+      - name: Preserve the complete original evidence and publication bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: main028-merge-original-writers-and-215-controls
+          retention-days: 14
+          compression-level: 6
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/evidence
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/preparation
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/run-inputs
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/python-metadata
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/*.stdout
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/*.stderr
+            ${{ runner.temp }}/hia-core981-main028-merge-r1/SELECTED_ORIGINALS.zip
