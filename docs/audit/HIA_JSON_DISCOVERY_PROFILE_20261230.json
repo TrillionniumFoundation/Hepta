@@ -1,0 +1,1537 @@
+{
+  "candidate_attribution": {
+    "calls": 3,
+    "files_per_capture": 1198,
+    "final_recheck_profile_label": "capture_sources:115",
+    "final_recheck_source_line": 124,
+    "function": "hepta/hia_module_compiler_v9_generation_producer.py:115 capture_sources",
+    "initial_duplicate_fraction_of_all_selfhost_reads": 0.07555181837292411,
+    "initial_duplicate_read_calls": 3594,
+    "initial_duplicate_read_cumulative_seconds": 0.138731395,
+    "initial_read_profile_label": "<genexpr>:118",
+    "initial_read_source_line": 118,
+    "interpretation": "Only the initial generator read pass at source line 118 is the narrow reuse candidate. The final explicit loop at source line 124, attributed to its parent function line 115 by cProfile, remains. The whole capture_sources cumulative time includes nested baseline capture and the mandatory final recheck.",
+    "net_improvement_measured": false,
+    "retained_final_recheck_calls": 3594,
+    "retained_final_recheck_cumulative_seconds": 0.130207959
+  },
+  "completion": {
+    "child_observed_elapsed_ns": 3333649424,
+    "cleanup_complete": true,
+    "cleanup_errors": [],
+    "cleanup_seconds": 3,
+    "exit_observed_before_deadline": true,
+    "leader_reaped": true,
+    "observed_echild": true,
+    "owned_invocation_elapsed_ns": 3373943358,
+    "owner_status": "OWNED_PROCESS_COMPLETED",
+    "qualification_seconds": 45,
+    "remaining_children": 0,
+    "returncode": 0,
+    "status": "PROFILED_READ_ONLY_INSTALLATION_DISCOVERY",
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 344,
+      "identical_to_original_discovery": true,
+      "sha256": "f0dc6a0a8f9933bdac8bd9b9252940c2b7f8bceb29b649302ac77b01cd32d2ab"
+    },
+    "timed_out": false
+  },
+  "correction": {
+    "raw_profile_unchanged": true,
+    "reason": "Version 1 reversed the initial capture and final recheck caller labels. Exact bc2 source confirms line 118 <genexpr> is initial capture; source line 124 final recheck is attributed to parent function line 115 by cProfile.",
+    "source_file_sha256": "577560c03b93130bb8fab6f9555aa6c2e922a114a39aa96999684eb7f069bba1",
+    "supersedes_json_sha256": "b9b7ae3e4bcfbf6f567298f870c8edaf1cbbb7472a955bbe48942dcf3bd3f295",
+    "supersedes_markdown_sha256": "5b8b08d24e8f9239399d57b366e6f8997e502c99f30c17fc64cdbd208c9392a6"
+  },
+  "limits": [
+    "This is one instrumented installation discovery, not the complete hia_read path or an MCP/SSH qualification.",
+    "cProfile adds per-call overhead; the 11.3 million observed calls make its absolute seconds unsuitable as an uninstrumented latency prediction.",
+    "The complete before-snapshot reread the checkout, affecting cache state. This host/Python observation does not reproduce the GitHub runner environment.",
+    "Cumulative times include child calls. Import, constructor, selection and read totals overlap and must not be added.",
+    "The outside-reference fraction includes startup, scope entry/exit and dispatch; it is not a startup-only exclusive fraction.",
+    "The interpreter startup before cProfile begins is excluded from cProfile totals.",
+    "No patched candidate was executed in this diagnostic. Removed-call cost is not a measured net speedup."
+  ],
+  "profile": {
+    "caller_details": {
+      "functions": [
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                3,
+                3,
+                0.006370942,
+                0.482416481
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "capture_sources",
+              "line": 115
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.0034875640000000003,
+                0.171343099
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "validate_generation",
+              "line": 317
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.0033029020000000004,
+                0.170161788
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "__init__",
+              "line": 437
+            }
+          ],
+          "cumulative_seconds": 0.823921368,
+          "filename": "hepta/hia_module_compiler_v9_producer.py",
+          "function": "capture_sources",
+          "line": 104,
+          "primitive_calls": 5,
+          "self_seconds": 0.013161408000000001,
+          "total_calls": 5
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.0015795020000000002,
+                0.26053912700000004
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "capture_sources",
+              "line": 68
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.0015355890000000002,
+                0.25691224900000004
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+              "function": "capture_sources",
+              "line": 76
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.0036234080000000003,
+                0.292771487
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "__init__",
+              "line": 577
+            }
+          ],
+          "cumulative_seconds": 0.810222863,
+          "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+          "function": "capture_sources",
+          "line": 115,
+          "primitive_calls": 3,
+          "self_seconds": 0.006738499,
+          "total_calls": 3
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.000871923,
+                0.262502355
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "__init__",
+              "line": 249
+            }
+          ],
+          "cumulative_seconds": 0.262502355,
+          "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+          "function": "capture_sources",
+          "line": 68,
+          "primitive_calls": 1,
+          "self_seconds": 0.000871923,
+          "total_calls": 1
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                0.000922011,
+                0.258971253
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+              "function": "__init__",
+              "line": 215
+            }
+          ],
+          "cumulative_seconds": 0.258971253,
+          "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+          "function": "capture_sources",
+          "line": 76,
+          "primitive_calls": 1,
+          "self_seconds": 0.000922011,
+          "total_calls": 1
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                5990,
+                5990,
+                0.029966689,
+                0.225838701
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "capture_sources",
+              "line": 104
+            },
+            {
+              "counts_and_seconds": [
+                24,
+                24,
+                0.000166934,
+                0.0016432
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "selected_m3_products",
+              "line": 113
+            },
+            {
+              "counts_and_seconds": [
+                3594,
+                3594,
+                0.017684615,
+                0.130207959
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "capture_sources",
+              "line": 115
+            },
+            {
+              "counts_and_seconds": [
+                18,
+                18,
+                0.000132492,
+                0.002090532
+              ],
+              "filename": "hepta/hia_program_selfhost.py",
+              "function": "__init__",
+              "line": 303
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                1.0769000000000001e-05,
+                5.3527000000000004e-05
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "__init__",
+              "line": 249
+            },
+            {
+              "counts_and_seconds": [
+                11061,
+                11061,
+                0.055457292000000005,
+                0.406520468
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "check",
+              "line": 470
+            },
+            {
+              "counts_and_seconds": [
+                14,
+                14,
+                9.9555e-05,
+                0.0010396700000000001
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "validate_generation",
+              "line": 317
+            },
+            {
+              "counts_and_seconds": [
+                167,
+                167,
+                0.000928002,
+                0.011653543
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "__init__",
+              "line": 577
+            },
+            {
+              "counts_and_seconds": [
+                19,
+                19,
+                0.00012511800000000002,
+                0.001311247
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+              "function": "__init__",
+              "line": 215
+            },
+            {
+              "counts_and_seconds": [
+                23,
+                23,
+                0.000192773,
+                0.0013083980000000001
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "validate_native_owner",
+              "line": 157
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                1.1188e-05,
+                0.00019550100000000002
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "check_products",
+              "line": 289
+            },
+            {
+              "counts_and_seconds": [
+                31,
+                31,
+                0.000202184,
+                0.002825534
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "__init__",
+              "line": 437
+            },
+            {
+              "counts_and_seconds": [
+                5990,
+                5990,
+                0.029851036,
+                0.240547324
+              ],
+              "filename": "hepta/hia_module_compiler_v9_producer.py",
+              "function": "<genexpr>",
+              "line": 106
+            },
+            {
+              "counts_and_seconds": [
+                16911,
+                16911,
+                0.08406432200000001,
+                0.608742424
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "check_snapshots",
+              "line": 571
+            },
+            {
+              "counts_and_seconds": [
+                12,
+                12,
+                6.880700000000001e-05,
+                0.0010485470000000002
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "read_artifact",
+              "line": 82
+            },
+            {
+              "counts_and_seconds": [
+                120,
+                120,
+                0.000817806,
+                0.008863679000000001
+              ],
+              "filename": "hepta/hia_program_selfhost.py",
+              "function": "check",
+              "line": 352
+            },
+            {
+              "counts_and_seconds": [
+                3594,
+                3594,
+                0.017828889,
+                0.138731395
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "<genexpr>",
+              "line": 118
+            }
+          ],
+          "cumulative_seconds": 1.7826216490000002,
+          "filename": "hepta/hia_program_selfhost.py",
+          "function": "_read",
+          "line": 157,
+          "primitive_calls": 47570,
+          "self_seconds": 0.23760847100000002,
+          "total_calls": 47570
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                7,
+                7,
+                0.000172341,
+                0.132967426
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "check",
+              "line": 623
+            },
+            {
+              "counts_and_seconds": [
+                1,
+                1,
+                2.9999000000000002e-05,
+                0.020484673000000002
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "validate_generation",
+              "line": 317
+            }
+          ],
+          "cumulative_seconds": 0.153452099,
+          "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+          "function": "require_checkout",
+          "line": 142,
+          "primitive_calls": 8,
+          "self_seconds": 0.00020234000000000002,
+          "total_calls": 8
+        },
+        {
+          "callers": [
+            {
+              "counts_and_seconds": [
+                7,
+                7,
+                0.009585959,
+                0.39176532700000005
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+              "function": "check",
+              "line": 623
+            },
+            {
+              "counts_and_seconds": [
+                6,
+                6,
+                0.007314846000000001,
+                0.279719106
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+              "function": "check",
+              "line": 292
+            },
+            {
+              "counts_and_seconds": [
+                5,
+                5,
+                0.000122146,
+                0.006751907000000001
+              ],
+              "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+              "function": "check_json_files",
+              "line": 264
+            }
+          ],
+          "cumulative_seconds": 0.67823634,
+          "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+          "function": "check_snapshots",
+          "line": 571,
+          "primitive_calls": 18,
+          "self_seconds": 0.017022951,
+          "total_calls": 18
+        }
+      ],
+      "schema": "hepta.json-discovery-cprofile-callers.v1",
+      "syscalls_and_subprocess_run": [
+        {
+          "cumulative_seconds": 0.034714888,
+          "filename": "~",
+          "function": "<built-in method posix.stat>",
+          "line": 0,
+          "primitive_calls": 49051,
+          "self_seconds": 0.031411994,
+          "total_calls": 49051
+        },
+        {
+          "cumulative_seconds": 0.180594843,
+          "filename": "~",
+          "function": "<built-in method posix.open>",
+          "line": 0,
+          "primitive_calls": 293764,
+          "self_seconds": 0.180447139,
+          "total_calls": 293764
+        },
+        {
+          "cumulative_seconds": 0.05685309400000001,
+          "filename": "~",
+          "function": "<built-in method posix.close>",
+          "line": 0,
+          "primitive_calls": 246161,
+          "self_seconds": 0.05685309400000001,
+          "total_calls": 246161
+        },
+        {
+          "cumulative_seconds": 0.036610006,
+          "filename": "~",
+          "function": "<built-in method posix.fstat>",
+          "line": 0,
+          "primitive_calls": 95854,
+          "self_seconds": 0.036610006,
+          "total_calls": 95854
+        },
+        {
+          "cumulative_seconds": 0.15260114400000002,
+          "filename": "<stdlib>/subprocess.py",
+          "function": "run",
+          "line": 513,
+          "primitive_calls": 24,
+          "self_seconds": 0.00041524400000000005,
+          "total_calls": 24
+        }
+      ]
+    },
+    "functions": [
+      {
+        "cumulative_seconds": 0.146435801,
+        "filename": "<frozen importlib._bootstrap>",
+        "function": "_find_and_load",
+        "line": 1360,
+        "primitive_calls": 23,
+        "self_seconds": 0.00044817100000000003,
+        "total_calls": 172
+      },
+      {
+        "cumulative_seconds": 0.47053625200000004,
+        "filename": "hepta/hia_agent_worker.py",
+        "function": "_reference_run",
+        "line": 280,
+        "primitive_calls": 1,
+        "self_seconds": 4.7299e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.823921368,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "capture_sources",
+        "line": 104,
+        "primitive_calls": 5,
+        "self_seconds": 0.013161408000000001,
+        "total_calls": 5
+      },
+      {
+        "cumulative_seconds": 1.0795567080000001,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "check",
+        "line": 623,
+        "primitive_calls": 7,
+        "self_seconds": 0.000105054,
+        "total_calls": 7
+      },
+      {
+        "cumulative_seconds": 0.001466578,
+        "filename": "hepta/hia_native_helpers.py",
+        "function": "__init__",
+        "line": 214,
+        "primitive_calls": 1,
+        "self_seconds": 4.7748000000000004e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.810222863,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "capture_sources",
+        "line": 115,
+        "primitive_calls": 3,
+        "self_seconds": 0.006738499,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 0.470400397,
+        "filename": "hepta/hia_agent_contract.py",
+        "function": "installation_manifest",
+        "line": 264,
+        "primitive_calls": 1,
+        "self_seconds": 0.0008343090000000001,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.000902062,
+        "filename": "hepta/hia_json_preflight_native.py",
+        "function": "__init__",
+        "line": 155,
+        "primitive_calls": 3,
+        "self_seconds": 0.00022909200000000002,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 1.9229000000000002e-05,
+        "filename": "hepta/hia_machine_x64.py",
+        "function": "__init__",
+        "line": 175,
+        "primitive_calls": 5,
+        "self_seconds": 1.5669000000000002e-05,
+        "total_calls": 5
+      },
+      {
+        "cumulative_seconds": 0.00049459,
+        "filename": "hepta/hia_compiler_producer.py",
+        "function": "description",
+        "line": 68,
+        "primitive_calls": 1,
+        "self_seconds": 1.2260000000000001e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.41592054700000003,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "description",
+        "line": 331,
+        "primitive_calls": 1,
+        "self_seconds": 2.0549000000000003e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.262502355,
+        "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+        "function": "capture_sources",
+        "line": 68,
+        "primitive_calls": 1,
+        "self_seconds": 0.000871923,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.216183422,
+        "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+        "function": "check",
+        "line": 292,
+        "primitive_calls": 6,
+        "self_seconds": 9.8725e-05,
+        "total_calls": 6
+      },
+      {
+        "cumulative_seconds": 0.007085053,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "__init__",
+        "line": 303,
+        "primitive_calls": 3,
+        "self_seconds": 0.000109295,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 0.258971253,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "capture_sources",
+        "line": 76,
+        "primitive_calls": 1,
+        "self_seconds": 0.000922011,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.8267273070000001,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "check_selection",
+        "line": 322,
+        "primitive_calls": 4,
+        "self_seconds": 4.3167e-05,
+        "total_calls": 4
+      },
+      {
+        "cumulative_seconds": 1.773163872,
+        "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+        "function": "__init__",
+        "line": 249,
+        "primitive_calls": 1,
+        "self_seconds": 0.00025895000000000003,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.7826216490000002,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_read",
+        "line": 157,
+        "primitive_calls": 47570,
+        "self_seconds": 0.23760847100000002,
+        "total_calls": 47570
+      },
+      {
+        "cumulative_seconds": 0.7222480880000001,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "check",
+        "line": 470,
+        "primitive_calls": 9,
+        "self_seconds": 0.015219587000000001,
+        "total_calls": 9
+      },
+      {
+        "cumulative_seconds": 2.265760909,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "__init__",
+        "line": 308,
+        "primitive_calls": 1,
+        "self_seconds": 0.000669511,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.001855943,
+        "filename": "hepta/hia_module_core_json_intake.py",
+        "function": "__init__",
+        "line": 97,
+        "primitive_calls": 1,
+        "self_seconds": 2.3719e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.0012976860000000002,
+        "filename": "hepta/hia_module_core_json_intake.py",
+        "function": "__init__",
+        "line": 40,
+        "primitive_calls": 2,
+        "self_seconds": 7.3935e-05,
+        "total_calls": 2
+      },
+      {
+        "cumulative_seconds": 0.8144877810000001,
+        "filename": "hepta/hia_module_compiler_v9_core_producer.py",
+        "function": "check_selection",
+        "line": 323,
+        "primitive_calls": 4,
+        "self_seconds": 0.00010638200000000001,
+        "total_calls": 4
+      },
+      {
+        "cumulative_seconds": 1.29290072,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "__init__",
+        "line": 577,
+        "primitive_calls": 1,
+        "self_seconds": 0.009985788,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.002607775,
+        "filename": "hepta/hia_native_helpers.py",
+        "function": "_read",
+        "line": 130,
+        "primitive_calls": 105,
+        "self_seconds": 0.000514414,
+        "total_calls": 105
+      },
+      {
+        "cumulative_seconds": 2.263022414,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "__init__",
+        "line": 215,
+        "primitive_calls": 1,
+        "self_seconds": 0.000358333,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.002037825,
+        "filename": "hepta/hia_compiler_producer.py",
+        "function": "__init__",
+        "line": 54,
+        "primitive_calls": 1,
+        "self_seconds": 8.34e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.153452099,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "require_checkout",
+        "line": 142,
+        "primitive_calls": 8,
+        "self_seconds": 0.00020234000000000002,
+        "total_calls": 8
+      },
+      {
+        "cumulative_seconds": 0.001468981,
+        "filename": "hepta/hia_module_core_json_intake.py",
+        "function": "check",
+        "line": 73,
+        "primitive_calls": 14,
+        "self_seconds": 0.000111527,
+        "total_calls": 14
+      },
+      {
+        "cumulative_seconds": 0.42271925800000004,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "__init__",
+        "line": 437,
+        "primitive_calls": 1,
+        "self_seconds": 0.00021494100000000001,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.20748359900000002,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "check",
+        "line": 271,
+        "primitive_calls": 1,
+        "self_seconds": 8.910000000000001e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.416054011,
+        "filename": "hepta/hia_compiler_producer.py",
+        "function": "backend_identity",
+        "line": 90,
+        "primitive_calls": 1,
+        "self_seconds": 1.6279e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.000708879,
+        "filename": "hepta/hia_module_core_json_intake.py",
+        "function": "check",
+        "line": 128,
+        "primitive_calls": 2,
+        "self_seconds": 4.889e-06,
+        "total_calls": 2
+      },
+      {
+        "cumulative_seconds": 0.017867074,
+        "filename": "experiments/hia_compiler_modules_v5_workspace/owner_selection.py",
+        "function": "recheck",
+        "line": 73,
+        "primitive_calls": 213,
+        "self_seconds": 0.000340095,
+        "total_calls": 213
+      },
+      {
+        "cumulative_seconds": 0.67823634,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "check_snapshots",
+        "line": 571,
+        "primitive_calls": 18,
+        "self_seconds": 0.017022951,
+        "total_calls": 18
+      },
+      {
+        "cumulative_seconds": 0.0021510400000000003,
+        "filename": "hepta/hia_native_helpers.py",
+        "function": "check",
+        "line": 302,
+        "primitive_calls": 12,
+        "self_seconds": 4.1169000000000005e-05,
+        "total_calls": 12
+      },
+      {
+        "cumulative_seconds": 0.010514111000000001,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "check",
+        "line": 352,
+        "primitive_calls": 20,
+        "self_seconds": 0.000232133,
+        "total_calls": 20
+      },
+      {
+        "cumulative_seconds": 1.1100000000000002e-06,
+        "filename": "hepta/hia_native_admission_io.py",
+        "function": "__init__",
+        "line": 95,
+        "primitive_calls": 1,
+        "self_seconds": 9.000000000000001e-07,
+        "total_calls": 1
+      }
+    ],
+    "primitive_calls": 11223292,
+    "startup": {
+      "import_find_and_load": [
+        {
+          "cumulative_seconds": 0.146435801,
+          "filename": "<frozen importlib._bootstrap>",
+          "function": "_find_and_load",
+          "line": 1360,
+          "primitive_calls": 23,
+          "self_seconds": 0.00044817100000000003,
+          "total_calls": 172
+        }
+      ],
+      "import_fraction_of_profile": 0.045762140809082384,
+      "installation_reference_run_cumulative_seconds": 0.47053625200000004,
+      "interpreter_pre_cProfile_startup_included": false,
+      "json_producer_constructor_cumulative_seconds": 2.265760909,
+      "json_producer_constructor_fraction_of_profile": 0.7080650295167402,
+      "outside_reference_definition": "Imports, selection construction, scope entry/exit and module dispatch together; not a startup-only exclusive measurement",
+      "outside_reference_run_fraction_of_profile": 0.8529543590245265,
+      "overlap_warning": "Cumulative function times include child calls. Imports and constructors can overlap; do not sum their percentages."
+    },
+    "top_cumulative": [
+      {
+        "cumulative_seconds": 3.2759962770000004,
+        "filename": "~",
+        "function": "<built-in method builtins.exec>",
+        "line": 0,
+        "primitive_calls": 1,
+        "self_seconds": 0.005754459,
+        "total_calls": 157
+      },
+      {
+        "cumulative_seconds": 3.275965429,
+        "filename": "<string>",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 1.7300000000000002e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 3.275963699,
+        "filename": "<frozen runpy>",
+        "function": "run_module",
+        "line": 201,
+        "primitive_calls": 1,
+        "self_seconds": 5.14e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 3.273678165,
+        "filename": "<frozen runpy>",
+        "function": "_run_code",
+        "line": 65,
+        "primitive_calls": 1,
+        "self_seconds": 4.6e-06,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 3.273656845,
+        "filename": "hepta/hia_agent_worker.py",
+        "function": "<module>",
+        "line": 1,
+        "primitive_calls": 1,
+        "self_seconds": 3.261e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 3.249083073,
+        "filename": "hepta/hia_agent_worker.py",
+        "function": "main",
+        "line": 20,
+        "primitive_calls": 1,
+        "self_seconds": 5.9294000000000005e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 2.6938188370000002,
+        "filename": "~",
+        "function": "<built-in method builtins.next>",
+        "line": 0,
+        "primitive_calls": 14,
+        "self_seconds": 0.01192234,
+        "total_calls": 54
+      },
+      {
+        "cumulative_seconds": 2.68207628,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "module_compiler_v9_generation_json_scope",
+        "line": 367,
+        "primitive_calls": 2,
+        "self_seconds": 2.6049e-05,
+        "total_calls": 2
+      },
+      {
+        "cumulative_seconds": 2.475954384,
+        "filename": "<stdlib>/contextlib.py",
+        "function": "__enter__",
+        "line": 136,
+        "primitive_calls": 10,
+        "self_seconds": 4.4279e-05,
+        "total_calls": 27
+      },
+      {
+        "cumulative_seconds": 2.265760909,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "__init__",
+        "line": 308,
+        "primitive_calls": 1,
+        "self_seconds": 0.000669511,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 2.263022414,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "__init__",
+        "line": 215,
+        "primitive_calls": 1,
+        "self_seconds": 0.000358333,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.7826216490000002,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_read",
+        "line": 157,
+        "primitive_calls": 47570,
+        "self_seconds": 0.23760847100000002,
+        "total_calls": 47570
+      },
+      {
+        "cumulative_seconds": 1.773163872,
+        "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+        "function": "__init__",
+        "line": 249,
+        "primitive_calls": 1,
+        "self_seconds": 0.00025895000000000003,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.29290072,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "__init__",
+        "line": 577,
+        "primitive_calls": 1,
+        "self_seconds": 0.009985788,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 1.216183422,
+        "filename": "hepta/hia_module_compiler_v9_generation_core_producer.py",
+        "function": "check",
+        "line": 292,
+        "primitive_calls": 6,
+        "self_seconds": 9.8725e-05,
+        "total_calls": 6
+      },
+      {
+        "cumulative_seconds": 1.0795567080000001,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "check",
+        "line": 623,
+        "primitive_calls": 7,
+        "self_seconds": 0.000105054,
+        "total_calls": 7
+      },
+      {
+        "cumulative_seconds": 0.8267273070000001,
+        "filename": "hepta/hia_module_compiler_v9_generation_json_producer.py",
+        "function": "check_selection",
+        "line": 322,
+        "primitive_calls": 4,
+        "self_seconds": 4.3167e-05,
+        "total_calls": 4
+      },
+      {
+        "cumulative_seconds": 0.823921368,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "capture_sources",
+        "line": 104,
+        "primitive_calls": 5,
+        "self_seconds": 0.013161408000000001,
+        "total_calls": 5
+      },
+      {
+        "cumulative_seconds": 0.8144877810000001,
+        "filename": "hepta/hia_module_compiler_v9_core_producer.py",
+        "function": "check_selection",
+        "line": 323,
+        "primitive_calls": 4,
+        "self_seconds": 0.00010638200000000001,
+        "total_calls": 4
+      },
+      {
+        "cumulative_seconds": 0.810222863,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "capture_sources",
+        "line": 115,
+        "primitive_calls": 3,
+        "self_seconds": 0.006738499,
+        "total_calls": 3
+      },
+      {
+        "cumulative_seconds": 0.7222480880000001,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "check",
+        "line": 470,
+        "primitive_calls": 9,
+        "self_seconds": 0.015219587000000001,
+        "total_calls": 9
+      },
+      {
+        "cumulative_seconds": 0.67823634,
+        "filename": "hepta/hia_module_compiler_v9_generation_producer.py",
+        "function": "check_snapshots",
+        "line": 571,
+        "primitive_calls": 18,
+        "self_seconds": 0.017022951,
+        "total_calls": 18
+      },
+      {
+        "cumulative_seconds": 0.536200393,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "source_paths",
+        "line": 93,
+        "primitive_calls": 20,
+        "self_seconds": 0.0006705340000000001,
+        "total_calls": 20
+      },
+      {
+        "cumulative_seconds": 0.524060276,
+        "filename": "~",
+        "function": "<method 'update' of 'set' objects>",
+        "line": 0,
+        "primitive_calls": 220,
+        "self_seconds": 0.002943447,
+        "total_calls": 220
+      },
+      {
+        "cumulative_seconds": 0.521116829,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "<genexpr>",
+        "line": 99,
+        "primitive_calls": 23500,
+        "self_seconds": 0.016173613,
+        "total_calls": 23500
+      },
+      {
+        "cumulative_seconds": 0.49668632300000004,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_identity",
+        "line": 105,
+        "primitive_calls": 237850,
+        "self_seconds": 0.18537697900000003,
+        "total_calls": 237850
+      },
+      {
+        "cumulative_seconds": 0.47053625200000004,
+        "filename": "hepta/hia_agent_worker.py",
+        "function": "_reference_run",
+        "line": 280,
+        "primitive_calls": 1,
+        "self_seconds": 4.7299e-05,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.470400397,
+        "filename": "hepta/hia_agent_contract.py",
+        "function": "installation_manifest",
+        "line": 264,
+        "primitive_calls": 1,
+        "self_seconds": 0.0008343090000000001,
+        "total_calls": 1
+      },
+      {
+        "cumulative_seconds": 0.46053151900000006,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "relative_to",
+        "line": 475,
+        "primitive_calls": 25467,
+        "self_seconds": 0.037884631,
+        "total_calls": 25467
+      },
+      {
+        "cumulative_seconds": 0.42271925800000004,
+        "filename": "hepta/hia_module_compiler_v9_producer.py",
+        "function": "__init__",
+        "line": 437,
+        "primitive_calls": 1,
+        "self_seconds": 0.00021494100000000001,
+        "total_calls": 1
+      }
+    ],
+    "top_self": [
+      {
+        "cumulative_seconds": 1.7826216490000002,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_read",
+        "line": 157,
+        "primitive_calls": 47570,
+        "self_seconds": 0.23760847100000002,
+        "total_calls": 47570
+      },
+      {
+        "cumulative_seconds": 0.22989767200000003,
+        "filename": "~",
+        "function": "<built-in method _hashlib.openssl_sha256>",
+        "line": 0,
+        "primitive_calls": 13311,
+        "self_seconds": 0.22989767200000003,
+        "total_calls": 13311
+      },
+      {
+        "cumulative_seconds": 0.212931651,
+        "filename": "~",
+        "function": "<method 'read' of '_io.BufferedReader' objects>",
+        "line": 0,
+        "primitive_calls": 47805,
+        "self_seconds": 0.212931651,
+        "total_calls": 47805
+      },
+      {
+        "cumulative_seconds": 0.31130934400000004,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "<genexpr>",
+        "line": 106,
+        "primitive_calls": 2140650,
+        "self_seconds": 0.21239036300000003,
+        "total_calls": 2140650
+      },
+      {
+        "cumulative_seconds": 0.49668632300000004,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_identity",
+        "line": 105,
+        "primitive_calls": 237850,
+        "self_seconds": 0.18537697900000003,
+        "total_calls": 237850
+      },
+      {
+        "cumulative_seconds": 0.180594843,
+        "filename": "~",
+        "function": "<built-in method posix.open>",
+        "line": 0,
+        "primitive_calls": 293764,
+        "self_seconds": 0.180447139,
+        "total_calls": 293764
+      },
+      {
+        "cumulative_seconds": 0.13541408000000002,
+        "filename": "~",
+        "function": "<method 'read' of '_io.TextIOWrapper' objects>",
+        "line": 0,
+        "primitive_calls": 29,
+        "self_seconds": 0.135043868,
+        "total_calls": 29
+      },
+      {
+        "cumulative_seconds": 0.09997575700000001,
+        "filename": "~",
+        "function": "<built-in method builtins.compile>",
+        "line": 0,
+        "primitive_calls": 77,
+        "self_seconds": 0.09997575700000001,
+        "total_calls": 77
+      },
+      {
+        "cumulative_seconds": 0.09986019500000001,
+        "filename": "~",
+        "function": "<built-in method builtins.getattr>",
+        "line": 0,
+        "primitive_calls": 1907785,
+        "self_seconds": 0.099683034,
+        "total_calls": 1907807
+      },
+      {
+        "cumulative_seconds": 0.11785210800000001,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "__init__",
+        "line": 134,
+        "primitive_calls": 168016,
+        "self_seconds": 0.07543274900000001,
+        "total_calls": 168016
+      },
+      {
+        "cumulative_seconds": 0.081508419,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "_str_normcase",
+        "line": 197,
+        "primitive_calls": 236172,
+        "self_seconds": 0.071181807,
+        "total_calls": 236172
+      },
+      {
+        "cumulative_seconds": 0.215554982,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "drive",
+        "line": 340,
+        "primitive_calls": 294876,
+        "self_seconds": 0.06106920800000001,
+        "total_calls": 294876
+      },
+      {
+        "cumulative_seconds": 0.05685309400000001,
+        "filename": "~",
+        "function": "<built-in method posix.close>",
+        "line": 0,
+        "primitive_calls": 246161,
+        "self_seconds": 0.05685309400000001,
+        "total_calls": 246161
+      },
+      {
+        "cumulative_seconds": 0.226770198,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "parts",
+        "line": 371,
+        "primitive_calls": 95474,
+        "self_seconds": 0.055346362,
+        "total_calls": 95474
+      },
+      {
+        "cumulative_seconds": 0.08498462300000001,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "__str__",
+        "line": 250,
+        "primitive_calls": 207109,
+        "self_seconds": 0.048507738,
+        "total_calls": 207109
+      },
+      {
+        "cumulative_seconds": 0.132935289,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "__eq__",
+        "line": 216,
+        "primitive_calls": 117921,
+        "self_seconds": 0.044369491000000004,
+        "total_calls": 117921
+      },
+      {
+        "cumulative_seconds": 0.054114646,
+        "filename": "~",
+        "function": "<built-in method _io.open>",
+        "line": 0,
+        "primitive_calls": 50437,
+        "self_seconds": 0.044319389,
+        "total_calls": 50437
+      },
+      {
+        "cumulative_seconds": 0.157686147,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "with_segments",
+        "line": 156,
+        "primitive_calls": 119698,
+        "self_seconds": 0.044230973,
+        "total_calls": 119698
+      },
+      {
+        "cumulative_seconds": 0.35109997200000004,
+        "filename": "hepta/hia_program_selfhost.py",
+        "function": "_path",
+        "line": 98,
+        "primitive_calls": 47570,
+        "self_seconds": 0.042153169000000004,
+        "total_calls": 47570
+      },
+      {
+        "cumulative_seconds": 0.038785064,
+        "filename": "~",
+        "function": "<built-in method builtins.isinstance>",
+        "line": 0,
+        "primitive_calls": 587370,
+        "self_seconds": 0.038678089000000006,
+        "total_calls": 587370
+      },
+      {
+        "cumulative_seconds": 0.46053151900000006,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "relative_to",
+        "line": 475,
+        "primitive_calls": 25467,
+        "self_seconds": 0.037884631,
+        "total_calls": 25467
+      },
+      {
+        "cumulative_seconds": 0.036610006,
+        "filename": "~",
+        "function": "<built-in method posix.fstat>",
+        "line": 0,
+        "primitive_calls": 95854,
+        "self_seconds": 0.036610006,
+        "total_calls": 95854
+      },
+      {
+        "cumulative_seconds": 0.06445695500000001,
+        "filename": "<frozen posixpath>",
+        "function": "join",
+        "line": 72,
+        "primitive_calls": 51868,
+        "self_seconds": 0.036433059000000004,
+        "total_calls": 51868
+      },
+      {
+        "cumulative_seconds": 0.063427974,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "_parse_path",
+        "line": 280,
+        "primitive_calls": 78005,
+        "self_seconds": 0.034841109,
+        "total_calls": 78005
+      },
+      {
+        "cumulative_seconds": 0.045873164,
+        "filename": "~",
+        "function": "<built-in method builtins.len>",
+        "line": 0,
+        "primitive_calls": 281319,
+        "self_seconds": 0.033260265000000004,
+        "total_calls": 388579
+      },
+      {
+        "cumulative_seconds": 0.034714888,
+        "filename": "~",
+        "function": "<built-in method posix.stat>",
+        "line": 0,
+        "primitive_calls": 49051,
+        "self_seconds": 0.031411994,
+        "total_calls": 49051
+      },
+      {
+        "cumulative_seconds": 0.049386926000000005,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "_format_parsed_parts",
+        "line": 260,
+        "primitive_calls": 132273,
+        "self_seconds": 0.029141342,
+        "total_calls": 132273
+      },
+      {
+        "cumulative_seconds": 0.171060607,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "__getitem__",
+        "line": 62,
+        "primitive_calls": 53508,
+        "self_seconds": 0.027920326000000002,
+        "total_calls": 53508
+      },
+      {
+        "cumulative_seconds": 0.038746889,
+        "filename": "<stdlib>/pathlib/__init__.py",
+        "function": "__new__",
+        "line": 633,
+        "primitive_calls": 168016,
+        "self_seconds": 0.025098799,
+        "total_calls": 168016
+      },
+      {
+        "cumulative_seconds": 0.023994012000000002,
+        "filename": "~",
+        "function": "<method '__exit__' of '_io._IOBase' objects>",
+        "line": 0,
+        "primitive_calls": 50543,
+        "self_seconds": 0.023994012000000002,
+        "total_calls": 50543
+      }
+    ],
+    "total_calls": 11334251,
+    "total_seconds": 3.1999333599999975
+  },
+  "raw_evidence_files": [
+    {
+      "bytes": 873,
+      "file": "command.json",
+      "sha256": "f4d74fe6a70d4f78cb7c7f01d4dbc8f0b422ba08ac1ef2fbc5ba4704e633077b"
+    },
+    {
+      "bytes": 243921,
+      "file": "discovery.cprofile",
+      "sha256": "9bb4cb487505ced5a624d5055025af796e3ef948307e92510171ef63c2638f0e"
+    },
+    {
+      "bytes": 765,
+      "file": "original-discovery-config.json",
+      "sha256": "24e8bc23e77b9454bce27af8d03dfb381d747e6f754e04a9cc404561c6d970ef"
+    },
+    {
+      "bytes": 1134,
+      "file": "original-discovery-owner-request.json",
+      "sha256": "b66e232202dcbf8a406bba161d86e751064369271e6465d680ccaf953927442a"
+    },
+    {
+      "bytes": 1482,
+      "file": "owner.json",
+      "sha256": "523835bbc4cb3f8055aa66653630dad77250d618a10e24d35df70181e71de51c"
+    },
+    {
+      "bytes": 1193,
+      "file": "owner.json.request.json",
+      "sha256": "16f436a50fd2c19f7b472baee5af43aa4c0bc6d8c553fbccf51e1a20b91a6386"
+    },
+    {
+      "bytes": 0,
+      "file": "owner.json.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "file": "owner.json.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1561651,
+      "file": "profile-functions.json",
+      "sha256": "216d374d219fc61e0d887cff9131d36994ea0d499a5798823a769fc90a7fc3e0"
+    },
+    {
+      "bytes": 29720,
+      "file": "profile-summary.json",
+      "sha256": "78c3dd3fedcbc15278e35a179635bbc47196c86779325706d1a688b1c50b7225"
+    },
+    {
+      "bytes": 1402,
+      "file": "reference.json",
+      "sha256": "c5c95fef11c5ced638c57759a6f3fe55b10fa7a40b00869f4c3ba40739f45881"
+    },
+    {
+      "bytes": 3832,
+      "file": "result.json",
+      "sha256": "8eeb7731b0d9796ce9df8c43e76252f27a2a4c47c9682fbf1b95ce037bc97327"
+    },
+    {
+      "bytes": 2652477,
+      "file": "source-after.json",
+      "sha256": "4efb7acbe097677db4e641ad0758aa55b65af051b6d2e1998ef8636eced66a03"
+    },
+    {
+      "bytes": 2652477,
+      "file": "source-before.json",
+      "sha256": "4efb7acbe097677db4e641ad0758aa55b65af051b6d2e1998ef8636eced66a03"
+    },
+    {
+      "bytes": 0,
+      "file": "stderr.raw",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 344,
+      "file": "stdout.raw",
+      "sha256": "f0dc6a0a8f9933bdac8bd9b9252940c2b7f8bceb29b649302ac77b01cd32d2ab"
+    }
+  ],
+  "schema": "hepta.json-installation-discovery-cprofile-public.v2",
+  "scope": {
+    "benchmark_claimed": false,
+    "entrypoint": "hepta.hia_agent_worker --installation-manifest",
+    "invocations": 1,
+    "manifest_or_limit_changes": false,
+    "original_request_executed": false,
+    "original_worker_state_entered": false,
+    "profile_command": "Original -B -E -s interpreter mode with standard-library -m cProfile instrumentation around the original -m hepta.hia_agent_worker argv",
+    "qualification_claimed": false,
+    "source_changes": false
+  },
+  "source": {
+    "head": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+    "manifest_sha256": "453917b8dd37d111e4f6f54dc4ab7f0f8c5e9de337a9cdf26f4dafd806575ea0",
+    "original_records_unchanged": true,
+    "profile": "module-built-classic-v9-generational-native-json-core-object-development-v1",
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "source_before_after_identical": true,
+    "source_files": 6305,
+    "source_snapshot_sha256": "d9726e1fb64c0059f1945e2d24948b23a1962dcc7972f43d51f4ce2be682662a",
+    "tree": "a6d3670d17b02ac176bd4a8715d98108ca2563a1"
+  }
+}

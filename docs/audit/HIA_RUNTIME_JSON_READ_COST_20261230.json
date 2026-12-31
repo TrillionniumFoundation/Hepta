@@ -1,0 +1,510 @@
+{
+  "classification_method": [
+    "Each closed session is read in original protocol order. Accepted replies for the exact same canonical tool/arguments are observations of one original request until its terminal domain reply.",
+    "All 121 reconstructed logical calls exactly match journal sequences 1 through 121, including tool, complete arguments and terminal status.",
+    "Session 1 covers sequences 1 through 119. Session 2 is the two original emission replays after controller restart and retains the same owner namespace.",
+    "Sequences 122 onward belong to the explicit fresh controller and fresh owner namespace. First-in-namespace and global-argument reuse are reported separately.",
+    "The third session was not closed in the retained report. Its RPC poll counts and original terminal-owner records are not reconstructed.",
+    "Full original input hashes and ZIP CRCs are retained; raw host paths, addresses, owner IDs, artifact URIs, authentication material and session identifiers are omitted."
+  ],
+  "closed_rpc_to_journal_match": {
+    "exact_tool_arguments_and_terminal_status_equal": true,
+    "matches": 121,
+    "sequence_first": 1,
+    "sequence_last": 121,
+    "third_session_protocol_retained": false
+  },
+  "closed_transport_sessions": [
+    {
+      "accepted_poll_responses": 1207,
+      "by_tool_and_status": [
+        {
+          "count": 12,
+          "status": "accepted",
+          "tool": "hia_adopt"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_adopt"
+        },
+        {
+          "count": 107,
+          "status": "accepted",
+          "tool": "hia_artifact"
+        },
+        {
+          "count": 9,
+          "status": "completed",
+          "tool": "hia_artifact"
+        },
+        {
+          "count": 51,
+          "status": "accepted",
+          "tool": "hia_candidate"
+        },
+        {
+          "count": 2,
+          "status": "completed",
+          "tool": "hia_candidate"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_candidate"
+        },
+        {
+          "count": 24,
+          "status": "accepted",
+          "tool": "hia_context"
+        },
+        {
+          "count": 2,
+          "status": "completed",
+          "tool": "hia_context"
+        },
+        {
+          "count": 23,
+          "status": "accepted",
+          "tool": "hia_describe"
+        },
+        {
+          "count": 3,
+          "status": "completed",
+          "tool": "hia_describe"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_describe"
+        },
+        {
+          "count": 94,
+          "status": "accepted",
+          "tool": "hia_emit"
+        },
+        {
+          "count": 2,
+          "status": "completed",
+          "tool": "hia_emit"
+        },
+        {
+          "count": 2,
+          "status": "rejected",
+          "tool": "hia_emit"
+        },
+        {
+          "count": 12,
+          "status": "accepted",
+          "tool": "hia_evaluate"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_evaluate"
+        },
+        {
+          "count": 729,
+          "status": "accepted",
+          "tool": "hia_read"
+        },
+        {
+          "count": 89,
+          "status": "completed",
+          "tool": "hia_read"
+        },
+        {
+          "count": 12,
+          "status": "accepted",
+          "tool": "hia_rollback"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_rollback"
+        },
+        {
+          "count": 12,
+          "status": "accepted",
+          "tool": "hia_slot_status"
+        },
+        {
+          "count": 1,
+          "status": "rejected",
+          "tool": "hia_slot_status"
+        },
+        {
+          "count": 131,
+          "status": "accepted",
+          "tool": "hia_verify"
+        },
+        {
+          "count": 4,
+          "status": "completed",
+          "tool": "hia_verify"
+        }
+      ],
+      "closed": true,
+      "controller_returncode": 0,
+      "groups_with_different_observed_owners": 0,
+      "hia_jsonrpc_calls": 1326,
+      "logical_completed_tool_calls": 119,
+      "logical_journal_sequence_first": 1,
+      "logical_journal_sequence_last": 119,
+      "phase": "primary",
+      "protocol_records_all_methods": 1386,
+      "session": 1,
+      "unfinished_hia_groups": 0
+    },
+    {
+      "accepted_poll_responses": 0,
+      "by_tool_and_status": [
+        {
+          "count": 2,
+          "status": "completed",
+          "tool": "hia_emit"
+        }
+      ],
+      "closed": true,
+      "controller_returncode": 0,
+      "groups_with_different_observed_owners": 0,
+      "hia_jsonrpc_calls": 2,
+      "logical_completed_tool_calls": 2,
+      "logical_journal_sequence_first": 120,
+      "logical_journal_sequence_last": 121,
+      "phase": "controller_restart_same_owner_namespace",
+      "protocol_records_all_methods": 103,
+      "session": 2,
+      "unfinished_hia_groups": 0
+    }
+  ],
+  "completed_call_elapsed_sum_ns": 1311757264016,
+  "completed_tool_call_costs": [
+    {
+      "count": 1,
+      "max_ns": 9746505918,
+      "median_ns": 9746505918,
+      "min_ns": 9746505918,
+      "sum_ns": 9746505918,
+      "tool": "hia_adopt"
+    },
+    {
+      "count": 13,
+      "max_ns": 9974967133,
+      "median_ns": 9391727256,
+      "min_ns": 9037555256,
+      "sum_ns": 122145607395,
+      "tool": "hia_artifact"
+    },
+    {
+      "count": 4,
+      "max_ns": 14466552725,
+      "median_ns": 11836561628.5,
+      "min_ns": 9888613999,
+      "sum_ns": 48028289981,
+      "tool": "hia_candidate"
+    },
+    {
+      "count": 3,
+      "max_ns": 10222100942,
+      "median_ns": 9783913671,
+      "min_ns": 9317562946,
+      "sum_ns": 29323577559,
+      "tool": "hia_context"
+    },
+    {
+      "count": 5,
+      "max_ns": 9844663819,
+      "median_ns": 9738601876,
+      "min_ns": 1542197622,
+      "sum_ns": 32505216098,
+      "tool": "hia_describe"
+    },
+    {
+      "count": 9,
+      "max_ns": 29357636755,
+      "median_ns": 13487633404,
+      "min_ns": 1559953253,
+      "sum_ns": 124427472053,
+      "tool": "hia_emit"
+    },
+    {
+      "count": 1,
+      "max_ns": 9757993045,
+      "median_ns": 9757993045,
+      "min_ns": 9757993045,
+      "sum_ns": 9757993045,
+      "tool": "hia_evaluate"
+    },
+    {
+      "count": 102,
+      "max_ns": 12173995482,
+      "median_ns": 9611915518.0,
+      "min_ns": 1537809526,
+      "sum_ns": 785763816007,
+      "tool": "hia_read"
+    },
+    {
+      "count": 1,
+      "max_ns": 9619877514,
+      "median_ns": 9619877514,
+      "min_ns": 9619877514,
+      "sum_ns": 9619877514,
+      "tool": "hia_rollback"
+    },
+    {
+      "count": 1,
+      "max_ns": 10149821593,
+      "median_ns": 10149821593,
+      "min_ns": 10149821593,
+      "sum_ns": 10149821593,
+      "tool": "hia_slot_status"
+    },
+    {
+      "count": 6,
+      "max_ns": 38358538507,
+      "median_ns": 21160864684.5,
+      "min_ns": 11830607958,
+      "sum_ns": 130289086853,
+      "tool": "hia_verify"
+    }
+  ],
+  "inputs": [
+    {
+      "archive_member": "generation_core_json-mcp/report.json",
+      "bytes": 29636724,
+      "sha256": "60b6f22ce14aa77eedd066e9f7376b4611c1b85a0f8b3492c259a8d3cbd92d86",
+      "zip_crc32": "d713ca80",
+      "zip_crc_verified": true
+    },
+    {
+      "archive_member": "generation_core_json-mcp/calls.jsonl",
+      "bytes": 6951460,
+      "sha256": "d5ff2cb5456b2a4f16dcff9ab5feea4d73437dbe08770da3c10e5030e09c09b2",
+      "zip_crc32": "04915f74",
+      "zip_crc_verified": true
+    },
+    {
+      "archive_member": "generation_core_json-mcp/sshd.log",
+      "bytes": 3610679,
+      "sha256": "a6bdc329448bc35cef71ef1bf06bc3481fdec486bd768d30e029bcc4d4ea2752",
+      "zip_crc32": "99616d09",
+      "zip_crc_verified": true
+    }
+  ],
+  "interpretation": [
+    "New-owner work is a major observed cost: every primary new read page required accepted polling, whereas every same-namespace repeated read completed in one RPC with the exact same bound response.",
+    "The paired elapsed difference includes Worker admission/selection/service work, overlapping SSH polling and environment variation. It is not a measurement of Python CPU time or any one function.",
+    "The checkpoint elapsed covers 142 calls plus other work; the completed-call sum covers 146 calls. These different scopes are not subtracted.",
+    "A completed response and a successful local development chain do not close the cancelled original MCP qualification. The final unanswered read, source-after check and cleanup remain unproved.",
+    "This analysis changes no source, source pair, service, timeout, native limit, qualification check or workflow. No native workload or CI job was rerun."
+  ],
+  "matched_primary_read_pairs": {
+    "count": 27,
+    "cpu_or_component_causal_attribution_proved": false,
+    "descriptive_paired_first_minus_repeat": {
+      "count": 27,
+      "max_ns": 10181568468,
+      "median_ns": 7930091237,
+      "min_ns": 7188216353,
+      "sum_ns": 214963273010
+    },
+    "first_call": {
+      "count": 27,
+      "max_ns": 12173995482,
+      "median_ns": 9721719488,
+      "min_ns": 9248072239,
+      "sum_ns": 266945450889
+    },
+    "identical_canonical_response_count": 27,
+    "response_json_bytes": {
+      "max": 82996,
+      "median": 82639,
+      "min": 15408
+    },
+    "same_namespace_repeat": {
+      "count": 27,
+      "max_ns": 2414098024,
+      "median_ns": 1996661138,
+      "min_ns": 1537809526,
+      "sum_ns": 51982177879
+    }
+  },
+  "original_checkpoint": {
+    "all_checkpoint_checks_true": true,
+    "check_count": 22,
+    "checks_true": 22,
+    "closed_transport_sessions": 2,
+    "completed_tool_responses": 146,
+    "final_cleanup_proved": false,
+    "journal_lines": 651,
+    "last_intent_response_observed": false,
+    "last_intent_sequence": 147,
+    "last_intent_terminal_owner_proved": false,
+    "last_intent_tool": "hia_read",
+    "report_call_count": 142,
+    "report_elapsed_ns": 1355976643744,
+    "report_status": "STARTED",
+    "source_after_proved": false,
+    "tool_intents": 147
+  },
+  "original_ci": {
+    "artifact_id": 18314739150,
+    "artifact_zip_bytes": 151254133,
+    "artifact_zip_hash_reverified_locally": true,
+    "artifact_zip_sha256": "10c009d3e0b2be498671c282017a6488c1cee14d9fa4cff9b632e8f96a1ed978",
+    "job_id": 163839156567,
+    "run_attempt": 1,
+    "run_id": 52920497267,
+    "step_51": "success",
+    "step_53": "cancelled",
+    "step_57": "failure",
+    "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/52920497267",
+    "workflow_job_timeout_minutes": 60
+  },
+  "read_namespace_classification": [
+    {
+      "global_argument_class": "first_global_arguments",
+      "phase": "primary",
+      "request_class": "first_arguments_in_owner_namespace",
+      "retained_closed_protocol": {
+        "accepted_responses": 729,
+        "logical_calls_with_protocol": 62,
+        "rpc_count": 791,
+        "rpc_count_max": 14,
+        "rpc_count_min": 11
+      },
+      "timing": {
+        "count": 62,
+        "max_ns": 12173995482,
+        "median_ns": 9800731236.0,
+        "min_ns": 9188133315,
+        "sum_ns": 612258968075
+      }
+    },
+    {
+      "global_argument_class": "previous_global_arguments",
+      "phase": "primary",
+      "request_class": "same_namespace_repeated_arguments",
+      "retained_closed_protocol": {
+        "accepted_responses": 0,
+        "logical_calls_with_protocol": 27,
+        "rpc_count": 27,
+        "rpc_count_max": 1,
+        "rpc_count_min": 1
+      },
+      "timing": {
+        "count": 27,
+        "max_ns": 2414098024,
+        "median_ns": 1996661138,
+        "min_ns": 1537809526,
+        "sum_ns": 51982177879
+      }
+    },
+    {
+      "global_argument_class": "previous_global_arguments",
+      "phase": "fresh_owner_namespace",
+      "request_class": "first_arguments_in_owner_namespace",
+      "retained_closed_protocol": {
+        "accepted_responses": 0,
+        "logical_calls_with_protocol": 0,
+        "rpc_count": 0,
+        "rpc_count_max": null,
+        "rpc_count_min": null
+      },
+      "timing": {
+        "count": 6,
+        "max_ns": 11902394190,
+        "median_ns": 9905099500.0,
+        "min_ns": 9568258697,
+        "sum_ns": 61104566005
+      }
+    },
+    {
+      "global_argument_class": "first_global_arguments",
+      "phase": "fresh_owner_namespace",
+      "request_class": "first_arguments_in_owner_namespace",
+      "retained_closed_protocol": {
+        "accepted_responses": 0,
+        "logical_calls_with_protocol": 0,
+        "rpc_count": 0,
+        "rpc_count_max": null,
+        "rpc_count_min": null
+      },
+      "timing": {
+        "count": 6,
+        "max_ns": 10762403149,
+        "median_ns": 9693407641.5,
+        "min_ns": 9275872935,
+        "sum_ns": 58568484899
+      }
+    },
+    {
+      "global_argument_class": "previous_global_arguments",
+      "phase": "fresh_owner_namespace",
+      "request_class": "same_namespace_repeated_arguments",
+      "retained_closed_protocol": {
+        "accepted_responses": 0,
+        "logical_calls_with_protocol": 0,
+        "rpc_count": 0,
+        "rpc_count_max": null,
+        "rpc_count_min": null
+      },
+      "timing": {
+        "count": 1,
+        "max_ns": 1849619149,
+        "median_ns": 1849619149,
+        "min_ns": 1849619149,
+        "sum_ns": 1849619149
+      }
+    }
+  ],
+  "schema": "hepta.audit.runtime-json-mcp-read-cost-observation.v1",
+  "source_bound_cost_boundaries": [
+    {
+      "boundary": "caller_inventory",
+      "fact": "ToolClient elapsed covers checked_call, including source_import_inventory for both repositories and experiment inventory before and after transport.call; report rewrites and outer journal/schema work are outside this timed span.",
+      "source": "https://github.com/TrillionniumFoundation/Hepta/blob/bc2d9beef63b957dff2ad3ebc0f4997cb814fb85/experiments/hia_compiler_modules_v9_worker/run_mcp_qualification.py#L693"
+    },
+    {
+      "boundary": "worker_selection_and_service",
+      "fact": "Each newly owned request constructs the JSON/Core/module selection and HIAAgentService. The ordinary successful read path additionally has at least eleven complete producer selection checks outside selection constructors: bind one, four descriptions with two boundary checks each, service.call one, scope exit one.",
+      "source": "https://github.com/TrillionniumFoundation/Hepta/blob/bc2d9beef63b957dff2ad3ebc0f4997cb814fb85/hepta/hia_agent_worker.py#L280"
+    },
+    {
+      "boundary": "artifact_read_and_profiles",
+      "fact": "Service construction builds profile/discovery resources. Each public read page reloads and verifies the complete stored artifact before slicing and UTF-8/base64 handling. This path itself does not invoke native compilation.",
+      "source": "https://github.com/TrillionniumFoundation/Hepta/blob/bc2d9beef63b957dff2ad3ebc0f4997cb814fb85/hepta/hia_agent_service.py#L1470"
+    },
+    {
+      "boundary": "runtime_terminal_observation",
+      "fact": "The exact driver omits an observation-pool profile and uses direct SSH. Terminal Worker stdout/stderr are read in sixteen-KiB pages, up to four concurrently, between fresh original-request terminal witnesses. Each process_read also appends its durable audit event.",
+      "source": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/2c23c7f0e7d4025c74fd4e06e79724c695d49fdc/src/native_observation_pages.rs#L15"
+    },
+    {
+      "boundary": "polling_and_cleanup",
+      "fact": "An accepted request is observed with the original request identity, not relaunched. Existing legacy calls perform an original request status lookup and a terminal initial lookup. The client sleeps at most fifty milliseconds between pending observations; normal EOF cleanup does not impose a fixed two- or four-second delay.",
+      "source": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/2c23c7f0e7d4025c74fd4e06e79724c695d49fdc/src/mcp/hia_provider.rs#L2382"
+    }
+  ],
+  "source_pair": {
+    "hepta_commit": "bc2d9beef63b957dff2ad3ebc0f4997cb814fb85",
+    "hepta_tree": "a6d3670d17b02ac176bd4a8715d98108ca2563a1",
+    "runtime_commit": "2c23c7f0e7d4025c74fd4e06e79724c695d49fdc",
+    "runtime_tree": "0971d3f2790db67cb2d041e42c78ba3721261377"
+  },
+  "ssh_log_all_phases": {
+    "line_count": 38386,
+    "marker_counts": {
+      "accepted_publickey": 4197,
+      "close_session": 609,
+      "connection_closed": 2,
+      "connection_from": 4198,
+      "disconnected_user": 4197,
+      "max_startups": 0,
+      "starting_session": 4197
+    },
+    "per_hia_call_time_attribution_available": false
+  },
+  "status": "READ_ONLY_ATTRIBUTION_NOT_QUALIFICATION_PASS"
+}

@@ -113,9 +113,13 @@ GENERATION_ROSTER = generation_roster()
 FILES = tuple(sorted((*GENERATION_ROSTER, *INSTALL_IMAGES, *INSTALL_RECORDS)))
 
 def capture_sources():
-    original, _originals = module.capture_sources()
+    original, originals = module.capture_sources()
     names = tuple(sorted(set(decode(original)["files"]) | set(SOURCE_EXTRA)))
-    captures = tuple(module._read(ROOT / name, module.SOURCE_FILE_LIMIT) for name in names)
+    # Reuse only this call's immutable, physically captured base snapshots.
+    # The final full-byte/metadata recheck below still covers every source.
+    captured = {item.path.relative_to(ROOT).as_posix(): item for item in originals}
+    captures = tuple(captured[name] if name in captured else
+                     module._read(ROOT / name, module.SOURCE_FILE_LIMIT) for name in names)
     raw = wire({"schema": SOURCE_SCHEMA, "files": {
         name: {"bytes": len(item.raw), "sha256": digest(item.raw)}
         for name, item in zip(names, captures, strict=True)}})
