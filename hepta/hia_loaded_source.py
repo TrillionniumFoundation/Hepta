@@ -6,6 +6,8 @@ nested functions and constant initializers) with an independent compilation
 of the snapshot. This catches a timestamp-valid stale pyc without
 relying on its header, loader cache, or a hash of source that was never run.
 Later identity requests require the same module object and unchanged source.
+Hosts without POSIX descriptor capabilities may import hosted compiler code,
+but retain no source-binding record and cannot obtain a proof-source identity.
 
 This is a package-loading contract for a fresh, trusted Python process. It
 does not authenticate arbitrary monkeypatches, a compromised interpreter,
@@ -39,8 +41,10 @@ def _admission_resolve(path, *, strict):
 
 try:
     import posix as _source_io
+    _SOURCE_CAPTURE_AVAILABLE = True
 except ImportError:
     _source_io = os
+    _SOURCE_CAPTURE_AVAILABLE = False
 
 
 PROFILE = "hia.loaded-python-source.v1"
@@ -49,6 +53,7 @@ _LOCK = threading.RLock()
 _MODULES = {}
 _TAINTED = set()
 _VERIFIED = set()
+_UNOBSERVED = set()
 
 
 class VerifiedSourceRejected(ValueError):
@@ -155,6 +160,17 @@ def register_loaded_module(name):
         _require(type(module) is types.ModuleType and module.__dict__ is namespace and
                  namespace.get("__name__") == name and frame.f_code.co_name == "<module>",
                  "registration must come from the actual module execution")
+        if not _SOURCE_CAPTURE_AVAILABLE:
+            # Ordinary hosted imports are not proof requests. Do not replace
+            # descriptor-bound capture with Path/open or manufacture hashes on
+            # an unsupported host. Keep reload refusal, and let identity calls
+            # explicitly refuse below. Native Capture I/O is unchanged.
+            with _LOCK:
+                if name in _UNOBSERVED or name in _MODULES or name in _TAINTED:
+                    _TAINTED.add(name)
+                    raise VerifiedSourceRejected("E_HIA_VERIFIED_SOURCE: module reload requires a new process")
+                _UNOBSERVED.add(name)
+            return
         source = _admission_resolve(namespace["__file__"], strict=True)
         _require(source.suffix == ".py", "registered modules require retained Python source")
         with _LOCK:
@@ -171,6 +187,8 @@ def register_loaded_module(name):
 
 
 def _module_identity(name):
+    _require(_SOURCE_CAPTURE_AVAILABLE,
+             "descriptor-bound loaded-source identity is unsupported on this platform")
     with _LOCK:
         _require(name not in _TAINTED, "reloaded module cannot authorize a source identity")
         record = _MODULES.get(name)

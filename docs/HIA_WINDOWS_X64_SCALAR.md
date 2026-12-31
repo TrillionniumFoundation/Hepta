@@ -62,6 +62,13 @@ detached discovery data; it keeps `self_hosted`, `mcp_producer_available`,
 `backend_refinement_proved`, `native_execution_established` and
 `whole_native_delivery_qualified` false, regardless of local observations.
 
+Ordinary hosted imports on a host without POSIX descriptor capabilities retain
+no trusted loaded-source records. Explicit loaded-source/checker identity
+requests still fail as unsupported, and native Capture I/O still requires its
+original POSIX capabilities. This separation fixes the original Windows import
+failure without substituting ordinary file hashes for source trust. The hosted
+object's file snapshot does not prove correspondence to executing Python code.
+
 ## Independent observations and their limits
 
 The new `hia-windows-scalar.yml` workflow has separate Linux and Windows jobs.
