@@ -142,15 +142,42 @@ def record_diagnostics(name,raw,diagnostics):
     row["fields"].append({"field":"error_line","value":scrub(line)})
     if len(row["fields"])>=32:break
  if row["fields"]:diagnostics.append(row)
+FOCUS_ORIGINALS=frozenset([
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/GRAPH.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/TASKS.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/INPUT.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/stdout.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/stderr.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/REPORT.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/stdout.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/stderr.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/owner.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/owner.json.request.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/owner.json.stdout.log",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/owner.json.stderr.log",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/production/PRODUCTION.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/production/native/controller-18.request.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/production/native/controller-18.receipt.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-base-service/owned/production/native/controller-18.input.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/INPUT.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/stdout.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/stderr.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/REPORT.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/stdout.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/stderr.bin",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/owner.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/owner.json.request.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/owner.json.stdout.log",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/owner.json.stderr.log",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/production/PRODUCTION.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/production/native/current-jobs-18.request.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/production/native/current-jobs-18.receipt.json",
+  "run/scenario/core-chain/coordination/gates/03-producers/graph/tasks/mcp-current-jobs-service/owned/production/native/current-jobs-18.input.bin"
+])
 def selection(info):
- if info.is_dir():return None
- name=PurePosixPath(info.filename).name.lower()
- words=("report","summary","qualification","receipt","owner","result","terminal","request","profile","status","error","commands")
- if name.endswith(".json") and (any(word in name for word in words) or name in ("tests.json","exit.json","returned.json","input.json")):
-  return (0 if name in ("report.json","summary.json","returned.json","result.json") else 1,len(PurePosixPath(info.filename).parts),info.filename)
- if name.endswith((".stderr",".stdout",".stderr.log",".stdout.log",".stderr.bin",".stdout.bin")) or name in ("stdout.bin","stderr.bin","stdout","stderr"):
-  return (2,len(PurePosixPath(info.filename).parts),info.filename)
- return None
+ if info.is_dir() or info.filename not in FOCUS_ORIGINALS:return None
+ return (0,len(PurePosixPath(info.filename).parts),info.filename)
+
 def same_file(before,after):
  return (before.st_dev,before.st_ino,before.st_mode,before.st_nlink,before.st_uid,before.st_gid,before.st_size,before.st_mtime_ns,before.st_ctime_ns)==(after.st_dev,after.st_ino,after.st_mode,after.st_nlink,after.st_uid,after.st_gid,after.st_size,after.st_mtime_ns,after.st_ctime_ns)
 def read_zip(path,label,out,deadline,budget,diagnostics,declared=None,declared_raw=None):
@@ -329,6 +356,7 @@ def main():
   report["phase"]="declared complete inner originals"
   relation,inner=nested_archive(plan,out,outer,work_deadline,budget,diagnostics)
   report.update(complete_inner_readback=True,nested_originals=relation,inner_selected=len(inner["selected"]))
+  need(FOCUS_ORIGINALS=={row["original_path"] for row in inner["selected"]},"complete exact failed-producer original set required")
   report["phase"]="readback complete"
   left(work_deadline);report["status"]="PASS_READ_ONLY_COMPLETE_ORIGINALS"
  except BaseException as error:
