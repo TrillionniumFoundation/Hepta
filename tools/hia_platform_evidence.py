@@ -43,7 +43,8 @@ def checked_files(root, tree_entries):
             raise ValueError("ordinary tracked source required: " + str(relative))
         raw = path.read_bytes()
         actual = sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
-        actual_mode = "100755" if path.stat().st_mode & 0o111 else "100644"
+        # Git records the owner execute bit, independent of group/other execute.
+        actual_mode = "100755" if path.stat().st_mode & 0o100 else "100644"
         if actual != expected or actual_mode != mode:
             raise ValueError("tracked source differs from committed bytes/mode: " + str(relative))
         manifest[relative.as_posix()] = sha256(raw).hexdigest()
