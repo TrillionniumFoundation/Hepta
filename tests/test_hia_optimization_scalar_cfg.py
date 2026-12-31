@@ -54,6 +54,19 @@ def observe(document, function, arguments):
         return "trapped", error.code, error.report["resources"]
 
 
+def trap_observation_program(code):
+    """A nonvacuous return/trap program; the trap code is a Core observable."""
+    params = [("x", "u32")]
+    return m(f("calculate", params, ["u32"], ["trap"], [
+        b("entry", params, [
+            c("zero", "u32", 0),
+            i("compare.eq", ["x", "zero"], [("fails", "bool")]),
+        ], branch("fails", ("failed",), ("returned", "x"))),
+        b("failed", [], [], {"op": "trap", "code": code}),
+        b("returned", [("answer", "u32")], [], ret("answer")),
+    ]))
+
+
 def scalar_calls(version):
     mix = f("mix", [("x", "u32"), ("y", "u32")], ["u32"], ["trap"], [
         b("entry", [("x", "u32"), ("y", "u32")], [
@@ -326,6 +339,85 @@ class ModernScalarOptimizationTests(unittest.TestCase):
             self.assertNotIn("scalar_only_cfg_composition_checked", proof["claims"])
 
 
+    def test_modern_selected_function_receipts_cannot_cross_the_legacy_profile(self):
+        from hepta.hia_program import HIAProgramRejected
+        from hepta.hia_translation_validation import (
+            validate_translation, verify_translation_receipt,
+        )
+        legacy = trap_observation_program("overflow")
+        original = validate_translation(legacy, legacy, function="calculate")
+        self.assertEqual(original["status"], "proved", original)
+        for version in (8, 9):
+            current = verify_program(modern(legacy, version))
+            structural = verify_optimization(current, current)
+            self.assertEqual(structural["status"], "verified", structural)
+            self.assertEqual(structural["profile"], SCALAR_CFG_PROFILE)
+            self.assertFalse(structural["claims"]["backend_refinement_proved"])
+            # Even exact current Core/input hashes do not extend a profile.
+            rebound = deepcopy(original)
+            for side in ("before", "after"):
+                rebound[side + "_sha256"] = current.sha256
+                rebound[side + "_input_sha256"] = current.input_sha256
+            self.assertNotEqual(rebound["before_sha256"], original["before_sha256"])
+            with self.subTest(version=version), patch(
+                    "hepta.hia_translation_validation._z3_module",
+                    side_effect=AssertionError("unqualified schema reached the scalar solver")):
+                unsupported = validate_translation(current, current, function="calculate")
+                self.assertEqual(unsupported["status"], "unknown", unsupported)
+                self.assertEqual(unsupported["reason"],
+                                 "core_schema_outside_qualified_v1_v7_profile")
+                self.assertEqual(unsupported["structural_verification"],
+                                 {"before": True, "after": True})
+                self.assertFalse(unsupported["claims"]["all_input_behavior_equivalence_proved"])
+                self.assertFalse(unsupported["claims"]["backend_refinement_proved"])
+                with self.assertRaises(HIAProgramRejected) as caught:
+                    verify_translation_receipt(current, current, rebound, function="calculate")
+                self.assertEqual(caught.exception.code, "E_HIA_TRANSLATION_UNPROVED")
+
+    def test_abort_projection_does_not_erase_first_trap_at_core_publication(self):
+        from hepta.hia_translation_validation import validate_translation
+        before = trap_observation_program("overflow")
+        after = trap_observation_program("division_by_zero")
+        selected = validate_translation(before, after, function="calculate")
+        self.assertEqual(selected["status"], "disproved", selected)
+        self.assertEqual(selected["counterexample"]["arguments"], [0])
+        self.assertEqual(selected["counterexample"]["before"],
+                         {"status": "trapped", "code": "overflow"})
+        self.assertEqual(selected["counterexample"]["after"],
+                         {"status": "trapped", "code": "division_by_zero"})
+        for version in (8, 9):
+            left, right = modern(before, version), modern(after, version)
+            self.assertEqual(observe(left, "calculate", [0])[:2], ("trapped", "overflow"))
+            self.assertEqual(observe(right, "calculate", [0])[:2],
+                             ("trapped", "division_by_zero"))
+            for argument in (1, (1 << 32) - 1):
+                returned = observe(left, "calculate", [argument])
+                self.assertNotEqual(returned[0], "trapped")
+                self.assertEqual(returned[1], [argument])
+                self.assertEqual(observe(left, "calculate", [argument]),
+                                 observe(right, "calculate", [argument]))
+            relation = verify_optimization(left, right)
+            self.assertEqual(relation["status"], "unknown", relation)
+            self.assertEqual(relation["profile"], SCALAR_CFG_PROFILE)
+            self.assertEqual(relation["reason"],
+                             "CFG, interface, ordered effects or resource operations differ")
+            self.assertFalse(relation["claims"]["backend_refinement_proved"])
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                destination = Path(directory) / "unproved.so"
+                with patch("hepta.hia_program_native.emit_program_machine",
+                           side_effect=AssertionError("unproved Core reached emission")), \
+                     patch("hepta.hia_program_native.compile_program_machine",
+                           side_effect=AssertionError("unproved Core reached the linker")), \
+                     patch("hepta.hia_safe_core.validate_safe_core_artifact",
+                           side_effect=AssertionError("machine relation cannot replace Core proof")), \
+                     patch("hepta.artifact_publication.publish_verified",
+                           side_effect=AssertionError("unproved Core reached publication")), \
+                     self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED: unknown"):
+                    build_optimized_direct(left, right, destination, kind="shared",
+                                           machine_validation="safe-core")
+                self.assertEqual(list(Path(directory).iterdir()), [])
+
+
 _NATIVE = (z3 is not None and platform.system() == "Linux"
            and platform.machine().lower() in {"x86_64", "amd64"} and shutil.which("ld"))
 
@@ -412,6 +504,166 @@ class OptimizedDirectBuildTests(unittest.TestCase):
                 build_optimized_direct(signed, candidate, path,
                     policy={**DEFAULT_POLICY, "target": "aarch64-unknown-linux-gnu"})
             self.assertFalse(path.exists())
+
+
+    def test_same_final_elf_can_refine_distinct_core_trap_codes_without_equivalence(self):
+        from hepta.hia_program_native import emit_program_machine, compile_program_machine
+        from hepta.hia_safe_core import ARTIFACT_OBLIGATIONS, validate_safe_core_artifact
+        for version in (8, 9):
+            originals = [modern(trap_observation_program(code), version)
+                         for code in ("overflow", "division_by_zero")]
+            cores = [verify_program(document) for document in originals]
+            self.assertNotEqual(cores[0].sha256, cores[1].sha256)
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                image = emit_program_machine(cores[0])
+                path = root / "abort-projection.so"
+                built = compile_program_machine(image, program=cores[0], output=path,
+                                                kind="shared", linker="ld")
+                object_bytes, final_bytes = image.object_bytes, path.read_bytes()
+                object_digest = sha256(object_bytes).hexdigest()
+                final_digest = sha256(final_bytes).hexdigest()
+                self.assertEqual(built["core_sha256"], cores[0].sha256)
+                self.assertEqual(built["artifact_sha256"], final_digest)
+                proofs = []
+                # One actual image is supplied twice. The consumer must derive
+                # each relation from bytes; no second producer is consulted.
+                with patch("hepta.hia_program_native.emit_program_machine",
+                           side_effect=AssertionError("consumer reemitted a Core")), \
+                     patch("hepta.hia_program_native.compile_program_machine",
+                           side_effect=AssertionError("consumer rebuilt a Core")):
+                    for index, core in enumerate(cores):
+                        proof = validate_safe_core_artifact(
+                            core, object_bytes, final_bytes,
+                            profile_version=2 if version == 8 else 3,
+                            query_directory=root / ("queries-" + str(index)))
+                        self.assertIs(proof["ok"], True)
+                        self.assertIs(proof["complete"], True)
+                        self.assertEqual(proof["status"], "smt_validated")
+                        self.assertEqual(proof["validation_mode"], "independent_supplied_bytes")
+                        self.assertEqual(
+                            [(row["name"], row["result"], row["expected"])
+                             for row in proof["obligations"]],
+                            [(name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS])
+                        self.assertEqual(proof["subject"]["core_sha256"], core.sha256)
+                        self.assertEqual(proof["subject"]["input_sha256"], core.input_sha256)
+                        self.assertEqual(proof["subject"]["object_sha256"], object_digest)
+                        self.assertEqual(proof["subject"]["final_image_sha256"], final_digest)
+                        self.assertFalse(proof["checker"]["producer_reemission_used"])
+                        self.assertTrue(proof["claims"]["all_input_refinement_in_independent_model"])
+                        self.assertFalse(proof["claims"]["machine_checked_isa_refinement_proved"])
+                        self.assertFalse(proof["claims"]["whole_language_soundness_proved"])
+                        self.assertFalse(proof["claims"]["serialized_receipt_authorizes_execution"])
+                        self.assertTrue(any("distinct HIA trap codes" in item
+                                            for item in proof["assumptions"]))
+                        proofs.append(proof)
+                self.assertEqual(proofs[0]["subject"]["object_sha256"],
+                                 proofs[1]["subject"]["object_sha256"])
+                self.assertEqual(proofs[0]["subject"]["final_image_sha256"],
+                                 proofs[1]["subject"]["final_image_sha256"])
+                self.assertNotEqual(proofs[0]["subject"]["core_sha256"],
+                                    proofs[1]["subject"]["core_sha256"])
+                self.assertEqual(observe(originals[0], "calculate", [0])[:2],
+                                 ("trapped", "overflow"))
+                self.assertEqual(observe(originals[1], "calculate", [0])[:2],
+                                 ("trapped", "division_by_zero"))
+                relation = verify_optimization(*cores)
+                self.assertEqual(relation["status"], "unknown", relation)
+                self.assertFalse(relation["claims"]["backend_refinement_proved"])
+                # Rebind the actual pair through the publication entry after
+                # both independent machine relations have succeeded.
+                rejected_path = root / "not-core-equivalent.so"
+                with patch("hepta.hia_program_native.emit_program_machine",
+                           side_effect=AssertionError("two model proofs replaced the Core proof")), \
+                     patch("hepta.artifact_publication.publish_verified",
+                           side_effect=AssertionError("trap quotient authorized publication")), \
+                     self.assertRaisesRegex(OptimizationRejected, "NOT_VERIFIED: unknown"):
+                    build_optimized_direct(*cores, rejected_path, kind="shared",
+                                           machine_validation="safe-core")
+                self.assertFalse(rejected_path.exists())
+                self.assertEqual(path.read_bytes(), final_bytes)
+
+
+    def test_single_function_publication_rebinds_the_complete_fresh_machine_relation(self):
+        from hepta.hia_safe_core import (
+            ARTIFACT_OBLIGATIONS, ARTIFACT_PROFILE_V2, ARTIFACT_PROFILE_V3,
+            validate_safe_core_artifact,
+        )
+
+        def schema(row):
+            row["schema"] = "hepta.hia.safe-core-machine-validation.unreviewed"
+        def profile(row):
+            row["profile"] = (ARTIFACT_PROFILE_V3 if row["profile"] == ARTIFACT_PROFILE_V2
+                              else ARTIFACT_PROFILE_V2)
+        def input_profile(row):
+            row["artifact_input_profile"] = "hia.safe-core.unreviewed-input-profile"
+        def core_schema(row):
+            row["core_schema"] = ("hepta.hia.program.v9"
+                                  if row["core_schema"] == "hepta.hia.program.v8"
+                                  else "hepta.hia.program.v8")
+        def core_identity(row):
+            row["core_sha256"] = row["input_sha256"] = "0" * 64
+        def function(row):
+            row["function"] = "another_function"
+        def entry(row):
+            row["subject"]["entry_symbol"] = "another_function"
+        def layout(row):
+            row["subject"]["artifact_layout"] = "hia.scalar-calls.elf.v1"
+        def ranges(row):
+            row["foreign_buffer_exports"] = [["calculate", 8]]
+            row["subject"]["foreign_buffer_exports"] = [["calculate", 8]]
+        def limits(row):
+            # Python dictionary equality alone would accept True == 1.
+            row["limits"]["functions"] = True
+        def claims(row):
+            row["claims"]["whole_language_soundness_proved"] = True
+        def missing(row):
+            row["obligations"].pop()
+        def unknown(row):
+            row["obligations"][-1]["result"] = "unknown"
+        def reordered(row):
+            row["obligations"].reverse()
+
+        mutations = (schema, profile, input_profile, core_schema, core_identity,
+                     function, entry, layout, ranges, limits, claims, missing,
+                     unknown, reordered)
+        for version in (8, 9):
+            original = affine(version)
+            candidate, _ = fold_constants(original)
+            for mutation in mutations:
+                calls = []
+
+                def validate_then_change(*args, **options):
+                    result = validate_safe_core_artifact(*args, **options)
+                    self.assertTrue(result["ok"])
+                    self.assertTrue(result["complete"])
+                    self.assertEqual(result["status"], "smt_validated")
+                    self.assertEqual(result["profile"],
+                                     ARTIFACT_PROFILE_V2 if version == 8 else ARTIFACT_PROFILE_V3)
+                    self.assertEqual(
+                        [(row["name"], row["result"], row["expected"])
+                         for row in result["obligations"]],
+                        [(name, expected, expected) for name, expected in ARTIFACT_OBLIGATIONS])
+                    self.assertEqual(result["subject"]["core_sha256"], candidate.sha256)
+                    self.assertEqual(result["subject"]["input_sha256"], candidate.input_sha256)
+                    self.assertEqual(result["subject"]["object_sha256"], sha256(args[1]).hexdigest())
+                    self.assertEqual(result["subject"]["final_image_sha256"], sha256(args[2]).hexdigest())
+                    self.assertFalse(result["checker"]["producer_reemission_used"])
+                    calls.append(result["status"])
+                    mutation(result)
+                    return result
+
+                with self.subTest(version=version, change=mutation.__name__), \
+                        tempfile.TemporaryDirectory() as directory:
+                    destination = Path(directory) / "wrong-scope.so"
+                    with patch("hepta.hia_safe_core.validate_safe_core_artifact",
+                               side_effect=validate_then_change), \
+                         self.assertRaisesRegex(OptimizationRejected,
+                                                "single-function scope or obligation inventory differs"):
+                        build_optimized_direct(original, candidate, destination, kind="shared",
+                                               machine_validation="safe-core")
+                    self.assertEqual(calls, ["smt_validated"])
+                    self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 @unittest.skipUnless(_NATIVE, "Linux x86-64, GNU ld and pinned Z3 are required")
