@@ -17,6 +17,7 @@ import argparse
 import copy
 import hashlib
 import importlib.util
+import importlib.machinery
 import json
 import os
 from pathlib import Path
@@ -482,6 +483,119 @@ def core_pair(held, runtime, core, core_plan):
             "catalog": d.pin(catalog, core / "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"),
             "default_hosted_worker_pins_reused_as_native": False}
 
+def fixture_capture_module_records(state, held):
+    """Bind the two actual project modules used by the original SSH callback."""
+    core, cache = state["core"], state["cache"]
+    expected = state["source_files"]
+    names = {name for name in sys.modules if name == "hepta" or name.startswith("hepta.")}
+    require(names == set(expected), "original SSH capture imported an undeclared Core module")
+    require(sys.path == [str(core), *state["path_before"]]
+            and sys.pycache_prefix == str(cache), "selected capture import path or cache changed")
+    require(d.native9(cache.lstat()) == state["cache_native9"] and not list(cache.iterdir()),
+            "private no-bytecode capture cache changed")
+    records = {}
+    for name, reference in expected.items():
+        module = sys.modules[name]
+        require(module is state["modules"][name] and module.__spec__ is not None
+                and module.__spec__.name == name
+                and module.__loader__ is module.__spec__.loader
+                and isinstance(module.__loader__, importlib.machinery.SourceFileLoader),
+                "selected capture module identity or loader changed")
+        path = Path(reference["path"])
+        require(Path(module.__file__) == path and Path(module.__spec__.origin) == path
+                and Path(module.__loader__.get_filename(name)) == path
+                and Path(module.__cached__).is_relative_to(cache)
+                and module.__spec__.cached == module.__cached__
+                and not Path(module.__cached__).exists(),
+                "selected capture source origin or bytecode cache differs")
+        raw = held.read(path)
+        require(d.same(d.pin(raw, path), reference), "complete original capture source changed")
+        relative = path.relative_to(core).as_posix()
+        row = state["rows"][relative]
+        require(row["bytes"] == len(raw) and row["sha256"] == d.digest(raw)
+                and row["blob"] == d.git_blob(raw), "capture source does not bind the selected Core tree")
+        if name == "hepta":
+            require(list(module.__path__) == [str(core / "hepta")]
+                    and list(module.__spec__.submodule_search_locations) == [str(core / "hepta")],
+                    "selected Core package search locations differ")
+        else:
+            require(module.__spec__.submodule_search_locations is None
+                    and not hasattr(module, "__path__"), "capture module unexpectedly became a package")
+        records[name] = {"source": reference, "git_blob": row["blob"],
+                         "native9": held.records[str(path)]["native9"],
+                         "spec_origin": str(path), "cached": module.__cached__}
+    require(sys.modules["hepta"].clang_capture is state["modules"]["hepta.clang_capture"],
+            "original from-hepta capture binding changed")
+    return records
+
+
+def fixture_capture_imports(held, core, core_plan, directory, environment, deadline):
+    """Load selected Core source before the original fixture's lazy callback."""
+    d.check_time(deadline)
+    require(sys.flags.isolated == 1 and sys.dont_write_bytecode is True,
+            "actual isolated no-bytecode capture interpreter required")
+    require(not any(name == "hepta" or name.startswith("hepta.") for name in sys.modules)
+            and str(core) not in sys.path, "Core capture package was loaded before source admission")
+    directory = d.new_directory(directory)
+    identity = d.selected_checkout(core, core_plan["expected_core"],
+        d.new_directory(directory / "selected-core"), environment, held)
+    rows = d.document(held.pinned(identity["source_rows"]))
+    required = {
+        "hepta": ("hepta/__init__.py", 93,
+            "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"),
+        "hepta.clang_capture": ("hepta/clang_capture.py", 20223,
+            "9e57d955ec8456ebee4b78148c8542faaf3142f9521b17e171749ca7349733a7"),
+    }
+    references = {}
+    for name, (relative, size, digest) in required.items():
+        path = core / relative
+        raw = held.read(path)
+        require(relative in rows and len(raw) == size and d.digest(raw) == digest
+                and rows[relative]["bytes"] == size and rows[relative]["sha256"] == digest
+                and rows[relative]["blob"] == d.git_blob(raw),
+                "reviewed SSH capture source differs from the actual selected Core")
+        references[name] = d.pin(raw, path)
+    cache = d.new_directory(directory / "import-cache")
+    state = {"core": core, "identity": identity, "rows": rows, "cache": cache,
+             "cache_native9": d.native9(cache.lstat()), "path_before": list(sys.path),
+             "cache_before": sys.pycache_prefix, "source_files": references, "modules": {}}
+    try:
+        sys.pycache_prefix = str(cache)
+        sys.path.insert(0, str(core))
+        spec = importlib.machinery.PathFinder.find_spec("hepta", [str(core)])
+        require(spec is not None and isinstance(spec.loader, importlib.machinery.SourceFileLoader)
+                and Path(spec.origin) == core / "hepta/__init__.py"
+                and list(spec.submodule_search_locations or []) == [str(core / "hepta")],
+                "selected normal Core package loader differs")
+        capture = importlib.import_module("hepta.clang_capture")
+        state["modules"] = {name: sys.modules[name] for name in required}
+        require(capture is state["modules"]["hepta.clang_capture"], "actual capture import differs")
+        records = fixture_capture_module_records(state, held)
+        d.check_snapshot(core, held, d.document(held.pinned(identity["snapshot"])))
+        d.check_time(deadline)
+        state["evidence"] = {"selected_core": identity, "modules": records,
+            "path_before": state["path_before"], "active_path": list(sys.path),
+            "private_cache": str(cache), "original_cache_prefix": state["cache_before"],
+            "original_callback_unchanged": True}
+        return state
+    except BaseException:
+        sys.path[:] = state["path_before"]
+        sys.pycache_prefix = state["cache_before"]
+        raise
+
+
+def close_fixture_capture_imports(state, held):
+    try:
+        records = fixture_capture_module_records(state, held)
+        d.check_snapshot(state["core"], held,
+            d.document(held.pinned(state["identity"]["snapshot"])))
+        return {"modules": records, "complete_selected_core_unchanged": True,
+                "import_path_and_cache_restored": True}
+    finally:
+        sys.path[:] = state["path_before"]
+        sys.pycache_prefix = state["cache_before"]
+
+
 def original_fixture(helper, data, private, evidence):
     args = SimpleNamespace(environment_profile=helper.GITHUB_ENVIRONMENT,
         allow_disposable_sshd=True, allow_private_local_sshd=False, private_local_root=None,
@@ -552,6 +666,7 @@ def explicit_configuration(core, output, core_output, fixture):
 def scenario(input_path, output, owner_request):
     held, fixture, binding = d.Held(), None, None
     created, data, deadline, python_state, rust_state = False, None, None, None, None
+    capture_state = None
     report = {"schema": SCHEMA, "status": "FAIL", "error": None, "closure": [],
               "actual_pid": os.getpid(), "actual_parent_pid": os.getppid(),
               "actual_mcp12_qualified": False, "same_key_runtime_restart_qualified": False,
@@ -580,12 +695,17 @@ def scenario(input_path, output, owner_request):
         report["source_pair"] = core_pair(held, runtime, core, core_plan)
         helper = read_selected_module(held, runtime, "tests/hia_native_helper_mcp_integration.py",
                                       "_original_disposable_ssh_helper")
+        capture_state = fixture_capture_imports(held, core, core_plan,
+            output / "core-capture-imports", data["environment"], deadline)
+        report["capture_imports_before"] = capture_state["evidence"]
         preload_standard_extensions()
         rust_state = rust_admission(data, held, deadline)
         report["rust_prefix_pre_core"] = data["rust_report"]
         python_state = d.python_admission(data["python_report"], core_plan, held)
         require(helper.FAILED_WORKER_CAPTURE_BYTES == MAX_STREAM_BYTES,
                 "original complete worker stream bound changed")
+        require(d.same(privileged_fixture_tools(), data["privileged_fixture_tools"]),
+                "complete original fixture system tools changed before fixture start")
         fixture_evidence = d.new_directory(output / "ssh")
         private = d.new_directory(Path(data["private_ssh"]))
         fixture = original_fixture(helper, data, private, fixture_evidence)
@@ -671,6 +791,11 @@ def scenario(input_path, output, owner_request):
                         "original privilege-bearing fixture tools changed")
             except BaseException as error:
                 report["closure"].append({"Runtime_and_transport_full_source_Git": repr(error)})
+        if capture_state is not None:
+            try:
+                report["capture_imports_after"] = close_fixture_capture_imports(capture_state, held)
+            except BaseException as error:
+                report["closure"].append({"selected_Core_capture_imports": repr(error)})
         if rust_state is not None:
             try:
                 rust_recheck(rust_state, held, deadline)
@@ -1313,12 +1438,56 @@ def runtime_observation(input_path, output, owner_request):
         return terminal_report(output, report, held, deadline, "PASS_RUNTIME_NATIVE_MCP12_RESTART")
     print(d.wire(report).decode(), end="", flush=True)
     return 1
-def privileged_fixture_tools():
-    """Read the original fixture's two explicit privilege-bearing programs.
+def root_owned_mkdir():
+    """Observe the fixed system mkdir, including its root-owned uutils hard links."""
+    path = Path("/usr/bin/mkdir")
+    target = Path("/usr/lib/cargo/bin/coreutils/mkdir")
+    alias, before = d.native9(path.lstat()), d.native9(target.lstat())
+    link = os.readlink(path)
+    require(path.is_symlink() and path.resolve(strict=True) == target
+            and target.resolve(strict=True) == target and not target.is_symlink()
+            and alias["st_uid"] == alias["st_gid"] == 0
+            and alias["st_nlink"] == 1
+            and stat.S_ISREG(before["st_mode"])
+            and before["st_uid"] == before["st_gid"] == 0
+            and stat.S_IMODE(before["st_mode"]) == 0o755
+            and 1 <= before["st_nlink"] <= 1024
+            and 0 < before["st_size"] <= 64 << 20,
+            "fixed root-owned system mkdir identity differs")
+    descriptor = os.open(target, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        require(d.native9(os.fstat(descriptor)) == before,
+                "system mkdir open identity changed")
+        parts, total = [], 0
+        while True:
+            raw = os.read(descriptor, 1 << 20)
+            if not raw:
+                break
+            total += len(raw)
+            require(total <= before["st_size"], "system mkdir grew while reading")
+            parts.append(raw)
+        raw = b"".join(parts)
+        require(len(raw) == before["st_size"] and raw.startswith(b"\x7fELF")
+                and d.native9(os.fstat(descriptor)) == d.native9(target.lstat()) == before
+                and d.native9(path.lstat()) == alias
+                and path.resolve(strict=True) == target and os.readlink(path) == link,
+                "complete system mkdir bytes or physical identity changed")
+    finally:
+        os.close(descriptor)
+    return {"path": str(path), "alias_native9": alias, "link": link,
+            "resolved": str(target), "native9": before, "bytes": len(raw),
+            "sha256": d.digest(raw), "elf": True,
+            "admission": "fixed_root_owned_system_utility_not_private_single_link"}
 
-    This separate observer does not relax Held or any Core native tool guard.
-    Only root-owned /usr/bin/sudo and /usr/bin/ssh-agent may retain their normal
-    setuid/setgid deployment modes. No permission or system setting is changed.
+
+def privileged_fixture_tools():
+    """Read the original fixture system programs separately from private inputs.
+
+    This observer does not relax Held or any Core native tool guard. Only the
+    root-owned sudo and ssh-agent programs may retain their deployment setuid
+    or setgid modes. The fixed system mkdir keeps mode 0755 and its observed
+    hard links. Complete bytes, aliases and physical identities are rebound
+    before fixture start and rechecked by both enclosing finally paths.
     """
     observed = {}
     for name, modes in (("sudo", (0o755, 0o4755)), ("ssh-agent", (0o755, 0o2755))):
@@ -1346,13 +1515,14 @@ def privileged_fixture_tools():
         require(raw.startswith(b"\x7fELF"), "privileged fixture tool is not ELF")
         observed[name] = {**d.pin(raw, path), "native9": before,
                           "admission": "explicit_original_disposable_fixture_tool"}
+    observed["mkdir"] = root_owned_mkdir()
     return observed
 
 
 def ssh_and_build_tools(held):
     aliases, tools = {}, {}
     names = ("ssh", "ssh-keygen", "ssh-add", "loginctl",
-             "systemctl", "systemd-run", "mkdir", "true", "cc", "gcc", "pkg-config")
+             "systemctl", "systemd-run", "true", "cc", "gcc", "pkg-config")
     for name in names:
         path = Path("/usr/bin") / name
         target = path.resolve(strict=True)
