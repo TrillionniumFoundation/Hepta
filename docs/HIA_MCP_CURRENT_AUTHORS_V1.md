@@ -1,7 +1,9 @@
 # Current Core MCP author closure
 
-The explicit `hepta.hia.mcp-current-author-sources.v1` contract binds 217 Hepta
-source members. Its canonical role map contains all 64 service, bridge and audit
+The explicit `hepta.hia.mcp-current-author-sources.v1` contract records its complete
+Hepta source member domain in `files` and its size in `source_file_count` within
+`HIA_MCP_CURRENT_AUTHOR_SOURCES_V1.json`. Its canonical role map contains all 64
+service, bridge and audit
 roles and their 62 complete HIA sources. The full HTTP session is one additional
 source, outside those canonical counts. The public catalog retains all 12 tools
 and both existing independent scalar validation method declarations.
@@ -25,13 +27,14 @@ The public catalog order is separate from the retained private ordinal prefix.
 The new slot tool is public schema 12, SDK 15, service 16 and bridge 13. Resource
 service ordinal 12 and metadata service ordinals 13–15 remain fixed. Full input
 and output schemas are retained, including null constants and unsigned 64-bit
-output checks. No functions are removed to fit a compiler budget.
+output checks. Each consumer must satisfy its original compiler limits.
 
-The complete source can exceed a single native module's bounds. In the current
-author set, the output schema has 176 functions, 2,253 blocks and 8,945 operations;
-the input schema has 71 functions, 962 blocks and 8,299 operations before explicit
-word64 lowering. A complete module workspace and its own native qualification
-are required for such consumers. Source replay supplies no native acceptance.
+The author replay records the exact Core schema, function, block and operation
+counts for each emitted source in the `sources` entries of its `REPORT.json`.
+Those counts describe the complete bytes admitted and round-tripped in that
+replay. A consumer that exceeds a single native module's bounds requires an
+explicit complete module workspace and its own native qualification. Source
+replay supplies no native acceptance.
 
 ## Reproduction
 
@@ -48,6 +51,28 @@ requires the installed full-cost pin to be absent, and writes evidence outside
 the checkout. The output directory must be new. No generated HIA target runs.
 After an intentional source change, `--update-contract` regenerates only the
 input contract; the complete replay must still pass against checked-in outputs.
+
+Regenerate the dependent contracts in this order when an admitted member changes,
+including `hepta/hia_agent_contract.py` after adding an installed HIA resource:
+
+```sh
+python -B tools/qualify_hia_mcp_author_closure.py --update-contract
+python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory
+python -B tools/generate_hia_selfhost_contract.py
+python -B tools/qualify_hia_mcp_author_closure.py --check-contract
+python -B tools/generate_hia_selfhost_contract.py --check
+python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests tests.test_hia_selfhost_contract.SelfhostContractTests tests.test_hia_mcp_author_closure
+```
+
+The selfhost contract includes the complete author manifest. Updating only that
+outer contract preserves a stale inner source pin and the current-author gate
+correctly rejects it. The language inventory also records the semantic support
+projection, which excludes `source_identity`. Generate it before the outer
+source identity so both its semantic digest and its recorded file digest agree.
+This projection excludes the source identity to avoid a hash cycle. Regeneration
+updates recorded bytes and hashes; it does not relax source custody, change the
+member domain, or qualify native code. If any generator changes source bytes,
+regenerate the dependent contracts before running their original checks.
 
 ## Runtime boundary
 

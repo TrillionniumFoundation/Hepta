@@ -1,0 +1,236 @@
+{
+  "schema": "hepta.audit.android-scalar-4959-storage-qualification.public.v1",
+  "status": "PASS_AFTER_CAPTURE_STORAGE_PREREQUISITE_CORRECTION",
+  "source": {
+    "commit": "4959d90065628ef211531e7272e74d4f980d11b3",
+    "tree": "fdff72db1a19bb025a975bceb5e6e7366ddf7549",
+    "tracked_files": 6341
+  },
+  "qualified_mode": "android-arm64-scalar-object-hosted",
+  "original_qualifier_sha256": "36bbf52fbbc40f7ca53f81f9623a4b798a35b507528dcf4854b761dcb46f1255",
+  "qualification_attempts": 2,
+  "previous_attempt": {
+    "status": "FAIL",
+    "native_invocations": 1,
+    "wall_seconds": 2.317559954011813,
+    "error": "ValueError: E_HIA_ANDROID_SCALAR_QUALIFICATION: exact complete observation denominator including mappings",
+    "observed_remote_exit_code": 0,
+    "observed_stderr_bytes": 0,
+    "native_stdout": {
+      "bytes": 212992,
+      "sha256": "d859510c702724aadb608b09a69372c01667780a904c796219cee1136e557886",
+      "case_prefix_lines": 696,
+      "mapping_lines": 11,
+      "text_lines": 11,
+      "last_case_line_incomplete": true
+    },
+    "original_summary": {
+      "bytes": 816952,
+      "sha256": "55f38a555326689dc3ca254e3705f27350b37a516fc841e6313880e4f166d253"
+    },
+    "cleanup_status": "CONFIRMED",
+    "original_source_after_gate_executed": false,
+    "later_separate_readonly_source_check": {
+      "tracked_files": 6341,
+      "hash_mismatches": 0,
+      "git_status_empty": true
+    },
+    "instantaneous_write_errno_known": false,
+    "original_failure_relabelled_as_success": false,
+    "original_archive": {
+      "bytes": 694422,
+      "sha256": "08c196674043da9d84aef5e3b4bb3bcbd0ca0d7576f757f40bee5e8567ee1d9a",
+      "regular_payload_files": 130,
+      "tar_members": 131
+    }
+  },
+  "current_attempt": {
+    "status": "PASS",
+    "native_invocations": 1,
+    "native_requests": 1,
+    "wall_seconds": 3.874446156027261,
+    "authoritative_owner": {
+      "state": "succeeded",
+      "exit_code": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true,
+      "timed_out": false
+    },
+    "fresh_output_and_device_directory": true,
+    "observation": {
+      "actual_loaded_bytes_equal_before_after": true,
+      "all_expected_results": true,
+      "android_integer_abi_observed": true,
+      "cases": 868,
+      "fp_simd_registers_observed": false,
+      "loaded_mapping_permissions_observed": true,
+      "loaded_mapping_scope": "whole HIA function ranges, RX private and nonwritable, before and after calls",
+      "mapping_records_per_phase": 11,
+      "observed_registers": [
+        "x0",
+        "x18",
+        "x19",
+        "x20",
+        "x21",
+        "x22",
+        "x23",
+        "x24",
+        "x25",
+        "x26",
+        "x27",
+        "x28",
+        "x29",
+        "sp"
+      ],
+      "programs": 11,
+      "whole_abi_formally_proved": false
+    },
+    "native_streams": {
+      "stderr": {
+        "bytes": 0,
+        "lines": 0,
+        "prefix_counts": {},
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 270286,
+        "lines": 912,
+        "prefix_counts": {
+          "case": 868,
+          "mapping": 22,
+          "text": 22
+        },
+        "sha256": "58d34dcba0af010bc648c89f7481eed19f09c29c70501989aeb57ce0b8860264"
+      }
+    },
+    "original_summary": {
+      "bytes": 1589648,
+      "sha256": "5fbe000ee51e96f829c329c3c56d9dbe25804558296695406da060d06931f63a"
+    },
+    "original_launch_receipt": {
+      "bytes": 2196,
+      "sha256": "af65a08024a22d0da79c1fb433bc66f42daf16b86dbf44f62a56478686a459d6"
+    },
+    "source_before": {
+      "files": 6341,
+      "git_tree": "fdff72db1a19bb025a975bceb5e6e7366ddf7549",
+      "scope": "complete-tracked-tree",
+      "sha256": "c969cb0054740a8886ac49593c5ee8ae5a5360db984f0c5acb7e28a26c923e9e"
+    },
+    "source_after": {
+      "files": 6341,
+      "git_tree": "fdff72db1a19bb025a975bceb5e6e7366ddf7549",
+      "scope": "complete-tracked-tree",
+      "sha256": "c969cb0054740a8886ac49593c5ee8ae5a5360db984f0c5acb7e28a26c923e9e"
+    },
+    "source_before_after_equal": true,
+    "source_files_stable": true,
+    "fixtures_stable": true,
+    "device_identity_stable": true,
+    "source_tests_executed": 0,
+    "device_executable_sha256_before": "826efe43e738604bb9acb308fd69a57a6059bc6c238dafc28b321df0af0f2b3d",
+    "device_executable_sha256_after": "826efe43e738604bb9acb308fd69a57a6059bc6c238dafc28b321df0af0f2b3d",
+    "object_to_executable_text_equal": true,
+    "declared_elf_segments_checked": true,
+    "loaded_mapping_permissions_observed": true,
+    "mapping_parser_controls": {
+      "cases": 24,
+      "executable_sha256": "f4738f6d17ecfd91985240c61c030bd71732e4e8befbe290b3d35a2a0043ea23",
+      "scope": "operator-host C parser controls, not Android execution"
+    },
+    "fixture_file_sha256": {
+      "hia_portable_constant_u64.cases.json": "0434817401a198877e4bb61b528c2313066b8d1e473deb64eeb480e785e42010",
+      "hia_portable_constant_u64.core.json": "45266b3560dd5257b5ec925f4214c0f59a5e1755632aea02f14b3ab7d4ca89ee",
+      "hia_portable_six_u64.cases.json": "15a7c421aca40e2fa4565b7d803b6258a78b3a1ccb7eeabee3d689395fbfdd3a",
+      "hia_portable_six_u64.core.json": "5dfedff860f191e535af41f8e4c0c32a6367509bf92cf3e804503131a4048dd7",
+      "hia_portable_u32_added.cases.json": "3e3e146e12e7bc33bb38f1299f3c2f19a5d2a03330eace184e53715c49d3515d",
+      "hia_portable_u32_added.core.json": "61d57772d055186f417db3d195e3c25bc038bdc6072cb90bbe346f6118585163",
+      "hia_portable_u32_multiplied.cases.json": "2f178e795c4efddb75de725bef0d1200fb0137918a65ab63aeab7eafe1a18a0d",
+      "hia_portable_u32_multiplied.core.json": "119963d5abbcfbcff68a15d61a18a354c2e6e6041302228490a91c12c612dffe",
+      "hia_portable_u32_subtracted.cases.json": "dd2868e98a30af45db6d2fb06eee221c402bd4b1894fb794b05fa2add648d4b4",
+      "hia_portable_u32_subtracted.core.json": "6818074f57e620dbc0764548047516bc172fc173ac84bd5b1f2f8634b9053562",
+      "hia_portable_u64_added.cases.json": "44f982cf04089b1eb26dac347d17ddb88f6b444554764275c71f0d5de581773d",
+      "hia_portable_u64_added.core.json": "8080d39bb92354ff8ab14127e91261dae945dcd0976629bbe69be6bf1ba9715c",
+      "hia_portable_u64_multiplied.cases.json": "58078790fb56c756845780676870017eeb1d0abde3d64c41d3dde8af00951eb2",
+      "hia_portable_u64_multiplied.core.json": "76dedccec3c611ea074973d7bfe182130dbfb546cc7a172623639210b6f8064c",
+      "hia_portable_u64_subtracted.cases.json": "8c1bd7fa6367c57e55b12a7e0ba311826fa221f2647f56ac85357902a80f6552",
+      "hia_portable_u64_subtracted.core.json": "63fc80984014076a2190f2178a134f5a175d290f9c804a75d2d2decc4bb12eb5",
+      "hia_portable_u8_added.cases.json": "b4f9dd1fd60ffa5628de15f1ec3b026dbe0928af2931ec19956aec464691fa7b",
+      "hia_portable_u8_added.core.json": "f05765f5066680eb4d67f71a1b30cb4b76d6715fbd1f30ef87095a9d6b5ea732",
+      "hia_portable_u8_multiplied.cases.json": "9a0b9bf4320a1d063d264d26d185b01289b4ff64d618a07c7227b33aa0127df8",
+      "hia_portable_u8_multiplied.core.json": "abde91359fc6d81de90fe55c3bc7060c3f6a46dc8530451427f44d997178cb42",
+      "hia_portable_u8_subtracted.cases.json": "cc97b9389eb972896c16753980c0fb5b01a0e81063b9b6f8e1f7032f73128ffa",
+      "hia_portable_u8_subtracted.core.json": "950927b535fad25586c86d103b6d3230581b94c55d9b6347e4fff730ea3463db"
+    },
+    "source_manifest_sha256": "c969cb0054740a8886ac49593c5ee8ae5a5360db984f0c5acb7e28a26c923e9e",
+    "tool_device_manifest_sha256": "30af62767bd84334122158cb31eca965996f7584e1f8615aad66a0b2db6570ce",
+    "commands": {
+      "count": 22,
+      "all_returned_zero": true,
+      "all_completed": true,
+      "all_stderr_empty": true
+    },
+    "cleanup": {
+      "status": "CONFIRMED",
+      "device_cleanup_confirmed": true,
+      "device_execution_terminal_observed": true,
+      "scope": "known-created file and directory only; remote process retirement not inferred",
+      "detached_descendant_containment": false
+    }
+  },
+  "original_budgets_unchanged": {
+    "whole_seconds": 240,
+    "cleanup_reserve_within_whole_seconds": 45,
+    "per_command_cleanup_seconds": 3,
+    "native_command_seconds": 20,
+    "observer": {
+      "core_bytes": 0,
+      "cpu_seconds": 10,
+      "set_and_readback_required": true,
+      "stack_bytes": 8388608,
+      "wall_alarm_seconds": 20
+    }
+  },
+  "capture_storage_correction": {
+    "process_local_TMPDIR": true,
+    "filesystem": "ext4",
+    "private_directory_mode": "0700",
+    "system_tmp_filesystem": "tmpfs",
+    "system_tmp_own_quota_hard_bytes": 52695433216,
+    "system_tmp_own_quota_used_bytes": 52695056384,
+    "system_tmp_own_quota_headroom_bytes": 376832,
+    "quota_observation_is_later_than_first_failure": true,
+    "private_filesystem_quota_query": {
+      "operation": "Q_GETQUOTA/USRQUOTA",
+      "returncode": -1,
+      "errno": 3,
+      "quota_limit_conclusion": "No quota limit inferred from this failed query."
+    },
+    "private_filesystem_available_bytes": 204147200000,
+    "private_capacity_probe": {
+      "allocated_written_fsynced_readback_bytes": 4194304,
+      "native_worker_or_device_invocations": 0,
+      "sha256": "bb9f8df61474d25e71fa00722318cd387396ca1736605e1248821cc0de3d3af8",
+      "temporary_probe_closed": true
+    },
+    "system_quota_or_global_environment_changed": false,
+    "source_or_original_qualifier_modified": false,
+    "original_qualification_limits_changed": false,
+    "causal_scope": "The new original qualification passed after selecting a verified private capture filesystem. The old failure remains FAIL; its instantaneous write errno was not captured, so this is not proof of that specific errno."
+  },
+  "scope": {
+    "finite_scalar_programs": 11,
+    "finite_scalar_cases": 868,
+    "benchmark": false,
+    "whole_language_or_release_qualification": false,
+    "bionic_jni_or_app_delivery_qualified": false,
+    "whole_abi_formally_proved": false,
+    "fp_simd_qualified": false,
+    "self_hosted": false,
+    "refinement_proof": false,
+    "mcp_producer": false,
+    "phone_settings_or_foreground_app_changed": false,
+    "other_commits_or_all_devices_qualified": false
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "analysis_interruption": {
+    "executor_disconnected": true,
+    "followup_mac_download_exit_code": 124,
+    "followup_mac_download_job": "1a2cc7ef25e-13a23-4d9c",
+    "followup_mac_download_state": "timed_out",
+    "followup_mac_observation_is_not_a_qualification_run": true,
+    "initial_further_offline_analysis_exit_code": 137,
+    "original_archive_before_disconnect_already_saved": true,
+    "original_native_job_conclusion_unchanged": "cancelled"
+  },
+  "denominator_notes": [
+    "Complete-pipeline preparation checks 6 are a subset of final consumer checks 9, not 15.",
+    "CI JSON route has 29 checks; private development MCP has its separate original 30-check denominator.",
+    "A cancelled audited native route does not inherit passed four-lane, product, complete-pipeline or private MCP results."
+  ],
+  "hepta_commit": "4959d90065628ef211531e7272e74d4f980d11b3",
+  "job_snapshots": {
+    "audited-route-jobs-original.json": [
+      {
+        "completed_at": "2026-12-31T14:12:18Z",
+        "conclusion": "cancelled",
+        "id": 164002970722,
+        "name": "Audited candidate original native route",
+        "started_at": "2026-12-31T13:11:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T13:39:53Z",
+        "conclusion": "success",
+        "id": 164002971081,
+        "name": "Audited candidate original complete-pipeline route",
+        "started_at": "2026-12-31T13:14:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T14:18:51Z",
+        "conclusion": "failure",
+        "id": 164034710261,
+        "name": "Require both original audited routes",
+        "started_at": "2026-12-31T14:18:49Z",
+        "status": "completed"
+      }
+    ],
+    "four-lane-jobs-original.json": [
+      {
+        "completed_at": "2026-12-31T13:50:40Z",
+        "conclusion": "success",
+        "id": 164002970437,
+        "name": "Exact source pair / module_core",
+        "started_at": "2026-12-31T13:08:00Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T13:56:25Z",
+        "conclusion": "success",
+        "id": 164002970823,
+        "name": "Exact source pair / generation_core_json",
+        "started_at": "2026-12-31T13:08:40Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T13:42:45Z",
+        "conclusion": "success",
+        "id": 164002970871,
+        "name": "Exact source pair / generation",
+        "started_at": "2026-12-31T13:09:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T14:06:12Z",
+        "conclusion": "success",
+        "id": 164002970908,
+        "name": "Exact source pair / generation_core",
+        "started_at": "2026-12-31T13:14:40Z",
+        "status": "completed"
+      }
+    ],
+    "product-route-jobs-original.json": [
+      {
+        "completed_at": "2026-12-31T13:30:40Z",
+        "conclusion": "success",
+        "id": 164002970760,
+        "name": "Exact pair complete-pipeline",
+        "started_at": "2026-12-31T13:06:28Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-31T13:43:37Z",
+        "conclusion": "success",
+        "id": 164002970822,
+        "name": "Exact pair scalar-call",
+        "started_at": "2026-12-31T13:09:40Z",
+        "status": "completed"
+      }
+    ]
+  },
+  "native_cancelled_archive": {
+    "artifact_id": 18336405046,
+    "bytes": 178917093,
+    "full_archive_original_bytes_verified_before_Library_save": true,
+    "library_file_id": "libfile_fde3_f-629071d5c56c81918cce1e51c5769adb_8da960a3c0b48191a74898256d846263",
+    "library_save_count": 1,
+    "sha256": "a945344db59744c09f195d875626a304fe18336335700f9ee37d19e43bb2fad6"
+  },
+  "original_log_records": [
+    {
+      "compressed_bytes": 42214,
+      "compressed_sha256": "b5c6b1bc2b3abfd7b0bb21885bb250856e5ea6daac49eea837a9096d1817f958",
+      "file": "job-164002970722.original.log.gz",
+      "qualification_records": [
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "status": "COLD_SELFHOST_REPLAY_PASS"
+        }
+      ],
+      "raw_bytes": 194481,
+      "raw_sha256": "87fc258347d620c5d69e1cfdcdc6fbe7edfd63b75df0abfaf0c1db5a4be01051"
+    },
+    {
+      "compressed_bytes": 69259,
+      "compressed_sha256": "d0101873167847a0b544278c543e44e59d7c804f52a4749002c684dc5bf5a4e7",
+      "file": "job-164002970760.original.log.gz",
+      "qualification_records": [
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "status": "COLD_SELFHOST_REPLAY_PASS"
+        },
+        {
+          "checks": {
+            "actual_MCP_candidate_Core_proof_native_object_and_complete_originals": true,
+            "actual_matching_cold_pipeline_and_worker_installation": true,
+            "actual_tools_list_and_registered_family": true,
+            "complete_original_worker_reports_and_confirmed_terminals": true,
+            "fixed_sources_and_original_inputs_preserved": true,
+            "same_key_and_restart_keep_original_jobs_results_and_terminals": true
+          },
+          "count": 6,
+          "status": "PASS",
+          "true_count": 6
+        },
+        {
+          "checks": {
+            "actual_MCP_candidate_Core_proof_native_object_and_complete_originals": true,
+            "actual_MCP_object_HIA_linked_and_three_native_results": true,
+            "actual_matching_cold_pipeline_and_worker_installation": true,
+            "actual_tools_list_and_registered_family": true,
+            "complete_original_worker_reports_and_confirmed_terminals": true,
+            "fixed_sources_and_original_inputs_preserved": true,
+            "prepared_original_source_bytes_and_owner_custody_revalidated": true,
+            "same_key_and_restart_keep_original_jobs_results_and_terminals": true,
+            "same_source_HIA_static_linker_and_independent_Core_controls": true
+          },
+          "count": 9,
+          "status": "PASS",
+          "true_count": 9
+        }
+      ],
+      "raw_bytes": 362305,
+      "raw_sha256": "9d278b0475f14728e59abfd8e17a171cf96025f8d2004598023c459889320149"
+    },
+    {
+      "compressed_bytes": 66031,
+      "compressed_sha256": "e92a275b271a9affe85f56a231dad115c0156fe70e162933ac8afccfe631fe0d",
+      "file": "job-164002970822.original.log.gz",
+      "qualification_records": [
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "status": "COLD_SELFHOST_REPLAY_PASS"
+        },
+        {
+          "checks": {
+            "actual_MCP_checked_release_issued_objective_context_binding": true,
+            "actual_MCP_checked_release_three_claims_distinct_subjects_loads_adoption_and_refusals": true,
+            "actual_authorized_SSH_and_user_resource_properties": true,
+            "actual_changed_Core_equivalence_original_three_queries_and_owner_replay": true,
+            "actual_later_lease_calls_fresh_checks_and_original_released_refusal": true,
+            "actual_twelve_tool_family_and_original_schemas": true,
+            "complete_original_owner_streams_and_terminals": true,
+            "exact_pair_and_actual_worker_installation": true,
+            "exact_sources_binary_and_original_budgets_preserved": true,
+            "original_5_plus_45_queries_per_case_and_complete_RX_before_after": true,
+            "same_key_and_Runtime_restart_keep_original_jobs_and_results": true,
+            "two_actual_MCP_build_proof_evaluate_adopt_chains": true
+          },
+          "count": 12,
+          "status": "PASS",
+          "true_count": 12
+        }
+      ],
+      "raw_bytes": 350127,
+      "raw_sha256": "8816d288ec3f8c9d595cf596af91d18f5e0f6218ae5425768fcbd54dc1af4c87"
+    },
+    {
+      "compressed_bytes": 64228,
+      "compressed_sha256": "3f93d851793afac8c9757dc0ff682f2c2d3006a6a3d32b73765100f47bd3ccfd",
+      "file": "job-164002970823.original.log.gz",
+      "qualification_records": [
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "status": "COLD_SELFHOST_REPLAY_PASS"
+        },
+        {
+          "checks": {
+            "actual_hia_tools_list_matches_source_schemas": true,
+            "adoption_rollback_and_slot_access_refused_before_effects": true,
+            "both_complete_original_subjects_use_path_capture": true,
+            "complete_actual_hia_core_verification_emission_and_encoding": true,
+            "complete_actual_private_json_import_verification_emission_and_encoding_binding": true,
+            "complete_complete_core_and_object_native_reemission": true,
+            "complete_controller_restart_original_receipt": true,
+            "complete_f0_resource_export_refused_by_original_core": true,
+            "complete_fresh_worker_original_receipt": true,
+            "exact_current_catalog_and_worker_binding": true,
+            "exact_sources_and_installation_unchanged": true,
+            "fresh_worker_complete_original_refusal_group_observed": true,
+            "fresh_worker_refusals_preserve_old_contexts_and_original_limits": true,
+            "m3_native_json_core_worker_manifest_profile_and_mixed_authority_refusals": true,
+            "public_tool_cannot_select_admin_profile_or_launch_worker": true,
+            "real_mcp_ssh_discovery_binds_actual_M3_native_core_compiler": true,
+            "real_mcp_ssh_discovery_binds_development_module": true,
+            "real_mcp_ssh_discovery_binds_exact_M3_lineage": true,
+            "real_mcp_ssh_discovery_binds_internal_native_core_helper": true,
+            "real_mcp_ssh_discovery_binds_private_three_owner_JSON_composition": true,
+            "shared_unissued_profile_and_object_execution_refused": true,
+            "word-fresh-refusals_actual_hia_core_verification_emission_and_encoding": true,
+            "word-fresh-refusals_actual_private_json_import_verification_emission_and_encoding_binding": true,
+            "word-fresh-refusals_complete_core_and_object_native_reemission": true,
+            "word_actual_hia_core_verification_emission_and_encoding": true,
+            "word_actual_private_json_import_verification_emission_and_encoding_binding": true,
+            "word_complete_core_and_object_native_reemission": true,
+            "word_controller_restart_original_receipt": true,
+            "word_fresh_worker_original_receipt": true
+          },
+          "count": 29,
+          "status": "PASS",
+          "true_count": 29
+        }
+      ],
+      "raw_bytes": 301740,
+      "raw_sha256": "f2ee619853fd2beef0f49933dbc23e3769635cf5c69eafcd1c927afe860fef8a"
+    },
+    {
+      "compressed_bytes": 42333,
+      "compressed_sha256": "dd2064f2c7d1c8eacfadef66aa77568a0161e73bf08ff7e9c9e1e09126d26a46",
+      "file": "job-164002971081.original.log.gz",
+      "qualification_records": [
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "status": "COLD_SELFHOST_REPLAY_PASS"
+        },
+        {
+          "checks": {
+            "actual_MCP_candidate_Core_proof_native_object_and_complete_originals": true,
+            "actual_matching_cold_pipeline_and_worker_installation": true,
+            "actual_tools_list_and_registered_family": true,
+            "complete_original_worker_reports_and_confirmed_terminals": true,
+            "fixed_sources_and_original_inputs_preserved": true,
+            "same_key_and_restart_keep_original_jobs_results_and_terminals": true
+          },
+          "count": 6,
+          "status": "PASS",
+          "true_count": 6
+        },
+        {
+          "checks": {
+            "actual_MCP_candidate_Core_proof_native_object_and_complete_originals": true,
+            "actual_MCP_object_HIA_linked_and_three_native_results": true,
+            "actual_matching_cold_pipeline_and_worker_installation": true,
+            "actual_tools_list_and_registered_family": true,
+            "complete_original_worker_reports_and_confirmed_terminals": true,
+            "fixed_sources_and_original_inputs_preserved": true,
+            "prepared_original_source_bytes_and_owner_custody_revalidated": true,
+            "same_key_and_restart_keep_original_jobs_results_and_terminals": true,
+            "same_source_HIA_static_linker_and_independent_Core_controls": true
+          },
+          "count": 9,
+          "status": "PASS",
+          "true_count": 9
+        }
+      ],
+      "raw_bytes": 196360,
+      "raw_sha256": "413f107b67ab8910edb7323ed1f962f3f2496d48fa726c4d293d6517efb3c2cd"
+    }
+  ],
+  "runtime_commit": "ee6104c5008e589a57405c9857360b9ac10e8391",
+  "schema": "hepta.audit.ee6104-original-ci-terminals.v1",
+  "scope": {
+    "all_owner_terminals_reconciled_by_this_summary": false,
+    "analysis_only": true,
+    "final_source_and_cleanup_state": "UNKNOWN",
+    "new_original_archived_stream_reconciliation_completed": false,
+    "original_workload_replayed": false,
+    "production_deployed": false
+  },
+  "successful_selected_original_archive_observations": {
+    "aggregate_original_check_denominator": 123,
+    "all_recorded_checks_true": true,
+    "cause_of_cancellation": "UNDETERMINED",
+    "journal_bytes": 10790962,
+    "journal_lines": 2107,
+    "journal_sha256": "7f49cfd1955e03521468f6727fd5609f329dcd87765780b88b61875c239ec151",
+    "last_logical_response": {
+      "sequence_in_client": 18,
+      "status": "completed",
+      "tool": "hia_verify"
+    },
+    "last_unanswered_intent": {
+      "owner_launch_and_terminal": "UNKNOWN",
+      "scenario": "native-json-core-arm64-owner-proof-macos",
+      "sequence_in_client": 19,
+      "tool": "hia_emit"
+    },
+    "original_workflow_job_limit_minutes": 60,
+    "phase_counts": {
+      "consumer_intent": 27,
+      "consumer_response": 27,
+      "intent": 830,
+      "owner_intent": 197,
+      "owner_response": 197,
+      "response": 829
+    },
+    "recorded_checks": 98,
+    "remaining_named_checks_not_recorded": 25,
+    "report_bytes": 66940415,
+    "report_sha256": "7104801732bae31052f2bdbc0c3f05bd5a33eaf09d5fb3ed6cac36221945e7ca",
+    "report_status": "STARTED",
+    "source_commits_match_selected_pair": true,
+    "whole_phase_pass": false
+  }
+}

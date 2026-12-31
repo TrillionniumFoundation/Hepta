@@ -1,0 +1,87 @@
+{
+  "schema": "hepta.hia.language-inventory-repair.v1",
+  "base_commit": "6b1be29399da27a2abde5a079d03815536bab448",
+  "original_failure": {
+    "commit": "028773c4bfa2cd9adba0a954570dd51f4513ac48",
+    "run_id": 52978194956,
+    "job_id": 164030571293,
+    "step": 45,
+    "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/52978194956/job/164030571293",
+    "message": "language inventory is stale; regenerate from coverage_manifest after review",
+    "happened_before_native_language_qualification": true,
+    "original_log": {
+      "archive": "ORIGINAL_CI_NATIVE_164030571293.log.gz",
+      "archive_bytes": 70964,
+      "archive_sha256": "e10a205f1a4da7fba68279c7d1590cce26e70300d1a7ffbb7eabb2ad4aaf6e7f",
+      "raw_bytes": 337851,
+      "raw_sha256": "b308ec3ac87235cf3a30b6e1d421787e50c42a0ad38fc1139a4f2766e5e33adf",
+      "failure_lines": [
+        "2026-12-31T14:39:52.2281584Z     inventory = validate_inventory()",
+        "2026-12-31T14:39:52.2283148Z     raise AssertionError(\"language inventory is stale; regenerate from coverage_manifest after review\")",
+        "2026-12-31T14:39:52.2284058Z AssertionError: language inventory is stale; regenerate from coverage_manifest after review"
+      ],
+      "original_failure_reinterpreted": false
+    }
+  },
+  "inventory_difference": [
+    {
+      "path": "/source/semantic_support_sha256",
+      "before": "b4801deeff38735d2e34536277bb7869eb1e0eb03722f5b5334dd65cb27b546e",
+      "after": "2f6ca758c6a30b03fd092966ecac4976737fe0ccf8f337648941d8a97862921b"
+    }
+  ],
+  "dependency_order": [
+    "current MCP author source contract",
+    "language coverage semantic-support projection (omits source_identity)",
+    "selfhost complete source identity"
+  ],
+  "outer_contract_member_count": 2206,
+  "outer_contract_member_set_unchanged": true,
+  "outer_changed_members": [
+    "docs/HIA_MCP_CURRENT_AUTHORS_V1.md",
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+  ],
+  "current_files": {
+    "docs/HIA_MCP_CURRENT_AUTHORS_V1.md": {
+      "bytes": 5015,
+      "sha256": "1b633747fd45db5bd9a13e50e083116188c65841b1845e324b88ef4675344765"
+    },
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": {
+      "bytes": 187892,
+      "sha256": "c2f4757d63cff5094f546e6e07274ff997deb22338de7d72b4e931eca6beed92"
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 377490,
+      "sha256": "e48e78ac1bc2248845f23064fc7621e6402ed6d470a1f1254b9592873eaaed36"
+    }
+  },
+  "source_gates": {
+    "command": [
+      "python",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests",
+      "tests.test_hia_mcp_author_closure"
+    ],
+    "exit_code": 0,
+    "wall_elapsed_ns": 46384985509,
+    "log_bytes": 10800,
+    "log_sha256": "4a53f0389f63479bf9a63dddc87b3ea47cce815133722c8869e36a3506ce0d2c",
+    "native_qualification": false,
+    "tests_run": 56,
+    "test_elapsed_seconds": 45.803,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "scope": {
+    "production_code_changed": false,
+    "checker_code_changed": false,
+    "limits_changed": false,
+    "author_source_domain_changed": false,
+    "native_qualification_claimed": false,
+    "whole_core_ci_claimed": false,
+    "former_failure_relabelled": false
+  },
+  "review": "Original source workflow contains each generated-record check. Existing make source also checks author, coverage and selfhost. Only the semantic-support digest in language inventory was stale; opcode/features/case inventories remain byte-identical."
+}
